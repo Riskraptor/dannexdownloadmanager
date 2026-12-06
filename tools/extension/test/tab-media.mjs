@@ -202,7 +202,11 @@ const MPD = (protect) => `<?xml version="1.0"?>
   }
   // 4 KB, and the stream's own read-ahead of a chunk or two.
   assert.ok(served[LONG].read <= 6 * 1024, `only the start read (${served[LONG].read} of 200000 bytes)`);
-  assert.ok(fetched.every(([, c]) => c === "include"), "read with the site's cookies");
+  // Without them only once refused with them (a server that lets any origin read: "*").
+  assert.ok(
+    fetched.every(([u, c], i) => c === "include" || (c === "same-origin" && fetched.slice(0, i).some(([v, d]) => v === u && d === "include"))),
+    "read with the site's cookies",
+  );
   const reads = fetched.length;
   await streamSent(listeners, calls, 9, 0, "https://watch.test/v/3");
   await playedSent(listeners, calls, 9);

@@ -494,6 +494,8 @@ async function streamLength(item, tabId) {
     return t.length > MANIFEST_MAX ? "" : t;
   };
   let seconds = 0;
+  // Its text read (one that wasn't, too slow or refused, isn't kept: the next question reads again).
+  let read = false;
   try {
     let t = await text(item.url);
     if (manifestProtected(t)) item.drm = true;
@@ -509,9 +511,11 @@ async function streamLength(item, tabId) {
       if (manifestProtected(t)) item.drm = true;
       if (/#EXT-X-ENDLIST/.test(t)) seconds = [...t.matchAll(/#EXTINF:\s*([\d.]+)/g)].reduce((n, m) => n + Number(m[1]), 0);
     }
+    read = Boolean(t);
   } catch {
     seconds = 0;
   }
+  if (!read) return seconds;
   lengths.set(item.url, seconds);
   for (const k of lengths.keys()) {
     if (lengths.size <= LENGTHS_MAX) break;
@@ -539,7 +543,10 @@ async function streamPlayed(sender, { poster = "", duration = 0, strict = false 
   const fit = async (among) => {
     const seconds = await Promise.all(among.map((s) => streamLength(s, sender.tab && sender.tab.id)));
     const fits = among.filter((s, i) => Math.abs(seconds[i] - want) <= Math.max(0.5, want * 0.01));
-    return fits.length === 1 ? fits[0] : null;
+    if (fits.length < 2) return fits[0] || null;
+    // A master playlist and its variant are as long: one video, the master's.
+    const masters = await mastersOf(fits, sender.tab && sender.tab.id);
+    return masters.length === 1 ? masters[0] : null;
   };
   const among = (own.length ? own : list).slice(-8);
   if (want && (strict ? among.length : among.length > 1)) {
@@ -552,6 +559,18 @@ async function streamPlayed(sender, { poster = "", duration = 0, strict = false 
   }
   const first = own[0] || list[0];
   return strict || !first || first.drm ? "" : first.url;
+}
+
+// Of `list` (a tab's streams), those no other one of it names: a master playlist names its
+// variants and its sound's, often kept in its own folder (noted apart: noteMedia knows a variant
+// only by a folder under its master's). As the frame read them (in-frame.js streamTexts).
+async function mastersOf(list, tabId) {
+  const named = new Set();
+  for (const it of list.filter((x) => x.kind === "hls")) {
+    const [top] = await withTimeout(streamTexts(it.url, tabId, it.frameId), 3000).catch(() => []);
+    if (top && /#EXT-X-STREAM-INF:/.test(top.text)) for (const u of hlsNames(top.text, top.at).lists) named.add(u);
+  }
+  return list.filter((it) => !named.has(it.url));
 }
 
 // The same for a player that plays from a blob: (asked by the button over it or the right-click
@@ -714,7 +733,8 @@ async function pageKeys(urls) {
   const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
   const one = async (url) => {
     try {
-      const r = await fetch(url, { credentials: "include", cache: "force-cache" });
+      // Without the cookies where its server lets any origin read it ("*": with them, refused).
+      const r = await fetch(url, { credentials: "include", cache: "force-cache" }).catch(() => fetch(url, { credentials: "same-origin", cache: "force-cache" }));
       if (!r.ok) return null;
       const b = new Uint8Array(await r.arrayBuffer());
       return b.length === 16 ? { url, key: hex(b) } : null;
