@@ -1545,4 +1545,12 @@
 
     <!-- A download or torrent swiped off the Phone list (its file stays); Undo brings it back. -->
     <string name="swipe_removed">Removed “%1$s” from the list</string>
+    <!-- A finished download's details: its file is being moved to the folder picked. -->
+    <string name="moving">Moving…</string>
+    <!-- A finished download's file couldn't be moved: the folder picked is too full. -->
+    <string name="move_no_room">Not enough space there. The file stays where it was.</string>
+    <!-- A finished download's file couldn't be moved: DDM may not write in the folder picked. -->
+    <string name="move_unreachable">DDM can\'t write in that folder. The file stays where it was.</string>
+    <!-- A finished download's file couldn't be moved (it is gone, or a write failed). -->
+    <string name="move_failed">It couldn\'t be moved. The file stays where it was.</string>
 </resources>

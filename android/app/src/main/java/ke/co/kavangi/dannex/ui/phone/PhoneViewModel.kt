@@ -309,6 +309,11 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
         )
     }
 
+    /** Finished download [d]'s file moved into the folder [tree]; [done] hears why not (null: it moved). */
+    fun move(d: DownloadEntity, tree: String, done: (ke.co.kavangi.dannex.downloads.Storage.NotMoved?) -> Unit) = viewModelScope.launch {
+        done(g.downloads.move(d.id, tree))
+    }
+
     fun share(context: Context, d: DownloadEntity) {
         val uri = d.contentUri?.let(Uri::parse) ?: return
         val send = Intent(Intent.ACTION_SEND).apply {

@@ -1,6 +1,7 @@
 package ke.co.kavangi.dannex.ui.phone
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -378,10 +381,22 @@ fun RowButton(icon: ImageVector, label: String, strong: Boolean = false, tint: C
 
 /** A labelled value in a details sheet. */
 @Composable
-fun InfoLine(label: String, value: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
-        Spacer(Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium)
+fun InfoLine(label: String, value: String, action: String? = null, note: String? = null, onAction: (() -> Unit)? = null) {
+    // With an action the whole line is its button (a thumb's width tall), the action's word at its end.
+    val tap = if (action != null && onAction != null) Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = action, onClick = onAction) else Modifier
+    Row(tap.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
+            Spacer(Modifier.height(2.dp))
+            Text(value, style = MaterialTheme.typography.bodyMedium)
+            if (note != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(note, style = MaterialTheme.typography.bodySmall, color = Ddm.colors.bad)
+            }
+        }
+        if (action != null && onAction != null) {
+            Spacer(Modifier.width(12.dp))
+            Text(action, style = MaterialTheme.typography.labelLarge, color = Ddm.colors.accent)
+        }
     }
 }

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.Calendar
@@ -512,6 +513,28 @@ class Downloads(
                 }
             }
         }
+    }
+
+    /**
+     * Finished download [id]'s file moved into the folder [tree] (picked with Android's picker),
+     * its row pointing there after. Null when it moved; otherwise why it stayed where it was.
+     */
+    suspend fun move(id: Long, tree: String): Storage.NotMoved? = withContext(Dispatchers.IO) {
+        val d = dao.get(id)?.takeIf { it.state == DownloadState.DONE } ?: return@withContext Storage.NotMoved.FAILED
+        storage.move(d, tree).fold(
+            onSuccess = { saved ->
+                // A document in a folder without a path: the row keeps that folder's address.
+                val folder = if (saved.file == null) storage.folderAt(tree) else null
+                dao.upsert(
+                    d.copy(
+                        fileName = saved.name, contentUri = saved.uri.toString(),
+                        dir = saved.file?.parent ?: folder?.dir?.path ?: d.dir, treeUri = folder?.treeUri,
+                    ),
+                )
+                null
+            },
+            onFailure = { (it as? Storage.Moving)?.why ?: Storage.NotMoved.FAILED },
+        )
     }
 
     /** Put back download [d] removed a moment ago (Undo): its row as it was, its file untouched. */

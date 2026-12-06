@@ -349,6 +349,83 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
         doc
     }.getOrNull()
 
+    // ---- a finished file moved -------------------------------------------------------------------
+
+    /** Why a finished file stayed where it was. */
+    enum class NotMoved { UNREACHABLE, NO_ROOM, FAILED }
+
+    /**
+     * Finished download [item]'s file moved into the folder [tree] picked with Android's picker,
+     * under its name (numbered on when the folder has a file of that name). A file is copied
+     * whole before the old one goes, so a failure leaves it where it was, as it was.
+     */
+    suspend fun move(item: DownloadEntity, tree: String): Result<DownloadFiles.Saved> {
+        fun no(why: NotMoved) = Result.failure<DownloadFiles.Saved>(Moving(why))
+        if (!reachable(tree)) return no(NotMoved.UNREACHABLE)
+        val from = File(item.dir, item.fileName).takeIf { item.treeUri == null && it.isFile }
+        val fromDoc = if (from == null) item.contentUri?.toUri() ?: return no(NotMoved.FAILED) else null
+        val to = folderAt(tree)
+        val read = { from?.inputStream() ?: context.contentResolver.openInputStream(fromDoc!!) }
+        val target = to.treeUri
+        if (target == null) {
+            val dir = to.dir.apply { mkdirs() }
+            if (from != null && from.parentFile?.canonicalFile == dir.canonicalFile) return Result.success(DownloadFiles.Saved(from, contentUri(from), from.name))
+            val dest = File(dir, uniqueName(dir, item.fileName, emptySet()))
+            if (from == null || !from.renameTo(dest)) {
+                val size = from?.length() ?: item.size
+                if (size > 0 && free(dir) in 0 until size + minFreeBytes()) return no(NotMoved.NO_ROOM)
+                if (!copy(read) { dest.outputStream() }) {
+                    dest.delete()
+                    return no(NotMoved.FAILED)
+                }
+                dropSource(from, fromDoc)
+            }
+            from?.let { scan(it) }
+            scan(dest)
+            return Result.success(DownloadFiles.Saved(dest, contentUri(dest), dest.name))
+        }
+        val names = childNames(target)
+        val name = Naming.unique(item.fileName) { it in names }
+        val r = context.contentResolver
+        val doc = runCatching {
+            val t = target.toUri()
+            DocumentsContract.createDocument(r, DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)), MediaKinds.mimeOf(name), name)
+        }.getOrNull() ?: return no(NotMoved.FAILED)
+        if (!copy(read) { r.openOutputStream(doc) }) {
+            runCatching { DocumentsContract.deleteDocument(r, doc) }
+            return no(NotMoved.FAILED)
+        }
+        dropSource(from, fromDoc)
+        from?.let { scan(it) }
+        return Result.success(DownloadFiles.Saved(null, doc, name))
+    }
+
+    /** A move that didn't happen, and why. */
+    class Moving(val why: NotMoved) : java.io.IOException(why.name)
+
+    /** [input]'s bytes written to [output]; false when either can't be opened or a write fails. */
+    private fun copy(input: () -> java.io.InputStream?, output: () -> java.io.OutputStream?): Boolean = runCatching {
+        val src = input() ?: return false
+        src.use { i ->
+            val dst = output() ?: return false
+            dst.use { o -> i.copyTo(o, 1 shl 16) }
+        }
+        true
+    }.getOrDefault(false)
+
+    /** The moved file's old copy off the phone: its path, else its document or media entry. */
+    private fun dropSource(from: File?, doc: Uri?) {
+        if (from != null) {
+            from.delete()
+            return
+        }
+        val uri = doc ?: return
+        runCatching<Unit> {
+            if (DocumentsContract.isDocumentUri(context, uri)) DocumentsContract.deleteDocument(context.contentResolver, uri)
+            else context.contentResolver.delete(uri, null, null)
+        }
+    }
+
     /** Tell the media index (Files, Gallery, music players) about [file]. */
     suspend fun scan(file: File): Uri? = suspendCancellableCoroutine { cont ->
         MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null) { _, uri ->
