@@ -9,12 +9,21 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 - **Internet Archive torrents download from a plain magnet link:** a magnet link with only a hash
   and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own
-  web seed and trackers, and its file list from the Archive when no peer sends it. Such a torrent
-  sat at 0 bytes before. Torrents already in the list get them at DDM's next start.
+  web seed and trackers. Such a torrent sat at 0 bytes before. Torrents already in the list get
+  them at DDM's next start.
+- **Internet Archive magnet links show their files in seconds:** DDM asks the Archive for the
+  item's own torrent alongside the peers (at once when the link names the Archive's trackers or
+  web seed), instead of waiting half a minute or more for slow peers.
 - **A file that changed on a web seed no longer holds a torrent up:** DDM checks each piece a web
   seed sends and stops asking it for pieces it has otherwise (the Internet Archive updates some of
   its files after making a torrent), instead of asking for them again and again; the rest of the
   torrent comes at full speed. A web seed that fails gives its place to the torrent's next one.
+- **Web seeds come back quickly:** a web server that failed for a moment is asked again within a
+  minute (it could wait 10 minutes), and one that was sending pieces after 2 seconds. DDM's log
+  says why a web seed failed.
+- **uTP keeps working on Windows after a peer goes away:** one peer that was gone could stop every
+  uTP connection until DDM restarted ("dispatcher dead" in the log); peers now stay reachable
+  over uTP.
 - **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
   web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
   first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.

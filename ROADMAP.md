@@ -11,9 +11,12 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 ### Done
 
 - ✅ Internet Archive torrents from a plain magnet link (hash and name only): the Archive's web
-  seed and trackers, and its file list from the Archive when no peer sends it; a web seed's
-  changed file no longer asked for again and again; a torrent's Transfer rate is the bytes
-  arriving
+  seed and trackers, and its file list from the Archive alongside the peers, in seconds; a web
+  seed's changed file no longer asked for again and again; a torrent's Transfer rate is the
+  bytes arriving
+- ✅ Web seeds back within a minute of working again (2 s after a broken request among good
+  ones), and why one failed in the log
+- ✅ uTP lives through a gone peer on Windows (it stopped for the whole session)
 
 ## Dannex 2.3.0
 

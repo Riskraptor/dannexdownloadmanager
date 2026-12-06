@@ -64,8 +64,9 @@ them too, alongside the peers, and a torrent with no peer at all still comes who
 seeds. Each web seed shows in the **Peers** tab as a peer on your own computer (`127.0.0.1`), and
 its pieces are checked like any peer's: a server with a damaged copy can't spoil the file. A piece
 a server has otherwise (its file changed since the torrent was made) is no longer asked of it, so
-the rest comes at full speed, and a server that keeps failing is left alone for a while while the
-torrent's next one is asked. Web seeds need **Accept incoming connections** in
+the rest comes at full speed. A server that fails is left alone for a while (at most a minute,
+so one that works again is soon back; a server that sent pieces before it failed is asked again
+after 2 seconds) while the torrent's next one is asked. Web seeds need **Accept incoming connections** in
 **Torrent settings** (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web
 seed on your computer or your local network is never contacted, as for trackers. A magnet link's
 web seeds (`ws=`) are used the same way once its file list has come. Not supported: the older
@@ -74,12 +75,15 @@ Hoffman-style `httpseeds` (BEP 17).
 **Internet Archive items** are served mostly by the Archive itself, with few peers. A magnet
 link to one with only its hash and name (as torrent search gives it) names neither the Archive's
 web seed nor its trackers, so DDM adds them once the file list shows it is an Archive item (its
-`<item>_meta.xml`), taking the item's own torrent from archive.org when it is the same torrent.
-When no peer sends the file list within the first 25 seconds and the link's name can be an
-Archive item's, DDM asks archive.org for that item's torrent and uses it only if it is exactly
-the torrent the link names. Only the name goes to archive.org, over HTTPS. The Archive updates
-some files of an item (its metadata, its OCR text) after making the torrent: those few may not
-finish from the Archive, the rest do.
+`<item>_meta.xml`). An item's few peers are often slow to send the file list, so DDM also asks
+archive.org for the item's own torrent, alongside the peers, and uses it only if it is exactly
+the torrent the link names: at once for a link that names the Archive's trackers or web seed,
+and after 5 seconds without a file list for a link with no tracker and no web seed whose name
+can be an Archive item's. Its file list then comes in seconds. Only the item's name goes to
+archive.org, over HTTPS. The servers an item's own torrent names besides archive.org are where
+its files were when the torrent was made; some no longer answer, and DDM asks archive.org first.
+The Archive updates some files of an item (its metadata, its OCR text) after making the
+torrent: those few may not finish from the Archive, the rest do.
 
 The **Speed Limiter** tab of a torrent's window has, besides its download limit, **Limit uploading** to a speed of your choice. That limit is kept with the torrent: it applies again whenever the torrent runs or shares. A torrent can't be held under 16 KBytes/sec either way.
 
