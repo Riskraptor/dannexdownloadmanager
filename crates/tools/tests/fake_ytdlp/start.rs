@@ -363,98 +363,107 @@ pub(super) fn start_checks(me: &Path) {
     );
     assert_eq!(runs(tools.path()).len(), 1, "one look-up, no other run");
 
-    // A server that takes the connection and sends nothing (an ISP's cache that hangs): once
-    // the other server listed for it answers, the stream goes there, in seconds, not after
-    // minutes on the same one.
-    let hang = std::net::TcpListener::bind(("127.0.0.2", port)).expect("a listener that hangs");
+    // macOS's loopback holds only 127.0.0.1 (another address needs an administrator's
+    // `ifconfig lo0 alias`): the servers that hang or stop, each on an address of its own, are
+    // tested on Linux and Windows.
+    let other_loopback = !cfg!(target_os = "macos");
+    // The hanging server's connections, kept open until the end.
     let held = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-    {
-        let held = held.clone();
-        std::thread::spawn(move || {
-            for c in hang.incoming().flatten() {
-                held.lock().unwrap().push(c);
-            }
-        });
+    if other_loopback {
+        // A server that takes the connection and sends nothing (an ISP's cache that hangs): once
+        // the other server listed for it answers, the stream goes there, in seconds, not after
+        // minutes on the same one.
+        let hang = std::net::TcpListener::bind(("127.0.0.2", port)).expect("a listener that hangs");
+        {
+            let held = held.clone();
+            std::thread::spawn(move || {
+                for c in hang.incoming().flatten() {
+                    held.lock().unwrap().push(c);
+                }
+            });
+        }
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(
+            tools.path().join("page.json"),
+            one_file(&at("sn-hang"), SIZE),
+        )
+        .unwrap();
+        let asked = Instant::now();
+        let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
+        let (p, first, _) = wait(&job, asked);
+        let log = log_of(&p);
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert!(
+            std::fs::read(out.path().join("Talk.mp4")).unwrap() == lab_bytes(3, SIZE),
+            "the stream whole: {:?}",
+            log_of(&p)
+        );
+        assert!(
+            log.iter().any(|t| t
+                == "nothing came from rr1---sn-hang.googlevideo.com in 2 s; rr1---sn-alive.googlevideo.com answers; going there"),
+            "{log:?}"
+        );
+        let first = first.expect("bytes came");
+        // 2 s and a moment (a loaded machine takes longer), well before the 8 s of silence.
+        assert!(first < Duration::from_secs(7), "{first:?}: {log:?}");
+        println!(
+            "fake_ytdlp: a hanging server left for its alternative: first byte {} ms after the \
+             pick, done in {} ms",
+            first.as_millis(),
+            asked.elapsed().as_millis()
+        );
     }
-    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-    std::fs::write(
-        tools.path().join("page.json"),
-        one_file(&at("sn-hang"), SIZE),
-    )
-    .unwrap();
-    let asked = Instant::now();
-    let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
-    let (p, first, _) = wait(&job, asked);
-    let log = log_of(&p);
-    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
-    assert!(
-        std::fs::read(out.path().join("Talk.mp4")).unwrap() == lab_bytes(3, SIZE),
-        "the stream whole: {:?}",
-        log_of(&p)
-    );
-    assert!(
-        log.iter().any(|t| t
-            == "nothing came from rr1---sn-hang.googlevideo.com in 2 s; rr1---sn-alive.googlevideo.com answers; going there"),
-        "{log:?}"
-    );
-    let first = first.expect("bytes came");
-    // 2 s and a moment (a loaded machine takes longer), well before the 8 s of silence.
-    assert!(first < Duration::from_secs(7), "{first:?}: {log:?}");
-    println!(
-        "fake_ytdlp: a hanging server left for its alternative: first byte {} ms after the \
-         pick, done in {} ms",
-        first.as_millis(),
-        asked.elapsed().as_millis()
-    );
 
     // Shorter waits from here on (each case waits for silence to end).
     mdm_tools::streams::stall_after(Duration::from_millis(1500));
 
-    // A server that sends half the stream and then nothing more (its connections kept open):
-    // the stream goes on from another server listed for it, from where it was, not over again.
-    let stop_sent = Sent::default();
-    serve(
-        std::net::TcpListener::bind(("127.0.0.4", port)).expect("a server that stops"),
-        lab_bytes(3, SIZE),
-        (SIZE / 2) as usize,
-        stop_sent.clone(),
-    );
-    alive_sent.store(0, std::sync::atomic::Ordering::Relaxed);
-    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-    std::fs::write(
-        tools.path().join("page.json"),
-        one_file(&at("sn-stop"), SIZE),
-    )
-    .unwrap();
-    let asked = Instant::now();
-    let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
-    let (p, _, _) = wait(&job, asked);
-    let log = log_of(&p);
-    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
-    assert!(
-        std::fs::read(out.path().join("Talk.mp4")).unwrap() == lab_bytes(3, SIZE),
-        "the stream whole: {log:?}"
-    );
-    assert!(
-        log.iter().any(|t| t
-            == "rr1---sn-stop.googlevideo.com stopped sending for 2 s; asking rr1---sn-alive.googlevideo.com instead"),
-        "{log:?}"
-    );
-    let (from_stop, from_alive) = (
-        stop_sent.load(std::sync::atomic::Ordering::Relaxed),
-        alive_sent.load(std::sync::atomic::Ordering::Relaxed),
-    );
-    assert!(
-        from_stop > 0 && from_alive < SIZE,
-        "what came before is kept: {from_stop} bytes from the first server, {from_alive} from \
-         the second; {log:?}"
-    );
-    println!(
-        "fake_ytdlp: a server that stopped midway left for its alternative, its {} KB kept, \
-         done in {} ms",
-        from_stop >> 10,
-        asked.elapsed().as_millis()
-    );
+    if other_loopback {
+        // A server that sends half the stream and then nothing more (its connections kept open):
+        // the stream goes on from another server listed for it, from where it was, not over again.
+        let stop_sent = Sent::default();
+        serve(
+            std::net::TcpListener::bind(("127.0.0.4", port)).expect("a server that stops"),
+            lab_bytes(3, SIZE),
+            (SIZE / 2) as usize,
+            stop_sent.clone(),
+        );
+        alive_sent.store(0, std::sync::atomic::Ordering::Relaxed);
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(
+            tools.path().join("page.json"),
+            one_file(&at("sn-stop"), SIZE),
+        )
+        .unwrap();
+        let asked = Instant::now();
+        let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
+        let (p, _, _) = wait(&job, asked);
+        let log = log_of(&p);
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert!(
+            std::fs::read(out.path().join("Talk.mp4")).unwrap() == lab_bytes(3, SIZE),
+            "the stream whole: {log:?}"
+        );
+        assert!(
+            log.iter().any(|t| t
+                == "rr1---sn-stop.googlevideo.com stopped sending for 2 s; asking rr1---sn-alive.googlevideo.com instead"),
+            "{log:?}"
+        );
+        let (from_stop, from_alive) = (
+            stop_sent.load(std::sync::atomic::Ordering::Relaxed),
+            alive_sent.load(std::sync::atomic::Ordering::Relaxed),
+        );
+        assert!(
+            from_stop > 0 && from_alive < SIZE,
+            "what came before is kept: {from_stop} bytes from the first server, {from_alive} from \
+             the second; {log:?}"
+        );
+        println!(
+            "fake_ytdlp: a server that stopped midway left for its alternative, its {} KB kept, \
+             done in {} ms",
+            from_stop >> 10,
+            asked.elapsed().as_millis()
+        );
+    }
 
     // The network gone (no server of the stream takes a connection): waited for, not every
     // server tried in vain; once it is back, the stream goes on.
@@ -494,33 +503,35 @@ pub(super) fn start_checks(me: &Path) {
         "the stream whole: {log:?}"
     );
 
-    // Every server hangs, the page's fresh address too: the download fails with the reason,
-    // in seconds, not minutes of "Connecting...".
-    let alone = format!("http://rr1---sn-hang.googlevideo.com:{port}/videoplayback?itag=18");
-    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-    std::fs::write(tools.path().join("page.json"), one_file(&alone, SIZE)).unwrap();
-    let asked = Instant::now();
-    let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
-    let (p, _, _) = wait(&job, asked);
-    let log = log_of(&p);
-    let State::Failed(why) = &p.state else {
-        panic!("{:?}: {log:?}", p.state);
-    };
-    assert!(why.contains("sent nothing"), "{why}");
-    assert!(
-        log.iter()
-            .any(|t| t.contains("asking the page for a fresh address")),
-        "{log:?}"
-    );
-    assert!(
-        asked.elapsed() < Duration::from_secs(30),
-        "{:?}",
-        asked.elapsed()
-    );
-    // The site asked twice in all (its look-up, one fresh address), not once per retry: a burst
-    // of look-ups gets a home's address a bot check.
-    let ran = runs(tools.path());
-    assert_eq!(ran.len(), 2, "{ran:?}");
+    if other_loopback {
+        // Every server hangs, the page's fresh address too: the download fails with the reason,
+        // in seconds, not minutes of "Connecting...".
+        let alone = format!("http://rr1---sn-hang.googlevideo.com:{port}/videoplayback?itag=18");
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(tools.path().join("page.json"), one_file(&alone, SIZE)).unwrap();
+        let asked = Instant::now();
+        let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
+        let (p, _, _) = wait(&job, asked);
+        let log = log_of(&p);
+        let State::Failed(why) = &p.state else {
+            panic!("{:?}: {log:?}", p.state);
+        };
+        assert!(why.contains("sent nothing"), "{why}");
+        assert!(
+            log.iter()
+                .any(|t| t.contains("asking the page for a fresh address")),
+            "{log:?}"
+        );
+        assert!(
+            asked.elapsed() < Duration::from_secs(30),
+            "{:?}",
+            asked.elapsed()
+        );
+        // The site asked twice in all (its look-up, one fresh address), not once per retry: a burst
+        // of look-ups gets a home's address a bot check.
+        let ran = runs(tools.path());
+        assert_eq!(ran.len(), 2, "{ran:?}");
+    }
     mdm_tools::streams::stall_after(Duration::from_secs(8));
     drop(held);
 

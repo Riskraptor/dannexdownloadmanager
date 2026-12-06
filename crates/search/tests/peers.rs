@@ -55,6 +55,9 @@ async fn peer(lie: Lie, info: Vec<u8>, hash: Id) -> SocketAddr {
             return;
         }
         if lie == Lie::Silent {
+            // The clock stops only now, the connection made: stopped from the start, it ran past
+            // the connect's time limit while macOS was still making it (Err(Connect)).
+            tokio::time::pause();
             tokio::time::sleep(std::time::Duration::from_secs(60)).await;
             return;
         }
@@ -223,7 +226,8 @@ async fn peers_asked_together_send_the_metadata_once() {
     assert_eq!(got.torrent.name, "Elephants Dream (test copy).ogv");
 }
 
-#[tokio::test(start_paused = true)]
+// One thread: the peer stops the clock for the whole test once the connection is made.
+#[tokio::test(flavor = "current_thread")]
 async fn a_silent_peer_runs_out_of_time() {
     let r = ask(Lie::Silent, Want::Whole).await;
     assert!(matches!(r, Err(WireError::Timeout)), "{r:?}");

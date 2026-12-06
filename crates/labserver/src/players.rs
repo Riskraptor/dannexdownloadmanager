@@ -195,10 +195,8 @@ pub(crate) fn from_page(r: &Rules, headers: &HeaderMap, page_host: &str) -> bool
         None if r.origin => return false,
         _ => {}
     }
-    if r.ua && !get(header::USER_AGENT).is_some_and(|ua| ua.starts_with("Mozilla/5.0")) {
-        return false;
-    }
-    true
+    // `ua`: a browser's User-Agent only.
+    !r.ua || get(header::USER_AGENT).is_some_and(|ua| ua.starts_with("Mozilla/5.0"))
 }
 
 #[cfg(test)]

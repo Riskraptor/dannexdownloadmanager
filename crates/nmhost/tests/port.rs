@@ -396,13 +396,21 @@ fn nothing_comes_before_the_ports_first_answer() {
         until("the line opens", || app.has_line());
         host.send(json!({ "id": 2, "rules": true, "userAgent": UA }));
         let mut others = Vec::new();
-        assert_eq!(host.answer_to(2, &mut others)["types"], "ISO");
+        let second = host.answer_to(2, &mut others)["types"].clone();
         // The push and the second answer may cross.
         while let Ok(v) = host.out.recv_timeout(Duration::from_millis(300)) {
             others.push(v);
         }
         let told = usize::from(first["types"] == "ZIP");
         assert_eq!(others, vec![json!({ "push": "rules" }); told], "{first}");
+        // The second question may also come before the app's push is read (a slow machine):
+        // answered from the list file then, the browser is told of the push after it, and its
+        // next question gets the app's rules.
+        if second != "ISO" {
+            assert_eq!((&second, told), (&json!("ZIP"), 1), "{first}");
+            host.send(json!({ "id": 3, "rules": true, "userAgent": UA }));
+            assert_eq!(host.answer_to(3, &mut Vec::new())["types"], "ISO");
+        }
     }
 }
 
