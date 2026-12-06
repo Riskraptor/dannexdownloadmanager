@@ -69,6 +69,10 @@ async fn list_pieces(
             headers.insert(n, v);
         }
     }
+    // The person's own cookies for it (Options → Sites Logins), after the browser's.
+    if let Some(jar) = &opts.cookies {
+        jar.attach(&mut headers, &s.url);
+    }
     let resp = client
         .get(s.url.clone())
         .headers(headers)

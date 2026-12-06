@@ -63,6 +63,10 @@ fn answers(engine: &Engine, url: &Url, headers: &[(String, String)]) -> bool {
         reqwest::header::RANGE,
         HeaderValue::from_static("bytes=0-0"),
     );
+    // The person's own cookies for it (Options → Sites Logins), as the download would send.
+    if let Some(jar) = &engine.opts.cookies {
+        jar.attach(&mut asked, url);
+    }
     // The client is made inside the engine's runtime, as its connections need.
     engine.handle.block_on(async {
         let Ok(client) = mdm_engine::http_client(&engine.opts, url) else {

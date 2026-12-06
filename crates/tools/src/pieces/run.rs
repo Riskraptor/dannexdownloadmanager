@@ -77,6 +77,9 @@ struct Run {
     cookie: Option<(String, HeaderValue)>,
     /// The browser's cookies, for each request's host.
     browser: Option<Browser>,
+    /// The person's own cookies (Options → Sites Logins), each request getting those of its
+    /// address after the browser's.
+    jar: Option<Arc<mdm_engine::cookies::Jar>>,
     pieces: Mutex<Vec<Piece>>,
     source: Mutex<Option<Url>>,
     /// Bumped when the list is asked again: a piece of an older list asks again with the new.
@@ -106,8 +109,9 @@ struct Run {
 
 impl Run {
     /// The headers for a request to `url`: the cookies the browser keeps for its host (from its
-    /// jar), else the stream's cookie, only to its own host; and to the origin the player's
-    /// request for the stream went to, what that carried besides (a site's token header).
+    /// jar), else the stream's cookie, only to its own host, then the person's own that apply to
+    /// it; and to the origin the player's request for the stream went to, what that carried
+    /// besides (a site's token header).
     fn headers_for(&self, url: &Url) -> HeaderMap {
         let mut h = self.headers.clone();
         for s in self.browser.as_ref().map_or(&[][..], |b| b.sent_for(url)) {
@@ -130,6 +134,9 @@ impl Run {
             && url.host_str().is_some_and(|u| u.eq_ignore_ascii_case(host))
         {
             h.insert(reqwest::header::COOKIE, c.clone());
+        }
+        if let Some(jar) = &self.jar {
+            jar.attach(&mut h, url);
         }
         h
     }
@@ -301,6 +308,7 @@ pub async fn download(job: Job) -> Ended {
         headers,
         cookie,
         browser,
+        jar: opts.cookies.clone(),
         pieces: Mutex::new(pieces),
         source: Mutex::new(source),
         generation: AtomicU64::new(0),
