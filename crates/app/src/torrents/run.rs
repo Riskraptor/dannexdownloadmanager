@@ -402,6 +402,16 @@ impl Run {
         t.seen(&self.hash).map(|s| s.fetched)
     }
 
+    /// Bytes/s arriving from its peers (and web seeds) while it downloads, as the session last
+    /// read them; None while it starts, checks, is busy with an action or is stopped.
+    pub fn receiving(&self) -> Option<f64> {
+        if *self.stopped.lock().unwrap() || self.busy.lock().unwrap().contains(&self.hash) {
+            return None;
+        }
+        let st = self.session()?.seen(&self.hash)?;
+        (st.phase == Phase::Downloading).then_some(st.down_speed)
+    }
+
     pub fn details(&self) -> Details {
         self.session()
             .and_then(|t| details_of(&t, &self.hash))

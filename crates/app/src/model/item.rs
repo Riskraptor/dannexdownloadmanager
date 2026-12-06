@@ -473,7 +473,19 @@ impl Item {
         if self.finishing() {
             return 0.0;
         }
-        self.live.as_ref().map_or(0.0, |l| l.rate)
+        match &self.live {
+            // A torrent downloading: the bytes arriving from its peers and web seeds. Its
+            // Downloaded figure counts checked pieces only, which come whole (a few MB each
+            // in a big torrent): measured from it, the speed was 0 while the first piece came
+            // and jumped as each one was checked.
+            Some(Live {
+                dl: Job::Torrent(run),
+                rate,
+                ..
+            }) => run.receiving().unwrap_or(*rate),
+            Some(l) => l.rate,
+            None => 0.0,
+        }
     }
 
     /// How much has come, 0 to 1, or None without a size to take a share of (a live stream,
