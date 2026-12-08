@@ -2095,6 +2095,10 @@
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	Бейне сайттарға арналған cookie файлдары
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the buttons that import a cookies.txt file (a file name: not translated) and remove its cookies
+#, machine
+	cookies.txt:	cookies.txt файлы:
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
 #, machine
@@ -2902,6 +2906,10 @@
 #. text in the Add torrent window
 #, machine
 	Dutch	Нидерланд
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+#, machine
+	DVD	ДВД
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 #, machine

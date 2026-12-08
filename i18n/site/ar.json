@@ -842,6 +842,10 @@
    "source": "<g1>Help</g1>: the status page: <g2>Dannex Download Manager is installed</g2> with its on/off switch (the same as the click), or what is wrong; and what else is worth knowing (the browser limiting the extension's site access, private windows, an update, the last download the browser kept and why). Its version is small at the bottom, beside <g3>Help</g3> and <g4>Support DDM</g4> (the maintainer's GitHub Sponsors page).",
    "text": "<g1>تعليمات</g1>: صفحة الحالة: <g2>Dannex Download Manager مثبت</g2> مع مفتاح التشغيل والإيقاف (مثل النقرة)، أو ما الخطأ؛ وما يستحق المعرفة أيضا (تقييد المستعرض وصول الملحق إلى المواقع، والنوافذ الخاصة، وتحديث، وآخر تنزيل احتفظ به المستعرض وسبب ذلك). وإصداره بخط صغير في الأسفل، بجوار <g3>تعليمات</g3> و<g4>دعم DDM</g4> (صفحة GitHub Sponsors الخاصة بالمشرف)."
   },
+  "0a4f8549977c82b1": {
+   "source": "The download list, settings, the helpers DDM downloads for video and galleries (the ones it comes with are in <x1/> beside the program), torrent data, your <g2>theme files</g2> (<x3/>) and the logs are kept in <x4/>, not in your Windows profile.",
+   "text": "تحفظ قائمة التنزيلات والإعدادات والبرامج المساعدة التي تنزلها DDM للفيديو والمعارض (المرفقة مع البرنامج موجودة في <x1/> بجوار البرنامج)، وبيانات التورنت، و<g2>ملفات السمات</g2> (<x3/>)، والسجلات في <x4/>، وليس في ملف تعريف Windows الخاص بك."
+  },
   "0a63c8dc77f92d6e": {
    "source": "Download a link the browser would open",
    "text": "تنزيل رابط يفتحه المتصفح"
@@ -861,6 +865,10 @@
   "0aa5af3e0b4d7cf2": {
    "source": "Every request and answer is described field by field in a <g1>JSON Schema</g1>, made from the code the app answers with, so programs can check what they send or generate their types from it. AI assistants use the same API through DDM's <g2>MCP server</g2>.",
    "text": "يوصف كل طلب وإجابة حقلا بحقل في <g1>مخطط JSON</g1>، مصنوع من الكود الذي يجيب به التطبيق، بحيث يمكن للبرامج التحقق مما ترسله أو إنشاء أنواعها منه. تستخدم مساعدات الذكاء الاصطناعي نفس واجهة برمجة التطبيقات عبر <g2>خادم MCP</g2> الخاص بـ DDM."
+  },
+  "0ab3feba59e198e7": {
+   "source": "<g1>The quality menu is instant:</g1> the qualities the page's own player knows show the moment the menu opens, without waiting for DDM's look-up; DDM's own list takes their place when it comes. One bad or protected format no longer hides the rest, and a live stream shows its qualities (without sizes).",
+   "text": "<g1>قائمة الجودة فورية:</g1> تظهر الجودات التي يعرفها مشغل الصفحة نفسه لحظة فتح القائمة، دون انتظار بحث DDM؛ وتحل قائمة DDM الخاصة محلها عند وصولها. لم تعد صيغة واحدة معطلة أو محمية تخفي البقية، ويعرض البث المباشر جودات (بلا أحجام)."
   },
   "0ac650f0cae0195d": {
    "source": "Every file in its folder, without asking.",
@@ -1286,6 +1294,10 @@
    "source": "<g1>OpenSubtitles</g1> (films and series, and the fingerprint match), with your own free API key: click <g2>Add OpenSubtitles...</g2> in the window, then <g3>Get a key</g3> (your account's <g4>API consumers</g4> page), and paste it. Your username and password are optional: OpenSubtitles allows a few downloads a day without them, and more with your free account. DDM keeps the key and password in the system's keychain (Credential Manager on Windows), as it keeps its other sign-ins.",
    "text": "<g1>OpenSubtitles</g1> (الأفلام والمسلسلات، ومطابقة البصمة)، بمفتاح API المجاني الخاص بك: انقر <g2>إضافة OpenSubtitles...</g2> في النافذة، ثم <g3>الحصول على مفتاح</g3> (صفحة <g4>API consumers</g4> في حسابك)، والصق المفتاح. اسم المستخدم وكلمة المرور اختياريان: يسمح OpenSubtitles بعدة تنزيلات يوميا بدونهما، وبأكثر مع حسابك المجاني. يحفظ DDM المفتاح وكلمة المرور في سلسلة مفاتيح النظام (Credential Manager في Windows)، كما يحفظ بقية عمليات تسجيل الدخول لديه."
   },
+  "0feb2ae0b658b85d": {
+   "source": "<g1>Transfer rate shows the bytes arriving:</g1> a torrent's speed is what comes from its peers and web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.",
+   "text": "<g1>معدل النقل يعرض البايتات الواصلة:</g1> سرعة التورنت هي ما يأتي من قرنائه ومصادر الويب، لا مجموع القطع المفحوصة، فلم تعد تقرأ 0 أثناء وصول القطع الأولى لتورنت كبير، ولا تقفز مع فحص كل قطعة. ويظل «تم التنزيل» يحسب القطع المفحوصة."
+  },
   "100af95c5aa3f1c7": {
    "source": "<g1>The gallery helper of your Linux distribution:</g1> the one your distribution ships works too, from 1.20 (Ubuntu 22.04) on. Found on its own, it gets only the options every one of those versions knows; chosen in <g2>Helpers...</g2>, the ones its version knows. From {v1} on, it lists the files for DDM's downloader; an older one downloads them all itself, as before, and the progress window says so. One found on its own is asked to list them all the same, and downloads them itself if it can't. One older than 1.20 (Debian 11's 1.17) is refused when you choose it, saying which version DDM needs; found on its own, its galleries fail, and <g3>Use DDM's own copy</g3> is the way out.",
    "text": "<g1>برنامج المعارض المساعد في توزيعة Linux لديك:</g1> يعمل البرنامج الذي توفره توزيعتك أيضا، ابتداء من الإصدار 1.20 (Ubuntu 22.04). وإذا وجده DDM بنفسه، فلا يستخدم إلا الخيارات التي تعرفها كل تلك الإصدارات. وإذا اخترته في <g2>البرامج المساعدة...</g2>، استخدم الخيارات التي يعرفها إصداره. ابتداء من الإصدار {v1}، يعرض البرنامج قائمة الملفات لأداة التنزيل في DDM؛ أما الإصدار الأقدم فينزل الملفات كلها بنفسه كما كان من قبل، وتذكر نافذة التقدم ذلك. ويطلب من البرنامج الذي يجده DDM بنفسه أن يعرض القائمة كلها، فإن لم يستطع، نزل الملفات بنفسه. أما الإصدار الأقدم من 1.20 (مثل 1.17 في Debian 11) فيرفض عند اختياره، مع ذكر الإصدار الذي يحتاجه DDM؛ وإذا وجده DDM بنفسه، تفشل معارضه، والحل هو <g3>استخدام نسخة DDM الخاصة</g3>."
@@ -1354,6 +1366,10 @@
    "source": "Yes. DDM accepts IDM's familiar command-line switches, comes with <x1/> for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See <g2>Command line and automation</g2>.",
    "text": "نعم. يقبل DDM مفاتيح سطر الأوامر المألوفة لبرنامج IDM، ويأتي مع <x1/> لتنزيل الملفات من الطرفية، ولديه واجهة برمجة تطبيقات (API) محلية مؤمنة برمز مميز للتحكم الآلي، يمكنها عرض التنزيلات وإيقافها مؤقتا وبدئها وإزالتها. تكون واجهة برمجة التطبيقات هذه غير نشطة حتى تقوم بتشغيلها. انظر <g2>سطر الأوامر والأتمتة</g2>."
   },
+  "10b5b848271cd844": {
+   "source": "<g1>Checked on our own test players:</g1> every kind of web player (a file, HLS, HLS live, locked with a key, fMP4, DASH, players in frames and in hidden parts of a page, a service worker, addresses with no extension), each page's video on another site, in Chrome, Brave and Firefox. See <g2>Players checked</g2>.",
+   "text": "<g1>مختبر على مشغلاتنا التجريبية:</g1> كل نوع من مشغلات الويب (ملف، HLS، HLS مباشر، مقفل بمفتاح، fMP4، DASH، مشغلات داخل الإطارات وفي أجزاء مخفية من الصفحة، عامل خدمة، عناوين بلا امتداد)، وفيديو كل صفحة على موقع آخر، في Chrome وBrave وFirefox. انظر <g2>المشغلات المختبرة</g2>."
+  },
   "10cc758c6a4201c4": {
    "source": "In the app",
    "text": "في التطبيق"
@@ -1414,6 +1430,10 @@
    "source": "Space",
    "text": "تحديد الزر الافتراضي"
   },
+  "11def65065cdc4fa": {
+   "source": "Phone player",
+   "text": "مشغل الهاتف"
+  },
   "11df73ac7d77c781": {
    "source": "Nine other free download managers",
    "text": "تسعة مديري تنزيلات مجانيين آخرين"
@@ -1441,6 +1461,10 @@
   "1233d9020ea36578": {
    "source": "Save it under this name. With <g1>Download File Info</g1> showing, the window still looks the address up (its size, whether it resumes) and keeps your name.",
    "text": "احفظه بهذا الاسم. عندما تظهر «<g1>معلومات ملف التنزيل</g1>»، تواصل النافذة البحث عن العنوان (حجمه، وهل يدعم المتابعة)، ويبقى اسمك كما هو."
+  },
+  "123909d1f26a0034": {
+   "source": "setup.exe · 27.7 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 27.7 MB · Windows 10 و11، 64 بت"
   },
   "125109d0e15021d3": {
    "source": "Start DDM. The server can't start it for you.",
@@ -1486,6 +1510,10 @@
    "source": "Make it",
    "text": "أنشئها"
   },
+  "12c5620b64b8a55c": {
+   "source": "<g1>Videos start downloading at once:</g1> DDM now chooses the formats of the quality you picked itself, from the page it already read, instead of starting another program for it (6 to 8 s on a typical PC). With the quality menu's look-up at hand, the first bytes come within a few hundred milliseconds of the pick.",
+   "text": "<g1>تبدأ الفيديوهات التنزيل فورا:</g1> يختار DDM الآن صيغ الجودة التي حددتها بنفسه، من الصفحة التي قرأها بالفعل، بدلا من تشغيل برنامج آخر لذلك (من 6 إلى 8 ثوان على حاسوب عادي). ومع توفر البحث في قائمة الجودة، تصل أولى البايتات خلال بضع مئات من الميلي ثانية من الاختيار."
+  },
   "12c6f8509a2be257": {
    "source": "While it works, the window shows how many pages it has explored, how many are waiting, how many files it has found, and the address it is reading. <g1>Stop</g1> ends it at once; what it found so far is kept.",
    "text": "أثناء عمله، تبين النافذة عدد الصفحات التي استكشفها، وعدد الصفحات المنتظرة، وعدد الملفات التي وجدها، والعنوان الذي يقرؤه. يوقفه <g1>إيقاف</g1> فورا؛ ويبقى ما وجده حتى الآن."
@@ -1493,10 +1521,6 @@
   "12cafae89ebbc597": {
    "source": "Carry DDM on a USB stick",
    "text": "حمل DDM على ذاكرة USB"
-  },
-  "12e1f7c61a69891a": {
-   "source": "<g1>Installed with the setup:</g1> the setup got them while it installed.",
-   "text": "<g1>مثبتتان مع المثبت:</g1> جلبهما المثبت أثناء التثبيت."
   },
   "13007df4e0e82c03": {
    "source": "After an update, the new version shows <g1>What's new</g1> once, at its first start: the notes of every version since the one you had (versions you skipped included), read from the program itself (no connection needed). A first installation doesn't show it, and neither does going back to an older version.",
@@ -1622,6 +1646,10 @@
    "source": "When DDM isn't running",
    "text": "عندما لا يكون DDM قيد التشغيل"
   },
+  "146ca33f02c02532": {
+   "source": "<g1>Player:</g1> the speed a video starts at, how far a skip goes, the subtitles' size and colour on a box or outlined, and the sound and subtitle languages chosen first.",
+   "text": "<g1>المشغل:</g1> السرعة التي يبدأ بها الفيديو، والمسافة التي يتخطاها الانتقال، وحجم الترجمات ولونها مع خلفية مربعة أو بإطار، واللغات المفضلة للصوت والترجمات."
+  },
   "1473eba267aff3a6": {
    "source": "Speed Limiter settings",
    "text": "إعدادات محدد السرعة"
@@ -1685,6 +1713,14 @@
   "153d1c1deb1bd005": {
    "source": "Some servers drop the connection when the speed is very low. Avoid a tight limit for a server that can't resume: the progress window shows <g1>Can resume: No</g1> for those.",
    "text": "تقطع بعض الخوادم الاتصال عندما تكون السرعة منخفضة جدا. تجنب الحد الضيق لخادم لا يدعم المتابعة: تعرض نافذة التقدم <g1>إمكانية المتابعة: لا</g1> لمثل هذه الخوادم."
+  },
+  "1546f9a979b563d8": {
+   "source": "Torrent search on the phone",
+   "text": "البحث عن التورنت على الهاتف"
+  },
+  "154cb34fc5823535": {
+   "source": "DDM downloads videos with two free helper programs: one finds the video on a page, the other joins its picture and sound. They come with DDM, and there is nothing to click:",
+   "text": "ينزل DDM الفيديوهات باستخدام برنامجين مساعدين مجانيين: يعثر أحدهما على الفيديو في الصفحة، ويدمج الآخر صورته مع صوته. يأتيان مع DDM، ولا تحتاج إلى النقر على شيء:"
   },
   "1556b44c4789c7e5": {
    "source": "Organising",
@@ -2138,6 +2174,10 @@
    "source": "Jump to the item that starts with it, in a list or a drop-down",
    "text": "الانتقال إلى العنصر الذي يبدأ به، في قائمة أو قائمة منسدلة"
   },
+  "1b3fd39eb19cd83c": {
+   "source": "<g1>The first letters typed answer at once.</g1> With a million torrents, one or two letters took 220 to 290 ms (\"r\", \"ra\", \"raka v\"), as every word starting so was read; now about 9 ms, as a whole word does. They're matched against the other words' results, or, typed alone, against the most seen names.",
+   "text": "<g1>تجاب الحروف الأولى المكتوبة فورا.</g1> مع مليون تورنت، كان كتابة حرف أو حرفين تستغرق من 220 إلى 290 ملي ثانية (\"r\" و\"ra\" و\"raka v\")، لأن كل كلمة تبدأ بها كانت تقرأ. أصبح الآن نحو 9 ملي ثانية، كما هو الحال مع الكلمة الكاملة. تطابق هذه الحروف مع نتائج الكلمات الأخرى، أو عند كتابتها وحدها، مع الأسماء الأكثر ظهورا."
+  },
   "1b4405137e0575c7": {
    "source": "(headers), <x1/> (mirror networks' lists, hash files), <x2/> (this DDM's other downloads), <x3/> (redirects walked again, small texts), <x4/>, <x5/>, <x6/>, <x7/> (one download's search, and the candidates named later), <x8/> (for the progress window); <x9/> (a running download's file as another DDM reads it), <x10/> (work inside what a server holds, and around it)",
    "text": "(الترويسات)، <x1/> (قوائم شبكات المرايا، وملفات التجزئة)، <x2/> (تنزيلات DDM هذا الأخرى)، <x3/> (تحويلات تتتبع مرة أخرى، ونصوص صغيرة)، <x4/>، <x5/>، <x6/>، <x7/> (بحث تنزيل واحد، والمرشحون الذين يسمون لاحقا)، <x8/> (لنافذة التقدم)؛ <x9/> (ملف تنزيل قيد التشغيل كما يقرؤه DDM آخر)، <x10/> (عمل داخل ما يحتفظ به الخادم وحوله)"
@@ -2354,6 +2394,10 @@
    "source": "A torrent: what it sends to peers, while it runs.",
    "text": "التورنت: ما يرسله إلى القرناء أثناء تشغيله."
   },
+  "1d554a06d66a640d": {
+   "source": "<g1>A full phone says so.</g1> The download waits until there is room again, keeping what it has; how much space to keep free is a setting.",
+   "text": "<g1>امتلاء الهاتف يتسبب في ذلك.</g1> ينتظر التنزيل حتى تتوفر مساحة مرة أخرى، مع الاحتفاظ بما تم تنزيله؛ وحجم المساحة الحرة التي تترك إعداد يمكن تغييره."
+  },
   "1d5e45062552eefd": {
    "source": "Every single run",
    "text": "كل جولة على حدة"
@@ -2497,6 +2541,10 @@
   "1f0d3f8e03c810ea": {
    "source": "<g1><g2>Sites checked</g2></g1> — the public music and video sites DDM is tested on, what each one serves, and what DDM catches there.",
    "text": "<g1><g2>المواقع المختبرة</g2></g1> — مواقع الموسيقى والفيديو العامة التي يختبر عليها DDM، وما تقدمه كل منها، وما يلتقطه DDM فيها."
+  },
+  "1f11a2e3d96636d7": {
+   "source": "<g1>DDM eases off when memory is very low:</g1> where a task couldn't get a thread of its own, DDM now carries on without it, trying again later, instead of closing. Work done beside the window (reading and removing files, searches, the player's files, the system's settings) runs on a thread DDM keeps for this when no new one can be had, instead of DDM closing.",
+   "text": "<g1>يخفف DDM من حدته عندما تنفد الذاكرة:</g1> إذا تعذر على مهمة الحصول على خيط خاص بها، يواصل DDM العمل دونه ويحاول لاحقا، بدلا من الإغلاق. وتعمل المهام الجانبية للنافذة (قراءة الملفات وحذفها، والبحث، وملفات المشغل، وإعدادات النظام) على خيط يحتفظ به DDM لهذا الغرض عندما يتعذر إنشاء خيط جديد، فلا يغلق DDM."
   },
   "1f696e508865eda4": {
    "source": "<g1>Episodes</g1> reads <x2/> or <x3/> in a title. <x4/> is season 1, episode 2; <x5/> is episodes 5 to 8; <x6/> is everything from season 2 on. A rule takes each episode once: when a second release of an episode it already added turns up, it is skipped.",
@@ -2733,6 +2781,10 @@
   "2249427548c61d75": {
    "source": "Helpers, checked before use",
    "text": "البرامج المساعدة، يتم التحقق منها قبل الاستخدام"
+  },
+  "2255f3d8dbb4863e": {
+   "source": "<g1>A quarter of the bytes:</g1> a page of results reaches the phone compressed, about 3 KB instead of 14, quicker through a slow network or from anywhere.",
+   "text": "<g1>ربع البايتات:</g1> تصل صفحة النتائج إلى الهاتف مضغوطة، بنحو 3 KB بدلا من 14، فتصل أسرع عبر شبكة بطيئة أو من أي مكان."
   },
   "225937cd2337f950": {
    "source": "<g1><g2>Debrid service accounts</g2></g1> — Real-Debrid, AllDebrid, Premiumize and TorBox: file-host links through your own account.",
@@ -4014,6 +4066,10 @@
    "source": "Minimize sends windows to the tray as well",
    "text": "التصغير يرسل النوافذ إلى علبة النظام أيضا"
   },
+  "3296a3334adff81f": {
+   "source": "<g1>Wide videos open in landscape</g1> (Settings → Player, off): turns the player sideways once when a wide video starts, as before, for those who like it.",
+   "text": "<g1>الفيديوهات العريضة تفتح أفقيا</g1> (الإعدادات ← المشغل، إيقاف): يدير المشغل جانبيا مرة واحدة عند بدء فيديو عريض، كما في السابق، لمن يفضل ذلك."
+  },
   "329bb44440bf5ec4": {
    "source": "A stream of one MPEG-TS video with no qualities to choose from is listed twice: as the <g1>TS</g1> it is and as an <g2>MP4</g2> (the same pieces put in an MP4 once downloaded, nothing encoded again). Both rows are downloaded and probed. On a page that loaded two streams (two players, or one player that swapped its stream), the menu also offers <g3>Download all 2 videos</g3>: it is clicked, and both downloads must complete with no window opening, named after the page's title (numbered as DDM numbers a name already taken, \"(1)\"), each as long as its video.",
    "text": "يدرج بث واحد من فيديو MPEG-TS بلا جودات للاختيار منها مرتين: مرة بصيغة <g1>TS</g1> كما هو، ومرة بصيغة <g2>MP4</g2> (القطع نفسها توضع في ملف MP4 بعد التنزيل، دون إعادة ترميز). ينزل كلا الصفين ويفحصان. وفي الصفحة التي حملت بثين (لاعبان، أو لاعب واحد بدل بثه)، تعرض القائمة أيضا خيار <g3>تنزيل الفيديوين الاثنين</g3>: ينقر، ويجب أن يكتمل التنزيلان دون أن تفتح أي نافذة، ويسميان باسم عنوان الصفحة (مع ترقيم كما يرقم DDM الاسم المستخدم، «(1)»)، ويكون طول كل منهما مساويا لطول فيديوه."
@@ -4902,6 +4958,10 @@
    "source": "The download list — Dannex Download Manager help",
    "text": "قائمة التنزيلات — مساعدة Dannex Download Manager"
   },
+  "3e750f234d9dd3cd": {
+   "source": "<g1>Every rule is yours, and the list says which one holds a download:</g1> Wi-Fi only, while roaming, big files wait for the charger, the schedule's days, a lower speed limit in set hours, how many times a failed download is tried again and how long between tries.",
+   "text": "<g1>كل قاعدة تحددها أنت، وتوضح القائمة أي قاعدة تنطبق على كل تنزيل:</g1> الشبكة اللاسلكية فقط، أثناء التجوال، والملفات الكبيرة تنتظر الشاحن، وأيام الجدولة، وحد أقل للسرعة في ساعات محددة، وعدد مرات إعادة محاولة التنزيل الفاشل، والفترة الفاصلة بين المحاولات."
+  },
   "3e92dca9c6bbfdda": {
    "source": "You can also drop magnet links, <x1/> files and Metalink files (<x2/>, <x3/>) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for <g4>Show DDM</g4>, <g5>Add new download</g5>, <g6>Stop All</g6>, the <g7>Speed Limiter</g7> (on, off, its settings), its <g8>Size</g8> (small, medium or large), <g9>Hide drop target</g9> and <g10>Exit</g10>.",
    "text": "يمكنك أيضا إفلات روابط مغناطيسية وملفات <x1/> وملفات Metalink (<x2/>، <x3/>) عليه. اسحب المربع لتحريكه، وانقر نقرا مزدوجا عليه لإظهار النافذة الرئيسية مرة أخرى. انقر بزر الفأرة الأيمن عليه لتجد <g4>إظهار DDM</g4>، و<g5>إضافة تنزيل جديد</g5>، و<g6>إيقاف الكل</g6>، و<g7>محدد السرعة</g7> (تشغيل، أو إيقاف، أو إعداداته)، و<g8>الحجم</g8> (صغير أو متوسط أو كبير)، و<g9>إخفاء هدف الإفلات</g9>، و<g10>إنهاء</g10>."
@@ -5013,6 +5073,10 @@
   "3fd2d9b9a2e2d4f7": {
    "source": "Queue big files during the day and let DDM download them at night, when nobody needs the connection. It can turn the computer off when it is done.",
    "text": "أضف الملفات الكبيرة إلى قائمة الانتظار خلال النهار، ودع DDM ينزلها ليلا، عندما لا يحتاج أحد إلى الاتصال. ويمكنه إيقاف تشغيل الكمبيوتر عند الانتهاء."
+  },
+  "3ffeaccc51446a44": {
+   "source": "Click <g1>Install</g1>. DDM's video tools and, when ticked, Dannex Player come inside the setup: see <g2>The video tools</g2>.",
+   "text": "انقر على <g1>تثبيت</g1>. تأتي أدوات الفيديو الخاصة بـ DDM، و«مشغل Dannex Player» عند تحديده، ضمن الإعداد: راجع <g2>أدوات الفيديو</g2>."
   },
   "3fffdf3df5ac8800": {
    "source": "To stop in the morning whatever is left, tick <g1>Stop at</g1> and set a time, for example 7:00:00 AM.",
@@ -5458,10 +5522,6 @@
    "source": "<g1>Go on while downloads run</g1>: off at first, so the search waits while any download runs and your downloads keep the whole connection.",
    "text": "<g1>متابعة البحث أثناء تشغيل التنزيلات</g1>: معطل في البداية، فينتظر البحث أثناء تشغيل أي تنزيل، وتبقى التنزيلات تستخدم الاتصال كاملا."
   },
-  "452ea40fc227d86f": {
-   "source": "The download list, settings, helpers for video and galleries, torrent data, your <g1>theme files</g1> (<x2/>) and the logs are kept in <x3/>, not in your Windows profile.",
-   "text": "تحفظ قائمة التنزيلات والإعدادات والبرامج المساعدة للفيديو والمعارض وبيانات التورنت و<g1>ملفات السمات</g1> (<x2/>) وسجلات الأحداث داخل <x3/>، وليس في ملف تعريف Windows الخاص بك."
-  },
   "45352ec245b69f86": {
    "source": "It names the file, its size and its eD2k hash. The hash says exactly which file it is: DDM checks every part as it arrives and the whole file at the end.",
    "text": "يذكر الرابط اسم الملف وحجمه وقيمة التجزئة الخاصة به في eD2k. تحدد قيمة التجزئة الملف بدقة: يتحقق DDM من كل جزء عند وصوله، ومن الملف كاملا في النهاية."
@@ -5586,6 +5646,10 @@
    "source": "When something breaks, you see why.",
    "text": "عندما يحدث خطأ، ترى السبب."
   },
+  "46dd7ec4c89d936e": {
+   "source": "<g1>The right video of a page with several players:</g1> the button over a player that plays from the page's script is matched to its stream by the video's length; a stream's master playlist and its quality's playlist are as long, so the page's first stream was taken instead. A player that hasn't said its length yet shows the playlist's, and nothing is guessed ahead for it.",
+   "text": "<g1>الفيديو الصحيح في صفحة فيها عدة مشغلات:</g1> يطابق الزر المشغل الذي يعمل من سكربت الصفحة مع البث الخاص به بمدة الفيديو؛ وقائمة البث الرئيسية وقائمة جودتها لهما المدة نفسها، فكان يؤخذ أول بث في الصفحة. المشغل الذي لم يعلن مدته بعد يعرض مدة القائمة، ولا يخمن شيء مسبقا له."
+  },
   "46e38301466c0baa": {
    "source": "Going the other way is just as easy: <g1>Tasks → Export → As a text file</g1> saves one address per line, and <g2>As an IDM list (.ef2)</g2> writes an <x3/> file.",
    "text": "والعكس بالسهولة نفسها: يحفظ <g1>المهام → تصدير → كملف نصي</g1> عنوانا واحدا في كل سطر، ويكتب <g2>كقائمة IDM (.ef2)</g2> ملف <x3/>."
@@ -5673,6 +5737,10 @@
   "482769da66eee735": {
    "source": "Image galleries →",
    "text": "معارض الصور ←"
+  },
+  "48337b2af87a32b8": {
+   "source": "<g1>Linux and macOS, or a tool that went missing:</g1> DDM gets it by itself, in the background, as soon as it is online. The status strip under the list says <g2>Getting ready...</g2> while it comes. A video you ask for meanwhile waits and starts by itself once it is there.",
+   "text": "<g1>Linux وmacOS، أو أداة مفقودة:</g1> يجلب DDM الأداة تلقائيا في الخلفية بمجرد اتصالك بالإنترنت. يعرض شريط الحالة أسفل القائمة الرسالة <g2>قيد التحضير...</g2> أثناء التحضير. ينتظر الفيديو الذي تطلبه في هذه الأثناء، ويبدأ تلقائيا بعد توفره."
   },
   "48350826507b9824": {
    "source": "<g1>From the start</g1> records the broadcast from its beginning, as far back as the site keeps it (YouTube keeps a live broadcast from its start for a while; on a site that doesn't, it records from now).",
@@ -5765,6 +5833,10 @@
   "49affaa512196498": {
    "source": "Queues and the Scheduler",
    "text": "قوائم الانتظار والجدولة"
+  },
+  "49c4abe567ec3cf4": {
+   "source": "<g1>Notifications</g1> chosen kind by kind (progress, done, received, failed), sound and vibration on their own; <g2>Appearance:</g2> five accents, compact rows, motion as the phone says or always reduced, and the app's own language.",
+   "text": "<g1>الإشعارات</g1> تختار كل نوع على حدة (التقدم، والاكتمال، والاستلام، والفشل)، والصوت والاهتزاز منفصلان؛ <g2>المظهر:</g2> خمسة ألوان تمييز، وصفوف مضغوطة، والحركة كما يحددها الهاتف أو مخفضة دائما، ولغة التطبيق نفسه."
   },
   "49dba457f56fe747": {
    "source": "Each download keeps its link text as its <g1>Description</g1>. The links come as one batch: no Download complete window opens as each of them finishes (with <g2>Notify when downloads complete</g2> on, one small notification says they are done; see <g3>The tray icon</g3>).",
@@ -6094,10 +6166,6 @@
    "source": "about 10 MB",
    "text": "نحو 10 ميغابايت"
   },
-  "4db1fdb88a73336a": {
-   "source": "The video tools (the video helper, and on Windows the joining and converting helper) live in the data folder's <x1/> and are never asked for (<x2/>). The Windows setup runs the installed program with <x3/>, which gets what is missing with <x4/> and prints its progress line by line for the wizard's bar (<x5/> reads it, under Inno's own \"Finishing installation...\": the windows never name or explain the helpers, only Helpers... and the logs do). Whatever is still missing when the app runs (the setup was offline, a zip copy, Linux and macOS) a background task gets: at once while the network is up (the adapter watch's route), again after a failure with a doubling wait up to 10 minutes, and at once when the route changes. A video started meanwhile waits in the list (\"Waiting\") and starts once the video helper is there; the browser's quality menu sends the click to the Download video window, which says \"Getting ready...\" and looks the page up once it can.",
-   "text": "توجد أدوات الفيديو (البرنامج المساعد للفيديو، وعلى Windows برنامج الدمج والتحويل المساعد) في مجلد البيانات <x1/> ولا يطلب تنزيلها أبدا (<x2/>). يشغل إعداد Windows البرنامج المثبت باستخدام <x3/>، فيجلب ما ينقص عبر <x4/>، ويطبع سطر تقدمه سطرا بسطر لشريط المعالج (<x5/> يقرؤه، تحت رسالة Inno «قيد إنهاء التثبيت...»). لا تذكر النوافذ البرامج المساعدة ولا تشرحها، بل تذكرها «البرامج المساعدة» والسجلات فقط. أي شيء ينقص عند تشغيل التطبيق (لأن الإعداد كان دون اتصال، أو لأن النسخة مضغوطة zip، أو على Linux وmacOS) تتولاه مهمة خلفية: فورا عند توفر الشبكة (مراقبة المحول)، ثم بعد كل فشل مع مضاعفة فترة الانتظار حتى 10 دقائق، وفورا عند تغير المسار. يبقى أي فيديو يبدأ في هذه الأثناء في القائمة بحالة «في الانتظار»، ويبدأ بعد توفر البرنامج المساعد للفيديو. ترسل قائمة الجودة في المستعرض النقرة إلى نافذة «تنزيل الفيديو»، التي تعرض «قيد التحضير...» وتبحث عن الصفحة بمجرد أن تتمكن من ذلك."
-  },
   "4dedf3432daa0a05": {
    "source": "<g1>DDM can open eD2k links</g1> clicked anywhere, when you ask (off by default), as it does magnet links. See <g2>eD2k links</g2>.",
    "text": "<g1>يستطيع DDM فتح روابط eD2k</g1> عند النقر عليها في أي مكان، عند طلبك لذلك (وهو معطل افتراضيا)، كما يفعل مع الروابط المغناطيسية. انظر <g2>روابط eD2k</g2>."
@@ -6282,6 +6350,10 @@
    "source": "The app, the extension and the website collect no personal data from anyone, children included.",
    "text": "لا يجمع التطبيق والإضافة والموقع بيانات شخصية من أي شخص، بمن فيهم الأطفال."
   },
+  "5067c3d118226aa3": {
+   "source": "<g1>Internet Archive torrents download from a plain magnet link:</g1> a magnet link with only a hash and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own web seed and trackers. Such a torrent sat at 0 bytes before. Torrents already in the list get them at DDM's next start.",
+   "text": "<g1>تنزل تورنتات Internet Archive من رابط مغناطيسي بسيط:</g1> رابط مغناطيسي يحمل التجزئة والاسم فقط (كما يعطيه البحث عن التورنت) إلى عنصر في Internet Archive يحصل الآن على مصدر الويب الخاص بالأرشيف ومتتبعاته. كان مثل هذا التورنت يبقى عند 0 بايت من قبل. والتورنتات الموجودة في القائمة تحصل عليها عند بدء DDM التالي."
+  },
   "5075dc77874fc9b5": {
    "source": "Improve this page",
    "text": "ساهم في تحسين هذه الصفحة"
@@ -6385,6 +6457,10 @@
   "51af5047b7733b8a": {
    "source": "(which way is tried first and why; the adapter), <x1/> (a start that never drew, remembered), <x2/> (the first frame's clock), <x3/> (eframe's wgpu for the system's API),",
    "text": "(أي طريقة تجرب أولا ولماذا؛ والمحول)، <x1/> (بدء لم يرسم شيئا قط، ويتذكر)، <x2/> (ساعة الإطار الأول)، <x3/> (wgpu في eframe لواجهة API الخاصة بالنظام)،"
+  },
+  "51b4b5d1a0ff77d5": {
+   "source": "<g1>A magnet link's lookup stops</g1> as soon as you type other words: its torrent no longer replaces the newer results, and the next page never loads over new words.",
+   "text": "<g1>يتوقف بحث الرابط المغناطيسي</g1> فور كتابة كلمات أخرى: لا يستبدل تورنته النتائج الأحدث، ولا تحمل الصفحة التالية مع كلمات جديدة."
   },
   "51be75ab69d3028b": {
    "source": "A scroll bar's thumb and arrows",
@@ -6738,6 +6814,10 @@
    "source": "Then DDM finishes the file: it joins the video and its sound into one MP4, saves or embeds the subtitles, and converts the sound for an MP3, Opus or FLAC choice.",
    "text": "ثم ينهي DDM الملف: يدمج الفيديو وصوته في ملف MP4 واحد، ويحفظ الترجمات أو يضمنها، ويحول الصوت إلى MP3 أو Opus أو FLAC إذا اخترت ذلك."
   },
+  "552d6551f9c3fee9": {
+   "source": "Reports",
+   "text": "التقارير"
+  },
   "55486df1f8a8e07c": {
    "source": "The focused row's dotted outline on a selected row",
    "text": "المخطط المنقط للصف المركز على صف محدد"
@@ -6753,6 +6833,10 @@
   "555b1c66a1da09a6": {
    "source": "5.4 s",
    "text": "5.4 ثانية"
+  },
+  "55631d0467b123c6": {
+   "source": "<g1>A phone's search no longer waits for DDM's hidden window</g1> to take it (up to 0.1 s on Linux and macOS).",
+   "text": "<g1>لم يعد بحث الهاتف ينتظر النافذة المخفية في DDM</g1> ليتولاه (حتى 0.1 ثانية على Linux وmacOS)."
   },
   "5574839067aa0a86": {
    "source": "<g1>Notify when downloads complete</g1> shows a small, quiet notification when a download is done whose <g2>Download complete</g2> window doesn't open (a queue's, Link grabber's, or with that window turned off). Downloads that end together make one notification. It has no sound, and waits while the system's focus assist or Do not disturb is on. On Windows it comes from the tray icon; on Linux and macOS from the desktop's notifications.",
@@ -6913,6 +6997,10 @@
   "5704e596cc4fb89f": {
    "source": "Docker and Unraid",
    "text": "Docker و Unraid"
+  },
+  "5715c1667d9aca5d": {
+   "source": "<g1>Straight to the computer, at home and away:</g1> the computer tells the phone where it is found (its relay and its direct addresses), and the phone dials that whole address: on the same network it goes straight there from the first packet instead of through a relay half a second away, and from anywhere it no longer needs the address lookup on the internet, which some networks can't reach for hours. At home, when the computer's address changed, the phone tries its new ones and looks for it on the network even while the relay still works, and moves back to it.",
+   "text": "<g1>مباشرة إلى الحاسوب، في المنزل وخارجه:</g1> يخبر الحاسوب الهاتف بمكان وجوده (وصلاته الوسيطة وعناوينه المباشرة)، ويتصل الهاتف بالعنوان كله: على الشبكة نفسها يذهب إليه مباشرة من أول حزمة، بدلا من المرور بوصلة وسيطة تبعد نصف ثانية، ومن أي مكان لم يعد يحتاج إلى البحث عن العنوان على الإنترنت، الذي لا تصل إليه بعض الشبكات لساعات. وفي المنزل، عندما يتغير عنوان الحاسوب، يجرب الهاتف عناوينه الجديدة ويبحث عنه على الشبكة حتى مع عمل الوصلة الوسيطة، ثم يعود إليه."
   },
   "571af9e8083fcf06": {
    "source": "Faster",
@@ -7161,10 +7249,6 @@
   "5a7146ca6411e2e2": {
    "source": "Right-click a category → Properties: its name, file types and folder.",
    "text": "انقر بزر الفأرة الأيمن على فئة → خصائص: اسمها، أنواع الملفات والمجلد."
-  },
-  "5a8367d8b5c06a5b": {
-   "source": "<g1>Offline when you install?</g1> The setup finishes anyway, saying <g2>Some parts will finish setting up the next time you're online</g2>. DDM then gets the tools itself once it is online: right away when the network comes back, and again a little later if a download fails, without asking. The status strip under the list says <g3>Getting ready...</g3> while they come. A video you ask for meanwhile waits (its status says <g4>Waiting</g4>) and starts by itself as soon as the video helper is there. <g5>Download video from a page</g5> says <g6>Getting ready...</g6> too, and looks the page up once it can; <g7>Try again</g7> beside <g8>Almost ready: this finishes by itself once you're online</g8> tries at once. <g9>Helpers...</g9> shows which copy of each tool DDM uses.",
-   "text": "<g1>غير متصل أثناء التثبيت؟</g1> ينتهي الإعداد على كل حال، ويظهر فيه <g2>ستنتهي بعض الأجزاء من الإعداد في المرة القادمة التي تكون فيها متصلا بالإنترنت</g2>. ثم يجلب DDM الأدوات بنفسه بمجرد اتصالك: فورا عند عودة الشبكة، ومرة أخرى بعد قليل إذا فشل تنزيل، دون أن يسألك. يعرض شريط الحالة أسفل القائمة <g3>قيد التحضير...</g3> أثناء جلبها. يبقى أي فيديو تطلبه في هذه الأثناء في الانتظار (وتكون حالته <g4>في الانتظار</g4>)، ويبدأ من تلقاء نفسه بمجرد توفر أداة الفيديو المساعدة. يعرض <g5>تنزيل الفيديو من صفحة</g5> هو الآخر <g6>قيد التحضير...</g6>، ويبحث في الصفحة حين يصبح ذلك ممكنا. أما <g7>حاول مرة أخرى</g7> بجوار <g8>تقريبا جاهز: ينتهي هذا تلقائيا بمجرد اتصالك بالإنترنت</g8> فيبدأ المحاولة فورا. يعرض <g9>البرامج المساعدة...</g9> النسخة التي يستخدمها DDM من كل أداة."
   },
   "5a841774ad941e32": {
    "source": "(the window itself: its viewport, title bar and frame, what its ×, Minimize and Escape do), <x1/> (under the title bar: the tab page, the bar, the buttons, the details), <x2/> (the tab strip, the tabs hidden and shown again), <x3/> (the bar's glide), <x4/>, <x5/> (the deferred rename's state), <x6/> (Speed Limiter, on completion), <x7/> (a torrent's tabs), <x8/> (their tables, rows made only when shown; the Torrent files window's too), <x9/>,",
@@ -7518,6 +7602,10 @@
    "source": "To bring the window back, choose it in <g1>Downloads in progress</g1>, or right-click the download in the list and choose <g2>Show progress</g2>. A queue's downloads start with their windows there.",
    "text": "لإعادة النافذة، اخترها في <g1>التنزيلات الجارية</g1>، أو انقر بزر الماوس الأيمن على التنزيل في القائمة واختر <g2>إظهار التقدم</g2>. تبدأ تنزيلات قائمة الانتظار بنوافذها هناك."
   },
+  "5e4d7541bfd51cb1": {
+   "source": "<g1>A picture and its sound are joined by DDM</g1> as soon as both are in, when nothing more is asked (no subtitles, no conversion): one step fewer before the file is ready. A video of one file is ready the moment its last byte arrives.",
+   "text": "<g1>يدمج DDM الصورة مع صوتها</g1> فور توفر الاثنين، عندما لا يطلب شيء آخر (لا ترجمات ولا تحويل)، فتختصر خطوة قبل أن يصبح الملف جاهزا. ويصبح الفيديو المكون من ملف واحد جاهزا لحظة وصول آخر بايت له."
+  },
   "5e526dd27fbac753": {
    "source": "TorBox first downloads the file to its own servers (at once when it has it already). DDM waits for it, up to an hour, and the list says how far it is, such as <g1>40% at TorBox</g1>. Once the download is done, or taken off DDM's list, it leaves your account's list of web downloads on TorBox; a paused one keeps its place there, to go on with.",
    "text": "يقوم TorBox أولا بتنزيل الملف إلى خوادمه الخاصة (فورا إذا كان لديه بالفعل). ينتظر DDM ذلك، لمدة تصل إلى ساعة، وتوضح القائمة مدى التقدم، مثل <g1>40% في TorBox</g1>. بمجرد اكتمال التنزيل، أو إزالته من قائمة DDM، فإنه يغادر قائمة التنزيلات عبر الويب لحسابك على TorBox؛ ويحتفظ التنزيل المتوقف بمكانه هناك، للمتابعة."
@@ -7569,6 +7657,10 @@
   "5ed0449efa0b0f76": {
    "source": "DDM next to IDM, line by line",
    "text": "DDM بجانب IDM، سطرا بسطر"
+  },
+  "5ed299c41a9c8e73": {
+   "source": "The progress window says <g1>Getting the video's address...</g1> until a video's first connection, and DDM's log records each step of a video's start with its time.",
+   "text": "تعرض نافذة التقدم عبارة <g1>قيد الحصول على عنوان الفيديو...</g1> حتى الاتصال الأول بالفيديو، ويسجل سجل DDM كل خطوة من بدء الفيديو مع وقتها."
   },
   "5ee70a9dc19afc98": {
    "source": "Getting started — Dannex Download Manager help",
@@ -7686,6 +7778,10 @@
    "source": "Links from anywhere",
    "text": "روابط من أي مكان"
   },
+  "6029797369009088": {
+   "source": "<g1>Swipe a download:</g1> toward the end to pause or resume it, toward the start to take it off the list, with <g2>Undo</g2> (its file stays). Pull down on Computers or the Player tab to ask the computers again. A tick under your finger when a swipe passes its point, and bigger targets for the filters. On Android 14 and later the back gesture shows where it goes: the screen shrinks away with your finger, the one below showing through.",
+   "text": "<g1>اسحب التنزيل:</g1> نحو النهاية لإيقافه مؤقتا أو متابعته، ونحو البداية لإزالته من القائمة، مع <g2>تراجع</g2> (ملفه يبقى). اسحب للأسفل في تبويب الحواسيب أو المشغل لطلب الحواسيب من جديد. تظهر علامة تحت إصبعك عندما يتجاوز التمرير نقطته، وأهداف أكبر للمرشحات. في Android 14 وما بعده، تظهر إيماءة الرجوع وجهتها: تنكمش الشاشة مع إصبعك، وتظهر الشاشة التي تحتها."
+  },
   "602a813939f74a37": {
    "source": "A minimal Linux system (often with the AppImage, the tar.gz or a build from source) may have no CA certificates, which DDM needs to check a secure server. Plain <x1/> and <x2/> downloads still work; each <x3/> or <x4/> one stops at once saying the computer has no certificates to check the server with. Install the <x5/> package (<x6/>, <x7/>), then resume the download. The .deb and .rpm bring it.",
    "text": "قد لا يحتوي نظام Linux الحد الأدنى (غالبا مع AppImage، أو tar.gz، أو بناء من المصدر) على شهادات CA، التي يحتاجها DDM للتحقق من خادم آمن. لا تزال تنزيلات <x1/> و<x2/> العادية تعمل؛ تتوقف كل تنزيلات <x3/> أو <x4/> على الفور قائلة إن الكمبيوتر لا يحتوي على شهادات للتحقق من الخادم بها. قم بتثبيت حزمة <x5/> (<x6/>، <x7/>)، ثم تابع التنزيل. يجلب .deb و.rpm هذه الحزمة."
@@ -7786,13 +7882,13 @@
    "source": "A filtered column's funnel turns blue. Right-click a column title and choose <g1>Clear all filters</g1> to see everything again.",
    "text": "يتحول قمع العمود المصفى إلى اللون الأزرق. انقر بزر الماوس الأيمن على عنوان عمود واختر <g1>مسح كل العوامل المصفاة</g1> لرؤية كل شيء مرة أخرى."
   },
+  "612b00e3c6134140": {
+   "source": "<g1>Every quality in the menu downloads:</g1> a quality the servers this computer reaches don't offer falls back to the nearest one below it again (it could fail instead).",
+   "text": "<g1>كل جودة في القائمة قابلة للتنزيل:</g1> إذا لم تقدم الخوادم التي يصل إليها هذا الحاسوب جودة معينة، يعود التنزيل إلى أقرب جودة أقل منها (بدلا من أن يفشل)."
+  },
   "612c083423df5e68": {
    "source": "Hover over the download's <g1>Status</g1> in the list to see them.",
    "text": "مرر مؤشر الفأرة فوق <g1>الحالة</g1> الخاصة بالتنزيل في القائمة لرؤيتها."
-  },
-  "612c7052a500ff60": {
-   "source": "DDM's two video tools come with it: nothing to click. The Windows setup gets them while it installs (under <g1>Finishing installation...</g1>, with a progress bar). A portable copy, and DDM on Linux and macOS, get them by themselves the first time DDM starts. DDM downloads them from their official releases with its own downloader, so a cut connection resumes, and uses your proxy settings:",
-   "text": "أداتا الفيديو في DDM تأتيان معه: لا شيء تنقر عليه. يجلبهما مثبت Windows أثناء التثبيت (تحت <g1>إنهاء التثبيت...</g1>، مع شريط تقدم). وتجلبهما النسخة المحمولة وDDM في Linux وmacOS بنفسيهما أول مرة يبدأ فيها DDM. وينزلهما DDM من إصداراتهما الرسمية بمنزله الخاص، فيتابع الاتصال المقطوع، ويستخدم إعدادات الوكيل لديك:"
   },
   "613ff676be295efe": {
    "source": "<g1><g2>Yes</g2></g1><g3>GPL-3.0</g3>",
@@ -7842,6 +7938,10 @@
    "source": "<g1><g2>Convert and send</g2></g1> — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.",
    "text": "<g1><g2>التحويل والإرسال</g2></g1> — حول فيديو إلى MP3 أو إلى MP4 للهواتف، وأرسل ملفا إلى هاتفك أو إلى OneDrive أو Google Drive أو Dropbox أو iCloud Drive، يدويا أو عند اكتماله."
   },
+  "61e3b159c8886f07": {
+   "source": "<g1>Searches from your phone and from DDM no longer wait for each other,</g1> nor for a torrent's details: a quick search asked during a slow one answered in 23 ms, or 310 ms behind a single letter; now in about 1 ms. <g2>The phone's next pages cost nothing:</g2> they come from the first page's results (each took a whole search again, 8 to 14 ms), and every page is from the same answer, so none repeats or skips a result while the index grows.",
+   "text": "<g1>لا ينتظر البحث من الهاتف والبحث من DDM بعضهما بعضا،</g1> ولا تفاصيل التورنت: كان بحث سريع يطلب أثناء بحث بطيء يجاب في 23 ملي ثانية، أو في 310 ملي ثانية خلف حرف واحد؛ أما الآن فيجاب في نحو ملي ثانية واحدة. <g2>صفحات الهاتف التالية لا تكلف شيئا:</g2> تأتي من نتائج الصفحة الأولى (كانت كل صفحة تعيد البحث كاملا، بين 8 و14 ملي ثانية)، وكل صفحة من الإجابة نفسها، فلا تتكرر نتيجة ولا تتخطى أثناء نمو الفهرس."
+  },
   "61e77c7c55f48e1e": {
    "source": "4. Decide what happens at the end (optional)",
    "text": "4. حدد ما يحدث في النهاية (اختياري)"
@@ -7878,9 +7978,17 @@
    "source": "Video downloads — Dannex Download Manager help",
    "text": "تنزيلات الفيديو — تعليمات Dannex Download Manager"
   },
+  "628085be9de35213": {
+   "source": "<g1>A quieter log:</g1> the failed tries to publish the computer's address on the internet are no longer written every few seconds.",
+   "text": "<g1>سجل أهدأ:</g1> لم تعد محاولات نشر عنوان الحاسوب على الإنترنت الفاشلة تكتب كل بضع ثوان."
+  },
   "62b391cabe3b0674": {
    "source": "Drag a link from your browser onto it: it lights up with an amber frame while something it can take is over it. Let go, and DDM adds the link as if you had used <g1>Add URL</g1>.",
    "text": "اسحب رابطا من مستعرضك إليه: فيضيء بإطار كهرماني ما دام فوقه شيء يستطيع أخذه. ثم أفلته، فيضيف DDM الرابط كما لو استخدمت <g1>إضافة URL</g1>."
+  },
+  "62bd2b10d66e1483": {
+   "source": "<g1>No more minutes of \"Connecting...\":</g1> a media server that takes the connection and then sends nothing (a provider's video cache that hangs) is left within 2 s for another server the site lists for the same video when that one answers; one that goes quiet midway, after 8 s, keeping what came. Then a fresh address is asked for; if nothing sends anything the download stops and says why. When the network itself is gone, the video waits for it to come back instead.",
+   "text": "<g1>لا مزيد من دقائق «قيد الاتصال...»:</g1> إذا قبل خادم الوسائط الاتصال ثم لم يرسل شيئا (كذاكرة فيديو لدى مزود تتجمد)، يترك خلال ثانيتين لخادم آخر تدرجه الصفحة للفيديو نفسه عندما يستجيب. وإذا توقف الخادم في منتصف الطريق بعد 8 ثوان، يحتفظ بما وصل. ثم يطلب عنوان جديد، فإن لم يرسل أي شيء، يتوقف التنزيل ويوضح السبب. وإذا انقطعت الشبكة نفسها، ينتظر الفيديو عودتها بدلا من ذلك."
   },
   "62c815e6d2d82780": {
    "source": "<g1>Download a post</g1> opens and says \"Looking for the post's photos and videos...\". The first time, it may say \"Getting ready...\" while it gets the gallery helper.",
@@ -7985,10 +8093,6 @@
   "64411e8900502fb0": {
    "source": "Windows 8's flat look: square corners, flat buttons and one-colour icons.",
    "text": "مظهر Windows 8 المسطح: زوايا مربعة، أزرار مسطحة، وأيقونات بلون واحد."
-  },
-  "644a4f0794ce7793": {
-   "source": "<g1>Windows 10 or 11</g1>, 64-bit, and about 100 MB of disk space.",
-   "text": "<g1>Windows 10 أو 11</g1>، 64 بت، ونحو 100 MB من مساحة القرص."
   },
   "6450572320ac76d8": {
    "source": "<g1>Ctrl+Up</g1> / <g2>Ctrl+Down</g2>",
@@ -8638,6 +8742,10 @@
    "source": "When it last ran.",
    "text": "متى تم تشغيله آخر مرة."
   },
+  "6d2d3bbda5a5ea4f": {
+   "source": "<g1>Never waiting for good:</g1> a search is answered or given up within 10 seconds; a computer that is busy or out of reach is asked again by itself for 20 seconds at most (the way to it looked at again first), then the phone says it doesn't answer, with <g2>Try again</g2>.",
+   "text": "<g1>لا انتظار بلا نهاية:</g1> يجاب عن البحث أو يتخلى عنه خلال 10 ثوان؛ والحاسوب المشغول أو البعيد يسأل من جديد تلقائيا لمدة 20 ثانية كحد أقصى (يعاد النظر في الطريق إليه أولا)، ثم يخبرك الهاتف بأنه لا يستجيب، مع زر <g2>حاول مرة أخرى</g2>."
+  },
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
    "text": "تعذر الوصول إلى خادم الفيديو"
@@ -8782,6 +8890,10 @@
    "source": "Extract ZIP, 7z and RAR archives automatically",
    "text": "استخراج أرشيفات ZIP و7z وRAR تلقائيا"
   },
+  "6eacd9471970e8e5": {
+   "source": "<g1>The player turns with the phone:</g1> it no longer turns sideways by itself for a wide video, and the phone's auto-rotate and rotation lock decide, as in any other app. Leaving the player returns to the app as you hold it, with nothing jumping.",
+   "text": "<g1>المشغل يدور مع الهاتف:</g1> لم يعد يدور جانبيا وحده عند فيديو عريض، بل يتحكم في ذلك التدوير التلقائي وقفل الدوران في الهاتف، كما في أي تطبيق آخر. والخروج من المشغل يعيدك إلى التطبيق بالوضع الرأسي كما تمسك الهاتف، دون أي قفزات."
+  },
   "6ed98609d7efc60d": {
    "source": "The app understands the same switches as IDM: <x1/> for the address, <x2/> for the folder, <x3/> for the file name, <x4/> to queue it without starting, <x5/> to skip the <g6>Download File Info</g6> window, and <x7/> to start the main download queue. A batch file or another program that drives IDM this way can drive DDM by changing the program's name.",
    "text": "يفهم التطبيق نفس مفاتيح IDM: <x1/> للعنوان، <x2/> للمجلد، <x3/> لاسم الملف، <x4/> لوضعه في قائمة الانتظار دون بدء، <x5/> لتخطي نافذة <g6>معلومات ملف التنزيل</g6>، و<x7/> لبدء قائمة التنزيل الرئيسية. يمكن لملف دفعي أو برنامج آخر يدير IDM بهذه الطريقة أن يدير DDM عن طريق تغيير اسم البرنامج."
@@ -8845,10 +8957,6 @@
   "6f5dd71f3ee9ec81": {
    "source": "Start here",
    "text": "ابدأ من هنا"
-  },
-  "6f6b36a1c14ab46b": {
-   "source": "<g1>The setup was offline, or a zip copy, or Linux and macOS:</g1> DDM gets them by itself, in the background, as soon as it is online (the setup said <g2>Some parts will finish setting up the next time you're online</g2>). The status strip under the list says <g3>Getting ready...</g3> while they come. A video you ask for meanwhile waits and starts by itself once they are there.",
-   "text": "<g1>كان المثبت دون اتصال، أو نسخة zip، أو Linux وmacOS:</g1> يجلبهما DDM بنفسه في الخلفية فور اتصاله بالإنترنت (قال المثبت <g2>ستنتهي بعض الأجزاء من الإعداد حين تتصل بالإنترنت المرة القادمة</g2>). ويقول شريط الحالة تحت القائمة <g3>جار التحضير...</g3> أثناء وصولهما. والفيديو الذي تطلبه في هذه الأثناء ينتظر ويبدأ بنفسه حين تصلان."
   },
   "6f6f84e7ad3660d6": {
    "source": "Numbers and dates",
@@ -8990,6 +9098,10 @@
    "source": "A video's progress window",
    "text": "نافذة تقدم الفيديو"
   },
+  "7112fadaee3f2345": {
+   "source": "<g1>No false speed while a torrent checks its files.</g1> A torrent reading the files already on the disk showed that reading as its download speed (tens of MB/s with nothing downloaded), then fell to nothing. The speed now counts only what comes from peers.",
+   "text": "<g1>لا سرعة وهمية أثناء فحص التورنت لملفاته.</g1> كان التورنت الذي يقرأ الملفات الموجودة أصلا على القرص يعرض تلك القراءة كسرعة تنزيل (عشرات MB/s مع عدم تنزيل شيء)، ثم تنخفض إلى الصفر. صارت السرعة تحسب فقط ما يأتي من القرناء."
+  },
   "712230d92632df33": {
    "source": "Yes: the <g1>Trackers</g1> tab's numbers (DDM asks; the engine doesn't).",
    "text": "نعم: أرقام علامة التبويب <g1>المتتبعات</g1> (يطلبها DDM، ولا يطلبها المحرك)."
@@ -9065,6 +9177,10 @@
   "722d751cb907d39f": {
    "source": "Some sites, YouTube among them, send each viewer to a nearby video server, sometimes one inside the internet provider's own network. If that server can't be reached from your connection, a browser quietly switches to another one, but the video helper on its own would give up. Before each video download DDM checks the servers in the video's links and, if one doesn't answer, switches to the next one the site lists. The download's log says when this happens.",
    "text": "بعض المواقع، ومنها YouTube، توجه كل مشاهد إلى خادم فيديو قريب، وأحيانا إلى خادم داخل شبكة مزود الإنترنت نفسه. إذا تعذر الوصول إلى ذلك الخادم من اتصالك، يبدل المستعرض إلى خادم آخر بهدوء، لكن مساعد الفيديو وحده كان سيتوقف. قبل تنزيل كل فيديو، يتحقق DDM من الخوادم الواردة في روابط الفيديو، وإذا لم يستجب أحدها، ينتقل إلى الخادم التالي الذي يدرجه الموقع. ويذكر سجل التنزيل متى يحدث ذلك."
+  },
+  "723fa8760881f5d8": {
+   "source": "<g1>Rows that read like a file:</g1> each row shows the video's title, then what the file is (\"MP4 file, quality 1080p\", \"M4A file, original audio\", \"MP3 file, 320 kbps\", or a single-quality stream's type and length).",
+   "text": "<g1>صفوف تقرأ كملف:</g1> يعرض كل صف عنوان الفيديو، ثم نوع الملف (\"ملف MP4، جودة 1080p\"، \"ملف M4A، صوت أصلي\"، \"ملف MP3، 320 kbps\"، أو نوع البث ومدته إذا كان ذا جودة واحدة)."
   },
   "7245ff310e79465b": {
    "source": "The command line's <x1/> and <x2/> use the same accounts, and say <x3/>; <x4/> downloads the address itself (<g5>command line</g5>).",
@@ -9326,6 +9442,10 @@
    "source": "With <g1>Options → Proxy / Socks → <g2>Network adapter</g2></g1> set, video downloads go through that adapter too, with the same kill switch as other downloads. DDM's own downloader opens its connections through the adapter as for any file; for the video helper's look-ups (and what it downloads itself, with the joining and converting helper it starts) DDM hands it a proxy of its own on this computer, and opens every connection through the adapter, looking the names up with the DNS you chose in <g3>Options → Connection</g3> (without an adapter, the video helper uses the system's DNS). When the adapter disconnects, the video download stops, and it starts again when the adapter is back. Formats sent over RTMP, RTSP, MMS or FTP can't go through it and are refused.",
    "text": "مع ضبط <g1>الخيارات ← الوكيل / SOCKS ← <g2>مهايئ الشبكة</g2></g1>، تمر تنزيلات الفيديو عبر ذلك المهايئ أيضا، مع خاصية إيقاف الطوارئ نفسها المستخدمة في التنزيلات الأخرى. يفتح منزل DDM الخاص اتصالاته عبر المهايئ كأي ملف آخر. أما عمليات البحث التي يجريها مساعد الفيديو، وما ينزله بنفسه مع مساعد الدمج والتحويل الذي يشغله، فيمنحه DDM وكيلا خاصا به على هذا الكمبيوتر، ويفتح كل اتصال عبر المهايئ، ويبحث عن الأسماء باستخدام DNS الذي اخترته في <g3>الخيارات ← الاتصال</g3> (بدون مهايئ، يستخدم مساعد الفيديو DNS الخاص بالنظام). عندما ينقطع المهايئ، يتوقف تنزيل الفيديو، ويبدأ من جديد عند عودته. لا تمر الصيغ المرسلة عبر RTMP أو RTSP أو MMS أو FTP عبره، وترفض."
   },
+  "752a53a57c8730c7": {
+   "source": "<g1>A calmer Phones page.</g1> Each part under a clear heading with its count; every file in a row of its own (its icon, its name over how it is going, the phone, the size and the time in even columns, its buttons lined up at the end); the paired phones in a card, a dot telling which is here; an empty part says how to fill it, and Pair a phone... is a button there.",
+   "text": "<g1>صفحة الهواتف أهدأ.</g1> كل جزء تحت عنوان واضح مع عدده؛ كل ملف في صف مستقل (أيقونته، واسمه فوق حالة تقدمه، والهاتف والحجم والوقت في أعمدة متساوية، وأزراره مصفوفة في النهاية)؛ والهواتف المقترنة في بطاقة، ونقطة تبين أيها هنا؛ والجزء الفارغ يوضح كيف يملأ، و«اقران هاتف...» زر فيه."
+  },
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
    "text": "بعد الإعداد، ينتقل رابط التنزيل كالتالي:"
@@ -9401,6 +9521,10 @@
   "762857301057976b": {
    "source": "Questions people ask — Dannex Download Manager",
    "text": "أسئلة يطرحها الناس — Dannex Download Manager"
+  },
+  "763770bbeab24e8e": {
+   "source": "<g1>A post only people signed in can see says so,</g1> in plain words, instead of \"couldn't be read\" (Facebook's age-restricted and private posts). Signed in to that site in the browser chosen in Options → Sites Logins, or with your own cookies for it there, DDM gets in.",
+   "text": "<g1>المنشور الذي يراه من سجل الدخول فقط يذكر بذلك،</g1> بكلمات واضحة، بدلا من «تعذرت قراءته» (منشورات Facebook المقيدة بالعمر والخاصة). وإذا سجلت الدخول إلى ذلك الموقع في المستعرض المختار في «الخيارات → تسجيلات دخول المواقع»، أو أضفت كوكيز خاصة بك له هناك، يدخل DDM."
   },
   "763ddeb8fddd025f": {
    "source": "On <g1>A few choices</g1>, tick what you want: - <g2>Set up browser integration (Chrome, Edge, Brave, Firefox)</g2> - <g3>Open .torrent files and magnet links with Dannex Download Manager</g3> - <g4>Install Dannex Player to watch videos as they download</g4> (ticked unless you untick it) - <g5>Start Dannex Download Manager when Windows starts</g5> - <g6>Create a desktop shortcut</g6> (off unless you tick it)",
@@ -9890,10 +10014,6 @@
    "source": "Look at <g1>Can resume</g1> in the progress window. <g2>No</g2> means the server can't send a file in parts. DDM then uses one connection, and a download that stops has to start over: <g3>Resume</g3> starts it again from the beginning, and its log says so (<g4>The server can't resume downloads: starting again from the beginning</g4>). For such servers, avoid stopping the download, and avoid a very low speed limit, which can make the server drop the connection.",
    "text": "انظر إلى <g1>إمكانية المتابعة</g1> في نافذة التقدم. تعني <g2>لا</g2> أن الخادم لا يستطيع إرسال الملف على أجزاء. فتستخدم DDM عندئذ اتصالا واحدا، ويجب أن يبدأ التنزيل المتوقف من جديد: يبدأ <g3>متابعة</g3> التنزيل من البداية، ويقول سجله ذلك (<g4>لا يستطيع الخادم متابعة التنزيلات: سيبدأ من جديد</g4>). ولهذه الخوادم، تجنب إيقاف التنزيل، وتجنب حد سرعة منخفض جدا، لأنه قد يجعل الخادم يقطع الاتصال."
   },
-  "7b67b877992fe095": {
-   "source": "Both are kept in a <x1/> folder in DDM's data folder.",
-   "text": "يبقيهما DDM في مجلد <x1/> داخل مجلد بياناته."
-  },
   "7b6bf337359bde48": {
    "source": "Dannex Download Manager isn't running",
    "text": "Dannex Download Manager لا يعمل"
@@ -10077,6 +10197,10 @@
   "7e003eeb98d38711": {
    "source": "Is it really free, or a trial?",
    "text": "هل هو مجاني حقا، أم نسخة تجريبية؟"
+  },
+  "7e02a8cabcd9f5ec": {
+   "source": "<g1>Torrents:</g1> their own folder, and a torrent can move to another one while it goes on; download and upload limits; keep sharing when complete, up to a ratio or a time and on mobile data only if you allow it; the port, encryption, DHT, and pieces in order so a video plays sooner.",
+   "text": "<g1>التورنت:</g1> مجلد خاص بها، ويمكن نقل التورنت إلى مجلد آخر أثناء تنزيله؛ وحدود التنزيل والرفع؛ ومتابعة البذر بعد الاكتمال، حتى نسبة معينة أو مدة معينة، وعلى بيانات الهاتف المتنقلة فقط إن سمحت بذلك؛ والمنفذ، والتشفير، وDHT، وترتيب القطع بالتسلسل حتى يبدأ الفيديو مبكرا."
   },
   "7e2290653a80652a": {
    "source": "In dialogs",
@@ -10494,6 +10618,10 @@
    "source": "The tools don't show up at all",
    "text": "لا تظهر الأدوات إطلاقا"
   },
+  "8274b74f196a35f4": {
+   "source": "<g1>Windows 10 or 11</g1>, 64-bit, and about 350 MB of disk space, the video tools included.",
+   "text": "<g1>Windows 10 أو 11</g1>، 64 بت، ونحو 350 ميغابايت من مساحة القرص، مع أدوات الفيديو."
+  },
   "8275b3f17d36044e": {
    "source": "Record a live broadcast",
    "text": "تسجيل بث مباشر"
@@ -10630,6 +10758,10 @@
    "source": "At the start time the queue starts on its own. In the morning, the finished files are under <g1>Finished</g1> in the categories.",
    "text": "في وقت البدء، تبدأ قائمة الانتظار من تلقاء نفسها. في الصباح، تكون الملفات المكتملة تحت <g1>مكتمل</g1> في الفئات."
   },
+  "8436b00b023b01cd": {
+   "source": "<g1>uTP keeps working on Windows after a peer goes away:</g1> one peer that was gone could stop every uTP connection until DDM restarted (\"dispatcher dead\" in the log); peers now stay reachable over uTP.",
+   "text": "<g1>uTP يستمر في العمل على Windows بعد أن يغادر قرين:</g1> قرين واحد غادر كان يوقف كل اتصالات uTP حتى يعاد تشغيل DDM (\"dispatcher dead\" في السجل)؛ وصار القرناء يبقون متاحين عبر uTP."
+  },
   "8446264571d54de1": {
    "source": "The page's first stream downloaded (the 16-second TS) instead of the clicked player's 12-second fMP4; no <g1>Download all</g1>",
    "text": "نزل البث الأول للصفحة (TS مدته 16 ثانية) بدلا من fMP4 مدته 12 ثانية للمشغل الذي نقر عليه؛ ولا يوجد <g1>Download all</g1>"
@@ -10729,6 +10861,10 @@
   "853ac467ba7801e6": {
    "source": "Put downloads in a queue →",
    "text": "وضع التنزيلات في قائمة انتظار →"
+  },
+  "85414cc126aec434": {
+   "source": "<g1>Answers sooner as you type:</g1> each new letter drops the search still under way, on the phone and on the computer, so the words you see are the ones searched; the computer answers a phone's searches one at a time, the newest first, and the phone asks a little sooner after you stop typing.",
+   "text": "<g1>إجابات أسرع أثناء الكتابة:</g1> كل حرف جديد يلغي البحث الجاري، على الهاتف وعلى الحاسوب، فتكون الكلمات التي تراها هي التي بحث عنها؛ والحاسوب يجيب عن بحوث الهاتف واحدا تلو الآخر، الأحدث أولا، ويسأل الهاتف بعد توقفك عن الكتابة بمدة أقصر قليلا."
   },
   "854707cc3d9e8a46": {
    "source": "More",
@@ -10929,10 +11065,6 @@
   "874309c1d3f0920b": {
    "source": "<g1>Downloads still go to the computer's Downloads folder</g1> unless you change it. To keep them with DDM, set each category's folder in <g2>Options → Save to</g2>. <g3>Carry DDM on a USB stick</g3> shows how.",
    "text": "<g1>لا تزال التنزيلات تذهب إلى مجلد التنزيلات بالكمبيوتر</g1> ما لم تقم بتغيير ذلك. للاحتفاظ بها مع DDM، قم بتعيين مجلد كل فئة في <g2>الخيارات ← حفظ في</g2>. يوضح <g3>حمل DDM على ذاكرة USB</g3> كيفية القيام بذلك."
-  },
-  "87538e7c422cc478": {
-   "source": "For video pages, DDM downloads its free video helpers the first time you need them.",
-   "text": "في صفحات الفيديو، ينزل DDM برامجه المساعدة المجانية للفيديو عند حاجتك إليها لأول مرة."
   },
   "876df42999b76ac6": {
    "source": "Accounts",
@@ -11161,6 +11293,10 @@
   "89affadc2fe69820": {
    "source": "Music",
    "text": "الموسيقى"
+  },
+  "89b957bb668a6e7a": {
+   "source": "<g1>Internet Archive magnet links show their files in seconds:</g1> DDM asks the Archive for the item's own torrent alongside the peers (at once when the link names the Archive's trackers or web seed), instead of waiting half a minute or more for slow peers.",
+   "text": "<g1>روابط Internet Archive المغناطيسية تعرض ملفاتها خلال ثوان:</g1> يطلب DDM من الأرشيف التورنت الخاص بالعنصر بالتوازي مع القرناء (فورا عندما يذكر الرابط متتبعات الأرشيف أو مصدر الويب الخاص به)، بدلا من الانتظار نصف دقيقة أو أكثر لقرناء بطيئين."
   },
   "89c2ac8b048f39e1": {
    "source": "The next choice of a drop-down list or radio group; a number up or down",
@@ -11474,6 +11610,14 @@
    "source": "<g1>Small files started a while after their first answer get all their connections:</g1> with Download file info left open, or on a busy computer, what the server had sent meanwhile came at once and passed for its speed, and a file from a slow server stayed on one connection (4 MiB at 512 KB/s from a server a second slow to answer: 6 s, now 3).",
    "text": "<g1>الملفات الصغيرة التي تبدأ بعد لحظة من أول رد تحصل على كل اتصالاتها:</g1> عند ترك «معلومات ملف التنزيل» مفتوحة، أو على كمبيوتر مشغول، كانت البيانات التي أرسلها الخادم في الأثناء تصل دفعة واحدة وتحسب كأنها سرعته، ويبقى الملف من خادم بطيء على اتصال واحد (4 MiB بسرعة 512 KB/sec من خادم يتأخر ثانية في الرد: كان 6 ث، والآن 3 ث)."
   },
+  "8dd8b47a869e93cb": {
+   "source": "<g1>The speed limit goes up to 8 MB/s</g1> (it stopped at 1 MB/s), and \"Use up to 4 times as much while the line is idle\" works at any limit (it did nothing at 1 MB/s). The most a day can cost counts that growth.",
+   "text": "<g1>حد السرعة يصل إلى 8 MB/s</g1> (كان يتوقف عند 1 MB/s)، و«استخدم حتى 4 أضعاف عند خمول الخط» يعمل عند أي حد (كان لا يفعل شيئا عند 1 MB/s). والحد الأقصى لتكلفة اليوم يحسب هذه الزيادة."
+  },
+  "8de5c6d7bbd3d772": {
+   "source": "<g1>Download all:</g1> on a page that played several videos, the menu of DDM's button offers <g2>Download all N videos</g2>. Each one is downloaded at once, without a window, named after the page's title (the second and later ones numbered).",
+   "text": "<g1>تنزيل الكل:</g1> في صفحة شغلت عدة فيديوهات، تعرض قائمة زر DDM الخيار <g2>تنزيل N فيديوهات الكل</g2>. ينزل كل فيديو دفعة واحدة دون نافذة، ويسمى باسم عنوان الصفحة (وترقم الفيديوهات التالية للأول)."
+  },
   "8dfb095805a146c6": {
    "source": "<g1>Also delete the file from disk</g1> — tick it to delete the files too. For an unfinished download, this deletes the part downloaded so far. Leave it unticked to take the downloads off the list and keep the files.",
    "text": "<g1>حذف الملف من القرص أيضا</g1> — ضع علامة لتحديد هذا الخيار لحذف الملفات أيضا. لتنزيل غير مكتمل، يحذف هذا الجزء الذي تم تنزيله حتى الآن. اتركه غير محدد لإزالة التنزيلات من القائمة والاحتفاظ بالملفات."
@@ -11497,6 +11641,10 @@
   "8e15bcb86bbb6491": {
    "source": "The file name gets the part, <x1/>, so several parts of one video never take each other's name. Edit the name as you like: the part's mark follows the times.",
    "text": "يحصل اسم الملف على الجزء، <x1/>، حتى لا تأخذ عدة أجزاء من فيديو واحد الاسم نفسه. عدل الاسم كما تشاء: تتبع علامة الجزء الأوقات."
+  },
+  "8e1e9dc94ab79d46": {
+   "source": "<g1>Firefox for Android:</g1> the extension says plainly that DDM runs on Windows, Linux and macOS, and offers Dannex for Android instead, on its status and options pages and its button. No broken buttons over videos there.",
+   "text": "<g1>Firefox لنظام Android:</g1> توضح الإضافة صراحة أن DDM يعمل على Windows وLinux وmacOS، وتعرض بدلا منه Dannex لنظام Android في صفحتي الحالة والخيارات وفي زرها. فلا أزرار معطلة فوق الفيديوهات هناك."
   },
   "8e3361f3057951e7": {
    "source": "What to expect",
@@ -11577,6 +11725,10 @@
   "8f2cdbb556f9c24b": {
    "source": "worker",
    "text": "العامل"
+  },
+  "8f2f4d75f32da5ad": {
+   "source": "For video pages, DDM's free video tools come inside the Windows download; on Linux and macOS, DDM downloads them the first time you need them.",
+   "text": "بالنسبة إلى صفحات الفيديو، تأتي أدوات الفيديو المجانية في DDM ضمن تنزيل Windows؛ أما على Linux وmacOS، فينزلها DDM عند أول حاجة إليها."
   },
   "8f332d210170d0cf": {
    "source": "<g1>Download selected</g1> adds the ticked files to the download list; <g2>Download all</g2> adds every file found. They are added as one batch: no window opens for any of them, as it is added or as it finishes. Each download carries the page it was found on as its referrer, as the browser would.",
@@ -12082,6 +12234,10 @@
    "source": "<g1>Faster from busy servers:</g1> a server that turns a request away now and then (busy for a moment) no longer passes for one that limits connections, so the download keeps all of them (50 MiB from a server refusing every third request: sometimes 7-10 s on 2-3 connections, now 1.7-2.5 s).",
    "text": "<g1>أسرع من الخوادم المشغولة:</g1> الخادم الذي يرفض طلبا من حين لآخر (مشغول للحظة) لم يعد يعامل كخادم يحد من الاتصالات، فيحتفظ التنزيل بكل الاتصالات (50 MiB من خادم يرفض كل طلب ثالث: كان يستغرق أحيانا من 7 إلى 10 ث على 2 إلى 3 اتصالات، والآن يستغرق من 1.7 إلى 2.5 ث)."
   },
+  "95928b67987a52ae": {
+   "source": "<g1>Streams the browser plays by itself are caught as streams:</g1> a video whose playlist the browser's own player plays, at an address with no <x2/> and served as a plain file, was offered as a file (<g3>TS</g3>) and downloaded as a few KB of text that never finished. DDM's button now sends it as the stream it is: its length shown, its pieces downloaded at once, named after the page's title.",
+   "text": "<g1>البث الذي يشغله المستعرض بنفسه يلتقط كبث:</g1> كان الفيديو الذي يشغل المشغل المدمج في المستعرض قائمته عبر عنوان لا يحتوي على <x2/> ويقدم كملف عادي، يعرض كملف (<g3>TS</g3>) وينزل كبضعة كيلوبايتات من النص لا تكتمل أبدا. يرسله زر DDM الآن كالبث الذي هو عليه: مع عرض مدته، وتنزيل قطعه دفعة واحدة، وتسميته باسم عنوان الصفحة."
+  },
   "959a123e68c4106b": {
    "source": "The links are in one list, a row each: its tick box, its file's icon and name, then",
    "text": "الروابط في قائمة واحدة، لكل رابط صف: مربع تحديده، وأيقونة ملفه واسمه، ثم"
@@ -12350,6 +12506,10 @@
    "source": "When the queue is done: open a file, quit DDM, or turn the computer off.",
    "text": "عند انتهاء قائمة الانتظار: افتح ملفا، أو أنه DDM، أو أوقف تشغيل الكمبيوتر."
   },
+  "98df20bf2967e947": {
+   "source": "<g1>The speed in the search's status line says what it is:</g1> \"Using 75 KB/s of 1.0 MB/s\", the look for torrents' own traffic of its share (it showed a bare speed, which read as a download's).",
+   "text": "<g1>السرعة في سطر حالة البحث توضح ما تمثله:</g1> «يستخدم 75 KB/s من 1.0 MB/s»، أي حركة البحث عن التورنتات الخاصة به من حصته (كانت تعرض سرعة مجردة تقرأ كأنها تنزيل)."
+  },
   "98ee44f0be07d8d6": {
    "source": "Options → Proxy / Socks → Network adapter",
    "text": "الخيارات → الوكيل / SOCKS → محول الشبكة"
@@ -12433,6 +12593,10 @@
   "9a37e805240604f2": {
    "source": "Set <g1>Limit each download to</g1> in KBytes/sec. It starts at 10, so set it before you turn the limiter on.",
    "text": "اضبط <g1>تحديد كل تنزيل إلى</g1> بوحدة KBytes/sec. ويبدأ عند 10، فاضبطه قبل تشغيل المحدد."
+  },
+  "9a3fe343f86245c2": {
+   "source": "<g1>Thumbnails wait while the computer is short of memory</g1> and are made a minute later, instead of a file being marked as unreadable for good when the thumbnail's program couldn't start.",
+   "text": "<g1>تنتظر الصور المصغرة عندما يكون الجهاز قليل الذاكرة</g1> وتنشأ بعد دقيقة، بدلا من وضع علامة على الملف بأنه غير قابل للقراءة نهائيا عندما يتعذر تشغيل برنامج الصورة المصغرة."
   },
   "9a43775d7181a30b": {
    "source": "Close under the pointer",
@@ -12650,6 +12814,10 @@
    "source": ": each report (<x1/>) and its crash data (<x2/>);",
    "text": ": كل تقرير (<x1/>) وبيانات العطل الخاصة به (<x2/>)؛"
   },
+  "9d1c68dafa8f5da8": {
+   "source": "<g1>A file that changed on a web seed no longer holds a torrent up:</g1> DDM checks each piece a web seed sends and stops asking it for pieces it has otherwise (the Internet Archive updates some of its files after making a torrent), instead of asking for them again and again; the rest of the torrent comes at full speed. A web seed that fails gives its place to the torrent's next one.",
+   "text": "<g1>الملف المتغير على مصدر ويب لا يعطل التورنت بعد الآن:</g1> يفحص DDM كل قطعة يرسلها مصدر الويب، ويتوقف عن طلب القطع التي يملكها بطريقة أخرى منه (يحدث Internet Archive بعض ملفاته بعد إنشاء التورنت)، بدلا من طلبها مرارا وتكرارا؛ ويكمل باقي التورنت بالسرعة الكاملة. ومصدر الويب الذي يفشل يترك مكانه للتالي في التورنت."
+  },
   "9d218a03ea7f9cde": {
    "source": "<g1>Resize a column:</g1> drag the line between two titles; double-click it to fit the column to its contents. A column can't be made narrower than its title's start and \"...\": it stops there.",
    "text": "<g1>تغيير حجم عمود:</g1> اسحب الخط بين عنوانين؛ وانقر عليه نقرا مزدوجا لملاءمة العمود لمحتوياته. ولا يمكن تضييق العمود عن بداية عنوانه و\"...\": فيتوقف عند ذلك."
@@ -12818,10 +12986,6 @@
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
    "text": "<g1>macOS</g1>: افتح <g2>.dmg</g2> واسحب Dannex Download Manager إلى التطبيقات، ثم انقره بالزر الأيمن واختر <g3>فتح</g3> في المرة الأولى. نسخة Mac تجريبية: أخبرنا بما لا يعمل."
   },
-  "9eee144ba5ee09a5": {
-   "source": "setup.exe · 27.4 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 27.4 ميغابايت · Windows 10 و11، 64 بت"
-  },
   "9efdcb6a62e4c3f8": {
    "source": "File Properties with the download's address",
    "text": "خصائص الملف مع عنوان التحميل"
@@ -12893,6 +13057,10 @@
   "9fa9a758b4c10279": {
    "source": "Chrome",
    "text": "Chrome"
+  },
+  "9fb3aaee87f22ac6": {
+   "source": "<g1>Your own cookies for a site:</g1> in Options → Sites Logins, a site can sign in by cookies instead of a password: import a <x2/> file exported from your browser, paste a Cookie header, or both. Handy where the browser locks its cookies (Chrome, Edge and Brave on Windows). They are kept like the passwords, shown masked with how many there are and until when, and removed with the site.",
+   "text": "<g1>ملفات تعريف الارتباط الخاصة بك لموقع ما:</g1> في «الخيارات ← تسجيلات دخول المواقع»، يمكن للموقع تسجيل الدخول بملفات تعريف الارتباط بدلا من كلمة المرور: استيراد ملف <x2/> مصدر من مستعرضك، أو لصق ترويسة Cookie، أو الاثنين معا. وهذا مفيد حين يقفل المستعرض ملفات تعريف الارتباط الخاصة به (Chrome وEdge وBrave على Windows). تحفظ مثل كلمات المرور، ويعرض عددها ومدة صلاحيتها مخفيا، وتحذف مع الموقع."
   },
   "9fd56c3a561f3f0c": {
    "source": "Which browsers",
@@ -13606,6 +13774,10 @@
    "source": "<g1>Main download queue</g1> — where <g2>Download Later</g2>, batch downloads and imported lists go. A download leaves it when it is finished.",
    "text": "<g1>قائمة انتظار التنزيل الرئيسية</g1> — حيث تذهب تنزيلات <g2>تنزيل لاحقا</g2>، والتنزيلات المجمعة، والقوائم المستوردة. يغادر التنزيل هذه القائمة عند انتهائه."
   },
+  "a8ef819416c81a65": {
+   "source": "<g1>Media servers are checked beside the download</g1>, not before it: a server that answers costs the start nothing, and one that can't be reached still moves the download to another.",
+   "text": "<g1>تفحص خوادم الوسائط أثناء التنزيل</g1>، لا قبله: الخادم الذي يستجيب لا يؤخر البدء، والخادم الذي لا يمكن الوصول إليه ينقل التنزيل إلى غيره."
+  },
   "a8f2d8031db57c2e": {
    "source": "hls",
    "text": "hls"
@@ -13753,6 +13925,10 @@
   "aa841f364038c810": {
    "source": "Each column title has a faint funnel. Click it to keep only some rows:",
    "text": "يحتوي كل عنوان عمود على قمع خافت. انقر عليه للاحتفاظ ببعض الصفوف فقط:"
+  },
+  "aaa468ec15f4532b": {
+   "source": "<g1>Settings, rebuilt.</g1> A search over every setting at the top (case and accents don't matter, \"wifi\" finds Wi-Fi only), then eleven groups, each showing what its main settings are now. Inside a group, the settings you'll rarely need wait under <g2>Advanced</g2>. A setting that depends on another is dimmed until it applies, so nothing moves under your finger. Settings from 2.3 carry over as they were.",
+   "text": "<g1>إعدادات أعيد بناؤها.</g1> بحث في كل الإعدادات في الأعلى (لا يهم الحرف ولا التشكيل، و\"wifi\" يجد Wi-Fi فقط)، ثم أحد عشر قسما، يعرض كل منها أهم إعداداته الآن. وداخل كل قسم، تنتظر الإعدادات التي تحتاجها نادرا تحت <g2>متقدم</g2>. والإعداد الذي يعتمد على إعداد آخر يبقى معتما حتى يصبح فعالا، فلا يتحرك شيء تحت إصبعك. وتبقى إعدادات الإصدار 2.3 كما كانت."
   },
   "aaaf257899ba90f0": {
    "source": "<g1>Page Up</g1> / <g2>Page Down</g2>",
@@ -13962,6 +14138,10 @@
    "source": "<g1>86 languages</g1><g2>Every display language Windows 11 offers, picked by flag, with Arabic, Hebrew and Persian right to left.</g2>",
    "text": "<g1>86 لغة</g1><g2>كل لغة عرض يوفرها Windows 11، يتم اختيارها بالعلم، مع العربية والعبرية والفارسية من اليمين إلى اليسار.</g2>"
   },
+  "acf8734f382e1b22": {
+   "source": "The video tools (the video helper, and on Windows the joining and converting helper) live in the data folder's <x1/> and are never asked for (<x2/>). The Windows setup and zips also ship them, with the Dannex Player, in a <x3/> folder beside the programs (<x4/>: <x5/> and a <x6/> naming the program relative to it, filled by the built program's <x7/> in build.ps1); each tool uses the newer of the data folder's copy and the shipped one, so the video helper's own updates still land in <x8/>. Nothing DDM gets or updates asks GitHub's API (60 requests an hour per address, shared behind one): a release's tag comes from where <x9/> leads, its files from their fixed addresses, the joining helper's build from its release's checksum list and the player's from the release's file list page (a test guards it). Update now takes the light <x10/> setup or zip, without the helpers, on a copy that has them. The Windows setup runs the installed program with <x11/>, which gets what is missing with <x12/> and prints its progress line by line for the wizard's bar (<x13/> reads it, under Inno's own \"Finishing installation...\": the windows never name or explain the helpers, only Helpers... and the logs do). Whatever is still missing when the app runs (the setup was offline, a zip copy, Linux and macOS) a background task gets: at once while the network is up (the adapter watch's route), again after a failure with a doubling wait up to 10 minutes, and at once when the route changes. A video started meanwhile waits in the list (\"Waiting\") and starts once the video helper is there; the browser's quality menu sends the click to the Download video window, which says \"Getting ready...\" and looks the page up once it can.",
+   "text": "تعيش أدوات الفيديو (مساعد الفيديو، وعلى Windows مساعد الدمج والتحويل) في مجلد البيانات <x1/> ولا تطلب أبدا (<x2/>). وترفق إعدادات Windows والأرشيفات المضغوطة هذه الأدوات أيضا، مع Dannex Player، في مجلد <x3/> بجانب البرامج (<x4/>: <x5/> و<x6/> يسمي البرنامج نسبة إليه، ويملؤه <x7/> للبرنامج المبني في build.ps1)؛ تستخدم كل أداة النسخة الأحدث من نسختها في مجلد البيانات والنسخة المرفقة، لتصل تحديثات مساعد الفيديو الخاصة به إلى <x8/>. لا يطلب أي شيء يجلبه DDM أو يحدثه من GitHub API (60 طلبا في الساعة لكل عنوان، ويشترك فيها الجميع خلف عنوان واحد): يأتي وسم الإصدار من المكان الذي يشير إليه <x9/>، وتأتي ملفاته من عناوينها الثابتة، ويأتي إصدار مساعد الدمج من قائمة بصمة الملف الخاصة بإصداره، ويأتي إصدار المشغل من صفحة قائمة ملفات الإصدار (يحرس ذلك اختبار). يأخذ «تحديث الآن» إعداد <x10/> الخفيف أو الأرشيف المضغوط، دون البرامج المساعدة، على نسخة تحتويها. يشغل إعداد Windows البرنامج المثبت باستخدام <x11/>، فيجلب ما هو مفقود باستخدام <x12/>، ويطبع سطر تقدمه سطرا بسطر لشريط المعالج (<x13/> يقرؤه، تحت عبارة Inno الخاصة به «قيد إنهاء التثبيت...»). لا تذكر النوافذ البرامج المساعدة أو تشرحها أبدا، ولا يفعل ذلك إلا «البرامج المساعدة...» والسجلات. أي شيء ما زال مفقودا عند تشغيل التطبيق (كان الإعداد بلا اتصال، أو نسخة مضغوطة، أو Linux وmacOS) تتولاه مهمة في الخلفية: فورا عند توفر الشبكة (مسار مراقبة المحول)، ومجددا بعد أي فشل مع مهلة تتضاعف حتى 10 دقائق، وفورا عند تغير المسار. يبقى أي فيديو يبدأ في هذه الأثناء في القائمة («في الانتظار») ويبدأ بمجرد وصول مساعد الفيديو؛ وترسل قائمة الجودة في المستعرض النقرة إلى نافذة «تنزيل الفيديو»، التي تعرض «قيد التحضير...» وتبحث عن الصفحة حين يصبح ذلك ممكنا."
+  },
   "ad12cfa74298c29c": {
    "source": "Get it",
    "text": "احصل عليه"
@@ -14013,10 +14193,6 @@
   "ad97b8d839c7bf63": {
    "source": "A file (MP4, WebM, MP3, Ogg)",
    "text": "ملف (MP4 وWebM وMP3 وOgg)"
-  },
-  "adb10d263552542e": {
-   "source": "DDM downloads videos with two free helper programs: one finds the video on a page, the other joins its picture and sound. They come with DDM, about 100 MB, and there is nothing to click:",
-   "text": "يحمل DDM مقاطع الفيديو بمساعدة برنامجين مجانيين: الأول يجد الفيديو في الصفحة، والثاني يدمج صورته مع صوته. يأتيان مع DDM، بحجم نحو 100 ميغابايت، ولا تحتاج إلى النقر على أي شيء:"
   },
   "adb896b008314769": {
    "source": "The video tools",
@@ -14174,6 +14350,10 @@
    "source": "Queue it today. Download it tonight.",
    "text": "ضعها في قائمة الانتظار اليوم. نزلها الليلة."
   },
+  "af94606b8e21d94e": {
+   "source": "<g1>A search never waits for an older one:</g1> one still running when the next letter is typed stops where it is, and counting the index or the look for torrents' own questions never hold a search up (with a million torrents, counting them from the disk took 3 s, every few seconds, and a search typed meanwhile waited for it).",
+   "text": "<g1>لا ينتظر البحث الجديد أبدا حتى ينتهي البحث الأقدم:</g1> البحث الذي ما زال يعمل عند كتابة الحرف التالي يتوقف عند نقطته الحالية، ولا يعطل عد الفهرس أو البحث عن أسئلة التورنتات الخاصة به أي بحث. (مع مليون تورنت، كان عدها من القرص يستغرق 3 ثوان كل بضع ثوان، وكان البحث المكتوب في تلك الأثناء ينتظره.)"
+  },
   "afa015658a79d608": {
    "source": "<g1>URL</g1> — the address.",
    "text": "<g1>URL</g1> — العنوان."
@@ -14229,6 +14409,10 @@
   "affde77405404049": {
    "source": "How DDM uses connections",
    "text": "كيف يستخدم DDM الاتصالات"
+  },
+  "b004c2ca2e35f705": {
+   "source": "<g1>Number boxes take what you type.</g1> A box already holding its largest number (the search's speed limit at 1024) ignored the next key, which read as \"can't edit\". Every key shows now; a number out of range turns the box red with its range under it (\"From 4 to 8,192\"), and it comes back into range when you leave the box. Every number box in DDM works the same (Options, Scheduler, Speed Limiter).",
+   "text": "<g1>حقول الأرقام تقبل ما تكتبه.</g1> كان الحقل الذي يحمل أكبر رقم له (حد سرعة البحث عند 1024) يتجاهل المفتاح التالي، فيقرأ كأنه «لا يمكن التحرير». تظهر الآن كل ضغطة مفتاح؛ والرقم خارج النطاق يجعل الحقل أحمر مع نطاقه تحته (\"من 4 إلى 8,192\")، ويعود إلى النطاق عند مغادرة الحقل. وكل حقل أرقام في DDM يعمل بالطريقة نفسها (الخيارات، والمجدول، ومحدد السرعة)."
   },
   "b0127d7ffc5ca8a8": {
    "source": "Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox: see <g1>Players checked</g1>.",
@@ -14437,6 +14621,10 @@
   "b2c9798ff463049d": {
    "source": "An unselected tab, and the page's shadow",
    "text": "علامة تبويب غير محددة، وظل الصفحة"
+  },
+  "b2cec965d3bcba16": {
+   "source": "Posts shared from the phone",
+   "text": "منشورات مشتركة من الهاتف"
   },
   "b2d2bebc8a084ee4": {
    "source": "Queues and Scheduler",
@@ -14665,6 +14853,10 @@
   "b56294e6c85b957f": {
    "source": "yes",
    "text": "نعم"
+  },
+  "b57848473591a032": {
+   "source": "<g1>Privacy and data:</g1> how long finished downloads stay in the list, clear them, clear temporary files, export and import your settings, reset with Undo, and a report for support with web addresses, file names, keys and e-mail addresses taken out.",
+   "text": "<g1>الخصوصية والبيانات:</g1> مدة بقاء التنزيلات المكتملة في القائمة، ومسح القائمة، ومسح الملفات المؤقتة، وتصدير الإعدادات واستيرادها، وإعادة الضبط مع «تراجع»، وتقرير للدعم تحذف منه الروابط وأسماء الملفات والمفاتيح وعناوين البريد الإلكتروني."
   },
   "b585eac57a3ace26": {
    "source": "On another computer",
@@ -14921,6 +15113,10 @@
   "b8d4d5dda0dce541": {
    "source": "<g1>Add torrent</g1> shows the torrent's files as a folder tree. Untick what you don't need; <g2>Selected</g2> shows how many files and how much data are left. Torrents have their own category and folder, <x3/> by default.",
    "text": "يعرض <g1>إضافة تورنت</g1> ملفات التورنت كشجرة مجلدات. ألغ تحديد ما لا تحتاجه؛ يوضح <g2>المحدد</g2> عدد الملفات وكمية البيانات المتبقية. تحتوي التورنتات على فئتها ومجلدها الخاصين، <x3/> افتراضيا."
+  },
+  "b8d4d7bc6506b781": {
+   "source": "<g1>The Library no longer waits minutes on a computer short of memory.</g1> Its thread lowers its priority only while it reads files, and no longer copies where you left each video for every update: a pass with no files at all took almost 6 minutes on a computer that had run out of memory, waiting for Windows to bring that memory back from the disk at the lowest priority.",
+   "text": "<g1>لم تعد المكتبة تنتظر دقائق على جهاز تنقصه الذاكرة.</g1> يعمل خيطها بأولوية أقل فقط أثناء قراءة الملفات، ولم يعد ينسخ موضع توقفه عند كل فيديو مع كل تحديث. كانت دورة لا تحتوي على أي ملفات تستغرق نحو 6 دقائق على جهاز نفدت ذاكرته، إذ كانت تنتظر أن يعيد Windows تلك الذاكرة من القرص بأدنى أولوية."
   },
   "b8ed53721f1b8571": {
    "source": "Click <g1>Apply</g1>.",
@@ -15462,6 +15658,10 @@
    "source": "Privacy policy — Dannex Download Manager",
    "text": "سياسة الخصوصية — Dannex Download Manager"
   },
+  "c035f2f385e02766": {
+   "source": "<g1>A stream's address added as a file becomes a video:</g1> an address that answers with a video stream's playlist (from Add URL, the clipboard or the browser) is downloaded as the video, in its best quality, instead of saving the playlist.",
+   "text": "<g1>يصبح عنوان البث عند إضافته كملف فيديو:</g1> العنوان الذي يرد بقائمة بث فيديو (من «إضافة URL» أو الحافظة أو المستعرض) ينزل كفيديو بأفضل جودة له، بدلا من حفظ القائمة."
+  },
   "c04f9594ed8db9b6": {
    "source": "Video pages and image galleries: DDM's video and gallery helpers, and the joining and converting helper the video helper starts, can't be held to an adapter themselves, so while one is chosen DDM gives them a proxy of its own on this computer (<x1/>, with a password only they get). DDM opens their connections through the adapter, as it opens its own, and looks the names up with the DNS you chose. When the adapter disconnects, their connections close and the downloads stop with the others. Video formats that can't go through a proxy (RTMP, RTSP, MMS, FTP) are refused rather than sent around it.",
    "text": "صفحات الفيديو ومعارض الصور: البرامج المساعدة في DDM للفيديو والمعارض، وكذلك البرنامج المساعد للدمج والتحويل الذي يبدأه برنامج الفيديو، لا يمكن أن تربط بمحول خاص بها، لذلك عند اختيار أحد المحولات يمنحها DDM وكيلا خاصا به على هذا الحاسوب (<x1/>، مع كلمة مرور لا يعرفها غيرها). يفتح DDM اتصالاتها عبر المحول، كما يفتح اتصالاته، ويبحث عن أسماء النطاقات باستخدام DNS الذي اخترته. عند قطع اتصال المحول، تغلق اتصالاتها وتتوقف التنزيلات مع بقية التنزيلات. ترفض صيغ الفيديو التي لا يمكنها المرور عبر وكيل (RTMP وRTSP وMMS وFTP) ولا ترسل بعيدا عنه."
@@ -15481,6 +15681,10 @@
   "c067f04376c32e9a": {
    "source": "When the queue is done",
    "text": "عند الانتهاء من قائمة الانتظار"
+  },
+  "c069452b24f2893f": {
+   "source": "<g1>A failed read from the disk</g1> (a drive that stopped answering) is named as the disk's, not DDM's.",
+   "text": "<g1>القراءة الفاشلة من القرص</g1> (قرص توقف عن الاستجابة) تنسب إلى القرص، لا إلى DDM."
   },
   "c06ba617cdfd5394": {
    "source": "A feed that can't be read is shown in red, with the reason on the line at the bottom.",
@@ -15878,6 +16082,10 @@
    "source": "A read-only text box's inside",
    "text": "داخل مربع نص للقراءة فقط"
   },
+  "c52d559f2e61f81c": {
+   "source": "The ones that came with DDM are in a <x1/> folder beside the program; the ones DDM downloads (a newer video helper, or a tool that was missing) in a <x2/> folder in DDM's data folder. DDM uses the newer of the two. <g3>Update now</g3> takes the smaller update when your copy already has the tools: an update keeps them.",
+   "text": "الأدوات المرفقة مع DDM موجودة في مجلد <x1/> بجانب البرنامج، أما التي ينزلها DDM (أداة فيديو أحدث، أو أداة كانت مفقودة) فموجودة في مجلد <x2/> ضمن مجلد بيانات DDM. يستخدم DDM الأحدث من الاثنتين. يجلب <g3>تحديث الآن</g3> التحديث الأصغر حجما إذا كانت النسخة لديك تحتوي الأدوات مسبقا، فالتحديث يبقي الأدوات كما هي."
+  },
   "c53b048844d9d4c4": {
    "source": "<g1>A portable copy</g1> writes nothing outside its folder: it keeps them in its own settings (Windows: encrypted for your Windows account).",
    "text": "<g1>نسخة محمولة</g1> لا تكتب شيئا خارج مجلدها: فهي تحتفظ بها في إعداداتها الخاصة (Windows: مشفرة لحساب Windows الخاص بك)."
@@ -16130,6 +16338,10 @@
    "source": "<g1>Looking for torrents is off</g1>: what the index holds (you can still search it), and <g2>Turn on</g2>.",
    "text": "<g1>البحث عن التورنتات متوقف</g1>: ما يحتويه الفهرس (يمكنك البحث فيه مع ذلك)، و<g2>تشغيل</g2>."
   },
+  "c7b5a78740739e75": {
+   "source": "<g1>Facebook share links work.</g1> A post shared from Facebook's app (<x2/>) is followed to the post itself in about a second, as a browser is led there; Facebook answered DDM's way of asking with an error, so its photos were never looked for and the post often came to nothing. Instagram's share links are followed too.",
+   "text": "<g1>روابط المشاركة من Facebook تعمل.</g1> يتابع المنشور المشارك من تطبيق Facebook (<x2/>) حتى المنشور نفسه خلال ثانية تقريبا، كما يقود المستعرض إليه؛ كان Facebook يرد على طريقة طلب DDM بخطأ، فلم تبحث صوره أبدا وغالبا لا يحصل المنشور على شيء. وتتابع روابط المشاركة من Instagram أيضا."
+  },
   "c7be8156ec0c3028": {
    "source": "Linux, checked on four desktops",
    "text": "Linux، تم التحقق منه على أربعة أسطح مكتب"
@@ -16218,6 +16430,10 @@
    "source": "The macOS builds are fresh and still experimental: we haven't tried them on a Mac ourselves yet, so you'd be among the first. Please <g1>tell us how it went</g1>, good or bad.",
    "text": "إصدارات macOS جديدة ولا تزال تجريبية: لم نجربها على Mac بأنفسنا بعد، لذا ستكون من بين الأوائل. يرجى <g1>إخبارنا كيف سارت الأمور</g1>، سواء كانت جيدة أو سيئة."
   },
+  "c8c654f441b60c32": {
+   "source": "<g1>A tool missing?</g1> (Deleted, or DDM on Linux and macOS that hasn't been online yet.) DDM gets it itself once it is online: right away when the network comes back, and again a little later if a download fails, without asking. The status strip under the list says <g2>Getting ready...</g2> while they come. A video you ask for meanwhile waits (its status says <g3>Waiting</g3>) and starts by itself as soon as the video helper is there. <g4>Download video from a page</g4> says <g5>Getting ready...</g5> too, and looks the page up once it can; <g6>Try again</g6> beside <g7>Almost ready: this finishes by itself once you're online</g7> tries at once. While the tool that joins picture and sound is missing, the browser's quality menu opens <g8>Download video from a page</g8> instead of a shorter list: it says it is getting ready and lists every quality once the tool is there. <g9>Helpers...</g9> shows which copy of each tool DDM uses.",
+   "text": "<g1>أداة مفقودة؟</g1> (محذوفة، أو DDM على Linux وmacOS لم يتصل بالإنترنت بعد.) يجلبها DDM بنفسه بمجرد اتصاله بالإنترنت: فورا عند عودة الشبكة، ومرة أخرى بعد قليل إذا فشل تنزيل، دون أن يسأل. يعرض الشريط أسفل القائمة عبارة <g2>قيد التحضير...</g2> أثناء جلبها. أما الفيديو الذي تطلبه في هذه الأثناء فينتظر (وتكون حالته <g3>في الانتظار</g3>) ويبدأ تلقائيا فور توفر أداة الفيديو. يعرض <g4>تنزيل الفيديو من صفحة</g4> أيضا عبارة <g5>قيد التحضير...</g5>، ويبحث عن الصفحة فور أن يتمكن من ذلك. أما <g6>حاول مرة أخرى</g6> بجانب <g7>شبه جاهز: ينتهي هذا تلقائيا بمجرد اتصالك بالإنترنت</g7> فيبدأ المحاولة فورا. وأثناء غياب الأداة التي تدمج الصورة والصوت، تفتح قائمة الجودة في المستعرض <g8>تنزيل الفيديو من صفحة</g8> بدلا من قائمة أقصر، فتعرض رسالة أنها قيد التحضير، ثم تسرد كل الجودات بعد توفر الأداة. يعرض <g9>البرامج المساعدة...</g9> النسخة التي يستخدمها DDM من كل أداة."
+  },
   "c8d2aca14ed14c44": {
    "source": "<g1>Options → Remote → Paired devices</g1> says how each one is now: <g2>Online (cable)</g2>, <g3>Online (Wi-Fi)</g3> (the adapter it is reached over), or why not; select it for the details and the fix:",
    "text": "تبين <g1>الخيارات ← التحكم عن بعد ← الأجهزة المقترنة</g1> حالة كل جهاز الآن: <g2>متصل (كابل)</g2>، و<g3>متصل (Wi-Fi)</g3> (المحول الذي يوصل عبره)، أو سبب عدم الاتصال. حدد الجهاز لعرض التفاصيل والحل:"
@@ -16281,6 +16497,10 @@
   "c98d4d3c1698e242": {
    "source": "Magnet links (BEP 9)",
    "text": "الروابط المغناطيسية (BEP 9)"
+  },
+  "c990a78cc6e02bd4": {
+   "source": "<g1>Files named after the post or video.</g1> A Facebook video shared from the phone takes its real title (its words, without \"141K views · 12K reactions\" or the page's name), never its number; without words, who posted it and the day. A post's photos are named after the post, numbered \"-1\", \"-2\"; an album's \"Photos\" is no name.",
+   "text": "<g1>ملفات تسمى باسم المنشور أو الفيديو.</g1> يأخذ فيديو Facebook المشارك من الهاتف عنوانه الحقيقي (كلماته، دون \"141 ألف مشاهدة · 12 ألف تفاعل\" أو اسم الصفحة)، ولا يأخذ رقمه أبدا؛ وإن لم توجد كلمات، فاسم من نشره واليوم. وتسمى صور المنشور باسم المنشور مرقمة \"-1\"، \"-2\"؛ و\"Photos\" في الألبوم ليس اسما."
   },
   "c991e64b857c5509": {
    "source": "<g1>Reannounce</g1> — asks the torrent's trackers for peers again now, instead of waiting for their next round. It works while the torrent runs or is shared.",
@@ -16410,10 +16630,6 @@
    "source": "Start the video first: the extension notes what the page loads as it plays: whatever the browser fetches as a video or a sound (by its type, or by its address's extension), and whatever a player element plays even when its server names no type at all; a radio station's endless stream is noted too, named after the station. A file a player fetches piece by piece counts as one file. On a page that moves to another address without loading anew (YouTube, X, TikTok, SoundCloud), what its player loaded stays: a post opened from a feed keeps the stream the feed's player loaded, tied to that player by its picture's id or its length, never offered as the new page's own. A stream whose address doesn't end in <x1/> or <x2/>, served as plain text, is found too: when you press the button over its player (or right-click it), the extension reads the first few kilobytes of what that player fetched to recognise it. A file a player fetched piece by piece is offered only once its first 64 KB, read again from the page as the player read them, show that it is that player's whole video (an MP4 of the same length and picture size; never a piece of a stream, which could be the picture without its sound); <g3>Download all videos and audio</g3> leaves such files out. Nothing is read until the video has played a second in view, or you point at the button or press it, and each file once. Pieces of a stream (its segments) are never sent.",
    "text": "ابدأ تشغيل الفيديو أولا: فالملحق يسجل ما تحمله الصفحة أثناء التشغيل: كل ما يجلبه المستعرض كفيديو أو صوت (بنوعه، أو بامتداد عنوانه)، وكل ما يشغله عنصر مشغل حتى إن لم يسم خادمه أي نوع؛ ويسجل أيضا البث اللانهائي لمحطة إذاعية، باسم المحطة. ويعد الملف الذي يجلبه المشغل قطعة قطعة ملفا واحدا. وفي صفحة تنتقل إلى عنوان آخر دون تحميل جديد (YouTube وX وTikTok وSoundCloud) يبقى ما حمله مشغلها: فالمنشور المفتوح من تغذية يحتفظ بالتدفق الذي حمله مشغل التغذية، مرتبطا بذلك المشغل بمعرف صورته أو بطوله، ولا يعرض أبدا كأنه للصفحة الجديدة. ويعثر أيضا على تدفق لا ينتهي عنوانه بـ<x1/> أو <x2/>، ويقدم كنص عادي: حين تضغط الزر فوق مشغله (أو تنقر عليه بالزر الأيمن) يقرأ الملحق الكيلوبايتات الأولى مما جلبه ذلك المشغل ليتعرف عليه. ولا يعرض الملف الذي جلبه المشغل قطعة قطعة إلا بعد أن تدل أول 64 KB منه، المقروءة من الصفحة كما قرأها المشغل، على أنه فيديو ذلك المشغل كاملا (ملف MP4 بالطول نفسه وحجم الصورة نفسه؛ لا قطعة من تدفق، قد تكون الصورة دون صوتها)؛ ويستبعد <g3>تنزيل كل الفيديوهات والأصوات</g3> هذه الملفات. ولا يقرأ شيء إلا بعد أن يشغل الفيديو ثانية أمام العين، أو تشير إلى الزر أو تضغطه، ولكل ملف مرة واحدة. ولا ترسل أبدا قطع التدفق (مقاطعه)."
   },
-  "cb0b2aa7d93388ee": {
-   "source": "Click <g1>Install</g1>. Once the files are in, the setup gets DDM's video tools and, when ticked, Dannex Player (about 100 MB, under <g2>Finishing installation...</g2>): see <g3>The video tools</g3>.",
-   "text": "انقر <g1>تثبيت</g1>. بعد نسخ الملفات، يجلب المثبت أدوات الفيديو الخاصة بـ DDM، وDannex Player إذا حددته (نحو 100 ميغابايت، تحت <g2>جار إنهاء التثبيت...</g2>): راجع <g3>أدوات الفيديو</g3>."
-  },
   "cb1166e11c064943": {
    "source": "Options → Sites Logins →",
    "text": "الخيارات → تسجيلات دخول المواقع →"
@@ -16542,6 +16758,10 @@
    "source": "<g1>Resume a broken download</g1> shows what to do when a link has expired.",
    "text": "<g1>متابعة تنزيل معطوب</g1> يوضح ما يجب فعله عندما يكون الرابط قد انتهت صلاحيته."
   },
+  "cc5f21067a0b30de": {
+   "source": "<g1>More torrents an hour for the same traffic:</g1> a lookup no longer waits a whole 3 s on a node that doesn't answer (a third don't); after a second it asks the next one beside it, as other DHT clients do. Measured over the same 8 minutes: 199 torrents instead of 172, about the same bytes a torrent, the same number of questions a lookup.",
+   "text": "<g1>تورنتات أكثر في الساعة لنفس حجم البيانات:</g1> لم يعد البحث ينتظر 3 ثوان كاملة على عقدة لا ترد (وهناك ثلث العقد لا يرد). بعد ثانية واحدة يسأل العقدة التالية المجاورة لها، كما تفعل عملاء DHT الأخرى. في الاختبار نفسه الذي استغرق 8 دقائق: 199 تورنتا بدلا من 172، وتقريبا نفس البايتات لكل تورنت ونفس عدد الأسئلة لكل بحث."
+  },
   "cc62e6497294e04f": {
    "source": "<g1>Phones</g1>, in the Categories tree, shows all of it in the list's place: your paired phones, each <g2>here</g2> (DDM is open on it) or <g3>away since</g3> when; what is coming from them; what you sent them; and <g4>What the phones sent</g4>, every file each phone sent, with <g5>Open</g5>, <g6>Show in folder</g6>, <g7>Send back</g7> and <g8>Forget</g8>.",
    "text": "<g1>الهواتف</g1>، في شجرة الفئات، تعرض كل ذلك في مكان القائمة: هواتفك المقترنة، وكل هاتف <g2>هنا</g2> (DDM مفتوح عليه) أو <g3>غائب منذ</g3> وقت محدد؛ وما يصل منها؛ وما أرسلته إليها؛ و<g4>ما أرسلته الهواتف</g4>، أي كل ملف أرسله كل هاتف، مع <g5>فتح</g5> و<g6>عرض في المجلد</g6> و<g7>إرسال إلى الخلف</g7> و<g8>نسيان</g8>."
@@ -16561,6 +16781,10 @@
   "cc85a93c959dea73": {
    "source": "Four levels",
    "text": "أربعة مستويات"
+  },
+  "cc92e9e4508cbeaf": {
+   "source": "<g1>A click on a quality starts at once:</g1> picked before DDM listed its own, the quality goes to DDM straight away and Download File Info opens at once, saying it is getting the video's address, then fills in the quality, size and name.",
+   "text": "<g1>النقر على جودة يبدأ فورا:</g1> إذا اختيرت الجودة قبل أن يسردها DDM، ترسل إلى DDM فورا ويفتح «معلومات ملف التنزيل» مباشرة قائلا إنه يحصل على عنوان الفيديو، ثم يملأ الجودة والحجم والاسم."
   },
   "ccac18041a0a55cb": {
    "source": "In <g1>Download File Info</g1>, click <g2>Download Later</g2>.",
@@ -16649,6 +16873,10 @@
   "ce009d1a05fa482a": {
    "source": "Change which file types DDM takes →",
    "text": "تغيير أنواع الملفات التي يلتقطها DDM →"
+  },
+  "ce06defc48eda35e": {
+   "source": "<g1>Downloads land where you want them:</g1> in Download/Dannex, in the phone's Movies, Music, Pictures and Documents by kind, or in a folder you pick for each kind (a memory card too). Download/Dannex stays the default, so an updated phone saves where it did. A name already taken is asked about (keep both, replace, skip), or handled as you set. <g2>Ask where to save each time</g2> holds for links shared from other apps too. A finished file <g3>moves</g3> to another folder from its details, copied whole before the old one goes.",
+   "text": "<g1>التنزيلات تذهب حيث تريد:</g1> في Download/Dannex، أو في Movies وMusic وPictures وDocuments بالهاتف حسب النوع، أو في مجلد تختاره لكل نوع (بطاقة الذاكرة أيضا). يبقى Download/Dannex الافتراضي، فيحفظ الهاتف المحدث في المكان نفسه. ويسأل عن الاسم المستخدم (إبقاء الاثنين، أو استبدال، أو تخطي)، أو يعالج كما ضبطت. يبقى <g2>اسأل أين تحفظ في كل مرة</g2> فعالا للروابط المشاركة من التطبيقات الأخرى أيضا. ينتقل الملف المكتمل <g3>إلى مجلد آخر</g3> من تفاصيله، وينسخ كاملا قبل حذف القديم."
   },
   "ce0e96d12721a022": {
    "source": "DDM has to be running for a schedule to fire. It can sit in the tray: closing the main window doesn't quit it.",
@@ -16934,6 +17162,10 @@
    "source": "No connection sits idle",
    "text": "لا يوجد اتصال خاملا"
   },
+  "d1f83d3a18e11d5d": {
+   "source": "Video streams",
+   "text": "بث الفيديو"
+  },
   "d1fa199c1e7e1c52": {
    "source": "checks every catalog. To see whether your texts fit, set <x1/> to a file and take the screenshots in your language (<x2/>): every text that runs past its window or over another one is listed there. See <g3>Languages</g3> for how the language list, the installer and the right-to-left layout fit together.",
    "text": "يتحقق من كل كتالوج. لمعرفة ما إذا كانت نصوصك مناسبة، اضبط <x1/> على ملف والتقط لقطات الشاشة بلغتك (<x2/>): كل نص يتجاوز نافذته أو يتداخل مع نافذة أخرى يتم إدراجه هناك. انظر <g3>اللغات</g3> لمعرفة كيفية توافق قائمة اللغات والمثبت والتخطيط من اليمين إلى اليسار."
@@ -17106,6 +17338,10 @@
    "source": "Does it keep uploading after a torrent finishes? — Dannex Download Manager",
    "text": "هل يستمر في الرفع بعد اكتمال التورنت؟ — Dannex Download Manager"
   },
+  "d418808cca784cfa": {
+   "source": "<g1>One stream, as TS or as MP4:</g1> a stream with no qualities to choose from is offered in the menu of DDM's button both as the TS file it is and as an MP4 file (the same pieces put in an MP4 once they are downloaded, nothing encoded again), each named after the page's title with the video's length. A stream of one fMP4 quality is offered as the MP4 file it is, with its length, rather than as a quality.",
+   "text": "<g1>بث واحد، كـ TS أو كـ MP4:</g1> البث الذي لا توجد له جودات للاختيار يعرض في قائمة زر DDM مرتين: كملف TS الذي هو عليه، وكملف MP4 (القطع نفسها تجمع في MP4 بعد تنزيلها دون إعادة ترميز)، وكلاهما يسمى باسم عنوان الصفحة مع مدة الفيديو. ويعرض البث ذو جودة fMP4 واحدة كملف MP4 الذي هو عليه، مع مدته، بدلا من عرضه كجودة."
+  },
   "d41f38f4d7112625": {
    "source": "Corner radius of a tinted part (an arrow zone, a spin button)",
    "text": "نصف قطر زاوية جزء ملون (منطقة سهم، زر تدوير)"
@@ -17214,6 +17450,10 @@
    "source": "Every colour role, size and control style, with what it sets, is listed on the website's <g1>Themes page</g1> (read from DDM's own code, so it never drifts). The built-in themes are written the same way: <g2>read them on GitHub</g2>.",
    "text": "كل دور لون، وحجم، ونمط تحكم، مع ما يحدده، مدرج في <g1>صفحة السمات</g1> على الموقع (مقرؤة من كود DDM الخاص، لذلك لا تنحرف أبدا). السمات المضمنة مكتوبة بنفس الطريقة: <g2>اقرأها على GitHub</g2>."
   },
+  "d562c2c7a8efffae": {
+   "source": "DDM sends them only where they belong (the cookie's own site, path and HTTPS rule), for downloads, video downloads and refreshing a download's address. Cookies your browser hands over with a download still win.",
+   "text": "يرسل DDM هذه الملفات إلى المواقع التي تخصها فقط (الموقع والمسار وقاعدة HTTPS الخاصة بكل ملف)، وذلك للتنزيلات وتنزيلات الفيديو وتحديث عنوان التنزيل. وتبقى الملفات التي يسلمها مستعرضك مع التنزيل لها الأولوية."
+  },
   "d56f952e1fe6178b": {
    "source": "A whole gallery at once. Only new pictures next time.",
    "text": "معرض كامل دفعة واحدة. وفي المرة القادمة، الصور الجديدة فقط."
@@ -17233,6 +17473,10 @@
   "d5c678a3656a3811": {
    "source": "Move from Internet Download Manager to Dannex Download Manager: import an IDM list (.ef2) or a text list of links, with referrers and cookies.",
    "text": "الانتقال من Internet Download Manager إلى Dannex Download Manager: استيراد قائمة IDM (.ef2) أو قائمة نصية بالروابط، مع المراجع وملفات تعريف الارتباط."
+  },
+  "d5c67a3a286d1f19": {
+   "source": "<g1>The first photos or videos come at once.</g1> The photos and the videos of a post are looked for together, and whichever is found first is added straight away, the rest joining them in the same folder; the phone shows what was found as soon as it is, then the whole post.",
+   "text": "<g1>تصل أولى الصور أو الفيديوهات فورا.</g1> تبحث صور المنشور وفيديوهاته معا، ويضاف ما يعثر عليه أولا فورا، وينضم الباقي إليه في المجلد نفسه؛ ويعرض الهاتف ما عثر عليه فور توفره، ثم المنشور كاملا."
   },
   "d5c884a2bb661b10": {
    "source": "Check <g1>Save to</g1>. <g2>Files go to</g2> shows the exact folder. Torrents have their own category, so by default this is <x3/>. If what you ticked doesn't fit on that drive, or a file is larger than a FAT32 drive takes (4 GB), the line above says so in red and <g4>Download Now</g4> waits until it fits: <g5>Later</g5> still adds the torrent, for once you've made room.",
@@ -17570,6 +17814,10 @@
    "source": "On Linux and macOS, DDM sets browser integration up itself each time it starts: start DDM once. <g1>Test browser integration</g1> says what went wrong if it couldn't, such as <g2>The helper program the browsers start is missing</g2>: <g3>Set it up</g3> puts it back.",
    "text": "في Linux وmacOS، يعد DDM الربط بالمستعرض بنفسه في كل مرة يبدأ فيها: ابدأ DDM مرة واحدة. تخبرك <g1>اختبار الربط بالمستعرض</g1> بما حدث خطأ إذا لم يتمكن من ذلك، مثل <g2>برنامج المساعد الذي تبدأه المستعرضات مفقود</g2>: <g3>إعداده</g3> يعيده."
   },
+  "d9ce6e3ff3c75223": {
+   "source": "<g1>Rotate holds a turn, and lets it go:</g1> one tap turns the player and holds it there (its icon shows a locked screen); a second tap lets it turn with the phone again. A note over the picture says which: <g2>Held in landscape</g2>, <g3>Held in portrait</g3> or <g4>Turns with the phone</g4>.",
+   "text": "<g1>زر التدوير يثبت الاتجاه أو يفكه:</g1> نقرة واحدة تدير المشغل وتثبته (أيقونته تظهر شاشة مقفلة)؛ ونقرة ثانية تتركه يدور مع الهاتف من جديد. ملاحظة فوق الصورة توضح الحالة: <g2>مثبت أفقيا</g2>، أو <g3>مثبت رأسيا</g3>، أو <g4>يدور مع الهاتف</g4>."
+  },
   "d9dde89e1b709127": {
    "source": "Add URL: the copied address is already there. Click OK.",
    "text": "إضافة URL: العنوان المنسوخ موجود بالفعل. انقر على موافق."
@@ -17822,9 +18070,17 @@
    "source": "Older and newer",
    "text": "الأقدم والأحدث"
   },
+  "dcbc89968e257baf": {
+   "source": "<g1>A slow folder can't hold the Library up:</g1> each pass reads files for 20 s at most and leaves the rest for the next pass, moments later, and what came in while one was slow is taken together. A pass longer than 3 s says in DDM's log where its time went.",
+   "text": "<g1>لا يستطيع مجلد بطيء تعطيل المكتبة:</g1> كل دورة تقرأ الملفات لمدة 20 ثانية كحد أقصى، وتترك الباقي للدورة التالية بعد لحظات، وما يصل أثناء بطء دورة يعالج معا. وإذا تجاوزت الدورة 3 ثوان، يوضح سجل DDM أين ذهب وقتها."
+  },
   "dcc3b767caeea4da": {
    "source": "<g1>Waiting for Pixel to start</g1>: the phone announced it; its first bytes haven't come yet.",
    "text": "<g1>في انتظار بدء Pixel</g1>: أعلن الهاتف عن الإرسال، ولم تصل بعد أول البايتات."
+  },
+  "dccd7e8806f2a7d9": {
+   "source": "<g1>One look-up per video:</g1> pointing at the button, the menu opening and the click now share the same look-up for five minutes (same window and container), instead of asking again.",
+   "text": "<g1>بحث واحد لكل فيديو:</g1> عند تمرير المؤشر على الزر وفتح القائمة والنقر، تتشارك الآن العملية نفسها من البحث لمدة خمس دقائق (النافذة نفسها والحاوية نفسها) بدلا من طلبه مجددا."
   },
   "dcd45874642d65ab": {
    "source": "a post",
@@ -18361,6 +18617,10 @@
   "e32148cfa4953e82": {
    "source": "<g1>More while the line is idle:</g1> with no download for two minutes, its share grows step by step to four times the one set, and falls back the moment a download starts (Settings: on). The torrents fetched at once follow the share, so all of it is used: on a slow line, about 1,600 torrents an hour while idle, where 2.2 found about 550.",
    "text": "<g1>أثناء خمول الخط:</g1> إذا لم يجر أي تنزيل لمدة دقيقتين، ينمو نصيبه خطوة بعد خطوة حتى يبلغ أربعة أضعاف النصيب المحدد، ويعود إلى حجمه الأصلي فور بدء أي تنزيل (الإعدادات: تشغيل). تتبع التورنتات التي تجلب دفعة واحدة هذا النصيب، فيستفاد منه كله: على خط بطيء، نحو 1,600 تورنت في الساعة أثناء الخمول، بعدما كان الإصدار 2.2 يجد نحو 550."
+  },
+  "e32c9d1a26540ff3": {
+   "source": "<g1>Files your computers send</g1> are saved at once or wait for Save (always, or above a size you choose), into a folder of their own if you like.",
+   "text": "<g1>الملفات التي ترسلها حواسيبك</g1> تحفظ فورا أو تنتظر «حفظ» (دائما، أو فوق حجم تختاره)، في مجلد خاص بها إن أردت."
   },
   "e34b2a5559647479": {
    "source": "Torrent search — Dannex Download Manager help",
@@ -19422,6 +19682,10 @@
    "source": "When you click a download, the extension checks DDM's Options:",
    "text": "عند النقر على تنزيل، يتحقق الملحق من خيارات DDM:"
   },
+  "f0a8eed72b4758bc": {
+   "source": "<g1>Streams from servers that let any site read them:</g1> the button read a stream's playlists in the page with the page's cookies, which such a server refuses. It then knew neither the video's length nor which playlists belong together, and counted each quality as a video of its own. It now reads them as the page's player does.",
+   "text": "<g1>البث من خوادم تسمح لأي موقع بقراءتها:</g1> كان الزر يقرأ قوائم البث في الصفحة بكوكيز الصفحة، وهذه الخوادم ترفضها. لذلك لم يعرف مدة الفيديو ولا القوائم التي تنتمي لبعضها، وعد كل جودة فيديو مستقلا. يقرؤها الآن كما يقرؤها مشغل الصفحة."
+  },
   "f0cacf990fa7c8ae": {
    "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
    "text": "<g1>YouTube أسرع، وبثلث الحجم:</g1> تأخذ الجودة ملف الفيديو الخاص بها قبل بث HLS. وصيغ HLS في YouTube (ومنها «Premium» بدقة 1080p) حجمها ضعفان إلى ثلاثة أضعاف، وتأتي في آلاف القطع الصغيرة: أصبحت ساعة من فيديو 1080p نحو 640 ميغابايت، بعدما كانت قد تبلغ 2 غيغابايت، ويأتي في ملف واحد عبر عدة اتصالات."
@@ -19449,6 +19713,10 @@
   "f10c89a15a8e65ac": {
    "source": "When the Chrome Web Store's copy and the copy from DDM's folder are both in one Chromium browser, they ask each other (by their IDs, inside the browser) whether the other is there, so only one takes downloads. Nothing leaves the browser for that.",
    "text": "عندما تكون نسخة Chrome Web Store والنسخة من مجلد DDM موجودتين في مستعرض Chromium واحد، فإنهما تسألان بعضهما البعض (بواسطة معرفاتهما، داخل المستعرض) عما إذا كان الآخر موجودا، بحيث يأخذ واحد فقط التنزيلات. لا يغادر أي شيء المستعرض لذلك."
+  },
+  "f11bc9b8beea9970": {
+   "source": "<g1>Web seeds come back quickly:</g1> a web server that failed for a moment is asked again within a minute (it could wait 10 minutes), and one that was sending pieces after 2 seconds. DDM's log says why a web seed failed.",
+   "text": "<g1>مصادر الويب تعود بسرعة:</g1> يعاد طلب خادم ويب فشل لحظة خلال دقيقة (كان ينتظر 10 دقائق)، ويعاد طلب الخادم الذي كان يرسل القطع بعد ثانيتين. وسجل DDM يوضح سبب فشل مصدر الويب."
   },
   "f12c4995dd200c87": {
    "source": "Automatically",
@@ -19586,6 +19854,10 @@
    "source": "From GitHub's public record, <x1/>: people with pull requests first, then those who opened issues, then those who commented, each once. The maintainer and automated accounts aren't counted.",
    "text": "من السجل العام لـ GitHub، <x1/>: الأشخاص الذين لديهم طلبات سحب أولا، ثم الذين فتحوا مشكلات، ثم الذين علقوا، كل منهم مرة واحدة. لا يتم احتساب المشرف والحسابات الآلية."
   },
+  "f2e38b3cefefefa7": {
+   "source": "<g1>Waiting looks like the phone app's:</g1> the rows to come with one soft light crossing them, then resting, on the phone's timing and curve (still with Windows' animation effects off). Find subtitles shows them too while it asks the sites, not an empty list. The small turning ring everywhere in DDM is the phone's comet now: an amber head with a fading tail, once round every 1.8 s. A wait under 0.2 s shows nothing, as on the phone.",
+   "text": "<g1>الانتظار يشبه تطبيق الهاتف:</g1> تظهر الصفوف مع مرور ضوء ناعم واحد عبرها، ثم تستقر، وفق توقيت الهاتف ومنحناه (مع إبقاء تأثيرات الحركة في Windows متوقفة). وتظهر الحركة أيضا في «البحث عن ترجمات» أثناء سؤال المواقع، بدلا من قائمة فارغة. أصبحت الدائرة الدوارة الصغيرة في كل مكان من DDM مثل مذنب الهاتف: رأس كهرماني وذيل يخفت، تدور كل 1.8 ثانية. لا يظهر شيء إذا كان الانتظار أقل من 0.2 ثانية، كما في الهاتف."
+  },
   "f2fd829426a9d905": {
    "source": "Click <g1>Add URL</g1> on the toolbar, choose <g2>Tasks → Add new download</g2>, or press <g3>Ctrl+N</g3>.",
    "text": "انقر على <g1>إضافة URL</g1> في شريط الأدوات، أو اختر <g2>المهام → إضافة تنزيل جديد</g2>، أو اضغط <g3>Ctrl+N</g3>."
@@ -19653,6 +19925,10 @@
   "f3db0a80eb6e5aa4": {
    "source": "<g1>Apply</g1> saves your changes. <g2>Close</g2> closes the window.",
    "text": "يحفظ <g1>تطبيق</g1> تغييراتك. يغلق <g2>إغلاق</g2> النافذة."
+  },
+  "f3e03134d01dbad5": {
+   "source": "<g1>Windows (the setup or a zip):</g1> they are inside it, so videos work from the first click, offline too.",
+   "text": "<g1>Windows (الإعداد أو الملف المضغوط):</g1> يأتيان ضمنهما، لذا تعمل الفيديوهات من النقرة الأولى، حتى دون اتصال بالإنترنت."
   },
   "f3e21327d9c7e8e0": {
    "source": "<g1>Show Download File Info first</g1> — show <g2>Download File Info</g2> for each new download. With it off, downloads start at once, or only join the queue if you tick <g3>Otherwise, add them to the queue without starting</g3>.",
@@ -19737,6 +20013,10 @@
   "f523361a18ecb218": {
    "source": "<g1>Sites to leave alone:</g1> <g2>Options → File types → Leave downloads from these sites to the browser</g2>. Add the site's name, for example <x3/> or <x4/>.",
    "text": "<g1>المواقع التي يجب تركها:</g1> <g2>الخيارات → أنواع الملفات → ترك التنزيلات من هذه المواقع للمستعرض</g2>. أضف اسم الموقع، على سبيل المثال <x3/> أو <x4/>."
+  },
+  "f52f96de41f62e71": {
+   "source": "<g1>A clearer settings page:</g1> four cards (Status, Limits, Index, Also search), side by side in a wide window and one under another in a narrow one, with shorter texts, how full the index is as a bar, and every count with its thousands separator (221,261, not 221261).",
+   "text": "<g1>صفحة إعدادات أوضح:</g1> أربع بطاقات (الحالة، والحدود، والفهرس، وابحث أيضا)، جنبا إلى جنب في النافذة العريضة، وواحدة تحت الأخرى في النافذة الضيقة، مع نصوص أقصر، وامتلاء الفهرس بشريط، وكل عدد مع فاصل الآلاف (221,261 لا 221261)."
   },
   "f554a7b471d1c8c4": {
    "source": "To check that your copy is the real one:",
@@ -19906,6 +20186,10 @@
    "source": "RSS with episode rules",
    "text": "خلاصات RSS مع قواعد للحلقات"
   },
+  "f7879b9d5d6c1023": {
+   "source": "<g1>DDM stopped at once by Windows gets its report window too.</g1> A program whose request for memory fails is stopped on the spot, without a word; DDM's report window now opens for that and says whether the computer was out of memory (only a file was kept before).",
+   "text": "<g1>يحصل DDM الذي أوقفه Windows فورا على نافذة التقرير أيضا.</g1> يوقف البرنامج الذي يفشل طلبه للذاكرة فورا دون أي إشارة؛ وتفتح نافذة تقرير DDM الآن لهذه الحالة وتذكر إن كانت الذاكرة نافدة (كان يحفظ ملف فقط من قبل)."
+  },
   "f79d1bba86369d73": {
    "source": "Your debrid service accounts (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental): <g1>Add...</g1> signs in by code in the browser or with your API token or key; a link from a host the service supports is then downloaded through it. The list's order is the order accounts are asked. See <g2>Debrid service accounts</g2>.",
    "text": "حسابات خدمة debrid الخاصة بك (Real-Debrid، AllDebrid، Premiumize، TorBox؛ تجريبي): <g1>إضافة...</g1> تسجل الدخول عبر رمز في المستعرض أو باستخدام رمز API أو مفتاحك؛ ثم يتم تنزيل رابط من مضيف تدعمه الخدمة عبرها. ترتيب القائمة هو ترتيب طلب الحسابات. انظر <g2>حسابات خدمة Debrid</g2>."
@@ -20053,6 +20337,10 @@
   "f96a0c3b3f8d35d4": {
    "source": "In <g1>Helium</g1>, add it from the <g2>Chrome Web Store</g2> too: click <g3>Add to Chrome</g3>. Helium fetches extensions through its own services, so this works only while they're allowed. If Helium says <g4>Extension downloads are disabled</g4>, open <x5/> (<g6>Settings → Privacy and security → Helium services</g6>), turn on <g7>Allow connecting to Helium services</g7> and <g8>Proxy extension downloads and updates</g8>, and click <g9>Add to Chrome</g9> again. With those off, load the extension by hand, as above (<x10/> works in Helium too).",
    "text": "في <g1>Helium</g1> أضفه من <g2>متجر Chrome الإلكتروني</g2> أيضا: انقر <g3>إضافة إلى Chrome</g3>. يجلب Helium الملحقات عبر خدماته الخاصة، فلا يعمل هذا إلا ما دامت مسموحا بها. وإذا قال Helium <g4>تنزيلات الملحقات معطلة</g4>، فافتح <x5/> (<g6>الإعدادات → الخصوصية والأمان → خدمات Helium</g6>)، وشغل <g7>السماح بالاتصال بخدمات Helium</g7> و<g8>تمرير تنزيلات الملحقات وتحديثاتها عبر وكيل</g8>، وانقر <g9>إضافة إلى Chrome</g9> مرة أخرى. ومع إيقافهما حمل الملحق يدويا كما سبق (<x10/> يعمل في Helium أيضا)."
+  },
+  "f975577319b87c1a": {
+   "source": "DDM's two video tools come with it: nothing to click. On Windows they are inside the setup and the zips, so videos work from the first click, offline too, in every quality and with sound. DDM on Linux and macOS gets them by itself the first time it starts. DDM downloads them, and their updates, from their official releases with its own downloader, so a cut connection resumes, and uses your proxy settings:",
+   "text": "تأتي أداتا الفيديو في DDM معه، فلا تحتاج إلى النقر على شيء. في Windows تكون الأداتان ضمن ملف التثبيت وملفات zip، فتعمل الفيديوهات من النقرة الأولى، حتى دون اتصال بالإنترنت، وبكل الجودات ومع الصوت. أما DDM على Linux وmacOS فيحصل عليهما تلقائيا عند تشغيله لأول مرة. ينزل DDM الأداتين وتحديثاتهما من إصداراتهما الرسمية بواسطة أداة التنزيل الخاصة به، لذلك تستأنف المتابعة عند انقطاع الاتصال، ويستخدم إعدادات الوكيل لديك:"
   },
   "f980845faac8dac0": {
    "source": "Go to a web page and click a download link, for example a ZIP or an EXE: DDM opens <g1>Download File Info</g1>. Click <g2>Start Download</g2>.",
@@ -20229,6 +20517,10 @@
   "fb843aad31ee5e9f": {
    "source": "<g1>Once on</g1> a date, or",
    "text": "<g1>مرة واحدة في</g1> تاريخ، أو"
+  },
+  "fb8ba4ff3832dc69": {
+   "source": "<g1>Real file names:</g1> a video found in the browser is named after its real title (the player's, the page's or its heading), never a bare number such as <x2/>, a server's word such as \"videoplayback\" or \"master\", or a page title that is only the site's name (\"(3) Facebook\"). A video in an embedded player is named after the page it is on.",
+   "text": "<g1>أسماء ملفات حقيقية:</g1> يسمى الفيديو الذي يعثر عليه في المستعرض باسمه الحقيقي (اسم المشغل أو الصفحة أو عنوانها)، ولا يسمى أبدا برقم مجرد مثل <x2/>، ولا بكلمة من الخادم مثل \"videoplayback\" أو \"master\"، ولا بعنوان صفحة هو اسم الموقع فقط (\"(3) Facebook\"). ويسمى الفيديو في مشغل مضمن باسم الصفحة التي يوجد عليها."
   },
   "fb8c39302dc9ca78": {
    "source": "Video pages and image galleries need helpers that the image doesn't include. Nothing opens a window, so a download that would ask a question, such as a duplicate, takes the choice set in the settings, or isn't added. Don't publish the port on the internet: reach your home network through a VPN instead.",
@@ -20449,6 +20741,10 @@
   "fe63bdf14208dc05": {
    "source": "Queues and the Scheduler — Dannex Download Manager help",
    "text": "قوائم الانتظار والجدولة — مساعدة Dannex Download Manager"
+  },
+  "fe691e93793b98a5": {
+   "source": "<g1>Freeze and crash reports say when the computer was out of memory.</g1> Each notes the memory at that moment (how much was in use and free, how much programs had asked for against what the memory and page file can hold, DDM's own share). When the computer had run out, the report and its window say so first, in plain words: most likely not a bug in DDM, and closing other programs helps.",
+   "text": "<g1>تذكر تقارير التجمد والتعطل متى كانت الذاكرة نافدة.</g1> يسجل كل تقرير الذاكرة في تلك اللحظة (المستخدم منها والمتاح، وما طلبته البرامج مقارنة بما تستطيع الذاكرة وملف الصفحات استيعابه، وحصة DDM منها). وإذا كانت الذاكرة قد نفدت، يذكر التقرير ونافذته ذلك أولا بكلمات واضحة: غالبا ليس خطأ في DDM، ويساعد إغلاق البرامج الأخرى."
   },
   "fe7544246e6d98cc": {
    "source": "<g1><g2>The download list</g2></g1> — columns, filters, the categories tree, selecting many downloads, finding one, and deleting downloads with or without their files.",
