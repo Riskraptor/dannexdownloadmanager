@@ -3,7 +3,14 @@
 #   DannexDownloadManager-<version>-portable.zip  the same programs with a `data` folder (portable
 #                                                 mode: settings beside the exe, no registry)
 #   DannexDownloadManager-<version>-x64.zip       the same programs, data in %APPDATA% as installed
+#   DannexDownloadManager-<version>-update.exe, -portable-update.zip, -x64-update.zip
+#                                                 the same without the helpers: what Update now
+#                                                 takes on a copy that has them (an update keeps them)
 #   SHA256SUMS.txt
+# The setup and the zips carry the video helpers (yt-dlp, ffmpeg, the Dannex Player's mpv) in a
+# `helpers` folder beside the programs (crates/tools/src/shipped.rs): the built program's
+# --ship-helpers gets them into <target>/ship-helpers, checked as DDM checks every install, and
+# downloads again only what has a newer release.
 # Needs Inno Setup 6 (ISCC.exe on PATH, in $env:ISCC, or in its default folders).
 # Code signing: set $env:MDM_SIGN_COMMAND to a signtool command line with $f for the file, e.g.
 #   signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /a $f
@@ -37,6 +44,14 @@ if (-not $NoBuild) {
 }
 & (Join-Path $root "tools\extension\pack.ps1") | Out-Null
 
+# The helpers shipped inside the setup and zips. A windowed program: piped, PowerShell waits for it.
+$helpers = Join-Path $target "ship-helpers"
+& (Join-Path $bin "dannexdownloadmanager.exe") --ship-helpers $helpers 2>&1 | ForEach-Object { "helpers: $_" }
+if ($LASTEXITCODE) { throw "the helpers to ship couldn't be got (exit code $LASTEXITCODE)" }
+foreach ($h in "yt-dlp", "ffmpeg", "mpv") {
+  if (-not (Test-Path (Join-Path $helpers "$h\current.json"))) { throw "no $h in $helpers" }
+}
+
 # The installer's languages (tools/installer/languages.py writes them; committed, so no key needed).
 if (-not (Test-Path (Join-Path $PSScriptRoot "languages.iss"))) { throw "run python tools/installer/languages.py first" }
 
@@ -47,14 +62,18 @@ $iscc = @($env:ISCC, (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
 if (-not $iscc) { throw "Inno Setup 6 (ISCC.exe) not found" }
 
 New-Item -ItemType Directory -Force $dist | Out-Null
-$isccArgs = @("/Qp", "/DAppVersion=$version", "/DBin=$bin")
+$isccArgs = @("/Qp", "/DAppVersion=$version", "/DBin=$bin", "/DHelpers=$helpers")
 if ($SignCommand) { $isccArgs += @("/DSign", "/Smdmsign=$SignCommand") }
 & $iscc @isccArgs (Join-Path $PSScriptRoot "mdm.iss")
 if ($LASTEXITCODE) { throw "ISCC failed" }
+# The update program: the same setup without the helpers.
+& $iscc @isccArgs "/DUpdateOnly" (Join-Path $PSScriptRoot "mdm.iss")
+if ($LASTEXITCODE) { throw "ISCC failed (the update program)" }
 
 # The zips: the same programs; the portable one adds a `data` folder next to the exe, which
-# switches the app to portable mode. The plain zip keeps its data in %APPDATA% as installed.
-function New-Zip([string]$name, [bool]$portable) {
+# switches the app to portable mode. The plain zip keeps its data in %APPDATA% as installed. The
+# "-update" ones leave the helpers out.
+function New-Zip([string]$name, [bool]$portable, [bool]$withHelpers) {
   $stage = Join-Path $dist "stage\$name"
   if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
   New-Item -ItemType Directory -Force $stage | Out-Null
@@ -66,6 +85,9 @@ function New-Zip([string]$name, [bool]$portable) {
   Copy-Item (Join-Path $root "target\extension\ddm-firefox.xpi") (Join-Path $stage "extension")
   Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE.txt")
   Copy-Item (Join-Path $root "ATTRIBUTION.md") (Join-Path $stage "ATTRIBUTION.txt")
+  if ($withHelpers) {
+    Copy-Item $helpers (Join-Path $stage "helpers") -Recurse
+  }
   if ($portable) {
     New-Item -ItemType Directory -Force (Join-Path $stage "data") | Out-Null
     Set-Content -Encoding utf8 (Join-Path $stage "data\README.txt") @"
@@ -99,8 +121,10 @@ use the profile instead. Browser integration needs the installer.
   }
 }
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-New-Zip "DannexDownloadManager-$version-portable" $true
-New-Zip "DannexDownloadManager-$version-x64" $false
+New-Zip "DannexDownloadManager-$version-portable" $true $true
+New-Zip "DannexDownloadManager-$version-x64" $false $true
+New-Zip "DannexDownloadManager-$version-portable-update" $true $false
+New-Zip "DannexDownloadManager-$version-x64-update" $false $false
 Remove-Item -LiteralPath (Join-Path $dist "stage") -Recurse -Force
 
 $files = Get-ChildItem $dist -File | Where-Object { $_.Name -like "DannexDownloadManager-$version-*" }

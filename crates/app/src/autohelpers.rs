@@ -451,6 +451,42 @@ pub fn setup_main() -> std::process::ExitCode {
     }
 }
 
+// ---- The build's step: --ship-helpers --------------------------------------------------------
+
+/// The command line switch the build runs the built program with, then a folder:
+/// tools/installer/build.ps1 puts the folder beside the program in the setup and zips
+/// (`mdm_tools::shipped`).
+pub const SHIP: &str = "--ship-helpers";
+
+/// `dannexdownloadmanager --ship-helpers <folder>`: fill `<folder>` with the helpers DDM ships
+/// (`mdm_tools::shipped::ship`: each checked as every install is), one line per helper on the
+/// standard output ("yt-dlp 2026.12.05"). Exit code 0 once all are there. Nothing else of the app
+/// runs: no data folder, no settings (a plain connection).
+pub fn ship_main() -> std::process::ExitCode {
+    let Some(out) = std::env::args_os().nth(2).map(PathBuf::from) else {
+        eprintln!("usage: {SHIP} <folder>");
+        return std::process::ExitCode::FAILURE;
+    };
+    let net = mdm_tools::net(mdm_engine::Proxy::default());
+    let got = tokio::runtime::Runtime::new()
+        .map_err(mdm_tools::Error::Io)
+        .and_then(|rt| rt.block_on(mdm_tools::shipped::ship(&out, &net)));
+    match got {
+        Ok(list) => {
+            let mut stdout = std::io::stdout();
+            for (name, i) in list {
+                let _ = writeln!(stdout, "{name} {}", i.version);
+            }
+            let _ = stdout.flush();
+            std::process::ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("the helpers to ship couldn't be got: {e}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
 /// Whether the setup's command line asks for the player ([`PLAYER`] after [`SWITCH`]).
 fn player_asked(args: impl IntoIterator<Item = String>) -> bool {
     args.into_iter().skip(1).any(|a| a == PLAYER)

@@ -374,6 +374,18 @@ class TransfersApiTest {
         assertFalse(Updates.newer("2.0.9", "2.1"))
     }
 
+    /** The newest release from its page's address, never GitHub's API (its hourly limit is
+     *  shared by everyone behind one address). */
+    @Test
+    fun the_release_page_names_the_newest_release() {
+        val base = "https://github.com/Riskraptor/dannexdownloadmanager/releases"
+        assertEquals("v2.4.1", Updates.tagIn("$base/tag/v2.4.1"))
+        assertEquals("2.5.0-rc.1", Updates.tagIn("$base/tag/2.5.0-rc.1/"))
+        assertEquals(null, Updates.tagIn(base))
+        assertEquals(null, Updates.tagIn("$base/tag/latest"))
+        assertEquals(null, Updates.tagIn("$base/tag/v1;rm"))
+    }
+
     @Test
     fun the_folder_of_a_path() {
         assertEquals("C:\\Users\\me\\Downloads", folderOf("C:\\Users\\me\\Downloads\\a.jpg"))

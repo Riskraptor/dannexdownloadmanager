@@ -117,8 +117,15 @@ impl Install {
     /// tools/installer/*.sh and build.ps1 give them), the one to take first first. The Linux files
     /// are named without "-experimental" from the release after 0.2.4 (build-linux.sh), and the
     /// macOS ones may lose it too: the plain name is looked for first, then the `…-experimental`
-    /// one of the releases before. None for a build from source.
+    /// one of the releases before. None for a build from source. A Windows copy that has the
+    /// helpers shipped with DDM (`shipped`) takes the smaller update first, the same programs
+    /// without them (build.ps1's `-update` files): an update keeps the helpers it has.
     pub fn assets(self, version: &str) -> Vec<String> {
+        self.assets_with(version, crate::shipped::dir().is_some())
+    }
+
+    /// [`Install::assets`] for a copy that has the shipped helpers (`helpers`) or not.
+    pub fn assets_with(self, version: &str, helpers: bool) -> Vec<String> {
         let (tail, ext) = match self {
             Install::Installer => ("setup", ".exe"),
             Install::PortableZip => ("portable", ".zip"),
@@ -135,6 +142,16 @@ impl Install {
         };
         let name = |tail: &str| format!("DannexDownloadManager-{version}-{tail}{ext}");
         match self {
+            // The setup's smaller one is the "update" program; the zips', "<tail>-update".
+            Install::Installer if helpers => {
+                vec![
+                    format!("DannexDownloadManager-{version}-update{ext}"),
+                    name(tail),
+                ]
+            }
+            Install::PortableZip | Install::PlainZip if helpers => {
+                vec![name(&format!("{tail}-update")), name(tail)]
+            }
             Install::Installer | Install::PortableZip | Install::PlainZip => vec![name(tail)],
             _ => vec![name(tail), name(&format!("{tail}-experimental"))],
         }
@@ -189,6 +206,34 @@ impl Progress {
 mod tests {
     use super::*;
 
+    /// The update files Update now takes on a copy with the helpers are the ones the Windows
+    /// build makes: the setup without them (mdm.iss's /DUpdateOnly) and the zips without them.
+    #[test]
+    fn the_windows_build_makes_the_update_files() {
+        let build = include_str!("../../../../tools/installer/build.ps1");
+        let iss = include_str!("../../../../tools/installer/mdm.iss");
+        assert!(iss.contains("OutputBaseFilename=DannexDownloadManager-{#AppVersion}-update"));
+        assert!(build.contains("\"/DUpdateOnly\""));
+        for (install, tail) in [
+            (Install::PortableZip, "portable-update"),
+            (Install::PlainZip, "x64-update"),
+        ] {
+            let made = format!("New-Zip \"DannexDownloadManager-$version-{tail}\"");
+            assert!(build.contains(&made), "{made}");
+            assert_eq!(
+                install.assets_with("9.9.9", true)[0],
+                format!("DannexDownloadManager-9.9.9-{tail}.zip")
+            );
+        }
+        // The zips people download carry the helpers; the update ones don't.
+        assert!(build.contains("New-Zip \"DannexDownloadManager-$version-portable\" $true $true"));
+        assert!(
+            build.contains(
+                "New-Zip \"DannexDownloadManager-$version-portable-update\" $true $false"
+            )
+        );
+    }
+
     #[test]
     fn every_kind_has_its_release_file() {
         assert_eq!(
@@ -202,6 +247,33 @@ mod tests {
         assert_eq!(
             Install::PlainZip.assets("0.2.2"),
             ["DannexDownloadManager-0.2.2-x64.zip"]
+        );
+        // A copy with the helpers shipped with DDM: the same programs without them first (an
+        // update keeps the helpers it has), the whole download when the release lacks that.
+        assert_eq!(
+            Install::Installer.assets_with("2.4.1", true),
+            [
+                "DannexDownloadManager-2.4.1-update.exe",
+                "DannexDownloadManager-2.4.1-setup.exe"
+            ]
+        );
+        assert_eq!(
+            Install::PortableZip.assets_with("2.4.1", true),
+            [
+                "DannexDownloadManager-2.4.1-portable-update.zip",
+                "DannexDownloadManager-2.4.1-portable.zip"
+            ]
+        );
+        assert_eq!(
+            Install::PlainZip.assets_with("2.4.1", true),
+            [
+                "DannexDownloadManager-2.4.1-x64-update.zip",
+                "DannexDownloadManager-2.4.1-x64.zip"
+            ]
+        );
+        assert_eq!(
+            Install::Installer.assets_with("2.4.1", false),
+            ["DannexDownloadManager-2.4.1-setup.exe"]
         );
         // Linux and macOS: the plain name first, then the one up to 0.2.x.
         for (install, ext) in [

@@ -455,7 +455,9 @@ the `extension/` folder (its ID is always `nphkobgebehllokfnmfdchmcbolllkif`).
 
 The video helpers: a build gets them by itself at its first start (into its data folder's
 `tools`); `dannexdownloadmanager.exe --install-helpers` gets them at once, printing its
-progress (the setup's step).
+progress (the setup's step). The Windows downloads ship them in a `helpers` folder beside the
+programs: `dannexdownloadmanager.exe --ship-helpers <folder>` fills one (build.ps1 runs it into
+`<target>/ship-helpers`), and `MDM_SHIPPED_HELPERS=<folder>` has a build use it.
 
 </details>
 

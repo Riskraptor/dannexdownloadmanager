@@ -21,6 +21,7 @@ pub mod proc;
 pub mod relay;
 pub mod resolve;
 pub mod servers;
+pub mod shipped;
 pub mod streams;
 /// Find subtitles: providers, matching, safe subtitle text.
 pub mod subtitles_find;
@@ -43,10 +44,10 @@ const YTDLP_KEY: &str = include_str!("../keys/yt-dlp.asc");
 /// SHA256SUMS.txt with it (the MDM_RELEASE_KEY secret), and DDM updates itself only from a list
 /// it signed.
 const MDM_KEY: &str = include_str!("../keys/mdm-release.asc");
-/// Where releases come from.
-const RELEASES: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
 /// The newest release's page, which leads to `releases/tag/<version>`, and where a release's files
-/// are (`<DOWNLOADS>/<version>/<file>`): what DDM uses when the API turns it away.
+/// are (`<DOWNLOADS>/<version>/<file>`). Never GitHub's API: its 60 requests an hour are per
+/// address, shared by everyone behind one (a whole mobile network), and DDM went without its
+/// helpers when they were used up (2.4.0, the owner's report 2026-12-06).
 const LATEST_PAGE: &str = "https://github.com/yt-dlp/yt-dlp/releases/latest";
 const DOWNLOADS: &str = "https://github.com/yt-dlp/yt-dlp/releases/download";
 
@@ -289,7 +290,8 @@ pub fn sum_for(sums: &str, name: &str) -> Option<[u8; 32]> {
 /// The yt-dlp to use: the person's own (`chosen`), else DDM's install in `dir`
 /// (`dir/yt-dlp/current.json`), if any and still there; on Linux and macOS, else the system's.
 pub fn installed(dir: &Path) -> Option<Installed> {
-    let own = chosen::chosen(dir, chosen::Helper::YtDlp).or_else(|| own_ytdlp(dir));
+    let own = chosen::chosen(dir, chosen::Helper::YtDlp)
+        .or_else(|| shipped::own_or_shipped(dir, own_ytdlp));
     #[cfg(unix)]
     return own.or_else(|| system::installed("yt-dlp"));
     #[cfg(not(unix))]
@@ -297,8 +299,7 @@ pub fn installed(dir: &Path) -> Option<Installed> {
 }
 
 fn own_ytdlp(dir: &Path) -> Option<Installed> {
-    let text = std::fs::read(dir.join("yt-dlp").join("current.json")).ok()?;
-    let i: Installed = serde_json::from_slice(&text).ok()?;
+    let i = read_current(&dir.join("yt-dlp"))?;
     // macOS: the one-file build earlier versions installed can't run from a downloaded app
     // (`folder`). On Windows it runs, only slower to start: used until the folder build replaces
     // it ([`needs_folder_build`]).
@@ -353,9 +354,10 @@ pub async fn install_latest(
     if let Some(mine) = chosen::chosen(dir, chosen::Helper::YtDlp) {
         return Ok(mine);
     }
-    let client = release_client(net, RELEASES)?;
+    let client = release_client(net, LATEST_PAGE)?;
     let release = latest_ytdlp(&client).await?;
-    if let Some(current) = own_ytdlp(dir)
+    // The newer of the data folder's copy and the one shipped with DDM.
+    if let Some(current) = shipped::own_or_shipped(dir, own_ytdlp)
         && !newer(&release.tag_name, &current.version)
         && !(needs_folder_build(&current) && release.tag_name == current.version)
     {
@@ -397,26 +399,17 @@ pub async fn install_latest(
     put(dir, "yt-dlp", &release.tag_name, asset, &program, &exe_url)
 }
 
-/// yt-dlp's newest release: from GitHub's API, or, when the API turns DDM away (403 or 429: its
-/// limit of 60 requests an hour is per address, shared by everyone behind one), from the release
-/// page's own address and the fixed addresses of its files ([`release_at`]). Its files are checked
-/// the same way either way: the checksum list against yt-dlp's signing key, the program against
-/// the list.
+/// yt-dlp's newest release: the version its release page's address names, its files at their
+/// fixed addresses ([`release_at`]). Checked as any release is: the checksum list against
+/// yt-dlp's signing key, the program against the list.
 async fn latest_ytdlp(client: &reqwest::Client) -> Result<Release, Error> {
-    let answer = client.get(RELEASES).send().await?;
-    let status = answer.status().as_u16();
-    if status == 403 || status == 429 {
-        drop(answer);
-        let page = client.head(LATEST_PAGE).send().await?.error_for_status()?;
-        let version = tag_in(page.url())
-            .ok_or_else(|| Error::BadRelease(format!("no version in {}", page.url().as_str())))?;
-        return Ok(release_at(
-            &version,
-            &["SHA2-256SUMS", "SHA2-256SUMS.sig", ytdlp_asset()],
-        ));
-    }
-    let body = answer.error_for_status()?.bytes().await?;
-    serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))
+    let page = client.head(LATEST_PAGE).send().await?.error_for_status()?;
+    let version = tag_in(page.url())
+        .ok_or_else(|| Error::BadRelease(format!("no version in {}", page.url().as_str())))?;
+    Ok(release_at(
+        &version,
+        &["SHA2-256SUMS", "SHA2-256SUMS.sig", ytdlp_asset()],
+    ))
 }
 
 /// The version a release page's address names (`…/releases/tag/2026.11.23`): digits and dots only.
@@ -478,6 +471,32 @@ pub(crate) fn put(
     )
 }
 
+/// The version of a tool in use, from `root/current.json`. Its program's path is absolute, or
+/// relative to `root` in the helpers shipped with DDM ([`shipped`]), which move with DDM's folder.
+pub(crate) fn read_current(root: &Path) -> Option<Installed> {
+    let text = std::fs::read(root.join("current.json")).ok()?;
+    let mut i: Installed = serde_json::from_slice(&text).ok()?;
+    if i.exe.is_relative() {
+        i.exe = root.join(&i.exe);
+    }
+    Some(i)
+}
+
+/// The tag a release page's address names (`…/releases/tag/v0.42.0`): letters, digits, dots,
+/// dashes and underscores, not starting with a dot.
+pub(crate) fn page_tag(url: &url::Url) -> Option<String> {
+    let (_, tag) = url
+        .path()
+        .trim_end_matches('/')
+        .rsplit_once("/releases/tag/")?;
+    let ok = !tag.is_empty()
+        && !tag.starts_with('.')
+        && tag
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
+    ok.then(|| tag.to_owned())
+}
+
 /// Make `now` (installed in `root/<version>/`) the current version of a tool: `current.json`
 /// switched atomically, the previous version kept for rollback, older ones removed.
 pub(crate) fn make_current(root: &Path, now: Installed) -> Result<Installed, Error> {
@@ -521,6 +540,41 @@ pub(crate) fn mark_downloaded(path: &Path, from: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Nothing DDM gets, installs or updates asks GitHub's API: its 60 requests an hour are per
+    /// address, shared by everyone behind one (a whole mobile network), and 2.4.0 went without its
+    /// joining helper when they were used up (the owner's report, 2026-12-06). Release pages and
+    /// files' fixed addresses have no such limit. The one place left is the crash report's search
+    /// for an issue already filed, which only adds a link when GitHub answers.
+    #[test]
+    fn no_github_api_anywhere_ddm_gets_or_updates_things() {
+        let api = ["api", "github", "com"].join(".");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let allowed = [Path::new("crates/crash/src/github.rs")];
+        let mut found = Vec::new();
+        let mut stack = vec![root.join("crates"), root.join("android/app/src/main")];
+        while let Some(dir) = stack.pop() {
+            for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+                let path = e.path();
+                if path.is_dir() {
+                    stack.push(path);
+                    continue;
+                }
+                let code = path
+                    .extension()
+                    .is_some_and(|x| x == "rs" || x == "kt" || x == "js");
+                let rel = path.strip_prefix(&root).unwrap_or(&path).to_owned();
+                let rel_text = rel.to_string_lossy().replace('\\', "/");
+                if !code || allowed.iter().any(|a| Path::new(&rel_text) == *a) {
+                    continue;
+                }
+                if std::fs::read_to_string(&path).is_ok_and(|t| t.contains(&api)) {
+                    found.push(rel_text);
+                }
+            }
+        }
+        assert!(found.is_empty(), "GitHub's API asked in {found:?}");
+    }
 
     const SUMS: &[u8] = include_bytes!("../tests/fixtures/SHA2-256SUMS");
     const SIG: &[u8] = include_bytes!("../tests/fixtures/SHA2-256SUMS.sig");

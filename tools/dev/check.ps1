@@ -35,7 +35,8 @@ $what = if ($All) {
 }
 if ($LASTEXITCODE) { throw "tools/dev/changes.py failed" }
 $crates = @($what.crates)
-$pkgs = if ($crates -contains "all") { @("--workspace") } else { $crates | ForEach-Object { "-p", $_ } }
+# Always a list: a single "--workspace" left as a string would be splatted letter by letter.
+$pkgs = @(if ($crates -contains "all") { "--workspace" } else { $crates | ForEach-Object { "-p", $_ } })
 $unixy = @($what.files | Where-Object { $_ -match '\.rs$' -and $_ -match 'unix|macos|linux' })
 $runCross = $Cross -or ($what.rust -and $unixy.Count -gt 0)
 $nextest = [bool](Get-Command cargo-nextest -ErrorAction SilentlyContinue)

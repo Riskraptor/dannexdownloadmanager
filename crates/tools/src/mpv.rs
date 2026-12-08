@@ -4,12 +4,13 @@
 //! - **Windows and macOS**: the official build from mpv's own GitHub releases
 //!   (`mpv-v0.42.0-x86_64-pc-windows-msvc.zip`, `mpv-v0.42.0-macos-15-arm.zip`...), downloaded
 //!   by itself while it is wanted ([`wanted`]: by default; the setup's "Install Dannex Player"
-//!   unticked, or Options, turn it off), else at the first Play, with DDM's own engine. It is accepted
-//!   only when its SHA-256 is the one GitHub publishes for that release file (the API's `digest`,
-//!   read over TLS from api.github.com; a file without one is refused), then unpacked into
-//!   `tools/mpv/<version>/` and switched to atomically, the previous version kept
-//!   ([`crate::make_current`]). Kept up to date as yt-dlp is: the app looks for a newer release
-//!   once per session, after a first play.
+//!   unticked, or Options, turn it off), else at the first Play, with DDM's own engine. On
+//!   Windows the setup and zips ship it (`shipped`; the setup installs it when its box is
+//!   ticked). A download is accepted only when its SHA-256 is the one GitHub publishes for that
+//!   release file (the release's list of files, read over TLS from github.com: [`files_in`]; a
+//!   file without one is refused), then unpacked into `tools/mpv/<version>/` and switched to
+//!   atomically, the previous version kept ([`crate::make_current`]). Kept up to date as yt-dlp
+//!   is: the app looks for a newer release once per session, after a first play.
 //! - **Linux**: the system's mpv (the .deb and .rpm recommend it; the app offers to install it
 //!   through the package manager). Never a download.
 //!
@@ -19,25 +20,39 @@
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 
-use serde::Deserialize;
-
 use crate::{Error, Installed};
 
-/// mpv's newest release (not a pre-release: its `git-release` builds are those).
-const RELEASES: &str = "https://api.github.com/repos/mpv-player/mpv/releases/latest";
+/// mpv's newest release's page (not a pre-release: its `git-release` builds are those), which
+/// leads to `releases/tag/<tag>`; that release's list of files with their published digests
+/// (`<FILES>/<tag>`), and where they are (`<DOWNLOADS>/<tag>/<file>`). Never GitHub's API: its
+/// 60 requests an hour are per address, shared by everyone behind one (a whole mobile network).
+const LATEST_PAGE: &str = "https://github.com/mpv-player/mpv/releases/latest";
+const FILES: &str = "https://github.com/mpv-player/mpv/releases/expanded_assets";
+const DOWNLOADS: &str = "https://github.com/mpv-player/mpv/releases/download";
 
-#[derive(Deserialize)]
-struct Release {
-    tag_name: String,
-    assets: Vec<Asset>,
-}
-
-#[derive(Deserialize)]
-struct Asset {
-    name: String,
-    browser_download_url: String,
-    /// `sha256:<hex>`: GitHub's digest of the uploaded file.
-    digest: Option<String>,
+/// A release's files and their SHA-256s from its list of files (`expanded_assets/<tag>`, HTML):
+/// each file's entry links `…/releases/download/<tag>/<name>` and shows GitHub's digest of it
+/// (`sha256:<hex>`). A file whose entry shows none has `None`.
+fn files_in(html: &str, tag: &str) -> Vec<(String, Option<[u8; 32]>)> {
+    let link = format!("/releases/download/{tag}/");
+    html.split("<li")
+        .filter_map(|entry| {
+            let at = entry.find(&link)? + link.len();
+            let name = &entry[at..at + entry[at..].find('"')?];
+            let ok = !name.is_empty()
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
+            if !ok {
+                return None;
+            }
+            let digest = entry[at..].find("sha256:").and_then(|d| {
+                let hex = entry[at + d..].get(..71)?;
+                digest_sha256(Some(hex))
+            });
+            Some((name.to_owned(), digest))
+        })
+        .collect()
 }
 
 /// The systems a release names its builds for.
@@ -151,7 +166,7 @@ fn digest_sha256(digest: Option<&str>) -> Option<[u8; 32]> {
 /// Linux and macOS, else the system's (the package manager's, Homebrew's, or an mpv.app in
 /// /Applications).
 pub fn installed(dir: &Path) -> Option<Installed> {
-    let own = own(dir);
+    let own = crate::shipped::own_or_shipped(dir, own);
     #[cfg(unix)]
     return own.or_else(system);
     #[cfg(not(unix))]
@@ -160,10 +175,7 @@ pub fn installed(dir: &Path) -> Option<Installed> {
 
 /// DDM's own install in `dir`.
 fn own(dir: &Path) -> Option<Installed> {
-    std::fs::read(dir.join("mpv").join("current.json"))
-        .ok()
-        .and_then(|text| serde_json::from_slice::<Installed>(&text).ok())
-        .filter(|i| i.exe.is_file())
+    crate::read_current(&dir.join("mpv")).filter(|i| i.exe.is_file())
 }
 
 /// The system's player (the package manager's, Homebrew's, an mpv.app in /Applications).
@@ -181,7 +193,7 @@ pub fn system() -> Option<Installed> {
 /// Whether the once-per-session update has a player to refresh: DDM's own (the system's is its
 /// package manager's).
 pub fn refreshable(dir: &Path) -> bool {
-    own(dir).is_some()
+    crate::shipped::own_or_shipped(dir, own).is_some()
 }
 
 /// Where the person's choice is kept: "on" or "off" (the setup's "Install Dannex Player", then
@@ -218,44 +230,47 @@ pub async fn install_latest(
             "player build for this system (install the system's mpv)".into(),
         ));
     }
-    let client = crate::release_client(net, RELEASES)?;
-    let body = client
-        .get(RELEASES)
-        .send()
-        .await?
-        .error_for_status()?
-        .bytes()
-        .await?;
-    let release: Release =
-        serde_json::from_slice(&body).map_err(|e| Error::BadRelease(e.to_string()))?;
-    let version = version_of_tag(&release.tag_name)
-        .ok_or_else(|| Error::BadRelease(format!("version {:?}", release.tag_name)))?;
-    if let Some(current) = own(dir)
+    let client = crate::release_client(net, LATEST_PAGE)?;
+    let page = client.head(LATEST_PAGE).send().await?.error_for_status()?;
+    let tag = crate::page_tag(page.url())
+        .ok_or_else(|| Error::BadRelease(format!("no version in {}", page.url().as_str())))?;
+    let version =
+        version_of_tag(&tag).ok_or_else(|| Error::BadRelease(format!("version {tag:?}")))?;
+    // The newer of the data folder's copy and the one shipped with DDM.
+    if let Some(current) = crate::shipped::own_or_shipped(dir, own)
         && !crate::newer(&version, &current.version)
     {
         // Never older, never the same again.
         return Ok(current);
     }
+    let list = client
+        .get(format!("{FILES}/{tag}"))
+        .send()
+        .await?
+        .error_for_status()?
+        .text()
+        .await?;
+    let files = files_in(&list, &tag);
     let name = asset_name(
-        release.assets.iter().map(|a| a.name.as_str()),
+        files.iter().map(|(n, _)| n.as_str()),
         Os::this(),
         Arch::this(),
     )
-    .ok_or_else(|| Error::Missing("player build for this system".into()))?;
-    let asset = release
-        .assets
-        .iter()
-        .find(|a| a.name == name)
-        .ok_or_else(|| Error::Missing(name.to_owned()))?;
+    .ok_or_else(|| Error::Missing("player build for this system".into()))?
+    .to_owned();
     // GitHub's own digest of the file, read over TLS: nothing is installed without one.
-    let expected = digest_sha256(asset.digest.as_deref())
+    let expected = files
+        .iter()
+        .find(|(n, _)| *n == name)
+        .and_then(|(_, d)| *d)
         .ok_or_else(|| Error::Missing(format!("published checksum for {name}")))?;
+    let url = format!("{DOWNLOADS}/{tag}/{name}");
     let root = dir.join("mpv");
     std::fs::create_dir_all(&root)?;
     // Named by its checksum: one release's cut-off download resumes, never another's.
     let zip = root.join(format!("mpv-{}.zip", hex::encode(&expected[..8])));
-    crate::fetch_verified(&asset.browser_download_url, &zip, expected, net, progress).await?;
-    let res = unpack(&zip, &root, &version, &asset.browser_download_url);
+    crate::fetch_verified(&url, &zip, expected, net, progress).await?;
+    let res = unpack(&zip, &root, &version, &url);
     let _ = std::fs::remove_file(&zip);
     let exe = res?;
     crate::make_current(&root, Installed { version, exe })
@@ -411,6 +426,53 @@ pub fn launch(mut cmd: Command, tied: bool) -> std::io::Result<Launched> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A release's list of files as github.com shows it (its HTML, cut to two entries and the
+    /// source archives): each file's name and GitHub's digest of it, the one DDM checks.
+    #[test]
+    fn the_files_and_their_digests_from_the_release_page() {
+        let html = r#"<ul data-view-component="true">
+<li class="Box-row d-flex flex-column flex-md-row">
+  <a href="/mpv-player/mpv/releases/download/v0.42.0/mpv-v0.42.0-x86_64-pc-windows-msvc.zip" rel="nofollow" class="wb-break-all">
+    <span class="text-bold">mpv-v0.42.0-x86_64-pc-windows-msvc.zip</span></a>
+  <span class="Truncate-text">sha256:8dd69cbab079086765fa5d873c09513b2834b85d146c1301718a757e8c0595ef</span>
+  <clipboard-copy aria-label="Copy to clipboard digest for mpv-v0.42.0-x86_64-pc-windows-msvc.zip" value="sha256:8dd69cbab079086765fa5d873c09513b2834b85d146c1301718a757e8c0595ef"></clipboard-copy>
+</li>
+<li class="Box-row d-flex flex-column flex-md-row">
+  <a href="/mpv-player/mpv/releases/download/v0.42.0/mpv-v0.42.0-macos-15-arm.zip" rel="nofollow">
+    <span class="text-bold">mpv-v0.42.0-macos-15-arm.zip</span></a>
+</li>
+<li class="Box-row d-flex flex-column flex-md-row">
+  <a href="/mpv-player/mpv/archive/refs/tags/v0.42.0.zip" rel="nofollow">Source code (zip)</a>
+</li>
+<li class="Box-row"><a href="/mpv-player/mpv/releases/download/v0.42.0/bad name&quot;.zip">x</a> sha256:00</li>
+</ul>"#;
+        let files = files_in(html, "v0.42.0");
+        assert_eq!(files.len(), 2, "{files:?}");
+        assert_eq!(files[0].0, "mpv-v0.42.0-x86_64-pc-windows-msvc.zip");
+        assert_eq!(
+            files[0].1.map(hex::encode).as_deref(),
+            Some("8dd69cbab079086765fa5d873c09513b2834b85d146c1301718a757e8c0595ef")
+        );
+        // No digest shown: none, and the install refuses it.
+        assert_eq!(files[1], ("mpv-v0.42.0-macos-15-arm.zip".into(), None));
+        assert_eq!(
+            asset_name(
+                files.iter().map(|(n, _)| n.as_str()),
+                Os::Windows,
+                Arch::X64
+            ),
+            Some("mpv-v0.42.0-x86_64-pc-windows-msvc.zip")
+        );
+        // Another release's files aren't this one's.
+        assert!(files_in(html, "v0.41.0").is_empty());
+        for page in [LATEST_PAGE, FILES, DOWNLOADS] {
+            assert!(
+                page.starts_with("https://github.com/mpv-player/mpv/releases"),
+                "{page}"
+            );
+        }
+    }
 
     /// mpv 0.42.0's release files, as its GitHub release lists them.
     const NAMES: &[&str] = &[

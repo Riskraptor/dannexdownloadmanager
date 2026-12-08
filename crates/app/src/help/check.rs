@@ -1,15 +1,15 @@
-//! Is there a newer DDM? GitHub's latest release (its API, else its release page's address when
-//! the API turns DDM away), through DDM's own connection settings, with every version's notes
-//! since the running one; why not, in plain words ([`CheckError`]).
+//! Is there a newer DDM? GitHub's latest release, from its release page's address and its files'
+//! fixed addresses (never GitHub's API: its 60 requests an hour are per address, shared by
+//! everyone behind one, a whole mobile network), through DDM's own connection settings, with
+//! every version's notes since the running one; why not, in plain words ([`CheckError`]).
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use super::{LATEST, VERSION};
+use super::VERSION;
 
 /// GitHub's page of the newest release, which leads to `releases/tag/<tag>`, and where a
-/// release's files are (`<DOWNLOADS>/<tag>/<file>`): what the check asks when GitHub's API turns
-/// it away (its limit of 60 requests an hour per address, shared by everyone behind one).
+/// release's files are (`<DOWNLOADS>/<tag>/<file>`).
 const LATEST_PAGE: &str = "https://github.com/Riskraptor/dannexdownloadmanager/releases/latest";
 const DOWNLOADS: &str = "https://github.com/Riskraptor/dannexdownloadmanager/releases/download";
 /// A release's own files at its tag (`<RAW>/<tag>/CHANGELOG.md`): every version's notes since
@@ -153,11 +153,16 @@ pub fn check(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> Slot {
 }
 
 async fn latest() -> Result<Found, CheckError> {
-    // MDM_UPDATE_FEED: another address for the latest release (tests of Update now, as
-    // MDM_DATA_DIR is for a separate list).
-    let feed = std::env::var("MDM_UPDATE_FEED").unwrap_or_else(|_| LATEST.to_owned());
     let net = crate::settings::own_net();
-    tokio::time::timeout(CHECK_TIMEOUT, ask(&net, &feed))
+    // MDM_UPDATE_FEED: a release as GitHub's API words it, at another address (tests of Update
+    // now, as MDM_DATA_DIR is for a separate list).
+    let asked = async {
+        match std::env::var("MDM_UPDATE_FEED") {
+            Ok(feed) => ask(&net, &feed).await,
+            Err(_) => from_release_page(&net).await,
+        }
+    };
+    tokio::time::timeout(CHECK_TIMEOUT, asked)
         .await
         .unwrap_or(Err(CheckError::TimedOut))
 }
@@ -169,8 +174,8 @@ fn client_for(net: &mdm_engine::Options, url: &str) -> Result<reqwest::Client, C
     mdm_engine::http_client(net, &at).map_err(|e| CheckError::Offline(e.to_string()))
 }
 
+/// A test feed's release (`feed`: JSON as GitHub's API words a release).
 async fn ask(net: &mdm_engine::Options, feed: &str) -> Result<Found, CheckError> {
-    let ours = feed == LATEST;
     let answer = client_for(net, feed)?
         .get(feed)
         .header("Accept", "application/vnd.github+json")
@@ -182,11 +187,6 @@ async fn ask(net: &mdm_engine::Options, feed: &str) -> Result<Found, CheckError>
     if status == 404 {
         return Ok(Found::Latest);
     }
-    // Turned away by the API: the release page says the same, with no limit.
-    if matches!(status, 403 | 429) && ours {
-        drop(answer);
-        return from_release_page(net).await;
-    }
     if !(200..300).contains(&status) {
         return Err(CheckError::from_status(status));
     }
@@ -196,14 +196,10 @@ async fn ask(net: &mdm_engine::Options, feed: &str) -> Result<Found, CheckError>
     };
     // Every version's notes since this one, releases skipped over too (best effort: the
     // release's own notes otherwise).
-    let changelog = if ours {
-        format!("{RAW}/{}/CHANGELOG.md", rel.tag)
-    } else {
-        url::Url::parse(feed)
-            .and_then(|u| u.join("CHANGELOG.md"))
-            .map(String::from)
-            .unwrap_or_default()
-    };
+    let changelog = url::Url::parse(feed)
+        .and_then(|u| u.join("CHANGELOG.md"))
+        .map(String::from)
+        .unwrap_or_default();
     if let Some(log) = changelog_of(net, &changelog).await
         && let Some(notes) =
             crate::notes::joined_notes(&crate::notes::sections_between(&log, VERSION, &rel.version))
@@ -226,8 +222,8 @@ async fn changelog_of(net: &mdm_engine::Options, url: &str) -> Option<String> {
 }
 
 /// The newest release from its page's address (`…/releases/tag/<tag>`), its files at their
-/// fixed addresses (this copy's, and the signed checksum list: checked the same way), its notes
-/// and date from its CHANGELOG.
+/// fixed addresses (this copy's, those of its names the release has, with their sizes; and the
+/// signed checksum list), its notes and date from its CHANGELOG.
 async fn from_release_page(net: &mdm_engine::Options) -> Result<Found, CheckError> {
     let page = client_for(net, LATEST_PAGE)?
         .head(LATEST_PAGE)
@@ -244,17 +240,27 @@ async fn from_release_page(net: &mdm_engine::Options) -> Result<Found, CheckErro
         return Ok(Found::Latest);
     }
     let install = mdm_tools::update::Install::detect();
-    let names = install
-        .assets(&version)
-        .into_iter()
-        .take(1)
-        .chain(["SHA256SUMS.txt".to_owned(), "SHA256SUMS.txt.sig".to_owned()]);
-    let assets = names
-        .map(|n| {
-            let url = format!("{DOWNLOADS}/{tag}/{n}");
-            (n, url)
-        })
-        .collect();
+    // This copy's file, by each of its names (the smaller update first, where it fits), as far as
+    // the release has it: a name it lacks answers 404.
+    let mut assets = Vec::new();
+    let mut sizes = Vec::new();
+    let client = client_for(net, DOWNLOADS)?;
+    for name in install.assets(&version) {
+        let url = format!("{DOWNLOADS}/{tag}/{name}");
+        let Ok(answer) = client.head(&url).send().await else {
+            continue;
+        };
+        if !answer.status().is_success() {
+            continue;
+        }
+        if let Some(size) = answer.content_length().filter(|s| *s > 0) {
+            sizes.push((name.clone(), size));
+        }
+        assets.push((name, url));
+    }
+    for name in ["SHA256SUMS.txt", "SHA256SUMS.txt.sig"] {
+        assets.push((name.to_owned(), format!("{DOWNLOADS}/{tag}/{name}")));
+    }
     let log = changelog_of(net, &format!("{RAW}/{tag}/CHANGELOG.md"))
         .await
         .unwrap_or_default();
@@ -266,7 +272,7 @@ async fn from_release_page(net: &mdm_engine::Options) -> Result<Found, CheckErro
         notes,
         page: page.url().to_string(),
         assets,
-        sizes: Vec::new(),
+        sizes,
         tag,
         version,
     }))
@@ -397,8 +403,8 @@ mod tests {
         ));
     }
 
-    /// GitHub's API turning DDM away (its hourly limit, shared by everyone behind one address)
-    /// isn't the end of the check: the release page's address names the newest release.
+    /// The release page's address names the newest release (never GitHub's API, whose hourly
+    /// limit is shared by everyone behind one address).
     #[test]
     fn the_release_page_names_the_newest_release() {
         let tag = |u: &str| tag_in(&url::Url::parse(u).unwrap());

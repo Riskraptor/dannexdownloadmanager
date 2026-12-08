@@ -6,6 +6,18 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.4.1
+
+### Done
+
+- ✅ The video tools inside the Windows setup and zips: every quality, with sound, from the first
+  click, offline too
+- ✅ No GitHub API for updates of DDM, its video tools, the Dannex Player or the Android app
+  (its hourly limit is shared by everyone behind one address)
+- ✅ The browser's quality menu opens Download video, which says it is getting ready, while the
+  tool that joins picture and sound is still coming
+- ✅ Smaller updates: Update now keeps the video tools a copy already has
+
 ## Dannex 2.4.0
 
 ### Done

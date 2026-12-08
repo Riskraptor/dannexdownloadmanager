@@ -3,6 +3,24 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [2.4.1] - 2026-12-09
+
+### Videos
+
+- **Every quality, with sound, from the first click:** on Windows, the video tools now come
+  inside the setup and the zips, so nothing has to be downloaded before the first video, offline
+  too. In 2.4.0, when those downloads were turned away, YouTube offered only 360p and Facebook's
+  videos came without sound.
+- **No more depending on GitHub's limit:** DDM, its video tools and the Dannex Player look for
+  updates on the release pages themselves, which have no limit, instead of GitHub's API, which
+  answers 60 questions an hour for everyone sharing an internet address (a whole mobile network
+  can use them up). The Android app does the same.
+- **Never a shorter list without a word:** while the tool that joins picture and sound is still
+  coming, the browser's quality menu opens **Download video from a page**, which says it is
+  getting ready and lists every quality once the tool is there, and DDM tries to get it at once.
+- **Smaller updates:** **Update now** takes a download without the video tools when your copy
+  already has them (an update keeps them).
+
 ## [2.4.0] - 2026-12-06
 
 ### Videos

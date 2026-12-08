@@ -7,14 +7,18 @@
 #
 #   tools\installer\test-setup.ps1 -Bin <release programs> [-OldBin <older release's programs>]
 #       [-OldVersion 2.0.1] [-Tools <a tools folder with ffmpeg and yt-dlp>] [-Work <folder>]
-#       [-Only fresh,upgrade-old,...] [-NoBuild] [-Shots <folder> [-Langs en,de,ar]]
+#       [-Helpers <the helpers to ship>] [-Only fresh,upgrade-old,...] [-NoBuild]
+#       [-Shots <folder> [-Langs en,de,ar]]
 #
 # -Bin: this checkout's release programs (cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli
 # -p mdm-mcp, as tools\installer\build.ps1 builds them; the extension packed by
 # tools\extension\pack.ps1). -OldBin: an earlier release's four programs (its x64 zip, or copied
 # from an installed copy) for the upgrade over a running older DDM; its setup registers no browser
 # host (/DOldPrograms: those programs don't know the test's host name). -Tools: copied into the
-# test's data folder so the helpers step has nothing (or only yt-dlp) to download. -Work (default
+# test's data folder so the helpers step has nothing (or only yt-dlp) to download. -Helpers: the
+# folder the built program's --ship-helpers filled (build.ps1's <target>\ship-helpers), for the
+# "shipped" scenario; the other test setups are built without helpers, to test the setup's step
+# that gets them (a copy without them: an update program run on its own). -Work (default
 # C:\ddm-setup-test\run) is emptied first; its name must contain "setup-test".
 #
 # Run it as a program of your own session: started from a packaged (MSIX) app's terminal, Windows
@@ -43,6 +47,9 @@
 #   uninstall-running  silent uninstall while DDM runs: it quits first, files go, list kept
 #   uninstall-remove   interactive uninstall, "Also delete your download list" answered Yes: the
 #                   data folder and the test's keychain entries go, the user's stay
+#   shipped         (-Helpers) interactive and offline, the helpers inside the setup: installed
+#                   beside DDM, nothing to get and no offline note; the update program (/DUpdateOnly)
+#                   over it keeps them; the uninstall removes them
 #   pictures        (-Shots) each wizard page in each of -Langs, light and dark: a first install,
 #                   the same setup over a running DDM, and (light) the uninstaller's questions
 # After all: the installed DDM's processes, files and registry values are as they were.
@@ -52,6 +59,7 @@ param(
   [string]$OldVersion = "2.0.1",
   [string]$Tools = "",
   [string]$Work = "C:\ddm-setup-test\run",
+  [string]$Helpers = "",
   [string[]]$Only = @(),
   [switch]$NoBuild,
   [string]$Shots = "",
@@ -109,6 +117,8 @@ public static class TestDesktop {
   }
   # What it prints (an error that stops it before its log is there too), beside the work folder.
   $out = "$Work.out.txt"
+  # A first run: the folder that holds it (the output can't be written where nothing is).
+  New-Item -ItemType Directory -Force (Split-Path -Parent $Work) | Out-Null
   $code = [TestDesktop]::Run("ddm-setup-test-$PID", "cmd /c `"$line > `"$out`" 2>&1`"")
   Get-Content (Join-Path $Work "log.txt") -ErrorAction SilentlyContinue
   if ($code) { Get-Content $out -Tail 20 -ErrorAction SilentlyContinue }
@@ -350,6 +360,8 @@ function Build-Setup([string]$name, [string]$bin, [string]$version, [string[]]$d
     "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") |
     Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
   if (-not $iscc) { throw "Inno Setup 6 (ISCC.exe) not found" }
+  # Without helpers unless a define says where they are (mdm.iss's default may exist).
+  if (-not ($defines | Where-Object { $_ -like "Helpers=*" })) { $defines += "Helpers=$Work\no-helpers" }
   $isccArgs = @("/Q", "/O$Setups", "/F$name", "/DAppVersion=$version", "/DBin=$bin", "/DTestBuild=$Work") +
     ($defines | ForEach-Object { "/D$_" })
   & $iscc @isccArgs (Join-Path $PSScriptRoot "mdm.iss")
@@ -729,6 +741,30 @@ $scenarios["offline"] = {
   Check (Invoke-SilentUninstall "offline-uninstall.log") "silent uninstall finished"
 }
 
+$scenarios["shipped"] = {
+  if (-not $ShippedSetup) { Log "    (skipped: no -Helpers)"; return }
+  Initialize-Data -Offline -Helpers @()
+  $r = Invoke-Interactive $ShippedSetup "player" "shipped.log"
+  Check ($r.code -eq 0) "the wizard's exit code 0 ($($r.code))"
+  $text = Get-Content -Raw (Join-Path $Logs "shipped.log")
+  Check ($text -match "The video helpers: exit code 0") "the helpers step had nothing to get, offline"
+  Check (($r.seen -join "`n") -notmatch "next time you're online") "without the offline note"
+  foreach ($h in "yt-dlp", "ffmpeg", "mpv") {
+    Check (Test-Path (Join-Path $App "helpers\$h\current.json")) "$h installed beside DDM"
+  }
+  Check (-not (Test-Path (Join-Path $Data "tools\yt-dlp")) -and -not (Test-Path (Join-Path $Data "tools\ffmpeg"))) "nothing downloaded into the data folder"
+  Stop-TestDDM
+  # Update now's way, with the update program (no helpers in it): the shipped ones stay.
+  $code = Invoke-Silent $UpdateSetup "player" "shipped-update.log"
+  Check ($code -eq 0) "the update program's exit code 0 ($code)"
+  foreach ($h in "yt-dlp", "ffmpeg", "mpv") {
+    Check (Test-Path (Join-Path $App "helpers\$h\current.json")) "$h kept by the update"
+  }
+  Stop-TestDDM
+  Check (Invoke-SilentUninstall "shipped-uninstall.log") "silent uninstall finished"
+  Check (-not (Test-Path (Join-Path $App "helpers"))) "the uninstall removed the helpers"
+}
+
 $scenarios["uninstall-running"] = {
   Initialize-Data
   $code = Invoke-Silent $NewSetup "torrents,startup" "uninstall-running-install.log"
@@ -795,6 +831,8 @@ if ($NoBuild) {
   $NewSetup = Join-Path $Setups "new.exe"; $NewLightSetup = Join-Path $Setups "new-light.exe"
   $NewDarkSetup = Join-Path $Setups "new-dark.exe"
   $OldSetup = if ($OldBin) { Join-Path $Setups "old.exe" } else { "" }
+  $ShippedSetup = if ($Helpers) { Join-Path $Setups "shipped.exe" } else { "" }
+  $UpdateSetup = if ($Helpers) { Join-Path $Setups "update.exe" } else { "" }
 } else {
   Log "building the test setups in $Setups"
   $NewSetup = Build-Setup "new" $Bin $Version @()
@@ -802,6 +840,8 @@ if ($NoBuild) {
   $NewLightSetup = Build-Setup "new-light" $Bin $Version @("WizardMode=light")
   $NewDarkSetup = if ($Shots) { Build-Setup "new-dark" $Bin $Version @("WizardMode=dark") } else { "" }
   $OldSetup = if ($OldBin) { Build-Setup "old" $OldBin $OldVersion @("OldPrograms") } else { "" }
+  $ShippedSetup = if ($Helpers) { Build-Setup "shipped" $Bin $Version @("WizardMode=light", "Helpers=$Helpers") } else { "" }
+  $UpdateSetup = if ($Helpers) { Build-Setup "update" $Bin $Version @("UpdateOnly") } else { "" }
 }
 foreach ($name in $scenarios.Keys) {
   if ($Only.Count -and $Only -notcontains $name) { continue }

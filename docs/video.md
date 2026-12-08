@@ -22,25 +22,30 @@ Any other page address that turns out to be a web page, not a file, is offered t
 
 ## The video tools
 
-DDM's two video tools come with it: nothing to click. The Windows setup gets them while it
-installs (under **Finishing installation...**, with a progress bar). A portable copy, and DDM on
-Linux and macOS, get them by themselves the first time DDM starts. DDM downloads them from their
-official releases with its own downloader, so a cut connection resumes, and uses your proxy
-settings:
+DDM's two video tools come with it: nothing to click. On Windows they are inside the setup and
+the zips, so videos work from the first click, offline too, in every quality and with sound. DDM
+on Linux and macOS gets them by itself the first time it starts. DDM downloads them, and their
+updates, from their official releases with its own downloader, so a cut connection resumes, and
+uses your proxy settings:
 
 - **Videos from pages**, DDM's video helper (about 24 MB), looks the page up and finds where the video and its sound come from; DDM downloads them ([How a video comes down](#how-a-video-comes-down)). DDM checks the download against the signature the helper's developers publish before it uses it. On Windows and macOS DDM takes the helper's folder build and unpacks it once, so it starts in about half the time at each look-up and download (the single-program build unpacks itself every time it starts). A copy installed by an earlier DDM keeps working, and the helper's next update replaces it with the folder build.
 - **Joining and converting**, the helper that joins picture and sound (about 80 MB), joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's own package for it: install it with your system's package manager (or Homebrew); DDM's note says which package when it is missing.
 
-Both are kept in a `tools` folder in DDM's data folder.
+The ones that came with DDM are in a `helpers` folder beside the program; the ones DDM
+downloads (a newer video helper, or a tool that was missing) in a `tools` folder in DDM's data
+folder. DDM uses the newer of the two. **Update now** takes the smaller update when your copy
+already has the tools: an update keeps them.
 
-**Offline when you install?** The setup finishes anyway, saying **Some parts will finish
-setting up the next time you're online**. DDM then gets the tools itself once it is online:
+**A tool missing?** (Deleted, or DDM on Linux and macOS that hasn't been online yet.) DDM gets
+it itself once it is online:
 right away when the network comes back, and again a little later if a download fails, without
 asking. The status strip under the list says **Getting ready...** while they come. A video you
 ask for meanwhile waits (its status says **Waiting**) and starts by itself as soon as the video
 helper is there. **Download video from a page** says **Getting ready...** too, and looks the page up once
 it can; **Try again** beside **Almost ready: this finishes by itself once you're online** tries
-at once. **Helpers...** shows which copy of each tool DDM uses.
+at once. While the tool that joins picture and sound is missing, the browser's quality menu opens
+**Download video from a page** instead of a shorter list: it says it is getting ready and lists
+every quality once the tool is there. **Helpers...** shows which copy of each tool DDM uses.
 
 ### Use your own copies
 

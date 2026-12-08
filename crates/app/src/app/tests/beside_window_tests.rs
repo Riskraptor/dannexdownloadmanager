@@ -344,8 +344,9 @@ fn what_is_dropped_is_sorted_beside_the_window() {
 /// The browser's quality menu takes yt-dlp and ffmpeg as last found beside the window
 /// (`videodlg::found_tools`): not looked at yet, or yt-dlp still coming (DDM gets it by
 /// itself), the Download video window does it (`use-window`, an answer the extension already
-/// follows); no data folder to put it in, `no-ytdlp`; else its program, and the merged
-/// qualities with ffmpeg.
+/// follows); no data folder to put it in, `no-ytdlp`; ffmpeg still coming where DDM gets it
+/// (Windows), the window too (it says so); else its program, and the merged qualities with
+/// ffmpeg.
 #[test]
 fn the_quality_menu_takes_the_helpers_found_beside_the_window() {
     use ipc::api::lookup;
@@ -365,6 +366,15 @@ fn the_quality_menu_takes_the_helpers_found_beside_the_window() {
     );
     assert_eq!(
         lookup_with(Some((dir.clone(), Some(tool("yt-dlp")), None))),
+        if mdm_tools::needed::installs_ffmpeg() {
+            Err(lookup::USE_WINDOW)
+        } else {
+            Ok((PathBuf::from("yt-dlp"), false))
+        }
+    );
+    // No data folder to get ffmpeg into: the qualities without it, as before.
+    assert_eq!(
+        lookup_with(Some((None, Some(tool("yt-dlp")), None))),
         Ok((PathBuf::from("yt-dlp"), false))
     );
     assert_eq!(

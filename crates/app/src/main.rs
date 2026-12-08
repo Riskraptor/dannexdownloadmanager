@@ -377,6 +377,11 @@ fn main() -> std::process::ExitCode {
     if std::env::args().nth(1).as_deref() == Some(autohelpers::SWITCH) {
         return autohelpers::setup_main();
     }
+    // The build's step that fills the helpers shipped with DDM (tools/installer/build.ps1): no
+    // window, no instance, no data folder.
+    if std::env::args().nth(1).as_deref() == Some(autohelpers::SHIP) {
+        return autohelpers::ship_main();
+    }
     // The local time's offset, asked on a thread of its own from now on (#536).
     clock::start();
     // A server (#157): the app without a window.

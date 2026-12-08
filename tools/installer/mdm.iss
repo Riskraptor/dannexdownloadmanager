@@ -6,13 +6,16 @@
 ; for Chrome, Edge, Brave and Firefox), .torrent files and magnet links, Dannex Player, start with
 ; Windows, a desktop shortcut. A running DDM is closed first, in every mode and silently: it saves
 ; its list and quits (ExitRunningApp below), so no "close the applications" page or question
-; comes. Once the files are in, the wizard gets the video helpers (yt-dlp, ffmpeg; Dannex Player
-; too when that box is ticked) under one generic line, "Finishing installation...", with a
-; progress bar: the installed program's --install-helpers (--player) downloads and checks them as
-; DDM always does (crates/app/src/autohelpers.rs). They can't be skipped and are never named or
-; explained (the owner's wish); offline, or when a download fails, the setup finishes with one
-; short note and DDM gets them by itself once it's online. The Finished page can open DDM's "Add
-; Dannex Download Manager to your browser" window (the extension is in the Chrome Web Store).
+; comes. The video helpers (yt-dlp, ffmpeg; Dannex Player's mpv when that box is ticked) come
+; inside the setup, in {app}\helpers (crates/tools/src/shipped.rs; build.ps1 gets and checks them
+; with the built program's --ship-helpers): a video works from the first click, offline too, with
+; no other site to depend on (the owner's decision, 2026-12-08). Once the files are in, the
+; installed program's --install-helpers (--player) keeps the player choice and gets anything still
+; missing (nothing, normally) under one generic line, "Finishing installation...", with a progress
+; bar. They are never named or explained (the owner's wish). /DUpdateOnly builds the smaller
+; "update" program DDM's Update now takes: the same programs without the helpers, which an update
+; keeps. The Finished page can open DDM's "Add Dannex Download Manager to your browser" window
+; (the extension is in the Chrome Web Store).
 ; Uninstalling asks whether to keep the download list and settings; removing them also removes
 ; DDM's sign-ins from Windows Credential Manager (dannexdownloadmanager --forget-sign-ins).
 ;
@@ -35,6 +38,18 @@
 ; puts it elsewhere).
 #ifndef Bin
   #define Bin Root + "\target\release"
+#endif
+; The helpers shipped with DDM: the folder build.ps1 filled (/DHelpers=).
+#ifndef Helpers
+  #define Helpers Root + "\target\ship-helpers"
+#endif
+; A test build may come without them (test-setup.ps1); a release's build.ps1 checks they're there.
+; (No #else here: the first one in this file is the test build's, which the app's tests read.)
+#ifdef TestBuild
+  #define HelpersFlag "skipifsourcedoesntexist"
+#endif
+#ifndef HelpersFlag
+  #define HelpersFlag ""
 #endif
 
 #ifdef TestBuild
@@ -141,7 +156,11 @@ SetupIconFile={#Root}\crates\app\assets\icons\app\mdm.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#Root}\target\dist
+#ifdef UpdateOnly
+OutputBaseFilename=DannexDownloadManager-{#AppVersion}-update
+#else
 OutputBaseFilename=DannexDownloadManager-{#AppVersion}-setup
+#endif
 #ifdef TestBuild
 ; A test build is made for one run: quick to make.
 Compression=lzma2/fast
@@ -203,8 +222,20 @@ Source: "{#Root}\target\extension\chromium\*"; DestDir: "{app}\extension\chromiu
 Source: "{#Root}\target\extension\ddm-firefox.xpi"; DestDir: "{app}\extension"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt"; Flags: ignoreversion
+#ifndef UpdateOnly
+; The helpers, never signed with DDM's certificate (their makers' programs, as published). The
+; player only when its box is ticked.
+Source: "{#Helpers}\yt-dlp\*"; DestDir: "{app}\helpers\yt-dlp"; Flags: ignoreversion recursesubdirs {#HelpersFlag}
+Source: "{#Helpers}\ffmpeg\*"; DestDir: "{app}\helpers\ffmpeg"; Flags: ignoreversion recursesubdirs {#HelpersFlag}
+Source: "{#Helpers}\mpv\*"; DestDir: "{app}\helpers\mpv"; Flags: ignoreversion recursesubdirs {#HelpersFlag}; Tasks: player
+#endif
 
 [InstallDelete]
+#ifndef UpdateOnly
+; The helpers an earlier setup shipped: this one's replace them (an older version's folders would
+; stay beside the new ones).
+Type: filesandordirs; Name: "{app}\helpers"
+#endif
 ; Firefox's add-on file under its former name (Dannex up to 0.6.5): today's is ddm-firefox.xpi.
 Type: files; Name: "{app}\extension\mdm-firefox.xpi"
 
@@ -484,10 +515,11 @@ begin
   end;
 end;
 
-{ After the files: the installed program gets yt-dlp and ffmpeg (and Dannex Player when its box
-  is ticked: --player) into the user's data folder and checks them (yt-dlp's signed checksum
-  list, ffmpeg's published checksums), while the bar shows how far it is, under Inno's own
-  "Finishing installation..." (no names, no explanation). Installed for everyone, the setup runs
+{ After the files: the installed program keeps the player choice (--player) and gets whatever of
+  yt-dlp, ffmpeg and Dannex Player is still missing (the helpers come inside the setup: nothing,
+  normally; the update program on a copy without them) into the user's data folder and checks
+  them (yt-dlp's signed checksum list, ffmpeg's published checksums), while the bar shows how far
+  it is, under Inno's own "Finishing installation..." (no names, no explanation). Installed for everyone, the setup runs
   as an administrator: the program then runs as the user who started the setup (their data
   folder), and the bar only moves. A silent setup (DDM's own Update now) leaves anything missing
   to DDM, which gets it in the background. }

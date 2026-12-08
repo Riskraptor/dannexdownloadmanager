@@ -185,10 +185,25 @@ class AddTile : TileService() {
 /**
  * A newer version of the app on DDM's releases page (GitHub's latest release, its
  * `dannex-android.apk`): looked for once a day while the app is used, when the person allows it.
+ * The release page's address names the newest release, and its APK is at a fixed address. Never
+ * GitHub's API: its 60 requests an hour are per address, shared by everyone behind one (a whole
+ * mobile network).
  */
 object Updates {
     const val APK = "https://github.com/Riskraptor/dannexdownloadmanager/releases/latest/download/dannex-android.apk"
-    private const val LATEST = "https://api.github.com/repos/Riskraptor/dannexdownloadmanager/releases/latest"
+    private const val LATEST = "https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"
+    private const val DOWNLOADS = "https://github.com/Riskraptor/dannexdownloadmanager/releases/download"
+
+    /** The tag a release page's address names (`…/releases/tag/v2.4.1`): letters, digits, dots,
+     *  dashes and underscores, a version after an optional `v`. */
+    fun tagIn(url: String): String? {
+        val path = url.substringBefore('?').trimEnd('/')
+        if (!path.contains("/releases/tag/")) return null
+        val tag = path.substringAfterLast("/releases/tag/")
+        val ok = tag.isNotEmpty() && tag.all { it.isLetterOrDigit() || it in ".-_" } &&
+            tag.trimStart('v', 'V').firstOrNull()?.isDigit() == true
+        return tag.takeIf { ok }
+    }
 
     data class Available(val version: String, val url: String)
 
@@ -214,6 +229,18 @@ object Updates {
     suspend fun check(latest: String = LATEST): Available? = withContext(Dispatchers.IO) {
         runCatching {
             val client = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()
+            if (latest == LATEST) {
+                // The release page leads to `…/releases/tag/<tag>` (OkHttp follows the redirect).
+                val tag = client.newCall(Request.Builder().url(LATEST).head().build()).execute().use { res ->
+                    if (res.isSuccessful) tagIn(res.request.url.toString()) else null
+                } ?: return@runCatching null
+                if (!newer(tag, BuildConfig.VERSION_NAME)) return@runCatching null
+                // Its APK at its fixed address, when the release has one.
+                val apk = "$DOWNLOADS/$tag/dannex-android.apk"
+                val has = client.newCall(Request.Builder().url(apk).head().build()).execute().use { it.isSuccessful }
+                return@runCatching if (has) Available(tag.removePrefix("v"), apk) else null
+            }
+            // A debug build's test server: a release as GitHub's API words it.
             val req = Request.Builder().url(latest).header("Accept", "application/vnd.github+json").build()
             client.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) return@use null

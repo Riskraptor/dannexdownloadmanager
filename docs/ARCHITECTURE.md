@@ -337,7 +337,16 @@ up by their hash within the free API's budget (the key in the keychain, as above
 warns is held at `dialogs::open_file` until the warning's Open anyway.
 
 The video tools (the video helper, and on Windows the joining and converting helper) live in the data folder's `tools` and are never
-asked for (`autohelpers.rs`). The Windows setup runs the installed program with
+asked for (`autohelpers.rs`). The Windows setup and zips also ship them, with the Dannex Player,
+in a `helpers` folder beside the programs (`mdm_tools::shipped`: `<tool>/<version>` and a
+`current.json` naming the program relative to it, filled by the built program's
+`--ship-helpers <folder>` in build.ps1); each tool uses the newer of the data folder's copy and
+the shipped one, so the video helper's own updates still land in `tools`. Nothing DDM gets or
+updates asks GitHub's API (60 requests an hour per address, shared behind one): a release's tag
+comes from where `releases/latest` leads, its files from their fixed addresses, the joining
+helper's build from its release's checksum list and the player's from the release's file list
+page (a test guards it). Update now takes the light `-update` setup or zip, without the helpers,
+on a copy that has them. The Windows setup runs the installed program with
 `--install-helpers`, which gets what is missing with `mdm_tools::needed` and prints its progress
 line by line for the wizard's bar (`tools/installer/mdm.iss` reads it, under Inno's own
 "Finishing installation...": the windows never name or explain the helpers, only Helpers... and

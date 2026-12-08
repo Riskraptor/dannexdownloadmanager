@@ -58,15 +58,23 @@ and call it, [rusqlite](https://crates.io/crates/rusqlite) and
 exchange and the ranking are DDM's own. The Search node's magnifying glass
 (`crates/app/assets/icons/app/search.svg`) was drawn for DDM.
 
-## Dannex Player
+## Video helpers and the Dannex Player
 
-The Dannex Player (Play, Watch now) is [mpv](https://mpv.io/), by the mpv, MPlayer and mplayer2
-projects (GNU GPL 2.0 or later; its builds also contain LGPL 2.1 or later parts),
-run as a separate program with DDM's own settings. It is neither bundled nor linked: on Windows
-and macOS DDM downloads the official build from
-[mpv's own releases](https://github.com/mpv-player/mpv/releases) when the player is first wanted,
-checked against the SHA-256 GitHub publishes for that file, and keeps it up to date; on Linux it
-uses the system's mpv package. Its source is at <https://github.com/mpv-player/mpv>.
+DDM runs these programs as separate programs; none is linked into DDM. The Windows setup and zips
+ship them, unchanged, as their makers publish them, in the `helpers` folder beside DDM's
+programs (the setup installs the player when its box is ticked); elsewhere, and for their
+updates, DDM downloads the same official builds, checked as described.
+
+| Program | By | Licence | Where its source is |
+|---|---|---|---|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp), its Windows and macOS folder build (`yt-dlp_win.zip`, `yt-dlp_macos.zip`) or its Linux program | the yt-dlp developers | The Unlicense (public domain); the Python and libraries inside its build keep their own licences, listed in its folder | <https://github.com/yt-dlp/yt-dlp>, the tag named by the folder's version |
+| [FFmpeg](https://ffmpeg.org/), BtbN's LGPL "shared" Windows build (`ffmpeg-nX.Y-latest-win64-lgpl-shared-X.Y.zip`): ffmpeg.exe, ffprobe.exe and their DLLs | the FFmpeg developers; built by BtbN | GNU LGPL 2.1 or later, its text in `LICENSE.txt` beside the programs | FFmpeg's at the commit `ffmpeg -version` names, <https://github.com/FFmpeg/FFmpeg>; the build's scripts and every library's version and source, <https://github.com/BtbN/FFmpeg-Builds> |
+| [mpv](https://mpv.io/), the Dannex Player (Play, Watch now), its official Windows build (`mpv-vX.Y.Z-x86_64-pc-windows-msvc.zip`) | the mpv, MPlayer and mplayer2 projects | GNU GPL 2.0 or later; its builds also contain LGPL 2.1 or later parts | <https://github.com/mpv-player/mpv>, the tag named by the folder's version (its release also carries the source archive) |
+
+The source of each shipped build is where the table says, at the version its folder names
+(`helpers/<program>/<version>`), for as long as DDM ships it. On Linux the system's FFmpeg and
+mpv packages are used; on macOS, the system's FFmpeg (Homebrew's) and mpv's official build, which
+DDM downloads.
 
 System resources used at run time and **not** bundled: Windows fonts (Segoe UI, Tahoma,
 Arial) and each system's own file-type icons (the Windows shell's, macOS Finder's, the Linux

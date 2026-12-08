@@ -8,7 +8,7 @@ The portable copy of DDM runs from any folder, including a USB stick, without in
 
 `DannexDownloadManager-<version>-portable.zip` holds the same programs as the setup, plus a folder named `data` next to `dannexdownloadmanager.exe`. When that folder is there and DDM can write to it, DDM is in portable mode:
 
-- The download list, settings, helpers for video and galleries, torrent data, your [theme files](themes.md) (`data\themes`) and the logs are kept in `data`, not in your Windows profile.
+- The download list, settings, the helpers DDM downloads for video and galleries (the ones it comes with are in `helpers` beside the program), torrent data, your [theme files](themes.md) (`data\themes`) and the logs are kept in `data`, not in your Windows profile.
 - Passwords (Sites Logins, the proxy's, debrid accounts) stay in `data` too, instead of in Windows Credential Manager. They are sealed for your Windows account: on another computer, or another account, type them again (and sign in to a debrid account again).
 - Nothing is written to the registry.
 

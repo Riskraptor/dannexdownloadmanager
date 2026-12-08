@@ -211,7 +211,11 @@ impl App {
                     .lookups
                     .start(ask, cmd, exe, merge, self.rt.clone(), now),
                 Err(lookup::NO_HELPER) => VideoLookupAnswer::failed(lookup::NO_HELPER, None),
-                Err(state) => VideoLookupAnswer::of(state),
+                Err(state) => {
+                    // A helper still coming: the background tries at once, not after its wait.
+                    crate::autohelpers::nudge();
+                    VideoLookupAnswer::of(state)
+                }
             };
         }
         if let Some(token) = &cmd.video_poll {
@@ -743,8 +747,11 @@ pub(super) fn kept_lookup(
 /// there (the qualities that need merging offered); else its answer: not looked at yet (a
 /// moment after DDM starts), or yt-dlp still coming (DDM gets it by itself, autohelpers.rs), the
 /// Download video window does it (`use-window`: it shows yt-dlp coming and looks the page up
-/// once it is there); no data folder to put it in, yt-dlp isn't installed (`no-ytdlp`). Never
-/// touches the disk.
+/// once it is there); no data folder to put it in, yt-dlp isn't installed (`no-ytdlp`). ffmpeg
+/// still coming where DDM gets it (Windows) goes to the window too: never a shorter list with no
+/// word why (2.4.0 offered YouTube's 360p alone, and Facebook's videos without sound, the owner's
+/// report 2026-12-06); the window says it is getting ready and lists every quality once it is.
+/// Never touches the disk.
 pub(super) fn lookup_with(
     found: Option<crate::videodlg::Tools>,
 ) -> Result<(PathBuf, bool), &'static str> {
@@ -752,6 +759,9 @@ pub(super) fn lookup_with(
     match found {
         None | Some((Some(_), None, _)) => Err(lookup::USE_WINDOW),
         Some((None, None, _)) => Err(lookup::NO_HELPER),
+        Some((Some(_), Some(_), None)) if mdm_tools::needed::installs_ffmpeg() => {
+            Err(lookup::USE_WINDOW)
+        }
         Some((_, Some(tool), ffmpeg)) => Ok((tool.exe, ffmpeg.is_some())),
     }
 }

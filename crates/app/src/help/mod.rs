@@ -16,8 +16,6 @@ pub use panel::Updates;
 pub const REPO: &str = "https://github.com/Riskraptor/dannexdownloadmanager";
 /// Dannex's donation page (GitHub Sponsors): Help → Support DDM, About's and Options' links.
 pub const SPONSORS: &str = "https://github.com/sponsors/Riskraptor";
-const LATEST: &str =
-    "https://api.github.com/repos/Riskraptor/dannexdownloadmanager/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("MDM_COMMIT");
 /// While DDM runs, the automatic check comes again this often (it also checks at every start).

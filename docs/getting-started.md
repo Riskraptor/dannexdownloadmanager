@@ -87,7 +87,7 @@ Browser integration is set up by DDM itself at each start (the browsers installe
    - **Install Dannex Player to watch videos as they download** (ticked unless you untick it)
    - **Start Dannex Download Manager when Windows starts**
    - **Create a desktop shortcut** (off unless you tick it)
-5. Click **Install**. Once the files are in, the setup gets DDM's video tools and, when ticked, Dannex Player (about 100 MB, under **Finishing installation...**): see [The video tools](#the-video-tools).
+5. Click **Install**. DDM's video tools and, when ticked, Dannex Player come inside the setup: see [The video tools](#the-video-tools).
 6. Click **Finish**. **Start Dannex Download Manager** starts it, and **Add Dannex Download Manager to my browser** (with browser integration) opens the window that adds the extension.
 
 If DDM is already running, the setup has it save and close by itself: nothing to close by hand. To update, use **Help → Check for updates → Update now**, or run the setup of the new version; your list and settings stay.
@@ -118,14 +118,13 @@ You can change it at any time in **View → Language**. More in [Languages](lang
 ## The video tools
 
 DDM downloads videos with two free helper programs: one finds the video on a page, the other
-joins its picture and sound. They come with DDM, about 100 MB, and there is
-nothing to click:
+joins its picture and sound. They come with DDM, and there is nothing to click:
 
-- **Installed with the setup:** the setup got them while it installed.
-- **The setup was offline, or a zip copy, or Linux and macOS:** DDM gets them by itself, in the
-  background, as soon as it is online (the setup said **Some parts will finish setting up the
-  next time you're online**). The status strip under the list says **Getting ready...** while
-  they come. A video you ask for meanwhile waits and starts by itself once they are there.
+- **Windows (the setup or a zip):** they are inside it, so videos work from the first click,
+  offline too.
+- **Linux and macOS, or a tool that went missing:** DDM gets it by itself, in the background, as
+  soon as it is online. The status strip under the list says **Getting ready...** while it comes.
+  A video you ask for meanwhile waits and starts by itself once it is there.
 
 On Linux and macOS DDM joins picture and sound with the system's own package (install it with
 your system's package manager: DDM's note says which package when it is missing), and uses the
