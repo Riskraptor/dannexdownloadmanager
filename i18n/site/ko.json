@@ -854,10 +854,6 @@
    "source": "Options, General: Take downloads from web browsers and the list of browsers DDM takes downloads from",
    "text": "옵션, 일반: 웹 브라우저의 다운로드 가져오기와 DDM이 다운로드를 가져오는 브라우저 목록"
   },
-  "0a9759a555da6e9c": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>.",
-   "text": "이 중 하나로 중지된 토렌트는 이벤트 로그에 그 사실이 기록되며, DDM을 시작할 때 다시 공유되지 않습니다. 제한을 높이거나 끄면 다시 공유됩니다. - <g1>모든 토렌트의 업로드 제한</g1> — 기본값은 끔. 다운로드 중이든 공유 중이든, 모든 토렌트가 다른 피어에게 보내는 전체 양을 제한합니다. 진행 창에 있는 개별 토렌트의 업로드 제한은 이 제한 위에 추가로 적용됩니다. - <g2>자석 링크와 .torrent 파일을 Dannex Download Manager로 열기</g2> — 브라우저의 자석 링크와 여는 <x3/> 파일을 <g4>토렌트 추가</g4>에서 엽니다. 기본값은 끔. 이 설정 아래에는 DDM이 지금 각 파일을 어떤 프로그램으로 여는지 표시됩니다. 예: <g5>지금: .torrent 파일은 µTorrent로, 자석 링크는 Dannex Download Manager로 열림</g5>. <g6>토렌트를 여는 프로그램</g6>을 참고하세요."
-  },
   "0a9f626e2ee9f591": {
    "source": "You need Windows 10 or 11 and Rust stable 1.98 or later (the MSVC toolchain), and CMake, LLVM and NASM for BoringSSL, which the engine's browser-like connection builds from source (<x1/>).",
    "text": "Windows 10 또는 11과 Rust stable 1.98 이상(MSVC 툴체인), 그리고 엔진의 브라우저와 유사한 연결을 소스에서 빌드하는 BoringSSL용 CMake, LLVM, NASM이 필요합니다(<x1/>)."
@@ -1462,10 +1458,6 @@
    "source": "Save it under this name. With <g1>Download File Info</g1> showing, the window still looks the address up (its size, whether it resumes) and keeps your name.",
    "text": "이 이름으로 저장합니다. <g1>파일 정보 다운로드</g1> 창이 열려 있으면 주소를 확인해(크기, 이어받기 지원 여부) 입력한 이름을 그대로 유지합니다."
   },
-  "123909d1f26a0034": {
-   "source": "setup.exe · 27.7 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 27.7 MB · Windows 10 및 11, 64비트"
-  },
   "125109d0e15021d3": {
    "source": "Start DDM. The server can't start it for you.",
    "text": "DDM을 시작하세요. 서버가 DDM을 시작할 수는 없습니다."
@@ -1473,6 +1465,10 @@
   "1253f3ce3529a664": {
    "source": "<g1>Firefox</g1> works on every system. If you signed in only moments ago with Firefox open, close it once so it writes the sign-in to its files.",
    "text": "<g1>Firefox</g1>는 모든 시스템에서 작동합니다. Firefox를 열어둔 채로 방금 로그인했다면, 파일을 기록하도록 한 번 닫았다가 다시 여세요."
+  },
+  "125bf4d68e13ae83": {
+   "source": "<g1>Never a shorter list without a word:</g1> while the tool that joins picture and sound is still coming, the browser's quality menu opens <g2>Download video from a page</g2>, which says it is getting ready and lists every quality once the tool is there, and DDM tries to get it at once.",
+   "text": "<g1>목록이 말없이 줄어들지 않음:</g1> 화면과 소리를 합치는 도구가 아직 준비 중일 때, 브라우저의 화질 메뉴에 <g2>페이지에서 비디오 다운로드</g2>가 표시됩니다. 이 메뉴는 준비 중임을 알려 주고, 도구가 준비되면 모든 화질을 나열합니다. DDM은 즉시 도구를 가져오려고 시도합니다."
   },
   "125e7f5e6b729a0f": {
    "source": "50 MiB, a server that allows 2 connections",
@@ -2689,10 +2685,6 @@
   "214f865d28ca98ae": {
    "source": "DDM's torrents don't use <g1>encryption</g1> (sometimes called \"protocol encryption\"). That kind of encryption only hides the traffic from simple filters. It never hides who you are, so DDM doesn't claim to offer it. Some peers that require it won't connect.",
    "text": "DDM의 토렌트는 <g1>암호화</g1>(때로는 \"프로토콜 암호화\"라고도 함)를 사용하지 않습니다. 이러한 종류의 암호화는 단순한 필터로부터 트래픽을 숨길 뿐입니다. 귀하가 누구인지는 절대 숨기지 않으므로 DDM은 이를 제공한다고 주장하지 않습니다. 이를 요구하는 일부 피어는 연결되지 않습니다."
-  },
-  "216167f68e5e8b95": {
-   "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7>. It's there by default; a list you had before this version keeps what it had, so add <x8/> to it yourself. <g9>Download with DDM</g9> on a link always hands it over. A command line with <x10/> (silent) saves the <x11/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x12/> file.",
-   "text": "<x1/> 파일의 웹 주소도 사용할 수 있습니다. <g2>URL 추가</g2> 또는 <g3>토렌트</g3>에 붙여넣거나 브라우저에서 다운로드를 넘겨받을 수 있습니다. DDM은 브라우저가 전송한 경우 브라우저 쿠키를 사용해 파일을 가져오고, <g4>토렌트 추가</g4>에 파일 내용이 표시됩니다. <x5/> 다운로드는 <x6/>가 <g7>옵션 → 파일 형식</g7>에 있으므로 브라우저에서 DDM으로 전달됩니다. 기본적으로 목록에 포함되어 있습니다. 이전 버전에서 사용하던 목록은 그대로 유지되므로 <x8/>를 직접 추가해야 합니다. 링크에서 <g9>DDM으로 다운로드</g9>를 선택하면 항상 DDM으로 전달됩니다. <x10/> (자동) 명령줄을 사용하면 다른 파일처럼 <x11/> 파일 자체가 저장됩니다. DDM은 최대 10 MB까지만 가져오며, 이보다 큰 파일은 <x12/> 파일로 처리되지 않습니다."
   },
   "21690a7873e90985": {
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
@@ -4114,6 +4106,10 @@
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "선택한 다운로드 및 파일 삭제(먼저 확인)"
   },
+  "33708d626094e278": {
+   "source": "Using another torrent app",
+   "text": "다른 토렌트 앱 사용하기"
+  },
   "3372acb1d146d213": {
    "source": "<g1>Download File Info</g1> says which account a link goes through, such as <g2>Download through Real-Debrid (your account)</g2>. Untick it to download that one link directly. The command line's <x3/> uses your accounts too, and <x4/> skips them.",
    "text": "<g1>파일 정보 다운로드</g1>는 링크가 어떤 계정을 통해 다운로드되는지 표시합니다(예: <g2>Real-Debrid를 통해 다운로드 (내 계정)</g2>). 이 옵션을 선택 해제하면 해당 링크를 직접 다운로드합니다. 명령줄의 <x3/>도 계정을 사용하며, <x4/>는 계정을 건너뜁니다."
@@ -4993,6 +4989,10 @@
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Dannex Download Manager 소식"
+  },
+  "3ef6306966d9da63": {
+   "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). With <g4>Options → General → Offer to download links copied to the clipboard</g4> on, copying a magnet link opens <g5>Add torrent</g5> with it, as copying a <x6/> file's address does, while <x7/> is in <g8>Options → File types</g8> (the switch <g9>Take .torrent files from the browser, and copied magnet links</g9> in <g10>Torrent settings</g10>). In the browser, right-click a magnet link and choose <g11>Download with DDM</g11>: <g12>Add torrent</g12> opens with it (the extension hands over only the magnet links you choose this way). If a torrent is already in the list, DDM says so instead of adding it twice.",
+   "text": "매그넷 링크는 <g1>URL 추가</g1>에 붙여넣거나, 끌어 놓기 대상(<g3>작업 → 끌어 놓기 대상 표시</g3>)에 매그넷 링크나 <x2/> 파일을 끌어 놓아도 됩니다. <g4>옵션 → 일반 → 클립보드에 복사된 링크 다운로드 제안</g4>이 켜져 있으면, 매그넷 링크를 복사할 때 <g5>토렌트 추가</g5> 창이 그 링크와 함께 열립니다. <x6/> 파일의 주소를 복사할 때도 마찬가지입니다. 이때 <x7/>는 <g8>옵션 → 파일 형식</g8>에 있어야 합니다(<g10>토렌트 설정</g10>의 <g9>브라우저의 .torrent 파일과 복사한 매그넷 링크 가져오기</g9> 스위치). 브라우저에서는 매그넷 링크를 마우스 오른쪽 버튼으로 클릭하고 <g11>DDM으로 다운로드</g11>를 선택하세요. 그러면 <g12>토렌트 추가</g12> 창이 그 링크와 함께 열립니다(확장 프로그램은 이 방법으로 선택한 매그넷 링크만 넘겨줍니다). 토렌트가 이미 목록에 있으면 DDM은 두 번 추가하지 않고 그 사실을 알려줍니다."
   },
   "3f1a77485950df41": {
    "source": "<g1>YouTube.</g1> A watch page knows things DDM would otherwise have to guess: its visitor data, whether you're signed in, the version of its player, and the tokens its requests carry. The extension keeps these in memory for that tab and gives them to DDM only with a lookup of that video. DDM passes them to its video helper privately, never on a command line or in a file. When you're signed out, DDM first uses the page's own session in place of your cookies, then your cookies with the tokens if that fails. DDM starts looking a watch page's video up as soon as its player starts loading it, not only once you point at it. When YouTube offers a video only through its own streaming protocol (SABR) and DDM can't download it, the menu and the <g2>Download video</g2> window say that, not a general \"couldn't read\".",
@@ -10138,6 +10138,10 @@
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "주소나 자석 링크, 또는 <x1/> 파일의 바이트를 추가합니다"
   },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110.8 MB · Windows 10 및 11, 64비트"
+  },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
    "text": "다운로드를 대기열에서 제거하려면 마우스 오른쪽 버튼을 클릭하고 <g1>큐에서 삭제</g1>를 선택합니다. 다운로드는 목록에 남아 있습니다."
@@ -13902,6 +13906,10 @@
    "source": "One connection for a file that comes at once, and no half-second wait",
    "text": "한 번에 오는 파일은 연결 하나로 받고, 반 초를 기다리지 않습니다"
   },
+  "aa1d56f6163bea4c": {
+   "source": "<g1>No more depending on GitHub's limit:</g1> DDM, its video tools and the Dannex Player look for updates on the release pages themselves, which have no limit, instead of GitHub's API, which answers 60 questions an hour for everyone sharing an internet address (a whole mobile network can use them up). The Android app does the same.",
+   "text": "<g1>GitHub 제한에 더 이상 의존하지 않음:</g1> DDM, 비디오 도구, Dannex Player는 이제 제한이 없는 릴리스 페이지에서 직접 업데이트를 확인합니다. 같은 인터넷 주소를 쓰는 모든 사용자가 시간당 60번만 요청할 수 있는 GitHub API는 더 이상 사용하지 않습니다. 모바일 네트워크 전체가 이 한도를 다 써 버릴 수도 있었습니다. Android 앱도 같은 방식으로 바뀌었습니다."
+  },
   "aa305cac27b86494": {
    "source": "While it runs, DDM listens on a port of <x1/> (this computer only) and writes the port and a secret token to <x2/> in its data folder: - Windows: <x3/> - macOS: <x4/> - Linux: <x5/> - A <g6>portable copy</g6>: <x7/> next to the program.",
    "text": "DDM은 실행 중에 <x1/>의 포트(이 컴퓨터에서만 접근 가능)에서 연결을 기다립니다. 데이터 폴더의 <x2/>에 포트와 비밀 토큰을 기록합니다. - Windows: <x3/> - macOS: <x4/> - Linux: <x5/> - <g6>포터블 버전</g6>: 프로그램 옆의 <x7/>."
@@ -14209,6 +14217,10 @@
   "ae07801adbc20719": {
    "source": "egui's panel background",
    "text": "egui 패널 배경"
+  },
+  "ae09a391eee7d992": {
+   "source": "<g1>Smaller updates:</g1> <g2>Update now</g2> takes a download without the video tools when your copy already has them (an update keeps them).",
+   "text": "<g1>더 작은 업데이트:</g1> 이미 비디오 도구가 있는 경우 <g2>지금 업데이트</g2>를 누르면 비디오 도구 없이 다운로드합니다(업데이트 시 비디오 도구는 그대로 유지됩니다)."
   },
   "ae286509d03e0089": {
    "source": "In Link grabber",
@@ -15565,6 +15577,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "아무 일도 없음"
+  },
+  "bf01d53ef8d460af": {
+   "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
+   "text": "<x1/> 파일의 웹 주소도 사용할 수 있습니다. <g2>URL 추가</g2>나 <g3>토렌트</g3>에 붙여넣거나, 브라우저가 다운로드를 넘기도록 하면 됩니다. DDM은 파일을 가져올 때 브라우저가 보낸 경우 브라우저의 쿠키를 함께 사용하며, <g4>토렌트 추가</g4> 창에서 파일의 내용을 보여줍니다. 브라우저가 <x5/> 다운로드를 넘기는 것은 <g7>옵션 → 파일 형식</g7>에 <x6/>가 있기 때문입니다(<g8>토렌트 설정</g8>의 같은 스위치). 기본값으로 포함되어 있습니다. 이 버전 이전에 만든 목록은 기존 내용을 그대로 유지하므로, <x9/>를 직접 추가하세요. 링크에서 <g10>DDM으로 다운로드</g10>를 선택하면 항상 DDM으로 넘어갑니다. <x11/>(무음) 옵션을 붙인 명령줄은 다른 파일과 마찬가지로 <x12/> 파일 자체를 저장합니다. DDM은 최대 10MB까지만 가져오며, 그보다 큰 파일은 <x13/> 파일이 아닙니다."
   },
   "bf0bd1bcecebb446": {
    "source": "When there is none (many sites make the link only when you click), DDM opens that page in the browser the download came from (or your default browser) and the download waits: its <g1>Status</g1> says <g2>Waiting for a new address</g2>, and a notice in the corner of DDM's window says what to do.",
@@ -17154,6 +17170,10 @@
    "source": "HLS",
    "text": "HLS"
   },
+  "d1eb6fcf4cd56eb6": {
+   "source": "To leave torrents to another program, untick <g1>Open magnet links and .torrent files with Dannex Download Manager</g1> and <g2>Take .torrent files from the browser, and copied magnet links</g2> in <g3>Torrent settings</g3>, and click <g4>OK</g4>. The browser then keeps its <x5/> files, copied magnet links are left alone, and both open with what your system says. On Windows, where DDM still opens them after <g6>OK</g6> (DDM was chosen in Windows' settings, or the setup was for everyone on the PC), DDM opens <g7>Default apps</g7>: choose your torrent program there for <x8/> and <x9/>, or use your torrent program's own option to open them. <g10>Download with DDM</g10> on a link still hands it to DDM, and you can still add a torrent with <g11>Add torrent</g11>.",
+   "text": "토렌트를 다른 프로그램에 맡기려면 <g3>토렌트 설정</g3>에서 <g1>Dannex Download Manager로 매그넷 링크와 .torrent 파일 열기</g1>와 <g2>브라우저의 .torrent 파일과 복사한 매그넷 링크 가져오기</g2>의 선택을 해제하고 <g4>확인</g4>을 누르세요. 그러면 브라우저는 <x5/> 파일을 직접 처리하고, 복사한 매그넷 링크는 건드리지 않으며, 두 형식 모두 시스템 설정에 따라 열립니다. Windows에서는 <g6>확인</g6>을 누른 뒤에도 DDM이 여전히 이 파일들을 여는 경우가 있습니다(Windows 설정에서 DDM이 선택되었거나, 설치 시 PC의 모든 사용자에게 적용하도록 선택한 경우). 이때 DDM은 <g7>기본 앱</g7>을 엽니다. 거기서 <x8/>와 <x9/>에 사용할 토렌트 프로그램을 선택하거나, 토렌트 프로그램의 자체 옵션을 사용하세요. 링크에서 <g10>DDM으로 다운로드</g10>를 선택하면 여전히 DDM으로 넘어가며, <g11>토렌트 추가</g11>로 토렌트를 추가할 수도 있습니다."
+  },
   "d1f5ae6a6fb8a8d8": {
    "source": "No connection sits idle",
    "text": "유휴 연결 없음"
@@ -18561,6 +18581,10 @@
   "e22ececa331ea68b": {
    "source": "In DDM, click <g1>Add URL</g1> on the toolbar (or press <g2>Ctrl+N</g2>). The address is already filled in.",
    "text": "DDM에서 도구 모음의 <g1>URL 추가</g1>를 클릭합니다(또는 <g2>Ctrl+N</g2>을 누릅니다). 주소는 이미 채워져 있습니다."
+  },
+  "e2309287f5a0b94e": {
+   "source": "<g1>Every quality, with sound, from the first click:</g1> on Windows, the video tools now come inside the setup and the zips, so nothing has to be downloaded before the first video, offline too. In 2.4.0, when those downloads were turned away, YouTube offered only 360p and Facebook's videos came without sound.",
+   "text": "<g1>처음 클릭부터 모든 화질을 소리와 함께:</g1> Windows에서는 이제 설치 파일과 압축 파일 안에 비디오 도구가 함께 들어 있어, 첫 비디오를 받기 전에 따로 내려받을 필요가 없습니다. 인터넷이 없을 때도 마찬가지입니다. 2.4.0에서는 이 다운로드가 거부되면 YouTube에서 360p 화질만 제공되었고, Facebook 비디오는 소리가 없이 나왔습니다."
   },
   "e232213dcd502db8": {
    "source": "Pinterest",
@@ -20669,10 +20693,6 @@
   "fd7b1524562f0431": {
    "source": "Free for Windows and Linux, with a Mac version to try. One installer, then the browser extension.",
    "text": "Windows와 Linux는 무료이고 Mac 버전은 체험해 볼 수 있습니다. 설치 프로그램 하나, 그리고 브라우저 확장 프로그램."
-  },
-  "fd876f9ac58a00f5": {
-   "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). With <g4>Options → General → Offer to download links copied to the clipboard</g4> on, copying a magnet link opens <g5>Add torrent</g5> with it, as copying a <x6/> file's address does, while <x7/> is in <g8>Options → File types</g8>. In the browser, right-click a magnet link and choose <g9>Download with DDM</g9>: <g10>Add torrent</g10> opens with it (the extension hands over only the magnet links you choose this way). If a torrent is already in the list, DDM says so instead of adding it twice.",
-   "text": "마그넷 링크를 <g1>URL 추가</g1>에 붙여 넣을 수도 있고, 마그넷 링크나 <x2/> 파일을 드롭 대상(<g3>작업 → 끌어 놓기 대상 표시</g3>)에 놓을 수도 있습니다. <g4>옵션 → 일반 → 클립보드에 복사된 링크 다운로드 제안</g4>이 켜져 있으면, <x7/>가 <g8>옵션 → 파일 형식</g8>에 있는 동안 <x6/> 파일의 주소를 복사할 때처럼 마그넷 링크를 복사하면 <g5>토렌트 추가</g5>가 그것과 함께 열립니다. 브라우저에서는 마그넷 링크를 마우스 오른쪽 단추로 클릭하고 <g9>DDM으로 다운로드</g9>를 선택합니다. 그러면 <g10>토렌트 추가</g10>가 그것과 함께 열립니다(확장 프로그램은 이 방법으로 선택한 마그넷 링크만 넘깁니다). 토렌트가 이미 목록에 있으면 DDM은 두 번 추가하지 않고 그 사실을 알려 줍니다."
   },
   "fd9436eee4e48316": {
    "source": "To set a time, click a part of it (hours, minutes, seconds) and use the arrows, the mouse wheel, <g1>Up</g1> / <g2>Down</g2> or the number keys. <g3>Left</g3> and <g4>Right</g4> move between the parts.",

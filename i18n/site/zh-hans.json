@@ -854,10 +854,6 @@
    "source": "Options, General: Take downloads from web browsers and the list of browsers DDM takes downloads from",
    "text": "选项，常规：接管浏览器的下载，以及 DDM 接管下载的浏览器列表"
   },
-  "0a9759a555da6e9c": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>.",
-   "text": "因以下原因之一而停止的种子会在事件日志中说明，且 DDM 启动时不会重新分享。若要再次分享，请提高或关闭限制。- <g1>将所有 torrent 的上传限制为</g1>：默认关闭。限制所有种子在下载和分享时向其他对等方发送的总量。种子自身的上传限制（位于其进度窗口中）会在此限制之上叠加生效。- <g2>使用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g2>：开启后，浏览器中的磁力链接以及您打开的<x3/>文件会在<g4>添加种子</g4>中打开。默认关闭。在此选项下方，DDM 会说明当前由哪个程序打开，例如<g5>现在：.torrent 文件由 µTorrent 打开，磁力链接由 Dannex Download Manager 打开</g5>。另请参见<g6>哪个程序打开种子</g6>。"
-  },
   "0a9f626e2ee9f591": {
    "source": "You need Windows 10 or 11 and Rust stable 1.98 or later (the MSVC toolchain), and CMake, LLVM and NASM for BoringSSL, which the engine's browser-like connection builds from source (<x1/>).",
    "text": "您需要 Windows 10 或 11，以及 Rust 稳定版 1.98 或更高版本（MSVC 工具链），以及 CMake、LLVM 和 NASM 用于 BoringSSL，引擎的浏览器式连接会从源代码构建这些组件 (<x1/>)。"
@@ -1462,10 +1458,6 @@
    "source": "Save it under this name. With <g1>Download File Info</g1> showing, the window still looks the address up (its size, whether it resumes) and keeps your name.",
    "text": "按此名称保存。在显示<g1>下载文件信息</g1>时，窗口仍会查询该地址（其大小、是否支持续传），并保留所设名称。"
   },
-  "123909d1f26a0034": {
-   "source": "setup.exe · 27.7 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 27.7 MB · Windows 10 和 11，64 位"
-  },
   "125109d0e15021d3": {
    "source": "Start DDM. The server can't start it for you.",
    "text": "启动 DDM。服务器无法替您启动 DDM。"
@@ -1473,6 +1465,10 @@
   "1253f3ce3529a664": {
    "source": "<g1>Firefox</g1> works on every system. If you signed in only moments ago with Firefox open, close it once so it writes the sign-in to its files.",
    "text": "<g1>Firefox</g1>可在所有系统上运行。如果您刚登录 Firefox，请关闭一次浏览器，以便它将登录信息写入文件。"
+  },
+  "125bf4d68e13ae83": {
+   "source": "<g1>Never a shorter list without a word:</g1> while the tool that joins picture and sound is still coming, the browser's quality menu opens <g2>Download video from a page</g2>, which says it is getting ready and lists every quality once the tool is there, and DDM tries to get it at once.",
+   "text": "<g1>列表不会无故变短：</g1>在负责合并画面与声音的工具尚未就绪时，浏览器的画质菜单会打开<g2>从页面下载视频</g2>，提示正在准备，并在工具就绪后列出所有画质。DDM 会立即尝试获取该工具。"
   },
   "125e7f5e6b729a0f": {
    "source": "50 MiB, a server that allows 2 connections",
@@ -2689,10 +2685,6 @@
   "214f865d28ca98ae": {
    "source": "DDM's torrents don't use <g1>encryption</g1> (sometimes called \"protocol encryption\"). That kind of encryption only hides the traffic from simple filters. It never hides who you are, so DDM doesn't claim to offer it. Some peers that require it won't connect.",
    "text": "DDM 的种子不使用<g1>加密</g1>（有时称为“协议加密”）。这种加密只能让简单的过滤器无法识别流量，但不会隐藏您的身份，因此 DDM 不会声称提供这种加密。部分要求使用这种加密的对等方将无法连接。"
-  },
-  "216167f68e5e8b95": {
-   "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7>. It's there by default; a list you had before this version keeps what it had, so add <x8/> to it yourself. <g9>Download with DDM</g9> on a link always hands it over. A command line with <x10/> (silent) saves the <x11/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x12/> file.",
-   "text": "一个 <x1/> 文件的网址也适用：将其粘贴到<g2>添加 URL</g2>或<g3>种子</g3>中，或者让浏览器将下载任务交给 DDM。DDM 会获取该文件，如果浏览器发送了它，则会带上浏览器的 cookie，<g4>添加种子</g4>会显示其中包含的内容。浏览器会将 <x5/> 下载任务交给 DDM，因为 <x6/> 位于<g7>选项 → 文件类型</g7>中。它默认就在那里；如果您在此版本之前有一个列表，它会保留原有的内容，因此请自行添加 <x8/>。<g9>使用 DDM 下载</g9>链接总是会将其交给 DDM。带有 <x10/>（静默）的命令行会像任何文件一样保存 <x11/> 文件本身。DDM 最多获取 10 MB：任何更大的文件都不是 <x12/> 文件。"
   },
   "21690a7873e90985": {
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
@@ -4114,6 +4106,10 @@
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "删除所选下载及其文件（先询问）"
   },
+  "33708d626094e278": {
+   "source": "Using another torrent app",
+   "text": "使用其他种子应用"
+  },
   "3372acb1d146d213": {
    "source": "<g1>Download File Info</g1> says which account a link goes through, such as <g2>Download through Real-Debrid (your account)</g2>. Untick it to download that one link directly. The command line's <x3/> uses your accounts too, and <x4/> skips them.",
    "text": "<g1>下载文件信息</g1>会显示链接通过哪个账户下载，例如<g2>通过 Real-Debrid 下载（您的账户）</g2>。取消勾选即可直接下载该链接。命令行中的<x3/>也会使用您的账户，而<x4/>则会跳过它们。"
@@ -4989,6 +4985,10 @@
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Dannex Download Manager 新闻"
+  },
+  "3ef6306966d9da63": {
+   "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). With <g4>Options → General → Offer to download links copied to the clipboard</g4> on, copying a magnet link opens <g5>Add torrent</g5> with it, as copying a <x6/> file's address does, while <x7/> is in <g8>Options → File types</g8> (the switch <g9>Take .torrent files from the browser, and copied magnet links</g9> in <g10>Torrent settings</g10>). In the browser, right-click a magnet link and choose <g11>Download with DDM</g11>: <g12>Add torrent</g12> opens with it (the extension hands over only the magnet links you choose this way). If a torrent is already in the list, DDM says so instead of adding it twice.",
+   "text": "你也可以把磁力链接粘贴到<g1>添加 URL</g1>中，或将磁力链接或 <x2/> 文件拖放到拖放目标上（<g3>任务 → 显示拖放目标</g3>）。开启<g4>选项 → 常规 → 提供下载复制到剪贴板的链接</g4>后，复制磁力链接会打开<g5>添加种子</g5>并填入该链接，复制 <x6/> 文件的地址也是如此，前提是 <x7/> 已在<g8>选项 → 文件类型</g8>中（即<g10>种子设置</g10>中的开关<g9>从浏览器接管 .torrent 文件和复制的磁力链接</g9>）。在浏览器中，右键单击磁力链接并选择<g11>使用 DDM 下载</g11>，即可打开<g12>添加种子</g12>（扩展程序只会接管你以此方式选择的磁力链接）。如果种子已在列表中，DDM 会提示，而不会重复添加。"
   },
   "3f1a77485950df41": {
    "source": "<g1>YouTube.</g1> A watch page knows things DDM would otherwise have to guess: its visitor data, whether you're signed in, the version of its player, and the tokens its requests carry. The extension keeps these in memory for that tab and gives them to DDM only with a lookup of that video. DDM passes them to its video helper privately, never on a command line or in a file. When you're signed out, DDM first uses the page's own session in place of your cookies, then your cookies with the tokens if that fails. DDM starts looking a watch page's video up as soon as its player starts loading it, not only once you point at it. When YouTube offers a video only through its own streaming protocol (SABR) and DDM can't download it, the menu and the <g2>Download video</g2> window say that, not a general \"couldn't read\".",
@@ -10134,6 +10134,10 @@
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "添加地址或磁力链接，或一个 <x1/> 文件的字节内容"
   },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110.8 MB · Windows 10 和 11，64 位"
+  },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
    "text": "要将下载任务从队列中移除，请右键点击该任务并选择<g1>从队列中删除</g1>。下载任务仍会保留在列表中。"
@@ -13902,6 +13906,10 @@
    "source": "One connection for a file that comes at once, and no half-second wait",
    "text": "文件一次就能到手时只用一个连接，不再白等半秒"
   },
+  "aa1d56f6163bea4c": {
+   "source": "<g1>No more depending on GitHub's limit:</g1> DDM, its video tools and the Dannex Player look for updates on the release pages themselves, which have no limit, instead of GitHub's API, which answers 60 questions an hour for everyone sharing an internet address (a whole mobile network can use them up). The Android app does the same.",
+   "text": "<g1>不再受 GitHub 次数限制：</g1>DDM、其视频工具和 Dannex Player 现在直接在发布页面上检查更新，这些页面没有次数限制。此前使用的是 GitHub 的 API，该接口对同一网络地址下的所有用户每小时只允许 60 次请求（整个移动网络可能很快用完）。Android 应用也采用相同方式。"
+  },
   "aa305cac27b86494": {
    "source": "While it runs, DDM listens on a port of <x1/> (this computer only) and writes the port and a secret token to <x2/> in its data folder: - Windows: <x3/> - macOS: <x4/> - Linux: <x5/> - A <g6>portable copy</g6>: <x7/> next to the program.",
    "text": "DDM 运行时，它会监听 <x1/> 的一个端口（仅限本机），并将端口和一个秘密令牌写入其数据文件夹中的 <x2/>：- Windows: <x3/> - macOS: <x4/> - Linux: <x5/> - <g6>便携版</g6>: <x7/> 在程序旁边。"
@@ -14210,6 +14218,10 @@
    "source": "egui's panel background",
    "text": "egui 面板背景"
   },
+  "ae09a391eee7d992": {
+   "source": "<g1>Smaller updates:</g1> <g2>Update now</g2> takes a download without the video tools when your copy already has them (an update keeps them).",
+   "text": "<g1>更新更精简：</g1>如果您的副本已包含视频工具，<g2>立即更新</g2>只会下载不含视频工具的更新包（更新会保留这些工具）。"
+  },
   "ae286509d03e0089": {
    "source": "In Link grabber",
    "text": "在链接抓取器中"
@@ -14237,6 +14249,10 @@
   "ae55fbed6cc1702a": {
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1> 使用 Docker Compose 实现相同功能。"
+  },
+  "ae57a9b3889bdebd": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
+   "text": "被以下任一原因停止的种子会在事件日志中说明，且 DDM 启动时不会再次共享。提高或关闭限制即可恢复共享。- <g1>将所有 torrent 的上传限制为</g1>：默认关闭。限制所有种子在下载和共享时向其他对等端发送数据的总量。种子自身在其进度窗口中设置的上传限制会在此基础上另外生效。- <g2>用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g2>：浏览器中的磁力链接以及您打开的 <x3/> 文件将在<g4>添加种子</g4>中打开。默认关闭；若 DDM 打开时已接管其中之一（Windows 安装程序的选择），则此项已勾选，取消勾选即可将其交还。其下方，DDM 会显示当前由哪个程序打开，例如<g5>当前：.torrent 文件由 µTorrent 打开，磁力链接由 Dannex Download Manager 打开</g5>。参见<g6>哪个程序打开种子</g6>。- <g7>从浏览器接管 .torrent 文件和复制的磁力链接</g7>：默认开启：浏览器会将其 <x8/> 下载交给 DDM，复制的磁力链接会打开<g9>添加种子</g9>（需开启剪贴板提示）。此设置与<g11>选项 → 文件类型</g11>中的 <x10/> 相同，因此在任一位置更改都会同时生效。"
   },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
@@ -15565,6 +15581,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "无操作"
+  },
+  "bf01d53ef8d460af": {
+   "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
+   "text": "<x1/> 文件的网址同样可用：将其粘贴到<g2>添加 URL</g2>或<g3>种子</g3>中，或让浏览器将下载交给 DDM。DDM 会获取该文件，若浏览器发送了 Cookie，则一并使用，<g4>添加种子</g4>会显示文件内容。浏览器之所以会交出 <x5/> 下载，是因为 <x6/> 已在<g7>选项 → 文件类型</g7>中（即<g8>种子设置</g8>中的同一开关）。默认已包含该类型；若您在此版本之前已有列表，列表会保留原有内容，因此请自行添加 <x9/>。对链接使用<g10>使用 DDM 下载</g10>始终会交给 DDM。使用 <x11/>（静默）的命令行会像保存其他文件一样直接保存 <x12/> 文件本身。DDM 最多获取 10 MB：超过此大小的文件不是 <x13/> 文件。"
   },
   "bf0bd1bcecebb446": {
    "source": "When there is none (many sites make the link only when you click), DDM opens that page in the browser the download came from (or your default browser) and the download waits: its <g1>Status</g1> says <g2>Waiting for a new address</g2>, and a notice in the corner of DDM's window says what to do.",
@@ -17153,6 +17173,10 @@
   "d1e4b69cff70ea23": {
    "source": "HLS",
    "text": "HLS"
+  },
+  "d1eb6fcf4cd56eb6": {
+   "source": "To leave torrents to another program, untick <g1>Open magnet links and .torrent files with Dannex Download Manager</g1> and <g2>Take .torrent files from the browser, and copied magnet links</g2> in <g3>Torrent settings</g3>, and click <g4>OK</g4>. The browser then keeps its <x5/> files, copied magnet links are left alone, and both open with what your system says. On Windows, where DDM still opens them after <g6>OK</g6> (DDM was chosen in Windows' settings, or the setup was for everyone on the PC), DDM opens <g7>Default apps</g7>: choose your torrent program there for <x8/> and <x9/>, or use your torrent program's own option to open them. <g10>Download with DDM</g10> on a link still hands it to DDM, and you can still add a torrent with <g11>Add torrent</g11>.",
+   "text": "若要将种子交给其他程序处理，请在<g3>种子设置</g3>中取消勾选<g1>用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g1>和<g2>从浏览器接管 .torrent 文件和复制的磁力链接</g2>，然后点击<g4>确定</g4>。此后，浏览器会保留其 <x5/> 文件，复制的磁力链接不会被处理，两者都将由系统中设定的程序打开。在 Windows 上，若点击<g6>确定</g6>后 DDM 仍会打开它们（即在 Windows 设置中选择了 DDM，或安装时为整台电脑进行了设置），DDM 会打开<g7>默认应用</g7>：请在其中为 <x8/> 和 <x9/> 选择您的种子程序，或使用种子程序自身的打开选项。对链接使用<g10>使用 DDM 下载</g10>仍会交给 DDM，您也仍可通过<g11>添加种子</g11>添加种子。"
   },
   "d1f5ae6a6fb8a8d8": {
    "source": "No connection sits idle",
@@ -20070,6 +20094,10 @@
    "source": "<g1>Use the browser's proxy for the downloads it hands over…</g1> — on by default. A download DDM takes from the browser goes through the proxy the browser used for it. That's the one a VPN or proxy extension set, the browser's own manual proxy, or its proxy auto-config script. Without it, the download would leave from your own address, and content limited to the VPN's country, or to its address, would fail. The browser extension reads that proxy and hands it to DDM with each download, once you switch on <g2>Download through this browser's VPN or proxy</g2> in the extension's options page, under <g3>More</g3> (right-click its toolbar button → <g4>Options</g4>; Firefox asks you once; Chrome, Edge, Brave, Opera and Vivaldi ask nothing more: see <g5>A VPN or proxy extension</g5>).",
    "text": "<g1>对浏览器交给 DDM 的下载使用浏览器的代理…</g1> — 默认开启。DDM 从浏览器接管的下载会经过浏览器当时使用的代理。即 VPN 或代理扩展设置的代理、浏览器自己的手动代理，或其代理自动配置脚本。如果不勾选，下载会从您自己的地址发出，限于 VPN 所在国家或其地址的内容将会失败。当您在扩展的选项页的<g3>更多</g3>下开启<g2>通过此浏览器的 VPN 或代理下载</g2>后（右键单击其工具栏按钮 → <g4>选项</g4>；Firefox 会询问您一次；Chrome、Edge、Brave、Opera 和 Vivaldi 无需再询问：见<g5>VPN 或代理扩展</g5>），浏览器扩展会读取该代理，并随每个下载一起交给 DDM。"
   },
+  "f5f08a3bc055c634": {
+   "source": "<g1>Every quality, with sound, from the first click:</g1> on Windows, the video tools now come inside the setup and the zips, so nothing has to be downloaded before the first video, offline too. In {v1}, when those downloads were turned away, YouTube offered only 360p and Facebook's videos came without sound.",
+   "text": "<g1>每种画质都带声音，首次点击即可使用：</g1>在 Windows 上，视频工具现已内置于安装程序和压缩包中，因此首次下载视频前无需另行下载，离线也可使用。在 {v1} 中，如果这些下载被拒绝，YouTube 只提供 360p 画质，Facebook 的视频也没有声音。"
+  },
   "f612ec36a6b89740": {
    "source": "(the native host)",
    "text": "（原生主机）"
@@ -20669,10 +20697,6 @@
   "fd7b1524562f0431": {
    "source": "Free for Windows and Linux, with a Mac version to try. One installer, then the browser extension.",
    "text": "Windows 和 Linux 免费，另有可试用的 Mac 版本。一个安装程序，再加浏览器扩展。"
-  },
-  "fd876f9ac58a00f5": {
-   "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). With <g4>Options → General → Offer to download links copied to the clipboard</g4> on, copying a magnet link opens <g5>Add torrent</g5> with it, as copying a <x6/> file's address does, while <x7/> is in <g8>Options → File types</g8>. In the browser, right-click a magnet link and choose <g9>Download with DDM</g9>: <g10>Add torrent</g10> opens with it (the extension hands over only the magnet links you choose this way). If a torrent is already in the list, DDM says so instead of adding it twice.",
-   "text": "您也可以将磁力链接粘贴到<g1>添加 URL</g1>中，或将磁力链接或 <x2/> 文件拖放到拖放目标上（<g3>任务 → 显示拖放目标</g3>）。在<g4>选项 → 常规 → 提供下载复制到剪贴板的链接</g4>开启时，复制磁力链接会用它打开<g5>添加种子</g5>，就像复制 <x6/> 文件的地址一样，前提是 <x7/> 在<g8>选项 → 文件类型</g8>中。在浏览器中，右键单击磁力链接并选择<g9>使用 DDM 下载</g9>：<g10>添加种子</g10>会随之打开（扩展只会交出您以这种方式选择的磁力链接）。如果种子已在列表中，DDM 会提示，而不会重复添加。"
   },
   "fd9436eee4e48316": {
    "source": "To set a time, click a part of it (hours, minutes, seconds) and use the arrows, the mouse wheel, <g1>Up</g1> / <g2>Down</g2> or the number keys. <g3>Left</g3> and <g4>Right</g4> move between the parts.",

@@ -854,10 +854,6 @@
    "source": "Options, General: Take downloads from web browsers and the list of browsers DDM takes downloads from",
    "text": "Opzioni, Generale: Cattura i download dai browser web e l'elenco dei browser da cui DDM cattura i download"
   },
-  "0a9759a555da6e9c": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>.",
-   "text": "Un torrent fermato da uno di questi motivi lo segnala nel suo registro eventi e non torna a condividere quando DDM si avvia. Aumenta il limite o disattivalo per condividerlo di nuovo. - <g1>Limita l'upload di tutti i torrent a</g1> — disattivato per impostazione predefinita. Limita ciò che tutti i tuoi torrent insieme inviano ad altri peer, mentre scaricano e mentre condividono. Il limite di upload del singolo torrent, nella sua finestra di avanzamento, si applica in aggiunta. - <g2>Apri i link magnet e i file .torrent con Dannex Download Manager</g2> — i link magnet del browser e i file <x3/> che apri vengono aperti in <g4>Aggiungi torrent</g4>. Disattivato per impostazione predefinita. Sotto, DDM indica quale programma li apre ora, per esempio <g5>Ora: i file .torrent si aprono con µTorrent, i link magnet con Dannex Download Manager</g5>. Vedi <g6>Quale programma apre i torrent</g6>."
-  },
   "0a9f626e2ee9f591": {
    "source": "You need Windows 10 or 11 and Rust stable 1.98 or later (the MSVC toolchain), and CMake, LLVM and NASM for BoringSSL, which the engine's browser-like connection builds from source (<x1/>).",
    "text": "Serve Windows 10 o 11 e Rust stabile 1.98 o successivo (con toolchain MSVC), oltre a CMake, LLVM e NASM per BoringSSL, che il motore di connessione (simile a un browser) compila dal sorgente (<x1/>)."
@@ -1462,10 +1458,6 @@
    "source": "Save it under this name. With <g1>Download File Info</g1> showing, the window still looks the address up (its size, whether it resumes) and keeps your name.",
    "text": "Salvalo con questo nome. Con <g1>Informazioni sul file da scaricare</g1> visibile, la finestra cerca comunque l'indirizzo (dimensione, supporto alla ripresa) e mantiene il tuo nome."
   },
-  "123909d1f26a0034": {
-   "source": "setup.exe · 27.7 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 27,7 MB · Windows 10 e 11, 64 bit"
-  },
   "125109d0e15021d3": {
    "source": "Start DDM. The server can't start it for you.",
    "text": "Avvia DDM. Il server non può avviarlo per te."
@@ -1473,6 +1465,10 @@
   "1253f3ce3529a664": {
    "source": "<g1>Firefox</g1> works on every system. If you signed in only moments ago with Firefox open, close it once so it writes the sign-in to its files.",
    "text": "<g1>Firefox</g1> funziona su ogni sistema. Se hai effettuato l'accesso solo pochi istanti fa con Firefox aperto, chiudilo una volta in modo che salvi l'accesso nei suoi file."
+  },
+  "125bf4d68e13ae83": {
+   "source": "<g1>Never a shorter list without a word:</g1> while the tool that joins picture and sound is still coming, the browser's quality menu opens <g2>Download video from a page</g2>, which says it is getting ready and lists every quality once the tool is there, and DDM tries to get it at once.",
+   "text": "<g1>Mai un elenco più corto senza avviso:</g1> finché lo strumento che unisce immagine e audio non è ancora pronto, il menu delle qualità del browser apre <g2>Scarica video da una pagina</g2>, che indica che è in preparazione e mostra ogni qualità non appena lo strumento è disponibile, e DDM tenta subito di ottenerlo."
   },
   "125e7f5e6b729a0f": {
    "source": "50 MiB, a server that allows 2 connections",
@@ -2689,10 +2685,6 @@
   "214f865d28ca98ae": {
    "source": "DDM's torrents don't use <g1>encryption</g1> (sometimes called \"protocol encryption\"). That kind of encryption only hides the traffic from simple filters. It never hides who you are, so DDM doesn't claim to offer it. Some peers that require it won't connect.",
    "text": "I torrent di DDM non usano la <g1>crittografia</g1> (a volte chiamata \"crittografia del protocollo\"). Questo tipo di crittografia nasconde il traffico solo da filtri semplici. Non nasconde mai chi sei, quindi DDM non afferma di offrirla. Alcuni peer che la richiedono non si connetteranno."
-  },
-  "216167f68e5e8b95": {
-   "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7>. It's there by default; a list you had before this version keeps what it had, so add <x8/> to it yourself. <g9>Download with DDM</g9> on a link always hands it over. A command line with <x10/> (silent) saves the <x11/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x12/> file.",
-   "text": "Funziona anche l'indirizzo web di un file <x1/>: incollalo in <g2>Aggiungi URL</g2> o <g3>Torrent</g3>, oppure lascia che il browser trasferisca il download a DDM. DDM recupera il file, insieme ai cookie del browser se è stato il browser a inviarli, e <g4>Aggiungi torrent</g4> mostra cosa contiene. Il browser trasferisce i download <x5/> perché <x6/> è incluso in <g7>Opzioni → Tipi di file</g7>. È incluso per impostazione predefinita; un elenco creato prima di questa versione mantiene le impostazioni precedenti, quindi aggiungi tu <x8/>. Facendo clic su un collegamento con <g9>Scarica con DDM</g9>, il download viene sempre trasferito a DDM. Una riga di comando con <x10/> (silenzioso) salva direttamente il file <x11/>, come qualsiasi altro file. DDM recupera al massimo 10 MB: un file più grande non è un file <x12/>."
   },
   "21690a7873e90985": {
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
@@ -4114,6 +4106,10 @@
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "Elimina i download selezionati e i relativi file (chiede conferma)"
   },
+  "33708d626094e278": {
+   "source": "Using another torrent app",
+   "text": "Usare un'altra app per i torrent"
+  },
   "3372acb1d146d213": {
    "source": "<g1>Download File Info</g1> says which account a link goes through, such as <g2>Download through Real-Debrid (your account)</g2>. Untick it to download that one link directly. The command line's <x3/> uses your accounts too, and <x4/> skips them.",
    "text": "<g1>Informazioni sul file da scaricare</g1> indica quale account viene usato per un collegamento, ad esempio <g2>Scarica tramite Real-Debrid (il tuo account)</g2>. Deselezionalo per scaricare quel collegamento direttamente. Anche <x3/> dalla riga di comando usa i tuoi account, mentre <x4/> li salta."
@@ -4989,6 +4985,10 @@
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Notizie su Dannex Download Manager"
+  },
+  "3ef6306966d9da63": {
+   "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). With <g4>Options → General → Offer to download links copied to the clipboard</g4> on, copying a magnet link opens <g5>Add torrent</g5> with it, as copying a <x6/> file's address does, while <x7/> is in <g8>Options → File types</g8> (the switch <g9>Take .torrent files from the browser, and copied magnet links</g9> in <g10>Torrent settings</g10>). In the browser, right-click a magnet link and choose <g11>Download with DDM</g11>: <g12>Add torrent</g12> opens with it (the extension hands over only the magnet links you choose this way). If a torrent is already in the list, DDM says so instead of adding it twice.",
+   "text": "Puoi anche incollare un link magnet in <g1>Aggiungi URL</g1>, oppure trascinare un link magnet o un file <x2/> nell'<g3>area di rilascio (Attività → Mostra area di rilascio)</g3>. Con <g4>Opzioni → Generale → Proponi di scaricare i collegamenti copiati negli Appunti</g4> attiva, copiare un link magnet apre <g5>Aggiungi torrent</g5> con quel link, così come accade copiando l'indirizzo di un file <x6/>, purché <x7/> sia presente in <g8>Opzioni → Tipi di file</g8> (l'interruttore <g9>Prendi i file .torrent dal browser e i link magnet copiati</g9> in <g10>Impostazioni torrent</g10>). Nel browser, fai clic destro su un link magnet e scegli <g11>Scarica con DDM</g11>: si apre <g12>Aggiungi torrent</g12> con quel link (l'estensione invia a DDM solo i link magnet che scegli in questo modo). Se un torrent è già nell'elenco, DDM te lo segnala invece di aggiungerlo due volte."
   },
   "3f1a77485950df41": {
    "source": "<g1>YouTube.</g1> A watch page knows things DDM would otherwise have to guess: its visitor data, whether you're signed in, the version of its player, and the tokens its requests carry. The extension keeps these in memory for that tab and gives them to DDM only with a lookup of that video. DDM passes them to its video helper privately, never on a command line or in a file. When you're signed out, DDM first uses the page's own session in place of your cookies, then your cookies with the tokens if that fails. DDM starts looking a watch page's video up as soon as its player starts loading it, not only once you point at it. When YouTube offers a video only through its own streaming protocol (SABR) and DDM can't download it, the menu and the <g2>Download video</g2> window say that, not a general \"couldn't read\".",
@@ -10134,6 +10134,10 @@
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "Aggiunge un indirizzo o un link magnet, oppure i byte di un file <x1/>"
   },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110,8 MB · Windows 10 e 11, 64 bit"
+  },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
    "text": "Per togliere un download dalla sua coda, fai clic destro su di esso e scegli <g1>Rimuovi dalla coda</g1>. Il download resta nell'elenco."
@@ -13906,6 +13910,10 @@
    "source": "One connection for a file that comes at once, and no half-second wait",
    "text": "Una sola connessione per un file che arriva subito, e nessuna attesa di mezzo secondo"
   },
+  "aa1d56f6163bea4c": {
+   "source": "<g1>No more depending on GitHub's limit:</g1> DDM, its video tools and the Dannex Player look for updates on the release pages themselves, which have no limit, instead of GitHub's API, which answers 60 questions an hour for everyone sharing an internet address (a whole mobile network can use them up). The Android app does the same.",
+   "text": "<g1>Niente più dipendenza dal limite di GitHub:</g1> DDM, i suoi strumenti per i video e Dannex Player cercano gli aggiornamenti direttamente nelle pagine delle release, che non hanno limiti, invece che nell'API di GitHub, che risponde a 60 richieste l'ora per tutti quelli che condividono uno stesso indirizzo internet (un'intera rete mobile può esaurirle). Anche l'app per Android fa lo stesso."
+  },
   "aa305cac27b86494": {
    "source": "While it runs, DDM listens on a port of <x1/> (this computer only) and writes the port and a secret token to <x2/> in its data folder: - Windows: <x3/> - macOS: <x4/> - Linux: <x5/> - A <g6>portable copy</g6>: <x7/> next to the program.",
    "text": "Mentre è in esecuzione, DDM ascolta su una porta di <x1/> (solo su questo computer) e salva la porta e un token segreto nel file <x2/> nella cartella dei dati: - Windows: <x3/> - macOS: <x4/> - Linux: <x5/> - Una <g6>copia portatile</g6>: <x7/> accanto al programma."
@@ -14214,6 +14222,10 @@
    "source": "egui's panel background",
    "text": "Sfondo del pannello di egui"
   },
+  "ae09a391eee7d992": {
+   "source": "<g1>Smaller updates:</g1> <g2>Update now</g2> takes a download without the video tools when your copy already has them (an update keeps them).",
+   "text": "<g1>Aggiornamenti più leggeri:</g1> <g2>Aggiorna ora</g2> scarica un aggiornamento senza gli strumenti per i video quando la tua copia li ha già (un aggiornamento li mantiene)."
+  },
   "ae286509d03e0089": {
    "source": "In Link grabber",
    "text": "Nel Link grabber"
@@ -14241,6 +14253,10 @@
   "ae55fbed6cc1702a": {
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1> fa lo stesso con Docker Compose."
+  },
+  "ae57a9b3889bdebd": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
+   "text": "Un torrent fermato da una di queste opzioni lo indica nel suo registro eventi e non viene condiviso di nuovo all'avvio di DDM. Aumenta o disattiva il limite per condividerlo di nuovo. - <g1>Limita l'upload di tutti i torrent a</g1> — disattivato per impostazione predefinita. Limita il traffico totale che tutti i tuoi torrent inviano agli altri peer, sia durante il download sia durante la condivisione. Il limite di upload di un singolo torrent, nella sua finestra di avanzamento, si applica in aggiunta a questo. - <g2>Apri i link magnet e i file .torrent con Dannex Download Manager</g2> — i link magnet del browser e i file <x3/> che apri vengono poi aperti in <g4>Aggiungi torrent</g4>. Disattivato per impostazione predefinita, ma attivo quando DDM si apre con uno dei due già impostato (scelta del programma di installazione per Windows), quindi deselezionandolo li restituisci al programma precedente. Sotto, DDM indica quale programma apre ciascuno in questo momento, ad esempio <g5>Ora: i file .torrent si aprono con µTorrent, i link magnet con Dannex Download Manager</g5>. Vedi <g6>Quale programma apre i torrent</g6>. - <g7>Prendi i file .torrent dal browser e i link magnet copiati</g7> — attivo per impostazione predefinita: il browser passa a DDM i suoi download <x8/>, e un link magnet copiato apre <g9>Aggiungi torrent</g9> (con la proposta degli appunti attiva). Questa opzione è <x10/> in <g11>Opzioni → Tipi di file</g11>, quindi modificarla in uno dei due punti cambia entrambi."
   },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
@@ -15569,6 +15585,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "Niente"
+  },
+  "bf01d53ef8d460af": {
+   "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
+   "text": "Funziona anche l'indirizzo web di un file <x1/>: incollalo in <g2>Aggiungi URL</g2> o in <g3>Torrent</g3>, oppure lascia che sia il browser a inviare il download. DDM scarica il file, usando i cookie del browser quando è il browser a inviarlo, e <g4>Aggiungi torrent</g4> mostra il contenuto del file. Il browser invia a DDM i download <x5/> perché <x6/> è presente in <g7>Opzioni → Tipi di file</g7> (lo stesso interruttore in <g8>Impostazioni torrent</g8>). È attivo per impostazione predefinita; un elenco che avevi prima di questa versione mantiene la sua configurazione, quindi aggiungi tu <x9/>. <g10>Scarica con DDM</g10> su un link lo invia sempre a DDM. Una riga di comando con <x11/> (silenzioso) salva il file <x12/> così com'è, come qualsiasi altro file. DDM scarica al massimo 10 MB: se è più grande, non è un file <x13/>."
   },
   "bf0bd1bcecebb446": {
    "source": "When there is none (many sites make the link only when you click), DDM opens that page in the browser the download came from (or your default browser) and the download waits: its <g1>Status</g1> says <g2>Waiting for a new address</g2>, and a notice in the corner of DDM's window says what to do.",
@@ -17157,6 +17177,10 @@
   "d1e4b69cff70ea23": {
    "source": "HLS",
    "text": "HLS"
+  },
+  "d1eb6fcf4cd56eb6": {
+   "source": "To leave torrents to another program, untick <g1>Open magnet links and .torrent files with Dannex Download Manager</g1> and <g2>Take .torrent files from the browser, and copied magnet links</g2> in <g3>Torrent settings</g3>, and click <g4>OK</g4>. The browser then keeps its <x5/> files, copied magnet links are left alone, and both open with what your system says. On Windows, where DDM still opens them after <g6>OK</g6> (DDM was chosen in Windows' settings, or the setup was for everyone on the PC), DDM opens <g7>Default apps</g7>: choose your torrent program there for <x8/> and <x9/>, or use your torrent program's own option to open them. <g10>Download with DDM</g10> on a link still hands it to DDM, and you can still add a torrent with <g11>Add torrent</g11>.",
+   "text": "Per lasciare i torrent a un altro programma, disattiva <g1>Apri i link magnet e i file .torrent con Dannex Download Manager</g1> e <g2>Prendi i file .torrent dal browser e i link magnet copiati</g2> in <g3>Impostazioni torrent</g3>, poi fai clic su <g4>OK</g4>. Il browser continua così a gestire i suoi file <x5/>, i link magnet copiati non vengono toccati, e entrambi si aprono con il programma indicato dal sistema. Su Windows, dove DDM continua ad aprirli dopo <g6>OK</g6> (DDM è stato scelto nelle impostazioni di Windows, oppure l'installazione è stata fatta per tutti gli utenti del PC), DDM apre <g7>App predefinite</g7>: scegli lì il tuo programma per i torrent per <x8/> e <x9/>, oppure usa l'opzione del tuo programma per i torrent per aprirli. <g10>Scarica con DDM</g10> su un link lo invia comunque a DDM, e puoi sempre aggiungere un torrent con <g11>Aggiungi torrent</g11>."
   },
   "d1f5ae6a6fb8a8d8": {
    "source": "No connection sits idle",
@@ -20074,6 +20098,10 @@
    "source": "<g1>Use the browser's proxy for the downloads it hands over…</g1> — on by default. A download DDM takes from the browser goes through the proxy the browser used for it. That's the one a VPN or proxy extension set, the browser's own manual proxy, or its proxy auto-config script. Without it, the download would leave from your own address, and content limited to the VPN's country, or to its address, would fail. The browser extension reads that proxy and hands it to DDM with each download, once you switch on <g2>Download through this browser's VPN or proxy</g2> in the extension's options page, under <g3>More</g3> (right-click its toolbar button → <g4>Options</g4>; Firefox asks you once; Chrome, Edge, Brave, Opera and Vivaldi ask nothing more: see <g5>A VPN or proxy extension</g5>).",
    "text": "<g1>Usa il proxy del browser per i download che consegna…</g1> — attivo per impostazione predefinita. Un download che DDM prende dal browser passa dal proxy che il browser ha usato per esso. È quello impostato da un'estensione VPN o proxy, il proxy manuale del browser o il suo script di configurazione automatica del proxy. Senza questa opzione, il download partirebbe dal tuo indirizzo, e i contenuti limitati al paese della VPN, o al suo indirizzo, non funzionerebbero. L'estensione del browser legge quel proxy e lo passa a DDM con ogni download, una volta attivato <g2>Scarica tramite la VPN o il proxy di questo browser</g2> nella pagina delle opzioni dell'estensione, in <g3>Altro</g3> (fai clic destro sul suo pulsante della barra degli strumenti → <g4>Opzioni</g4>; Firefox lo chiede una volta; Chrome, Edge, Brave, Opera e Vivaldi non chiedono altro: vedi <g5>Un'estensione VPN o proxy</g5>)."
   },
+  "f5f08a3bc055c634": {
+   "source": "<g1>Every quality, with sound, from the first click:</g1> on Windows, the video tools now come inside the setup and the zips, so nothing has to be downloaded before the first video, offline too. In {v1}, when those downloads were turned away, YouTube offered only 360p and Facebook's videos came without sound.",
+   "text": "<g1>Ogni qualità, con audio, fin dal primo clic:</g1> su Windows, gli strumenti per i video ora sono inclusi nel programma di installazione e negli archivi zip, quindi non serve scaricare nulla prima del primo video, nemmeno offline. Nella {v1}, quando questi download venivano respinti, YouTube offriva solo 360p e i video di Facebook erano senza audio."
+  },
   "f612ec36a6b89740": {
    "source": "(the native host)",
    "text": "(l'host nativo)"
@@ -20673,10 +20701,6 @@
   "fd7b1524562f0431": {
    "source": "Free for Windows and Linux, with a Mac version to try. One installer, then the browser extension.",
    "text": "Gratis per Windows e Linux, con una versione per Mac da provare. Un solo programma di installazione, poi l'estensione per il browser."
-  },
-  "fd876f9ac58a00f5": {
-   "source": "You can also paste a magnet link into <g1>Add URL</g1>, or drop a magnet link or a <x2/> file on the drop target (<g3>Tasks → Show drop target</g3>). With <g4>Options → General → Offer to download links copied to the clipboard</g4> on, copying a magnet link opens <g5>Add torrent</g5> with it, as copying a <x6/> file's address does, while <x7/> is in <g8>Options → File types</g8>. In the browser, right-click a magnet link and choose <g9>Download with DDM</g9>: <g10>Add torrent</g10> opens with it (the extension hands over only the magnet links you choose this way). If a torrent is already in the list, DDM says so instead of adding it twice.",
-   "text": "Puoi anche incollare un link magnet in <g1>Aggiungi URL</g1>, oppure rilasciare un link magnet o un file <x2/> sull'area di rilascio (<g3>Attività → Mostra area di rilascio</g3>). Con <g4>Opzioni → Generale → Proponi di scaricare i collegamenti copiati negli Appunti</g4> attivo, copiare un link magnet apre <g5>Aggiungi torrent</g5> con esso, come fa copiare l'indirizzo di un file <x6/>, finché <x7/> è in <g8>Opzioni → Tipi di file</g8>. Nel browser, fai clic destro su un link magnet e scegli <g9>Scarica con DDM</g9>: si apre <g10>Aggiungi torrent</g10> con esso (l'estensione consegna solo i link magnet che scegli in questo modo). Se un torrent è già nell'elenco, DDM lo dice invece di aggiungerlo due volte."
   },
   "fd9436eee4e48316": {
    "source": "To set a time, click a part of it (hours, minutes, seconds) and use the arrows, the mouse wheel, <g1>Up</g1> / <g2>Down</g2> or the number keys. <g3>Left</g3> and <g4>Right</g4> move between the parts.",
