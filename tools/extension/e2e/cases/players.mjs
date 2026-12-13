@@ -240,6 +240,44 @@ export const PLAYER_CASES = {
     return done.join("; ");
   },
 
+  // #main: a player that loads an advert's short stream before the film's (a pre-roll, in the same
+  // player and frame: `/page?preroll=1`) hands DDM the film's, the page's main stream (the
+  // longest), not the one loaded first: by the button (its player, fed from a blob:, says no
+  // length) and by the right-click menu (Firefox's can be driven headless). The Download video
+  // window gets the film's master playlist and reads it (streamLookedUp), not the advert's
+  // (/hls/360p/ad.m3u8).
+  async preroll(t) {
+    if (!ytdlp) throw new Skip("no yt-dlp (E2E_YTDLP or PATH)");
+    await t.session.navigate(`${LAB}/page?hls=1&preroll=1`);
+    const state = await until("the stream player", 15000, () => t.session.evaluate("document.body.dataset.stream || ''"));
+    if (state !== "done") throw new Error(`the page's player: ${state}`);
+    const page = await t.session.evaluate("location.href");
+    const v = await rect(t.session, "#player");
+    const manifest = "/hls/master.m3u8";
+    const film = async (what, trigger) => {
+      const read = await streamLookedUp(trigger, manifest, page, "");
+      if (!read.startsWith(`${manifest} `)) throw new Error(`${what}: the window got ${read}, not the film's ${manifest}`);
+      return `${what}: ${read}`;
+    };
+    const done = [
+      await film("button", async () => {
+        const b = await hover(t.session, v);
+        if (!b) throw new Error("no button over the stream's player");
+        await t.session.mouse(b.l + 14, (b.t + b.b) / 2, "click");
+        await openInMdm(t.session, appPid());
+      }),
+    ];
+    if (t.session.menu) {
+      done.push(
+        await film("menu", async () => {
+          const r = await t.session.menu((v.l + v.r) / 2, (v.t + v.b) / 2, "Download with DDM");
+          if (!String(r).startsWith("chosen")) throw new Error(`the right-click menu: ${r}`);
+        }),
+      );
+    } else done.push("right-click menu: not drivable in Chromium (tools/extension/test.mjs)");
+    return done.join("; ");
+  },
+
   // #171: a page whose players load streams with no .m3u8 or .mpd in any address, served as
   // text/plain (HLS) and application/octet-stream (DASH), each after a text answer that is no
   // manifest. Nothing is read while the page plays; the button over each player sends its own:

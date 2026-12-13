@@ -189,7 +189,36 @@ import { H, res } from "./helpers.mjs";
   await settle();
   assert.deepEqual(media.calls.filter((c) => c[0] === "pageMedia").map((c) => c[1]), [["media"]]);
   m = natives(media.calls).at(-1);
-  assert.deepEqual(m.links, ["https://v.test/clip.webm", "https://files.test/movie.mp4", "https://files.test/song.mp3"], "each once, no manifest");
+  assert.deepEqual(m.links, ["https://v.test/clip.webm", "https://files.test/movie.mp4", "https://files.test/song.mp3"], "each once, no manifest; nothing known of them: the page's order");
+  // #main: a page with adverts, a trailer and the film (played from a file the page doesn't name,
+  // its length not known). The film first (its 1.5 GB as long as they would play), the rest in the
+  // page's order, a short or muted looping clip last; its songs keep their order (only a video is
+  // moved up).
+  const film = fakeApi({
+    firefox: false,
+    pageMediaResult: {
+      links: ["https://ads.test/spot.mp4", "https://v.test/trailer.mp4", "https://v.test/a.mp3", "https://v.test/b.mp3", "https://v.test/loop.webm"],
+      facts: [{ seconds: 30, clip: false }, { seconds: 150, clip: false }, { seconds: 200, clip: false }, null, { seconds: 0, clip: true }],
+    },
+  });
+  load(film.api, false);
+  film.listeners.responseStarted(res("https://cdn.test/film.mp4", "media", H("video/mp4", { "Content-Range": "bytes 0-1023/1500000000" }), { statusCode: 206 }));
+  film.listeners.responseStarted(res("https://ads.test/mid.mp4", "media", H("video/mp4", { "Content-Range": "bytes 0-1023/4000000" }), { statusCode: 206 }));
+  await film.listeners.menu({ menuItemId: "mdm-media", pageUrl: "https://films.test/watch/1", frameId: 0 }, tab);
+  await settle();
+  assert.deepEqual(
+    natives(film.calls).at(-1).links,
+    ["https://cdn.test/film.mp4", "https://v.test/trailer.mp4", "https://v.test/a.mp3", "https://v.test/b.mp3", "https://ads.test/mid.mp4", "https://ads.test/spot.mp4", "https://v.test/loop.webm"],
+    "the film, then the page's order, its clips last",
+  );
+  // The rule alone: the longer of two whose lengths are known, though smaller; a size as long as
+  // it would play at 4 Mbit/s (3 GB: 6,000 s); a clip last however large; equals in their order.
+  const rule = load(film.api, false);
+  const order = (list, facts) => JSON.parse(JSON.stringify(rule.mainOrder(list, facts)));
+  assert.deepEqual(order(["a", "b", "c", "d"], [{ seconds: 600, size: 9e8 }, { seconds: 5400, size: 7e8 }, { size: 3e9 }, { seconds: 20, size: 5e9 }]), ["c", "b", "a", "d"]);
+  assert.deepEqual(order(["a", "b", "c"], [{ clip: true, seconds: 900 }, {}, null]), ["b", "c", "a"], "a muted loop last, whatever its length; nothing known: as loaded");
+  assert.deepEqual(order(["a", "b"], [{ seconds: 59.9 }, { seconds: 60 }]), ["b", "a"], "a clip: under a minute");
+  ok("#main: Download all videos and audio lists the page's main video first, its clips last");
   // Nothing found: nothing sent.
   const none = fakeApi({ firefox: false, pageMediaResult: [] });
   load(none.api, false);
@@ -233,17 +262,23 @@ import { H, res } from "./helpers.mjs";
     "https://cdn.test/hero@2x.avif",
     "https://cdn.test/full/photo.JPG?size=orig",
   ]);
+  // A muted picture looping with no controls (a preview); a film whose length its player knows,
+  // played from one of its sources.
+  const film = { duration: 5400, muted: false, loop: false, controls: true };
   ctx.document = page([
-    el("video", { src: "https://v.test/clip.mp4" }, { currentSrc: "https://v.test/clip.mp4", src: "https://v.test/clip.mp4" }),
+    el("video", { src: "https://v.test/clip.mp4" }, { currentSrc: "https://v.test/clip.mp4", src: "https://v.test/clip.mp4", duration: 12, muted: true, loop: true, controls: false }),
     el("video", {}, { currentSrc: "blob:https://v.test/9", src: "" }),
-    el("source", { src: "alt.webm" }, { src: "https://v.test/alt.webm" }, "video"),
-    el("audio", {}, { currentSrc: "", src: "" }),
+    el("source", { src: "alt.webm" }, { src: "https://v.test/alt.webm", closest: () => film }, "video"),
+    el("audio", {}, { currentSrc: "", src: "", duration: NaN }),
     el("a", { href: "x" }, { href: "https://v.test/song.mp3" }),
     el("a", { href: "x" }, { href: "https://v.test/doc.pdf" }),
     el("a", { href: "x" }, { href: "https://v.test/pic.jpg" }),
   ]);
-  assert.deepEqual(JSON.parse(JSON.stringify(ctx.pageMedia("media"))), ["https://v.test/clip.mp4", "https://v.test/alt.webm", "https://v.test/song.mp3"]);
-  ok("pageMedia: largest pictures, lazy ones, links to files; players' files; nothing else");
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.pageMedia("media"))), {
+    links: ["https://v.test/clip.mp4", "https://v.test/alt.webm", "https://v.test/song.mp3"],
+    facts: [{ seconds: 12, clip: true }, { seconds: 5400, clip: false }, null],
+  });
+  ok("pageMedia: largest pictures, lazy ones, links to files; players' files, each with its player's length and whether it loops muted; nothing else");
 }
 
 // The extension's pages (the options page, the status page): only two, no credit footer (the

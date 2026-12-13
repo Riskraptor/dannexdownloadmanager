@@ -470,7 +470,8 @@ function posterStream(list, poster) {
 
 // The stream a frame's player loaded first (its master playlist), else the tab's: of the page as
 // it is now (a stream seen before it moved in place is another video's, unless tied: streamPlayed).
-// Never one known to be copy-protected.
+// Never one known to be copy-protected. Whether there is one at all (streamFor): which one is
+// sent is the page's main one (streamMain).
 function streamOf(sender) {
   const tab = (sender.tab && media.get(sender.tab.id)) || { items: [] };
   const list = tab.items.filter((it) => isStream(it) && isHere(tab, it) && !it.drm);
@@ -557,8 +558,9 @@ async function streamPlayed(sender, { poster = "", duration = 0, strict = false 
     const one = await fit(before.slice(-8));
     if (one) return one.drm ? "" : one.url;
   }
-  const first = own[0] || list[0];
-  return strict || !first || first.drm ? "" : first.url;
+  if (strict) return "";
+  const main = await mainStream(own.length ? own : list, sender.tab && sender.tab.id);
+  return !main || main.drm ? "" : main.url;
 }
 
 // Of `list` (a tab's streams), those no other one of it names: a master playlist names its
@@ -573,12 +575,88 @@ async function mastersOf(list, tabId) {
   return list.filter((it) => !named.has(it.url));
 }
 
+// ---- the page's main video (#main) --------------------------------------------------------------
+// A page that loads several videos (adverts, a trailer or a preview, the film itself) has one the
+// person came for. It is told apart the same way on every site, by what was caught of each: the
+// longest first (a film runs longer than what plays around it; a file whose length isn't known, by
+// its size, as long as it would play at MAIN_RATE); a short clip (under CLIP_SECONDS, or a muted
+// picture that loops: an advert, a preview) after every other; else in the order loaded. A list of
+// them puts it first; what sends one video of the page sends it.
+const CLIP_SECONDS = 60;
+// Bytes a second a size counts as (4 Mbit/s, a high-definition video's): on the short side, so a
+// file known only by its size goes before one whose length is known only when it is far larger
+// (a 1.5 GB film: 50 minutes; a 40 MB trailer: 80 seconds).
+const MAIN_RATE = 500000;
+// The streams read for their length at most, the newest the tab loaded.
+const MAIN_READ = 20;
+
+// What is known of a video for that ({seconds, size, clip}; 0 or none where not known): `clip`,
+// said or by its length; `long`, its length, else as long as its size would play.
+function mainFacts(f) {
+  const seconds = positive(f && f.seconds) || 0;
+  const size = positive(f && f.size) || 0;
+  return { clip: Boolean(f && f.clip) || (seconds > 0 && seconds < CLIP_SECONDS), long: seconds || size / MAIN_RATE };
+}
+
+// `list` main first (a new array); `facts[i]` (mainFacts) is what is known of `list[i]`.
+function mainOrder(list, facts) {
+  return list
+    .map((it, i) => ({ it, i, f: mainFacts(facts && facts[i]) }))
+    .sort((a, b) => a.f.clip - b.f.clip || b.f.long - a.f.long || a.i - b.i)
+    .map((x) => x.it);
+}
+
+// `list` as a list of a page's files shows it (the Link grabber's): its main video first (of those
+// `isVideo` says are videos, by mainOrder; never a short clip), the others in the page's order,
+// short clips last. A page of songs or episodes keeps its order.
+function mainFirst(list, facts, isVideo) {
+  const f = list.map((_, i) => mainFacts(facts && facts[i]));
+  const videos = list.map((_, i) => i).filter((i) => isVideo(list[i]));
+  const [main] = mainOrder(
+    videos,
+    videos.map((i) => facts && facts[i]),
+  );
+  const rest = list.map((_, i) => i).filter((i) => i !== main || f[i].clip);
+  const top = main !== undefined && !f[main].clip ? [main] : [];
+  return [...top, ...rest.filter((i) => !f[i].clip), ...rest.filter((i) => f[i].clip)].map((i) => list[i]);
+}
+
+// Of `list` (a tab's streams, in the order loaded), the main one (mainOrder, by each one's length
+// as its manifest says: streamLength), or null: the first loaded where only one is there or none
+// says its length. Masters only (mastersOf): a variant or a sound's playlist noted apart is as
+// long as its master, or a little longer. It may be copy-protected (read so meanwhile): its caller
+// sends none then, never another of the page's in its place (an advert).
+async function mainStream(list, tabId) {
+  const recent = list.slice(-MAIN_READ);
+  if (recent.length < 2) return recent[0] || null;
+  const masters = await mastersOf(recent, tabId);
+  const among = masters.length ? masters : recent;
+  if (among.length < 2) return among[0] || null;
+  const seconds = await Promise.all(among.map((s) => streamLength(s, tabId)));
+  return mainOrder(
+    among,
+    seconds.map((n) => ({ seconds: n })),
+  )[0];
+}
+
+// The page's main stream (mainStream) of those streamOf chooses from: the frame's own, else the
+// tab's; `anyFrame`, the tab's whichever frame loaded them (the toolbar's item: the tab's video,
+// its player maybe in a frame of its own beside the page's adverts).
+async function streamMain(sender, anyFrame = false) {
+  const tab = (sender.tab && media.get(sender.tab.id)) || { items: [] };
+  const list = tab.items.filter((it) => isStream(it) && isHere(tab, it));
+  const mine = anyFrame ? [] : list.filter((s) => s.frameId === sender.frameId);
+  const main = await mainStream(mine.length ? mine : list, sender.tab && sender.tab.id);
+  return !main || main.drm ? "" : main.url;
+}
+
 // The same for a player that plays from a blob: (asked by the button over it or the right-click
 // menu), reading the tab's possible manifests when no stream is known (#171): the frame's own
 // first, then the tab's other frames'. With `want` (the button's: the player's poster and
 // length; `strict` in a feed), the stream that player plays (streamPlayed), and in a feed none is
-// read: only what the tab already knows as streams counts.
-async function streamFor(sender, want = null) {
+// read: only what the tab already knows as streams counts. Else the page's main one (streamMain;
+// `anyFrame`: of the whole tab's).
+async function streamFor(sender, want = null, anyFrame = false) {
   const tabId = sender.tab && sender.tab.id;
   if (want && want.strict) return streamPlayed(sender, want);
   if (tabId === undefined || tabId === null) return streamOf(sender);
@@ -589,7 +667,7 @@ async function streamFor(sender, want = null) {
   };
   if (!own()) await sniffTab(tabId, new Set([frameId]));
   if (!own() && !streamOf(sender)) await sniffTab(tabId, null);
-  return want ? streamPlayed(sender, want) : streamOf(sender);
+  return want ? streamPlayed(sender, want) : streamMain(sender, anyFrame);
 }
 
 // ---- a stream's manifest: what its tags say (the qualities the page names, below, read them) ----

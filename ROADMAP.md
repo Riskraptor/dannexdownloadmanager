@@ -6,6 +6,15 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Next version
+
+### Done
+
+- ✅ The main video of a page that loads several (adverts, a trailer, the film) told apart on
+  every site: the longest (by its size where its length isn't known), short clips last. First in
+  Download all videos and audio's list, and the stream the toolbar's video item, the right-click
+  menu on a player and the button over one that hasn't said its length send
+
 ## Dannex 2.4.1
 
 ### Done

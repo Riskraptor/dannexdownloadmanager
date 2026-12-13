@@ -404,8 +404,9 @@ import { ON, mp4 } from "./helpers.mjs";
   // The second player's button (its video 12 s long): its master, not its variant, as long.
   await ask(listeners, { type: "video-lookup", src: "", url: page, duration: 12, title: "Course 7", at: { x: 1, y: 1 } });
   assert.equal(natives(calls).filter((m) => m.videoLookup).pop().videoLookup.src, `${cdn}/b/master.m3u8`, "the stream as long as the player");
-  // A player that hasn't said its length (its pieces not played yet): the playlist's.
-  assert.equal((await ask(listeners, { type: "video-page", src: "", url: page, at: { x: 1, y: 1 } })).page.duration, 4, "the playlist's length");
+  // A player that hasn't said its length (its pieces not played yet): the page's main stream's
+  // playlist's (#main: the longer of the two, not the first loaded).
+  assert.equal((await ask(listeners, { type: "video-page", src: "", url: page, at: { x: 1, y: 1 } })).page.duration, 12, "the main playlist's length");
   ok("Download all: every player's stream of the page, each looked up and its first choice taken, named after the page; read where any origin may; each player's own stream and length");
 }
 // #532: Options changed while a page with a video is open: the app's answer is kept for the site

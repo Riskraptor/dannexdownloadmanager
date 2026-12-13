@@ -6,7 +6,8 @@
 // <body data-stream> is "done" (or "error", with the reason in data-stream-error). data-buffer=N:
 // only each playlist's first N segments, as a player buffers ahead (/tube's pages). data-auth=T:
 // its requests to the page's own host carry `Authorization: Bearer T` (a site's token). In an
-// inline frame (srcdoc), addresses are its page's (document.baseURI).
+// inline frame (srcdoc), addresses are its page's (document.baseURI). data-before=PLAYLIST: an
+// advert's short stream (a media playlist) and its pieces fetched first, as a pre-roll plays.
 "use strict";
 (() => {
   const script = document.currentScript;
@@ -71,15 +72,23 @@
   const run = kind === "dash" ? dash : hls;
   // A player's other text first (data-decoy): no manifest, never to be listed.
   const decoy = script.dataset.decoy ? fetch(new URL(script.dataset.decoy, document.baseURI)).then((r) => r.text()) : Promise.resolve();
-  decoy.then(() => run(manifest)).then(
-    () => {
-      const done = Number(document.body.dataset.streamsDone || 0) + 1;
-      document.body.dataset.streamsDone = String(done);
-      if (done >= players && document.body.dataset.stream !== "error") document.body.dataset.stream = "done";
-    },
-    (e) => {
-      document.body.dataset.stream = "error";
-      document.body.dataset.streamError = String(e && e.message);
-    },
-  );
+  const advert = async () => {
+    if (!script.dataset.before) return;
+    const playlist = new URL(script.dataset.before, document.baseURI);
+    for (const seg of lines(await text(playlist)).filter((x) => !x.startsWith("#"))) await bytes(new URL(seg, playlist));
+  };
+  decoy
+    .then(advert)
+    .then(() => run(manifest))
+    .then(
+      () => {
+        const done = Number(document.body.dataset.streamsDone || 0) + 1;
+        document.body.dataset.streamsDone = String(done);
+        if (done >= players && document.body.dataset.stream !== "error") document.body.dataset.stream = "done";
+      },
+      (e) => {
+        document.body.dataset.stream = "error";
+        document.body.dataset.streamError = String(e && e.message);
+      },
+    );
 })();

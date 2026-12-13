@@ -63,7 +63,8 @@ outside its folder.
   button to send DDM the video the page plays, or all its links.
 - **Right-click a page** for **Download all links**, **Download selected links**, **Download all
   images** and **Download all videos and audio**: what the page holds goes to
-  [Link grabber](/features/link-grabber.html), the files its players played included.
+  [Link grabber](/features/link-grabber.html), the files its players played included, the
+  page's main video first and short clips last.
 - PDFs, music and videos the browser would open itself, and downloads from forms, go to DDM
   too. Hold **Alt** while clicking to let the browser have one.
 - Browsers built on Firefox or Chromium, such as Zen, LibreWolf, Floorp, Waterfox and Helium,

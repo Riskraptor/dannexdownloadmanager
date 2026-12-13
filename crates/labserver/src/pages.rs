@@ -71,9 +71,10 @@ fn video_tag(id: &str, src: &str, (w, h): (u32, u32), muted_loop: bool) -> Strin
 }
 
 /// `/page?link=PATH&video=PATH|1&w=&h=&muted_loop=1&iframe=1&shadow=1&several=N&audio=PATH|1&
-/// hls=1&dash=1&drm=1&hls2=1&dash2=1&csp=strict&bar=1&loose=PATH|1&hidden=PATH|1&ranged=PATH&
-/// session=TITLE|ARTIST&eme=video|loose`: a web page with what the browser extension acts on (see
-/// `HELP`).
+/// hls=1&dash=1&drm=1&hls2=1&dash2=1&preroll=1&csp=strict&bar=1&loose=PATH|1&hidden=PATH|1&
+/// ranged=PATH&session=TITLE|ARTIST&eme=video|loose`: a web page with what the browser extension
+/// acts on (see `HELP`). `preroll`: each stream's player loads an advert's short stream first
+/// (`/hls/360p/ad.m3u8`), as a site's pre-roll does.
 pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
     let pairs = pairs(q);
     let m: HashMap<&str, &str> = pairs
@@ -202,11 +203,15 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
         };
         // #171's have no .m3u8 or .mpd to tell: their kind, and a text answer first that is no
         // manifest (a player's settings).
-        let more = match *kind {
+        let mut more = match *kind {
             "hls2" => " data-kind=hls data-decoy=\"/hls2/config?id=lab\"",
             "dash2" => " data-kind=dash data-decoy=\"/hls2/config?id=lab\"",
             _ => "",
-        };
+        }
+        .to_owned();
+        if flag("preroll") {
+            more += " data-before=\"/hls/360p/ad.m3u8\"";
+        }
         body += &format!(
             "<video id={id} width={} height={} controls></video>\
              <script src=/assets/stream.js data-manifest=\"{manifest}\" data-player={id}{more}>\

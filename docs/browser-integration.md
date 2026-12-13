@@ -167,8 +167,18 @@ itself, as TikTok's does), so you can still save it:
 - **Right-click the video → Download with DDM** sends the same, for a player with no address of its
   own.
 - **Right-click the page → Download all videos and audio with DDM** opens, in Link grabber, the
-  page's players and links to such files, and the files its players played without naming them.
+  page's players and links to such files, and the files its players played without naming them:
+  the page's main video first (below), then the others in the page's order, short clips last.
 - In DDM, **Tasks → Download video from a page** takes the page's address.
+
+**The main video.** A page often loads several videos: adverts, a trailer or a preview, and the
+film you came for. The extension tells the main one apart the same way on every site, from what
+it caught of each: the longest (its length as its player or its playlist says; a file whose length
+isn't known counts by its size), with short clips (under a minute) and muted previews that loop
+last. Where nothing ties a player to its own stream (its length, its picture), the toolbar
+button's video item, **Download with DDM** on a player, and the button over a player that hasn't
+said its length yet send the main stream, not the first one the page loaded (a pre-roll
+advert's).
 
 Start the video first: the extension notes what the page loads as it plays: whatever the browser
 fetches as a video or a sound (by its type, or by its address's extension), and whatever a player
