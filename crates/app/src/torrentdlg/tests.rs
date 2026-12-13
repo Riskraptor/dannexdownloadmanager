@@ -423,3 +423,53 @@ fn the_drive_says_whether_the_files_fit() {
         Fit::Fits(100 << 30)
     );
 }
+
+/// Asked by someone who opens torrents in another app: the setup's "Open .torrent files and
+/// magnet links with DDM" makes DDM open them without the setting; Torrent settings shows the
+/// switch ticked then, so unticking it hands them back. OK writes the system's settings only for
+/// a switch the person changed.
+#[test]
+fn the_associations_switch_says_what_the_system_does() {
+    use crate::assoc::{Holder, Holders};
+    let ddm = Holder {
+        ours: true,
+        name: Some("Dannex Download Manager".into()),
+    };
+    let other = Holder {
+        ours: false,
+        name: Some("qBittorrent".into()),
+    };
+    let both = |t: &Holder, m: &Holder| Holders {
+        torrent: t.clone(),
+        magnet: m.clone(),
+    };
+    assert!(shown_assoc(false, &both(&ddm, &ddm)), "the setup's");
+    assert!(
+        shown_assoc(false, &both(&other, &ddm)),
+        "magnet links still DDM's"
+    );
+    assert!(!shown_assoc(false, &both(&other, &other)));
+    assert!(
+        !shown_assoc(false, &Holders::default()),
+        "nothing opens them"
+    );
+    assert!(
+        shown_assoc(true, &both(&other, &other)),
+        "asked, another app took them since"
+    );
+    assert_eq!(assoc_step(false, true), AssocStep::Release);
+    assert_eq!(assoc_step(true, false), AssocStep::Offer);
+    assert_eq!(assoc_step(true, true), AssocStep::Keep(true));
+    assert_eq!(assoc_step(false, false), AssocStep::Keep(false));
+}
+
+/// The .torrent files' switch is TORRENT in Options → File types: read from it, and OK puts
+/// it back in or takes it out (`mdm_ipc::capture::with_type`).
+#[test]
+fn the_torrent_files_switch_is_the_file_types_list() {
+    let mut s = crate::settings::Settings::default();
+    assert!(TorrentSettings::new(&s).catch, "on by default");
+    s.auto_types = mdm_ipc::capture::with_type(&s.auto_types, "TORRENT", false);
+    assert!(!TorrentSettings::new(&s).catch);
+    assert!(!s.clipboard_type("film.torrent"));
+}

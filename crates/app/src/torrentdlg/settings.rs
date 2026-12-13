@@ -10,6 +10,15 @@ use super::*;
 pub struct TorrentSettings {
     pub(super) share: bool,
     pub(super) assoc: bool,
+    /// The associations' switch as the window showed it before the person touched it: the
+    /// setting, ticked once the system says DDM opens them (the setup's "Open .torrent files and
+    /// magnet links with DDM" doesn't set the setting), so unticking it hands them back.
+    pub(super) assoc_shown: bool,
+    /// Whether the switch was set from the system's answer yet (once).
+    pub(super) assoc_read: bool,
+    /// TORRENT in Options → File types: the browser hands .torrent downloads over, and a copied
+    /// magnet link opens Add torrent. Off, with `assoc` off: torrents are another app's.
+    pub(super) catch: bool,
     pub(super) net: Net,
     /// The port box's text (digits; empty: any).
     pub(super) port: String,
@@ -95,6 +104,10 @@ impl Net {
 pub struct TorrentChoice {
     pub share: bool,
     pub assoc: bool,
+    /// The associations' switch as the window first showed it (`TorrentSettings::assoc_shown`).
+    pub assoc_was: bool,
+    /// .torrent downloads and copied magnet links taken (TORRENT in Options → File types).
+    pub catch: bool,
     pub net: Net,
     pub upload: (bool, u64),
     pub seeding: Seeding,
@@ -106,6 +119,9 @@ impl TorrentSettings {
         TorrentSettings {
             share: s.torrent_keep_sharing,
             assoc: s.torrent_associations,
+            assoc_shown: s.torrent_associations,
+            assoc_read: false,
+            catch: mdm_ipc::capture::type_listed(&s.auto_types, "a.torrent"),
             port: if net.port == 0 {
                 String::new()
             } else {
@@ -131,7 +147,7 @@ impl TorrentSettings {
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 545.0 + grown],
+            [470.0, 545.0 + CATCH_ROOM + grown],
             false,
             winui::BG(),
             |ui, o| {
@@ -242,6 +258,31 @@ impl TorrentSettings {
                 );
                 crate::dialogs::grow_to(ui.ctx(), NOTE, lines, 2);
                 let o = o + egui::vec2(0.0, 29.0 + grown);
+                // TORRENT in Options → File types, here too: with both switches off, torrents
+                // are another app's (the browser keeps .torrent files, a copied magnet link is
+                // left alone, and magnet links and .torrent files open with what Windows says).
+                winui::checkbox(
+                    ui,
+                    pos2(o.x + 14.0, o.y + 158.0),
+                    &mut self.catch,
+                    // i18n: Torrent settings: DDM takes the .torrent files the browser downloads and the magnet links copied to the clipboard (TORRENT in Options → File types)
+                    "Take .torrent files from the browser, and copied magnet links",
+                    true,
+                );
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 32.0,
+                    o.y + 186.0,
+                    // i18n: Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
+                    crate::i18n::t(
+                        "Off, with the switch above off too: torrents stay with your other torrent app.",
+                    ),
+                    winui::MUTED(),
+                    o.x + 456.0,
+                    ("torrent-settings", 10),
+                );
+                let o = o + egui::vec2(0.0, CATCH_ROOM);
                 winui::etched_h(&p, o.x + 14.0, o.y + 150.0, 442.0);
                 let n = &mut self.net;
                 winui::checkbox(
@@ -441,6 +482,8 @@ impl TorrentSettings {
                     Outcome::Done(TorrentChoice {
                         share: self.share,
                         assoc: self.assoc,
+                        assoc_was: self.assoc_shown,
+                        catch: self.catch,
                         net,
                         upload: (self.upload_on, self.upload_kb.parse().unwrap_or(0).max(1)),
                         seeding: Seeding {
@@ -461,6 +504,35 @@ impl TorrentSettings {
 
 /// The associations' note's key for the room it takes (`dialogs::grow_to`).
 const NOTE: &str = "torrent-settings-assoc-note";
+
+/// The room the .torrent files' switch and its note take, under the associations.
+const CATCH_ROOM: f32 = 52.0;
+
+/// The associations' switch as the window shows it: ticked when the setting is on, or when the
+/// system opens either with DDM already (the setup's task does it without the setting).
+pub(super) fn shown_assoc(setting: bool, h: &crate::assoc::Holders) -> bool {
+    setting || h.torrent.ours || h.magnet.ours
+}
+
+/// What OK does with the associations' switch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AssocStep {
+    /// Ticked by the person: DDM asks to open them (`assoc::offer`).
+    Offer,
+    /// Unticked by the person: what points at DDM goes (`assoc::release`).
+    Release,
+    /// Left as the window showed it: the setting follows it, nothing is written.
+    Keep(bool),
+}
+
+/// The step for the switch left at `assoc`, shown at `was`.
+pub fn assoc_step(assoc: bool, was: bool) -> AssocStep {
+    match (assoc, was) {
+        (true, false) => AssocStep::Offer,
+        (false, true) => AssocStep::Release,
+        _ => AssocStep::Keep(assoc),
+    }
+}
 
 /// Who opens .torrent files and magnet links, read on a thread of its own (Linux asks
 /// `xdg-mime`): `Some(None)` once known that the system can't say (macOS).
@@ -488,6 +560,14 @@ impl TorrentSettings {
             }
             return;
         };
+        if !self.assoc_read {
+            self.assoc_read = true;
+            // Untouched yet: the switch says what the system does.
+            if self.assoc == self.assoc_shown {
+                self.assoc = shown_assoc(self.assoc, &h);
+                self.assoc_shown = self.assoc;
+            }
+        }
         let line = crate::assoc::status_line(&h);
         let offer = self.assoc && crate::assoc::another_app(&h);
         let right = if offer {

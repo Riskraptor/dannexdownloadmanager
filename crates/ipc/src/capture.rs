@@ -486,6 +486,21 @@ pub fn type_listed(types: &str, name: &str) -> bool {
     })
 }
 
+/// `types` (Options → File types) with the type `ty` listed or not, the rest kept as it is:
+/// added at the end when missing, every spelling of it taken out when off (Torrent settings'
+/// switch for TORRENT).
+pub fn with_type(types: &str, ty: &str, on: bool) -> String {
+    let listed = types.split_whitespace().any(|t| t.eq_ignore_ascii_case(ty));
+    let mut out: Vec<&str> = types
+        .split_whitespace()
+        .filter(|t| on || !t.eq_ignore_ascii_case(ty))
+        .collect();
+    if on && !listed {
+        out.push(ty);
+    }
+    out.join(" ")
+}
+
 /// The browser by the names Options lists, from its User-Agent and, for those that say who
 /// they are only there, its `brands`: `navigator.userAgentData`'s (Brave, Opera), and for
 /// Firefox's forks the name `runtime.getBrowserInfo` gives (Zen, LibreWolf, Floorp, Waterfox;

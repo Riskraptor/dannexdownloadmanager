@@ -260,7 +260,8 @@ pub fn offer_torrents() -> crate::assoc::Offered {
 }
 
 /// Stop DDM being what opens them: what points at DDM goes (another program's entries stay);
-/// "Open with" still lists it. A choice made in Windows' settings stays there.
+/// "Open with" still lists it. A choice made in Windows' settings stays there: Default apps
+/// opens then, for the person to choose their torrent program.
 pub fn release_torrents() {
     use windows_sys::Win32::System::Registry::{
         HKEY_CURRENT_USER, RegDeleteKeyValueW, RegDeleteTreeW,
@@ -282,6 +283,13 @@ pub fn release_torrents() {
         unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, k.as_ptr(), n.as_ptr()) };
     }
     notify();
+    // Still DDM's: chosen in Windows' settings, or a setup for everyone (HKLM), which no program
+    // changes for the person. Default apps opens, where they choose their torrent program.
+    let h = torrent_holders();
+    if h.torrent.ours || h.magnet.ours {
+        tracing::info!("torrent associations off: still DDM's, Default apps opened");
+        let _ = open::that_detached("ms-settings:defaultapps");
+    }
 }
 
 /// At start, with the setting on: DDM's entries follow its program (a portable copy moved), and

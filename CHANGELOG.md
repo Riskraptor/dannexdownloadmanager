@@ -3,6 +3,20 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [2.4.2] - 2026-12-13
+
+### Torrents
+
+- **Torrents can be another app's, with two switches:** **Torrent settings** has a new switch,
+  **Take .torrent files from the browser, and copied magnet links** (it is `TORRENT` in
+  **Options → File types**). Untick it and **Open magnet links and .torrent files with Dannex
+  Download Manager**, and your browser keeps its `.torrent` files, copied magnet links are left
+  alone, and both open with your own torrent app.
+- **The open-with switch says what Windows does:** when the setup made DDM open magnet links and
+  `.torrent` files, **Torrent settings** now shows that switch ticked, so unticking it gives them
+  back. Before, it showed unticked and unticking did nothing. Where Windows itself was told to use
+  DDM, unticking opens **Default apps**, where you choose your torrent app.
+
 ## [2.4.1] - 2026-12-09
 
 ### Videos

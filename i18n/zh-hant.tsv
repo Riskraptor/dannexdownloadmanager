@@ -5877,6 +5877,10 @@
 #. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	關閉
+#. text in the Add torrent window
+#. Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
+#, machine
+	Off, with the switch above off too: torrents stay with your other torrent app.	關閉，且上方開關也關閉：種子檔會保留在您的其他種子應用程式中。
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: it is off
 #, machine
@@ -6499,6 +6503,10 @@
 #. Subscriptions window, Site column: a podcast or another feed of files
 #, machine
 	Podcast	Podcast 節目
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+#, machine
+	Podcasts	播客
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -8060,6 +8068,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tajikistan	塔吉克斯坦
+#. checkbox in the Add torrent window
+#. Torrent settings: DDM takes the .torrent files the browser downloads and the magnet links copied to the clipboard (TORRENT in Options → File types)
+#, machine
+	Take .torrent files from the browser, and copied magnet links	接收瀏覽器下載的 .torrent 檔案與已複製的磁力連結
 #. text in network.rs
 #. button in "Why is it slow?": untick "Leave room for other apps"
 #, machine

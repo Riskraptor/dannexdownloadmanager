@@ -41,6 +41,8 @@ impl App {
                 Outcome::Done(crate::torrentdlg::TorrentChoice {
                     share,
                     assoc,
+                    assoc_was,
+                    catch,
                     net,
                     upload,
                     seeding,
@@ -83,18 +85,28 @@ impl App {
                     }
                     // Ticked now: the person asks DDM to open them (the system's way; Windows'
                     // Default apps where another app was chosen there). Unticked: what points at
-                    // DDM goes. Off the window's thread: the system's settings are written.
-                    if assoc != self.settings.torrent_associations {
-                        self.settings.torrent_associations = assoc;
-                        let rt = self.rt.clone();
-                        if assoc {
+                    // DDM goes, the setup's too (the window showed it ticked). Off the window's
+                    // thread: the system's settings are written.
+                    let rt = self.rt.clone();
+                    match crate::torrentdlg::assoc_step(assoc, assoc_was) {
+                        crate::torrentdlg::AssocStep::Offer => {
+                            self.settings.torrent_associations = true;
                             crate::launch::blocking(&rt, || {
                                 tracing::info!("torrent associations: {:?}", crate::assoc::offer());
                             });
-                        } else {
+                        }
+                        crate::torrentdlg::AssocStep::Release => {
+                            self.settings.torrent_associations = false;
                             crate::launch::blocking(&rt, crate::assoc::release);
                         }
+                        crate::torrentdlg::AssocStep::Keep(on) => {
+                            self.settings.torrent_associations = on;
+                        }
                     }
+                    // .torrent downloads and copied magnet links: TORRENT in Options → File
+                    // types (the browsers' hosts get the change at once, `push_browser_rules`).
+                    self.settings.auto_types =
+                        mdm_ipc::capture::with_type(&self.settings.auto_types, "TORRENT", catch);
                     self.dirty = true;
                 }
             }

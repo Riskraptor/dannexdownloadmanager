@@ -35,7 +35,7 @@ mod trackers;
 mod tree;
 
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
-pub use settings::{TorrentChoice, TorrentSettings};
+pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step};
 pub use trackers::AddTrackers;
 use tree::Node;
 

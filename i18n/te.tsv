@@ -5893,6 +5893,10 @@
 #. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	ఆఫ్
+#. text in the Add torrent window
+#. Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
+#, machine
+	Off, with the switch above off too: torrents stay with your other torrent app.	ఆఫ్, దాని పైనున్న స్విచ్ కూడా ఆఫ్‌లో ఉంటే: టొరెంట్‌లు మీ ఇతర టొరెంట్ యాప్‌తోనే ఉంటాయి.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: it is off
 #, machine
@@ -8080,6 +8084,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tajikistan	తజికిస్తాన్
+#. checkbox in the Add torrent window
+#. Torrent settings: DDM takes the .torrent files the browser downloads and the magnet links copied to the clipboard (TORRENT in Options → File types)
+#, machine
+	Take .torrent files from the browser, and copied magnet links	బ్రౌజర్ నుండి .torrent ఫైల్‌లను, కాపీ చేసిన మాగ్నెట్ లింక్‌లను తీసుకోండి
 #. text in network.rs
 #. button in "Why is it slow?": untick "Leave room for other apps"
 #, machine

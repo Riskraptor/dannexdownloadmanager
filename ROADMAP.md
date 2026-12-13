@@ -6,6 +6,15 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.4.2
+
+### Done
+
+- ✅ Torrents left to another app with two switches in Torrent settings: the browser's `.torrent`
+  files and copied magnet links (`TORRENT` in File types), and what opens them
+- ✅ Torrent settings' open-with switch shows ticked when the setup made DDM open them, so
+  unticking it gives them back
+
 ## Dannex 2.4.1
 
 ### Done

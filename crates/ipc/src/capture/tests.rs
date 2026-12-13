@@ -534,3 +534,44 @@ fn the_host_stops_reading_at_the_settings() {
     assert_eq!(none.capture_min_kb, CaptureRules::default().capture_min_kb);
     assert!(CaptureRules::from_reader(&br#"{"items": [oops"#[..]).is_none());
 }
+
+/// Torrent settings' switch for .torrent files: TORRENT taken out of Options → File types (the
+/// browser then keeps them, a copied magnet link is left alone) and put back, the rest of the
+/// list as the person had it; and a list where it is already as asked is left the same.
+#[test]
+fn one_type_in_or_out_of_the_list() {
+    let off = with_type(DEFAULT_AUTO_TYPES, "TORRENT", false);
+    assert!(!type_listed(&off, "film.torrent"));
+    assert!(type_listed(&off, "setup.exe") && type_listed(&off, "film.mkv"));
+    let rules = CaptureRules {
+        auto_types: off.clone(),
+        ..CaptureRules::default()
+    };
+    assert_eq!(
+        rules.accepts(
+            "https://tracker.example/film.torrent",
+            "film.torrent",
+            CHROME
+        ),
+        Err(Declined::FileType)
+    );
+    assert!(!clipboard_type(&off, "film.torrent"));
+    let on = with_type(&off, "TORRENT", true);
+    assert!(type_listed(&on, "film.torrent") && clipboard_type(&on, "film.torrent"));
+    assert_eq!(
+        on.split_whitespace().count(),
+        DEFAULT_AUTO_TYPES.split_whitespace().count()
+    );
+    // Any spelling goes; nothing else moves.
+    assert_eq!(
+        with_type("ZIP torrent EXE Torrent", "TORRENT", false),
+        "ZIP EXE"
+    );
+    assert_eq!(
+        with_type("ZIP torrent EXE", "TORRENT", true),
+        "ZIP torrent EXE"
+    );
+    assert_eq!(with_type("", "TORRENT", true), "TORRENT");
+    // An unchanged upgrade can't bring it back: the list is the person's own now.
+    assert_eq!(upgraded_types(&off), None);
+}

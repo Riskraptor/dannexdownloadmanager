@@ -5893,6 +5893,10 @@
 #. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	끔
+#. text in the Add torrent window
+#. Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
+#, machine
+	Off, with the switch above off too: torrents stay with your other torrent app.	끄기: 위 스위치도 꺼져 있으면 토렌트는 다른 토렌트 앱에서 계속 사용됩니다.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: it is off
 #, machine
@@ -8080,6 +8084,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tajikistan	타지키스탄
+#. checkbox in the Add torrent window
+#. Torrent settings: DDM takes the .torrent files the browser downloads and the magnet links copied to the clipboard (TORRENT in Options → File types)
+#, machine
+	Take .torrent files from the browser, and copied magnet links	브라우저에서 받은 .torrent 파일과 클립보드에 복사한 자석 링크 가져오기
 #. text in network.rs
 #. button in "Why is it slow?": untick "Leave room for other apps"
 #, machine

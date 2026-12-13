@@ -4438,6 +4438,9 @@
 #. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's Subtitles menu: no subtitles shown
 	Off	Off
+#. text in the Add torrent window
+#. Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
+	Off, with the switch above off too: torrents stay with your other torrent app.	Off, with the switch above off too: torrents stay with your other torrent app.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: it is off
 	Off.	Off.
@@ -6090,6 +6093,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tajikistan	Tajikistan
+#. checkbox in the Add torrent window
+#. Torrent settings: DDM takes the .torrent files the browser downloads and the magnet links copied to the clipboard (TORRENT in Options → File types)
+	Take .torrent files from the browser, and copied magnet links	Take .torrent files from the browser, and copied magnet links
 #. text in network.rs
 #. button in "Why is it slow?": untick "Leave room for other apps"
 	Take all the speed	Take all the speed
