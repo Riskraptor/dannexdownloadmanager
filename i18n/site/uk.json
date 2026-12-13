@@ -378,6 +378,10 @@
    "source": "<g1>The network stayed down too long</g1>: every piece is kept; <g2>Resume</g2> goes on from them once you're online.",
    "text": "<g1>Мережа була недоступна занадто довго</g1>: усі частини збережено; <g2>Відновити</g2> продовжує з них, щойно з'єднання з інтернетом відновиться."
   },
+  "04e7ff219a935149": {
+   "source": "<g1>The main video.</g1> A page often loads several videos: adverts, a trailer or a preview, and the film you came for. The extension tells the main one apart the same way on every site, from what it caught of each: the longest (its length as its player or its playlist says; a file whose length isn't known counts by its size), with short clips (under a minute) and muted previews that loop last. Where nothing ties a player to its own stream (its length, its picture), the toolbar button's video item, <g2>Download with DDM</g2> on a player, and the button over a player that hasn't said its length yet send the main stream, not the first one the page loaded (a pre-roll advert's).",
+   "text": "<g1>Основне відео.</g1> Сторінка часто завантажує кілька відео: рекламу, трейлер або попередній перегляд і фільм, заради якого ви прийшли. Розширення відрізняє основне відео однаково на всіх сайтах, за тим, що вдалося перехопити з кожного: найдовше (за тривалістю, яку вказує плеєр або його список відтворення; файл, тривалість якого невідома, враховується за розміром), а короткі кліпи (менше хвилини) та беззвучні попередні перегляди, що повторюються, — в кінці. Якщо ніщо не пов'язує плеєр з його власним потоком (ні тривалість, ні зображення), пункт відео в кнопці на панелі інструментів, <g2>Завантажити за допомогою DDM</g2> на плеєрі та кнопка над плеєром, який ще не повідомив свою тривалість, надсилають основний потік, а не перший, який завантажила сторінка (наприклад, рекламу перед фільмом)."
+  },
   "04ea3f289327532e": {
    "source": "Tick <g1>Send torrents and magnet links to the first account instead of to peers</g1> in <g2>Options → Accounts</g2>. A magnet link (Add URL, the browser, the clipboard, a drop) or a <x3/> file (Add torrent's <g4>Download Now</g4> or <g5>Later</g5>) then goes to the first account in the list:",
    "text": "Увімкніть параметр <g1>Надсилати торренти та магнітні посилання до першого облікового запису, а не пірам</g1> у розділі <g2>Параметри → Облікові записи</g2>. Магнітне посилання (через Додати URL, браузер, буфер обміну або перетягування) або файл <x3/> (через кнопки <g4>Завантажити зараз</g4> або <g5>Пізніше</g5> у вікні «Додати торрент») надсилається до першого облікового запису в списку:"
@@ -2690,10 +2694,6 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Для браузерів на Chromium, вручну <x2/></g1><g3>Розпакуйте, потім виберіть «Завантажити розпаковане розширення» на сторінці розширень браузера з увімкненим режимом розробника.</g3>"
   },
-  "216eae12c95fa610": {
-   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
-   "text": "Дякуємо всім, хто надсилав pull request, відкривав issue або залишав коментарі на GitHub, починаючи з версії <x1/>."
-  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>Перехід з IDM</g1><g2>Ваш список IDM переноситься в одному файлі, кожне завантаження з його адресою, реферером та файлами cookie.</g2>"
@@ -3206,6 +3206,10 @@
    "source": "What a report contains",
    "text": "Що містить звіт"
   },
+  "276973d8dab2d1eb": {
+   "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them: the page's main video first (below), then the others in the page's order, short clips last.",
+   "text": "<g1>Клацніть правою кнопкою миші на сторінці → Завантажити всі відео та аудіо за допомогою DDM</g1> відкриває в «Захопленні посилань» плеєри сторінки та посилання на такі файли, а також файли, які відтворювали її плеєри без назви. Спочатку йде основне відео сторінки (нижче), далі інші в порядку сторінки, а короткі кліпи — в кінці."
+  },
   "276c0053395240ed": {
    "source": "Share, then Download with DDM, from another app: a video's link, saved to Download/Dannex on this phone.",
    "text": "Поділіться, а потім виберіть «Завантажити за допомогою DDM» у іншому застосунку: посилання на відео буде збережено в Download/Dannex на цьому телефоні."
@@ -3601,6 +3605,10 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Канал відображається по 50 відео за раз, починаючи з найновіших. <g1>Завантажити ще</g1> відображає наступні 50."
+  },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 і 11, 64-розрядна"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -4617,10 +4625,6 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "У <g1>Параметри → Архіви</g1> вказано, чи знайдено 7-Zip. Без нього архів 7z або RAR не розпаковується, і вікно <g2>Потрібен 7-Zip</g2> повідомляє про це, з кнопкою <g3>Завантажити 7-Zip</g3>."
-  },
-  "39f69afa6e85f9d1": {
-   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
-   "text": "<g1>Проблеми</g1><g2><x3/> людей</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -6010,6 +6014,10 @@
    "source": "Downloads are slow",
    "text": "Завантаження повільні"
   },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · близько 20 МБ · Windows 10 і 11, 64-розрядна"
+  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>Експериментально:</g1> створено на основі публічної документації API кожного сервісу, ще не підтверджено реальним платним обліковим записом. Відповіді AllDebrid також перевірялися за його реальним API за допомогою публічного демонстраційного ключа з його документації, який відповідає зразками даних, а не реальним файлом. Якщо щось не працює з вашим обліковим записом, будь ласка, <g2>створіть запит</g2> (ніколи не вставляйте свій токен або ключ у нього)."
@@ -6902,10 +6910,6 @@
    "source": "A \"low ID\" next to the server means the server couldn't reach DDM: other computers can't connect to it, and DDM can only download from computers that take connections themselves. See <g1>Take incoming connections</g1> below.",
    "text": "Напис «низький ID» поруч із сервером означає, що сервер не зміг під’єднатися до DDM: інші комп’ютери не можуть підключитися до нього, і DDM може завантажувати лише з комп’ютерів, які самі приймають з’єднання. Див. <g1>Приймати вхідні з’єднання</g1> нижче."
   },
-  "564813465e6f19c2": {
-   "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
-   "text": "<g1>Клацніть сторінку правою кнопкою миші → Завантажити всі відео та аудіо за допомогою DDM</g1> відкриває в розділі «Захоплення посилань» програвачі сторінки й посилання на такі файли, а також файли, які відтворили її програвачі, не назвавши їх."
-  },
   "564879f6a5cd852b": {
    "source": "n/a",
    "text": "н/д"
@@ -7170,6 +7174,10 @@
    "source": "Image galleries — Dannex Download Manager help",
    "text": "Галереї зображень — Довідка Dannex Download Manager"
   },
+  "597e103bb44906ae": {
+   "source": "<g1>Right-click a page</g1> for <g2>Download all links</g2>, <g3>Download selected links</g3>, <g4>Download all images</g4> and <g5>Download all videos and audio</g5>: what the page holds goes to <g6>Link grabber</g6>, the files its players played included, the page's main video first and short clips last.",
+   "text": "<g1>Клацніть правою кнопкою миші на сторінці</g1>, щоб вибрати <g2>Завантажити всі посилання</g2>, <g3>Завантажити вибрані посилання</g3>, <g4>Завантажити всі зображення</g4> або <g5>Завантажити все відео та аудіо</g5>. Усе, що є на сторінці, потрапляє до <g6>Захоплення посилань</g6>, включно з файлами, які відтворювали її плеєри: спочатку головне відео сторінки, а короткі кліпи наприкінці."
+  },
   "59920ff7101c276f": {
    "source": "Fix the translation in the row's third column and delete its <x1/> line.",
    "text": "Виправте переклад у третьому стовпці рядка та видаліть рядок <x1/>."
@@ -7289,10 +7297,6 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Швидкість у вимірах: Dannex Download Manager проти IDM і проти власних попередніх версій"
-  },
-  "5ae7796918a310e0": {
-   "source": "With thanks to",
-   "text": "Дякуємо"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -8430,6 +8434,10 @@
    "source": "When several downloads finish together (a playlist, files you started at once), their boxes come one at a time, in the same place, so they never cover the screen: the one shown says how many more are waiting, and <g1>Close all</g1> closes them together. Downloads a queue starts, and those of a grabber project, finish quietly, with no box, as IDM's queue downloads do.",
    "text": "Коли кілька завантажень завершуються разом (список відтворення, файли, які ви запустили одночасно), їхні вікна з’являються по одному, в одному місці, тож ніколи не закривають екран: показане вікно повідомляє, скільки ще чекає, а <g1>Закрити всі</g1> закриває їх разом. Завантаження, які запускає черга, і завантаження проєкту захоплення завершуються тихо, без вікна, як і завантаження черг в IDM."
   },
+  "68b05c3d84187419": {
+   "source": "<g1>Torrents can be another app's, with two switches:</g1> <g2>Torrent settings</g2> has a new switch, <g3>Take .torrent files from the browser, and copied magnet links</g3> (it is <x4/> in <g5>Options → File types</g5>). Untick it and <g6>Open magnet links and .torrent files with Dannex Download Manager</g6>, and your browser keeps its <x7/> files, copied magnet links are left alone, and both open with your own torrent app.",
+   "text": "<g1>Торренти можна передати іншій програмі, за допомогою двох перемикачів:</g1> <g2>Налаштування торрентів</g2> має новий перемикач <g3>Брати файли .torrent із браузера та скопійовані магнітні посилання</g3> (він <x4/> у розділі <g5>Параметри → Типи файлів</g5>). Вимкніть його і <g6>відкривайте магнітні посилання та файли .torrent у Dannex Download Manager</g6>. Тоді браузер зберігатиме свої <x7/> файли, скопійовані магнітні посилання залишаться без змін, і обидва відкриватимуться у вашій торрент-програмі."
+  },
   "68b88047fcca2939": {
    "source": "Queue downloads for later →",
    "text": "Поставити завантаження в чергу на потім →"
@@ -8749,10 +8757,6 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM на вашому телефоні та версія 2.3 на комп'ютері. Ось що щойно з'явилося."
-  },
-  "6d59e369214b67eb": {
-   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
-   "text": "<x1/> людей, які надіслали код, повідомили про проблему або долучилися до обговорення на GitHub. <g2>Переглянути всіх</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9197,6 +9201,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 і новіші, на будь-якому процесорі, для телефонів і планшетів. Програма важить близько 43 МБ. Її ще немає в Google Play, тому Google Play Protect може запропонувати спочатку перевірити її — під час установлення та під час оновлення. Виберіть <g1>Scan app</g1>, а потім <g2>Установити</g2>, коли з'явиться повідомлення, що програма безпечна."
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "Під час створення цієї сторінки не вдалося прочитати список із GitHub. Натомість усі учасники працюють на GitHub: у <g1>запитах на злиття</g1> та <g2>обговореннях проблем</g2> проєкту."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -10129,10 +10137,6 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "Додає адресу або магніт-посилання, або байти файлу <x1/>"
-  },
-  "7cc7d163994b75d3": {
-   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 110,8 МБ · Windows 10 і 11, 64-розрядна"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -11109,10 +11113,6 @@
   "87fdb00b527c2d1d": {
    "source": "What is different",
    "text": "Що відрізняється"
-  },
-  "87fde7a900305ff8": {
-   "source": "<g1>Right-click a page</g1> for <g2>Download all links</g2>, <g3>Download selected links</g3>, <g4>Download all images</g4> and <g5>Download all videos and audio</g5>: what the page holds goes to <g6>Link grabber</g6>, the files its players played included.",
-   "text": "<g1>Клацніть сторінку правою кнопкою миші</g1>, щоб вибрати <g2>Завантажити всі посилання</g2>, <g3>Завантажити вибрані посилання</g3>, <g4>Завантажити всі зображення</g4> або <g5>Завантажити всі відео та аудіо за допомогою DDM</g5>: усе, що є на сторінці, потрапляє до <g6>Захоплення посилань</g6>, зокрема файли, які відтворювали її програвачі."
   },
   "87ff7e81ac4516d8": {
    "source": "What keeps the remote control safe, in short:",
@@ -15474,6 +15474,10 @@
    "source": "0.61 s",
    "text": "0,61 с"
   },
+  "bd7856b07b7ead87": {
+   "source": "<g1>The open-with switch says what Windows does:</g1> when the setup made DDM open magnet links and <x2/> files, <g3>Torrent settings</g3> now shows that switch ticked, so unticking it gives them back. Before, it showed unticked and unticking did nothing. Where Windows itself was told to use DDM, unticking opens <g4>Default apps</g4>, where you choose your torrent app.",
+   "text": "<g1>Перемикач відкриття за допомогою показує, що робить Windows:</g1> якщо під час налаштування DDM було зроблено відкривачем для магнітних посилань і файлів <x2/>, то в <g3>Налаштуваннях торрентів</g3> тепер цей перемикач увімкнено, тож його вимкнення повертає їх назад. Раніше він показувався вимкненим, і вимкнення не давало жодного результату. Якщо сама Windows була налаштована на використання DDM, вимкнення відкриває <g4>Типові програми</g4>, де ви вибираєте свою торрент-програму."
+  },
   "bd90223c231b70eb": {
    "source": "on Windows), and DDM follows each new wallpaper's colours within two seconds. <g1>The guide</g1> shows which colour goes where.",
    "text": "у Windows), і DDM слідує кольорам кожних нових шпалер протягом двох секунд. <g1>Посібник</g1> показує, який колір куди йде."
@@ -17549,10 +17553,6 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>Режим сервера</g1><g2>DDM без вікна на NAS, у Docker або на Unraid, що отримує дані з вашого телефону або браузера.</g2>"
-  },
-  "d65efc937a364b03": {
-   "source": "<x1/> issue",
-   "text": "<x1/> проблема"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",

@@ -378,6 +378,10 @@
    "source": "<g1>The network stayed down too long</g1>: every piece is kept; <g2>Resume</g2> goes on from them once you're online.",
    "text": "<g1>网络中断时间过长</g1>：所有分块都会保留；网络恢复后，点击<g2>恢复</g2>即可从已有分块继续下载。"
   },
+  "04e7ff219a935149": {
+   "source": "<g1>The main video.</g1> A page often loads several videos: adverts, a trailer or a preview, and the film you came for. The extension tells the main one apart the same way on every site, from what it caught of each: the longest (its length as its player or its playlist says; a file whose length isn't known counts by its size), with short clips (under a minute) and muted previews that loop last. Where nothing ties a player to its own stream (its length, its picture), the toolbar button's video item, <g2>Download with DDM</g2> on a player, and the button over a player that hasn't said its length yet send the main stream, not the first one the page loaded (a pre-roll advert's).",
+   "text": "<g1>主视频。</g1>一个页面通常会加载多个视频，例如广告、预告片或预览，以及您想看的正片。扩展会根据每个视频的捕获信息，在所有网站上以相同方式区分出主视频：选择时长最长的一个（时长以播放器或播放列表标明的为准；时长未知的文件则按其大小计算），时长不足一分钟的短片和静音循环的预览排在最后。如果无法将某个播放器与其自身的流对应起来（即无法凭时长或画面判断），那么工具栏按钮的视频项、播放器上的<g2>使用 DDM 下载</g2>按钮，以及尚未标明时长的播放器上的按钮，发送的都是主视频流，而不是页面最先加载的那一个（例如播放前广告的视频）。"
+  },
   "04ea3f289327532e": {
    "source": "Tick <g1>Send torrents and magnet links to the first account instead of to peers</g1> in <g2>Options → Accounts</g2>. A magnet link (Add URL, the browser, the clipboard, a drop) or a <x3/> file (Add torrent's <g4>Download Now</g4> or <g5>Later</g5>) then goes to the first account in the list:",
    "text": "在<g2>选项 → 帐户</g2>中勾选<g1>将种子和磁力链接发送到第一个帐户，而不是发送给对等方</g1>。之后，磁力链接（通过添加 URL、浏览器、剪贴板或拖放添加）或<x3/>文件（通过“添加种子”中的<g4>立即下载</g4>或<g5>稍后</g5>操作）都会发送到列表中的第一个帐户："
@@ -2690,10 +2694,6 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>适用于 Chromium 内核浏览器，手动安装 <x2/></g1><g3>解压后，在浏览器的扩展页面打开开发者模式，选择“加载已解压的扩展程序”。</g3>"
   },
-  "216eae12c95fa610": {
-   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
-   "text": "感谢所有在 GitHub 上提交过拉取请求、提出过问题或发表过评论的人，从 <x1/> 版本起的每一位贡献者都在此列。"
-  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>从 IDM 迁移</g1><g2>您的 IDM 列表可导入为一个文件，每个下载任务都包含其地址、引用页和 Cookie。</g2>"
@@ -3206,6 +3206,10 @@
    "source": "What a report contains",
    "text": "报告包含的内容"
   },
+  "276973d8dab2d1eb": {
+   "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them: the page's main video first (below), then the others in the page's order, short clips last.",
+   "text": "<g1>在网页上右键 → 使用 DDM 下载所有视频和音频</g1>会在“链接抓取器”中打开该页面的播放器，以及指向此类文件的链接，还有播放器未标明名称却实际播放的文件。顺序为：页面的主视频排在最前（见下文），其余按页面中的顺序排列，短片段排在最后。"
+  },
   "276c0053395240ed": {
    "source": "Share, then Download with DDM, from another app: a video's link, saved to Download/Dannex on this phone.",
    "text": "在其他应用中点击分享，然后选择“使用 DDM 下载”：视频链接将保存到此手机的 Download/Dannex 文件夹中。"
@@ -3601,6 +3605,10 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "频道每次列出 50 个视频，最新的视频排在前面。<g1>加载更多</g1>会列出接下来的 50 个视频。"
+  },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 和 11，64 位"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -4617,10 +4625,6 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>选项 → 存档</g1> 会显示是否找到了 7-Zip。如果没有找到，7z 或 RAR 存档将不会被解压，并且 <g2>需要 7-Zip</g2> 窗口会提示，并带有一个<g3>获取 7-Zip</g3> 按钮。"
-  },
-  "39f69afa6e85f9d1": {
-   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
-   "text": "<g1>问题</g1><g2><x3/>人</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -6014,6 +6018,10 @@
    "source": "Downloads are slow",
    "text": "下载速度慢"
   },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 约 20 MB · Windows 10 和 11，64 位"
+  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>实验性：</g1>根据各项服务的公开 API 文档构建，尚未使用真实的付费帐户进行验证。我们还使用文档中的公开演示密钥，通过 AllDebrid 的真实 API 检查了返回结果。该密钥返回的是示例数据，不是真实文件。如果帐户无法正常使用，请<g2>提交问题</g2>（切勿在问题中粘贴令牌或密钥）。"
@@ -6906,10 +6914,6 @@
    "source": "A \"low ID\" next to the server means the server couldn't reach DDM: other computers can't connect to it, and DDM can only download from computers that take connections themselves. See <g1>Take incoming connections</g1> below.",
    "text": "服务器旁边显示“低 ID”，表示该服务器无法连接到 DDM：其他电脑无法连接它，DDM 只能从主动接受连接的电脑下载。请参阅下方的<g1>接受传入连接</g1>。"
   },
-  "564813465e6f19c2": {
-   "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
-   "text": "<g1>右键单击页面 → 使用 DDM 下载所有视频和音频</g1>会在链接抓取器中打开页面上的播放器和指向此类文件的链接，以及其播放器未标明名称而播放过的文件。"
-  },
   "564879f6a5cd852b": {
    "source": "n/a",
    "text": "不适用"
@@ -7174,6 +7178,10 @@
    "source": "Image galleries — Dannex Download Manager help",
    "text": "图片图库 — Dannex Download Manager 帮助"
   },
+  "597e103bb44906ae": {
+   "source": "<g1>Right-click a page</g1> for <g2>Download all links</g2>, <g3>Download selected links</g3>, <g4>Download all images</g4> and <g5>Download all videos and audio</g5>: what the page holds goes to <g6>Link grabber</g6>, the files its players played included, the page's main video first and short clips last.",
+   "text": "<g1>在页面上右键单击</g1>，可使用<g2>下载所有链接</g2>、<g3>下载所选链接</g3>、<g4>下载所有图片</g4>和<g5>下载所有视频和音频</g5>：页面中的内容会发送到<g6>链接抓取器</g6>，包括播放器播放过的文件，页面的主视频排在最前，短片段排在最后。"
+  },
   "59920ff7101c276f": {
    "source": "Fix the translation in the row's third column and delete its <x1/> line.",
    "text": "修正该行第 3 列的翻译，并删除该行的<x1/>行。"
@@ -7293,10 +7301,6 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "速度实测：Dannex Download Manager 对比 IDM 和它自己的过去"
-  },
-  "5ae7796918a310e0": {
-   "source": "With thanks to",
-   "text": "特别感谢"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -8434,6 +8438,10 @@
    "source": "When several downloads finish together (a playlist, files you started at once), their boxes come one at a time, in the same place, so they never cover the screen: the one shown says how many more are waiting, and <g1>Close all</g1> closes them together. Downloads a queue starts, and those of a grabber project, finish quietly, with no box, as IDM's queue downloads do.",
    "text": "当多个下载同时完成时（播放列表、您同时启动的文件），它们的提示框会一次一个、在同一位置依次出现，因此不会遮住整个屏幕：当前显示的提示框会说明还有多少个在等待，<g1>全部关闭</g1>可一次关闭所有提示框。由队列启动的下载以及抓取项目的下载会安静地完成，不显示提示框，就像 IDM 的队列下载一样。"
   },
+  "68b05c3d84187419": {
+   "source": "<g1>Torrents can be another app's, with two switches:</g1> <g2>Torrent settings</g2> has a new switch, <g3>Take .torrent files from the browser, and copied magnet links</g3> (it is <x4/> in <g5>Options → File types</g5>). Untick it and <g6>Open magnet links and .torrent files with Dannex Download Manager</g6>, and your browser keeps its <x7/> files, copied magnet links are left alone, and both open with your own torrent app.",
+   "text": "<g1>种子链接和种子文件可以交给其他应用处理，有两个开关：</g1> <g2>种子设置</g2> 中有一个新开关，<g3>从浏览器接收 .torrent 文件和已复制的磁力链接</g3>（位于 <g5>选项 → 文件类型</g5> 中，为 <x4/>）。取消勾选后，再<g6>用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g6>，浏览器仍可保留其 <x7/> 文件，已复制的磁力链接不受影响，两者都会用您自己的种子应用打开。"
+  },
   "68b88047fcca2939": {
    "source": "Queue downloads for later →",
    "text": "将下载加入队列以便稍后下载 →"
@@ -8753,10 +8761,6 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM 登陆手机，电脑版升级至 2.3。以下是新增内容。"
-  },
-  "6d59e369214b67eb": {
-   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
-   "text": "<x1/> 位在 GitHub 上提交代码、报告问题或参与讨论的朋友。<g2>查看所有人</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9201,6 +9205,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 及更高版本，适用于所有处理器的手机和平板。应用约 43 MB。该应用尚未上架 Google Play，因此在安装时、以及更新时，Google Play Protect 可能会建议先扫描它：选择<g1>扫描应用</g1>，待其提示应用看起来安全后，再点击<g2>安装</g2>。"
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "构建本页面时，无法从 GitHub 读取贡献者列表。目前大家都在 GitHub 上参与，可在项目的<g1>拉取请求</g1>和<g2>议题</g2>中看到他们。"
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -10133,10 +10141,6 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "添加地址或磁力链接，或一个 <x1/> 文件的字节内容"
-  },
-  "7cc7d163994b75d3": {
-   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 110.8 MB · Windows 10 和 11，64 位"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -11113,10 +11117,6 @@
   "87fdb00b527c2d1d": {
    "source": "What is different",
    "text": "不同之处"
-  },
-  "87fde7a900305ff8": {
-   "source": "<g1>Right-click a page</g1> for <g2>Download all links</g2>, <g3>Download selected links</g3>, <g4>Download all images</g4> and <g5>Download all videos and audio</g5>: what the page holds goes to <g6>Link grabber</g6>, the files its players played included.",
-   "text": "<g1>右键单击页面</g1>可使用<g2>下载所有链接</g2>、<g3>下载所选链接</g3>、<g4>下载所有图片</g4>和<g5>使用 DDM 下载所有视频和音频</g5>：页面上的内容会进入<g6>链接抓取器</g6>，其中包括播放器播放过的文件。"
   },
   "87ff7e81ac4516d8": {
    "source": "What keeps the remote control safe, in short:",
@@ -15478,6 +15478,10 @@
    "source": "0.61 s",
    "text": "0.61 s"
   },
+  "bd7856b07b7ead87": {
+   "source": "<g1>The open-with switch says what Windows does:</g1> when the setup made DDM open magnet links and <x2/> files, <g3>Torrent settings</g3> now shows that switch ticked, so unticking it gives them back. Before, it showed unticked and unticking did nothing. Where Windows itself was told to use DDM, unticking opens <g4>Default apps</g4>, where you choose your torrent app.",
+   "text": "<g1>打开方式开关显示的是 Windows 的实际设置：</g1>当安装程序已将磁力链接和 <x2/> 文件设为由 DDM 打开时，<g3>种子设置</g3> 中该开关现在显示为已勾选，取消勾选即可将其还给其他应用。以前它显示为未勾选，取消勾选也不起作用。若 Windows 本身已设为使用 DDM，取消勾选会打开 <g4>默认应用</g4>，您可在其中选择种子应用。"
+  },
   "bd90223c231b70eb": {
    "source": "on Windows), and DDM follows each new wallpaper's colours within two seconds. <g1>The guide</g1> shows which colour goes where.",
    "text": "在 Windows 上），DDM 会在两秒内跟随每个新壁纸的颜色。<g1>指南</g1>会显示每种颜色对应的位置。"
@@ -17553,10 +17557,6 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>服务器模式</g1><g2>在 NAS、Docker 或 Unraid 上运行无界面的 DDM，通过手机或浏览器进行管理。</g2>"
-  },
-  "d65efc937a364b03": {
-   "source": "<x1/> issue",
-   "text": "<x1/> 个问题"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",

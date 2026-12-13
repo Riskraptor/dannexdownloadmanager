@@ -378,6 +378,10 @@
    "source": "<g1>The network stayed down too long</g1>: every piece is kept; <g2>Resume</g2> goes on from them once you're online.",
    "text": "<g1>네트워크가 너무 오래 끊겼음</g1>: 모든 조각이 보존됩니다. 인터넷에 다시 연결되면 <g2>다시 시작</g2>을 눌러 이어서 내려받으세요."
   },
+  "04e7ff219a935149": {
+   "source": "<g1>The main video.</g1> A page often loads several videos: adverts, a trailer or a preview, and the film you came for. The extension tells the main one apart the same way on every site, from what it caught of each: the longest (its length as its player or its playlist says; a file whose length isn't known counts by its size), with short clips (under a minute) and muted previews that loop last. Where nothing ties a player to its own stream (its length, its picture), the toolbar button's video item, <g2>Download with DDM</g2> on a player, and the button over a player that hasn't said its length yet send the main stream, not the first one the page loaded (a pre-roll advert's).",
+   "text": "<g1>메인 비디오.</g1> 페이지에는 광고, 예고편이나 미리보기, 그리고 찾는 영화처럼 여러 비디오가 함께 로드되는 경우가 많습니다. 확장 프로그램은 각 비디오에서 수집한 정보를 바탕으로, 모든 사이트에서 같은 방식으로 메인 비디오를 구분합니다. 가장 긴 비디오를 메인으로 보고(길이는 플레이어나 재생 목록에 표시된 값을 기준으로 하며, 길이를 알 수 없는 파일은 크기로 판단합니다), 1분 미만의 짧은 클립과 소리 없이 반복되는 미리보기는 맨 뒤에 둡니다. 플레이어를 자신의 스트림과 연결할 수 있는 정보(길이, 화면 등)가 없는 경우에는, 도구 모음 버튼의 비디오 항목, 플레이어에서 <g2>DDM으로 다운로드</g2>, 그리고 아직 길이를 알리지 않은 플레이어 위의 버튼을 사용하면 페이지가 처음 로드한 스트림(재생 전 광고의 스트림)이 아니라 메인 스트림을 보냅니다."
+  },
   "04ea3f289327532e": {
    "source": "Tick <g1>Send torrents and magnet links to the first account instead of to peers</g1> in <g2>Options → Accounts</g2>. A magnet link (Add URL, the browser, the clipboard, a drop) or a <x3/> file (Add torrent's <g4>Download Now</g4> or <g5>Later</g5>) then goes to the first account in the list:",
    "text": "<g2>옵션 → 계정</g2>에서 <g1>토렌트 및 마그넷 링크를 피어 대신 첫 번째 계정으로 보내기</g1>를 선택하세요. 그러면 마그넷 링크(URL 추가, 브라우저, 클립보드, 드롭) 또는 <x3/> 파일(토렌트 추가의 <g4>지금 다운로드</g4> 또는 <g5>나중에</g5>)이 목록의 첫 번째 계정으로 전송됩니다."
@@ -2690,10 +2694,6 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Chromium 브라우저에 직접 설치 <x2/></g1><g3>압축을 푼 뒤 개발자 모드를 켜고 브라우저의 확장 프로그램 페이지에서 압축 해제된 확장 프로그램을 로드합니다.</g3>"
   },
-  "216eae12c95fa610": {
-   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
-   "text": "<x1/> 버전 이후 GitHub에 풀 리퀘스트를 보내거나, 이슈를 올리거나, 댓글을 남겨 주신 모든 분께 감사드립니다."
-  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>IDM에서 이동</g1><g2>IDM 목록이 하나의 파일로 가져와지며, 각 다운로드에는 주소, 리퍼러 및 쿠키가 포함됩니다.</g2>"
@@ -3206,6 +3206,10 @@
    "source": "What a report contains",
    "text": "보고서에 포함된 내용"
   },
+  "276973d8dab2d1eb": {
+   "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them: the page's main video first (below), then the others in the page's order, short clips last.",
+   "text": "<g1>페이지에서 마우스 오른쪽 버튼 클릭 → DDM으로 모든 비디오 및 오디오 다운로드</g1>를 선택하면, 링크 그래버에 페이지의 플레이어와 해당 파일로 연결되는 링크, 그리고 파일 이름 없이 재생된 파일들이 표시됩니다. 메인 비디오가 맨 앞에 오고, 나머지는 페이지에 나타난 순서대로 표시되며, 짧은 클립은 맨 뒤에 놓입니다."
+  },
   "276c0053395240ed": {
    "source": "Share, then Download with DDM, from another app: a video's link, saved to Download/Dannex on this phone.",
    "text": "다른 앱에서 공유 후 DDM으로 다운로드를 선택하면 동영상 링크를 이 휴대폰의 Download/Dannex 폴더에 저장합니다."
@@ -3601,6 +3605,10 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "채널은 최신순으로 50개씩 나열됩니다. <g1>더 로드</g1>를 클릭하면 다음 50개가 나열됩니다."
+  },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 및 11, 64비트"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -4621,10 +4629,6 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>옵션 → 압축 파일</g1>에서 7-Zip이 발견되었는지 여부를 알려줍니다. 7-Zip이 없으면 7z 또는 RAR 압축 파일이 압축 해제되지 않으며, <g2>7-Zip 필요</g2> 창에 <g3>7-Zip 받기</g3> 버튼과 함께 해당 내용이 표시됩니다."
-  },
-  "39f69afa6e85f9d1": {
-   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
-   "text": "<g1>이슈</g1><g2><x3/> 사용자</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -6022,6 +6026,10 @@
    "source": "Downloads are slow",
    "text": "다운로드가 느립니다"
   },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 약 20 MB · Windows 10 및 11, 64비트"
+  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>실험적:</g1> 각 서비스의 공개 API 문서를 기반으로 구축되었으며, 아직 실제 유료 계정으로 확인되지 않았습니다. AllDebrid의 응답은 문서의 공개 데모 키를 사용하여 실제 API와도 확인되었으며, 이는 실제 파일이 아닌 샘플 데이터로 응답합니다. 계정에서 문제가 발생하면 <g2>이슈를 열어주세요</g2> (토큰이나 키를 붙여넣지 마세요)."
@@ -6914,10 +6922,6 @@
    "source": "A \"low ID\" next to the server means the server couldn't reach DDM: other computers can't connect to it, and DDM can only download from computers that take connections themselves. See <g1>Take incoming connections</g1> below.",
    "text": "서버 옆의 \"낮은 ID\"는 서버가 DDM에 연결할 수 없었다는 뜻입니다. 다른 컴퓨터가 DDM에 연결할 수 없으며, DDM은 스스로 연결을 받는 컴퓨터에서만 다운로드할 수 있습니다. 아래의 <g1>들어오는 연결 허용</g1>을 참조하세요."
   },
-  "564813465e6f19c2": {
-   "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
-   "text": "<g1>페이지를 마우스 오른쪽 단추로 클릭 → DDM으로 모든 비디오 및 오디오 다운로드</g1>는 링크 그래버에서 페이지의 플레이어와 그런 파일로 가는 링크, 그리고 이름을 밝히지 않고 플레이어가 재생한 파일을 엽니다."
-  },
   "564879f6a5cd852b": {
    "source": "n/a",
    "text": "해당 없음"
@@ -7301,10 +7305,6 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "속도 실측: Dannex Download Manager와 IDM, 그리고 자신의 과거 비교"
-  },
-  "5ae7796918a310e0": {
-   "source": "With thanks to",
-   "text": "감사의 말"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -8438,6 +8438,10 @@
    "source": "When several downloads finish together (a playlist, files you started at once), their boxes come one at a time, in the same place, so they never cover the screen: the one shown says how many more are waiting, and <g1>Close all</g1> closes them together. Downloads a queue starts, and those of a grabber project, finish quietly, with no box, as IDM's queue downloads do.",
    "text": "여러 다운로드가 함께 완료되면(재생 목록이나 한꺼번에 시작한 파일) 그 상자가 같은 자리에 하나씩 나타나므로 화면을 가리지 않습니다. 표시된 상자에는 대기 중인 상자의 개수가 나오며, <g1>모두 닫기</g1>로 한꺼번에 닫을 수 있습니다. 큐가 시작하는 다운로드와 그래버 프로젝트의 다운로드는 IDM의 큐 다운로드처럼 상자 없이 조용히 완료됩니다."
   },
+  "68b05c3d84187419": {
+   "source": "<g1>Torrents can be another app's, with two switches:</g1> <g2>Torrent settings</g2> has a new switch, <g3>Take .torrent files from the browser, and copied magnet links</g3> (it is <x4/> in <g5>Options → File types</g5>). Untick it and <g6>Open magnet links and .torrent files with Dannex Download Manager</g6>, and your browser keeps its <x7/> files, copied magnet links are left alone, and both open with your own torrent app.",
+   "text": "<g1>토렌트는 다른 앱으로 열 수 있으며, 두 가지 스위치가 있습니다:</g1> <g2>토렌트 설정</g2>에 새 스위치가 추가되었습니다. <g3>브라우저 및 복사한 마그넷 링크에서 .torrent 파일 가져오기</g3>입니다(<g5>옵션 → 파일 형식</g5>에서는 <x4/>입니다). 이를 해제하고 <g6>마그넷 링크 및 .torrent 파일을 Dannex Download Manager로 열기</g6>를 설정하면, 브라우저는 <x7/> 파일을 그대로 유지하고, 복사한 마그넷 링크는 건드리지 않으며, 두 항목 모두 사용자가 설정한 토렌트 앱에서 열립니다."
+  },
   "68b88047fcca2939": {
    "source": "Queue downloads for later →",
    "text": "나중에 다운로드할 파일 대기열에 추가하기 →"
@@ -8757,10 +8761,6 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "휴대폰에서 쓰는 DDM과 컴퓨터의 버전 2.3입니다. 새로 열린 기능을 소개합니다."
-  },
-  "6d59e369214b67eb": {
-   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
-   "text": "<x1/> GitHub에서 코드를 보내 주시거나, 문제를 알려 주시거나, 대화에 참여해 주신 분들께 감사드립니다. <g2>모든 분 보기</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9205,6 +9205,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 이상, 모든 프로세서를 지원하는 휴대폰과 태블릿에서 사용할 수 있습니다. 앱 크기는 약 43MB입니다. 아직 Google Play에는 올라와 있지 않으므로, 설치할 때와 업데이트할 때 Google Play Protect가 먼저 검사하도록 권장할 수 있습니다. 이때 <g1>앱 검사</g1>를 선택한 다음, 앱이 안전해 보인다고 표시되면 <g2>설치</g2>를 누르세요."
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "이 페이지를 만들 때 GitHub에서 목록을 읽어 오지 못했습니다. 지금은 모두 GitHub에서 활동하고 있으며, 프로젝트의 <g1>풀 리퀘스트</g1>와 <g2>이슈</g2>에서 확인할 수 있습니다."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -10137,10 +10141,6 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "주소나 자석 링크, 또는 <x1/> 파일의 바이트를 추가합니다"
-  },
-  "7cc7d163994b75d3": {
-   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 110.8 MB · Windows 10 및 11, 64비트"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -11117,10 +11117,6 @@
   "87fdb00b527c2d1d": {
    "source": "What is different",
    "text": "다른 점"
-  },
-  "87fde7a900305ff8": {
-   "source": "<g1>Right-click a page</g1> for <g2>Download all links</g2>, <g3>Download selected links</g3>, <g4>Download all images</g4> and <g5>Download all videos and audio</g5>: what the page holds goes to <g6>Link grabber</g6>, the files its players played included.",
-   "text": "<g1>페이지를 마우스 오른쪽 단추로 클릭</g1>하면 <g2>모든 링크 다운로드</g2>, <g3>선택한 링크 다운로드</g3>, <g4>모든 이미지 다운로드</g4>, <g5>모든 비디오 및 오디오 다운로드</g5>가 나옵니다. 페이지에 있는 항목은 플레이어가 재생한 파일을 포함하여 <g6>링크 그래버</g6>로 전달됩니다."
   },
   "87ff7e81ac4516d8": {
    "source": "What keeps the remote control safe, in short:",
@@ -14250,6 +14246,10 @@
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1>은 Docker Compose로 동일한 작업을 수행합니다."
   },
+  "ae57a9b3889bdebd": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
+   "text": "이 중 하나로 멈춘 토렌트는 이벤트 로그에 그 사실이 기록되며, DDM을 시작할 때 다시 공유되지 않습니다. 다시 공유하려면 제한을 올리거나 끄세요. - <g1>모든 토렌트의 업로드 제한</g1> — 기본값은 끔입니다. 모든 토렌트가 다운로드하거나 공유하는 동안 다른 피어로 함께 보내는 양을 제한합니다. 진행 창에 있는 각 토렌트의 업로드 제한은 이 제한에 더해 적용됩니다. - <g2>Dannex Download Manager로 매그닛 링크와 .torrent 파일 열기</g2> — 브라우저의 매그닛 링크와 여는 <x3/> 파일이 <g4>토렌트 추가</g4>에서 열립니다. 기본값은 끔이지만, DDM이 이미 둘 중 하나를 여는 경우(Windows 설치 시 선택)에는 켜져 있습니다. 따라서 이 선택을 해제하면 원래 프로그램에 연결이 돌아갑니다. 그 아래에는 DDM이 각 파일을 지금 어떤 프로그램으로 여는지 표시됩니다. 예: <g5>현재: .torrent 파일은 µTorrent로, 매그닛 링크는 Dannex Download Manager로 열림</g5>. <g6>토렌트를 여는 프로그램</g6>을 참고하세요. - <g7>브라우저의 .torrent 파일과 복사한 매그닛 링크 가져오기</g7> — 기본값은 켜짐입니다. 브라우저는 <x8/> 다운로드를 DDM에 넘기고, 복사한 매그닛 링크는 <g9>토렌트 추가</g9>를 엽니다(클립보드 제안이 켜져 있을 때). 이 설정은 <g11>옵션 → 파일 형식</g11>에서도 <x10/> 상태이며, 어느 쪽에서 바꾸든 두 설정이 함께 바뀝니다."
+  },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
    "text": "Windows, macOS, Linux, Android"
@@ -15473,6 +15473,10 @@
   "bd6967adab883899": {
    "source": "0.61 s",
    "text": "0.61 s"
+  },
+  "bd7856b07b7ead87": {
+   "source": "<g1>The open-with switch says what Windows does:</g1> when the setup made DDM open magnet links and <x2/> files, <g3>Torrent settings</g3> now shows that switch ticked, so unticking it gives them back. Before, it showed unticked and unticking did nothing. Where Windows itself was told to use DDM, unticking opens <g4>Default apps</g4>, where you choose your torrent app.",
+   "text": "<g1>연결 프로그램 스위치는 Windows의 설정을 그대로 보여 줍니다:</g1> 설치 과정에서 DDM이 마그넷 링크와 <x2/> 파일을 열도록 설정된 경우, <g3>토렌트 설정</g3>에 이 스위치가 선택된 상태로 표시됩니다. 따라서 선택을 해제하면 해당 연결이 원래대로 돌아갑니다. 이전에는 선택되지 않은 것으로 표시되었고 해제해도 아무 일도 일어나지 않았습니다. Windows 자체가 DDM을 사용하도록 설정된 경우에는 선택을 해제하면 <g4>기본 앱</g4>이 열리며, 여기서 사용할 토렌트 앱을 선택할 수 있습니다."
   },
   "bd90223c231b70eb": {
    "source": "on Windows), and DDM follows each new wallpaper's colours within two seconds. <g1>The guide</g1> shows which colour goes where.",
@@ -17549,10 +17553,6 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>서버 모드</g1><g2>NAS, Docker 또는 Unraid에서 창 없이 DDM을 실행하고, 휴대폰이나 브라우저에서 공급받습니다.</g2>"
-  },
-  "d65efc937a364b03": {
-   "source": "<x1/> issue",
-   "text": "<x1/> 이슈"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
