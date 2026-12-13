@@ -3,6 +3,19 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [2.4.3] - 2026-12-13
+
+### Videos
+
+- **The film first, not the adverts around it:** on a page that loads several videos (adverts, a
+  trailer or a preview, and the film), DDM now tells the main one apart the same way on every
+  site: the longest (a file whose length isn't known counts by its size), with short clips and
+  muted looping previews last. **Download all videos and audio with DDM** lists it first in the
+  Link grabber, the page's other files in their order and its clips at the end. The toolbar
+  button's video item, **Download with DDM** on a player, and the button over a player that
+  hasn't said its length yet send the page's main stream, no longer the first one it loaded (a
+  pre-roll advert's).
+
 ## [2.4.2] - 2026-12-13
 
 ### Torrents

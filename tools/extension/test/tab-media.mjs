@@ -81,9 +81,21 @@ const MPD = (protect) => `<?xml version="1.0"?>
   );
   assert.equal(await streamSent(listeners, calls, 9, 0, "https://watch.test/v/1"), "https://cdn.test/v/master.m3u8", "the frame's first stream, its master");
   assert.equal(await streamSent(listeners, calls, 9, 3, "https://player.test/embed/7"), "https://locked.test/l/master.m3u8", "an embedded player's own");
-  // (Each sent HLS master is read for its AES-128 keys and handed over with it: nothing else. Not
-  // served here, it is asked for in its frame, then from the background: in-frame.js.)
-  assert.deepEqual([...new Set(fetched.map(([u]) => u))], ["https://cdn.test/v/master.m3u8", "https://locked.test/l/master.m3u8"], "streams known by their type: nothing sniffed");
+  // (Each sent HLS master is read for its AES-128 keys and handed over with it; a frame's streams,
+  // of several, for their lengths (#main: none says one here, so the first loaded): nothing else.
+  // Not served here, each is asked for in its frame, then from the background: in-frame.js.)
+  assert.deepEqual(
+    [...new Set(fetched.map(([u]) => u))].sort(),
+    [
+      "https://cdn.test/d/manifest.mpd",
+      "https://cdn.test/v/720p/index.m3u8?tok=1",
+      "https://cdn.test/v/audio/index.m3u8",
+      "https://cdn.test/v/master.m3u8",
+      "https://locked.test/l/hd/index.m3u8",
+      "https://locked.test/l/master.m3u8",
+    ],
+    "streams known by their type: nothing sniffed",
+  );
   ok("media a tab loaded: the button's stream, the files it played");
 
   // A move within the page keeps them; another page clears them; so does closing the tab.
@@ -447,6 +459,65 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.equal(natives(calls).length, before, "copy-protected: nothing sent");
   assert.ok(calls.some((c) => c[0] === "title" && c[1] === "toolbar_drm"), "said in the button's tooltip");
   ok("#drm: encrypted files never offered nor listed; each header read once; the toolbar's video item follows video.js");
+}
+
+// #main: a page whose players loaded several streams (a pre-roll advert's first, a trailer's, the
+// film's; the film's player in a frame of its own) sends its main one wherever no player's own
+// length or poster says which: the longest, by what each manifest says (a short clip last), never
+// the first loaded because it came first. A protected main one: nothing, never an advert in its
+// place.
+{
+  const page = "https://films.test/watch/9";
+  const cdn = "https://cdn.films.test";
+  const vod = (seconds) => `#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n${`#EXTINF:${seconds / 2},\ns.ts\n`.repeat(2)}#EXT-X-ENDLIST\n`;
+  serve({
+    [`${cdn}/ad/index.m3u8`]: { body: vod(30) },
+    [`${cdn}/trailer/master.m3u8`]: { body: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\n720/index.m3u8\n" },
+    [`${cdn}/trailer/720/index.m3u8`]: { body: vod(150) },
+    [`${cdn}/film/master.m3u8`]: { body: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\n1080/index.m3u8\n" },
+    [`${cdn}/film/1080/index.m3u8`]: { body: vod(6300) },
+    [`${cdn}/live/index.m3u8`]: { body: "#EXTM3U\n#EXTINF:4,\ns.ts\n" },
+    [`${cdn}/show/master.m3u8`]: {
+      body: '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="en",URI="https://sound.films.test/show/a.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO="a"\nvideo/index.m3u8\n',
+    },
+    [`${cdn}/show/video/index.m3u8`]: { body: vod(600) },
+    ["https://sound.films.test/show/a.m3u8"]: { body: vod(600.5) },
+  });
+  const { api, calls, listeners } = fakeApi({ firefox: false, pageMediaResult: [] });
+  const g = load(api, false);
+  await settle();
+  const hls = (url, frameId) => listeners.responseStarted(res(url, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 21, frameId }));
+  hls(`${cdn}/ad/index.m3u8`, 0);
+  hls(`${cdn}/trailer/master.m3u8`, 0);
+  hls(`${cdn}/film/master.m3u8`, 4);
+  hls(`${cdn}/ad/index.m3u8?mid=1`, 4);
+  await settle();
+  const sent = async (item, extra = {}) => {
+    const before = natives(calls).length;
+    await listeners.menu({ menuItemId: item, pageUrl: page, ...extra }, { id: 21, url: page, title: "A film", incognito: false });
+    await settle();
+    return (natives(calls).slice(before).find((m) => m.video) || {}).src;
+  };
+  // The toolbar's item (the tab's video): of every frame's, the film's.
+  assert.equal(await sent("mdm-toolbar-video"), `${cdn}/film/master.m3u8`, "the tab's video: the film's, not the advert loaded first");
+  // The right-click on a player fed from a blob: of its frame's own, the longest (the top frame's
+  // trailer, not its advert; the film's frame, the film's, its mid-roll advert after it).
+  assert.equal(await sent("mdm-link", { mediaType: "video", srcUrl: "blob:https://films.test/1", frameId: 0, frameUrl: page }), `${cdn}/trailer/master.m3u8`);
+  assert.equal(await sent("mdm-link", { mediaType: "video", srcUrl: "blob:https://player.test/2", frameId: 4, frameUrl: "https://player.test/e/9" }), `${cdn}/film/master.m3u8`);
+  // The button over a player that hasn't said its length (and no poster names its stream).
+  const sender = { id: "ours", url: "https://player.test/e/9", frameId: 4, tab: { id: 21, url: page, incognito: false } };
+  await new Promise((r) => listeners.message({ type: "video", src: "" }, sender, r));
+  assert.equal(natives(calls).filter((m) => m.video).pop().src, `${cdn}/film/master.m3u8`, "the button's guess: the main one");
+  // Nothing says a length (a live stream, unread): the first loaded, as before.
+  const rule = (list) => g.mainStream(list, 21).then((s) => s && s.url);
+  assert.equal(await rule([{ url: `${cdn}/live/index.m3u8`, kind: "hls", frameId: 0 }, { url: "https://cdn.films.test/gone.m3u8", kind: "hls", frameId: 0 }]), `${cdn}/live/index.m3u8`);
+  // A master's sound playlist noted apart (another host), half a second longer: the master.
+  const show = [`${cdn}/show/master.m3u8`, "https://sound.films.test/show/a.m3u8"].map((url) => ({ url, kind: "hls", frameId: 0 }));
+  assert.equal(await rule(show), `${cdn}/show/master.m3u8`, "masters only: not its sound's playlist");
+  // The main one protected (read so): nothing sent, not the advert beside it.
+  vm.runInContext("media", g).get(21).items.find((it) => it.url === `${cdn}/film/master.m3u8`).drm = true;
+  assert.equal(await sent("mdm-toolbar-video"), undefined, "a protected film: the page alone");
+  ok("#main: the toolbar's video, the right-click on a player and the button's guess send the page's main stream (the longest), not the first loaded");
 }
 
 // #audio: the tab starting to make sound (the browser's speaker on it) is told to the frames whose

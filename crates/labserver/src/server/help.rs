@@ -108,7 +108,9 @@ GET /page?<any of>
     hls2=1, dash2=1  the same for /hls2/playlist?id=lab and /dash2/manifest?id=lab (no .m3u8 or
                    .mpd, text/plain and octet-stream, #171); each player first fetches
                    /hls2/config?id=lab, a text/plain answer that is no manifest
-    csp=strict     Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self';
+    preroll=1      each stream's player first fetches an advert's short stream
+                   (/hls/360p/ad.m3u8: one 4 s piece), as a site's pre-roll plays (#main)
+    csp=strict    Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self';
                    media-src 'self'; script-src 'self' (+ frame-src 'self' with iframe,
                    + connect-src 'self' and media-src blob: with hls or dash)
     the page's own players (/assets/player.js; nothing plays before window.labPlay(), which

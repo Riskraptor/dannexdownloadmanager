@@ -16,8 +16,9 @@ function toolbarSaid(text, color, why) {
   flashBadge(text, color, 4000, t(why));
 }
 
-// The tab's video: the Download video window, as the button over a player sends it (the stream
-// the tab loaded, when one is known; else the page, for yt-dlp to read). {ok, why}.
+// The tab's video: the Download video window, as the button over a player sends it (the page's
+// main stream, of every frame's, when one is known: streamMain; else the page, for yt-dlp to
+// read). {ok, why}.
 async function tabVideo(given) {
   const tab = webTab(given);
   if (!tab) return { ok: false, why: "no-page" };
@@ -29,7 +30,7 @@ async function tabVideo(given) {
   }
   const incognito = Boolean(tab.incognito);
   const storeId = tab.cookieStoreId;
-  const src = await streamFor({ tab, frameId: 0 });
+  const src = await streamFor({ tab, frameId: 0 }, null, true);
   const title = String(tab.title || "").slice(0, 300);
   const reply = await native({ video: true, explicit: true, url: tab.url, ...(src ? { src } : {}), ...(title ? { title } : {}), ...(await videoCookies(src || tab.url, { incognito, storeId })), private: incognito });
   if (!reply.ok && reply.why !== "options") explain(reply.why);

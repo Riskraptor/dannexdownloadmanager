@@ -92,7 +92,10 @@ const syncMenus = () => createMenus(false);
 // The pictures (`kind` "images"), or the videos and sounds ("media"), of the page (the frame
 // clicked), collected in the page: what its elements show or play (a picture at the largest size
 // its srcset offers, or the address a lazy page keeps for it) and its links to such files. Never
-// data: or blob: (nothing to download by address), each address once.
+// data: or blob: (nothing to download by address), each address once. The pictures' addresses;
+// the videos' and sounds' `{links, facts}`, `facts` in step: what each one's element says of it
+// ({seconds, clip}: its length, and whether it is a muted picture that loops with no controls),
+// or null (a link).
 function pageMedia(kind) {
   const images = kind === "images";
   const type = images
@@ -100,22 +103,28 @@ function pageMedia(kind) {
     : /\.(mp4|m4v|webm|mkv|mov|avi|wmv|flv|3gp|ogv|mpe?g|mp3|m4a|aac|ogg|oga|opus|flac|wav|wma|mka)$/i;
   const seen = new Set();
   const out = [];
-  // True when `address` is a web or FTP address (listed now or before).
+  // `address` as listed when it is a web or FTP address (listed now or before), else "".
   const add = (address) => {
     const text = String(address || "").trim();
-    if (!text) return false;
+    if (!text) return "";
     let u;
     try {
       u = new URL(text, document.baseURI);
     } catch {
-      return false;
+      return "";
     }
-    if (!/^(https?|ftps?|ftpes):$/i.test(u.protocol)) return false;
+    if (!/^(https?|ftps?|ftpes):$/i.test(u.protocol)) return "";
     if (!seen.has(u.href)) {
       seen.add(u.href);
       out.push(u.href);
     }
-    return true;
+    return u.href;
+  };
+  const facts = new Map();
+  const note = (href, m) => {
+    if (!href || !m || facts.has(href)) return;
+    const d = Number(m.duration);
+    facts.set(href, { seconds: Number.isFinite(d) && d > 0 ? d : 0, clip: Boolean(m.muted && m.loop && !m.controls) });
   };
   // A srcset's largest picture: by its width (`800w`) or its density (`2x`).
   const largest = (srcset) => {
@@ -135,14 +144,37 @@ function pageMedia(kind) {
     for (const s of document.querySelectorAll("picture source[srcset]")) add(largest(attr(s, "srcset")));
   } else {
     for (const m of document.querySelectorAll("video, audio")) {
-      if (!add(m.currentSrc) && attr(m, "src")) add(m.src);
+      note(add(m.currentSrc) || (attr(m, "src") ? add(m.src) : ""), m);
     }
-    for (const s of document.querySelectorAll("video source[src], audio source[src]")) add(s.src);
+    for (const s of document.querySelectorAll("video source[src], audio source[src]")) note(add(s.src), s.closest("video, audio"));
   }
   for (const a of document.querySelectorAll("a[href]")) {
     if (type.test(String(a.href).split(/[?#]/)[0])) add(a.href);
   }
-  return out;
+  return images ? out : { links: out, facts: out.map((u) => facts.get(u) || null) };
+}
+
+// "Download all videos and audio with DDM": the page's (`links`, `facts` in step: pageMedia) and
+// the files the tab played, in one list, its main video first (mainFirst): each one's length as
+// its element said, else as its header was read (the button's menu reads a played file's), its
+// size as its server said, a muted looping picture a clip.
+const VIDEO_FILE = /\.(mp4|m4v|webm|mkv|mov|avi|wmv|flv|f4v|3gp|3g2|ogv|mpe?g)$/i;
+async function mediaLinks(tabId, links, facts) {
+  const played = await playedFiles(tabId);
+  const all = [...new Set([...links, ...played])];
+  const items = (media.get(tabId) || { items: [] }).items || [];
+  const told = new Map(links.map((u, i) => [u, (Array.isArray(facts) && facts[i]) || {}]));
+  const known = all.map((u) => {
+    const f = told.get(u) || {};
+    const head = (keptHead(u) || {}).head || {};
+    const item = items.find((it) => it.url === u) || {};
+    return { seconds: positive(f.seconds) || positive(head.duration) || 0, size: item.size || 0, clip: Boolean(f.clip) };
+  });
+  const isVideo = (u) => {
+    const item = items.find((it) => it.url === u);
+    return item ? item.kind === "video" : VIDEO_FILE.test(pathOf(u));
+  };
+  return mainFirst(all, known, isVideo);
 }
 
 // The video and sound files the tab played (#38): their own addresses.
@@ -263,9 +295,10 @@ ext.contextMenus?.onClicked.addListener(async (info, tab) => {
       if (!reply.ok && reply.why !== "options") explain(reply.why);
       return;
     }
-    // A player playing from a blob: has no address yt-dlp can read: the stream its frame loaded,
-    // as the button over videos sends (#155: the page alone was sent, and yt-dlp, not knowing
-    // the site, answered "Unsupported URL"). Firefox names no address at all for a player fed
+    // A player playing from a blob: has no address yt-dlp can read: its frame's main stream (of
+    // those it loaded: an advert's or a trailer's beside the film's, streamMain), as the button
+    // over videos sends (#155: the page alone was sent, and yt-dlp, not knowing the site,
+    // answered "Unsupported URL"). Firefox names no address at all for a player fed
     // by a MediaSource (nothing was sent then).
     const player = info.mediaType === "video" || info.mediaType === "audio";
     if ((url && /^(blob|mediastream):/i.test(url)) || (player && !url)) {
@@ -305,6 +338,7 @@ ext.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (grab && tab) {
     let links = [];
     let texts = [];
+    let facts = [];
     try {
       const [res] = await ext.scripting.executeScript({
         target: { tabId: tab.id, frameIds: [info.frameId || 0] },
@@ -312,17 +346,20 @@ ext.contextMenus?.onClicked.addListener(async (info, tab) => {
         args: grab[1],
       });
       const found = res && res.result;
-      // pageLinks: `{ links, texts }`; pageMedia: the addresses alone.
+      // pageLinks: `{ links, texts }`; pageMedia: the pictures' addresses alone, the videos' and
+      // sounds' `{ links, facts }`.
       if (Array.isArray(found)) links = found;
       else if (found && Array.isArray(found.links)) {
         links = found.links;
         texts = Array.isArray(found.texts) ? found.texts : [];
+        facts = Array.isArray(found.facts) ? found.facts : [];
       }
     } catch {
       // A page extensions may not read (the browser's own, a store).
     }
-    // The files the page's players played without naming them in the page (a player's fetch).
-    if (info.menuItemId === "mdm-media") links = [...new Set([...links, ...(await playedFiles(tab.id))])];
+    // The files the page's players played without naming them in the page (a player's fetch),
+    // and the page's main video first.
+    if (info.menuItemId === "mdm-media") links = await mediaLinks(tab.id, links, facts);
     if (!links.length) return;
     // One page's links, each with the page they were taken from as its referrer: the frame's, when
     // the menu was opened in one (its links are its own), else the tab's.

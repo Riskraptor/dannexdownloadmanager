@@ -275,11 +275,22 @@ pub(crate) async fn hls_master() -> Response {
     text(M3U8, s)
 }
 
-/// `/hls/{track}/index.m3u8` (a media playlist) and `/hls/{track}/seg{i}.ts`.
+/// `/hls/{track}/index.m3u8` (a media playlist) and `/hls/{track}/seg{i}.ts`; `ad.m3u8`, an
+/// advert's short stream of one piece (a page's pre-roll, `/page?preroll=1`).
 pub(crate) async fn hls_file(Path((name, file)): Path<(String, String)>) -> Response {
     let Some((ti, t)) = track(&name) else {
         return StatusCode::NOT_FOUND.into_response();
     };
+    if file == "ad.m3u8" {
+        return text(
+            M3U8,
+            format!(
+                "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:{SEGMENT_SECS}\n\
+                 #EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n\
+                 #EXTINF:{SEGMENT_SECS}.000,\nseg0.ts\n#EXT-X-ENDLIST\n"
+            ),
+        );
+    }
     if file == "index.m3u8" {
         let mut s = format!(
             "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:{SEGMENT_SECS}\n\
