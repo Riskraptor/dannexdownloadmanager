@@ -7,11 +7,42 @@
     // ---- placing it -------------------------------------------------------------------------
     // `place` is where it sits in the room the video leaves around it: x and y from 0 to 1, one of
     // them 0 or 1 (on an edge).
+    // Its size as it shows (a page's zoom scales it too).
     function rects() {
       const r = ctx.held ? ctx.held.r : (ctx.lastRect = boxOf(ctx.video));
-      const w = pill.offsetWidth || 150;
-      const h = pill.offsetHeight || 32;
+      const w = (pill.offsetWidth || 150) * map.kx;
+      const h = (pill.offsetHeight || 32) * map.ky;
       return { r, w, h, roomX: Math.max(0, r.width - w - 2 * INSET), roomY: Math.max(0, r.height - h - 2 * INSET) };
+    }
+
+    // ---- what the page does to it ---------------------------------------------------------------
+    // It is placed against the window (position: fixed), but a page's style on its root element
+    // makes that element what it is placed in: a transform, `will-change: transform` or `contain:
+    // paint` (it then moves with the page's scrolling), or its `zoom` or a scale (every place
+    // multiplied). It then showed away from the video, even past the edge of the player's frame,
+    // where half of it couldn't be seen or clicked. So where it lands is looked at, and when that
+    // isn't where it was put, how the page moves it is measured anew (two more looks): it shows
+    // at x + kx × where it is put across, y + ky × down.
+    const IDENTITY = { x: 0, y: 0, kx: 1, ky: 1 };
+    let map = IDENTITY;
+    const translate = (x, y) => root.style.setProperty("transform", `translate(${x}px, ${y}px)`, "important");
+    const to = (v, from, k) => Math.round((v - from) / k);
+    // Puts it at `left`, `top` (the window's pixels); true when the page's map was measured anew.
+    function put(left, top) {
+      translate(to(left, map.x, map.kx), to(top, map.y, map.ky));
+      const got = root.getBoundingClientRect();
+      // Not drawn, or where it was meant to be: nothing to learn.
+      if (!got.width || (Math.abs(got.left - left) <= 1 && Math.abs(got.top - top) <= 1)) return false;
+      translate(0, 0);
+      const a = root.getBoundingClientRect();
+      translate(100, 100);
+      const b = root.getBoundingClientRect();
+      const kx = (b.left - a.left) / 100;
+      const ky = (b.top - a.top) / 100;
+      // A rotation or a skew isn't moved this way: the window's own pixels then.
+      map = kx > 0.2 && kx < 5 && ky > 0.2 && ky < 5 ? { x: a.left, y: a.top, kx, ky } : IDENTITY;
+      translate(to(left, map.x, map.kx), to(top, map.y, map.ky));
+      return true;
     }
 
     // Is a control of the page under this spot (a viewport rectangle)? What counts is something
@@ -73,7 +104,8 @@
       return at;
     }
 
-    function position() {
+    // `again`: the page's map was just measured: once more with its size as it shows.
+    function position(again = false) {
       if (!ctx.video) return;
       const { r, w, roomX, roomY } = rects();
       // The pointer on it (or its menu open): it stays where it is, whatever the video does
@@ -94,11 +126,12 @@
         Math.max(2, Math.min(r.right, innerWidth) - w - 2),
       );
       // In the part of the video on screen: one scrolled half out keeps its button in view.
-      const h = pill.offsetHeight || 32;
+      const h = (pill.offsetHeight || 32) * map.ky;
       const visTop = Math.max(r.top, 0) + INSET;
       const visBottom = Math.min(r.bottom, innerHeight) - INSET - h;
       const top = Math.min(Math.max(r.top + INSET + at.y * roomY, visTop), Math.max(visTop, visBottom));
-      root.style.setProperty("transform", `translate(${Math.round(left)}px, ${Math.round(top)}px)`, "important");
+      const scale = map.kx;
+      if (put(left, top) && !again && map.kx !== scale) return position(true);
       ctx.pinned = { v: ctx.video, left, top };
       if (ctx.menuOpen) placeMenu(top, left, w);
     }
@@ -106,32 +139,34 @@
     // The open menu opens below the button, or above it near the bottom of the window; aligned
     // with whichever of its sides is nearer the video's middle.
     // In a small window (a popup player) it fits on the side with more room, scrolling when even
-    // that is short, and never runs past the window's left or right edge.
+    // that is short, and never runs past the window's left or right edge. Measured in the window's
+    // pixels, set in the button's own (a page's zoom scales them, `map`).
     const EDGE = 6;
     function placeMenu(top, left, w) {
+      const { kx, ky } = map;
       ctx.panel.style.maxHeight = "";
-      let h = ctx.panel.offsetHeight;
-      const roomBelow = innerHeight - (top + 36) - EDGE;
-      const roomAbove = top - 4 - EDGE;
+      let h = ctx.panel.offsetHeight * ky;
+      const roomBelow = innerHeight - (top + 36 * ky) - EDGE;
+      const roomAbove = top - 4 * ky - EDGE;
       const below = h <= roomBelow || roomBelow >= roomAbove;
       const room = Math.max(80, below ? roomBelow : roomAbove);
       if (h > room) {
-        ctx.panel.style.maxHeight = `${room}px`;
+        ctx.panel.style.maxHeight = `${Math.round(room / ky)}px`;
         ctx.panel.style.overflowY = "auto";
         h = room;
       } else if (ctx.panel === menu) {
         ctx.panel.style.overflowY = "";
       }
-      ctx.panel.style.top = below ? "36px" : `${-h - 4}px`;
+      ctx.panel.style.top = below ? "36px" : `${Math.round(-h / ky) - 4}px`;
       const { r } = rects();
       const rightHalf = left + w / 2 > r.left + r.width / 2;
       ctx.panel.style.left = rightHalf ? "" : "0";
       ctx.panel.style.right = rightHalf ? "0" : "";
-      const pw = ctx.panel.offsetWidth;
+      const pw = ctx.panel.offsetWidth * kx;
       const start = rightHalf ? left + w - pw : left;
       const fixed = Math.min(Math.max(start, EDGE), Math.max(EDGE, innerWidth - EDGE - pw));
       if (fixed !== start) {
-        ctx.panel.style.left = `${Math.round(fixed - left)}px`;
+        ctx.panel.style.left = `${Math.round((fixed - left) / kx)}px`;
         ctx.panel.style.right = "";
       }
     }

@@ -168,6 +168,50 @@ export const PLAYER_CASES = {
     return `${Math.abs(first.l - b.l) > 2 || Math.abs(first.t - b.t) > 2 ? "moved" : "stayed"} off the preview's sound button, at ${Math.round(b.l - v.l)},${Math.round(b.t - v.t)}; then still for ${seen.length} looks (8 steps there, 2.5 s on it while the preview shrank and hid its button), sent ${address.replace(LAB, "")}`;
   },
 
+  // A page's style on its root element (a transform, `will-change`, `contain`, `zoom`, a scale)
+  // makes that element, not the window, what the button is placed against: it showed away from
+  // the video, half outside a player's frame where it couldn't be clicked. It sits at the video's
+  // top right under each, scrolled, and a click on it (its menu, under a zoom too) sends the video.
+  async placed(t) {
+    const styles = [
+      ["transform", "transform = 'translateZ(0)'"],
+      ["will-change", "willChange = 'transform'"],
+      ["contain", "contain = 'paint'"],
+      ["zoom .8", "zoom = '0.8'"],
+      ["zoom 1.25", "zoom = '1.25'"],
+      ["scale", "transform = 'scale(1.1)'"],
+    ];
+    const done = [];
+    for (const [name, style] of styles) {
+      await t.session.navigate(`${LAB}/page?video=${encodeURIComponent("/gen/1M/clip.mp4")}`);
+      await t.session.evaluate(`(() => {
+        document.body.style.cssText += ";padding-bottom:2000px;width:2400px";
+        const v = document.querySelector("#video");
+        v.style.margin = "200px 0 0 300px";
+        document.documentElement.style.${style};
+        scrollTo(60, 150);
+        return true;
+      })()`);
+      await sleep(300);
+      const v = await rect(t.session, "#video");
+      const b = await hover(t.session, v);
+      if (!b) throw new Error(`${name}: no button over the video`);
+      // 10 px in from the video's right and from its top (or the window's, for a video scaled
+      // past it: the button stays in view).
+      const off = `${name}: the button at ${Math.round(b.l)},${Math.round(b.t)}-${Math.round(b.r)},${Math.round(b.b)}, the video ${Math.round(v.l)},${Math.round(v.t)}-${Math.round(v.r)},${Math.round(v.b)}`;
+      if (Math.abs(v.r - b.r - 10) > 3 || Math.abs(b.t - Math.max(v.t, 0) - 10) > 3) throw new Error(`${off} (not at its top right)`);
+      done.push(`${name} ${Math.round(b.l - v.l)},${Math.round(b.t - v.t)}`);
+      // A click opens its menu (placed and scaled with it) and sends the video.
+      if (name === "transform" || name === "zoom .8") {
+        const address = await clickButton(t.session, b);
+        if (address !== `${LAB}/gen/1M/clip.mp4`) throw new Error(`${name}: the video window got ${address}`);
+        done.push("sent");
+      }
+      await t.session.mouse(2, 2);
+    }
+    return `at the video's top right under its root's ${done.join(", ")}`;
+  },
+
   // A player playing a stream (a blob: in the page): the button sends the manifest it loaded.
   async hls(t) {
     await t.session.navigate(`${LAB}/page?hls=1`);

@@ -3,6 +3,18 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Browser extension
+
+- **The button over videos stays on the video on every page.** A page's own style on its whole
+  page (a zoom, a transform, or the browser told to expect one) moved the button away from the
+  video: up and off the window as the page scrolled, or off to one side, even past the edge of an
+  embedded player where half of it couldn't be clicked. The button now checks where it shows and
+  puts itself right, and its menu follows it. Checked in Chrome and Firefox: under each such
+  style, the button sits at the video's corner and a click on it sends the video; before, it
+  showed 150 px above the video.
+
 ## [2.4.4] - 2026-12-15
 
 ### Downloads

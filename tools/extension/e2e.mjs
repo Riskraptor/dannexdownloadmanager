@@ -25,7 +25,8 @@
 // nothing and says so, never the feed: sample pages served at LinkedIn's, Facebook's, X's,
 // Instagram's, Reddit's, TikTok's, Vimeo's, Dailymotion's addresses, #689), preview (the video button kept over a hover-to-play
 // preview the page stopped as the pointer went to it, #503), steady (the video button keeping one place over
-// a preview that grows and shows its own buttons while hovered, #560), csp (the video button
+// a preview that grows and shows its own buttons while hovered, #560), placed (the video button at
+// the video's corner under a page root's transform, will-change, contain, zoom or scale), csp (the video button
 // under a strict CSP), hls (the stream a player loaded), streams (HLS and DASH players handed over
 // by the button and the right-click menu, and read by DDM itself; #155; also with no .m3u8 or .mpd,
 // served as text/plain or octet-stream, #171), preroll (an advert's short stream loaded before the

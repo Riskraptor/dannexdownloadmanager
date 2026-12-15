@@ -8,6 +8,11 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ## Next version
 
+### Done
+
+- ✅ The button over videos stays on the video on pages whose own style zooms or transforms the
+  whole page (it showed beside the video, or half past an embedded player's edge)
+
 ### Looking into it
 
 - 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
