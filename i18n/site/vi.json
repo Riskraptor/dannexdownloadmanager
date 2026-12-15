@@ -194,10 +194,6 @@
    "source": "Yes. Put downloads in a queue and let the Scheduler start it at a set time, stop it at another, and even shut down or put the computer to sleep when the queue is done. See <g1>Download overnight</g1>.",
    "text": "Có. Đặt các lượt tải xuống vào hàng đợi và để Bộ lập lịch bắt đầu vào một thời điểm đã định, dừng vào một thời điểm khác, và thậm chí tắt máy hoặc đưa máy tính vào chế độ ngủ khi hàng đợi hoàn tất. Xem <g1>Tải xuống qua đêm</g1>."
   },
-  "0251eaa65cf18141": {
-   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>.",
-   "text": "Với tài khoản debrid, torrent và liên kết magnet có thể được gửi đến dịch vụ thay vì đến các peer, và DDM tải các tệp từ đó qua HTTP: xem <g1>Torrent qua dịch vụ</g1>."
-  },
   "02575b1206e9ed9c": {
    "source": "It's a theme already. A <g1>Base16 or Base24 scheme</g1> (<x2/>) or pywal's <x3/>, added the same way, changes DDM's colours and nothing else: the scheme's backgrounds behind the list and the windows, its text kept readable (4.5:1 or more), its blue on the focus, the selection and the progress bar. Once <x4/> has run, <g5>View → Theme</g5> lists <g6>pywal</g6>, read from <x7/> (",
    "text": "Đó đã là một chủ đề. Một <g1>bảng màu Base16 hoặc Base24</g1> (<x2/>) hoặc <x3/> của pywal, được thêm vào cùng một cách, sẽ thay đổi màu sắc của DDM mà không thay đổi gì khác: nền của bảng màu phía sau danh sách và các cửa sổ, văn bản vẫn dễ đọc (tỷ lệ tương phản 4.5:1 trở lên), màu xanh lam trên vùng tiêu điểm, vùng chọn và thanh tiến trình. Sau khi <x4/> đã chạy, <g5>Xem → Chủ đề</g5> sẽ liệt kê <g6>pywal</g6>, được đọc từ <x7/> ("
@@ -645,6 +641,10 @@
   "07c047b17ba64ddd": {
    "source": "What the post holds decides what comes next: - <g1>One video</g1>: the <g2>video window</g2> opens for it, as for any video's page, with its qualities. - <g3>One photo</g3>: <g4>Download File Info</g4> opens for it, as for any file, named after the post. - <g5>Several</g5>: the window lists them, every one ticked, each with its kind (photo, video, sound), its file name and its size or length when the site says. Untick the ones you don't want, or use <g6>Select all</g6> and <g7>Select none</g7>.",
    "text": "Nội dung bài đăng quyết định bước tiếp theo: - <g1>Một video</g1>: <g2>cửa sổ video</g2> mở ra cho video đó, như với trang bất kỳ có video, kèm các chất lượng có sẵn. - <g3>Một ảnh</g3>: <g4>Thông tin tệp tải xuống</g4> mở ra cho ảnh đó, như với mọi tệp, được đặt tên theo bài đăng. - <g5>Nhiều mục</g5>: cửa sổ liệt kê chúng, tất cả đều được đánh dấu chọn, mỗi mục kèm loại (ảnh, video, âm thanh), tên tệp và kích thước hoặc độ dài nếu trang web có cung cấp. Bỏ chọn những mục không muốn tải, hoặc dùng <g6>Chọn tất cả</g6> và <g7>Bỏ chọn tất cả</g7>."
+  },
+  "07db8f148ff2f85d": {
+   "source": "Whether the magnet link is in its cache.",
+   "text": "Liên kết magnet có trong bộ nhớ đệm của dịch vụ hay không."
   },
   "07ed3d6396493231": {
    "source": "Choose <g1>Downloads → Speed Limiter → Turn on</g1>. <g2>Turn off</g2> gives full speed again.",
@@ -1225,6 +1225,10 @@
   "0f693b5d27469f03": {
    "source": "Played, no button: still to look into",
    "text": "Đã phát, không có nút: cần tìm hiểu thêm"
+  },
+  "0f6cc0a5a6eb928c": {
+   "source": "It can't be asked: Real-Debrid no longer says which torrents it has. Its torrents go to peers, unless the choice below sends them all to the service.",
+   "text": "Không thể hỏi: Real-Debrid không còn cho biết torrent nào mà họ có. Torrent của dịch vụ này sẽ được gửi đến các peer, trừ khi tùy chọn bên dưới gửi tất cả đến dịch vụ."
   },
   "0f74d90759597ebc": {
    "source": "Sends the computer a file: an <x1/> (the last four optional)",
@@ -2694,6 +2698,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Cho trình duyệt Chromium, cài thủ công <x2/></g1><g3>Giải nén, rồi Tải tiện ích đã giải nén trên trang tiện ích của trình duyệt, với Chế độ nhà phát triển đang bật.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Tất cả những ai đã gửi pull request, mở issue hoặc bình luận trên GitHub từ phiên bản <x1/>."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>Chuyển từ IDM</g1><g2>Danh sách IDM của bạn được chuyển sang trong một tệp, mỗi lượt tải xuống với địa chỉ, referrer và cookie của nó.</g2>"
@@ -3606,10 +3614,6 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Mỗi lần, kênh được liệt kê 50 video, bắt đầu từ video mới nhất. <g1>Tải thêm</g1> sẽ liệt kê 50 video tiếp theo."
   },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 và 11, 64-bit"
-  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "Tiện ích giữ một cổng đến host chừng nào trình duyệt còn giữ nền của nó (<x1/>, <x2/>; Chromium giữ service worker chạy khi cổng gốc đang mở), và host giữ một đường truyền đến ứng dụng (<x3/>, được mở bởi một yêu cầu với <x4/>; <x5/> và <x6/>). Mỗi thông báo mang một <x7/> mà câu trả lời của nó gửi lại, nên nhiều thông báo có thể đang xử lý cùng lúc, và một lần chuyển giao đang chờ DDM khởi động không làm chậm việc nào khác. Ứng dụng cũng tự gửi thông tin: các quy tắc trong Tùy chọn khi chúng thay đổi (<x8/>, từ <x9/>), một tra cứu đã chuyển sang bước khác (câu hỏi về tiến trình của menu chất lượng được trả lời lúc đó thay vì hỏi ứng dụng mỗi 25 ms), và khi DDM thoát (<x10/>: host kết thúc, tiện ích gửi lại những gì chưa được trả lời trên một cổng mới, và nếu không thì mở một cổng khi có thông báo tiếp theo, không bao giờ trong lúc này: trình cài đặt của DDM có thể đang thay thế chương trình của host); và nó yêu cầu trình duyệt cung cấp cookie của nó cho một địa chỉ (<x11/>: Làm mới địa chỉ tải xuống trước hết thử liên kết tải xuống của chính nó cùng các cookie này, cho trường hợp phiên đăng nhập hết hạn giữa chừng khi tải). Một cổng mà host đã ngắt sẽ được mở lại sau một giây, thời gian chờ tăng gấp đôi mỗi lần lại ngắt sớm, tối đa một phút; host không có ứng dụng trong 5 giây sẽ kết thúc, như host cho mỗi thông báo đã làm, và thông báo tiếp theo sẽ khởi động một host khác. Các phần cũ vẫn hoạt động: host trả lời một thông báo không có <x12/> như trước đây (tiện ích cũ); một tiện ích mà thông báo đầu tiên trả về không có <x13/> (host cũ) sẽ gửi từng thông báo riêng lẻ (<x14/>), như Safari luôn làm; và một host mà ứng dụng trả lời phần mở đầu của đường truyền bằng <x15/> (ứng dụng cũ) sẽ mở một kết nối cho mỗi lệnh và đọc Tùy chọn từ cài đặt đã lưu khi tệp thay đổi."
@@ -3689,6 +3693,10 @@
   "2d821dd5f23eae23": {
    "source": "Paste or share the link to a post on a social site, and DDM saves what is in it: the photos, the videos, or both. A Facebook post with three photos and a video gives four files, an Instagram carousel each of its slides, a post on X its four pictures, a TikTok photo slideshow its photos and its sound. A post that holds a single video goes on to the usual video window, a single photo to the usual Download File Info.",
    "text": "Dán hoặc chia sẻ liên kết đến một bài đăng trên mạng xã hội, DDM sẽ lưu những gì có trong đó: ảnh, video, hoặc cả hai. Bài đăng Facebook có ba ảnh và một video sẽ cho ra bốn tệp; một bộ ảnh Instagram cho mỗi trang trong bộ; một bài đăng trên X cho bốn ảnh; một slideshow ảnh TikTok cho các ảnh và âm thanh của nó. Bài đăng chỉ có một video sẽ mở cửa sổ video thông thường, còn bài đăng chỉ có một ảnh sẽ mở Thông tin tệp tải xuống thông thường."
+  },
+  "2d84cf3f86ce0a6b": {
+   "source": "If the service has it, the torrent goes through the service: it is ready there at once, and its files come over HTTP at your account's speed. Until its first file starts, the list says where it comes from, such as <g1>From TorBox's cache</g1>.",
+   "text": "Nếu dịch vụ có torrent đó, torrent sẽ được tải qua dịch vụ: nó sẵn sàng ngay trên đó và các tệp được tải về qua HTTP với tốc độ của tài khoản bạn. Cho đến khi tệp đầu tiên bắt đầu tải, danh sách sẽ hiển thị nguồn, chẳng hạn <g1>Từ bộ nhớ đệm của TorBox</g1>."
   },
   "2d904f93fc679e46": {
    "source": "Several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.",
@@ -4174,6 +4182,10 @@
    "source": "<g1>YouTube:</g1> the download button appears before the video plays, and the full quality list about a second after you click it. <g2>Whole playlist…</g2> downloads the playlist from a video's page; failures say plainly why (private, removed, members only, not in your country).",
    "text": "<g1>YouTube:</g1> nút tải xuống xuất hiện trước khi video phát, và danh sách đầy đủ các chất lượng hiện ra khoảng một giây sau khi bạn nhấp. <g2>Toàn bộ danh sách phát…</g2> tải toàn bộ danh sách phát từ trang video; khi lỗi xảy ra, thông báo sẽ nêu rõ nguyên nhân (riêng tư, đã bị xóa, chỉ dành cho thành viên, hoặc không có ở quốc gia của bạn)."
   },
+  "33ef51a1101b612a": {
+   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). macOS doesn't measure it yet. A frame still running at 4 s, and at 6 s, is sampled: the monitor writes a dump of every thread and keeps the newest aside, and drops it when the frame ends sooner (the time a sample takes isn't counted in the frame's). When the window thread is already back in the event loop by the time the freeze's own dump is written (seen on Windows), the freeze was over before the snapshot, so its stack can't explain it: the report is read from the sample, taken while the window still didn't answer, and says so. Without a sample that shows the frame, those reports say the freeze was over and share the signature <x3/>. The monitor writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
+   "text": "<g1>Phát hiện sự cố.</g1> Khi DDM gặp sự cố (ngoại lệ của Windows, tín hiệu trên Linux, ngoại lệ Mach trên macOS), hoảng loạn hoặc bị treo, chương trình sẽ yêu cầu bộ giám sát ghi lại một bản dump. Treo là khi một khung hình của cửa sổ chạy hơn 8 giây, do một luồng theo dõi (watchdog) phát hiện; luồng này bỏ qua thời gian máy ngủ. Luồng này đo cả hai phần của một khung hình: phần DDM xử lý (các lệnh nhận vào, đồng hồ của tải xuống, hàng đợi và Bộ lập lịch), kể cả khi cửa sổ đã thu nhỏ, và phần vẽ; không bao giờ đo khoảng chờ giữa các khung hình. Luồng theo dõi cũng đo lượng thời gian xử lý mà luồng cửa sổ nhận được trong lúc đó, và báo cáo sẽ nêu ý nghĩa: luồng chạy suốt (một vòng lặp), luồng chờ trên khóa hoặc chờ I/O (bế tắc), hoặc luồng hầu như không chạy trong mã thông thường, nghĩa là máy tính quá bận để chạy DDM hoặc quá chậm khi tải chương trình từ đĩa; khi đó nhiều khả năng không phải lỗi của DDM (các trường hợp này có chung một dấu hiệu, <x2/>). macOS chưa hỗ trợ đo điều này. Khi một khung hình vẫn đang chạy ở mốc 4 giây và 6 giây, nó được lấy mẫu: bộ giám sát ghi bản dump của mọi luồng và giữ bản mới nhất, rồi xóa bản đó nếu khung hình kết thúc sớm hơn (thời gian lấy mẫu không được tính vào thời gian của khung hình). Khi luồng cửa sổ đã quay lại vòng lặp sự kiện vào lúc bản dump của chính sự treo được ghi (thấy trên Windows), thì sự treo đã kết thúc trước khi chụp ảnh, nên ngăn xếp của nó không thể giải thích sự cố: báo cáo được đọc từ bản lấy mẫu, được chụp khi cửa sổ vẫn chưa phản hồi, và báo cáo ghi rõ điều đó. Nếu không có bản lấy mẫu thể hiện khung hình đó, các báo cáo này sẽ ghi rằng sự treo đã kết thúc và có chung dấu hiệu <x3/>. Bộ giám sát ghi một <g4>minidump</g4> của mọi luồng từ bên ngoài, thông qua <x5/> và <x6/>. Một tiến trình đã sụp đổ không bao giờ tự ghi bản dump của mình; Firefox, Crashpad và Sentry cũng làm theo cách này."
+  },
   "340464f741db2a7b": {
    "source": "Import your download list from IDM",
    "text": "Nhập danh sách tải xuống của bạn từ IDM"
@@ -4378,6 +4390,10 @@
    "source": "<g1>Delete Completed</g1> on the toolbar (or <g2>Downloads → Delete All Completed</g2>) removes every finished download from the list, with the same question.",
    "text": "<g1>Xóa mục đã hoàn tất</g1> trên thanh công cụ (hoặc <g2>Tải xuống → Xóa tất cả đã hoàn tất</g2>) xóa mọi bản tải xuống đã hoàn tất khỏi danh sách sau khi xác nhận."
   },
+  "36a72329b0d0bf88": {
+   "source": "Premiumize",
+   "text": "Premiumize"
+  },
   "36bcac50c51b32f4": {
    "source": "A file or a link sent from the computer is saved once, even when the phone hears of it twice.",
    "text": "Tệp hoặc liên kết được gửi từ máy tính chỉ được lưu một lần, ngay cả khi điện thoại nhận được thông tin đó hai lần."
@@ -4389,6 +4405,10 @@
   "36c4e980242561f7": {
    "source": "After three tries that end without pairing once a code was shown (codes that differ, a code left without its clicks), pairing is locked for ten minutes, and the window says so. What another device sends before any code is shown never counts, nor a request you say <g1>Not now</g1> to or leave unanswered: no one on the network can lock you out. The two DDMs are paired for good; <g2>Remove</g2> in the Paired devices list unpairs one at once.",
    "text": "Sau ba lần thử không ghép nối được sau khi đã hiển thị mã (mã khác nhau, hoặc mã bị bỏ dở khi chưa nhấp đủ), việc ghép nối sẽ bị khóa trong mười phút và cửa sổ sẽ thông báo điều này. Những gì thiết bị khác gửi trước khi hiển thị mã đều không được tính, cũng như yêu cầu bạn chọn <g1>Không phải bây giờ</g1> hoặc để không trả lời. Không ai trên mạng có thể khóa bạn ra ngoài. Hai DDM đã ghép nối sẽ giữ liên kết lâu dài; nhấp <g2>Xóa</g2> trong danh sách Thiết bị đã ghép nối để hủy ghép nối ngay một thiết bị."
+  },
+  "36d34655041db24d": {
+   "source": "Service",
+   "text": "Dịch vụ"
   },
   "36d7a83bc59b6ba1": {
    "source": "Take the selected link (or split archive, or site) out of the window",
@@ -4510,6 +4530,10 @@
    "source": "Helpers...: use your own copy of a helper instead.",
    "text": "Trợ giúp...: dùng bản sao riêng của bạn cho trình trợ giúp."
   },
+  "3877c442f06b6dc6": {
+   "source": "If it doesn't, the torrent goes to peers as before. So does one whose answer takes more than 3 seconds, or fails. The answer usually comes in well under a second: that is all a torrent the service doesn't have waits.",
+   "text": "Nếu không có, torrent sẽ được gửi đến các peer như trước. Cũng vậy với torrent mà câu trả lời mất hơn 3 giây hoặc bị lỗi. Câu trả lời thường đến trong chưa đầy một giây: đó là thời gian chờ đối với torrent mà dịch vụ không có."
+  },
   "389a53469acbbf48": {
    "source": "<g1>Helpers are verified before they run.</g1> Each helper program DDM downloads is checked against its publisher's signing key or published checksums.",
    "text": "<g1>Trình trợ giúp được xác minh trước khi chạy.</g1> Mỗi chương trình trợ giúp mà DDM tải xuống đều được kiểm tra dựa trên khóa ký của nhà phát hành hoặc mã kiểm tra (checksum) đã công bố."
@@ -4625,6 +4649,10 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>Tùy chọn → Lưu trữ</g1> cho biết có tìm thấy 7-Zip hay không. Nếu không có 7-Zip, tệp lưu trữ 7z hoặc RAR sẽ không được giải nén. Cửa sổ <g2>Cần 7-Zip</g2> sẽ thông báo điều đó và có nút <g3>Tải 7-Zip</g3>."
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Vấn đề</g1> <g2>người <x3/></g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -5073,6 +5101,10 @@
   "3fb5d477ceacf22f": {
    "source": "DDM's support was built from each service's public documentation and is not yet confirmed with a real paid account. If something doesn't work with yours, please open an issue on GitHub, and never paste your token or key in it.",
    "text": "Hỗ trợ của DDM được xây dựng từ tài liệu công khai của từng dịch vụ và chưa được xác nhận bằng tài khoản trả phí thực tế. Nếu có điều gì đó không hoạt động với tài khoản của bạn, vui lòng mở một vấn đề trên GitHub và không bao giờ dán mã thông báo hoặc khóa của bạn vào đó."
+  },
+  "3fcd86be8db84c20": {
+   "source": "With <g1>Send torrents and magnet links to the first account instead of to peers</g1> ticked, every torrent goes to the service anyway, and this choice is greyed out.",
+   "text": "Khi đã chọn <g1>Gửi torrent và liên kết magnet đến tài khoản đầu tiên thay vì đến các peer</g1>, mọi torrent vẫn được gửi đến dịch vụ, và tùy chọn này bị mờ đi."
   },
   "3fd2d9b9a2e2d4f7": {
    "source": "Queue big files during the day and let DDM download them at night, when nobody needs the connection. It can turn the computer off when it is done.",
@@ -5550,6 +5582,10 @@
    "source": "Video from pages",
    "text": "Video từ các trang"
   },
+  "459473aee0acabe4": {
+   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. An answer that runs past its part (the first request's, or a range a split has shortened since) reads on into the next part while nothing of that has arrived (<x4/>), as far as the answer runs: bytes on their way are never dropped for a request not yet answered, which a server may ignore or a signed link whose time is up refuse. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x5/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
+   "text": "Mỗi kết nối có HTTP client riêng (<x1/>, <x2/>): pool của hyper gửi mọi yêu cầu tới một máy chủ qua một kết nối HTTP/2 duy nhất, nên nếu dùng chung một client, 8 kết nối của máy chủ HTTP/2 sẽ thành 8 luồng trên cùng một kết nối TCP, chỉ với tốc độ của một kết nối. Khi có kết nối riêng, HTTP/2 giữ được lợi ích khi tải: phần bị cắt ngắn do tách đoạn sẽ kết thúc luồng của nó, và kết nối đang hoạt động phục vụ yêu cầu tiếp theo. Các luồng tự đo thời gian im lặng của mình, không tính thời gian chờ ghi xuống đĩa (read timeout của reqwest vẫn chạy khi việc ghi bị trì hoãn). Một kết nối im lặng trong khi các kết nối khác vẫn nhận dữ liệu sẽ kết nối lại sau vài giây (<x3/>) thay vì chờ hết read timeout. Một phản hồi vượt quá phần của nó (phản hồi của yêu cầu đầu tiên, hoặc một đoạn đã bị rút ngắn do tách) sẽ đọc tiếp sang phần kế tiếp khi chưa nhận được dữ liệu nào của phần đó (<x4/>), trong phạm vi phản hồi kéo dài: dữ liệu đang trên đường đi không bao giờ bị bỏ vì một yêu cầu chưa được trả lời, vì máy chủ có thể bỏ qua yêu cầu đó, hoặc liên kết có chữ ký đã hết hạn sẽ từ chối. Tệp tối đa 16 MiB bắt đầu trên kết nối đầu tiên, các kết nối khác chỉ được mở khi tốc độ cho thấy chúng sẽ hoàn tất nhanh hơn (<x5/>: một kết nối mới tốn thời gian đến byte đầu tiên); các máy chủ gương của tải xuống Metalink được yêu cầu ngay từ đầu."
+  },
   "459b25f877a94aab": {
    "source": "A greyed label in the progress window",
    "text": "Nhãn bị làm mờ trong cửa sổ tiến trình"
@@ -6017,10 +6053,6 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "Tải xuống chậm"
-  },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · khoảng 20 MB · Windows 10 và 11, 64-bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -7302,6 +7334,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Tốc độ được đo đạc: Dannex Download Manager so với IDM và chính phiên bản trước của nó"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Cảm ơn"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "Torrent tìm thấy"
@@ -7502,9 +7538,17 @@
    "source": "To quit, choose <g1>Tasks → Exit</g1> or <g2>Exit</g2> in the tray menu.",
    "text": "Để thoát, chọn <g1>Tác vụ → Thoát</g1> hoặc <g2>Thoát</g2> trong menu khay hệ thống."
   },
+  "5d5d3d5d218bd647": {
+   "source": "How each service is asked:",
+   "text": "Cách hỏi từng dịch vụ:"
+  },
   "5d65b177ef3e5b50": {
    "source": "166 ms (200,000)",
    "text": "166 ms (200.000)"
+  },
+  "5d66bd59978af376": {
+   "source": "Every magnet link is asked about (Add URL, the browser, the clipboard, a drop), and so is a <x1/> file's <g2>Download Now</g2> or <g3>Later</g3> in Add torrent.",
+   "text": "Mọi liên kết magnet đều được hỏi (Thêm URL, trình duyệt, khay nhớ tạm, hoặc thả vào cửa sổ), và tệp <x1/> cũng vậy, khi bạn chọn <g2>Tải xuống ngay</g2> hoặc <g3>Sau</g3> trong Thêm torrent."
   },
   "5d78eeb8e83022e2": {
    "source": "<g1>Pieces that pretend to be something else.</g1> Some sites name their pieces like pictures (<x2/>) and serve them as pictures (<x3/>), as web pages (<x4/>), even behind a real picture's first bytes, often from another server than the page's. DDM takes each piece by what it holds, not by its name or its type, and a web page sent in place of a piece (\"Access denied\") is never saved as one: it is asked for again.",
@@ -7533,10 +7577,6 @@
   "5db4d7af773861a3": {
    "source": "Click to zoom · drag to move",
    "text": "Nhấp để phóng to · kéo để di chuyển"
-  },
-  "5db793e96450f840": {
-   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
-   "text": "Để xem hoặc nghe ngay trong trình phát riêng của trình duyệt, hãy bấm <g1>Phát trong khi tải xuống</g1> trong cửa sổ tiến trình của một torrent đang chạy, hoặc bấm chuột phải vào torrent và chọn mục này, là mục đầu tiên của menu. DDM chuyển torrent sang <g2>Tải xuống theo thứ tự</g2> với mảnh đầu và mảnh cuối trước, và trình phát đọc tệp khi các mảnh đến; tua tới trước sẽ yêu cầu DDM lấy phần đó trước. Trình phát phát video MP4, WebM và OGV cùng âm thanh MP3, M4A/AAC, OGG/Opus, WAV và FLAC (tệp đầu tiên như vậy của torrent, trong số các tệp bạn đã chọn). Địa chỉ của trình phát chỉ hoạt động trên máy tính của bạn và chỉ cho tệp đó: không có gì được chia sẻ với thiết bị khác."
   },
   "5de1a025c14491e4": {
    "source": "Torrent search",
@@ -7725,6 +7765,10 @@
   "5f7f2cf66185bda1": {
    "source": "What Update now does",
    "text": "Những gì Cập nhật ngay thực hiện"
+  },
+  "5f802d1d0e07dfc0": {
+   "source": "BitTorrent and magnet links through librqbit (<x1/>: the piece a stream waits for from several peers at once, a streamed file's end right after its first piece, a failed peer tried again after 2 s, its <x2/>; TCP and uTP on one port; uTP from <x3/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x4/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x5/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x6/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x7/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x8/>); trackers' scrapes over HTTP and UDP (<x9/>, through <x10/>'s client: the session's proxy and adapter)",
+   "text": "BitTorrent và liên kết magnet qua librqbit (<x1/>: mảnh mà một luồng đang chờ từ nhiều peer cùng lúc, phần cuối của tệp đang phát trực tuyến ngay sau mảnh đầu tiên, một peer lỗi được thử lại sau 2 giây, <x2/> của nó; TCP và uTP trên cùng một cổng; uTP từ <x3/>, có bộ phân phối tồn tại qua lỗi nhận khoảng một datagram); web seed (BEP 19 <x4/>, mà librqbit 9.1 không đọc được) được phục vụ cho librqbit như một peer của chính DDM trên 127.0.0.1, peer này tải các mảnh được yêu cầu qua HTTP range (<x5/>), librqbit kiểm tra từng mảnh, DDM cũng kiểm tra trước khi cung cấp (mảnh mà máy chủ không còn có sẽ không được cung cấp nữa), một seed lỗi chỉ bị bỏ qua tối đa một phút (<x6/>); các mục Internet Archive được nhận diện qua tệp của chúng và được gán web seed cùng tracker của Archive, danh sách tệp của một magnet được yêu cầu từ torrent của chính Archive song song với các peer và được dùng khi trùng khớp (<x7/>); phần librqbit không đọc được từ liên kết magnet, gồm peer, web seed và các tệp được chọn (<x8/>); scrape của tracker qua HTTP và UDP (<x9/>, thông qua client của <x10/>: proxy và adapter của phiên)"
   },
   "5f8f976d1dd62e61": {
    "source": "A group box's frame",
@@ -8137,6 +8181,10 @@
   "64b0bbf6e3e92f4b": {
    "source": "On the same PC and the same test server, DDM fetched a 1 GiB file in 1.0 s against IDM 6.42's 5.5 s, and a 256 KiB file in 0.03 s against 3.1 s: the medians of alternating runs. The <g1>benchmark page</g1> has every run, the method and the raw data.",
    "text": "Trên cùng một PC và cùng một máy chủ thử nghiệm, DDM đã tải một tệp 1 GiB trong 1,0 giây so với 5,5 giây của IDM 6.42, và một tệp 256 KiB trong 0,03 giây so với 3,1 giây: các giá trị trung vị của các lần chạy xen kẽ. <g1>Trang điểm chuẩn</g1> có mọi lần chạy, phương pháp và dữ liệu thô."
+  },
+  "64bf609c88e03a77": {
+   "source": "Real-Debrid",
+   "text": "Real-Debrid"
   },
   "64c38b8a1d0fe249": {
    "source": "Yes. Copy a link to a file and DDM offers to download it at once (<g1>Options → General → Offer to download links copied to the clipboard</g1>, on by default). You can also paste links into <g2>Add URL</g2>, drag them onto the drop target, add a whole batch, or use the command line. See <g3>Adding downloads</g3>.",
@@ -8674,6 +8722,10 @@
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "Muốn có phụ đề? Chọn một hoặc nhiều ngôn ngữ trong <g1>Phụ đề</g1>. Phụ đề sẽ được lưu cạnh video, hoặc nằm trong video nếu bạn chọn <g2>Nhúng chúng vào video</g2> (xem <g3>Phụ đề</g3>)."
   },
+  "6c309b0c39861b22": {
+   "source": "Whether the torrent's hash is in its cache.",
+   "text": "Mã băm của torrent có trong bộ nhớ đệm của dịch vụ hay không."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "Tốc độ, đo bằng đồng hồ"
@@ -8761,6 +8813,10 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM trên điện thoại của bạn, và phiên bản 2.3 trên máy tính. Dưới đây là những gì vừa được ra mắt."
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> người đã gửi mã, báo lỗi hoặc tham gia thảo luận trên GitHub. <g2>Xem tất cả</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9206,10 +9262,6 @@
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 trở lên, chạy trên mọi bộ vi xử lý, cho điện thoại và máy tính bảng. Ứng dụng nặng khoảng 43 MB. Ứng dụng chưa có trên Google Play, nên Google Play Protect có thể đề nghị quét trước khi bạn cài đặt, khi cài đặt và khi ứng dụng cập nhật: chọn <g1>Quét ứng dụng</g1>, rồi chọn <g2>Cài đặt</g2> khi thông báo cho biết ứng dụng an toàn."
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Khi trang này được tạo, không thể đọc danh sách từ GitHub. Hiện nay, mọi người đều có mặt trên GitHub, trong <g1>yêu cầu kéo</g1> và <g2>vấn đề</g2> của dự án."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Báo cáo sự cố"
@@ -9498,6 +9550,10 @@
    "source": "A network adapter",
    "text": "Bộ điều hợp mạng"
   },
+  "75d3ec63945c9fc9": {
+   "source": "A <x1/> file with some of its files unticked goes to peers: the service always fetches every file of a torrent.",
+   "text": "Tệp <x1/> có một số tệp bị bỏ chọn sẽ được gửi đến các peer: dịch vụ luôn tải mọi tệp của một torrent."
+  },
   "760663bf6ab78b89": {
    "source": "Memory",
    "text": "Bộ nhớ"
@@ -9686,6 +9742,10 @@
    "source": "Answer",
    "text": "Phản hồi"
   },
+  "7814a970e735f0ae": {
+   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
+   "text": "Để xem hoặc nghe ngay trong trình phát của trình duyệt, hãy nhấp vào <g1>Phát trong khi tải xuống</g1> trong cửa sổ tiến trình của một torrent đang chạy, hoặc nhấp chuột phải vào torrent rồi chọn mục đầu tiên trong menu. DDM chuyển torrent sang <g2>Tải xuống theo thứ tự</g2>, ưu tiên tải các mảnh đầu và cuối trước, và trình phát đọc tệp khi các mảnh đến nơi. Nếu bạn tua tới một đoạn chưa tải, DDM sẽ ưu tiên tải đoạn đó trước. Mảnh mà trình phát đang chờ được tải đồng thời từ tối đa ba máy ngang hàng, mỗi máy ở một vị trí khác nhau trong mảnh đó. Phần cuối của video, nơi thường có chỉ mục, được tải ngay sau mảnh đầu tiên. Trình phát hỗ trợ video MP4, WebM và OGV, cùng âm thanh MP3, M4A/AAC, OGG/Opus, WAV và FLAC (tệp âm thanh đầu tiên trong số các tệp bạn đã chọn của torrent). Địa chỉ của trình phát chỉ hoạt động trên chính máy tính của bạn và chỉ cho tệp đó; không có gì được chia sẻ với thiết bị khác."
+  },
   "78197f557849aa97": {
    "source": "Sites checked — Dannex Download Manager help",
    "text": "Các trang đã kiểm tra - Trợ giúp Dannex Download Manager"
@@ -9789,10 +9849,6 @@
   "78eaf58f7453791d": {
    "source": "(the download list)",
    "text": "(danh sách tải xuống)"
-  },
-  "78edb621758e8dc9": {
-   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x4/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
-   "text": "Mỗi kết nối có ứng dụng khách HTTP riêng (<x1/>, <x2/>): nhóm kết nối của hyper gửi mọi yêu cầu đến một máy chủ qua một kết nối HTTP/2, nên nếu dùng chung một ứng dụng khách thì 8 kết nối của máy chủ HTTP/2 sẽ thành 8 luồng trên một kết nối TCP, với tốc độ của một kết nối. Trên kết nối riêng của mình, HTTP/2 giữ được lợi thế cho việc tải xuống: một phần bị cắt ngắn do chia nhỏ sẽ kết thúc luồng của nó, và kết nối đã sẵn sàng phục vụ yêu cầu tiếp theo. Mỗi làn tự đo thời gian im lặng của mình, không tính thời gian chờ đĩa (thời gian chờ đọc của reqwest vẫn chạy khi việc ghi bị chặn). Một kết nối im lặng trong khi các kết nối khác đang nhận dữ liệu sẽ kết nối lại sau vài giây (<x3/>) thay vì chờ hết thời gian chờ đọc. Tệp tối đa 16 MiB bắt đầu trên kết nối đầu tiên, và các kết nối khác chỉ mở khi tốc độ cho thấy chúng sẽ hoàn tất tệp sớm hơn (<x4/>: một kết nối mới tốn thời gian chờ byte đầu tiên); các bản sao của lượt tải xuống Metalink được yêu cầu ngay từ đầu."
   },
   "790e0458e3fc7df1": {
    "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>dannexdownloadmanager</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
@@ -10141,6 +10197,10 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "Thêm một địa chỉ hoặc liên kết magnet, hoặc byte của tệp <x1/>"
+  },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110,8 MB · Windows 10 và 11, 64-bit"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10910,6 +10970,10 @@
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "Nếu thư mục chưa tồn tại, DDM sẽ hỏi <g1>Bạn có muốn tạo không?</g1> trước khi bắt đầu."
   },
+  "858ad858a875ff4a": {
+   "source": "<g1>The film first, not the adverts around it:</g1> on a page that loads several videos (adverts, a trailer or a preview, and the film), DDM now tells the main one apart the same way on every site: the longest (a file whose length isn't known counts by its size), with short clips and muted looping previews last. <g2>Download all videos and audio with DDM</g2> lists it first in the Link grabber, the page's other files in their order and its clips at the end. The toolbar button's video item, <g3>Download with DDM</g3> on a player, and the button over a player that hasn't said its length yet send the page's main stream, no longer the first one it loaded (a pre-roll advert's).",
+   "text": "<g1>Phim chính trước, không phải quảng cáo xung quanh:</g1> với trang tải nhiều video (quảng cáo, đoạn giới thiệu hoặc xem trước, và phim), DDM giờ phân biệt video chính theo cùng một cách trên mọi trang: video dài nhất (tệp không biết độ dài thì so theo dung lượng), còn các đoạn ngắn và đoạn xem trước tự lặp không tiếng được xếp cuối. <g2>Tải xuống tất cả video và âm thanh bằng DDM</g2> đưa video chính lên đầu trong Trình lấy liên kết, các tệp khác của trang theo thứ tự, và các đoạn ngắn ở cuối. Mục video trên nút thanh công cụ, <g3>Tải xuống bằng DDM</g3> trên trình phát, và nút trên trình phát chưa cho biết độ dài đều gửi luồng chính của trang, không còn là luồng đầu tiên được tải (của quảng cáo chèn trước)."
+  },
   "8599d918a562983e": {
    "source": "From your phone",
    "text": "Từ điện thoại của bạn"
@@ -11349,10 +11413,6 @@
   "8a582bbff646047c": {
    "source": "Says <g1>Protected</g1>, sends nothing",
    "text": "Hiển thị <g1>Được bảo vệ</g1>, không gửi gì"
-  },
-  "8a588b9978a09377": {
-   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
-   "text": "<g1>Bắt lỗi.</g1> Khi DDM gặp sự cố (ngoại lệ Windows, tín hiệu trên Linux, ngoại lệ Mach trên macOS), hoảng loạn hoặc bị treo, nó sẽ yêu cầu trình giám sát tạo một bản ghi. Treo là khi một khung cửa sổ chạy quá 8 giây, được một luồng giám sát phát hiện (luồng này bỏ qua thời gian ngủ). Nó tính thời gian cho cả hai phần của một khung: những gì DDM xử lý (các lệnh đến, đồng hồ tải xuống, hàng đợi và Bộ lập lịch), cũng chạy khi thu nhỏ, và phần vẽ; không bao giờ tính thời gian chờ giữa các khung. Luồng giám sát cũng đo lượng thời gian xử lý mà luồng cửa sổ nhận được trong khi đó, và báo cáo cho biết điều đó có nghĩa là gì: nó chạy liên tục (một vòng lặp), nó chờ trong một khóa hoặc trên I/O (tắc nghẽn), hoặc nó hầu như không chạy trong mã thông thường, điều này có nghĩa là máy tính quá bận để chạy DDM hoặc chậm tải nó từ đĩa, rất có thể không phải lỗi của DDM (những lỗi này chia sẻ một chữ ký, <x2/>). Khi luồng cửa sổ đã quay lại vòng lặp sự kiện vào thời điểm bản ghi được ghi, thì sự cố treo đã kết thúc trước khi chụp nhanh, vì vậy ngăn xếp của nó không thể giải thích được; những báo cáo đó nói như vậy và chia sẻ chữ ký <x3/>. macOS chưa đo lường điều này. Trình giám sát sau đó ghi một <g4>minidump</g4> của mọi luồng từ bên ngoài, thông qua <x5/> và <x6/>. Một tiến trình bị lỗi không bao giờ tự ghi bản ghi của chính nó, đây cũng là cách Firefox, Crashpad và Sentry thực hiện."
   },
   "8a6abe6fa403a4ec": {
    "source": "The player in a frame of the same site",
@@ -12141,6 +12201,10 @@
   "9434b8330f4457a2": {
    "source": "Queues and the Scheduler →",
    "text": "Hàng đợi và Bộ lập lịch →"
+  },
+  "9435f7da24b815f2": {
+   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>. A torrent your service already has comes from it on its own, at once, and plays while it downloads: see <g2>Torrents the service already has</g2>.",
+   "text": "Khi có tài khoản debrid, torrent và liên kết magnet có thể được gửi đến dịch vụ thay vì đến các máy ngang hàng, và DDM tải tệp từ dịch vụ đó qua HTTP: xem <g1>Torrent qua dịch vụ</g1>. Torrent mà dịch vụ của bạn đã có sẵn sẽ được lấy từ dịch vụ ngay lập tức và có thể phát trong khi tải xuống: xem <g2>Torrent dịch vụ đã có sẵn</g2>."
   },
   "9439b503963faae1": {
    "source": "<g1>Regular expressions</g1>: the two boxes hold regular expressions instead.",
@@ -13142,6 +13206,10 @@
    "source": "Caught: MP4 offered and saved (22 MB)",
    "text": "Đã bắt: MP4 được đưa ra và đã lưu (22 MB)"
   },
+  "a1019fc25f8b2b82": {
+   "source": "Torrent cache websites",
+   "text": "Trang web lưu bộ nhớ đệm torrent"
+  },
   "a1034bd24e77d132": {
    "source": "Installed, and how to get the newer extension",
    "text": "Đã cài đặt, và cách có tiện ích mở rộng mới hơn"
@@ -13241,6 +13309,10 @@
   "a21920e1fa173649": {
    "source": "DDM opens 8 connections by default, and you can set anything from 1 to 32 in <g1>Options → Connection</g1>. When a connection finishes its part, it takes over half of the largest part still left, so the work is shared out again and again until the file is done. A connection that falls far behind the others is dropped and opened again.",
    "text": "DDM mở 8 kết nối theo mặc định và bạn có thể đặt bất kỳ số nào từ 1 đến 32 trong <g1>Tùy chọn → Kết nối</g1>. Khi một kết nối hoàn thành phần của nó, nó sẽ tiếp quản một nửa phần lớn nhất còn lại, do đó công việc được chia sẻ lại nhiều lần cho đến khi tệp hoàn tất. Một kết nối bị tụt lại quá xa so với các kết nối khác sẽ bị hủy và mở lại."
+  },
+  "a21db1d55ffe913c": {
+   "source": "A torrent coming from the service plays while it downloads: click <g1>Play while downloading</g1> in its progress window, or right-click it and choose it, the menu's first item. The Dannex Player reads each file from the service's own link, so skipping ahead plays at once, wherever DDM's download has got to. A link that can't skip (the service doesn't take ranges for it) plays from the file DDM is downloading instead, as it comes. Files already downloaded play from the disk.",
+   "text": "Torrent lấy từ dịch vụ có thể phát trong khi tải xuống: nhấn <g1>Phát trong khi tải xuống</g1> trong cửa sổ tiến trình của torrent, hoặc nhấp chuột phải và chọn mục đầu tiên trong menu. Trình phát Dannex Player đọc từng tệp từ liên kết riêng của dịch vụ, nên khi tua tới, video phát ngay, bất kể DDM đã tải đến đâu. Liên kết không hỗ trợ tua (dịch vụ không hỗ trợ tải theo phạm vi cho liên kết đó) sẽ phát từ tệp mà DDM đang tải, khi tệp đó tải đến đâu thì phát đến đó. Các tệp đã tải xong sẽ phát từ ổ đĩa."
   },
   "a21dffa69dd07677": {
    "source": "Every row, and easier to read",
@@ -13593,6 +13665,10 @@
   "a6d7bf6f2933f753": {
    "source": "<g1>Size</g1>, once DDM has looked the link up (see below), or what it found instead;",
    "text": "<g1>Kích cỡ</g1>, khi DDM đã tra cứu liên kết (xem bên dưới), hoặc những gì nó tìm thấy thay vào đó;"
+  },
+  "a6e22093caffc599": {
+   "source": "DDM asks over HTTPS only and follows no redirect (itorrents.org, which sends you on to plain HTTP, is never asked). It reads at most 10 MB, waits at most 4 seconds, and takes the file only when its fingerprint is exactly the link's and its file names are safe; then it keeps only the list of files and the fingerprints of their pieces, with the link's own trackers, never the site's. A web page, a challenge page, a redirect or another torrent counts as \"not there\", and the peers' lookup goes on as if the site hadn't been asked. A BitTorrent v2-only link is never sent. Turned off, nothing is sent to these sites, at once, also while torrents run.",
+   "text": "DDM chỉ gửi yêu cầu qua HTTPS và không theo bất kỳ chuyển hướng nào. Trang itorrents.org, vốn chuyển bạn sang HTTP thông thường, sẽ không bao giờ được gửi yêu cầu. DDM đọc tối đa 10 MB và chờ tối đa 4 giây. Chỉ khi dấu vân tay hoàn toàn khớp với liên kết và tên tệp an toàn thì DDM mới nhận tệp. Sau đó, DDM chỉ giữ danh sách tệp và dấu vân tay của các phần tệp, cùng với máy theo dõi của chính liên kết, chứ không giữ gì từ trang web. Trang web, trang thử thách, chuyển hướng hoặc torrent khác đều được coi là \"không có\", và việc tra cứu máy ngang hàng tiếp tục như thể chưa gửi yêu cầu đến trang web. Liên kết chỉ dùng BitTorrent v2 thì không bao giờ được gửi. Khi tắt tùy chọn này, sẽ không có gì được gửi đến các trang web này, kể cả khi torrent đang chạy."
   },
   "a6ef7c398282c33a": {
    "source": "Lab server, medians of three runs. Not every test got faster: <g1>the full report</g1> says which.",
@@ -14254,10 +14330,6 @@
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1> thực hiện tương tự với Docker Compose."
   },
-  "ae57a9b3889bdebd": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
-   "text": "Torrent bị dừng bởi một trong các tùy chọn này sẽ ghi lại trong nhật ký sự kiện và không được chia sẻ lại khi DDM khởi động. Tăng hoặc tắt giới hạn để chia sẻ lại. - <g1>Giới hạn tải lên cho tất cả torrent thành</g1> — mặc định tắt. Giới hạn tổng lượng dữ liệu mà tất cả torrent của bạn gửi cho các máy khác, cả khi đang tải xuống và khi đang chia sẻ. Giới hạn tải lên riêng của từng torrent, trong cửa sổ tiến trình, được áp dụng thêm trên giới hạn này. - <g2>Mở liên kết magnet và tệp .torrent bằng Dannex Download Manager</g2> — các liên kết magnet trong trình duyệt và tệp <x3/> mà bạn mở sẽ được mở trong <g4>Thêm torrent</g4>. Mặc định tắt, nhưng sẽ được bật khi DDM đã mở chúng từ trước (lựa chọn của trình cài đặt Windows), nên bỏ chọn sẽ trả lại chúng cho chương trình khác. Bên dưới, DDM cho biết hiện chương trình nào đang mở từng loại, ví dụ <g5>Hiện tại: tệp .torrent mở bằng µTorrent, liên kết magnet mở bằng Dannex Download Manager</g5>. Xem <g6>Chương trình nào mở torrent</g6>. - <g7>Lấy tệp .torrent từ trình duyệt và liên kết magnet đã sao chép</g7> — mặc định bật: trình duyệt chuyển các tệp <x8/> của nó sang DDM, và liên kết magnet đã sao chép sẽ mở <g9>Thêm torrent</g9> (khi đề xuất từ bảng tạm được bật). Mục này nằm trong <g11>Tùy chọn → Loại tệp</g11> dưới dạng <x10/>, nên thay đổi ở một trong hai nơi sẽ thay đổi cả hai."
-  },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
    "text": "Windows, macOS, Linux, Android"
@@ -14794,10 +14866,6 @@
    "source": "Deleting downloads",
    "text": "Xóa bản tải xuống"
   },
-  "b4ac60c82f87352c": {
-   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds. While it waits, <g2>Add torrent</g2> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g3>Look up</g3> asks again.",
-   "text": "DDM đọc torrent và hiển thị các tệp của nó dưới dạng cây thư mục. Tệp <x1/> được đọc ngay. Liên kết magnet trước tiên phải lấy danh sách tệp từ các máy ngang hàng khác, thường trong vài giây. Trong lúc chờ, <g2>Thêm torrent</g2> hiển thị nó đã tìm thấy bao nhiêu máy ngang hàng, từ các trình theo dõi, DHT hoặc mạng cục bộ của bạn, và bao nhiêu đã trả lời. Sau 30 giây vẫn chưa có danh sách tệp, nó nói điều gì có thể đang cản trở: liên kết không có trình theo dõi khi DHT tắt, tường lửa, VPN hoặc mạng chặn BitTorrent, hoặc các máy ngang hàng có trả lời nhưng bản thân không có danh sách tệp. Sau 3 phút nó dừng và tiếp tục hiển thị những gì đã tìm thấy, cùng điều có thể thử; <g3>Tra cứu</g3> hỏi lại."
-  },
   "b4b3cb2b8a01a0d0": {
    "source": "SoundCloud",
    "text": "SoundCloud"
@@ -14833,6 +14901,10 @@
   "b4fb0012bd71528e": {
    "source": "Added",
    "text": "Đã thêm"
+  },
+  "b5046f42495142db": {
+   "source": "<g1>Sending it.</g1> GitHub turns away very long addresses, so a long report is cut to fit the form (<x2/>): it keeps the report's head, the stack of the thread it is about, the newest lines of the log and the system's details, and leaves the other threads and the modules to the file the person drags in.",
+   "text": "<g1>Gửi báo cáo.</g1> GitHub từ chối các địa chỉ quá dài, nên báo cáo dài sẽ được cắt cho vừa với biểu mẫu (<x2/>): giữ phần đầu của báo cáo, ngăn xếp của luồng liên quan, các dòng mới nhất của nhật ký và thông tin hệ thống; các luồng khác và các mô-đun được để lại cho tệp mà người dùng kéo vào."
   },
   "b5198567602209c0": {
    "source": "Languages",
@@ -15909,6 +15981,10 @@
   "c2fd54c161b46d43": {
    "source": "Searching...",
    "text": "Đang tìm kiếm…"
+  },
+  "c3023a3097a64358": {
+   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds (or from torrent cache websites, when you turn that on in <g2>Torrent settings</g2>). While it waits, <g3>Add torrent</g3> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g4>Look up</g4> asks again.",
+   "text": "DDM đọc torrent và hiển thị các tệp của nó dưới dạng cây thư mục. Tệp <x1/> được đọc ngay lập tức. Liên kết magnet trước tiên phải lấy danh sách tệp từ các máy ngang hàng khác, thường trong vài giây (hoặc từ các trang web lưu bộ nhớ đệm torrent, khi bạn bật tùy chọn đó trong <g2>Cài đặt torrent</g2>). Trong lúc chờ, <g3>Thêm torrent</g3> hiển thị số máy ngang hàng đã tìm thấy, từ máy chủ theo dõi, DHT hoặc mạng cục bộ của bạn, và bao nhiêu máy đã phản hồi. Sau 30 giây mà chưa có danh sách tệp, DDM cho biết điều gì có thể đang cản trở: liên kết không có máy chủ theo dõi trong khi DHT đang tắt, tường lửa, VPN, hoặc mạng chặn BitTorrent, hoặc các máy ngang hàng có phản hồi nhưng bản thân chúng không có danh sách tệp. Sau 3 phút, DDM dừng và vẫn hiển thị những gì đã tìm thấy, cùng gợi ý những việc nên thử; <g4>Tra cứu</g4> sẽ thử lại."
   },
   "c3040fdb3ea74766": {
    "source": "State",
@@ -17446,6 +17522,10 @@
    "source": "Choose the quality",
    "text": "Chọn chất lượng"
   },
+  "d4d66cee6f789d1e": {
+   "source": "DDM adds the magnet, and AllDebrid says whether it is ready. One that isn't is taken away again at once; one that is gets downloaded as it is, so nothing is sent twice.",
+   "text": "DDM thêm liên kết magnet, và AllDebrid cho biết torrent đã sẵn sàng hay chưa. Torrent chưa sẵn sàng sẽ bị xóa ngay; torrent đã sẵn sàng được tải xuống như hiện có, nên không có dữ liệu nào bị gửi hai lần."
+  },
   "d4d9745a5bb19a52": {
    "source": "Link grabber and archive extraction",
    "text": "Trình lấy liên kết và giải nén lưu trữ"
@@ -17561,6 +17641,10 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>Chế độ máy chủ</g1><g2>DDM không có cửa sổ trên NAS, trong Docker hoặc trên Unraid, được cấp dữ liệu từ điện thoại hoặc trình duyệt của bạn.</g2>"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> vấn đề"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
@@ -17762,6 +17846,10 @@
    "source": "Video is converted on your graphics card when it can (NVIDIA, Intel, AMD, Apple, Windows' own encoder), which is several times faster; otherwise on the processor. DDM's own joining and converting helper does the work; while DDM is still getting it, the conversion waits (<g1>Getting ready...</g1>). On Linux and macOS, install it with your system's package manager: DDM's note says which package when it is missing.",
    "text": "Video được chuyển đổi trên card đồ họa khi có thể (NVIDIA, Intel, AMD, Apple, bộ mã hóa có sẵn của Windows), nhanh hơn nhiều lần; nếu không thì dùng bộ xử lý. Công cụ ghép và chuyển đổi video riêng của DDM thực hiện việc này; trong lúc DDM vẫn đang tải công cụ, quá trình chuyển đổi sẽ chờ (<g1>Đang chuẩn bị...</g1>). Trên Linux và macOS, hãy cài đặt công cụ này bằng trình quản lý gói của hệ thống: nếu thiếu, ghi chú của DDM sẽ cho biết cần gói nào."
   },
+  "d8c38e971fdeca0f": {
+   "source": "Torrents the service already has",
+   "text": "Torrent mà dịch vụ đã có"
+  },
   "d8c59eee97dfb40d": {
    "source": "<g1>Port</g1> — 8463 by default.",
    "text": "<g1>Cổng</g1> — 8463 theo mặc định."
@@ -17781,6 +17869,10 @@
   "d9012cd2cc61f595": {
    "source": "Choose <g1>Tasks → Add batch download</g1>. (<g2>Tasks → Add batch download from clipboard</g2> fills in a copied address.)",
    "text": "Chọn <g1>Tác vụ → Thêm tải xuống hàng loạt</g1>. (<g2>Tác vụ → Thêm tải xuống hàng loạt từ bộ nhớ tạm</g2> sẽ điền địa chỉ đã sao chép.)"
+  },
+  "d926ac7bfb89a155": {
+   "source": "AllDebrid",
+   "text": "AllDebrid"
   },
   "d9284a7edffc3c23": {
    "source": "DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run, against their publishers' signing keys or published checksums. Download DDM only from <g1>this site</g1> or the project's GitHub releases.",
@@ -18570,10 +18662,6 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM hoạt động với các trình đọc màn hình như Narrator và NVDA, chúng nhận biết từng điều khiển là gì và trạng thái của nó. Mọi thứ đều có thể thực hiện từ bàn phím, với các phím mà hầu hết các chương trình Windows sử dụng."
   },
-  "e20898b7555786f3": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
-   "text": "Liên kết BitTorrent và magnet qua librqbit (TCP và uTP trên cùng một cổng; uTP từ <x1/>, có bộ phân phối gói vẫn hoạt động sau lỗi nhận khoảng một datagram); web seed (BEP 19 <x2/>, mà librqbit 9.1 không đọc được) được phục vụ cho librqbit như một peer của chính DDM trên 127.0.0.1, peer này tải các phần dữ liệu được yêu cầu qua HTTP range (<x3/>); librqbit kiểm tra từng phần, DDM cũng kiểm tra trước khi cung cấp (phần mà máy chủ không có sẽ không còn được cung cấp); web seed lỗi chỉ bị bỏ qua tối đa một phút (<x4/>); các mục Internet Archive được nhận diện qua tệp của chúng và được gán web seed cùng tracker của Kho lưu trữ, danh sách tệp của magnet được yêu cầu từ torrent riêng của Kho lưu trữ cùng với các peer và được dùng khi trùng khớp (<x5/>); phần mà librqbit không đọc được từ liên kết magnet, gồm peer, web seed và tệp đã chọn (<x6/>); scrape của tracker qua HTTP và UDP (<x7/>, thông qua client của <x8/>: proxy và adapter của phiên làm việc)"
-  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "Mục đích sử dụng"
@@ -18681,6 +18769,10 @@
   "e3ce2a886e89c710": {
    "source": "Restart the browser after setting it up.",
    "text": "Khởi động lại trình duyệt sau khi thiết lập."
+  },
+  "e3cfbf43cb99b7ea": {
+   "source": "How DDM asks",
+   "text": "Cách DDM hỏi"
   },
   "e3eba271b7c54f2e": {
    "source": "Options → Accounts",
@@ -18845,6 +18937,10 @@
   "e58722e22694ceea": {
    "source": "Browser extension that sends downloads to a download manager",
    "text": "Tiện ích mở rộng trình duyệt gửi tải xuống đến trình quản lý tải xuống"
+  },
+  "e58e927c689485e2": {
+   "source": "<g1>Take torrents the service already has from it (they start at once)</g1>, in <g2>Options → Accounts</g2>, is on by default once you have an account that can tell. Before a torrent goes to peers, DDM asks the first such account whether it has that torrent already:",
+   "text": "<g1>Lấy torrent mà dịch vụ đã có từ dịch vụ (chúng bắt đầu ngay)</g1> trong <g2>Tùy chọn → Tài khoản</g2> được bật mặc định khi bạn có một tài khoản hỗ trợ tính năng này. Trước khi torrent được gửi đến các peer, DDM hỏi tài khoản đầu tiên như vậy xem nó đã có torrent đó chưa:"
   },
   "e58fc606693e6852": {
    "source": "Website",
@@ -19586,6 +19682,10 @@
    "source": "Something not working? We'd like to know.",
    "text": "Có gì đó không hoạt động? Chúng tôi muốn biết."
   },
+  "eec8d82a018fb550": {
+   "source": "TorBox",
+   "text": "TorBox"
+  },
   "eecac83027605d00": {
    "source": "Point at the video in your browser and click the Download video button that appears over it, or paste the page's address into Tasks → Download video from a page. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It reads thousands of sites. Download only videos you have the right to. See Download a video from a page.",
    "text": "Di chuột đến video trong trình duyệt rồi nhấp vào nút Tải xuống video hiện ra trên video, hoặc dán địa chỉ của trang vào Tác vụ → Tải xuống video từ một trang. DDM liệt kê mọi chất lượng mà trang cung cấp, kèm kích thước. Chọn một chất lượng và video sẽ được tải xuống như một tệp bất kỳ. DDM đọc được hàng nghìn trang web. Chỉ tải xuống những video mà bạn có quyền tải. Xem Tải xuống video từ một trang."
@@ -19697,6 +19797,10 @@
   "f0681a9db0ee49af": {
    "source": "Where an unfinished download's files wait (<x1/>): the app gives the engine DDM's own temporary folder (the data folder's <x2/>, <x3/>), where the part file and the resume state go, named after the file and a hash of its path (<x4/>), when it is on the download's drive; a download to another drive keeps them in a hidden <x5/> folder in its own folder, so that finishing is always a rename. Options → Save to → Temporary directory (<x6/>) holds the part files instead (the state stays in DDM's place); finishing from there onto another drive copies the file under its part name beside it, flushes and checks it (its length and sampled windows against the part's), renames it into place, and only then removes the part (<x7/>): never a half file under the final name. A resume finds the state in any of these places (<x8/>, also beside the file, where DDM up to 2.1 and the command line keep it) and goes on where the state says its part is: downloads under way finish where they started whatever the settings since. The connections ended before the download (their retries spent in a network blip, a server busy for a while) are opened again by the supervisor after a short wait (<x9/>, <x10/>), above a learned cap by one, then twice as many each round while they are taken, so a cap learned while the server was busy rises again as it takes them (a real limit refuses them, and the rounds slow down to one in two minutes); a connection that timed out or couldn't resolve the name never counts as the server's refusal (<x11/>).",
    "text": "Nơi lưu các tệp của lượt tải chưa xong (<x1/>): ứng dụng cấp cho bộ máy thư mục tạm riêng của DDM (<x2/>, <x3/> trong thư mục dữ liệu), nơi chứa tệp phần và trạng thái để tiếp tục, được đặt tên theo tệp và mã băm của đường dẫn (<x4/>), khi nằm trên cùng ổ với lượt tải. Nếu tải xuống sang ổ khác, các tệp này được giữ trong một thư mục <x5/> ẩn trong chính thư mục đích, để việc hoàn tất luôn là một thao tác đổi tên. Tùy chọn → Lưu vào → Thư mục tạm thời (<x6/>) thay vào đó giữ các tệp phần (trạng thái vẫn ở vị trí của DDM); khi hoàn tất từ đó sang ổ khác, tệp được sao chép với tên phần ngay cạnh, ghi xuống đĩa và kiểm tra (độ dài và các đoạn mẫu so với phần), đổi tên vào đúng vị trí, rồi mới xóa phần (<x7/>): không bao giờ có tệp dở dang dưới tên cuối cùng. Khi tiếp tục, DDM tìm trạng thái ở bất kỳ nơi nào trong số này (<x8/>, cũng có thể nằm cạnh tệp, nơi DDM đến phiên bản 2.1 và dòng lệnh vẫn lưu) và tiếp tục từ vị trí phần mà trạng thái ghi nhận; các lượt tải đang chạy sẽ hoàn tất ở nơi chúng đã bắt đầu, bất kể cài đặt đã thay đổi thế nào. Các kết nối đã kết thúc trước khi tải xong (đã dùng hết lượt thử lại khi mạng chập chờn, hoặc máy chủ bận trong một lúc) được bộ giám sát mở lại sau một khoảng chờ ngắn (<x9/>, <x10/>), vượt giới hạn đã học thêm một kết nối, rồi mỗi vòng sau nhân đôi số kết nối trong khi chúng còn được sử dụng; như vậy, giới hạn học được khi máy chủ bận sẽ tăng lại khi máy chủ nhận thêm kết nối (nếu giới hạn thật sự từ chối kết nối, các vòng sẽ chậm lại còn một vòng mỗi hai phút); kết nối bị hết thời gian chờ hoặc không phân giải được tên miền không bao giờ được tính là máy chủ từ chối (<x11/>)."
+  },
+  "f06b90a6742bd00f": {
+   "source": "<g1>Also ask torrent cache websites for a magnet's file list</g1> in Torrent settings is off by default. With it on, each magnet link DDM looks up (in <g2>Add torrent</g2>, sent from your phone, or from an RSS feed) is also asked of a torrent cache website (itorrents.net), which keeps torrents' <x3/> files by their fingerprint. That site sees the link's info hash and your IP address (your proxy's, with <g4>Use the proxy</g4>), so it learns what you look up, as the torrent's peers and trackers do. A private torrent can't be recognised before its file list arrives, so its hash is sent too: leave the switch off if you use private trackers.",
+   "text": "<g1>Cũng hỏi các trang web lưu bộ nhớ đệm torrent để lấy danh sách tệp của liên kết magnet</g1> trong Cài đặt torrent được tắt theo mặc định. Khi bật, mỗi liên kết magnet mà DDM tra cứu (trong <g2>Thêm torrent</g2>, được gửi từ điện thoại của bạn, hoặc từ nguồn cấp RSS) cũng sẽ được hỏi tới một trang web lưu bộ nhớ đệm torrent (itorrents.net). Trang này lưu các tệp <x3/> của torrent theo dấu vân tay của chúng. Trang web sẽ thấy mã băm thông tin của liên kết và địa chỉ IP của bạn (IP của proxy, khi dùng <g4>Dùng proxy</g4>), nên nó biết bạn tra cứu gì, cũng như các máy ngang hàng và trình theo dõi của torrent biết. Torrent riêng tư không thể nhận diện được trước khi có danh sách tệp, nên mã băm của nó cũng bị gửi đi. Nếu bạn dùng trình theo dõi riêng tư, hãy tắt tùy chọn này."
   },
   "f07a76627a9be696": {
    "source": "When you click a download, the extension checks DDM's Options:",
@@ -20257,6 +20361,10 @@
   "f8092cd791a22a18": {
    "source": "<g1>Stop sharing after sharing for … minutes</g1> — or once it has been shared that long, over all its runs. Off by default.",
    "text": "<g1>Dừng chia sẻ sau khi chia sẻ trong … phút</g1> — hoặc sau khi nó đã được chia sẻ trong khoảng thời gian đó, qua tất cả các lần chạy của nó. Mặc định là tắt."
+  },
+  "f811a813069bfa06": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "Torrent bị dừng bởi một trong các nguyên nhân sau sẽ được ghi trong nhật ký sự kiện và sẽ không được chia sẻ lại khi DDM khởi động. Hãy tăng hoặc tắt giới hạn để chia sẻ lại. - <g1>Giới hạn tải lên cho tất cả torrent thành</g1> — mặc định tắt. Giới hạn tổng lượng dữ liệu mà tất cả torrent gửi cho các máy ngang hàng khác, cả khi đang tải xuống và khi đang chia sẻ. Giới hạn tải lên riêng của một torrent, trong cửa sổ tiến trình của nó, sẽ áp dụng thêm bên trên giới hạn này. - <g2>Mở liên kết magnet và tệp .torrent bằng Dannex Download Manager</g2> — các liên kết magnet trong trình duyệt và tệp <x3/> mà bạn mở sẽ được mở trong <g4>Thêm torrent</g4>. Mặc định tắt, nhưng sẽ được chọn khi DDM đã mở một trong hai loại (lựa chọn khi cài đặt trên Windows), nên bỏ chọn sẽ trả lại chúng cho chương trình khác. Bên dưới, DDM cho biết hiện chương trình nào đang mở từng loại, chẳng hạn <g5>Hiện tại: tệp .torrent mở bằng µTorrent, liên kết magnet mở bằng Dannex Download Manager</g5>. Xem <g6>Chương trình nào mở torrent</g6>. - <g7>Nhận tệp .torrent từ trình duyệt và liên kết magnet đã sao chép</g7> — mặc định bật: trình duyệt chuyển các tệp <x8/> đang tải xuống cho DDM, và liên kết magnet đã sao chép sẽ mở <g9>Thêm torrent</g9> (khi tùy chọn đề nghị từ bộ nhớ tạm được bật). Mục này nằm ở <x10/> trong <g11>Tùy chọn → Loại tệp</g11>, nên thay đổi ở một trong hai nơi sẽ thay đổi cả hai. - <g12>Cũng hỏi các trang web lưu bộ nhớ đệm torrent để lấy danh sách tệp của liên kết magnet</g12> — mặc định tắt. Các trang web lưu bộ nhớ đệm torrent giữ các tệp <x13/> của nhiều torrent, được nhận diện qua dấu vân tay (mã băm thông tin). Khi tùy chọn này bật, khi tra cứu một liên kết magnet, DDM cũng hỏi các trang này song song với các máy ngang hàng, và nguồn nào trả về danh sách tệp trước thì được dùng. Nhờ vậy, các tệp của torrent đã có trong bộ nhớ đệm sẽ hiện sau khoảng một giây, thay vì sau vài giây hoặc vài phút chờ máy ngang hàng. <g14>Thêm torrent</g14> hiển thị <g15>Trang web bộ nhớ đệm: đang hỏi...</g15>, sau đó hiển thị <g16>không có</g16> nếu không trang nào có torrent đó, và việc tìm máy ngang hàng vẫn tiếp tục như trước. DDM chỉ dùng tệp từ bộ nhớ đệm khi đó đúng là torrent mà liên kết chỉ đến (cùng dấu vân tay), giữ nguyên máy chủ theo dõi, nguồn web, máy ngang hàng và lựa chọn tệp của liên kết, và chỉ hỏi qua HTTPS. Các trang này sẽ thấy mã băm thông tin và địa chỉ IP của bạn: xem <g17>Torrent và bảo mật của bạn</g17>. Thiết lập này được áp dụng ngay, kể cả khi torrent đang chạy."
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

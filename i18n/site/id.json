@@ -194,10 +194,6 @@
    "source": "Yes. Put downloads in a queue and let the Scheduler start it at a set time, stop it at another, and even shut down or put the computer to sleep when the queue is done. See <g1>Download overnight</g1>.",
    "text": "Ya. Masukkan unduhan ke dalam antrean dan biarkan Penjadwal memulainya pada waktu yang ditentukan, menghentikannya pada waktu lain, dan bahkan mematikan atau membuat komputer tidur saat antrean selesai. Lihat <g1>Mengunduh semalaman</g1>."
   },
-  "0251eaa65cf18141": {
-   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>.",
-   "text": "Dengan akun debrid, torrent dan tautan magnet dapat diarahkan ke layanan tersebut alih-alih ke rekan, dan DDM mengunduh file dari sana melalui HTTP: lihat <g1>Torrent melalui layanan</g1>."
-  },
   "02575b1206e9ed9c": {
    "source": "It's a theme already. A <g1>Base16 or Base24 scheme</g1> (<x2/>) or pywal's <x3/>, added the same way, changes DDM's colours and nothing else: the scheme's backgrounds behind the list and the windows, its text kept readable (4.5:1 or more), its blue on the focus, the selection and the progress bar. Once <x4/> has run, <g5>View → Theme</g5> lists <g6>pywal</g6>, read from <x7/> (",
    "text": "Itu sudah menjadi tema. <g1>Skema Base16 atau Base24</g1> (<x2/>) atau <x3/> milik pywal, yang ditambahkan dengan cara yang sama, mengubah warna DDM dan tidak ada yang lain: latar belakang skema di balik daftar dan jendela, teksnya tetap terbaca (4.5:1 atau lebih), warna birunya pada fokus, pilihan, dan bilah kemajuan. Setelah <x4/> berjalan, <g5>Tampilan → Tema</g5> akan mencantumkan <g6>pywal</g6>, yang dibaca dari <x7/> ("
@@ -645,6 +641,10 @@
   "07c047b17ba64ddd": {
    "source": "What the post holds decides what comes next: - <g1>One video</g1>: the <g2>video window</g2> opens for it, as for any video's page, with its qualities. - <g3>One photo</g3>: <g4>Download File Info</g4> opens for it, as for any file, named after the post. - <g5>Several</g5>: the window lists them, every one ticked, each with its kind (photo, video, sound), its file name and its size or length when the site says. Untick the ones you don't want, or use <g6>Select all</g6> and <g7>Select none</g7>.",
    "text": "Isi postingan menentukan langkah berikutnya: - <g1>Satu video</g1>: <g2>jendela video</g2> terbuka untuk video tersebut, seperti halaman video lainnya, lengkap dengan pilihan kualitasnya. - <g3>Satu foto</g3>: <g4>Info file unduhan</g4> terbuka untuk foto tersebut, seperti file lainnya, dinamai sesuai postingan. - <g5>Beberapa item</g5>: jendela menampilkan semuanya, dengan semua dicentang, masing-masing disertai jenisnya (foto, video, suara), nama file, serta ukuran atau durasinya bila situs menyediakannya. Hapus centang pada yang tidak diinginkan, atau gunakan <g6>Pilih semua</g6> dan <g7>Jangan pilih apa pun</g7>."
+  },
+  "07db8f148ff2f85d": {
+   "source": "Whether the magnet link is in its cache.",
+   "text": "Apakah tautan magnet ada di cache-nya."
   },
   "07ed3d6396493231": {
    "source": "Choose <g1>Downloads → Speed Limiter → Turn on</g1>. <g2>Turn off</g2> gives full speed again.",
@@ -1225,6 +1225,10 @@
   "0f693b5d27469f03": {
    "source": "Played, no button: still to look into",
    "text": "Diputar, tanpa tombol: masih perlu diperiksa"
+  },
+  "0f6cc0a5a6eb928c": {
+   "source": "It can't be asked: Real-Debrid no longer says which torrents it has. Its torrents go to peers, unless the choice below sends them all to the service.",
+   "text": "Tidak dapat diperiksa: Real-Debrid tidak lagi memberi tahu torrent apa saja yang dimilikinya. Torrent-nya dikirim ke peer, kecuali pilihan di bawah ini mengirim semuanya ke layanan."
   },
   "0f74d90759597ebc": {
    "source": "Sends the computer a file: an <x1/> (the last four optional)",
@@ -2694,6 +2698,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Untuk browser Chromium, secara manual <x2/></g1><g3>Ekstrak, lalu Muat yang belum dikemas di halaman ekstensi browser, dengan mode Pengembang aktif.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Semua orang yang mengirim pull request, membuka issue, atau memberi komentar di GitHub sejak versi <x1/>."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>Pindah dari IDM</g1><g2>Daftar IDM Anda masuk dalam satu file, setiap unduhan dengan alamat, perujuk, dan cookie-nya.</g2>"
@@ -3606,10 +3614,6 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Saluran dicantumkan 50 video sekaligus, yang terbaru lebih dulu. <g1>Muat lebih banyak</g1> akan mencantumkan 50 video berikutnya."
   },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 dan 11, 64-bit"
-  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "Ekstensi menyimpan satu port ke host selama peramban menjalankan latar belakangnya (<x1/>, <x2/>; Chromium menjaga service worker tetap berjalan selama port native terbuka), dan host menyimpan satu jalur ke aplikasi (<x3/>, dibuka oleh permintaan dengan <x4/>; <x5/> dan <x6/>). Setiap pesan membawa <x7/> yang dikembalikan jawabannya, sehingga banyak pesan berjalan bersamaan dan serah terima yang menunggu DDM dimulai tidak menahan apa pun. Aplikasi juga memberi tahu sendiri: aturan Opsi saat berubah (<x8/>, dari <x9/>), pencarian yang sudah bergerak (pertanyaan progres menu kualitas dijawab saat itu, bukan meminta aplikasi setiap 25 ms), DDM ditutup (<x10/>: host berakhir, ekstensi mengirim ulang apa yang belum dijawab lewat port baru, dan jika tidak, membuka satu pada pesan berikutnya, tidak pernah di antara keduanya: pengaturan DDM mungkin sedang mengganti program host); dan ekstensi meminta cookie peramban untuk suatu alamat (<x11/>: Perbarui alamat unduhan mencoba tautan unduhan itu sendiri dengan cookie tersebut lebih dulu, untuk sesi masuk yang habis di tengah unduhan). Port yang diputus host dibuka lagi setelah satu detik, dua kali lebih lama setiap kali diputus lagi dalam waktu dekat, hingga satu menit; host tanpa aplikasi selama 5 s berakhir, seperti host untuk setiap pesan dahulu, dan pesan berikutnya memulai yang baru. Bagian lama tetap berfungsi: host menjawab pesan tanpa <x12/> dengan sendirinya, seperti biasa (ekstensi lama); ekstensi yang pesan pertamanya kembali tanpa <x13/> (host lama) mengirim setiap pesan sendiri-sendiri (<x14/>), seperti yang selalu dilakukan Safari; dan host yang aplikasinya menjawab pembukaan jalur dengan <x15/> (aplikasi lama) membuka koneksi per perintah dan membaca Opsi dari pengaturan tersimpan saat file berubah."
@@ -3689,6 +3693,10 @@
   "2d821dd5f23eae23": {
    "source": "Paste or share the link to a post on a social site, and DDM saves what is in it: the photos, the videos, or both. A Facebook post with three photos and a video gives four files, an Instagram carousel each of its slides, a post on X its four pictures, a TikTok photo slideshow its photos and its sound. A post that holds a single video goes on to the usual video window, a single photo to the usual Download File Info.",
    "text": "Tempel atau bagikan tautan ke postingan di situs sosial, dan DDM menyimpan isinya: fotonya, videonya, atau keduanya. Postingan Facebook dengan tiga foto dan satu video menghasilkan empat file, carousel Instagram menghasilkan setiap slide-nya, postingan di X menghasilkan keempat gambarnya, dan slideshow foto TikTok menghasilkan fotonya beserta suaranya. Postingan yang hanya berisi satu video akan membuka jendela video biasa, sedangkan satu foto akan membuka Info file unduhan biasa."
+  },
+  "2d84cf3f86ce0a6b": {
+   "source": "If the service has it, the torrent goes through the service: it is ready there at once, and its files come over HTTP at your account's speed. Until its first file starts, the list says where it comes from, such as <g1>From TorBox's cache</g1>.",
+   "text": "Jika layanan memilikinya, torrent diunduh melalui layanan: torrent langsung siap di sana, dan file-filenya diunduh melalui HTTP dengan kecepatan akun Anda. Sampai file pertamanya mulai diunduh, daftar akan menunjukkan asalnya, misalnya <g1>Dari cache TorBox</g1>."
   },
   "2d904f93fc679e46": {
    "source": "Several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.",
@@ -4174,6 +4182,10 @@
    "source": "<g1>YouTube:</g1> the download button appears before the video plays, and the full quality list about a second after you click it. <g2>Whole playlist…</g2> downloads the playlist from a video's page; failures say plainly why (private, removed, members only, not in your country).",
    "text": "<g1>YouTube:</g1> tombol unduh muncul sebelum video diputar, dan daftar kualitas lengkap muncul sekitar satu detik setelah Anda mengkliknya. <g2>Seluruh daftar putar…</g2> mengunduh daftar putar dari halaman video; kegagalan dijelaskan dengan jelas penyebabnya (pribadi, dihapus, khusus anggota, tidak tersedia di negara Anda)."
   },
+  "33ef51a1101b612a": {
+   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). macOS doesn't measure it yet. A frame still running at 4 s, and at 6 s, is sampled: the monitor writes a dump of every thread and keeps the newest aside, and drops it when the frame ends sooner (the time a sample takes isn't counted in the frame's). When the window thread is already back in the event loop by the time the freeze's own dump is written (seen on Windows), the freeze was over before the snapshot, so its stack can't explain it: the report is read from the sample, taken while the window still didn't answer, and says so. Without a sample that shows the frame, those reports say the freeze was over and share the signature <x3/>. The monitor writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
+   "text": "<g1>Mendeteksi masalah.</g1> Saat DDM crash (exception Windows, sinyal di Linux, exception Mach di macOS), panik, atau macet, DDM meminta monitor untuk membuat dump. Macet berarti satu frame jendela berjalan lebih dari 8 detik, dipantau oleh thread watchdog yang mengabaikan waktu saat sistem tidur. Watchdog mengukur dua bagian dari setiap frame: yang ditangani DDM (perintah yang masuk, pengatur waktu unduhan, antrean, dan Penjadwal), yang juga berjalan saat jendela diminimalkan, serta penggambaran; jeda di antara frame tidak pernah dihitung. Watchdog juga mengukur berapa banyak waktu prosesor yang didapat thread jendela selama itu, dan laporan menjelaskan artinya: thread berjalan terus (loop), menunggu di lock atau I/O (deadlock), atau hampir tidak berjalan dalam kode biasa, yaitu komputer terlalu sibuk untuk menjalankan DDM atau lambat memuatnya dari disk, yang kemungkinan besar bukan bug DDM (kasus-kasus ini memiliki satu tanda yang sama, <x2/>). macOS belum mengukur hal ini. Frame yang masih berjalan pada 4 detik dan 6 detik akan diambil sampelnya: monitor menulis dump dari setiap thread dan menyimpan yang terbaru, lalu membuangnya jika frame selesai lebih cepat (waktu yang dibutuhkan untuk mengambil sampel tidak dihitung dalam frame). Jika thread jendela sudah kembali ke event loop saat dump macet ditulis (terlihat di Windows), macet sudah selesai sebelum snapshot diambil, sehingga stack-nya tidak dapat menjelaskan masalah tersebut: laporan dibaca dari sampel yang diambil saat jendela masih tidak merespons, dan laporan menyatakan hal itu. Tanpa sampel yang memperlihatkan frame tersebut, laporan itu menyatakan bahwa macet sudah selesai dan memiliki tanda <x3/> yang sama. Monitor menulis <g4>minidump</g4> dari setiap thread dari luar, melalui <x5/> dan <x6/>. Proses yang crash tidak pernah menulis dump-nya sendiri; begitulah cara Firefox, Crashpad, dan Sentry juga bekerja."
+  },
   "340464f741db2a7b": {
    "source": "Import your download list from IDM",
    "text": "Impor daftar unduhan Anda dari IDM"
@@ -4378,6 +4390,10 @@
    "source": "<g1>Delete Completed</g1> on the toolbar (or <g2>Downloads → Delete All Completed</g2>) removes every finished download from the list, with the same question.",
    "text": "<g1>Hapus yang Selesai</g1> pada bilah alat (atau <g2>Unduhan → Hapus Semua yang Selesai</g2>) menghapus semua unduhan yang sudah selesai dari daftar setelah konfirmasi yang sama."
   },
+  "36a72329b0d0bf88": {
+   "source": "Premiumize",
+   "text": "Premiumize"
+  },
   "36bcac50c51b32f4": {
    "source": "A file or a link sent from the computer is saved once, even when the phone hears of it twice.",
    "text": "File atau tautan yang dikirim dari komputer hanya disimpan satu kali, meskipun ponsel menerimanya dua kali."
@@ -4389,6 +4405,10 @@
   "36c4e980242561f7": {
    "source": "After three tries that end without pairing once a code was shown (codes that differ, a code left without its clicks), pairing is locked for ten minutes, and the window says so. What another device sends before any code is shown never counts, nor a request you say <g1>Not now</g1> to or leave unanswered: no one on the network can lock you out. The two DDMs are paired for good; <g2>Remove</g2> in the Paired devices list unpairs one at once.",
    "text": "Setelah tiga percobaan yang berakhir tanpa pemasangan sesudah kode ditampilkan (kode yang berbeda, atau kode yang tidak dilanjutkan dengan klik), pemasangan dikunci selama sepuluh menit, dan jendela akan menyatakannya. Permintaan lain yang dikirim perangkat sebelum kode ditampilkan tidak dihitung, begitu pula permintaan yang Anda jawab dengan <g1>Jangan sekarang</g1> atau biarkan tanpa jawaban: tidak ada orang di jaringan yang bisa mengunci Anda. Kedua DDM dipasangkan secara permanen; <g2>Hapus</g2> di daftar Perangkat terpasang akan langsung membatalkan pemasangan satu perangkat."
+  },
+  "36d34655041db24d": {
+   "source": "Service",
+   "text": "Layanan"
   },
   "36d7a83bc59b6ba1": {
    "source": "Take the selected link (or split archive, or site) out of the window",
@@ -4510,6 +4530,10 @@
    "source": "Helpers...: use your own copy of a helper instead.",
    "text": "Pembantu…: gunakan salinan pembantu Anda sendiri sebagai gantinya."
   },
+  "3877c442f06b6dc6": {
+   "source": "If it doesn't, the torrent goes to peers as before. So does one whose answer takes more than 3 seconds, or fails. The answer usually comes in well under a second: that is all a torrent the service doesn't have waits.",
+   "text": "Jika tidak ada, torrent dikirim ke peer seperti biasa. Hal yang sama berlaku jika jawaban layanan membutuhkan waktu lebih dari 3 detik, atau gagal. Jawaban biasanya datang jauh di bawah satu detik: itulah waktu tunggu untuk torrent yang tidak dimiliki layanan."
+  },
   "389a53469acbbf48": {
    "source": "<g1>Helpers are verified before they run.</g1> Each helper program DDM downloads is checked against its publisher's signing key or published checksums.",
    "text": "<g1>Pembantu diverifikasi sebelum dijalankan.</g1> Setiap program pembantu yang diunduh DDM diperiksa menggunakan kunci tanda tangan dari penerbitnya atau checksum yang dipublikasikan."
@@ -4625,6 +4649,10 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>Opsi → Arsip</g1> menunjukkan apakah 7-Zip ditemukan. Jika 7-Zip tidak ditemukan, arsip 7z atau RAR tidak akan diekstrak. Jendela <g2>7-Zip diperlukan</g2> akan menjelaskan hal ini dan menampilkan tombol <g3>Dapatkan 7-Zip</g3>."
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Isu</g1><g2><x3/> orang</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -5073,6 +5101,10 @@
   "3fb5d477ceacf22f": {
    "source": "DDM's support was built from each service's public documentation and is not yet confirmed with a real paid account. If something doesn't work with yours, please open an issue on GitHub, and never paste your token or key in it.",
    "text": "Dukungan DDM dibangun dari dokumentasi publik setiap layanan dan belum dikonfirmasi dengan akun berbayar yang sebenarnya. Jika ada yang tidak berfungsi dengan akun Anda, harap buka masalah di GitHub, dan jangan pernah menempelkan token atau kunci Anda di sana."
+  },
+  "3fcd86be8db84c20": {
+   "source": "With <g1>Send torrents and magnet links to the first account instead of to peers</g1> ticked, every torrent goes to the service anyway, and this choice is greyed out.",
+   "text": "Jika <g1>Kirim torrent dan tautan magnet ke akun pertama, bukan ke peer</g1> dicentang, setiap torrent tetap dikirim ke layanan, dan pilihan ini tidak dapat diubah."
   },
   "3fd2d9b9a2e2d4f7": {
    "source": "Queue big files during the day and let DDM download them at night, when nobody needs the connection. It can turn the computer off when it is done.",
@@ -5550,6 +5582,10 @@
    "source": "Video from pages",
    "text": "Video dari halaman"
   },
+  "459473aee0acabe4": {
+   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. An answer that runs past its part (the first request's, or a range a split has shortened since) reads on into the next part while nothing of that has arrived (<x4/>), as far as the answer runs: bytes on their way are never dropped for a request not yet answered, which a server may ignore or a signed link whose time is up refuse. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x5/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
+   "text": "Setiap koneksi memiliki klien HTTP sendiri (<x1/>, <x2/>): pool hyper mengirim setiap permintaan ke satu host melalui satu koneksi HTTP/2, sehingga klien bersama akan mengubah 8 koneksi server HTTP/2 menjadi 8 aliran dalam satu koneksi TCP, dengan kecepatan satu koneksi. Pada koneksinya sendiri, HTTP/2 tetap mempertahankan keuntungannya untuk satu unduhan: bagian yang terpotong oleh pemecahan akan mengakhiri alirannya, dan koneksi yang sudah terbuka melayani permintaan berikutnya. Setiap lajur menghitung sendiri waktu diamnya, tidak termasuk waktu menunggu disk (batas waktu baca reqwest tetap berjalan saat penulisan tertahan). Koneksi yang diam saat yang lain menerima data akan tersambung ulang setelah beberapa detik (<x3/>), alih-alih menunggu batas waktu baca habis. Jawaban yang melewati bagiannya (permintaan pertama, atau rentang yang sudah dipersingkat oleh pemecahan) tetap dibaca ke bagian berikutnya selama belum ada data dari bagian tersebut yang diterima (<x4/>), sejauh jawabannya berlanjut: byte yang sedang dalam perjalanan tidak pernah dibuang demi permintaan yang belum dijawab, karena server mungkin mengabaikannya atau tautan bertanda tangan yang masa berlakunya habis akan ditolak. File hingga 16 MiB dimulai pada koneksi pertamanya, dan koneksi lain dibuka setelah kecepatannya menunjukkan bahwa koneksi tambahan akan menyelesaikannya lebih cepat (<x5/>: koneksi baru membutuhkan waktunya untuk byte pertama); mirror unduhan Metalink diminta sejak awal."
+  },
   "459b25f877a94aab": {
    "source": "A greyed label in the progress window",
    "text": "Label abu-abu di jendela progres"
@@ -6017,10 +6053,6 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "Unduhan lambat"
-  },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · sekitar 20 MB · Windows 10 dan 11, 64-bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -7302,6 +7334,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Kecepatan terukur: Dannex Download Manager dibandingkan dengan IDM dan versi sebelumnya"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Terima kasih kepada"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "Torrent yang ditemukan"
@@ -7502,9 +7538,17 @@
    "source": "To quit, choose <g1>Tasks → Exit</g1> or <g2>Exit</g2> in the tray menu.",
    "text": "Untuk keluar, pilih <g1>Tugas → Keluar</g1> atau <g2>Keluar</g2> di menu baki."
   },
+  "5d5d3d5d218bd647": {
+   "source": "How each service is asked:",
+   "text": "Cara setiap layanan diperiksa:"
+  },
   "5d65b177ef3e5b50": {
    "source": "166 ms (200,000)",
    "text": "166 md (200.000)"
+  },
+  "5d66bd59978af376": {
+   "source": "Every magnet link is asked about (Add URL, the browser, the clipboard, a drop), and so is a <x1/> file's <g2>Download Now</g2> or <g3>Later</g3> in Add torrent.",
+   "text": "Setiap tautan magnet akan diperiksa (Tambah URL, browser, papan klip, atau seret dan lepas), begitu pula file <x1/> saat memilih <g2>Unduh sekarang</g2> atau <g3>Nanti</g3> di Tambahkan torrent."
   },
   "5d78eeb8e83022e2": {
    "source": "<g1>Pieces that pretend to be something else.</g1> Some sites name their pieces like pictures (<x2/>) and serve them as pictures (<x3/>), as web pages (<x4/>), even behind a real picture's first bytes, often from another server than the page's. DDM takes each piece by what it holds, not by its name or its type, and a web page sent in place of a piece (\"Access denied\") is never saved as one: it is asked for again.",
@@ -7533,10 +7577,6 @@
   "5db4d7af773861a3": {
    "source": "Click to zoom · drag to move",
    "text": "Klik untuk memperbesar · seret untuk memindahkan"
-  },
-  "5db793e96450f840": {
-   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
-   "text": "Untuk langsung menonton atau mendengarkan di pemutar bawaan browser Anda, klik <g1>Putar saat mengunduh</g1> di jendela progres torrent yang sedang berjalan, atau klik kanan torrent lalu pilih opsi itu, yaitu item pertama di menu. DDM mengalihkan torrent ke <g2>Unduh berurutan</g2> dengan potongan pertama dan terakhir lebih dulu, dan pemutar membaca file seiring potongannya tiba; melompat ke depan membuat DDM meminta bagian itu lebih dulu. Pemutar ini memutar video MP4, WebM, dan OGV serta audio MP3, M4A/AAC, OGG/Opus, WAV, dan FLAC (file pertama torrent dengan jenis itu, di antara file yang Anda pilih). Alamat pemutar hanya berfungsi di komputer Anda sendiri dan hanya untuk file itu: tidak ada yang dibagikan ke perangkat lain."
   },
   "5de1a025c14491e4": {
    "source": "Torrent search",
@@ -7725,6 +7765,10 @@
   "5f7f2cf66185bda1": {
    "source": "What Update now does",
    "text": "Apa yang dilakukan Perbarui sekarang"
+  },
+  "5f802d1d0e07dfc0": {
+   "source": "BitTorrent and magnet links through librqbit (<x1/>: the piece a stream waits for from several peers at once, a streamed file's end right after its first piece, a failed peer tried again after 2 s, its <x2/>; TCP and uTP on one port; uTP from <x3/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x4/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x5/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x6/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x7/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x8/>); trackers' scrapes over HTTP and UDP (<x9/>, through <x10/>'s client: the session's proxy and adapter)",
+   "text": "BitTorrent dan tautan magnet melalui librqbit (<x1/>: potongan yang ditunggu aliran dari beberapa peer sekaligus, akhir file yang di-streaming tepat setelah potongan pertamanya, peer yang gagal dicoba lagi setelah 2 detik, <x2/>; TCP dan uTP pada satu port; uTP dari <x3/>, yang dispatcher-nya tetap berjalan saat terjadi kesalahan penerimaan sekitar satu datagram); web seed (BEP 19 <x4/>, yang tidak dibaca librqbit 9.1) diberikan kepadanya sebagai peer milik DDM sendiri di 127.0.0.1 yang mengambil potongan yang diminta melalui rentang HTTP (<x5/>), librqbit memeriksa setiap potongan, DDM juga memeriksanya sebelum menawarkannya (potongan yang sudah dimiliki server tidak lagi ditawarkan), seed yang gagal dibiarkan paling lama satu menit (<x6/>); item Internet Archive dikenali dari file-filenya dan diberi web seed serta tracker milik Archive, daftar file magnet diminta dari torrent milik Archive bersama peer dan diambil jika sama (<x7/>); bagian dari tautan magnet yang tidak dibaca librqbit, yaitu peer, web seed, dan file yang dipilih (<x8/>); scrape tracker melalui HTTP dan UDP (<x9/>, melalui klien <x10/>: proxy dan adapter sesi)"
   },
   "5f8f976d1dd62e61": {
    "source": "A group box's frame",
@@ -8137,6 +8181,10 @@
   "64b0bbf6e3e92f4b": {
    "source": "On the same PC and the same test server, DDM fetched a 1 GiB file in 1.0 s against IDM 6.42's 5.5 s, and a 256 KiB file in 0.03 s against 3.1 s: the medians of alternating runs. The <g1>benchmark page</g1> has every run, the method and the raw data.",
    "text": "Pada PC yang sama dan server uji yang sama, DDM mengambil file 1 GiB dalam 1,0 detik dibandingkan IDM 6.42 yang 5,5 detik, dan file 256 KiB dalam 0,03 detik dibandingkan 3,1 detik: median dari pengujian bergantian. <g1>Halaman tolok ukur</g1> memiliki setiap pengujian, metode, dan data mentah."
+  },
+  "64bf609c88e03a77": {
+   "source": "Real-Debrid",
+   "text": "Real-Debrid"
   },
   "64c38b8a1d0fe249": {
    "source": "Yes. Copy a link to a file and DDM offers to download it at once (<g1>Options → General → Offer to download links copied to the clipboard</g1>, on by default). You can also paste links into <g2>Add URL</g2>, drag them onto the drop target, add a whole batch, or use the command line. See <g3>Adding downloads</g3>.",
@@ -8674,6 +8722,10 @@
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "Ingin subtitel? Centang satu bahasa atau lebih di <g1>Subtitel</g1>. Subtitel disimpan di samping video, atau di dalam video jika Anda mencentang <g2>Masukkan ke dalam video</g2> (lihat <g3>Subtitel</g3>)."
   },
+  "6c309b0c39861b22": {
+   "source": "Whether the torrent's hash is in its cache.",
+   "text": "Apakah hash torrent ada di cache-nya."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "Kecepatan, diukur dengan jam"
@@ -8761,6 +8813,10 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM di ponsel Anda, dan versi 2.3 di komputer Anda. Berikut yang baru hadir."
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> orang yang mengirimkan kode, melaporkan masalah, atau ikut dalam diskusi di GitHub. <g2>Lihat semua</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9206,10 +9262,6 @@
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 ke atas, di semua prosesor, untuk ponsel dan tablet. Ukuran aplikasi sekitar 43 MB. Aplikasi ini belum ada di Google Play, jadi Google Play Protect mungkin menyarankan pemindaian terlebih dahulu saat Anda memasangnya dan saat aplikasi diperbarui: pilih <g1>Pindai aplikasi</g1>, lalu <g2>Instal</g2> setelah muncul pesan bahwa aplikasi tampak aman."
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Daftar ini tidak dapat dibaca dari GitHub saat halaman ini dibuat. Semua orang kini ada di GitHub, dalam <g1>pull request</g1> dan <g2>issue</g2> proyek ini."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Melaporkan masalah"
@@ -9498,6 +9550,10 @@
    "source": "A network adapter",
    "text": "Adaptor jaringan"
   },
+  "75d3ec63945c9fc9": {
+   "source": "A <x1/> file with some of its files unticked goes to peers: the service always fetches every file of a torrent.",
+   "text": "File <x1/> yang sebagian file-nya tidak dicentang akan dikirim ke peer: layanan selalu mengambil seluruh file dari sebuah torrent."
+  },
   "760663bf6ab78b89": {
    "source": "Memory",
    "text": "Memori"
@@ -9686,6 +9742,10 @@
    "source": "Answer",
    "text": "Jawaban"
   },
+  "7814a970e735f0ae": {
+   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
+   "text": "Untuk menonton atau mendengarkan langsung, di pemutar bawaan browser Anda, klik <g1>Putar saat mengunduh</g1> di jendela progres torrent yang sedang berjalan, atau klik kanan torrent lalu pilih item pertama pada menu. DDM mengubah torrent ke <g2>Unduh berurutan</g2> dengan bagian pertama dan terakhirnya diunduh lebih dulu, dan pemutar membaca file saat bagian-bagiannya datang. Melompat ke depan akan meminta DDM mengunduh bagian tersebut lebih dulu. Bagian yang ditunggu pemutar diambil dari hingga tiga peer sekaligus, masing-masing dari tempat yang berbeda dalam file, dan akhir video, tempat indeksnya biasanya berada, langsung menyusul setelah bagian pertamanya. Pemutar ini mendukung video MP4, WebM dan OGV serta audio MP3, M4A/AAC, OGG/Opus, WAV dan FLAC (file pertama dari jenis tersebut dalam torrent, di antara file yang Anda pilih). Alamat pemutar hanya berfungsi di komputer Anda sendiri dan hanya untuk file tersebut: tidak ada yang dibagikan ke perangkat lain."
+  },
   "78197f557849aa97": {
    "source": "Sites checked — Dannex Download Manager help",
    "text": "Situs yang diperiksa — Bantuan Dannex Download Manager"
@@ -9789,10 +9849,6 @@
   "78eaf58f7453791d": {
    "source": "(the download list)",
    "text": "(daftar unduhan)"
-  },
-  "78edb621758e8dc9": {
-   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x4/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
-   "text": "Setiap koneksi memiliki klien HTTP sendiri (<x1/>, <x2/>): kumpulan koneksi hyper mengirim semua permintaan ke satu host lewat satu koneksi HTTP/2, sehingga klien bersama akan mengubah 8 koneksi server HTTP/2 menjadi 8 aliran dalam satu koneksi TCP, dengan kecepatan satu koneksi. Pada koneksinya sendiri, HTTP/2 tetap memberi keuntungan untuk unduhan: bagian yang dipersingkat oleh pemisahan mengakhiri alirannya, dan koneksi yang sudah hangat melayani permintaan berikutnya. Setiap jalur mengukur sendiri waktu diamnya, tanpa menghitung waktu menunggu disk (batas waktu baca reqwest tetap berjalan saat penulisan tertahan). Koneksi yang diam saat koneksi lain menerima data tersambung kembali setelah beberapa detik (<x3/>), tanpa menunggu batas waktu baca habis. File hingga 16 MiB dimulai pada koneksi pertamanya, dan koneksi lain dibuka setelah kecepatannya menunjukkan bahwa koneksi itu akan menyelesaikannya lebih cepat (<x4/>: koneksi baru butuh waktu sampai byte pertama). Mirror unduhan Metalink diminta sejak awal."
   },
   "790e0458e3fc7df1": {
    "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>dannexdownloadmanager</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
@@ -10141,6 +10197,10 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "Menambahkan alamat atau tautan magnet, atau byte berkas <x1/>"
+  },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110,8 MB · Windows 10 dan 11, 64-bit"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10910,6 +10970,10 @@
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "Jika folder belum ada, DDM akan bertanya <g1>Apakah Anda ingin membuatnya?</g1> sebelum memulai."
   },
+  "858ad858a875ff4a": {
+   "source": "<g1>The film first, not the adverts around it:</g1> on a page that loads several videos (adverts, a trailer or a preview, and the film), DDM now tells the main one apart the same way on every site: the longest (a file whose length isn't known counts by its size), with short clips and muted looping previews last. <g2>Download all videos and audio with DDM</g2> lists it first in the Link grabber, the page's other files in their order and its clips at the end. The toolbar button's video item, <g3>Download with DDM</g3> on a player, and the button over a player that hasn't said its length yet send the page's main stream, no longer the first one it loaded (a pre-roll advert's).",
+   "text": "<g1>Film utamanya dulu, bukan iklan di sekitarnya:</g1> pada halaman yang memuat beberapa video (iklan, trailer atau pratinjau, dan filmnya), DDM kini membedakan video utama dengan cara yang sama di setiap situs: yang paling panjang (file yang panjangnya tidak diketahui dihitung berdasarkan ukurannya), dengan klip pendek dan pratinjau tanpa suara yang diulang di urutan terakhir. <g2>Unduh semua video dan audio dengan DDM</g2> menampilkannya paling atas di Link grabber, file lain di halaman tersebut mengikuti urutannya, dan klipnya di bagian akhir. Item video pada tombol bilah alat, <g3>Unduh dengan DDM</g3> pada pemutar, dan tombol di atas pemutar yang belum menunjukkan panjangnya akan mengirim aliran utama halaman, bukan aliran pertama yang dimuat (milik iklan sebelum film)."
+  },
   "8599d918a562983e": {
    "source": "From your phone",
    "text": "Dari ponsel Anda"
@@ -11349,10 +11413,6 @@
   "8a582bbff646047c": {
    "source": "Says <g1>Protected</g1>, sends nothing",
    "text": "Menampilkan <g1>Dilindungi</g1>, tidak mengirim apa pun"
-  },
-  "8a588b9978a09377": {
-   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
-   "text": "<g1>Menangkap masalah.</g1> Saat DDM mengalami crash (pengecualian Windows, sinyal di Linux, pengecualian Mach di macOS), panik, atau macet, ia meminta dump dari monitor. Macet adalah bingkai jendela yang berjalan lebih dari 8 detik, dilihat oleh thread pengawas yang mengabaikan waktu tidur. Ini menghitung waktu kedua bagian dari bingkai: apa yang ditangani DDM (perintah yang masuk, jam unduhan, antrean, dan Penjadwal), yang juga berjalan diminimalkan, dan penggambaran; tidak pernah menunggu di antara bingkai. Pengawas juga mengukur berapa banyak waktu prosesor yang didapat thread jendela sementara itu, dan laporan tersebut mengatakan apa artinya: ia berjalan terus-menerus (loop), ia menunggu dalam kunci atau pada I/O (deadlock), atau ia hampir tidak berjalan dalam kode biasa, yang berarti komputer terlalu sibuk untuk menjalankan DDM atau lambat memuatnya dari disk, kemungkinan besar bukan bug DDM (ini berbagi satu tanda tangan, <x2/>). Saat thread jendela sudah kembali ke event loop pada saat dump ditulis, kemacetan sudah berakhir sebelum snapshot, jadi stack-nya tidak dapat menjelaskannya; laporan tersebut mengatakan demikian dan berbagi tanda tangan <x3/>. macOS belum mengukurnya. Monitor kemudian menulis <g4>minidump</g4> dari setiap thread dari luar, melalui <x5/> dan <x6/>. Proses yang crash tidak pernah menulis dump-nya sendiri, seperti yang dilakukan Firefox, Crashpad, dan Sentry juga."
   },
   "8a6abe6fa403a4ec": {
    "source": "The player in a frame of the same site",
@@ -12141,6 +12201,10 @@
   "9434b8330f4457a2": {
    "source": "Queues and the Scheduler →",
    "text": "Antrean dan Penjadwal →"
+  },
+  "9435f7da24b815f2": {
+   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>. A torrent your service already has comes from it on its own, at once, and plays while it downloads: see <g2>Torrents the service already has</g2>.",
+   "text": "Dengan akun debrid, torrent dan tautan magnet dapat dikirim ke layanan alih-alih ke peer, dan DDM mengunduh file darinya melalui HTTP: lihat <g1>Torrent melalui layanan</g1>. Torrent yang sudah dimiliki layanan Anda akan diambil darinya secara otomatis dan langsung, serta dapat diputar saat sedang diunduh: lihat <g2>Torrent yang sudah dimiliki layanan</g2>."
   },
   "9439b503963faae1": {
    "source": "<g1>Regular expressions</g1>: the two boxes hold regular expressions instead.",
@@ -13142,6 +13206,10 @@
    "source": "Caught: MP4 offered and saved (22 MB)",
    "text": "Berhasil: MP4 ditawarkan dan disimpan (22 MB)"
   },
+  "a1019fc25f8b2b82": {
+   "source": "Torrent cache websites",
+   "text": "Situs cache torrent"
+  },
   "a1034bd24e77d132": {
    "source": "Installed, and how to get the newer extension",
    "text": "Terpasang, dan cara mendapatkan ekstensi yang lebih baru"
@@ -13241,6 +13309,10 @@
   "a21920e1fa173649": {
    "source": "DDM opens 8 connections by default, and you can set anything from 1 to 32 in <g1>Options → Connection</g1>. When a connection finishes its part, it takes over half of the largest part still left, so the work is shared out again and again until the file is done. A connection that falls far behind the others is dropped and opened again.",
    "text": "DDM membuka 8 koneksi secara default, dan Anda dapat mengatur dari 1 hingga 32 di <g1>Opsi → Koneksi</g1>. Ketika sebuah koneksi menyelesaikan bagiannya, ia mengambil alih setengah dari bagian terbesar yang tersisa, sehingga pekerjaan dibagi lagi dan lagi hingga file selesai. Koneksi yang tertinggal jauh dari yang lain akan diputus dan dibuka kembali."
+  },
+  "a21db1d55ffe913c": {
+   "source": "A torrent coming from the service plays while it downloads: click <g1>Play while downloading</g1> in its progress window, or right-click it and choose it, the menu's first item. The Dannex Player reads each file from the service's own link, so skipping ahead plays at once, wherever DDM's download has got to. A link that can't skip (the service doesn't take ranges for it) plays from the file DDM is downloading instead, as it comes. Files already downloaded play from the disk.",
+   "text": "Torrent yang berasal dari layanan dapat diputar saat sedang diunduh: klik <g1>Putar saat mengunduh</g1> di jendela kemajuannya, atau klik kanan lalu pilih, yaitu item pertama pada menu. Dannex Player membaca setiap file dari tautan layanan itu sendiri, sehingga melompat ke bagian lain langsung diputar, di mana pun unduhan DDM sudah sampai. Tautan yang tidak mendukung lompatan (layanan tidak menerima rentang untuknya) akan diputar dari file yang sedang diunduh DDM, mengikuti progresnya. File yang sudah diunduh diputar dari disk."
   },
   "a21dffa69dd07677": {
    "source": "Every row, and easier to read",
@@ -13593,6 +13665,10 @@
   "a6d7bf6f2933f753": {
    "source": "<g1>Size</g1>, once DDM has looked the link up (see below), or what it found instead;",
    "text": "<g1>Ukuran</g1>, setelah DDM memeriksa tautan itu (lihat di bawah), atau apa yang ditemukannya sebagai gantinya;"
+  },
+  "a6e22093caffc599": {
+   "source": "DDM asks over HTTPS only and follows no redirect (itorrents.org, which sends you on to plain HTTP, is never asked). It reads at most 10 MB, waits at most 4 seconds, and takes the file only when its fingerprint is exactly the link's and its file names are safe; then it keeps only the list of files and the fingerprints of their pieces, with the link's own trackers, never the site's. A web page, a challenge page, a redirect or another torrent counts as \"not there\", and the peers' lookup goes on as if the site hadn't been asked. A BitTorrent v2-only link is never sent. Turned off, nothing is sent to these sites, at once, also while torrents run.",
+   "text": "DDM hanya meminta melalui HTTPS dan tidak mengikuti pengalihan apa pun (itorrents.org, yang mengarahkan Anda ke HTTP biasa, tidak pernah diminta). DDM membaca paling banyak 10 MB, menunggu paling lama 4 detik, dan hanya menerima file jika sidik jarinya sama persis dengan tautan dan nama filenya aman; kemudian DDM hanya menyimpan daftar file dan sidik jari potongannya, dengan tracker milik tautan itu sendiri, bukan milik situs. Halaman web, halaman tantangan, pengalihan, atau torrent lain dianggap \"tidak ada\", dan pencarian peer tetap berjalan seolah situs tidak pernah diminta. Tautan BitTorrent v2 saja tidak pernah dikirim. Jika dimatikan, tidak ada yang dikirim ke situs-situs ini, langsung, termasuk saat torrent sedang berjalan."
   },
   "a6ef7c398282c33a": {
    "source": "Lab server, medians of three runs. Not every test got faster: <g1>the full report</g1> says which.",
@@ -14254,10 +14330,6 @@
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1> melakukan hal yang sama dengan Docker Compose."
   },
-  "ae57a9b3889bdebd": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
-   "text": "Torrent yang dihentikan oleh salah satu pengaturan ini akan dicatat di log peristiwanya, dan tidak dibagikan lagi saat DDM dimulai. Naikkan atau nonaktifkan batas untuk membagikannya kembali. - <g1>Batasi kecepatan unggah semua torrent hingga</g1> — secara default nonaktif. Membatasi total kecepatan yang dikirim semua torrent Anda ke peer lain, baik saat mengunduh maupun saat berbagi. Batas unggah milik torrent itu sendiri, di jendela kemajuannya, tetap berlaku di atasnya. - <g2>Buka tautan magnet dan file .torrent dengan Dannex Download Manager</g2> — tautan magnet dari browser Anda dan file <x3/> yang Anda buka akan dibuka di <g4>Tambahkan torrent</g4>. Secara default nonaktif, tetapi dicentang saat DDM membuka keduanya (pilihan saat pemasangan Windows), sehingga mencentangnya akan mengembalikan keduanya. Di bawahnya, DDM menampilkan program yang saat ini membuka masing-masing jenis, misalnya <g5>Saat ini: file .torrent dibuka dengan µTorrent, tautan magnet dengan Dannex Download Manager</g5>. Lihat <g6>Program yang membuka torrent</g6>. - <g7>Ambil file .torrent dari browser, dan tautan magnet yang disalin</g7> — aktif secara default: browser menyerahkan unduhan <x8/> ke DDM, dan tautan magnet yang disalin akan membuka <g9>Tambahkan torrent</g9> (dengan tawaran dari papan klip aktif). Pengaturan ini <x10/> di <g11>Opsi → Jenis file</g11>, sehingga mengubah salah satunya juga mengubah yang lain."
-  },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
    "text": "Windows, macOS, Linux, Android"
@@ -14794,10 +14866,6 @@
    "source": "Deleting downloads",
    "text": "Menghapus unduhan"
   },
-  "b4ac60c82f87352c": {
-   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds. While it waits, <g2>Add torrent</g2> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g3>Look up</g3> asks again.",
-   "text": "DDM membaca torrent dan menampilkan filenya sebagai pohon folder. File <x1/> dibaca seketika. Tautan magnet harus lebih dulu mendapatkan daftar file dari peer lain, biasanya dalam hitungan detik. Selagi menunggu, <g2>Tambahkan torrent</g2> menampilkan berapa banyak peer yang ditemukan, dari tracker, DHT, atau jaringan lokal Anda, dan berapa yang menjawab. Setelah 30 detik tanpa daftar file, DDM menyebutkan apa yang mungkin menghalangi: tautan tanpa tracker saat DHT mati, firewall, VPN atau jaringan yang memblokir BitTorrent, atau peer yang menjawab tetapi sendiri tidak memiliki daftar file. Setelah 3 menit, DDM berhenti dan tetap menampilkan apa yang ditemukan, beserta yang dapat dicoba; <g3>Cari</g3> bertanya lagi."
-  },
   "b4b3cb2b8a01a0d0": {
    "source": "SoundCloud",
    "text": "SoundCloud"
@@ -14833,6 +14901,10 @@
   "b4fb0012bd71528e": {
    "source": "Added",
    "text": "Ditambahkan"
+  },
+  "b5046f42495142db": {
+   "source": "<g1>Sending it.</g1> GitHub turns away very long addresses, so a long report is cut to fit the form (<x2/>): it keeps the report's head, the stack of the thread it is about, the newest lines of the log and the system's details, and leaves the other threads and the modules to the file the person drags in.",
+   "text": "<g1>Mengirimkannya.</g1> GitHub menolak alamat yang sangat panjang, sehingga laporan panjang dipotong agar muat di formulir (<x2/>): bagian awal laporan, stack dari thread yang dibahas, baris terbaru dari log, dan detail sistem tetap disertakan, sedangkan thread lain dan modul lainnya diserahkan ke file yang diseret pengguna ke formulir."
   },
   "b5198567602209c0": {
    "source": "Languages",
@@ -15909,6 +15981,10 @@
   "c2fd54c161b46d43": {
    "source": "Searching...",
    "text": "Mencari…"
+  },
+  "c3023a3097a64358": {
+   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds (or from torrent cache websites, when you turn that on in <g2>Torrent settings</g2>). While it waits, <g3>Add torrent</g3> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g4>Look up</g4> asks again.",
+   "text": "DDM membaca torrent dan menampilkan file-filenya sebagai pohon folder. File <x1/> langsung dibaca. Tautan magnet harus lebih dulu mendapatkan daftar file dari peer lain, biasanya dalam hitungan detik (atau dari situs cache torrent, jika Anda mengaktifkannya di <g2>Pengaturan torrent</g2>). Selama menunggu, <g3>Tambahkan torrent</g3> menampilkan berapa banyak peer yang ditemukan, dari tracker, DHT, atau jaringan lokal Anda, dan berapa banyak yang merespons. Setelah 30 detik tanpa daftar file, DDM menjelaskan apa yang mungkin menghalangi: tautan tanpa tracker saat DHT nonaktif, firewall, VPN, jaringan yang memblokir BitTorrent, atau peer yang merespons tetapi tidak memiliki daftar file. Setelah 3 menit, DDM berhenti dan tetap menampilkan apa yang ditemukan beserta saran yang bisa dicoba; <g4>Cari</g4> akan mencoba lagi."
   },
   "c3040fdb3ea74766": {
    "source": "State",
@@ -17446,6 +17522,10 @@
    "source": "Choose the quality",
    "text": "Pilih kualitas"
   },
+  "d4d66cee6f789d1e": {
+   "source": "DDM adds the magnet, and AllDebrid says whether it is ready. One that isn't is taken away again at once; one that is gets downloaded as it is, so nothing is sent twice.",
+   "text": "DDM menambahkan magnet, dan AllDebrid memberi tahu apakah sudah siap. Yang belum siap langsung dihapus lagi; yang sudah siap diunduh apa adanya, sehingga tidak ada data yang dikirim dua kali."
+  },
   "d4d9745a5bb19a52": {
    "source": "Link grabber and archive extraction",
    "text": "Link grabber dan ekstraksi arsip"
@@ -17561,6 +17641,10 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>Mode server</g1><g2>DDM tanpa jendela di NAS, di Docker, atau di Unraid, diisi dari ponsel atau peramban Anda.</g2>"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> isu"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
@@ -17762,6 +17846,10 @@
    "source": "Video is converted on your graphics card when it can (NVIDIA, Intel, AMD, Apple, Windows' own encoder), which is several times faster; otherwise on the processor. DDM's own joining and converting helper does the work; while DDM is still getting it, the conversion waits (<g1>Getting ready...</g1>). On Linux and macOS, install it with your system's package manager: DDM's note says which package when it is missing.",
    "text": "Video diubah menggunakan kartu grafis bila memungkinkan (NVIDIA, Intel, AMD, Apple, encoder bawaan Windows), yang beberapa kali lebih cepat; jika tidak, diubah menggunakan prosesor. Alat bantu DDM sendiri untuk menggabungkan dan mengubah video menangani prosesnya; selama DDM masih menyiapkannya, konversi akan menunggu (<g1>Menyiapkan...</g1>). Di Linux dan macOS, pasang alat tersebut melalui pengelola paket sistem Anda: catatan DDM akan menyebutkan paket yang diperlukan jika alat itu belum ada."
   },
+  "d8c38e971fdeca0f": {
+   "source": "Torrents the service already has",
+   "text": "Torrent yang sudah ada di layanan"
+  },
   "d8c59eee97dfb40d": {
    "source": "<g1>Port</g1> — 8463 by default.",
    "text": "<g1>Port</g1> — 8463 secara default."
@@ -17781,6 +17869,10 @@
   "d9012cd2cc61f595": {
    "source": "Choose <g1>Tasks → Add batch download</g1>. (<g2>Tasks → Add batch download from clipboard</g2> fills in a copied address.)",
    "text": "Pilih <g1>Tugas → Tambahkan unduhan batch</g1>. (<g2>Tugas → Tambahkan unduhan batch dari clipboard</g2> mengisi alamat yang disalin.)"
+  },
+  "d926ac7bfb89a155": {
+   "source": "AllDebrid",
+   "text": "AllDebrid"
   },
   "d9284a7edffc3c23": {
    "source": "DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run, against their publishers' signing keys or published checksums. Download DDM only from <g1>this site</g1> or the project's GitHub releases.",
@@ -18570,10 +18662,6 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM bekerja dengan pembaca layar seperti Narrator dan NVDA, yang mengenali setiap kontrol dan statusnya. Semuanya dapat dilakukan dari keyboard, dengan tombol yang umum digunakan program Windows."
   },
-  "e20898b7555786f3": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
-   "text": "BitTorrent dan tautan magnet melalui librqbit (TCP dan uTP pada satu port; uTP dari <x1/>, yang dispatcher-nya tetap berjalan meskipun terjadi galat penerimaan sekitar satu datagram); web seed (BEP 19 <x2/>, yang tidak dibaca librqbit 9.1) disajikan kepadanya sebagai peer milik DDM sendiri di 127.0.0.1 yang mengambil potongan yang diminta melalui rentang HTTP (<x3/>), librqbit memeriksa setiap potongan, DDM juga memeriksanya sebelum menawarkannya (potongan yang sudah dimiliki server tidak lagi ditawarkan), seed yang gagal dibiarkan paling lama satu menit (<x4/>); item Internet Archive dikenali dari file-filenya dan diberi web seed serta tracker milik Archive, daftar file sebuah magnet diminta dari torrent milik Archive bersama peer-peernya dan diambil bila sama (<x5/>); bagian tautan magnet yang tidak dibaca librqbit, yaitu peer, web seed, dan file yang dipilih (<x6/>); scrape tracker melalui HTTP dan UDP (<x7/>, melalui klien <x8/>: proxy dan adapter sesi)"
-  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "Tujuan Penggunaan"
@@ -18685,6 +18773,10 @@
   "e3ce2a886e89c710": {
    "source": "Restart the browser after setting it up.",
    "text": "Mulai ulang browser setelah menyiapkan integrasi."
+  },
+  "e3cfbf43cb99b7ea": {
+   "source": "How DDM asks",
+   "text": "Cara DDM memeriksa"
   },
   "e3eba271b7c54f2e": {
    "source": "Options → Accounts",
@@ -18849,6 +18941,10 @@
   "e58722e22694ceea": {
    "source": "Browser extension that sends downloads to a download manager",
    "text": "Ekstensi browser yang mengirim unduhan ke pengelola unduhan"
+  },
+  "e58e927c689485e2": {
+   "source": "<g1>Take torrents the service already has from it (they start at once)</g1>, in <g2>Options → Accounts</g2>, is on by default once you have an account that can tell. Before a torrent goes to peers, DDM asks the first such account whether it has that torrent already:",
+   "text": "<g1>Ambil torrent yang sudah ada di layanan dari layanan tersebut (langsung dimulai)</g1>, di <g2>Opsi → Akun</g2>, sudah aktif secara default setelah Anda memiliki akun yang dapat memeriksanya. Sebelum torrent dikirim ke peer, DDM menanyakan kepada akun pertama yang memenuhi syarat apakah akun itu sudah memiliki torrent tersebut:"
   },
   "e58fc606693e6852": {
    "source": "Website",
@@ -19590,6 +19686,10 @@
    "source": "Something not working? We'd like to know.",
    "text": "Ada yang tidak berfungsi? Kami ingin tahu."
   },
+  "eec8d82a018fb550": {
+   "source": "TorBox",
+   "text": "TorBox"
+  },
   "eecac83027605d00": {
    "source": "Point at the video in your browser and click the Download video button that appears over it, or paste the page's address into Tasks → Download video from a page. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It reads thousands of sites. Download only videos you have the right to. See Download a video from a page.",
    "text": "Arahkan kursor ke video di peramban Anda, lalu klik tombol Unduh video yang muncul di atasnya, atau tempel alamat halaman ke Tugas → Unduh video dari halaman. DDM menampilkan semua kualitas yang disediakan situs, beserta ukurannya. Pilih salah satu, dan video akan diunduh seperti file lainnya. DDM dapat membaca ribuan situs. Unduh hanya video yang memang berhak Anda unduh. Lihat Unduh video dari halaman."
@@ -19701,6 +19801,10 @@
   "f0681a9db0ee49af": {
    "source": "Where an unfinished download's files wait (<x1/>): the app gives the engine DDM's own temporary folder (the data folder's <x2/>, <x3/>), where the part file and the resume state go, named after the file and a hash of its path (<x4/>), when it is on the download's drive; a download to another drive keeps them in a hidden <x5/> folder in its own folder, so that finishing is always a rename. Options → Save to → Temporary directory (<x6/>) holds the part files instead (the state stays in DDM's place); finishing from there onto another drive copies the file under its part name beside it, flushes and checks it (its length and sampled windows against the part's), renames it into place, and only then removes the part (<x7/>): never a half file under the final name. A resume finds the state in any of these places (<x8/>, also beside the file, where DDM up to 2.1 and the command line keep it) and goes on where the state says its part is: downloads under way finish where they started whatever the settings since. The connections ended before the download (their retries spent in a network blip, a server busy for a while) are opened again by the supervisor after a short wait (<x9/>, <x10/>), above a learned cap by one, then twice as many each round while they are taken, so a cap learned while the server was busy rises again as it takes them (a real limit refuses them, and the rounds slow down to one in two minutes); a connection that timed out or couldn't resolve the name never counts as the server's refusal (<x11/>).",
    "text": "Tempat berkas unduhan yang belum selesai disimpan (<x1/>): aplikasi memberi mesin folder sementara milik DDM (<x2/> dari folder data, <x3/>). Di sanalah berkas parsial dan status pelanjutan disimpan, dinamai menurut berkas dan hash jalurnya (<x4/>), bila berada di drive yang sama dengan unduhan. Unduhan ke drive lain menyimpannya dalam folder tersembunyi <x5/> di folder tujuannya sendiri, sehingga penyelesaian selalu berupa penggantian nama. Opsi → Simpan ke → Direktori sementara (<x6/>) menyimpan berkas parsial di tempat lain (statusnya tetap di tempat DDM). Penyelesaian dari sana ke drive lain menyalin berkas dengan nama parsialnya di sebelahnya, lalu menulis dan memeriksanya (panjang dan sampel bagiannya dibandingkan dengan parsial), mengganti namanya ke tempat akhir, dan baru kemudian menghapus parsial (<x7/>). Tidak pernah ada berkas setengah jadi dengan nama akhir. Saat dilanjutkan, status dicari di salah satu tempat ini (<x8/>, termasuk di samping berkas, tempat DDM hingga 2.1 dan baris perintah menyimpannya), lalu unduhan dilanjutkan dari bagian yang ditunjukkan status. Unduhan yang sedang berjalan selesai di tempat ia dimulai, apa pun pengaturan yang berubah sejak itu. Koneksi yang berakhir sebelum unduhan selesai (percobaan ulangnya habis saat gangguan jaringan atau server sibuk untuk sementara) dibuka kembali oleh supervisor setelah jeda singkat (<x9/>, <x10/>). Jumlahnya ditambah satu di atas batas yang dipelajari, lalu digandakan tiap putaran selama masih diambil. Dengan begitu, batas yang dipelajari saat server sibuk naik lagi seiring server menerimanya. Batas nyata akan menolak koneksi tambahan, dan putarannya melambat menjadi satu setiap dua menit. Koneksi yang habis waktu atau gagal menyelesaikan nama tidak pernah dihitung sebagai penolakan server (<x11/>)."
+  },
+  "f06b90a6742bd00f": {
+   "source": "<g1>Also ask torrent cache websites for a magnet's file list</g1> in Torrent settings is off by default. With it on, each magnet link DDM looks up (in <g2>Add torrent</g2>, sent from your phone, or from an RSS feed) is also asked of a torrent cache website (itorrents.net), which keeps torrents' <x3/> files by their fingerprint. That site sees the link's info hash and your IP address (your proxy's, with <g4>Use the proxy</g4>), so it learns what you look up, as the torrent's peers and trackers do. A private torrent can't be recognised before its file list arrives, so its hash is sent too: leave the switch off if you use private trackers.",
+   "text": "<g1>Juga minta situs cache torrent untuk daftar file magnet</g1> di Pengaturan torrent tidak aktif secara default. Jika diaktifkan, setiap tautan magnet yang dicari DDM (di <g2>Tambahkan torrent</g2>, dikirim dari ponsel Anda, atau dari umpan RSS) juga diminta ke situs cache torrent (itorrents.net), yang menyimpan file torrent <x3/> berdasarkan sidik jarinya. Situs itu melihat info hash tautan dan alamat IP Anda (milik proxy Anda, jika menggunakan <g4>Gunakan proxy</g4>), sehingga situs tersebut mengetahui apa yang Anda cari, sama seperti peer dan tracker torrent. Torrent privat tidak dapat dikenali sebelum daftar filenya diterima, jadi hash-nya ikut dikirim: biarkan sakelar ini mati jika Anda menggunakan tracker privat."
   },
   "f07a76627a9be696": {
    "source": "When you click a download, the extension checks DDM's Options:",
@@ -20261,6 +20365,10 @@
   "f8092cd791a22a18": {
    "source": "<g1>Stop sharing after sharing for … minutes</g1> — or once it has been shared that long, over all its runs. Off by default.",
    "text": "<g1>Berhenti berbagi setelah berbagi selama … menit</g1> — atau setelah dibagikan selama itu, di semua sesi. Nonaktif secara default."
+  },
+  "f811a813069bfa06": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "Torrent yang dihentikan oleh salah satu batasan ini akan mencatat hal tersebut di log peristiwanya, dan tidak dibagikan lagi saat DDM dimulai. Naikkan atau nonaktifkan batas untuk membagikannya kembali. - <g1>Batasi kecepatan unggah semua torrent hingga</g1> — nonaktif secara default. Membatasi total data yang dikirim semua torrent Anda ke peer lain, baik saat mengunduh maupun saat membagikan. Batas unggah milik torrent itu sendiri, di jendela progresnya, berlaku sebagai tambahan di atasnya. - <g2>Buka tautan magnet dan file .torrent dengan Dannex Download Manager</g2> — tautan magnet dari browser Anda dan file <x3/> yang Anda buka akan dibuka di <g4>Tambahkan torrent</g4>. Nonaktif secara default, dan dicentang saat DDM sudah membuka salah satunya (pilihan saat pengaturan Windows), sehingga menghapus centangnya akan mengembalikannya ke program lain. Di bawahnya, DDM menunjukkan program yang saat ini membuka masing-masing, misalnya <g5>Sekarang: file .torrent dibuka dengan µTorrent, tautan magnet dengan Dannex Download Manager</g5>. Lihat <g6>Program yang membuka torrent</g6>. - <g7>Ambil file .torrent dari browser, dan tautan magnet yang disalin</g7> — aktif secara default: browser menyerahkan unduhan <x8/> ke DDM, dan tautan magnet yang disalin akan membuka <g9>Tambahkan torrent</g9> (dengan tawaran papan klip aktif). Pengaturan ini juga ada di <x10/> pada <g11>Opsi → Jenis file</g11>, sehingga mengubah salah satunya akan mengubah keduanya. - <g12>Juga minta situs cache torrent untuk daftar file magnet</g12> — nonaktif secara default. Situs cache torrent menyimpan file <x13/> dari banyak torrent, yang ditemukan melalui sidik jarinya (info hash). Jika ini diaktifkan, saat mencari tautan magnet, DDM juga bertanya ke situs tersebut selain ke peer, dan mana pun yang lebih dulu mengirimkan daftar file akan dipakai. Dengan begitu, file torrent yang ada di cache muncul sekitar satu detik, bukan setelah beberapa detik atau menit menunggu peer. <g14>Tambahkan torrent</g14> akan menampilkan <g15>Situs cache: memeriksa…</g15>, lalu <g16>tidak ada</g16> jika tidak ada situs yang menyimpannya, dan pencarian peer berjalan seperti biasa. DDM hanya memakai file dari cache jika sama persis dengan torrent yang ditunjuk tautan tersebut (sidik jari yang sama), mempertahankan tracker, web seed, peer, dan pilihan file dari tautan itu, serta hanya meminta melalui HTTPS. Situs tersebut dapat melihat info hash dan alamat IP Anda: lihat <g17>Torrent dan keamanan Anda</g17>. Pengaturan ini langsung berlaku, termasuk saat torrent sedang berjalan."
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

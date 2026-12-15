@@ -923,6 +923,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	已回報為問題 #{number}：{title}
+#. text in the Add torrent window
+#. Torrent settings: also ask websites that keep torrents' files (torrent caches) for a magnet link's file list, alongside the peers
+#, machine
+	Also ask torrent cache websites for a magnet's file list	同時向種子快取網站查詢磁力連結的檔案清單
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
 #, machine
@@ -1523,6 +1527,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	維德角
+#. text in the Add torrent window
+#. a magnet link's lookup: torrent cache websites (sites that keep torrents' files) are asked for its file list
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Cache websites: asking...	快取網站：查詢中...
+#. text in the Add torrent window
+#. a magnet link's lookup: no torrent cache website had its file list (the peers are still asked)
+#, machine
+	Cache websites: not there	快取網站：沒有找到
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
 #, machine
@@ -2894,6 +2907,10 @@
 #. text in the Add torrent window
 #, machine
 	Dutch	荷蘭文
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+#, machine
+	DVD	DVD 光碟
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 #, machine
@@ -3201,6 +3218,10 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	快速下載，功能強大且可控，支援自動續傳與瀏覽器整合。免費且開放原始碼，採用 GNU GPL 第 3 版或更新版本。
+#. text in the Add torrent window
+#. Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
+#, machine
+	Faster; those sites see what you look up.	速度較快，但這些網站會看到您查詢的內容。
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	二月
@@ -3655,6 +3676,10 @@
 #. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
 #, machine
 	From {origin}, {when}	來自 {origin}，{when}
+#. text in the download list (sizes, speeds, status)
+#. a torrent's status for a moment as it starts: the user's debrid service already has it and DDM gets its files from there; {service} the service ("TorBox")
+#, machine
+	From {service}'s cache	來自 {service} 的快取
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -8105,6 +8130,10 @@
 #. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
 #, machine
 	Take this file?	要接收此檔案嗎？
+#. text in the Options window
+#. Options → Accounts: checkbox: a magnet link or .torrent is asked about at the debrid service first; one the service already holds comes from it at once (it starts and plays at once), the others go to peers as usual
+#, machine
+	Take torrents the service already has from it (they start at once)	優先從服務取得該服務已有的種子（會立即開始）
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10100,6 +10129,10 @@
 #. checkbox (progress window's When done tab, the Scheduler), followed by a drop-down: Shut down, Sleep or Hibernate
 #, machine
 	When done, turn off the computer	完成後關閉電腦
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Also ask torrent cache websites for a magnet's file list"; {sites} = the websites' addresses
+#, machine
+	When you look up a magnet link, its info hash goes to {sites} too, with your IP address (or the proxy's). A private torrent can't be recognised before its file list arrives, so its hash is sent as well.	查詢磁力連結時，其資訊雜湊值也會連同您的 IP 位址（或代理伺服器的位址）一併傳送至 {sites}。私有種子在取得檔案清單前無法辨識，因此其雜湊值同樣會被傳送。
 #. text in the File missing window (a finished download whose file was deleted or moved)
 #. title of the file chooser of File missing → Locate...: the person picks where the downloaded file is now
 #, machine
@@ -10688,6 +10721,10 @@
 #. text in errors.rs
 #, machine
 	{service} can't reach this file host right now; DDM will try again later	{service} 目前無法連線到此檔案主機；DDM 將稍後重試
+#. message or event log entry in the main window
+#. event log: the user's debrid service already has this torrent, so it comes from the service at once instead of from peers; {service} its name ("TorBox")
+#, machine
+	{service} has this torrent already: DDM downloads its files from it at once	{service} 已有此種子：DDM 會立即從該服務下載其檔案。
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine

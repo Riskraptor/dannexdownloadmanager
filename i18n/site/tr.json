@@ -194,10 +194,6 @@
    "source": "Yes. Put downloads in a queue and let the Scheduler start it at a set time, stop it at another, and even shut down or put the computer to sleep when the queue is done. See <g1>Download overnight</g1>.",
    "text": "Evet. İndirmeleri sıraya ekleyin; Zamanlayıcı sırayı belirlediğiniz bir saatte başlatabilir, başka bir saatte durdurabilir ve sıra tamamlandığında bilgisayarı kapatabilir veya uyku moduna alabilir. Bkz. <g1>Gece boyunca indirme</g1>."
   },
-  "0251eaa65cf18141": {
-   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>.",
-   "text": "Bir debrid hesabıyla, torrentler ve magnet bağlantıları eşlere gitmek yerine servise yönlendirilebilir ve DDM dosyaları HTTP üzerinden oradan indirir: <g1>Servis üzerinden torrentler</g1> bölümüne bakın."
-  },
   "02575b1206e9ed9c": {
    "source": "It's a theme already. A <g1>Base16 or Base24 scheme</g1> (<x2/>) or pywal's <x3/>, added the same way, changes DDM's colours and nothing else: the scheme's backgrounds behind the list and the windows, its text kept readable (4.5:1 or more), its blue on the focus, the selection and the progress bar. Once <x4/> has run, <g5>View → Theme</g5> lists <g6>pywal</g6>, read from <x7/> (",
    "text": "Bu zaten bir tema. <g1>Base16 veya Base24 şeması</g1> (<x2/>) veya pywal'ın <x3/>'ü, aynı şekilde eklendiğinde, DDM'nin renklerini değiştirir ve başka hiçbir şeyi değiştirmez: şemanın liste ve pencerelerin arkasındaki arka planları, metni okunabilir kalır (4.5:1 veya daha fazla), odak, seçim ve ilerleme çubuğundaki mavisi. <x4/> çalıştıktan sonra, <g5>Görünüm → Tema</g5> <x7/>'den okunan <g6>pywal</g6>'ı listeler ("
@@ -645,6 +641,10 @@
   "07c047b17ba64ddd": {
    "source": "What the post holds decides what comes next: - <g1>One video</g1>: the <g2>video window</g2> opens for it, as for any video's page, with its qualities. - <g3>One photo</g3>: <g4>Download File Info</g4> opens for it, as for any file, named after the post. - <g5>Several</g5>: the window lists them, every one ticked, each with its kind (photo, video, sound), its file name and its size or length when the site says. Untick the ones you don't want, or use <g6>Select all</g6> and <g7>Select none</g7>.",
    "text": "Gönderide ne olduğu sonrasını belirler: - <g1>Tek video</g1>: Herhangi bir videonun sayfasındaki gibi, kaliteleriyle birlikte <g2>video penceresi</g2> açılır. - <g3>Tek fotoğraf</g3>: Herhangi bir dosyada olduğu gibi, gönderinin adını taşıyan <g4>Dosya Bilgilerini İndir</g4> açılır. - <g5>Birden çok öğe</g5>: Pencere hepsini işaretli olarak listeler; her birinin türü (fotoğraf, video, ses), dosya adı ve site belirtiyorsa boyutu veya süresi görünür. İstemediklerinizin işaretini kaldırın ya da <g6>Tümünü seç</g6> ve <g7>Hiçbirini seçme</g7> seçeneklerini kullanın."
+  },
+  "07db8f148ff2f85d": {
+   "source": "Whether the magnet link is in its cache.",
+   "text": "Manyet bağlantısı önbelleğinde var mı."
   },
   "07ed3d6396493231": {
    "source": "Choose <g1>Downloads → Speed Limiter → Turn on</g1>. <g2>Turn off</g2> gives full speed again.",
@@ -1225,6 +1225,10 @@
   "0f693b5d27469f03": {
    "source": "Played, no button: still to look into",
    "text": "Oynatıldı, düğme yok: henüz incelenmedi"
+  },
+  "0f6cc0a5a6eb928c": {
+   "source": "It can't be asked: Real-Debrid no longer says which torrents it has. Its torrents go to peers, unless the choice below sends them all to the service.",
+   "text": "Sorulamaz: Real-Debrid artık hangi torrentlere sahip olduğunu bildirmez. Torrentleri, aşağıdaki seçenek hepsini hizmete göndermedikçe eşlere gönderilir."
   },
   "0f74d90759597ebc": {
    "source": "Sends the computer a file: an <x1/> (the last four optional)",
@@ -2694,6 +2698,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Chromium tarayıcıları için, elle <x2/></g1><g3>Açın, ardından tarayıcının uzantılar sayfasında, Geliştirici modu açıkken Paketlenmemiş öğe yükle'yi seçin.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Sürüm <x1/> itibarıyla GitHub üzerinde çekme isteği gönderen, sorun bildiren veya yorum yapan herkese."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>IDM'den taşıma</g1><g2>IDM listeniz tek bir dosyada gelir, her indirme adresi, yönlendireni ve çerezleriyle birlikte.</g2>"
@@ -3606,10 +3614,6 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Bir kanaldaki videolar en yeniden başlayarak 50'şer tane listelenir. <g1>Daha fazla yükle</g1>, sonraki 50 videoyu listeler."
   },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 ve 11, 64 bit"
-  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "Uzantı, tarayıcı arka planını tuttuğu sürece ana bilgisayara tek bir bağlantı noktası tutar (<x1/>, <x2/>; Chromium, yerel bir bağlantı noktası açıkken hizmet çalışanını çalışır tutar) ve ana bilgisayar uygulamaya tek bir hat tutar (<x3/>, <x4/> ile bir istek üzerine açılır; <x5/> ve <x6/>). Her iletide, yanıtının geri getirdiği bir <x7/> bulunur; bu yüzden aynı anda birçok istek yolda olabilir ve DDM'nin başlamasını bekleyen bir devir, başka hiçbir şeyi beklemeye almaz. Uygulama kendiliğinden de bildirimde bulunur: Seçenekler kuralları değiştiğinde (<x8/>, <x9/> üzerinden), ilerleyen bir arama (kalite menüsünün ilerleme sorusu o zaman yanıtlanır, uygulamaya her 25 ms'de sorulmaz), DDM kapanırken (<x10/>: ana bilgisayar sona erer, uzantı yanıtlanmamış iletileri yeni bir bağlantı noktasında yeniden gönderir; aksi halde bir sonraki iletisinde yeni bir tane açar, ancak bu arada asla açmaz: DDM'nin kurulumu ana bilgisayarın programını değiştiriyor olabilir); ayrıca bir adres için tarayıcıdan çerezlerini ister (<x11/>: Dannex Download Manager'da İndirme adresini yenile, indirmenin kendi bağlantısını önce bu çerezlerle dener; indirme sırasında süresi dolmuş bir oturum açma için). Ana bilgisayarın düşürdüğü bir bağlantı noktası bir saniye sonra yeniden açılır; kısa sürede yeniden düşerse her seferinde iki katına çıkar, bir dakikaya kadar. Uygulaması olmayan bir ana bilgisayar 5 sn sonra sona erer; her ileti için bir ana bilgisayar çalıştığı gibi, bir sonraki ileti yenisini başlatır. Eski parçalar çalışmaya devam eder: ana bilgisayar, <x12/> içermeyen bir iletiye her zamanki gibi kendisi yanıt verir (eski bir uzantı); ilk iletisi <x13/> olmadan geri gelen bir uzantı (eski bir ana bilgisayar) her iletiyi tek tek gönderir (<x14/>), Safari'nin her zaman yaptığı gibi; uygulamanın açılışa <x15/> ile yanıt verdiği bir ana bilgisayar (eski bir uygulama) komut başına bir bağlantı açar ve dosya değiştiğinde Seçenekleri kayıtlı ayarlardan okur."
@@ -3689,6 +3693,10 @@
   "2d821dd5f23eae23": {
    "source": "Paste or share the link to a post on a social site, and DDM saves what is in it: the photos, the videos, or both. A Facebook post with three photos and a video gives four files, an Instagram carousel each of its slides, a post on X its four pictures, a TikTok photo slideshow its photos and its sound. A post that holds a single video goes on to the usual video window, a single photo to the usual Download File Info.",
    "text": "Bir sosyal sitedeki gönderinin bağlantısını yapıştırın ya da paylaşın; DDM içindekileri kaydeder: fotoğrafları, videoları veya ikisini birden. İçinde üç fotoğraf ve bir video bulunan bir Facebook gönderisi dört dosya verir. Bir Instagram karuselinde her slayt, bir X gönderisinde dört resim, bir TikTok fotoğraf slayt gösterisinde fotoğraflar ve ses kaydedilir. Tek video içeren bir gönderi normal video penceresine, tek fotoğraf içeren bir gönderi ise normal Dosya Bilgilerini İndir penceresine geçer."
+  },
+  "2d84cf3f86ce0a6b": {
+   "source": "If the service has it, the torrent goes through the service: it is ready there at once, and its files come over HTTP at your account's speed. Until its first file starts, the list says where it comes from, such as <g1>From TorBox's cache</g1>.",
+   "text": "Hizmette torrent varsa, torrent hizmet üzerinden iner: orada hemen hazır olur ve dosyaları hesabınızın hızında HTTP üzerinden gelir. İlk dosyası başlayana kadar listede kaynağı görünür, örneğin <g1>TorBox önbelleğinden</g1>."
   },
   "2d904f93fc679e46": {
    "source": "Several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.",
@@ -4174,6 +4182,10 @@
    "source": "<g1>YouTube:</g1> the download button appears before the video plays, and the full quality list about a second after you click it. <g2>Whole playlist…</g2> downloads the playlist from a video's page; failures say plainly why (private, removed, members only, not in your country).",
    "text": "<g1>YouTube:</g1> indirme düğmesi video oynatılmadan önce görünür; tam kalite listesi tıkladıktan yaklaşık bir saniye sonra açılır. <g2>Tüm oynatma listesi…</g2>, oynatma listesini bir videonun sayfasından indirir; hatalar nedenini açıkça belirtir (özel, kaldırılmış, yalnızca üyelere açık, ülkenizde kullanılamıyor)."
   },
+  "33ef51a1101b612a": {
+   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). macOS doesn't measure it yet. A frame still running at 4 s, and at 6 s, is sampled: the monitor writes a dump of every thread and keeps the newest aside, and drops it when the frame ends sooner (the time a sample takes isn't counted in the frame's). When the window thread is already back in the event loop by the time the freeze's own dump is written (seen on Windows), the freeze was over before the snapshot, so its stack can't explain it: the report is read from the sample, taken while the window still didn't answer, and says so. Without a sample that shows the frame, those reports say the freeze was over and share the signature <x3/>. The monitor writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
+   "text": "<g1>Sorunları yakalama.</g1> DDM çöktüğünde (Windows istisnası, Linux'ta sinyal, macOS'ta Mach istisnası), panik yaptığında veya donduğunda, izleyiciden bir döküm ister. Donma, pencerenin bir karesinin 8 sn'den uzun sürmesidir ve uyku süresini saymayan bir bekçi iş parçacığı tarafından algılanır. Kare, iki bölümde zamanlanır: DDM'nin işlediği kısım (gelen komutlar, indirmelerin saati, kuyruklar ve Zamanlayıcı) ve çizim. Bu kısım simge durumuna küçültülmüşken de çalışır. Karelerin arasındaki bekleme hiçbir zaman sayılmaz. Bekçi ayrıca bu sırada pencere iş parçacığının ne kadar işlemci süresi aldığını ölçer ve raporda bunun anlamı yazar: iş parçacığı baştan sona çalıştıysa (bir döngü), bir kilitte veya G/Ç işleminde beklediyse (kilitlenme) ya da sıradan kodda neredeyse hiç çalışmadıysa, bu da bilgisayarın DDM'yi çalıştırmak için fazla meşgul olduğu ya da DDM'yi diskten yüklemekte yavaş kaldığı anlamına gelir; büyük olasılıkla DDM'nin hatası değildir (bunların hepsi aynı imzayı taşır: <x2/>). macOS'ta bu ölçüm henüz yapılmaz. Bir kare 4 sn ve 6 sn'de hâlâ çalışıyorsa örneklenir: izleyici her iş parçacığının dökümünü yazar ve en yenisini ayrı tutar; kare daha önce biterse bu dökümü siler (örneğin alınması için geçen süre karenin süresine dahil edilmez). Donmanın kendi dökümü yazılırken pencere iş parçacığı zaten olay döngüsüne dönmüşse (Windows'ta görülür), donma anlık görüntüden önce bitmiştir ve yığını donmayı açıklayamaz. Bu durumda rapor, pencerenin hâlâ yanıt vermediği sırada alınan örnekten okunur ve bunu belirtir. Kareyi gösteren bir örnek yoksa bu raporlar donmanın bittiğini söyler ve <x3/> imzasını taşır. İzleyici, <x5/> ve <x6/> üzerinden her iş parçacığının <g4>minidump</g4> dökümünü dışarıdan yazar. Çöken bir süreç kendi dökümünü asla yazamaz; Firefox, Crashpad ve Sentry de aynı yöntemi kullanır."
+  },
   "340464f741db2a7b": {
    "source": "Import your download list from IDM",
    "text": "İndirme listenizi IDM'den içe aktarın"
@@ -4378,6 +4390,10 @@
    "source": "<g1>Delete Completed</g1> on the toolbar (or <g2>Downloads → Delete All Completed</g2>) removes every finished download from the list, with the same question.",
    "text": "Araç çubuğundaki <g1>Tamamlananları Sil</g1> (veya <g2>İndirilenler → Tamamlananların Tümünü Sil</g2>), aynı onay sorusunu göstererek tamamlanmış tüm indirmeleri listeden kaldırır."
   },
+  "36a72329b0d0bf88": {
+   "source": "Premiumize",
+   "text": "Premiumize"
+  },
   "36bcac50c51b32f4": {
    "source": "A file or a link sent from the computer is saved once, even when the phone hears of it twice.",
    "text": "Bilgisayardan gönderilen bir dosya veya bağlantı, telefona iki kez ulaşsa bile yalnızca bir kez kaydedilir."
@@ -4389,6 +4405,10 @@
   "36c4e980242561f7": {
    "source": "After three tries that end without pairing once a code was shown (codes that differ, a code left without its clicks), pairing is locked for ten minutes, and the window says so. What another device sends before any code is shown never counts, nor a request you say <g1>Not now</g1> to or leave unanswered: no one on the network can lock you out. The two DDMs are paired for good; <g2>Remove</g2> in the Paired devices list unpairs one at once.",
    "text": "Eşleştirme kodu gösterilmeden sonuçlanan üç denemeden sonra (kodlar uyuşmazsa veya kod tıklamalar olmadan kalırsa) eşleştirme on dakika kilitlenir ve pencere bunu belirtir. Kod gösterilmeden önce diğer cihazın gönderdikleri hiçbir zaman sayılmaz; <g1>Şimdi değil</g1> seçeneğine bastığınız veya yanıtlamadığınız istekler de sayılmaz: ağdaki hiç kimse sizi dışarıda bırakamaz. İki DDM kalıcı olarak eşleştirilir; Eşleştirilmiş cihazlar listesindeki <g2>Kaldır</g2> seçeneği bir cihazın eşleştirmesini hemen kaldırır."
+  },
+  "36d34655041db24d": {
+   "source": "Service",
+   "text": "Hizmet"
   },
   "36d7a83bc59b6ba1": {
    "source": "Take the selected link (or split archive, or site) out of the window",
@@ -4510,6 +4530,10 @@
    "source": "Helpers...: use your own copy of a helper instead.",
    "text": "Yardımcılar...: bunun yerine yardımcının kendi kopyanızı kullanın."
   },
+  "3877c442f06b6dc6": {
+   "source": "If it doesn't, the torrent goes to peers as before. So does one whose answer takes more than 3 seconds, or fails. The answer usually comes in well under a second: that is all a torrent the service doesn't have waits.",
+   "text": "Yoksa torrent, daha önce olduğu gibi eşlere gönderilir. Yanıtı 3 saniyeden uzun süren veya başarısız olan torrentler de böyle işlenir. Yanıt genellikle bir saniyenin çok altında gelir; hizmetin sahip olmadığı bir torrentin beklediği süre budur."
+  },
   "389a53469acbbf48": {
    "source": "<g1>Helpers are verified before they run.</g1> Each helper program DDM downloads is checked against its publisher's signing key or published checksums.",
    "text": "<g1>Yardımcı programlar çalıştırılmadan önce doğrulanır.</g1> DDM'nin indirdiği her yardımcı program, yayımcısının imzalama anahtarı veya yayımlanan sağlama değerleriyle karşılaştırılır."
@@ -4625,6 +4649,10 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>Seçenekler → Arşivler</g1>, 7-Zip'in bulunup bulunmadığını gösterir. 7-Zip yoksa 7z veya RAR arşivi çıkarılmaz. <g2>7-Zip gerekli</g2> penceresi bunu belirtir ve <g3>7-Zip'i edinin</g3> düğmesini içerir."
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Sorunlar</g1><g2><x3/> kişi</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -5073,6 +5101,10 @@
   "3fb5d477ceacf22f": {
    "source": "DDM's support was built from each service's public documentation and is not yet confirmed with a real paid account. If something doesn't work with yours, please open an issue on GitHub, and never paste your token or key in it.",
    "text": "DDM'nin desteği, her hizmetin genel belgelerinden oluşturulmuştur ve henüz gerçek bir ücretli hesapla doğrulanmamıştır. Eğer hesabınızla bir şeyler çalışmazsa, lütfen GitHub'da bir sorun açın ve asla anahtarınızı veya belirtecinizi oraya yapıştırmayın."
+  },
+  "3fcd86be8db84c20": {
+   "source": "With <g1>Send torrents and magnet links to the first account instead of to peers</g1> ticked, every torrent goes to the service anyway, and this choice is greyed out.",
+   "text": "<g1>Torrentleri ve manyet bağlantılarını eşler yerine ilk hesaba gönder</g1> seçeneği işaretliyken her torrent yine de hizmete gönderilir ve bu seçenek soluk görünür."
   },
   "3fd2d9b9a2e2d4f7": {
    "source": "Queue big files during the day and let DDM download them at night, when nobody needs the connection. It can turn the computer off when it is done.",
@@ -5550,6 +5582,10 @@
    "source": "Video from pages",
    "text": "Sayfalardan video"
   },
+  "459473aee0acabe4": {
+   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. An answer that runs past its part (the first request's, or a range a split has shortened since) reads on into the next part while nothing of that has arrived (<x4/>), as far as the answer runs: bytes on their way are never dropped for a request not yet answered, which a server may ignore or a signed link whose time is up refuse. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x5/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
+   "text": "Her bağlantının kendi HTTP istemcisi vardır (<x1/>, <x2/>): hyper'ın havuzu bir ana makineye giden her isteği tek bir HTTP/2 bağlantısı üzerinden gönderir; bu nedenle ortak bir istemci, bir HTTP/2 sunucusunun 8 bağlantısını tek bir TCP bağlantısının 8 akışına çevirir ve hız tek bir bağlantının hızıyla sınırlanır. Kendi bağlantısında HTTP/2, bir indirme için kazancını korur: bölünme nedeniyle kısaltılan bir parça akışını sonlandırır ve sıcak bağlantı bir sonraki isteğe hizmet eder. Şeritler kendi sessizliklerini ölçer; diskten beklemeler bu süreye dahil edilmez (reqwest'in okuma zaman aşımı, yazma beklenirken de işler). Diğerleri veri alırken sessizliğe giren bir bağlantı, okuma zaman aşımını beklemek yerine birkaç saniye sonra yeniden bağlanır (<x3/>). Kendi parçasını aşan bir yanıt (ilk isteğinkinden ya da bir bölünmenin kısalttığı bir aralıktan), henüz bu kısımdan veri gelmediği sürece bir sonraki parçaya kadar okunmaya devam eder (<x4/>); yanıt ne kadar sürerse sürsün, yolda olan baytlar yanıtlanmamış bir istek için asla atılmaz; çünkü bir sunucu isteği yok sayabilir ya da süresi dolmuş imzalı bir bağlantı isteği reddedebilir. 16 MiB'a kadar olan bir dosya ilk bağlantısında başlar; diğer bağlantılar, hızı bunların dosyayı daha hızlı bitireceğini gösterdiğinde açılır (<x5/>: yeni bir bağlantının ilk bayta kadar süresi vardır); bir Metalink indirmesinin aynaları baştan itibaren istenir."
+  },
   "459b25f877a94aab": {
    "source": "A greyed label in the progress window",
    "text": "İlerleme penceresinde soluk bir etiket"
@@ -6017,10 +6053,6 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "İndirmeler yavaş"
-  },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · yaklaşık 20 MB · Windows 10 ve 11, 64 bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -7302,6 +7334,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Hız, ölçülerek: Dannex Download Manager, IDM'ye ve kendi geçmişine karşı"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Teşekkürler"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "Bulunan torrent'ler"
@@ -7502,9 +7538,17 @@
    "source": "To quit, choose <g1>Tasks → Exit</g1> or <g2>Exit</g2> in the tray menu.",
    "text": "Çıkmak için <g1>Görevler → Çıkış</g1> veya tepsi menüsünden <g2>Çıkış</g2> seçeneğini kullanın."
   },
+  "5d5d3d5d218bd647": {
+   "source": "How each service is asked:",
+   "text": "Her hizmete nasıl sorulduğu:"
+  },
   "5d65b177ef3e5b50": {
    "source": "166 ms (200,000)",
    "text": "166 ms (200.000)"
+  },
+  "5d66bd59978af376": {
+   "source": "Every magnet link is asked about (Add URL, the browser, the clipboard, a drop), and so is a <x1/> file's <g2>Download Now</g2> or <g3>Later</g3> in Add torrent.",
+   "text": "Her manyet bağlantısı sorgulanır (URL Ekle, tarayıcı, pano veya sürükle bırak ile eklenenler). Torrent ekle penceresinde bir <x1/> dosyasının <g2>Şimdi İndir</g2> veya <g3>Sonra</g3> seçenekleri de aynı şekilde sorgulanır."
   },
   "5d78eeb8e83022e2": {
    "source": "<g1>Pieces that pretend to be something else.</g1> Some sites name their pieces like pictures (<x2/>) and serve them as pictures (<x3/>), as web pages (<x4/>), even behind a real picture's first bytes, often from another server than the page's. DDM takes each piece by what it holds, not by its name or its type, and a web page sent in place of a piece (\"Access denied\") is never saved as one: it is asked for again.",
@@ -7533,10 +7577,6 @@
   "5db4d7af773861a3": {
    "source": "Click to zoom · drag to move",
    "text": "Yakınlaştırmak için tıklayın · taşımak için sürükleyin"
-  },
-  "5db793e96450f840": {
-   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
-   "text": "Hemen izlemek veya dinlemek için tarayıcınızın kendi oynatıcısında, çalışan bir torrentin ilerleme penceresinde <g1>İndirirken oynat</g1> düğmesine tıklayın ya da torrente sağ tıklayıp menünün ilk öğesi olan bunu seçin. DDM, torrenti ilk ve son parçalar öncelikli olacak şekilde <g2>Sırayla indir</g2> moduna alır; oynatıcı dosyayı parçalar geldikçe okur, ileri sarma ise DDM'den o bölümü önce ister. MP4, WebM ve OGV videoları ile MP3, M4A/AAC, OGG/Opus, WAV ve FLAC ses dosyaları oynatılır (seçtiğiniz dosyalar arasından torrentteki ilk uygun dosya). Oynatıcının adresi yalnızca kendi bilgisayarınızda ve yalnızca o dosya için çalışır: hiçbir şey başka cihazlarla paylaşılmaz."
   },
   "5de1a025c14491e4": {
    "source": "Torrent search",
@@ -7725,6 +7765,10 @@
   "5f7f2cf66185bda1": {
    "source": "What Update now does",
    "text": "Şimdi güncelle ne yapar"
+  },
+  "5f802d1d0e07dfc0": {
+   "source": "BitTorrent and magnet links through librqbit (<x1/>: the piece a stream waits for from several peers at once, a streamed file's end right after its first piece, a failed peer tried again after 2 s, its <x2/>; TCP and uTP on one port; uTP from <x3/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x4/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x5/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x6/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x7/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x8/>); trackers' scrapes over HTTP and UDP (<x9/>, through <x10/>'s client: the session's proxy and adapter)",
+   "text": "BitTorrent ve manyetik bağlantılar librqbit ile işlenir (<x1/>: bir akışın birkaç eşten aynı anda beklediği parça, akış halindeki bir dosyanın ilk parçadan hemen sonraki sonu, başarısız olan bir eşe 2 sn sonra yeniden denenmesi, <x2/>; TCP ve uTP aynı bağlantı noktasında; uTP, <x3/> üzerinden, dağıtıcısı yaklaşık bir veri paketi için alma hatasına rağmen çalışmaya devam eder; BEP 19 <x4/> üzerinden web tohumları, librqbit 9.1 bunları okumaz; bunlar DDM'nin kendi eşi olarak 127.0.0.1 üzerinde sunulur ve HTTP aralıkları (<x5/>) ile istenen parçaları getirir; librqbit her parçayı denetler, DDM de sunmadan önce denetler (sunucunun başka şekilde sahip olduğu bir parça artık sunulmaz); başarısız bir tohum en fazla bir dakika bırakılır (<x6/>); dosyalarıyla bilinen Internet Archive öğeleri, Archive'ın web tohumu ve izleyicileri verilerek işlenir; bir manyetik bağlantının dosya listesi, eşlerle birlikte Archive'ın kendi torrent'inden istenir ve aynı olduğunda alınır (<x7/>); librqbit'in manyetik bağlantıdan okumadığı şeyler, eşler, web tohumları ve seçilen dosyalar (<x8/>); izleyicilerin HTTP ve UDP üzerinden tarama işlemleri (<x9/>, <x10/> istemcisi aracılığıyla: oturumun proxy'si ve bağdaştırıcısı)"
   },
   "5f8f976d1dd62e61": {
    "source": "A group box's frame",
@@ -8137,6 +8181,10 @@
   "64b0bbf6e3e92f4b": {
    "source": "On the same PC and the same test server, DDM fetched a 1 GiB file in 1.0 s against IDM 6.42's 5.5 s, and a 256 KiB file in 0.03 s against 3.1 s: the medians of alternating runs. The <g1>benchmark page</g1> has every run, the method and the raw data.",
    "text": "Aynı bilgisayarda ve aynı test sunucusunda, DDM 1 GiB'lik bir dosyayı 1.0 saniyede indirirken, IDM 6.42'nin 5.5 saniyede indirdiği görüldü; 256 KiB'lik bir dosya ise 0.03 saniyede indirilirken, IDM'de 3.1 saniye sürdü: bunlar dönüşümlü çalıştırmaların medyan değerleridir. <g1>Kıyaslama sayfası</g1> her çalıştırmayı, yöntemi ve ham verileri içerir."
+  },
+  "64bf609c88e03a77": {
+   "source": "Real-Debrid",
+   "text": "Real-Debrid"
   },
   "64c38b8a1d0fe249": {
    "source": "Yes. Copy a link to a file and DDM offers to download it at once (<g1>Options → General → Offer to download links copied to the clipboard</g1>, on by default). You can also paste links into <g2>Add URL</g2>, drag them onto the drop target, add a whole batch, or use the command line. See <g3>Adding downloads</g3>.",
@@ -8674,6 +8722,10 @@
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "Altyazı mı istiyorsunuz? <g1>Altyazılar</g1> bölümünde bir veya daha fazla dil seçin. Altyazılar videonun yanına kaydedilir. <g2>Videoya yerleştir</g2> seçeneğini işaretlerseniz altyazılar videonun içine eklenir (bkz. <g3>Altyazılar</g3>)."
   },
+  "6c309b0c39861b22": {
+   "source": "Whether the torrent's hash is in its cache.",
+   "text": "Torrentin karması (hash) önbelleğinde var mı."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "Hız, saatle ölçüldü"
@@ -8761,6 +8813,10 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "Telefonunuzda DDM, bilgisayarınızda ise 2.3 sürümü. İşte yeni açılanlar."
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> GitHub’da kod gönderen, bir sorunu bildiren ya da bir tartışmaya katılan herkese teşekkür ederiz. <g2>Herkesi gör</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9206,10 +9262,6 @@
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 ve üzeri, her işlemcide, telefon ve tabletlerde çalışır. Uygulama yaklaşık 43 MB. Henüz Google Play'de yer almıyor; bu yüzden Google Play Protect, yüklerken ve güncellenirken önce taramayı önerebilir: <g1>Uygulamayı tara</g1> seçeneğini seçin, ardından uygulama güvenli göründüğünde <g2>Yükle</g2> seçeneğine dokunun."
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Bu sayfa oluşturulurken katkıda bulunanların listesi GitHub'dan okunamadı. Bu arada herkes GitHub'da; projenin <g1>çekme istekleri</g1> ve <g2>sorunlar</g2> bölümlerinde yer alıyor."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Sorun Bildirme"
@@ -9498,6 +9550,10 @@
    "source": "A network adapter",
    "text": "Bir ağ bağdaştırıcısı"
   },
+  "75d3ec63945c9fc9": {
+   "source": "A <x1/> file with some of its files unticked goes to peers: the service always fetches every file of a torrent.",
+   "text": "Bazı dosyaları işaretlenmemiş bir <x1/> dosyası eşlere gönderilir: hizmet bir torrentin her dosyasını her zaman indirir."
+  },
   "760663bf6ab78b89": {
    "source": "Memory",
    "text": "Bellek"
@@ -9686,6 +9742,10 @@
    "source": "Answer",
    "text": "Yanıt"
   },
+  "7814a970e735f0ae": {
+   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
+   "text": "Hemen izlemek veya dinlemek için, çalışan bir torrentin ilerleme penceresinde <g1>İndirirken oynat</g1> seçeneğine tıklayın ya da torrenti sağ tıklayıp menünün ilk öğesi olan bu seçeneği seçin. DDM, torrenti ilk ve son parçaları önce gelecek şekilde <g2>Sırayla indir</g2> moduna alır; oynatıcı dosyayı parçalar geldikçe okur. İleri atlamak, DDM'den o bölümün önce indirilmesini ister. Oynatıcının beklediği parça, her biri farklı bir yerden olmak üzere en fazla üç eşten aynı anda gelir. Videonun sonu, genellikle dizinin bulunduğu yer, ilk parçadan hemen sonra gelir. MP4, WebM ve OGV videoları ile MP3, M4A/AAC, OGG/Opus, WAV ve FLAC sesleri oynatır (seçtiğiniz dosyalar arasındaki ilk bu tür dosya). Oynatıcının adresi yalnızca sizin bilgisayarınızda ve yalnızca o dosya için çalışır; hiçbir şey başka cihazlarla paylaşılmaz."
+  },
   "78197f557849aa97": {
    "source": "Sites checked — Dannex Download Manager help",
    "text": "Kontrol edilen siteler — Dannex Download Manager yardımı"
@@ -9789,10 +9849,6 @@
   "78eaf58f7453791d": {
    "source": "(the download list)",
    "text": "(indirme listesi)"
-  },
-  "78edb621758e8dc9": {
-   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x4/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
-   "text": "Her bağlantının kendi HTTP istemcisi vardır (<x1/>, <x2/>): hyper'ın havuzu bir ana makineye giden her isteği tek bir HTTP/2 bağlantısı üzerinden gönderir; bu yüzden ortak bir istemci, bir HTTP/2 sunucusunun 8 bağlantısını tek bir TCP bağlantısının 8 akışına çevirir ve hız tek bir bağlantının hızında kalır. HTTP/2, kendi bağlantısında indirme için kazancını korur: bölmeyle kısaltılan parça akışını bitirir, hazır bağlantı ise sıradaki isteği karşılar. Şeritler kendi sessizliklerini ölçer, disk bekleyişleri hesaba katılmaz (reqwest'in okuma zaman aşımı, bir yazma beklerken de işler). Diğerleri veri alırken sessizleşen bir bağlantı, okuma zaman aşımını beklemek yerine birkaç saniye sonra yeniden bağlanır (<x3/>). 16 MiB'a kadar bir dosya ilk bağlantısında başlar; diğerleri, hızı onların dosyayı daha çabuk bitireceğini gösterdiğinde açılır (<x4/>: yeni bir bağlantı, ilk bayta kadar geçen süreye mal olur). Metalink indirmesinin yansıları ise baştan istenir."
   },
   "790e0458e3fc7df1": {
    "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>dannexdownloadmanager</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
@@ -10141,6 +10197,10 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "Bir adres ya da manyetik bağlantı, ya da bir <x1/> dosyasının baytlarını ekler"
+  },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110,8 MB · Windows 10 ve 11, 64 bit"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10910,6 +10970,10 @@
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "Klasör henüz yoksa DDM, indirmeyi başlatmadan önce <g1>Oluşturmak ister misiniz?</g1> diye sorar."
   },
+  "858ad858a875ff4a": {
+   "source": "<g1>The film first, not the adverts around it:</g1> on a page that loads several videos (adverts, a trailer or a preview, and the film), DDM now tells the main one apart the same way on every site: the longest (a file whose length isn't known counts by its size), with short clips and muted looping previews last. <g2>Download all videos and audio with DDM</g2> lists it first in the Link grabber, the page's other files in their order and its clips at the end. The toolbar button's video item, <g3>Download with DDM</g3> on a player, and the button over a player that hasn't said its length yet send the page's main stream, no longer the first one it loaded (a pre-roll advert's).",
+   "text": "<g1>Önce film, çevresindeki reklamlar değil:</g1> birden fazla video yüklenen bir sayfada (reklamlar, bir fragman veya önizleme ve film), DDM artık ana videoyu her sitede aynı şekilde ayırt eder: en uzun olanı (süresi bilinmeyen dosya boyutuna göre sayılır). Kısa klipler ve sessiz, döngüye giren önizlemeler en sonda yer alır. <g2>Tüm videoları ve sesleri DDM ile indir</g2>, bunu Bağlantı yakalayıcı'da ilk sıraya koyar; sayfanın diğer dosyalarını kendi sıralarında, kliplerini ise en sonda listeler. Araç çubuğundaki düğmenin video öğesi, bir oynatıcıdaki <g3>DDM ile indir</g3> seçeneği ve süresini henüz bildirmemiş bir oynatıcının üzerindeki düğme, sayfanın ana akışını gönderir; yüklenen ilk akış (bir ön reklamın akışı) artık gönderilmez."
+  },
   "8599d918a562983e": {
    "source": "From your phone",
    "text": "Telefonunuzdan"
@@ -11349,10 +11413,6 @@
   "8a582bbff646047c": {
    "source": "Says <g1>Protected</g1>, sends nothing",
    "text": "<g1>Korumalı</g1> yazar, hiçbir şey göndermez"
-  },
-  "8a588b9978a09377": {
-   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
-   "text": "<g1>Sorunları yakalama.</g1> DDM çöktüğünde (Windows'ta bir özel durum, Linux'ta bir sinyal, macOS'ta bir Mach özel durumu), paniklediğinde veya donduğunda, monitörden bir döküm ister. Donma, pencerenin 8 saniyeden fazla çalıştığı bir kare olup, uyku süresini göz ardı eden bir izleyici iş parçacığı tarafından görülür. Bir karenin her iki bölümünü de zamanlar: DDM'nin işlediği (gelen komutlar, indirmelerin saati, kuyruklar ve Zamanlayıcı), bu da küçültülmüş olarak çalışır, ve çizim; kareler arasındaki bekleme süresini asla. İzleyici ayrıca pencere iş parçacığının bu arada ne kadar işlemci süresi aldığını da ölçer ve rapor bunun ne anlama geldiğini söyler: sürekli çalıştı (bir döngü), bir kilitte veya G/Ç'de bekledi (bir kilitlenme) veya sıradan kodda neredeyse hiç çalışmadı, bu da bilgisayarın DDM'yi çalıştırmak için çok meşgul olduğu veya diskten yüklemek için yavaş olduğu anlamına gelir, büyük olasılıkla DDM'nin hatası değildir (bunlar <x2/> tek bir imzayı paylaşır). Döküm yazıldığı sırada pencere iş parçacığı zaten olay döngüsüne geri dönmüşse, donma anlık görüntüden önce bitmiş demektir, bu nedenle yığını bunu açıklayamaz; bu raporlar bunu belirtir ve <x3/> imzasını paylaşır. macOS henüz bunu ölçmez. Monitör daha sonra <x5/> ve <x6/> aracılığıyla dışarıdan her iş parçacığının bir <g4>minidump'ını</g4> yazar. Çöken bir işlem asla kendi dökümünü yazmaz, Firefox, Crashpad ve Sentry de bunu böyle yapar."
   },
   "8a6abe6fa403a4ec": {
    "source": "The player in a frame of the same site",
@@ -12141,6 +12201,10 @@
   "9434b8330f4457a2": {
    "source": "Queues and the Scheduler →",
    "text": "Sıralar ve Zamanlayıcı →"
+  },
+  "9435f7da24b815f2": {
+   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>. A torrent your service already has comes from it on its own, at once, and plays while it downloads: see <g2>Torrents the service already has</g2>.",
+   "text": "Bir debrid hesabınız varsa torrentler ve magnet bağlantıları eşler yerine hizmete gönderilebilir ve DDM dosyaları oradan HTTP üzerinden indirir: bkz. <g1>Hizmet üzerinden torrentler</g1>. Hizmetinizde zaten bulunan bir torrent, kendiliğinden ve hemen oradan gelir ve indirilirken oynatılabilir: bkz. <g2>Hizmetinde zaten bulunan torrentler</g2>."
   },
   "9439b503963faae1": {
    "source": "<g1>Regular expressions</g1>: the two boxes hold regular expressions instead.",
@@ -13142,6 +13206,10 @@
    "source": "Caught: MP4 offered and saved (22 MB)",
    "text": "Yakalandı: MP4 sunuldu ve kaydedildi (22 MB)"
   },
+  "a1019fc25f8b2b82": {
+   "source": "Torrent cache websites",
+   "text": "Torrent önbellek siteleri"
+  },
   "a1034bd24e77d132": {
    "source": "Installed, and how to get the newer extension",
    "text": "Yüklü ve daha yeni uzantının nasıl alınacağı"
@@ -13241,6 +13309,10 @@
   "a21920e1fa173649": {
    "source": "DDM opens 8 connections by default, and you can set anything from 1 to 32 in <g1>Options → Connection</g1>. When a connection finishes its part, it takes over half of the largest part still left, so the work is shared out again and again until the file is done. A connection that falls far behind the others is dropped and opened again.",
    "text": "DDM varsayılan olarak 8 bağlantı açar ve <g1>Seçenekler → Bağlantı</g1> bölümünde 1 ila 32 arasında herhangi bir değer ayarlayabilirsiniz. Bir bağlantı kendi bölümünü bitirdiğinde, kalan en büyük bölümün yarısını devralır, böylece dosya tamamlanana kadar iş tekrar tekrar paylaştırılır. Diğerlerinin çok gerisinde kalan bir bağlantı kesilir ve yeniden açılır."
+  },
+  "a21db1d55ffe913c": {
+   "source": "A torrent coming from the service plays while it downloads: click <g1>Play while downloading</g1> in its progress window, or right-click it and choose it, the menu's first item. The Dannex Player reads each file from the service's own link, so skipping ahead plays at once, wherever DDM's download has got to. A link that can't skip (the service doesn't take ranges for it) plays from the file DDM is downloading instead, as it comes. Files already downloaded play from the disk.",
+   "text": "Hizmetten gelen bir torrent, indirilirken oynatılabilir: ilerleme penceresindeki <g1>İndirirken oynat</g1> seçeneğine tıklayın ya da torrente sağ tıklayıp menünün ilk öğesini seçin. Dannex Player her dosyayı hizmetin kendi bağlantısından okur; bu yüzden DDM'nin indirmesi nerede olursa olsun ileri sarmak hemen oynatır. İleri sarmaya izin vermeyen bir bağlantı (hizmet bu bağlantı için aralıkları desteklemiyorsa), DDM'nin indirdiği dosyadan, indikçe oynatılır. Zaten indirilmiş dosyalar diskten oynatılır."
   },
   "a21dffa69dd07677": {
    "source": "Every row, and easier to read",
@@ -13593,6 +13665,10 @@
   "a6d7bf6f2933f753": {
    "source": "<g1>Size</g1>, once DDM has looked the link up (see below), or what it found instead;",
    "text": "<g1>Boyut</g1>, DDM bağlantıya baktıktan sonra (aşağıya bakın) veya onun yerine bulduğu;"
+  },
+  "a6e22093caffc599": {
+   "source": "DDM asks over HTTPS only and follows no redirect (itorrents.org, which sends you on to plain HTTP, is never asked). It reads at most 10 MB, waits at most 4 seconds, and takes the file only when its fingerprint is exactly the link's and its file names are safe; then it keeps only the list of files and the fingerprints of their pieces, with the link's own trackers, never the site's. A web page, a challenge page, a redirect or another torrent counts as \"not there\", and the peers' lookup goes on as if the site hadn't been asked. A BitTorrent v2-only link is never sent. Turned off, nothing is sent to these sites, at once, also while torrents run.",
+   "text": "DDM yalnızca HTTPS üzerinden sorar ve hiçbir yönlendirmeyi izlemez (düz HTTP'ye yönlendiren itorrents.org hiç sorulmaz). En fazla 10 MB okur, en fazla 4 saniye bekler. Dosyayı yalnızca parmak izi bağlantıyla tam olarak eşleşiyorsa ve dosya adları güvenliyse alır. Ardından yalnızca dosya listesini ve parça parmak izlerini tutar; izleyiciler bağlantının kendi izleyicileridir, sitenin değil. Web sayfası, doğrulama sayfası, yönlendirme ya da başka bir torrent “bulunamadı” sayılır ve eşlerin araması, siteye hiç sorulmamış gibi devam eder. Yalnızca BitTorrent v2 olan bağlantılar hiçbir zaman gönderilmez. Kapatıldığında, torrentler çalışırken bile bu sitelere hiçbir şey gönderilmez."
   },
   "a6ef7c398282c33a": {
    "source": "Lab server, medians of three runs. Not every test got faster: <g1>the full report</g1> says which.",
@@ -14254,10 +14330,6 @@
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1> Docker Compose ile aynı şeyi yapar."
   },
-  "ae57a9b3889bdebd": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
-   "text": "Bu nedenlerden biriyle durdurulan bir torrent, olay günlüğünde bunu belirtir ve DDM başlatıldığında yeniden paylaşılmaz. Yeniden paylaşmak için sınırı yükseltin ya da kapatın. - <g1>Tüm torrentlerde karşıya yükleme hızını şununla sınırla:</g1> — varsayılan olarak kapalıdır. Tüm torrentlerinizin birlikte diğer eşlere gönderdiği veriyi, indirirken ve paylaşırken sınırlar. Bir torrentin kendi karşıya yükleme sınırı, ilerleme penceresinde ayrıca uygulanır. - <g2>Manyet bağlantılarını ve .torrent dosyalarını Dannex Download Manager ile aç</g2> — tarayıcınızdaki manyet bağlantıları ve açtığınız <x3/> dosyaları <g4>Torrent ekle</g4> penceresinde açılır. Varsayılan olarak kapalıdır; DDM açılışta bunlardan birini zaten yaptıysa (Windows kurulumunun tercihi) işaretlenmiş olarak gelir. Bu seçeneği kaldırırsanız bu dosyalar başka programa geri döner. Seçeneğin altında DDM, her türü şu anda hangi programın açtığını gösterir; örneğin <g5>Şu an: .torrent dosyaları µTorrent ile, manyet bağlantıları Dannex Download Manager ile açılıyor</g5>. Ayrıntılar için <g6>Torrentleri hangi program açar</g6> bölümüne bakın. - <g7>Tarayıcıdan .torrent dosyalarını ve kopyalanan manyet bağlantılarını al</g7> — varsayılan olarak açıktır: tarayıcı <x8/> indirmelerini DDM'ye devreder ve kopyalanan bir manyet bağlantısı <g9>Torrent ekle</g9> penceresini açar (panoya kopyalama önerisi açıkken). Bu seçenek <g11>Seçenekler → Dosya türleri</g11> içinde de <x10/> durumundadır; bu yüzden iki yerden biri değiştirildiğinde diğeri de değişir."
-  },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
    "text": "Windows, macOS, Linux, Android"
@@ -14794,10 +14866,6 @@
    "source": "Deleting downloads",
    "text": "İndirmeleri silme"
   },
-  "b4ac60c82f87352c": {
-   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds. While it waits, <g2>Add torrent</g2> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g3>Look up</g3> asks again.",
-   "text": "DDM torrenti okur ve dosyalarını klasör ağacı olarak gösterir. <x1/> dosyası hemen okunur. Magnet bağlantısı ise dosya listesini önce diğer eşlerden almalıdır; bu genellikle birkaç saniye sürer. Beklerken <g2>Torrent ekle</g2> penceresi, izleyicilerden, DHT'den veya yerel ağdan kaç eş bulunduğunu ve kaçının yanıt verdiğini gösterir. Dosya listesi 30 saniye içinde gelmezse engel olabilecek durumları belirtir: DHT kapalıyken izleyicisiz bir bağlantı, bir güvenlik duvarı, bir VPN veya BitTorrent'i engelleyen bir ağ, ya da yanıt verip dosya listesine kendisi sahip olmayan eşler. 3 dakika sonra durur, bulduklarını ve neler denenebileceğini göstermeyi sürdürür; <g3>Ara</g3> yeniden sorar."
-  },
   "b4b3cb2b8a01a0d0": {
    "source": "SoundCloud",
    "text": "SoundCloud"
@@ -14833,6 +14901,10 @@
   "b4fb0012bd71528e": {
    "source": "Added",
    "text": "Eklendi"
+  },
+  "b5046f42495142db": {
+   "source": "<g1>Sending it.</g1> GitHub turns away very long addresses, so a long report is cut to fit the form (<x2/>): it keeps the report's head, the stack of the thread it is about, the newest lines of the log and the system's details, and leaves the other threads and the modules to the file the person drags in.",
+   "text": "<g1>Gönderme.</g1> GitHub çok uzun adresleri kabul etmediğinden, uzun bir rapor form için kısaltılır (<x2/>). Raporun başı, ilgili iş parçacığının yığını, günlüğün en yeni satırları ve sistem bilgileri korunur; diğer iş parçacıkları ve modüller ise kişinin sürükleyip eklediği dosyaya bırakılır."
   },
   "b5198567602209c0": {
    "source": "Languages",
@@ -15909,6 +15981,10 @@
   "c2fd54c161b46d43": {
    "source": "Searching...",
    "text": "Aranıyor…"
+  },
+  "c3023a3097a64358": {
+   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds (or from torrent cache websites, when you turn that on in <g2>Torrent settings</g2>). While it waits, <g3>Add torrent</g3> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g4>Look up</g4> asks again.",
+   "text": "DDM torrent dosyasını okur ve dosyalarını klasör ağacı olarak gösterir. Bir <x1/> dosyası hemen okunur. Magnet bağlantısı ise önce diğer eşlerden dosya listesini almalıdır; bu genellikle birkaç saniye içinde olur (ya da <g2>Torrent ayarları</g2> içinde açtığınızda torrent önbellek sitelerinden). Beklerken <g3>Torrent ekle</g3> penceresi, izleyicilerden, DHT'den veya yerel ağınızdan kaç eş bulduğunu ve bunlardan kaçının yanıt verdiğini gösterir. Dosya listesi 30 saniye gelmezse, neyin engel olabileceğini belirtir: DHT kapalıyken izleyicisiz bir bağlantı, bir güvenlik duvarı, bir VPN ya da BitTorrent’i engelleyen bir ağ veya yanıt verip kendisi de dosya listesine sahip olmayan eşler. 3 dakika sonra durur ve bulduklarını, denenmesi gerekenlerle birlikte göstermeye devam eder; <g4>Ara</g4> yeniden dener."
   },
   "c3040fdb3ea74766": {
    "source": "State",
@@ -17446,6 +17522,10 @@
    "source": "Choose the quality",
    "text": "Kaliteyi seçin"
   },
+  "d4d66cee6f789d1e": {
+   "source": "DDM adds the magnet, and AllDebrid says whether it is ready. One that isn't is taken away again at once; one that is gets downloaded as it is, so nothing is sent twice.",
+   "text": "DDM manyeti ekler, AllDebrid de hazır olup olmadığını bildirir. Hazır olmayan torrent hemen kaldırılır; hazır olan ise olduğu gibi indirilir, böylece hiçbir şey iki kez gönderilmez."
+  },
   "d4d9745a5bb19a52": {
    "source": "Link grabber and archive extraction",
    "text": "Bağlantı yakalayıcı ve arşiv çıkarma"
@@ -17561,6 +17641,10 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>Sunucu modu</g1><g2>DDM, bir NAS'ta, Docker'da veya Unraid'de penceresiz olarak, telefonunuzdan veya tarayıcınızdan beslenir.</g2>"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> sorun"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
@@ -17762,6 +17846,10 @@
    "source": "Video is converted on your graphics card when it can (NVIDIA, Intel, AMD, Apple, Windows' own encoder), which is several times faster; otherwise on the processor. DDM's own joining and converting helper does the work; while DDM is still getting it, the conversion waits (<g1>Getting ready...</g1>). On Linux and macOS, install it with your system's package manager: DDM's note says which package when it is missing.",
    "text": "Video, mümkün olduğunda grafik kartınızda dönüştürülür (NVIDIA, Intel, AMD, Apple veya Windows'un kendi kodlayıcısı). Bu, birkaç kat daha hızlıdır. Aksi halde işlemci üzerinde dönüştürülür. DDM'nin kendi birleştirme ve dönüştürme yardımcısı işi yapar. DDM bu yardımcıyı hâlâ hazırlarken dönüştürme bekler (<g1>Hazırlanıyor…</g1>). Linux ve macOS'ta, sistemin paket yöneticisiyle kurun. Yardımcı eksikse DDM'nin notu hangi paketin gerektiğini belirtir."
   },
+  "d8c38e971fdeca0f": {
+   "source": "Torrents the service already has",
+   "text": "Hizmetin zaten sahip olduğu torrentler"
+  },
   "d8c59eee97dfb40d": {
    "source": "<g1>Port</g1> — 8463 by default.",
    "text": "<g1>Bağlantı noktası</g1> — varsayılan olarak 8463."
@@ -17781,6 +17869,10 @@
   "d9012cd2cc61f595": {
    "source": "Choose <g1>Tasks → Add batch download</g1>. (<g2>Tasks → Add batch download from clipboard</g2> fills in a copied address.)",
    "text": "<g1>Görevler → Toplu indirme ekle</g1> seçeneğini seçin. (<g2>Görevler → Panodan toplu indirme ekle</g2> kopyalanan adresi otomatik olarak doldurur.)"
+  },
+  "d926ac7bfb89a155": {
+   "source": "AllDebrid",
+   "text": "AllDebrid"
   },
   "d9284a7edffc3c23": {
    "source": "DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run, against their publishers' signing keys or published checksums. Download DDM only from <g1>this site</g1> or the project's GitHub releases.",
@@ -18570,10 +18662,6 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM, her denetimin ne olduğunu ve durumunu algılayan Narrator ve NVDA gibi ekran okuyucularla çalışır. Her şey, çoğu Windows programının kullandığı tuşlarla klavyeden yapılabilir."
   },
-  "e20898b7555786f3": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
-   "text": "librqbit ile BitTorrent ve manyetik bağlantılar (TCP ve uTP tek bir bağlantı noktasında; uTP, <x1/> kütüphanesinden gelir, dağıtıcısı bir veri paketi için alınan hataya rağmen çalışmaya devam eder); web tohumları (BEP 19 <x2/>, librqbit 9.1 bunu okumaz) DDM'nin kendi 127.0.0.1 üzerindeki eşlerinden biri olarak ona sunulur. Bu eş, HTTP aralıkları (<x3/>) ile istenen parçaları getirir. librqbit her parçayı denetler, DDM de sunmadan önce denetler (sunucunun başka türlü sahip olduğu bir parça artık sunulmaz). Arızalı bir tohum en fazla bir dakika bırakılır (<x4/>). Internet Archive öğeleri dosyalarıyla tanınır ve Archive'ın web tohumu ile izleyicileri verilir. Manyetiğin dosya listesi, eşlerle birlikte Archive'ın kendi torrent'inden istenir ve aynı olduğunda alınır (<x5/>). librqbit'in bir manyetik bağlantıdan okumadığı şeyler: eşleri, web tohumları ve seçilen dosyalar (<x6/>). İzleyicilerin HTTP ve UDP üzerinden taramaları (<x7/>, <x8/>'in istemcisi aracılığıyla: oturumun vekil sunucusu ve bağdaştırıcısı)."
-  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "Kullanım Amacı"
@@ -18685,6 +18773,10 @@
   "e3ce2a886e89c710": {
    "source": "Restart the browser after setting it up.",
    "text": "Kurulumdan sonra tarayıcıyı yeniden başlatın."
+  },
+  "e3cfbf43cb99b7ea": {
+   "source": "How DDM asks",
+   "text": "DDM nasıl sorar"
   },
   "e3eba271b7c54f2e": {
    "source": "Options → Accounts",
@@ -18849,6 +18941,10 @@
   "e58722e22694ceea": {
    "source": "Browser extension that sends downloads to a download manager",
    "text": "İndirmeleri bir indirme yöneticisine gönderen tarayıcı uzantısı"
+  },
+  "e58e927c689485e2": {
+   "source": "<g1>Take torrents the service already has from it (they start at once)</g1>, in <g2>Options → Accounts</g2>, is on by default once you have an account that can tell. Before a torrent goes to peers, DDM asks the first such account whether it has that torrent already:",
+   "text": "<g1>Hizmetteki mevcut torrentleri al (hemen başlarlar)</g1>, <g2>Seçenekler → Hesaplar</g2> bölümünde, bunu yapabilen bir hesabınız olduğunda varsayılan olarak açıktır. Bir torrent eşlere gönderilmeden önce DDM, bu tür ilk hesaba o torrentin zaten bulunup bulunmadığını sorar:"
   },
   "e58fc606693e6852": {
    "source": "Website",
@@ -19590,6 +19686,10 @@
    "source": "Something not working? We'd like to know.",
    "text": "Bir şeyler çalışmıyor mu? Bilmek isteriz."
   },
+  "eec8d82a018fb550": {
+   "source": "TorBox",
+   "text": "TorBox"
+  },
   "eecac83027605d00": {
    "source": "Point at the video in your browser and click the Download video button that appears over it, or paste the page's address into Tasks → Download video from a page. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It reads thousands of sites. Download only videos you have the right to. See Download a video from a page.",
    "text": "Tarayıcınızda videonun üzerine gelin ve üstünde beliren Videoyu indir düğmesine tıklayın ya da sayfanın adresini Görevler → Bir sayfadan video indir bölümüne yapıştırın. DDM, sitenin sunduğu her kaliteyi boyutlarıyla birlikte listeler; birini seçin, dosya normal bir dosya gibi indirilir. Binlerce siteyi destekler. Yalnızca indirme hakkınız olan videoları indirin. Ayrıntılar için Bir sayfadan video indirme bölümüne bakın."
@@ -20261,6 +20361,10 @@
   "f8092cd791a22a18": {
    "source": "<g1>Stop sharing after sharing for … minutes</g1> — or once it has been shared that long, over all its runs. Off by default.",
    "text": "<g1>Şu kadar süre paylaşıldıktan sonra paylaşımı durdur … dakika</g1> — veya tüm çalışma süreleri boyunca o kadar süre paylaşıldıktan sonra. Varsayılan olarak kapalıdır."
+  },
+  "f811a813069bfa06": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "Bunlardan biri tarafından durdurulan bir torrent, olay günlüğünde bunu belirtir ve DDM başladığında yeniden paylaşılmaz. Yeniden paylaşmak için sınırı yükseltin veya kapatın. - <g1>Tüm torrentlerde karşıya yükleme hızını şununla sınırla:</g1> — varsayılan olarak kapalıdır. Tüm torrentlerinizin birlikte diğer eşlere gönderdiği veriyi sınırlar; hem indirirken hem paylaşırken geçerlidir. Bir torrentin kendi karşıya yükleme sınırı, ilerleme penceresinde, bunun üzerine ek olarak uygulanır. - <g2>Magnet bağlantılarını ve .torrent dosyalarını Dannex Download Manager ile aç</g2> — tarayıcınızdaki magnet bağlantıları ile açtığınız <x3/> dosyaları <g4>Torrent ekle</g4> penceresinde açılır. Varsayılan olarak kapalıdır; DDM bunları zaten açıyorsa (Windows kurulumunda yapılan seçim) işaretli gelir. İşareti kaldırırsanız bu bağlantılar ve dosyalar eski programa geri verilir. Altında DDM, şu anda her birini hangi programın açtığını gösterir, örneğin <g5>Şimdi: .torrent dosyaları µTorrent ile, magnet bağlantıları Dannex Download Manager ile açılır</g5>. Bkz. <g6>Torrentleri hangi program açar</g6>. - <g7>Tarayıcıdan .torrent dosyalarını ve kopyalanan magnet bağlantılarını al</g7> — varsayılan olarak açıktır: tarayıcı <x8/> indirmelerini DDM'e devreder ve kopyalanan bir magnet bağlantısı <g9>Torrent ekle</g9> penceresini açar (pano önerisi açıkken). Bu ayar <x10/> olarak <g11>Seçenekler → Dosya türleri</g11> bölümünde de bulunur; iki yerden biri değiştirildiğinde diğeri de değişir. - <g12>Ayrıca magnet bağlantısının dosya listesini torrent önbellek sitelerinden de iste</g12> — varsayılan olarak kapalıdır. Torrent önbellek siteleri, parmak izi (bilgi karması) ile bulunan birçok torrentin <x13/> dosyalarını saklar. Bu seçenek açıkken magnet bağlantısı sorgulandığında eşlerin yanında bu siteler de sorgulanır ve dosya listesini ilk getiren kaynak kazanır. Önbelleğe alınmış bir torrentin dosyaları, eşlerin saniyeler ya da dakikalar sonra göndermesi yerine yaklaşık bir saniyede görünür. <g14>Torrent ekle</g14> penceresinde <g15>Önbellek siteleri: isteniyor…</g15> yazar; hiçbiri bulamazsa <g16>bulunamadı</g16> yazar ve eşlerle bağlantı eskisi gibi sürer. DDM, önbellekteki dosyayı yalnızca bağlantının adını verdiği torrent ile tamamen aynıysa (aynı parmak izi) kullanır. Bağlantının kendi izleyicilerini, web tohumlarını, eşlerini ve dosya seçimini korur ve sitelere yalnızca HTTPS üzerinden istek gönderir. Bu siteler bilgi karmasını ve IP adresinizi görür; ayrıntı için <g17>Torrentler ve güvenliğiniz</g17> bölümüne bakın. Ayar hemen uygulanır; torrentler çalışırken de geçerlidir."
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

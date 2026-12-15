@@ -8,6 +8,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ## Next version
 
+### Looking into it
+
+- 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
+  browser (clicking Download there hands the file to DDM)
+
+## Dannex 2.4.4
+
 ### Done
 
 - ✅ The window no longer waits for Windows to start a thread (#11): the threads it asks for are
@@ -31,11 +38,6 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   asked first (3 seconds at most, then peers as before; Real-Debrid can't be asked), on by default
   in Options → Accounts; such a torrent plays while it downloads from the service's own link, with
   skipping, or from the disk as it comes when the link can't skip
-
-### Looking into it
-
-- 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
-  browser (clicking Download there hands the file to DDM)
 
 ## Dannex 2.4.3
 

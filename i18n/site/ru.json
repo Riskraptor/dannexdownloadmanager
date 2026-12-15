@@ -194,10 +194,6 @@
    "source": "Yes. Put downloads in a queue and let the Scheduler start it at a set time, stop it at another, and even shut down or put the computer to sleep when the queue is done. See <g1>Download overnight</g1>.",
    "text": "Да. Поместите загрузки в очередь и позвольте Планировщику начать её в установленное время, остановить в другое и даже выключить или перевести компьютер в спящий режим по завершении очереди. См. <g1>Загрузка ночью</g1>."
   },
-  "0251eaa65cf18141": {
-   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>.",
-   "text": "С учётной записью дебрид-сервиса торренты и magnet-ссылки могут быть отправлены на сервис вместо пиров, и DDM загружает файлы с него по HTTP: см. <g1>Торренты через сервис</g1>."
-  },
   "02575b1206e9ed9c": {
    "source": "It's a theme already. A <g1>Base16 or Base24 scheme</g1> (<x2/>) or pywal's <x3/>, added the same way, changes DDM's colours and nothing else: the scheme's backgrounds behind the list and the windows, its text kept readable (4.5:1 or more), its blue on the focus, the selection and the progress bar. Once <x4/> has run, <g5>View → Theme</g5> lists <g6>pywal</g6>, read from <x7/> (",
    "text": "Это уже тема. <g1>Схема Base16 или Base24</g1> (<x2/>) или <x3/> от pywal, добавленная таким же образом, меняет только цвета DDM: фоны схемы за списком и окнами, текст остается читаемым (4.5:1 или более), синий цвет для фокуса, выделения и полосы прогресса. После запуска <x4/> в <g5>Вид → Тема</g5> появится <g6>pywal</g6>, считанный из <x7/> ("
@@ -645,6 +641,10 @@
   "07c047b17ba64ddd": {
    "source": "What the post holds decides what comes next: - <g1>One video</g1>: the <g2>video window</g2> opens for it, as for any video's page, with its qualities. - <g3>One photo</g3>: <g4>Download File Info</g4> opens for it, as for any file, named after the post. - <g5>Several</g5>: the window lists them, every one ticked, each with its kind (photo, video, sound), its file name and its size or length when the site says. Untick the ones you don't want, or use <g6>Select all</g6> and <g7>Select none</g7>.",
    "text": "Дальнейшие действия зависят от содержимого публикации: - <g1>Одно видео</g1>: открывается <g2>окно видео</g2>, как для страницы любого видео, с доступными качествами. - <g3>Одна фотография</g3>: открывается <g4>Информация о загружаемом файле</g4>, как для любого файла, с именем по названию публикации. - <g5>Несколько элементов</g5>: в окне они перечисляются, все отмечены флажками; для каждого указаны тип (фото, видео, звук), имя файла и размер или длительность, если сайт их сообщает. Снимите отметку с ненужных или используйте <g6>Выбрать все</g6> и <g7>Снять выделение</g7>."
+  },
+  "07db8f148ff2f85d": {
+   "source": "Whether the magnet link is in its cache.",
+   "text": "Есть ли magnet-ссылка в её кэше."
   },
   "07ed3d6396493231": {
    "source": "Choose <g1>Downloads → Speed Limiter → Turn on</g1>. <g2>Turn off</g2> gives full speed again.",
@@ -1225,6 +1225,10 @@
   "0f693b5d27469f03": {
    "source": "Played, no button: still to look into",
    "text": "Воспроизводится, кнопки нет: нужно разобраться"
+  },
+  "0f6cc0a5a6eb928c": {
+   "source": "It can't be asked: Real-Debrid no longer says which torrents it has. Its torrents go to peers, unless the choice below sends them all to the service.",
+   "text": "Проверить нельзя: Real-Debrid больше не сообщает, какие торренты у него есть. Его торренты передаются пирам, если только выбранная ниже опция не отправляет все торренты в службу."
   },
   "0f74d90759597ebc": {
    "source": "Sends the computer a file: an <x1/> (the last four optional)",
@@ -2694,6 +2698,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Для браузеров на Chromium, вручную <x2/></g1><g3>Распакуйте, затем выберите «Загрузить распакованное расширение» на странице расширений браузера при включённом режиме разработчика.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Всем, кто отправил запрос на включение изменений (pull request), открыл задачу (issue) или оставил комментарий на GitHub начиная с версии <x1/>."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>Переход с IDM</g1><g2>Ваш список IDM переносится в один файл, каждая загрузка с ее адресом, реферером и файлами cookie.</g2>"
@@ -3606,10 +3614,6 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Канал отображается по 50 видео за раз, начиная с самых новых. <g1>Загрузить ещё</g1> отображает следующие 50."
   },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 и 11, 64-разрядная"
-  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "Расширение держит один порт к узлу, пока браузер держит свой фоновый процесс (<x1/>, <x2/>; Chromium держит свой сервис-воркер запущенным, пока открыт нативный порт), а узел держит одну линию к приложению (<x3/>, открывается по запросу с <x4/>; <x5/> и <x6/>). Каждое сообщение несёт <x7/>, который возвращает его ответ, поэтому многие находятся в пути одновременно, и передача, ожидающая запуска DDM, не задерживает ничего другого. Приложение также сообщает о событиях самостоятельно: правила из «Параметров» при их изменении (<x8/>, из <x9/>), поиск, который перешёл дальше (вопрос о ходе из меню качества получает ответ тогда, вместо того чтобы спрашивать приложение каждые 25 мс), выход DDM (<x10/>: узел завершается, расширение повторно отправляет то, на что не получило ответа, через новый порт, а в остальном открывает его при следующем сообщении, но не раньше: установка DDM может заменять программу узла); и оно запрашивает у браузера его cookie для адреса (<x11/>: «Обновить адрес загрузки» сначала пробует ссылку самой загрузки с ними, для входа, срок которого истёк во время загрузки). Порт, который узел разорвал, открывается снова через секунду, каждый раз вдвое дольше, если он снова разрывается скоро, до минуты; узел без приложения завершается через 5 с, как это делал узел для каждого сообщения, и следующее сообщение запускает другой. Старые части продолжают работать: узел отвечает на сообщение без <x12/> сам, как и всегда (старое расширение); расширение, чьё первое сообщение возвращается без <x13/> (старый узел), отправляет каждое сообщение отдельно (<x14/>), как Safari всегда делает; а узел, чьё приложение отвечает на открытие линии <x15/> (старое приложение), открывает соединение на каждую команду и читает «Параметры» из сохранённых настроек при изменении файла."
@@ -3689,6 +3693,10 @@
   "2d821dd5f23eae23": {
    "source": "Paste or share the link to a post on a social site, and DDM saves what is in it: the photos, the videos, or both. A Facebook post with three photos and a video gives four files, an Instagram carousel each of its slides, a post on X its four pictures, a TikTok photo slideshow its photos and its sound. A post that holds a single video goes on to the usual video window, a single photo to the usual Download File Info.",
    "text": "Вставьте или передайте ссылку на публикацию в социальной сети, и DDM сохранит всё, что в ней есть: фотографии, видео или и то, и другое. Публикация в Facebook с тремя фотографиями и видео даст четыре файла, карусель в Instagram — каждый её слайд, публикация в X — четыре изображения, фотослайд-шоу в TikTok — его фотографии и звук. Публикация с одним видео откроет обычное окно видео, а с одной фотографией — обычное окно «Информация о загружаемом файле»."
+  },
+  "2d84cf3f86ce0a6b": {
+   "source": "If the service has it, the torrent goes through the service: it is ready there at once, and its files come over HTTP at your account's speed. Until its first file starts, the list says where it comes from, such as <g1>From TorBox's cache</g1>.",
+   "text": "Если служба его имеет, торрент загружается через службу: он сразу готов на её стороне, а его файлы поступают по HTTP на скорости вашей учетной записи. Пока не начнёт загружаться первый файл, в списке указано, откуда он берётся, например <g1>Из кэша TorBox</g1>."
   },
   "2d904f93fc679e46": {
    "source": "Several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.",
@@ -4174,6 +4182,10 @@
    "source": "<g1>YouTube:</g1> the download button appears before the video plays, and the full quality list about a second after you click it. <g2>Whole playlist…</g2> downloads the playlist from a video's page; failures say plainly why (private, removed, members only, not in your country).",
    "text": "<g1>YouTube:</g1> кнопка загрузки появляется до начала воспроизведения, а полный список качеств — примерно через секунду после нажатия. <g2>Весь плейлист…</g2> загружает плейлист со страницы видео; при ошибках программа прямо сообщает причину (закрытое, удалённое видео, только для участников, недоступно в вашей стране)."
   },
+  "33ef51a1101b612a": {
+   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). macOS doesn't measure it yet. A frame still running at 4 s, and at 6 s, is sampled: the monitor writes a dump of every thread and keeps the newest aside, and drops it when the frame ends sooner (the time a sample takes isn't counted in the frame's). When the window thread is already back in the event loop by the time the freeze's own dump is written (seen on Windows), the freeze was over before the snapshot, so its stack can't explain it: the report is read from the sample, taken while the window still didn't answer, and says so. Without a sample that shows the frame, those reports say the freeze was over and share the signature <x3/>. The monitor writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
+   "text": "<g1>Обнаружение проблем.</g1> Когда DDM аварийно завершается (исключение Windows, сигнал в Linux, исключение Mach в macOS), выходит из строя или зависает, он запрашивает у монитора дамп. Зависание — это кадр окна, который выполняется дольше 8 с; его отслеживает поток-сторожевой таймер, который не учитывает время сна. Он измеряет обе части кадра: то, что обрабатывает DDM (поступающие команды, таймеры загрузок, очередей и Планировщика), что работает и в свернутом виде, и отрисовку; ожидание между кадрами не учитывается никогда. Сторожевой таймер также измеряет, сколько процессорного времени за это время получил поток окна, и отчет поясняет, что это значит: поток работал все время (зацикливание), ожидал блокировки или ввод-вывод (взаимная блокировка) или почти не работал в обычном коде, что означает, что компьютер слишком загружен, чтобы запустить DDM, или медленно загружает его с диска, и скорее всего это не ошибка DDM (такие случаи имеют одну и ту же сигнатуру, <x2/>). На macOS это пока не измеряется. Если кадр все еще выполняется на 4 с и на 6 с, с него берется выборка: монитор записывает дамп всех потоков и сохраняет самый новый в сторону, а удаляет его, если кадр завершился раньше (время снятия выборки в длительность кадра не включается). Если к моменту записи собственного дампа зависания поток окна уже вернулся в цикл обработки событий (это наблюдается в Windows), зависание закончилось до снимка, поэтому его стек не может его объяснить: отчет строится по выборке, снятой, пока окно еще не отвечало, и это указано. Если выборки, показывающей кадр, нет, такие отчеты сообщают, что зависание уже закончилось, и имеют сигнатуру <x3/>. Монитор записывает <g4>минидамп</g4> всех потоков извне, через <x5/> и <x6/>. Аварийно завершившийся процесс никогда не записывает собственный дамп; так же делают Firefox, Crashpad и Sentry."
+  },
   "340464f741db2a7b": {
    "source": "Import your download list from IDM",
    "text": "Импорт списка загрузок из IDM"
@@ -4378,6 +4390,10 @@
    "source": "<g1>Delete Completed</g1> on the toolbar (or <g2>Downloads → Delete All Completed</g2>) removes every finished download from the list, with the same question.",
    "text": "<g1>Удалить завершенные</g1> на панели инструментов (или <g2>Загрузки → Удалить все завершенные</g2>) удаляет все завершенные загрузки из списка, с тем же вопросом."
   },
+  "36a72329b0d0bf88": {
+   "source": "Premiumize",
+   "text": "Premiumize"
+  },
   "36bcac50c51b32f4": {
    "source": "A file or a link sent from the computer is saved once, even when the phone hears of it twice.",
    "text": "Файл или ссылка, отправленные с компьютера, сохраняются один раз, даже если телефон получит их дважды."
@@ -4389,6 +4405,10 @@
   "36c4e980242561f7": {
    "source": "After three tries that end without pairing once a code was shown (codes that differ, a code left without its clicks), pairing is locked for ten minutes, and the window says so. What another device sends before any code is shown never counts, nor a request you say <g1>Not now</g1> to or leave unanswered: no one on the network can lock you out. The two DDMs are paired for good; <g2>Remove</g2> in the Paired devices list unpairs one at once.",
    "text": "Если после показа кода три попытки завершились без сопряжения (коды не совпали, код остался без нажатий), сопряжение блокируется на десять минут, и окно сообщает об этом. Запросы от других устройств до показа кода не учитываются, как и запросы, на которые вы ответили <g1>Не сейчас</g1> или оставили без ответа: никто в сети не может вас заблокировать. Два DDM остаются сопряжёнными; <g2>Удалить</g2> в списке сопряжённых устройств сразу разрывает сопряжение с одним из них."
+  },
+  "36d34655041db24d": {
+   "source": "Service",
+   "text": "Служба"
   },
   "36d7a83bc59b6ba1": {
    "source": "Take the selected link (or split archive, or site) out of the window",
@@ -4510,6 +4530,10 @@
    "source": "Helpers...: use your own copy of a helper instead.",
    "text": "Helpers...: вместо этого используйте собственную копию помощника."
   },
+  "3877c442f06b6dc6": {
+   "source": "If it doesn't, the torrent goes to peers as before. So does one whose answer takes more than 3 seconds, or fails. The answer usually comes in well under a second: that is all a torrent the service doesn't have waits.",
+   "text": "Если службы его нет, торрент передаётся пирам, как и раньше. То же происходит, если ответ службы занимает более 3 секунд или завершился ошибкой. Обычно ответ приходит менее чем за секунду: именно столько ждёт торрент, которого нет у службы."
+  },
   "389a53469acbbf48": {
    "source": "<g1>Helpers are verified before they run.</g1> Each helper program DDM downloads is checked against its publisher's signing key or published checksums.",
    "text": "<g1>Вспомогательные программы проверяются перед запуском.</g1> Каждая вспомогательная программа, которую загружает DDM, проверяется по ключу подписи её издателя или по опубликованным контрольным суммам."
@@ -4625,6 +4649,10 @@
   "39f0061bac128459": {
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "В разделе <g1>Параметры → Архивы</g1> указано, найден ли 7-Zip. Без него архивы 7z и RAR не распаковываются. Об этом сообщит окно <g2>Требуется 7-Zip</g2> с кнопкой <g3>Получить 7-Zip</g3>."
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Задачи</g1> <g2><x3/> чел.</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -5073,6 +5101,10 @@
   "3fb5d477ceacf22f": {
    "source": "DDM's support was built from each service's public documentation and is not yet confirmed with a real paid account. If something doesn't work with yours, please open an issue on GitHub, and never paste your token or key in it.",
    "text": "Поддержка DDM была создана на основе общедоступной документации каждого сервиса и еще не подтверждена реальной платной учетной записью. Если что-то не работает с вашей, пожалуйста, откройте проблему на GitHub и никогда не вставляйте в нее свой токен или ключ."
+  },
+  "3fcd86be8db84c20": {
+   "source": "With <g1>Send torrents and magnet links to the first account instead of to peers</g1> ticked, every torrent goes to the service anyway, and this choice is greyed out.",
+   "text": "Если отмечена опция <g1>Отправлять торренты и magnet-ссылки в первую учетную запись вместо пиров</g1>, все торренты всё равно отправляются в службу, а этот выбор недоступен."
   },
   "3fd2d9b9a2e2d4f7": {
    "source": "Queue big files during the day and let DDM download them at night, when nobody needs the connection. It can turn the computer off when it is done.",
@@ -5550,6 +5582,10 @@
    "source": "Video from pages",
    "text": "Видео со страниц"
   },
+  "459473aee0acabe4": {
+   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. An answer that runs past its part (the first request's, or a range a split has shortened since) reads on into the next part while nothing of that has arrived (<x4/>), as far as the answer runs: bytes on their way are never dropped for a request not yet answered, which a server may ignore or a signed link whose time is up refuse. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x5/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
+   "text": "Каждое соединение имеет собственный HTTP-клиент (<x1/>, <x2/>): пул hyper отправляет все запросы к одному хосту через одно HTTP/2-соединение, поэтому общий клиент превратил бы 8 соединений HTTP/2-сервера в 8 потоков одного TCP-соединения, со скоростью одного соединения. Собственное соединение сохраняет выгоду HTTP/2 для загрузки: часть, прерванная из-за разделения, завершает свой поток, а прогретое соединение обслуживает следующий запрос. Каналы сами отсчитывают своё молчание, без ожидания записи на диск (таймаут чтения reqwest работает, пока запись задержана). Соединение, которое молчит, пока другие получают данные, переподключается через несколько секунд (<x3/>), а не ждёт окончания таймаута чтения. Ответ, который выходит за пределы своей части (первого запроса или диапазона, сокращённого разделением), продолжает читаться в следующую часть, пока оттуда ничего не пришло (<x4/>), насколько хватает ответа: байты в пути никогда не отбрасываются ради запроса, на который ещё не ответили, так как сервер может его проигнорировать или подписанная ссылка с истёкшим сроком отклонить. Файл до 16 МиБ начинается на первом соединении, а остальные открываются, когда его темп показывает, что они закончат быстрее (<x5/>: новое соединение тратит время на первый байт); зеркала загрузки Metalink запрашиваются с самого начала."
+  },
   "459b25f877a94aab": {
    "source": "A greyed label in the progress window",
    "text": "Неактивная надпись в окне хода выполнения"
@@ -6017,10 +6053,6 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "Загрузки медленные"
-  },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · около 20 МБ · Windows 10 и 11, 64-разрядная"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -7302,6 +7334,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Скорость в измерениях: Dannex Download Manager против IDM и против своих прежних версий"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Благодарности"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "Найдено торрентов"
@@ -7502,9 +7538,17 @@
    "source": "To quit, choose <g1>Tasks → Exit</g1> or <g2>Exit</g2> in the tray menu.",
    "text": "Для выхода выберите <g1>Задачи → Выход</g1> или <g2>Выход</g2> в меню трея."
   },
+  "5d5d3d5d218bd647": {
+   "source": "How each service is asked:",
+   "text": "Как DDM обращается к каждой службе:"
+  },
   "5d65b177ef3e5b50": {
    "source": "166 ms (200,000)",
    "text": "166 мс (200 000)"
+  },
+  "5d66bd59978af376": {
+   "source": "Every magnet link is asked about (Add URL, the browser, the clipboard, a drop), and so is a <x1/> file's <g2>Download Now</g2> or <g3>Later</g3> in Add torrent.",
+   "text": "О каждой магнет-ссылке спрашивают (Добавить URL, браузер, буфер обмена, перетаскивание), так же как и о файле <x1/> в окне «Добавить торрент», где нужно выбрать <g2>Загрузить сейчас</g2> или <g3>Позже</g3>."
   },
   "5d78eeb8e83022e2": {
    "source": "<g1>Pieces that pretend to be something else.</g1> Some sites name their pieces like pictures (<x2/>) and serve them as pictures (<x3/>), as web pages (<x4/>), even behind a real picture's first bytes, often from another server than the page's. DDM takes each piece by what it holds, not by its name or its type, and a web page sent in place of a piece (\"Access denied\") is never saved as one: it is asked for again.",
@@ -7533,10 +7577,6 @@
   "5db4d7af773861a3": {
    "source": "Click to zoom · drag to move",
    "text": "Нажмите, чтобы увеличить · перетащите, чтобы переместить"
-  },
-  "5db793e96450f840": {
-   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
-   "text": "Чтобы смотреть или слушать сразу, во встроенном проигрывателе вашего браузера, нажмите <g1>Воспроизводить во время загрузки</g1> в окне хода загрузки запущенного торрента или щёлкните торрент правой кнопкой мыши и выберите этот пункт, первый в меню. DDM переключает торрент на <g2>Скачивать по порядку</g2>, сначала беря первые и последние части, а проигрыватель читает файл по мере поступления частей; если вы перемотаете вперёд, DDM сначала запросит нужную часть. Воспроизводятся видео MP4, WebM и OGV и звук MP3, M4A/AAC, OGG/Opus, WAV и FLAC (первый такой файл торрента среди выбранных вами). Адрес проигрывателя работает только на вашем компьютере и только для этого файла: ничего не передаётся другим устройствам."
   },
   "5de1a025c14491e4": {
    "source": "Torrent search",
@@ -7725,6 +7765,10 @@
   "5f7f2cf66185bda1": {
    "source": "What Update now does",
    "text": "Что делает команда «Обновить сейчас»"
+  },
+  "5f802d1d0e07dfc0": {
+   "source": "BitTorrent and magnet links through librqbit (<x1/>: the piece a stream waits for from several peers at once, a streamed file's end right after its first piece, a failed peer tried again after 2 s, its <x2/>; TCP and uTP on one port; uTP from <x3/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x4/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x5/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x6/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x7/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x8/>); trackers' scrapes over HTTP and UDP (<x9/>, through <x10/>'s client: the session's proxy and adapter)",
+   "text": "BitTorrent и magnet-ссылки через librqbit (<x1/>: кусок, которого поток ждёт сразу от нескольких пиров; конец потокового файла сразу после его первого куска; неудачный пир пробуется снова через 2 с, его <x2/>; TCP и uTP на одном порту; uTP из <x3/>, чей диспетчер работает и после ошибки приёма примерно одной датаграммы); веб-сиды (BEP 19 <x4/>, который librqbit 9.1 не читает), передаваемые ему как пир собственного DDM на 127.0.0.1, который загружает куски, запрошенные HTTP-диапазонами (<x5/>); librqbit проверяет каждый кусок, DDM тоже проверяет его перед тем, как предложить (кусок, который сервер иначе не имеет, больше не предлагается); неработающий сид не трогается не более одной минуты (<x6/>); элементы Internet Archive, известные по их файлам и получающие веб-сид и трекеры Archive; список файлов magnet-ссылки запрашивается у собственного торрента Archive наряду с пирами и берётся, если он совпадает (<x7/>); то, что librqbit не читает в magnet-ссылке: её пиры, веб-сиды и выбранные файлы (<x8/>); scrape трекеров по HTTP и UDP (<x9/>, через клиент <x10/>: прокси и адаптер сессии)"
   },
   "5f8f976d1dd62e61": {
    "source": "A group box's frame",
@@ -8137,6 +8181,10 @@
   "64b0bbf6e3e92f4b": {
    "source": "On the same PC and the same test server, DDM fetched a 1 GiB file in 1.0 s against IDM 6.42's 5.5 s, and a 256 KiB file in 0.03 s against 3.1 s: the medians of alternating runs. The <g1>benchmark page</g1> has every run, the method and the raw data.",
    "text": "На одном и том же ПК и тестовом сервере DDM загрузил файл размером 1 ГБ за 1,0 с против 5,5 с у IDM 6.42, а файл размером 256 КБ за 0,03 с против 3,1 с: это медианы чередующихся запусков. На <g1>странице бенчмарка</g1> представлены все запуски, методика и исходные данные."
+  },
+  "64bf609c88e03a77": {
+   "source": "Real-Debrid",
+   "text": "Real-Debrid"
   },
   "64c38b8a1d0fe249": {
    "source": "Yes. Copy a link to a file and DDM offers to download it at once (<g1>Options → General → Offer to download links copied to the clipboard</g1>, on by default). You can also paste links into <g2>Add URL</g2>, drag them onto the drop target, add a whole batch, or use the command line. See <g3>Adding downloads</g3>.",
@@ -8674,6 +8722,10 @@
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "Нужны субтитры? Отметьте один или несколько языков в разделе <g1>Субтитры</g1>. Они сохранятся рядом с видео или внутри него, если отметить <g2>Встроить в видео</g2> (см. <g3>Субтитры</g3>)."
   },
+  "6c309b0c39861b22": {
+   "source": "Whether the torrent's hash is in its cache.",
+   "text": "Есть ли хеш торрента в её кэше."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "Скорость, измеренная по часам"
@@ -8761,6 +8813,10 @@
   "6d554120a38e4334": {
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM на телефоне и версия 2.3 на компьютере. Вот что только что появилось."
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> человек, которые прислали код, сообщили о проблеме или приняли участие в обсуждении на GitHub. <g2>Посмотреть всех</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -9206,10 +9262,6 @@
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 и новее, на любых процессорах, для телефонов и планшетов. Размер приложения около 43 МБ. Оно пока не доступно в Google Play, поэтому Google Play Protect может предложить сначала проверить его при установке и при каждом обновлении: выберите <g1>Проверить приложение</g1>, а затем нажмите <g2>Установить</g2>, когда система сообщит, что приложение безопасно."
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Во время сборки этой страницы не удалось загрузить список с GitHub. Теперь все участники работают на GitHub: в <g1>запросах на слияние</g1> и <g2>задачах</g2> проекта."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Сообщение о проблемах"
@@ -9498,6 +9550,10 @@
    "source": "A network adapter",
    "text": "Сетевой адаптер"
   },
+  "75d3ec63945c9fc9": {
+   "source": "A <x1/> file with some of its files unticked goes to peers: the service always fetches every file of a torrent.",
+   "text": "Файл <x1/>, в котором сняты отметки с некоторых файлов, передаётся пирам: служба всегда загружает все файлы торрента."
+  },
   "760663bf6ab78b89": {
    "source": "Memory",
    "text": "Память"
@@ -9686,6 +9742,10 @@
    "source": "Answer",
    "text": "Ответ"
   },
+  "7814a970e735f0ae": {
+   "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
+   "text": "Чтобы сразу смотреть или слушать, нажмите <g1>Воспроизводить во время загрузки</g1> в окне хода выполняющегося торрента в браузерном плеере либо щёлкните торрент правой кнопкой мыши и выберите этот пункт, который стоит первым в меню. DDM переключает торрент на режим <g2>Скачивать по порядку</g2>: сначала загружаются первая и последняя части, а плеер читает файл по мере поступления частей. Если перейти вперёд, DDM сначала загрузит нужный участок. Часть, которую ожидает плеер, загружается сразу от нескольких участников (до трёх), каждый из которых передаёт данные из своего места файла. Конец видео, где обычно находится индекс, загружается сразу после первой части. Воспроизводятся видео в форматах MP4, WebM и OGV и аудио в форматах MP3, M4A/AAC, OGG/Opus, WAV и FLAC (первый такой файл торрента среди выбранных вами файлов). Адрес плеера работает только на вашем компьютере и только для этого файла: ничего не передаётся другим устройствам."
+  },
   "78197f557849aa97": {
    "source": "Sites checked — Dannex Download Manager help",
    "text": "Проверенные сайты — справка Dannex Download Manager"
@@ -9789,10 +9849,6 @@
   "78eaf58f7453791d": {
    "source": "(the download list)",
    "text": "(список загрузок)"
-  },
-  "78edb621758e8dc9": {
-   "source": "Each connection has its own HTTP client (<x1/>, <x2/>): hyper's pool sends every request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's 8 connections into 8 streams of one TCP connection, at one connection's speed. On its own connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream, and the warm connection serves the next request. The lanes time their own silence, the waits for the disk left out (reqwest's read timeout runs while a write is held up). A connection that goes silent while the others receive reconnects after a few seconds (<x3/>) instead of waiting out the read timeout. A file up to 16 MiB starts on its first connection, and the others open once its pace says they would finish it sooner (<x4/>: a new connection costs its time to first byte); a Metalink download's mirrors are asked from the start.",
-   "text": "У каждого соединения свой HTTP-клиент (<x1/>, <x2/>): пул hyper отправляет все запросы к хосту по одному HTTP/2-соединению, поэтому общий клиент превратил бы 8 соединений с HTTP/2-сервером в 8 потоков одного TCP-соединения со скоростью одного соединения. На собственном соединении HTTP/2 сохраняет своё преимущество при загрузке: часть, укороченная разделением, завершает свой поток, а уже установленное соединение обслуживает следующий запрос. Каждое соединение замеряет своё молчание, не считая ожиданий диска (тайм-аут чтения в reqwest идёт, пока запись задерживается). Соединение, которое замолчало, пока остальные получают данные, переподключается через несколько секунд (<x3/>), а не ждёт тайм-аута чтения. Файл до 16 МиБ начинает загружаться по первому соединению, а остальные открываются, когда его скорость показывает, что они закончат раньше (<x4/>: новое соединение стоит времени до первого байта); зеркала загрузки Metalink запрашиваются с самого начала."
   },
   "790e0458e3fc7df1": {
    "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>dannexdownloadmanager</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
@@ -10141,6 +10197,10 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "Добавляет адрес или магнитную ссылку либо байты файла <x1/>"
+  },
+  "7cc7d163994b75d3": {
+   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 110,8 МБ · Windows 10 и 11, 64-бит"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10910,6 +10970,10 @@
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "Если папка еще не существует, DDM спрашивает <g1>Вы хотите создать ее?</g1> перед началом загрузки."
   },
+  "858ad858a875ff4a": {
+   "source": "<g1>The film first, not the adverts around it:</g1> on a page that loads several videos (adverts, a trailer or a preview, and the film), DDM now tells the main one apart the same way on every site: the longest (a file whose length isn't known counts by its size), with short clips and muted looping previews last. <g2>Download all videos and audio with DDM</g2> lists it first in the Link grabber, the page's other files in their order and its clips at the end. The toolbar button's video item, <g3>Download with DDM</g3> on a player, and the button over a player that hasn't said its length yet send the page's main stream, no longer the first one it loaded (a pre-roll advert's).",
+   "text": "<g1>Сначала фильм, а не рекламу вокруг него:</g1> на странице, где загружается несколько видео (реклама, трейлер или превью и сам фильм), DDM теперь одинаково на всех сайтах определяет главное из них: самое длинное (у файла с неизвестной длиной учитывается размер). Короткие ролики и беззвучные зацикленные превью идут последними. <g2>Загрузить все видео и аудио с DDM</g2> ставит главное видео первым в перехвате ссылок, остальные файлы страницы идут в своём порядке, а клипы — в конце. Пункт видео на кнопке панели инструментов, <g3>Загрузить с помощью DDM</g3> на плеере и кнопка над плеером, который ещё не сообщил свою длительность, отправляют основной поток страницы, а не первый загруженный (обычно рекламный ролик перед фильмом)."
+  },
   "8599d918a562983e": {
    "source": "From your phone",
    "text": "С телефона"
@@ -11349,10 +11413,6 @@
   "8a582bbff646047c": {
    "source": "Says <g1>Protected</g1>, sends nothing",
    "text": "Показывает <g1>Защищено</g1> и ничего не отправляет"
-  },
-  "8a588b9978a09377": {
-   "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
-   "text": "<g1>Выявление проблем.</g1> Когда DDM аварийно завершает работу (исключение Windows, сигнал в Linux, исключение Mach в macOS), паникует или зависает, он запрашивает у монитора дамп. Зависание — это кадр окна, выполняющийся более 8 секунд, что отслеживается потоком-сторожем, который игнорирует время простоя. Он измеряет обе части кадра: то, что обрабатывает DDM (входящие команды, часы загрузок, очереди и Планировщик), что также работает в свернутом режиме, и отрисовку; никогда не измеряется ожидание между кадрами. Сторожевой поток также измеряет, сколько процессорного времени получил поток окна за это время, и отчет указывает, что это означает: он работал все время (цикл), он ждал в блокировке или ввода-вывода (взаимная блокировка), или он почти не работал в обычном коде, что означает, что компьютер слишком занят для запуска DDM или медленно загружает его с диска, что, скорее всего, не является ошибкой DDM (они имеют одну сигнатуру, <x2/>). Если поток окна уже вернулся в цикл событий к моменту записи дампа, зависание закончилось до снимка, поэтому его стек не может объяснить это; такие отчеты указывают на это и имеют сигнатуру <x3/>. macOS пока не измеряет это. Затем монитор записывает <g4>минидамп</g4> каждого потока извне, через <x5/> и <x6/>. Аварийно завершившийся процесс никогда не записывает свой собственный дамп, так же поступают Firefox, Crashpad и Sentry."
   },
   "8a6abe6fa403a4ec": {
    "source": "The player in a frame of the same site",
@@ -12141,6 +12201,10 @@
   "9434b8330f4457a2": {
    "source": "Queues and the Scheduler →",
    "text": "Очереди и Планировщик →"
+  },
+  "9435f7da24b815f2": {
+   "source": "With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see <g1>Torrents through the service</g1>. A torrent your service already has comes from it on its own, at once, and plays while it downloads: see <g2>Torrents the service already has</g2>.",
+   "text": "Если у вас есть учётная запись debrid, торренты и magnet-ссылки можно отправлять сервису вместо участников. DDM загрузит файлы из сервиса по HTTP. См. <g1>Торренты через сервис</g1>. Торрент, который уже есть в вашем сервисе, загружается из него сразу и воспроизводится во время загрузки. См. <g2>Торренты, которые уже есть в сервисе</g2>."
   },
   "9439b503963faae1": {
    "source": "<g1>Regular expressions</g1>: the two boxes hold regular expressions instead.",
@@ -13142,6 +13206,10 @@
    "source": "Caught: MP4 offered and saved (22 MB)",
    "text": "Перехвачено: предложен и сохранён MP4 (22 МБ)"
   },
+  "a1019fc25f8b2b82": {
+   "source": "Torrent cache websites",
+   "text": "Сайты-кэши торрентов"
+  },
   "a1034bd24e77d132": {
    "source": "Installed, and how to get the newer extension",
    "text": "Установлено и как получить более новое расширение"
@@ -13241,6 +13309,10 @@
   "a21920e1fa173649": {
    "source": "DDM opens 8 connections by default, and you can set anything from 1 to 32 in <g1>Options → Connection</g1>. When a connection finishes its part, it takes over half of the largest part still left, so the work is shared out again and again until the file is done. A connection that falls far behind the others is dropped and opened again.",
    "text": "По умолчанию DDM открывает 8 соединений, но вы можете установить от 1 до 32 в разделе <g1>Параметры → Подключение</g1>. Когда соединение завершает свою часть, оно берет на себя половину самой большой оставшейся части, так что работа распределяется снова и снова, пока файл не будет загружен. Соединение, которое сильно отстает от других, отключается и открывается заново."
+  },
+  "a21db1d55ffe913c": {
+   "source": "A torrent coming from the service plays while it downloads: click <g1>Play while downloading</g1> in its progress window, or right-click it and choose it, the menu's first item. The Dannex Player reads each file from the service's own link, so skipping ahead plays at once, wherever DDM's download has got to. A link that can't skip (the service doesn't take ranges for it) plays from the file DDM is downloading instead, as it comes. Files already downloaded play from the disk.",
+   "text": "Торрент, загружаемый через службу, можно воспроизводить во время загрузки: нажмите <g1>Воспроизводить во время загрузки</g1> в его окне прогресса или щёлкните по нему правой кнопкой мыши и выберите этот пункт, который стоит первым в меню. Проигрыватель Dannex Player читает каждый файл по собственной ссылке службы, поэтому перемотка сразу воспроизводит нужный фрагмент, независимо от того, до какого места дошла загрузка DDM. Если ссылка не поддерживает перемотку (служба не принимает для неё диапазоны), воспроизведение идёт из файла, который DDM загружает, по мере поступления данных. Уже загруженные файлы воспроизводятся с диска."
   },
   "a21dffa69dd07677": {
    "source": "Every row, and easier to read",
@@ -13593,6 +13665,10 @@
   "a6d7bf6f2933f753": {
    "source": "<g1>Size</g1>, once DDM has looked the link up (see below), or what it found instead;",
    "text": "<g1>Размер</g1>, когда DDM проверил ссылку (см. ниже), или то, что он нашёл вместо этого;"
+  },
+  "a6e22093caffc599": {
+   "source": "DDM asks over HTTPS only and follows no redirect (itorrents.org, which sends you on to plain HTTP, is never asked). It reads at most 10 MB, waits at most 4 seconds, and takes the file only when its fingerprint is exactly the link's and its file names are safe; then it keeps only the list of files and the fingerprints of their pieces, with the link's own trackers, never the site's. A web page, a challenge page, a redirect or another torrent counts as \"not there\", and the peers' lookup goes on as if the site hadn't been asked. A BitTorrent v2-only link is never sent. Turned off, nothing is sent to these sites, at once, also while torrents run.",
+   "text": "DDM обращается к сайтам только по HTTPS и не переходит по перенаправлениям. Сайт itorrents.org, который перенаправляет на обычный HTTP, никогда не запрашивается. DDM читает не более 10 МБ и ждёт ответа не более 4 секунд. Файл принимается только тогда, когда его отпечаток полностью совпадает со ссылкой, а имена файлов безопасны. Затем сохраняется только список файлов и отпечатки их частей с собственными трекерами ссылки, но никогда не трекеры сайта. Веб-страница, страница проверки, перенаправление или другой торрент считаются «файл не найден», и поиск пиров продолжается так, как будто сайт не запрашивался. Ссылки, поддерживающие только BitTorrent v2, никогда не отправляются. Если параметр выключен, ничего не отправляется на эти сайты, сразу же, в том числе во время работы торрентов."
   },
   "a6ef7c398282c33a": {
    "source": "Lab server, medians of three runs. Not every test got faster: <g1>the full report</g1> says which.",
@@ -14254,10 +14330,6 @@
    "source": "<g1>docker/compose.yml</g1> does the same with Docker Compose.",
    "text": "<g1>docker/compose.yml</g1> делает то же самое с Docker Compose."
   },
-  "ae57a9b3889bdebd": {
-   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both.",
-   "text": "Торрент, остановленный одним из этих способов, отмечен в журнале событий и не раздаётся снова при запуске DDM. Чтобы снова раздавать его, повысьте ограничение или отключите его. - <g1>Ограничить отдачу для всех торрентов до</g1> — по умолчанию выключено. Ограничивает общую скорость, с которой все ваши торренты отправляют данные другим участникам, как во время загрузки, так и во время раздачи. Ограничение отдачи самого торрента, заданное в его окне хода загрузки, действует дополнительно к этому. - <g2>Открывать magnet-ссылки и файлы .torrent в Dannex Download Manager</g2> — magnet-ссылки из браузера и файлы <x3/>, которые вы открываете, будут открываться в <g4>Добавить торрент</g4>. По умолчанию выключено, но включено, если DDM уже открывает их (так выбрано при установке в Windows). Чтобы вернуть эти файлы прежней программе, снимите отметку. Ниже DDM показывает, какая программа сейчас открывает каждый тип: например, <g5>Сейчас: файлы .torrent открывает µTorrent, magnet-ссылки открывает Dannex Download Manager</g5>. См. <g6>Какая программа открывает торренты</g6>. - <g7>Принимать файлы .torrent из браузера и скопированные magnet-ссылки</g7> — включено по умолчанию: браузер передаёт свои загрузки <x8/> в DDM, а скопированная magnet-ссылка открывает <g9>Добавить торрент</g9> (при включённом предложении из буфера обмена). Этот параметр также доступен в <x10/> в разделе <g11>Параметры → Типы файлов</g11>, поэтому изменения в любом месте применяются к обоим."
-  },
   "ae57f4de9d9b528e": {
    "source": "Windows, macOS, Linux, Android",
    "text": "Windows, macOS, Linux, Android"
@@ -14794,10 +14866,6 @@
    "source": "Deleting downloads",
    "text": "Удаление загрузок"
   },
-  "b4ac60c82f87352c": {
-   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds. While it waits, <g2>Add torrent</g2> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g3>Look up</g3> asks again.",
-   "text": "DDM читает торрент и показывает его файлы в виде дерева папок. Файл <x1/> читается сразу. Magnet-ссылке сначала нужно получить список файлов от других пиров, обычно за несколько секунд. Пока она ждёт, <g2>Добавить торрент</g2> показывает, сколько пиров найдено через трекеры, DHT или вашу локальную сеть и сколько ответило. Через 30 секунд без списка файлов он сообщает, что может мешать: ссылка без трекеров при выключенном DHT, брандмауэр, VPN или сеть, блокирующая BitTorrent, или пиры, которые отвечают, но сами не имеют списка файлов. Через 3 минуты он останавливается и продолжает показывать найденное с подсказкой, что попробовать; <g3>Найти</g3> запрашивает снова."
-  },
   "b4b3cb2b8a01a0d0": {
    "source": "SoundCloud",
    "text": "SoundCloud"
@@ -14833,6 +14901,10 @@
   "b4fb0012bd71528e": {
    "source": "Added",
    "text": "Добавлено"
+  },
+  "b5046f42495142db": {
+   "source": "<g1>Sending it.</g1> GitHub turns away very long addresses, so a long report is cut to fit the form (<x2/>): it keeps the report's head, the stack of the thread it is about, the newest lines of the log and the system's details, and leaves the other threads and the modules to the file the person drags in.",
+   "text": "<g1>Отправка отчета.</g1> GitHub не принимает очень длинные адреса, поэтому длинный отчет обрезается, чтобы поместиться в форму (<x2/>): сохраняется начало отчета, стек потока, к которому он относится, последние строки журнала и сведения о системе, а остальные потоки и модули оставляются для файла, который пользователь перетаскивает в форму."
   },
   "b5198567602209c0": {
    "source": "Languages",
@@ -15909,6 +15981,10 @@
   "c2fd54c161b46d43": {
    "source": "Searching...",
    "text": "Поиск…"
+  },
+  "c3023a3097a64358": {
+   "source": "DDM reads the torrent and shows its files as a folder tree. A <x1/> file is read at once. A magnet link first has to get the file list from other peers, usually within seconds (or from torrent cache websites, when you turn that on in <g2>Torrent settings</g2>). While it waits, <g3>Add torrent</g3> shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; <g4>Look up</g4> asks again.",
+   "text": "DDM читает торрент и показывает его файлы в виде дерева папок. Файл <x1/> открывается сразу. Magnet-ссылке сначала нужно получить список файлов от других участников, обычно это занимает несколько секунд (или можно запросить его у сайтов-кэшей торрентов, если включить эту функцию в <g2>Настройки торрента</g2>). Пока идёт ожидание, <g3>Добавить торрент</g3> показывает, сколько участников найдено через трекеры, DHT или вашу локальную сеть и сколько из них ответили. Если список файлов не получен за 30 секунд, программа сообщает, что может мешать: ссылка без трекеров при выключенном DHT, брандмауэр, VPN или сеть, блокирующая BitTorrent, либо участники, которые отвечают, но сами не имеют списка файлов. Через 3 минуты поиск останавливается, а программа продолжает показывать найденное и подсказывает, что можно попробовать. <g4>Найти</g4> запускает поиск снова."
   },
   "c3040fdb3ea74766": {
    "source": "State",
@@ -17446,6 +17522,10 @@
    "source": "Choose the quality",
    "text": "Выберите качество"
   },
+  "d4d66cee6f789d1e": {
+   "source": "DDM adds the magnet, and AllDebrid says whether it is ready. One that isn't is taken away again at once; one that is gets downloaded as it is, so nothing is sent twice.",
+   "text": "DDM добавляет magnet-ссылку, а AllDebrid сообщает, готова ли она. Если не готова, она сразу удаляется; если готова, загружается как есть, поэтому ничего не отправляется дважды."
+  },
   "d4d9745a5bb19a52": {
    "source": "Link grabber and archive extraction",
    "text": "Перехват ссылок и извлечение архивов"
@@ -17561,6 +17641,10 @@
   "d64530c8e4054592": {
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>Режим сервера</g1><g2>DDM без окна на NAS, в Docker или на Unraid, управляемый с вашего телефона или браузера.</g2>"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "Задачи: <x1/>"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
@@ -17762,6 +17846,10 @@
    "source": "Video is converted on your graphics card when it can (NVIDIA, Intel, AMD, Apple, Windows' own encoder), which is several times faster; otherwise on the processor. DDM's own joining and converting helper does the work; while DDM is still getting it, the conversion waits (<g1>Getting ready...</g1>). On Linux and macOS, install it with your system's package manager: DDM's note says which package when it is missing.",
    "text": "Видео конвертируется на видеокарте, если она это поддерживает (NVIDIA, Intel, AMD, Apple, встроенный кодировщик Windows), что в несколько раз быстрее; иначе конвертация идёт на процессоре. За объединение и конвертацию отвечает собственный вспомогательный модуль DDM. Пока DDM его подготавливает, конвертация ждёт (<g1>Подготовка...</g1>). В Linux и macOS установите его через менеджер пакетов вашей системы: если модуль не найден, в заметке DDM будет указано, какой пакет нужен."
   },
+  "d8c38e971fdeca0f": {
+   "source": "Torrents the service already has",
+   "text": "Торренты, которые уже есть у службы"
+  },
   "d8c59eee97dfb40d": {
    "source": "<g1>Port</g1> — 8463 by default.",
    "text": "<g1>Порт</g1> — 8463 по умолчанию."
@@ -17781,6 +17869,10 @@
   "d9012cd2cc61f595": {
    "source": "Choose <g1>Tasks → Add batch download</g1>. (<g2>Tasks → Add batch download from clipboard</g2> fills in a copied address.)",
    "text": "Выберите <g1>Задачи → Добавить пакетную загрузку</g1>. (<g2>Задачи → Добавить пакетную загрузку из буфера обмена</g2> заполняет скопированный адрес.)"
+  },
+  "d926ac7bfb89a155": {
+   "source": "AllDebrid",
+   "text": "AllDebrid"
   },
   "d9284a7edffc3c23": {
    "source": "DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run, against their publishers' signing keys or published checksums. Download DDM only from <g1>this site</g1> or the project's GitHub releases.",
@@ -18570,10 +18662,6 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM работает с программами чтения с экрана, такими как Narrator и NVDA, которые озвучивают каждый элемент управления и его состояние. Все действия можно выполнять с клавиатуры, используя клавиши, привычные для большинства программ Windows."
   },
-  "e20898b7555786f3": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
-   "text": "BitTorrent и magnet-ссылки через librqbit (TCP и uTP на одном порту; uTP из <x1/>, чей диспетчер работает до ошибки приёма одной датаграммы); веб-сиды (BEP 19 <x2/>, который librqbit 9.1 не читает), передаваемые ему как пир собственного DDM на 127.0.0.1, который получает запрошенные куски по HTTP-диапазонам (<x3/>); librqbit проверяет каждый кусок, DDM также проверяет его до того, как предложить (кусок, который сервер больше не имеет, не предлагается); неисправный веб-сид не трогают дольше минуты (<x4/>); элементы Internet Archive, известные по своим файлам, получают веб-сид и трекеры Archive; список файлов magnet-ссылки запрашивается у торрента самого Archive вместе с пирами и используется, если он совпадает (<x5/>); то, что librqbit не читает в magnet-ссылке: её пиры, веб-сиды и выбранные файлы (<x6/>); запросы статистики трекеров по HTTP и UDP (<x7/>, через клиент <x8/>: прокси и адаптер сессии)"
-  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "Предназначение"
@@ -18685,6 +18773,10 @@
   "e3ce2a886e89c710": {
    "source": "Restart the browser after setting it up.",
    "text": "После настройки перезапустите браузер."
+  },
+  "e3cfbf43cb99b7ea": {
+   "source": "How DDM asks",
+   "text": "Как DDM запрашивает"
   },
   "e3eba271b7c54f2e": {
    "source": "Options → Accounts",
@@ -18849,6 +18941,10 @@
   "e58722e22694ceea": {
    "source": "Browser extension that sends downloads to a download manager",
    "text": "Расширение браузера, которое отправляет загрузки менеджеру загрузок"
+  },
+  "e58e927c689485e2": {
+   "source": "<g1>Take torrents the service already has from it (they start at once)</g1>, in <g2>Options → Accounts</g2>, is on by default once you have an account that can tell. Before a torrent goes to peers, DDM asks the first such account whether it has that torrent already:",
+   "text": "<g1>Брать торренты, которые уже есть у службы (они сразу начинают загрузку)</g1>, в <g2>Параметры → Учетные записи</g2>. Эта опция включена по умолчанию, если у вас есть учетная запись, которая может это проверить. Прежде чем торрент будет передан пирам, DDM спрашивает первую такую учетную запись, есть ли у неё этот торрент:"
   },
   "e58fc606693e6852": {
    "source": "Website",
@@ -19590,6 +19686,10 @@
    "source": "Something not working? We'd like to know.",
    "text": "Что-то не работает? Мы хотели бы знать."
   },
+  "eec8d82a018fb550": {
+   "source": "TorBox",
+   "text": "TorBox"
+  },
   "eecac83027605d00": {
    "source": "Point at the video in your browser and click the Download video button that appears over it, or paste the page's address into Tasks → Download video from a page. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It reads thousands of sites. Download only videos you have the right to. See Download a video from a page.",
    "text": "Наведите указатель на видео в браузере и нажмите кнопку «Скачать видео», которая появится поверх него, или вставьте адрес страницы в «Задачи → Загрузить видео со страницы». DDM покажет все доступные на сайте варианты качества с размерами. Выберите нужный, и файл загрузится, как любой другой. Программа работает с тысячами сайтов. Скачивайте только те видео, на которые у вас есть право. См. раздел «Загрузка видео со страницы»."
@@ -19701,6 +19801,10 @@
   "f0681a9db0ee49af": {
    "source": "Where an unfinished download's files wait (<x1/>): the app gives the engine DDM's own temporary folder (the data folder's <x2/>, <x3/>), where the part file and the resume state go, named after the file and a hash of its path (<x4/>), when it is on the download's drive; a download to another drive keeps them in a hidden <x5/> folder in its own folder, so that finishing is always a rename. Options → Save to → Temporary directory (<x6/>) holds the part files instead (the state stays in DDM's place); finishing from there onto another drive copies the file under its part name beside it, flushes and checks it (its length and sampled windows against the part's), renames it into place, and only then removes the part (<x7/>): never a half file under the final name. A resume finds the state in any of these places (<x8/>, also beside the file, where DDM up to 2.1 and the command line keep it) and goes on where the state says its part is: downloads under way finish where they started whatever the settings since. The connections ended before the download (their retries spent in a network blip, a server busy for a while) are opened again by the supervisor after a short wait (<x9/>, <x10/>), above a learned cap by one, then twice as many each round while they are taken, so a cap learned while the server was busy rises again as it takes them (a real limit refuses them, and the rounds slow down to one in two minutes); a connection that timed out or couldn't resolve the name never counts as the server's refusal (<x11/>).",
    "text": "Где ждут файлы незавершённой загрузки (<x1/>): приложение передаёт движку собственную временную папку DDM (<x2/> папки данных, <x3/>). Там лежат частичный файл и состояние докачки. Они называются по имени файла и хешу пути (<x4/>), если папка на том же диске, что и загрузка. Загрузка на другой диск хранит их в скрытой папке <x5/> внутри собственной папки, поэтому завершение всегда сводится к переименованию. Параметры → Сохранить в → Временный каталог (<x6/>) задаёт, где хранить частичные файлы вместо этого (состояние остаётся в месте DDM). Завершение оттуда на другой диск копирует файл под именем части рядом с ним, сбрасывает данные на диск и проверяет их (длину и выборочные участки в сравнении с частью), переименовывает в нужное место и только потом удаляет часть (<x7/>). Под итоговым именем никогда не остаётся неполный файл. При докачке состояние ищется во всех этих местах (<x8/>, в том числе рядом с файлом, где его хранят DDM до версии 2.1 и командная строка). Загрузка продолжается с того места, которое в состоянии указано как часть. Загрузки в процессе завершаются там, где начались, какими бы ни были настройки с тех пор. Соединения, завершённые до окончания загрузки (их повторы исчерпаны из-за сбоя сети или занятости сервера), снова открывает супервизор после короткой паузы (<x9/>, <x10/>). Он открывает на одно соединение больше выученного предела, а затем вдвое больше за каждый цикл, пока их принимают. Поэтому предел, выученный во время занятости сервера, растёт снова, когда сервер начинает принимать соединения. Реальный лимит отказывает, и тогда циклы замедляются до одного раза в две минуты. Соединение, которое вышло по таймауту или не смогло разрешить имя, никогда не засчитывается как отказ сервера (<x11/>)."
+  },
+  "f06b90a6742bd00f": {
+   "source": "<g1>Also ask torrent cache websites for a magnet's file list</g1> in Torrent settings is off by default. With it on, each magnet link DDM looks up (in <g2>Add torrent</g2>, sent from your phone, or from an RSS feed) is also asked of a torrent cache website (itorrents.net), which keeps torrents' <x3/> files by their fingerprint. That site sees the link's info hash and your IP address (your proxy's, with <g4>Use the proxy</g4>), so it learns what you look up, as the torrent's peers and trackers do. A private torrent can't be recognised before its file list arrives, so its hash is sent too: leave the switch off if you use private trackers.",
+   "text": "<g1>Также запрашивать список файлов magnet-ссылки у сайтов-кэшей торрентов</g1> в настройках торрента по умолчанию отключено. Если эта опция включена, для каждой magnet-ссылки, которую DDM ищет (в <g2>Добавить торрент</g2>, отправленной с телефона или из RSS-ленты), также запрашивается сайт-кэш торрентов (itorrents.net). Этот сайт хранит файлы <x3/> торрентов по их отпечатку. Он видит info hash ссылки и ваш IP-адрес (адрес прокси, если включено <g4>Применить прокси</g4>), поэтому узнаёт, какие торренты вы ищете, так же как их пиры и трекеры. Приватный торрент нельзя распознать до получения списка его файлов, поэтому его хеш тоже отправляется. Если вы используете приватные трекеры, оставьте этот переключатель выключенным."
   },
   "f07a76627a9be696": {
    "source": "When you click a download, the extension checks DDM's Options:",
@@ -20261,6 +20365,10 @@
   "f8092cd791a22a18": {
    "source": "<g1>Stop sharing after sharing for … minutes</g1> — or once it has been shared that long, over all its runs. Off by default.",
    "text": "<g1>Остановить раздачу после раздачи в течение … минут</g1> — или как только он раздавался столько времени за все свои запуски. По умолчанию отключено."
+  },
+  "f811a813069bfa06": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "Торрент, остановленный одним из этих ограничений, отмечается в журнале событий и не раздаётся снова при запуске DDM. Чтобы раздавать его снова, увеличьте ограничение или отключите его. - <g1>Ограничить отдачу для всех торрентов до</g1> — по умолчанию выкл. Ограничивает общий объём данных, который все ваши торренты отправляют другим участникам, как во время загрузки, так и во время раздачи. Ограничение отдачи отдельного торрента, заданное в его окне прогресса, действует дополнительно к нему. - <g2>Открывать magnet-ссылки и файлы .torrent в Dannex Download Manager</g2> — magnet-ссылки из браузера и файлы <x3/>, которые вы открываете, открываются в <g4>Добавить торрент</g4>. По умолчанию выкл., но отмечено, если DDM уже открывает любой из этих типов (выбор сделан при установке в Windows), поэтому снятие отметки возвращает их прежней программе. Ниже DDM показывает, какая программа сейчас открывает каждый тип, например: <g5>Сейчас: файлы .torrent открывает µTorrent, magnet-ссылки — Dannex Download Manager</g5>. См. <g6>Какая программа открывает торренты</g6>. - <g7>Принимать файлы .torrent из браузера и скопированные magnet-ссылки</g7> — по умолчанию вкл.: браузер передаёт в DDM свои загрузки <x8/>, а скопированная magnet-ссылка открывает <g9>Добавить торрент</g9> (при включённом предложении из буфера обмена). Эта настройка также задаётся <x10/> в <g11>Параметры → Типы файлов</g11>, поэтому изменение в любом месте меняет обе настройки. - <g12>Также запрашивать список файлов magnet-ссылки у сайтов-кэшей торрентов</g12> — по умолчанию выкл. Сайты-кэши торрентов хранят <x13/> файлы многих торрентов, которые находятся по их отпечатку (info hash). Если настройка включена, при поиске magnet-ссылки сайты опрашиваются вместе с участниками раздачи, и побеждает тот, кто первым вернёт список файлов: файлы торрента из кэша появляются примерно за секунду вместо секунд или минут ожидания участников. <g14>Добавить торрент</g14> показывает <g15>Сайты-кэши: запрос…</g15>, затем <g16>не найден</g16>, если ни один сайт его не содержит, и поиск участников продолжается как прежде. DDM использует файл из кэша, только если он точно соответствует торренту, указанному в ссылке (тот же отпечаток). Трекеры, веб-источники, участники и выбор файлов из ссылки сохраняются, а сайты запрашиваются только по HTTPS. Эти сайты видят info hash и ваш IP-адрес: см. <g17>Торренты и ваша безопасность</g17>. Настройка применяется сразу, в том числе во время работы торрентов."
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

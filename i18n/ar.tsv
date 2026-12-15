@@ -838,6 +838,10 @@
 #. text in crashui.rs
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 	Already reported as issue #{number}: {title}	تم الإبلاغ عنه بالفعل كمشكلة رقم {number}: {title}
+#. text in the Add torrent window
+#. Torrent settings: also ask websites that keep torrents' files (torrent caches) for a magnet link's file list, alongside the peers
+#, machine
+	Also ask torrent cache websites for a magnet's file list	أيضا اطلب من مواقع ذاكرة التخزين المؤقت للتورنت قائمة ملفات الرابط المغناطيسي
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
 #, machine
@@ -1370,6 +1374,15 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cabo Verde	الرأس الأخضر
+#. text in the Add torrent window
+#. a magnet link's lookup: torrent cache websites (sites that keep torrents' files) are asked for its file list
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Cache websites: asking...	مواقع ذاكرة التخزين المؤقت: جار السؤال...
+#. text in the Add torrent window
+#. a magnet link's lookup: no torrent cache website had its file list (the peers are still asked)
+#, machine
+	Cache websites: not there	مواقع ذاكرة التخزين المؤقت: غير موجودة
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
 #, machine
@@ -2879,6 +2892,10 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	تنزيلات سريعة مع تحكم كامل واستئناف تلقائي وتكامل مع المستعرض. مجاني ومفتوح المصدر بموجب GNU GPL، الإصدار 3 أو أحدث.
+#. text in the Add torrent window
+#. Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
+#, machine
+	Faster; those sites see what you look up.	أسرع، لكن هذه المواقع ترى ما تبحث عنه.
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	February	فبراير
 #. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
@@ -3286,6 +3303,10 @@
 #. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
 #, machine
 	From {origin}, {when}	من {origin}، {when}
+#. text in the download list (sizes, speeds, status)
+#. a torrent's status for a moment as it starts: the user's debrid service already has it and DDM gets its files from there; {service} the service ("TorBox")
+#, machine
+	From {service}'s cache	من ذاكرة التخزين المؤقت لـ{service}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -7237,6 +7258,10 @@
 #. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
 #, machine
 	Take this file?	أأقبل هذا الملف؟
+#. text in the Options window
+#. Options → Accounts: checkbox: a magnet link or .torrent is asked about at the debrid service first; one the service already holds comes from it at once (it starts and plays at once), the others go to peers as usual
+#, machine
+	Take torrents the service already has from it (they start at once)	خذ التورنتات التي لدى الخدمة منها (تبدأ فورا)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tanzania	تنزانيا
@@ -9031,6 +9056,10 @@
 #. checkbox (progress window's When done tab, the Scheduler), followed by a drop-down: Shut down, Sleep or Hibernate
 #, machine
 	When done, turn off the computer	عند الانتهاء، إيقاف تشغيل الكمبيوتر
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Also ask torrent cache websites for a magnet's file list"; {sites} = the websites' addresses
+#, machine
+	When you look up a magnet link, its info hash goes to {sites} too, with your IP address (or the proxy's). A private torrent can't be recognised before its file list arrives, so its hash is sent as well.	عند البحث عن رابط مغناطيسي، يرسل معرف التجزئة الخاص به إلى {sites} أيضا، مع عنوان IP الخاص بك (أو عنوان الوكيل). لا يمكن التعرف على التورنت الخاص قبل وصول قائمة ملفاته، لذلك يرسل معرف تجزئته أيضا.
 #. text in the File missing window (a finished download whose file was deleted or moved)
 #. title of the file chooser of File missing → Locate...: the person picks where the downloaded file is now
 #, machine
@@ -9560,6 +9589,10 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	لا يمكن لـ {service} الحصول على هذا التورنت: لا أحد يشاركه، أو لا يمكن قراءة رابطه
 #. text in errors.rs
 	{service} can't reach this file host right now; DDM will try again later	لا يمكن لـ {service} الوصول إلى موقع الاستضافة هذا الآن؛ سيعاود DDM المحاولة لاحقا
+#. message or event log entry in the main window
+#. event log: the user's debrid service already has this torrent, so it comes from the service at once instead of from peers; {service} its name ("TorBox")
+#, machine
+	{service} has this torrent already: DDM downloads its files from it at once	تملك {service} هذا التورنت بالفعل: تنزل DDM ملفاته منها فورا
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 	{service} is not responding; try again later	لا تستجيب {service}؛ حاول مرة أخرى لاحقا

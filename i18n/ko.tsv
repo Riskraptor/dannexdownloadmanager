@@ -927,6 +927,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	문제 #{number}으로 이미 보고됨: {title}
+#. text in the Add torrent window
+#. Torrent settings: also ask websites that keep torrents' files (torrent caches) for a magnet link's file list, alongside the peers
+#, machine
+	Also ask torrent cache websites for a magnet's file list	마그넷 링크의 파일 목록을 토렌트 캐시 웹사이트에도 요청
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
 #, machine
@@ -1527,6 +1531,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	카보베르데
+#. text in the Add torrent window
+#. a magnet link's lookup: torrent cache websites (sites that keep torrents' files) are asked for its file list
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Cache websites: asking...	캐시 웹사이트: 요청 중...
+#. text in the Add torrent window
+#. a magnet link's lookup: no torrent cache website had its file list (the peers are still asked)
+#, machine
+	Cache websites: not there	캐시 웹사이트: 찾을 수 없음
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
 #, machine
@@ -3217,6 +3230,10 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	강력한 제어, 자동 이어받기, 브라우저 통합을 갖춘 빠른 다운로드. GNU GPL 버전 3 이상에 따른 무료 오픈 소스입니다.
+#. text in the Add torrent window
+#. Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
+#, machine
+	Faster; those sites see what you look up.	더 빠르지만, 해당 사이트에서 조회 내용을 볼 수 있습니다.
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	2월
@@ -3671,6 +3688,10 @@
 #. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
 #, machine
 	From {origin}, {when}	출처: {origin}, {when}
+#. text in the download list (sizes, speeds, status)
+#. a torrent's status for a moment as it starts: the user's debrid service already has it and DDM gets its files from there; {service} the service ("TorBox")
+#, machine
+	From {service}'s cache	{service} 캐시에서
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -8121,6 +8142,10 @@
 #. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
 #, machine
 	Take this file?	이 파일을 받으시겠습니까?
+#. text in the Options window
+#. Options → Accounts: checkbox: a magnet link or .torrent is asked about at the debrid service first; one the service already holds comes from it at once (it starts and plays at once), the others go to peers as usual
+#, machine
+	Take torrents the service already has from it (they start at once)	서비스가 이미 보유한 토렌트는 해당 서비스에서 가져오기 (즉시 시작)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10116,6 +10141,10 @@
 #. checkbox (progress window's When done tab, the Scheduler), followed by a drop-down: Shut down, Sleep or Hibernate
 #, machine
 	When done, turn off the computer	완료되면 컴퓨터 끄기
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Also ask torrent cache websites for a magnet's file list"; {sites} = the websites' addresses
+#, machine
+	When you look up a magnet link, its info hash goes to {sites} too, with your IP address (or the proxy's). A private torrent can't be recognised before its file list arrives, so its hash is sent as well.	마그넷 링크를 조회하면 정보 해시가 {sites}(으)로도 전송되며, 이때 IP 주소(또는 프록시의 IP 주소)가 함께 전송됩니다. 비공개 토렌트는 파일 목록을 받기 전에는 식별할 수 없으므로 해당 해시도 함께 전송됩니다.
 #. text in the File missing window (a finished download whose file was deleted or moved)
 #. title of the file chooser of File missing → Locate...: the person picks where the downloaded file is now
 #, machine
@@ -10704,6 +10733,10 @@
 #. text in errors.rs
 #, machine
 	{service} can't reach this file host right now; DDM will try again later	{service}에서 현재 이 파일 호스트에 연결할 수 없습니다. DDM이 나중에 다시 시도합니다.
+#. message or event log entry in the main window
+#. event log: the user's debrid service already has this torrent, so it comes from the service at once instead of from peers; {service} its name ("TorBox")
+#, machine
+	{service} has this torrent already: DDM downloads its files from it at once	{service}에 이 토렌트가 이미 있습니다. DDM이 즉시 해당 서비스에서 파일을 다운로드합니다.
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine

@@ -927,6 +927,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	#{number}: {title} என்ற சிக்கலாக ஏற்கனவே புகாரளிக்கப்பட்டது
+#. text in the Add torrent window
+#. Torrent settings: also ask websites that keep torrents' files (torrent caches) for a magnet link's file list, alongside the peers
+#, machine
+	Also ask torrent cache websites for a magnet's file list	பம்பு தேக்கக இணையதளங்களிடமிருந்தும் காந்த இணைப்பின் கோப்புப் பட்டியலைக் கேட்கவும்
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
 #, machine
@@ -1527,6 +1531,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	கேப் வெர்டே
+#. text in the Add torrent window
+#. a magnet link's lookup: torrent cache websites (sites that keep torrents' files) are asked for its file list
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Cache websites: asking...	தேக்கக இணையதளங்கள்: கேட்கிறது...
+#. text in the Add torrent window
+#. a magnet link's lookup: no torrent cache website had its file list (the peers are still asked)
+#, machine
+	Cache websites: not there	தேக்கக இணையதளங்கள்: கிடைக்கவில்லை
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
 #, machine
@@ -3217,6 +3230,10 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	சக்திவாய்ந்த கட்டுப்பாடு, தானியங்கி தொடர்தல் மற்றும் உலாவி ஒருங்கிணைப்புடன் வேகமான பதிவிறக்கங்கள். இலவசம்; GNU GPL பதிப்பு 3 அல்லது அதற்குப் பிந்தைய உரிமத்தின் கீழ் திறந்த மூலம்.
+#. text in the Add torrent window
+#. Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
+#, machine
+	Faster; those sites see what you look up.	வேகமானது; அந்தத் தளங்கள் நீங்கள் தேடுவதைப் பார்க்கும்.
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	பிப்ரவரி
@@ -3671,6 +3688,10 @@
 #. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
 #, machine
 	From {origin}, {when}	{origin}, {when} இலிருந்து
+#. text in the download list (sizes, speeds, status)
+#. a torrent's status for a moment as it starts: the user's debrid service already has it and DDM gets its files from there; {service} the service ("TorBox")
+#, machine
+	From {service}'s cache	{service} தேக்ககத்திலிருந்து
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -8121,6 +8142,10 @@
 #. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
 #, machine
 	Take this file?	இந்தக் கோப்பை ஏற்க வேண்டுமா?
+#. text in the Options window
+#. Options → Accounts: checkbox: a magnet link or .torrent is asked about at the debrid service first; one the service already holds comes from it at once (it starts and plays at once), the others go to peers as usual
+#, machine
+	Take torrents the service already has from it (they start at once)	சேவையிடம் ஏற்கெனவே உள்ள டோரண்ட்களை அதிலிருந்து எடுக்கவும் (உடனே தொடங்கும்)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10116,6 +10141,10 @@
 #. checkbox (progress window's When done tab, the Scheduler), followed by a drop-down: Shut down, Sleep or Hibernate
 #, machine
 	When done, turn off the computer	முடிந்ததும், கணினியை அணை
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Also ask torrent cache websites for a magnet's file list"; {sites} = the websites' addresses
+#, machine
+	When you look up a magnet link, its info hash goes to {sites} too, with your IP address (or the proxy's). A private torrent can't be recognised before its file list arrives, so its hash is sent as well.	காந்த இணைப்பைத் தேடும்போது, அதன் தகவல் ஹாஷ் {sites} தளங்களுக்கும் உங்கள் IP முகவரியுடன் (அல்லது ப்ராக்ஸியின் முகவரியுடன்) அனுப்பப்படும். தனியார் டோரண்டை அதன் கோப்புப் பட்டியல் வரும் வரை அடையாளம் காண முடியாது, எனவே அதன் ஹாஷும் அனுப்பப்படும்.
 #. text in the File missing window (a finished download whose file was deleted or moved)
 #. title of the file chooser of File missing → Locate...: the person picks where the downloaded file is now
 #, machine
@@ -10704,6 +10733,10 @@
 #. text in errors.rs
 #, machine
 	{service} can't reach this file host right now; DDM will try again later	{service} இப்போது இந்தக் கோப்பு ஹோஸ்டை அணுக முடியவில்லை; DDM பின்னர் மீண்டும் முயற்சிக்கும்
+#. message or event log entry in the main window
+#. event log: the user's debrid service already has this torrent, so it comes from the service at once instead of from peers; {service} its name ("TorBox")
+#, machine
+	{service} has this torrent already: DDM downloads its files from it at once	இந்த டோரண்ட் {service} சேவையிடம் ஏற்கெனவே உள்ளது: DDM அதன் கோப்புகளை உடனே அங்கிருந்து பதிவிறக்குகிறது
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine

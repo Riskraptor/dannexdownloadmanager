@@ -927,6 +927,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	Artıq #{number} nömrəli problem kimi bildirilib: {title}
+#. text in the Add torrent window
+#. Torrent settings: also ask websites that keep torrents' files (torrent caches) for a magnet link's file list, alongside the peers
+#, machine
+	Also ask torrent cache websites for a magnet's file list	Magnet üçün fayl siyahısını torrent keş saytlarından da soruşsun
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
 #, machine
@@ -1527,6 +1531,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	Kabo-Verde
+#. text in the Add torrent window
+#. a magnet link's lookup: torrent cache websites (sites that keep torrents' files) are asked for its file list
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Cache websites: asking...	Keş saytları: soruşulur...
+#. text in the Add torrent window
+#. a magnet link's lookup: no torrent cache website had its file list (the peers are still asked)
+#, machine
+	Cache websites: not there	Keş saytlarında yoxdur
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
 #, machine
@@ -3217,6 +3230,10 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	Güclü nəzarət, avtomatik davam etdirmə və brauzer inteqrasiyası ilə sürətli endirmələr. GNU GPL 3-cü və ya sonrakı versiyası altında pulsuz və açıq mənbəlidir.
+#. text in the Add torrent window
+#. Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
+#, machine
+	Faster; those sites see what you look up.	Daha sürətli; lakin həmin saytlar axtardığınızı görür.
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	Fevral
@@ -3671,6 +3688,10 @@
 #. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
 #, machine
 	From {origin}, {when}	{origin} mənbəyindən, {when}
+#. text in the download list (sizes, speeds, status)
+#. a torrent's status for a moment as it starts: the user's debrid service already has it and DDM gets its files from there; {service} the service ("TorBox")
+#, machine
+	From {service}'s cache	{service} keşindən
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -8121,6 +8142,10 @@
 #. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
 #, machine
 	Take this file?	Bu fayl qəbul edilsin?
+#. text in the Options window
+#. Options → Accounts: checkbox: a magnet link or .torrent is asked about at the debrid service first; one the service already holds comes from it at once (it starts and plays at once), the others go to peers as usual
+#, machine
+	Take torrents the service already has from it (they start at once)	Xidmətdə artıq olan torrentləri oradan götürsün (dərhal başlayırlar)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10116,6 +10141,10 @@
 #. checkbox (progress window's When done tab, the Scheduler), followed by a drop-down: Shut down, Sleep or Hibernate
 #, machine
 	When done, turn off the computer	Bitəndə kompüteri söndür
+#. text in the Add torrent window
+#. Torrent settings: the hover text of "Also ask torrent cache websites for a magnet's file list"; {sites} = the websites' addresses
+#, machine
+	When you look up a magnet link, its info hash goes to {sites} too, with your IP address (or the proxy's). A private torrent can't be recognised before its file list arrives, so its hash is sent as well.	Magnet keçidini axtardıqda, onun məlumat heşi IP ünvanınızla (və ya proksinin ünvanı ilə) birlikdə {sites} ünvanlarına da göndərilir. Özəl torrenti fayl siyahısı gəlməmiş tanımaq mümkün deyil, buna görə onun heşi də göndərilir.
 #. text in the File missing window (a finished download whose file was deleted or moved)
 #. title of the file chooser of File missing → Locate...: the person picks where the downloaded file is now
 #, machine
@@ -10704,6 +10733,10 @@
 #. text in errors.rs
 #, machine
 	{service} can't reach this file host right now; DDM will try again later	{service} hazırda bu fayl hostuna qoşula bilmir; DDM daha sonra yenidən cəhd edəcək
+#. message or event log entry in the main window
+#. event log: the user's debrid service already has this torrent, so it comes from the service at once instead of from peers; {service} its name ("TorBox")
+#, machine
+	{service} has this torrent already: DDM downloads its files from it at once	{service} bu torrenti artıq saxlayır: DDM onun fayllarını dərhal oradan endirir
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
