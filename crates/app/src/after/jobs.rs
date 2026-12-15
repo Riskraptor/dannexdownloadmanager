@@ -327,30 +327,25 @@ impl Jobs {
             hardware: work.hardware,
         };
         let (p, s, keep) = (progress.clone(), stop.clone(), work.keep_original);
-        std::thread::Builder::new()
-            .name("ddm-convert".into())
-            .spawn(move || {
-                let res = mdm_tools::convert::convert(
-                    &job,
-                    &|f| p.store(f.to_bits(), Ordering::Relaxed),
-                    &s,
+        // A thread the system never gives drops `tx`: the conversion ends failed.
+        crate::launch::spawn("ddm-convert", move || {
+            let res =
+                mdm_tools::convert::convert(&job, &|f| p.store(f.to_bits(), Ordering::Relaxed), &s);
+            if let Ok(d) = &res {
+                tracing::info!(
+                    "convert: {} ({}, {})",
+                    d.path.display(),
+                    if d.remuxed { "copied" } else { "encoded" },
+                    d.encoder.map_or("no video encoder", |e| e.name())
                 );
-                if let Ok(d) = &res {
-                    tracing::info!(
-                        "convert: {} ({}, {})",
-                        d.path.display(),
-                        if d.remuxed { "copied" } else { "encoded" },
-                        d.encoder.map_or("no video encoder", |e| e.name())
-                    );
-                    // The original to the Recycle Bin here, not on the window's thread (the
-                    // Trash's program may ask first, #222).
-                    if !keep {
-                        super::to_trash(&job.input);
-                    }
+                // The original to the Recycle Bin here, not on the window's thread (the
+                // Trash's program may ask first, #222).
+                if !keep {
+                    super::to_trash(&job.input);
                 }
-                let _ = tx.send(res.map(|d| d.path).map_err(|e| convert_words(&e)));
-            })
-            .ok();
+            }
+            let _ = tx.send(res.map(|d| d.path).map_err(|e| convert_words(&e)));
+        });
         self.converting = Some(Running {
             work,
             progress,
@@ -366,26 +361,23 @@ fn start_send(work: Work) -> Running {
     let progress = Arc::new(AtomicU32::new(0f32.to_bits()));
     let stop = Arc::new(AtomicBool::new(false));
     let (p, s, w) = (progress.clone(), stop.clone(), work.clone());
-    std::thread::Builder::new()
-        .name("ddm-send".into())
-        .spawn(move || {
-            let res = match folder_of(w.send.as_ref()) {
-                Ok(dir) => {
-                    let moving = matches!(w.send, Some(Dest::Cloud { .. })) && w.cloud_move;
-                    put(
-                        &w.file,
-                        &dir,
-                        moving,
-                        &|f| p.store(f.to_bits(), Ordering::Relaxed),
-                        &s,
-                    )
-                    .map_err(|e| e.words())
-                }
-                Err(e) => Err(e),
-            };
-            let _ = tx.send(res);
-        })
-        .ok();
+    crate::launch::spawn("ddm-send", move || {
+        let res = match folder_of(w.send.as_ref()) {
+            Ok(dir) => {
+                let moving = matches!(w.send, Some(Dest::Cloud { .. })) && w.cloud_move;
+                put(
+                    &w.file,
+                    &dir,
+                    moving,
+                    &|f| p.store(f.to_bits(), Ordering::Relaxed),
+                    &s,
+                )
+                .map_err(|e| e.words())
+            }
+            Err(e) => Err(e),
+        };
+        let _ = tx.send(res);
+    });
     Running {
         work,
         progress,

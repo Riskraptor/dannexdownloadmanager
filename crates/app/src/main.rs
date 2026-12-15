@@ -556,6 +556,9 @@ fn app() -> eframe::Result {
     let handle = rt.handle().clone();
     // Work its pool can't start a thread for later (the system out of memory) goes there.
     launch::keep_spare();
+    // This thread draws the windows: the threads it asks for are started beside it from now on,
+    // so a system slow to give one never holds the window (#11).
+    launch::window_thread();
     steps.push(("runtime", renderer::started_ms()));
     // Unfinished downloads' files go in DDM's own temporary folder (mdm_engine::naming's notes).
     store::use_own_temp_dir();

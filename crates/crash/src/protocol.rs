@@ -17,6 +17,11 @@ pub mod kind {
     pub const CLEAN: u32 = 5;
     /// [`super::AppState`]: what is open and running, sent when it changes.
     pub const STATE: u32 = 6;
+    /// [`super::Sample`]: a frame of the window has run long, not yet a freeze; a dump of DDM as
+    /// it is follows, kept aside in case it becomes one ([`super::Notes::sample`]).
+    pub const SAMPLE: u32 = 7;
+    /// The frame sampled ended without becoming a freeze (empty body): its sample isn't needed.
+    pub const SAMPLE_OVER: u32 = 8;
 }
 
 /// The app and the system it runs on, sent when the session starts.
@@ -70,6 +75,20 @@ pub struct Freeze {
     /// The system's memory when the freeze was seen (None: not measured, by an older DDM).
     #[serde(default)]
     pub memory: Option<Memory>,
+}
+
+/// A snapshot asked for while a frame of the window runs long, before it is a freeze: how long
+/// the frame had run. A freeze over before its own dump is read from the last one (#14).
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Sample {
+    pub seconds: u64,
+}
+
+/// A sample's dump, written while the window didn't answer, and when in the frame.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct SampleDump {
+    pub path: std::path::PathBuf,
+    pub seconds: u64,
 }
 
 /// The system's memory at a moment (a freeze, a crash), and DDM's own share of it. Bytes.
@@ -179,6 +198,12 @@ pub struct Notes {
     /// it (Windows: 0xc0000409 is a fast fail, Rust's abort, which no crash handler sees).
     #[serde(default)]
     pub exit_code: Option<u32>,
+    /// A sample was asked for and its dump hasn't arrived yet: the seconds it was asked at.
+    #[serde(default)]
+    pub sample_due: Option<u64>,
+    /// The last sample written while the window didn't answer, for the freeze that may follow.
+    #[serde(default)]
+    pub sample: Option<SampleDump>,
 }
 
 impl Notes {
@@ -196,8 +221,19 @@ impl Notes {
             kind::RECOVERED => self.recovered = true,
             kind::CLEAN => self.clean = true,
             kind::STATE => self.state = serde_json::from_slice(body).ok(),
+            kind::SAMPLE => {
+                self.sample_due = serde_json::from_slice::<Sample>(body)
+                    .ok()
+                    .map(|s| s.seconds);
+            }
             _ => {}
         }
+    }
+
+    /// The dump that just arrived is a sample, not a report's: one was asked for, and no panic or
+    /// freeze came before it.
+    pub fn sampling(&self) -> bool {
+        self.sample_due.is_some() && self.panic.is_none() && !self.freeze_dump_due
     }
 
     /// The kind of a dump that just arrived: a panic or a freeze said so first (a freeze's dump
@@ -233,6 +269,18 @@ mod tests {
         assert_eq!(n.dump_kind(), Kind::Freeze);
         n.dump_done();
         assert_eq!(n.dump_kind(), Kind::Crash, "a later dump is a real crash");
+    }
+
+    /// A sample's dump is set aside, not reported; a freeze or a panic announced comes first.
+    #[test]
+    fn a_sample_is_set_aside_unless_a_report_is_due() {
+        let mut n = Notes::default();
+        n.take(kind::SAMPLE, br#"{"seconds":4}"#);
+        assert_eq!(n.sample_due, Some(4));
+        assert!(n.sampling());
+        n.take(kind::FREEZE, br#"{"ui_thread":7,"seconds":8}"#);
+        assert!(!n.sampling(), "the freeze's own dump");
+        assert_eq!(n.dump_kind(), Kind::Freeze);
     }
 
     #[test]

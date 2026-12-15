@@ -497,13 +497,14 @@ fn in_background<R>(work: impl FnOnce() -> R) -> R {
     return crate::unix::in_background(work);
 }
 
-/// Start the Library's thread: its jobs' sender and its snapshots' receiver. None when no
-/// thread could start (the system out of memory): asked again later.
-pub fn start(ctx: &egui::Context) -> Option<(Sender<Job>, Receiver<Arc<Snapshot>>)> {
+/// Start the Library's thread, beside the window's (#11: starting it there held the window for
+/// more than 8 s): its jobs' sender and its snapshots' receiver. A thread the system never gives
+/// (it is out of memory) drops their other ends, which the window sees: asked again later.
+pub fn start(ctx: &egui::Context) -> (Sender<Job>, Receiver<Arc<Snapshot>>) {
     let (jobs_tx, jobs_rx) = std::sync::mpsc::channel();
     let (out_tx, out_rx) = std::sync::mpsc::channel();
     let ctx = ctx.clone();
-    let started = crate::launch::try_spawn("library", move || {
+    crate::launch::spawn("library", move || {
         // Linux keeps a nice per thread, and it can't be raised back without privilege: this
         // thread's processor share stays lowered (its reads' priority is the disk's own).
         #[cfg(target_os = "linux")]
@@ -511,7 +512,7 @@ pub fn start(ctx: &egui::Context) -> Option<(Sender<Job>, Receiver<Arc<Snapshot>
         let worker = Worker::new(crate::app::player::memory::folder(), Box::new(RealDisk));
         worker.run(jobs_rx, out_tx, ctx);
     });
-    started.then_some((jobs_tx, out_rx))
+    (jobs_tx, out_rx)
 }
 
 #[cfg(test)]

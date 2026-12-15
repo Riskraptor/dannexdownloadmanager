@@ -88,19 +88,25 @@ where
     R: Send + 'static,
 {
     let (tx, rx) = oneshot::channel();
-    let slot: Slot<F, R> = Arc::new(Mutex::new(Some((f, tx))));
-    let theirs = slot.clone();
-    let job = move || {
-        if let Some((f, tx)) = take(&theirs) {
-            answer(f, tx);
+    let rt = rt.clone();
+    // Asked beside the window's thread (#11): tokio starts a pool thread on the thread that asks
+    // when none is free, and the system can take seconds to give it one.
+    super::spawner::off_window(move || {
+        let slot: Slot<F, R> = Arc::new(Mutex::new(Some((f, tx))));
+        let theirs = slot.clone();
+        let job = move || {
+            if let Some((f, tx)) = take(&theirs) {
+                answer(f, tx);
+            }
+        };
+        if let Err(why) = ask_pool(&rt, job) {
+            // Taken back, unless a pool thread that freed up took it first: its answer comes
+            // then.
+            if let Some((f, tx)) = take(&slot) {
+                elsewhere(&rt, &why, Box::new(move || answer(f, tx)));
+            }
         }
-    };
-    if let Err(why) = ask_pool(rt, job) {
-        // Taken back, unless a pool thread that freed up took it first: its answer comes then.
-        if let Some((f, tx)) = take(&slot) {
-            elsewhere(rt, &why, Box::new(move || answer(f, tx)));
-        }
-    }
+    });
     Blocking(rx)
 }
 

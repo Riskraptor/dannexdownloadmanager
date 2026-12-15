@@ -4,7 +4,7 @@
 //! shows its file type's icon until then, or when there's none.
 
 use std::collections::HashMap;
-use std::sync::mpsc::{Receiver, Sender};
+use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::time::{Duration, Instant};
 
 use super::grab::{self, Made, Want};
@@ -32,8 +32,8 @@ enum Thumb {
 #[derive(Default)]
 pub struct Thumbs {
     channel: Option<(Sender<Want>, Receiver<Made>)>,
-    /// When the thread last couldn't start (the system out of memory): tried again after
-    /// [`AGAIN`].
+    /// When the thread last didn't start (the system out of memory) or ended: tried again
+    /// after [`AGAIN`].
     failed: Option<Instant>,
     shown: HashMap<u64, Thumb>,
     /// Each file's length as ffmpeg said it (seconds).
@@ -54,8 +54,16 @@ impl Thumbs {
             return;
         };
         let mut came = 0;
+        let mut gone = false;
         while came < PER_FRAME {
-            let Ok(made) = rx.try_recv() else { break };
+            let made = match rx.try_recv() {
+                Ok(made) => made,
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    gone = true;
+                    break;
+                }
+            };
             came += 1;
             if let Some(d) = made.duration {
                 self.durations.insert(made.id, d);
@@ -76,7 +84,18 @@ impl Thumbs {
         if came == PER_FRAME {
             ctx.request_repaint();
         }
+        if gone {
+            self.lost();
+        }
         self.let_go();
+    }
+
+    /// The thread never started (the system out of memory) or ended, with what it was asked:
+    /// started again after [`AGAIN`], those asked again then.
+    fn lost(&mut self) {
+        self.channel = None;
+        self.failed = Some(Instant::now());
+        self.shown.retain(|_, t| !matches!(t, Thumb::Asked));
     }
 
     /// `m`'s thumbnail and its size when it is ready (asked for now otherwise).
@@ -98,8 +117,7 @@ impl Thumbs {
             if self.failed.is_some_and(|t| t.elapsed() < AGAIN) {
                 return None;
             }
-            self.channel = grab::start(ctx);
-            self.failed = self.channel.is_none().then(Instant::now);
+            self.channel = Some(grab::start(ctx));
         }
         let (tx, _) = self.channel.as_ref()?;
         let want = Want {
@@ -110,9 +128,7 @@ impl Thumbs {
         if tx.send(want).is_ok() {
             self.shown.insert(m.id, Thumb::Asked);
         } else {
-            // Its thread is gone, with what it was asked: started again at the next ask.
-            self.channel = None;
-            self.shown.retain(|_, t| !matches!(t, Thumb::Asked));
+            self.lost();
         }
         None
     }

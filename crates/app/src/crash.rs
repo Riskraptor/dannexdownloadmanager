@@ -5,7 +5,9 @@
 //! - or freezes: a watchdog thread sees a frame of the window run past [`FREEZE_AFTER`] and asks
 //!   for a dump of every thread while DDM is still stuck (a deadlock, an endless loop). A frame
 //!   is two timed stretches: the app's logic (commands and the clock, which egui runs alone while
-//!   the main window is minimized) and its UI. The waits between frames aren't timed.
+//!   the main window is minimized) and its UI. The waits between frames aren't timed. A frame
+//!   running long is sampled before that ([`SAMPLE_AT`]): a freeze over before its own dump is
+//!   read from the last sample, taken while the window still didn't answer (#14).
 //!
 //! The monitor then shows the report window (crashui.rs). Without a monitor (it couldn't start)
 //! DDM runs on, and a panic still leaves a text report.
@@ -18,10 +20,16 @@ use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use mdm_crash::client::Reporter;
-use mdm_crash::protocol::{AppState, Busy, Freeze, Panic, Session};
+use mdm_crash::protocol::{AppState, Busy, Freeze, Panic, Sample, Session};
 
 /// A frame running this long is a freeze (Windows calls a window "Not responding" after 5 s).
 pub const FREEZE_AFTER: Duration = Duration::from_secs(8);
+
+/// A frame running this long is sampled (a dump of every thread, kept aside by the monitor, the
+/// newest in place of the one before), in case it becomes a freeze: the window may answer again
+/// before the freeze's own dump is written, and that dump then shows only the wait for the next
+/// event (#14: 8 s, back by the snapshot). A frame that ends sooner drops its sample.
+pub const SAMPLE_AT: [Duration; 2] = [Duration::from_secs(4), Duration::from_secs(6)];
 
 static REPORTER: OnceLock<Arc<Reporter>> = OnceLock::new();
 /// The session as sent, to send again when it learns more (what draws).
@@ -35,6 +43,10 @@ const LOGIC: u8 = 0;
 const UI: u8 = 1;
 /// A freeze was reported and the window hasn't answered since.
 static FROZEN: AtomicBool = AtomicBool::new(false);
+/// The last stretch that ran past FREEZE_AFTER unreported (its FRAME_START), and how long it ran
+/// (ms): one that ended while a sample's dump held the watchdog up.
+static LONG_START: AtomicU64 = AtomicU64::new(0);
+static LONG_MS: AtomicU64 = AtomicU64::new(0);
 /// A panic was reported: later ones (a burst on worker threads) are logged, not dumped again.
 static PANICKED: AtomicBool = AtomicBool::new(false);
 /// The window thread (the dump's id for it; 0 where it can't be known).
@@ -149,11 +161,17 @@ fn stretch_begin(part: u8) {
 
 /// The stretch ended: no freeze (or no more of one).
 fn stretch_end() {
-    FRAME_START.store(0, Ordering::Release);
+    let start = FRAME_START.swap(0, Ordering::AcqRel);
     if FROZEN.swap(false, Ordering::AcqRel) {
         tracing::warn!("the window answers again");
         if let Some(r) = REPORTER.get() {
             r.recovered();
+        }
+    } else if start != 0 {
+        let ran = now_ms().saturating_sub(start - 1);
+        if ran >= FREEZE_AFTER.as_millis() as u64 {
+            LONG_MS.store(ran, Ordering::Relaxed);
+            LONG_START.store(start, Ordering::Release);
         }
     }
 }
@@ -251,76 +269,166 @@ fn watchdog() {
     let ui = UI_THREAD.get().copied().unwrap_or(0);
     // The window thread's use when this tick first saw the current frame: (frame, ms, use).
     let mut seen: Option<(u64, u64, Option<Usage>)> = None;
+    // The frame sampled, how many of SAMPLE_AT it has had, and the ms its samples' dumps took:
+    // the window thread stood still for them, and the watchdog waited.
+    let mut sampled: Option<(u64, usize, u64)> = None;
     loop {
         std::thread::sleep(tick);
         let now = now_ms();
-        if now.saturating_sub(last) > 3_000 {
+        let slept = now.saturating_sub(last) > 3_000;
+        if slept {
             awake_from = now;
-            seen = None;
         }
         last = now;
         let start = FRAME_START.load(Ordering::Acquire);
+        if let Some((frame, _, held)) = sampled.filter(|s| s.0 != start) {
+            sampled = None;
+            match over_long(frame, held).filter(|_| !slept) {
+                // It ran past the freeze's time while a sample's dump held the watchdog up: a
+                // freeze, over already, read from its sample.
+                Some(ran) => {
+                    reported_frame = frame;
+                    tracing::error!(
+                        "the window stopped responding ({} s), and answered again before it \
+                         was seen",
+                        ran / 1000
+                    );
+                    report_freeze(ui, ran, busy(seen, frame, ui, now, held));
+                    if let Some(r) = REPORTER.get() {
+                        r.recovered();
+                    }
+                }
+                None => {
+                    tracing::info!("the window answers again, before it was a freeze");
+                    if let Some(r) = REPORTER.get() {
+                        r.sample_over();
+                    }
+                }
+            }
+        }
+        if slept {
+            seen = None;
+        }
         if start == 0 || start == reported_frame {
             continue;
         }
         if seen.is_none_or(|(frame, _, _)| frame != start) {
             seen = Some((start, now, usage(ui)));
         }
+        let (taken, held) = sampled
+            .filter(|s| s.0 == start)
+            .map_or((0, 0), |s| (s.1, s.2));
         let since = (start - 1).max(awake_from);
-        let ran = now.saturating_sub(since);
+        let ran = now.saturating_sub(since).saturating_sub(held);
         if ran < FREEZE_AFTER.as_millis() as u64 {
+            if let Some(next) = sample_due(ran, taken) {
+                tracing::warn!(
+                    "the window hasn't answered for {} s (in its {}): a snapshot, in case it \
+                     doesn't",
+                    ran / 1000,
+                    part_name()
+                );
+                let asked = now_ms();
+                if let Some(r) = REPORTER.get() {
+                    r.sample(&Sample {
+                        seconds: ran / 1000,
+                    });
+                    dump_now();
+                }
+                // The dump's time is neither the window's nor a sleep.
+                last = now_ms();
+                sampled = Some((start, next, held + last.saturating_sub(asked)));
+            }
             continue;
         }
+        // The freeze's report takes the frame's sample with it.
+        sampled = None;
         reported_frame = start;
         FROZEN.store(true, Ordering::Release);
         tracing::error!(
             "the window stopped responding ({} s into a frame, in its {})",
             ran / 1000,
-            if PART.load(Ordering::Relaxed) == LOGIC {
-                "logic"
-            } else {
-                "UI"
-            }
+            part_name()
         );
-        let busy = seen.and_then(|(_, at, before)| {
-            let (before, after) = (before?, usage(ui)?);
-            Some(Busy {
-                wall_ms: now.saturating_sub(at),
-                cpu_ms: after.cpu_ms.saturating_sub(before.cpu_ms),
-                faults: before
-                    .faults
-                    .zip(after.faults)
-                    .map(|(b, a)| a.saturating_sub(b)),
-            })
-        });
-        if let Some(b) = busy {
-            tracing::warn!(
-                "the window thread ran {} of {} ms meanwhile ({} page faults)",
-                b.cpu_ms,
-                b.wall_ms,
-                b.faults.map_or("unknown".to_owned(), |n| n.to_string())
-            );
-        }
-        // The system's memory as the window froze: a system out of it makes every program wait.
-        let memory = crate::lowmem::now(None);
-        if let Some(m) = &memory {
-            tracing::warn!(
-                "memory at the freeze: {}",
-                mdm_crash::memory::describe(m, crate::lowmem::OS)
-            );
-        }
-        mdm_crash::logs::flush(LOG_FOR_A_REPORT);
-        if let Some(r) = REPORTER.get() {
-            r.freeze(&Freeze {
-                ui_thread: ui,
-                main: true,
-                seconds: ran / 1000,
-                busy,
-                memory,
-            });
-            dump_now();
-        }
+        report_freeze(ui, ran, busy(seen, start, ui, now, held));
     }
+}
+
+/// The window thread's use from when the watchdog first saw `frame` (`seen`) to `now`, less the
+/// `held` ms samples' dumps stood it still.
+fn busy(
+    seen: Option<(u64, u64, Option<Usage>)>,
+    frame: u64,
+    ui: u32,
+    now: u64,
+    held: u64,
+) -> Option<Busy> {
+    let (_, at, before) = seen.filter(|s| s.0 == frame)?;
+    let (before, after) = (before?, usage(ui)?);
+    Some(Busy {
+        wall_ms: now.saturating_sub(at).saturating_sub(held),
+        cpu_ms: after.cpu_ms.saturating_sub(before.cpu_ms),
+        faults: before
+            .faults
+            .zip(after.faults)
+            .map(|(b, a)| a.saturating_sub(b)),
+    })
+}
+
+/// Tell the monitor the window froze `ran` ms into a frame, with the system's memory, and ask for
+/// the dump.
+fn report_freeze(ui: u32, ran: u64, busy: Option<Busy>) {
+    if let Some(b) = busy {
+        tracing::warn!(
+            "the window thread ran {} of {} ms meanwhile ({} page faults)",
+            b.cpu_ms,
+            b.wall_ms,
+            b.faults.map_or("unknown".to_owned(), |n| n.to_string())
+        );
+    }
+    // The system's memory as the window froze: a system out of it makes every program wait.
+    let memory = crate::lowmem::now(None);
+    if let Some(m) = &memory {
+        tracing::warn!(
+            "memory at the freeze: {}",
+            mdm_crash::memory::describe(m, crate::lowmem::OS)
+        );
+    }
+    mdm_crash::logs::flush(LOG_FOR_A_REPORT);
+    if let Some(r) = REPORTER.get() {
+        r.freeze(&Freeze {
+            ui_thread: ui,
+            main: true,
+            seconds: ran / 1000,
+            busy,
+            memory,
+        });
+        dump_now();
+    }
+}
+
+/// How long the stretch that started at `frame` ran, less the `held` ms its samples' dumps took,
+/// when that was past FREEZE_AFTER: it ended while a sample's dump held the watchdog up.
+fn over_long(frame: u64, held: u64) -> Option<u64> {
+    (LONG_START.load(Ordering::Acquire) == frame)
+        .then(|| LONG_MS.load(Ordering::Relaxed).saturating_sub(held))
+        .filter(|ran| *ran >= FREEZE_AFTER.as_millis() as u64)
+}
+
+/// The stretch under way, for the log.
+fn part_name() -> &'static str {
+    if PART.load(Ordering::Relaxed) == LOGIC {
+        "logic"
+    } else {
+        "UI"
+    }
+}
+
+/// How many of [`SAMPLE_AT`] a frame that has run `ran` ms has had once one more is taken now,
+/// having had `taken`; None when none is due.
+fn sample_due(ran: u64, taken: usize) -> Option<usize> {
+    let at = SAMPLE_AT.get(taken)?;
+    (ran >= at.as_millis() as u64).then_some(taken + 1)
 }
 
 /// A thread's processor time so far and the page faults counted so far (see `Busy::faults`).
@@ -413,6 +521,37 @@ fn crash_test_freeze() {
     let lock = std::sync::Mutex::new(());
     let _held = lock.lock();
     let _never = lock.lock();
+}
+
+#[cfg(test)]
+mod sample_tests {
+    use super::*;
+
+    /// A long frame is sampled at 4 s and 6 s, once each, before it is a freeze at 8 s.
+    #[test]
+    fn a_long_frame_is_sampled_twice_before_it_is_a_freeze() {
+        assert_eq!(sample_due(3_900, 0), None);
+        assert_eq!(sample_due(4_000, 0), Some(1));
+        assert_eq!(sample_due(4_500, 1), None, "once at 4 s");
+        assert_eq!(sample_due(6_200, 1), Some(2));
+        assert_eq!(sample_due(7_900, 2), None, "no third");
+        // A watchdog tick late past both (a busy computer): one sample now, the next at the
+        // next tick.
+        assert_eq!(sample_due(6_500, 0), Some(1));
+        assert!(SAMPLE_AT.iter().all(|at| *at < FREEZE_AFTER));
+    }
+
+    /// A sampled frame that ended past the freeze's time while the sample's dump held the
+    /// watchdog up is a freeze; the dumps' own time doesn't count.
+    #[test]
+    fn a_frame_past_the_freeze_while_sampled_is_one() {
+        LONG_MS.store(9_000, Ordering::Relaxed);
+        LONG_START.store(42, Ordering::Release);
+        assert_eq!(over_long(42, 0), Some(9_000));
+        assert_eq!(over_long(42, 500), Some(8_500));
+        assert_eq!(over_long(42, 2_000), None, "7 s of its own");
+        assert_eq!(over_long(41, 0), None, "another frame");
+    }
 }
 
 #[cfg(test)]

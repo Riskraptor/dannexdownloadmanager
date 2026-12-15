@@ -92,6 +92,7 @@ fn the_renderer_is_named_at_the_top() {
         analysis: Some(&a),
         log_tail: vec!["a log line".into()],
         dump: Some("x-freeze.dmp".into()),
+        early: None,
     };
     let t = text(&input, None);
     let line = format!("Drawing with: {drawing}");
@@ -212,6 +213,70 @@ fn a_freeze_over_before_the_snapshot_says_so() {
     assert!(t.contains("Its thread ran 0.0 of 7.5 s"), "{t}");
     assert!(!t.contains("deadlock"), "{t}");
     assert!(!t.contains("one frame never finished"), "{t}");
+}
+
+/// #14: the freeze's own dump shows the wait for the next event; the sample taken while the
+/// window still didn't answer shows what held it, and the report is read from it.
+#[test]
+fn a_freeze_over_before_its_snapshot_is_read_from_its_sample() {
+    let mut back = frozen();
+    back.threads[0].frames = vec![
+        frame(
+            "winit::platform_impl::windows::event_loop::EventLoop::wait_for_messages<enum2$<eframe::native::winit_integration::UserEvent> >",
+        ),
+        frame("dannexdownloadmanager::main"),
+    ];
+    let held = frozen();
+    let base = freeze_with(&held, 10).notes;
+    let main = std::path::Path::new("freeze.dmp");
+    let sample = std::path::PathBuf::from("freeze-sample.dmp");
+    let read = |p: &std::path::Path| {
+        Some(if p == main {
+            back.clone()
+        } else {
+            held.clone()
+        })
+    };
+
+    let mut notes = base.clone();
+    notes.sample = Some(crate::protocol::SampleDump {
+        path: sample.clone(),
+        seconds: 6,
+    });
+    let got = stacks(Kind::Freeze, &notes, Some(main), read);
+    assert_eq!(got.shown.as_deref(), Some(sample.as_path()));
+    assert_eq!(got.early, Some(6));
+    let a = got.analysis.expect("the sample's");
+    let input = Input {
+        analysis: Some(&a),
+        early: got.early,
+        ..freeze_with(&held, 10)
+    };
+    assert_eq!(
+        signature(Kind::Freeze, &input),
+        "freeze in dannexdownloadmanager::winui::combo_edit"
+    );
+    let t = text(&input, None);
+    assert!(
+        t.contains("the one taken 6 s in, while it still did not answer"),
+        "{t}"
+    );
+    assert!(t.contains("a deadlock"), "{t}");
+
+    // Its own dump still frozen: that one, the newer.
+    let read_held = |_: &std::path::Path| Some(held.clone());
+    let got = stacks(Kind::Freeze, &notes, Some(main), read_held);
+    assert_eq!(got.shown.as_deref(), Some(main));
+    assert_eq!(got.early, None);
+    // The sample back in the wait too: nothing better, the freeze's own.
+    let read_back = |_: &std::path::Path| Some(back.clone());
+    let got = stacks(Kind::Freeze, &notes, Some(main), read_back);
+    assert_eq!(got.shown.as_deref(), Some(main));
+    // No sample (a freeze before 4 s can't be), or a crash: the dump's.
+    let got = stacks(Kind::Freeze, &base, Some(main), read);
+    assert_eq!(got.shown.as_deref(), Some(main));
+    let got = stacks(Kind::Crash, &notes, Some(main), read);
+    assert_eq!(got.shown.as_deref(), Some(main));
 }
 
 #[test]
