@@ -1,0 +1,126 @@
+# librqbit 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it: the fork
+# DDM used until 2.4.3 (github.com/anefzaoui/rqbit at 694291b: per-torrent rate limits, magnet
+# lookup progress, bind_ip, configure_http_client, DHT bootstrap, pieces queued again after a
+# paused hash check) and the changes DDM makes for streaming and peers (CHANGES.md). The root
+# Cargo.toml patches crates.io with this copy; the other librqbit crates still come from that
+# fork's commit. Its web UI and examples are left out; one of its test torrents is kept for its
+# tests.
+
+[package]
+name = "librqbit"
+version = "9.1.0"
+authors = ["Igor Katson <igor.katson@gmail.com>"]
+edition = "2024"
+description = "The main library used by rqbit torrent client. The binary is just a small wrapper on top of it."
+license = "Apache-2.0"
+documentation = "https://docs.rs/librqbit"
+repository = "https://github.com/ikatson/rqbit"
+readme = "README.md"
+build = "build.rs"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[features]
+default = ["default-tls", "http-api-client"]
+tokio-console = ["console-subscriber", "tokio/tracing"]
+http-api = ["axum", "tower-http"]
+http-api-client = []
+upnp-serve-adapter = ["upnp-serve"]
+webui = []
+timed_existence = []
+default-tls = ["reqwest/default-tls", "sha1w/sha1-crypto-hash", "librqbit-core/sha1-crypto-hash"]
+miri = []
+prometheus = ["metrics-exporter-prometheus"]
+rust-tls = ["reqwest/rustls", "sha1w/sha1-ring", "librqbit-core/sha1-ring"]
+storage_middleware = ["lru"]
+storage_examples = []
+tracing-subscriber-utils = ["tracing-subscriber"]
+postgres = ["sqlx", "home"]
+async-bt = ["async-backtrace"]
+watch = ["notify"]
+disable-upload = []
+_disable_disk_write_net_benchmark = []
+_disable_reconnect_test = []
+
+[dependencies]
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "macros", "postgres"], optional = true }
+home = { version = "0.5", optional = true }
+bencode = { package = "librqbit-bencode", version = "9.1.0", default-features = false }
+tracker_comms = { package = "librqbit-tracker-comms", version = "9.1.0", default-features = false }
+buffers = { package = "librqbit-buffers", version = "9.1.0" }
+librqbit-core = { version = "9.1.0", default-features = false }
+librqbit-lsd = { version = "9.1.0", default-features = false }
+clone_to_owned = { package = "librqbit-clone-to-owned", version = "9.1.0" }
+peer_binary_protocol = { package = "librqbit-peer-protocol", version = "9.1.0", default-features = false }
+sha1w = { package = "librqbit-sha1-wrapper", version = "9.1.0", default-features = false }
+dht = { package = "librqbit-dht", version = "9.1.0", default-features = false }
+librqbit-upnp = { version = "9.1.0" }
+upnp-serve = { package = "librqbit-upnp-serve", version = "9.1.0", default-features = false, optional = true }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "io-util"] }
+governor = { version = "0.10" }
+console-subscriber = { version = "0.5", optional = true }
+axum = { version = "0.8", optional = true }
+tower-http = { version = "0.7", features = ["cors", "trace"], optional = true }
+tokio-stream = { version = "0.1" }
+serde = { version = "1", features = ["rc"] }
+serde_derive = { version = "1" }
+serde_json = { version = "1" }
+serde_urlencoded = { version = "0.7" }
+anyhow = { version = "1" }
+itertools = { version = "0.15" }
+http = { version = "1" }
+regex = { version = "1" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "socks", "stream"] }
+urlencoding = { version = "2" }
+byteorder = { version = "1" }
+bitvec = { version = "1" }
+parking_lot = { version = "0.12" }
+tracing = { version = "0.1" }
+size_format = { version = "1" }
+rand = { version = "0.10" }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["json", "fmt", "env-filter"], optional = true }
+uuid = { version = "1", features = ["v4"] }
+futures = { version = "0.3" }
+url = { version = "2", default-features = false, features = ["serde"] }
+hex = { version = "0.4" }
+backon = { version = "1.5" }
+dashmap = { version = "6" }
+base64 = { version = "0.23" }
+serde_with = { version = "3" }
+tokio-util = { version = "0.7", features = ["io"] }
+metrics-exporter-prometheus = { version = "0.18", default-features = false, optional = true }
+bytes = { version = "1" }
+rlimit = { version = "0.11" }
+async-stream = { version = "0.3" }
+memmap2 = { version = "0.9" }
+lru = { version = "0.18", optional = true }
+mime_guess = { version = "2", default-features = false }
+tokio-socks = { version = "0.5" }
+async-trait = { version = "0.1" }
+async-backtrace = { version = "0.2", optional = true }
+notify = { version = "8", optional = true }
+walkdir = { version = "2" }
+arc-swap = { version = "1.7" }
+intervaltree = { version = "0.2" }
+async-compression = { version = "0.4", features = ["tokio", "gzip"] }
+librqbit-utp = { version = "0.7", features = ["export-metrics"] }
+axum-extra = { version = "0.12", features = ["query"] }
+librqbit-dualstack-sockets = { version = "0.7", features = ["axum"] }
+socket2 = { version = "0.6" }
+nix = { version = "0.30", features = ["uio"] }
+thiserror = { version = "2" }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32", "Win32_System", "Win32_System_IO", "Win32_System_Ioctl"] }
+
+[build-dependencies]
+anyhow = { version = "1" }
+
+# For its own tests (cargo test -p librqbit).
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+tokio-test = { version = "0.4" }
+tempfile = { version = "3" }
+pollster = { version = "1" }

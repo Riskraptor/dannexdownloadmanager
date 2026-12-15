@@ -19,6 +19,17 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   for 10 minutes; a download still running then stopped with 403 when a connection asked for a
   part anew. A download whose link stops taking requests part-way now finishes from the parts
   already on their way
+- ✅ Torrent videos start sooner (on a test swarm: first bytes in 2.5 s instead of 4.2, the
+  video's end in 4.1 s instead of 12.7): the piece a player waits for from up to three peers at
+  once, a video's end (its index) right after its first piece, slow peers leaving the next pieces
+  to faster ones, short request queues while a video plays, a waiting player's pieces first
+- ✅ Torrent peers that failed tried again after 2 s instead of 10
+
+### Planned
+
+- 📋 Debrid: a torrent the service already holds starts and plays at once, others from peers
+- 📋 A magnet's file list from a public .torrent cache as well as from peers (a choice, off by
+  default)
 
 ### Looking into it
 

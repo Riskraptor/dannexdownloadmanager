@@ -4727,7 +4727,6 @@ dependencies = [
 [[package]]
 name = "librqbit"
 version = "9.1.0"
-source = "git+https://github.com/anefzaoui/rqbit.git?rev=694291b61fcfd6a77fef7762541b0ef25773ae31#694291b61fcfd6a77fef7762541b0ef25773ae31"
 dependencies = [
  "anyhow",
  "arc-swap",
