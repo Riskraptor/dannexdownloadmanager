@@ -270,3 +270,55 @@ async fn a_spent_link_goes_on_where_the_browser_download_ended() {
         "{refused:?}"
     );
 }
+
+/// #13: a link that stops taking new requests while its answers are still arriving (a signed
+/// link good for so many requests, or whose time runs out mid-way: WeTransfer's are signed).
+/// Here it takes two: the first connection's plain GET (slow) and the second's range (fast).
+/// The second ends its half first and splits the first's; that request is refused. The first
+/// connection's answer, which runs to the end of the file, reads on through the part nothing
+/// arrived for instead of stopping at the split for a request the link refuses: the file is
+/// whole, where it used to fail at the split with 403.
+#[tokio::test]
+async fn answers_under_way_read_on_where_the_link_refuses_new_requests() {
+    use mdm_engine::download::State;
+    let s = server("").await;
+    let path = "/gen/4M/spent.zip?seed=13&uses=2&rate=1M&range_rate=16M";
+    let opts = Options {
+        max_connections: 2,
+        ..fast_opts()
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let req = Request {
+        url: s.url(path).parse().unwrap(),
+        headers: Default::default(),
+        dest: Destination::Dir(dir.path().to_owned()),
+    };
+    let dl = Download::start(req, opts);
+    // What it went through, told if it fails.
+    let events = loop {
+        let snap = dl.snapshot();
+        if matches!(snap.state, State::Done | State::Failed | State::Cancelled) {
+            break snap.events;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    };
+    let told: Vec<&str> = events.iter().map(|e| e.text.as_str()).collect();
+    let out = dl
+        .wait()
+        .await
+        .unwrap_or_else(|e| panic!("{e}; events: {told:#?}"));
+    let mut want = vec![0; 4 << 20];
+    content::fill(13, 0, &mut want);
+    assert!(
+        std::fs::read(&out.path).unwrap() == want,
+        "content mismatch"
+    );
+    tokio::time::timeout(SETTLE, s.settled())
+        .await
+        .expect("every request ends");
+    let log = s.log();
+    let served: Vec<_> = log.iter().filter(|e| e.status < 400).collect();
+    assert_eq!(served.len(), 2, "the link's two requests: {log:#?}");
+    // The parts asked for after it was spent were refused: the split was, at least.
+    assert!(log.iter().any(|e| e.status == 403), "{log:#?}");
+}

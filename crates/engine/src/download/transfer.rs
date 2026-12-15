@@ -488,6 +488,13 @@ pub(super) async fn receive(
     whole: bool,
 ) -> Result<Received, Error> {
     ctx.shared.conn(id, |c| c.status = ConnStatus::Receiving);
+    // Where this answer ends: it reads on past its segment's end, as far as that, into the next
+    // segments nothing has arrived for yet (`Planner::absorb_next`). A plain GET (`whole`) runs
+    // to the end of the file; a range answer to the end it was asked for, though a split has
+    // shortened its segment since.
+    let runs_to = body
+        .len()
+        .map_or(if whole { ctx.size } else { to }, |n| from - verify + n);
     // Written and committed up to `pos`; `buf` holds claimed bytes not yet written.
     let mut pos = from;
     let mut buf = Vec::with_capacity(BATCH);
@@ -590,24 +597,24 @@ pub(super) async fn receive(
                     _ = paid => {}
                 }
                 let at = pos + buf.len() as u64;
-                // An answer that runs to the end of the file (`whole`: the probe's plain GET),
-                // while ranges aren't known to work: at its segment's end it takes over the
-                // split-off segments nothing has arrived for yet, rather than dropping bytes it
-                // is already receiving for a range request the server may ignore.
-                let keep_reading = whole && ctx.ranges.load(Ordering::SeqCst) != RANGES_YES;
+                // At its segment's end the answer takes over the segments after it that nothing
+                // has arrived for yet, as far as it runs (`runs_to`), rather than dropping bytes
+                // it is already receiving for a request not yet answered: one the server may
+                // ignore (a range the probe's plain GET runs over), answer late, or refuse (#13:
+                // a signed link that stops taking requests while its answers still arrive; a
+                // split refused so failed the download with the bytes on their way).
                 let claimed = ctx.shared.with_planner(|p| {
                     let Claim::Granted(mut n) = p.claim(id, at, want) else {
                         return None;
                     };
-                    while keep_reading && n < want && p.absorb_next(id) {
+                    while n < want && p.absorb_next(id, runs_to) {
                         match p.claim(id, at + n, want - n) {
                             Claim::Granted(m) => n += m,
                             Claim::Lost => break,
                         }
                     }
                     // Ending exactly at the boundary: take the next segment over too.
-                    let full =
-                        p.room(id, at + n) == Some(0) && !(keep_reading && p.absorb_next(id));
+                    let full = p.room(id, at + n) == Some(0) && !p.absorb_next(id, runs_to);
                     Some((n, full))
                 });
                 // Claimed bytes can't be taken over, so a lost segment has an empty buffer.

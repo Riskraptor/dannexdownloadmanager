@@ -412,17 +412,19 @@ impl Planner {
     }
 
     /// Worker `w`, at the end of its segment, takes over the next one if nothing of it has
-    /// arrived yet: a connection whose answer runs on to the end of the file (the probe's plain
-    /// GET) keeps reading instead of leaving those bytes to a range request the server may
-    /// ignore. The next segment's worker, if any, loses it (its claims come back `Lost`).
-    pub fn absorb_next(&mut self, w: WorkerId) -> bool {
+    /// arrived yet and its answer still runs to that segment's end (`upto`, exclusive): a
+    /// connection already receiving those bytes keeps reading instead of leaving them to a
+    /// request not yet answered, which the server may ignore (ranges) or refuse (a link that
+    /// stops taking requests, #13). The next segment's worker, if any, loses it (its claims come
+    /// back `Lost`).
+    pub fn absorb_next(&mut self, w: WorkerId, upto: u64) -> bool {
         let Some(i) = self.segs.iter().position(|s| s.worker == Some(w)) else {
             return false;
         };
         let Some(next) = self.segs.get(i + 1).copied() else {
             return false;
         };
-        if next.start != self.segs[i].end || next.reserved > next.start {
+        if next.start != self.segs[i].end || next.reserved > next.start || next.end > upto {
             return false;
         }
         self.segs[i].end = next.end;
