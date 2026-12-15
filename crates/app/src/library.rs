@@ -43,7 +43,7 @@ mod tests;
 
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, Sender};
+use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::time::{Duration, Instant};
 
 pub use filter::Filter;
@@ -77,7 +77,7 @@ pub(crate) fn unix_now() -> i64 {
 /// The Library on the window's side: the thread's last snapshot, its view and thumbnails.
 pub struct Library {
     worker: Option<(Sender<worker::Job>, Receiver<Arc<Snapshot>>)>,
-    /// The thread couldn't start then: not tried again before [`START_AGAIN`] has passed.
+    /// The thread didn't start or ended then: not tried again before [`START_AGAIN`] has passed.
     failed: Option<Instant>,
     snap: Arc<Snapshot>,
     born: Instant,
@@ -147,15 +147,29 @@ impl Library {
             {
                 return;
             }
-            self.worker = worker::start(ctx);
-            self.failed = self.worker.is_none().then(Instant::now);
+            self.worker = Some(worker::start(ctx));
         }
-        let Some((tx, rx)) = &self.worker else {
+        let Some((_, rx)) = &self.worker else {
             return;
         };
-        while let Ok(snap) = rx.try_recv() {
-            self.snap = snap;
+        let gone = loop {
+            match rx.try_recv() {
+                Ok(snap) => self.snap = snap,
+                Err(TryRecvError::Empty) => break false,
+                Err(TryRecvError::Disconnected) => break true,
+            }
+        };
+        // The system never gave its thread (out of memory), or it ended: started again later,
+        // told everything again.
+        if gone {
+            self.worker = None;
+            self.failed = Some(Instant::now());
+            (self.sig, self.looked, self.generation, self.shown) = (None, None, None, false);
+            return;
         }
+        let Some((tx, _)) = &self.worker else {
+            return;
+        };
         if shown != self.shown {
             self.shown = shown;
             let _ = tx.send(worker::Job::Shown(shown));

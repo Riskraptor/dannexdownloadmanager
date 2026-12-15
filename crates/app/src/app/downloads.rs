@@ -884,26 +884,24 @@ pub(super) fn page_data_for(link: &str, page: Option<&str>, data: Option<&str>) 
 }
 
 /// Marks finished files (a video's and its subtitles, a gallery's pictures) as downloaded from the
-/// web, as `mark_hook` does for the engine's, on a thread of their own: writing the mark has the
-/// antivirus read the whole file again, and on a big video that kept the window waiting (#510). A
-/// file moved or removed meanwhile is left alone: marking its old path would create an empty
-/// file there.
-pub(crate) fn mark_finished(
-    files: Vec<std::path::PathBuf>,
-    url: String,
-    referrer: Option<String>,
-) -> Option<std::thread::JoinHandle<()>> {
-    std::thread::Builder::new()
-        .name("mark-downloaded".into())
-        .spawn(move || {
-            for f in files.iter().filter(|f| f.is_file()) {
-                #[cfg(windows)]
-                crate::win32::mark_downloaded(f, &url, referrer.as_deref());
-                #[cfg(unix)]
-                crate::unix::mark_downloaded(f, &url, referrer.as_deref());
-            }
-        })
-        .ok()
+/// web, as `mark_hook` does for the engine's, on a thread of their own (started beside the
+/// window's, #11): writing the mark has the antivirus read the whole file again, and on a big
+/// video that kept the window waiting (#510).
+pub(crate) fn mark_finished(files: Vec<std::path::PathBuf>, url: String, referrer: Option<String>) {
+    crate::launch::spawn("mark-downloaded", move || {
+        mark_files(&files, &url, referrer.as_deref())
+    });
+}
+
+/// [`mark_finished`]'s marks, written here. A file moved or removed meanwhile is left alone:
+/// marking its old path would create an empty file there.
+pub(crate) fn mark_files(files: &[std::path::PathBuf], url: &str, referrer: Option<&str>) {
+    for f in files.iter().filter(|f| f.is_file()) {
+        #[cfg(windows)]
+        crate::win32::mark_downloaded(f, url, referrer);
+        #[cfg(unix)]
+        crate::unix::mark_downloaded(f, url, referrer);
+    }
 }
 
 /// Marks each file the engine starts writing as downloaded from the web (Mark-of-the-Web, macOS'

@@ -3,6 +3,29 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### The window
+
+- **The window no longer waits for Windows to start a thread.** The threads DDM starts while
+  its window works (the Library's and its thumbnails', looking up a video your browser asks
+  about ahead, a video's title, opening a file or a folder, converting or sending a finished
+  download, and other work done beside the window) are now started by a thread of their own.
+  Starting a thread waits in Windows, and on one computer that wait lasted more than 8 s: the
+  window stopped responding meanwhile (#11).
+
+### Reports
+
+- **A freeze over before its snapshot now shows what held it.** When the window has not answered
+  for 4 s, and again at 6 s, DDM takes a snapshot of what it is doing. When the window answered
+  again before the freeze's own snapshot (at 8 s) was taken, the report is read from the last of
+  these, taken while it still did not answer (#14). Before, such reports showed only the window
+  waiting for its next event.
+- **A report too long for GitHub's form keeps the newest lines of DDM's log**, the ones from just
+  before the problem, along with the frozen or crashed thread's stack and the system's details.
+  The other threads and the list of modules stay in the report's file, to drag into the form.
+  Before, the form kept the log's oldest lines, from hours earlier.
+
 ## [2.4.3] - 2026-12-13
 
 ### Videos

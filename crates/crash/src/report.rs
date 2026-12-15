@@ -15,6 +15,10 @@ use crate::protocol::{Kind, Notes};
 /// Frames of a thread shown in full; other threads show this many.
 const OTHER_THREAD_FRAMES: usize = 12;
 
+/// The title of the report's log, and of its system's details (a cut report keeps them).
+pub const LOG_TITLE: &str = "-- What DDM was doing (its log) --";
+pub const SYSTEM_TITLE: &str = "-- System details --";
+
 /// Everything a report is made from.
 #[derive(Clone, Debug, Default)]
 pub struct Input<'a> {
@@ -26,6 +30,9 @@ pub struct Input<'a> {
     pub log_tail: Vec<String>,
     /// The dump's file name, when there is one.
     pub dump: Option<String>,
+    /// The stacks are a freeze's sample, taken this many seconds into it: its own dump came
+    /// after the window answered again ([`Notes::sample`]).
+    pub early: Option<u64>,
 }
 
 /// One line that changes with each report (Minecraft's has its jokes; ours stay kind).
@@ -100,6 +107,12 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
                     );
                 }
                 Some(f) if f.seconds > 0 => {
+                    if let Some(at) = input.early {
+                        let _ = writeln!(
+                            s,
+                            "The window was answering again when the freeze's own snapshot was taken, so the stacks below are from the one taken {at} s in, while it still did not answer."
+                        );
+                    }
                     let top = key_thread(kind, input).and_then(|t| t.frames.first());
                     let secs = |ms: u64| format!("{:.1}", ms as f64 / 1000.0);
                     let driver = driver_on_top(kind, input);
@@ -225,7 +238,7 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
 
     // What DDM was doing.
     if !input.log_tail.is_empty() {
-        let _ = writeln!(s, "-- What DDM was doing (its log) --");
+        let _ = writeln!(s, "{LOG_TITLE}");
         for l in &input.log_tail {
             let _ = writeln!(s, "{l}");
         }
@@ -233,7 +246,7 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
     }
 
     // The system.
-    let _ = writeln!(s, "-- System details --");
+    let _ = writeln!(s, "{SYSTEM_TITLE}");
     if let Some(ss) = &input.notes.session {
         let _ = writeln!(s, "DDM: {} ({})", ss.version, ss.commit);
         let _ = writeln!(s, "Installed with: {}", ss.install);
@@ -397,12 +410,14 @@ pub fn make(
     data: &Path,
     symbols: &[std::path::PathBuf],
 ) -> Made {
-    let analysis = dump.and_then(|d| match crate::analyze::analyze(d, symbols) {
-        Ok(a) => Some(a),
-        Err(e) => {
-            tracing::warn!("crash report: the dump couldn't be read: {e}");
-            None
-        }
+    let Stacks {
+        analysis,
+        shown,
+        early,
+    } = stacks(kind, &notes, dump, |d| {
+        crate::analyze::analyze(d, symbols)
+            .map_err(|e| tracing::warn!("crash report: the dump couldn't be read: {e}"))
+            .ok()
     });
     let input = Input {
         kind: Some(kind),
@@ -410,9 +425,11 @@ pub fn make(
         notes: notes.clone(),
         analysis: analysis.as_ref(),
         log_tail: crate::logs::tail(data, 150),
-        dump: dump
+        dump: shown
+            .as_deref()
             .and_then(|d| d.file_name())
             .map(|n| n.to_string_lossy().into_owned()),
+        early,
     };
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
         .map(std::path::PathBuf::from);
@@ -435,10 +452,58 @@ pub fn make(
         signature,
         out_of_memory,
         path,
-        dump: dump.map(Path::to_path_buf),
+        dump: shown,
         analysis,
         notes,
     }
+}
+
+/// The stacks a report shows.
+struct Stacks {
+    analysis: Option<Analysis>,
+    /// The dump they are from.
+    shown: Option<std::path::PathBuf>,
+    /// From a freeze's sample, taken this many seconds into it.
+    early: Option<u64>,
+}
+
+/// The dump's stacks, or a freeze's sample's when the dump came after the window answered again
+/// and the sample shows it still busy (#14: the freeze's own dump showed only the wait for the
+/// next event). `read`: a dump's analysis, None when it can't be read.
+fn stacks(
+    kind: Kind,
+    notes: &Notes,
+    dump: Option<&Path>,
+    read: impl Fn(&Path) -> Option<Analysis>,
+) -> Stacks {
+    let analysis = dump.and_then(&read);
+    if let Some(sample) = notes.sample.as_ref().filter(|_| kind == Kind::Freeze)
+        && (analysis.is_none() || too_late(kind, notes, analysis.as_ref()))
+        && let Some(a) = read(&sample.path)
+        && !too_late(kind, notes, Some(&a))
+    {
+        return Stacks {
+            analysis: Some(a),
+            shown: Some(sample.path.clone()),
+            early: Some(sample.seconds),
+        };
+    }
+    Stacks {
+        analysis,
+        shown: dump.map(Path::to_path_buf),
+        early: None,
+    }
+}
+
+/// A freeze's dump taken after the window answered again ([`over_before_snapshot`]).
+fn too_late(kind: Kind, notes: &Notes, analysis: Option<&Analysis>) -> bool {
+    let probe = Input {
+        kind: Some(kind),
+        notes: notes.clone(),
+        analysis,
+        ..Input::default()
+    };
+    over_before_snapshot(kind, &probe)
 }
 
 /// The kind in a sentence.

@@ -11,7 +11,9 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 mod blocking;
+mod spawner;
 pub use self::blocking::{blocking, blocking_here, expected_panic, keep_spare};
+pub use self::spawner::window_thread;
 
 /// Run `cmd` quietly on a thread of its own, waiting at most `limit` for it; when it can't
 /// start, fails or runs out of time (it is then ended), `fallback` runs, on that thread.
@@ -24,16 +26,18 @@ pub fn run_detached_with_fallback(
     fallback: impl FnOnce() + Send + 'static,
 ) {
     let name = program_name(&cmd);
-    let started = std::thread::Builder::new()
-        .name("launch".into())
-        .spawn(move || {
-            if !run_within(&mut cmd, limit) {
-                fallback();
-            }
-        });
-    if let Err(e) = started {
-        tracing::warn!("{name}: no thread to run it on: {e}");
-    }
+    spawner::off_window(move || {
+        let started = std::thread::Builder::new()
+            .name("launch".into())
+            .spawn(move || {
+                if !run_within(&mut cmd, limit) {
+                    fallback();
+                }
+            });
+        if let Err(e) = started {
+            tracing::warn!("{name}: no thread to run it on: {e}");
+        }
+    });
 }
 
 /// Hand `target` (a file, a folder or an address) to the system's program for it, on a thread
@@ -48,14 +52,32 @@ pub fn open(target: impl AsRef<OsStr>) {
 
 /// Run `job` on a thread of its own named `name`, and return at once: for what a window hands
 /// over that may wait (a program, a file on a sleeping hard disk, a USB drive or a network
-/// folder: #743, #751).
+/// folder: #743, #751). Asked on the window's thread, the thread itself is started beside it
+/// (`spawner`, #11). When the system can't start one (it is out of memory) `job` is dropped
+/// unrun (what it holds is dropped with it), and the log says so.
 pub fn spawn(name: &str, job: impl FnOnce() + Send + 'static) {
-    try_spawn(name, job);
+    spawn_else(name, job, || ());
 }
 
-/// [`spawn`], saying whether the thread started. When the system can't start one (it is out of
-/// memory) `job` is dropped unrun, and false says so: never the panic of `std::thread::spawn`,
-/// which ends DDM when it comes on the window's thread.
+/// [`spawn`], with `none` run in `job`'s place when the system gives no thread (on the spawner,
+/// when asked on the window's thread).
+pub fn spawn_else(
+    name: &str,
+    job: impl FnOnce() + Send + 'static,
+    none: impl FnOnce() + Send + 'static,
+) {
+    let name = name.to_owned();
+    spawner::off_window(move || {
+        if !try_spawn(&name, job) {
+            none();
+        }
+    });
+}
+
+/// [`spawn`] started here and now, saying whether the thread started, for callers off the
+/// window's thread that act on the answer at once (the crash monitor's): when the system can't
+/// start one `job` is dropped unrun, and false says so. Never the panic of
+/// `std::thread::spawn`, which ends DDM when it comes on the window's thread.
 pub fn try_spawn(name: &str, job: impl FnOnce() + Send + 'static) -> bool {
     match std::thread::Builder::new().name(name.into()).spawn(job) {
         Ok(_) => true,
@@ -130,32 +152,39 @@ where
             let shared = self.shared.clone();
             let key = key.clone();
             let repaint = repaint.cloned();
-            let started = std::thread::Builder::new()
-                .name("asked".into())
-                .spawn(move || {
-                    let value = ask(&key);
-                    let (lock, cv) = &*shared;
-                    let mut s = lock.lock().unwrap_or_else(|e| e.into_inner());
-                    let changed = s
-                        .answer
-                        .as_ref()
-                        .is_none_or(|(k, v, _)| *k != key || *v != value);
-                    s.answer = Some((key, value, Instant::now()));
-                    s.answered_at = round;
-                    s.asking = false;
-                    cv.notify_all();
-                    drop(s);
-                    if changed && let Some(ctx) = repaint {
-                        ctx.request_repaint();
-                        // Shown at once, the main window in the notification area too (#3:
-                        // Download File Info's folder look held its early start 50 ms back).
-                        crate::starttime::nudge();
-                    }
-                });
-            if let Err(e) = started {
-                tracing::warn!("asked: no thread to ask on: {e}");
+            let theirs = shared.clone();
+            let job = move || {
+                let value = ask(&key);
+                let (lock, cv) = &*shared;
+                let mut s = lock.lock().unwrap_or_else(|e| e.into_inner());
+                let changed = s
+                    .answer
+                    .as_ref()
+                    .is_none_or(|(k, v, _)| *k != key || *v != value);
+                s.answer = Some((key, value, Instant::now()));
+                s.answered_at = round;
                 s.asking = false;
-            }
+                cv.notify_all();
+                drop(s);
+                if changed && let Some(ctx) = repaint {
+                    ctx.request_repaint();
+                    // Shown at once, the main window in the notification area too (#3:
+                    // Download File Info's folder look held its early start 50 ms back).
+                    crate::starttime::nudge();
+                }
+            };
+            // Started beside the window's thread (#11), the lock let go meanwhile (a start made
+            // here that fails takes it); one that can't start is asked again next time.
+            drop(s);
+            spawner::off_window(move || {
+                if let Err(e) = std::thread::Builder::new().name("asked".into()).spawn(job) {
+                    tracing::warn!("asked: no thread to ask on: {e}");
+                    let (lock, cv) = &*theirs;
+                    lock.lock().unwrap_or_else(|e| e.into_inner()).asking = false;
+                    cv.notify_all();
+                }
+            });
+            s = lock.lock().unwrap_or_else(|e| e.into_inner());
         }
         let start = Instant::now();
         loop {

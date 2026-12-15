@@ -7,7 +7,7 @@ use std::process::{Child, Command};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use crate::protocol::{AppState, Freeze, Panic, Session, kind};
+use crate::protocol::{AppState, Freeze, Panic, Sample, Session, kind};
 
 /// The app's connection to its monitor.
 pub struct Reporter {
@@ -104,6 +104,18 @@ impl Reporter {
     pub fn freeze(&self, f: &Freeze) {
         self.send(kind::FREEZE, f);
         let _ = self.client.ping();
+    }
+
+    /// A frame running long, not yet a freeze: the dump asked for next is set aside as its
+    /// sample.
+    pub fn sample(&self, s: &Sample) {
+        self.send(kind::SAMPLE, s);
+        let _ = self.client.ping();
+    }
+
+    /// The frame sampled ended without becoming a freeze: its sample is dropped.
+    pub fn sample_over(&self) {
+        let _ = self.client.send_message(kind::SAMPLE_OVER, []);
     }
 
     pub fn recovered(&self) {

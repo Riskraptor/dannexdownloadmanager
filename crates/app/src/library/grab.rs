@@ -58,13 +58,14 @@ struct Grabber {
     ffmpeg: Option<(Option<PathBuf>, Instant)>,
 }
 
-/// Start the thumbnails' thread: its asks' sender and its answers' receiver. None when no thread
-/// could start (the system out of memory): asked again later.
-pub fn start(ctx: &egui::Context) -> Option<(Sender<Want>, Receiver<Made>)> {
+/// Start the thumbnails' thread, beside the window's (#11): its asks' sender and its answers'
+/// receiver. A thread the system never gives (it is out of memory) drops their other ends, which
+/// the window sees: asked again later.
+pub fn start(ctx: &egui::Context) -> (Sender<Want>, Receiver<Made>) {
     let (want_tx, want_rx) = std::sync::mpsc::channel::<Want>();
     let (made_tx, made_rx) = std::sync::mpsc::channel();
     let ctx = ctx.clone();
-    let started = crate::launch::try_spawn("library-thumbs", move || {
+    crate::launch::spawn("library-thumbs", move || {
         #[cfg(windows)]
         crate::win32::background_thread();
         #[cfg(unix)]
@@ -104,7 +105,7 @@ pub fn start(ctx: &egui::Context) -> Option<(Sender<Want>, Receiver<Made>)> {
             ctx.request_repaint();
         }
     });
-    started.then_some((want_tx, made_rx))
+    (want_tx, made_rx)
 }
 
 impl Grabber {

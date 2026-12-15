@@ -6,14 +6,7 @@ fn a_finished_file_is_marked_and_a_gone_one_is_not_created() {
     let here = dir.path().join("video.mp4");
     std::fs::write(&here, b"x").unwrap();
     let gone = dir.path().join("moved.mp4");
-    super::mark_finished(
-        vec![here.clone(), gone.clone()],
-        "https://videos.test/v".into(),
-        None,
-    )
-    .unwrap()
-    .join()
-    .unwrap();
+    super::mark_files(&[here.clone(), gone.clone()], "https://videos.test/v", None);
     assert!(!gone.exists(), "a moved file's old path stays empty");
     #[cfg(windows)]
     {

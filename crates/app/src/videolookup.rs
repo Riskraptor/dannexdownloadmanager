@@ -242,17 +242,10 @@ impl Lookups {
         let Some(job) = self.begin(ask, cmd, merge, now) else {
             return VideoLookupAnswer::of(lookup::BUSY);
         };
-        let (token, found, info) = (job.token.clone(), job.found.clone(), job.info.clone());
-        match run(job, exe, rt) {
-            // `pending`, saying whether merged qualities are offered.
-            Ok(()) => self.poll(&token, now),
-            // No thread for it (its place came back with the job): said as yt-dlp's error is.
-            Err(e) => {
-                *lock(&found) = Found::Failed(e.to_string());
-                info.fail();
-                self.poll(&token, now)
-            }
-        }
+        let token = job.token.clone();
+        run(job, exe, rt);
+        // `pending`, saying whether merged qualities are offered.
+        self.poll(&token, now)
     }
 
     /// A token of its own for an earlier look-up of the same thing as `ask` with the browser's
@@ -721,96 +714,95 @@ fn settle_with(
 /// state written when yt-dlp answers (within its 90 s, twice that without the cookies), or
 /// sooner when DDM reads the stream itself ([`settle`]), its place given back as the thread
 /// ends. A look-up forgotten meanwhile (10 minutes, or 20 newer ones) ends all the same, with
-/// nothing to read it.
-pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) -> std::io::Result<()> {
-    std::thread::Builder::new()
-        .name("ddm-video-lookup".into())
-        .spawn(move || {
-            let Job {
-                address,
-                browser,
-                found,
-                info,
-                merge,
-                running,
-                stop,
-                ahead,
-                stream,
-                page_stream,
-                direct,
-                ..
-            } = job;
-            let _ended = Ended {
-                found: found.clone(),
-                info: info.clone(),
-            };
-            let began = Instant::now();
-            // The page's player's own stream: DDM reads it itself, alone for a moment.
-            let mut reading = None;
-            if stream && let Ok(url) = url::Url::parse(&address) {
-                let asked = mdm_tools::direct::Asked::of(&browser);
-                let opts = crate::settings::own_net();
-                let mut task = rt
-                    .spawn(async move { mdm_tools::direct::read(&url, &asked, &opts).await.ok() });
-                // The timer made inside the runtime (a `Sleep` needs its reactor).
-                match rt.block_on(async { tokio::time::timeout(HEAD_START, &mut task).await }) {
-                    Ok(Ok(Some(read))) => {
-                        take_fast(&found, &direct, Fast::Direct(Arc::new(read)), merge);
-                        info.fail();
-                        tracing::info!(
-                            "start time: video: read by DDM in {} ms, no yt-dlp{}",
-                            crate::starttime::ms(began),
-                            if ahead { " (asked ahead)" } else { "" }
-                        );
-                        drop(running);
-                        return;
-                    }
-                    // Not a stream DDM reads (live, protected, a page or a file after all).
-                    Ok(_) => {}
-                    Err(_) => reading = Some(task),
+/// nothing to read it. Returns at once: the thread is started beside the window's (#11), and a
+/// look-up whose thread the system never gives ends failed, its place given back (both are
+/// dropped with the job).
+pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) {
+    let ended = Ended {
+        found: job.found.clone(),
+        info: job.info.clone(),
+    };
+    crate::launch::spawn("ddm-video-lookup", move || {
+        let _ended = ended;
+        let Job {
+            address,
+            browser,
+            found,
+            info,
+            merge,
+            running,
+            stop,
+            ahead,
+            stream,
+            page_stream,
+            direct,
+            ..
+        } = job;
+        let began = Instant::now();
+        // The page's player's own stream: DDM reads it itself, alone for a moment.
+        let mut reading = None;
+        if stream && let Ok(url) = url::Url::parse(&address) {
+            let asked = mdm_tools::direct::Asked::of(&browser);
+            let opts = crate::settings::own_net();
+            let mut task =
+                rt.spawn(async move { mdm_tools::direct::read(&url, &asked, &opts).await.ok() });
+            // The timer made inside the runtime (a `Sleep` needs its reactor).
+            match rt.block_on(async { tokio::time::timeout(HEAD_START, &mut task).await }) {
+                Ok(Ok(Some(read))) => {
+                    take_fast(&found, &direct, Fast::Direct(Arc::new(read)), merge);
+                    info.fail();
+                    tracing::info!(
+                        "start time: video: read by DDM in {} ms, no yt-dlp{}",
+                        crate::starttime::ms(began),
+                        if ahead { " (asked ahead)" } else { "" }
+                    );
+                    drop(running);
+                    return;
                 }
+                // Not a stream DDM reads (live, protected, a page or a file after all).
+                Ok(_) => {}
+                Err(_) => reading = Some(task),
             }
-            // A stream the page's own data named: read beside yt-dlp's look-up, both at once.
-            if reading.is_none()
-                && let Some(url) = page_stream.as_deref().and_then(|p| url::Url::parse(p).ok())
-            {
-                let asked = mdm_tools::direct::Asked::of(&browser);
-                let opts = crate::settings::own_net();
-                tracing::info!("video: the page's own data names its stream, read beside yt-dlp");
-                reading =
-                    Some(rt.spawn(async move {
-                        mdm_tools::direct::read(&url, &asked, &opts).await.ok()
-                    }));
+        }
+        // A stream the page's own data named: read beside yt-dlp's look-up, both at once.
+        if reading.is_none()
+            && let Some(url) = page_stream.as_deref().and_then(|p| url::Url::parse(p).ok())
+        {
+            let asked = mdm_tools::direct::Asked::of(&browser);
+            let opts = crate::settings::own_net();
+            tracing::info!("video: the page's own data names its stream, read beside yt-dlp");
+            reading = Some(
+                rt.spawn(async move { mdm_tools::direct::read(&url, &asked, &opts).await.ok() }),
+            );
+        }
+        // Still reading: the first of the two answers takes the menu.
+        let fast = async move {
+            match reading {
+                Some(t) => t.await.ok().flatten().map(|r| Fast::Direct(Arc::new(r))),
+                None => None,
             }
-            // Still reading: the first of the two answers takes the menu.
-            let fast = async move {
-                match reading {
-                    Some(t) => t.await.ok().flatten().map(|r| Fast::Direct(Arc::new(r))),
-                    None => None,
-                }
-            };
-            // yt-dlp's look-up (the click asked for the video): kept for the download, and the
-            // menu's answer when DDM can't read the stream.
-            settle_with(
-                &found,
-                &direct,
-                Some(stop.clone()),
-                &info,
-                merge,
-                &rt,
-                fast,
-                || crate::videodlg::look_up_kept(&exe, &address, &browser, &rt, Some(&stop)),
-            );
-            // yt-dlp's part of the time from a click to the menu's qualities (#3); one asked
-            // ahead of the click (its time hidden before it) says so.
-            tracing::info!(
-                "start time: video: looked up in {} ms{}",
-                crate::starttime::ms(began),
-                if ahead { " (asked ahead)" } else { "" }
-            );
-            drop(running);
-        })?;
-    Ok(())
+        };
+        // yt-dlp's look-up (the click asked for the video): kept for the download, and the
+        // menu's answer when DDM can't read the stream.
+        settle_with(
+            &found,
+            &direct,
+            Some(stop.clone()),
+            &info,
+            merge,
+            &rt,
+            fast,
+            || crate::videodlg::look_up_kept(&exe, &address, &browser, &rt, Some(&stop)),
+        );
+        // yt-dlp's part of the time from a click to the menu's qualities (#3); one asked
+        // ahead of the click (its time hidden before it) says so.
+        tracing::info!(
+            "start time: video: looked up in {} ms{}",
+            crate::starttime::ms(began),
+            if ahead { " (asked ahead)" } else { "" }
+        );
+        drop(running);
+    });
 }
 
 mod early;

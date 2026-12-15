@@ -22,30 +22,26 @@ impl App {
     pub(super) fn look_video_title(&mut self, page: &url::Url, stem: String) {
         let (tx, answer) = std::sync::mpsc::channel();
         let (url, wake) = (page.to_string(), self.ui_ctx.clone());
-        let spawned = std::thread::Builder::new()
-            .name("ddm-video-title".into())
-            .spawn(move || {
-                let exe = mdm_tools::tools_dir()
-                    .as_deref()
-                    .and_then(mdm_tools::installed)
-                    .map(|i| i.exe);
-                let title = exe.and_then(|exe| {
-                    mdm_tools::post::look_title(
-                        &exe,
-                        &url,
-                        &Default::default(),
-                        &AtomicBool::new(false),
-                    )
-                });
-                // Not translated: a log line.
-                tracing::info!("video {url}: its title looked up: {title:?}");
-                let _ = tx.send(title);
-                wake.request_repaint();
+        // Started beside the window's thread (#11); one the system never gives a thread ends
+        // the wait below (its sender dropped with it).
+        crate::launch::spawn("ddm-video-title", move || {
+            let exe = mdm_tools::tools_dir()
+                .as_deref()
+                .and_then(mdm_tools::installed)
+                .map(|i| i.exe);
+            let title = exe.and_then(|exe| {
+                mdm_tools::post::look_title(
+                    &exe,
+                    &url,
+                    &Default::default(),
+                    &AtomicBool::new(false),
+                )
             });
-        if let Err(e) = spawned {
-            tracing::warn!("video: no thread to look its title up: {e}");
-            return;
-        }
+            // Not translated: a log line.
+            tracing::info!("video {url}: its title looked up: {title:?}");
+            let _ = tx.send(title);
+            wake.request_repaint();
+        });
         self.title_waits.push(TitleWait {
             page: page.to_string(),
             stem,

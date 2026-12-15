@@ -59,19 +59,24 @@ pub fn wifi_now() -> Option<Wifi> {
     let stale = last
         .0
         .is_none_or(|at| at.elapsed() >= Duration::from_secs(5));
+    let answer = last.1;
     if stale && !last.2 {
         last.2 = true;
-        let _ = std::thread::Builder::new()
-            .name("ddm-wifi".into())
-            .spawn(|| {
+        drop(last);
+        // Started beside the window's thread (#11); asked again next time when it can't start.
+        crate::launch::spawn_else(
+            "ddm-wifi",
+            || {
                 #[cfg(windows)]
                 let now = crate::win32::wifi();
                 #[cfg(not(windows))]
                 let now = crate::unix::wifi();
                 *LAST.lock().unwrap() = (Some(std::time::Instant::now()), now, false);
-            });
+            },
+            || LAST.lock().unwrap().2 = false,
+        );
     }
-    last.1
+    answer
 }
 
 /// The settings (in `Settings`, flattened: their keys are its own, `net_*`).

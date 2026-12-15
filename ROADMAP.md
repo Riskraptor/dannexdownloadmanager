@@ -6,6 +6,16 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Next version
+
+### Done
+
+- ✅ The window no longer waits for Windows to start a thread (#11): the threads it asks for are
+  started by a thread of their own
+- ✅ Freeze reports read from a snapshot taken while the window still didn't answer, when the
+  freeze's own came after it answered again (#14); a report cut to fit GitHub's form keeps the
+  newest lines of DDM's log
+
 ## Dannex 2.4.3
 
 ### Done
@@ -484,6 +494,9 @@ person who reported it can make.
 
 ### Open questions
 
+- 🔍 The window not answering for 8 s on Windows 10 with Intel HD Graphics 620 (#14), over before
+  its report's snapshot: the window waited in Windows, it didn't run, and the computer had memory
+  to spare. Most likely the wait #11 showed (fixed); the next report shows what held it
 - 🔍 A 10-second freeze of the window after a night left open: the full report shows the
   graphics card's driver not answering while the display woke, not DDM. Its reports now say so,
   and DDM no longer builds or draws its main window while hidden (the graphics card is left
