@@ -256,6 +256,7 @@ fn plan_for(item: u64, t: &Arc<Torrents>, hash: &str, picked: Option<usize>) -> 
                 .collect(),
             sizes: files.iter().map(|f| f.size).collect(),
         }),
+        remote: None,
         watch: false,
     }
 }

@@ -58,6 +58,7 @@ mod ed2k_cmds;
 mod library_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
+mod player_remote;
 mod post_cmds;
 mod rss_feeds;
 /// Torrent search's side of the main window (crate::search).
@@ -65,6 +66,7 @@ mod search_cmds;
 /// Find subtitles: the list's right-click, D in the player.
 mod subfind_cmds;
 mod subs;
+mod torrent_cache;
 mod torrent_cmds;
 mod video_cmds;
 mod video_direct;

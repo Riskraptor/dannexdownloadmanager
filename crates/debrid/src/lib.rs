@@ -13,8 +13,10 @@
 //! (`ServiceKind`).
 
 pub mod alldebrid;
+pub mod cache;
 pub mod premiumize;
 pub mod realdebrid;
+pub mod stream;
 pub mod torbox;
 pub mod torrents;
 
@@ -184,7 +186,7 @@ impl From<ServiceFault> for Fault {
 }
 
 impl Fault {
-    fn service(self) -> ServiceFault {
+    pub(crate) fn service(self) -> ServiceFault {
         match self {
             Fault::Service(f) => f,
             Fault::Unsupported => ServiceFault::Other("this file host isn't supported".into()),

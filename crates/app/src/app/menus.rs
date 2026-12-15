@@ -602,7 +602,8 @@ impl App {
         // Dannex Player first in the menu, where it is seen; a torrent watched without saving
         // (Watch now) offers Keep it beside it.
         if let Some(i) = it.filter(|i| player::item_playable(&self.torrent_host, i)) {
-            let downloading = i.torrent.is_some() && i.status != Status::Complete;
+            let downloading =
+                (i.torrent.is_some() || i.remote.is_some()) && i.status != Status::Complete;
             let mut first = vec![if downloading {
                 // i18n: right-click menu, first item for a torrent with a video or sound file still downloading: plays it in the Dannex Player while its pieces arrive
                 I("Play while downloading", Cmd::Play, true, false)

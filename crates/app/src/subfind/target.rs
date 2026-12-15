@@ -123,7 +123,7 @@ pub fn resolve(ask: &Ask) -> Option<Target> {
                 })?;
             // The file the player plays (its stream's index, or a finished torrent's path).
             let index = match &ask.playing {
-                Some(player::From::Torrent(i)) => Some(*i),
+                Some(player::From::Torrent(i) | player::From::Remote(i)) => Some(*i),
                 Some(player::From::Disk(p)) => {
                     files.iter().position(|f| folder.join(&f.path) == *p)
                 }
@@ -175,7 +175,7 @@ fn start_index(hash: &str, files: &[FileEntry], chosen: Option<&[usize]>) -> Opt
     let at = player::pick_start(&entries, files, chosen, None, &memory);
     match entries.get(at)?.from {
         player::From::Torrent(i) => Some(i),
-        player::From::Disk(_) => None,
+        player::From::Disk(_) | player::From::Remote(_) => None,
     }
 }
 
@@ -286,7 +286,7 @@ pub fn add_saved(entries: &mut [player::Entry], folder: &Path, files: &[FileEntr
     let known: Vec<PathBuf> = files.iter().map(|f| folder.join(&f.path)).collect();
     let mut listings: std::collections::HashMap<PathBuf, Vec<PathBuf>> = Default::default();
     for e in entries.iter_mut().filter(|e| e.video) {
-        let player::From::Torrent(i) = e.from else {
+        let (player::From::Torrent(i) | player::From::Remote(i)) = e.from else {
             continue;
         };
         let Some(f) = files.get(i) else { continue };

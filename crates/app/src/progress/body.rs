@@ -79,11 +79,17 @@ impl Progress {
         let playable = !with_browser
             && !keep
             && item.status == Status::Downloading
-            && item
-                .torrent
-                .as_ref()
-                .zip(self.host.as_ref())
-                .is_some_and(|(spec, host)| crate::app::player::torrent_playable(host, &spec.hash));
+            && if item.remote.is_some() {
+                // Through a debrid service (#44): from the service's link, or the disk.
+                crate::app::player::remote_playable(item)
+            } else {
+                item.torrent
+                    .as_ref()
+                    .zip(self.host.as_ref())
+                    .is_some_and(|(spec, host)| {
+                        crate::app::player::torrent_playable(host, &spec.hash)
+                    })
+            };
         let mut row = vec![
             (
                 winui::widest_label(&p, &["<< Hide details", "Show details >>"]),

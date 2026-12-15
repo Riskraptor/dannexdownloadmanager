@@ -143,6 +143,7 @@ impl App {
                     entries,
                     start,
                     torrent: None,
+                    remote: None,
                     watch: false,
                 },
                 &ctx,

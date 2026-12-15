@@ -133,6 +133,7 @@ impl Default for Settings {
             debrid_accounts: Vec::new(),
             debrid_on: true,
             debrid_torrents: false,
+            debrid_cached: true,
             sounds: Default::default(),
             automation_api: false,
             remote_on: false,

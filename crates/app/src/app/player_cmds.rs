@@ -21,6 +21,22 @@ impl App {
             return;
         };
         let (status, live, label) = (item.status, item.live.is_some(), item.file_name.clone());
+        // Through a debrid service, still downloading (#44): it starts if it waits, and plays
+        // once the service has its files.
+        if item.remote.is_some() && status != Status::Complete {
+            if !live && self.item(id).is_some_and(|i| i.can_start()) {
+                self.start(id, false);
+            }
+            if !self.play_remote(id, picked) {
+                self.players.waiting.push(player_side::Waiting {
+                    id,
+                    picked,
+                    watch,
+                    since: Instant::now(),
+                });
+            }
+            return;
+        }
         let Some(spec) = item.torrent.clone() else {
             if status == Status::Complete {
                 self.play_file(id, item.dest.clone(), label);
@@ -53,6 +69,9 @@ impl App {
     /// Stream torrent `id` into the player; false while the session doesn't have its files yet
     /// (it is waited for, `player_tick`).
     fn play_stream(&mut self, id: u64, picked: Option<usize>, watch: bool) -> bool {
+        if self.items.iter().any(|i| i.id == id && i.remote.is_some()) {
+            return self.play_remote(id, picked);
+        }
         let Some((spec, label)) = self
             .items
             .iter()
@@ -112,7 +131,7 @@ impl App {
             .flat_map(|e| e.subs.iter())
             .filter_map(|s| match s.from {
                 player::From::Torrent(i) => Some(i),
-                player::From::Disk(_) => None,
+                player::From::Disk(_) | player::From::Remote(_) => None,
             })
             .collect();
         if let player::From::Torrent(index) = entries[start].from {
@@ -139,6 +158,7 @@ impl App {
                 sizes: files.iter().map(|f| f.size).collect(),
             }),
             entries,
+            remote: None,
             watch,
         };
         player::play(plan, &self.ui_ctx);
@@ -191,6 +211,7 @@ impl App {
                     entries,
                     start,
                     torrent: None,
+                    remote: None,
                     watch: false,
                 },
                 &ctx,
@@ -223,6 +244,7 @@ impl App {
                     entries,
                     start,
                     torrent: None,
+                    remote: None,
                     watch: false,
                 },
                 &ctx,
@@ -250,6 +272,7 @@ impl App {
                     entries: vec![player::file_entry(&path)],
                     start: 0,
                     torrent: None,
+                    remote: None,
                     watch: false,
                 },
                 &ctx,

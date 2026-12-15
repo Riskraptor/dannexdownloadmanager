@@ -170,12 +170,29 @@ pub fn torrent_playable(host: &crate::torrents::Host, hash: &str) -> bool {
 }
 
 /// Whether download `item` can play: a torrent with a video or sound file
-/// ([`torrent_playable`]), or a finished video or sound file.
+/// ([`torrent_playable`], [`remote_playable`]), or a finished video or sound file.
 pub fn item_playable(host: &crate::torrents::Host, item: &crate::model::Item) -> bool {
+    if item.remote.is_some() && item.status != crate::model::Status::Complete {
+        return remote_playable(item);
+    }
     match &item.torrent {
         Some(spec) => item.remote.is_none() && torrent_playable(host, &spec.hash),
         None => item.status == crate::model::Status::Complete && media::playable(&item.dest),
     }
+}
+
+/// Whether a torrent through a debrid service (#44), not finished, has a video or sound file:
+/// from its files once the service has them; true until then (Play then waits for them, and says
+/// when there is nothing to play).
+pub fn remote_playable(item: &crate::model::Item) -> bool {
+    let Some(crate::model::Job::Remote(job)) = item.live.as_ref().map(|l| &l.dl) else {
+        return true;
+    };
+    job.play_files().is_none_or(|files| {
+        files
+            .iter()
+            .any(|f| !f.path.is_empty() && media::playable(Path::new(&f.path)))
+    })
 }
 
 /// Where a torrent's playlist starts: the file `picked` when it is in it; else the one left most
@@ -189,7 +206,7 @@ pub fn pick_start(
     memory: &memory::Memory,
 ) -> usize {
     let index = |e: &Entry| match e.from {
-        From::Torrent(i) => Some(i),
+        From::Torrent(i) | From::Remote(i) => Some(i),
         From::Disk(_) => None,
     };
     let torrent_index = |e: &Entry| {
@@ -253,8 +270,8 @@ pub(super) fn playlist(
     memory: &memory::Memory,
 ) -> (Vec<args::Entry>, Vec<Vec<SubTrack>>) {
     let target = |from: &From, name: &str| match (from, server) {
-        (From::Torrent(i), Some(s)) => s.url(*i, name),
-        (From::Torrent(_), None) => String::new(),
+        (From::Torrent(i) | From::Remote(i), Some(s)) => s.url(*i, name),
+        (From::Torrent(_) | From::Remote(_), None) => String::new(),
         (From::Disk(p), _) => p.display().to_string(),
     };
     let entries = plan
@@ -433,6 +450,7 @@ mod tests {
             entries: e,
             start: 0,
             torrent: None,
+            remote: None,
             watch: false,
         };
         let (p, subs) = playlist(&plan, None, &m);

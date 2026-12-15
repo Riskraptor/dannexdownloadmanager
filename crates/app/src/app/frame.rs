@@ -38,6 +38,8 @@ impl App {
         self.poll_moves();
         self.poll_numbering();
         self.poll_torrent_checks();
+        // Torrents the debrid service was asked about (#44): through it, or to peers.
+        self.cache_tick(ctx);
         // The Dannex Player: what the players said, torrents waiting to play, Watch now.
         self.player_tick();
         self.library_tick();

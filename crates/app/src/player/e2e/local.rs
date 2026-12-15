@@ -54,7 +54,7 @@ async fn a_torrent_streams_as_a_playlist_switched_and_remembered() {
             .collect::<Vec<_>>(),
         match plan.entries[1].from {
             From::Torrent(i) => i,
-            From::Disk(_) => unreachable!(),
+            From::Disk(_) | From::Remote(_) => unreachable!(),
         },
     );
     let data = dir.path().join("player-data");

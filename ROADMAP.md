@@ -6,6 +6,15 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Next version
+
+### Done
+
+- ✅ Torrents a debrid service already has start at once: TorBox, Premiumize and AllDebrid are
+  asked first (3 seconds at most, then peers as before; Real-Debrid can't be asked), on by default
+  in Options → Accounts; such a torrent plays while it downloads from the service's own link, with
+  skipping, or from the disk as it comes when the link can't skip
+
 ## Dannex 2.4.3
 
 ### Done

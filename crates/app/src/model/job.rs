@@ -31,6 +31,10 @@ pub struct RemoteSpec {
     pub transfer: Option<String>,
     /// The folder its files go into (a torrent of several files gets its own folder there).
     pub folder: PathBuf,
+    /// The service had it already (Options → Accounts' "Take torrents the service already has
+    /// from it"): ready at once there.
+    #[serde(default)]
+    pub cached: bool,
 }
 
 /// A gallery download's choice (#58).

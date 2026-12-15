@@ -255,6 +255,24 @@ pub(crate) async fn transfer_status(
     })
 }
 
+/// `POST cache/check` (`items[]`, links): whether Premiumize has `magnet`'s torrent already
+/// (`response`: one boolean per item, in their order).
+pub(crate) async fn cached(http: &Http, key: &str, magnet: &str) -> Result<bool, Fault> {
+    #[derive(Deserialize)]
+    struct Check {
+        #[serde(default)]
+        response: Vec<serde_json::Value>,
+    }
+    let url = http.services.pm.join("cache/check").expect("relative");
+    let c: Check = call(
+        http,
+        http.post_form(&url, &[("items[]", magnet)])
+            .bearer_auth(key),
+    )
+    .await?;
+    Ok(c.response.first().and_then(serde_json::Value::as_bool) == Some(true))
+}
+
 /// `POST transfer/delete` (`id`): the record only; the files stay in the user's cloud.
 pub(crate) async fn transfer_delete(http: &Http, key: &str, id: &str) -> Result<(), Fault> {
     let url = http.services.pm.join("transfer/delete").expect("relative");

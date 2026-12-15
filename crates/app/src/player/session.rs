@@ -144,8 +144,8 @@ pub(super) async fn session(
     let config = memory::config_dir(&dir).map_err(|e| couldnt(&e))?;
     let mut mem = memory::Memory::load(&dir);
     let mem_before = mem.clone();
-    let server = match &plan.torrent {
-        Some(t) => Some(
+    let server = match (&plan.torrent, &plan.remote) {
+        (Some(t), _) => Some(
             server::start(
                 rt,
                 Arc::new(server::TorrentFiles {
@@ -158,8 +158,14 @@ pub(super) async fn session(
             )
             .map_err(|e| couldnt(&e))?,
         ),
-        None => None,
+        // A torrent through a debrid service (#44): its files from the service's links.
+        (None, Some(r)) => Some(
+            server::start(rt, r.files.clone(), r.names.clone(), None, tuning.server)
+                .map_err(|e| couldnt(&e))?,
+        ),
+        (None, None) => None,
     };
+    let streams = plan.torrent.is_some() || plan.remote.is_some();
     // Not the starting file's pieces: the player's own reads ask for them first already, and
     // reading them ahead of it as well made its first frame later (the speed test: 3.4 s → 6.6 s
     // on a slow web seed). The next file's are (`talk`), once the one playing is safe.
@@ -173,7 +179,7 @@ pub(super) async fn session(
             .flat_map(|e| plan.entries[e].subs.iter())
             .filter_map(|s| match s.from {
                 From::Torrent(i) => Some((i, t.sizes.get(i).copied().unwrap_or(0))),
-                From::Disk(_) => None,
+                From::Disk(_) | From::Remote(_) => None,
             })
             .collect();
         if !subs.is_empty() {
@@ -195,7 +201,7 @@ pub(super) async fn session(
         volume: mem.volume,
         lang,
         version: player.version,
-        streaming: plan.torrent.is_some() && tuning.cache,
+        streaming: streams && tuning.cache,
         window,
         start: plan.start,
     };
@@ -229,11 +235,10 @@ pub(super) async fn session(
         player.version.0,
         player.version.1,
         kept.len(),
-        if plan.torrent.is_some() { "DDM's stream" } else { "the disk" }
+        if streams { "DDM's stream" } else { "the disk" }
     );
     let started = std::time::Instant::now();
-    let mut launched =
-        mdm_tools::mpv::launch(cmd, plan.torrent.is_some()).map_err(|e| couldnt(&e))?;
+    let mut launched = mdm_tools::mpv::launch(cmd, streams).map_err(|e| couldnt(&e))?;
     if let Some(err) = launched.child.stderr.take() {
         crate::launch::spawn("player-log", move || {
             use std::io::BufRead;

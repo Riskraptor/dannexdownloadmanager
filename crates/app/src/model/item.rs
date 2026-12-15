@@ -510,7 +510,20 @@ impl Item {
         let (service, progress) = match &self.live {
             Some(Live {
                 dl: Job::Remote(r), ..
-            }) => r.at_service().map(|(s, p)| (s.to_owned(), p))?,
+            }) => match r.at_service() {
+                Some((s, p)) => (s.to_owned(), p),
+                // One the service has already (#44), until its first file comes: where from.
+                None => {
+                    let service = r.preparing()?;
+                    return self.remote.as_ref().filter(|s| s.cached).map(|_| {
+                        crate::i18n::fmt(
+                            // i18n: a torrent's status for a moment as it starts: the user's debrid service already has it and DDM gets its files from there; {service} the service ("TorBox")
+                            crate::i18n::t("From {service}'s cache"),
+                            &[("service", service)],
+                        )
+                    });
+                }
+            },
             Some(_) => self.snap.as_ref()?.at_service.clone()?,
             None => return None,
         };

@@ -140,6 +140,10 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
             "/pm/api/transfer/delete",
             post(crate::debrid_torrents::pm_delete),
         )
+        .route(
+            "/pm/api/cache/check",
+            post(crate::debrid_torrents::pm_cache_check),
+        )
         // A fake TorBox: web downloads and torrents (`debrid_torrents`).
         .route("/tb/v1/api/user/me", get(crate::debrid_torrents::tb_user))
         .route(
@@ -161,6 +165,10 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         .route(
             "/tb/v1/api/torrents/createtorrent",
             post(crate::debrid_torrents::tb_torrent_create),
+        )
+        .route(
+            "/tb/v1/api/torrents/checkcached",
+            get(crate::debrid_torrents::tb_checkcached),
         )
         .route(
             "/tb/v1/api/{kind}/mylist",

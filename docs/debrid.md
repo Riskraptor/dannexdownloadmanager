@@ -55,6 +55,43 @@ the list:
   nothing is written.
 - If the service can't get the torrent (no peers, too big, refused), the list says why.
 
+### Torrents the service already has
+
+**Take torrents the service already has from it (they start at once)**, in **Options →
+Accounts**, is on by default once you have an account that can tell. Before a torrent goes to
+peers, DDM asks the first such account whether it has that torrent already:
+
+- Every magnet link is asked about (Add URL, the browser, the clipboard, a drop), and so is a
+  `.torrent` file's **Download Now** or **Later** in Add torrent.
+- If the service has it, the torrent goes through the service: it is ready there at once, and its
+  files come over HTTP at your account's speed. Until its first file starts, the list says where
+  it comes from, such as **From TorBox's cache**.
+- If it doesn't, the torrent goes to peers as before. So does one whose answer takes more than 3
+  seconds, or fails. The answer usually comes in well under a second: that is all a torrent the
+  service doesn't have waits.
+- A `.torrent` file with some of its files unticked goes to peers: the service always fetches
+  every file of a torrent.
+
+How each service is asked:
+
+| Service | How DDM asks |
+|---|---|
+| TorBox | Whether the torrent's hash is in its cache. |
+| Premiumize | Whether the magnet link is in its cache. |
+| AllDebrid | DDM adds the magnet, and AllDebrid says whether it is ready. One that isn't is taken away again at once; one that is gets downloaded as it is, so nothing is sent twice. |
+| Real-Debrid | It can't be asked: Real-Debrid no longer says which torrents it has. Its torrents go to peers, unless the choice below sends them all to the service. |
+
+With **Send torrents and magnet links to the first account instead of to peers** ticked, every
+torrent goes to the service anyway, and this choice is greyed out.
+
+### Play while downloading
+
+A torrent coming from the service plays while it downloads: click **Play while downloading** in
+its progress window, or right-click it and choose it, the menu's first item. The Dannex Player
+reads each file from the service's own link, so skipping ahead plays at once, wherever DDM's
+download has got to. A link that can't skip (the service doesn't take ranges for it) plays from
+the file DDM is downloading instead, as it comes. Files already downloaded play from the disk.
+
 ## What happens to a link
 
 - Add URL, the clipboard, the browser's **Download with DDM** link menu,

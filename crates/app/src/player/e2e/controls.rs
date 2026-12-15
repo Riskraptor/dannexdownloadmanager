@@ -35,6 +35,7 @@ fn files_plan(item: u64, videos: &[PathBuf]) -> Plan {
         entries: videos.iter().map(|v| file_entry(v)).collect(),
         start: 0,
         torrent: None,
+        remote: None,
         watch: false,
     }
 }
