@@ -161,6 +161,7 @@ impl Default for Settings {
             torrent_proxy: false,
             torrent_blocklist: String::new(),
             torrent_stop_idle: true,
+            torrent_cache: false,
             torrent_upload_on: false,
             torrent_upload_kb: 100,
             torrent_stop_ratio_on: false,

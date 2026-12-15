@@ -34,6 +34,12 @@ A torrent's **web seeds** (web servers that have its files) follow the same rule
 
 For a magnet link to an Internet Archive item, DDM fetches the item's own torrent from archive.org over HTTPS (at most 10 MB, 20 seconds a try, two tries) and uses it only when it is exactly the torrent the link names (the same fingerprint): archive.org learns the item's name, as it does from its web seed. DDM asks at once for a link that names the Archive's trackers or web seed. For a link with no tracker and no web seed, it asks only when no peer has sent the file list within 5 seconds and the link's name can be an Archive item's; the names of other links never leave your computer.
 
+## Torrent cache websites
+
+**Also ask torrent cache websites for a magnet's file list** in Torrent settings is off by default. With it on, each magnet link DDM looks up (in **Add torrent**, sent from your phone, or from an RSS feed) is also asked of a torrent cache website (itorrents.net), which keeps torrents' `.torrent` files by their fingerprint. That site sees the link's info hash and your IP address (your proxy's, with **Use the proxy**), so it learns what you look up, as the torrent's peers and trackers do. A private torrent can't be recognised before its file list arrives, so its hash is sent too: leave the switch off if you use private trackers.
+
+DDM asks over HTTPS only and follows no redirect (itorrents.org, which sends you on to plain HTTP, is never asked). It reads at most 10 MB, waits at most 4 seconds, and takes the file only when its fingerprint is exactly the link's and its file names are safe; then it keeps only the list of files and the fingerprints of their pieces, with the link's own trackers, never the site's. A web page, a challenge page, a redirect or another torrent counts as "not there", and the peers' lookup goes on as if the site hadn't been asked. A BitTorrent v2-only link is never sent. Turned off, nothing is sent to these sites, at once, also while torrents run.
+
 ## Blocking addresses
 
 **Block the addresses in this list** takes the address of a public IP blocklist, in the P2P (PeerGuardian) or eMule `.dat` format, plain or gzipped. DDM downloads it with its own downloader (your Proxy / Socks settings apply), checks it, and fetches it again every 7 days. Peers in it are refused. A list DDM can't read is left out, and the last good one stays. The engine reads the list when it starts.

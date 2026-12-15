@@ -24,6 +24,7 @@ use librqbit::{
 
 pub mod archive;
 pub mod blocklist;
+pub mod cache;
 mod config;
 mod error;
 mod http;
@@ -45,7 +46,7 @@ mod tests;
 
 pub use config::{Bind, Config};
 pub use error::TorrentError;
-pub use lookup::{Lookup, LookupStatus};
+pub use lookup::{CacheAsk, Lookup, LookupStatus};
 pub use meta::{
     FileEntry, MAX_TORRENT_FILE, Meta, Source, files_from_bytes, is_private, magnet_link, read_file,
 };

@@ -50,6 +50,8 @@ pub struct Host {
     pub(super) cap: Arc<Mutex<Option<u64>>>,
     /// Torrent settings' upload limit for all torrents together, bytes/s (`set_upload`).
     pub(super) upload: Arc<Mutex<Option<u64>>>,
+    /// Torrent settings' "Also ask torrent cache websites" (`set_cache`).
+    pub(super) cache: Arc<std::sync::atomic::AtomicBool>,
     /// The torrents an action is busy with (`act`): taken out of the session and added again,
     /// or paused a moment. Their `Run` shows them checking meanwhile.
     pub(super) busy: Arc<Mutex<HashSet<String>>>,
@@ -112,6 +114,7 @@ impl Host {
             running: Arc::new(Mutex::new(None)),
             cap: Arc::new(Mutex::new(None)),
             upload: Arc::new(Mutex::new(None)),
+            cache: Default::default(),
             busy: Arc::new(Mutex::new(HashSet::new())),
             outcomes: Arc::new(Mutex::new(Vec::new())),
             met: Default::default(),
@@ -436,6 +439,16 @@ impl Host {
         }
     }
 
+    /// Torrent settings' "Also ask torrent cache websites", for the session's next magnet
+    /// lookups: off stops them asking at once, no new session needed. Cheap: called each frame,
+    /// as `set_upload`; a session that starts takes it at once.
+    pub fn set_cache(&self, on: bool) {
+        self.cache.store(on, std::sync::atomic::Ordering::Relaxed);
+        if let Some(t) = self.get() {
+            t.set_cache(on);
+        }
+    }
+
     /// The torrents' share of the global cap now (None: off), for the session's download limit:
     /// torrents together stay under it (`App::apply_global_limit` splits the cap with file
     /// downloads). Cheap: called each frame; the session's limit changes only when it
@@ -497,6 +510,7 @@ impl Host {
         }
         t.set_download_limit(*self.cap.lock().unwrap());
         t.set_upload_limit(*self.upload.lock().unwrap());
+        t.set_cache(self.cache.load(std::sync::atomic::Ordering::Relaxed));
         let t = Arc::new(t);
         *cell = Some(t.clone());
         *self.running.lock().unwrap() = Some(cfg);

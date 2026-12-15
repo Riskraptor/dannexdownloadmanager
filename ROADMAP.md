@@ -6,6 +6,14 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Next version
+
+### Done
+
+- ✅ A magnet link's file list from a torrent cache website alongside the peers, in about a
+  second: a switch in Torrent settings, off by default; only the torrent the link names (its
+  fingerprint checked), over HTTPS, the link's own trackers kept
+
 ## Dannex 2.4.3
 
 ### Done

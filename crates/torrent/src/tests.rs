@@ -5,6 +5,7 @@ use crate::session::start::*;
 use crate::stats::*;
 use crate::*;
 
+mod caches;
 mod magnets;
 mod network;
 mod numbers;

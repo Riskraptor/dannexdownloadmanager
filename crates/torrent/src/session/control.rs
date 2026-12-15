@@ -166,6 +166,12 @@ impl Torrents {
         }
     }
 
+    /// Torrent settings' "Also ask torrent cache websites": a magnet's file list is asked of
+    /// them too from the next lookup on (`cache`). Cheap: called each frame, as the limits.
+    pub fn set_cache(&self, on: bool) {
+        self.cache_on.store(on, Ordering::Relaxed);
+    }
+
     /// The whole session's upload limit now, bytes/s (None: unlimited).
     pub fn upload_limit(&self) -> Option<u64> {
         let c = self.session.ratelimits.get_config();

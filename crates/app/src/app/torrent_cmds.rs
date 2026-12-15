@@ -157,6 +157,7 @@ impl App {
         self.torrent_host.set_config(cfg);
         self.torrent_host
             .set_upload(self.settings.torrent_upload_limit());
+        self.torrent_host.set_cache(self.settings.torrent_cache);
         self.torrent_outcomes();
         self.torrent_accounts();
         self.rss_tick();

@@ -47,6 +47,12 @@ pub struct Torrents {
     /// The Internet Archive's address (`Config::archive`): its items get its web seed and
     /// trackers (`archive`).
     pub(crate) archive: url::Url,
+    /// Torrent cache websites (`cache`): asked for a magnet's file list only while this is on
+    /// (Torrent settings, [`Torrents::set_cache`]; off at start), at `caches`
+    /// (`Config::caches`), through `cache_http` (no redirect followed).
+    cache_on: AtomicBool,
+    caches: Vec<String>,
+    cache_http: Option<reqwest::Client>,
 }
 
 /// A torrent's files (as in `Meta::files`), shared; which are chosen (None: all); its piece size

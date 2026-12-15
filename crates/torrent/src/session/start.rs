@@ -399,6 +399,12 @@ impl Torrents {
             parking,
             files_cache: Default::default(),
             archive,
+            cache_on: AtomicBool::new(false),
+            caches: cfg
+                .caches
+                .clone()
+                .unwrap_or_else(|| cache::CACHES.iter().map(|c| (*c).to_owned()).collect()),
+            cache_http: crate::http::no_redirects(&cfg),
         })
     }
 }

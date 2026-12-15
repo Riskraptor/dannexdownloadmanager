@@ -32,6 +32,18 @@ fn a_magnets_wait_explains_itself() {
     let (_, sources, hint) = lookup_lines(&LookupStatus::default(), HINT_AFTER);
     assert_eq!(sources, "No trackers   ·   DHT off");
     assert!(hint.unwrap().contains("DHT is off"));
+    // Torrent settings' cache websites, only when asked.
+    let cache = |cache| LookupStatus {
+        cache,
+        ..Default::default()
+    };
+    let (_, sources, _) = lookup_lines(&cache(CacheAsk::Asking), 1);
+    assert_eq!(
+        sources,
+        "No trackers   ·   DHT off   ·   Cache websites: asking..."
+    );
+    let (_, sources, _) = lookup_lines(&cache(CacheAsk::NotThere), 1);
+    assert!(sources.ends_with("   ·   Cache websites: not there"));
 
     let found = LookupStatus {
         trackers: 1,
@@ -64,6 +76,19 @@ fn a_magnets_wait_explains_itself() {
         hint.unwrap()
             .starts_with("The peers that answered haven't sent")
     );
+}
+
+/// Torrent cache websites are never asked unless the person turns them on, and Torrent
+/// settings' window keeps the choice.
+#[test]
+fn torrent_caches_are_off_until_turned_on() {
+    let mut s = crate::settings::Settings::default();
+    assert!(!s.torrent_cache);
+    let mut net = Net::of(&s);
+    assert!(!net.cache);
+    net.cache = true;
+    net.apply(&mut s);
+    assert!(s.torrent_cache);
 }
 
 /// A magnet's lookup that ran out of time keeps saying what it found and what may be

@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 
 use egui::{Color32, Pos2, Rect, Stroke, Ui, pos2, vec2};
 use mdm_torrent::media::{self, Contents, Label, Pick};
-use mdm_torrent::{Lookup, LookupStatus, Meta, Source};
+use mdm_torrent::{CacheAsk, Lookup, LookupStatus, Meta, Source};
 
 use crate::dialogs::{Outcome, window};
 use crate::model::{Category, category_folder};
