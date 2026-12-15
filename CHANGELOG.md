@@ -5,6 +5,18 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+### Downloads
+
+- **Links that stop working part-way through a download** (WeTransfer's, and other links signed
+  for a limited time): such a link refuses new requests once its time is up, while the parts
+  already on their way keep coming. When a connection finished its part and took over the end of
+  another's, DDM cut the other part short there and asked for that end anew; refused, the
+  download stopped with 403 Forbidden near its end. Each part now goes on past its end while
+  nothing has arrived for the part after it, as far as its own answer runs, and only a part no
+  answer brings is asked for again. A WeTransfer link whose 10 minutes ran out part-way: 2.4.3
+  stopped at 96 %, the file now comes whole; in the lab, 48 MB on 8 connections from a link that
+  expired after 6 s: one run in two failed, now 7 runs of 7 complete.
+
 ### The window
 
 - **The window no longer waits for Windows to start a thread.** The threads DDM starts while

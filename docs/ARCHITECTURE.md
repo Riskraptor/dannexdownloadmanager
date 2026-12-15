@@ -81,9 +81,13 @@ connection, HTTP/2 keeps its gain for a download: a part cut short by a split en
 and the warm connection serves the next request. The lanes time their own silence, the waits
 for the disk left out (reqwest's read timeout runs while a write is held up). A connection that
 goes silent while the others receive reconnects after a few seconds (`stalled`) instead of
-waiting out the read timeout. A file up to 16 MiB starts on its first connection, and the others
-open once its pace says they would finish it sooner (`ramp`: a new connection costs its time to
-first byte); a Metalink download's mirrors are asked from the start.
+waiting out the read timeout. An answer that runs past its part (the first request's, or a range
+a split has shortened since) reads on into the next part while nothing of that has arrived
+(`Planner::absorb_next`), as far as the answer runs: bytes on their way are never dropped for a
+request not yet answered, which a server may ignore or a signed link whose time is up refuse. A
+file up to 16 MiB starts on its first connection, and the others open once its pace says they
+would finish it sooner (`ramp`: a new connection costs its time to first byte); a Metalink
+download's mirrors are asked from the start.
 
 A download's first request (`get`) follows redirects and the pages that lead on to a file by
 themselves (a waiting page's refresh). Sites whose links aren't the file's address have a module

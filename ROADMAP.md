@@ -15,6 +15,15 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 - ✅ Freeze reports read from a snapshot taken while the window still didn't answer, when the
   freeze's own came after it answered again (#14); a report cut to fit GitHub's form keeps the
   newest lines of DDM's log
+- ✅ **Downloads from WeTransfer no longer stop near the end** (#13): its download links work
+  for 10 minutes; a download still running then stopped with 403 when a connection asked for a
+  part anew. A download whose link stops taking requests part-way now finishes from the parts
+  already on their way
+
+### Looking into it
+
+- 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
+  browser (clicking Download there hands the file to DDM)
 
 ## Dannex 2.4.3
 

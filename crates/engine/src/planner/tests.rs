@@ -274,7 +274,7 @@ fn the_probe_takes_over_the_split_off_segments_nothing_arrived_for() {
     let end0 = p.segments()[0].end;
     assert_eq!(p.claim(0, 0, end0), Claim::Granted(end0));
     assert_eq!(p.room(0, end0), Some(0));
-    while p.absorb_next(0) {
+    while p.absorb_next(0, 8 * MB) {
         check_invariants(&p);
     }
     assert_eq!(p.segments().len(), 1);
@@ -290,11 +290,37 @@ fn a_segment_with_data_is_not_taken_over() {
     p.assign(0, None).unwrap();
     p.assign(1, None).unwrap(); // [4, 8)
     assert_eq!(p.claim(1, 4 * MB, 10), Claim::Granted(10));
-    assert!(!p.absorb_next(0), "connection 1 is receiving it");
+    assert!(!p.absorb_next(0, 8 * MB), "connection 1 is receiving it");
     assert_eq!(p.claim(1, 4 * MB + 10, 10), Claim::Granted(10));
-    assert!(!p.absorb_next(1), "the last segment has nothing after it");
-    assert!(!p.absorb_next(7), "no segment");
+    assert!(
+        !p.absorb_next(1, 8 * MB),
+        "the last segment has nothing after it"
+    );
+    assert!(!p.absorb_next(7, 8 * MB), "no segment");
     check_invariants(&p);
+}
+
+/// #13: an answer reads on into the next segment only as far as it runs itself: a range
+/// answer that ends before the next segment does leaves it to its own request.
+#[test]
+fn an_answer_reads_on_only_as_far_as_it_runs() {
+    let mut p = Planner::new(8 * MB, MB);
+    p.assign(0, None).unwrap(); // [0, 8)
+    p.assign(1, None).unwrap(); // [4, 8)
+    p.assign(2, None).unwrap(); // [2, 4): its request goes out
+    let end0 = p.segments()[0].end;
+    let next = p.segments()[1];
+    let waiting = next.worker.expect("the next segment has a connection");
+    assert_eq!(p.claim(0, 0, end0), Claim::Granted(end0));
+    // An answer that stops short of the next segment's end: it stays the next one's.
+    assert!(!p.absorb_next(0, next.end - 1));
+    assert!(p.holds(waiting));
+    // One that runs over it takes it, its connection's request not yet answered.
+    assert!(p.absorb_next(0, next.end));
+    check_invariants(&p);
+    assert_eq!(p.room(0, end0), Some(next.end - end0));
+    assert!(!p.holds(waiting), "its connection lost it");
+    assert_eq!(p.claim(waiting, next.start, 10), Claim::Lost);
 }
 
 #[test]
