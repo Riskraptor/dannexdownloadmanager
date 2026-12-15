@@ -3,6 +3,23 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Torrents
+
+- **Videos from torrents start sooner.** On a test swarm of six peers of different speeds, a video
+  played while it downloads got its first bytes in 2.5 s instead of 4.2 s (and 4.2 s instead of
+  9.3 s at its slowest), its end (where an MP4 or MKV usually keeps the index a player reads before
+  the first frame) in 4.1 s instead of 12.7 s, its first 8 MB in 10 s instead of 20, and a jump to
+  the middle in 4.2 s instead of 6.8 s. The piece a player waits for now comes from up to three
+  peers at once, each from another place in it, and a video's end comes right after its first
+  piece. Slow peers leave the next pieces to faster ones. While a video plays, each peer is asked
+  for only about two seconds of data ahead, so a jump forward doesn't wait behind older requests.
+  And when a player has stopped to wait, its pieces come before any other's.
+- **A peer that didn't answer is tried again after 2 s** instead of 10, then at the same pace as
+  before. A magnet's file list and a torrent's first pieces no longer wait 10 s on a peer whose
+  first try was lost.
+
 ## [2.4.3] - 2026-12-13
 
 ### Videos

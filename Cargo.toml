@@ -255,8 +255,10 @@ debug = "line-tables-only"
 # a system without CA certificates), and a DHT that stops asking a bootstrap node that never
 # answers once another one has, and loads its saved IPv6 nodes (#650), and a piece whose hash
 # check a pause cuts short queued again instead of lost (#706), until upstream has them
-# (ikatson/rqbit); every crate of that repository from the same commit.
-librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
+# (ikatson/rqbit); every crate of that repository from the same commit. librqbit itself is that
+# commit in vendor/librqbit, with DDM's changes to streaming and peers since
+# (vendor/librqbit/CHANGES.md).
+librqbit = { path = "vendor/librqbit" }
 librqbit-bencode = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-buffers = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-clone-to-owned = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
