@@ -40,11 +40,20 @@ async fn silent_peer() -> SocketAddr {
     addr
 }
 
-fn names(meta: &Meta) -> Vec<String> {
-    meta.files
+/// The files' names and sizes in name order: the torrent lists them in the order its folder was
+/// read, which Windows sorts and Linux and macOS don't.
+fn files(meta: &Meta) -> Vec<(String, u64)> {
+    let mut all: Vec<(String, u64)> = meta
+        .files
         .iter()
-        .map(|f| f.path.to_string_lossy().into_owned())
-        .collect()
+        .map(|f| (f.path.to_string_lossy().into_owned(), f.size))
+        .collect();
+    all.sort();
+    all
+}
+
+fn names(meta: &Meta) -> Vec<String> {
+    files(meta).into_iter().map(|(name, _)| name).collect()
 }
 
 /// The cache wins: its file, the same torrent, lists the files at once; the link's own
@@ -75,10 +84,13 @@ async fn a_cached_torrent_lists_a_magnets_files_at_once() {
     assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
     assert_eq!(meta.info_hash, hash);
     assert_eq!(meta.name, "set");
-    assert_eq!(names(&meta), ["0.bin", "1.bin", "2.bin"]);
     assert_eq!(
-        meta.files.iter().map(|f| f.size).collect::<Vec<_>>(),
-        [40_000, 20_001, 5_000]
+        files(&meta),
+        [
+            ("0.bin".to_owned(), 40_000),
+            ("1.bin".to_owned(), 20_001),
+            ("2.bin".to_owned(), 5_000)
+        ]
     );
     // The same torrent: its info dictionary byte for byte.
     assert_eq!(
