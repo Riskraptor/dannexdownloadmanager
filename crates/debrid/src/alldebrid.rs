@@ -203,6 +203,12 @@ pub(crate) async fn pin_check(http: &Http, pin: &Pin) -> Result<Option<String>, 
 
 /// `POST v4/magnet/upload` (`magnets[]`): the magnet's id.
 pub(crate) async fn add_magnet(http: &Http, key: &str, magnet: &str) -> Result<String, Fault> {
+    upload(http, key, magnet).await.map(|(id, _)| id)
+}
+
+/// `POST v4/magnet/upload` (`magnets[]`): the magnet's id, and whether AllDebrid has it already
+/// (`ready`). AllDebrid has no other way to ask: its cache is checked by adding the magnet.
+pub(crate) async fn upload(http: &Http, key: &str, magnet: &str) -> Result<(String, bool), Fault> {
     #[derive(Deserialize)]
     struct Uploaded {
         #[serde(default)]
@@ -211,6 +217,8 @@ pub(crate) async fn add_magnet(http: &Http, key: &str, magnet: &str) -> Result<S
     #[derive(Deserialize)]
     struct One {
         id: Option<i64>,
+        #[serde(default)]
+        ready: bool,
         error: Option<ErrorBody>,
     }
     let url = http.services.ad.join("v4/magnet/upload").expect("relative");
@@ -221,7 +229,11 @@ pub(crate) async fn add_magnet(http: &Http, key: &str, magnet: &str) -> Result<S
     )
     .await?;
     match u.magnets.into_iter().next() {
-        Some(One { id: Some(id), .. }) => Ok(id.to_string()),
+        Some(One {
+            id: Some(id),
+            ready,
+            ..
+        }) => Ok((id.to_string(), ready)),
         Some(One { error: Some(e), .. }) => Err(fault_of(&e.code, &e.message)),
         _ => Err(Fault::Service(mdm_engine::ServiceFault::ServiceDown)),
     }

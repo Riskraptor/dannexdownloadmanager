@@ -27,10 +27,10 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 - ✅ A magnet link's file list from a torrent cache website alongside the peers, in about a
   second: a switch in Torrent settings, off by default; only the torrent the link names (its
   fingerprint checked), over HTTPS, the link's own trackers kept
-
-### Planned
-
-- 📋 Debrid: a torrent the service already holds starts and plays at once, others from peers
+- ✅ Torrents a debrid service already has start at once: TorBox, Premiumize and AllDebrid are
+  asked first (3 seconds at most, then peers as before; Real-Debrid can't be asked), on by default
+  in Options → Accounts; such a torrent plays while it downloads from the service's own link, with
+  skipping, or from the disk as it comes when the link can't skip
 
 ### Looking into it
 

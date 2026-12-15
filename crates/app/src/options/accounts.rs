@@ -55,7 +55,7 @@ impl OptionsDialog {
         let (_, del_key) = report(
             ui,
             o,
-            r(o, 21.0, 93.0, 383.0, 124.0),
+            r(o, 21.0, 93.0, 383.0, 102.0),
             &[
                 // i18n: column title: the debrid service (Real-Debrid…)
                 (crate::i18n::mark("Service"), 110.0),
@@ -73,7 +73,7 @@ impl OptionsDialog {
         // i18n: button: add a debrid service account (opens the sign-in)
         let add = winui::button_light(
             ui,
-            r(o, 21.0, 225.0, 90.0, 21.0),
+            r(o, 21.0, 203.0, 90.0, 21.0),
             "Add...",
             ButtonKind::Normal,
             false,
@@ -88,7 +88,7 @@ impl OptionsDialog {
         };
         let remove = winui::button_light(
             ui,
-            r(o, 117.0, 225.0, 90.0, 21.0),
+            r(o, 117.0, 203.0, 90.0, 21.0),
             "Remove",
             kind(sel.is_some()),
             false,
@@ -98,7 +98,7 @@ impl OptionsDialog {
         // i18n: button (short): move the account up the list (accounts are asked in the list's order)
         let up = winui::button_light(
             ui,
-            r(o, 213.0, 225.0, 90.0, 21.0),
+            r(o, 213.0, 203.0, 90.0, 21.0),
             "Up",
             kind(sel.is_some_and(|i| i > 0)),
             false,
@@ -107,7 +107,7 @@ impl OptionsDialog {
         // i18n: button (short): move the account down the list
         let down = winui::button_light(
             ui,
-            r(o, 309.0, 225.0, 95.0, 21.0),
+            r(o, 309.0, 203.0, 95.0, 21.0),
             "Down",
             kind(sel.is_some_and(|i| i + 1 < rows.len())),
             false,
@@ -138,7 +138,7 @@ impl OptionsDialog {
         winui::paragraph(
             &p,
             o.x + 21.0,
-            o.y + 256.0,
+            o.y + 234.0,
             note,
             crate::theme::colors().warning,
             o.x + 404.0,
@@ -146,11 +146,27 @@ impl OptionsDialog {
         );
         winui::checkbox_light(
             ui,
-            o + vec2(21.0, 302.0),
+            o + vec2(21.0, 280.0),
             &mut self.s.debrid_on,
             // i18n: Options → Accounts: checkbox: links of the file hosts these services support are downloaded through the accounts
             "Download supported file-host links through these accounts",
             true,
+        );
+        // Torrents the service has already (#44): asked about first, at the first account whose
+        // service can say (Real-Debrid can't since November 2024). All of them through the first
+        // account takes them all, so this one is then moot.
+        let can_check = self
+            .s
+            .debrid_accounts
+            .iter()
+            .any(|a| a.enabled && a.service.checks_cache());
+        winui::checkbox_light(
+            ui,
+            o + vec2(21.0, 302.0),
+            &mut self.s.debrid_cached,
+            // i18n: Options → Accounts: checkbox: a magnet link or .torrent is asked about at the debrid service first; one the service already holds comes from it at once (it starts and plays at once), the others go to peers as usual
+            "Take torrents the service already has from it (they start at once)",
+            self.s.debrid_on && can_check && !self.s.debrid_torrents,
         );
         winui::checkbox_light(
             ui,
@@ -173,7 +189,8 @@ impl OptionsDialog {
             o.x + 404.0,
             14.0,
         );
-        // Where the sign-ins are kept (#44, secrets.rs); the list is two rows shorter for it.
+        // Where the sign-ins are kept (#44, secrets.rs); the list is two rows shorter for it, and
+        // one more for the choice of torrents the service has.
         let kept = vault.kept();
         if kept == crate::secrets::Kept::Looking {
             ui.ctx()

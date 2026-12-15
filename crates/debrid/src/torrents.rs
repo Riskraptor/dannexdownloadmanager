@@ -28,6 +28,9 @@ use url::Url;
 
 use crate::{Debrid, Fault, ServiceKind, Session, alldebrid, premiumize, realdebrid, torbox};
 
+mod play;
+pub use play::PlayFile;
+
 /// How the service is doing with a torrent.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Status {
@@ -110,7 +113,7 @@ impl Session {
         }
     }
 
-    async fn torrent_delete(&self, id: &str) -> Result<(), Fault> {
+    pub(crate) async fn torrent_delete(&self, id: &str) -> Result<(), Fault> {
         match self.account.service {
             ServiceKind::RealDebrid => {
                 self.with_token(
@@ -221,6 +224,11 @@ struct Shared {
     folder: Option<PathBuf>,
     saved_files: Vec<PathBuf>,
     preexisting_folder: bool,
+    /// The service's files once it has them (the player's playlist), each one's place on the
+    /// disk once it is whole, and the one downloading now.
+    files: Vec<RemoteFile>,
+    paths: Vec<Option<PathBuf>>,
+    at: Option<usize>,
 }
 
 /// A torrent going through the service, then its files downloading: what the list shows as one
@@ -230,6 +238,10 @@ pub struct RemoteTorrent {
     shared: Arc<Mutex<Shared>>,
     cancel: CancellationToken,
     url: Url,
+    /// Its account (the player's links are asked through it).
+    session: Option<Arc<Session>>,
+    /// Each file's link as the player reads it, once asked ([`play`]).
+    links: Arc<Mutex<std::collections::HashMap<usize, play::Link>>>,
 }
 
 impl std::fmt::Debug for RemoteTorrent {
@@ -246,12 +258,14 @@ impl RemoteTorrent {
             transfer: order.transfer.clone(),
             ..Default::default()
         }));
+        let session = debrid.session(order.account);
         let me = RemoteTorrent {
             shared,
             cancel: CancellationToken::new(),
             url: order.magnet.clone(),
+            session: session.clone(),
+            links: Arc::default(),
         };
-        let session = debrid.session(order.account);
         if let Some(s) = &session {
             me.shared.lock().unwrap().service = s.account.service.name();
         }
@@ -331,7 +345,12 @@ impl RemoteTorrent {
             files.len()
         ));
         let total: u64 = files.iter().map(|f| f.size).sum();
-        self.shared.lock().unwrap().total = (total > 0).then_some(total);
+        {
+            let mut sh = self.shared.lock().unwrap();
+            sh.total = (total > 0).then_some(total);
+            sh.files = files.clone();
+            sh.paths = vec![None; files.len()];
+        }
         // Real-Debrid's and AllDebrid's links are their hoster links: unlocked through the
         // account, as any. Premiumize's and TorBox's are direct.
         let unlocker = match s.account.service {
@@ -370,7 +389,7 @@ impl RemoteTorrent {
         }
         std::fs::create_dir_all(&folder)
             .map_err(|e| Fault::Service(ServiceFault::Other(e.to_string())))?;
-        for f in &files {
+        for (i, f) in files.iter().enumerate() {
             let link = Url::parse(&f.link).map_err(|_| {
                 Fault::Service(ServiceFault::Other(
                     "the service gave a link DDM can't read".into(),
@@ -400,6 +419,7 @@ impl RemoteTorrent {
                 // Done in an earlier run.
                 let mut sh = self.shared.lock().unwrap();
                 sh.done += f.size;
+                sh.paths[i] = Some(dest.clone());
                 sh.saved_files.push(dest);
                 continue;
             }
@@ -414,12 +434,20 @@ impl RemoteTorrent {
             } else {
                 Download::start(request(&link, &dest, &folder), opts)
             };
-            self.shared.lock().unwrap().current = Some(dl);
-            // Until it ends (the snapshot reads it meanwhile); then its events join the log.
+            {
+                let mut sh = self.shared.lock().unwrap();
+                sh.current = Some(dl);
+                sh.at = Some(i);
+            }
+            // Until it ends (the snapshot reads it meanwhile); then its events join the log. A
+            // cancel is passed on once: then it waits for the download to end (a cancellation
+            // asked again at once on every turn would never let it).
+            let mut told = false;
             loop {
                 tokio::select! {
                     _ = tokio::time::sleep(Duration::from_millis(200)) => {}
-                    _ = self.cancel.cancelled() => {
+                    _ = self.cancel.cancelled(), if !told => {
+                        told = true;
                         if let Some(d) = &self.shared.lock().unwrap().current {
                             d.cancel();
                         }
@@ -439,6 +467,7 @@ impl RemoteTorrent {
             let dl = {
                 let mut sh = self.shared.lock().unwrap();
                 let dl = sh.current.take().expect("the file's download");
+                sh.at = None;
                 let ev = dl.snapshot().events;
                 sh.events.extend(ev.into_iter().map(|e| (e.at, e.text)));
                 dl
@@ -455,6 +484,8 @@ impl RemoteTorrent {
             })?;
             let mut sh = self.shared.lock().unwrap();
             sh.done += out.size;
+            sh.at = None;
+            sh.paths[i] = Some(out.path.clone());
             sh.saved_files.push(out.path.clone());
             // One file: the download is that file.
             if files.len() == 1 {
@@ -498,6 +529,14 @@ impl RemoteTorrent {
         let sh = self.shared.lock().unwrap();
         let running = matches!(sh.state, Some(State::Probing));
         sh.working.filter(|_| running).map(|p| (sh.service, p))
+    }
+
+    /// Its service's name while it gets the torrent's files ready and none has started yet (a
+    /// torrent the service has already: the list says where it comes from meanwhile).
+    pub fn preparing(&self) -> Option<&'static str> {
+        let sh = self.shared.lock().unwrap();
+        (matches!(sh.state, Some(State::Probing)) && sh.current.is_none() && sh.working.is_none())
+            .then_some(sh.service)
     }
 
     /// Why it stopped, in the service's terms.

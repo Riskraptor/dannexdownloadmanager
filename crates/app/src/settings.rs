@@ -286,6 +286,10 @@ pub struct Settings {
     /// service downloads them; their files then come over HTTP. No peer connections. Off: as
     /// before, through the torrent engine.
     pub debrid_torrents: bool,
+    /// Options → Accounts (#44): a magnet link or a .torrent is asked about first at the first
+    /// account whose service says which torrents it has; one it has goes through it (ready at
+    /// once), every other to peers. On by default; `debrid_torrents` sends them all.
+    pub debrid_cached: bool,
     /// Sounds: download complete, download failed, queue started, queue stopped/finished.
     pub sounds: [(bool, String); 4],
     /// The local automation API (beyond IDM): status queries over the command channel. Off by

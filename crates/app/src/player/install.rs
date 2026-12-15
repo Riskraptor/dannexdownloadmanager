@@ -216,7 +216,7 @@ pub fn show(ctx: &egui::Context, rt: &tokio::runtime::Handle) -> Option<(Plan, F
         .get(g.plan.start)
         .and_then(|e| match &e.from {
             From::Disk(p) => Some(p.clone()),
-            From::Torrent(_) => None,
+            From::Torrent(_) | From::Remote(_) => None,
         });
     let text = match &g.state {
         State::Asking if by_package() => crate::i18n::t(

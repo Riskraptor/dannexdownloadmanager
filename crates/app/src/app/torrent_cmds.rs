@@ -270,6 +270,14 @@ impl App {
             self.show_window(ctx);
             return;
         }
+        // One the debrid service has already goes through it (#44): asked first, Add torrent
+        // opens once the service said it hasn't it (or didn't say in time).
+        if remote.is_none()
+            && let Some(s) = source.as_deref()
+            && self.magnet_to_cache(s, ctx)
+        {
+            return;
+        }
         if let Some(open) = &self.torrent_dlg {
             // One Add torrent at a time: a torrent handed over meanwhile waits its turn (#507).
             // Add torrent… from the menu with it open (no source) has nothing to wait for.
@@ -320,6 +328,32 @@ impl App {
         let Some((account, service)) = self.torrent_account() else {
             return;
         };
+        let through = super::torrent_cache::Through {
+            account,
+            service,
+            transfer: None,
+            cached: false,
+        };
+        self.add_remote_torrent_at(through, magnet, dir, category, start_now, preexisting);
+    }
+
+    /// [`Self::add_remote_torrent`] through the account `through` names: the first account, or
+    /// the one that has the torrent already (`torrent_cache`), with AllDebrid's id for it.
+    pub(super) fn add_remote_torrent_at(
+        &mut self,
+        through: super::torrent_cache::Through,
+        magnet: url::Url,
+        dir: PathBuf,
+        category: Category,
+        start_now: bool,
+        preexisting: Option<bool>,
+    ) {
+        let super::torrent_cache::Through {
+            account,
+            service,
+            transfer,
+            cached,
+        } = through;
         let target = dir.join(remote_torrent_name(&magnet));
         let id = self.push_item(
             magnet,
@@ -336,17 +370,28 @@ impl App {
         }
         if let Some(item) = self.item(id) {
             item.preexisting_folder = preexisting.unwrap_or(false);
-            item.note(crate::i18n::fmt(
-                // i18n: event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
-                crate::i18n::t(
-                    "Through {service}: the service downloads the torrent, then DDM its files",
-                ),
-                &[("service", service.name())],
-            ));
+            item.note(if cached {
+                crate::i18n::fmt(
+                    // i18n: event log: the user's debrid service already has this torrent, so it comes from the service at once instead of from peers; {service} its name ("TorBox")
+                    crate::i18n::t(
+                        "{service} has this torrent already: DDM downloads its files from it at once",
+                    ),
+                    &[("service", service.name())],
+                )
+            } else {
+                crate::i18n::fmt(
+                    // i18n: event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
+                    crate::i18n::t(
+                        "Through {service}: the service downloads the torrent, then DDM its files",
+                    ),
+                    &[("service", service.name())],
+                )
+            });
             item.remote = Some(model::RemoteSpec {
                 account,
-                transfer: None,
+                transfer,
                 folder: dir,
+                cached,
             });
         }
         self.selection.set(id);
@@ -387,7 +432,9 @@ impl App {
             },
         );
         let Some(item) = self.item(id) else { return };
-        item.note(if spec.transfer.is_some() {
+        // AllDebrid's id from its cache check is no earlier run's.
+        let resumed = spec.transfer.is_some() && !(spec.cached && item.last_try.is_none());
+        item.note(if resumed {
             crate::i18n::t("Resumed")
         } else {
             crate::i18n::t("Started")
@@ -427,6 +474,10 @@ impl App {
             );
             return;
         }
+        // One the debrid service has already goes through it (#44); the rest to peers.
+        let Some(add) = self.add_to_cache(add, preexisting) else {
+            return;
+        };
         self.add_torrent_here(add, preexisting);
     }
 

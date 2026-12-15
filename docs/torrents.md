@@ -184,7 +184,7 @@ DDM's log (`logs\ddm.log` in [DDM's data folder](crash-reports.md#where-reports-
 
 On a Linux system without CA certificates (a minimal install without the `ca-certificates` package), torrents still work: peers, the DHT and `http://` trackers. An `https://` tracker can't be checked there, so DDM skips it; install that package to use those too.
 
-With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see [Torrents through the service](debrid.md#torrents-through-the-service).
+With a debrid account, torrents and magnet links can go to the service instead of to peers, and DDM downloads the files from it over HTTP: see [Torrents through the service](debrid.md#torrents-through-the-service). A torrent your service already has comes from it on its own, at once, and plays while it downloads: see [Torrents the service already has](debrid.md#torrents-the-service-already-has).
 
 ## Protocols
 

@@ -184,6 +184,10 @@ pub struct App {
         std::collections::VecDeque<(String, Option<crate::torrents::Remote>)>,
     /// Add torrent closed this frame: the next waiting one opens after a frame without it.
     pub(super) torrent_closed: bool,
+    /// Torrents asked about at the debrid service, by info hash, and those waiting for its
+    /// answer (#44, `torrent_cache`).
+    pub(super) cache_checks: HashMap<String, super::torrent_cache::CacheCheck>,
+    pub(super) cache_waiting: Vec<super::torrent_cache::CacheWaiting>,
     /// Add Metalink (a Metalink of several files, `metalinkdlg`), the Metalinks handed over
     /// while it was open (each opens when the one before it closes, a frame later), and
     /// whether it closed this frame.
@@ -763,6 +767,8 @@ impl App {
             torrent_dlg: None,
             torrent_waiting: Default::default(),
             torrent_closed: false,
+            cache_checks: HashMap::new(),
+            cache_waiting: Vec::new(),
             metalink_dlg: None,
             metalink_waiting: Default::default(),
             metalink_closed: false,

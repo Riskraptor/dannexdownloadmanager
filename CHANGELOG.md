@@ -28,6 +28,17 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   piece. Slow peers leave the next pieces to faster ones. While a video plays, each peer is asked
   for only about two seconds of data ahead, so a jump forward doesn't wait behind older requests.
   And when a player has stopped to wait, its pieces come before any other's.
+- **Torrents your debrid service already has start at once:** with a TorBox, Premiumize or
+  AllDebrid account, DDM first asks the service whether it has a torrent already (a magnet link
+  from anywhere, or Add torrent's **Download Now**). If it does, the torrent comes from the
+  service at your account's speed, ready at once, and the list says **From TorBox's cache** (or
+  your service's) as it starts. If it doesn't, or doesn't answer within 3 seconds, the torrent
+  goes to peers as before. It is on by default, in **Options → Accounts**: **Take torrents the
+  service already has from it (they start at once)**. Real-Debrid no longer says which torrents
+  it has, so its torrents go to peers unless you send them all to it.
+- **Play while downloading, for a torrent from the service:** the Dannex Player reads its files
+  from the service's own link, so you can skip anywhere at once. A link that can't skip plays from
+  the file as DDM downloads it.
 - **A peer that didn't answer is tried again after 2 s** instead of 10, then at the same pace as
   before. A magnet's file list and a torrent's first pieces no longer wait 10 s on a peer whose
   first try was lost.

@@ -7,10 +7,14 @@
 //!   `<name>/video.mkv` (2 MB) and `<name>/extras/notes.txt` (64 KB).
 //! - Its info hash (`xt=urn:btih:…`) says how it goes: `dead…` dies at the service; `one…` holds
 //!   only `<name>/video.mkv`; `bad…` gives a file whose path climbs out of the folder
-//!   (`../../escape.bin`); anything else is ready after two status polls.
+//!   (`../../escape.bin`); `ca5e…` is one the service has already (its cache): ready at the first
+//!   poll, and its cache checks say so; `f00d…` is cached too, but every check of it (and
+//!   AllDebrid's upload) answers only after 2 s; anything else is ready after two status polls,
+//!   and the checks say the service hasn't it.
 //! - Real-Debrid's and AllDebrid's file links are the fake host's (`http://hoster.test/file/…`),
 //!   unrestricted as any link; Premiumize's are the lab's own direct links (`/gen/…`).
-//! - `GET /_debrid/torrents` lists what the accounts still hold (a test checks the cleanup).
+//! - `GET /_debrid/torrents` lists what the accounts still hold (a test checks the cleanup): their
+//!   ids, or with `?hashes` their info hashes.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -105,12 +109,25 @@ fn add(service: &'static str, text: &str) -> Option<(String, String, String)> {
                 service,
                 name: name.clone(),
                 hash: hash.clone(),
-                polls: 0,
+                // One the service has: as good as fetched already.
+                polls: if in_cache(&hash) { 10 } else { 0 },
                 selected: false,
             },
         )
     });
     Some((id, name, hash))
+}
+
+/// Whether the fake service has torrent `hash` already (its cache).
+fn in_cache(hash: &str) -> bool {
+    hash.starts_with("ca5e") || hash.starts_with("f00d")
+}
+
+/// A check of a slow one (`f00d…`) answers after 2 s.
+async fn slow(hash: &str) {
+    if hash.starts_with("f00d") {
+        tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+    }
 }
 
 /// One poll of a torrent: (still there, its polls so far, dead?).
@@ -139,7 +156,12 @@ fn token_ok(headers: &HeaderMap) -> bool {
 }
 
 /// `GET /_debrid/torrents`: the ids the fake accounts still hold.
-pub async fn held() -> Response {
+pub async fn held(Query(q): Query<HashMap<String, String>>) -> Response {
+    // `?hashes`: the torrents' info hashes instead (a check's magnet has no id to look for).
+    if q.contains_key("hashes") {
+        let hashes: Vec<String> = with(|m| m.values().map(|t| t.hash.clone()).collect());
+        return axum::Json(json!(hashes)).into_response();
+    }
     let mut ids: Vec<String> = with(|m| m.keys().cloned().collect());
     // TorBox's web downloads too.
     ids.extend(
@@ -267,10 +289,13 @@ pub async fn ad_upload(headers: HeaderMap, body: Bytes) -> Response {
     let Some(m) = field(&f, "magnets[]") else {
         return ad_error("MAGNET_NO_URI");
     };
+    if let Some((_, hash)) = magnet(&m) {
+        slow(&hash).await;
+    }
     match add("ad", &m) {
         Some((id, name, hash)) => ad_ok(json!({"magnets": [{
             "magnet": m, "hash": hash, "name": name, "size": (2 << 20) + (64 << 10),
-            "ready": false, "id": id.parse::<i64>().unwrap_or(0)}]})),
+            "ready": in_cache(&hash), "id": id.parse::<i64>().unwrap_or(0)}]})),
         None => ad_ok(json!({"magnets": [{"magnet": m,
             "error": {"code": "MAGNET_INVALID_URI", "message": "Magnet is not valid"}}]})),
     }
@@ -366,6 +391,25 @@ pub async fn pm_create(headers: HeaderMap, body: Bytes) -> Response {
         }
         None => pm_error("invalid_request"),
     }
+}
+
+/// `POST /pm/api/cache/check` (`items[]`, links): one boolean per item, in their order.
+pub async fn pm_cache_check(headers: HeaderMap, body: Bytes) -> Response {
+    if !token_ok(&headers) {
+        return pm_error("authentication_failed");
+    }
+    let mut answers = Vec::new();
+    for (k, v) in form(&body) {
+        if k == "items[]" {
+            let hash = magnet(&v).map(|(_, h)| h).unwrap_or_default();
+            slow(&hash).await;
+            answers.push(in_cache(&hash));
+        }
+    }
+    let n = answers.len();
+    axum::Json(json!({"status": "success", "response": answers,
+        "filename": vec![Value::Null; n], "filesize": vec![0; n]}))
+    .into_response()
 }
 
 /// `GET /pm/api/transfer/list`: every transfer, each asked once more.
@@ -696,6 +740,35 @@ pub async fn tb_requestdl(
         Some((path, size, _)) => tb_ok(json!(direct_link(&headers, &path, size))),
         None => tb_not_found(),
     }
+}
+
+/// `GET /tb/v1/api/torrents/checkcached?hash=<hex>[,<hex>…]&format=list`: an entry for each hash
+/// it has; none for the others (a miss as `null` when it has none of them).
+pub async fn tb_checkcached(
+    headers: HeaderMap,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    if tb_premium(&headers).is_none() {
+        return tb_bad_token();
+    }
+    if q.get("format")
+        .is_some_and(|f| f != "list" && f != "object")
+    {
+        return tb_error(StatusCode::BAD_REQUEST, "INVALID_OPTION");
+    }
+    let mut hits = Vec::new();
+    for h in q.get("hash").map(String::as_str).unwrap_or("").split(',') {
+        let h = h.trim().to_ascii_lowercase();
+        slow(&h).await;
+        if in_cache(&h) {
+            hits.push(json!({"name": "Lab Show", "size": (2 << 20) + (64 << 10), "hash": h}));
+        }
+    }
+    tb_ok(if hits.is_empty() {
+        Value::Null
+    } else {
+        Value::Array(hits)
+    })
 }
 
 /// `POST /tb/v1/api/torrents/createtorrent` (`magnet`).

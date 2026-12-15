@@ -153,6 +153,12 @@ impl TorrentDialog {
         &self.source
     }
 
+    /// The torrent, once read (#44: the debrid service is asked about it then, so Download Now
+    /// has the answer already).
+    pub fn meta(&self) -> Option<&Meta> {
+        self.meta.as_ref()
+    }
+
     /// Watch now, pressed by itself once the torrent's files are there (torrent search's Watch
     /// now); a torrent with nothing to play stays open for the person to choose.
     pub fn watch_when_ready(&mut self) {

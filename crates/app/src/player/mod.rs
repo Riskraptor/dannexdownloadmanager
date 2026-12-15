@@ -60,6 +60,9 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 pub enum From {
     /// File `index` of the torrent being played, streamed from DDM's server.
     Torrent(usize),
+    /// File `index` of a torrent through a debrid service (#44), streamed from DDM's server: read
+    /// from the service's link with ranges, or from the disk as it comes ([`Plan::remote`]).
+    Remote(usize),
     /// A file on the disk.
     Disk(PathBuf),
 }
@@ -118,6 +121,16 @@ pub struct Plan {
     pub torrent: Option<Streamed>,
     /// A torrent watched without saving (Watch now): K keeps it.
     pub watch: bool,
+    /// A torrent through a debrid service, still downloading (#44): its files, served by DDM's
+    /// server as [`From::Remote`].
+    pub remote: Option<Remote>,
+}
+
+/// A torrent through a debrid service, played while it downloads: its files (by index) and each
+/// one's name and whether it is never served.
+pub struct Remote {
+    pub files: Arc<dyn server::Files>,
+    pub names: Vec<(String, bool)>,
 }
 
 pub struct Streamed {

@@ -393,6 +393,40 @@ pub(crate) async fn delete(http: &Http, key: &str, kind: Kind, id: u64) -> Resul
     .map(|_| ())
 }
 
+/// `GET torrents/checkcached?hash=&format=list` (within the 300 a minute every endpoint has;
+/// TorBox keeps its answer an hour): whether TorBox has torrent `hash` (hex) already. The
+/// documentation shows a hit only: a miss is read as no entry for the hash (`null`, `[]`, `{}`),
+/// or `ITEM_NOT_FOUND`.
+pub(crate) async fn cached(http: &Http, key: &str, hash: &str) -> Result<bool, Fault> {
+    let mut u = url(http, "torrents/checkcached");
+    u.query_pairs_mut()
+        .append_pair("hash", hash)
+        .append_pair("format", "list");
+    match call(http, http.get(&u).bearer_auth(key)).await {
+        Ok(d) => Ok(cached_in(&d, hash)),
+        Err(Fault::Service(mdm_engine::ServiceFault::FileUnavailable)) => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Whether `checkcached`'s `data` holds `hash`: an entry of the list (`format=list`) with its
+/// hash, or its key (`format=object`). An entry without a hash stands for the one asked.
+pub(crate) fn cached_in(d: &Value, hash: &str) -> bool {
+    let ours = |e: &Value| {
+        e.is_object()
+            && e.get("hash")
+                .and_then(Value::as_str)
+                .is_none_or(|h| h.eq_ignore_ascii_case(hash))
+    };
+    match d {
+        Value::Array(a) => a.iter().any(ours),
+        Value::Object(o) => o
+            .iter()
+            .any(|(k, v)| k.eq_ignore_ascii_case(hash) && v.is_object()),
+        _ => false,
+    }
+}
+
 /// A torrent's id as the app keeps it (`Order::transfer`): its number.
 pub(crate) fn torrent_id(t: &str) -> Result<u64, Fault> {
     t.parse().map_err(|_| {
@@ -466,5 +500,24 @@ mod tests {
         ));
         assert_eq!(torrent_id("12").unwrap(), 12);
         assert!(torrent_id("x/../1").is_err());
+    }
+
+    #[test]
+    fn a_cached_torrent_is_told_from_a_miss() {
+        let h = "ab12";
+        // The documentation's hit, in both formats.
+        let list = serde_json::json!([{"name": "Show", "size": 9, "hash": "AB12"}]);
+        let object = serde_json::json!({"ab12": {"name": "Show", "size": 9, "hash": "ab12"}});
+        assert!(cached_in(&list, h) && cached_in(&object, h));
+        // Misses: nothing, an empty list or object, another torrent's entry.
+        for miss in [
+            Value::Null,
+            serde_json::json!([]),
+            serde_json::json!({}),
+            serde_json::json!([{"hash": "ffff"}]),
+            serde_json::json!({"ab12": null}),
+        ] {
+            assert!(!cached_in(&miss, h), "{miss}");
+        }
     }
 }
