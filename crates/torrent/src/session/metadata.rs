@@ -1,5 +1,6 @@
 //! A torrent's file list without downloading it: a .torrent read, a magnet's asked of the swarm
-//! in rounds until it comes or the time is up.
+//! in rounds until it comes or the time is up, and of the Internet Archive or torrent cache
+//! websites alongside when they may have it.
 
 use super::*;
 
@@ -67,20 +68,41 @@ impl Torrents {
         // that came after the first answers, and a lookup with no answer waited the whole
         // `wait` for nothing. A magnet's lookup starts again each round, asking the trackers
         // and every peer anew; after the first, slow peers get longer to connect.
-        // A link to an Internet Archive item also asks the Archive for the item's own torrent,
-        // alongside the peers: the first to bring the file list wins (`archive::from_archive`,
-        // the same torrent only).
-        let archive = async {
-            match src {
-                Source::Magnet(m) => {
-                    crate::archive::from_archive(m, self.http.as_ref(), &self.archive, self.local)
-                        .await
-                }
-                Source::File(_) => None,
-            }
+        // Elsewhere, alongside the peers: the first to bring the file list wins, the same
+        // torrent only. A link to an Internet Archive item asks the Archive for the item's own
+        // torrent (`archive::from_archive`); with Torrent settings' switch on, every link asks
+        // the torrent cache websites (`cache::from_caches`), with the trackers DDM may contact.
+        let caches = if self.cache_on.load(Ordering::Relaxed) {
+            add.as_ref().ok().cloned()
+        } else {
+            None
         };
-        tokio::pin!(archive);
-        let mut archive_pending = magnet;
+        let elsewhere = async {
+            let Source::Magnet(m) = src else {
+                return None;
+            };
+            let cache = async {
+                let filtered = caches.as_deref()?;
+                lookup.set_cache(CacheAsk::Asking);
+                let got = crate::cache::from_caches(
+                    filtered,
+                    self.cache_http.as_ref(),
+                    &self.caches,
+                    self.local,
+                    crate::cache::FETCH_TIMEOUT,
+                )
+                .await;
+                if got.is_none() {
+                    lookup.set_cache(CacheAsk::NotThere);
+                }
+                got
+            };
+            let archive =
+                crate::archive::from_archive(m, self.http.as_ref(), &self.archive, self.local);
+            first_of(cache, archive).await
+        };
+        tokio::pin!(elsewhere);
+        let mut elsewhere_pending = magnet;
         let mut round = 0u32;
         let res = loop {
             let left = wait.saturating_sub(t0.elapsed());
@@ -113,8 +135,8 @@ impl Torrents {
             let got = loop {
                 tokio::select! {
                     res = &mut ask => break Ok(res),
-                    own = &mut archive, if archive_pending => {
-                        archive_pending = false;
+                    own = &mut elsewhere, if elsewhere_pending => {
+                        elsewhere_pending = false;
                         if let Some(own) = own {
                             break Err(own);
                         }
@@ -123,10 +145,10 @@ impl Torrents {
             };
             let own = match got {
                 // The peers can't be asked at all (no DHT, no tracker DDM may contact, no peer
-                // named: through a proxy, say): the Archive's answer decides.
-                Ok(Ok(Err(e))) if archive_pending => {
-                    archive_pending = false;
-                    match tokio::time::timeout(left, &mut archive).await {
+                // named: through a proxy, say): the Archive's or a cache's answer decides.
+                Ok(Ok(Err(e))) if elsewhere_pending => {
+                    elsewhere_pending = false;
+                    match tokio::time::timeout(left, &mut elsewhere).await {
                         Ok(Some(own)) => own,
                         _ => break Ok(Err(e)),
                     }
@@ -146,8 +168,10 @@ impl Torrents {
                 }
                 Err(own) => own,
             };
-            // The Archive's torrent first: listed from its bytes at once, this round of the
-            // peers' dropped.
+            // The Archive's or a cache's torrent first: listed from its bytes at once, this round
+            // of the peers' dropped. The peers it had found can't be read from librqbit before
+            // it ends; the download asks the trackers and the DHT again at its start, and the
+            // link's own peers (`x.pe`) are kept below.
             add = Err(trackers::filter_torrent(&own, self.proxied).unwrap_or(own));
             round += 1;
         };
@@ -229,4 +253,26 @@ impl Torrents {
             selected,
         })
     }
+}
+
+/// The first of `a` and `b` to give something; None when neither does.
+async fn first_of<T>(
+    a: impl std::future::Future<Output = Option<T>>,
+    b: impl std::future::Future<Output = Option<T>>,
+) -> Option<T> {
+    tokio::pin!(a, b);
+    let (mut a_on, mut b_on) = (true, true);
+    while a_on || b_on {
+        tokio::select! {
+            got = &mut a, if a_on => match got {
+                Some(got) => return Some(got),
+                None => a_on = false,
+            },
+            got = &mut b, if b_on => match got {
+                Some(got) => return Some(got),
+                None => b_on = false,
+            },
+        }
+    }
+    None
 }

@@ -47,6 +47,10 @@ pub struct Config {
     /// The Internet Archive's address (`archive`): its items get its web seed and trackers.
     /// None: archive.org; tests name a server on this computer.
     pub archive: Option<url::Url>,
+    /// The torrent cache websites asked for a magnet's file list (`cache`), `{HASH}` where the
+    /// info hash goes; None: DDM's ([`crate::cache::CACHES`]); tests name a server on this
+    /// computer. Asked only while Torrent settings say so (`Torrents::set_cache`, off at start).
+    pub caches: Option<Vec<String>>,
 }
 
 /// How a session is held to the chosen network adapter (`Config::bind`).
@@ -90,6 +94,7 @@ impl Config {
             dht_bootstrap: None,
             bind: None,
             archive: None,
+            caches: None,
         }
     }
 }

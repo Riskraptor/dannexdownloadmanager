@@ -1,8 +1,9 @@
-//! The HTTP client of DDM's own requests for torrents (web seeds, trackers' scrapes): through
-//! the session's adapter (`Config::bind`) and its SOCKS5 proxy when one is set, with DDM's TLS
-//! setup (`mdm_engine::tls`) and the session's client name. A redirect is followed only to an
-//! address DDM may ask (`trackers::allowed`: never into this computer or the local network,
-//! unless `local`, for tests).
+//! The HTTP client of DDM's own requests for torrents (web seeds, trackers' scrapes, torrent
+//! cache websites when Torrent settings ask them): through the session's adapter
+//! (`Config::bind`) and its SOCKS5 proxy when one is set, with DDM's TLS setup
+//! (`mdm_engine::tls`) and the session's client name. A redirect is followed only to an address
+//! DDM may ask (`trackers::allowed`: never into this computer or the local network, unless
+//! `local`, for tests); a cache website's never.
 
 use std::time::Duration;
 
@@ -48,6 +49,21 @@ pub(crate) fn client(cfg: &crate::Config, local: bool, proxy: bool) -> Option<re
             attempt.follow()
         }
     });
+    build(cfg, proxy, redirects)
+}
+
+/// [`client`] that follows no redirect, through `cfg.proxy`: torrent cache websites' (`cache`),
+/// whose redirect is no file (an unknown torrent sent elsewhere, an HTTPS address sent to a
+/// plain HTTP one that would show what is asked to everyone on the way).
+pub(crate) fn no_redirects(cfg: &crate::Config) -> Option<reqwest::Client> {
+    build(cfg, true, reqwest::redirect::Policy::none())
+}
+
+fn build(
+    cfg: &crate::Config,
+    proxy: bool,
+    redirects: reqwest::redirect::Policy,
+) -> Option<reqwest::Client> {
     let mut b = reqwest::Client::builder()
         .user_agent(user_agent())
         .redirect(redirects)

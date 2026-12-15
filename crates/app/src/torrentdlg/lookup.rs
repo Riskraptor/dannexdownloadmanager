@@ -67,6 +67,14 @@ pub(super) fn lookup_lines(s: &LookupStatus, secs: u64) -> (String, String, Opti
             &[("peers", &peers(s.from_lsd))],
         ));
     }
+    // Torrent settings' "Also ask torrent cache websites": asked too, alongside the peers.
+    match s.cache {
+        CacheAsk::Off => {}
+        // i18n: a magnet link's lookup: torrent cache websites (sites that keep torrents' files) are asked for its file list
+        CacheAsk::Asking => parts.push(t("Cache websites: asking...").to_owned()),
+        // i18n: a magnet link's lookup: no torrent cache website had its file list (the peers are still asked)
+        CacheAsk::NotThere => parts.push(t("Cache websites: not there").to_owned()),
+    }
     let sources = parts.join("   ·   ");
     let hint = if secs < HINT_AFTER {
         None

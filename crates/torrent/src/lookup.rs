@@ -1,5 +1,6 @@
 //! A magnet link's metadata lookup as it goes (#92): the sources asked, the peers they gave, how
-//! many answered; what the window shows while it waits, and DDM's log once it ends.
+//! many answered, whether torrent cache websites were asked; what the window shows while it
+//! waits, and DDM's log once it ends.
 
 use crate::*;
 
@@ -13,6 +14,20 @@ pub struct Lookup {
     pub(crate) trackers: AtomicUsize,
     pub(crate) dht_on: AtomicBool,
     pub(crate) dht: OnceLock<librqbit::dht::Dht>,
+    /// Torrent cache websites ([`CacheAsk`] as a number).
+    pub(crate) cache: std::sync::atomic::AtomicU8,
+}
+
+/// Torrent cache websites in a magnet's lookup (`cache`: only when Torrent settings ask them).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CacheAsk {
+    /// Not asked: Torrent settings' switch is off.
+    #[default]
+    Off,
+    /// Asked, no answer yet.
+    Asking,
+    /// None had the torrent's file (or what one sent wasn't it): the peers' answer decides.
+    NotThere,
 }
 
 /// What a lookup has got so far (`Lookup::status`).
@@ -34,6 +49,8 @@ pub struct LookupStatus {
     pub connected: usize,
     /// Peers given up on.
     pub failed: usize,
+    /// Torrent cache websites.
+    pub cache: CacheAsk,
 }
 
 impl Lookup {
@@ -48,6 +65,11 @@ impl Lookup {
                 let s = d.stats();
                 s.routing_table_size + s.routing_table_size_v6
             }),
+            cache: match self.cache.load(Ordering::Relaxed) {
+                1 => CacheAsk::Asking,
+                2 => CacheAsk::NotThere,
+                _ => CacheAsk::Off,
+            },
             ..Default::default()
         };
         for e in self.rounds.lock().unwrap().iter() {
@@ -59,6 +81,16 @@ impl Lookup {
             s.failed = s.failed.max(n(&e.failed));
         }
         s
+    }
+
+    /// How the torrent cache websites' answer goes.
+    pub(crate) fn set_cache(&self, ask: CacheAsk) {
+        let n = match ask {
+            CacheAsk::Off => 0,
+            CacheAsk::Asking => 1,
+            CacheAsk::NotThere => 2,
+        };
+        self.cache.store(n, Ordering::Relaxed);
     }
 
     /// A new round's counts, for librqbit to fill.
@@ -74,7 +106,7 @@ impl Lookup {
 pub(crate) fn lookup_summary(s: &LookupStatus) -> String {
     format!(
         "{} peers found (trackers {}, DHT {}, local network {}), {} asked, {} answered; \
-         {} trackers, DHT {}",
+         {} trackers, DHT {}{}",
         s.from_trackers + s.from_dht + s.from_lsd,
         s.from_trackers,
         s.from_dht,
@@ -86,6 +118,11 @@ pub(crate) fn lookup_summary(s: &LookupStatus) -> String {
             format!("{} nodes", s.dht_nodes)
         } else {
             "off".to_owned()
+        },
+        match s.cache {
+            CacheAsk::Off => "",
+            CacheAsk::Asking => "; torrent caches asked",
+            CacheAsk::NotThere => "; torrent caches without it",
         }
     )
 }

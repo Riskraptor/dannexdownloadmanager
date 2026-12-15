@@ -31,6 +31,15 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A peer that didn't answer is tried again after 2 s** instead of 10, then at the same pace as
   before. A magnet's file list and a torrent's first pieces no longer wait 10 s on a peer whose
   first try was lost.
+- **A magnet link's files in about a second, if you want:** Torrent settings has a new switch,
+  **Also ask torrent cache websites for a magnet's file list**, off by default. With it on,
+  looking up a magnet link also asks a torrent cache website, alongside the peers, and the first
+  to bring the file list wins: a torrent the site keeps shows its files at once instead of after
+  the peers' seconds or minutes. DDM takes the site's file only when it is exactly the torrent
+  the link names, keeps the link's own trackers, web seeds, peers and file choice, and asks over
+  HTTPS only. The site sees the info hash and your IP address, which the switch's tooltip and
+  [Torrents and your security](docs/torrent-security.md#torrent-cache-websites) say; turned off,
+  nothing is sent, at once.
 
 ### The window
 

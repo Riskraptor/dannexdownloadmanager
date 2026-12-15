@@ -352,6 +352,10 @@ pub struct Settings {
     pub torrent_blocklist: String,
     /// Stop the torrent engine when no torrent runs (it stops listening; new settings apply).
     pub torrent_stop_idle: bool,
+    /// Torrent settings → "Also ask torrent cache websites for a magnet's file list" (off: the
+    /// sites see the info hash looked up and this computer's address). At once, also while a
+    /// torrent runs (`torrents::Host::set_cache`).
+    pub torrent_cache: bool,
     /// Torrent settings → "Limit uploading to [n] KBytes/sec" for all torrents together (#39;
     /// off by default: a torrent's own limit, in its progress window, still applies).
     pub torrent_upload_on: bool,

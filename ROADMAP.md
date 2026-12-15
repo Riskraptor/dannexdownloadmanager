@@ -24,12 +24,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   once, a video's end (its index) right after its first piece, slow peers leaving the next pieces
   to faster ones, short request queues while a video plays, a waiting player's pieces first
 - ✅ Torrent peers that failed tried again after 2 s instead of 10
+- ✅ A magnet link's file list from a torrent cache website alongside the peers, in about a
+  second: a switch in Torrent settings, off by default; only the torrent the link names (its
+  fingerprint checked), over HTTPS, the link's own trackers kept
 
 ### Planned
 
 - 📋 Debrid: a torrent the service already holds starts and plays at once, others from peers
-- 📋 A magnet's file list from a public .torrent cache as well as from peers (a choice, off by
-  default)
 
 ### Looking into it
 

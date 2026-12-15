@@ -70,6 +70,8 @@ pub struct Net {
     pub proxy: bool,
     pub blocklist: String,
     pub stop_idle: bool,
+    /// Also ask torrent cache websites for a magnet's file list (`Settings::torrent_cache`).
+    pub cache: bool,
 }
 
 impl Net {
@@ -84,6 +86,7 @@ impl Net {
             proxy: s.torrent_proxy,
             blocklist: s.torrent_blocklist.clone(),
             stop_idle: s.torrent_stop_idle,
+            cache: s.torrent_cache,
         }
     }
 
@@ -97,6 +100,7 @@ impl Net {
         s.torrent_proxy = self.proxy;
         s.torrent_blocklist = self.blocklist.trim().to_owned();
         s.torrent_stop_idle = self.stop_idle;
+        s.torrent_cache = self.cache;
     }
 }
 
@@ -147,7 +151,7 @@ impl TorrentSettings {
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 545.0 + CATCH_ROOM + grown],
+            [470.0, 545.0 + CATCH_ROOM + CACHE_ROOM + grown],
             false,
             winui::BG(),
             |ui, o| {
@@ -356,6 +360,38 @@ impl TorrentSettings {
                     o.x + 456.0,
                     ("torrent-settings", 3),
                 );
+                // Off by default: what the sites get is said on hover (the hash and the
+                // address, private torrents' too: they can't be known before the file list).
+                let cache = winui::checkbox(
+                    ui,
+                    pos2(o.x + 14.0, o.y + 274.0),
+                    &mut n.cache,
+                    // i18n: Torrent settings: also ask websites that keep torrents' files (torrent caches) for a magnet link's file list, alongside the peers
+                    "Also ask torrent cache websites for a magnet's file list",
+                    true,
+                );
+                cache.on_hover_text(crate::i18n::fmt(
+                    // i18n: Torrent settings: the hover text of "Also ask torrent cache websites for a magnet's file list"; {sites} = the websites' addresses
+                    crate::i18n::t(
+                        "When you look up a magnet link, its info hash goes to {sites} too, with your IP address (or the proxy's). A private torrent can't be recognised before its file list arrives, so its hash is sent as well.",
+                    ),
+                    &[(
+                        "sites",
+                        &crate::i18n::ltr(&mdm_torrent::cache::hosts().join(", ")),
+                    )],
+                ));
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 32.0,
+                    o.y + 302.0,
+                    // i18n: Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
+                    crate::i18n::t("Faster; those sites see what you look up."),
+                    winui::MUTED(),
+                    o.x + 456.0,
+                    ("torrent-settings", 11),
+                );
+                let o = o + egui::vec2(0.0, CACHE_ROOM);
                 // Asked for once and since gone from Proxy / Socks: it stays on (and torrents
                 // don't start) until turned off here.
                 let can_proxy = self.socks || n.proxy;
@@ -507,6 +543,9 @@ const NOTE: &str = "torrent-settings-assoc-note";
 
 /// The room the .torrent files' switch and its note take, under the associations.
 const CATCH_ROOM: f32 = 52.0;
+
+/// The room the torrent cache websites' switch and its note take, under the local network's.
+const CACHE_ROOM: f32 = 42.0;
 
 /// The associations' switch as the window shows it: ticked when the setting is on, or when the
 /// system opens either with DDM already (the setup's task does it without the setting).
