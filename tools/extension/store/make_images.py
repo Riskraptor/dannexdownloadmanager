@@ -6,6 +6,9 @@ The shots are tools/lab/docs-shots.ps1's PNGs of DDM's windows (main-light, prog
 scheduler; and main-dark, from a run with -Dark). Writes, next to this script, in images/:
   screenshot-1..5.png  1280x800  (Chrome Web Store, Microsoft Edge Add-ons, Firefox add-ons;
                                   only with a shots folder)
+  screenshot-6.png     1280x800  (the Dannex Player, from a player.png in the shots folder: the
+                                  player window tests' readme-player-window.png; Firefox add-ons
+                                  and Edge only, the Chrome Web Store takes five)
   promo-small.png      440x280   (Chrome Web Store's small promo tile, required)
   promo-marquee.png    1400x560  (Chrome Web Store's marquee, optional)
   icon-128.png         128x128   (the store icon: the extension's own)
@@ -112,6 +115,10 @@ def main():
         screenshot(shot(dark, "main-dark"), "Light or dark, in 86 languages",
                    "Free and open source (GPL-3.0). No accounts, no ads, no tracking.",
                    OUT / "screenshot-5.png")
+    if shots and (shots / "player.png").exists():
+        screenshot(shot(shots, "player"), "Watch while it downloads",
+                   "The Dannex Player plays a video, a song or a torrent as it comes in, with subtitles.",
+                   OUT / "screenshot-6.png")
     promo(440, 280, OUT / "promo-small.png", big=False)
     promo(1400, 560, OUT / "promo-marquee.png", big=True)
     shutil.copy(ROOT / "extension" / "icons" / "icon-128.png", OUT / "icon-128.png")
