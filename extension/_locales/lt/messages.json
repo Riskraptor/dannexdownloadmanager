@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Gauti Dannex for Android"
   },
+  "android_handoff": {
+    "message": "Siųsti atsisiuntimus į Dannex šiame telefone"
+  },
+  "android_handoff_note": {
+    "message": "Firefox prieš atverdamas programą klausia. Atsisiuntimai privačiuose skirtukuose lieka Firefox naršyklėje."
+  },
+  "status_phone": {
+    "message": "Atsisiuntimai eina į Dannex šiame telefone"
+  },
+  "page_lead_phone": {
+    "message": "Firefox perduoda kiekvieną atsisiuntimą Dannex Android programai, kurioje galite pasirinkti, ar atsisiųsti jį šiame telefone, ar kompiuteryje."
+  },
   "status_installed": {
     "message": "Dannex Download Manager įdiegta"
   },

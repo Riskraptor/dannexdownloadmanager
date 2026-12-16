@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android పొందండి"
   },
+  "android_handoff": {
+    "message": "ఈ ఫోన్‌లోని Dannexకు డౌన్‌లోడ్‌లను పంపు"
+  },
+  "android_handoff_note": {
+    "message": "Dannex యాప్‌ను తెరవడానికి ముందు Firefox అనుమతి అడుగుతుంది. ప్రైవేట్ ట్యాబ్‌లలోని డౌన్‌లోడ్‌లు Firefoxలోనే ఉంటాయి."
+  },
+  "status_phone": {
+    "message": "డౌన్‌లోడ్‌లు ఈ ఫోన్‌లోని Dannexకు వెళ్తాయి"
+  },
+  "page_lead_phone": {
+    "message": "Firefox ప్రతి డౌన్‌లోడ్‌ను Dannex for Androidకు పంపుతుంది; అక్కడ మీరు దాన్ని ఈ ఫోన్‌లో లేదా కంప్యూటర్‌లో డౌన్‌లోడ్ చేయాలో ఎంచుకోవచ్చు."
+  },
   "status_installed": {
     "message": "Dannex Download Manager ఇన్స్టాల్ చేయబడింది"
   },

@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Λήψη του Dannex for Android"
   },
+  "android_handoff": {
+    "message": "Αποστολή λήψεων στο Dannex σε αυτό το τηλέφωνο"
+  },
+  "android_handoff_note": {
+    "message": "Το Firefox ζητά επιβεβαίωση πριν ανοίξει την εφαρμογή. Οι λήψεις σε ιδιωτικές καρτέλες παραμένουν στο Firefox."
+  },
+  "status_phone": {
+    "message": "Οι λήψεις πηγαίνουν στο Dannex σε αυτό το τηλέφωνο"
+  },
+  "page_lead_phone": {
+    "message": "Το Firefox στέλνει κάθε λήψη στο Dannex για Android, όπου επιλέγετε αν θα τη λάβετε σε αυτό το τηλέφωνο ή σε υπολογιστή."
+  },
   "status_installed": {
     "message": "Το Dannex Download Manager είναι εγκατεστημένο"
   },

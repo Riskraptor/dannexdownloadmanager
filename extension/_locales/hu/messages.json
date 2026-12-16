@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android letöltése"
   },
+  "android_handoff": {
+    "message": "Letöltések küldése a Dannex alkalmazásba ezen a telefonon"
+  },
+  "android_handoff_note": {
+    "message": "A Firefox megkérdezi, mielőtt megnyitja az alkalmazást. A privát lapokon indított letöltések a Firefoxban maradnak."
+  },
+  "status_phone": {
+    "message": "A letöltések a Dannex alkalmazásba kerülnek ezen a telefonon"
+  },
+  "page_lead_phone": {
+    "message": "A Firefox minden letöltést átad a Dannex for Androidnak, ahol kiválaszthatja, hogy itt vagy számítógépen tölti-e le."
+  },
   "status_installed": {
     "message": "A(z) Dannex Download Manager telepítve van"
   },

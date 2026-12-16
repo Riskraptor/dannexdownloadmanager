@@ -8,6 +8,17 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ## Next version
 
+### Looking into it
+
+- 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
+  browser (clicking Download there hands the file to DDM)
+- 🔍 Firefox containers: refreshing an expired download address asks the default container's
+  sign-in, not the download's own
+- 🔍 The video button on Firefox for Android (it stays hidden there; a page's video could go to
+  Dannex for Android too)
+
+## Dannex 2.4.5
+
 ### Done
 
 - ✅ The button over videos stays on the video on pages whose own style zooms or transforms the
@@ -36,15 +47,6 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   the take-the-click keys survive until the file comes; a private download sent to another DDM
   stays private; pages that check for news often are read once per answer
 - ✅ aria2 programs choose folders only inside the download folders
-
-### Looking into it
-
-- 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
-  browser (clicking Download there hands the file to DDM)
-- 🔍 Firefox containers: refreshing an expired download address asks the default container's
-  sign-in, not the download's own
-- 🔍 The video button on Firefox for Android (it stays hidden there; a page's video could go to
-  Dannex for Android too)
 
 ## Dannex 2.4.4
 

@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Изтеглете Dannex for Android"
   },
+  "android_handoff": {
+    "message": "Изпращане на изтеглянията към Dannex на този телефон"
+  },
+  "android_handoff_note": {
+    "message": "Firefox пита, преди да отвори приложението. Изтеглянията в приватни раздели остават във Firefox."
+  },
+  "status_phone": {
+    "message": "Изтеглянията се изпращат към Dannex на този телефон"
+  },
+  "page_lead_phone": {
+    "message": "Firefox предава всяко изтегляне на Dannex за Android, където можете да изберете дали да го изтеглите тук или на компютър."
+  },
   "status_installed": {
     "message": "Dannex Download Manager е инсталиран"
   },

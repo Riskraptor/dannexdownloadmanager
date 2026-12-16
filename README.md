@@ -350,7 +350,7 @@ Step by step: [your first download](docs/guide-first-download.md) ·
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/player.webp" alt="The Dannex Player playing Sintel, with its control bar and subtitle tracks"><br><sub><b>Dannex Player</b>: a torrent playing while it downloads, with nine subtitle languages.</sub></td>
+    <td width="50%"><img src="docs/images/player.webp" alt="The Dannex Player playing a video with its subtitles, its control bar along the bottom"><br><sub><b>Dannex Player</b>: plays a download (a torrent too) while it downloads, with subtitles in every language it has.</sub></td>
     <td width="50%"><img src="docs/images/link-grabber.webp" alt="The Link grabber: a page's links in one list with real names, sizes and a split archive grouped"><br><sub><b>Link grabber</b>: a page's files in one list, each under its real name and size.</sub></td>
   </tr>
   <tr>
@@ -597,6 +597,3 @@ RAR archives, the free helper programs for video pages and galleries, and
 [rough.js](https://roughjs.com/) (MIT) in [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)
 (SIL OFL) and [Vega-Lite](https://vega.github.io/vega-lite/) (BSD-3). Bundled icons and artwork
 keep their own licences, listed in [ATTRIBUTION.md](ATTRIBUTION.md).
-
-The Dannex Player picture shows *Sintel* (c) copyright Blender Foundation |
-[durian.blender.org](https://durian.blender.org/) (CC BY 3.0).

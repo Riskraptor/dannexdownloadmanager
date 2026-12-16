@@ -14,7 +14,7 @@ use super::*;
 const HELD: Duration = Duration::from_millis(140);
 
 /// A clip `secs` long, `w`×`h`, and its two subtitle files (English, German) beside it.
-fn clip(player: &Found, dir: &Path, name: &str, secs: u32, w: u32, h: u32) -> PathBuf {
+pub(super) fn clip(player: &Found, dir: &Path, name: &str, secs: u32, w: u32, h: u32) -> PathBuf {
     let video = dir.join(format!("{name}.mkv"));
     encode(
         &player.exe,
@@ -42,19 +42,19 @@ fn files_plan(item: u64, videos: &[PathBuf]) -> Plan {
 
 /// A control where the player's controls say it is now (`user-data/ddm/controls`).
 #[derive(Clone, Copy, Debug)]
-struct Spot {
-    x1: f64,
-    y1: f64,
-    x2: f64,
-    y2: f64,
+pub(super) struct Spot {
+    pub(super) x1: f64,
+    pub(super) y1: f64,
+    pub(super) x2: f64,
+    pub(super) y2: f64,
 }
 
 impl Spot {
-    fn centre(&self) -> (f64, f64) {
+    pub(super) fn centre(&self) -> (f64, f64) {
         ((self.x1 + self.x2) / 2.0, (self.y1 + self.y2) / 2.0)
     }
     /// The point `f` of the way along it (sliders), at its middle's height.
-    fn along(&self, f: f64) -> (f64, f64) {
+    pub(super) fn along(&self, f: f64) -> (f64, f64) {
         (self.x1 + (self.x2 - self.x1) * f, (self.y1 + self.y2) / 2.0)
     }
 }
@@ -79,12 +79,12 @@ fn spots(v: &Value) -> Vec<(String, Spot)> {
 }
 
 impl Probe {
-    async fn command(&mut self, args: &[Value]) {
+    pub(super) async fn command(&mut self, args: &[Value]) {
         self.send(args).await;
     }
 
     /// The pointer moves to (x, y) of the picture.
-    async fn point(&mut self, (x, y): (f64, f64)) {
+    pub(super) async fn point(&mut self, (x, y): (f64, f64)) {
         self.command(&[
             json!("mouse"),
             json!(x.round() as i64),
@@ -94,27 +94,27 @@ impl Probe {
     }
 
     /// The left button pressed, held as a hand holds it, and let go, where the pointer is.
-    async fn press_release(&mut self) {
+    pub(super) async fn press_release(&mut self) {
         self.command(&[json!("keydown"), json!("MBTN_LEFT")]).await;
         tokio::time::sleep(HELD).await;
         self.command(&[json!("keyup"), json!("MBTN_LEFT")]).await;
     }
 
     /// The pointer moved to (x, y), resting there a moment, then a click.
-    async fn click_at(&mut self, at: (f64, f64)) {
+    pub(super) async fn click_at(&mut self, at: (f64, f64)) {
         self.point(at).await;
         tokio::time::sleep(Duration::from_millis(250)).await;
         self.press_release().await;
     }
 
-    async fn key(&mut self, name: &str) {
+    pub(super) async fn key(&mut self, name: &str) {
         self.command(&[json!("keypress"), json!(name)]).await;
     }
 
     /// The controls shown, the pointer brought onto the picture (`at`) to show them, as they
     /// stand once still (a person clicks what is drawn: a button that just appeared, the window
     /// just filling the screen, moves the others).
-    async fn shown(&mut self, at: (f64, f64)) -> Vec<(String, Spot)> {
+    pub(super) async fn shown(&mut self, at: (f64, f64)) -> Vec<(String, Spot)> {
         // A movement, as a hand's (the pointer may be resting there already).
         self.point((at.0 + 2.0, at.1)).await;
         self.point(at).await;
@@ -138,7 +138,7 @@ impl Probe {
     }
 
     /// Control `id` where it is now (the controls shown with the pointer at `rest`).
-    async fn spot(&mut self, id: &str, rest: (f64, f64)) -> Spot {
+    pub(super) async fn spot(&mut self, id: &str, rest: (f64, f64)) -> Spot {
         let all = self.shown(rest).await;
         all.iter()
             .find(|(i, _)| i == id)
@@ -147,14 +147,14 @@ impl Probe {
     }
 
     /// Control `id` clicked as a person clicks it (the pointer resting on the picture first).
-    async fn click(&mut self, id: &str) {
+    pub(super) async fn click(&mut self, id: &str) {
         let rest = self.rest().await;
         let s = self.spot(id, rest).await;
         self.click_at(s.centre()).await;
     }
 
     /// Control `id`, shown while the pointer is on `over` (a playlist row's buttons), clicked.
-    async fn click_on_hover(&mut self, over: &str, id: &str) {
+    pub(super) async fn click_on_hover(&mut self, over: &str, id: &str) {
         let rest = self.rest().await;
         let row = self.spot(over, rest).await;
         self.point(row.centre()).await;
@@ -172,7 +172,7 @@ impl Probe {
     }
 
     /// A place on the picture away from the controls (its middle).
-    async fn rest(&mut self) -> (f64, f64) {
+    pub(super) async fn rest(&mut self) -> (f64, f64) {
         let d = self
             .until("its size", "osd-dimensions", Duration::from_secs(10), |v| {
                 v["w"].as_f64().is_some_and(|w| w >= 64.0)
@@ -184,14 +184,14 @@ impl Probe {
         )
     }
 
-    async fn num(&mut self, name: &str) -> f64 {
+    pub(super) async fn num(&mut self, name: &str) -> f64 {
         self.get(name)
             .await
             .and_then(|v| v.as_f64())
             .unwrap_or_else(|| panic!("{name}"))
     }
 
-    async fn flag(&mut self, name: &str) -> bool {
+    pub(super) async fn flag(&mut self, name: &str) -> bool {
         self.get(name)
             .await
             .and_then(|v| v.as_bool())
@@ -199,7 +199,7 @@ impl Probe {
     }
 
     /// Property `name` becomes `want` within a few seconds; the test fails with `what`.
-    async fn becomes(&mut self, what: &str, name: &str, want: Value) {
+    pub(super) async fn becomes(&mut self, what: &str, name: &str, want: Value) {
         self.until(what, name, Duration::from_secs(5), move |v| *v == want)
             .await;
     }
@@ -207,7 +207,7 @@ impl Probe {
 
 /// Whether the player's window may be made here: only on a desktop of its own (the runner says
 /// so with `MDM_TEST_PLAYER_WINDOWS=1`), never where a person works.
-fn windows_allowed() -> bool {
+pub(super) fn windows_allowed() -> bool {
     let ok = std::env::var_os("MDM_TEST_PLAYER_WINDOWS").is_some_and(|v| v == "1");
     if !ok {
         eprintln!(
@@ -219,7 +219,7 @@ fn windows_allowed() -> bool {
 
 /// A picture of the player's window as it is now (its controls on it), into `MDM_PLAYER_SHOTS`
 /// when set.
-async fn shot(p: &mut Probe, name: &str) {
+pub(super) async fn shot(p: &mut Probe, name: &str) {
     if let Some(dir) = std::env::var_os("MDM_PLAYER_SHOTS").map(PathBuf::from) {
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join(format!("{name}.png"));
@@ -247,7 +247,7 @@ async fn shot(p: &mut Probe, name: &str) {
 
 /// A player of `videos` with its window (off the screens, on the runner's own desktop),
 /// playing: its probe and its run.
-async fn playing(
+pub(super) async fn playing(
     player: &Found,
     dir: &Path,
     item: u64,
@@ -274,7 +274,10 @@ async fn playing(
     (probe, task)
 }
 
-async fn close(mut probe: Probe, task: tokio::task::JoinHandle<Result<Measured, String>>) {
+pub(super) async fn close(
+    mut probe: Probe,
+    task: tokio::task::JoinHandle<Result<Measured, String>>,
+) {
     probe.send(&[json!("quit")]).await;
     let _ = tokio::time::timeout(Duration::from_secs(20), task).await;
 }
@@ -877,174 +880,5 @@ async fn the_right_click_menu() {
         }
         None => eprintln!("this player has no menu-data: its right-click menu isn't checked"),
     }
-    close(p, task).await;
-}
-
-/// Pictures of the player as a person sees it (`MDM_PLAYER_SHOTS`): the controls over a playing
-/// video, right after Forward 10 s and after the arrow key (the seek's own feedback, no stray
-/// bar of the player's), paused, each menu open, the playlist open. Each state checked too.
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "needs the player (MDM_TEST_MPV, or the network to install it)"]
-async fn the_look_in_pictures() {
-    if !windows_allowed() {
-        return;
-    }
-    let player = the_player().await;
-    let dir = tempfile::tempdir().unwrap();
-    let videos: Vec<PathBuf> = ["Show.S01E01", "Show.S01E02", "Show.S01E03"]
-        .iter()
-        .map(|n| clip(&player, dir.path(), n, 60, 640, 360))
-        .collect();
-    let (mut p, task) = playing(&player, dir.path(), 9410, &videos).await;
-    let rest = p.rest().await;
-    let all = p.shown(rest).await;
-    let has = |id: &str| all.iter().any(|(i, _)| i == id);
-    // Over the seek bar: its time where the pointer is.
-    let bar = all
-        .iter()
-        .find(|(i, _)| i == "seek")
-        .map(|(_, s)| *s)
-        .unwrap();
-    p.point(bar.along(0.4)).await;
-    tokio::time::sleep(Duration::from_millis(400)).await;
-    shot(&mut p, "1-playing-seekbar-hover").await;
-    p.click("forward").await;
-    tokio::time::sleep(Duration::from_millis(300)).await;
-    shot(&mut p, "2-forward-10s").await;
-    p.point(rest).await;
-    p.key("RIGHT").await;
-    tokio::time::sleep(Duration::from_millis(300)).await;
-    shot(&mut p, "3-right-key").await;
-    assert_eq!(
-        p.get("options/osd-bar").await,
-        Some(json!(false)),
-        "the player's own floating bar is off"
-    );
-    p.click("play").await;
-    p.becomes("paused", "pause", json!(true)).await;
-    p.point(rest).await;
-    tokio::time::sleep(Duration::from_millis(400)).await;
-    shot(&mut p, "4-paused").await;
-    for (id, name) in [
-        ("speed", "5-speed-menu"),
-        ("subs", "6-subtitles-menu"),
-        ("audio", "7-audio-menu"),
-    ] {
-        if !has(id) {
-            eprintln!("no {id} control");
-            continue;
-        }
-        p.click(id).await;
-        tokio::time::sleep(Duration::from_millis(400)).await;
-        shot(&mut p, name).await;
-        p.key("ESC").await;
-        tokio::time::sleep(Duration::from_millis(200)).await;
-    }
-    if has("list") {
-        p.click("list").await;
-        tokio::time::sleep(Duration::from_millis(400)).await;
-        shot(&mut p, "8-playlist").await;
-    }
-    close(p, task).await;
-}
-
-/// A song is never a black window: a sound without a picture of its own gets the song's view
-/// (its tile, its title and who sings it from its tags, the bars), the controls over it as for a
-/// video; a video keeps its own look.
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "needs the player (MDM_TEST_MPV, or the network to install it)"]
-async fn a_song_has_its_own_view() {
-    if !windows_allowed() {
-        return;
-    }
-    let player = the_player().await;
-    let dir = tempfile::tempdir().unwrap();
-    let song = dir.path().join("Utapita.mka");
-    encode(
-        &player.exe,
-        "av://lavfi:sine=frequency=440:duration=60",
-        &song,
-        &[
-            "--oac=flac",
-            "--of=matroska",
-            "--oset-metadata=title=\"Utapita\",artist=\"Samba Lazaro\",album=\"Utapita\"",
-        ],
-    );
-    let (mut p, task) = playing(&player, dir.path(), 9420, std::slice::from_ref(&song)).await;
-    p.until(
-        "the song's view",
-        "user-data/ddm/mode",
-        Duration::from_secs(10),
-        |v| *v == json!("song"),
-    )
-    .await;
-    let rest = p.rest().await;
-    p.shown(rest).await;
-    tokio::time::sleep(Duration::from_millis(400)).await;
-    shot(&mut p, "9-song").await;
-    // Its controls rest: the view stays, the bars moving.
-    p.point((rest.0, 20.0)).await;
-    tokio::time::sleep(Duration::from_millis(2500)).await;
-    shot(&mut p, "9-song-resting").await;
-    assert_eq!(p.get("user-data/ddm/mode").await, Some(json!("song")));
-    close(p, task).await;
-}
-
-/// Settings: Repeat this file turns repeating on and off (the gear lit while it repeats); the
-/// picture's shape goes through its choices with the menu kept open; Esc closes it.
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "needs the player (MDM_TEST_MPV, or the network to install it)"]
-async fn the_settings_menu_repeats_and_shapes_the_picture() {
-    if !windows_allowed() {
-        return;
-    }
-    let player = the_player().await;
-    let dir = tempfile::tempdir().unwrap();
-    let videos: Vec<PathBuf> = ["Clip.A", "Clip.B"]
-        .iter()
-        .map(|n| clip(&player, dir.path(), n, 40, 640, 360))
-        .collect();
-    let (mut p, task) = playing(&player, dir.path(), 9421, &videos).await;
-    let rest = p.rest().await;
-    p.shown(rest).await;
-    p.click("more").await;
-    p.becomes("the Settings menu", "user-data/ddm/menu", json!("more"))
-        .await;
-    tokio::time::sleep(Duration::from_millis(300)).await;
-    shot(&mut p, "10-settings-menu").await;
-    p.click("menu:more:loop-file").await;
-    p.becomes("repeating", "loop-file", json!("inf")).await;
-    p.click("more").await;
-    p.becomes(
-        "the Settings menu again",
-        "user-data/ddm/menu",
-        json!("more"),
-    )
-    .await;
-    p.click("menu:more:shape").await;
-    // The player says the shape as a number (16:9 = 1.777…).
-    p.until("16:9", "video-aspect-override", Duration::from_secs(5), |v| {
-        v.as_f64().is_some_and(|f| (f - 16.0 / 9.0).abs() < 0.01) || *v == json!("16:9")
-    })
-    .await;
-    assert_eq!(
-        p.get("user-data/ddm/menu").await,
-        Some(json!("more")),
-        "the shape's row keeps the menu open"
-    );
-    p.key("ESC").await;
-    p.becomes("closed", "user-data/ddm/menu", json!("")).await;
-    p.click("more").await;
-    p.becomes(
-        "the Settings menu once more",
-        "user-data/ddm/menu",
-        json!("more"),
-    )
-    .await;
-    p.click("menu:more:loop-file").await;
-    p.until("not repeating", "loop-file", Duration::from_secs(5), |v| {
-        *v == json!(false) || *v == json!("no")
-    })
-    .await;
     close(p, task).await;
 }

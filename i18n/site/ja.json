@@ -170,6 +170,10 @@
    "source": "You installed",
    "text": "インストール方法"
   },
+  "01c5f1a39de5fe50": {
+   "source": "<g1>A download that finishes while LAN Boost or a paired phone is reading it no longer fails at 100%</g1> (\"part file still in use\").",
+   "text": "<g1>LAN ブーストまたはペアリングしたスマートフォンがダウンロード中のファイルを読み取っている間に、ダウンロードが完了しても、100% で失敗しなくなりました</g1>(「一時ファイルが使用中です」)。"
+  },
   "01d01057d15da7cc": {
    "source": "A server far by its round trip (over 150 ms)",
    "text": "ラウンドトリップ時間が長い (150 ミリ秒超) サーバー"
@@ -181,6 +185,10 @@
   "01fe10ff0583d253": {
    "source": "<g1>Songs are Music, whatever their file:</g1> DDM reads the start of each MP4, M4A, MOV, MKV and WebM file, so a video site's \"audio only\" download saved as <x2/> or <x3/> is a song, not a movie. Short clips that aren't films are <g4>Videos</g4>; films stay <g5>Movies</g5>, episodes <g6>Series</g6>.",
    "text": "<g1>拡張子に関係なく、音楽は音楽として扱われます:</g1> DDM は MP4、M4A、MOV、MKV、WebM ファイルの先頭を読み取るため、動画サイトの「音声のみ」ダウンロードを <x2/> や <x3/> として保存したものは映画ではなく音楽になります。映画ではない短い動画は<g4>動画</g4>に、映画は<g5>映画</g5>に、エピソードは<g6>シリーズ</g6>に分類されます。"
+  },
+  "020615f1836435d6": {
+   "source": "<g1>Play while downloading, for a torrent from the service:</g1> the Dannex Player reads its files from the service's own link, so you can skip anywhere at once. A link that can't skip plays from the file as DDM downloads it.",
+   "text": "<g1>サービスのトレントをダウンロードしながら再生する場合:</g1> Dannex プレーヤーは、サービス独自のリンクからファイルを読み取るため、どこへでもすぐにスキップできます。スキップできないリンクの場合は、DDM がダウンロードしているファイルから再生します。"
   },
   "02134bd4a394a140": {
    "source": "Torrents and magnet links, in the list you already use.",
@@ -1174,10 +1182,6 @@
    "source": "Packages that know their archives",
    "text": "アーカイブを認識するパッケージ"
   },
-  "0ee7fa43e08908a1": {
-   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with its video helper). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
-   "text": "音楽サイト、ポッドキャストのページ、ラジオ局は、ポイントできないプレーヤーで音を再生します。このプレーヤーは、ページ自身のコントロールの裏に隠れていることが多く、ウィンドウの下端に表示されるバーの場合もあります(YouTube Music、SoundCloud、Boomplay、ラジオのプレーヤーなど)。このような音声の再生が始まると(またはタブが音を出し始め、ページが何かを提供する状態になると)、そのバーの右端に <g1>オーディオをダウンロード</g1> ボタンが表示されます。音声の再生中は半透明になります。ポッドキャストのページにプレーヤーの箱がある場合は、その上に表示されます。ない場合はウィンドウの下端の角に表示されます。動画上のボタンと同じように動作します。メニューには、ページが最初に再生したファイル(MP3、ラジオ局の放送など)が他の画質と同様に表示され、その後に DDM 独自の曲の検索結果が続きます。<g2>オーディオ</g2> タブで開きます(YouTube Music でも同様で、曲は DDM が動画の補助機能を使って検索します)。ファイル名は、ページのプレーヤーがシステムに伝える再生中の内容(メディアキーやロック画面に表示されるタイトルとアーティスト)に基づいて付けられます。それがない場合は、局名またはページ名が使われます。✕ をクリックすると、その曲ではボタンが非表示になります。ボタンの設定で <g3>サウンド プレーヤーの上</g3> のチェックを外すと(<g4>オプション → 一般 → ブラウザーの動画上に表示される DDM のダウンロード ボタン → 編集...</g4>)、サウンド プレーヤー上のボタンもオフになります。"
-  },
   "0f0960cb43bf519f": {
    "source": "Another computer's bytes are trusted no more than another server's (see <g1>Connections and speed</g1>): before it is used, its copy is compared with the file's own server at random places; when the file's hash or a Metalink's piece hashes are known, every byte is checked against them; otherwise the finished file is compared with its server again at random places, and with the other computer's own SHA-256 of its copy. A computer that sends wrong bytes is left out and its parts come again from the internet.",
    "text": "別のコンピューターのバイトは、別のサーバーのバイトと同じく、無条件には信頼されません (<g1>接続と速度</g1>を参照)。使う前に、そのコピーをファイル本来のサーバーとランダムな位置で比較します。ファイルのハッシュや Metalink のピース ハッシュがわかっている場合は、すべてのバイトがそれと照合されます。そうでない場合は、完了したファイルを、ランダムな位置でもう一度そのサーバーと比較し、さらにもう一方のコンピューターが示すコピーの SHA-256 とも比較します。間違ったバイトを送るコンピューターは除外され、その部分はインターネットから取得し直されます。"
@@ -1322,6 +1326,10 @@
    "source": "; <x1/> is <x2/>, <x3/> or <x4/>.",
    "text": "; <x1/> は <x2/>、<x3/>、または <x4/> です。"
   },
+  "103ab631f6c16a6d": {
+   "source": "<g1>A song playing in a site's player bar is named by that song,</g1> wherever the page is (the site's home, a search, a list). On Boomplay, whose player names no song to the system and whose bar also holds its whole play queue, the file took the page's title (\"Download Music on Boomplay - Home of Music\") unless the song's own page was open. Now only the song shown in the bar counts (\"Artist - Song.mp3\"), never a song of its queue. The same rule holds on every site with a player bar.",
+   "text": "<g1>サイトのプレーヤーバーに表示されている曲は、ページの場所に関係なく、その曲の名前で保存されます</g1>(サイトのホーム、検索結果、一覧など)。Boomplay のプレーヤーはシステムに曲名を通知せず、バーには再生待ちの曲も全て含まれています。そのため、曲のページを開いていない場合、ファイル名がページのタイトル(「Download Music on Boomplay - Home of Music」)になっていました。今後は、バーに表示されている曲だけを対象とし(「アーティスト - 曲名.mp3」)、再生待ちの曲は対象にしません。プレーヤーバーを持つすべてのサイトで、同じ方法で処理されます。"
+  },
   "104663281393fdc8": {
    "source": "Can I move my downloads from IDM to Dannex Download Manager?",
    "text": "IDM から Dannex Download Manager にダウンロードを移行できますか？"
@@ -1445,6 +1453,10 @@
   "11f0d6e20e306305": {
    "source": "Keep your lookups inside too",
    "text": "検索も内部に保持する"
+  },
+  "11f4723d43373791": {
+   "source": "<g1>The button over videos stays on the video on every page.</g1> A page's own style on its whole page (a zoom, a transform, or the browser told to expect one) moved the button away from the video: up and off the window as the page scrolled, or off to one side, even past the edge of an embedded player where half of it couldn't be clicked. The button now checks where it shows and puts itself right, and its menu follows it. Checked in Chrome and Firefox: under each such style, the button sits at the video's corner and a click on it sends the video; before, it showed 150 px above the video.",
+   "text": "<g1>動画の上に表示されるボタンが、すべてのページで動画の上に表示されるようになりました。</g1>ページ全体に対するページ独自のスタイル(拡大、変形、またはブラウザーにそれらが設定されていること)があると、ボタンが動画から離れてしまうことがありました。スクロールするとウィンドウの外へ上がってしまったり、横にずれたり、埋め込みプレーヤーの端を越えてボタンの半分がクリックできなくなったりしました。現在は、ボタンの表示位置を確認して自動的に調整され、そのメニューも追従します。Chrome と Firefox で確認したところ、どのスタイルでもボタンは動画の角に表示され、クリックすると動画が送られます。以前は、動画の 150 px 上に表示されていました。"
   },
   "11ff107c6f848955": {
    "source": "An accent button's face",
@@ -1990,6 +2002,10 @@
    "source": "Ctrl+Space",
    "text": "Ctrl+Space"
   },
+  "18e95dc1bcb7f56e": {
+   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with its video helper). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the song and artist the player bar shows (on any page of the site: never a song of its queue), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
+   "text": "音楽サイト、ポッドキャストのページ、ラジオ局では、直接指定できないプレーヤーで音声を再生しています。プレーヤーはページ自身のコントロールの裏に隠れていて、多くの場合はウィンドウの下部にあるバーです (YouTube Music、SoundCloud、Boomplay、ラジオのプレーヤーなど)。このような音声の再生が始まると (またはタブが音を出し始め、ページが何かを提供するために読み込んでいると)、そのバーの右端に <g1>オーディオをダウンロード</g1> ボタンが表示されます。音声の再生中は半透明になります。ポッドキャストのページにプレーヤーの枠がある場合はその上に、ない場合はウィンドウの右下隅に表示されます。このボタンは、動画の上のボタンと同じように動作します。メニューには、ページが最初に再生しているファイル (MP3 やラジオ局の放送) が他の画質と同じように並びます。その後に DDM 独自の曲の検索結果が続きます。ボタンを押すと、<g2>オーディオ</g2> タブが開きます (YouTube Music でも同じです。YouTube Music の曲は DDM の動画ヘルパーで検索されます)。ファイル名は、プレーヤーがシステムに伝える再生中のタイトルとアーティスト (メディア キーやロック画面に表示される情報) から付けられます。それがない場合は、プレーヤーバーに表示されている曲名とアーティストから付けられます (サイトのどのページでも、キューの曲ではなく再生中の曲が使われます)。それもない場合は、ラジオ局名またはページ名が使われます。✕ を押すと、その曲ではボタンが非表示になります。ボタンの設定 (<g4>オプション → 一般 → ブラウザーの動画上に表示される DDM のダウンロード ボタン → 編集...</g4>) で <g3>サウンド プレーヤーの上</g3> をオフにすると、サウンド プレーヤーの上のボタンも表示されなくなります。"
+  },
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "トレントは、1つのウェブサイトからではなく、他の人々のコンピューターから提供されます。これにより、信頼できるものと他の人が見ることができるものが変わります。このページでは、DDMが何を行い、何を行わないかを明確に説明しています。言及されているスイッチは、<g1>タスク → トレント設定...</g1>にあります。"
@@ -2478,6 +2494,10 @@
    "source": "Step by step",
    "text": "手順を追って"
   },
+  "1e40dd221e7ce880": {
+   "source": "<g1>A magnet link's files in about a second, if you want:</g1> Torrent settings has a new switch, <g2>Also ask torrent cache websites for a magnet's file list</g2>, off by default. With it on, looking up a magnet link also asks a torrent cache website, alongside the peers, and the first to bring the file list wins: a torrent the site keeps shows its files at once instead of after the peers' seconds or minutes. DDM takes the site's file only when it is exactly the torrent the link names, keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. The site sees the info hash and your IP address, which the switch's tooltip and <g3>Torrents and your security</g3> say; turned off, nothing is sent, at once.",
+   "text": "<g1>必要に応じて、マグネット リンクのファイルを約 1 秒で表示できます:</g1> ［トレント設定］に新しいスイッチ<g2>マグネット リンクのファイル一覧を、キャッシュ Web サイトにも問い合わせる</g2>が追加されました。既定ではオフです。オンにすると、マグネット リンクを調べるときにピアへの問い合わせと同時にトレント キャッシュ Web サイトにも問い合わせ、先にファイル一覧を返したほうが使われます。サイトが保持しているトレントであれば、ピアからの応答を数秒から数分待つことなく、すぐにファイルが表示されます。DDM は、リンクが指定するトレントとまったく同じ場合にのみサイトのファイル情報を使用し、リンクに含まれるトラッカー、Web シード、ピア、ファイルの選択はそのまま保持します。問い合わせは HTTPS 経由でのみ行われます。サイトには info hash と IP アドレスが送信されます。これはスイッチのツールヒントと<g3>トレントとセキュリティ</g3>に記載されています。オフにすると、何も送信されず、すぐに処理されます。"
+  },
   "1e4608d466e2df9a": {
    "source": "<g1>When done</g1> — shows where the file will be saved. Untick <g2>Show the Download complete window</g2> to skip the <g3>Download complete</g3> box for this file only.",
    "text": "<g1>完了時</g1> — ファイルの保存先が表示されます。<g2>ダウンロード完了ウィンドウを表示する</g2> のチェックを外すと、このファイルだけ <g3>ダウンロード完了</g3> ボックスを省略できます。"
@@ -2737,6 +2757,10 @@
   "21c5e248abf66173": {
    "source": "Speed, measured: Dannex Download Manager against IDM",
    "text": "速度を実測: Dannex Download Manager と IDM の比較"
+  },
+  "21de655ce67cc631": {
+   "source": "<g1>Downloads from Firefox on the same phone open in Dannex's sheet</g1> (with the extension's switch on). Such a link only ever asks: any web page could open one, so it never starts a download by itself, even with a remembered choice, and never pairs a computer.",
+   "text": "<g1>同じスマートフォンの Firefox からのダウンロードは、Dannex for Android のシートで開くようになりました</g1>(拡張機能のスイッチがオンの場合)。このリンクは、ユーザーが操作した場合にのみ開きます。どのウェブページからでも開けてしまうため、リンクだけでダウンロードが自動的に開始されることはなく、記憶された選択があってもパソコンとペアリングされることもありません。"
   },
   "21e0a24c92fe95eb": {
    "source": "Hover over the line for the server's address and how the time was measured.",
@@ -3614,6 +3638,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "チャンネルの動画は、新しいものから順に50本ずつ一覧表示されます。<g1>さらに読み込む</g1>をクリックすると、次の50本が一覧表示されます。"
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 および 11、64 ビット"
+  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "拡張機能は、ブラウザーがバックグラウンドを維持している間、ホストとの接続を 1 つ保持します (<x1/>、<x2/>。Chromium は、ネイティブのポートが開いている間はサービス ワーカーを実行し続けます)。ホストはアプリとの回線を 1 つ保持します (<x3/>。<x4/> を伴う要求で開かれ、<x5/> と <x6/>)。各メッセージには <x7/> が付き、その応答で同じ値が返されるため、多くのメッセージを同時に処理でき、DDM の起動を待つ受け渡しが他の処理を止めることはありません。アプリは自ら通知も行います。オプションのルールが変更されたとき (<x8/>、<x9/> から)、検索の進行が変わったとき (画質メニューの進行状況の問い合わせは、25 ミリ秒ごとにアプリに尋ねる代わりに、その時点で応答されます)、そして DDM が終了したとき (<x10/>: ホストは終了し、拡張機能は応答のなかったものを新しいポートで再送します。それ以外では次のメッセージで新たに開きます。その間は決して開きません。DDM のセットアップがホストのプログラムを置き換えている可能性があるためです)。さらに、アドレスに対する Cookie をブラウザーに求めます (<x11/>: 「ダウンロード アドレスを更新」は、ダウンロード中に期限切れになったサインインのために、まずその Cookie を付けてダウンロードの元のリンクを試します)。ホストが切断したポートは 1 秒後に開き直し、短時間内に再度切断されるたびに待機時間を倍にし、最大 1 分まで延ばします。アプリのないホストは 5 秒で終了します。以前はメッセージごとにホストが終了していたのと同じです。次のメッセージで別のホストが開始されます。古い部品も引き続き動作します。<x12/> のないメッセージは、ホストが以前と同じくそれ自体で応答します (古い拡張機能の場合)。最初のメッセージの応答に <x13/> がない拡張機能 (古いホストの場合) は、各メッセージを個別に送ります (<x14/>)。Safari は常にこの方法です。アプリが回線の開始に <x15/> で応答するホスト (古いアプリの場合) は、コマンドごとに接続を開き、ファイルが変更されると保存済みの設定からオプションを読み取ります"
@@ -3637,6 +3665,10 @@
   "2d1d1e2e566eab24": {
    "source": "Categories",
    "text": "カテゴリ"
+  },
+  "2d25eaf4e1c7a975": {
+   "source": "<g1>Download File Info and Download complete no longer redraw their icons on every frame.</g1> While either window was open, the main window's drawing kept throwing away the icons it showed, so it drew pictures that were already gone (\"Missing texture\" in DDM's log, dozens of times a second) and made them again each time. Each icon is now kept as long as any window shows it.",
+   "text": "<g1>「ダウンロード ファイル情報」と「ダウンロード完了」のアイコンを、毎フレーム描き直さないようにしました。</g1>以前は、どちらかのウィンドウを開いていると、メイン ウィンドウの描画処理が表示中のアイコンを破棄し続けていました。そのため、すでに存在しない画像を描こうとし(DDM のログに「Missing texture」が何十回も毎秒記録されていました)、そのたびに作り直していました。現在は、いずれかのウィンドウが表示している間、各アイコンは保持されます。"
   },
   "2d373d31ee642ebe": {
    "source": "Also on the programme",
@@ -4665,6 +4697,10 @@
   "3a1b457de116bd48": {
    "source": "The text is too small or blurry",
    "text": "テキストが小さすぎるか、ぼやけている"
+  },
+  "3a2320c3fb5251ea": {
+   "source": "<g1>Torrents your debrid service already has start at once:</g1> with a TorBox, Premiumize or AllDebrid account, DDM first asks the service whether it has a torrent already (a magnet link from anywhere, or Add torrent's <g2>Download Now</g2>). If it does, the torrent comes from the service at your account's speed, ready at once, and the list says <g3>From TorBox's cache</g3> (or your service's) as it starts. If it doesn't, or doesn't answer within 3 seconds, the torrent goes to peers as before. It is on by default, in <g4>Options → Accounts</g4>: <g5>Take torrents the service already has from it (they start at once)</g5>. Real-Debrid no longer says which torrents it has, so its torrents go to peers unless you send them all to it.",
+   "text": "<g1>デビッドサービスにすでにあるトレントは、すぐに始まります:</g1> TorBox、Premiumize、AllDebrid のアカウントをお持ちの場合、DDM はまずそのサービスにトレントがあるかどうかを確認します（どこから得たマグネット リンクでも、または［トレントを追加］の<g2>［今すぐダウンロード］</g2>でも同様です）。あれば、トレントはアカウントの速度でサービスから取得され、すぐに準備が整います。一覧には、開始時に<g3>TorBox のキャッシュから</g3>（またはお使いのサービスのキャッシュから）と表示されます。ない場合、または 3 秒以内に応答がない場合は、これまでどおりピアからダウンロードされます。この機能は既定で有効で、<g4>［オプション］→［アカウント］</g4>で設定できます: <g5>サービスにあるトレントはサービスから取得する（すぐに始まります）</g5>。Real-Debrid はどのトレントを持っているかを示さなくなったため、すべてをサービスに送る設定にしない限り、同サービスのトレントはピアから取得されます。"
   },
   "3a2c1373b01431e8": {
    "source": "<g1>Each theme's own choices</g1> (<x2/>). The settings keep, by theme id, the accent colour and the toolbar's icons chosen for it, taken back when it is picked again. The accent is laid over the theme as it is made active (<x3/>, so a pywal or Native theme followed again keeps it): every role of the accent's hue family (OKLCh, within about 34°) takes the new hue and colourfulness, strong ones its lightness too; semantic roles (errors, warnings, success) stay; the accent, links and text on accent fills are then kept readable (<x4/>). View → Font → Compact / Comfortable rows (<x5/>) add room to the download list's and Link grabber's rows.",
@@ -5914,6 +5950,10 @@
    "source": "<g1>Must not contain</g1>: words that make the rule skip an article, written the same way.",
    "text": "<g1>含んではならない</g1>: ルールが記事をスキップする原因となる単語で、同じ方法で記述します。"
   },
+  "4a4c89e855f11331": {
+   "source": "<g1>A peer that didn't answer is tried again after 2 s</g1> instead of 10, then at the same pace as before. A magnet's file list and a torrent's first pieces no longer wait 10 s on a peer whose first try was lost.",
+   "text": "<g1>応答しなかったピアは、以前の 10 秒ではなく 2 秒後に再試行されます</g1>。その後は以前と同じ間隔で再試行されます。マグネット リンクのファイル一覧とトレントの最初のピースは、最初の試行が失敗したピアのために 10 秒待つことはなくなりました。"
+  },
   "4a53ad1d2f5ec7e0": {
    "source": "<g1>DDM's recent log:</g1> for example \"command AddUrl\" or \"window opened: add-url\".",
    "text": "<g1>DDM の最近のログ:</g1> 例: 「コマンド AddUrl」または「ウィンドウが開かれました: add-url」。"
@@ -6053,6 +6093,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "ダウンロードが遅い"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 約 20 MB · Windows 10 および 11、64 ビット"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -6926,6 +6970,10 @@
    "source": "Made something others would like? Open a <g1>pull request on GitHub</g1> that adds it to <g2><x3/></g2>, with:",
    "text": "他の人が気に入るものを作成しましたか？<g1>GitHub でプル リクエスト</g1> を開いて、次のものを <g2><x3/></g2> に追加してください。"
   },
+  "55f7510eac7f0ee9": {
+   "source": "<g1>A download link that expires again and again is retried at a measured pace,</g1> not as fast as the site answers, and gives up after the usual number of tries.",
+   "text": "<g1>何度も期限切れになるダウンロードリンクは、サイトの応答速度に合わせず、一定の間隔で再試行されるようになりました</g1>。通常の試行回数に達すると終了します。"
+  },
   "55fc68b1cae6ed7f": {
    "source": "<g1>pywal itself:</g1> once <x2/> has run, <g3>View → Theme</g3> lists <g4>pywal</g4>, read straight from where pywal writes its colours: <x5/> (on Windows <x6/>, where winwal and pywal write it; <x7/> or <x8/> when you set them). Pick it and DDM follows your wallpaper: each time <x9/> writes new colours, DDM takes them within two seconds. It looks only at the file's date and size, every two seconds, and only while pywal is the theme. A copy added with <g10>Add a theme file…</g10> keeps the colours it had.",
    "text": "<g1>pywal 自体:</g1> <x2/> が実行されると、<g3>表示 → テーマ</g3> に <g4>pywal</g4> が表示され、pywal が色を書き込む場所 (<x5/> (Windows では winwal と pywal が書き込む <x6/>)、設定した場合は <x7/> または <x8/>) から直接読み込まれます。これを選択すると、DDM は壁紙に従います。<x9/> が新しい色を書き込むたびに、DDM は 2 秒以内にそれらを適用します。ファイルの更新日時とサイズのみを 2 秒ごとに確認し、pywal がテーマである間のみ行われます。<g10>テーマ ファイルを追加…</g10> で追加されたコピーは、追加時の色を保持します。"
@@ -6946,9 +6994,17 @@
    "source": "A \"low ID\" next to the server means the server couldn't reach DDM: other computers can't connect to it, and DDM can only download from computers that take connections themselves. See <g1>Take incoming connections</g1> below.",
    "text": "サーバーの横に「低 ID」と表示される場合、サーバーが DDM に到達できなかったことを意味します。他のコンピューターは DDM に接続できず、DDM は自分から接続を受け付けるコンピューターからしかダウンロードできません。下の <g1>受信接続を受け付ける</g1> を参照してください。"
   },
+  "562bd79a39fdb424": {
+   "source": "<g1>A freeze over before its snapshot now shows what held it.</g1> When the window has not answered for 4 s, and again at 6 s, DDM takes a snapshot of what it is doing. When the window answered again before the freeze's own snapshot (at 8 s) was taken, the report is read from the last of these, taken while it still did not answer (#14). Before, such reports showed only the window waiting for its next event.",
+   "text": "<g1>フリーズの前に撮ったスナップショットで、原因が分かるようになりました。</g1> ウィンドウが 4 秒間応答しない場合、さらに 6 秒の時点でも、DDM は実行中の処理のスナップショットを取得します。フリーズ自体のスナップショット（8 秒時点）が取られる前にウィンドウが応答を再開した場合は、応答しなかった時点で取得された最後のスナップショットからレポートが作成されます (#14)。以前は、このようなレポートにはウィンドウが次のイベントを待っている状態しか表示されませんでした。"
+  },
   "564879f6a5cd852b": {
    "source": "n/a",
    "text": "該当なし"
+  },
+  "565c5d2eeb66372a": {
+   "source": "Pages that check for news again and again (Facebook, Instagram, X) no longer make the extension read each answer once more for every check before it.",
+   "text": "ニュースを何度も確認するページ(Facebook、Instagram、X)で、確認のたびに拡張機能が前回の応答を読み直すことはなくなりました。"
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -7798,6 +7854,10 @@
    "source": "Start with a few colours, then add more as you go:",
    "text": "まずいくつかの色から始め、必要に応じて追加していきます。"
   },
+  "5fe0831a6ad559bd": {
+   "source": "<g1>A report too long for GitHub's form keeps the newest lines of DDM's log</g1>, the ones from just before the problem, along with the frozen or crashed thread's stack and the system's details. The other threads and the list of modules stay in the report's file, to drag into the form. Before, the form kept the log's oldest lines, from hours earlier.",
+   "text": "<g1>GitHub のフォームに収まらない長いレポートでは、DDM のログの最新の行が残ります</g1>。これは問題が起きる直前の行で、フリーズまたはクラッシュしたスレッドのスタックとシステムの詳細も含まれます。その他のスレッドとモジュールの一覧は、フォームにドラッグして貼り付けられるよう、レポートのファイルに残ります。以前は、フォームに何時間も前の古いログの行が残っていました。"
+  },
   "5ff03e151d55f526": {
    "source": "(the messages), <x1/>, <x2/>, <x3/> (the video button's menu), <x4/> (to the app), <x5/> (the extension's open port: messages by id), <x6/> (the open line to the app, its pushes, or a connection per command for an older app), <x7/>, <x8/> (with <x9/>, the video button's questions, and <x10/>; <x11/> runs the host against a fake app)",
    "text": "(メッセージ)、<x1/>、<x2/>、<x3/> (動画ボタンのメニュー)、<x4/> (アプリへ)、<x5/> (拡張機能の開いたポート。ID ごとにメッセージを送受信)、<x6/> (アプリへの開いた回線。アプリからの通知、または古いアプリ向けにコマンドごとの接続)、<x7/>、<x8/> (<x9/> と共に、動画ボタンの質問、および <x10/>。<x11/> は偽のアプリに対してホストを実行)"
@@ -8642,6 +8702,10 @@
    "source": "<g1><g2>Connections and speed</g2></g1> — the progress window, how DDM splits a file over several connections, resuming, and the Speed Limiter.",
    "text": "<g1><g2>接続と速度</g2></g1> — 進行状況ウィンドウ、DDM が複数の接続を使ってファイルを分割する方法、ダウンロードの再開、［速度制限］。"
   },
+  "6b0085988f86da85": {
+   "source": "<g1>Firefox for Android can hand downloads to Dannex for Android on the same phone.</g1> Switch on \"Send downloads to Dannex on this phone\" on the extension's status or options page: a file Firefox would download then opens in the app's own sheet (Firefox asks first), where you choose to download it on the phone or on a paired computer. Downloads in private tabs and form downloads stay in Firefox; without the app, Firefox opens the page where it can be had. Off until switched on, so a phone without the app keeps its downloads as before.",
+   "text": "<g1>Firefox for Android から、同じスマートフォン上の Dannex for Android へダウンロードを送れるようになりました。</g1>拡張機能のステータス ページまたはオプション ページで「この電話の Dannex にダウンロードを送る」をオンにすると、Firefox がダウンロードするファイルが、アプリ内のシートで開きます(Firefox が最初に確認します)。そのシートで、スマートフォンでダウンロードするか、ペアリングしたパソコンでダウンロードするかを選べます。プライベート タブ内のダウンロードやフォームからのダウンロードは、Firefox で処理されます。アプリがない場合は、従来どおり Firefox で入手できるページが開きます。この機能はオンにするまで無効です。アプリをインストールしていないスマートフォンでは、これまでどおりダウンロードされます。"
+  },
   "6b05e78186187bf5": {
    "source": "Ctrl+F, type part of the name, then Find.",
    "text": "Ctrl+F を押して名前の一部を入力し、検索をクリックします。"
@@ -9450,6 +9514,10 @@
    "source": "<g1>DDM newer than the extension</g1> (the store's review lagging, or the copy from DDM's folder not reloaded): downloads go on, since DDM answers every older extension as before, and the status page says how to get the newer extension.",
    "text": "<g1>DDM が拡張機能より新しい</g1> (ストアの審査が遅れている、または DDM のフォルダーのコピーを再読み込みしていない場合): DDM は古い拡張機能にも従来どおり応答するため、ダウンロードは続行され、ステータス ページに新しい拡張機能の入手方法が表示されます。"
   },
+  "74687fdf8c07e686": {
+   "source": "<g1>A stream's pieces are kept when its key is refused,</g1> so playing it again in the browser and downloading it goes on from them; a key server that answers with something other than a key is said to refuse it, rather than making the stream's addresses look expired. A playlist that answers \"busy\" (429, 503) when a stream starts is asked again, as its pieces are; a piece that breaks off again and again while the network works ends the download after a while, saying so, instead of being tried forever; and Stop stops at once while a stream's list is asked for again.",
+   "text": "<g1>鍵が拒否された場合も、ストリームの受信済みの部分は保持されます</g1>。そのため、ブラウザーで再生し直したときやダウンロードするときは、続きから処理されます。鍵の代わりに別の内容を返すキーサーバーは、アドレスが期限切れになったように見せずに、鍵を拒否したものとして扱われます。ストリームの開始時に「混雑中」(429、503)を返す再生リストは、部分ごとに再試行されます。ネットワークが機能しているにもかかわらず、何度も途中で切れる部分は、しばらくすると原因を示してダウンロードを終了します。以前のように無期限に再試行されることはありません。また、ストリームの一覧を再取得している間に「停止」を選ぶと、すぐに停止します。"
+  },
   "746d6d375d085630": {
    "source": ", <x1/>, <x2/> (popup menus: <x3/>, <x4/>, <x5/> (a menu's own window, its size and place), <x6/> (one level drawn and answered)), <x7/>, <x8/>,",
    "text": "、<x1/>、<x2/> (ポップアップ メニュー: <x3/>、<x4/>、<x5/> (メニュー自身のウィンドウ、そのサイズと位置)、<x6/> (1 階層の描画と応答))、<x7/>、<x8/>、"
@@ -10002,6 +10070,10 @@
    "source": "What came (<x1/>); cancels",
    "text": "受信済みの部分 (<x1/>)。取り消し"
   },
+  "7a9b6bb4f6a45534": {
+   "source": "The window",
+   "text": "ウィンドウ"
+  },
   "7aa42abb6155c184": {
    "source": "Native",
    "text": "ネイティブ"
@@ -10197,10 +10269,6 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "アドレスまたはマグネット リンク、または <x1/> ファイルのバイト データを追加する"
-  },
-  "7cc7d163994b75d3": {
-   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 110.8 MB · Windows 10 および 11 (64 ビット)"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10466,6 +10534,10 @@
    "source": "Starts (or with <x1/>, stops) the queue of that name (a name from the list's <x2/>). Answers <x3/>, or <x4/>. Only while the API is on.",
    "text": "その名前のキューを開始します（または<x1/>で停止します）（リストの<x2/>からの名前）。<x3/>または<x4/>で応答します。APIがオンの場合のみ。"
   },
+  "800a80a775fad14f": {
+   "source": "<g1>A private window's or a Firefox container's download never carries another window's cookies or headers.</g1> What the browser's own request sent is kept for its own store only, and a newer request that sent nothing forgets the last one's.",
+   "text": "<g1>プライベート ウィンドウや Firefox のコンテナーからのダウンロードで、他のウィンドウの Cookie やヘッダーが送られることはなくなりました。</g1>ブラウザー自身のリクエストで送られた情報は、そのブラウザーの保存領域だけに保持されます。また、情報を送らない新しいリクエストが届くと、前回の情報は破棄されます。"
+  },
   "800e0762cdcbb57e": {
    "source": "Classic: toolbar, categories, list",
    "text": "クラシック：ツールバー、カテゴリ、リスト"
@@ -10589,6 +10661,10 @@
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
    "text": "ホット ツールバー ボタンの端"
+  },
+  "815f4ee120fefec3": {
+   "source": "<g1>An FTP transfer cut short is never taken for a whole file</g1> when the server doesn't say the file's size: DDM now reads the server's word that the transfer completed.",
+   "text": "<g1>サーバーがファイルサイズを示さない場合でも、途中で切れた FTP 転送が完全なファイルとして扱われることはなくなりました</g1>。DDM は、サーバーが転送の完了を示しているかどうかを確認するようになりました。"
   },
   "81647a730b4e341b": {
    "source": "Measured, not claimed",
@@ -11769,6 +11845,10 @@
   "8ec2b6de02a47c71": {
    "source": "One address",
    "text": "アドレスは 1 つ"
+  },
+  "8ecd4c88c3893465": {
+   "source": "<g1>Links that stop working part-way through a download</g1> (WeTransfer's, and other links signed for a limited time): such a link refuses new requests once its time is up, while the parts already on their way keep coming. When a connection finished its part and took over the end of another's, DDM cut the other part short there and asked for that end anew; refused, the download stopped with 403 Forbidden near its end. Each part now goes on past its end while nothing has arrived for the part after it, as far as its own answer runs, and only a part no answer brings is asked for again. A WeTransfer link whose 10 minutes ran out part-way: {v1} stopped at 96 %, the file now comes whole; in the lab, 48 MB on 8 connections from a link that expired after 6 s: one run in two failed, now 7 runs of 7 complete.",
+   "text": "<g1>ダウンロードの途中で機能しなくなるリンク</g1>(WeTransfer などの、期限付きで署名されたリンク)について。このようなリンクは、期限を過ぎると新しいリクエストを拒否しますが、すでに進行中の部分の受信は続きます。ある接続が担当部分を終え、別の接続の末尾を引き継いだ場合、DDM はもう一方の部分をそこで打ち切り、その末尾を改めて要求していました。リンクが拒否すると、ダウンロードは終盤で 403 Forbidden となって停止しました。今回から、各部分は、後続の部分から何も届かない限り、その応答が続く範囲で末尾を超えて受信を続けます。応答がない部分だけを、改めて要求します。WeTransfer のリンクで、有効期限の 10 分が途中で切れた場合、バージョン {v1} では 96% で停止していましたが、現在は最後まで正しくダウンロードされます。検証環境では、6 秒で期限切れになるリンクから 8 接続で 48 MB をダウンロードしたところ、以前は 2 回に 1 回失敗していましたが、現在は 7 回中 7 回すべて完了しました。"
   },
   "8ee5bc4bbe3c427a": {
    "source": "The people behind Dannex Download Manager",
@@ -12994,6 +13074,10 @@
    "source": "Send downloads from your browser",
    "text": "ブラウザからダウンロードを送信する"
   },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> コメント"
+  },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
    "text": "<g1>メモリ</g1>（「プロセス」タブ）は、DDMが単独で保持する<g2>プライベートワーキングセット</g2>です。ウィンドウを開いて何もダウンロードしていない場合、約70MBです。"
@@ -13049,6 +13133,10 @@
   "9ec565319560694c": {
    "source": "<g1>Its menu</g1> (the arrow next to it): <g2>Hide on this video</g2>, <g3>Never on</g3> the site (DDM remembers the site, without its <x4/>, so its other addresses such as <x5/> are covered too), and <g6>Button settings...</g6>, which opens DDM's Options (when DDM can't be reached, the button says so).",
    "text": "<g1>ボタンのメニュー</g1> (ボタンの横の矢印): <g2>この動画では表示しない</g2>、<g3>このサイトでは表示しない</g3> (DDM はサイトを <x4/> を除いて記憶するので、<x5/> のような同じサイトの他のアドレスも対象になります)、そして DDM のオプションを開く<g6>ボタンの設定...</g6> (DDM に接続できないときは、ボタンがそう表示します)。"
+  },
+  "9edf270db96c0199": {
+   "source": "<g1>The keys that take the file a click leads to keep working until that file comes.</g1> Another part of the extension cleared their rule as it updated its own; a download from another site meanwhile used the take up; and a take restored after the browser woke the extension again had no end.",
+   "text": "<g1>ファイルを開くためのクリック操作で使われるキーは、そのファイルが届くまで有効に保たれます。</g1>以前は、拡張機能の一部が自身を更新する際に、そのキーのルールを消去していました。その間に別のサイトからのダウンロードが、そのキーを使ってしまうこともありました。また、ブラウザーが拡張機能を再び起動した後に復元されたキーは、有効期限がありませんでした。"
   },
   "9ee2a7a0d0cb95ff": {
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
@@ -13277,6 +13365,10 @@
   "a1929a4367eebbb2": {
    "source": "Turn it on",
    "text": "オンにする"
+  },
+  "a19cac917a254023": {
+   "source": "<g1>The window no longer waits for Windows to start a thread.</g1> The threads DDM starts while its window works (the Library's and its thumbnails', looking up a video your browser asks about ahead, a video's title, opening a file or a folder, converting or sending a finished download, and other work done beside the window) are now started by a thread of their own. Starting a thread waits in Windows, and on one computer that wait lasted more than 8 s: the window stopped responding meanwhile (#11).",
+   "text": "<g1>ウィンドウは、Windows がスレッドを開始するのを待たなくなりました。</g1> DDM がウィンドウの動作中に開始するスレッド（ライブラリとそのサムネイルの処理、ブラウザーから先読みを求められた動画の確認、動画のタイトル取得、ファイルやフォルダーを開く処理、完了したダウンロードの変換や送信、その他ウィンドウと並行して行われる処理）は、現在は専用のスレッドで開始されます。スレッドの開始では Windows 内で待機が発生し、ある PC ではその待機が 8 秒を超えたことがありました。その間ウィンドウは応答しなくなっていました (#11)。"
   },
   "a1ab15d9b4f94f11": {
    "source": "A torrent the list already has isn't added again, and DDM never writes into files it didn't make without asking. The window is made for feeds of torrents: an article opens in <g1>Add torrent</g1>, and a rule adds torrents.",
@@ -14490,6 +14582,10 @@
    "source": "Link grabber (<x1/>, its window <x2/>) is built for pages of thousands of links: the rows, counts by kind of file and duplicates are made again only when something changed (a generation number), and only the rows in view are drawn; look-ups run sixteen at a time (six per host) and answer on a channel; whether a file is already on the disk is asked on a thread of its own (#743). The extension sends each link's text with it (<x3/> and <x4/> in step, the native host keeping them so as it drops links it doesn't download: <x5/>).",
    "text": "リンク グラバー (<x1/>、ウィンドウは <x2/>) は、数千のリンクがあるページ向けに作られています。行、ファイルの種類別の件数、重複は、何かが変わったときだけ作り直され (世代番号で判定)、表示されている行だけが描画されます。問い合わせは 16 件ずつ (1 ホストあたり 6 件) 実行され、結果はチャネルで返ります。ファイルがすでにディスクにあるかどうかは、専用のスレッドで調べます (#743)。拡張機能は各リンクのテキストも一緒に送ります (<x3/> と <x4/> は対になっていて、ネイティブ ホストはそれらを保持し、ダウンロードしないリンクを捨てます: <x5/>)。"
   },
+  "afe7aeca4dd64f06": {
+   "source": "<g1>Delete with files removes all of a video's leftovers,</g1> including the parts of a stream DDM read from the browser itself.",
+   "text": "<g1>「ファイルと一緒に削除」を選ぶと、動画の残りのデータがすべて削除されます</g1>。DDM がブラウザーから直接読み取ったストリームの部分も含まれます。"
+  },
   "aff376e66e9d2870": {
    "source": "Queues",
    "text": "キュー"
@@ -15246,6 +15342,10 @@
    "source": "Tutorial: download overnight →",
    "text": "チュートリアル: 夜間ダウンロード →"
   },
+  "b98c90a08b4e1963": {
+   "source": "<g1>Firefox for Android</g1> takes the same extension. A phone has no DDM, so on its own it leaves downloads to Firefox. With <g2>Dannex for Android</g2> on the phone, switch on <g3>Send downloads to Dannex on this phone</g3> on the extension's page (tap its item in Firefox's menu): each file Firefox would download then opens in the app's sheet, where you download it on the phone or send it to a paired computer. Firefox asks before it opens the app (<g4>Settings → Open links in apps → Always</g4> stops the question). Downloads in private tabs, and those a form sends, stay in Firefox. Or pair the extension with a computer's DDM (<g5>Send downloads to → Another DDM</g5>) to send them there.",
+   "text": "<g1>Firefox for Android</g1>でも同じ拡張機能を使えます。スマートフォンには DDM がないため、拡張機能だけではダウンロードは Firefox が行います。スマートフォンに <g2>Android 版 Dannex</g2> を入れている場合は、拡張機能のページ (Firefox のメニューで項目をタップ) で <g3>この電話の Dannex にダウンロードを送る</g3> をオンにしてください。そうすると、Firefox がダウンロードするファイルはすべてアプリのシートで開きます。そこでスマートフォンに保存するか、ペアリングしたパソコンに送れます。アプリを開く前に Firefox が確認します (<g4>設定 → アプリでリンクを開く → 常に</g4> にすると確認しません)。プライベート タブのダウンロードやフォームから送られたダウンロードは Firefox に残ります。また、拡張機能をパソコンの DDM とペアリングし (<g5>ダウンロードの送信先 → 別の DDM</g5>)、そちらに送ることもできます。"
+  },
   "b98f45db485a2719": {
    "source": "Options: Remote",
    "text": "オプション: リモート"
@@ -15441,6 +15541,10 @@
   "bc606bb991071128": {
    "source": "The next tab of a focused tab strip; the next choice of a radio group",
    "text": "フォーカスされたタブストリップの次のタブ。ラジオグループの次の選択肢"
+  },
+  "bc687fb5e05225c1": {
+   "source": "<g1>Add files... in the player's playlist opens its file picker above the player,</g1> never behind it, where it couldn't be seen.",
+   "text": "<g1>プレーヤーの再生リストで「ファイルを追加...」を選ぶと、ファイル選択画面がプレーヤーの前面に表示されます</g1>。以前は背面に隠れて見えなくなることがありました。"
   },
   "bc6ae8baa48ce31b": {
    "source": "The Library, all in one view",
@@ -15922,6 +16026,10 @@
    "source": "None",
    "text": "なし"
   },
+  "c255807a21481ee8": {
+   "source": "A private window's download sent to another DDM stays private there.",
+   "text": "プライベート ウィンドウからの、別の DDM へ送られたダウンロードも、そのまま非公開のままになります。"
+  },
   "c260e3f5eb209399": {
    "source": "DDM for Android",
    "text": "DDM for Android"
@@ -16342,6 +16450,10 @@
    "source": "In <g1>Add URL</g1>'s address and <g2>Download File Info</g2>'s <g3>Save As</g3>, <g4>Up</g4> / <g5>Down</g5> go through the addresses and folders used before.",
    "text": "<g1>URL を追加</g1>のアドレス欄と<g2>ダウンロード ファイル情報</g2>の<g3>名前を付けて保存</g3>欄では、<g4>上</g4> / <g5>下</g5>を押すと、以前使ったアドレスやフォルダーが表示されます。"
   },
+  "c6a67b299133b15d": {
+   "source": "<g1>A finished download never replaces a file that appeared under its name meanwhile.</g1> Moving a large file from DDM's temporary folder onto another drive takes minutes; a file saved under the same name in that time (a browser's download, your own) stays as it is, and the download takes the next numbered name. The same holds for files sent from a paired phone or computer, and two files of one name sent at the same moment no longer write into one part file.",
+   "text": "<g1>ダウンロードが完了しても、その間に同じ名前で作られたファイルは置き換えられません。</g1>DDM の一時フォルダーから別のドライブへ大きなファイルを移動するには数分かかります。その間に同じ名前で保存されたファイル(ブラウザーのダウンロードや、ご自身が保存したファイル)はそのまま残り、ダウンロードしたファイルには次の番号付きの名前が付けられます。ペアリングしたスマートフォンやパソコンから送られたファイルも同様です。また、同じ名前の 2 つのファイルが同時に送られても、同じ一時ファイルに書き込まれなくなりました。"
+  },
   "c6a8c353507b6094": {
    "source": "<g1>Let phones and computers on the local network control DDM</g1> (off by default).",
    "text": "<g1>ローカル ネットワーク上の電話とコンピューターに DDM を制御させる</g1>（デフォルトでオフ）。"
@@ -16562,6 +16674,10 @@
    "source": "<g1>No more floating bar:</g1> seeking with a button, the arrow keys or the wheel showed the player's own bar floating over the picture. Now the controls show where it is, and a small note says how far it went (\"+10 s\"); the volume, the speed and the tracks are said the same way.",
    "text": "<g1>浮かぶバーを表示しなくなりました:</g1> ボタン、矢印キー、またはホイールで再生位置を変えると、以前はプレーヤー独自のバーが映像の上に浮かんでいました。今後は、操作の内容を表示し、どれだけ移動したかを小さな通知で示します (「+10 s」)。音量、速度、トラックの変更も、同じように表示します。"
   },
+  "c92f34882853ae72": {
+   "source": "A song or video locked with a plain key (AES-128, as music sites lock their streams; not copy protection) has its player ask the site for a 16-byte key. Many sites give that key to their own player alone: only with a header the player's script adds, or once, just after the player read the song's playlist. So a second small script in each page's own world keeps the 16-byte answers the page's own requests get, in that page's memory (the last 32), and the extension notes which headers the player sent with them. When you download that stream, the key that decrypts its first piece goes to DDM with it, for that song alone (a player may ask for its key at another address than the song's playlist names), and DDM asks the site with the player's headers only if it still needs to. Nothing else is read, it all goes when the page does, and nothing leaves the browser unless you download that stream. Safari's extension doesn't do this.",
+   "text": "平文のキーで暗号化された曲や動画 (AES-128。音楽サイトがストリームに使う方式で、コピー防止ではありません) では、プレーヤーがサイトに 16 バイトのキーを要求します。多くのサイトは、このキーを自社のプレーヤーにだけ渡します。プレーヤーのスクリプトが追加するヘッダーが付いている場合か、プレーヤーが曲のプレイリストを読んだ直後の一度だけ渡す場合です。そこで、各ページ自身の実行環境に小さな追加スクリプトを置き、ページ自身のリクエストで受け取った 16 バイトの応答を、そのページのメモリに保持します (最新 32 件)。拡張機能は、プレーヤーがそれらと一緒に送ったヘッダーを記録します。そのストリームをダウンロードすると、最初の断片を復号するキーがそのダウンロードと一緒に DDM に渡されます。そのキーは、その曲だけに使われます (プレーヤーは、曲のプレイリストに書かれたものとは別のアドレスにキーを要求することがあります)。DDM は、まだキーが必要な場合にだけ、プレーヤーのヘッダーを付けてサイトに要求します。それ以外の情報は読み取らず、ページを閉じると保持した情報もすべて消えます。そのストリームをダウンロードしない限り、ブラウザーの外に何も送信されません。Safari の拡張機能ではこの機能は使えません。"
+  },
   "c935398b874dec32": {
    "source": "When it ends, the window lists the files: their name, address, type and size. They are all ticked, except those already in your download list.",
    "text": "終了すると、ウィンドウにファイルの名前、アドレス、種類、サイズが一覧表示されます。ダウンロード リストに既にあるものを除き、すべてチェックが付いています。"
@@ -16653,6 +16769,10 @@
   "ca0c9f5b7f369ce8": {
    "source": "Before continuing, DDM checks that the file on the server is still the same. If it changed, the download stops with <g1>the file changed on the server</g1>. Use <g2>Redownload</g2> to start again from the beginning.",
    "text": "続行する前に、DDMはサーバー上のファイルがまだ同じであることを確認します。変更されている場合、ダウンロードは<g1>サーバー上のファイルが変更されました</g1>というメッセージで停止します。<g2>再ダウンロード</g2>を使用して最初からやり直してください。"
+  },
+  "ca104303aa2c8ba7": {
+   "source": "<g1>The Dannex Player looks and works better.</g1> The controls use Windows' own typeface. A song has its own view instead of a black window: its cover, or a tile with a note, its title and who sings it, and bars that move while it plays. A video's title shows at the top in a window too. A new Settings button repeats the file or the list, shuffles it, changes the picture's shape and saves a picture into Pictures (also the S key), each said in the player's own style.",
+   "text": "<g1>Dannex プレーヤーの見た目と操作性を改善しました。</g1>操作ボタンには Windows 標準のフォントを使用します。曲は黒い画面ではなく専用の表示になり、ジャケット画像、または音符のマークを付けたタイル、曲名、歌手名が表示され、再生中は音に合わせてバーが動きます。動画のタイトルは上部にウィンドウとして表示されます。新しい「設定」ボタンでは、ファイルや一覧の繰り返し、シャッフル、画像の表示形式の変更、画像の「画像」フォルダーへの保存ができます(S キーでも保存できます)。各操作は、プレーヤーの表示スタイルに合わせて表示されます。"
   },
   "ca1544630f263465": {
    "source": "Dannex Download Manager runs on Windows 10 and 11, installed or portable, with Linux (AppImage, .deb, .rpm, .tar.gz) and macOS (.dmg) builds.",
@@ -16761,6 +16881,10 @@
   "cb797c11de6612fd": {
    "source": "3. Choose how many run at once",
    "text": "3. 同時に実行する数を決める"
+  },
+  "cb84af4bd151f4f0": {
+   "source": "<g1>Videos from torrents start sooner.</g1> On a test swarm of six peers of different speeds, a video played while it downloads got its first bytes in 2.5 s instead of 4.2 s (and 4.2 s instead of 9.3 s at its slowest), its end (where an MP4 or MKV usually keeps the index a player reads before the first frame) in 4.1 s instead of 12.7 s, its first 8 MB in 10 s instead of 20, and a jump to the middle in 4.2 s instead of 6.8 s. The piece a player waits for now comes from up to three peers at once, each from another place in it, and a video's end comes right after its first piece. Slow peers leave the next pieces to faster ones. While a video plays, each peer is asked for only about two seconds of data ahead, so a jump forward doesn't wait behind older requests. And when a player has stopped to wait, its pieces come before any other's.",
+   "text": "<g1>トレントからの動画は、より早く始まります。</g1> 速度の異なる 6 台のピアによるテスト スウォームでは、ダウンロードしながら再生した動画の最初のデータは、4.2 秒ではなく 2.5 秒で届きました（最も遅いピアでは 9.3 秒ではなく 4.2 秒）。MP4 や MKV では、最初のフレームの前に再生プレーヤーが読み取る索引が通常は末尾にあり、その末尾は 12.7 秒ではなく 4.1 秒で届きました。最初の 8 MB は 20 秒ではなく 10 秒で届き、途中の位置へジャンプした場合は 6.8 秒ではなく 4.2 秒で再生できるようになりました。プレーヤーが待っているピースは、今では最大 3 台のピアから同時に取得し、それぞれ別の位置のピースを取得します。動画の末尾は、最初のピースの直後に取得されます。遅いピアは、次のピースを速いピアに任せます。動画の再生中は、各ピアに先読みさせるデータは約 2 秒分だけになるため、先の位置へジャンプしても古いリクエストの後ろで待たされません。さらに、プレーヤーが待機のために止まっているときは、そのピースが他のどのピースよりも優先されます。"
   },
   "cba626b84b0c802b": {
    "source": "The sound as an MP3 every player reads.",
@@ -17862,6 +17986,10 @@
    "source": "Batch download numbered files and lists of links — Dannex Download Manager",
    "text": "連番ファイルとリンク リストのバッチ ダウンロード — Dannex Download Manager"
   },
+  "d8dad6b624986d47": {
+   "source": "<g1>Songs whose key the site gives its own player alone now download (Boomplay and other music sites).</g1> Such a site answers the key only to its player: with a header the player adds, only once, or at another address than the song's list names (Boomplay's player asks its own address for each song's key). DDM's download then waited on \"Connecting...\" and ended with \"The stream's key was refused to DDM\". Now the extension keeps the key the player got, in the page, checks it by decrypting the song's first piece, and hands it to DDM with the song; when DDM still has to ask, it asks as the player did and reads the song's list again first. A key goes with its own song only, never another's, and is asked for before the song's pieces, so a refused one no longer takes back what had arrived. Checked on Boomplay in Brave: the song that failed downloaded whole and plays to its end; and on test sites that behave this way, in Chrome and Firefox.",
+   "text": "<g1>サイトのプレーヤーでしか再生できない曲の鍵でも、ダウンロードできるようになりました</g1>(Boomplay などの音楽サイト)。このようなサイトは、プレーヤーが追加したヘッダーがある場合や、曲の一覧が示すアドレスとは別のアドレスでのみ鍵を返します(Boomplay のプレーヤーは、曲ごとの鍵を自身のアドレスに問い合わせます)。以前は DDM のダウンロードが「接続中...」で止まり、「ストリームの鍵が DDM に拒否されました」で終了していました。今回から、拡張機能はプレーヤーが受け取った鍵をページ内に保持し、曲の最初の部分を復号して確認したうえで、曲と一緒に DDM に渡します。DDM がなお問い合わせる必要がある場合は、プレーヤーと同じ方法で問い合わせ、先に曲の一覧を読み直します。鍵はその曲だけに使われ、他の曲には使われません。また、曲の各部分より先に鍵を求めるため、拒否された場合でも受信済みの部分が失われなくなりました。Brave で Boomplay を確認したところ、失敗していた曲は最後まで正しくダウンロードされ、最後まで再生できました。同様の動作をするテストサイトでは、Chrome と Firefox でも確認しました。"
+  },
   "d8ea8e46a4b278bd": {
    "source": "Each product's own website, linked above, and for the open-source ones their code on GitHub: <g1>AB Download Manager</g1>, <g2>Motrix</g2>, <g3>Prism</g3>, <g4>Xtreme Download Manager</g4>, <g5>Gopeed</g5>; licences and latest releases as GitHub shows them, 4 November 2026",
    "text": "各製品の公式サイト（上記リンク）、およびオープンソース製品についてはGitHubのコード：<g1>AB Download Manager</g1>、<g2>Motrix</g2>、<g3>Prism</g3>、<g4>Xtreme Download Manager</g4>、<g5>Gopeed</g5>。ライセンスと最新リリースはGitHubに表示されている通り、2026年11月4日時点。"
@@ -18325,6 +18453,10 @@
   "de1ce34df36d37ff": {
    "source": "Downloads are safe by default (<x1/> and <x2/>, by responsibility: <x3/> the marks, <x4/> and <x5/> the fingerprints, <x6/> what a file really is, <x7/> the reputation, <x8/>, <x9/> and <x10/> the warnings). Every downloaded file carries where it came from, as browsers mark theirs: Windows' <x11/> stream, macOS' quarantine and \"Where from\", Linux's <x12/>; a direct download's part file gets it before its first byte, and it is looked at again once the file is complete and in place. Each finished file's SHA-256 is read on a thread of its own at background priority (capped while downloads run, cancelled with its download, resumed after a restart from the state saved with the list), its first bytes are checked against its name, and with the user's own VirusTotal key programs and archives are looked up by their hash within the free API's budget (the key in the keychain, as above). A file that warns is held at <x13/> until the warning's Open anyway.",
    "text": "ダウンロードは既定で安全です (<x1/> と <x2/>。責任ごとに: <x3/> がマーク、<x4/> と <x5/> がフィンガープリント、<x6/> がファイルの本当の種類、<x7/> が評判、<x8/>、<x9/>、<x10/> が警告)。ダウンロードしたファイルにはすべて、ブラウザーが付けるのと同様に、入手元が記録されます: Windows の <x11/> ストリーム、macOS の隔離属性と「入手先」、Linux の <x12/>。直接ダウンロードの部分ファイルには最初のバイトの前から付き、ファイルが完成して所定の場所に置かれた後で、もう一度確認されます。完了した各ファイルの SHA-256 は、バックグラウンドの優先度で専用のスレッドで読み取られます (ダウンロード中は上限あり、ダウンロードと一緒に取り消し、再起動後はリストと一緒に保存された状態から再開)。最初のバイトは名前と照らし合わせて確認され、ユーザー自身の VirusTotal キーがあれば、プログラムとアーカイブは無料 API の範囲内でハッシュから照会されます (キーは前述のとおりキーチェーンに保存)。警告のあるファイルは、警告の［開く］を押すまで <x13/> で保留されます。"
+  },
+  "de2f87759da0ba1c": {
+   "source": "<g1>DDM's log tells how long a window took to open once.</g1> A window shown again while still open (Add torrent after Download Now, Why is it slow? after Check again) was logged as if it had taken 25 s, and once 99 s, to open; it had opened in a twentieth of a second.",
+   "text": "<g1>DDM のログには、ウィンドウを開くのにかかった時間が 1 回だけ記録されるようになりました。</g1>以前は、開いたままのウィンドウを再度表示した場合(「今すぐダウンロード」の後の「トレントを追加」、「再度確認」の後の「遅い原因」)にも、開くのに 25 秒、場合によっては 99 秒かかったように記録されていました。実際には 20 分の 1 秒で開いていました。"
   },
   "de8b7a679086918a": {
    "source": "<g1>Virus checking → Edit...</g1> — tick <g2>Check downloaded files for viruses</g2>, choose the antivirus program and its arguments (<x3/> stands for the downloaded file), and the <g4>File types</g4> to check (programs, installers, archives, disk images and documents that can carry macros by default). Each finished file of those types goes to the program; its answer is its exit code: 0 found nothing, anything else is a problem it reports. The result goes in the download's log, and a problem in its <g5>Download complete</g5> window (or in a message when that window is off). <g6>Use Microsoft Defender</g6> (Windows) fills in Defender's own scanner (<x7/>: it reports and leaves the file where it is); <g8>Use ClamAV</g8> does the same with <x9/> on Linux and macOS. Each shows only when it is installed.",
@@ -20617,6 +20749,10 @@
   "fb140a625b84ac20": {
    "source": "An unknown question or action is answered <x1/>, as is a question while the API is off (then with <x2/>, for programs to check: the error text may change). A wrong token is answered <x3/>.",
    "text": "不明な質問や操作には<x1/>が返されます。API がオフの場合の質問にも同様に応答します（その場合は<x2/>が返されます。プログラムで確認するための値です。エラーテキストは変更される可能性があります）。トークンが間違っている場合は<x3/>が返されます。"
+  },
+  "fb16c90eb08aa6cd": {
+   "source": "<g1>aria2 programs can choose a download's folder only inside your download folders.</g1> Any program on this computer may talk to DDM's aria2 address once it is turned on; a folder of its own choosing could have put a file anywhere.",
+   "text": "<g1>aria2 のプログラムは、ダウンロードのフォルダーを、ご自身のダウンロード フォルダー内に限って指定できるようになりました。</g1>DDM の aria2 アドレスを有効にすると、このパソコン上のどのプログラムでも接続できます。以前は、任意のフォルダーを指定してどこにでもファイルを保存できてしまう可能性がありました。"
   },
   "fb1900915c99672a": {
    "source": "After a cut connection",

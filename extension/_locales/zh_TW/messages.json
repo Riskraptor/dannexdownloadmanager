@@ -65,6 +65,18 @@
   "android_get": {
     "message": "取得 Dannex for Android"
   },
+  "android_handoff": {
+    "message": "將下載項目傳送至此手機上的 Dannex"
+  },
+  "android_handoff_note": {
+    "message": "Firefox 在開啟應用程式前會先詢問。私密分頁中的下載項目會保留在 Firefox 中。"
+  },
+  "status_phone": {
+    "message": "下載項目會傳送至此手機上的 Dannex"
+  },
+  "page_lead_phone": {
+    "message": "Firefox 會將每個下載項目交給 Dannex for Android，您可以選擇在此手機或電腦上下載。"
+  },
   "status_installed": {
     "message": "已安裝 Dannex Download Manager"
   },

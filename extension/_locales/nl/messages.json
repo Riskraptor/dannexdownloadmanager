@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex voor Android ophalen"
   },
+  "android_handoff": {
+    "message": "Downloads naar Dannex op deze telefoon sturen"
+  },
+  "android_handoff_note": {
+    "message": "Firefox vraagt om toestemming voordat de app wordt geopend. Downloads in privétabbladen blijven in Firefox."
+  },
+  "status_phone": {
+    "message": "Downloads gaan naar Dannex op deze telefoon"
+  },
+  "page_lead_phone": {
+    "message": "Firefox stuurt elke download naar Dannex voor Android, waar u kiest of u die hier of op een computer downloadt."
+  },
   "status_installed": {
     "message": "Dannex Download Manager is geïnstalleerd"
   },

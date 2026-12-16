@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dapatkan Dannex untuk Android"
   },
+  "android_handoff": {
+    "message": "Kirim unduhan ke Dannex di ponsel ini"
+  },
+  "android_handoff_note": {
+    "message": "Firefox meminta izin sebelum membuka aplikasi. Unduhan di tab privat tetap di Firefox."
+  },
+  "status_phone": {
+    "message": "Unduhan dikirim ke Dannex di ponsel ini"
+  },
+  "page_lead_phone": {
+    "message": "Firefox menyerahkan setiap unduhan ke Dannex untuk Android, tempat Anda memilih untuk mengunduhnya di sini atau di komputer."
+  },
   "status_installed": {
     "message": "Dannex Download Manager terpasang"
   },

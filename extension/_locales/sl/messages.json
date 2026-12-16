@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Pridobi Dannex za Android"
   },
+  "android_handoff": {
+    "message": "Pošiljaj prenose v Dannex v tem telefonu"
+  },
+  "android_handoff_note": {
+    "message": "Firefox pred odprtjem aplikacije vpraša. Prenosi v zasebnih zavihkih ostanejo v Firefoxu."
+  },
+  "status_phone": {
+    "message": "Prenosi gredo v Dannex v tem telefonu"
+  },
+  "page_lead_phone": {
+    "message": "Firefox vsak prenos preda Dannexu za Android, kjer lahko izberete, ali ga prenesete v tem telefonu ali v računalniku."
+  },
   "status_installed": {
     "message": "Dannex Download Manager je nameščen"
   },

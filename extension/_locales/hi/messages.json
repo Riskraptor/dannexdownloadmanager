@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android प्राप्त करें"
   },
+  "android_handoff": {
+    "message": "इस फ़ोन पर डाउनलोड Dannex को भेजें"
+  },
+  "android_handoff_note": {
+    "message": "Firefox ऐप खोलने से पहले पूछता है। निजी टैब के डाउनलोड Firefox में ही रहते हैं।"
+  },
+  "status_phone": {
+    "message": "डाउनलोड इस फ़ोन पर Dannex को भेजे जाते हैं"
+  },
+  "page_lead_phone": {
+    "message": "Firefox हर डाउनलोड को Android के लिए Dannex को सौंपता है, जहाँ आप चुन सकते हैं कि उसे इसी फ़ोन पर डाउनलोड करना है या कंप्यूटर पर।"
+  },
   "status_installed": {
     "message": "Dannex Download Manager इंस्टॉल है"
   },

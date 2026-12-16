@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android を入手"
   },
+  "android_handoff": {
+    "message": "この電話の Dannex にダウンロードを送る"
+  },
+  "android_handoff_note": {
+    "message": "Firefox はアプリを開く前に確認します。プライベート タブでのダウンロードは Firefox で行われます。"
+  },
+  "status_phone": {
+    "message": "ダウンロードはこの電話の Dannex に送られます"
+  },
+  "page_lead_phone": {
+    "message": "Firefox は各ダウンロードを Dannex for Android に渡し、この電話でダウンロードするか、コンピューターでダウンロードするかを選べます。"
+  },
   "status_installed": {
     "message": "Dannex Download Manager はインストールされています"
   },

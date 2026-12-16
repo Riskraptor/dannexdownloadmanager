@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android 받기"
   },
+  "android_handoff": {
+    "message": "이 휴대폰에서 다운로드를 Dannex로 보내기"
+  },
+  "android_handoff_note": {
+    "message": "Firefox는 앱을 열기 전에 확인합니다. 비공개 탭의 다운로드는 Firefox에 남습니다."
+  },
+  "status_phone": {
+    "message": "다운로드가 이 휴대폰의 Dannex로 전달됩니다"
+  },
+  "page_lead_phone": {
+    "message": "Firefox는 각 다운로드를 Dannex for Android로 전달하며, 여기서 이 휴대폰 또는 컴퓨터에서 다운로드할지 선택할 수 있습니다."
+  },
   "status_installed": {
     "message": "Dannex Download Manager 설치됨"
   },

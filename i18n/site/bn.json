@@ -170,6 +170,10 @@
    "source": "You installed",
    "text": "আপনি ইনস্টল করেছেন"
   },
+  "01c5f1a39de5fe50": {
+   "source": "<g1>A download that finishes while LAN Boost or a paired phone is reading it no longer fails at 100%</g1> (\"part file still in use\").",
+   "text": "<g1>LAN Boost বা পেয়ারকৃত ফোন ডাউনলোডটি পড়ার সময় সেটি শেষ হলে আর 100%-এ ব্যর্থ হয় না</g1> (\"অংশের ফাইল এখনও ব্যবহৃত হচ্ছে\")।"
+  },
   "01d01057d15da7cc": {
    "source": "A server far by its round trip (over 150 ms)",
    "text": "একটি দূরবর্তী রাউন্ড ট্রিপের সার্ভার (150 ms এর উপরে)"
@@ -181,6 +185,10 @@
   "01fe10ff0583d253": {
    "source": "<g1>Songs are Music, whatever their file:</g1> DDM reads the start of each MP4, M4A, MOV, MKV and WebM file, so a video site's \"audio only\" download saved as <x2/> or <x3/> is a song, not a movie. Short clips that aren't films are <g4>Videos</g4>; films stay <g5>Movies</g5>, episodes <g6>Series</g6>.",
    "text": "<g1>ফাইলের ধরন যা-ই হোক, গান হলে সঙ্গীত:</g1> DDM প্রতিটি MP4, M4A, MOV, MKV ও WebM ফাইলের শুরুর অংশ পড়ে, তাই কোনো ভিডিও সাইটের \"শুধু অডিও\" ডাউনলোড <x2/> বা <x3/> হিসেবে সংরক্ষিত হলে সেটি গান, সিনেমা নয়। যে ছোট ক্লিপগুলো সিনেমা নয়, সেগুলো <g4>ভিডিওগুলো</g4>; সিনেমা <g5>চলচ্চিত্র</g5> থাকে, পর্ব <g6>সিরিজ</g6>।"
+  },
+  "020615f1836435d6": {
+   "source": "<g1>Play while downloading, for a torrent from the service:</g1> the Dannex Player reads its files from the service's own link, so you can skip anywhere at once. A link that can't skip plays from the file as DDM downloads it.",
+   "text": "<g1>ডাউনলোড চলাকালীন চালান, সার্ভিস থেকে আসা টরেন্টের জন্য:</g1> Dannex প্লেয়ার সার্ভিসের নিজের লিঙ্ক থেকে ফাইলগুলো পড়ে, তাই যেকোনো জায়গায় সঙ্গে সঙ্গে এগিয়ে যাওয়া যায়। যে লিঙ্কে এগিয়ে যাওয়া যায় না, সেটি DDM যতটুকু ডাউনলোড করে, ততটুকু ফাইল থেকে চলে।"
   },
   "02134bd4a394a140": {
    "source": "Torrents and magnet links, in the list you already use.",
@@ -1174,10 +1182,6 @@
    "source": "Packages that know their archives",
    "text": "প্যাকেজ যা তাদের আর্কাইভ চেনে"
   },
-  "0ee7fa43e08908a1": {
-   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with its video helper). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
-   "text": "সঙ্গীতের সাইট, পডকাস্টের পেজ ও রেডিও স্টেশন এমন প্লেয়ার থেকে শব্দ চালায় যাতে সরাসরি নির্দেশ করা যায় না: পেজের নিজের নিয়ন্ত্রণের আড়ালে থাকে, প্রায়ই উইন্ডোর নিচে একটি বারে (YouTube Music, SoundCloud, Boomplay, রেডিওর প্লেয়ার)। এমন শব্দ চালু হলে (বা ট্যাব শব্দ করা শুরু করলে এবং পেজ দেওয়ার মতো কিছু লোড করলে), সেই বারের শেষ দিকে একটি <g1>অডিও ডাউনলোড করুন</g1> বোতাম আসে। শব্দ চলার সময় এটি অর্ধস্বচ্ছ থাকে। পডকাস্টের নিজের প্লেয়ার বক্স থাকলে তার উপরে আসে, না থাকলে উইন্ডোর নিচের কোণায়। ভিডিওর উপরের বোতামের মতো এটি কাজ করে: এর মেনুতে পেজের প্রথমে চালানো ফাইলটি (MP3, রেডিও স্টেশনের সম্প্রচার) অন্যগুলোর মতো একটি মান হিসেবে থাকে, তারপর DDM-এর নিজের ট্র্যাক খোঁজা থাকে, এবং এটি <g2>অডিও</g2> ট্যাবে খোলে (YouTube Music-এও, যেখানে গান DDM তার ভিডিও সাহায্যকারী দিয়ে খোঁজে)। ফাইলের নাম দেওয়া হয় পেজের প্লেয়ার সিস্টেমকে যা চালাচ্ছে বলে জানায় সেই অনুযায়ী (শিরোনাম ও শিল্পী, যা আপনার মিডিয়া কী ও লক স্ক্রিনে দেখায়), না হলে স্টেশন বা পেজের নাম অনুযায়ী। ✕ সেই ট্র্যাকের জন্য এটি লুকায়। বোতামের সেটিংসে <g3>সাউন্ড প্লেয়ারের ওপরে</g3> বন্ধ করলে (<g4>সেটিংস → সাধারণ → ব্রাউজারে ভিডিওর উপরে DDM-এর ডাউনলোড বোতাম → সম্পাদনা করুন...</g4>) সাউন্ড প্লেয়ারের উপরের বোতামও বন্ধ হয়।"
-  },
   "0f0960cb43bf519f": {
    "source": "Another computer's bytes are trusted no more than another server's (see <g1>Connections and speed</g1>): before it is used, its copy is compared with the file's own server at random places; when the file's hash or a Metalink's piece hashes are known, every byte is checked against them; otherwise the finished file is compared with its server again at random places, and with the other computer's own SHA-256 of its copy. A computer that sends wrong bytes is left out and its parts come again from the internet.",
    "text": "অন্য কম্পিউটারের বাইটকে অন্য সার্ভারের চেয়ে বেশি বিশ্বাস করা হয় না (দেখুন <g1>সংযোগ ও গতি</g1>): ব্যবহারের আগে তার কপি ফাইলের নিজস্ব সার্ভারের সঙ্গে এলোমেলো জায়গায় মেলানো হয়; ফাইলের হ্যাশ বা Metalink-এর টুকরোর হ্যাশ জানা থাকলে প্রতিটি বাইট সেগুলির সঙ্গে মেলানো হয়; নইলে সম্পূর্ণ ফাইল আবার তার সার্ভারের সঙ্গে এলোমেলো জায়গায়, এবং অপর কম্পিউটারের নিজের কপির SHA-256-এর সঙ্গে মেলানো হয়। যে কম্পিউটার ভুল বাইট পাঠায় সেটি বাদ পড়ে এবং তার অংশ ইন্টারনেট থেকে আবার আসে।"
@@ -1322,6 +1326,10 @@
    "source": "; <x1/> is <x2/>, <x3/> or <x4/>.",
    "text": "; <x1/> হলো <x2/>, <x3/> বা <x4/>।"
   },
+  "103ab631f6c16a6d": {
+   "source": "<g1>A song playing in a site's player bar is named by that song,</g1> wherever the page is (the site's home, a search, a list). On Boomplay, whose player names no song to the system and whose bar also holds its whole play queue, the file took the page's title (\"Download Music on Boomplay - Home of Music\") unless the song's own page was open. Now only the song shown in the bar counts (\"Artist - Song.mp3\"), never a song of its queue. The same rule holds on every site with a player bar.",
+   "text": "<g1>সাইটের প্লেয়ার বারে চলা গান সেই গানের নামেই পরিচিত হয়,</g1> পেজটি যেখানেই থাকুক (সাইটের হোম পেজ, অনুসন্ধান বা তালিকা)। Boomplay-তে প্লেয়ার সিস্টেমকে কোনো গানের নাম জানায় না, আর তার বারে পুরো প্লে কিউও থাকে। ফলে গানের নিজের পেজ খোলা না থাকলে ফাইলটি পেজের শিরোনাম (\"Download Music on Boomplay - Home of Music\") নিয়ে নিত। এখন শুধু প্লেয়ার বারে দেখানো গানটি গণ্য হয় (\"শিল্পী - গান.mp3\"), কিউয়ের কোনো গান নয়। যে সাইটেই প্লেয়ার বার আছে, সেখানে একই নিয়ম প্রযোজ্য।"
+  },
   "104663281393fdc8": {
    "source": "Can I move my downloads from IDM to Dannex Download Manager?",
    "text": "আমি কি আমার ডাউনলোডগুলি IDM থেকে Dannex Download Manager-এ সরাতে পারি?"
@@ -1445,6 +1453,10 @@
   "11f0d6e20e306305": {
    "source": "Keep your lookups inside too",
    "text": "আপনার লুকআপগুলিও ভিতরে রাখুন"
+  },
+  "11f4723d43373791": {
+   "source": "<g1>The button over videos stays on the video on every page.</g1> A page's own style on its whole page (a zoom, a transform, or the browser told to expect one) moved the button away from the video: up and off the window as the page scrolled, or off to one side, even past the edge of an embedded player where half of it couldn't be clicked. The button now checks where it shows and puts itself right, and its menu follows it. Checked in Chrome and Firefox: under each such style, the button sits at the video's corner and a click on it sends the video; before, it showed 150 px above the video.",
+   "text": "<g1>ভিডিওর উপরের বোতামটি প্রতিটি পেজে ভিডিওর উপরেই থাকে।</g1> পেজের নিজস্ব শৈলী, যেমন জুম, রূপান্তর বা ব্রাউজারকে সে ধরনের কিছু আশা করতে বলা, বোতামটিকে ভিডিও থেকে সরিয়ে দিত: পেজ স্ক্রল করার সময় উপরে উঠে উইন্ডোর বাইরে চলে যেত, অথবা এক পাশে সরে যেত, এমনকি এমবেড করা প্লেয়ারের প্রান্ত ছাড়িয়ে যেত, যেখানে অর্ধেক বোতাম ক্লিক করা যেত না। এখন বোতামটি কোথায় দেখাবে তা যাচাই করে নিজেকে ঠিক জায়গায় বসায়, এবং তার মেনুও বোতামের সঙ্গে সঙ্গে যায়। Chrome ও Firefox-এ যাচাই করা হয়েছে: এমন প্রতিটি শৈলীতে বোতামটি ভিডিওর কোণে থাকে এবং তাতে ক্লিক করলে ভিডিও পাঠায়; আগে এটি ভিডিওর 150 px উপরে দেখাত।"
   },
   "11ff107c6f848955": {
    "source": "An accent button's face",
@@ -1990,6 +2002,10 @@
    "source": "Ctrl+Space",
    "text": "Ctrl+Space"
   },
+  "18e95dc1bcb7f56e": {
+   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with its video helper). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the song and artist the player bar shows (on any page of the site: never a song of its queue), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
+   "text": "গান, পডকাস্ট ও রেডিও স্টেশনের সাউন্ড এমন একটি প্লেয়ার থেকে চলে যার সরাসরি নির্দেশ করা যায় না। প্লেয়ারটি পেজের নিজস্ব নিয়ন্ত্রণের আড়ালে থাকে, প্রায়ই উইন্ডোর নিচে একটি বারের মধ্যে (YouTube Music, SoundCloud, Boomplay, রেডিওর প্লেয়ার)। এমন সাউন্ড চালু হলে (অথবা ট্যাব সাউন্ড বাজাতে শুরু করলে এবং পেজ কিছু দেওয়ার মতো উপাদান লোড করলে), ওই বারের শেষ প্রান্তে একটি <g1>অডিও ডাউনলোড করুন</g1> বোতাম দেখা যায়। সাউন্ড বাজার সময় বোতামটি অর্ধ-স্বচ্ছ থাকে। পডকাস্টের নিজস্ব প্লেয়ার বক্স থাকলে বোতামটি সেখানে দেখা যায়, নইলে উইন্ডোর নিচের কোণে। ভিডিওর উপরের বোতামের মতোই এটি কাজ করে। এর মেনুতে প্রথমে পেজ যে ফাইলটি চালায় (একটি MP3, অথবা রেডিও স্টেশনের সম্প্রচার) সেটি অন্যান্য মানের মতো দেখা যায়। এরপর থাকে DDM-এর নিজস্ব ট্র্যাক খোঁজার বিকল্প। এটি খোলে <g2>অডিও</g2> ট্যাবে (YouTube Music-এও, যেখানে DDM ভিডিও সহায়কের মাধ্যমে গান খোঁজে)। ফাইলের নাম রাখা হয় প্লেয়ার সিস্টেমকে যে শিরোনাম ও শিল্পীর নাম জানায় (যা আপনার মিডিয়া কী ও লক স্ক্রিনে দেখায়) সেই অনুযায়ী। না থাকলে প্লেয়ার বারে যে গান ও শিল্পীর নাম দেখায় সেটি ব্যবহৃত হয়। (সাইটের যেকোনো পাতায় কিউয়ের কোনো গান নয়।) তাও না থাকলে স্টেশনের বা পেজের নাম। ✕ চিহ্নে ক্লিক করলে ওই ট্র্যাকের জন্য বোতামটি লুকিয়ে যায়। বোতামের সেটিংসে <g3>সাউন্ড প্লেয়ারের ওপরে</g3> টিক তুলে দিলে (<g4>সেটিংস → সাধারণ → ব্রাউজারে ভিডিওর উপরে DDM-এর ডাউনলোড বোতাম → সম্পাদনা করুন...</g4>) সাউন্ড প্লেয়ারের বোতামটিও বন্ধ হয়ে যায়।"
+  },
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "একটি টরেন্ট অন্য মানুষের কম্পিউটার থেকে আসে, কোনো একটি ওয়েবসাইট থেকে নয়। এর ফলে আপনি কী বিশ্বাস করতে পারেন এবং অন্যরা কী দেখতে পারে, তা পরিবর্তিত হয়। এই পৃষ্ঠাটি স্পষ্টভাবে বলে যে DDM কী করে এবং কী করে না। এখানে উল্লিখিত সুইচগুলি <g1>কাজগুলি → টরেন্ট সেটিংস...</g1> এ আছে।"
@@ -2478,6 +2494,10 @@
    "source": "Step by step",
    "text": "ধাপে ধাপে"
   },
+  "1e40dd221e7ce880": {
+   "source": "<g1>A magnet link's files in about a second, if you want:</g1> Torrent settings has a new switch, <g2>Also ask torrent cache websites for a magnet's file list</g2>, off by default. With it on, looking up a magnet link also asks a torrent cache website, alongside the peers, and the first to bring the file list wins: a torrent the site keeps shows its files at once instead of after the peers' seconds or minutes. DDM takes the site's file only when it is exactly the torrent the link names, keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. The site sees the info hash and your IP address, which the switch's tooltip and <g3>Torrents and your security</g3> say; turned off, nothing is sent, at once.",
+   "text": "<g1>চাইলে ম্যাগনেট লিঙ্কের ফাইল প্রায় এক সেকেন্ডে পান:</g1> টরেন্ট সেটিংস-এ নতুন একটি সুইচ যোগ হয়েছে, <g2>ইন্টারনেট ক্যাশে ওয়েবসাইট থেকেও ম্যাগনেটের ফাইল তালিকা চাওয়া হবে</g2>, যা ডিফল্টভাবে বন্ধ থাকে। এটি চালু থাকলে ম্যাগনেট লিঙ্ক খোঁজার সময় পিয়ারদের পাশাপাশি একটি টরেন্ট ক্যাশে ওয়েবসাইটেও জিজ্ঞেস করা হয়, আর যে আগে ফাইল তালিকা আনে, সেটিই ব্যবহার হয়। সাইটে রাখা টরেন্ট হলে পিয়ারদের কয়েক সেকেন্ড বা মিনিট অপেক্ষার বদলে সঙ্গে সঙ্গে ফাইল দেখা যায়। লিঙ্কে যে টরেন্টের কথা বলা আছে, সাইটের ফাইলটি ঠিক সেটি হলেই DDM তা ব্যবহার করে। লিঙ্কের নিজের ট্র্যাকার, ওয়েব সিড, পিয়ার এবং ফাইল বাছাই ঠিক রাখা হয়, আর অনুরোধ শুধু HTTPS-এর মাধ্যমে পাঠানো হয়। সাইট ইনফো হ্যাশ এবং আপনার IP ঠিকানা দেখতে পায়, যা সুইচের টুলটিপ এবং <g3>টরেন্ট ও আপনার নিরাপত্তা</g3>-তে বলা আছে। বন্ধ থাকলে কিছুই পাঠানো হয় না।"
+  },
   "1e4608d466e2df9a": {
    "source": "<g1>When done</g1> — shows where the file will be saved. Untick <g2>Show the Download complete window</g2> to skip the <g3>Download complete</g3> box for this file only.",
    "text": "<g1>শেষ হলে</g1> — ফাইলটি কোথায় সংরক্ষিত হবে তা দেখায়। শুধু এই ফাইলের জন্য <g3>ডাউনলোড সম্পূর্ণ</g3> বাক্স এড়াতে <g2>ডাউনলোড সম্পূর্ণ উইন্ডো দেখান</g2>-এর টিক সরান।"
@@ -2737,6 +2757,10 @@
   "21c5e248abf66173": {
    "source": "Speed, measured: Dannex Download Manager against IDM",
    "text": "গতি, মাপা: Dannex Download Manager বনাম IDM"
+  },
+  "21de655ce67cc631": {
+   "source": "<g1>Downloads from Firefox on the same phone open in Dannex's sheet</g1> (with the extension's switch on). Such a link only ever asks: any web page could open one, so it never starts a download by itself, even with a remembered choice, and never pairs a computer.",
+   "text": "<g1>একই ফোনের Firefox থেকে ডাউনলোড Dannex-এর for Android শিটে খোলে</g1> (এক্সটেনশনের সুইচ চালু থাকলে)। এই লিঙ্ক শুধু জিজ্ঞাসা করে: যেকোনো ওয়েব পেজ এটি খুলতে পারে, তাই নিজে থেকে কখনো ডাউনলোড শুরু করে না, এমনকি মনে রাখা পছন্দ থাকলেও, এবং কখনো কোনো কম্পিউটার পেয়ার করে না।"
   },
   "21e0a24c92fe95eb": {
    "source": "Hover over the line for the server's address and how the time was measured.",
@@ -3614,6 +3638,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "একবারে একটি চ্যানেলের 50টি ভিডিও তালিকাভুক্ত করা হয়, নতুনগুলো আগে। <g1>আরও লোড করুন</g1> পরের 50টি তালিকাভুক্ত করে।"
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 ও 11, 64-bit"
+  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "এক্সটেনশন ব্রাউজার তার ব্যাকগ্রাউন্ড চালু রাখা পর্যন্ত হোস্টের সঙ্গে একটি পোর্ট রাখে (<x1/>, <x2/>; Chromium একটি নেটিভ পোর্ট খোলা থাকলে তার সার্ভিস ওয়ার্কার চালু রাখে), এবং হোস্ট অ্যাপের সঙ্গে একটি লাইন রাখে (<x3/>, <x4/> দিয়ে একটি অনুরোধে খোলা; <x5/> ও <x6/>)। প্রতিটি বার্তায় একটি <x7/> থাকে, যা উত্তর ফিরিয়ে আনে, তাই একসঙ্গে অনেকগুলো চলতে পারে এবং DDM শুরু হওয়ার অপেক্ষায় থাকা একটি হস্তান্তর অন্য কিছু আটকায় না। অ্যাপও নিজে থেকে কিছু জানায়: সেটিংসের নিয়ম বদলালে (<x8/>, <x9/> থেকে), অনুসন্ধান এগোলে (কোয়ালিটি মেনুর অগ্রগতির প্রশ্নের উত্তর তখন দেওয়া হয়, প্রতি 25 ms-এ অ্যাপকে জিজ্ঞেস না করে), DDM বন্ধ হলে (<x10/>: হোস্ট শেষ হয়, এক্সটেনশন যা উত্তর পায়নি তা নতুন পোর্টে আবার পাঠায়, নইলে পরের বার্তায় একটি খোলে, কখনো এর মাঝে নয়: DDM-এর সেটআপ হয়তো হোস্টের প্রোগ্রাম বদলাচ্ছে); এবং এটি কোনো ঠিকানার জন্য ব্রাউজারের কুকি চায় (<x11/>: ডাউনলোডের ঠিকানা রিফ্রেশ করুন প্রথমে ডাউনলোডের নিজস্ব লিঙ্কটি সেই কুকিসহ চেষ্টা করে, ডাউনলোডের মাঝখানে সাইন-ইন মেয়াদোত্তীর্ণ হলে)। হোস্ট বন্ধ হওয়া পোর্ট এক সেকেন্ড পর আবার খোলা হয়, যদি আবার দ্রুত বন্ধ হয় তবে প্রতিবার দ্বিগুণ সময় ধরে, সর্বোচ্চ এক মিনিট পর্যন্ত; অ্যাপ ছাড়া হোস্ট 5 s-এর জন্য থাকে এবং শেষ হয়, যেমন প্রতিটি বার্তার জন্য হোস্ট শেষ হতো, এবং পরের বার্তায় আরেকটি শুরু হয়। পুরোনো অংশগুলো কাজ করে চলে: হোস্ট <x12/> ছাড়া বার্তার উত্তর নিজে দেয়, যেমন সবসময় দিত (পুরোনো এক্সটেনশন); প্রথম বার্তার উত্তর <x13/> ছাড়া আসা এক্সটেনশন (পুরোনো হোস্ট) প্রতিটি বার্তা আলাদাভাবে পাঠায় (<x14/>), যেমন Safari সবসময় করে; এবং যে হোস্টের অ্যাপ লাইন খোলার উত্তর <x15/> দিয়ে দেয় (পুরোনো অ্যাপ), সে প্রতি কমান্ডে একটি সংযোগ খোলে এবং ফাইল বদলালে সংরক্ষিত সেটিংস থেকে সেটিংস পড়ে।"
@@ -3637,6 +3665,10 @@
   "2d1d1e2e566eab24": {
    "source": "Categories",
    "text": "শ্রেণীসমূহ"
+  },
+  "2d25eaf4e1c7a975": {
+   "source": "<g1>Download File Info and Download complete no longer redraw their icons on every frame.</g1> While either window was open, the main window's drawing kept throwing away the icons it showed, so it drew pictures that were already gone (\"Missing texture\" in DDM's log, dozens of times a second) and made them again each time. Each icon is now kept as long as any window shows it.",
+   "text": "<g1>ডাউনলোডের ফাইল তথ্য ও ডাউনলোড সম্পূর্ণ উইন্ডোতে প্রতি ফ্রেমে আইকন নতুন করে আঁকা হতো না।</g1> যেকোনো একটি উইন্ডো খোলা থাকলে মূল উইন্ডো তার দেখানো আইকনগুলো বারবার বাতিল করত, ফলে ইতিমধ্যে চলে যাওয়া ছবি আঁকত (DDM-এর লগে সেকেন্ডে কয়েক ডজনবার \"Missing texture\")। এখন যতক্ষণ কোনো উইন্ডো আইকনটি দেখায়, ততক্ষণ সেটি রাখা হয়।"
   },
   "2d373d31ee642ebe": {
    "source": "Also on the programme",
@@ -4665,6 +4697,10 @@
   "3a1b457de116bd48": {
    "source": "The text is too small or blurry",
    "text": "লেখা খুব ছোট বা ঝাপসা দেখাচ্ছে"
+  },
+  "3a2320c3fb5251ea": {
+   "source": "<g1>Torrents your debrid service already has start at once:</g1> with a TorBox, Premiumize or AllDebrid account, DDM first asks the service whether it has a torrent already (a magnet link from anywhere, or Add torrent's <g2>Download Now</g2>). If it does, the torrent comes from the service at your account's speed, ready at once, and the list says <g3>From TorBox's cache</g3> (or your service's) as it starts. If it doesn't, or doesn't answer within 3 seconds, the torrent goes to peers as before. It is on by default, in <g4>Options → Accounts</g4>: <g5>Take torrents the service already has from it (they start at once)</g5>. Real-Debrid no longer says which torrents it has, so its torrents go to peers unless you send them all to it.",
+   "text": "<g1>আপনার ডিব্রিড সার্ভিসে আগে থেকে থাকা টরেন্ট সঙ্গে সঙ্গে শুরু হয়:</g1> TorBox, Premiumize বা AllDebrid অ্যাকাউন্ট থাকলে DDM প্রথমে সার্ভিসকে জিজ্ঞেস করে, তাদের কাছে ওই টরেন্টটি আছে কি না (যে কোনো জায়গা থেকে পাওয়া ম্যাগনেট লিঙ্ক, বা “যোগ করুন”-এর <g2>এখনই ডাউনলোড করুন</g2>)। থাকলে টরেন্টটি আপনার অ্যাকাউন্টের গতিতে সার্ভিস থেকে আসে এবং সঙ্গে সঙ্গে প্রস্তুত হয়, আর শুরু হওয়ার সময় তালিকায় লেখা থাকে <g3>TorBox-এর ক্যাশে থেকে</g3> (বা আপনার সার্ভিসের নাম)। না থাকলে, অথবা 3 সেকেন্ডের মধ্যে উত্তর না এলে, আগের মতো টরেন্টটি পিয়ারদের কাছে যায়। এটি ডিফল্টভাবে চালু থাকে, <g4>সেটিংস → অ্যাকাউন্ট</g4>-এ: <g5>সার্ভিসের কাছে আগে থেকে থাকা টরেন্ট সেখান থেকে নিন (সেগুলো সঙ্গে সঙ্গে শুরু হয়)</g5>। Real-Debrid আর জানায় না তাদের কাছে কোন টরেন্ট আছে, তাই আপনি সব টরেন্ট তাদের কাছে না পাঠালে সেগুলো পিয়ারদের কাছে যায়।"
   },
   "3a2c1373b01431e8": {
    "source": "<g1>Each theme's own choices</g1> (<x2/>). The settings keep, by theme id, the accent colour and the toolbar's icons chosen for it, taken back when it is picked again. The accent is laid over the theme as it is made active (<x3/>, so a pywal or Native theme followed again keeps it): every role of the accent's hue family (OKLCh, within about 34°) takes the new hue and colourfulness, strong ones its lightness too; semantic roles (errors, warnings, success) stay; the accent, links and text on accent fills are then kept readable (<x4/>). View → Font → Compact / Comfortable rows (<x5/>) add room to the download list's and Link grabber's rows.",
@@ -5914,6 +5950,10 @@
    "source": "<g1>Must not contain</g1>: words that make the rule skip an article, written the same way.",
    "text": "<g1>অবশ্যই থাকবে না</g1>: যে শব্দগুলি নিয়মটিকে একটি নিবন্ধ বাদ দিতে বাধ্য করে, একই ভাবে লেখা।"
   },
+  "4a4c89e855f11331": {
+   "source": "<g1>A peer that didn't answer is tried again after 2 s</g1> instead of 10, then at the same pace as before. A magnet's file list and a torrent's first pieces no longer wait 10 s on a peer whose first try was lost.",
+   "text": "<g1>যে পিয়ার উত্তর দেয়নি, 10 সেকেন্ডের বদলে 2 সেকেন্ড পরে তাকে আবার চেষ্টা করা হয়</g1>, তারপর আগের মতো একই গতিতে। ম্যাগনেটের ফাইল তালিকা এবং টরেন্টের প্রথম পিসগুলো আর এমন পিয়ারের জন্য 10 সেকেন্ড অপেক্ষা করে না, যার প্রথম চেষ্টা ব্যর্থ হয়েছিল।"
+  },
   "4a53ad1d2f5ec7e0": {
    "source": "<g1>DDM's recent log:</g1> for example \"command AddUrl\" or \"window opened: add-url\".",
    "text": "<g1>DDM-এর সাম্প্রতিক লগ:</g1> উদাহরণস্বরূপ \"command AddUrl\" অথবা \"window opened: add-url\"।"
@@ -6053,6 +6093,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "ডাউনলোডগুলি ধীর"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · প্রায় 20 MB · Windows 10 ও 11, 64-bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -6926,6 +6970,10 @@
    "source": "Made something others would like? Open a <g1>pull request on GitHub</g1> that adds it to <g2><x3/></g2>, with:",
    "text": "এমন কিছু তৈরি করেছেন যা অন্যরা পছন্দ করবে? <g1>GitHub-এ একটি পুল রিকোয়েস্ট</g1> খুলুন যা এটিকে <g2><x3/></g2>-এ যোগ করে, এর সাথে:"
   },
+  "55f7510eac7f0ee9": {
+   "source": "<g1>A download link that expires again and again is retried at a measured pace,</g1> not as fast as the site answers, and gives up after the usual number of tries.",
+   "text": "<g1>বারবার মেয়াদোত্তীর্ণ হওয়া ডাউনলোড লিঙ্ক একটি পরিমিত গতিতে আবার চেষ্টা করা হয়,</g1> সাইট যত দ্রুত সাড়া দেয় তত দ্রুত নয়, এবং স্বাভাবিক সংখ্যক চেষ্টার পর থেমে যায়।"
+  },
   "55fc68b1cae6ed7f": {
    "source": "<g1>pywal itself:</g1> once <x2/> has run, <g3>View → Theme</g3> lists <g4>pywal</g4>, read straight from where pywal writes its colours: <x5/> (on Windows <x6/>, where winwal and pywal write it; <x7/> or <x8/> when you set them). Pick it and DDM follows your wallpaper: each time <x9/> writes new colours, DDM takes them within two seconds. It looks only at the file's date and size, every two seconds, and only while pywal is the theme. A copy added with <g10>Add a theme file…</g10> keeps the colours it had.",
    "text": "<g1>pywal নিজেই:</g1> একবার <x2/> চালু হলে, <g3>দেখুন → থিম</g3> <g4>pywal</g4> তালিকাভুক্ত করে, যা pywal তার রঙগুলো যেখানে লেখে সেখান থেকে সরাসরি পঠিত হয়: <x5/> (Windows-এ <x6/>, যেখানে winwal এবং pywal এটি লেখে; <x7/> অথবা <x8/> যখন আপনি সেগুলো সেট করেন)। এটি নির্বাচন করুন এবং DDM আপনার ওয়ালপেপার অনুসরণ করবে: প্রতিবার <x9/> নতুন রঙ লিখলে, DDM দুই সেকেন্ডের মধ্যে সেগুলো গ্রহণ করবে। এটি শুধুমাত্র ফাইলের তারিখ এবং আকার দেখে, প্রতি দুই সেকেন্ডে, এবং শুধুমাত্র যখন pywal থিম হিসাবে থাকে। <g10>একটি থিম ফাইল যোগ করুন…</g10> দিয়ে যোগ করা একটি কপি তার আগের রঙগুলো ধরে রাখে।"
@@ -6946,9 +6994,17 @@
    "source": "A \"low ID\" next to the server means the server couldn't reach DDM: other computers can't connect to it, and DDM can only download from computers that take connections themselves. See <g1>Take incoming connections</g1> below.",
    "text": "সার্ভারের পাশে “লো আইডি” লেখা থাকলে বোঝায় সার্ভারটি DDM-এ পৌঁছাতে পারেনি: অন্য কম্পিউটার এর সঙ্গে সংযুক্ত হতে পারে না, এবং DDM শুধু সেই কম্পিউটার থেকে ডাউনলোড করতে পারে যেগুলো নিজেরা সংযোগ গ্রহণ করে। নিচের <g1>আসা সংযোগ গ্রহণ করুন</g1> দেখুন।"
   },
+  "562bd79a39fdb424": {
+   "source": "<g1>A freeze over before its snapshot now shows what held it.</g1> When the window has not answered for 4 s, and again at 6 s, DDM takes a snapshot of what it is doing. When the window answered again before the freeze's own snapshot (at 8 s) was taken, the report is read from the last of these, taken while it still did not answer (#14). Before, such reports showed only the window waiting for its next event.",
+   "text": "<g1>উইন্ডো সাড়া না দেওয়ার আগের অবস্থা এখন রিপোর্টে দেখা যায়।</g1> উইন্ডো 4 সেকেন্ড সাড়া না দিলে, এবং 6 সেকেন্ডে আবার, DDM কী করছে তার একটি স্ন্যাপশট নেয়। উইন্ডো ফ্রিজের নিজের স্ন্যাপশট (8 সেকেন্ডে) নেওয়ার আগে আবার সাড়া দিলে, রিপোর্টটি এগুলোর মধ্যে শেষটি থেকে পড়া হয়, যখন তখনও সাড়া না দেওয়া অবস্থায় সেটি নেওয়া হয়েছিল (#14)। আগে এমন রিপোর্টে শুধু উইন্ডোটি তার পরের ইভেন্টের জন্য অপেক্ষা করছে, এটুকুই দেখাত।"
+  },
   "564879f6a5cd852b": {
    "source": "n/a",
    "text": "n/a"
+  },
+  "565c5d2eeb66372a": {
+   "source": "Pages that check for news again and again (Facebook, Instagram, X) no longer make the extension read each answer once more for every check before it.",
+   "text": "খবর বারবার পরীক্ষা করা পেজগুলোতে (Facebook, Instagram, X) প্রতিটি পরীক্ষার আগে এক্সটেনশন আর প্রতিটি উত্তর আবার পড়ে না।"
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -7798,6 +7854,10 @@
    "source": "Start with a few colours, then add more as you go:",
    "text": "কয়েকটি রঙ দিয়ে শুরু করুন, তারপর প্রয়োজন অনুযায়ী আরও যোগ করুন:"
   },
+  "5fe0831a6ad559bd": {
+   "source": "<g1>A report too long for GitHub's form keeps the newest lines of DDM's log</g1>, the ones from just before the problem, along with the frozen or crashed thread's stack and the system's details. The other threads and the list of modules stay in the report's file, to drag into the form. Before, the form kept the log's oldest lines, from hours earlier.",
+   "text": "<g1>GitHub-এর ফর্মের জন্য রিপোর্ট বড় হলে DDM-এর লগের সর্বশেষ লাইনগুলো রাখা হয়</g1>, যেগুলো সমস্যার ঠিক আগের, সঙ্গে আটকে যাওয়া বা ক্র্যাশ করা থ্রেডের স্ট্যাক এবং সিস্টেমের তথ্য। অন্য থ্রেড ও মডিউলের তালিকা রিপোর্টের ফাইলে থাকে, যা ফর্মে টেনে আনা যায়। আগে ফর্মে লগের সবচেয়ে পুরোনো লাইনগুলো রাখা হতো, যেগুলো ঘণ্টা আগের ছিল।"
+  },
   "5ff03e151d55f526": {
    "source": "(the messages), <x1/>, <x2/>, <x3/> (the video button's menu), <x4/> (to the app), <x5/> (the extension's open port: messages by id), <x6/> (the open line to the app, its pushes, or a connection per command for an older app), <x7/>, <x8/> (with <x9/>, the video button's questions, and <x10/>; <x11/> runs the host against a fake app)",
    "text": "(বার্তাসমূহ), <x1/>, <x2/>, <x3/> (ভিডিও বোতামের মেনু), <x4/> (অ্যাপের কাছে), <x5/> (এক্সটেনশনের খোলা পোর্ট: আইডি অনুযায়ী বার্তা), <x6/> (অ্যাপের সঙ্গে খোলা লাইন, এর পুশ, অথবা পুরোনো অ্যাপের জন্য প্রতি কমান্ডে একটি সংযোগ), <x7/>, <x8/> (<x9/>-এর সঙ্গে, ভিডিও বোতামের প্রশ্ন, এবং <x10/>; <x11/> একটি নকল অ্যাপের বিপরীতে হোস্ট চালায়)"
@@ -8642,6 +8702,10 @@
    "source": "<g1><g2>Connections and speed</g2></g1> — the progress window, how DDM splits a file over several connections, resuming, and the Speed Limiter.",
    "text": "<g1><g2>সংযোগ এবং গতি</g2></g1> — অগ্রগতি উইন্ডো, DDM কীভাবে একটি ফাইলকে একাধিক সংযোগে বিভক্ত করে, পুনরায় শুরু করা এবং স্পিড লিমিটার।"
   },
+  "6b0085988f86da85": {
+   "source": "<g1>Firefox for Android can hand downloads to Dannex for Android on the same phone.</g1> Switch on \"Send downloads to Dannex on this phone\" on the extension's status or options page: a file Firefox would download then opens in the app's own sheet (Firefox asks first), where you choose to download it on the phone or on a paired computer. Downloads in private tabs and form downloads stay in Firefox; without the app, Firefox opens the page where it can be had. Off until switched on, so a phone without the app keeps its downloads as before.",
+   "text": "<g1>Firefox for Android একই ফোনের Dannex for Android-এ ডাউনলোড পাঠাতে পারে।</g1> এক্সটেনশনের স্ট্যাটাস বা সেটিংস পেজে \"এই ফোনের Dannex-এ ডাউনলোড পাঠান\" চালু করুন: Firefox যে ফাইল ডাউনলোড করত, তা অ্যাপের নিজস্ব শিটে খোলে (Firefox আগে জিজ্ঞাসা করে)। সেখানে আপনি ফোনে বা পেয়ারকৃত কম্পিউটারে ডাউনলোড বেছে নিতে পারেন। ব্যক্তিগত ট্যাব ও ফর্মের ডাউনলোড Firefox-এই থাকে; অ্যাপ ছাড়া Firefox সেই পেজটি খোলে যেখান থেকে ফাইলটি পাওয়া যায়। চালু না করা পর্যন্ত এটি বন্ধ থাকে, তাই অ্যাপ ছাড়া ফোনের ডাউনলোড আগের মতোই থাকে।"
+  },
   "6b05e78186187bf5": {
    "source": "Ctrl+F, type part of the name, then Find.",
    "text": "Ctrl+F চাপুন, নামের কিছু অংশ টাইপ করুন, তারপর খুঁজুন।"
@@ -9450,6 +9514,10 @@
    "source": "<g1>DDM newer than the extension</g1> (the store's review lagging, or the copy from DDM's folder not reloaded): downloads go on, since DDM answers every older extension as before, and the status page says how to get the newer extension.",
    "text": "<g1>DDM এক্সটেনশনের চেয়ে নতুন</g1> (স্টোরের পর্যালোচনা পিছিয়ে থাকা, বা DDM-এর ফোল্ডারের কপি রিলোড না হওয়া): ডাউনলোড চলতে থাকে, কারণ DDM প্রতিটি পুরোনো এক্সটেনশনকে আগের মতোই উত্তর দেয়, আর স্ট্যাটাস পৃষ্ঠা বলে নতুন এক্সটেনশন কীভাবে পাবেন।"
   },
+  "74687fdf8c07e686": {
+   "source": "<g1>A stream's pieces are kept when its key is refused,</g1> so playing it again in the browser and downloading it goes on from them; a key server that answers with something other than a key is said to refuse it, rather than making the stream's addresses look expired. A playlist that answers \"busy\" (429, 503) when a stream starts is asked again, as its pieces are; a piece that breaks off again and again while the network works ends the download after a while, saying so, instead of being tried forever; and Stop stops at once while a stream's list is asked for again.",
+   "text": "<g1>কী প্রত্যাখ্যাত হলেও স্ট্রিমের অংশগুলো সংরক্ষিত থাকে,</g1> ফলে ব্রাউজারে আবার চালালে বা ডাউনলোড করলে সেখান থেকেই চলতে থাকে। যে কী সার্ভার কী ছাড়া অন্য কিছু পাঠায়, সেটিকে প্রত্যাখ্যান বলা হয়; স্ট্রিমের ঠিকানাগুলো মেয়াদোত্তীর্ণ মনে হয় না। স্ট্রিম শুরুর সময় প্লেলিস্ট \"ব্যস্ত\" (429, 503) জানালে আবার চেষ্টা করা হয়, অংশগুলোর মতো করেই। কোনো অংশ নেটওয়ার্ক চালু থাকলেও বারবার বিচ্ছিন্ন হলে কিছুক্ষণ পর ডাউনলোড বন্ধ হয় এবং সেটি জানানো হয়; অনন্তকাল চেষ্টা চলে না। আর স্ট্রিমের তালিকা আবার চাওয়ার সময় বন্ধ করুন চাপলে সঙ্গে সঙ্গে থামে।"
+  },
   "746d6d375d085630": {
    "source": ", <x1/>, <x2/> (popup menus: <x3/>, <x4/>, <x5/> (a menu's own window, its size and place), <x6/> (one level drawn and answered)), <x7/>, <x8/>,",
    "text": ", <x1/>, <x2/> (পপআপ মেনু: <x3/>, <x4/>, <x5/> (মেনুর নিজস্ব উইন্ডো, তার আকার ও জায়গা), <x6/> (একটি স্তর আঁকা ও উত্তর দেওয়া)), <x7/>, <x8/>,"
@@ -10002,6 +10070,10 @@
    "source": "What came (<x1/>); cancels",
    "text": "যা এসেছে (<x1/>); বাতিল করে"
   },
+  "7a9b6bb4f6a45534": {
+   "source": "The window",
+   "text": "উইন্ডো"
+  },
   "7aa42abb6155c184": {
    "source": "Native",
    "text": "সিস্টেমের নিজস্ব"
@@ -10197,10 +10269,6 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "একটি ঠিকানা বা ম্যাগনেট লিঙ্ক, অথবা একটি <x1/> ফাইলের বাইট যোগ করে"
-  },
-  "7cc7d163994b75d3": {
-   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 110.8 MB · Windows 10 ও 11, 64-bit"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10466,6 +10534,10 @@
    "source": "Starts (or with <x1/>, stops) the queue of that name (a name from the list's <x2/>). Answers <x3/>, or <x4/>. Only while the API is on.",
    "text": "সেই নামের কিউ শুরু করে (অথবা <x1/> সহ, বন্ধ করে) (তালিকার <x2/> থেকে একটি নাম)। <x3/> অথবা <x4/> উত্তর দেয়। শুধুমাত্র API চালু থাকলে।"
   },
+  "800a80a775fad14f": {
+   "source": "<g1>A private window's or a Firefox container's download never carries another window's cookies or headers.</g1> What the browser's own request sent is kept for its own store only, and a newer request that sent nothing forgets the last one's.",
+   "text": "<g1>ব্যক্তিগত উইন্ডো বা Firefox কন্টেইনারের ডাউনলোড কখনো অন্য উইন্ডোর কুকি বা হেডার বহন করে না।</g1> ব্রাউজারের নিজের অনুরোধে যা পাঠানো হয়, তা শুধু তার নিজের স্টোরের জন্য রাখা হয়। আর যে নতুন অনুরোধ কিছুই পাঠায়নি, তা আগের অনুরোধের তথ্য ভুলে যায়।"
+  },
   "800e0762cdcbb57e": {
    "source": "Classic: toolbar, categories, list",
    "text": "ক্লাসিক: টুলবার, বিভাগ, তালিকা"
@@ -10589,6 +10661,10 @@
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
    "text": "একটি হট টুলবার বোতামের প্রান্ত"
+  },
+  "815f4ee120fefec3": {
+   "source": "<g1>An FTP transfer cut short is never taken for a whole file</g1> when the server doesn't say the file's size: DDM now reads the server's word that the transfer completed.",
+   "text": "<g1>সার্ভার ফাইলের আকার না জানালে আংশিক FTP ট্রান্সফারকে কখনো পূর্ণ ফাইল বলে ধরা হয় না।</g1> এখন DDM সার্ভারের সম্পূর্ণ হওয়ার বার্তা দেখে নিশ্চিত হয়।"
   },
   "81647a730b4e341b": {
    "source": "Measured, not claimed",
@@ -11769,6 +11845,10 @@
   "8ec2b6de02a47c71": {
    "source": "One address",
    "text": "একটি ঠিকানা"
+  },
+  "8ecd4c88c3893465": {
+   "source": "<g1>Links that stop working part-way through a download</g1> (WeTransfer's, and other links signed for a limited time): such a link refuses new requests once its time is up, while the parts already on their way keep coming. When a connection finished its part and took over the end of another's, DDM cut the other part short there and asked for that end anew; refused, the download stopped with 403 Forbidden near its end. Each part now goes on past its end while nothing has arrived for the part after it, as far as its own answer runs, and only a part no answer brings is asked for again. A WeTransfer link whose 10 minutes ran out part-way: {v1} stopped at 96 %, the file now comes whole; in the lab, 48 MB on 8 connections from a link that expired after 6 s: one run in two failed, now 7 runs of 7 complete.",
+   "text": "<g1>ডাউনলোডের মাঝপথে কাজ বন্ধ হয়ে যাওয়া লিঙ্ক</g1> (WeTransfer-এর এবং সীমিত সময়ের জন্য স্বাক্ষরিত অন্য লিঙ্ক): এমন লিঙ্ক সময় শেষ হলে নতুন অনুরোধ প্রত্যাখ্যান করে, তবে যে অংশগুলো আগে থেকেই পথে ছিল, সেগুলো আসতে থাকে। কোনো সংযোগ তার অংশ শেষ করে অন্যটির শেষ অংশ নিলে DDM সেই জায়গায় অন্য অংশটি কেটে দিত এবং শেষাংশ আবার চাইত; প্রত্যাখ্যাত হলে ডাউনলোড শেষের কাছে 403 Forbidden দিয়ে থেমে যেত। এখন প্রতিটি অংশ নিজের শেষের পরেও চলতে থাকে, যতক্ষণ তার পরের অংশ থেকে কিছু না আসে এবং নিজের উত্তর যতদূর যায়; শুধু যে অংশের কোনো উত্তর আসে না, সেটিই আবার চাওয়া হয়। একটি WeTransfer লিঙ্ক যার 10 মিনিট মাঝপথে শেষ হয়েছিল: {v1} সংস্করণে 96%-এ থেমে যেত, এখন ফাইলটি পুরোটা আসে। পরীক্ষাগারে, 6 সেকেন্ড পর মেয়াদ শেষ হওয়া একটি লিঙ্ক থেকে 8টি সংযোগে 48 MB: আগে দুইবারের একবার ব্যর্থ হতো, এখন সাতবারের সাতবারই সম্পূর্ণ হয়।"
   },
   "8ee5bc4bbe3c427a": {
    "source": "The people behind Dannex Download Manager",
@@ -12994,6 +13074,10 @@
    "source": "Send downloads from your browser",
    "text": "আপনার ব্রাউজার থেকে ডাউনলোড পাঠান"
   },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> মন্তব্য"
+  },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
    "text": "<g1>মেমরি</g1> (প্রসেস ট্যাবে) হলো DDM শুধুমাত্র নিজের জন্য যে মেমরি ব্যবহার করে, তার <g2>প্রাইভেট ওয়ার্কিং সেট</g2>। উইন্ডো খোলা থাকলে এবং কিছু ডাউনলোড না হলে, এটি প্রায় 70 MB হয়।"
@@ -13049,6 +13133,10 @@
   "9ec565319560694c": {
    "source": "<g1>Its menu</g1> (the arrow next to it): <g2>Hide on this video</g2>, <g3>Never on</g3> the site (DDM remembers the site, without its <x4/>, so its other addresses such as <x5/> are covered too), and <g6>Button settings...</g6>, which opens DDM's Options (when DDM can't be reached, the button says so).",
    "text": "<g1>এর মেনু</g1> (পাশের তীর): <g2>শুধু এই ভিডিওতে লুকান</g2>, <g3>কখনো নয়</g3> এই সাইটে (DDM সাইটটি মনে রাখে, এর <x4/> ছাড়া, তাই <x5/>-এর মতো এর অন্য ঠিকানাগুলোও এর আওতায় পড়ে), এবং <g6>বোতামের সেটিংস...</g6>, যা DDM-এর সেটিংস খোলে (DDM-এর কাছে পৌঁছানো না গেলে বোতামটি তা জানায়)।"
+  },
+  "9edf270db96c0199": {
+   "source": "<g1>The keys that take the file a click leads to keep working until that file comes.</g1> Another part of the extension cleared their rule as it updated its own; a download from another site meanwhile used the take up; and a take restored after the browser woke the extension again had no end.",
+   "text": "<g1>ফাইলের যে ক্লিক-লিঙ্কগুলো ফাইলটি না আসা পর্যন্ত কাজ করে, সেগুলো ততক্ষণ সক্রিয় থাকে।</g1> এক্সটেনশনের আরেক অংশ নিজের আপডেটের সময় সেগুলোর নিয়ম মুছে ফেলত; এর মধ্যে অন্য সাইটের একটি ডাউনলোড সেই সুযোগ ব্যবহার করত; আর ব্রাউজার এক্সটেনশনকে আবার জাগানোর পর পুনরুদ্ধার করা নিয়মের কোনো শেষ সীমা ছিল না।"
   },
   "9ee2a7a0d0cb95ff": {
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
@@ -13277,6 +13365,10 @@
   "a1929a4367eebbb2": {
    "source": "Turn it on",
    "text": "এটি চালু করুন"
+  },
+  "a19cac917a254023": {
+   "source": "<g1>The window no longer waits for Windows to start a thread.</g1> The threads DDM starts while its window works (the Library's and its thumbnails', looking up a video your browser asks about ahead, a video's title, opening a file or a folder, converting or sending a finished download, and other work done beside the window) are now started by a thread of their own. Starting a thread waits in Windows, and on one computer that wait lasted more than 8 s: the window stopped responding meanwhile (#11).",
+   "text": "<g1>উইন্ডো আর Windows-এর থ্রেড শুরু হওয়ার জন্য অপেক্ষা করে না।</g1> উইন্ডো কাজ করার সময় DDM যেসব থ্রেড শুরু করে (লাইব্রেরি ও তার থাম্বনেইলের কাজ, ব্রাউজার যে ভিডিও সম্পর্কে জানতে চায় তার আগাম তথ্য খোঁজা, ভিডিওর শিরোনাম আনা, ফাইল বা ফোল্ডার খোলা, সম্পূর্ণ হওয়া ডাউনলোড রূপান্তর বা পাঠানো, এবং উইন্ডোর পাশে চলা অন্য কাজ) এখন সেগুলো নিজস্ব একটি থ্রেড দিয়ে শুরু হয়। থ্রেড শুরু হতে Windows-এ অপেক্ষা করতে হয়, এবং একটি কম্পিউটারে সেই অপেক্ষা 8 সেকেন্ডের বেশি লেগেছিল: ততক্ষণ উইন্ডো সাড়া দিচ্ছিল না (#11)।"
   },
   "a1ab15d9b4f94f11": {
    "source": "A torrent the list already has isn't added again, and DDM never writes into files it didn't make without asking. The window is made for feeds of torrents: an article opens in <g1>Add torrent</g1>, and a rule adds torrents.",
@@ -14490,6 +14582,10 @@
    "source": "Link grabber (<x1/>, its window <x2/>) is built for pages of thousands of links: the rows, counts by kind of file and duplicates are made again only when something changed (a generation number), and only the rows in view are drawn; look-ups run sixteen at a time (six per host) and answer on a channel; whether a file is already on the disk is asked on a thread of its own (#743). The extension sends each link's text with it (<x3/> and <x4/> in step, the native host keeping them so as it drops links it doesn't download: <x5/>).",
    "text": "লিঙ্ক গ্র্যাবার (<x1/>, তার উইন্ডো <x2/>) হাজার হাজার লিঙ্কের পৃষ্ঠার জন্য বানানো: সারি, ফাইলের ধরন অনুযায়ী গণনা ও ডুপ্লিকেট কেবল তখনই আবার তৈরি হয় যখন কিছু বদলায় (একটি জেনারেশন নম্বর), এবং শুধু দৃশ্যমান সারিগুলো আঁকা হয়; খোঁজ চলে ষোলোটি করে (প্রতি হোস্টে ছয়টি) এবং একটি চ্যানেলে উত্তর দেয়; ফাইলটি ডিস্কে আগে থেকে আছে কি না তা নিজস্ব থ্রেডে জিজ্ঞাসা করা হয় (#743)। এক্সটেনশন প্রতিটি লিঙ্কের লেখা তার সঙ্গে পাঠায় (<x3/> ও <x4/> তালে তালে, নেটিভ হোস্ট সেগুলো রাখে যাতে যে লিঙ্ক ডাউনলোড করে না তা বাদ দিতে পারে: <x5/>)।"
   },
+  "afe7aeca4dd64f06": {
+   "source": "<g1>Delete with files removes all of a video's leftovers,</g1> including the parts of a stream DDM read from the browser itself.",
+   "text": "<g1>ফাইলসহ মুছুন ভিডিওর সব অবশিষ্ট অংশ মুছে ফেলে,</g1> যার মধ্যে DDM ব্রাউজার থেকে সরাসরি পড়া স্ট্রিমের অংশগুলোও থাকে।"
+  },
   "aff376e66e9d2870": {
    "source": "Queues",
    "text": "সারি"
@@ -15246,6 +15342,10 @@
    "source": "Tutorial: download overnight →",
    "text": "টিউটোরিয়াল: রাতভর ডাউনলোড →"
   },
+  "b98c90a08b4e1963": {
+   "source": "<g1>Firefox for Android</g1> takes the same extension. A phone has no DDM, so on its own it leaves downloads to Firefox. With <g2>Dannex for Android</g2> on the phone, switch on <g3>Send downloads to Dannex on this phone</g3> on the extension's page (tap its item in Firefox's menu): each file Firefox would download then opens in the app's sheet, where you download it on the phone or send it to a paired computer. Firefox asks before it opens the app (<g4>Settings → Open links in apps → Always</g4> stops the question). Downloads in private tabs, and those a form sends, stay in Firefox. Or pair the extension with a computer's DDM (<g5>Send downloads to → Another DDM</g5>) to send them there.",
+   "text": "<g1>Firefox for Android</g1>-এর জন্যও একই এক্সটেনশন পাওয়া যায়। ফোনে DDM নেই, তাই শুধু এক্সটেনশন থাকলে ডাউনলোড Firefox-এর হাতেই থাকে। ফোনে <g2>Android-এর জন্য Dannex</g2> থাকলে এক্সটেনশনের পাতায় (Firefox-এর মেনুতে এর আইটেমে ট্যাপ করুন) <g3>এই ফোনের Dannex-এ ডাউনলোড পাঠান</g3> চালু করুন। তখন Firefox যে প্রতিটি ফাইল ডাউনলোড করত, সেটি অ্যাপের শিটে খুলবে। সেখান থেকে ফোনেই ডাউনলোড করতে পারবেন, অথবা যুক্ত করা কম্পিউটারে পাঠাতে পারবেন। অ্যাপ খোলার আগে Firefox জিজ্ঞাসা করে (<g4>সেটিংস → অ্যাপে লিঙ্ক খুলুন → সবসময়</g4> বেছে নিলে আর জিজ্ঞাসা করবে না)। ব্যক্তিগত ট্যাবের ডাউনলোড এবং ফর্ম থেকে পাঠানো ডাউনলোড Firefox-এই থাকে। অথবা এক্সটেনশনটিকে কোনো কম্পিউটারের DDM-এর সঙ্গে যুক্ত করুন (<g5>ডাউনলোডগুলি এখানে পাঠান → অন্য DDM</g5>), তাহলে সেগুলি সেখানে যাবে।"
+  },
   "b98f45db485a2719": {
    "source": "Options: Remote",
    "text": "বিকল্প: রিমোট"
@@ -15441,6 +15541,10 @@
   "bc606bb991071128": {
    "source": "The next tab of a focused tab strip; the next choice of a radio group",
    "text": "একটি ফোকাস করা ট্যাব স্ট্রিপের পরবর্তী ট্যাব; একটি রেডিও গ্রুপের পরবর্তী পছন্দ"
+  },
+  "bc687fb5e05225c1": {
+   "source": "<g1>Add files... in the player's playlist opens its file picker above the player,</g1> never behind it, where it couldn't be seen.",
+   "text": "<g1>প্লেয়ারের প্লেলিস্টে \"ফাইল যোগ করুন...\" চাপলে ফাইল বাছাইয়ের উইন্ডো প্লেয়ারের উপরে খোলে,</g1> কখনো পেছনে নয়, যেখানে সেটি দেখা যেত না।"
   },
   "bc6ae8baa48ce31b": {
    "source": "The Library, all in one view",
@@ -15922,6 +16026,10 @@
    "source": "None",
    "text": "নেই"
   },
+  "c255807a21481ee8": {
+   "source": "A private window's download sent to another DDM stays private there.",
+   "text": "ব্যক্তিগত উইন্ডোর ডাউনলোড অন্য DDM-এ পাঠালেও সেখানে ব্যক্তিগত থাকে।"
+  },
   "c260e3f5eb209399": {
    "source": "DDM for Android",
    "text": "অ্যান্ড্রয়েডের জন্য DDM"
@@ -16342,6 +16450,10 @@
    "source": "In <g1>Add URL</g1>'s address and <g2>Download File Info</g2>'s <g3>Save As</g3>, <g4>Up</g4> / <g5>Down</g5> go through the addresses and folders used before.",
    "text": "<g1>URL যোগ করুন</g1>-এর ঠিকানা এবং <g2>ফাইল তথ্য ডাউনলোড করুন</g2>-এর <g3>হিসাবে সংরক্ষণ করুন</g3>-এ, <g4>Up</g4> / <g5>Down</g5> আগে ব্যবহৃত ঠিকানা এবং ফোল্ডারগুলির মধ্য দিয়ে যায়।"
   },
+  "c6a67b299133b15d": {
+   "source": "<g1>A finished download never replaces a file that appeared under its name meanwhile.</g1> Moving a large file from DDM's temporary folder onto another drive takes minutes; a file saved under the same name in that time (a browser's download, your own) stays as it is, and the download takes the next numbered name. The same holds for files sent from a paired phone or computer, and two files of one name sent at the same moment no longer write into one part file.",
+   "text": "<g1>সম্পূর্ণ হওয়া ডাউনলোড ইতিমধ্যে ওই নামে তৈরি হওয়া কোনো ফাইলকে প্রতিস্থাপন করে না।</g1> DDM-এর অস্থায়ী ফোল্ডার থেকে বড় ফাইল অন্য ড্রাইভে সরাতে কয়েক মিনিট লাগে; সেই সময়ে একই নামে সংরক্ষিত ফাইল (ব্রাউজারের ডাউনলোড বা আপনার নিজের ফাইল) যেমন আছে তেমনই থাকে, এবং ডাউনলোডটি পরবর্তী ক্রমিক নাম নেয়। পেয়ারকৃত ফোন বা কম্পিউটার থেকে পাঠানো ফাইলের ক্ষেত্রেও একই নিয়ম প্রযোজ্য। একই সময়ে একই নামের দুটি ফাইল পাঠালে এখন তারা একটি অংশের ফাইলে একসঙ্গে লেখে না।"
+  },
   "c6a8c353507b6094": {
    "source": "<g1>Let phones and computers on the local network control DDM</g1> (off by default).",
    "text": "<g1>স্থানীয় নেটওয়ার্কে থাকা ফোন এবং কম্পিউটারগুলিকে DDM নিয়ন্ত্রণ করতে দিন</g1> (ডিফল্টরূপে বন্ধ থাকে)।"
@@ -16562,6 +16674,10 @@
    "source": "<g1>No more floating bar:</g1> seeking with a button, the arrow keys or the wheel showed the player's own bar floating over the picture. Now the controls show where it is, and a small note says how far it went (\"+10 s\"); the volume, the speed and the tracks are said the same way.",
    "text": "<g1>ভাসমান বার আর নেই:</g1> বোতাম, তীর কী বা মাউস চাকা দিয়ে সামনে-পেছনে যেতে প্লেয়ারের নিজস্ব বার ছবির উপর ভেসে উঠত। এখন নিয়ন্ত্রণগুলো দেখায় অবস্থান কোথায়, এবং একটি ছোট নোট বলে কতটা গেছে (“+10 s”); ভলিউম, গতি ও ট্র্যাক একইভাবে জানানো হয়।"
   },
+  "c92f34882853ae72": {
+   "source": "A song or video locked with a plain key (AES-128, as music sites lock their streams; not copy protection) has its player ask the site for a 16-byte key. Many sites give that key to their own player alone: only with a header the player's script adds, or once, just after the player read the song's playlist. So a second small script in each page's own world keeps the 16-byte answers the page's own requests get, in that page's memory (the last 32), and the extension notes which headers the player sent with them. When you download that stream, the key that decrypts its first piece goes to DDM with it, for that song alone (a player may ask for its key at another address than the song's playlist names), and DDM asks the site with the player's headers only if it still needs to. Nothing else is read, it all goes when the page does, and nothing leaves the browser unless you download that stream. Safari's extension doesn't do this.",
+   "text": "AES-128 পদ্ধতিতে সাধারণ একটি কী দিয়ে লক করা গান বা ভিডিও চালানোর সময় প্লেয়ার সাইট থেকে একটি 16-বাইটের কী চায়। (গান-সাইটগুলো তাদের স্ট্রিম এভাবেই লক করে; এটি কপি সুরক্ষা নয়।) অনেক সাইট এই কী শুধু নিজেদের প্লেয়ারকে দেয়: প্লেয়ারের স্ক্রিপ্ট যোগ করা একটি হেডারসহ অনুরোধ হলে, অথবা প্লেয়ার গানের প্লেলিস্ট পড়ার ঠিক পরে একবার অনুরোধ হলে। তাই প্রতিটি পেজের নিজস্ব পরিবেশে একটি ছোট দ্বিতীয় স্ক্রিপ্ট ওই পেজের নিজের অনুরোধের 16-বাইটের উত্তরগুলো পেজের মেমোরিতে রাখে (সর্বশেষ 32টি)। এক্সটেনশন নোট করে রাখে প্লেয়ার এগুলোর সঙ্গে কোন হেডার পাঠিয়েছিল। আপনি যখন ওই স্ট্রিম ডাউনলোড করেন, তার প্রথম অংশ ডিকোড করার কীটি শুধু ওই গানের জন্য DDM-এর কাছে যায়। (প্লেয়ার গানের প্লেলিস্টে উল্লেখ করা ঠিকানা ছাড়া অন্য ঠিকানা থেকেও কী চাইতে পারে।) DDM তখনও কী প্রয়োজন হলে, কেবল প্লেয়ারের হেডারসহ সাইটের কাছে চায়। আর কিছুই পড়া হয় না। পেজ বন্ধ হলে সব মুছে যায়। আপনি ওই স্ট্রিম ডাউনলোড না করলে কিছুই ব্রাউজার ছাড়ে না। Safari-এর এক্সটেনশন এটি করে না।"
+  },
   "c935398b874dec32": {
    "source": "When it ends, the window lists the files: their name, address, type and size. They are all ticked, except those already in your download list.",
    "text": "শেষ হলে উইন্ডোতে ফাইলগুলোর তালিকা দেখায়: নাম, ঠিকানা, ধরন ও আকার। আপনার ডাউনলোড তালিকায় আগে থেকে থাকা ফাইল ছাড়া বাকি সবগুলোতে টিক দেওয়া থাকে।"
@@ -16653,6 +16769,10 @@
   "ca0c9f5b7f369ce8": {
    "source": "Before continuing, DDM checks that the file on the server is still the same. If it changed, the download stops with <g1>the file changed on the server</g1>. Use <g2>Redownload</g2> to start again from the beginning.",
    "text": "চালিয়ে যাওয়ার আগে, DDM পরীক্ষা করে দেখে যে সার্ভারে ফাইলটি এখনও একই আছে কিনা। যদি এটি পরিবর্তিত হয়, তাহলে ডাউনলোড <g1>সার্ভারে ফাইল পরিবর্তিত হয়েছে</g1> বার্তা দিয়ে থেমে যায়। শুরু থেকে আবার শুরু করতে <g2>পুনরায় ডাউনলোড করুন</g2> ব্যবহার করুন।"
+  },
+  "ca104303aa2c8ba7": {
+   "source": "<g1>The Dannex Player looks and works better.</g1> The controls use Windows' own typeface. A song has its own view instead of a black window: its cover, or a tile with a note, its title and who sings it, and bars that move while it plays. A video's title shows at the top in a window too. A new Settings button repeats the file or the list, shuffles it, changes the picture's shape and saves a picture into Pictures (also the S key), each said in the player's own style.",
+   "text": "<g1>Dannex প্লেয়ার আগের চেয়ে ভালো দেখায় ও ভালো কাজ করে।</g1> নিয়ন্ত্রণগুলো Windows-এর নিজস্ব ফন্ট ব্যবহার করে। গানের জন্য আলাদা ভিউ আছে, কালো উইন্ডোর বদলে: তার কভার, অথবা নোট চিহ্নযুক্ত একটি টাইল, গানের নাম ও শিল্পীর নাম, এবং গান চলার সময় নড়াচড়া করা বার। ভিডিওর শিরোনামও উপরে একটি উইন্ডোতে দেখায়। নতুন সেটিংস বোতামে ফাইল বা তালিকা পুনরাবৃত্তি করা, এলোমেলো করা, ছবির আকৃতি বদলানো এবং ছবি Pictures-এ সংরক্ষণ করার বিকল্প আছে (S কী-তেও)। প্রতিটি কাজ প্লেয়ারের নিজস্ব ভঙ্গিতে বলা হয়।"
   },
   "ca1544630f263465": {
    "source": "Dannex Download Manager runs on Windows 10 and 11, installed or portable, with Linux (AppImage, .deb, .rpm, .tar.gz) and macOS (.dmg) builds.",
@@ -16761,6 +16881,10 @@
   "cb797c11de6612fd": {
    "source": "3. Choose how many run at once",
    "text": "3. একসঙ্গে কতগুলো ডাউনলোড চলবে তা বেছে নিন"
+  },
+  "cb84af4bd151f4f0": {
+   "source": "<g1>Videos from torrents start sooner.</g1> On a test swarm of six peers of different speeds, a video played while it downloads got its first bytes in 2.5 s instead of 4.2 s (and 4.2 s instead of 9.3 s at its slowest), its end (where an MP4 or MKV usually keeps the index a player reads before the first frame) in 4.1 s instead of 12.7 s, its first 8 MB in 10 s instead of 20, and a jump to the middle in 4.2 s instead of 6.8 s. The piece a player waits for now comes from up to three peers at once, each from another place in it, and a video's end comes right after its first piece. Slow peers leave the next pieces to faster ones. While a video plays, each peer is asked for only about two seconds of data ahead, so a jump forward doesn't wait behind older requests. And when a player has stopped to wait, its pieces come before any other's.",
+   "text": "<g1>ভিডিও টরেন্ট থেকে আগে শুরু হয়।</g1> গতির দিক থেকে ভিন্ন ছয়টি পিয়ারের একটি পরীক্ষামূলক সোয়ার্মে দেখা গেছে, ডাউনলোড চলাকালীন চালানো একটি ভিডিওর প্রথম বাইটগুলো 4.2 সেকেন্ডের বদলে 2.5 সেকেন্ডে এসেছে (এবং সবচেয়ে ধীর অবস্থায় 9.3 সেকেন্ডের বদলে 4.2 সেকেন্ডে)। ভিডিওর শেষ অংশ, যেখানে MP4 বা MKV সাধারণত প্রথম ফ্রেমের আগে প্লেয়ারের পড়া সূচি রাখে, সেটি 12.7 সেকেন্ডের বদলে 4.1 সেকেন্ডে এসেছে। প্রথম 8 MB 20 সেকেন্ডের বদলে 10 সেকেন্ডে এসেছে, আর মাঝখানে যাওয়ার সময় 6.8 সেকেন্ডের বদলে 4.2 সেকেন্ড লেগেছে। প্লেয়ার যে পিস অপেক্ষা করছে, এখন তা একসঙ্গে সর্বোচ্চ তিনটি পিয়ার থেকে আসে, প্রতিটি আলাদা জায়গা থেকে। ভিডিওর শেষ অংশ প্রথম পিসের ঠিক পরেই আসে। ধীর পিয়ারগুলো পরের পিসগুলো দ্রুত পিয়ারদের হাতে ছেড়ে দেয়। ভিডিও চলার সময় প্রতিটি পিয়ার থেকে শুধু প্রায় দুই সেকেন্ডের ডেটা আগেভাগে চাওয়া হয়, তাই সামনে এগিয়ে গেলে আগের অনুরোধের জন্য অপেক্ষা করতে হয় না। আর প্লেয়ার থেমে অপেক্ষা করলে তার পিসগুলো অন্য সব পিসের আগে আসে।"
   },
   "cba626b84b0c802b": {
    "source": "The sound as an MP3 every player reads.",
@@ -17862,6 +17986,10 @@
    "source": "Batch download numbered files and lists of links — Dannex Download Manager",
    "text": "ক্রমিক নম্বরযুক্ত ফাইল এবং লিঙ্কের তালিকা ব্যাচ ডাউনলোড করুন — Dannex Download Manager"
   },
+  "d8dad6b624986d47": {
+   "source": "<g1>Songs whose key the site gives its own player alone now download (Boomplay and other music sites).</g1> Such a site answers the key only to its player: with a header the player adds, only once, or at another address than the song's list names (Boomplay's player asks its own address for each song's key). DDM's download then waited on \"Connecting...\" and ended with \"The stream's key was refused to DDM\". Now the extension keeps the key the player got, in the page, checks it by decrypting the song's first piece, and hands it to DDM with the song; when DDM still has to ask, it asks as the player did and reads the song's list again first. A key goes with its own song only, never another's, and is asked for before the song's pieces, so a refused one no longer takes back what had arrived. Checked on Boomplay in Brave: the song that failed downloaded whole and plays to its end; and on test sites that behave this way, in Chrome and Firefox.",
+   "text": "<g1>যেসব গানের কী (key) শুধু সাইটের নিজস্ব প্লেয়ার দেয়, সেগুলো এখন ডাউনলোড হয় (Boomplay ও অন্যান্য মিউজিক সাইট)।</g1> এমন সাইট কী-টি শুধু তাদের প্লেয়ারকে দেয়: প্লেয়ারের যোগ করা একটি হেডার সহ, একবারই, অথবা গানের তালিকায় উল্লেখ করা ঠিকানার বদলে অন্য কোনো ঠিকানায়। (Boomplay-এর প্লেয়ার প্রতিটি গানের কী-এর জন্য নিজের ঠিকানায় অনুরোধ করে।) আগে DDM-এর ডাউনলোড \"সংযুক্ত হচ্ছে...\" অবস্থায় অপেক্ষা করত এবং শেষে \"গানের কী DDM-কে দেওয়া হয়নি\" ত্রুটি দিয়ে থেমে যেত। এখন এক্সটেনশন পেজে প্লেয়ারের পাওয়া কী সংরক্ষণ করে, গানের প্রথম অংশ ডিক্রিপ্ট করে তা যাচাই করে, এবং গানের সঙ্গে DDM-এর কাছে পাঠায়। DDM-কে যদি তবুও জিজ্ঞাসা করতে হয়, তাহলে প্লেয়ারের মতো করে জিজ্ঞাসা করে এবং আগে গানের তালিকাটি আবার পড়ে। কোনো কী শুধু তার নিজের গানের সঙ্গেই যায়, অন্যের সঙ্গে নয়, এবং গানের অংশগুলোর আগে কী চাওয়া হয়; ফলে প্রত্যাখ্যাত কী আর আগে পাওয়া অংশ মুছে ফেলে না। Brave-এ Boomplay-তে যাচাই করা হয়েছে: যে গানটি আগে ব্যর্থ হতো, তা পুরোটা ডাউনলোড হয়ে শেষ পর্যন্ত চলে; এভাবে কাজ করা পরীক্ষামূলক সাইটে Chrome ও Firefox-এও একই ফল পাওয়া গেছে।"
+  },
   "d8ea8e46a4b278bd": {
    "source": "Each product's own website, linked above, and for the open-source ones their code on GitHub: <g1>AB Download Manager</g1>, <g2>Motrix</g2>, <g3>Prism</g3>, <g4>Xtreme Download Manager</g4>, <g5>Gopeed</g5>; licences and latest releases as GitHub shows them, 4 November 2026",
    "text": "প্রতিটি পণ্যের নিজস্ব ওয়েবসাইট, উপরে লিঙ্ক করা আছে, এবং ওপেন-সোর্সগুলির জন্য GitHub-এ তাদের কোড: <g1>AB Download Manager</g1>, <g2>Motrix</g2>, <g3>Prism</g3>, <g4>Xtreme Download Manager</g4>, <g5>Gopeed</g5>; লাইসেন্স এবং সর্বশেষ রিলিজ GitHub-এ যেমন দেখানো হয়েছে, 4 নভেম্বর 2026"
@@ -18325,6 +18453,10 @@
   "de1ce34df36d37ff": {
    "source": "Downloads are safe by default (<x1/> and <x2/>, by responsibility: <x3/> the marks, <x4/> and <x5/> the fingerprints, <x6/> what a file really is, <x7/> the reputation, <x8/>, <x9/> and <x10/> the warnings). Every downloaded file carries where it came from, as browsers mark theirs: Windows' <x11/> stream, macOS' quarantine and \"Where from\", Linux's <x12/>; a direct download's part file gets it before its first byte, and it is looked at again once the file is complete and in place. Each finished file's SHA-256 is read on a thread of its own at background priority (capped while downloads run, cancelled with its download, resumed after a restart from the state saved with the list), its first bytes are checked against its name, and with the user's own VirusTotal key programs and archives are looked up by their hash within the free API's budget (the key in the keychain, as above). A file that warns is held at <x13/> until the warning's Open anyway.",
    "text": "ডাউনলোড ডিফল্টভাবে নিরাপদ (<x1/> ও <x2/>, দায়িত্ব অনুযায়ী: <x3/> চিহ্ন, <x4/> ও <x5/> ফিঙ্গারপ্রিন্ট, <x6/> ফাইলটি আসলে কী, <x7/> সুনাম, <x8/>, <x9/> ও <x10/> সতর্কতা)। ব্রাউজার যেমন নিজেদের ফাইলে চিহ্ন দেয়, তেমনি প্রতিটি ডাউনলোড করা ফাইলে তার উৎস থাকে: Windows-এর <x11/> স্ট্রিম, macOS-এর কোয়ারেন্টাইন ও “Where from”, Linux-এর <x12/>; সরাসরি ডাউনলোডের পার্ট ফাইল তার প্রথম বাইটের আগেই এটি পায়, এবং ফাইল সম্পূর্ণ হয়ে জায়গায় বসলে আবার দেখা হয়। প্রতিটি সম্পূর্ণ ফাইলের SHA-256 ব্যাকগ্রাউন্ড অগ্রাধিকারে নিজস্ব থ্রেডে পড়া হয় (ডাউনলোড চলাকালীন সীমিত, ডাউনলোডের সঙ্গে বাতিল, রিস্টার্টের পর তালিকার সঙ্গে সংরক্ষিত অবস্থা থেকে পুনরায় শুরু), তার প্রথম বাইট নামের সঙ্গে মেলানো হয়, এবং ব্যবহারকারীর নিজের VirusTotal কী থাকলে বিনামূল্যের API-র বাজেটের মধ্যে প্রোগ্রাম ও আর্কাইভ তাদের হ্যাশ দিয়ে খোঁজা হয় (কী কীচেইনে, আগের মতো)। যে ফাইল সতর্ক করে সেটি <x13/>-এ আটকে থাকে যতক্ষণ না সতর্কতার “তবুও খুলুন” চাপা হয়।"
+  },
+  "de2f87759da0ba1c": {
+   "source": "<g1>DDM's log tells how long a window took to open once.</g1> A window shown again while still open (Add torrent after Download Now, Why is it slow? after Check again) was logged as if it had taken 25 s, and once 99 s, to open; it had opened in a twentieth of a second.",
+   "text": "<g1>DDM-এর লগে কোনো উইন্ডো খুলতে কত সময় লাগল তা একবার দেখানো হয়।</g1> যে উইন্ডো খোলা অবস্থাতেই আবার দেখানো হতো (যেমন \"ডাউনলোড করুন\"-এর পর \"টরেন্ট যোগ করুন\", বা \"আবার যাচাই\"-এর পর \"এটি ধীর কেন?\"), লগে সেটি খুলতে 25 সেকেন্ড এবং একবার 99 সেকেন্ড লেগেছে বলে দেখাত। আসলে সেটি এক সেকেন্ডের বিশ ভাগের এক ভাগে খুলেছিল।"
   },
   "de8b7a679086918a": {
    "source": "<g1>Virus checking → Edit...</g1> — tick <g2>Check downloaded files for viruses</g2>, choose the antivirus program and its arguments (<x3/> stands for the downloaded file), and the <g4>File types</g4> to check (programs, installers, archives, disk images and documents that can carry macros by default). Each finished file of those types goes to the program; its answer is its exit code: 0 found nothing, anything else is a problem it reports. The result goes in the download's log, and a problem in its <g5>Download complete</g5> window (or in a message when that window is off). <g6>Use Microsoft Defender</g6> (Windows) fills in Defender's own scanner (<x7/>: it reports and leaves the file where it is); <g8>Use ClamAV</g8> does the same with <x9/> on Linux and macOS. Each shows only when it is installed.",
@@ -20625,6 +20757,10 @@
   "fb140a625b84ac20": {
    "source": "An unknown question or action is answered <x1/>, as is a question while the API is off (then with <x2/>, for programs to check: the error text may change). A wrong token is answered <x3/>.",
    "text": "একটি অজানা প্রশ্ন বা ক্রিয়ার উত্তর <x1/> দেওয়া হয়, যেমন API বন্ধ থাকা অবস্থায় একটি প্রশ্নের উত্তর দেওয়া হয় (তখন <x2/> সহ, প্রোগ্রামগুলির পরীক্ষা করার জন্য: ত্রুটির পাঠ্য পরিবর্তিত হতে পারে)। একটি ভুল টোকেনের উত্তর <x3/> দেওয়া হয়।"
+  },
+  "fb16c90eb08aa6cd": {
+   "source": "<g1>aria2 programs can choose a download's folder only inside your download folders.</g1> Any program on this computer may talk to DDM's aria2 address once it is turned on; a folder of its own choosing could have put a file anywhere.",
+   "text": "<g1>aria2 প্রোগ্রাম শুধু আপনার ডাউনলোড ফোল্ডারের ভেতরে ডাউনলোডের ফোল্ডার বাছাই করতে পারে।</g1> চালু করার পর এই কম্পিউটারের যেকোনো প্রোগ্রাম DDM-এর aria2 ঠিকানায় যোগাযোগ করতে পারত; তখন নিজের পছন্দের ফোল্ডার দিয়ে যেকোনো জায়গায় ফাইল লেখা সম্ভব ছিল।"
   },
   "fb1900915c99672a": {
    "source": "After a cut connection",

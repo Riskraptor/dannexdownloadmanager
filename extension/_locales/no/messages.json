@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Hent Dannex for Android"
   },
+  "android_handoff": {
+    "message": "Send nedlastinger til Dannex på denne telefonen"
+  },
+  "android_handoff_note": {
+    "message": "Firefox spør før den åpner appen. Nedlastinger i private faner blir i Firefox."
+  },
+  "status_phone": {
+    "message": "Nedlastinger går til Dannex på denne telefonen"
+  },
+  "page_lead_phone": {
+    "message": "Firefox sender hver nedlasting til Dannex for Android, der du velger å laste den ned her eller på en datamaskin."
+  },
   "status_installed": {
     "message": "Dannex Download Manager er installert"
   },

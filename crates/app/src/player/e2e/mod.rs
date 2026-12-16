@@ -22,6 +22,7 @@ use super::*;
 mod controls;
 mod local;
 mod net;
+mod pictures;
 mod speed;
 mod subs_found;
 

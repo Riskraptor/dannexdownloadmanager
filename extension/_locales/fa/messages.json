@@ -65,6 +65,18 @@
   "android_get": {
     "message": "دریافت Dannex برای اندروید"
   },
+  "android_handoff": {
+    "message": "ارسال بارگیری‌ها به Dannex در این تلفن"
+  },
+  "android_handoff_note": {
+    "message": "پیش از باز شدن برنامه، Firefox از شما می‌پرسد. بارگیری‌ها در زبانه‌های خصوصی در Firefox می‌مانند."
+  },
+  "status_phone": {
+    "message": "بارگیری‌ها به Dannex در این تلفن می‌روند"
+  },
+  "page_lead_phone": {
+    "message": "Firefox هر بارگیری را به Dannex برای Android می‌سپارد؛ آنجا می‌توانید انتخاب کنید که آن را در همین تلفن یا در رایانه بارگیری کنید."
+  },
   "status_installed": {
     "message": "Dannex Download Manager نصب شده است"
   },

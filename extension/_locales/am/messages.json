@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android ያግኙ"
   },
+  "android_handoff": {
+    "message": "ውርዶችን ወደ Dannex በዚህ ስልክ ላክ"
+  },
+  "android_handoff_note": {
+    "message": "Firefox ማመልከቻውን ከመክፈቱ በፊት ይጠይቃል። በግል ትሮች ውስጥ ያሉ ውርዶች በFirefox ውስጥ ይቀራሉ።"
+  },
+  "status_phone": {
+    "message": "ውርዶች በዚህ ስልክ ወደ Dannex ይሄዳሉ"
+  },
+  "page_lead_phone": {
+    "message": "Firefox እያንዳንዱን ውርድ ወደ Dannex for Android ይልካል፤ እዚያም ይህን በዚህ ስልክ ወይም በኮምፒውተር ላይ ለማውረድ መምረጥ ይችላሉ።"
+  },
   "status_installed": {
     "message": "Dannex Download Manager ተጭኗል"
   },

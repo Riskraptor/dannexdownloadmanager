@@ -170,6 +170,10 @@
    "source": "You installed",
    "text": "安装方式"
   },
+  "01c5f1a39de5fe50": {
+   "source": "<g1>A download that finishes while LAN Boost or a paired phone is reading it no longer fails at 100%</g1> (\"part file still in use\").",
+   "text": "<g1>在 LAN Boost 或已配对的手机正在读取时完成的下载，不再在 100% 时失败</g1>（提示“分片文件仍在使用中”）。"
+  },
   "01d01057d15da7cc": {
    "source": "A server far by its round trip (over 150 ms)",
    "text": "往返时间较长（超过 150 毫秒）的服务器"
@@ -181,6 +185,10 @@
   "01fe10ff0583d253": {
    "source": "<g1>Songs are Music, whatever their file:</g1> DDM reads the start of each MP4, M4A, MOV, MKV and WebM file, so a video site's \"audio only\" download saved as <x2/> or <x3/> is a song, not a movie. Short clips that aren't films are <g4>Videos</g4>; films stay <g5>Movies</g5>, episodes <g6>Series</g6>.",
    "text": "<g1>无论文件格式如何，歌曲都归入音乐：</g1>DDM 会读取每个 MP4、M4A、MOV、MKV 和 WebM 文件的开头部分，因此视频网站以“仅音频”方式保存为 <x2/> 或 <x3/> 的文件会被视为歌曲，而不是电影。不属于影片的短片归入<g4>视频</g4>；电影仍归入<g5>电影</g5>，剧集归入<g6>剧集</g6>。"
+  },
+  "020615f1836435d6": {
+   "source": "<g1>Play while downloading, for a torrent from the service:</g1> the Dannex Player reads its files from the service's own link, so you can skip anywhere at once. A link that can't skip plays from the file as DDM downloads it.",
+   "text": "<g1>为来自服务方的种子边下载边播放：</g1>Dannex Player 播放器直接读取服务方提供的文件链接，因此可以立即跳转到任意位置。无法跳转的链接则从 DDM 正在下载的文件中播放。"
   },
   "02134bd4a394a140": {
    "source": "Torrents and magnet links, in the list you already use.",
@@ -1174,10 +1182,6 @@
    "source": "Packages that know their archives",
    "text": "识别压缩包的包"
   },
-  "0ee7fa43e08908a1": {
-   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with its video helper). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
-   "text": "音乐网站、播客页面和电台的声音来自您无法指向的播放器：它隐藏在页面自身的控件后面，通常是窗口底部的一个栏（如 YouTube Music、SoundCloud、Boomplay 以及电台播放器）。当此类声音开始播放时（或标签页开始发声且页面已加载可提供的内容），<g1>下载音频</g1>按钮会出现在该栏末尾，声音播放时呈半透明状；若页面有播客自带的播放器框，则显示在该框上方，否则显示在窗口右下角。它的操作与视频上的按钮相似：菜单会先列出页面正在播放的文件（如 MP3 或电台的广播），与其他选项一样以音质形式呈现，然后是 DDM 自身对该曲目的查询结果，并打开其<g2>音频</g2>选项卡（在 YouTube Music 上同样如此，DDM 会通过其视频辅助工具查询这些歌曲）。文件名取自播放器告知系统所播放内容的名称（即您的媒体键和锁屏界面所显示的标题和艺术家），若无此信息，则使用电台或页面的名称。点击 ✕ 可为该曲目隐藏按钮；在按钮设置（<g4>选项 → 常规 → 浏览器中视频上的 DDM 下载按钮 → 编辑…</g4>）中取消勾选<g3>在音频播放器上</g3>，即可与音频播放器上的按钮一同关闭。"
-  },
   "0f0960cb43bf519f": {
    "source": "Another computer's bytes are trusted no more than another server's (see <g1>Connections and speed</g1>): before it is used, its copy is compared with the file's own server at random places; when the file's hash or a Metalink's piece hashes are known, every byte is checked against them; otherwise the finished file is compared with its server again at random places, and with the other computer's own SHA-256 of its copy. A computer that sends wrong bytes is left out and its parts come again from the internet.",
    "text": "另一台电脑的字节与另一台服务器的字节一样，并不会获得更多信任（参见<g1>连接与速度</g1>）：使用之前，会在随机位置把它的副本与文件自己的服务器对照；已知文件的哈希值或 Metalink 的分块哈希值时，每个字节都会按它们校验；否则，已完成的文件会再次在随机位置与其服务器对照，并与另一台电脑自己所报其副本的 SHA-256 核对。发送错误字节的电脑会被排除，其分块会重新从互联网获取。"
@@ -1322,6 +1326,10 @@
    "source": "; <x1/> is <x2/>, <x3/> or <x4/>.",
    "text": "；<x1/> 为 <x2/>、<x3/> 或 <x4/>。"
   },
+  "103ab631f6c16a6d": {
+   "source": "<g1>A song playing in a site's player bar is named by that song,</g1> wherever the page is (the site's home, a search, a list). On Boomplay, whose player names no song to the system and whose bar also holds its whole play queue, the file took the page's title (\"Download Music on Boomplay - Home of Music\") unless the song's own page was open. Now only the song shown in the bar counts (\"Artist - Song.mp3\"), never a song of its queue. The same rule holds on every site with a player bar.",
+   "text": "<g1>网站播放器栏中正在播放的歌曲，会以该歌曲命名，</g1>无论当前页面是什么（网站首页、搜索结果或列表页）。在 Boomplay 上，其播放器不会向系统报告歌曲名，且播放器栏还包含整个播放队列；以前，除非打开了歌曲自己的页面，否则文件会采用页面标题（“Download Music on Boomplay - Home of Music”）。现在只以播放器栏中显示的歌曲为准（“歌手 - 歌曲名.mp3”），不会取用队列中的歌曲。所有带播放器栏的网站都适用同一规则。"
+  },
   "104663281393fdc8": {
    "source": "Can I move my downloads from IDM to Dannex Download Manager?",
    "text": "我可以将我的下载从 IDM 转移到 Dannex Download Manager 吗？"
@@ -1445,6 +1453,10 @@
   "11f0d6e20e306305": {
    "source": "Keep your lookups inside too",
    "text": "也将您的查询保留在内部"
+  },
+  "11f4723d43373791": {
+   "source": "<g1>The button over videos stays on the video on every page.</g1> A page's own style on its whole page (a zoom, a transform, or the browser told to expect one) moved the button away from the video: up and off the window as the page scrolled, or off to one side, even past the edge of an embedded player where half of it couldn't be clicked. The button now checks where it shows and puts itself right, and its menu follows it. Checked in Chrome and Firefox: under each such style, the button sits at the video's corner and a click on it sends the video; before, it showed 150 px above the video.",
+   "text": "<g1>视频上的按钮始终停留在视频上，适用于所有页面。</g1>以前，页面对整个页面应用的样式（缩放、变换，或告知浏览器将会出现此类样式）会使按钮偏离视频：随页面滚动向上移出窗口，或偏向一侧，甚至超出嵌入播放器的边缘，导致一半按钮无法点击。现在，按钮会检查自身的显示位置并自动校正，其菜单也会随之移动。已在 Chrome 和 Firefox 中验证：在上述各种样式下，按钮都位于视频的角上，点击即可将视频发送出去；此前，按钮会显示在视频上方 150 px 处。"
   },
   "11ff107c6f848955": {
    "source": "An accent button's face",
@@ -1990,6 +2002,10 @@
    "source": "Ctrl+Space",
    "text": "Ctrl+空格"
   },
+  "18e95dc1bcb7f56e": {
+   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with its video helper). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the song and artist the player bar shows (on any page of the site: never a song of its queue), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
+   "text": "音乐网站、播客页面和电台通过一个无法直接点击的播放器播放声音：它隐藏在页面自身的控件后面，通常位于窗口底部的一条栏上（YouTube Music、SoundCloud、Boomplay、电台的播放器）。当这类声音开始播放时（或标签页开始发出声音，且页面加载了可供下载的内容），<g1>下载音频</g1>按钮会出现在该栏的末端，播放声音时呈半透明状态；如果播客页面自带播放器框，按钮则显示在该框上；否则显示在窗口的右下角。它的作用与视频上的按钮相同：菜单会列出页面首先播放的文件（MP3 或电台的广播流），与其他画质选项并列，随后是 DDM 自己查找到的该曲目，并打开其<g2>音频</g2>标签页（在 YouTube Music 上同样如此，DDM 借助其视频辅助功能查找其中的歌曲）。文件的命名依据是页面播放器告诉系统的播放内容（即媒体键和锁屏界面显示的标题和艺术家）；若没有，则依据播放栏上显示的歌曲和艺术家（适用于该网站的任何页面，绝不会使用播放队列中的歌曲）；再没有，则使用电台或页面的名称。点击 ✕ 可为该曲目隐藏此按钮；在按钮的设置中取消勾选<g3>在音频播放器上</g3>（<g4>选项 → 常规 → 浏览器中视频上的 DDM 下载按钮 → 编辑…</g4>），即可同时关闭音频播放器上的按钮。"
+  },
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "种子来自其他人的计算机，而不是某个网站。这会影响您可以信任什么，以及其他人能看到什么。本页会明确说明 DDM 能做什么、不能做什么。文中提到的开关位于<g1>任务 → 种子设置...</g1>。"
@@ -2478,6 +2494,10 @@
    "source": "Step by step",
    "text": "分步说明"
   },
+  "1e40dd221e7ce880": {
+   "source": "<g1>A magnet link's files in about a second, if you want:</g1> Torrent settings has a new switch, <g2>Also ask torrent cache websites for a magnet's file list</g2>, off by default. With it on, looking up a magnet link also asks a torrent cache website, alongside the peers, and the first to bring the file list wins: a torrent the site keeps shows its files at once instead of after the peers' seconds or minutes. DDM takes the site's file only when it is exactly the torrent the link names, keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. The site sees the info hash and your IP address, which the switch's tooltip and <g3>Torrents and your security</g3> say; turned off, nothing is sent, at once.",
+   "text": "<g1>如需要，可在约一秒内获取磁力链接的文件：</g1>种子设置中新增了一个开关<g2>同时向种子缓存网站查询磁力链接的文件列表</g2>，默认关闭。开启后，查询磁力链接时，DDM 会在向节点查询的同时也向种子缓存网站查询，先返回文件列表的一方为准。如果该网站保存有此种子，文件会立即显示，无需等待节点需要的数秒或数分钟。只有当网站的文件与磁力链接所指向的种子完全一致时，DDM 才会采用该文件，并保留链接自带的 Tracker、网页种子、节点和文件选择，且仅通过 HTTPS 发起查询。网站会收到种子的信息哈希值和您的 IP 地址，开关的提示和<g3>种子与您的安全</g3>中均有说明；关闭该开关后，不会发送任何信息，也不会立即生效。"
+  },
   "1e4608d466e2df9a": {
    "source": "<g1>When done</g1> — shows where the file will be saved. Untick <g2>Show the Download complete window</g2> to skip the <g3>Download complete</g3> box for this file only.",
    "text": "<g1>完成后</g1> — 显示文件将保存的位置。取消勾选<g2>显示“下载完成”窗口</g2>，可仅对此文件跳过<g3>下载完成</g3>框。"
@@ -2737,6 +2757,10 @@
   "21c5e248abf66173": {
    "source": "Speed, measured: Dannex Download Manager against IDM",
    "text": "速度实测：Dannex Download Manager 对比 IDM"
+  },
+  "21de655ce67cc631": {
+   "source": "<g1>Downloads from Firefox on the same phone open in Dannex's sheet</g1> (with the extension's switch on). Such a link only ever asks: any web page could open one, so it never starts a download by itself, even with a remembered choice, and never pairs a computer.",
+   "text": "<g1>来自同一部手机上 Firefox 的下载，会在 Dannex 的面板中打开</g1>（需开启扩展的开关）。此类链接只会发出询问：任何网页都可能打开它，因此它不会自行开始下载，即使已记住选择，也不会配对电脑。"
   },
   "21e0a24c92fe95eb": {
    "source": "Hover over the line for the server's address and how the time was measured.",
@@ -3614,6 +3638,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "频道每次列出 50 个视频，最新的视频排在前面。<g1>加载更多</g1>会列出接下来的 50 个视频。"
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 和 11，64 位"
+  },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
    "text": "只要浏览器保持其后台运行，扩展就会保持与宿主程序的一个端口（<x1/>、<x2/>；Chromium 在原生端口打开期间会让其 Service Worker 持续运行），宿主程序则保持与应用的一条连线（<x3/>，由 <x4/> 的请求打开；<x5/> 和 <x6/>）。每条消息都带有一个 <x7/>，应答会带回该标识，因此多条消息可以同时进行，等待 DDM 启动的交接不会阻塞其他任务。应用也会主动发出通知：选项中的规则在更改时（<x8/>，来自 <x9/>）、查询状态有变化时（画质菜单的进度询问会在那时得到回答，而不是每 25 毫秒询问一次应用）、DDM 退出时（<x10/>：宿主程序结束，扩展会在新端口上重新发送未得到应答的内容，否则在下次发送消息时再打开端口，且不会在此期间打开：DDM 的安装程序可能正在替换宿主程序）；此外，扩展还会向浏览器请求某地址的 Cookie（<x11/>：刷新下载地址会先用这些 Cookie 尝试下载自身的链接，适用于下载途中登录已过期的情况）。宿主程序断开的端口会在一秒后重新打开，若很快再次断开，等待时间每次加倍，最长一分钟；没有应用的宿主程序会在 5 秒后结束，与此前每条消息对应一个宿主的做法一样，下一条消息会再启动新的宿主。旧版组件仍可正常工作：宿主程序会自行应答不带 <x12/> 的消息，与以往一样（适用于旧版扩展）；若扩展的第一条消息返回时没有 <x13/>（旧版宿主），扩展会逐条单独发送消息（<x14/>），Safari 一直如此；若宿主的应用对连线的开启请求以 <x15/> 应答（旧版应用），宿主会为每个命令建立一个连接，并在文件变化时从已保存的设置中读取选项。"
@@ -3637,6 +3665,10 @@
   "2d1d1e2e566eab24": {
    "source": "Categories",
    "text": "类别"
+  },
+  "2d25eaf4e1c7a975": {
+   "source": "<g1>Download File Info and Download complete no longer redraw their icons on every frame.</g1> While either window was open, the main window's drawing kept throwing away the icons it showed, so it drew pictures that were already gone (\"Missing texture\" in DDM's log, dozens of times a second) and made them again each time. Each icon is now kept as long as any window shows it.",
+   "text": "<g1>“下载文件信息”和“下载完成”窗口不再在每一帧都重新绘制图标。</g1>以前，只要其中一个窗口打开，主窗口的绘制就会不断丢弃已显示的图标，于是绘制已不存在的图片（DDM 日志中每秒出现数十次“Missing texture”），并且每次都重新生成。现在，只要有任一窗口显示某个图标，该图标就会被保留。"
   },
   "2d373d31ee642ebe": {
    "source": "Also on the programme",
@@ -4665,6 +4697,10 @@
   "3a1b457de116bd48": {
    "source": "The text is too small or blurry",
    "text": "文字太小或模糊"
+  },
+  "3a2320c3fb5251ea": {
+   "source": "<g1>Torrents your debrid service already has start at once:</g1> with a TorBox, Premiumize or AllDebrid account, DDM first asks the service whether it has a torrent already (a magnet link from anywhere, or Add torrent's <g2>Download Now</g2>). If it does, the torrent comes from the service at your account's speed, ready at once, and the list says <g3>From TorBox's cache</g3> (or your service's) as it starts. If it doesn't, or doesn't answer within 3 seconds, the torrent goes to peers as before. It is on by default, in <g4>Options → Accounts</g4>: <g5>Take torrents the service already has from it (they start at once)</g5>. Real-Debrid no longer says which torrents it has, so its torrents go to peers unless you send them all to it.",
+   "text": "<g1>网络服务已有的种子可以立即开始下载：</g1>使用 TorBox、Premiumize 或 AllDebrid 账户时，DDM 会先询问服务方是否已有该种子（无论磁力链接来自哪里，或是来自“添加种子”中的<g2>立即下载</g2>）。如果服务方已有，种子会以您账户的速度从服务方下载，并立即就绪，列表在开始下载时会显示<g3>来自 TorBox 的缓存</g3>（或您所用服务的名称）。如果服务方没有该种子，或在 3 秒内未响应，则种子照常从节点下载。该功能默认开启，位于<g4>选项 → 账户</g4>中：<g5>从服务方获取其已有的种子（可立即开始下载）</g5>。Real-Debrid 不再显示其已有的种子，因此除非您将所有种子都发送给它，否则其种子会从节点下载。"
   },
   "3a2c1373b01431e8": {
    "source": "<g1>Each theme's own choices</g1> (<x2/>). The settings keep, by theme id, the accent colour and the toolbar's icons chosen for it, taken back when it is picked again. The accent is laid over the theme as it is made active (<x3/>, so a pywal or Native theme followed again keeps it): every role of the accent's hue family (OKLCh, within about 34°) takes the new hue and colourfulness, strong ones its lightness too; semantic roles (errors, warnings, success) stay; the accent, links and text on accent fills are then kept readable (<x4/>). View → Font → Compact / Comfortable rows (<x5/>) add room to the download list's and Link grabber's rows.",
@@ -5914,6 +5950,10 @@
    "source": "<g1>Must not contain</g1>: words that make the rule skip an article, written the same way.",
    "text": "<g1>不得包含</g1>：标题中包含这些词语时，规则会跳过该文章；写法相同。"
   },
+  "4a4c89e855f11331": {
+   "source": "<g1>A peer that didn't answer is tried again after 2 s</g1> instead of 10, then at the same pace as before. A magnet's file list and a torrent's first pieces no longer wait 10 s on a peer whose first try was lost.",
+   "text": "<g1>未响应的节点会在 2 秒后重试</g1>（此前为 10 秒），之后的重试间隔与以前相同。磁力链接的文件列表和种子的首批分块不再因首次请求丢失的节点而等待 10 秒。"
+  },
   "4a53ad1d2f5ec7e0": {
    "source": "<g1>DDM's recent log:</g1> for example \"command AddUrl\" or \"window opened: add-url\".",
    "text": "<g1>DDM 的最新日志：</g1>例如“命令 AddUrl”或“窗口已打开：add-url”。"
@@ -6053,6 +6093,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "下载速度慢"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 约 20 MB · Windows 10 和 11，64 位"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -6926,6 +6970,10 @@
    "source": "Made something others would like? Open a <g1>pull request on GitHub</g1> that adds it to <g2><x3/></g2>, with:",
    "text": "制作了其他人可能会喜欢的主题？在 <g1>GitHub 上提交拉取请求</g1>，将其添加到 <g2><x3/></g2>，并附带："
   },
+  "55f7510eac7f0ee9": {
+   "source": "<g1>A download link that expires again and again is retried at a measured pace,</g1> not as fast as the site answers, and gives up after the usual number of tries.",
+   "text": "<g1>反复失效的下载链接会按测得的节奏重试，</g1>不会以网站响应的速度频繁请求，并在达到常规重试次数后停止。"
+  },
   "55fc68b1cae6ed7f": {
    "source": "<g1>pywal itself:</g1> once <x2/> has run, <g3>View → Theme</g3> lists <g4>pywal</g4>, read straight from where pywal writes its colours: <x5/> (on Windows <x6/>, where winwal and pywal write it; <x7/> or <x8/> when you set them). Pick it and DDM follows your wallpaper: each time <x9/> writes new colours, DDM takes them within two seconds. It looks only at the file's date and size, every two seconds, and only while pywal is the theme. A copy added with <g10>Add a theme file…</g10> keeps the colours it had.",
    "text": "<g1>pywal 本身：</g1> 一旦 <x2/> 运行，<g3>视图 → 主题</g3> 会列出 <g4>pywal</g4>，直接从 pywal 写入颜色的位置读取：<x5/>（在 Windows 上是 <x6/>，winwal 和 pywal 写入此处；如果您设置了 <x7/> 或 <x8/>，则为这些位置）。选择它，DDM 就会跟随您的壁纸：每次 <x9/> 写入新颜色时，DDM 都会在两秒内获取。它每两秒只查看文件日期和大小，并且仅在 pywal 是主题时。通过 <g10>添加主题文件…</g10> 添加的副本会保留其原有的颜色。"
@@ -6946,9 +6994,17 @@
    "source": "A \"low ID\" next to the server means the server couldn't reach DDM: other computers can't connect to it, and DDM can only download from computers that take connections themselves. See <g1>Take incoming connections</g1> below.",
    "text": "服务器旁边显示“低 ID”，表示该服务器无法连接到 DDM：其他电脑无法连接它，DDM 只能从主动接受连接的电脑下载。请参阅下方的<g1>接受传入连接</g1>。"
   },
+  "562bd79a39fdb424": {
+   "source": "<g1>A freeze over before its snapshot now shows what held it.</g1> When the window has not answered for 4 s, and again at 6 s, DDM takes a snapshot of what it is doing. When the window answered again before the freeze's own snapshot (at 8 s) was taken, the report is read from the last of these, taken while it still did not answer (#14). Before, such reports showed only the window waiting for its next event.",
+   "text": "<g1>冻结在快照拍摄前即已发生的情况，现在会显示其原因。</g1>窗口无响应满 4 秒时，以及满 6 秒时，DDM 都会拍摄一次其运行状态的快照。如果窗口在冻结自身的快照（8 秒时拍摄）拍摄前恢复响应，报告则读取其中最后一次快照，该快照拍摄于窗口仍无响应期间（#14）。此前，这类报告只显示窗口正在等待下一个事件。"
+  },
   "564879f6a5cd852b": {
    "source": "n/a",
    "text": "不适用"
+  },
+  "565c5d2eeb66372a": {
+   "source": "Pages that check for news again and again (Facebook, Instagram, X) no longer make the extension read each answer once more for every check before it.",
+   "text": "反复检查更新的页面（Facebook、Instagram、X）不再让扩展在每次检查前都额外读取一次回应。"
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -7798,6 +7854,10 @@
    "source": "Start with a few colours, then add more as you go:",
    "text": "从几种颜色开始，然后逐步添加更多："
   },
+  "5fe0831a6ad559bd": {
+   "source": "<g1>A report too long for GitHub's form keeps the newest lines of DDM's log</g1>, the ones from just before the problem, along with the frozen or crashed thread's stack and the system's details. The other threads and the list of modules stay in the report's file, to drag into the form. Before, the form kept the log's oldest lines, from hours earlier.",
+   "text": "<g1>对于超出 GitHub 表单长度限制的报告，将保留 DDM 日志中最新的几行</g1>，即问题发生前不久的记录，并附上冻结或崩溃线程的堆栈以及系统详情。其他线程和模块列表保存在报告文件中，可拖入表单使用。此前，表单保留的是日志中最早的几行，即数小时前的记录。"
+  },
   "5ff03e151d55f526": {
    "source": "(the messages), <x1/>, <x2/>, <x3/> (the video button's menu), <x4/> (to the app), <x5/> (the extension's open port: messages by id), <x6/> (the open line to the app, its pushes, or a connection per command for an older app), <x7/>, <x8/> (with <x9/>, the video button's questions, and <x10/>; <x11/> runs the host against a fake app)",
    "text": "（消息），<x1/>，<x2/>，<x3/>（视频按钮的菜单），<x4/>（发送给应用），<x5/>（扩展的开放端口：按 ID 收发消息），<x6/>（通往应用的常开连线，用于接收应用的推送；对旧版应用则为每个命令建立一个连接），<x7/>，<x8/>（以及 <x9/>，即视频按钮的询问，还有 <x10/>；<x11/> 使用模拟应用运行宿主程序）"
@@ -8642,6 +8702,10 @@
    "source": "<g1><g2>Connections and speed</g2></g1> — the progress window, how DDM splits a file over several connections, resuming, and the Speed Limiter.",
    "text": "<g1><g2>连接和速度</g2></g1> — 介绍进度窗口、DDM 如何通过多个连接分段下载文件、如何恢复下载，以及“速度限制器”。"
   },
+  "6b0085988f86da85": {
+   "source": "<g1>Firefox for Android can hand downloads to Dannex for Android on the same phone.</g1> Switch on \"Send downloads to Dannex on this phone\" on the extension's status or options page: a file Firefox would download then opens in the app's own sheet (Firefox asks first), where you choose to download it on the phone or on a paired computer. Downloads in private tabs and form downloads stay in Firefox; without the app, Firefox opens the page where it can be had. Off until switched on, so a phone without the app keeps its downloads as before.",
+   "text": "<g1>Firefox for Android 可以将下载交给同一部手机上的 Dannex for Android。</g1>在扩展的状态页或选项页中开启“将下载交由此手机上的 Dannex 处理”：Firefox 将下载的文件会在应用自己的面板中打开（Firefox 会先询问），您可以选择在手机上下载，或发送到已配对的电脑。无痕标签页中的下载和表单下载仍由 Firefox 处理；若未安装应用，Firefox 会打开可获取该文件的页面。此功能默认关闭，直到您开启为止，因此未安装应用的手机，下载方式保持不变。"
+  },
   "6b05e78186187bf5": {
    "source": "Ctrl+F, type part of the name, then Find.",
    "text": "按 Ctrl+F 键，输入名称的一部分，然后点击“查找”。"
@@ -9450,6 +9514,10 @@
    "source": "<g1>DDM newer than the extension</g1> (the store's review lagging, or the copy from DDM's folder not reloaded): downloads go on, since DDM answers every older extension as before, and the status page says how to get the newer extension.",
    "text": "<g1>DDM 比扩展新</g1>（应用商店的审核滞后，或来自 DDM 文件夹的副本尚未重新加载）：下载照常进行，因为 DDM 会像以前一样响应每个较旧的扩展，状态页会说明如何获取较新的扩展。"
   },
+  "74687fdf8c07e686": {
+   "source": "<g1>A stream's pieces are kept when its key is refused,</g1> so playing it again in the browser and downloading it goes on from them; a key server that answers with something other than a key is said to refuse it, rather than making the stream's addresses look expired. A playlist that answers \"busy\" (429, 503) when a stream starts is asked again, as its pieces are; a piece that breaks off again and again while the network works ends the download after a while, saying so, instead of being tried forever; and Stop stops at once while a stream's list is asked for again.",
+   "text": "<g1>密钥被拒绝时，流媒体的已下载分片会被保留，</g1>因此在浏览器中重新播放并下载时，会从已有分片继续。若密钥服务器返回的不是密钥，则视为拒绝，而不再让流媒体地址显示为已过期。流媒体开始时，若播放列表返回“繁忙”（429、503），会像分片一样再次请求。若某个分片在网络正常时反复中断，下载会在一段时间后结束并给出提示，而不再无休止地重试。在重新请求流媒体列表时，点击“停止”会立即生效。"
+  },
   "746d6d375d085630": {
    "source": ", <x1/>, <x2/> (popup menus: <x3/>, <x4/>, <x5/> (a menu's own window, its size and place), <x6/> (one level drawn and answered)), <x7/>, <x8/>,",
    "text": "、<x1/>、<x2/>（弹出菜单：<x3/>、<x4/>、<x5/>（菜单自己的窗口、其大小和位置）、<x6/>（绘制并响应的一个层级））、<x7/>、<x8/>、"
@@ -10002,6 +10070,10 @@
    "source": "What came (<x1/>); cancels",
    "text": "已收到的内容（<x1/>）；取消"
   },
+  "7a9b6bb4f6a45534": {
+   "source": "The window",
+   "text": "窗口"
+  },
   "7aa42abb6155c184": {
    "source": "Native",
    "text": "原生"
@@ -10197,10 +10269,6 @@
   "7cc114d29b51cb8f": {
    "source": "Adds an address or a magnet link, or a <x1/> file's bytes",
    "text": "添加地址或磁力链接，或一个 <x1/> 文件的字节内容"
-  },
-  "7cc7d163994b75d3": {
-   "source": "setup.exe · 110.8 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 110.8 MB · Windows 10 和 11，64 位"
   },
   "7ce987620338a702": {
    "source": "To take a download out of its queue, right-click it and choose <g1>Delete from queue</g1>. The download stays in the list.",
@@ -10466,6 +10534,10 @@
    "source": "Starts (or with <x1/>, stops) the queue of that name (a name from the list's <x2/>). Answers <x3/>, or <x4/>. Only while the API is on.",
    "text": "启动（或使用 <x1/> 停止）该名称的队列（列表中的 <x2/> 名称）。回答 <x3/> 或 <x4/>。仅在 API 开启时可用。"
   },
+  "800a80a775fad14f": {
+   "source": "<g1>A private window's or a Firefox container's download never carries another window's cookies or headers.</g1> What the browser's own request sent is kept for its own store only, and a newer request that sent nothing forgets the last one's.",
+   "text": "<g1>隐私窗口或 Firefox 容器中的下载，不会再携带其他窗口的 Cookie 或请求头。</g1>浏览器自身发出的请求所携带的信息，只保存在其自己的存储中；而之后未携带任何信息的新请求，会清除上一次请求的信息。"
+  },
   "800e0762cdcbb57e": {
    "source": "Classic: toolbar, categories, list",
    "text": "经典：工具栏、类别、列表"
@@ -10589,6 +10661,10 @@
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
    "text": "活动工具栏按钮的边缘"
+  },
+  "815f4ee120fefec3": {
+   "source": "<g1>An FTP transfer cut short is never taken for a whole file</g1> when the server doesn't say the file's size: DDM now reads the server's word that the transfer completed.",
+   "text": "<g1>当服务器未提供文件大小时，中断的 FTP 传输不会再被误认为完整文件。</g1>DDM 现在会以服务器确认传输完成的信息为准。"
   },
   "81647a730b4e341b": {
    "source": "Measured, not claimed",
@@ -11769,6 +11845,10 @@
   "8ec2b6de02a47c71": {
    "source": "One address",
    "text": "一个地址"
+  },
+  "8ecd4c88c3893465": {
+   "source": "<g1>Links that stop working part-way through a download</g1> (WeTransfer's, and other links signed for a limited time): such a link refuses new requests once its time is up, while the parts already on their way keep coming. When a connection finished its part and took over the end of another's, DDM cut the other part short there and asked for that end anew; refused, the download stopped with 403 Forbidden near its end. Each part now goes on past its end while nothing has arrived for the part after it, as far as its own answer runs, and only a part no answer brings is asked for again. A WeTransfer link whose 10 minutes ran out part-way: {v1} stopped at 96 %, the file now comes whole; in the lab, 48 MB on 8 connections from a link that expired after 6 s: one run in two failed, now 7 runs of 7 complete.",
+   "text": "<g1>下载中途失效的链接</g1>（WeTransfer 等有时效限制的签名链接）：此类链接在有效期过后会拒绝新的请求，而已在途的分片仍会继续接收。以前，当某个连接完成自己的分片并接手另一个分片的末尾时，DDM 会在该处截断另一个分片，并重新请求那段末尾；若被拒绝，下载会在接近结尾时以 403 Forbidden 停止。现在，只要分片之后的部分没有收到数据，每个分片都会在其自己的响应范围内继续接收到末尾之后；只有没有任何响应覆盖的分片，才会重新请求。一条有效期 10 分钟的 WeTransfer 链接在途中过期：{v1} 版在 96% 处停止，现在文件可完整下载；在测试环境中，使用 8 个连接下载 48 MB、链接在 6 秒后过期：以前七次中有一次失败，现在七次全部成功。"
   },
   "8ee5bc4bbe3c427a": {
    "source": "The people behind Dannex Download Manager",
@@ -12994,6 +13074,10 @@
    "source": "Send downloads from your browser",
    "text": "从浏览器发送下载"
   },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> 评论"
+  },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
    "text": "<g1>内存</g1>（在“进程”选项卡中）是 DDM 独立占用的内存，即其<g2>专用工作集</g2>。在窗口打开且没有下载任务时，大约是 70 MB。"
@@ -13049,6 +13133,10 @@
   "9ec565319560694c": {
    "source": "<g1>Its menu</g1> (the arrow next to it): <g2>Hide on this video</g2>, <g3>Never on</g3> the site (DDM remembers the site, without its <x4/>, so its other addresses such as <x5/> are covered too), and <g6>Button settings...</g6>, which opens DDM's Options (when DDM can't be reached, the button says so).",
    "text": "<g1>它的菜单</g1>（旁边的箭头）：<g2>仅在此视频上隐藏</g2>；<g3>永不在此站点显示</g3>（DDM 会记住该站点，不含其 <x4/>，因此它的其他地址，如 <x5/>，也在范围内）；以及<g6>按钮设置...</g6>，会打开 DDM 的选项（无法连上 DDM 时，按钮会说明）。"
+  },
+  "9edf270db96c0199": {
+   "source": "<g1>The keys that take the file a click leads to keep working until that file comes.</g1> Another part of the extension cleared their rule as it updated its own; a download from another site meanwhile used the take up; and a take restored after the browser woke the extension again had no end.",
+   "text": "<g1>用于获取点击所指文件的快捷键，会一直有效，直到该文件出现为止。</g1>扩展的其他部分在更新自身时，会清除这些快捷键的规则；同时，来自其他网站的下载会占用该快捷键；浏览器唤醒扩展后恢复的快捷键也没有结束时间。"
   },
   "9ee2a7a0d0cb95ff": {
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
@@ -13277,6 +13365,10 @@
   "a1929a4367eebbb2": {
    "source": "Turn it on",
    "text": "开启"
+  },
+  "a19cac917a254023": {
+   "source": "<g1>The window no longer waits for Windows to start a thread.</g1> The threads DDM starts while its window works (the Library's and its thumbnails', looking up a video your browser asks about ahead, a video's title, opening a file or a folder, converting or sending a finished download, and other work done beside the window) are now started by a thread of their own. Starting a thread waits in Windows, and on one computer that wait lasted more than 8 s: the window stopped responding meanwhile (#11).",
+   "text": "<g1>窗口不再等待 Windows 启动线程。</g1>DDM 在窗口工作时启动的线程（媒体库及其缩略图的处理、为浏览器请求提前查询视频、获取视频标题、打开文件或文件夹、转换或发送已完成的下载，以及其他在窗口之外进行的工作）现在由各自独立的线程启动。启动线程时需要等待 Windows 响应，在某台电脑上，这一等待曾超过 8 秒，期间窗口无响应（#11）。"
   },
   "a1ab15d9b4f94f11": {
    "source": "A torrent the list already has isn't added again, and DDM never writes into files it didn't make without asking. The window is made for feeds of torrents: an article opens in <g1>Add torrent</g1>, and a rule adds torrents.",
@@ -14486,6 +14578,10 @@
    "source": "Link grabber (<x1/>, its window <x2/>) is built for pages of thousands of links: the rows, counts by kind of file and duplicates are made again only when something changed (a generation number), and only the rows in view are drawn; look-ups run sixteen at a time (six per host) and answer on a channel; whether a file is already on the disk is asked on a thread of its own (#743). The extension sends each link's text with it (<x3/> and <x4/> in step, the native host keeping them so as it drops links it doesn't download: <x5/>).",
    "text": "链接抓取器（<x1/>，其窗口为 <x2/>）是为包含数千个链接的页面而构建的：行、按文件类型统计的数量和重复项只在有变化时才重新生成（用一个代数编号判断），并且只绘制可见的行；查询每次并行十六个（每个主机六个），并通过通道返回结果；文件是否已在磁盘上，则交给专门的线程去查（#743）。扩展会随每个链接发送它的文字（<x3/> 和 <x4/> 同步，本机主机程序会保留它们，以便丢弃它不下载的链接：<x5/>）。"
   },
+  "afe7aeca4dd64f06": {
+   "source": "<g1>Delete with files removes all of a video's leftovers,</g1> including the parts of a stream DDM read from the browser itself.",
+   "text": "<g1>使用“删除并删除文件”时，会清除视频的所有残留文件，</g1>包括 DDM 直接从浏览器读取的流媒体分片。"
+  },
   "aff376e66e9d2870": {
    "source": "Queues",
    "text": "队列"
@@ -15242,6 +15338,10 @@
    "source": "Tutorial: download overnight →",
    "text": "教程：通宵下载 →"
   },
+  "b98c90a08b4e1963": {
+   "source": "<g1>Firefox for Android</g1> takes the same extension. A phone has no DDM, so on its own it leaves downloads to Firefox. With <g2>Dannex for Android</g2> on the phone, switch on <g3>Send downloads to Dannex on this phone</g3> on the extension's page (tap its item in Firefox's menu): each file Firefox would download then opens in the app's sheet, where you download it on the phone or send it to a paired computer. Firefox asks before it opens the app (<g4>Settings → Open links in apps → Always</g4> stops the question). Downloads in private tabs, and those a form sends, stay in Firefox. Or pair the extension with a computer's DDM (<g5>Send downloads to → Another DDM</g5>) to send them there.",
+   "text": "<g1>Firefox 安卓版</g1>同样支持该扩展。手机上没有 DDM，因此扩展单独使用时，下载仍由 Firefox 处理。在手机上安装 <g2>适用于 Android 的 Dannex</g2> 后，请在扩展页面（在 Firefox 菜单中点击其项目）打开 <g3>将下载交由此手机上的 Dannex 处理</g3>：此后 Firefox 原本要下载的每个文件都会在应用的面板中打开，您可以在手机上下载，也可以发送到已配对的电脑。Firefox 在打开应用前会询问您（选择 <g4>设置 → 在应用中打开链接 → 始终</g4> 可不再询问）。无痕标签页中的下载，以及表单提交的下载，仍由 Firefox 处理。您也可以将扩展与电脑上的 DDM 配对（<g5>将下载发送到 → 另一台 DDM</g5>），把下载发送到电脑。"
+  },
   "b98f45db485a2719": {
    "source": "Options: Remote",
    "text": "选项：远程"
@@ -15437,6 +15537,10 @@
   "bc606bb991071128": {
    "source": "The next tab of a focused tab strip; the next choice of a radio group",
    "text": "在当前聚焦的选项卡栏中切换到下一个选项卡；在单选按钮组中选择下一个选项"
+  },
+  "bc687fb5e05225c1": {
+   "source": "<g1>Add files... in the player's playlist opens its file picker above the player,</g1> never behind it, where it couldn't be seen.",
+   "text": "<g1>播放器播放列表中的“添加文件…”会在播放器上方打开文件选择窗口，</g1>不会再被遮挡在播放器后面而看不见。"
   },
   "bc6ae8baa48ce31b": {
    "source": "The Library, all in one view",
@@ -15918,6 +16022,10 @@
    "source": "None",
    "text": "无"
   },
+  "c255807a21481ee8": {
+   "source": "A private window's download sent to another DDM stays private there.",
+   "text": "在隐私窗口中发送到另一台 DDM 的下载，在那里仍保持隐私。"
+  },
   "c260e3f5eb209399": {
    "source": "DDM for Android",
    "text": "DDM 安卓版"
@@ -16338,6 +16446,10 @@
    "source": "In <g1>Add URL</g1>'s address and <g2>Download File Info</g2>'s <g3>Save As</g3>, <g4>Up</g4> / <g5>Down</g5> go through the addresses and folders used before.",
    "text": "在<g1>添加 URL</g1>的地址和<g2>下载文件信息</g2>的<g3>另存为</g3>中，<g4>向上</g4> / <g5>向下</g5>键可浏览之前使用过的地址和文件夹。"
   },
+  "c6a67b299133b15d": {
+   "source": "<g1>A finished download never replaces a file that appeared under its name meanwhile.</g1> Moving a large file from DDM's temporary folder onto another drive takes minutes; a file saved under the same name in that time (a browser's download, your own) stays as it is, and the download takes the next numbered name. The same holds for files sent from a paired phone or computer, and two files of one name sent at the same moment no longer write into one part file.",
+   "text": "<g1>下载完成时，不会覆盖在此期间以同名出现的文件。</g1>将大文件从 DDM 的临时文件夹移到另一个磁盘可能需要几分钟；这段时间内以同名保存的文件（浏览器下载的文件或您自己的文件）会保持不变，下载的文件则使用下一个带编号的文件名。从已配对的手机或电脑发送的文件同样如此；两个同名文件同时发送时，也不会再写入同一个分片文件。"
+  },
   "c6a8c353507b6094": {
    "source": "<g1>Let phones and computers on the local network control DDM</g1> (off by default).",
    "text": "<g1>允许本地网络上的手机和电脑控制 DDM</g1>（默认关闭）。"
@@ -16558,6 +16670,10 @@
    "source": "<g1>No more floating bar:</g1> seeking with a button, the arrow keys or the wheel showed the player's own bar floating over the picture. Now the controls show where it is, and a small note says how far it went (\"+10 s\"); the volume, the speed and the tracks are said the same way.",
    "text": "<g1>不再有浮动进度条：</g1>使用按钮、方向键或滚轮进行跳转时，播放器自带的进度条会浮在画面上。现在，控制栏会显示当前位置，并用小提示说明跳转了多少（“+10 秒”）；音量、速度和音轨的变化也以相同方式提示。"
   },
+  "c92f34882853ae72": {
+   "source": "A song or video locked with a plain key (AES-128, as music sites lock their streams; not copy protection) has its player ask the site for a 16-byte key. Many sites give that key to their own player alone: only with a header the player's script adds, or once, just after the player read the song's playlist. So a second small script in each page's own world keeps the 16-byte answers the page's own requests get, in that page's memory (the last 32), and the extension notes which headers the player sent with them. When you download that stream, the key that decrypts its first piece goes to DDM with it, for that song alone (a player may ask for its key at another address than the song's playlist names), and DDM asks the site with the player's headers only if it still needs to. Nothing else is read, it all goes when the page does, and nothing leaves the browser unless you download that stream. Safari's extension doesn't do this.",
+   "text": "以普通密钥（AES-128，音乐网站用它加密视频流，并非版权保护）加密的歌曲或视频，播放器会向网站请求一个 16 字节的密钥。许多网站只把该密钥提供给自家播放器：有的需要播放器脚本添加的请求头，有的只在播放器读取歌曲播放列表后的一次请求中提供。因此，扩展会在每个页面自身的运行环境中加入一段小脚本，保存页面自身请求获得的 16 字节响应（每个页面最多 32 个），并记录播放器随这些请求发送的请求头。下载该视频流时，用于解密其第一个分片的密钥会与该视频流一同发送给 DDM，且仅用于这一首歌曲（播放器请求密钥的地址可能与歌曲播放列表中的地址不同）。只有在 DDM 仍需要密钥时，它才会使用播放器的请求头向网站请求。扩展不会读取其他任何内容，这些数据会随页面关闭而清除，并且只有在您下载该视频流时，数据才会离开浏览器。Safari 扩展不支持此功能。"
+  },
   "c935398b874dec32": {
    "source": "When it ends, the window lists the files: their name, address, type and size. They are all ticked, except those already in your download list.",
    "text": "结束时，窗口会列出文件：其名称、地址、类型和大小。它们都已勾选，除非已在您的下载列表中。"
@@ -16649,6 +16765,10 @@
   "ca0c9f5b7f369ce8": {
    "source": "Before continuing, DDM checks that the file on the server is still the same. If it changed, the download stops with <g1>the file changed on the server</g1>. Use <g2>Redownload</g2> to start again from the beginning.",
    "text": "继续下载前，DDM 会检查服务器上的文件是否仍然相同。如果文件已更改，下载会停止，并显示<g1>服务器上的文件已更改</g1>。使用<g2>重新下载</g2>即可从头开始下载。"
+  },
+  "ca104303aa2c8ba7": {
+   "source": "<g1>The Dannex Player looks and works better.</g1> The controls use Windows' own typeface. A song has its own view instead of a black window: its cover, or a tile with a note, its title and who sings it, and bars that move while it plays. A video's title shows at the top in a window too. A new Settings button repeats the file or the list, shuffles it, changes the picture's shape and saves a picture into Pictures (also the S key), each said in the player's own style.",
+   "text": "<g1>Dannex Player 的外观和操作都有所改进。</g1>控件使用 Windows 自带的字体。歌曲有了自己的显示界面，不再是黑色窗口：显示封面，或显示带音符的图块、歌名和演唱者，并且播放时有跳动的音柱。视频标题也会显示在窗口顶部。新增的“设置”按钮可以重复播放文件或列表、随机播放、更改画面比例，并将画面保存到“图片”文件夹（也可按 S 键），每项都以播放器自己的风格显示说明。"
   },
   "ca1544630f263465": {
    "source": "Dannex Download Manager runs on Windows 10 and 11, installed or portable, with Linux (AppImage, .deb, .rpm, .tar.gz) and macOS (.dmg) builds.",
@@ -16757,6 +16877,10 @@
   "cb797c11de6612fd": {
    "source": "3. Choose how many run at once",
    "text": "3. 选择同时运行的数量"
+  },
+  "cb84af4bd151f4f0": {
+   "source": "<g1>Videos from torrents start sooner.</g1> On a test swarm of six peers of different speeds, a video played while it downloads got its first bytes in 2.5 s instead of 4.2 s (and 4.2 s instead of 9.3 s at its slowest), its end (where an MP4 or MKV usually keeps the index a player reads before the first frame) in 4.1 s instead of 12.7 s, its first 8 MB in 10 s instead of 20, and a jump to the middle in 4.2 s instead of 6.8 s. The piece a player waits for now comes from up to three peers at once, each from another place in it, and a video's end comes right after its first piece. Slow peers leave the next pieces to faster ones. While a video plays, each peer is asked for only about two seconds of data ahead, so a jump forward doesn't wait behind older requests. And when a player has stopped to wait, its pieces come before any other's.",
+   "text": "<g1>来自种子的视频开始得更快。</g1>在一个由六个速度不同的节点组成的测试种子群中，边下载边播放的视频，首批数据在 2.5 秒内到达，此前为 4.2 秒（最慢的节点上，从 9.3 秒缩短到 4.2 秒）；视频末尾（MP4 或 MKV 通常把播放器在首帧前读取的索引放在这里）在 4.1 秒内到达，此前为 12.7 秒；前 8 MB 在 10 秒内到达，此前为 20 秒；跳转到中间位置的时间从 6.8 秒缩短到 4.2 秒。播放器等待的分块现在同时从最多三个节点获取，每个节点取的是分块中不同的位置，视频末尾紧接在第一个分块之后获取。速度慢的节点会把后面的分块留给速度快的节点。视频播放时，每个节点只被请求约两秒的数据，因此向前跳转不必等待之前的请求。播放器停下来等待时，它所需的分块优先于其他分块。"
   },
   "cba626b84b0c802b": {
    "source": "The sound as an MP3 every player reads.",
@@ -17858,6 +17982,10 @@
    "source": "Batch download numbered files and lists of links — Dannex Download Manager",
    "text": "批量下载编号文件和链接列表 — Dannex Download Manager"
   },
+  "d8dad6b624986d47": {
+   "source": "<g1>Songs whose key the site gives its own player alone now download (Boomplay and other music sites).</g1> Such a site answers the key only to its player: with a header the player adds, only once, or at another address than the song's list names (Boomplay's player asks its own address for each song's key). DDM's download then waited on \"Connecting...\" and ended with \"The stream's key was refused to DDM\". Now the extension keeps the key the player got, in the page, checks it by decrypting the song's first piece, and hands it to DDM with the song; when DDM still has to ask, it asks as the player did and reads the song's list again first. A key goes with its own song only, never another's, and is asked for before the song's pieces, so a refused one no longer takes back what had arrived. Checked on Boomplay in Brave: the song that failed downloaded whole and plays to its end; and on test sites that behave this way, in Chrome and Firefox.",
+   "text": "<g1>现在，仅提供歌曲密钥给网站自带播放器的歌曲也能下载（Boomplay 及其他音乐网站）。</g1>这类网站只把密钥交给自己的播放器：播放器只会添加一次请求头，或使用与歌曲列表不同的地址（Boomplay 的播放器会为每首歌向自己的地址请求密钥）。以前，DDM 的下载会停在“正在连接”，最后显示“DDM 无法获取该流的密钥”。现在，扩展会保留播放器取得的密钥，在页面中通过解密歌曲的第一个分片来验证，然后将密钥随歌曲一并交给 DDM。若 DDM 仍需请求密钥，则会像播放器那样请求，并先重新读取歌曲列表。每个密钥只用于对应的歌曲，绝不会用于其他歌曲；密钥会在歌曲分片之前请求，因此被拒绝的密钥不会再使已收到的内容作废。已在 Brave 中用 Boomplay 测试：之前失败的歌曲现已完整下载，并可播放到结束；在 Chrome 和 Firefox 中，用表现相同的测试网站也已验证。"
+  },
   "d8ea8e46a4b278bd": {
    "source": "Each product's own website, linked above, and for the open-source ones their code on GitHub: <g1>AB Download Manager</g1>, <g2>Motrix</g2>, <g3>Prism</g3>, <g4>Xtreme Download Manager</g4>, <g5>Gopeed</g5>; licences and latest releases as GitHub shows them, 4 November 2026",
    "text": "每个产品的官网（链接如上），以及开源产品的 GitHub 代码：<g1>AB Download Manager</g1>、<g2>Motrix</g2>、<g3>Prism</g3>、<g4>Xtreme Download Manager</g4>、<g5>Gopeed</g5>；许可证和最新版本以 GitHub 显示为准，2026 年 11 月 4 日"
@@ -18321,6 +18449,10 @@
   "de1ce34df36d37ff": {
    "source": "Downloads are safe by default (<x1/> and <x2/>, by responsibility: <x3/> the marks, <x4/> and <x5/> the fingerprints, <x6/> what a file really is, <x7/> the reputation, <x8/>, <x9/> and <x10/> the warnings). Every downloaded file carries where it came from, as browsers mark theirs: Windows' <x11/> stream, macOS' quarantine and \"Where from\", Linux's <x12/>; a direct download's part file gets it before its first byte, and it is looked at again once the file is complete and in place. Each finished file's SHA-256 is read on a thread of its own at background priority (capped while downloads run, cancelled with its download, resumed after a restart from the state saved with the list), its first bytes are checked against its name, and with the user's own VirusTotal key programs and archives are looked up by their hash within the free API's budget (the key in the keychain, as above). A file that warns is held at <x13/> until the warning's Open anyway.",
    "text": "下载默认是安全的（<x1/> 和 <x2/>，按职责划分：<x3/> 标记、<x4/> 和 <x5/> 指纹、<x6/> 文件的真实类型、<x7/> 信誉、<x8/>、<x9/> 和 <x10/> 警告）。每个下载的文件都带有其来源信息，就像浏览器标记它们的文件那样：Windows 的 <x11/> 流、macOS 的隔离属性和“Where from”、Linux 的 <x12/>；直接下载的部分文件在写入第一个字节之前就获得这些信息，并在文件完整就位后再检查一次。每个已完成文件的 SHA-256 在单独的线程上以后台优先级读取（下载进行时受限，随下载一起取消，重启后根据随列表保存的状态继续），其开头的字节会与文件名核对，若用户有自己的 VirusTotal 密钥，则程序和压缩包会在免费 API 的额度内按其哈希值查询（密钥存放在钥匙串中，如上所述）。带有警告的文件会被扣留在 <x13/>，直到用户在警告中选择仍然打开。"
+  },
+  "de2f87759da0ba1c": {
+   "source": "<g1>DDM's log tells how long a window took to open once.</g1> A window shown again while still open (Add torrent after Download Now, Why is it slow? after Check again) was logged as if it had taken 25 s, and once 99 s, to open; it had opened in a twentieth of a second.",
+   "text": "<g1>DDM 日志只记录窗口的首次打开耗时。</g1>对于仍处于打开状态而被再次显示的窗口（如先点击“立即下载”后再点击“添加种子”，或先点击“再次检查”后再点击“为什么这么慢？”），以前会被记为耗时 25 秒，有一次甚至记为 99 秒；实际上它只用了二十分之一秒就打开了。"
   },
   "de8b7a679086918a": {
    "source": "<g1>Virus checking → Edit...</g1> — tick <g2>Check downloaded files for viruses</g2>, choose the antivirus program and its arguments (<x3/> stands for the downloaded file), and the <g4>File types</g4> to check (programs, installers, archives, disk images and documents that can carry macros by default). Each finished file of those types goes to the program; its answer is its exit code: 0 found nothing, anything else is a problem it reports. The result goes in the download's log, and a problem in its <g5>Download complete</g5> window (or in a message when that window is off). <g6>Use Microsoft Defender</g6> (Windows) fills in Defender's own scanner (<x7/>: it reports and leaves the file where it is); <g8>Use ClamAV</g8> does the same with <x9/> on Linux and macOS. Each shows only when it is installed.",
@@ -20362,6 +20494,10 @@
    "source": "<g1>Stop sharing after sharing for … minutes</g1> — or once it has been shared that long, over all its runs. Off by default.",
    "text": "<g1>共享时间达到以下时长后停止共享</g1> — 或者累计共享达到指定时长后停止。默认关闭。"
   },
+  "f811a813069bfa06": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "被其中某项规则停止的种子会在事件日志中注明，DDM 启动时不会再次分享。要重新分享，请提高或关闭该限制。 - <g1>将所有种子的上传限制为</g1>：默认关闭。限制所有种子在下载和分享时向其他对等端发送的总量。种子自身在其进度窗口中设置的上传限制会在此基础上叠加生效。 - <g2>用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g2>：浏览器中的磁力链接，以及打开的 <x3/> 文件，会在<g4>添加种子</g4>中打开。默认关闭；若 DDM 启动时已是这两类文件的打开程序（Windows 安装程序的选择），则此项默认勾选，取消勾选即可把它们交还给原程序。其下方，DDM 会说明各类文件目前由哪个程序打开，例如<g5>当前：.torrent 文件由 µTorrent 打开，磁力链接由 Dannex Download Manager 打开</g5>。参见<g6>哪个程序打开种子</g6>。 - <g7>接收来自浏览器的 .torrent 文件和复制的磁力链接</g7>：默认开启。浏览器会把其 <x8/> 下载交给 DDM，复制的磁力链接会打开<g9>添加种子</g9>（同时启用剪贴板提示）。此设置在<g11>选项 → 文件类型</g11>中为 <x10/>，因此在任一位置修改都会同时改变两者。 - <g12>同时向种子缓存网站查询磁力链接的文件列表</g12>：默认关闭。种子缓存网站会根据指纹（info hash）保存许多种子的 <x13/> 文件。开启后，查询磁力链接时会与对等端同时向这些网站发出请求，谁先返回文件列表就采用谁的结果：已缓存的种子通常约一秒内即可显示文件，无需等待对等端的几秒或几分钟。<g14>添加种子</g14>会显示<g15>缓存网站：正在查询…</g15>，若都没有该种子，则显示<g16>未找到</g16>，对等端的查询照常进行。DDM 只在缓存文件与链接所指的种子完全一致（指纹相同）时才采用它，并保留链接自带的追踪器、网页种子、对等端和文件选择，且仅通过 HTTPS 查询。这些网站可以看到 info hash 和 IP 地址，详见<g17>种子与安全</g17>。此设置立即生效，种子运行时也一样。"
+  },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",
    "text": "除了其地址之外，页面可能通过其打开的名称"
@@ -20617,6 +20753,10 @@
   "fb140a625b84ac20": {
    "source": "An unknown question or action is answered <x1/>, as is a question while the API is off (then with <x2/>, for programs to check: the error text may change). A wrong token is answered <x3/>.",
    "text": "当 API 关闭时，未知的问题或操作会得到<x1/>的回答（此时会显示<x2/>，供程序检查：错误文本可能会更改）。错误的令牌会得到<x3/>的回答。"
+  },
+  "fb16c90eb08aa6cd": {
+   "source": "<g1>aria2 programs can choose a download's folder only inside your download folders.</g1> Any program on this computer may talk to DDM's aria2 address once it is turned on; a folder of its own choosing could have put a file anywhere.",
+   "text": "<g1>aria2 程序只能将下载文件夹选在您的下载文件夹之内。</g1>此前，只要开启，本机上的任何程序都可以连接 DDM 的 aria2 地址；它们可以选择任意文件夹，从而将文件保存到任何位置。"
   },
   "fb1900915c99672a": {
    "source": "After a cut connection",

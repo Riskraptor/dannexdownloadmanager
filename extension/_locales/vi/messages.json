@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Tải Dannex for Android"
   },
+  "android_handoff": {
+    "message": "Gửi tải xuống đến Dannex trên điện thoại này"
+  },
+  "android_handoff_note": {
+    "message": "Firefox sẽ hỏi trước khi mở ứng dụng. Tải xuống trong tab riêng tư vẫn ở lại Firefox."
+  },
+  "status_phone": {
+    "message": "Tải xuống sẽ chuyển đến Dannex trên điện thoại này"
+  },
+  "page_lead_phone": {
+    "message": "Firefox chuyển từng tải xuống đến Dannex dành cho Android, nơi bạn chọn tải xuống trên điện thoại này hoặc trên máy tính."
+  },
   "status_installed": {
     "message": "Dannex Download Manager đã được cài đặt"
   },

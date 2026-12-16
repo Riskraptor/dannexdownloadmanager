@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Obtenir Dannex pour Android"
   },
+  "android_handoff": {
+    "message": "Envoyer les téléchargements à Dannex sur ce téléphone"
+  },
+  "android_handoff_note": {
+    "message": "Firefox demande avant d’ouvrir l’application. Les téléchargements dans les onglets de navigation privée restent dans Firefox."
+  },
+  "status_phone": {
+    "message": "Les téléchargements passent par Dannex sur ce téléphone"
+  },
+  "page_lead_phone": {
+    "message": "Firefox transmet chaque téléchargement à Dannex pour Android, où vous choisissez de le télécharger ici ou sur un ordinateur."
+  },
   "status_installed": {
     "message": "Dannex Download Manager est installé"
   },

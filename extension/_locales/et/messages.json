@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Hangi Dannex Androidile"
   },
+  "android_handoff": {
+    "message": "Saada allalaadimised sellel telefonis Dannexisse"
+  },
+  "android_handoff_note": {
+    "message": "Firefox küsib enne rakenduse avamist. Privaatsetes vahelehtes olevad allalaadimised jäävad Firefoxi."
+  },
+  "status_phone": {
+    "message": "Allalaadimised lähevad sellel telefonis Dannexisse"
+  },
+  "page_lead_phone": {
+    "message": "Firefox saadab iga allalaadimise Dannex for Androidile, kus saate valida, kas laadida faili alla siin või arvutis."
+  },
   "status_installed": {
     "message": "Dannex Download Manager on installitud"
   },

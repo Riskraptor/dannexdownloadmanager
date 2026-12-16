@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Dannex for Android’i al"
   },
+  "android_handoff": {
+    "message": "İndirmeleri bu telefondaki Dannex'e gönder"
+  },
+  "android_handoff_note": {
+    "message": "Firefox uygulamayı açmadan önce sorar. Gizli sekmelerdeki indirmeler Firefox'ta kalır."
+  },
+  "status_phone": {
+    "message": "İndirmeler bu telefondaki Dannex'e gider"
+  },
+  "page_lead_phone": {
+    "message": "Firefox her indirmeyi Dannex for Android'e iletir; burada veya bir bilgisayarda indirmeyi siz seçersiniz."
+  },
   "status_installed": {
     "message": "Dannex Download Manager yüklü"
   },

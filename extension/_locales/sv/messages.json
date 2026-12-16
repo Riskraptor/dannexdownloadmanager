@@ -65,6 +65,18 @@
   "android_get": {
     "message": "Hämta Dannex för Android"
   },
+  "android_handoff": {
+    "message": "Skicka hämtningar till Dannex på den här telefonen"
+  },
+  "android_handoff_note": {
+    "message": "Firefox frågar innan appen öppnas. Hämtningar i privata flikar stannar i Firefox."
+  },
+  "status_phone": {
+    "message": "Hämtningar går till Dannex på den här telefonen"
+  },
+  "page_lead_phone": {
+    "message": "Firefox skickar varje hämtning till Dannex för Android, där du väljer om den ska hämtas här eller på en dator."
+  },
   "status_installed": {
     "message": "Dannex Download Manager är installerat"
   },
