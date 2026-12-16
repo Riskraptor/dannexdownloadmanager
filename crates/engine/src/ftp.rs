@@ -443,10 +443,12 @@ impl Transfer {
     }
 
     /// Done with this transfer: at its end (`at_end`, the server's "complete" is read), or
-    /// before (the data connection is dropped). The session goes back to the pool.
-    pub async fn done(mut self, at_end: bool) {
+    /// before (the data connection is dropped). The session goes back to the pool. Whether the
+    /// server said the transfer was complete (226): a data connection that closed early looks
+    /// like an end, and only that word tells them apart.
+    pub async fn done(mut self, at_end: bool) -> bool {
         let Some(stream) = self.stream.take() else {
-            return;
+            return true;
         };
         let ok = if at_end {
             matches!(
@@ -460,6 +462,7 @@ impl Transfer {
         if ok && let Some(s) = self.session.take() {
             self.site.put_back(s);
         }
+        ok
     }
 }
 

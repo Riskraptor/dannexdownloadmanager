@@ -36,7 +36,9 @@
 //! its player's script adds to its key requests alone, `X-Tube-Player: lab`, and only once for
 //! each read of the media playlist, `no-store`: a music site's key, answered to its player just
 //! after it read the song's playlist, refused to anyone else and to a second ask, kept by no
-//! cache).
+//! cache), `key_elsewhere=1` (the playlist's key address, key.bin, answers no one; the page's
+//! player asks for the key at another, kk.bin: a music site whose playlists all name one key
+//! address while its player asks each song's own).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -108,6 +110,7 @@ struct Params {
     key_refuse: bool,
     key_browser: bool,
     key_player: bool,
+    key_elsewhere: bool,
     auth: Option<String>,
 }
 
@@ -158,6 +161,7 @@ impl Params {
             key_refuse: flag("key_refuse", false),
             key_browser: flag("key_browser", false),
             key_player: flag("key_player", false),
+            key_elsewhere: flag("key_elsewhere", false),
             slow_ms: num("slow_ms").unwrap_or(0).min(10_000),
             auth: m
                 .get("auth")
@@ -248,6 +252,14 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
         .unwrap_or_default();
     if p.key_player {
         auth += " data-player-header=lab";
+    }
+    // `key_elsewhere`: the player asks for its key at its own address.
+    if p.key_elsewhere {
+        auth += &format!(
+            " data-key-at=\"/tube/{}/kk.bin?{}\"",
+            p.id,
+            p.query().replace('&', "&amp;").replace('"', "&quot;")
+        );
     }
     let body = format!(
         "<!doctype html><meta charset=utf-8><title>Lab tube {id}</title>\
@@ -349,6 +361,8 @@ pub(crate) async fn file(
             text += "#EXT-X-ENDLIST\n";
             typed("application/vnd.apple.mpegurl", text)
         }
+        "key.bin" if p.key_elsewhere => open(StatusCode::FORBIDDEN.into_response()),
+        "kk.bin" if p.key_elsewhere => typed("application/octet-stream", TUBE_KEY.to_vec()),
         "key.bin" => {
             let n = seen(&p.id, |s| bump(&mut s.keys));
             if (p.key_once && n > 0) || p.key_refuse {
@@ -388,7 +402,9 @@ pub(crate) async fn file(
     };
     // What a token opens is kept by no cache: asked again, it wants the token again; nor is a key
     // given once (`key_player`): a cache can't give it to anyone else.
-    if (p.auth.is_some() && !file.starts_with("s_")) || (p.key_player && file == "key.bin") {
+    if (p.auth.is_some() && !file.starts_with("s_"))
+        || ((p.key_player || p.key_elsewhere) && file.ends_with(".bin"))
+    {
         r.headers_mut().insert(
             header::CACHE_CONTROL,
             header::HeaderValue::from_static("no-store"),

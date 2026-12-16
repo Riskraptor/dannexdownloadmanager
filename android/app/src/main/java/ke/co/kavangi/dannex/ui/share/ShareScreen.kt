@@ -220,10 +220,11 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
         }
     }
 
-    // One tap: the remembered choice is used at once (unless this phone asks for a folder each time).
+    // One tap: the remembered choice is used at once (unless this phone asks for a folder each time,
+    // or a link a browser opened brought it: any web page may open one, so it waits for a tap).
     LaunchedEffect(remembered, payload) {
         // A computer that doesn't answer is said first (send when it's back, or cancel).
-        if (remembered != null && payload != null && result == null && !awayAt(remembered) && !asksFolder) send()
+        if (remembered != null && payload != null && !payload.fromBrowser && result == null && !awayAt(remembered) && !asksFolder) send()
     }
 
     Box(

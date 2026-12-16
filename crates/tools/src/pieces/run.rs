@@ -376,11 +376,10 @@ pub async fn download(job: Job) -> Ended {
             });
         }
         Some(PieceError::Server(e, _) | PieceError::Disk(e)) => return Ended::Failed(e),
-        // yt-dlp downloads the stream from its start: these pieces are no use to it.
-        Some(PieceError::KeyRefused(e)) => {
-            let _ = std::fs::remove_dir_all(&dir);
-            return Ended::KeyRefused(e);
-        }
+        // Kept: the stream read from the browser goes on from them once its key is handed over
+        // (the person plays it again). Where yt-dlp takes over instead, it clears them
+        // (video/by_engine.rs: it downloads from the start).
+        Some(PieceError::KeyRefused(e)) => return Ended::KeyRefused(e),
         None if run.cancel.is_cancelled() => return Ended::Stopped,
         None => {}
     }
@@ -419,6 +418,11 @@ fn join(dir: &Path, n: usize, path: &Path) -> std::io::Result<u64> {
 }
 
 /// The wait before a piece's `failures`th try again: `retry_delay` doubling, at most [`MAX_WAIT`].
+/// How often one piece may break off while the network works (bytes came within the last
+/// minute) before the stream is given up: about half an hour of tries at the longest waits. An
+/// outage brings no bytes, and is waited for as long as PATIENCE says.
+const PIECE_BREAKS: u32 = 50;
+
 fn backoff(run: &Run, failures: u32) -> Duration {
     (run.retry_delay * 2u32.saturating_pow(failures.saturating_sub(1).min(10))).min(MAX_WAIT)
 }
@@ -464,14 +468,14 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
             Err(PieceError::Stopped) => return Err(PieceError::Stopped),
             Err(PieceError::Disk(e)) => return Err(PieceError::Disk(e)),
             Err(PieceError::KeyRefused(e)) => {
-                if !key_relisted(&run, generation, &e).await {
+                if !unless_stopped(&run, key_relisted(&run, generation, &e)).await? {
                     return Err(PieceError::KeyRefused(e));
                 }
                 run.again(i, Duration::ZERO);
             }
             Err(PieceError::Dead(e)) => {
                 dead(&run, generation, i, &e);
-                if !relist(&run, generation).await {
+                if !unless_stopped(&run, relist(&run, generation)).await? {
                     return Err(PieceError::Dead(e));
                 }
                 run.again(i, Duration::ZERO);
@@ -486,7 +490,7 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                 // Once may be a server's hiccup; twice is an address that no longer serves it.
                 if pages >= 2 {
                     dead(&run, generation, i, &e);
-                    if !relist(&run, generation).await {
+                    if !unless_stopped(&run, relist(&run, generation)).await? {
                         return Err(PieceError::Page(e));
                     }
                     run.queue.lock().unwrap().pages.remove(&i);
@@ -518,6 +522,18 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                     *n += 1;
                     *n
                 };
+                // A piece that breaks off again and again while bytes keep coming (its own, part
+                // of the way, or the others'): no outage the patience above would end, but a
+                // server that never sends it whole. Given up on, saying so.
+                if failures >= PIECE_BREAKS && since < 2 * crate::pieces::MAX_WAIT {
+                    return Err(PieceError::Server(
+                        format!(
+                            "piece {}: {e} ({failures} times, while the network worked)",
+                            i + 1
+                        ),
+                        None,
+                    ));
+                }
                 set_conn(&run, c, |v| {
                     v.status = ConnStatus::Connecting;
                     v.speed = 0;
@@ -547,6 +563,18 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
 fn dead(run: &Run, generation: u64, i: usize, e: &str) {
     if run.noted.swap(generation, Ordering::SeqCst) != generation {
         run.shared.note(format!("Piece {}: {e}", i + 1));
+    }
+}
+
+/// `step`, or Stopped as soon as the download is stopped: a list asked for again may take
+/// minutes (the page looked up again), and Stop ends the download at once, not after it.
+async fn unless_stopped<T>(
+    run: &Run,
+    step: impl std::future::Future<Output = T>,
+) -> Result<T, PieceError> {
+    tokio::select! {
+        _ = run.cancel.cancelled() => Err(PieceError::Stopped),
+        v = step => Ok(v),
     }
 }
 
@@ -681,8 +709,9 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
         Some(Err(e)) => return Err(PieceError::KeyRefused(e.clone())),
         None => {}
     }
-    // The key as the browser's page got it: nothing to ask.
-    if let Some(k) = given(uri) {
+    // The key as the browser's page got it, for this playlist: nothing to ask.
+    let list = run.source.lock().unwrap().clone();
+    if let Some(k) = given(uri, list.as_ref()) {
         run.shared.note(format!(
             "The key from {}: the browser's, as its page got it",
             uri.host_str().unwrap_or("?")
@@ -720,10 +749,20 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
         .bytes()
         .await
         .map_err(|e| PieceError::Network(format!("the key: {}", plain(&e))))?;
-    let key: [u8; 16] = body
-        .as_ref()
-        .try_into()
-        .map_err(|_| PieceError::Dead(format!("the key is {} bytes, not 16", body.len())))?;
+    // A server that answers with something else than a key (a page or an error's text with
+    // 200 OK) refused it as surely as with 403: said so, once, never taken for dead addresses
+    // (asked for again five times, then "expired").
+    let Ok(key) = <[u8; 16]>::try_from(body.as_ref()) else {
+        let e = format!(
+            "the key: the server answered {} bytes, not a key ({}, {})",
+            body.len(),
+            uri.host_str().unwrap_or("?"),
+            run.carried(uri)
+        );
+        tracing::warn!("stream pieces: {e}");
+        keys.insert(uri.clone(), Err(e.clone()));
+        return Err(PieceError::KeyRefused(e));
+    };
     keys.insert(uri.clone(), Ok(key));
     run.keep(&keys);
     Ok(key)

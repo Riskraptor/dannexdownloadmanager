@@ -35,7 +35,8 @@
 // only when asked, by the button, a text decoy never), tubekey (a stream's AES-128 key that
 // answers only the page's own requests: asked for in the page by the extension and handed over),
 // playerkey (a key that answers only its player's own header, once for each playlist read: the
-// key the player got, kept in the page by keys.js, handed over),
+// key the player got, kept in the page by keys.js, handed over), elsewherekey (a player that asks
+// for its key at another address than its playlist names: the key told by the piece it decrypts),
 // qualities (the button's menu: a stream's qualities looked up by DDM, with their sizes; the one
 // picked downloads with its progress window only, DDM's main window hidden), video (shown,
 // clicked, dragged, kept; "never on the site" in the last browser; the button's clicks go through

@@ -6,4 +6,6 @@ form { margin: 0 0 20px; }
 /* A music site's player bar (bar=1), fixed along the bottom; a podcast's player box (hidden=1). */
 .bar { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; display: flex; gap: 12px; align-items: center; padding: 0 16px; background: #1f2630; color: #fff; }
 .bar a { color: #9cf; }
+/* bar=queue: the play queue, in the bar but hidden above it (Boomplay's). */
+.bar .queue { position: absolute; left: 0; bottom: 100%; width: 320px; display: flex; flex-direction: column; visibility: hidden; background: #1f2630; }
 .box { display: flex; gap: 12px; align-items: center; width: 480px; height: 56px; padding: 0 12px; margin: 0 0 20px; background: #eef1f5; border-radius: 8px; }

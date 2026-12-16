@@ -460,6 +460,8 @@ async function fullStatus() {
     paused,
     declined,
     remote: remote ? remote.url : null,
+    // Firefox for Android: downloads go to Dannex for Android on this phone (phone.js).
+    phoneApp: await phoneApp(),
     captureOff: !remote && r && r.capture === false ? r.captureOff || "browser" : "",
     duplicate: state.dormant ? "store" : "",
     store: storeOffer(r),
@@ -494,6 +496,7 @@ async function ownPageMessage(m) {
   }
   if (m.type === "remote-pair" && typeof m.url === "string" && typeof m.code === "string") return remotePair(m.url, m.code);
   if (m.type === "remote-off") return remoteOff();
+  if (m.type === "phone-app") return setPhoneApp(Boolean(m.on));
   // Turned off in DDM's Options: the status page's one button opens them there.
   if (m.type === "open-options") return { ok: Boolean((await native({ openOptions: true, page: "general" })).ok) };
   return { ok: false };

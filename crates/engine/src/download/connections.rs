@@ -83,18 +83,21 @@ impl Body {
         }
     }
 
-    /// Done with it, at its end or before: its connection may serve the next request.
-    pub(super) async fn done(self, at_end: bool) {
+    /// Done with it, at its end or before: its connection may serve the next request. Whether
+    /// its end was whole as far as the protocol says (FTP's server's word; HTTP's length is
+    /// checked as it comes).
+    pub(super) async fn done(self, at_end: bool) -> bool {
         match self {
             // Read the end of the body so the connection goes back to the pool.
             Body::Http(mut r) => {
                 if !at_end {
                     let _ = r.chunk().await;
                 }
+                true
             }
             Body::Ftp(t) => t.done(at_end).await,
             // Its connection isn't pooled for another request: there is only the one.
-            Body::Browser(_) => {}
+            Body::Browser(_) => true,
         }
     }
 }

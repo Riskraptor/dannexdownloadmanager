@@ -947,3 +947,104 @@ async fn the_look_in_pictures() {
     }
     close(p, task).await;
 }
+
+/// A song is never a black window: a sound without a picture of its own gets the song's view
+/// (its tile, its title and who sings it from its tags, the bars), the controls over it as for a
+/// video; a video keeps its own look.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs the player (MDM_TEST_MPV, or the network to install it)"]
+async fn a_song_has_its_own_view() {
+    if !windows_allowed() {
+        return;
+    }
+    let player = the_player().await;
+    let dir = tempfile::tempdir().unwrap();
+    let song = dir.path().join("Utapita.mka");
+    encode(
+        &player.exe,
+        "av://lavfi:sine=frequency=440:duration=60",
+        &song,
+        &[
+            "--oac=flac",
+            "--of=matroska",
+            "--oset-metadata=title=\"Utapita\",artist=\"Samba Lazaro\",album=\"Utapita\"",
+        ],
+    );
+    let (mut p, task) = playing(&player, dir.path(), 9420, std::slice::from_ref(&song)).await;
+    p.until(
+        "the song's view",
+        "user-data/ddm/mode",
+        Duration::from_secs(10),
+        |v| *v == json!("song"),
+    )
+    .await;
+    let rest = p.rest().await;
+    p.shown(rest).await;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    shot(&mut p, "9-song").await;
+    // Its controls rest: the view stays, the bars moving.
+    p.point((rest.0, 20.0)).await;
+    tokio::time::sleep(Duration::from_millis(2500)).await;
+    shot(&mut p, "9-song-resting").await;
+    assert_eq!(p.get("user-data/ddm/mode").await, Some(json!("song")));
+    close(p, task).await;
+}
+
+/// Settings: Repeat this file turns repeating on and off (the gear lit while it repeats); the
+/// picture's shape goes through its choices with the menu kept open; Esc closes it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs the player (MDM_TEST_MPV, or the network to install it)"]
+async fn the_settings_menu_repeats_and_shapes_the_picture() {
+    if !windows_allowed() {
+        return;
+    }
+    let player = the_player().await;
+    let dir = tempfile::tempdir().unwrap();
+    let videos: Vec<PathBuf> = ["Clip.A", "Clip.B"]
+        .iter()
+        .map(|n| clip(&player, dir.path(), n, 40, 640, 360))
+        .collect();
+    let (mut p, task) = playing(&player, dir.path(), 9421, &videos).await;
+    let rest = p.rest().await;
+    p.shown(rest).await;
+    p.click("more").await;
+    p.becomes("the Settings menu", "user-data/ddm/menu", json!("more"))
+        .await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    shot(&mut p, "10-settings-menu").await;
+    p.click("menu:more:loop-file").await;
+    p.becomes("repeating", "loop-file", json!("inf")).await;
+    p.click("more").await;
+    p.becomes(
+        "the Settings menu again",
+        "user-data/ddm/menu",
+        json!("more"),
+    )
+    .await;
+    p.click("menu:more:shape").await;
+    // The player says the shape as a number (16:9 = 1.777…).
+    p.until("16:9", "video-aspect-override", Duration::from_secs(5), |v| {
+        v.as_f64().is_some_and(|f| (f - 16.0 / 9.0).abs() < 0.01) || *v == json!("16:9")
+    })
+    .await;
+    assert_eq!(
+        p.get("user-data/ddm/menu").await,
+        Some(json!("more")),
+        "the shape's row keeps the menu open"
+    );
+    p.key("ESC").await;
+    p.becomes("closed", "user-data/ddm/menu", json!("")).await;
+    p.click("more").await;
+    p.becomes(
+        "the Settings menu once more",
+        "user-data/ddm/menu",
+        json!("more"),
+    )
+    .await;
+    p.click("menu:more:loop-file").await;
+    p.until("not repeating", "loop-file", Duration::from_secs(5), |v| {
+        *v == json!(false) || *v == json!("no")
+    })
+    .await;
+    close(p, task).await;
+}

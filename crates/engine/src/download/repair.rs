@@ -175,7 +175,9 @@ pub(super) async fn finish(
     cancel: &CancellationToken,
 ) -> Result<Outcome, Error> {
     shared.set_state(State::Completing);
-    let file = Arc::try_unwrap(file).map_err(|_| io::Error::other("part file still in use"))?;
+    // Not its own alone: LAN Boost or a paired phone may still be reading a range of it (the
+    // download's file handed out while it ran). Sized, flushed and moved all the same (a file
+    // open for reading is renamed with it on every system; their reads go on from it).
     let (part, state_file) = (files.0.to_owned(), files.1.to_owned());
     let (shared, dest, cancel) = (shared.clone(), dest.to_owned(), cancel.clone());
     tokio::task::spawn_blocking(move || {
@@ -196,7 +198,7 @@ pub(super) async fn finish(
 /// [`finish`]'s work, on a blocking thread.
 fn put_in_place(
     shared: &Shared,
-    file: File,
+    file: Arc<File>,
     (part, state_file): (&Path, &Path),
     (dest, replace): (&Path, bool),
     size: u64,
@@ -240,7 +242,8 @@ fn put_in_place(
         dest.to_owned()
     };
     let crossing = std::cell::Cell::new(false);
-    naming::place_file(part, &dest, &|| cancel.is_cancelled(), &|_, total| {
+    // Where it went: `dest`, or a numbered name when a file took `dest` during a long copy.
+    let dest = naming::place_file_at(part, &dest, &|| cancel.is_cancelled(), &|_, total| {
         if !crossing.replace(true) {
             shared.event(format!(
                 "Copying the file to its folder on another drive ({})",

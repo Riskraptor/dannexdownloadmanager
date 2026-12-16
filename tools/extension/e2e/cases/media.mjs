@@ -213,7 +213,9 @@ export const MEDIA_CASES = {
     await hover(s, await rect(s, "#video"));
     // A music site: its sound out of the document, its bar at the window's bottom.
     {
-      const { b, ms } = await play(`/page?bar=1&loose=1&session=${encodeURIComponent("Lab Song|Lab Artist")}`);
+      // Its own address and name in each browser (one DDM serves them all: the same address
+      // again is a duplicate there).
+      const { b, ms } = await play(`/page?bar=1&loose=${encodeURIComponent(`/media/tone.mp3?b=${t.name}`)}&session=${encodeURIComponent(`Lab Song ${t.name}|Lab Artist`)}`);
       const bar = await rect(s, "#bar");
       if (b.b > bar.t + 1 || b.t < bar.t - 80) throw new Error(`the button isn't on the bar: ${JSON.stringify(b)}, the bar ${JSON.stringify(bar)}`);
       const l = await label();
@@ -221,8 +223,18 @@ export const MEDIA_CASES = {
       const { m, ms: rowsMs } = await menuRows(b, "the sound");
       const row = m.rows.find((r) => r.key.startsWith("file-"));
       if (!/^⁦MP3⁩ file, original audio$/.test(row.name)) throw new Error(`the sound's row: ${row.name}`);
-      const item = await pickFile(row, "Lab Artist - Lab Song.mp3", 40306, "Music");
+      const item = await pickFile(row, `Lab Artist - Lab Song ${t.name}.mp3`, 40306, "Music");
       done.push(`music bar: button on the bar ${ms} ms after the play, rows ${rowsMs} ms after the click (${m.rows.map((r) => r.name).join(", ")}), ${item.file} downloaded`);
+    }
+    // A music site's home page (Boomplay's): its player says nothing of what it plays (no Media
+    // Session) and its bar holds its play queue too, hidden. The song is named by the bar's own
+    // song and artist, never the page's title ("Lab Music - Home") nor a queued song.
+    {
+      const { b } = await play(`/page?bar=queue&song=${encodeURIComponent(`Bar Song ${t.name}`)}&loose=${encodeURIComponent(`/media/tone.mp3?bar=queue&b=${t.name}`)}&title=${encodeURIComponent("Lab Music - Home")}`);
+      const { m } = await menuRows(b, "the bar's song");
+      const row = m.rows.find((r) => r.key.startsWith("file-"));
+      const item = await pickFile(row, `Bar Singer - Bar Song ${t.name}.mp3`, 40306, "Music");
+      done.push(`music bar with its queue, no Media Session: ${item.file} (the bar's song, not the page's title)`);
     }
     // A podcast: a hidden <audio> in the page's own player box.
     {
@@ -240,7 +252,7 @@ export const MEDIA_CASES = {
     {
       await clearLog();
       const size = 66256 + (2 << 20);
-      const { ms } = await play(`/page?title=Ranged+clip&ranged=${encodeURIComponent("/media/clip.mp4?pad=2M")}`);
+      const { ms } = await play(`/page?title=${encodeURIComponent(`Ranged clip ${t.name}`)}&ranged=${encodeURIComponent(`/media/clip.mp4?pad=2M&b=${t.name}`)}`);
       const ranges = (await requests("/media/clip.mp4")).filter((e) => e.range).length;
       const v = await rect(s, "#video");
       const b = await hover(s, v);
@@ -248,7 +260,7 @@ export const MEDIA_CASES = {
       const { m, ms: rowsMs } = await menuRows(b, "the ranged file");
       const row = m.rows.find((r) => r.key.startsWith("file-"));
       if (!/^⁦MP4⁩ file, quality ⁦180p⁩$/.test(row.name)) throw new Error(`the file's row: ${row.name}`);
-      const item = await pickFile(row, "Ranged clip.mp4", size, "Video");
+      const item = await pickFile(row, `Ranged clip ${t.name}.mp4`, size, "Video");
       done.push(`ranges: ${ranges} ranges of one file, button ${ms} ms after the play, rows ${rowsMs} ms after the click (${row.name} ${row.size}), ${item.file} downloaded whole (${size} bytes)`);
     }
     // Copy-protected: a video, then a sound out of the document, given MediaKeys.

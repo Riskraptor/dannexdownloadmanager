@@ -24,6 +24,15 @@ Firefox 140 or later is needed. Open [Dannex Download Manager on addons.mozilla.
 
 If you added it before from DDM's folder (`extension\ddm-firefox.xpi`), remove that copy in `about:addons` and add it from its page instead: only that one updates itself.
 
+**Firefox for Android** takes the same extension. A phone has no DDM, so on its own it leaves
+downloads to Firefox. With [Dannex for Android](https://dannex.kavangi.co.ke/android.html) on the
+phone, switch on **Send downloads to Dannex on this phone** on the extension's page (tap its item
+in Firefox's menu): each file Firefox would download then opens in the app's sheet, where you
+download it on the phone or send it to a paired computer. Firefox asks before it opens the app
+(**Settings → Open links in apps → Always** stops the question). Downloads in private tabs, and
+those a form sends, stay in Firefox. Or pair the extension with a computer's DDM (**Send downloads
+to → Another DDM**) to send them there.
+
 ### Chrome, Edge, Brave, Opera and Vivaldi
 
 Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih): **Add to Chrome** installs it, and the browser keeps it up to date. DDM's **Add Dannex Download Manager to your browser** window opens that page in each browser it finds (**Add the extension** beside the browser). In Edge, first click **Allow extensions from other stores**; there the button is **Get**. Chrome may also offer it by itself at its next start (**New extension added**): turn it on there.
@@ -222,8 +231,9 @@ protection) has its player ask the site for a 16-byte key. Many sites give that 
 player alone: only with a header the player's script adds, or once, just after the player read the
 song's playlist. So a second small script in each page's own world keeps the 16-byte answers the
 page's own requests get, in that page's memory (the last 32), and the extension notes which headers
-the player sent with them. When you download that stream, the key its playlist names goes to DDM
-with it, and DDM asks the site with the player's headers only if it still needs to. Nothing else is
+the player sent with them. When you download that stream, the key that decrypts its first piece
+goes to DDM with it, for that song alone (a player may ask for its key at another address than the
+song's playlist names), and DDM asks the site with the player's headers only if it still needs to. Nothing else is
 read, it all goes when the page does, and nothing leaves the browser unless you download that
 stream. Safari's extension doesn't do this.
 
@@ -292,7 +302,8 @@ else at the window's bottom corner. It acts like the button over a video: its me
 the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of
 the track, and opens on its **Audio** tab (on YouTube Music too, whose songs DDM looks up with
 its video helper). The file is named after what the page's player tells the system it plays (the title and
-artist your media keys and lock screen show), else the station's or the page's name. The ✕ hides it
+artist your media keys and lock screen show), else the song and artist the player bar shows (on
+any page of the site: never a song of its queue), else the station's or the page's name. The ✕ hides it
 for that track; unticking **Over sound players** in the button's settings (**Options → General →
 DDM's download button over videos in browsers → Edit...**) turns it off with the button over sound
 players.

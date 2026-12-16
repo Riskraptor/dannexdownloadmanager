@@ -1,11 +1,20 @@
 -- The Dannex Player's menus over the control bar: Speed, Subtitles (off, each track, Find
--- subtitles...) and Sound track. A row clicked chooses; a click anywhere else, or Esc, closes it.
+-- subtitles...), Sound track and Settings (repeat, shuffle, the picture's shape, a picture). A row
+-- clicked chooses; a click anywhere else, or Esc, closes it.
 
 local D = require "draw"
 local B = require "bar"
 local M = {}
 
 local SPEEDS = { 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2 }
+-- The picture's shapes Settings goes through ("no": the video's own).
+local SHAPES = { { "no", nil }, { "16:9", "16:9" }, { "4:3", "4:3" }, { "21:9", "2.333" } }
+
+-- Whether loop option `prop` (loop-file, loop-playlist) repeats now.
+local function looping(get, prop)
+    local v = get(prop, "no")
+    return v ~= "no" and v ~= false and v ~= 0
+end
 
 local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 
@@ -56,6 +65,38 @@ local function rows(kind, S)
             list[#list + 1] = { key = "find", label = opts.word_find_subs,
                 act = function() mp.commandv("script-message", "ddm-find-subs") end }
         end
+    elseif kind == "more" then
+        local say = S.say or function() end
+        local function toggle(key, prop, label)
+            local on = looping(get, prop)
+            list[#list + 1] = { key = key, label = label, on = on, act = function()
+                mp.set_property(prop, on and "no" or "inf")
+                say({ text = label, sub = on and opts.word_off or opts.word_on })
+            end }
+        end
+        toggle("loop-file", "loop-file", opts.word_loop_file)
+        local count = get("playlist-count", 1) or 1
+        if count > 1 then
+            toggle("loop-list", "loop-playlist", opts.word_loop_list)
+            list[#list + 1] = { key = "shuffle", label = opts.word_shuffle, act = function()
+                mp.command("playlist-shuffle")
+                say({ text = opts.word_shuffle })
+            end }
+        end
+        if S.mode == "video" then
+            list[#list + 1] = { sep = true }
+            local i = S.shape or 1
+            local name = SHAPES[i][1] == "no" and opts.word_auto or SHAPES[i][1]
+            list[#list + 1] = { key = "shape", label = opts.word_aspect .. ":  " .. name, keep = true,
+                act = function()
+                    S.shape = i % #SHAPES + 1
+                    local next = SHAPES[S.shape]
+                    mp.set_property("video-aspect-override", next[2] or "no")
+                    say({ text = next[1] == "no" and opts.word_auto or next[1], sub = opts.word_aspect })
+                end }
+            list[#list + 1] = { key = "shot", label = opts.word_screenshot,
+                act = function() mp.commandv("script-message", "ddm-shot", "video") end }
+        end
     end
     return list
 end
@@ -65,7 +106,8 @@ function M.render(c, S, above)
     local out, u, opts = c.out, c.u, S.opts
     local kind = S.menu.kind
     local list = rows(kind, S)
-    local title = ({ speed = opts.tip_speed, subs = opts.tip_subs, audio = opts.tip_audio })[kind] or ""
+    local title = ({ speed = opts.tip_speed, subs = opts.tip_subs, audio = opts.tip_audio,
+        more = opts.tip_settings })[kind] or ""
     local fs, rh, pad, head = 15 * u, 36 * u, 8 * u, 40 * u
     local w = D.width(title, 13 * u) + 40 * u
     for _, r in ipairs(list) do
@@ -96,11 +138,12 @@ function M.render(c, S, above)
             if r.on then D.icons.check(out, x + 14 * u, ry + rh / 2 - 9 * u, 18 * u, D.ACCENT, "00") end
             D.text(out, x + 42 * u, ry + rh / 2, 4, fs, r.on and D.ACCENT or D.WHITE, "00",
                 D.fit(r.label, fs, w - 56 * u), r.on)
-            local act = r.act
+            local act, keep = r.act, r.keep
             c.hit("menu:" .. kind .. ":" .. r.key, x + 4 * u, ry, x + w - 4 * u, ry + rh, {
                 act = function()
                     act()
-                    S.close_menu()
+                    -- A row that goes through choices (the picture's shape) keeps it open.
+                    if not keep then S.close_menu() end
                 end,
             })
             ry = ry + rh

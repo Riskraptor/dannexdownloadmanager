@@ -8,16 +8,90 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 ### Videos and music
 
 - **Songs whose key the site gives its own player alone now download (Boomplay and other music
-  sites).** Such a site answers the key only to its player, with a header the player adds, or
-  only once, just after the player read the song's list. DDM's download then waited on
-  "Connecting..." and ended with "The stream's key was refused to DDM". Now the extension keeps
-  the key the player got, in the page, and hands it to DDM with the song; when DDM still has to
-  ask, it asks as the player did and reads the song's list again first. A key is also asked for
-  before the song's pieces, so a refused one no longer takes back what had arrived. Checked on a
-  test site that behaves this way: the song came down whole, decrypted; before, it was refused.
+  sites).** Such a site answers the key only to its player: with a header the player adds, only
+  once, or at another address than the song's list names (Boomplay's player asks its own
+  address for each song's key). DDM's download then waited on "Connecting..." and ended with
+  "The stream's key was refused to DDM". Now the extension keeps the key the player got, in the
+  page, checks it by decrypting the song's first piece, and hands it to DDM with the song; when
+  DDM still has to ask, it asks as the player did and reads the song's list again first. A key
+  goes with its own song only, never another's, and is asked for before the song's pieces, so a
+  refused one no longer takes back what had arrived. Checked on Boomplay in Brave: the song that
+  failed downloaded whole and plays to its end; and on test sites that behave this way, in Chrome
+  and Firefox.
+
+- **A song playing in a site's player bar is named by that song,** wherever the page is (the
+  site's home, a search, a list). On Boomplay, whose player names no song to the system and whose
+  bar also holds its whole play queue, the file took the page's title ("Download Music on
+  Boomplay - Home of Music") unless the song's own page was open. Now only the song shown in the
+  bar counts ("Artist - Song.mp3"), never a song of its queue. The same rule holds on every site
+  with a player bar.
+- **The Dannex Player looks and works better.** The controls use Windows' own typeface. A song
+  has its own view instead of a black window: its cover, or a tile with a note, its title and who
+  sings it, and bars that move while it plays. A video's title shows at the top in a window too.
+  A new Settings button repeats the file or the list, shuffles it, changes the picture's shape and
+  saves a picture into Pictures (also the S key), each said in the player's own style.
+- **Add files... in the player's playlist opens its file picker above the player,** never behind
+  it, where it couldn't be seen.
+- **A stream's pieces are kept when its key is refused,** so playing it again in the browser and
+  downloading it goes on from them; a key server that answers with something other than a key is
+  said to refuse it, rather than making the stream's addresses look expired. A playlist that
+  answers "busy" (429, 503) when a stream starts is asked again, as its pieces are; a piece that
+  breaks off again and again while the network works ends the download after a while, saying so,
+  instead of being tried forever; and Stop stops at once while a stream's list is asked for again.
+- **Delete with files removes all of a video's leftovers,** including the parts of a stream DDM
+  read from the browser itself.
+
+### Downloads
+
+- **A finished download never replaces a file that appeared under its name meanwhile.** Moving a
+  large file from DDM's temporary folder onto another drive takes minutes; a file saved under the
+  same name in that time (a browser's download, your own) stays as it is, and the download takes
+  the next numbered name. The same holds for files sent from a paired phone or computer, and two
+  files of one name sent at the same moment no longer write into one part file.
+- **A download that finishes while LAN Boost or a paired phone is reading it no longer fails at
+  100%** ("part file still in use").
+- **An FTP transfer cut short is never taken for a whole file** when the server doesn't say the
+  file's size: DDM now reads the server's word that the transfer completed.
+- **A download link that expires again and again is retried at a measured pace,** not as fast as
+  the site answers, and gives up after the usual number of tries.
+- **aria2 programs can choose a download's folder only inside your download folders.** Any program
+  on this computer may talk to DDM's aria2 address once it is turned on; a folder of its own
+  choosing could have put a file anywhere.
+
+### Dannex for Android
+
+- **Downloads from Firefox on the same phone open in Dannex's sheet** (with the extension's
+  switch on). Such a link only ever asks: any web page could open one, so it never starts a
+  download by itself, even with a remembered choice, and never pairs a computer.
+
+### Windows
+
+- **Download File Info and Download complete no longer redraw their icons on every frame.** While
+  either window was open, the main window's drawing kept throwing away the icons it showed, so it
+  drew pictures that were already gone ("Missing texture" in DDM's log, dozens of times a second)
+  and made them again each time. Each icon is now kept as long as any window shows it.
+- **DDM's log tells how long a window took to open once.** A window shown again while still open
+  (Add torrent after Download Now, Why is it slow? after Check again) was logged as if it had
+  taken 25 s, and once 99 s, to open; it had opened in a twentieth of a second.
 
 ### Browser extension
 
+- **A private window's or a Firefox container's download never carries another window's
+  cookies or headers.** What the browser's own request sent is kept for its own store only, and
+  a newer request that sent nothing forgets the last one's.
+- **The keys that take the file a click leads to keep working until that file comes.** Another
+  part of the extension cleared their rule as it updated its own; a download from another site
+  meanwhile used the take up; and a take restored after the browser woke the extension again had
+  no end.
+- **A private window's download sent to another DDM stays private there.**
+- **Firefox for Android can hand downloads to Dannex for Android on the same phone.** Switch on
+  "Send downloads to Dannex on this phone" on the extension's status or options page: a file
+  Firefox would download then opens in the app's own sheet (Firefox asks first), where you choose
+  to download it on the phone or on a paired computer. Downloads in private tabs and form
+  downloads stay in Firefox; without the app, Firefox opens the page where it can be had. Off
+  until switched on, so a phone without the app keeps its downloads as before.
+- **Pages that check for news again and again (Facebook, Instagram, X) no longer make the
+  extension read each answer once more for every check before it.**
 - **The button over videos stays on the video on every page.** A page's own style on its whole
   page (a zoom, a transform, or the browser told to expect one) moved the button away from the
   video: up and off the window as the page scrolled, or off to one side, even past the edge of an

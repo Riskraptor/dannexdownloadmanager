@@ -41,6 +41,37 @@ fn status_json(u: &Upload, via: Via) -> Response {
 
 /// Where the app puts a file named `name` (in `folder`) of `size` bytes from `device`
 /// (`approved`: the person said to take it).
+/// `part` given the name `dest`, never over a file that has it: a hard link (refused when the
+/// name is taken), then the part's own name removed; a taken name gives the next free numbered
+/// one beside it. A drive without hard links (FAT32, exFAT): renamed after a last look. Where it
+/// went.
+fn put_new(part: &std::path::Path, dest: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+    let dir = dest.parent().unwrap_or(std::path::Path::new("."));
+    let name = dest
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("file")
+        .to_owned();
+    let mut to = dest.to_path_buf();
+    for _ in 0..8 {
+        match std::fs::hard_link(part, &to) {
+            Ok(()) => {
+                let _ = std::fs::remove_file(part);
+                return Ok(to);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                to = mdm_engine::naming::unique_path(dir, &name);
+            }
+            Err(_) if to.exists() => to = mdm_engine::naming::unique_path(dir, &name),
+            Err(_) => {
+                std::fs::rename(part, &to)?;
+                return Ok(to);
+            }
+        }
+    }
+    Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists))
+}
+
 async fn place(
     s: &super::State,
     (name, folder): (&str, Option<&str>),
@@ -150,7 +181,7 @@ pub(super) async fn start(
         Some(true) => true,
         None => false,
     };
-    let Some(place) = place(
+    let Some(placed) = place(
         &s,
         (&name, folder.as_deref()),
         b.size,
@@ -161,7 +192,7 @@ pub(super) async fn start(
     else {
         return error(StatusCode::SERVICE_UNAVAILABLE, "no-answer");
     };
-    if let Some(free) = place.free
+    if let Some(free) = placed.free
         && free < b.size.saturating_add(16 << 20)
     {
         let body = mdm_ipc::phone::NoSpace {
@@ -176,9 +207,9 @@ pub(super) async fn start(
         )
             .into_response();
     }
-    let dest = std::path::PathBuf::from(&place.path);
+    let dest = std::path::PathBuf::from(&placed.path);
     // A very large file, or a nearly full drive: the person says first.
-    let why = place.confirm.as_deref().and_then(crate::asks::Why::parse);
+    let why = placed.confirm.as_deref().and_then(crate::asks::Why::parse);
     if let (false, Some(why)) = (approved, why) {
         let into = dest
             .parent()
@@ -190,7 +221,7 @@ pub(super) async fn start(
             &name,
             folder.as_deref(),
             b.size,
-            place.free,
+            placed.free,
             &into,
             why,
         );
@@ -209,16 +240,46 @@ pub(super) async fn start(
             asks.done(&a.id);
         }
     }
-    let part = uploads::part_of(&dest);
-    // Its folder, and the part's: DDM's own temporary folder (on the same drive) when the part
-    // waits there, as a download's does, which may not be made yet.
-    for dir in [dest.parent(), part.parent()].into_iter().flatten() {
-        let _ = tokio::fs::create_dir_all(dir).await;
-    }
-    // The part file is made now: a folder it can't be written to says so at once.
-    if let Err(e) = tokio::fs::File::create(&part).await {
-        tracing::warn!("remote control: an upload can't be written ({e})");
-        return error(StatusCode::INSUFFICIENT_STORAGE, "cannot-write");
+    // The part file is made now, new: a folder it can't be written to says so at once, and a
+    // part of that name already there (another device's file of the same name, sent at the
+    // same moment and waiting for its approval) is never emptied: the app gives another name.
+    let mut dest = dest;
+    let mut part = uploads::part_of(&dest);
+    let mut tries = 0;
+    loop {
+        // Its folder, and the part's: DDM's own temporary folder (on the same drive) when the
+        // part waits there, as a download's does, which may not be made yet.
+        for dir in [dest.parent(), part.parent()].into_iter().flatten() {
+            let _ = tokio::fs::create_dir_all(dir).await;
+        }
+        let made = tokio::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&part)
+            .await;
+        match made {
+            Ok(_) => break,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && tries < 4 => {
+                tries += 1;
+                let Some(again) = place(
+                    &s,
+                    (&name, folder.as_deref()),
+                    b.size,
+                    (&dev.name, &dev.id),
+                    true,
+                )
+                .await
+                else {
+                    return error(StatusCode::SERVICE_UNAVAILABLE, "no-answer");
+                };
+                dest = std::path::PathBuf::from(&again.path);
+                part = uploads::part_of(&dest);
+            }
+            Err(e) => {
+                tracing::warn!("remote control: an upload can't be written ({e})");
+                return error(StatusCode::INSUFFICIENT_STORAGE, "cannot-write");
+            }
+        }
     }
     let u = Upload {
         id: crate::sent::random_hex(8),
@@ -412,11 +473,22 @@ async fn finish(s: &super::State, u: Upload, via: Via) -> Response {
     {
         dest = p.path.into();
     }
-    if let Err(e) = tokio::fs::rename(&u.part, &dest).await {
-        s.inner.tracker.lock().unwrap().checking(&u.id, false);
-        tracing::warn!("remote control: an upload can't take its name ({e})");
-        return error(StatusCode::INTERNAL_SERVER_ERROR, "cannot-write");
-    }
+    // Its name taken, never by replacing a file there (one that came meanwhile, a question about
+    // a new name unanswered): a hard link the system refuses over a taken name, then the next
+    // free numbered name; a drive without hard links gets the rename after a last look.
+    let (part, want) = (u.part.clone(), dest.clone());
+    let placed = tokio::task::spawn_blocking(move || put_new(&part, &want))
+        .await
+        .map_err(std::io::Error::other)
+        .and_then(|r| r);
+    let dest = match placed {
+        Ok(at) => at,
+        Err(e) => {
+            s.inner.tracker.lock().unwrap().checking(&u.id, false);
+            tracing::warn!("remote control: an upload can't take its name ({e})");
+            return error(StatusCode::INTERNAL_SERVER_ERROR, "cannot-write");
+        }
+    };
     s.inner
         .uploads
         .lock()
@@ -468,4 +540,24 @@ async fn finish(s: &super::State, u: Upload, via: Via) -> Response {
         serde_json::to_string(&status).unwrap_or_default(),
     );
     json(serde_json::to_string(&status).unwrap_or_default())
+}
+
+#[cfg(test)]
+mod tests {
+    /// A file from a phone takes its name only where nothing has it: one that came there
+    /// meanwhile (the browser's download of the same name) stays as it was, and the phone's file
+    /// takes the next free numbered name.
+    #[test]
+    fn an_upload_never_replaces_a_file_that_came_meanwhile() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("photo.jpg.ddm.part");
+        std::fs::write(&part, b"phone").unwrap();
+        let dest = dir.path().join("photo.jpg");
+        std::fs::write(&dest, b"browser").unwrap();
+        let at = super::put_new(&part, &dest).unwrap();
+        assert_eq!(at, dir.path().join("photo (1).jpg"));
+        assert_eq!(std::fs::read(&dest).unwrap(), b"browser");
+        assert_eq!(std::fs::read(&at).unwrap(), b"phone");
+        assert!(!part.exists());
+    }
 }

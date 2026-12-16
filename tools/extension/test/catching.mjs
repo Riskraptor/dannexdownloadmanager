@@ -357,3 +357,26 @@ const tabs = { 9: { id: 9, url: PAGE } };
   assert.equal(natives(calls).at(-1).url, "https://files.test/d.zip", "the window left: no keys held");
   ok("G8: Options' keys held, or pressed on a button, govern the download it starts");
 }
+
+// A download carries the cookies and headers of its own window's request only: another Firefox
+// container's (or a private window's) are never taken for it, and a newer request that carried
+// nothing (signed out, a private window's) forgets the last one's.
+{
+  const { api, listeners } = fakeApi({ firefox: true, tabs });
+  const g = load(api, true);
+  listeners.tabUpdated(9, { url: PAGE });
+  await settle();
+  const FILE = "https://files.test/report.zip";
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  listeners.sendHeaders(sent(FILE, [header("Cookie", "sid=work"), header("X-Token", "w1")], { requestId: "c1", cookieStoreId: "firefox-container-1" }));
+  listeners.responseStarted(res(FILE, "xmlhttprequest", H("application/zip", { "Content-Disposition": "attachment" }), { requestId: "c1", tabId: 9 }));
+  await settle();
+  assert.equal(plain(g.sentFor(FILE, "firefox-container-1")).cookie, "sid=work", "its own container's");
+  assert.equal(g.sentFor(FILE, "firefox-default"), null, "never another container's");
+  assert.equal(g.sentFor(FILE, "private"), null, "nor a private window's");
+  listeners.sendHeaders(sent(FILE, [], { requestId: "c2", cookieStoreId: "firefox-private", incognito: true }));
+  listeners.responseStarted(res(FILE, "xmlhttprequest", H("application/zip", { "Content-Disposition": "attachment" }), { requestId: "c2", tabId: 9 }));
+  await settle();
+  assert.equal(g.sentFor(FILE), null, "a newer request that carried nothing: the last one's forgotten");
+  ok("a download's cookies and headers: its own container's or window's only, the newest request's");
+}

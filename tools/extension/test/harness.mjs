@@ -245,10 +245,16 @@ export function fakeApi({
           calls.push(["mediaHead", args[0]]);
           return [{ result: await func(...args) }];
         }
-        // The keys the player got itself (keys.js, in the page's own world, every frame).
+        // The keys the player got itself (keys.js, in the page's own world, every frame): by the
+        // addresses asked, and all of them newest first.
         if (func && func.name === "keptKeys") {
           calls.push(["keptKeys", args[0], target, world]);
-          return [{ result: playerKeys.filter((k) => args[0].includes(k.url)) }, { result: [] }];
+          return [{ result: { exact: playerKeys.filter((k) => args[0].includes(k.url)), recent: [...playerKeys].reverse().map((k) => k.key) } }, { result: { exact: [], recent: [] } }];
+        }
+        // A stream's pieces decrypted with the keys at hand, in its frame (from `served`).
+        if (func && func.name === "pageKeyCheck") {
+          calls.push(["pageKeyCheck", args[0].map((p) => p.uri), args[1].length, target]);
+          return [{ result: await func(...args) }];
         }
         // A stream's keys, asked for in the player's frame (`target`), from `served`.
         if (func && func.name === "pageKeys") {
@@ -301,7 +307,18 @@ export function fakeApi({
     i18n: { getMessage: (key) => ({ menu: "Mit Dannex Download Manager herunterladen" })[key] ?? "" },
   };
   if (safari) delete api.downloads;
-  if (!firefox && !safari) api.declarativeNetRequest = { getSessionRules: async () => [], updateSessionRules: async (r) => calls.push(["dnr", r]) };
+  // The session's rules, kept as the browser keeps them (ids removed, then rules added).
+  const sessionRules = new Map();
+  if (!firefox && !safari) {
+    api.declarativeNetRequest = {
+      getSessionRules: async () => [...sessionRules.values()],
+      updateSessionRules: async (r) => {
+        calls.push(["dnr", r]);
+        for (const id of r.removeRuleIds || []) sessionRules.delete(id);
+        for (const rule of r.addRules || []) sessionRules.set(rule.id, rule);
+      },
+    };
+  }
   if (os) api.runtime.getPlatformInfo = async () => ({ os, arch: "aarch64" });
   // Firefox for Android has no right-click menus at all: no `contextMenus` (nor `menus`).
   if (os === "android") delete api.contextMenus;
@@ -362,6 +379,7 @@ const quietConsole = { ...console, error: (...a) => complaints.push(["error", ..
 export function load(api, firefox, extra = {}) {
   const ctx = {
     fetch: fakeFetch,
+    crypto: globalThis.crypto,
     navigator: { userAgent: "UA", userAgentData: { brands: [{ brand: "Chromium" }, { brand: "Brave" }] } },
     console: quietConsole,
     URL,

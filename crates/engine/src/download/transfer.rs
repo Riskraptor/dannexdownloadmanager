@@ -243,8 +243,25 @@ pub(super) async fn worker(
                     if !matches!(e, Error::LinkExpired)
                         && ctx.refresh_target(target.generation).await
                     {
-                        ctx.shared.conn(id, |c| c.status = ConnStatus::Connecting);
-                        continue;
+                        // Counted, and waited as a retry is: a one-time link the refresh's own
+                        // check used up is refused again at once, and refreshed again, without
+                        // end otherwise (each one a request to the site).
+                        if received > at_last_failure {
+                            failures = 0;
+                        }
+                        at_last_failure = received;
+                        failures += 1;
+                        if failures <= ctx.opts.max_retries {
+                            ctx.shared.conn(id, |c| c.status = ConnStatus::Connecting);
+                            if let Some(delay) = retry_wait(&ctx.opts, failures, &e) {
+                                cancellable(&ctx.cancel, async {
+                                    tokio::time::sleep(delay).await;
+                                    Ok(())
+                                })
+                                .await?;
+                            }
+                            continue;
+                        }
                     }
                     let e = match e {
                         Error::Status(_) if ctx.origin.is_some() => Error::LinkExpired,
@@ -884,6 +901,15 @@ pub(super) async fn single_stream(
         }
     }
     if expected.is_some_and(|e| e != pos) {
+        return Err(Error::ShortBody);
+    }
+    // Its end as the protocol says it: an FTP server that wouldn't say the size (no SIZE) tells
+    // only on its control connection whether the transfer was whole (226) or cut off (426, 451),
+    // the data connection closing the same either way.
+    let whole = tokio::time::timeout(opts.read_timeout, body.done(true))
+        .await
+        .unwrap_or(false);
+    if expected.is_none() && !whole {
         return Err(Error::ShortBody);
     }
     shared.conn(0, |c| c.status = ConnStatus::Finished);

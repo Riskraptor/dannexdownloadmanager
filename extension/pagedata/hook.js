@@ -141,6 +141,21 @@
   const X = globalThis.XMLHttpRequest && globalThis.XMLHttpRequest.prototype;
   if (X && typeof X.open === "function" && typeof X.send === "function") {
     const urls = new WeakMap();
+    // One listener for each request object, whatever it is sent again for (a page that polls with
+    // one object): it reads the address it was last opened with as each answer comes.
+    const heard = new WeakSet();
+    const loaded = function () {
+      try {
+        const url = urls.get(this);
+        if (!url || !wanted(url)) return;
+        if (this.status < 200 || this.status > 299 || skipType(this.getResponseHeader("content-type"))) return;
+        const t = this.responseType;
+        const text = t === "" || t === "text" ? this.responseText : t === "json" && this.response ? JSON.stringify(this.response) : "";
+        if (text && text.length <= READ_MAX) got(url, text);
+      } catch {
+        // Not readable: not read.
+      }
+    };
     const open0 = X.open;
     const send0 = X.send;
     X.open = function open(method, url) {
@@ -154,17 +169,9 @@
     X.send = function send() {
       try {
         const url = urls.get(this);
-        if (url && wanted(url)) {
-          this.addEventListener("load", () => {
-            try {
-              if (this.status < 200 || this.status > 299 || skipType(this.getResponseHeader("content-type"))) return;
-              const t = this.responseType;
-              const text = t === "" || t === "text" ? this.responseText : t === "json" && this.response ? JSON.stringify(this.response) : "";
-              if (text && text.length <= READ_MAX) got(url, text);
-            } catch {
-              // Not readable: not read.
-            }
-          });
+        if (url && wanted(url) && !heard.has(this)) {
+          heard.add(this);
+          this.addEventListener("load", loaded);
         }
       } catch {
         // The page's send is the page's.

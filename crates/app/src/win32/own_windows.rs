@@ -34,6 +34,43 @@ impl raw_window_handle::HasWindowHandle for OwnWindow {
     }
 }
 
+/// Another program's window (the Dannex Player's) as the owner of a dialog of DDM's: a file
+/// picker it asked for opens above it, never behind it (Windows doesn't let a program in the
+/// background put a window of its own in front of the one in use).
+pub struct ForeignOwner(HWND);
+
+impl raw_window_handle::HasWindowHandle for ForeignOwner {
+    fn window_handle(
+        &self,
+    ) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+        let h = std::num::NonZeroIsize::new(self.0 as isize)
+            .ok_or(raw_window_handle::HandleError::Unavailable)?;
+        let raw =
+            raw_window_handle::RawWindowHandle::Win32(raw_window_handle::Win32WindowHandle::new(h));
+        // SAFETY: checked to be a window as it was made (`picker_owner`); a window gone since
+        // only makes the picker open without an owner.
+        Ok(unsafe { raw_window_handle::WindowHandle::borrow_raw(raw) })
+    }
+}
+
+impl raw_window_handle::HasDisplayHandle for ForeignOwner {
+    fn display_handle(
+        &self,
+    ) -> Result<raw_window_handle::DisplayHandle<'_>, raw_window_handle::HandleError> {
+        Ok(raw_window_handle::DisplayHandle::windows())
+    }
+}
+
+/// A file picker owned by window `id` (a player's, as it says it, mpv's `window-id`): opened
+/// above it. Unchanged when `id` names no window.
+pub fn picker_over(dialog: rfd::FileDialog, id: Option<i64>) -> rfd::FileDialog {
+    use windows_sys::Win32::UI::WindowsAndMessaging::IsWindow;
+    match id.filter(|i| *i != 0).map(|i| i as isize as HWND) {
+        Some(h) if unsafe { IsWindow(h) } != 0 => dialog.set_parent(&ForeignOwner(h)),
+        _ => dialog,
+    }
+}
+
 pub(super) unsafe extern "system" fn enum_cb(
     hwnd: HWND,
     lparam: LPARAM,

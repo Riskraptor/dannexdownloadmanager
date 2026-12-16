@@ -368,7 +368,7 @@ async function videoTarget(m, page, sender) {
     // each under its own domain: the stream's own server may not be the page's, and its key may
     // be on the page's, behind the site's session. A stream's: with what the player's request
     // for it carried (sent.js withSent: its Cookie header as sent, its other headers).
-    ...withSent(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId }, src ? [tab.url || page] : []), src),
+    ...withSent(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId }, src ? [tab.url || page] : []), src, storeOf({ cookieStoreId: tab.cookieStoreId, incognito: tab.incognito })),
   };
 }
 

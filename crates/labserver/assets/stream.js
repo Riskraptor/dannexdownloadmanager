@@ -8,7 +8,8 @@
 // its requests to the page's own host carry `Authorization: Bearer T` (a site's token). A media
 // playlist's AES-128 key is asked for once, by XMLHttpRequest, as hls.js asks;
 // data-player-header=V: with `X-Tube-Player: V` (a header a music site's player adds to its key
-// requests alone). In an
+// requests alone); data-key-at=ADDRESS: at that address instead of the playlist's (a player
+// that asks each song's key at its own address). In an
 // inline frame (srcdoc), addresses are its page's (document.baseURI). data-before=PLAYLIST: an
 // advert's short stream (a media playlist) and its pieces fetched first, as a pre-roll plays.
 "use strict";
@@ -20,6 +21,7 @@
   const buffer = Number(script.dataset.buffer) > 0 ? Number(script.dataset.buffer) : Infinity;
   const auth = script.dataset.auth || "";
   const playerHeader = script.dataset.playerHeader || "";
+  const keyAt = script.dataset.keyAt ? new URL(script.dataset.keyAt, document.baseURI) : null;
 
   // The headers its requests to the page's own host carry.
   const ownHeaders = (url) => {
@@ -60,7 +62,7 @@
       const playlist = new URL(p, master);
       const pl = lines(await text(playlist));
       const k = /^#EXT-X-KEY:.*METHOD=AES-128.*URI="([^"]+)"/.exec(pl.find((x) => x.startsWith("#EXT-X-KEY")) || "");
-      if (k) await key(new URL(k[1], playlist));
+      if (k) await key(keyAt || new URL(k[1], playlist));
       for (const seg of pl.filter((x) => !x.startsWith("#")).slice(0, buffer)) {
         await bytes(new URL(seg, playlist));
       }

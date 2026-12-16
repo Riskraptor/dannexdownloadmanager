@@ -196,6 +196,48 @@ async fn a_server_without_rest_sends_the_file_on_one_connection() {
     );
 }
 
+/// A server that never says a file's size (no SIZE, no REST) and cuts every transfer off (426):
+/// the download never ends as complete with what came before the cut. Its data connection
+/// closing looks like an end; the server's word on its control connection says it wasn't.
+#[tokio::test]
+async fn a_transfer_cut_off_without_a_size_is_never_complete() {
+    let s = server(FtpConfig {
+        rest: false,
+        size: false,
+        cut: Some(300 << 10),
+        ..FtpConfig::default()
+    })
+    .await;
+    let dir = tempfile::tempdir().unwrap();
+    let mut o = opts(&s);
+    o.max_retries = 2;
+    let out = tokio::time::timeout(
+        Duration::from_secs(60),
+        Download::start(
+            request(s.url("/gen/1M/s9/cut.bin"), HeaderMap::new(), dir.path()),
+            o,
+        )
+        .wait(),
+    )
+    .await
+    .expect("it ends");
+    assert!(
+        out.is_err(),
+        "a cut-off transfer reported complete: {out:?}"
+    );
+    // And whole when nothing cuts it: no SIZE, the server's 226 is the end.
+    let s = server(FtpConfig {
+        rest: false,
+        size: false,
+        ..FtpConfig::default()
+    })
+    .await;
+    assert_eq!(
+        fetch(&s, "/gen/1M/s9/whole.bin", 9, opts(&s), HeaderMap::new()).await,
+        1 << 20
+    );
+}
+
 /// Start a download of `path`, stop it once some data is on disk: the state file.
 async fn paused(s: &FtpServer, path: &str, dir: &std::path::Path) -> std::path::PathBuf {
     let o = Options {

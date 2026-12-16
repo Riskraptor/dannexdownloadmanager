@@ -57,9 +57,11 @@ async function lockedSong(t, key) {
   });
   const size = fs.statSync(done.path).size;
   if (size !== pieces * PIECE_LEN) throw new Error(`${done.path}: ${size} bytes, not the stream's ${pieces * PIECE_LEN} decrypted`);
-  const keys = (await (await fetch(`${LAB}/_log`)).json()).filter((e) => e.path === `/tube/${id}/key.bin`);
+  const lab = await (await fetch(`${LAB}/_log`)).json();
+  const keys = lab.filter((e) => e.path === `/tube/${id}/key.bin`);
+  const elsewhere = lab.filter((e) => e.path === `/tube/${id}/kk.bin`);
   if (!/handed over 1 stream key/.test(logFrom(logAt))) throw new Error("the app was handed no key (its log line is missing)");
-  return { keys, pieces, done, size };
+  return { keys, elsewhere, pieces, done, size };
 }
 
 export const STREAM_CASES = {
@@ -216,5 +218,16 @@ export const STREAM_CASES = {
     // A browser's requests say Sec-Fetch-Mode; DDM's never.
     if (keys.some((e) => !e.sec_fetch_mode)) throw new Error("DDM asked the key server itself");
     return `the key asked ${keys.length} time(s) (${keys.map((e) => e.status).join(", ")}): the player's own request got it, the extension handed it over; ${pieces} encrypted pieces decrypted into ${path.basename(done.path)} (${size} bytes)`;
+  },
+
+  // #owner (Boomplay, in a person's browser): the playlist's key address answers no one; the
+  // player asks for its key at an address of its own. The key the player got (keys.js) is told
+  // by the stream's first piece it decrypts and handed over for the playlist's address: DDM asks
+  // no key server, and the song comes down decrypted.
+  async elsewherekey(t) {
+    const { keys, elsewhere, pieces, done, size } = await lockedSong(t, "key_elsewhere=1");
+    if (!elsewhere.some((e) => e.status === 200 && e.sec_fetch_mode)) throw new Error("the player never got its key at its own address");
+    if ([...keys, ...elsewhere].some((e) => !e.sec_fetch_mode)) throw new Error("DDM asked a key server itself");
+    return `the player's key at its own address (${elsewhere.map((e) => e.status).join(", ")}), the playlist's address ${keys.length ? `refused (${keys.map((e) => e.status).join(", ")})` : "never asked"}; the extension told the key by the first piece and handed it over; ${pieces} encrypted pieces decrypted into ${path.basename(done.path)} (${size} bytes)`;
   },
 };

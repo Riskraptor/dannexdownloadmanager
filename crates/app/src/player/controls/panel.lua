@@ -112,7 +112,11 @@ function P.render(c, S, bottom)
         D.icons.add(out, bx + 12 * u, by + 7 * u, 22 * u, D.WHITE, "00")
         D.text(out, bx + 40 * u, by + 18 * u, 4, 15 * u, D.WHITE, "00", label, false)
         c.hit("add-files", bx, by, bx + bw, by + 36 * u,
-            { act = function() mp.commandv("script-message", "ddm-add-files") end })
+            -- With the window's id: DDM's picker opens above the player, never behind it.
+            { act = function()
+                local id = mp.get_property_number("window-id")
+                mp.commandv("script-message", "ddm-add-files", id and string.format("%d", id) or "")
+            end })
     end
     return { x, y, x + w, y + h }
 end

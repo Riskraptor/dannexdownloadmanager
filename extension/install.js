@@ -182,11 +182,14 @@ async function checkUpdates(b, said) {
 function renderPhone(s) {
   const hero = $("hero");
   hero.classList.remove("wait", "ok", "off", "bad", "warn");
-  hero.classList.add("off");
-  $("headline").textContent = t("status_android");
-  $("lead").textContent = t("page_lead_android");
+  // Downloads handed to Dannex for Android on this phone (the switch below): working.
+  hero.classList.add(s.phoneApp ? "ok" : "off");
+  $("headline").textContent = t(s.phoneApp ? "status_phone" : "status_android");
+  $("lead").textContent = t(s.phoneApp ? "page_lead_phone" : "page_lead_android");
   $("android").hidden = false;
   $("android-get").href = ANDROID_PAGE;
+  $("phone-row").hidden = false;
+  $("phone-app").checked = Boolean(s.phoneApp);
   for (const id of ["toggle-row", "get", "steps", "already", "retry", "app-options", "remove", "extensions"]) $(id).hidden = true;
   once("notes", "android", () => drawNotes([]));
   $("help").href = HELP;
@@ -201,6 +204,7 @@ function render(s) {
   // Downloads sent to another DDM (#157) work from a phone too: that page then.
   if (onPhone && state !== "remote") return renderPhone(s);
   $("android").hidden = true;
+  $("phone-row").hidden = true;
   const working = state === "installed" || state === "remote";
   const hero = $("hero");
   hero.classList.remove("wait", "ok", "off", "bad", "warn");
@@ -285,6 +289,10 @@ $("toggle").addEventListener("change", async (e) => {
   tick(true);
 });
 $("app-options").addEventListener("click", () => ask({ type: "open-options" }));
+$("phone-app").addEventListener("change", async (e) => {
+  await ask({ type: "phone-app", on: e.target.checked });
+  tick(true);
+});
 $("remove").addEventListener("click", () => removeThisCopy());
 $("extensions").addEventListener("click", () => openExtensionsPage());
 

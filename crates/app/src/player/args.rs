@@ -184,6 +184,9 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
     }
     if cfg!(windows) {
         a.push("--snap-window=yes".into());
+        // The controls' and the player's words in the system's own typeface (Windows' apps'),
+        // not the generic sans-serif the player falls back to (Arial's look).
+        a.push("--osd-font=Segoe UI".into());
     }
     if let Some(v) = opts.volume {
         a.push(format!("--volume={}", v.clamp(0.0, 130.0).round()));
@@ -279,6 +282,26 @@ fn control_words() -> Vec<(&'static str, String)> {
         ("word_move_down", t("Move down")),
         // i18n: the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
         ("word_remove", t("Remove from the list")),
+        // i18n: the Dannex Player's controls, a button's name on hover, and the title of its menu: repeat, shuffle, the picture's shape, a picture of the video
+        ("tip_settings", t("Settings")),
+        // i18n: the Dannex Player's Settings menu: plays the same file again and again (ticked while on)
+        ("word_loop_file", t("Repeat this file")),
+        // i18n: the Dannex Player's Settings menu: plays the whole list again from its start once it ends (ticked while on)
+        ("word_loop_list", t("Repeat the list")),
+        // i18n: the Dannex Player's Settings menu: puts the list's files in a random order
+        ("word_shuffle", t("Shuffle the list")),
+        // i18n: the Dannex Player's Settings menu: the picture's shape (Auto, 16:9, 4:3, 21:9); the current one follows after a colon
+        ("word_aspect", t("Picture shape")),
+        // i18n: the Dannex Player's Settings menu, the picture's shape as the video has it
+        ("word_auto", t("Auto")),
+        // i18n: the Dannex Player's Settings menu: saves the picture shown now as an image in the Pictures folder (the S key)
+        ("word_screenshot", t("Save a picture")),
+        // i18n: said in the Dannex Player for a moment once a picture of the video was saved (the Settings menu, the S key)
+        ("word_saved", t("Picture saved in Pictures")),
+        // i18n: said in the Dannex Player for a moment: repeat turned on or off for the file or the list
+        ("word_on", t("On")),
+        // i18n: the Dannex Player, a song's view: by whom, when the file doesn't say ("Unknown artist")
+        ("word_unknown_artist", t("Unknown artist")),
     ]
 }
 

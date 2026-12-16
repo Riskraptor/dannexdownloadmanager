@@ -27,6 +27,22 @@ const BAR: &str = "<div id=bar class=bar><button id=bar-prev type=button>Previou
     <button id=bar-play type=button>Play</button><button id=bar-next type=button>Next</button>\
     <a id=bar-track href=\"/page?track=lab-song\">Lab Song</a> <a href=\"/\">Lab</a></div>";
 
+/// A music site's bar as Boomplay's (`bar=queue`, `song=` the playing song's name, "Bar Song" by
+/// default): the song playing and its artist, each a link of the site's (`/songs/…`,
+/// `/artists/…`), and in the bar its play queue, hidden above it, every song of it a link too.
+fn bar_queue(song: &str) -> String {
+    format!(
+        "<div id=bar class=bar><button id=bar-prev type=button>Previous</button>\
+         <button id=bar-play type=button>Play</button><button id=bar-next type=button>Next</button>\
+         <a id=bar-track class=songName href=\"/songs/bar-song\">{}</a> \
+         <a class=singerName href=\"/artists/bar-singer\">Bar Singer</a>\
+         <div id=bar-queue class=queue><a class=songName href=\"/songs/queued-one\">Queued One</a>\
+         <a class=artistName href=\"/artists/bar-singer\">Bar Singer</a>\
+         <a class=songName href=\"/songs/queued-two\">Queued Two</a></div></div>",
+        esc(song)
+    )
+}
+
 /// What `video=1` (and a page that asks for nothing else) plays.
 const DEFAULT_VIDEO: &str = "/gen/1M/clip.mp4?inline=1";
 /// What `audio=1` plays.
@@ -128,7 +144,11 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
     let ranged = m.get("ranged").copied();
     let session = m.get("session").copied();
     let eme = m.get("eme").copied();
-    let players = loose.is_some() || hidden.is_some() || ranged.is_some() || flag("bar");
+    let players = loose.is_some()
+        || hidden.is_some()
+        || ranged.is_some()
+        || flag("bar")
+        || m.get("bar").is_some_and(|v| *v == "queue");
     // A video when asked for, or when the page would otherwise be empty.
     let video = match m.get("video") {
         Some(v) if parse_flag(v) == Some(true) => Some(DEFAULT_VIDEO),
@@ -234,7 +254,9 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
             esc(src)
         );
     }
-    if flag("bar") {
+    if m.get("bar").is_some_and(|v| *v == "queue") {
+        body += &bar_queue(m.get("song").copied().unwrap_or("Bar Song"));
+    } else if flag("bar") {
         body += BAR;
     }
     if players || session.is_some() || eme.is_some() {

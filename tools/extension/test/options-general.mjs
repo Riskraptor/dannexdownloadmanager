@@ -273,6 +273,45 @@ import { ownAsk, ON } from "./helpers.mjs";
   ok("the take keys: the first file the click leads to is DDM's whatever its type, only that one, never a page");
 }
 
+// The take's rule (Chromium: a PDF or a video the click leads to made a download) stays while
+// the take waits, whatever else updates the session's rules meanwhile (Options' rule for files
+// the browser would open, synced as the file host's next page asks for the rules).
+{
+  const { api, listeners } = fakeApi({ firefox: false, types: "PDF MP3 ZIP" });
+  const g = load(api, false);
+  const sender = { id: "ours", frameId: 0, url: "https://host.test/file/7", tab: { id: 8, url: "https://host.test/file/7", incognito: false } };
+  const send = (m) => new Promise((r) => listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
+  assert.deepEqual(await send({ type: "take", url: "https://host.test/file/7" }), { ok: true });
+  await settle();
+  const rules = async () => (await api.declarativeNetRequest.getSessionRules()).map((r) => r.id).sort((a, b) => a - b);
+  assert.ok((await rules()).includes(900), "the take's rule");
+  await g.syncOpenedRule();
+  await settle();
+  const after = await rules();
+  assert.ok(after.includes(900), `the take's rule kept: ${after}`);
+  assert.ok(after.includes(1), "Options' rule there too");
+  ok("the take's rule outlives a sync of the other session rules");
+}
+
+// A take waits for its own file: a download from another site meanwhile (another tab, a
+// private window) goes by Options' rules and leaves the take armed for the file host's file.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: false });
+  load(api, false);
+  const sender = { id: "ours", frameId: 0, url: "https://files.host.test/f/9", tab: { id: 5, url: "https://files.host.test/f/9", incognito: false } };
+  const send = (m) => new Promise((r) => listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
+  assert.deepEqual(await send({ type: "take", url: "https://files.host.test/f/9" }), { ok: true });
+  await settle();
+  listeners.determining({ id: 11, url: "https://other.test/notes.txt", finalUrl: "https://other.test/notes.txt", filename: "notes.txt", mime: "text/plain", referrer: "https://other.test/page" }, () => {});
+  await settle();
+  assert.equal(natives(calls).filter((m) => m.url === "https://other.test/notes.txt").length, 0, "another site's download: Options' rules");
+  listeners.determining({ id: 12, url: "https://cdn.host.test/x/notes.txt", finalUrl: "https://cdn.host.test/x/notes.txt", filename: "notes.txt", mime: "text/plain", referrer: "https://files.host.test/f/9" }, () => {});
+  await settle();
+  const taken = natives(calls).filter((m) => m.url === "https://cdn.host.test/x/notes.txt");
+  assert.equal(taken.length && taken[0].explicit, true, "the file host's own file: still taken");
+  ok("a take waits for its own file: another site's download meanwhile doesn't use it up");
+}
+
 // Download panels: the app's answer carries what the button shows over (videos, sound players),
 // the least length, its first corner, size and look, checked; "Never on" names the site without its www.
 {

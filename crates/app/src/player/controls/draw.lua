@@ -220,6 +220,37 @@ function I.check(out, x, y, s, c, a)
         s * 0.86, s * 0.34, s * 0.42, s * 0.78 })
 end
 
+-- A gear: Settings.
+function I.gear(out, x, y, s, c, a)
+    -- One shape: the teeth and the ring between them, all inside the icon's square.
+    local h = s / 2
+    local teeth, r1, r2, w = 8, s * 0.30, s * 0.44, s * 0.12
+    local pts = {}
+    for i = 0, teeth - 1 do
+        local t = i * 2 * math.pi / teeth
+        local ca, sa = math.cos(t), math.sin(t)
+        local px, py = -sa, ca
+        for _, p in ipairs({ { r1, 1 }, { r2, 1 }, { r2, -1 }, { r1, -1 } }) do
+            pts[#pts + 1] = h + ca * p[1] + px * p[2] * w / 2
+            pts[#pts + 1] = h + sa * p[1] + py * p[2] * w / 2
+        end
+    end
+    local p = { string.format("m %.1f %.1f", pts[1], pts[2]) }
+    for i = 3, #pts, 2 do p[#p + 1] = string.format("l %.1f %.1f", pts[i], pts[i + 1]) end
+    D.shape(out, x, y, c, a, table.concat(p, " "))
+    -- The hole in its middle: the picture behind it shows through.
+    D.shape(out, x + s * 0.36, y + s * 0.36, D.SHADE, "60", D.circle(s * 0.28))
+end
+
+-- A music note (two notes joined): a song's own picture when it has none.
+function I.note(out, x, y, s, c, a)
+    D.shape(out, x + s * 0.12, y + s * 0.62, c, a, D.circle(s * 0.28))
+    D.shape(out, x + s * 0.58, y + s * 0.52, c, a, D.circle(s * 0.28))
+    D.shape(out, x + s * 0.34, y + s * 0.16, c, a, D.rect(s * 0.07, s * 0.6))
+    D.shape(out, x + s * 0.80, y + s * 0.06, c, a, D.rect(s * 0.07, s * 0.6))
+    poly(out, x, y, c, a, { s * 0.34, s * 0.16, s * 0.87, s * 0.06, s * 0.87, s * 0.2, s * 0.34, s * 0.3 })
+end
+
 -- Little bars rising: what plays now (the playlist).
 function I.playing(out, x, y, s, c, a)
     for i, h in ipairs({ 0.4, 0.7, 0.5 }) do

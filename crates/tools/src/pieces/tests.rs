@@ -239,9 +239,54 @@ fn keys_the_browser_gave() {
         ]),
         1
     );
-    assert_eq!(given(&Url::parse(u).unwrap()), Some(*b"0123456789abcdef"));
     assert_eq!(
-        given(&Url::parse("https://keys.example/short").unwrap()),
+        given(&Url::parse(u).unwrap(), None),
+        Some(*b"0123456789abcdef")
+    );
+    assert_eq!(
+        given(&Url::parse("https://keys.example/short").unwrap(), None),
         None
     );
+}
+
+/// #owner (Boomplay): every song's playlist names one key address, each song's key its own. A
+/// key given with its playlist goes to that playlist alone (its address's query, a token that
+/// changes at every play, aside), never to another song's; one given for any playlist still
+/// goes to any.
+#[test]
+fn a_key_given_for_its_playlist_is_that_song_s_alone() {
+    let shared = "https://music.example/resource/encrypt/getKey";
+    let a = "https://music.example/10/aa/song-a.m3u8?token=1";
+    let b = "https://music.example/10/bb/song-b.m3u8?token=2";
+    assert_eq!(
+        give_list_keys(&[
+            (shared.into(), hex::encode(b"song-a-key-16byt"), a.into()),
+            (shared.into(), hex::encode(b"song-b-key-16byt"), b.into()),
+            (
+                shared.into(),
+                hex::encode(b"song-x-key-16byt"),
+                "not a list".into()
+            ),
+        ]),
+        2
+    );
+    let at = |s: &str| Url::parse(s).unwrap();
+    let key = at(shared);
+    assert_eq!(
+        given(
+            &key,
+            Some(&at("https://music.example/10/aa/song-a.m3u8?token=9"))
+        ),
+        Some(*b"song-a-key-16byt")
+    );
+    assert_eq!(given(&key, Some(&at(b))), Some(*b"song-b-key-16byt"));
+    assert_eq!(
+        given(&key, Some(&at("https://music.example/10/cc/song-c.m3u8"))),
+        None,
+        "another song gets neither"
+    );
+    assert_eq!(given(&key, None), None);
+    let any = "https://keys.example/any/k.bin";
+    give_keys(&[(any.into(), hex::encode(b"any-list-key-16b"))]);
+    assert_eq!(given(&at(any), Some(&at(a))), Some(*b"any-list-key-16b"));
 }

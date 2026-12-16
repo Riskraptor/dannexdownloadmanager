@@ -66,20 +66,46 @@ const GIVEN_FOR: Duration = Duration::from_secs(12 * 3600);
 /// The most keys kept at once.
 const GIVEN_MAX: usize = 256;
 
-/// The keys browsers gave, by their address, with when.
-type Given = HashMap<Url, (Instant, [u8; 16])>;
+/// The keys browsers gave, by their address and the media playlist each locks ([`list_of`]:
+/// none, any playlist naming the address), with when.
+type Given = HashMap<(Url, Option<String>), (Instant, [u8; 16])>;
 static GIVEN: LazyLock<Mutex<Given>> = LazyLock::new(Default::default);
 
+/// A media playlist as given keys name it: its address without its query (a site's playlist
+/// address carries a token that changes at every play, its path the song).
+fn list_of(u: &Url) -> String {
+    format!("{}{}", u.origin().ascii_serialization(), u.path())
+}
+
 /// Keeps the keys a browser's page got for a stream it handed over (`(address, hex)`; anything
-/// else than an http(s) address and 16 bytes is ignored). How many were kept.
+/// else than an http(s) address and 16 bytes is ignored), for any playlist naming the address.
+/// How many were kept.
 pub fn give_keys(keys: &[(String, String)]) -> usize {
+    let keys: Vec<(String, String, String)> = keys
+        .iter()
+        .map(|(u, k)| (u.clone(), k.clone(), String::new()))
+        .collect();
+    give_list_keys(&keys)
+}
+
+/// As [`give_keys`], each key with the media playlist it locks (`(address, hex, playlist)`; an
+/// empty playlist: any): a site whose songs' playlists all name one key address, each song's key
+/// its own, never gets one song's key for another.
+pub fn give_list_keys(keys: &[(String, String, String)]) -> usize {
     let now = Instant::now();
     let mut given = GIVEN.lock().unwrap_or_else(|e| e.into_inner());
     given.retain(|_, (at, _)| now.duration_since(*at) < GIVEN_FOR);
     let mut kept = 0;
-    for (url, hex) in keys {
+    for (url, hex, list) in keys {
         let Ok(u) = Url::parse(url.trim()) else {
             continue;
+        };
+        let list = match list.trim() {
+            "" => None,
+            l => match Url::parse(l) {
+                Ok(l) => Some(list_of(&l)),
+                Err(_) => continue,
+            },
         };
         if !matches!(u.scheme(), "http" | "https") {
             continue;
@@ -90,7 +116,7 @@ pub fn give_keys(keys: &[(String, String)]) -> usize {
         else {
             continue;
         };
-        given.insert(u, (now, key));
+        given.insert((u, list), (now, key));
         kept += 1;
     }
     while given.len() > GIVEN_MAX {
@@ -106,11 +132,16 @@ pub fn give_keys(keys: &[(String, String)]) -> usize {
     kept
 }
 
-/// The key at `uri` as a browser's page got it, if one was given.
-pub fn given(uri: &Url) -> Option<[u8; 16]> {
+/// The key at `uri` for media playlist `list` as a browser's page got it, if one was given: one
+/// given for that playlist, else one given for any.
+pub fn given(uri: &Url, list: Option<&Url>) -> Option<[u8; 16]> {
     let given = GIVEN.lock().unwrap_or_else(|e| e.into_inner());
-    given
-        .get(uri)
-        .filter(|(at, _)| at.elapsed() < GIVEN_FOR)
-        .map(|(_, k)| *k)
+    let fresh = |k: (Url, Option<String>)| {
+        given
+            .get(&k)
+            .filter(|(at, _)| at.elapsed() < GIVEN_FOR)
+            .map(|(_, k)| *k)
+    };
+    list.and_then(|l| fresh((uri.clone(), Some(list_of(l)))))
+        .or_else(|| fresh((uri.clone(), None)))
 }

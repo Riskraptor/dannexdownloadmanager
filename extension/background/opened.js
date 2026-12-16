@@ -28,6 +28,8 @@ const OPENED = {
 const OPENED_RULE = 1;
 // The allow rules for exact excluded hosts follow it (ids from 2).
 const OPENED_ALLOW = 2;
+// At most this many: their ids run from OPENED_ALLOW (below capture.js's TAKE_RULE, 900).
+const OPENED_ALLOWS = 500;
 let openedTypes = [];
 // The start's first reading of the rules (`openedTypes` set from them), set where this script
 // starts. A Firefox page load can be what wakes this script: its answer waits for it, else a PDF
@@ -111,7 +113,7 @@ async function syncOpenedRuleNow() {
     ...hosts.exact.map((h) => `^[a-z]+://${esc(h)}(:[0-9]+)?/`),
     ...((rules && rules.excludedAddresses) || []).map(addressRegex).filter(Boolean),
   ];
-  const allows = filters.slice(0, 500).map((regexFilter, i) => ({
+  const allows = filters.slice(0, OPENED_ALLOWS).map((regexFilter, i) => ({
     id: OPENED_ALLOW + i,
     priority: 2,
     action: { type: "allow" },
@@ -120,7 +122,8 @@ async function syncOpenedRuleNow() {
   try {
     const old = (await dnr.getSessionRules()).map((r) => r.id);
     await dnr.updateSessionRules({
-      removeRuleIds: old.filter((id) => id >= OPENED_RULE),
+      // Its own rules only: capture.js's take rule (TAKE_RULE) stays while a take is armed.
+      removeRuleIds: old.filter((id) => id === OPENED_RULE || (id >= OPENED_ALLOW && id < OPENED_ALLOW + OPENED_ALLOWS)),
       addRules: openedTypes.length ? [rule, ...allows] : [],
     });
   } catch {

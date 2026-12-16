@@ -51,6 +51,7 @@ async function toolbarLook() {
   // Firefox for Android: DDM runs on computers; a click opens the page that says so (and where
   // Dannex for Android is). Unless downloads go to another DDM (#157), which works from here.
   if ((await ANDROID) && !remote) {
+    if (await phoneApp()) return { state: "phone", icon: "on", badge: "", color: BADGE_GREY, title: lines(t("status_phone"), t("page_lead_phone")), click: "status" };
     return { state: "android", icon: "off", badge: "", color: BADGE_GREY, title: lines(t("status_android"), t("page_lead_android")), click: "status" };
   }
   const s = await readStatus();

@@ -12,14 +12,39 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 - ✅ The button over videos stays on the video on pages whose own style zooms or transforms the
   whole page (it showed beside the video, or half past an embedded player's edge)
-- ✅ Songs whose key the site gives its own player alone (Boomplay's): the key the player got goes
-  to DDM with the song; DDM asks as the player did, after reading the song's list again, and
-  before any of its pieces (no more "Connecting..." then "The stream's key was refused to DDM")
+- ✅ Songs whose key the site gives its own player alone (Boomplay's, asked at another address
+  than the song's list names): the key the player got, checked on the song's first piece, goes to
+  DDM with the song, for that song only; DDM asks as the player did, after reading the song's list
+  again, and before any of its pieces (no more "Connecting..." then "The stream's key was refused
+  to DDM")
+- ✅ A song playing in a site's player bar is named by the song shown in the bar, on any page of
+  the site (Boomplay's bar also holds its whole play queue, hidden: never taken for the song)
+- ✅ The Dannex Player: a song's own view (its tile or cover, title, artist, moving bars), a
+  video's title at the top in a window too, Windows' own typeface, and a Settings menu (repeat the
+  file or the list, shuffle, the picture's shape, save a picture); Add files... opens its picker
+  above the player
+- ✅ Firefox for Android hands downloads to Dannex for Android on the same phone (a switch on the
+  extension's pages; the app asks before each one)
+- ✅ A finished download, a phone's upload or an eD2K file never replaces a file that appeared
+  under its name meanwhile; a download read by LAN Boost or a phone no longer fails at 100%
+- ✅ FTP: a transfer cut short is never taken for the whole file when the server says no size
+- ✅ Streams: a refused key keeps the pieces, a busy playlist is asked again, Stop stops at once
+  while the list is asked again, a piece that keeps breaking ends the download after a while
+- ✅ Download File Info and Download complete no longer redraw their icons every frame (the
+  "Missing texture" floods in the log)
+- ✅ The extension: a private window's or container's download never carries another's sign-in;
+  the take-the-click keys survive until the file comes; a private download sent to another DDM
+  stays private; pages that check for news often are read once per answer
+- ✅ aria2 programs choose folders only inside the download folders
 
 ### Looking into it
 
 - 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
   browser (clicking Download there hands the file to DDM)
+- 🔍 Firefox containers: refreshing an expired download address asks the default container's
+  sign-in, not the download's own
+- 🔍 The video button on Firefox for Android (it stays hidden there; a page's video could go to
+  Dannex for Android too)
 
 ## Dannex 2.4.4
 

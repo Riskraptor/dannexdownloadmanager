@@ -176,17 +176,39 @@
     const TRACK_PATH = /\/(songs?|tracks?|episodes?|audio|music|play|listen|clip|recording)s?\b/i;
     const ARTIST_PATH = /\/(artists?|singers?|users?|profiles?|channels?|authors?|people|creators?|podcasts?|shows?)\b/i;
 
+    // Whether link `l` is one the person sees on the bar (its box `box`): shown (not hidden, nor
+    // see-through), with its middle inside the bar. A music site's bar holds its play queue too
+    // (Boomplay's: every song of it, hidden, or opened above the bar), whose songs are not the
+    // one playing. A bar whose own box is empty (its parts placed on their own) is judged by
+    // what is shown alone.
+    function seenOnBar(l, box) {
+      try {
+        if (typeof l.checkVisibility === "function" && !l.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+      } catch {
+        // An older browser: its box alone.
+      }
+      const r = l.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      if (box.width < 1 || box.height < 1) return true;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      return x >= box.left - 1 && x <= box.right + 1 && y >= box.top - 1 && y <= box.bottom + 1;
+    }
+
     // The track the bar is for: the one most specific link of this site on it, its address and its
     // text (SoundCloud's /artist/track beside /artist); of links as specific (a music site's
     // /songs/12 beside /artists/34), the one whose address says track. Its title "Artist - Title"
-    // when the artist's link is there too. {} when it names none, or only the page itself.
+    // when the artist's link is there too. Only links seen on the bar count (`seenOnBar`: never
+    // its play queue's). {} when it names none, or only the page itself.
     function barTrack() {
       const a = dock && dock.anchor;
       if (!a || !a.isConnected) return {};
       const name = siteName(location.hostname);
       const here = `${location.origin}${location.pathname}`;
+      const box = a.getBoundingClientRect();
       const found = [];
       for (const l of [...(a.localName === "a" ? [a] : []), ...a.querySelectorAll("a[href]")]) {
+        if (!seenOnBar(l, box)) continue;
         let u;
         try {
           u = new URL(l.getAttribute("href"), location.href);

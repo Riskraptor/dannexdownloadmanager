@@ -85,6 +85,22 @@
     "message": "Get Dannex for Android",
     "description": "Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is"
   },
+  "android_handoff": {
+    "message": "Send downloads to Dannex on this phone",
+    "description": "Firefox for Android: a switch on the extension's status and options pages; on, the files Firefox would download open in the Dannex for Android app on the same phone instead; keep the name Dannex as it is"
+  },
+  "android_handoff_note": {
+    "message": "Firefox asks before it opens the app. Downloads in private tabs stay in Firefox.",
+    "description": "Firefox for Android: the small line under the switch 'Send downloads to Dannex on this phone'"
+  },
+  "status_phone": {
+    "message": "Downloads go to Dannex on this phone",
+    "description": "Firefox for Android, with downloads sent to the phone app: headline of the extension's status page and the first line of its toolbar button's tooltip; keep the name Dannex as it is"
+  },
+  "page_lead_phone": {
+    "message": "Firefox hands each download to Dannex for Android, where you choose to download it here or on a computer.",
+    "description": "Firefox for Android, with downloads sent to the phone app: the line under the headline 'Downloads go to Dannex on this phone'; keep the name Dannex for Android as it is"
+  },
   "status_installed": {
     "message": "Dannex Download Manager is installed",
     "description": "headline of the extension's status page when everything works; keep the name Dannex Download Manager as it is"

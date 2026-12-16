@@ -317,6 +317,9 @@ pub fn apply(ctx: &egui::Context) {
         o.sync_window_theme = false;
     });
     egui_extras::install_image_loaders(ctx);
+    // Its textures kept for every window alike (egui's own dropped a dialog's icons at the main
+    // window's every pass: texloader.rs).
+    crate::texloader::install(ctx);
     apply_theme(ctx);
 }
 

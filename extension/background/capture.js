@@ -7,7 +7,7 @@
 async function handOff(d) {
   // What the browser's own request for the file carried (sent.js): its Cookie header as sent,
   // the site's own headers, a script's POST body. The app asks as the browser did.
-  const sent = sentFor(d.url);
+  const sent = sentFor(d.url, storeOf(d));
   const post = d.post || (sent && sent.post) || null;
   const message = {
     url: d.url,
@@ -70,6 +70,11 @@ const takesBack = (ext.storage.session ? ext.storage.session.get({ takes: [] }) 
   })
   .catch(() => {})
   .then(() => syncTakeRule())
+  .then(() => {
+    // Its time up, as armTake's own: the rule goes with the newest take restored.
+    const left = Math.max(-1, ...[...takes.values()].map((t) => t.at + TAKE_MS - Date.now()));
+    if (left > 0) setTimeout(() => syncTakeRule().catch(() => {}), left + 1000);
+  })
   .catch(() => {});
 function keepTakes() {
   if (ext.storage.session) ext.storage.session.set({ takes: [...takes.entries()] }).catch(() => {});
@@ -104,15 +109,32 @@ ext.tabs.onRemoved.addListener((id) => {
 // Whether `mime` is a page's (never taken).
 const pageType = (mime) => /^\s*(text\/html|application\/xhtml\+xml)\b/i.test(String(mime || ""));
 
-// The arming a download comes under, consumed (its tab's when known, else the most recent one),
-// or null. A page never is one.
+// The arming a download comes under, consumed, or null: its tab's when the browser says which
+// tab (another tab's download never takes it); otherwise (Chromium's downloads name no tab) the
+// newest one whose page's or file's site the download comes from (its referrer, its address), or
+// the newest one when the download names no page at all. A page never is one.
 async function takenBy(item, tabId) {
   await takesBack;
   forget(takes, TAKE_MS);
   if (!takes.size || pageType(item.mime)) return null;
   let id = tabId;
-  if (!(id >= 0 && takes.has(id))) {
-    id = [...takes.entries()].sort((a, b) => b[1].at - a[1].at)[0][0];
+  if (id >= 0) {
+    if (!takes.has(id)) return null;
+  } else {
+    const site = (u) => {
+      try {
+        return new URL(u).hostname.replace(/^www\./, "");
+      } catch {
+        return "";
+      }
+    };
+    const newest = [...takes.entries()].sort((a, b) => b[1].at - a[1].at);
+    const from = site(item.referrer || "");
+    const own = [site(item.url || ""), site(item.finalUrl || ""), from].filter(Boolean);
+    const match = newest.find(([, t]) => own.includes(site(t.page || "")) || own.includes(site(t.url || "")));
+    if (match) id = match[0];
+    else if (!from) id = newest[0][0];
+    else return null;
   }
   const t = takes.get(id);
   takes.delete(id);

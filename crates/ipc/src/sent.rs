@@ -104,12 +104,16 @@ impl BrowserHeader {
 
 /// A stream's key as the browser's page got it
 /// ([`Command::stream_keys`](crate::Command::stream_keys)): its address (as the playlist names
-/// it, resolved) and its 16 bytes in hex.
+/// it, resolved), its 16 bytes in hex, and the media playlist it locks (`list`, its address;
+/// empty: any that names the address). A site may name one key address in every song's playlist
+/// while each song has a key of its own: such a key is the one song's only.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default)]
 pub struct StreamKey {
     pub url: String,
     pub key: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub list: String,
 }
 
 /// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names

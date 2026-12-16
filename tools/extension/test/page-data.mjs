@@ -44,7 +44,8 @@ const FB_SITE = { name: "facebook", hosts: ["facebook.com"], answers: ["^https:/
   FakeXHR.prototype.send = function () {
     const [body, type, status = 200] = served[new URL(this.url, "https://www.facebook.com/").href] || ["", "text/plain", 404];
     Object.assign(this, { responseText: body, type, status });
-    queueMicrotask(() => this.handlers.forEach((f) => f()));
+    // As a browser calls them: `this` the request.
+    queueMicrotask(() => this.handlers.forEach((f) => f.call(this)));
   };
   const page = vm.createContext({
     fetch: pageFetch,
@@ -102,6 +103,22 @@ const FB_SITE = { name: "facebook", hosts: ["facebook.com"], answers: ["^https:/
   run(`const x = new XMLHttpRequest(); x.open("POST", "/api/graphql/?xhr"); x.send("q");`);
   await settle();
   assert.deepEqual(told, [{ url: `${gql}?xhr`, text: '{"data":2}' }], "an XMLHttpRequest's answer");
+  // One request object sent again and again (a page that polls): each answer once, under the
+  // address it was last opened with.
+  told.length = 0;
+  served[`${gql}?poll1`] = ['{"n":1}', "application/json"];
+  served[`${gql}?poll2`] = ['{"n":2}', "application/json"];
+  run(`globalThis.px = new XMLHttpRequest(); px.open("POST", "/api/graphql/?poll1"); px.send("q");`);
+  await settle();
+  run(`px.open("POST", "/api/graphql/?poll2"); px.send("q");`);
+  await settle();
+  run(`px.open("POST", "/api/graphql/?poll2"); px.send("q");`);
+  await settle();
+  assert.deepEqual(
+    told.map((t) => t.url),
+    [`${gql}?poll1`, `${gql}?poll2`, `${gql}?poll2`],
+    "a polling request: each answer once, never again for every send before it",
+  );
   ok("the page's own answers: teed, JSON only, within a size, only those the site's patterns name, never held up");
 }
 

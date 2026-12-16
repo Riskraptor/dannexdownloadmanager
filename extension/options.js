@@ -50,6 +50,7 @@ function render(s) {
   // another DDM, #157, which works from here).
   $("android").hidden = !(onPhone && !s.remote);
   $("android-get").href = ANDROID_PAGE;
+  $("phone-app").checked = Boolean(s.phoneApp);
   // The copy from DDM's folder, once the Chrome Web Store lists the extension: its page, once.
   storePage = s.store || "";
   $("store").hidden = !storePage;
@@ -110,6 +111,11 @@ ext.storage.local.get({ rules: null }).then((v) => {
 // again.
 $("take").addEventListener("change", async (e) => {
   await ask({ type: "pause", paused: !e.target.checked });
+  show();
+});
+// Firefox for Android: downloads handed to Dannex for Android on this phone, or kept in Firefox.
+$("phone-app").addEventListener("change", async (e) => {
+  await ask({ type: "phone-app", on: e.target.checked });
   show();
 });
 ext.storage.onChanged.addListener((changes, area) => {

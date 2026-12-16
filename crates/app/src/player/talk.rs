@@ -535,8 +535,10 @@ impl Talk<'_> {
                     if words.first().is_some_and(|w| w == "ddm-add-files") =>
                 {
                     let tx = pick_tx.clone();
+                    // The player's window, as it said it: the picker opens above it.
+                    let over = words.get(1).and_then(|w| w.trim().parse::<i64>().ok());
                     crate::launch::blocking_here(move || {
-                        let _ = tx.send(pick_media());
+                        let _ = tx.send(pick_media(over));
                     });
                 }
                 ipc::Msg::ClientMessage(words)
@@ -568,8 +570,9 @@ impl Talk<'_> {
 #[cfg(test)]
 pub(super) static PICKED: std::sync::Mutex<Option<Vec<PathBuf>>> = std::sync::Mutex::new(None);
 
-/// The playlist's Add files...: the system's picker, the videos and sounds chosen in it.
-fn pick_media() -> Vec<PathBuf> {
+/// The playlist's Add files...: the system's picker, above the player's window `over` (its
+/// `window-id`), the videos and sounds chosen in it.
+fn pick_media(over: Option<i64>) -> Vec<PathBuf> {
     #[cfg(test)]
     if let Some(files) = PICKED
         .lock()
@@ -578,9 +581,14 @@ fn pick_media() -> Vec<PathBuf> {
     {
         return files;
     }
-    rfd::FileDialog::new()
+    let dialog = rfd::FileDialog::new()
         // i18n: the title of the file picker the Dannex Player's playlist opens (its Add files... button)
-        .set_title(crate::i18n::t("Add files to the playlist"))
+        .set_title(crate::i18n::t("Add files to the playlist"));
+    #[cfg(windows)]
+    let dialog = crate::win32::picker_over(dialog, over);
+    #[cfg(unix)]
+    let dialog = crate::unix::picker_over(dialog, over);
+    dialog
         .pick_files()
         .unwrap_or_default()
         .into_iter()

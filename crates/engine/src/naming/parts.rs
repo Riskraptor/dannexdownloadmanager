@@ -395,11 +395,23 @@ pub fn place_file(
     stop: &dyn Fn() -> bool,
     copied: &dyn Fn(u64, u64),
 ) -> io::Result<()> {
+    place_file_at(part, dest, stop, copied).map(|_| ())
+}
+
+/// [`place_file`], saying where the file went: `dest`, or, when a file appeared under that name
+/// while the copy onto another drive went on (minutes, for a large one), the next free numbered
+/// name beside it ([`unique_path`]): a file that is someone else's is never replaced.
+pub fn place_file_at(
+    part: &Path,
+    dest: &Path,
+    stop: &dyn Fn() -> bool,
+    copied: &dyn Fn(u64, u64),
+) -> io::Result<PathBuf> {
     let renamed = craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {
         std::fs::rename(part, dest)
     });
     let err = match renamed {
-        Ok(()) => return Ok(()),
+        Ok(()) => return Ok(dest.to_path_buf()),
         Err(e) => e,
     };
     // A rename can't cross drives; any other refusal (no such folder, no permission) is the
@@ -412,27 +424,58 @@ pub fn place_file(
 }
 
 /// [`place_file`]'s copy onto another drive: `<dest>.ddm.part` written, flushed and checked, then
-/// renamed to `dest`, then `part` removed; on any failure the copy goes and `part` stays.
+/// given `dest`'s name ([`put_new`]: never over a file that appeared meanwhile), then `part`
+/// removed; on any failure the copy goes and `part` stays. Where it went.
 fn copy_into_place(
     part: &Path,
     dest: &Path,
     stop: &dyn Fn() -> bool,
     copied: &dyn Fn(u64, u64),
-) -> io::Result<()> {
+) -> io::Result<PathBuf> {
     let copy = beside_part_path(dest);
-    let result = copy_checked(part, &copy, stop, copied).and_then(|()| {
-        craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {
-            std::fs::rename(&copy, dest)
-        })
-    });
-    if let Err(e) = result {
-        let _ = std::fs::remove_file(&copy);
-        return Err(e);
-    }
+    let result = copy_checked(part, &copy, stop, copied).and_then(|()| put_new(&copy, dest));
+    let at = match result {
+        Ok(at) => at,
+        Err(e) => {
+            let _ = std::fs::remove_file(&copy);
+            return Err(e);
+        }
+    };
     // The file is whole in its place: the part goes (a part that can't go is a leftover, which
     // DDM removes later).
     let _ = std::fs::remove_file(part);
-    Ok(())
+    Ok(at)
+}
+
+/// `file` given the name `dest`, never replacing a file that has it: a hard link (which the
+/// system refuses when the name is taken), then `file`'s own name removed; a name taken gives
+/// the next free numbered one. A drive without hard links (FAT32, exFAT) gets a rename after a
+/// last look. Where it went.
+fn put_new(file: &Path, dest: &Path) -> io::Result<PathBuf> {
+    let dir = dest.parent().unwrap_or(Path::new("."));
+    let name = dest
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("download")
+        .to_owned();
+    let mut to = dest.to_path_buf();
+    for _ in 0..8 {
+        match std::fs::hard_link(file, &to) {
+            Ok(()) => {
+                let _ = std::fs::remove_file(file);
+                return Ok(to);
+            }
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => to = unique_path(dir, &name),
+            Err(_) if to.exists() => to = unique_path(dir, &name),
+            Err(_) => {
+                craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {
+                    std::fs::rename(file, &to)
+                })?;
+                return Ok(to);
+            }
+        }
+    }
+    Err(io::Error::from(io::ErrorKind::AlreadyExists))
 }
 
 /// Whether a rename failed because its two paths are on different drives: ERROR_NOT_SAME_DEVICE
@@ -686,6 +729,27 @@ mod tests {
         let empty = dir.path().join("out").join("empty.bin");
         copy_into_place(&part, &empty, &|| false, &|_, _| {}).unwrap();
         assert_eq!(std::fs::read(&empty).unwrap(), b"");
+    }
+
+    /// The copy's last step (onto another drive): a file that appeared under the name while the
+    /// copy went on stays as it was; the download takes the next free numbered name.
+    #[test]
+    fn a_file_that_appeared_meanwhile_is_never_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let copy = dir.path().join("report.pdf.ddm.part");
+        std::fs::write(&copy, b"ours").unwrap();
+        let dest = dir.path().join("report.pdf");
+        std::fs::write(&dest, b"theirs").unwrap();
+        let at = put_new(&copy, &dest).unwrap();
+        assert_eq!(at, dir.path().join("report (1).pdf"));
+        assert_eq!(std::fs::read(&dest).unwrap(), b"theirs");
+        assert_eq!(std::fs::read(&at).unwrap(), b"ours");
+        assert!(!copy.exists());
+        // Nothing there: the name itself.
+        let copy = dir.path().join("notes.txt.ddm.part");
+        std::fs::write(&copy, b"n").unwrap();
+        let free = dir.path().join("notes.txt");
+        assert_eq!(put_new(&copy, &free).unwrap(), free);
     }
 
     /// On one drive, a rename: the part gone, the file whole.

@@ -42,9 +42,11 @@ async function native(message, ms = HOST_WAIT) {
     if (target) return remoteSend(target, message);
   }
   // Firefox for Android: no DDM on the phone to ask; said (the toolbar button, the status page),
-  // never tried. The button over videos stays hidden (its question gets no yes).
+  // never tried. A download goes to Dannex for Android on this phone once the person said they
+  // have it (phone.js). The button over videos stays hidden (its question gets no yes).
   if (await ANDROID) {
     await noteStatus("android");
+    if (handsOver(message) && (await phoneApp())) return phoneSend(message);
     return { ok: false, why: "android" };
   }
   const app = await APP_NAME;

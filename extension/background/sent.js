@@ -69,6 +69,7 @@ function noteSent(d) {
   pendingSent.set(d.requestId, {
     at: Date.now(),
     url: d.url,
+    store: storeOf(d),
     ...seen,
     ...(was && was.postBody ? { postBody: was.postBody } : {}),
     ...(first ? { first } : {}),
@@ -117,9 +118,12 @@ function sentWorth(d) {
 }
 
 function keepSent(url, tabId, s) {
-  if (!s || (!s.headers.length && !s.cookie && !s.post)) return;
+  // The newest request for an address is the one its download repeats: one that carried
+  // nothing (a private window's, another container's, signed out) forgets the last one's
+  // cookies and headers, never left for it to take.
   sentKept.delete(url);
-  sentKept.set(url, { at: Date.now(), tabId, headers: s.headers, cookie: s.cookie, ...(s.post ? { post: s.post } : {}) });
+  if (!s || (!s.headers.length && !s.cookie && !s.post)) return;
+  sentKept.set(url, { at: Date.now(), tabId, store: s.store || "", headers: s.headers, cookie: s.cookie, ...(s.post ? { post: s.post } : {}) });
   forget(sentKept, SENT_MS);
   for (const k of sentKept.keys()) {
     if (sentKept.size <= SENT_MAX) break;
@@ -133,8 +137,8 @@ function sentAnswered(d, tabId) {
   pendingSent.delete(d.requestId);
   if (!p || !sentWorth(d)) return;
   const post = p.postBody ? postBodyOf(p.postBody) : null;
-  keepSent(d.url, tabId, { headers: p.headers || [], cookie: p.cookie || "", post });
-  if (p.first) keepSent(p.first.url, tabId, { headers: p.first.headers || [], cookie: p.first.cookie || "", post });
+  keepSent(d.url, tabId, { headers: p.headers || [], cookie: p.cookie || "", post, store: p.store });
+  if (p.first) keepSent(p.first.url, tabId, { headers: p.first.headers || [], cookie: p.first.cookie || "", post, store: p.store });
 }
 
 // A kept body as the app posts it again (`postOf`'s shape), or null.
@@ -149,9 +153,20 @@ function postBodyOf(b) {
 
 // What the browser's request for `url` carried, while kept: {headers: [{name, value}], cookie,
 // post}, or null.
-function sentFor(url) {
+function sentFor(url, store) {
   const s = url && sentKept.get(url);
-  return s && Date.now() - s.at < SENT_MS ? s : null;
+  if (!s || Date.now() - s.at >= SENT_MS) return null;
+  // Another container's or a private window's (where the browser says whose: Firefox): never.
+  if (store && s.store && store !== s.store) return null;
+  return s;
+}
+
+// Whose cookies a request or a download is (Firefox's container, a private window), as Firefox
+// says it; "" where the browser doesn't (Chromium's requests).
+function storeOf(d) {
+  if (!d) return "";
+  if (d.cookieStoreId) return String(d.cookieStoreId);
+  return d.incognito ? "private" : "";
 }
 
 // Headers a page's fetch can't set (the browser's own): never repeated in a frame.
@@ -244,8 +259,8 @@ function jarWithSent(jar, url, sent) {
 
 // A video's cookies (cookies.js videoCookies: {cookies, cookieJar}) with what the browser's own
 // request for its stream `src` carried: its Cookie header as sent, its other headers.
-function withSent(found, src) {
-  const sent = src ? sentFor(src) : null;
+function withSent(found, src, store) {
+  const sent = src ? sentFor(src, store) : null;
   if (!sent) return found;
   return {
     cookies: cookiesAsSent(sent.cookie, found.cookies),

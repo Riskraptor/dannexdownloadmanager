@@ -311,7 +311,8 @@ async function videoLookup(m, page, sender) {
     // answer, while a choice is made; handed over with the choice (videoPick). Never on the menu's way.
     if (v.src && hlsStream(tab.id, v.src) && lookupToken(reply.lookup.token)) {
       const token = reply.lookup.token;
-      keepKeys(token, new Promise((done) => setTimeout(done, 0)).then(() => streamKeys(v.src, tab.id, sender.frameId)).catch(() => []));
+      const ask = () => streamKeys(v.src, tab.id, sender.frameId).catch(() => []);
+      keepKeys(token, new Promise((done) => setTimeout(done, 0)).then(ask), ask);
     }
     if (prefetch && lookupToken(reply.lookup.token) && tab.id !== undefined) ahead.set(tab.id, { token: reply.lookup.token, key, url: tab.url || page });
     return { lookup: reply.lookup };
@@ -363,12 +364,13 @@ async function videoPoll(m, sender) {
   return { lookup: s };
 }
 
-// The keys being asked for each lookup (its token), for its choice: the newest KEYS_LOOKUPS.
+// The keys being asked for each lookup (its token), for its choice, and how to ask again
+// (`again`): the newest KEYS_LOOKUPS.
 const lookupKeys = new Map();
 const KEYS_LOOKUPS = 20;
-function keepKeys(token, keys) {
+function keepKeys(token, keys, again) {
   lookupKeys.delete(token);
-  lookupKeys.set(token, keys);
+  lookupKeys.set(token, { keys, again });
   for (const k of lookupKeys.keys()) {
     if (lookupKeys.size <= KEYS_LOOKUPS) break;
     lookupKeys.delete(k);
@@ -389,7 +391,11 @@ async function videoPick(m, sender) {
   // The token and the row's number (or its key) from the page, nothing else: private or not and
   // the container are the tab's, as the browser says; the app checks them against the lookup's.
   // The stream's keys as its page got them (asked since the menu opened; a moment more at most).
-  const keys = lookupKeys.has(m.token) ? await withTimeout(lookupKeys.get(m.token), 5000).catch(() => []) : [];
+  // None yet: asked again now. A look-up ahead of the click, as a song starts, asks before its
+  // player has fetched its key (Boomplay's); by the choice, it has.
+  const kept = lookupKeys.get(m.token);
+  let keys = kept ? await withTimeout(kept.keys, 5000).catch(() => []) : [];
+  if (kept && !keys.length && kept.again) keys = await withTimeout(kept.again(), 6000).catch(() => []);
   // The app forgets a lookup once a choice is taken from it.
   forgetLookup(m.token);
   const reply = await native({

@@ -47,6 +47,8 @@ pub struct FtpConfig {
     pub max_sessions: Option<usize>,
     /// `REST` works (and `FEAT` says so).
     pub rest: bool,
+    /// `SIZE` works (and `FEAT` says so); false: `502`, a server that never says a file's size.
+    pub size: bool,
 }
 
 impl Default for FtpConfig {
@@ -60,6 +62,7 @@ impl Default for FtpConfig {
             cut: None,
             max_sessions: None,
             rest: true,
+            size: true,
         }
     }
 }
@@ -364,7 +367,8 @@ where
                 },
                 "SYST" => reply(215, "UNIX Type: L8"),
                 "FEAT" => format!(
-                    "211-Features:\r\n SIZE\r\n MDTM\r\n{} EPSV\r\n{}211 End\r\n",
+                    "211-Features:\r\n{} MDTM\r\n{} EPSV\r\n{}211 End\r\n",
+                    if config.size { " SIZE\r\n" } else { "" },
                     if config.rest { " REST STREAM\r\n" } else { "" },
                     if sh.tls.is_some() {
                         " AUTH TLS\r\n PBSZ\r\n PROT\r\n"
@@ -375,6 +379,7 @@ where
                 "TYPE" | "OPTS" | "NOOP" | "MODE" | "STRU" => reply(200, "OK"),
                 "PWD" => reply(257, "\"/\""),
                 "CWD" => reply(250, "OK"),
+                "SIZE" if !config.size => reply(502, "SIZE not implemented"),
                 "SIZE" => match file_of(&arg) {
                     Some((_, size)) => reply(213, &size.to_string()),
                     None => reply(550, "No such file"),

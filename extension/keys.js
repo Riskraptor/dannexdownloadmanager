@@ -7,8 +7,10 @@
 // Asked again by anyone (the extension in the page's frame, DDM), they refuse, and the stream
 // can't be downloaded. So the 16-byte answers the page's own requests get are kept here, by their
 // address, the last KEYS_MAX of them, in this page's memory only: the extension asks for them by
-// the addresses a stream's playlist names, when that stream is downloaded
-// (background/tab-media.js keptKeys). Nothing is sent anywhere, and nothing else is read.
+// the addresses a stream's playlist names, or, for a player that asks for its key at another
+// address than its playlist names, takes the one that decrypts the stream's first piece, when
+// that stream is downloaded (background/tab-media.js keptKeys, pageKeyCheck). Nothing is sent
+// anywhere, and nothing else is read.
 //
 // XMLHttpRequest's open and send and the window's fetch are wrapped (as proxies of the browser's
 // own), each doing what it did, with the same `this`, arguments and result. Of their answers only
@@ -20,11 +22,13 @@
   if (globalThis[MARK]) return;
   const KEYS_MAX = 32;
   const kept = new Map(); // address -> 16 bytes in hex
-  // What the extension asks (keptKeys): the keys kept for those addresses. The map itself stays
-  // here: a page can't change what was kept, only ask.
+  // What the extension asks (keptKeys): the keys kept for those addresses, and every key kept,
+  // newest first (`recent`). The map itself stays here: a page can't change what was kept, only
+  // ask.
   const asked = (urls) => (Array.isArray(urls) ? urls : []).filter((u) => kept.has(u)).map((url) => ({ url, key: kept.get(url) }));
+  const recent = () => [...kept].reverse().map(([url, key]) => ({ url, key }));
   try {
-    Object.defineProperty(globalThis, MARK, { value: Object.freeze({ asked }) });
+    Object.defineProperty(globalThis, MARK, { value: Object.freeze({ asked, recent }) });
   } catch {
     return;
   }

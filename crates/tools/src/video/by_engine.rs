@@ -202,7 +202,13 @@ impl ByEngine {
                 crate::streams::Fetched::Done => Engined::Ready(Box::new((chosen, plan))),
                 crate::streams::Fetched::Stopped => Engined::Stopped,
                 crate::streams::Fetched::Failed(e) => Engined::Failed(e),
-                crate::streams::Fetched::Helper(why) => Engined::Helper(why),
+                crate::streams::Fetched::Helper(why) => {
+                    // yt-dlp downloads it from its start: the pieces DDM had are no use to it.
+                    for s in &plan.streams {
+                        let _ = std::fs::remove_dir_all(crate::pieces::folder(&s.path));
+                    }
+                    Engined::Helper(why)
+                }
             };
             return (ended, rerouted);
         }

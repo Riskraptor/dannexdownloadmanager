@@ -217,8 +217,9 @@ fn trim<V>(map: &mut BTreeMap<String, V>, kept: usize, at: impl Fn(&V) -> i64) {
 
 /// The player's own keys, in its settings folder (mpv's input.conf syntax), over mpv's defaults:
 /// the wheel and the arrows up and down change the volume (as most players do), N and P go to the
-/// next and the previous file, F8 opens the playlist, K keeps a torrent watched without saving and
-/// D finds subtitles (MPC-HC's key; DDM hears both). What the keys do is said by DDM's controls,
+/// next and the previous file, F8 opens the playlist, K keeps a torrent watched without saving,
+/// D finds subtitles (MPC-HC's key; DDM hears both) and S saves a picture into Pictures (with the
+/// subtitles; Shift+S without), said in the controls' own design. What the keys do is said by DDM's controls,
 /// in their own design (`no-osd`: never the player's own words and floating bar).
 const INPUT_CONF: &str = "\
 # Dannex Player's keys (written by Dannex Download Manager; changes are replaced).
@@ -253,6 +254,8 @@ PGDWN playlist-next
 PGUP playlist-prev
 k script-message ddm-keep
 K script-message ddm-keep
+s script-message ddm-shot subtitles
+S script-message ddm-shot video
 d script-message ddm-find-subs
 D script-message ddm-find-subs
 MBTN_LEFT_DBL cycle fullscreen
@@ -331,6 +334,7 @@ pub const CONTROLS: &[(&str, &str)] = &[
     ("bar.lua", include_str!("controls/bar.lua")),
     ("menu.lua", include_str!("controls/menu.lua")),
     ("panel.lua", include_str!("controls/panel.lua")),
+    ("now.lua", include_str!("controls/now.lua")),
 ];
 /// Its folder's name; the player names the script after it, "-" made "_" (`script-binding
 /// ddm_controls/playlist`).

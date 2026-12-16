@@ -116,7 +116,9 @@ GET /page?<any of>
     the page's own players (/assets/player.js; nothing plays before window.labPlay(), which
     sets <body data-playing>; window.labPause()):
     bar=1          a music site's player bar fixed along the bottom (#bar: buttons, a link to
-                   /page?track=lab-song)
+                   /page?track=lab-song); bar=queue: Boomplay's (the song's and its artist's
+                   links, its play queue's songs hidden in the bar above it; song=NAME the
+                   playing song's name)
     loose=PATH|1   a sound out of the document, new Audio(PATH) (1: /media/tone.mp3)
     hidden=PATH|1  <audio id=hidden> without controls in a player box of the page's own
     ranged=PATH    PATH fetched 64 KB at a time with Range, then played in #video from a blob:
@@ -176,7 +178,8 @@ GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (
     once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N, auth=TOKEN (the playlists and key
     answer only Authorization: Bearer TOKEN, which the page's player sends), key_player=1 (the
     key answers only X-Tube-Player: lab, which the page's player sends with its key requests,
-    once for each read of video.m3u8) (src/tube.rs)
+    once for each read of video.m3u8), key_elsewhere=1 (key.bin answers no one, the page's
+    player asks for the key at kk.bin) (src/tube.rs)
 GET /catch/sw?manifest=PATH  a player whose requests go through the page's service worker
     (/catch/sw.js): the browser sees them with no tab
 GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)

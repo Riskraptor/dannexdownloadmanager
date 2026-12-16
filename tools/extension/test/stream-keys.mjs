@@ -160,3 +160,85 @@ const click = async (listeners, calls) => {
   assert.deepEqual(JSON.parse(JSON.stringify(kept.asked(["https://elsewhere.test/k"]))), [], "only what was asked");
   ok("keys.js: a page's 16-byte key answers kept by address (XMLHttpRequest and fetch), nothing else");
 }
+
+// #owner (Boomplay, in a person's browser): every song's playlist names one key address, which
+// answers no one; the player asks for each song's key at another address (a parameter of its own)
+// and gets 16 bytes. keys.js kept them by that address, with another song's before. The key that
+// decrypts the stream's first piece (its IV the piece's sequence number) goes to DDM, under the
+// playlist's address and with the playlist it locks (DDM gives it to that song alone); the other
+// song's never, and no key server is asked.
+{
+  const { createCipheriv, randomBytes } = await import("node:crypto");
+  const SHARED = "https://music-7.song.test/resource/encrypt/getKey";
+  const LIST = "https://music-7.song.test/10/aa/song-b.m3u8?token=t1";
+  const SEG = "https://music-7.song.test/10/aa/song-b00005.ts";
+  const RIGHT = randomBytes(16);
+  const OTHER = randomBytes(16);
+  // A piece of two MPEG-TS packets, its IV its sequence number (5).
+  const plain = Buffer.alloc(376, 0xff);
+  plain[0] = 0x47;
+  plain[188] = 0x47;
+  const iv = Buffer.alloc(16);
+  iv.writeUInt32BE(5, 12);
+  const c = createCipheriv("aes-128-cbc", RIGHT, iv);
+  const piece = new Uint8Array(Buffer.concat([c.update(plain), c.final()]));
+  serve({
+    [LIST]: { body: `#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:5\n#EXT-X-KEY:METHOD=AES-128,URI="${SHARED}"\n#EXTINF:10,\nsong-b00005.ts\n#EXT-X-ENDLIST\n` },
+    [SEG]: { bytes: piece },
+    [SHARED]: { status: 403, body: "" },
+  });
+  const playerKeys = [
+    { url: "https://api.song.test/getKey?param=song-a", key: OTHER.toString("hex") },
+    { url: "https://api.song.test/getKey?param=song-b", key: RIGHT.toString("hex") },
+  ];
+  const { api, calls, listeners } = fakeApi({ firefox: false, tabs, pageMediaResult: [], playerKeys });
+  load(api, false);
+  listeners.tabUpdated(12, { url: PAGE });
+  await settle();
+  listeners.responseStarted(res(LIST, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 12, requestId: LIST }));
+  await settle();
+  const m = await click(listeners, calls);
+  assert.equal(m.src, LIST);
+  assert.deepEqual(m.streamKeys, [{ url: SHARED, key: RIGHT.toString("hex"), list: LIST }], "this song's key, by the address its playlist names, for its playlist");
+  assert.ok(calls.some((x) => x[0] === "pageKeyCheck"), "told by the piece it decrypts");
+  assert.ok(!calls.some((x) => x[0] === "pageKeys"), "no key server asked: the player had it");
+
+  // A piece no key at hand decrypts (only the other song's kept, the address refusing): nothing
+  // handed over, never a wrong key.
+  const g2 = fakeApi({ firefox: false, tabs, pageMediaResult: [], playerKeys: [playerKeys[0]] });
+  load(g2.api, false);
+  g2.listeners.tabUpdated(12, { url: PAGE });
+  await settle();
+  g2.listeners.responseStarted(res(LIST, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 12, requestId: LIST }));
+  await settle();
+  const m2 = await click(g2.listeners, g2.calls);
+  assert.equal(m2.streamKeys, undefined, "no key that doesn't decrypt the piece");
+  ok("a player that asks for its key elsewhere (Boomplay's): the key that decrypts the stream's piece, for its playlist; never another song's");
+
+  // The look-up ahead of the click, as the song starts: the player hasn't its key yet. By the
+  // choice it has: the choice asks again and hands it over.
+  const late = [];
+  const g3 = fakeApi({
+    firefox: false,
+    tabs,
+    pageMediaResult: [],
+    playerKeys: late,
+    rules: { videoLookup: true },
+    lookup: (msg) => (msg.videoLookup ? { ok: true, lookup: { state: "ready", token: "tk-late", choices: [{ key: "audio", name: "MP3" }] } } : { ok: true, lookup: { state: "gone" } }),
+  });
+  load(g3.api, false);
+  g3.listeners.tabUpdated(12, { url: PAGE });
+  await settle();
+  g3.listeners.responseStarted(res(LIST, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 12, requestId: LIST }));
+  await settle();
+  const sender = { id: "ours", url: PAGE, frameId: 0, tab: { id: 12, url: PAGE } };
+  const say = (msg) => new Promise((r) => g3.listeners.message(msg, sender, r));
+  const looked = await say({ type: "video-lookup", src: "", url: PAGE, at: { x: 1, y: 1 }, prefetch: true });
+  assert.equal(looked.lookup && looked.lookup.token, "tk-late", "looked up ahead");
+  await settle();
+  late.push(playerKeys[1]);
+  await say({ type: "video-pick", token: "tk-late", choice: 0 });
+  const pick = natives(g3.calls).find((x) => x.videoPick);
+  assert.deepEqual(pick && pick.streamKeys, [{ url: SHARED, key: RIGHT.toString("hex"), list: LIST }], "the key the player got after the look-up, with the choice");
+  ok("a look-up ahead of the player's key: the choice asks again and hands the key over");
+}

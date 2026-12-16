@@ -34,8 +34,10 @@ class ShareActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val payload = payloadOf(intent)
-        // A pairing link (DDM's QR code, shared or opened): the app's pairing screen.
-        val pair = listOfNotNull(payload?.url, payload?.text, intent.dataString).firstNotNullOfOrNull(PairingLink::parse)
+        // A pairing link (DDM's QR code, shared or opened): the app's pairing screen. Never from a
+        // link a browser opened (any web page may open one).
+        val pair = if (payload?.fromBrowser == true) null
+        else listOfNotNull(payload?.url, payload?.text, intent.dataString).firstNotNullOfOrNull(PairingLink::parse)
         if (pair != null) {
             startActivity(
                 Intent(this, MainActivity::class.java).setAction(MainActivity.ACTION_PAIR)
@@ -96,6 +98,8 @@ class ShareActivity : ComponentActivity() {
             Intent.ACTION_SEND_MULTIPLE -> Payload(files = streamsOf(intent))
             Intent.ACTION_VIEW -> {
                 val data = intent.data ?: return null
+                // A download Dannex's extension caught in Firefox (else nothing: never a torrent).
+                if (data.scheme.equals(BrowserLink.SCHEME, true)) return BrowserLink.parse(data.toString())
                 if (data.scheme.equals("magnet", true)) {
                     Payload(title = Links.magnetName(data.toString()), url = data.toString())
                 } else {

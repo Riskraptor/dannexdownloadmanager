@@ -95,6 +95,7 @@ mod statsdlg;
 mod store;
 mod subfind;
 mod subscriptions;
+mod texloader;
 mod theme;
 mod themefile;
 mod themeicons;

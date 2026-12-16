@@ -65,3 +65,11 @@ mod tests {
         assert_eq!(b.window_type, Some(X11WindowType::DropdownMenu));
     }
 }
+
+/// A file picker for a dialog another program asked for (the Dannex Player's Add files...),
+/// as it is: mpv's window id here is an X11 window, a Wayland surface or another process's
+/// NSWindow, none of which the picker (an XDG portal, NSOpenPanel) can be owned by; the desktop
+/// itself brings the picker forward.
+pub fn picker_over(dialog: rfd::FileDialog, _id: Option<i64>) -> rfd::FileDialog {
+    dialog
+}

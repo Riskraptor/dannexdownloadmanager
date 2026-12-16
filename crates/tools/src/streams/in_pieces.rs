@@ -10,13 +10,18 @@ enum Unlisted {
     Dead(String),
     /// The network failed (no connection, one dropped): worth waiting for.
     Network(String),
+    /// The server is busy for now (429, 5xx), with its Retry-After: asked again a few times.
+    Busy(String, Option<Duration>),
     Failed(String),
 }
 
 impl Unlisted {
     fn text(self) -> String {
         match self {
-            Unlisted::Dead(e) | Unlisted::Network(e) | Unlisted::Failed(e) => e,
+            Unlisted::Dead(e)
+            | Unlisted::Network(e)
+            | Unlisted::Busy(e, _)
+            | Unlisted::Failed(e) => e,
             Unlisted::Helper(h) => h.english(),
         }
     }
@@ -85,6 +90,18 @@ async fn list_pieces(
             "the playlist: the server answered {status}"
         )));
     }
+    if status == 429 || resp.status().is_server_error() {
+        let after = resp
+            .headers()
+            .get(reqwest::header::RETRY_AFTER)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .map(Duration::from_secs);
+        return Err(Unlisted::Busy(
+            format!("the playlist: the server answered {status}"),
+            after,
+        ));
+    }
     if !resp.status().is_success() {
         return Err(failed(format!("the server answered {status}")));
     }
@@ -97,7 +114,8 @@ async fn list_pieces(
     listed(&text, &base)
 }
 
-/// [`list_pieces`], tried again while the network is down (up to [`patience`]) or until `stop`.
+/// [`list_pieces`], tried again while the network is down (up to [`patience`]), or while its
+/// server is busy (as many times as a piece would be, after its Retry-After), or until `stop`.
 fn list_waiting(
     s: &Stream,
     engine: &Engine,
@@ -105,25 +123,36 @@ fn list_waiting(
     label: &str,
 ) -> Result<Vec<crate::pieces::Piece>, Unlisted> {
     let began = std::time::Instant::now();
-    let mut failures = 0u32;
+    let (mut failures, mut busy) = (0u32, 0u32);
+    let backoff = |n: u32| {
+        (engine.opts.retry_delay * 2u32.saturating_pow(n.clamp(1, 10) - 1))
+            .min(crate::pieces::MAX_WAIT)
+    };
     loop {
-        match engine.handle.block_on(list_pieces(s, &engine.opts, true)) {
+        let wait = match engine.handle.block_on(list_pieces(s, &engine.opts, true)) {
             Err(Unlisted::Network(e)) if began.elapsed() < patience() => {
                 failures += 1;
                 if failures == 1 {
                     report.note(format!("{label}{e}; waiting for the network to come back"));
                 }
-                let wait = (engine.opts.retry_delay * 2u32.saturating_pow(failures.min(10) - 1))
-                    .min(crate::pieces::MAX_WAIT);
-                let end = std::time::Instant::now() + wait;
-                while std::time::Instant::now() < end {
-                    if report.stopped() {
-                        return Err(Unlisted::Failed("stopped".into()));
-                    }
-                    std::thread::sleep(Duration::from_millis(100));
-                }
+                backoff(failures)
             }
+            Err(Unlisted::Busy(e, after)) if busy < engine.opts.max_retries => {
+                busy += 1;
+                report.note(format!("{label}{e}; asking again"));
+                after
+                    .unwrap_or_else(|| backoff(busy))
+                    .min(Duration::from_secs(300))
+            }
+            Err(Unlisted::Busy(e, _)) => return Err(Unlisted::Failed(e)),
             other => return other,
+        };
+        let end = std::time::Instant::now() + wait;
+        while std::time::Instant::now() < end {
+            if report.stopped() {
+                return Err(Unlisted::Failed("stopped".into()));
+            }
+            std::thread::sleep(Duration::from_millis(100));
         }
     }
 }
@@ -178,7 +207,7 @@ pub(super) fn fetch_pieces(
                     patience().as_secs() / 60
                 ));
             }
-            Err(Unlisted::Failed(e)) => return Fetched::Failed(e),
+            Err(Unlisted::Busy(e, _) | Unlisted::Failed(e)) => return Fetched::Failed(e),
         },
     };
     // A kept stream whose pieces aren't listed yet (a DASH stream not begun): asked for again.

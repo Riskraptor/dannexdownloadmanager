@@ -988,6 +988,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Austria	Austria
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Settings menu, the picture's shape as the video has it
+	Auto	Auto
 #. checkbox in the Options window; text in the Options window
 #. checkbox: the User-Agent is the default browser's, which DDM finds itself
 	Automatic	Automatic
@@ -4485,6 +4488,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Oman	Oman
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. said in the Dannex Player for a moment: repeat turned on or off for the file or the list
+	On	On
 #. text in remote.rs
 #. remote control page (opened on a computer): what sends links there
 	On a computer, DDM's browser extension sends links and videos to DDM.	On a computer, DDM's browser extension sends links and videos to DDM.
@@ -4881,6 +4887,12 @@
 #. text in the Add torrent window
 #. a torrent's file: a picture (a cover, a poster)
 	Picture	Picture
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. said in the Dannex Player for a moment once a picture of the video was saved (the Settings menu, the S key)
+	Picture saved in Pictures	Picture saved in Pictures
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Settings menu: the picture's shape (Auto, 16:9, 4:3, 21:9); the current one follows after a colon
+	Picture shape	Picture shape
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a torrent's type (pictures); also a choice of the Type filter
 	Pictures	Pictures
@@ -5205,6 +5217,12 @@
 #. text in the Scheduler window; option (radio button) in the Scheduler window
 #. Scheduler: start every week on the days ticked after it (the other choice is once, on a date)
 	Repeat on	Repeat on
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Settings menu: plays the whole list again from its start once it ends (ticked while on)
+	Repeat the list	Repeat the list
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Settings menu: plays the same file again and again (ticked while on)
+	Repeat this file	Repeat this file
 #. text in the Site grabber window (Tasks → Run site grabber)
 	Requests at once:	Requests at once:
 #. button in the Choose columns window (View → Choose columns); text in the toolbar and its Customize toolbar window (View → Toolbar)
@@ -5339,6 +5357,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): button: save a file DDM sent to the phone
 	Save	Save
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Settings menu: saves the picture shown now as an image in the Pictures folder (the S key)
+	Save a picture	Save a picture
 #. text in the Link grabber window
 #. Link grabber check box before a folder: every ticked file is saved there (unticked, each to its category's folder)
 	Save all to:	Save all to:
@@ -5580,6 +5601,9 @@
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)
 	Setting it up failed: {error}	Setting it up failed: {error}
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover, and the title of its menu: repeat, shuffle, the picture's shape, a picture of the video
+	Settings	Settings
 #. button in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. button: opens the DNS's details (how it's asked, its servers, a test)
 #. Search: the status line's link to the Search's settings page
@@ -5672,6 +5696,9 @@
 	Show these commands in the browsers' right-click menu:	Show these commands in the browsers' right-click menu:
 #. text in a download's progress window
 	Shown while the torrent is downloading.	Shown while the torrent is downloading.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Settings menu: puts the list's files in a random order
+	Shuffle the list	Shuffle the list
 #. text in the queues
 #. what the computer does when the queue is done (verb: shut down the computer)
 	Shut down	Shut down
@@ -7220,6 +7247,9 @@
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 	unknown	unknown
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player, a song's view: by whom, when the file doesn't say ("Unknown artist")
+	Unknown artist	Unknown artist
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: the other DDM removed this one from its paired devices (short)
 	Unpaired there	Unpaired there
@@ -8405,6 +8435,9 @@ extension	Downloads from private windows stay in the browser, because this exten
 #. headline of the extension's status page while downloads go to a Dannex Download Manager on another computer (a home server); keep the name Dannex Download Manager as it is
 extension	Downloads go to another Dannex Download Manager	Downloads go to another Dannex Download Manager
 #. text in the browser extension
+#. Firefox for Android, with downloads sent to the phone app: headline of the extension's status page and the first line of its toolbar button's tooltip; keep the name Dannex as it is
+extension	Downloads go to Dannex on this phone	Downloads go to Dannex on this phone
+#. text in the browser extension
 #. tooltip of the extension's toolbar button while downloads go to another computer's Dannex Download Manager; $address$ is its web address; keep the name Dannex Download Manager as it is
 extension	Downloads go to the Dannex Download Manager at {address}.	Downloads go to the Dannex Download Manager at {address}.
 #. text in the browser extension
@@ -8422,6 +8455,12 @@ extension	Drag to move it along the video's edge	Drag to move it along the video
 #. text in the browser extension
 #. the address typed isn't an https:// address
 extension	Enter its https:// address.	Enter its https:// address.
+#. text in the browser extension
+#. Firefox for Android: the small line under the switch 'Send downloads to Dannex on this phone'
+extension	Firefox asks before it opens the app. Downloads in private tabs stay in Firefox.	Firefox asks before it opens the app. Downloads in private tabs stay in Firefox.
+#. text in the browser extension
+#. Firefox for Android, with downloads sent to the phone app: the line under the headline 'Downloads go to Dannex on this phone'; keep the name Dannex for Android as it is
+extension	Firefox hands each download to Dannex for Android, where you choose to download it here or on a computer.	Firefox hands each download to Dannex for Android, where you choose to download it here or on a computer.
 #. text in the browser extension
 #. the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) in Firefox, for an add-on loaded with Load Temporary Add-on
 extension	Firefox will remove this add-on when it closes, because it was added as a temporary add-on.	Firefox will remove this add-on when it closes, because it was added as a temporary add-on.
@@ -8604,6 +8643,9 @@ extension	Send downloads to	Send downloads to
 #. text in the browser extension
 #. label of the on/off switch on the extension's status and options pages and in the panel its toolbar button opens: when on, downloads started in this browser go to the app; keep the name Dannex Download Manager as it is
 extension	Send downloads to Dannex Download Manager	Send downloads to Dannex Download Manager
+#. text in the browser extension
+#. Firefox for Android: a switch on the extension's status and options pages; on, the files Firefox would download open in the Dannex for Android app on the same phone instead; keep the name Dannex as it is
+extension	Send downloads to Dannex on this phone	Send downloads to Dannex on this phone
 #. text in the browser extension
 #. the extension's description in the browser's list of extensions; keep the name Dannex Download Manager as it is
 extension	Sends the files, links and videos you download in your browser to the Dannex Download Manager app on your computer.	Sends the files, links and videos you download in your browser to the Dannex Download Manager app on your computer.

@@ -95,9 +95,10 @@ async function askRules() {
     await showStatus();
     return rules;
   }
-  // No DDM on this computer, another one chosen: the app's default file types (the browser
-  // keeps the files it would open), its default keys and every right-click item.
-  if (await remoteTarget()) {
+  // No DDM on this computer, another one chosen (or, on a phone, Dannex for Android: phone.js):
+  // the app's default file types (the browser keeps the files it would open), its default keys
+  // and every right-click item.
+  if ((await remoteTarget()) || (await phoneApp())) {
     rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, keys: DEFAULT_KEYS, menu: MENU_NAMES, at: Date.now() };
     // Kept as the app's are: page.js holds links by the stored copy.
     await ext.storage.local.set({ rules });

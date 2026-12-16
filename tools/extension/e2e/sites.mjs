@@ -139,10 +139,24 @@ export async function oneSite(s, site, r) {
   const blocked = async () =>
     /^(just a moment|attention required|verify you are human|access denied)/i.test(String(await s.evaluate("document.title").catch(() => "")).trim()) ||
     /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
-  if (await blocked()) {
-    r.notes.push("the site's bot check stops a headless browser (not passed: check it in a person's browser)");
-    r.blocked = true;
-    return;
+  // A windowed browser (E2E_HEADED) often passes such a check by itself in a few seconds, as a
+  // person's does (its address carries __cf_chl meanwhile): waited for, nothing clicked here.
+  // One that asks for a tick ("Verify you are human") waits for the person at the screen:
+  // E2E_SITES_CHECK_MS (45 s).
+  const checking = async () => /[?&]__cf_chl/.test(String(await s.evaluate("location.href").catch(() => ""))) || (await blocked());
+  if (await checking()) {
+    const wait = Number(process.env.E2E_SITES_CHECK_MS) || 45000;
+    const passed = await until("the bot check to pass", wait, async () => !(await checking())).catch(() => false);
+    if (!passed) {
+      fs.mkdirSync(path.join(work, "sites"), { recursive: true });
+      await s.screenshot(path.join(work, "sites", `${site.name}-blocked.png`)).catch(() => {});
+      r.notes.push("the site's bot check didn't let this browser through (not passed: check it in a person's browser)");
+      r.blocked = true;
+      return;
+    }
+    r.notes.push("its bot check let the browser through");
+    at = await s.evaluate("location.href");
+    await sleep(2000);
   }
   await decline();
   if (site.find) {

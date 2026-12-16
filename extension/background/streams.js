@@ -40,7 +40,7 @@ async function videoStreams(sender) {
 async function lookUpStream(s, tab, page, title) {
   const ctx = { incognito: tab.incognito, storeId: tab.cookieStoreId };
   const manifests = await manifestsFor(s.url, tab.id, s.frameId, LOOKUP_TEXTS_MS);
-  const asked = withSent(await videoCookies(s.url, ctx, [tab.url || page]), s.url);
+  const asked = withSent(await videoCookies(s.url, ctx, [tab.url || page]), s.url, storeOf({ cookieStoreId: tab.cookieStoreId, incognito: tab.incognito }));
   const reply = await native({
     videoLookup: {
       page,

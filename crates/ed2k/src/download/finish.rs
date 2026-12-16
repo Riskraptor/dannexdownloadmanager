@@ -139,22 +139,26 @@ async fn place(dl: &Arc<Dl>, part: &Path) -> End {
         if let Some(dir) = to.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        mdm_engine::naming::place_file(&from, &to, &|| stop.is_cancelled(), &|_, _| {})
+        mdm_engine::naming::place_file_at(&from, &to, &|| stop.is_cancelled(), &|_, _| {})
     })
     .await
     .map_err(std::io::Error::other)
     .and_then(|r| r);
-    if let Err(e) = placed {
-        if dl.stopping() {
-            return reopen(dl, part);
+    // Where it went (a file that took the name during a copy onto another drive: a numbered one).
+    let dest = match placed {
+        Ok(at) => at,
+        Err(e) => {
+            if dl.stopping() {
+                return reopen(dl, part);
+            }
+            fail(
+                dl,
+                Failure::Disk(e.to_string()),
+                format!("Putting the file in place: {e}"),
+            );
+            return End::Failed;
         }
-        fail(
-            dl,
-            Failure::Disk(e.to_string()),
-            format!("Putting the file in place: {e}"),
-        );
-        return End::Failed;
-    }
+    };
     let state = {
         let mut st = dl.st.lock().unwrap();
         st.placed = Some(dest.clone());

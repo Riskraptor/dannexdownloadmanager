@@ -675,11 +675,16 @@ impl App {
             .filter(|_| cmd.aria2)
             .map(mdm_engine::naming::sanitize)
             .filter(|n| !n.is_empty());
+        // Its folder only inside the download folders (DDM's, a category's own, a custom
+        // category's): any program on this computer may talk to the aria2 address, and a
+        // folder of its choosing (the Startup folder, a program's) would have let it write a
+        // file anywhere this person may.
         let given_dir = cmd
             .dir
             .as_deref()
             .filter(|d| cmd.aria2 && std::path::Path::new(d).is_absolute())
-            .map(PathBuf::from);
+            .map(PathBuf::from)
+            .filter(|d| self.within_download_folders(d));
         let guessed = given_name.is_none();
         let name = given_name.unwrap_or_else(|| {
             mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
@@ -887,6 +892,55 @@ pub(super) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
         })
 }
 
+impl App {
+    /// Whether folder `dir` (absolute) is one of the download folders or inside one: DDM's
+    /// downloads folder, a category's own folder, a custom category's. `..` never counts, and
+    /// letter case doesn't on Windows and macOS.
+    fn within_download_folders(&self, dir: &std::path::Path) -> bool {
+        use std::path::Component;
+        if dir.components().any(|c| matches!(c, Component::ParentDir)) {
+            return false;
+        }
+        let mut roots = vec![self.downloads.clone()];
+        roots.extend(
+            self.settings
+                .category_dirs
+                .iter()
+                .map(|(_, d)| PathBuf::from(d)),
+        );
+        roots.extend(
+            self.settings
+                .custom_categories
+                .iter()
+                .filter_map(|c| c.folder.as_deref().map(PathBuf::from)),
+        );
+        roots
+            .iter()
+            .filter(|r| r.is_absolute())
+            .any(|r| folder_within(dir, r))
+    }
+}
+
+/// Whether `dir` is `root` or inside it, component by component (`C:\Downloads2` is not inside
+/// `C:\Downloads`), letter case aside where the file system ignores it.
+fn folder_within(dir: &std::path::Path, root: &std::path::Path) -> bool {
+    let fold = |p: &std::path::Path| -> Vec<String> {
+        p.components()
+            .filter(|c| !matches!(c, std::path::Component::CurDir))
+            .map(|c| {
+                let s = c.as_os_str().to_string_lossy().into_owned();
+                if cfg!(any(windows, target_os = "macos")) {
+                    s.to_lowercase()
+                } else {
+                    s
+                }
+            })
+            .collect()
+    };
+    let (d, r) = (fold(dir), fold(root));
+    !r.is_empty() && d.len() >= r.len() && d[..r.len()] == r[..]
+}
+
 /// A stream's keys as the browser's page got them (`stream_keys`, with the video button's
 /// look-up or a stream handed over): kept for its pieces. Never a paired device's word.
 fn take_stream_keys(cmd: &ipc::Command) {
@@ -906,18 +960,42 @@ fn take_stream_keys(cmd: &ipc::Command) {
     if cmd.stream_keys.is_empty() {
         return;
     }
-    let keys: Vec<(String, String)> = cmd
+    let keys: Vec<(String, String, String)> = cmd
         .stream_keys
         .iter()
-        .map(|k| (k.url.clone(), k.key.clone()))
+        .map(|k| (k.url.clone(), k.key.clone(), k.list.clone()))
         .collect();
-    let kept = mdm_tools::pieces::give_keys(&keys);
+    let kept = mdm_tools::pieces::give_list_keys(&keys);
     tracing::info!("The browser handed over {kept} stream key(s)");
 }
 
 #[cfg(test)]
 mod title_tests {
     use super::*;
+
+    /// An aria2 program's folder counts only inside a download folder: the folder itself or one
+    /// under it, never one merely named alike, nor out of it by `..`.
+    #[test]
+    fn an_aria2_folder_inside_the_download_folders_only() {
+        let root = if cfg!(windows) {
+            std::path::Path::new(r"C:\Users\a\Downloads")
+        } else {
+            std::path::Path::new("/home/a/Downloads")
+        };
+        assert!(folder_within(root, root));
+        assert!(folder_within(&root.join("Music").join("Albums"), root));
+        assert!(!folder_within(
+            &root.with_file_name("Downloads2").join("x"),
+            root
+        ));
+        assert!(!folder_within(root.parent().unwrap(), root));
+        if cfg!(windows) {
+            assert!(folder_within(
+                std::path::Path::new(r"c:\users\A\downloads\Video"),
+                root
+            ));
+        }
+    }
 
     /// A player's file the browser named after the page's title is named as a video is: the
     /// site's name and the page's words off, in the type its name says; a plain download's name,

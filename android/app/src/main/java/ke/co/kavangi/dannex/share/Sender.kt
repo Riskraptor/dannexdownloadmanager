@@ -23,6 +23,11 @@ data class Payload(
     val torrentName: String? = null,
     /** Files shared by another app (any kind, several at once): sent to a computer. */
     val files: List<android.net.Uri> = emptyList(),
+    /**
+     * Handed over by a link a browser opened ([BrowserLink]): any web page may open one, so the
+     * sheet always waits for a tap.
+     */
+    val fromBrowser: Boolean = false,
 ) {
     val isFiles: Boolean get() = files.isNotEmpty() && torrent == null
     /** The address in it, found as the desktop finds it. */
@@ -30,7 +35,8 @@ data class Payload(
     val isTorrent: Boolean get() = torrent != null || link?.let(Links::isMagnet) == true
 
     override fun equals(other: Any?) = other is Payload && other.title == title && other.text == text &&
-        other.url == url && other.torrentName == torrentName && (other.torrent?.size ?: -1) == (torrent?.size ?: -1)
+        other.url == url && other.torrentName == torrentName && (other.torrent?.size ?: -1) == (torrent?.size ?: -1) &&
+        other.fromBrowser == fromBrowser
 
     override fun hashCode() = (title + text + url + torrentName).hashCode()
 }

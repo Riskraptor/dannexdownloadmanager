@@ -29,11 +29,14 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
             && s.chars()
                 .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
     };
-    // A format id as yt-dlp names a stream: `137`, `hls-720p`, `dash-1`, `http-480`.
+    // A format id as yt-dlp names a stream: `137`, `hls-720p`, `dash-1`, `http-480`; and DDM's
+    // own for the streams it reads from the browser itself, `ddm-video` and `ddm-audio`
+    // (direct/plan.rs): their files and pieces go with the download too.
     let format = |s: &str| {
         s.strip_prefix('f').is_some_and(|id| {
             word(id)
                 && (id.starts_with(|c: char| c.is_ascii_digit())
+                    || matches!(id, "ddm-video" | "ddm-audio")
                     || ["hls-", "dash-", "http-"].iter().any(|p| {
                         id.strip_prefix(p)
                             .is_some_and(|r| r.chars().any(|c| c.is_ascii_digit()))

@@ -1,7 +1,8 @@
 -- The Dannex Player's controls (written by Dannex Download Manager into the player's own settings
 -- folder; changes are replaced). DDM's own design: a bar at the bottom (bar.lua), its menus
--- (menu.lua), the playlist at the right (panel.lua), what a key or a button did said in the
--- picture for a moment, and a large Play while paused. The bar shows when the pointer moves, the
+-- (menu.lua), the playlist at the right (panel.lua), a song's own view (now.lua: never a black
+-- window), what a key or a button did said in the picture for a moment, and a large Play while
+-- paused. The bar shows when the pointer moves, the
 -- video is paused or it seeks, and goes when the pointer rests. Its words come from DDM in the
 -- interface's language (script-opts `ddm-…`).
 --
@@ -20,7 +21,11 @@ local opts = {
     tip_window = "Leave full screen", tip_speed = "Speed", tip_volume = "Volume",
     tip_remaining = "Time left", word_track = "Track", word_off = "Off", word_normal = "Normal",
     word_find_subs = "Find subtitles...", word_add_files = "Add files...", word_move_up = "Move up",
-    word_move_down = "Move down", word_remove = "Remove", hide_ms = 1600,
+    word_move_down = "Move down", word_remove = "Remove", tip_settings = "Settings",
+    word_loop_file = "Repeat this file", word_loop_list = "Repeat the list",
+    word_shuffle = "Shuffle the list", word_aspect = "Picture shape", word_auto = "Auto",
+    word_screenshot = "Save a picture", word_saved = "Picture saved in Pictures", word_on = "On",
+    word_unknown_artist = "Unknown artist", hide_ms = 1600,
 }
 require("mp.options").read_options(opts, "ddm")
 
@@ -30,6 +35,7 @@ local D = require "draw"
 local B = require "bar"
 local M = require "menu"
 local P = require "panel"
+local N = require "now"
 
 local function now() return mp.get_time() end
 local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
@@ -38,6 +44,7 @@ local S = {
     opts = opts, shown = false, until_t = 0, mouse = { x = -1, y = -1, hover = false },
     down = nil, dragging = nil, remaining = false, over = false, test = false, menu = nil,
     panel_open = false, panel_scroll = 0, toast = nil, loaded_at = 0, last_pos = nil,
+    mode = "video",
 }
 
 function S.get(p, def)
@@ -107,6 +114,7 @@ local function publish()
     local m = S.menu and S.menu.kind or ""
     say("menu", m, m)
     say("panel", S.panel_open, tostring(S.panel_open))
+    say("mode", S.mode, S.mode)
 end
 
 local function draw_tip(c, above)
@@ -166,6 +174,8 @@ local function render()
         end
         local bottom, above = H, H - 100 * u
         local paused = S.get("pause", false) and not S.get("idle-active", false)
+        -- A song's own view first, under everything else.
+        S.moving = N.render(c, S, S.shown and (H - B.HEIGHT * u) or H, S.mode)
         if S.shown then
             local top
             top, above = B.render(c, S)
@@ -202,11 +212,23 @@ end
 
 -- Drawn again soon (at most every 30 ms).
 local redraw_timer
-local function schedule()
+local schedule
+-- While a song plays, its bars move: drawn again 12 times a second, the controls hidden or not.
+local moving_timer
+local function keep_moving()
+    if S.moving and not moving_timer then
+        moving_timer = mp.add_periodic_timer(1 / 12, function() schedule() end)
+    elseif not S.moving and moving_timer then
+        moving_timer:kill()
+        moving_timer = nil
+    end
+end
+schedule = function()
     if redraw_timer then return end
     redraw_timer = mp.add_timeout(0.03, function()
         redraw_timer = nil
         render()
+        keep_moving()
     end)
 end
 
@@ -239,6 +261,8 @@ local function toast(t)
     end)
     schedule()
 end
+-- The menus say what they did the same way.
+S.say = toast
 
 -- Esc closes the menu, else the playlist (its own section while either is open).
 local function esc_follows()
@@ -456,6 +480,26 @@ mp.register_event("playback-restart", function()
     local text = string.format("%s%d s", d >= 0 and "+" or "−", math.floor(math.abs(d) + 0.5))
     toast({ text = text, sub = sub })
     show_for_a_while()
+end)
+
+-- What the player shows (a video, a song with its cover, a song alone): a song gets its own
+-- view, its cover moved up to make room for its words.
+local function follow_mode()
+    local m = N.mode(S.get)
+    if m ~= S.mode then
+        S.mode = m
+        N.apply(m)
+    end
+    schedule()
+end
+for _, p in ipairs({ "current-tracks/video", "current-tracks/audio", "metadata" }) do
+    mp.observe_property(p, "native", follow_mode)
+end
+
+-- A picture of the video (the Settings menu, the S key), said in the controls' own design.
+mp.register_script_message("ddm-shot", function(what)
+    mp.command("no-osd screenshot " .. (what == "video" and "video" or "subtitles"))
+    toast({ text = opts.word_saved })
 end)
 
 -- For DDM's own checks: the controls shown with the pointer at (x, y), pictures taken of them.

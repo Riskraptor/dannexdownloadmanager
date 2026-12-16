@@ -205,8 +205,18 @@ pub fn keep_theme(
         ctx.data_mut(|d| d.insert_temp(shown_key, true));
         crate::instant::window_shown(title);
         // A dialog's: how long from being asked for to being shown (#3: a download handed over
-        // shows Download File Info at once).
-        if let Some(at) = ctx.data(|d| d.get_temp::<std::time::Instant>(key.with("asked-at"))) {
+        // shows Download File Info at once). Once: a window shown again while open (its button
+        // pressed, then kept open by a question or a new look) wasn't asked for again, and
+        // timing it from the first ask told of waits of 25 s and more that never were.
+        let asked = ctx.data_mut(|d| {
+            let logged = d
+                .get_temp::<bool>(key.with("asked-logged"))
+                .unwrap_or(false);
+            d.insert_temp(key.with("asked-logged"), true);
+            d.get_temp::<std::time::Instant>(key.with("asked-at"))
+                .filter(|_| !logged)
+        });
+        if let Some(at) = asked {
             tracing::info!(
                 "start time: window {title:?} shown {} ms after it was asked for",
                 crate::starttime::ms(at)
@@ -402,7 +412,10 @@ pub(super) fn dialog_window<T>(
     if window_was_gone(ctx, key.with("window-pass")) {
         forget_window(ctx, vid, key);
         // When it was asked for: `keep_theme` logs how long it took to show (#3).
-        ctx.data_mut(|d| d.insert_temp(key.with("asked-at"), std::time::Instant::now()));
+        ctx.data_mut(|d| {
+            d.insert_temp(key.with("asked-at"), std::time::Instant::now());
+            d.remove::<bool>(key.with("asked-logged"));
+        });
         #[cfg(windows)]
         ctx.data_mut(|d| d.insert_temp(key.with("owned"), crate::win32::dialog_owned_by_main()));
     }

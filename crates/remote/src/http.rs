@@ -397,6 +397,9 @@ struct AddBody {
     /// Start now (else it waits in `queue`, the main queue by default).
     #[serde(default)]
     start: bool,
+    /// From a browser's private window: kept as such there (out of its history once done).
+    #[serde(default)]
+    private: bool,
 }
 
 async fn add(s: S, _: Paired, axum::Json(b): axum::Json<AddBody>) -> Response {
@@ -412,6 +415,7 @@ async fn add(s: S, _: Paired, axum::Json(b): axum::Json<AddBody>) -> Response {
             queue: b.queue.filter(|q| !q.is_empty()),
             later: !b.start,
             silent: true,
+            private: b.private,
             ..Default::default()
         },
     )

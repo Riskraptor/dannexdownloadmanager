@@ -1,5 +1,6 @@
 -- The Dannex Player's control bar: the seek bar (what has come, the chapters, the time where the
--- pointer is), the buttons people look for, the volume, the time, and the title in full screen.
+-- pointer is), the buttons people look for, the volume, the time, Settings, and a video's title
+-- at the top (a song says its own in its view).
 
 local D = require "draw"
 local B = {}
@@ -35,12 +36,14 @@ function B.render(c, S)
         D.shape(out, 0, H - h, D.SHADE, "F0", D.rect(W, h))
     end
     local fs = get("fullscreen", false)
-    if fs then
+    if S.mode == "video" then
+        -- The title over a shade at the top: larger in full screen, where no window says it.
+        local size, band = fs and 19 * u or 16 * u, fs and 70 * u or 56 * u
         for i = 0, 7 do
-            D.shape(out, 0, 0, D.SHADE, "E8", D.rect(W, 70 * u * (8 - i) / 8))
+            D.shape(out, 0, 0, D.SHADE, "E8", D.rect(W, band * (8 - i) / 8))
         end
-        D.text(out, 24 * u, 30 * u, 4, 19 * u, D.WHITE, "00",
-            D.fit(get("media-title", ""), 19 * u, W - 48 * u), true)
+        D.text(out, 24 * u, band * 0.43, 4, size, D.WHITE, "00",
+            D.fit(get("media-title", ""), size, W - 48 * u), true)
     end
 
     -- The seek bar.
@@ -182,6 +185,15 @@ function B.render(c, S)
     end
     rbutton("full", fs and "window" or "full", fs and opts.tip_window or opts.tip_full,
         function() mp.command("cycle fullscreen") end)
+    do
+        -- Settings: repeat, shuffle, the picture's shape, a picture of the video. Lit while
+        -- something repeats.
+        local ax = rx + slot / 2
+        local looping = (get("loop-file", "no") ~= "no" and get("loop-file", false) ~= false)
+            or (get("loop-playlist", "no") ~= "no" and get("loop-playlist", false) ~= false)
+        rbutton("more", "gear", opts.tip_settings, function() S.open_menu("more", ax) end,
+            { on = looping })
+    end
     if not narrow then
         rbutton("ontop", "ontop", opts.tip_ontop, function() mp.command("cycle ontop") end, { on = get("ontop", false) })
     end
