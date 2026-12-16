@@ -51,7 +51,7 @@ async function lookUpStream(s, tab, page, title) {
     },
     cookies: asked.cookies,
     cookieJar: asked.cookieJar,
-    ...(asked.headers && asked.headers.length ? { headers: asked.headers } : {}),
+    ...headersOf(streamHeaders(asked.headers, s.url, manifests)),
     ...(manifests.length ? { manifests } : {}),
     private: Boolean(tab.incognito),
   });

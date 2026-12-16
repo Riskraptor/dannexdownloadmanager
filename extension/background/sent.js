@@ -103,12 +103,16 @@ if (ext.webRequest && ext.webRequest.onSendHeaders) {
 }
 
 // Is the answer `d` one whose request is worth keeping: media, a manifest, a file (a page load
-// whose answer isn't a page: a download, a PDF)?
+// whose answer isn't a page: a download, a PDF), a stream's key?
 function sentWorth(d) {
   if (d.statusCode && (d.statusCode < 200 || d.statusCode > 299)) return false;
   const type = headerOf(d, "content-type").split(";")[0].trim().toLowerCase();
   if (d.type === "main_frame" || d.type === "sub_frame") return !/^(text\/html|application\/xhtml\+xml)$/.test(type);
   if (/attachment/i.test(headerOf(d, "content-disposition"))) return true;
+  // A player's request for a stream's AES-128 key (16 bytes): what it carried (a header the
+  // player's script adds to it alone, the site's name for its player) is what the key's server
+  // wants, and the extension's ask and DDM's repeat it (pageHeaders, streamHeaders).
+  if (d.type !== "media" && Number(headerOf(d, "content-length")) === 16) return true;
   return Boolean(mediaKind({ ...d, tabId: Math.max(0, d.tabId) }));
 }
 
@@ -149,6 +153,56 @@ function sentFor(url) {
   const s = url && sentKept.get(url);
   return s && Date.now() - s.at < SENT_MS ? s : null;
 }
+
+// Headers a page's fetch can't set (the browser's own): never repeated in a frame.
+const FETCH_FORBIDDEN = /^(origin|date|via|set-cookie|access-control-[\w-]+|accept-charset|content-length|cookie2?|dnt|expect|host|keep-alive|referer|te|trailer|transfer-encoding|upgrade|connection|sec-[\w-]+|proxy-[\w-]+)$/i;
+
+// What the page's own request for `url` carried that a fetch from its frame repeats (a header its
+// player's script adds: a token, the site's own name for its player), as [name, value] pairs: that
+// request's, else, at the origin of stream `src`, what the player's request for the stream
+// carried. [] when neither was seen.
+function pageHeaders(url, src) {
+  const own = sentFor(url);
+  let list = own ? own.headers : [];
+  if (!list.length && src && src !== url && originOf(src) && originOf(src) === originOf(url)) {
+    const s = sentFor(src);
+    list = s ? s.headers : [];
+  }
+  return list.filter((h) => !FETCH_FORBIDDEN.test(h.name)).map((h) => [h.name, h.value]);
+}
+
+// pageHeaders of each of `urls` that has some, by address (what a frame's reading takes).
+function pageHeadersOf(urls, src) {
+  const out = {};
+  for (const u of urls) {
+    const h = pageHeaders(u, src);
+    if (h.length) out[u] = h;
+  }
+  return out;
+}
+
+// The headers handed over with stream `src`: what the player's request for it carried (`headers`)
+// and, of the keys its playlists (`manifests`, as handed over) name on its origin, what the
+// player's requests for them carried besides (a header its script adds to its key requests
+// alone): DDM's requests to that origin repeat them (mdm_ipc's `headers`, for the stream's origin
+// only).
+function streamHeaders(headers, src, manifests) {
+  const out = [...(headers || [])];
+  const origin = originOf(src || "");
+  if (!origin) return out;
+  for (const m of manifests || []) {
+    for (const key of hlsNames(m.text, m.base || m.url).keys) {
+      const s = originOf(key) === origin ? sentFor(key) : null;
+      for (const h of (s && s.headers) || []) {
+        if (out.length < SENT_HEADERS_MAX && !out.some((o) => o.name.toLowerCase() === h.name.toLowerCase())) out.push(h);
+      }
+    }
+  }
+  return out;
+}
+
+// A hand-off's `headers`, when there are any.
+const headersOf = (list) => (list && list.length ? { headers: list } : {});
 
 const cookieNames = (header) => String(header || "").split(";").map((p) => p.split("=")[0].trim()).filter(Boolean);
 

@@ -63,6 +63,8 @@ export function fakeApi({
   lookup,
   // What the page's pictures, videos and sounds are (pageMedia's result in the page).
   pageMediaResult = ["https://x.test/a.jpg"],
+  // The keys the page's player got itself, as keys.js kept them in its world ({url, key} hex).
+  playerKeys = [],
   // Download panels' settings with the app's yes to "may it show here" (`panel`); none: an app
   // before them.
   panelLookReply,
@@ -229,7 +231,7 @@ export function fakeApi({
       onErrorOccurred: event("errorOccurred"),
     },
     scripting: {
-      executeScript: async ({ func, args, target }) => {
+      executeScript: async ({ func, args, target, world }) => {
         if (func && func.name === "playingAt") {
           if (playing === undefined) throw new Error("Cannot access contents of the page");
           return [{ result: playing }];
@@ -242,6 +244,11 @@ export function fakeApi({
         if (func && func.name === "mediaHead") {
           calls.push(["mediaHead", args[0]]);
           return [{ result: await func(...args) }];
+        }
+        // The keys the player got itself (keys.js, in the page's own world, every frame).
+        if (func && func.name === "keptKeys") {
+          calls.push(["keptKeys", args[0], target, world]);
+          return [{ result: playerKeys.filter((k) => args[0].includes(k.url)) }, { result: [] }];
         }
         // A stream's keys, asked for in the player's frame (`target`), from `served`.
         if (func && func.name === "pageKeys") {
@@ -312,6 +319,8 @@ export const serve = (v) => (served = v);
 export let frameServed = {};
 export const serveFrame = (v) => (frameServed = v);
 export const fetched = [];
+// The headers each fetch asked with, [address, [[name, value]...]] (a page's own, repeated).
+export const fetchedHeaders = [];
 // The requests to another DDM's remote control (#157): {url, method, body, auth}.
 export const remoteAsked = [];
 async function fakeFetch(url, opts) {
@@ -319,8 +328,14 @@ async function fakeFetch(url, opts) {
   if (opts && opts.headers && opts.headers.Authorization) {
     remoteAsked.push({ url: String(url), method: opts.method, body: opts.body ? JSON.parse(opts.body) : null, auth: opts.headers.Authorization });
   }
+  const asked = Array.isArray(opts && opts.headers) ? opts.headers : [];
+  if (asked.length) fetchedHeaders.push([String(url), asked]);
   const r = served[url];
   if (!r) throw new TypeError("Failed to fetch");
+  // `wants`: [name, value] its server answers only a request with (403 to any other).
+  if (r.wants && !asked.some(([n, v]) => n.toLowerCase() === r.wants[0].toLowerCase() && v === r.wants[1])) {
+    return { ok: false, status: 403, url: String(url), headers: { get: () => null }, text: async () => "", arrayBuffer: async () => new ArrayBuffer(0) };
+  }
   // `anyOrigin`: its server lets any origin read it ("*"), which a read with cookies is refused.
   if (r.anyOrigin && opts && opts.credentials === "include") throw new TypeError("Failed to fetch");
   // Its body as a stream too, 1 KB a chunk: `r.read` counts what was pulled (#171 reads 4 KB).

@@ -26,10 +26,13 @@
 //! its User-Agent, and the cookies the browser keeps for that request's own host (a key on the
 //! site's server gets the site's session, a piece on a CDN the CDN's).
 //!
-//! A key is asked once for all the pieces it locks, and not at all when the browser's page gave
-//! it (the extension hands over the keys the page got, [`give_keys`]); refused, the list is asked
-//! again once (today's key address), and refused again the stream ends (`Ended::KeyRefused`), its
-//! refusal said once, with what the request carried.
+//! A key is asked once for all the pieces it locks, before any of their bytes (a refused key takes
+//! nothing back), and not at all when the browser's page gave it (the extension hands over the keys
+//! the page's player got, [`give_keys`]). Refused, the playlist is read again from its server and
+//! the key asked again (a key server that answers only just after its playlist was read, or once
+//! for each read); refused again, the stream is asked for again (today's key address); refused a
+//! third time the stream ends (`Ended::KeyRefused`), its refusal said once, with what the request
+//! carried (in the log too: its host and what went, never an address or a value).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

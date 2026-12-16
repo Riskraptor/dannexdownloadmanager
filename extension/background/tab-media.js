@@ -707,12 +707,13 @@ function isoSeconds(d) {
 // ---- a stream's keys, as its page gets them -----------------------------------------------------
 
 // An HLS stream locked with AES-128 (a plain key, not DRM) has its key on a server that may answer
-// only the page's own requests: behind the site's session, its bot check's cookie, a key address
-// signed for a moment, or one that answers once. The keys the stream's playlists name are asked
+// only the page's own requests: behind the site's session, its bot check's cookie, a header its
+// player's script adds, a key address signed for a moment, or one that answers once. The keys the
+// stream's playlists name are taken as the player got them (keys.js kept its answers), else asked
 // for in the player's own frame, as its player asks for them (the page's origin, its cookies, the
-// browser's cache: a key the player just got comes from there, as it got it), and go to the app
-// with the stream (`streamKeys`), which then needs to ask no key server. Bounded: the master
-// playlist's first STREAM_VARIANTS variants and renditions, STREAM_KEYS keys.
+// headers its player's requests carried, the browser's cache), and go to the app with the stream
+// (`streamKeys`), which then needs to ask no key server. Bounded: the master playlist's first
+// STREAM_VARIANTS variants and renditions, STREAM_KEYS keys.
 const STREAM_VARIANTS = 6;
 const STREAM_KEYS = 8;
 const streamKeysKept = new Map(); // stream address -> {at, urls}
@@ -805,14 +806,30 @@ async function streamKeyUrls(src, tabId, frameId) {
   return urls;
 }
 
+// Run in the page's own world: the keys at `urls` its player got itself, as keys.js kept them
+// ([{url, key}], 16 bytes in hex), [] where keys.js isn't (a page extensions may not read).
+function keptKeys(urls) {
+  const kept = globalThis[Symbol.for("ddm.keys")];
+  try {
+    return kept && typeof kept.asked === "function" ? kept.asked(urls) : [];
+  } catch {
+    return [];
+  }
+}
+
 // Run in the player's frame: each key at `urls` asked for as the page asks (its origin, its
-// cookies, the browser's cache first), [{url, key}] of those that came as 16 bytes (hex).
-async function pageKeys(urls) {
+// cookies, the browser's cache first, and `extra`: by address, the headers its player's own request
+// for it carried, sent.js pageHeaders), [{url, key}] of those that came as 16 bytes (hex).
+async function pageKeys(urls, extra) {
   const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  // Without the cookies where its server lets any origin read it ("*": with them, refused).
+  const plain = (url, headers) =>
+    fetch(url, { credentials: "include", cache: "force-cache", headers }).catch(() => fetch(url, { credentials: "same-origin", cache: "force-cache", headers }));
   const one = async (url) => {
     try {
-      // Without the cookies where its server lets any origin read it ("*": with them, refused).
-      const r = await fetch(url, { credentials: "include", cache: "force-cache" }).catch(() => fetch(url, { credentials: "same-origin", cache: "force-cache" }));
+      const headers = (extra && extra[url]) || [];
+      let r = headers.length ? await plain(url, headers).catch(() => null) : null;
+      if (!r || !r.ok) r = await plain(url, []);
       if (!r.ok) return null;
       const b = new Uint8Array(await r.arrayBuffer());
       return b.length === 16 ? { url, key: hex(b) } : null;
@@ -823,23 +840,35 @@ async function pageKeys(urls) {
   return (await Promise.all(urls.map(one))).filter(Boolean);
 }
 
-// The keys of stream `src` as the page in frame `frameId` of tab `tabId` gets them; those its
-// frame couldn't get, asked from here (the site's cookies, no page around them). [] for a stream
-// with no AES-128 key.
+// The keys of stream `src` as the page in frame `frameId` of tab `tabId` gets them: first those its
+// player got itself (keys.js, in any of the tab's frames: a key server that answers its player
+// alone, once, or just after its playlist was read), then those asked for in the player's frame
+// with what its player's requests carried, then those asked from here (the site's cookies, no page
+// around them). [] for a stream with no AES-128 key.
 async function streamKeys(src, tabId, frameId, urls) {
   const wanted = urls || (await streamKeyUrls(src, tabId, frameId).catch(() => []));
   if (!wanted.length || tabId === undefined || tabId === null || tabId < 0) return [];
+  const valid = (list) => (Array.isArray(list) ? list : []).filter((g) => g && typeof g.url === "string" && wanted.includes(g.url) && /^[0-9a-f]{32}$/.test(g.key));
+  const missing = (got) => wanted.filter((u) => !got.some((g) => g.url === u));
   let got = [];
   try {
-    const [res] = await withTimeout(
-      ext.scripting.executeScript({ target: { tabId, frameIds: [frameId || 0] }, func: pageKeys, args: [wanted] }),
-      4000,
-    );
-    got = (res && Array.isArray(res.result) && res.result) || [];
+    const all = await withTimeout(ext.scripting.executeScript({ target: { tabId, allFrames: true }, world: "MAIN", func: keptKeys, args: [wanted] }), 2000);
+    for (const r of all || []) for (const g of valid(r && r.result)) if (!got.some((o) => o.url === g.url)) got.push(g);
   } catch {
     got = [];
   }
-  const missing = wanted.filter((u) => !got.some((g) => g.url === u));
-  if (missing.length) got.push(...(await withTimeout(pageKeys(missing), 4000).catch(() => [])));
-  return got.filter((g) => g && typeof g.url === "string" && /^[0-9a-f]{32}$/.test(g.key)).slice(0, STREAM_KEYS);
+  const extra = pageHeadersOf(missing(got), src);
+  if (missing(got).length) {
+    try {
+      const [res] = await withTimeout(
+        ext.scripting.executeScript({ target: { tabId, frameIds: [frameId || 0] }, func: pageKeys, args: [missing(got), extra] }),
+        4000,
+      );
+      got.push(...valid(res && res.result));
+    } catch {
+      // The frame gone, or not ours to read: asked from here.
+    }
+  }
+  if (missing(got).length) got.push(...valid(await withTimeout(pageKeys(missing(got), extra), 4000).catch(() => [])));
+  return got.slice(0, STREAM_KEYS);
 }

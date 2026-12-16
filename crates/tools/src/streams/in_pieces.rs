@@ -212,6 +212,17 @@ pub(super) fn fetch_pieces(
             Ok(new)
         })
     };
+    // A refused key's first try: the playlist read again from its server as it is (a key server
+    // that answers only after its playlist was read, or once for each read).
+    let reread: Option<crate::pieces::Relist> = matches!(s.kind, Kind::Hls { .. }).then(|| {
+        let (opts, handle) = (engine.opts.clone(), engine.handle.clone());
+        let stream = s.clone();
+        Arc::new(move || {
+            handle
+                .block_on(list_pieces(&stream, &opts, false))
+                .map_err(Unlisted::text)
+        }) as crate::pieces::Relist
+    });
     let token = CancellationToken::new();
     *current.pieces.lock().unwrap() = Some(token.clone());
     current.busy.store(true, Ordering::Release);
@@ -229,6 +240,7 @@ pub(super) fn fetch_pieces(
             cancel: token.clone(),
             shared: shared.clone(),
             relist,
+            reread,
             source: matches!(s.kind, Kind::Hls { .. }).then(|| s.url.clone()),
             patience: patience(),
         }));

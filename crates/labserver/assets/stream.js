@@ -5,7 +5,10 @@
 // MediaSource (a blob: address) like a real player's. When every player on the page is done,
 // <body data-stream> is "done" (or "error", with the reason in data-stream-error). data-buffer=N:
 // only each playlist's first N segments, as a player buffers ahead (/tube's pages). data-auth=T:
-// its requests to the page's own host carry `Authorization: Bearer T` (a site's token). In an
+// its requests to the page's own host carry `Authorization: Bearer T` (a site's token). A media
+// playlist's AES-128 key is asked for once, by XMLHttpRequest, as hls.js asks;
+// data-player-header=V: with `X-Tube-Player: V` (a header a music site's player adds to its key
+// requests alone). In an
 // inline frame (srcdoc), addresses are its page's (document.baseURI). data-before=PLAYLIST: an
 // advert's short stream (a media playlist) and its pieces fetched first, as a pre-roll plays.
 "use strict";
@@ -16,13 +19,35 @@
   const players = document.querySelectorAll("script[data-manifest]").length;
   const buffer = Number(script.dataset.buffer) > 0 ? Number(script.dataset.buffer) : Infinity;
   const auth = script.dataset.auth || "";
+  const playerHeader = script.dataset.playerHeader || "";
 
+  // The headers its requests to the page's own host carry.
+  const ownHeaders = (url) => {
+    const h = {};
+    if (new URL(url, document.baseURI).origin !== new URL(document.baseURI).origin) return h;
+    if (auth) h.Authorization = `Bearer ${auth}`;
+    return h;
+  };
   const fetchOk = async (url) => {
-    const own = auth && new URL(url, document.baseURI).origin === new URL(document.baseURI).origin;
-    const r = await fetch(url, own ? { headers: { Authorization: `Bearer ${auth}` } } : {});
+    const r = await fetch(url, { headers: ownHeaders(url) });
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r;
   };
+  // A key, as hls.js asks for it: XMLHttpRequest, an ArrayBuffer. It decodes nothing, so a
+  // refused key stops nothing (the lab's refused keys: nokey.bin, key_refuse).
+  const keysAsked = new Set();
+  const key = (url) =>
+    new Promise((done) => {
+      if (keysAsked.has(url.href)) return done();
+      keysAsked.add(url.href);
+      const x = new XMLHttpRequest();
+      x.open("GET", url.href);
+      x.responseType = "arraybuffer";
+      for (const [k, v] of Object.entries(ownHeaders(url))) x.setRequestHeader(k, v);
+      if (playerHeader) x.setRequestHeader("X-Tube-Player", playerHeader);
+      x.onloadend = () => done();
+      x.send();
+    });
   const text = async (url) => (await fetchOk(url)).text();
   const bytes = async (url) => (await fetchOk(url)).arrayBuffer();
   const lines = (s) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -33,7 +58,10 @@
     const audio = /URI="([^"]+)"/.exec(l.find((x) => x.startsWith("#EXT-X-MEDIA:TYPE=AUDIO")) || "");
     for (const p of [variant, audio && audio[1]].filter(Boolean)) {
       const playlist = new URL(p, master);
-      for (const seg of lines(await text(playlist)).filter((x) => !x.startsWith("#")).slice(0, buffer)) {
+      const pl = lines(await text(playlist));
+      const k = /^#EXT-X-KEY:.*METHOD=AES-128.*URI="([^"]+)"/.exec(pl.find((x) => x.startsWith("#EXT-X-KEY")) || "");
+      if (k) await key(new URL(k[1], playlist));
+      for (const seg of pl.filter((x) => !x.startsWith("#")).slice(0, buffer)) {
         await bytes(new URL(seg, playlist));
       }
     }

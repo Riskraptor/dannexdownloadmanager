@@ -381,6 +381,7 @@ fn the_network_down_too_long_is_said_so() {
         cancel: Default::default(),
         shared: shared.clone(),
         relist: Arc::new(|| Err("no list".into())),
+        reread: None,
         source: None,
         patience: Duration::from_secs(2),
     }));
@@ -676,6 +677,99 @@ fn a_key_the_browser_handed_over_is_taken_without_asking() {
         log_of(&p).iter().any(|l| l.contains("the browser's")),
         "{:?}",
         log_of(&p)
+    );
+}
+
+/// #owner (Boomplay, "the stream's key was refused"): a key that answers only its player's own
+/// header, and once for each read of its playlist (the player read it and got the key). With the
+/// playlists the page handed over, DDM's first ask is refused (the playlist not read since): it
+/// reads the playlist again and asks again, with the player's header, before any piece's bytes
+/// (none taken back), and the song comes down. Without the header: refused, said once, saying
+/// what went.
+#[test]
+fn a_key_for_its_player_alone_after_its_playlist_is_asked_again() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let out = tempfile::tempdir().unwrap();
+    let (id, q) = ("player-key", "pieces=10&aes=1&key_player=1&ext=ts&once=0");
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let master = url::Url::parse(&lab.url(&format!("/tube/{id}/index.m3u8?{q}"))).unwrap();
+    let master_text = String::from_utf8(get(&rt, master.as_str())).unwrap();
+    let variant = master
+        .join(master_text.lines().rfind(|l| !l.starts_with('#')).unwrap())
+        .unwrap();
+    let variant_text = String::from_utf8(get(&rt, variant.as_str())).unwrap();
+    // The player's own ask, after its read: the one answer that read was good for.
+    let key_url = variant_text
+        .lines()
+        .find_map(|l| l.split("URI=\"").nth(1))
+        .and_then(|r| r.split('"').next())
+        .unwrap()
+        .to_owned();
+    let got = rt.block_on(
+        reqwest::Client::new()
+            .get(&key_url)
+            .header(mdm_labserver::tube::PLAYER_HEADER, "lab")
+            .send(),
+    );
+    assert_eq!(got.unwrap().status(), 200);
+    let given = |u: &url::Url, t: &str| (u.to_string(), String::new(), t.to_owned());
+    let texts = [given(&master, &master_text), given(&variant, &variant_text)];
+    assert_eq!(mdm_tools::direct::give_texts(&texts), 2);
+    let mut a = asked(&page);
+    a.sent = vec![mdm_ipc::BrowserHeader {
+        name: "X-Tube-Player".into(),
+        value: "lab".into(),
+    }];
+    a.sent_to = Some(master.origin().ascii_serialization());
+    let p = wait(
+        &tube_with(&rt, master.as_str(), a, out.path().join("Song.mp4")),
+        60,
+    );
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 10));
+    let keys: Vec<u16> = requests(&lab, &format!("/tube/{id}/key.bin"))
+        .iter()
+        .map(|e| e.status)
+        .collect();
+    assert_eq!(
+        keys,
+        [200, 403, 200],
+        "the player's, DDM's refused, DDM's after its read: {:?}",
+        log_of(&p)
+    );
+    // No piece came before its key: none taken back, each asked once (DDM's: the browser's
+    // agent; the plain copy above is the test's own).
+    let ddm = |path: &str| -> Vec<LogEntry> {
+        requests(&lab, path)
+            .into_iter()
+            .filter(|e| e.user_agent.as_deref() == Some("LabBrowser/1.0"))
+            .collect()
+    };
+    let pieces = ddm(&format!("/tube/{id}/s_0.ts"));
+    assert_eq!(pieces.len(), 1, "{pieces:?}");
+
+    // Without the player's header: refused, said once, naming what went.
+    let id = "player-key-none";
+    let q = "pieces=10&aes=1&key_player=1&ext=ts&once=0";
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
+    let p = wait(
+        &tube_with(&rt, &manifest, asked(&page), out.path().join("None.mp4")),
+        60,
+    );
+    assert_eq!(p.failure, Some(Failure::KeyRefused), "{:?}", log_of(&p));
+    let log = log_of(&p);
+    assert!(
+        log.iter()
+            .any(|l| l.contains("answered 403") && l.contains("no header of the player's")),
+        "{log:?}"
+    );
+    assert!(
+        ddm(&format!("/tube/{id}/s_0.ts")).is_empty(),
+        "no piece asked for with its key refused"
     );
 }
 

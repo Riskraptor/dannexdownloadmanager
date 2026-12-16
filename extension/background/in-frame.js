@@ -19,12 +19,21 @@ const frameTextsKept = new Map(); // stream address -> {at, texts: Promise<[{url
 
 // Run in the player's frame (or here): each address's text as the page gets it, the cache first,
 // [{url, at: where it ended up, text}] of those that answered. A text over `max` characters is
-// left out, or with `head`, its first `max` read (the rest never fetched).
-async function pageTexts(urls, max, head) {
+// left out, or with `head`, its first `max` read (the rest never fetched). `extra`: by address,
+// the headers the page's own request for it carried ([name, value]: sent.js pageHeaders), asked
+// with them first (a server that answers its player's requests alone).
+async function pageTexts(urls, max, head, extra) {
   // With the page's cookies; a server that lets any origin read it ("*") refuses a read with
   // cookies, as it would the player's: read without them then, as most players read (hls.js).
-  const get = (url) =>
-    fetch(url, { credentials: "include", cache: "force-cache" }).catch(() => fetch(url, { credentials: "same-origin", cache: "force-cache" }));
+  const plain = (url, headers) =>
+    fetch(url, { credentials: "include", cache: "force-cache", headers }).catch(() => fetch(url, { credentials: "same-origin", cache: "force-cache", headers }));
+  const get = async (url) => {
+    const headers = (extra && extra[url]) || [];
+    if (!headers.length) return plain(url, []);
+    // Its server refusing them (its answer to the browser's question first), without.
+    const r = await plain(url, headers).catch(() => null);
+    return r && r.ok ? r : plain(url, []).catch((e) => r || Promise.reject(e));
+  };
   const one = async (url) => {
     let reader = null;
     try {
@@ -59,14 +68,16 @@ async function pageTexts(urls, max, head) {
 }
 
 // The texts at `urls` as frame `frameId` of tab `tabId` reads them; those it couldn't, from here.
-// `ms`: how long each side may take; `max`, `head`: as pageTexts.
-async function frameRead(urls, tabId, frameId, { ms = 3000, max = MANIFEST_MAX, head = false } = {}) {
+// `ms`: how long each side may take; `max`, `head`: as pageTexts; `src`: the stream they are of
+// (its player's request's headers repeated at its origin: sent.js pageHeaders).
+async function frameRead(urls, tabId, frameId, { ms = 3000, max = MANIFEST_MAX, head = false, src = "" } = {}) {
   const wanted = urls.filter((u, i) => /^https?:/i.test(u || "") && urls.indexOf(u) === i);
   if (!wanted.length) return [];
+  const extra = pageHeadersOf(wanted, src);
   let got = [];
   if (tabId >= 0 && ext.scripting && ext.scripting.executeScript) {
     try {
-      const [res] = await withTimeout(ext.scripting.executeScript({ target: { tabId, frameIds: [frameId || 0] }, func: pageTexts, args: [wanted, max, head] }), ms);
+      const [res] = await withTimeout(ext.scripting.executeScript({ target: { tabId, frameIds: [frameId || 0] }, func: pageTexts, args: [wanted, max, head, extra] }), ms);
       got = (res && Array.isArray(res.result) && res.result) || [];
     } catch {
       got = [];
@@ -74,7 +85,7 @@ async function frameRead(urls, tabId, frameId, { ms = 3000, max = MANIFEST_MAX, 
   }
   got = got.filter((g) => g && wanted.includes(g.url) && typeof g.text === "string" && typeof g.at === "string");
   const missing = wanted.filter((u) => !got.some((g) => g.url === u));
-  if (missing.length) got.push(...(await withTimeout(pageTexts(missing, max, head), ms).catch(() => [])));
+  if (missing.length) got.push(...(await withTimeout(pageTexts(missing, max, head, extra), ms).catch(() => [])));
   return got;
 }
 
@@ -94,12 +105,12 @@ function streamTexts(src, tabId, frameId) {
   const kept = frameTextsKept.get(src);
   if (kept && Date.now() - kept.at < FRAME_TEXTS_MS) return kept.texts;
   const texts = (async () => {
-    const [top] = await frameRead([src], tabId, frameId);
+    const [top] = await frameRead([src], tabId, frameId, { src });
     if (!top || !manifestKind(top.text)) return [];
     const out = [top];
     if (manifestKind(top.text) === "hls") {
       const lists = hlsNames(top.text, top.at).lists.slice(0, STREAM_VARIANTS);
-      for (const l of await frameRead(lists, tabId, frameId)) if (manifestKind(l.text) === "hls") out.push(l);
+      for (const l of await frameRead(lists, tabId, frameId, { src })) if (manifestKind(l.text) === "hls") out.push(l);
     }
     return out;
   })().catch(() => []);

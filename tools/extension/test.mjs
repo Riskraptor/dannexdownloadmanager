@@ -15,6 +15,7 @@ const AREAS = [
   "video-messages",
   "tab-media",
   "catching",
+  "stream-keys",
   "video-page",
   "video-menu",
   "video-titles",

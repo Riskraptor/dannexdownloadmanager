@@ -174,7 +174,9 @@ GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (
     (from the first ask for piece N, SECS s of dropped answers, logged fault:network-down),
     bad=N (piece N's first answer an HTML page), expire=SECS (pieces' addresses 403 after),
     once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N, auth=TOKEN (the playlists and key
-    answer only Authorization: Bearer TOKEN, which the page's player sends) (src/tube.rs)
+    answer only Authorization: Bearer TOKEN, which the page's player sends), key_player=1 (the
+    key answers only X-Tube-Player: lab, which the page's player sends with its key requests,
+    once for each read of video.m3u8) (src/tube.rs)
 GET /catch/sw?manifest=PATH  a player whose requests go through the page's service worker
     (/catch/sw.js): the browser sees them with no tab
 GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)

@@ -5,6 +5,17 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+### Videos and music
+
+- **Songs whose key the site gives its own player alone now download (Boomplay and other music
+  sites).** Such a site answers the key only to its player, with a header the player adds, or
+  only once, just after the player read the song's list. DDM's download then waited on
+  "Connecting..." and ended with "The stream's key was refused to DDM". Now the extension keeps
+  the key the player got, in the page, and hands it to DDM with the song; when DDM still has to
+  ask, it asks as the player did and reads the song's list again first. A key is also asked for
+  before the song's pieces, so a refused one no longer takes back what had arrived. Checked on a
+  test site that behaves this way: the song came down whole, decrypted; before, it was refused.
+
 ### Browser extension
 
 - **The button over videos stays on the video on every page.** A page's own style on its whole

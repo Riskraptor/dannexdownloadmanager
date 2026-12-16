@@ -91,11 +91,14 @@ for (const kind of ["chromium", "chrome-store", "firefox", "safari"]) {
     assert.ok(video && !(video.exclude_matches || []).length, "the video button runs everywhere, YouTube included");
   }
   if (kind === "firefox") assert.equal(m.browser_specific_settings.gecko.id, firefoxId);
-  // media.js runs in the page's own world, at its start, in every frame (players out of the
-  // document, MediaKeys); Safari's manifest leaves it out.
+  // media.js and keys.js run in the page's own world, at its start, in every frame (players out
+  // of the document, MediaKeys; the keys its player got); Safari's manifest leaves them out.
   const world = m.content_scripts.find((c) => c.js.includes("media.js"));
   if (kind === "safari") assert.ok(!world, "Safari: no script in the page's world");
-  else assert.ok(world && world.world === "MAIN" && world.run_at === "document_start" && world.all_frames, `${kind}: media.js in the page's world, at its start, in every frame`);
+  else {
+    assert.ok(world && world.world === "MAIN" && world.run_at === "document_start" && world.all_frames, `${kind}: media.js in the page's world, at its start, in every frame`);
+    assert.ok(world.js.includes("keys.js"), `${kind}: keys.js with media.js`);
+  }
   if (kind === "safari") {
     // page.js tells Safari by this; Safari has no downloads or proxy API to ask permission for.
     assert.ok(m.browser_specific_settings.safari, "page.js knows Safari by its manifest");

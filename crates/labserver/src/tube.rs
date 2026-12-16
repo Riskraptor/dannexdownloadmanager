@@ -32,7 +32,11 @@
 //! `auth=TOKEN` (letters and digits: the playlists and the key answer only a request with
 //! `Authorization: Bearer TOKEN`, which the page's player sends to its own host: a site whose
 //! stream is behind a token its script holds, 401 to anyone else; answered `no-store`, so no
-//! cache gives them without it).
+//! cache gives them without it), `key_player=1` (the key answers only a request with the header
+//! its player's script adds to its key requests alone, `X-Tube-Player: lab`, and only once for
+//! each read of the media playlist, `no-store`: a music site's key, answered to its player just
+//! after it read the song's playlist, refused to anyone else and to a second ask, kept by no
+//! cache).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -52,6 +56,8 @@ pub const PIECE_LEN: usize = 188 * 32;
 pub const TUBE_KEY: [u8; 16] = *b"ddm-lab-tube-key";
 /// The most pieces a stream may have.
 const MAX_PIECES: u32 = 2000;
+/// `key_player`: the header the page's player adds to its key requests.
+pub const PLAYER_HEADER: &str = "x-tube-player";
 
 /// What one stream (one id) went through: the page served, the outage, the pieces answered
 /// badly once, the playlists and key served.
@@ -63,6 +69,8 @@ struct Seen {
     masters: u32,
     playlists: u32,
     keys: u32,
+    /// `key_player`: key answers left, one for each read of the media playlist.
+    armed: u32,
 }
 
 /// `n` as it was, counted once more.
@@ -99,6 +107,7 @@ struct Params {
     key_cookie: bool,
     key_refuse: bool,
     key_browser: bool,
+    key_player: bool,
     auth: Option<String>,
 }
 
@@ -148,6 +157,7 @@ impl Params {
             key_cookie: flag("key_cookie", false),
             key_refuse: flag("key_refuse", false),
             key_browser: flag("key_browser", false),
+            key_player: flag("key_player", false),
             slow_ms: num("slow_ms").unwrap_or(0).min(10_000),
             auth: m
                 .get("auth")
@@ -229,12 +239,16 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
     } else {
         "index.m3u8"
     };
-    // `auth`: the player sends the site's token with its own requests to the page's host.
-    let auth = p
+    // `auth`: the player sends the site's token with its own requests to the page's host;
+    // `key_player`: its own header with its key requests.
+    let mut auth = p
         .auth
         .as_ref()
         .map(|a| format!(" data-auth={a}"))
         .unwrap_or_default();
+    if p.key_player {
+        auth += " data-player-header=lab";
+    }
     let body = format!(
         "<!doctype html><meta charset=utf-8><title>Lab tube {id}</title>\
          <link rel=stylesheet href=/assets/page.css><body>\
@@ -305,6 +319,9 @@ pub(crate) async fn file(
             if p.manifest_once && seen(&p.id, |s| bump(&mut s.playlists)) > 0 {
                 return gone();
             }
+            if p.key_player {
+                seen(&p.id, |s| s.armed = 1);
+            }
             let exp = p.expire.map(|s| now_secs() + s);
             let other = other_host(&host);
             let mut text = format!(
@@ -340,6 +357,16 @@ pub(crate) async fn file(
             if p.key_browser && !headers.contains_key("sec-fetch-mode") {
                 return open(StatusCode::FORBIDDEN.into_response());
             }
+            if p.key_player {
+                let player = headers
+                    .get(PLAYER_HEADER)
+                    .and_then(|v| v.to_str().ok())
+                    .is_some_and(|v| v == "lab");
+                let armed = seen(&p.id, |s| std::mem::take(&mut s.armed)) > 0;
+                if !player || !armed {
+                    return open(StatusCode::FORBIDDEN.into_response());
+                }
+            }
             if p.key_cookie {
                 let has = |name: header::HeaderName, f: &dyn Fn(&str) -> bool| {
                     headers
@@ -359,8 +386,9 @@ pub(crate) async fn file(
         }
         _ => piece(&p, &file, &headers).await,
     };
-    // What a token opens is kept by no cache: asked again, it wants the token again.
-    if p.auth.is_some() && !file.starts_with("s_") {
+    // What a token opens is kept by no cache: asked again, it wants the token again; nor is a key
+    // given once (`key_player`): a cache can't give it to anyone else.
+    if (p.auth.is_some() && !file.starts_with("s_")) || (p.key_player && file == "key.bin") {
         r.headers_mut().insert(
             header::CACHE_CONTROL,
             header::HeaderValue::from_static("no-store"),

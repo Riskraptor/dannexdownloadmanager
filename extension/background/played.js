@@ -370,7 +370,7 @@ async function pageMessage(m, sender) {
       referrer: v.referrer,
       cookies: v.cookies,
       cookieJar: v.cookieJar,
-      ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
+      ...headersOf(streamHeaders(v.headers, v.src, manifests)),
       ...(manifests.length || (named && named.manifests.length) ? { manifests: [...manifests, ...((named && named.manifests) || [])] } : {}),
       ...(named && named.streams.length ? { pageStreams: named.streams } : {}),
       ...(youtube ? { youtube } : {}),

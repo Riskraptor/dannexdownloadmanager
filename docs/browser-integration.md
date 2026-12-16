@@ -217,6 +217,16 @@ To see players a page keeps out of the document, and whether one decrypts, the e
 small script in each page's own world as it loads. It notes only those two things, for the button
 over that page, and changes nothing the page does; nothing of it leaves the browser.
 
+A song or video locked with a plain key (AES-128, as music sites lock their streams; not copy
+protection) has its player ask the site for a 16-byte key. Many sites give that key to their own
+player alone: only with a header the player's script adds, or once, just after the player read the
+song's playlist. So a second small script in each page's own world keeps the 16-byte answers the
+page's own requests get, in that page's memory (the last 32), and the extension notes which headers
+the player sent with them. When you download that stream, the key its playlist names goes to DDM
+with it, and DDM asks the site with the player's headers only if it still needs to. Nothing else is
+read, it all goes when the page does, and nothing leaves the browser unless you download that
+stream. Safari's extension doesn't do this.
+
 **What the page's own data names.** On Facebook, Instagram, TikTok, X, SoundCloud and Vimeo, a
 post's video addresses are often in the answers the page gets from the site itself, not in anything
 it plays yet. On those sites only (DDM gives the extension the list, and leaves out any where you

@@ -151,9 +151,10 @@ pub(super) fn pieces_checks(
         "{asked:?}"
     );
 
-    // A key its server refuses (403): asked once for all the pieces, the list asked again once,
-    // then yt-dlp downloads the stream itself (it asks a key's server with that server's
-    // cookies). One line for the refusal, never one a piece.
+    // A key its server refuses (403): asked once for all the pieces, then again after the playlist
+    // was read again and after the list was asked for again, then yt-dlp downloads the stream
+    // itself (it asks a key's server with that server's cookies). One line for the refusal, never
+    // one a piece.
     {
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         std::fs::write(

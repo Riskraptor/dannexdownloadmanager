@@ -115,7 +115,8 @@
                 "<all_urls>"
             ],
             "js": [
-                "media.js"
+                "media.js",
+                "keys.js"
             ],
             "all_frames": true,
             "match_about_blank": true,

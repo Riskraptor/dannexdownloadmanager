@@ -12,6 +12,9 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 - ✅ The button over videos stays on the video on pages whose own style zooms or transforms the
   whole page (it showed beside the video, or half past an embedded player's edge)
+- ✅ Songs whose key the site gives its own player alone (Boomplay's): the key the player got goes
+  to DDM with the song; DDM asks as the player did, after reading the song's list again, and
+  before any of its pieces (no more "Connecting..." then "The stream's key was refused to DDM")
 
 ### Looking into it
 

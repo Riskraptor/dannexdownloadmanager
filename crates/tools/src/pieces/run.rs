@@ -24,6 +24,10 @@ pub struct Job {
     pub cancel: CancellationToken,
     pub shared: Arc<Shared>,
     pub relist: Relist,
+    /// The playlist read again from its server, as it is (an HLS stream's): what a refused key
+    /// asks first, its key then asked again (a key server may answer only after a playlist was
+    /// read, or once for each).
+    pub reread: Option<Relist>,
     /// Where the list was read from (the media playlist), kept with it.
     pub source: Option<Url>,
     /// How long the network may stay down ([`PATIENCE`]; tests take less).
@@ -69,6 +73,9 @@ struct Queue {
     network: HashMap<usize, u32>,
 }
 
+/// The keys asked for, by address: their bytes, or why they were refused.
+type Keys = HashMap<Url, Result<[u8; 16], String>>;
+
 /// What every connection shares.
 struct Run {
     client: reqwest::Client,
@@ -86,9 +93,10 @@ struct Run {
     generation: AtomicU64,
     queue: Mutex<Queue>,
     /// Each key asked once: what its server gave, or why it refused.
-    keys: tokio::sync::Mutex<HashMap<Url, Result<[u8; 16], String>>>,
-    /// A refused key's list asked again (once): whether that gave a new list.
-    key_relist: tokio::sync::Mutex<Option<bool>>,
+    keys: tokio::sync::Mutex<Keys>,
+    /// How often a refused key had its list asked again: the playlist read again, then the
+    /// stream asked for again.
+    key_relist: tokio::sync::Mutex<u8>,
     /// The list whose refused piece was noted last: one line for all its pieces.
     noted: AtomicU64,
     /// When a byte last came, from any piece (the network's patience counts from it).
@@ -102,6 +110,7 @@ struct Run {
     retry_delay: Duration,
     patience: Duration,
     relist: Relist,
+    reread: Option<Relist>,
     relisted: tokio::sync::Mutex<(u32, Option<Instant>)>,
     /// Why asking for the list again failed last (the page gone, yt-dlp's words).
     relist_failed: Mutex<Option<String>>,
@@ -141,8 +150,8 @@ impl Run {
         h
     }
 
-    /// What a request to `url` carried, for a refusal's line: "with the page's Referer and 2
-    /// cookies".
+    /// What a request to `url` carried, for a refusal's line: "with the page's Referer, 2
+    /// cookies and 1 header of the player's".
     fn carried(&self, url: &Url) -> String {
         let h = self.headers_for(url);
         let mut what = Vec::new();
@@ -158,7 +167,14 @@ impl Run {
             1 => "1 cookie".to_owned(),
             n => format!("{n} cookies"),
         });
-        format!("asked with {}", what.join(" and "))
+        let sent = self.browser.as_ref().map_or(0, |b| b.sent_for(url).len());
+        what.push(match sent {
+            0 => "no header of the player's".to_owned(),
+            1 => "1 header of the player's".to_owned(),
+            n => format!("{n} headers of the player's"),
+        });
+        let last = what.pop().unwrap_or_default();
+        format!("asked with {} and {last}", what.join(", "))
     }
 
     /// The list and its keys as they are, kept with the pieces.
@@ -231,6 +247,7 @@ pub async fn download(job: Job) -> Ended {
         cancel,
         shared,
         relist,
+        reread,
         source,
         patience,
     } = job;
@@ -326,6 +343,7 @@ pub async fn download(job: Job) -> Ended {
         retry_delay: opts.retry_delay,
         patience,
         relist,
+        reread,
         relisted: Default::default(),
         relist_failed: Default::default(),
     });
@@ -555,10 +573,8 @@ async fn relist(run: &Run, generation: u64) -> bool {
     let n = run.pieces.lock().unwrap().len();
     match got {
         Ok(Ok(new)) if new.len() == n => {
-            *run.pieces.lock().unwrap() = new;
-            run.generation.fetch_add(1, Ordering::SeqCst);
+            let keys = take_list(run, new).await;
             asked.1 = None;
-            let keys = run.keys.lock().await;
             run.keep(&keys);
             true
         }
@@ -590,19 +606,70 @@ fn set_conn(run: &Run, c: usize, f: impl FnOnce(&mut ConnView)) {
 }
 
 /// A refused key's list asked again, once for all the connections (the first one asks, the
-/// others wait for its answer): true when there is a new list to try, its keys asked anew.
+/// others wait for its answer): first the playlist read again from its server (a key server may
+/// answer only after its playlist was read, or once for each read), then, refused again, the
+/// stream asked for again. True when there is a list to try, its refused keys asked anew.
 async fn key_relisted(run: &Run, generation: u64, e: &str) -> bool {
-    let mut done = run.key_relist.lock().await;
-    if let Some(fresh) = *done {
-        return fresh && run.generation.load(Ordering::SeqCst) != generation;
+    let mut tries = run.key_relist.lock().await;
+    // Another connection had it asked again since this piece's list: that list is the one to try.
+    if run.generation.load(Ordering::SeqCst) != generation {
+        return true;
     }
-    run.shared.note(e.to_owned());
-    let fresh = relist(run, generation).await;
-    if fresh {
-        run.keys.lock().await.retain(|_, k| k.is_ok());
+    if *tries >= 2 {
+        return false;
     }
-    *done = Some(fresh);
+    let mut fresh = false;
+    // The refusal said once; the steps after it say it came again.
+    if *tries == 0 {
+        run.shared.note(e.to_owned());
+        *tries = 1;
+        fresh = reread(run).await;
+    }
+    if !fresh {
+        *tries = 2;
+        fresh = relist(run, generation).await;
+    }
     fresh
+}
+
+/// List `new` taken in place of the run's, its keys refused so far forgotten (asked again with
+/// it), all at once for the connections: no piece of the new list meets an old refusal. The keys,
+/// still held.
+async fn take_list(run: &Run, new: Vec<Piece>) -> tokio::sync::MutexGuard<'_, Keys> {
+    let mut keys = run.keys.lock().await;
+    keys.retain(|_, k| k.is_ok());
+    *run.pieces.lock().unwrap() = new;
+    run.generation.fetch_add(1, Ordering::SeqCst);
+    keys
+}
+
+/// The playlist read again from its server, as it is ([`Job::reread`]), its list taken even when
+/// it is the same one: its keys are asked again after it. True when one came.
+async fn reread(run: &Run) -> bool {
+    let Some(reread) = run.reread.clone() else {
+        return false;
+    };
+    run.shared
+        .note("Reading the playlist again, then its key".into());
+    let n = run.pieces.lock().unwrap().len();
+    match tokio::task::spawn_blocking(move || reread()).await {
+        Ok(Ok(new)) if new.len() == n => {
+            drop(take_list(run, new).await);
+            true
+        }
+        Ok(Ok(new)) => {
+            run.shared.note(format!(
+                "The playlist read again has {} pieces instead of {n}",
+                new.len()
+            ));
+            false
+        }
+        Ok(Err(e)) => {
+            run.shared.note(e);
+            false
+        }
+        Err(_) => false,
+    }
 }
 
 /// The key at `uri` (16 bytes), asked once for all the pieces it locks, and kept with the list:
@@ -640,6 +707,9 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
                     uri.host_str().unwrap_or("?"),
                     run.carried(uri)
                 );
+                // In the log too (its host and what went, never the address or a value): what a
+                // person's report shows of a key their stream couldn't get.
+                tracing::warn!("stream pieces: {e}");
                 keys.insert(uri.clone(), Err(e.clone()));
                 PieceError::KeyRefused(e)
             }
@@ -699,9 +769,20 @@ fn plain(e: &reqwest::Error) -> String {
     }
 }
 
-/// Piece `i` on connection `c`: downloaded under the limits, decrypted, taken by its content,
-/// saved whole.
+/// Piece `i` on connection `c`: its key first (asked once for all its pieces: a refused one ends
+/// the piece before any of its bytes come), then downloaded under the limits, decrypted, taken by
+/// its content, saved whole.
 async fn fetch_piece(run: &Run, c: usize, i: usize, piece: &Piece) -> Result<(), PieceError> {
+    let key = match &piece.key {
+        Some(k) => Some((
+            tokio::select! {
+                _ = run.cancel.cancelled() => return Err(PieceError::Stopped),
+                key = key_of(run, &k.uri) => key?,
+            },
+            k.iv,
+        )),
+        None => None,
+    };
     let mut req = run
         .client
         .get(piece.url.clone())
@@ -774,14 +855,8 @@ async fn fetch_piece(run: &Run, c: usize, i: usize, piece: &Piece) -> Result<(),
         return Err(PieceError::Network("the piece came short".into()));
     }
     set_conn(run, c, |v| v.speed = 0);
-    let data = match &piece.key {
-        Some(k) => match key_of(run, &k.uri).await {
-            Ok(key) => decrypt(&body, &key, &k.iv),
-            Err(e) => {
-                undo(got);
-                return Err(e);
-            }
-        },
+    let data = match &key {
+        Some((key, iv)) => decrypt(&body, key, iv),
         None => Some(body),
     };
     // Encrypted bytes that don't decrypt may be a page that came in its place.

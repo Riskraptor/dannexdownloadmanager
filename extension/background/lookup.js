@@ -296,7 +296,8 @@ async function videoLookup(m, page, sender) {
     },
     cookies: v.cookies,
     cookieJar: v.cookieJar,
-    ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
+    // What the player's requests for the stream and its keys carried (sent.js streamHeaders).
+    ...headersOf(streamHeaders(v.headers, v.src, manifests)),
     ...(manifests.length || (named && named.manifests.length) ? { manifests: [...manifests, ...((named && named.manifests) || [])] } : {}),
     ...(named && named.streams.length ? { pageStreams: named.streams } : {}),
     ...(youtube ? { youtube } : {}),
