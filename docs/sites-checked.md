@@ -43,9 +43,9 @@ see [Players checked](players-checked.md).
 | [NPR podcast](https://www.npr.org/podcasts/510289/planet-money) | Podcast, a sound file | Not reached: the episode loaded but didn't play in a browser without a window |
 | [SomaFM](https://somafm.com/player/#/now-playing/groovesalad) | Live radio (endless stream) | Played, no button: still to look into |
 | [Dailymotion](https://www.dailymotion.com/embed/video/xc0a1mm) | Video site | Not reached: nothing played by itself |
-| [DW live TV](https://www.dw.com/en/live-tv/s-100825) | Live HLS | Not reached: nothing played by itself |
+| [DW live TV](https://www.dw.com/en/live-tv/channel-english) | Live HLS | Not reached: nothing played by itself |
 | [NHK World live](https://www3.nhk.or.jp/nhkworld/en/live/) | Live HLS | Not reached: the page didn't finish loading in time |
-| [JW Player demos](https://www.jwplayer.com/developers/web-player-demos/) | HLS | Not reached: the page didn't finish loading in time |
+| [JW Player demos](https://web.archive.org/web/2023/https://demos.jwplayer.com/) | HLS | Not reached: the page didn't finish loading in time |
 
 "Not reached" means the test never got as far as playing the media, for the reason given; it says
 nothing against DDM on that site. Those pages are checked again by hand, in a person's browser.
