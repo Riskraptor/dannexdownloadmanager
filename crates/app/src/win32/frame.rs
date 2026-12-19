@@ -88,13 +88,9 @@ pub fn dialog_frame(title: &str, client: [f32; 2], light: bool, scale: f32, owne
             &dark as *const i32 as *const c_void,
             size_of::<i32>() as u32,
         );
-        // Owned by the main window, as IDM's dialogs opened from it are: no taskbar button, kept
-        // above it. Not one that opened over another program (`owned` false).
-        if owned && let Some(main) = find_own_window(crate::MAIN_TITLE) {
-            use windows_sys::Win32::UI::WindowsAndMessaging::{GWLP_HWNDPARENT, WS_EX_APPWINDOW};
-            SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, main as isize);
-            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & !WS_EX_APPWINDOW;
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex as isize);
+        // Not one that opened over another program (`owned` false).
+        if owned {
+            own_by_main(hwnd);
         }
         let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 & !WS_THICKFRAME;
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 | WS_EX_DLGMODALFRAME;
@@ -224,18 +220,23 @@ pub(super) fn drawn_frame(title: &str, on: bool) -> Option<isize> {
 /// #63; [`caption_less`]): the client stays `client` points (the drawn title bar included) at
 /// `scale` pixels per point. With `hide_item` (the
 /// translated "Hide to the notification area"), the system menu gets it, Alt+Space reaching it
-/// from the keyboard; None takes it out. Call while the window is still hidden, and again when
-/// the size, the scale or the item changes. Returns the window, once applied.
+/// from the keyboard; None takes it out. `owned`: the main window owns it, as [`dialog_frame`]'s
+/// (never a progress window, which is one of its own). Call while the window is still hidden, and
+/// again when the size, the scale or the item changes. Returns the window, once applied.
 pub fn thin_frame(
     title: &str,
     client: [f32; 2],
     scale: f32,
     hide_item: Option<&str>,
+    owned: bool,
 ) -> Option<isize> {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         AppendMenuW, DeleteMenu, GetSystemMenu, MF_BYCOMMAND, MF_STRING,
     };
     let hwnd = find_own_window(title)?;
+    if owned {
+        own_by_main(hwnd);
+    }
     let kind = Drawn::fixed();
     // SAFETY: our own window, on its thread; the menu's text is read during the call.
     unsafe {
@@ -339,6 +340,57 @@ pub fn main_minimize_to_tray(ctx: &egui::Context, enabled: bool) -> bool {
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+
+    /// Real (hidden, off-screen) windows: a dialog opened from the main window is that window's
+    /// own with a title bar of ours too, so the keyboard goes back to it as the dialog closes; a
+    /// progress window stays one of its own. A style theme's dialogs had no owner.
+    #[test]
+    fn a_dialog_with_a_drawn_title_bar_has_the_main_window_as_its_owner() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, GW_OWNER, GetWindow, WS_EX_APPWINDOW,
+            WS_OVERLAPPEDWINDOW,
+        };
+        let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+        let window = |title: &str| {
+            let title: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
+            // SAFETY: a window of a system class on this thread, never shown and destroyed below;
+            // NUL-terminated strings.
+            let hwnd = unsafe {
+                CreateWindowExW(
+                    WS_EX_APPWINDOW,
+                    class.as_ptr(),
+                    title.as_ptr(),
+                    WS_OVERLAPPEDWINDOW,
+                    -20000,
+                    -20000,
+                    400,
+                    300,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                )
+            };
+            assert!(!hwnd.is_null());
+            hwnd
+        };
+        let main = window(crate::MAIN_TITLE);
+        for owned in [true, false] {
+            let title = format!("ddm owner test {owned} {}", std::process::id());
+            let dialog = window(&title);
+            let framed = thin_frame(&title, [400.0, 300.0], 1.0, None, owned);
+            assert_eq!(framed, Some(dialog as isize));
+            // SAFETY: plain queries about this thread's windows, and the end of one.
+            unsafe {
+                assert_eq!(GetWindow(dialog, GW_OWNER) == main, owned);
+                let ex = GetWindowLongPtrW(dialog, GWL_EXSTYLE) as u32;
+                assert_eq!(ex & WS_EX_APPWINDOW == 0, owned);
+                DestroyWindow(dialog);
+            }
+        }
+        // SAFETY: as above.
+        unsafe { DestroyWindow(main) };
+    }
 
     #[test]
     fn the_drawn_title_bar_hits_as_caption_icon_and_buttons() {

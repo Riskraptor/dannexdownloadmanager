@@ -63,7 +63,6 @@ mdm-sitegrab.workspace = true
 mdm-search.workspace = true
 mdm-tools.workspace = true
 mdm-torrent.workspace = true
-open.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -104,15 +103,14 @@ eframe = { workspace = true, features = ["wgpu_no_default_features"] }
 # Cargo.lock keeps gpu-allocator (wgpu-hal's) on wgpu-hal's windows 0.62: its range allows 0.61 too,
 # which win32job uses, and wgpu-hal doesn't build with that one.
 wgpu = { version = "30.0", default-features = false, features = ["dx12", "wgsl"] }
-# Drag the downloaded file out of Download complete (OLE drag and drop).
-drag = "2.1.1"
 raw-window-handle = "0.6"
 # Latin, Greek and Cyrillic text drawn by DirectWrite as Windows' classic controls draw it
 # (win32.rs `text_rasterizer`): its COM interfaces, which windows-sys doesn't have. The windows
 # 0.62 wgpu-hal already builds.
-windows = { version = "0.62", default-features = false, features = ["std", "Win32_Foundation", "Win32_Graphics_DirectWrite", "Win32_System_Com", "Win32_UI_Shell"] }
-# A COM object of DDM's own (win32/bin.rs: what the shell asks before each delete): the macro
-# that makes one names this crate, which the one above uses already.
+windows = { version = "0.62", default-features = false, features = ["std", "Win32_Foundation", "Win32_Graphics_DirectWrite", "Win32_System_Com", "Win32_System_Ole", "Win32_System_SystemServices", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
+# COM objects of DDM's own (win32/bin.rs: what the shell asks before each delete, win32/drag_out.rs:
+# what OLE asks during a drag): the macro that makes one names this crate, which the one above uses
+# already.
 windows-core = { version = "0.62", default-features = false, features = ["std"] }
 
 # The notification-area icon and its menu (tray.rs).
@@ -156,6 +154,9 @@ security-framework = "3.7.0"
 # Crash reports on Linux and macOS: thread and process ids, signals (unix.rs).
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
+# Files, folders and addresses in the system's program for them (launch.rs); Windows is asked
+# itself (win32/shell_open.rs).
+open.workspace = true
 
 [build-dependencies]
 # Packs the translation catalogs (build.rs).

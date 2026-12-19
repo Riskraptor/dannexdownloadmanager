@@ -4,11 +4,16 @@ use super::*;
 
 use crate::desk::finish::Told;
 
-// ---- Download complete (client 455 × 215) --------------------------------------------------
+// ---- Download complete (client 455 × 222) --------------------------------------------------
+
+/// How much taller it is with a video's page in a row of its own.
+const PAGE_ROW: f32 = 46.0;
 
 pub struct Complete {
     pub id: u64,
     pub url: String,
+    /// A video's web page, under the address its stream has.
+    pub page: Option<String>,
     pub path: PathBuf,
     pub size: u64,
     pub dont_show: bool,
@@ -26,6 +31,9 @@ pub struct Complete {
     /// show one at a time, at one place, so many downloads finishing together never cover the
     /// screen. Said under the buttons, with "Show all".
     pub more: usize,
+    /// Its file's handle was taken hold of: the app drags the file out.
+    #[cfg(windows)]
+    pub drag: bool,
     /// "Show all" was pressed: this one and those waiting behind it go into one window together
     /// ([`CompleteMany`]).
     pub show_all: bool,
@@ -37,6 +45,7 @@ impl Complete {
         Complete {
             id: told.id,
             url: told.url,
+            page: told.page,
             path: told.path,
             size: told.size,
             dont_show: false,
@@ -44,6 +53,8 @@ impl Complete {
             spent: told.spent,
             opening: None,
             more: 0,
+            #[cfg(windows)]
+            drag: false,
             show_all: false,
         }
     }
@@ -53,6 +64,7 @@ impl Complete {
         Told {
             id: self.id,
             url: self.url,
+            page: self.page,
             path: self.path,
             size: self.size,
             notices: self.notices,
@@ -67,7 +79,7 @@ impl Complete {
             ctx,
             &id,
             "Download complete",
-            [455.0, 222.0],
+            [455.0, 222.0 + self.page.as_ref().map_or(0.0, |_| PAGE_ROW)],
             true,
             winui::BG(),
             // On top until closed, as IDM's (dialogs::notice).
@@ -127,6 +139,21 @@ impl Complete {
                 // Read-only and copyable (an editable copy let typing seem to work, then reverted);
                 // a long one is shortened in the middle, its file's name kept in sight.
                 winui::readonly_path(ui, r(o, 11.0, 78.0, 434.0, 23.0), &self.url, "complete-url");
+                // The rest is that much lower under a video's page.
+                let o = if let Some(page) = &self.page {
+                    let o = o + vec2(0.0, PAGE_ROW);
+                    winui::text(
+                        &p,
+                        o.x + 11.0,
+                        o.y + 72.0,
+                        crate::i18n::t("Web page"),
+                        winui::TEXT(),
+                    );
+                    winui::readonly_path(ui, r(o, 11.0, 78.0, 434.0, 23.0), page, "complete-page");
+                    o
+                } else {
+                    o
+                };
                 winui::text(
                     &p,
                     o.x + 11.0,
@@ -210,21 +237,14 @@ impl Complete {
                             egui::Id::unique(("drag-out", self.id)),
                             winui::pointer_drag(),
                         )
-                        // i18n: tooltip of the handle in Download complete: drag it to drop the downloaded file somewhere
-                        .on_hover_text(crate::i18n::t("Drag the file into a folder or an app"));
+                        .on_hover_text(crate::i18n::t(
+                            // i18n: tooltip of the handle in Download complete: drag it to drop a copy of the downloaded file somewhere; with the Shift key held the file itself goes there
+                            "Drag the file into a folder or an app; with Shift held it is moved there, not copied",
+                        ));
                     if grip.hovered() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                     }
-                    // The file is looked for beside the window, with the drag (#743).
-                    if grip.drag_started()
-                        && let Err(e) = crate::win32::drag_files_out(
-                            // The window's title as the system has it (dialog_window).
-                            &crate::i18n::window_title(crate::i18n::t("Download complete")),
-                            vec![self.path.clone()],
-                        )
-                    {
-                        tracing::warn!("drag out: {e}");
-                    }
+                    self.drag |= grip.drag_started();
                     p.rect_filled(handle, 0.0, winui::FIELD());
                     p.rect_stroke(
                         handle,

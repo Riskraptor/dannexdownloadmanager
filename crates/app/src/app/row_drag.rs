@@ -1,6 +1,7 @@
 //! Downloads dragged from the list: onto a queue of the Categories pane (they go to it, in the
 //! list's order), onto a category (they become its, their files with them), or, on Windows, out
-//! of DDM's window: the finished ones' files then go where they are let go, as from Explorer.
+//! of DDM's window: the finished ones' files are then copied where they are let go, or with Shift
+//! held moved there, and their rows with them.
 
 use super::*;
 
@@ -34,6 +35,36 @@ pub struct RowDrag {
     over: Option<Onto>,
     /// The shut branch under the pointer, and since when.
     opening: Option<(Branch, Instant)>,
+}
+
+/// What became of files dragged out with Shift held, from the drag's thread: each that went, and
+/// where to when that is known.
+pub type DraggedOut = std::sync::mpsc::Receiver<(PathBuf, Option<PathBuf>)>;
+
+/// Whether `files` may leave their place: not one that a download isn't done with (running again,
+/// on its way to another folder, shared with others).
+#[cfg_attr(not(windows), allow(dead_code))]
+fn may_go(items: &[Item], files: &[PathBuf], on_its_way: impl Fn(u64) -> bool) -> bool {
+    let files: std::collections::HashSet<&PathBuf> = files.iter().collect();
+    items
+        .iter()
+        .filter(|i| files.contains(&i.dest))
+        .all(|i| i.status == Status::Complete && can_move(i) && !on_its_way(i.id))
+}
+
+/// The finished download's file went to `to`, dragged there by the person, or where nobody knows
+/// (a program took it, the Recycle Bin): its row goes with it, or says that the file is gone.
+fn goes_with_file(item: &mut Item, to: Option<PathBuf>) {
+    let Some(to) = to else {
+        item.missing = true;
+        return;
+    };
+    item.note(crate::i18n::fmt(
+        crate::i18n::t("Moved to {folder}"),
+        &[("folder", &crate::i18n::ltr(&to.display().to_string()))],
+    ));
+    take_place(item, to);
+    item.missing = false;
 }
 
 /// Whether the queue takes the download: it isn't there yet, and finished files go to
@@ -220,9 +251,7 @@ impl App {
         .show(|ui| ui.label(tip));
     }
 
-    /// The finished ones' files out of the window, as from Explorer's list: the system's own
-    /// drag takes over. Windows only: Linux and macOS have no such drag built yet
-    /// (dialogs/complete.rs' handle says the same).
+    /// The finished ones' files out of the window, as from Explorer's list.
     fn drag_out(&mut self, ids: &[u64]) {
         let files: Vec<PathBuf> = ids
             .iter()
@@ -230,13 +259,68 @@ impl App {
             .filter(|i| i.status == Status::Complete && !i.missing)
             .map(|i| i.dest.clone())
             .collect();
+        self.drag_files_out(crate::MAIN_TITLE, files);
+    }
+
+    /// `files` out of the window titled `title`, the button held on it: the system's own drag takes
+    /// over, and copies them where they are let go. With Shift held they are moved there, finished
+    /// downloads' only, and [`App::poll_dragged_out`] hears of it. Windows only: Linux and macOS
+    /// have no such drag built yet (dialogs/complete.rs' handle says the same).
+    pub(super) fn drag_files_out(&mut self, title: &str, files: Vec<PathBuf>) {
         // Never from a test copy: the system's drag follows the person's own pointer.
         if files.is_empty() || crate::offscreen() {
             return;
         }
         #[cfg(windows)]
-        if let Err(e) = crate::win32::drag_files_out(crate::MAIN_TITLE, files) {
-            tracing::warn!("drag out: {e}");
+        {
+            let moving = |id| self.moving.iter().any(|(m, ..)| *m == id);
+            let may_move = may_go(&self.items, &files, moving);
+            let (tx, rx) = std::sync::mpsc::channel();
+            let wake = self.ui_ctx.clone();
+            let moved = move |from, to| {
+                let _ = tx.send((from, to));
+                wake.request_repaint();
+            };
+            match crate::win32::drag_files_out(title, files, may_move, moved) {
+                Ok(()) => self.desk.dragged.push(rx),
+                Err(e) => tracing::warn!("drag out: {e}"),
+            }
+        }
+        #[cfg(not(windows))]
+        let _ = title;
+    }
+
+    /// Files dragged out and moved: their downloads' rows, and the windows that tell of them, name
+    /// the new place.
+    pub(super) fn poll_dragged_out(&mut self) {
+        use std::sync::mpsc::TryRecvError;
+        let mut went = Vec::new();
+        self.desk.dragged.retain(|rx| {
+            loop {
+                match rx.try_recv() {
+                    Ok(file) => went.push(file),
+                    Err(e) => return e == TryRecvError::Empty,
+                }
+            }
+        });
+        for (from, to) in went {
+            let with = |i: &&mut Item| i.status == Status::Complete && i.dest == from;
+            let mut ids: Vec<u64> = Vec::new();
+            for item in self.items.iter_mut().filter(with) {
+                goes_with_file(item, to.clone());
+                ids.push(item.id);
+            }
+            // A finished download whose row is no longer in the list still has its window.
+            ids.extend(
+                self.complete
+                    .iter()
+                    .filter(|c| c.path == from)
+                    .map(|c| c.id),
+            );
+            if let Some(to) = &to {
+                ids.iter().for_each(|id| self.finished_moved(*id, to));
+            }
+            self.dirty = true;
         }
     }
 
@@ -324,6 +408,43 @@ mod tests {
             Category::Video,
             &item(2, Category::Torrents)
         ));
+    }
+
+    /// With Shift held, only a finished download's file leaves its place.
+    #[test]
+    fn a_download_that_isn_t_complete_is_never_moved() {
+        let file = |name: &str| PathBuf::from("Downloads").join(name);
+        let mut items = [1, 2].map(|id| item(id, Category::Compressed));
+        items[0].dest = file("a.zip");
+        items[0].status = Status::Complete;
+        items[1].dest = file("b.zip");
+        let free = |_| false;
+        assert!(may_go(&items, &[file("a.zip")], free));
+        // One that isn't done keeps them all where they are.
+        assert!(!may_go(&items, &[file("a.zip"), file("b.zip")], free));
+        // Nor one on its way to another folder already.
+        assert!(!may_go(&items, &[file("a.zip")], |id| id == 1));
+        // Two rows of one file: downloaded again.
+        items[1].dest = file("a.zip");
+        assert!(!may_go(&items, &[file("a.zip")], free));
+        items[1].status = Status::Complete;
+        assert!(may_go(&items, &[file("a.zip")], free));
+        // A file of no row, its window still open.
+        assert!(may_go(&items, &[file("c.zip")], free));
+    }
+
+    #[test]
+    fn the_row_goes_where_its_file_went() {
+        let mut i = item(1, Category::Compressed);
+        i.status = Status::Complete;
+        i.dest = PathBuf::from("Downloads").join("1.zip");
+        let there = PathBuf::from("Work").join("1 (2).zip");
+        goes_with_file(&mut i, Some(there.clone()));
+        assert_eq!((i.dest.clone(), i.missing), (there.clone(), false));
+        assert_eq!(i.file_name, "1 (2).zip");
+        // Taken where nobody says: the row tells that the file is gone, and where it was.
+        goes_with_file(&mut i, None);
+        assert_eq!((i.dest, i.missing), (there, true));
     }
 
     #[test]

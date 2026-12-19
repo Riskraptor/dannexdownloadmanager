@@ -80,8 +80,9 @@ pub fn open_file(path: &Path) {
     });
 }
 
-/// [`open_file`], waited for: true when the file was handed to the system. For a thread other
-/// than the window's (Download complete asks it through `launch::Asked`: whether it failed
+/// [`open_file`], waited for: true when the file was handed to the system, false when it can't be
+/// (said) or the person cancelled what the system asked about it (nothing to say). For a thread
+/// other than the window's (Download complete asks it through `launch::Asked`: whether it failed
 /// decides whether the box stays open).
 pub fn open_file_now(path: &Path) -> bool {
     // Handed to the warning (the main window asks before it opens): this box's part is done.
@@ -95,10 +96,10 @@ pub fn open_file_now(path: &Path) -> bool {
         crate::missing::report(path, false);
         return false;
     }
-    let failed = if let Err(e) = open::that_detached(path) {
-        not_opened(path, &e.to_string())
-    } else {
-        return true;
+    let failed = match crate::launch::open_now(path) {
+        Ok(()) => return true,
+        Err(crate::launch::NotOpened::Cancelled) => return false,
+        Err(e) => not_opened(path, &e.to_string()),
     };
     // i18n: title of the message when a downloaded file can't be opened
     tell(crate::i18n::mark("Open"), failed);
@@ -181,9 +182,13 @@ pub(super) fn show_in_folder_now(path: &Path) {
         // understand: it opened its default folder for any path with a space (user report
         // 2026-10-29, a user folder with a space in its name). Windows paths can't contain a
         // quote.
-        let _ = std::process::Command::new("explorer")
+        let started = std::process::Command::new(crate::win32::explorer())
             .raw_arg(format!("/select,\"{}\"", path.display()))
             .spawn();
+        if let (Err(e), Some(dir)) = (started, path.parent()) {
+            tracing::warn!("show in folder: Explorer: {e}");
+            crate::launch::open(dir);
+        }
     }
     #[cfg(unix)]
     crate::unix::show_in_folder(path);

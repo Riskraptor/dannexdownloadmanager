@@ -197,9 +197,8 @@ impl Progress {
                         Some(CaptionButton::Close) => closing_action(item),
                         Some(CaptionButton::ToTray) => Action::Hide,
                         Some(CaptionButton::Minimize) if minimize_hides => Action::Hide,
-                        Some(CaptionButton::Minimize) => {
-                            ui.ctx()
-                                .send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        Some(b @ CaptionButton::Minimize) => {
+                            winui::caption::resize_command(ui.ctx(), b, hwnd);
                             action
                         }
                         _ => action,
@@ -249,7 +248,7 @@ impl Progress {
                 .as_ref()
                 != Some(&want)
                 && let Some(h) =
-                    crate::win32::thin_frame(&title_now, shown, scale, want.2.as_deref())
+                    crate::win32::thin_frame(&title_now, shown, scale, want.2.as_deref(), false)
             {
                 ctx.data_mut(|d| {
                     d.insert_temp(key.with("framed"), want);

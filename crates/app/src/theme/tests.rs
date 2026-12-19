@@ -22,6 +22,19 @@ fn a_font_that_cannot_be_drawn_with_is_passed_over() {
     for f in &bad {
         assert_eq!(read_font(f), None, "{}", f.display());
     }
+    // Coloured pictures and no outlines, as Linux' emoji font: its letters would be drawn as
+    // nothing. (The same font, its outlines' table under the pictures' name.)
+    let mut pictures = whole.clone();
+    let tables = usize::from(u16::from_be_bytes([whole[4], whole[5]]));
+    let mut records: Vec<[u8; 16]> = whole[12..12 + 16 * tables]
+        .chunks_exact(16)
+        .map(|r| r.try_into().unwrap())
+        .collect();
+    let outlines = records.iter_mut().find(|r| r[..4] == *b"glyf").unwrap();
+    outlines[..4].copy_from_slice(b"CBDT");
+    records.sort();
+    pictures[12..12 + 16 * tables].copy_from_slice(&records.concat());
+    assert_eq!(read_font(&file("pictures.ttf", &pictures)), None);
     let good = file("whole.ttf", &whole);
     let picked = bad.iter().chain([&good]).find_map(|f| read_font(f));
     assert_eq!(picked.as_deref(), Some(&whole[..]));
@@ -76,6 +89,42 @@ mod glyph_tests {
             "\u{4E2D}\u{6587}",                         // Chinese
         ] {
             assert!(fonts.has_glyphs(&id, text), "no font for {text}");
+        }
+    }
+
+    /// Emoji newer than egui's font and Segoe UI Symbol, in a file's name: boxes before. They
+    /// have outlines in Windows' emoji font, which is read for them and for nothing older.
+    #[cfg(windows)]
+    #[test]
+    fn newer_emoji_get_the_systems_font_when_one_is_drawn() {
+        use egui::epaint::text::{Fonts, TextOptions};
+        use egui::{FontFamily, FontId};
+        let mut defs = egui::FontDefinitions::default();
+        for (k, bytes) in super::symbol_fonts().into_iter().enumerate() {
+            let key = format!("symbols-{k}");
+            let font = std::sync::Arc::new(egui::FontData::from_owned(bytes));
+            defs.font_data.insert(key.clone(), font);
+            for list in defs.families.values_mut() {
+                list.push(key.clone());
+            }
+        }
+        let id = FontId::new(13.0, FontFamily::Proportional);
+        // Exploding head, smiling face with hearts, yarn, ringed planet: 2017 to 2019, in
+        // every Windows 10 and 11 there is now.
+        let newer = "\u{1F92F}\u{1F970}\u{1F9F6}\u{1FA90}";
+        // Grinning face, rocket, heart, scissors.
+        let older = "\u{1F600}\u{1F680}\u{2764}\u{2702}";
+        let mut without = Fonts::new(TextOptions::default(), defs.clone());
+        assert!(without.has_glyphs(&id, older), "no font is asked for these");
+        for c in newer.chars() {
+            assert!(!without.has_glyph(&id, c), "{c:?} was a box");
+        }
+        let mut fonts = Fonts::new(TextOptions::default(), defs)
+            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+        assert!(fonts.has_glyphs(&id, newer));
+        for c in newer.chars() {
+            let font = super::fallback_entry(super::FALLBACK_FONTS, c).unwrap();
+            assert_eq!(font.files, ["seguiemj.ttf"], "{c:?}");
         }
     }
 

@@ -165,7 +165,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **New columns to tick:** **State** (a small picture), **Length** (how long a video or a song plays),
   **Average speed** and **Saved to**. A finished download whose file is gone is drawn fainter.
 - **Drag downloads** onto a queue or a category, and on Windows out of DDM's window: the finished
-  ones' files are copied where you let go.
+  ones' files are copied where you let go. Hold **Shift** and they are moved there instead, as from
+  **Download complete**'s handle too; the list then names their new place.
 - **A small window with the running downloads** (**View > Small window**) stays in sight while you do
   something else, and a click on the tray icon can show the same list (**View > DDM tray icon**).
 - **A key of your choice shows or hides DDM from any program** (**View > DDM tray icon**).
@@ -209,6 +210,26 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   clicks landed above their button.
 - Fixed: with such a theme the main window's title bar was higher than the other windows' and its
   buttons hung below the window's top, and the window was a little taller at every start.
+- A drop-down's list starts at its box, its choices right under the box's own text and as wide as
+  the box, in right-to-left languages too: they were 33 px beside it. A thin bar marks the choice,
+  and a list with no room under its box opens above it instead of over it.
+- Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
+  own animation, as other windows do, and **Minimize to the notification area** works from the
+  theme's own title bar too.
+- Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its
+  dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place
+  when the monitor does. Windows still in reach don't move.
+- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
+- Fixed: two of the Scheduler's check boxes and two of its lines were a pixel beside the others.
+- Fixed on Windows: with a style theme, a window opened from DDM's main window (About, Delete) had a
+  taskbar button of its own and could end up behind it, and as it closed the keyboard could go to
+  another program. It belongs to the main window now, as with the other themes.
+- Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
+- Fixed on Windows: DDM's window no longer stops while Windows takes its time to say whether it is
+  in light or dark mode, and a new mode, accent or contrast theme shows at once, also when DDM is
+  opened from the notification area.
+- Fixed: a video's **Address** in File Properties and Download complete was its page's. It is now
+  where the file came from, and the page has a line of its own.
 - Fixed: a window could open out of sight on a second screen with another scale, the main window
   too: it opens on the screen it was left on.
 - Fixed: clicking a download link twice opened two windows for one file; two different files of one
@@ -237,6 +258,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Windows and the browser extension
 
+- **Open is quicker, and works where a company blocks PowerShell.** A file, a folder or a web page
+  goes straight to its program. When you cancel Windows' security warning it isn't asked again.
+  With no mail program, Tell a friend's **Email** copies the message for you.
 - **Test browser integration tells the truth about every browser on the computer:** whether DDM's
   extension is connected, its version and where it came from, with one button for what to do next.
 - **DDM finds more browsers, and Edge can offer the extension by itself,** as Chrome does. A switch

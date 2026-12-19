@@ -240,14 +240,8 @@ impl App {
             let ctx = ui.ctx();
             match bar.pressed {
                 Some(CaptionButton::Close) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-                Some(CaptionButton::Minimize) => {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true))
-                }
-                Some(CaptionButton::Maximize) => {
-                    let max = ctx.input(|i| i.viewport().maximized) == Some(true);
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
-                }
-                _ => {}
+                Some(b) => caption::resize_command(ctx, b, self.main_hwnd),
+                None => {}
             }
             egui::Rect::from_min_max(egui::pos2(full.min.x, full.min.y + CAPTION_H), full.max)
         }
@@ -888,8 +882,9 @@ impl App {
         self.main_drops(&ctx);
         self.remember_layout(&ctx);
         // Light or dark: IDM follows Windows' app mode (checked every 2 s) unless View → Dark
-        // Mode support is off. Switches live (IDM asks to restart). On Linux the desktop's own
-        // change wakes a frame, and the check runs in it rather than at its next 2 s (#156).
+        // Mode support is off. Switches live (IDM asks to restart). On Windows and Linux the
+        // desktop's own change wakes a frame, and the check runs in it rather than at its next
+        // 2 s (#156); what it says is read beside the window.
         let desktop_changed = crate::theme::system_changed();
         if desktop_changed
             || self

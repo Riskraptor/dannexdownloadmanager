@@ -50,6 +50,8 @@ pub struct Desk {
     pub settings_in: Option<crate::settingsdlg::Review>,
     /// Downloads dragged from the list, until they are let go.
     pub rows: Option<crate::app::RowDrag>,
+    /// Files dragged out of DDM, told of as they are moved.
+    pub dragged: Vec<crate::app::DraggedOut>,
     /// Where in the toolbar the keys are.
     pub toolbar: crate::chrome::ToolbarKeys,
     /// The small window of the running downloads, and when it last went: a click on the

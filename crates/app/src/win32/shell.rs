@@ -29,9 +29,6 @@ pub fn play_sound(file: &str) {
 /// space, quoted or not (2026-11-22, Windows 11: rundll32 ended at once, no OpenWith.exe).
 pub fn open_with(path: &std::path::Path) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::System::Com::{
-        COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize,
-    };
     use windows_sys::Win32::UI::Shell::{
         OAIF_ALLOW_REGISTRATION, OAIF_EXEC, OAIF_REGISTER_EXT, OPENASINFO, SHOpenWithDialog,
     };
@@ -44,25 +41,16 @@ pub fn open_with(path: &std::path::Path) -> Result<(), String> {
         // The "Always use this app" choice offered and kept, and the file opened with the app.
         oaifInFlags: OAIF_ALLOW_REGISTRATION | OAIF_REGISTER_EXT | OAIF_EXEC,
     };
-    // SAFETY: COM for this thread (the shell's chooser wants a single-threaded apartment), undone
-    // below when this call set it up; `info` and the NUL-terminated path it points to outlive the
-    // call, which returns once the chooser is closed. No owner window: one of DDM's windows would
-    // be disabled meanwhile from another thread.
-    let hr = unsafe {
-        let com = CoInitializeEx(
-            std::ptr::null(),
-            (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32,
-        );
-        let hr = SHOpenWithDialog(std::ptr::null_mut(), &info);
-        if com >= 0 {
-            CoUninitialize();
-        }
-        hr
-    };
+    // SAFETY: in an apartment, as the shell's chooser wants; `info` and the NUL-terminated path it
+    // points to outlive the call, which returns once the chooser is closed. No owner window: one
+    // of DDM's windows would be disabled meanwhile from another thread.
+    let hr = super::shell_open::in_apartment(|| unsafe {
+        SHOpenWithDialog(std::ptr::null_mut(), &info)
+    });
     if hr >= 0 || hr == CANCELLED {
         Ok(())
     } else {
-        Err(std::io::Error::from_raw_os_error(hr).to_string())
+        Err(crate::errors::io(&std::io::Error::from_raw_os_error(hr)))
     }
 }
 

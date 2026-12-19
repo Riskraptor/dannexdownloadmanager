@@ -106,7 +106,7 @@ pub fn offer_player() -> bool {
         );
     }
     // Windows 11 opens its entry; Windows 10 the Default apps page.
-    let _ = open::that_detached("ms-settings:defaultapps?registeredAppUser=Dannex%20Player");
+    crate::launch::open("ms-settings:defaultapps?registeredAppUser=Dannex%20Player");
     true
 }
 

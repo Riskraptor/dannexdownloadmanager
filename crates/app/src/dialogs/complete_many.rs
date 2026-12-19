@@ -423,6 +423,7 @@ mod tests {
         Told {
             id,
             url: "https://example.com/a.zip".into(),
+            page: None,
             path: format!("C:/Downloads/{id}.zip").into(),
             size: 10,
             notices: Vec::new(),

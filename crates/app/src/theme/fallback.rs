@@ -1,5 +1,5 @@
 //! The fonts for scripts outside the interface language (a file name in Bangla, a page title in
-//! Japanese), loaded the first time a character of theirs is drawn.
+//! Japanese) and for emoji, loaded the first time a character of theirs is drawn.
 
 #[cfg(not(any(windows, target_os = "macos")))]
 use super::{fc_ask, fc_next_best};
@@ -156,10 +156,26 @@ pub(super) const FALLBACK_FONTS: &[FallbackFont] = &[
             "msgothic.ttc",
         ],
     },
+    // The emoji egui's fonts and Segoe UI Symbol haven't got, most of those since 2017: their
+    // outlines, in the text's own colour. Its 12 MB are read once, and only for one of these.
+    FallbackFont {
+        key: "emoji",
+        ranges: &[
+            (0x2600, 0x27BF),
+            (0x1F170, 0x1F251),
+            (0x1F300, 0x1F64F),
+            (0x1F680, 0x1F6FF),
+            (0x1F7E0, 0x1F7F0),
+            (0x1F90C, 0x1F9FF),
+            (0x1FA70, 0x1FAFF),
+        ],
+        files: &["seguiemj.ttf"],
+    },
 ];
 
-/// macOS's fonts for the same scripts; Arial Unicode for what isn't listed. Compiled everywhere,
-/// so the tests check it on every system.
+/// macOS's fonts for the same scripts; Arial Unicode for what isn't listed. No emoji: its font has
+/// coloured pictures only, which DDM's text can't draw (and 190 MB of them), so those egui's own
+/// font hasn't got stay boxes there. Compiled everywhere, so the tests check it on every system.
 #[cfg(target_os = "macos")]
 const FALLBACK_FONTS: &[FallbackFont] = MACOS_FALLBACK_FONTS;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]

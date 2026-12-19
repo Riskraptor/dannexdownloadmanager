@@ -268,7 +268,7 @@ fn open_in_browser(url: &str, browser: Option<&str>, why: &str) {
         #[cfg(unix)]
         Some(program) => crate::unix::open_in(&program, url),
         None => {
-            if let Err(e) = open::that_detached(url) {
+            if let Err(e) = crate::launch::open_now(url) {
                 tracing::warn!("{why}: the system's browser: {e}");
             }
         }

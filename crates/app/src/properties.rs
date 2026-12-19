@@ -94,11 +94,7 @@ impl Properties {
         let (login, password) = item.login.clone().unwrap_or_default();
         Properties {
             id: item.id,
-            // An eD2k file's whole link (its sources too), as it was handed over.
-            address: item
-                .ed2k
-                .as_ref()
-                .map_or_else(|| item.url.to_string(), |e| e.link.clone()),
+            address: item.file_address(),
             description: item.description.clone(),
             referer: item.context.referer.clone().unwrap_or_default(),
             login,
@@ -142,7 +138,7 @@ impl Properties {
             Outcome::Done(()) => {
                 let address = url::Url::parse(self.address.trim())
                     .ok()
-                    .filter(|u| *u != item.url);
+                    .filter(|u| address_editable(item) && *u != item.url);
                 let referer = self.referer.trim();
                 Outcome::Done(Changes {
                     id: self.id,
@@ -329,7 +325,7 @@ impl Properties {
             crate::i18n::t("Address:"),
             LIGHT_TEXT(),
         );
-        if editable {
+        if address_editable(item) {
             let edit = winui::edit_light(
                 ui,
                 r(o, col, 171.0 + dy, 467.0 - col, 23.0),
@@ -544,7 +540,7 @@ impl Properties {
             false,
         )
         .clicked();
-        let address_ok = !editable
+        let address_ok = !address_editable(item)
             || url::Url::parse(self.address.trim()).is_ok_and(|u| mdm_engine::supported(&u));
         if winui::escape_pressed(ui) {
             Outcome::Closed
@@ -600,13 +596,20 @@ fn password(ui: &mut Ui, rc: egui::Rect, value: &mut String, enabled: bool) {
     winui::password_light_on(ui, rc, value, enabled, LIGHT_BG());
 }
 
-/// Whether the address can be replaced: while the download isn't finished or running, and is one
-/// web address's (not a torrent or an eD2k file, whose links name what they bring by its hash).
+/// Whether what its requests carry can be changed: while the download isn't finished or running,
+/// and is one web address's (not a torrent or an eD2k file, whose links name what they bring by
+/// its hash).
 fn editable(item: &Item) -> bool {
     item.status != Status::Complete
         && item.live.is_none()
         && item.ed2k.is_none()
         && item.torrent.is_none()
+}
+
+/// Whether the address can be replaced too: not a video's stream, which DDM finds on its page
+/// again itself.
+fn address_editable(item: &Item) -> bool {
+    editable(item) && item.file_address() == item.url.as_str()
 }
 
 #[cfg(test)]
@@ -637,12 +640,18 @@ mod tests {
     #[test]
     fn a_torrents_link_is_not_an_address_to_change() {
         let mut i = item("https://files.test/a.zip");
-        assert!(editable(&i));
+        assert!(address_editable(&i));
         i.torrent = Some(spec());
         assert!(!editable(&i));
         let mut done = item("https://files.test/a.zip");
         done.status = Status::Complete;
         assert!(!editable(&done));
+        // A video's stream is shown, and found again on its page; its login can be changed.
+        let mut video = item("https://video.test/watch/7");
+        video.video = Some(VideoSpec::default());
+        assert!(address_editable(&video));
+        video.video.as_mut().unwrap().direct = Some("https://media.test/7.m3u8".into());
+        assert!(editable(&video) && !address_editable(&video));
     }
 
     fn item(url: &str) -> Item {

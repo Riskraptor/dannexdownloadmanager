@@ -41,6 +41,20 @@ pub(in crate::chrome) fn menu_size<C>(
     entries: &[MenuEntry<C>],
     hint: &dyn Fn(&C) -> Option<&'static str>,
 ) -> egui::Vec2 {
+    let [widest, rows] = content(ctx, entries, hint);
+    let has_sub = entries.iter().any(|e| matches!(e, MenuEntry::Sub(..)));
+    vec2(
+        38.0 + widest + if has_sub { 48.0 } else { 30.0 },
+        rows + 6.0,
+    )
+}
+
+/// The width of the longest of `entries`' texts, and the height of them all.
+pub(in crate::chrome) fn content<C>(
+    ctx: &egui::Context,
+    entries: &[MenuEntry<C>],
+    hint: &dyn Fn(&C) -> Option<&'static str>,
+) -> [f32; 2] {
     let painter = ctx.layer_painter(egui::LayerId::background());
     let width = |t: &str| menu_width(&painter, t);
     let widest = entries
@@ -58,7 +72,7 @@ pub(in crate::chrome) fn menu_size<C>(
             MenuEntry::Sep => None,
         })
         .fold(0.0, f32::max);
-    let h: f32 = entries
+    let rows: f32 = entries
         .iter()
         .map(|e| {
             if matches!(e, MenuEntry::Sep) {
@@ -68,8 +82,7 @@ pub(in crate::chrome) fn menu_size<C>(
             }
         })
         .sum();
-    let has_sub = entries.iter().any(|e| matches!(e, MenuEntry::Sub(..)));
-    vec2(38.0 + widest + if has_sub { 48.0 } else { 30.0 }, h + 6.0)
+    [widest, rows]
 }
 
 /// The builder of every borderless window of ours (a menu, the drop target): no title bar, not
@@ -213,11 +226,12 @@ pub(in crate::chrome) fn menu_viewport(
 }
 
 /// The entry under `p` in a menu drawn at `o`, `w` wide: its index, none on a separator or the
-/// padding (the slots as `popup_level` lays them out).
+/// padding, `inset` at the sides (the slots as `popup_level` lays them out).
 pub(in crate::chrome) fn item_at<C>(
     entries: &[MenuEntry<C>],
     o: Pos2,
     w: f32,
+    inset: f32,
     p: Pos2,
 ) -> Option<usize> {
     let mut y = o.y + 3.0;
@@ -226,7 +240,7 @@ pub(in crate::chrome) fn item_at<C>(
             y += SEP;
             continue;
         }
-        let slot = Rect::from_min_max(pos2(o.x + 6.0, y), pos2(o.x + w - 6.0, y + SLOT));
+        let slot = Rect::from_min_max(pos2(o.x + inset, y), pos2(o.x + w - inset, y + SLOT));
         if slot.contains(p) {
             return Some(i);
         }
