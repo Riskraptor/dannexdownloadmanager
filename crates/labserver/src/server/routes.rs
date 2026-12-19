@@ -53,6 +53,11 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         // A web site to save for offline reading (`web`).
         .route("/web/", get(crate::web::index))
         .route("/web/{*path}", get(crate::web::path))
+        // A channel, its playlists, their videos and captions (`lists`).
+        .route("/lists/channel", get(crate::lists::channel))
+        .route("/lists/playlist", get(crate::lists::playlist))
+        .route("/lists/watch", get(crate::lists::watch))
+        .route("/lists/captions", get(crate::lists::captions))
         // A file host's download page with a fresh signed link (Refresh download address).
         .route("/fresh", get(fresh))
         .route_layer(axum::middleware::from_fn_with_state(

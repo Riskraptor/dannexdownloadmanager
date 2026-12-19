@@ -194,6 +194,15 @@ GET /page-data/post?id=ID  a social site's post (ID: 5-20 digits), its player pl
     /page-data/api/feed?after=ID (another post, 5151515151); read by the extension when its host
     runs with MDM_PAGE_DATA_LAB (src/pagedata.rs)
 
+LISTS  whole playlists of a made-up video site (src/lists.rs)
+GET /lists/channel?playlists=K&videos=N   a feed of K playlists (3), each of N videos (6)
+GET /lists/playlist?id=P&videos=N   a feed of its videos, in order
+GET /lists/watch?v=P-I   a video's page: /media/clip.mp4 with French captions and their
+    translations into hr and en
+GET /lists/captions?v=P-I&lang=fr[&tlang=hr][&fmt=srt]   the captions; a translation is refused
+    (429) the first refuse=R times (1, or always), player=1: always but to pot=lab-player
+    (refuse= and player= on any of the pages are handed on to the addresses it names)
+
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and
     doc-0.docs.googleusercontent.com to this server); hand-made pages shaped like Drive's (src/drive.rs)
