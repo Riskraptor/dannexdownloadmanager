@@ -64,10 +64,11 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     if let Some(pid) = mdm_ipc::app_pid() {
         win32::allow_foreground(pid);
     }
-    match link::send(cmd) {
-        Ok(()) => return Ok(()),
-        Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
-        Err(mdm_ipc::SendError::NotRunning(_)) => {}
+    // The same hand-over at every try and by every way (a line, a connection, the app just
+    // started): the app takes it once.
+    let handed = mdm_ipc::Handover::new(cmd.clone());
+    if let Some(got) = tried(&handed) {
+        return got;
     }
     let dir = exe_dir().map_err(Undelivered::NotRunning)?;
     // Beside the app, or (an AppImage's host, copied out of its mount: unix.rs) the path
@@ -107,10 +108,8 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
         // its channel file and a refused connection on this computer, a millisecond (#3: every
         // 100 ms, the download waited up to that much longer than the app's start).
         std::thread::sleep(START_POLL);
-        match link::send(cmd) {
-            Ok(()) => return Ok(()),
-            Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
-            Err(mdm_ipc::SendError::NotRunning(_)) => {}
+        if let Some(got) = tried(&handed) {
+            return got;
         }
         // It quit (another copy took over, or it failed to start): that one may answer still.
         // (`open` returns at once, the app being another process.)
@@ -124,6 +123,17 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     Err(Undelivered::NotRunning(
         "Dannex Download Manager did not start".into(),
     ))
+}
+
+/// One try at handing over to the running app; None when none listens.
+fn tried(handed: &mdm_ipc::Handover) -> Option<Result<(), Undelivered>> {
+    use mdm_ipc::SendError;
+    match link::send(handed) {
+        Ok(()) => Some(Ok(())),
+        Err(SendError::NotRunning(_)) => None,
+        Err(SendError::Refused(e)) => Some(Err(Undelivered::Refused(e))),
+        Err(SendError::NoAnswer(e)) => Some(Err(Undelivered::Refused(format!("no answer: {e}")))),
+    }
 }
 
 /// Start the app outside the browser's reach: browsers end a host's whole process tree (on

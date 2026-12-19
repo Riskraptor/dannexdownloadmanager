@@ -106,6 +106,9 @@ pub struct Hub {
     asks: AtomicU64,
     /// Lines open now, counted apart (asked on every frame of the window).
     count: AtomicUsize,
+    /// The commands taken lately, whichever way they came: one whose answer a line lost comes
+    /// again by a connection of its own.
+    pub(crate) given: crate::client::Given,
 }
 
 impl Hub {
@@ -347,8 +350,9 @@ fn serve_line(conn: TcpStream, open: Open, served: &Served) {
         }
         let (mine, count) = (line.clone(), working.clone());
         let (tx, wake, gate) = (served.tx.clone(), served.wake.clone(), served.gate.clone());
+        let hub = served.hub.clone();
         let answer = move || {
-            let answer = crate::process(cmd, &tx, &*wake, gate.as_ref());
+            let answer = crate::process(cmd, &tx, &*wake, gate.as_ref(), &hub.given);
             write_line(&mine.out, &json!({ "id": id, "answer": answer }));
             count.fetch_sub(1, Ordering::SeqCst);
         };
@@ -404,7 +408,8 @@ pub fn open(open: &Open, events: impl Fn(Event) + Send + 'static) -> Result<Open
         session: Some(open.clone()),
         ..Default::default()
     };
-    let (conn, file) = crate::request_line(&cmd, crate::REPLY_WAIT + Duration::from_secs(1))?;
+    let (conn, file) =
+        crate::client::request_line(&cmd, crate::REPLY_WAIT + Duration::from_secs(1))?;
     opened(conn, file, events)
 }
 
@@ -480,7 +485,7 @@ impl Client {
 
     /// `cmd` asked over the line, its answer line within `wait`. `NotRunning`: the line is
     /// closed and the app never had it (asking again by a connection of its own may reach an
-    /// app); `Refused`: it had it, and the answer didn't come.
+    /// app); `NoAnswer`: it may have had it, and the answer didn't come.
     pub fn request(&self, cmd: &Command, wait: Duration) -> Result<String, SendError> {
         if !self.alive() {
             return Err(SendError::NotRunning("the line is closed".into()));
@@ -498,17 +503,17 @@ impl Client {
             Ok(answer) => Ok(answer),
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                 lock(&self.waiting).remove(&id);
-                Err(SendError::Refused("no answer in time".into()))
+                Err(SendError::NoAnswer("not in time".into()))
             }
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                Err(SendError::Refused("the line closed".into()))
+                Err(SendError::NoAnswer("the line closed".into()))
             }
         }
     }
 
     /// [`crate::send`] over the line.
     pub fn send(&self, cmd: &Command) -> Result<(), SendError> {
-        crate::acked(self.request(cmd, crate::ANSWER_WAIT)?)
+        crate::client::acked(self.request(cmd, crate::client::ANSWER_WAIT)?)
     }
 
     /// [`crate::request_checked`] over the line.

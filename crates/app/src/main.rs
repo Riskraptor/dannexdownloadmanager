@@ -433,11 +433,12 @@ fn exit_running(cmd: &mdm_ipc::Command, wait: std::time::Duration) {
         }
         return;
     }
-    if mdm_ipc::send(cmd).is_ok() {
-        // Quit once its lock on the data folder is free.
-        while mdm_ipc::instance_lock().is_none() && std::time::Instant::now() < until {
-            pause();
-        }
+    // Told until it has heard it (a copy just started opens its channel first, a busy one may
+    // answer late), or is gone.
+    let _ = mdm_ipc::Handover::new(cmd.clone()).send_waiting(wait, mdm_ipc::instance_held);
+    // Quit once its lock on the data folder is free.
+    while mdm_ipc::instance_held() && std::time::Instant::now() < until {
+        pause();
     }
 }
 
@@ -470,13 +471,14 @@ fn app() -> eframe::Result {
     // Started by an update (update.rs): the old copy may still be closing; this one waits for
     // it rather than handing it anything.
     let after_update = args.iter().any(|a| a.eq_ignore_ascii_case(update::UPDATED));
+    let handed = mdm_ipc::Handover::new(cmd.clone().unwrap_or_default());
     if !after_update {
         // `/exit` starts nothing: it closes the copy that runs, if one does, and waits for it.
         if let Some(exit) = cmd.as_ref().filter(|c| c.exit) {
             exit_running(exit, EXIT_WAIT);
             return Ok(());
         }
-        if mdm_ipc::send(&cmd.clone().unwrap_or_default()).is_ok() {
+        if handed.send().is_ok() {
             return Ok(());
         }
     }
@@ -488,7 +490,8 @@ fn app() -> eframe::Result {
         mdm_ipc::instance_lock()
     };
     let Some(_instance) = lock else {
-        let _ = mdm_ipc::send_waiting(&cmd.unwrap_or_default(), std::time::Duration::from_secs(10));
+        // The same hand-over: a copy that has it already takes it once.
+        let _ = handed.send_waiting(std::time::Duration::from_secs(10), || true);
         return Ok(());
     };
     // The start's steps, in ms after `main` began (the log's "starting" line).

@@ -8,6 +8,7 @@ pub mod api;
 mod args;
 pub mod browsers;
 pub mod capture;
+mod client;
 mod exit;
 pub mod extension;
 pub mod held;
@@ -16,8 +17,8 @@ pub mod phone;
 mod sent;
 pub mod session;
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::io::Write;
+use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 use std::time::Duration;
@@ -25,6 +26,9 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 pub use args::{PLAYER_EXTS, STARTUP, parse_args};
+pub use client::{
+    Handover, SendError, instance_held, instance_running, request, request_checked, send,
+};
 pub use exit::exit_signal_name;
 pub use sent::{BrowserCookie, BrowserHeader, StreamKey, StreamManifest};
 
@@ -45,6 +49,11 @@ pub struct Command {
     pub start_queue: bool,
     /// From the browser: request context to reuse.
     pub referer: Option<String>,
+    /// This hand-over's own id (any text up to 64 characters, new for each): a command sent
+    /// again with it, its answer lost on the way, is answered `ok` and not taken twice. Without
+    /// one, a command is taken as often as it comes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub handover: Option<String>,
     pub cookies: Option<String>,
     /// From the browser: the same cookies, each with the domain, path and flags the browser
     /// keeps for it, for the video look-up's cookie file. The look-up may ask another host than the
@@ -569,139 +578,12 @@ pub fn instance_lock() -> Option<std::fs::File> {
     Some(file)
 }
 
-/// Hand `cmd` to the instance that holds the lock, waiting up to `wait` for it to start
-/// listening (it may have just been launched too).
-pub fn send_waiting(cmd: &Command, wait: Duration) -> Result<(), String> {
-    let start = std::time::Instant::now();
-    loop {
-        match send(cmd) {
-            Ok(()) => return Ok(()),
-            Err(e) if start.elapsed() >= wait => return Err(e.to_string()),
-            Err(_) => std::thread::sleep(Duration::from_millis(100)),
-        }
-    }
-}
-
 pub fn endpoint_path() -> Option<PathBuf> {
     data_dir().map(|d| d.join("ipc.json"))
 }
 
-/// Ask the running app something (automation API) and return its one-line answer.
-pub fn request(cmd: &Command) -> Result<String, String> {
-    exchange(cmd, ANSWER_WAIT).map_err(|e| e.to_string())
-}
-
-/// Ask the running app something and return its one-line answer, whatever it is (an older app
-/// answers `ok` to a question it doesn't know); or why it didn't reach an app: none listens
-/// (`NotRunning`), or it took the line but gave no answer (`Refused`). Never starts one.
-///
-/// It waits a second longer than the app's channel gives the app (2 s), so an app
-/// too busy to answer in time is heard saying `timeout` rather than taken for a closed line.
-pub fn request_checked(cmd: &Command) -> Result<String, SendError> {
-    exchange(cmd, REPLY_WAIT + Duration::from_secs(1))
-}
-
-/// How long a client reads for its answer (`send`, `request`).
-const ANSWER_WAIT: Duration = Duration::from_secs(2);
 /// How long the channel waits for the app's answer to a question before saying `timeout`.
 const REPLY_WAIT: Duration = Duration::from_secs(2);
-
-/// Why a command didn't reach the app.
-#[derive(Debug)]
-pub enum SendError {
-    /// No app listens (no channel file, or nothing at its port): starting one may help.
-    NotRunning(String),
-    /// An app answered but didn't take it (`too-large`, `gone` while it quits, …), or stopped
-    /// answering: starting another can't help.
-    Refused(String),
-}
-
-impl std::fmt::Display for SendError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            SendError::NotRunning(e) => write!(f, "not running: {e}"),
-            SendError::Refused(e) => write!(f, "refused: {e}"),
-        }
-    }
-}
-
-/// Send `cmd` to a running Dannex Download Manager.
-pub fn send(cmd: &Command) -> Result<(), SendError> {
-    acked(exchange(cmd, ANSWER_WAIT)?)
-}
-
-/// A command's answer line: `ok`, or why the app didn't take it.
-fn acked(ack: String) -> Result<(), SendError> {
-    if ack.trim() == "ok" {
-        Ok(())
-    } else {
-        Err(SendError::Refused(if ack.is_empty() {
-            "no answer".into()
-        } else {
-            ack
-        }))
-    }
-}
-
-/// Whether a copy of DDM may be running: false only when the data folder's instance lock
-/// ([`instance_lock`], which every running copy holds) can be taken (and it is let go at once);
-/// without a lock file it can't tell, and the connection says. Asked before
-/// connecting: Windows takes two seconds to refuse a port nobody listens on (the connection's
-/// 500 ms limit cut it short), which every start while DDM wasn't running paid, the browser's
-/// hand-over and the command line too, for the ipc.json a closed DDM leaves behind.
-pub fn instance_running() -> bool {
-    data_dir().is_some_and(|dir| instance_running_in(&dir))
-}
-
-fn instance_running_in(dir: &std::path::Path) -> bool {
-    let Ok(file) = std::fs::OpenOptions::new()
-        .write(true)
-        .open(dir.join("instance.lock"))
-    else {
-        return true;
-    };
-    match file.try_lock() {
-        Ok(()) => {
-            let _ = file.unlock();
-            false
-        }
-        Err(_) => true,
-    }
-}
-
-/// One request line out, one answer line back (read for up to `wait`).
-fn exchange(cmd: &Command, wait: Duration) -> Result<String, SendError> {
-    let (s, _) = request_line(cmd, wait)?;
-    let mut ack = String::new();
-    BufReader::new(s)
-        .read_line(&mut ack)
-        .map_err(|e| SendError::Refused(e.to_string()))?;
-    Ok(ack.trim_end().to_owned())
-}
-
-/// A connection to the running app with `cmd`'s request line sent (its answer read for up to
-/// `wait`), and the channel file it was read from.
-fn request_line(cmd: &Command, wait: Duration) -> Result<(TcpStream, Vec<u8>), SendError> {
-    let not_running = |e: String| SendError::NotRunning(e);
-    if !instance_running() {
-        return Err(not_running("no copy holds the instance lock".into()));
-    }
-    let path = endpoint_path().ok_or_else(|| not_running("no data dir".into()))?;
-    let file = std::fs::read(&path).map_err(|e| not_running(e.to_string()))?;
-    let ep: Endpoint = serde_json::from_slice(&file).map_err(|e| not_running(e.to_string()))?;
-    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, ep.port));
-    let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(500))
-        .map_err(|e| not_running(e.to_string()))?;
-    s.set_read_timeout(Some(wait)).ok();
-    let line = serde_json::to_string(&Envelope {
-        token: ep.token,
-        cmd: cmd.clone(),
-    })
-    .map_err(|e| SendError::Refused(e.to_string()))?;
-    s.write_all(format!("{line}\n").as_bytes())
-        .map_err(|e| SendError::Refused(e.to_string()))?;
-    Ok((s, file))
-}
 
 /// Start listening; commands arrive on `tx` and `wake` is called for each (repaint the UI).
 pub fn serve(tx: Sender<Incoming>, wake: impl Fn() + Send + Sync + 'static) -> std::io::Result<()> {
@@ -737,7 +619,8 @@ pub fn serve_gated(
     Ok(())
 }
 
-/// Connections handled at once; more are closed unanswered.
+/// Connections handled at once; more are answered `busy` (nothing taken: tried again, they get
+/// their turn).
 const MAX_IN_FLIGHT: usize = 8;
 
 /// Each loopback connection on its own thread (a slow or hostile client can't hold up a real
@@ -762,14 +645,18 @@ fn accept_loop(
         }
         if in_flight.fetch_add(1, Ordering::SeqCst) >= MAX_IN_FLIGHT {
             in_flight.fetch_sub(1, Ordering::SeqCst);
-            continue; // dropped: closes the connection
+            // Said, not just closed: a closed line reads as an app that has the command.
+            let _ = conn.set_write_timeout(Some(Duration::from_millis(50)));
+            let _ = (&conn).write_all(format!("{}\n", client::BUSY).as_bytes());
+            let _ = conn.shutdown(std::net::Shutdown::Write);
+            continue;
         }
         let (token, wake, tx, slot) = (token.clone(), wake.clone(), tx.clone(), in_flight.clone());
         let (gate, hub) = (gate.clone(), hub.clone());
         let spawned = std::thread::Builder::new()
             .name("ddm-ipc-conn".into())
             .spawn(move || {
-                let line = handle(&conn, &token, &tx, &*wake, gate.as_ref());
+                let line = handle(&conn, &token, &tx, &*wake, gate.as_ref(), &hub.given);
                 slot.fetch_sub(1, Ordering::SeqCst);
                 if let Some(open) = line {
                     session::serve(
@@ -798,6 +685,7 @@ fn handle(
     tx: &Sender<Incoming>,
     wake: &dyn Fn(),
     gate: Option<&Gate>,
+    given: &client::Given,
 ) -> Option<session::Open> {
     let line = match read_request(conn) {
         Ok(line) => line,
@@ -818,7 +706,7 @@ fn handle(
             if let Some(open) = env.cmd.session {
                 return Some(open);
             }
-            process(env.cmd, tx, wake, gate)
+            process(env.cmd, tx, wake, gate, given)
         }
         _ => "denied".into(),
     };
@@ -828,7 +716,13 @@ fn handle(
 
 /// The answer line (without its end) to a command whose sender is known: asked of the app when
 /// it wants an answer, else handed to it (or to `gate`).
-fn process(cmd: Command, tx: &Sender<Incoming>, wake: &dyn Fn(), gate: Option<&Gate>) -> String {
+fn process(
+    cmd: Command,
+    tx: &Sender<Incoming>,
+    wake: &dyn Fn(),
+    gate: Option<&Gate>,
+    given: &client::Given,
+) -> String {
     if cmd.wants_reply() {
         // The app answers on its next frame (woken now); a stuck app means no answer.
         // `timeout` therefore always means the app has the command and will act on it (the
@@ -853,8 +747,10 @@ fn process(cmd: Command, tx: &Sender<Incoming>, wake: &dyn Fn(), gate: Option<&G
     if let Some(code) = gate.and_then(|g| g(&cmd)) {
         return code.into();
     }
-    // The app is quitting (its receiver gone): the command would be lost.
-    if tx.send(Incoming::new(cmd)).is_err() {
+    // The app is quitting (its receiver gone): the command would be lost. One it has already (its
+    // `ok` was lost, so it came again) isn't given twice.
+    let id = cmd.handover.clone();
+    if !given.once(id.as_deref(), || tx.send(Incoming::new(cmd)).is_ok()) {
         return "gone".into();
     }
     wake();
