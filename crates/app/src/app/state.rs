@@ -345,6 +345,10 @@ pub struct App {
     /// The start's sweep is yet to run: only when the list was read whole (`store::Loaded`),
     /// so a list lost or restored from an older copy never takes its downloads' files with it.
     pub(super) sweep_at_start: bool,
+    /// What ran when DDM last ended, until the first tick (`after_load`).
+    pub(super) interrupted: Option<store::Interrupted>,
+    /// What the start says about the list it read.
+    pub(super) list_trouble: Option<dialogs::ListTrouble>,
     /// Torrents' folders looked at beside the window (#743): a paired device's before it is
     /// added, one through the debrid account for files already there (`poll_torrent_checks`).
     pub(super) torrent_checks: Vec<std::sync::mpsc::Receiver<TorrentChecked>>,
@@ -872,6 +876,8 @@ impl App {
             locating: Vec::new(),
             leftovers: None,
             sweep_at_start,
+            interrupted: Some(loaded.interrupted),
+            list_trouble: loaded.trouble.map(dialogs::ListTrouble::new),
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),

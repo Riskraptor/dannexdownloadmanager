@@ -204,6 +204,33 @@ fn entries_no_longer_named_go_after_the_write_and_only_this_folders() {
     });
 }
 
+/// The list was damaged, or an older DDM couldn't read it: DDM goes on with an older copy, or an
+/// empty list. The sign-ins that list doesn't name are another list's, which may be read again:
+/// they stay in the keychain (they were all deleted at the next save).
+#[test]
+fn sign_ins_an_older_copy_of_the_list_does_not_name_stay() {
+    let mem = Arc::new(Memory::default());
+    let v = vault_on(&mem, "aaaa0015");
+    with_vault(&v, || {
+        let _ = on_disk(&sample());
+        v.run_once();
+        let _ = on_disk(&sample());
+        v.after_write();
+    });
+    let entries = || mem.entries.lock().unwrap().len();
+    assert_eq!(entries(), 3);
+    let next = vault_on(&mem, "aaaa0015");
+    with_vault(&next, || {
+        let json = on_disk(&Settings::default());
+        assert!(!json.contains(REF));
+        next.after_write();
+        next.run_once();
+        next.after_write();
+        next.run_once();
+    });
+    assert_eq!(entries(), 3);
+}
+
 #[test]
 fn a_copied_data_folder_moves_the_secrets_to_its_own_entries() {
     let mem = Arc::new(Memory::default());

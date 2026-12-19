@@ -595,7 +595,8 @@ fn app() -> eframe::Result {
     store::use_own_temp_dir();
     // The list and settings, read before the window opens: it comes back where it was left.
     let before_load = renderer::started_ms();
-    let loaded = store::load();
+    let mut loaded = store::load();
+    loaded.interrupted.restarted = after_update;
     let loaded_at = renderer::started_ms();
     // View → Interface size (#262), or MDM_ZOOM=2 (everything drawn twice as large: sharp 2×
     // screenshots, the windows' sizing at high display scaling). The window is made before the

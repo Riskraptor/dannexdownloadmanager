@@ -134,7 +134,8 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     // The window speaks DDM's language and follows its theme. The language first: the title
     // below is translated before the window exists, and Windows' caption is found by it
     // (`win32::caption_dark` in `update`).
-    let settings = crate::store::load().settings;
+    // Only looked at: the list and what is beside it are DDM's, which may still run (a freeze).
+    let settings = crate::store::settings_only().unwrap_or_default();
     crate::i18n::set_lang(settings.language.as_deref());
     // What it fetches (the release's symbols, the issue already filed) goes as the app's own
     // requests do: this process has shared nothing yet.

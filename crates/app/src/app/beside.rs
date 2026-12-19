@@ -44,6 +44,8 @@ pub(super) enum Beside {
     /// File Properties → another folder, or Move to folder for a selection: each download's
     /// free name there (`naming::destination`, `place_in`), to move it to.
     Moves(Vec<(u64, PathBuf)>),
+    /// Unfinished downloads' progress, read from their files on one drive (`App::after_load`).
+    Progress(Vec<store::Found>),
     /// Delete's question about `ids` is open: the downloads among them whose finished files have
     /// no bin to go to (`App::ask_delete`).
     NoBin {
@@ -166,6 +168,7 @@ impl App {
                         self.start_move(id, target);
                     }
                 }
+                Beside::Progress(found) => self.progress_found(found),
                 Beside::NoBin { ids, files } => {
                     // The question these were looked at for, still open.
                     if let Some(d) = self.confirm_delete.as_mut().filter(|d| d.ids == ids) {

@@ -4,6 +4,9 @@
 
 use super::*;
 
+/// How often the list is saved when nothing in it changed but how far its downloads are.
+const PROGRESS_EVERY: Duration = Duration::from_secs(5 * 60);
+
 impl eframe::App for App {
     /// What comes in from outside (a second launch, the browser's native host, the automation
     /// API) is handled here, which runs at every frame: `ui` doesn't run while the main window
@@ -30,6 +33,7 @@ impl eframe::App for App {
 impl App {
     /// Pull engine progress into the rows; open "Download complete" when one finishes.
     pub(super) fn poll(&mut self, ctx: &egui::Context) {
+        self.after_load();
         self.take_made();
         self.poll_missing();
         self.poll_leftovers();
@@ -78,7 +82,12 @@ impl App {
         let mut cut_short = Vec::new();
         let mut any_live = false;
         for i in &mut self.items {
-            if i.poll() {
+            let was = i.live.is_some().then(|| i.dest.clone());
+            let ended = i.poll();
+            // The name the server gave is the part file's: saved at once, so that a kill or a
+            // power cut doesn't leave a row that looks for another (it began again as "(1)").
+            self.dirty |= was.is_some_and(|was| was != i.dest);
+            if ended {
                 self.dirty = true;
                 match i.status {
                     Status::Complete => finished.push(i.id),
@@ -189,10 +198,11 @@ impl App {
         }
         if any_live {
             ctx.request_repaint_after(Duration::from_millis(250));
-            // The list's progress figures, every 30 s while something runs: after a crash the
-            // rows show about where each download was (torrents keep their own resume data,
-            // files their state file; this is only what the list shows).
-            if self.last_save.elapsed() > Duration::from_secs(30) {
+            // The list's progress figures now and then while something runs: after a crash the
+            // rows show about where each download was until their files are looked at (torrents
+            // keep their own resume data, files their state file; this is only what the list
+            // shows). What matters, a new row or a name, is saved as it changes.
+            if self.last_save.elapsed() > PROGRESS_EVERY {
                 self.dirty = true;
             }
         }

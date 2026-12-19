@@ -123,7 +123,9 @@ A minimal Linux system (often with the AppImage, the tar.gz or a build from sour
 - Linux: `~/.local/share/dannexdownloadmanager`; a Mac: `~/Library/Application Support/dannexdownloadmanager`.
 - Passwords (Sites Logins, the proxy, debrid accounts) are in the system's keychain, not in `downloads.json`; see [Options → Sites Logins](options.md#sites-logins).
 
-To back up your list, quit DDM (**Tasks → Exit**) and copy `downloads.json`.
+DDM keeps copies of the list by itself: once a day, at that day's first change, in the `list-copies` folder beside `downloads.json`. The last seven days stay, then one a week for four more weeks. **Tasks → Import → Earlier copy of the list...** shows them with their date and number of downloads, and brings back the downloads that are no longer in your list (nothing in the list changes or goes away). **Keep a copy of the list every day** in that window turns the copies off.
+
+If `downloads.json` is damaged (a power cut, a failing drive), DDM reads the newest copy it can at its next start and says which one; the damaged file stays beside it. To back up your list yourself, quit DDM (**Tasks → Exit**) and copy `downloads.json`.
 
 ## Updates
 
