@@ -399,6 +399,7 @@ impl FileInfo {
                 if let Some(reason) = reason {
                     winui::copyable(ui, at, (&wid, "error"), &reason, true);
                 }
+                self.room(ui, o, &wid);
                 // Preview, under the size, for a ZIP archive: its files listed before it downloads
                 // (read from its end by range). Other files have none: a part file is written by
                 // many connections at once and isn't one a player can open.

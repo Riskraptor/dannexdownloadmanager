@@ -8,6 +8,7 @@ mod lookups;
 mod networks;
 mod place;
 mod preview;
+mod room;
 #[cfg(test)]
 mod tests;
 mod zipdir;
@@ -102,6 +103,8 @@ pub struct FileInfo {
     /// Save As's name numbered in its folder, and whether the folder is there, looked at off the
     /// window's thread (#743).
     pub(super) place: SaveAsPlace,
+    /// The folder it goes to: whether it takes files, and the room on its drive.
+    pub(super) space: crate::space::Space,
     /// When it opened: the log says how long the address took to answer (#3).
     pub opened: std::time::Instant,
     /// Preview's window: a ZIP archive's files, read from its end before it downloads.
@@ -254,6 +257,7 @@ impl FileInfo {
             through,
             direct,
             networks: None,
+            space: Default::default(),
             opened: std::time::Instant::now(),
             preview: None,
             slot: 0,

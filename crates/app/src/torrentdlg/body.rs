@@ -485,7 +485,7 @@ impl TorrentDialog {
             return space::Fit::Unknown;
         }
         let folder = m.folder_in(&dir);
-        self.space.ask(rt, ui.ctx(), folder.clone());
+        self.space.ask(rt, ui.ctx(), folder.clone(), None);
         let largest = m
             .files
             .iter()

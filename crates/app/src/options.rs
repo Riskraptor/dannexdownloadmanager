@@ -77,6 +77,8 @@ pub struct OptionsDialog {
     browser_rows: winui::RowList,
     category: usize,
     cat_dir: String,
+    /// Why that folder takes no files (None: it does), as tried beside the window.
+    locked: crate::launch::Asked<std::path::PathBuf, Option<String>>,
     /// Connection → "Default max. conn. number", as typed.
     conns: String,
     mb: String,
@@ -239,6 +241,7 @@ impl OptionsDialog {
             from: s.clone(),
             browser_rows: Default::default(),
             cat_dir: display_dir(&s.category_dir(Category::General, downloads)),
+            locked: Default::default(),
             conns: s.max_connections.clamp(1, s.connection_limit()).to_string(),
             mb: s.limits_mb.to_string(),
             min_kb: s.capture_min_kb.to_string(),

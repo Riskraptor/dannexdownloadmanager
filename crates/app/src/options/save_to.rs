@@ -87,14 +87,44 @@ impl OptionsDialog {
         // Browse as wide as its label in this language (#192); the box ends 7 px before it.
         let (browse_x, browse_w) =
             winui::buttons_to_right(&p, 392.0, 0.0, &[("Browse", 73.0)], 160.0)[0];
-        winui::edit_light_on(
+        let typing = winui::edit_light_on(
             ui,
             r(o, 31.0, 239.0, browse_x - 7.0 - 31.0, 23.0),
             &mut self.cat_dir,
             true,
             false,
             LIGHT_PAGE(),
-        );
+        )
+        .has_focus();
+        // The folder tried beside the window, once it is no longer being typed.
+        let folder = crate::dialogs::resolve_path(&self.cat_dir);
+        if !typing && folder.is_absolute() {
+            let locked = self.locked.get(
+                &folder,
+                std::time::Duration::from_secs(5),
+                std::time::Duration::ZERO,
+                Some(ui.ctx()),
+                |folder| {
+                    let tried = mdm_engine::disk::takes_files(folder);
+                    tried.err().map(|e| crate::errors::io(&e))
+                },
+            );
+            if let Some(Some(why)) = locked {
+                let why =
+                    crate::regional::list(&[crate::i18n::t("DDM can't save in this folder"), &why]);
+                let from = o.x + 30.0 + winui::text_width(&p, &dir_line).ceil() + 8.0;
+                winui::fit(
+                    ui,
+                    &p,
+                    from,
+                    o.y + 230.0,
+                    &why,
+                    winui::ERROR(),
+                    o.x + 392.0,
+                    "options-folder-locked",
+                );
+            }
+        }
         if winui::button_light(
             ui,
             r(o, browse_x, 240.0, browse_w, 21.0),
