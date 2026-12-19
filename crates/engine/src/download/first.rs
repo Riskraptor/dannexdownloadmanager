@@ -27,7 +27,7 @@ pub(super) enum Asked {
     /// `Options::agent_fallback`: the server refused the browser's with 403 (#372).
     Fallback,
     /// DDM's own name (`agent::OWN_USER_AGENT`): the server hung up on the browser's without
-    /// answering (`hung_up`).
+    /// answering (`hung_up`), or serves files only to programs (`sites::wants_programs`).
     Own,
 }
 
@@ -98,33 +98,32 @@ impl FirstAsk<'_> {
         url: &Url,
         headers: &HeaderMap,
     ) -> Result<FirstAnswer, Error> {
-        let shared = self.shared;
-        let client0 = client(opts, url, self.as_get, self.seen)?;
-        match self.first_get(&client0, url, headers, opts).await {
-            Err(e) if agent_refused(&e) && opts.agent_fallback.is_some() => {
-                // #372: the rest of the download goes as DDM too.
-                Asked::Fallback.apply(opts);
-                shared.event(
-                    "The server refused the browser's User-Agent; asking as Dannex Download Manager",
-                );
-                let client1 = client(opts, url, self.as_get, self.seen)?;
-                let first = self.first_get(&client1, url, headers, opts).await;
-                Ok((client1, first, Asked::Fallback))
-            }
-            // Never a form's, which the server may have taken before it hung up.
-            Err(e) if hung_up(&e) && opts.agent_fallback.is_some() && opts.post.is_none() => {
-                // The rest of the download goes by DDM's own name too.
-                Asked::Own.apply(opts);
-                shared.event(
-                    "The server hung up on the browser's User-Agent without answering; asking \
-                     as Dannex Download Manager",
-                );
-                let client1 = client(opts, url, self.as_get, self.seen)?;
-                let first = self.first_get(&client1, url, headers, opts).await;
-                Ok((client1, first, Asked::Own))
-            }
-            first => Ok((client0, first, Asked::Given)),
+        let mut asked = Asked::Given;
+        if opts.agent_fallback.is_some() && sites::wants_programs(url) {
+            asked = Asked::Own;
+            asked.apply(opts);
         }
+        let client0 = client(opts, url, self.as_get, self.seen)?;
+        let first = self.first_get(&client0, url, headers, opts).await;
+        let Some(name) = first
+            .as_ref()
+            .err()
+            .and_then(|e| other_name(e, opts, self.seen))
+        else {
+            return Ok((client0, first, asked));
+        };
+        // The rest of the download goes by that name too.
+        name.apply(opts);
+        self.shared.event(match first {
+            Err(e) if hung_up(&e) => {
+                "The server hung up on the browser's User-Agent without answering; asking as \
+                 Dannex Download Manager"
+            }
+            _ => "The server refused the browser's User-Agent; asking as Dannex Download Manager",
+        });
+        let client1 = client(opts, url, self.as_get, self.seen)?;
+        let first = self.first_get(&client1, url, headers, opts).await;
+        Ok((client1, first, name))
     }
 
     /// The first request of a download, retried as a connection is (`retry_wait`) when it fails
@@ -175,6 +174,25 @@ impl FirstAsk<'_> {
         let (body, _) = look(&mut head, Body::Http(resp), self.expects, cancel).await?;
         Ok((head, body, headers, took))
     }
+}
+
+/// The name a request refused with `e` is asked with once more instead of the browser's: DDM's own
+/// where the server hung up (`hung_up`) or is known to serve only programs
+/// (`sites::wants_programs`), else the fallback (#372). None when the User-Agent is the person's.
+/// Never for a form, which the server may have taken, unless it said no.
+pub(super) fn other_name(
+    e: &Error,
+    opts: &Options,
+    seen: &crate::server::ServerSeen,
+) -> Option<Asked> {
+    opts.agent_fallback.as_ref()?;
+    let turned_away = agent_refused(e) || matches!(e, Error::BotCheck | Error::GotWebPage);
+    if opts.post.is_none()
+        && (hung_up(e) || (turned_away && seen.last().is_some_and(|u| sites::wants_programs(&u))))
+    {
+        return Some(Asked::Own);
+    }
+    agent_refused(e).then_some(Asked::Fallback)
 }
 
 /// The other of IPv4 and IPv6 for a request refused with `e`, when the server that refused it (the

@@ -85,19 +85,23 @@ impl LookAt<'_> {
 
     /// A browser's User-Agent refused (#372), or hung up on: asked once more as DDM.
     async fn as_either(&self, opts: &Options) -> Result<(Looked, Asked), Error> {
-        match self.with(opts).await? {
-            (_, Err(e)) if (agent_refused(&e) || hung_up(&e)) && opts.agent_fallback.is_some() => {
-                let mut plain = opts.clone();
-                let asked_as = if hung_up(&e) {
-                    Asked::Own
-                } else {
-                    Asked::Fallback
-                };
-                asked_as.apply(&mut plain);
-                Ok((self.with(&plain).await?, asked_as))
-            }
-            looked => Ok((looked, Asked::Given)),
+        let mut plain = opts.clone();
+        let mut asked_as = Asked::Given;
+        if opts.agent_fallback.is_some() && crate::sites::wants_programs(self.url) {
+            asked_as = Asked::Own;
+            asked_as.apply(&mut plain);
         }
+        let looked = self.with(&plain).await?;
+        let Some(name) = looked
+            .1
+            .as_ref()
+            .err()
+            .and_then(|e| other_name(e, &plain, self.seen))
+        else {
+            return Ok((looked, asked_as));
+        };
+        name.apply(&mut plain);
+        Ok((self.with(&plain).await?, name))
     }
 }
 

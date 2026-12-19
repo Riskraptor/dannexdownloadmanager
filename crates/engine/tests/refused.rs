@@ -82,6 +82,57 @@ async fn refused_over_both_it_is_refused() {
     assert_eq!((six.count(), four.count()), (1, 1), "{:?}", got.events);
 }
 
+/// SourceForge checks whoever says it is a browser and gives a program the file: it is asked by
+/// DDM's own name at once, also where another site's link led to it. A User-Agent the person set
+/// stays.
+#[tokio::test]
+async fn sourceforge_is_asked_by_ddms_own_name() {
+    let s = Server::start(|a| {
+        if a.0.starts_with("get /go") {
+            let port = a
+                .header("host")
+                .unwrap()
+                .rsplit(':')
+                .next()
+                .unwrap()
+                .to_owned();
+            let to = format!("http://downloads.sourceforge.net:{port}/project/x/file.zip");
+            return answer(
+                &format!("302 Found\r\nLocation: {to}\r\nContent-Length: 0"),
+                b"",
+            );
+        }
+        match a
+            .header("user-agent")
+            .unwrap_or_default()
+            .contains("mozilla")
+        {
+            true => answer("403 Forbidden\r\ncf-mitigated: challenge", b"Just a moment"),
+            false => answer(ZIP, &data(3000)),
+        }
+    })
+    .await;
+    let port = s.base.rsplit(':').next().unwrap().to_owned();
+    let home = || vec!["127.0.0.1".parse().unwrap()];
+    let opts = |fallback: bool| Options {
+        hosts: vec![
+            ("sourceforge.net".to_owned(), home()),
+            ("downloads.sourceforge.net".to_owned(), home()),
+            ("links.ddm-test.example".to_owned(), home()),
+        ],
+        user_agent: "Mozilla/5.0 Chrome/142.0.0.0".to_owned(),
+        agent_fallback: fallback.then(|| "Mozilla/4.0".to_owned()),
+        max_connections: 1,
+        ..Options::default()
+    };
+    let link = format!("http://sourceforge.net:{port}/projects/x/files/file.zip/download");
+    assert_eq!(get(link.clone(), opts(true)).await.file(), data(3000));
+    assert_eq!(s.count(), 1, "asked by that name from the start");
+    let led = format!("http://links.ddm-test.example:{port}/go/file.zip");
+    assert_eq!(get(led, opts(true)).await.file(), data(3000));
+    assert!(get(link, opts(false)).await.out.is_err());
+}
+
 /// Whatever a link the browser already used says, the place where the browser's own download ended
 /// is asked.
 #[tokio::test]

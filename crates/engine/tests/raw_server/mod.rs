@@ -19,6 +19,14 @@ impl Asked {
         range.split('-').next()?.parse().ok()
     }
 
+    /// The value of the header `name` (in lower case).
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.0
+            .lines()
+            .filter_map(|l| l.split_once(':'))
+            .find_map(|(n, v)| (n == name).then(|| v.trim()))
+    }
+
     pub fn is_post(&self) -> bool {
         self.0.starts_with("post ")
     }

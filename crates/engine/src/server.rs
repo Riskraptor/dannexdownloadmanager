@@ -44,6 +44,8 @@ struct Seen {
     /// The quickest connection's opening, and whether the answer came over https.
     quickest: Option<Duration>,
     tls: bool,
+    /// The address asked last, wherever its redirects led.
+    last: Option<url::Url>,
     /// The server asked last, by name (none for an address, or behind a proxy), and its port.
     host: Option<(String, u16)>,
 }
@@ -82,6 +84,7 @@ impl ServerSeen {
             s.server.ip = Some(a.ip());
         }
         s.tls = resp.url().scheme() == "https";
+        s.last = Some(resp.url().clone());
         // The last answer's: a redirect's server may have been another CDN's.
         s.server.cdn = cdn_of(resp.headers());
         s.host = resp
@@ -90,6 +93,11 @@ impl ServerSeen {
             .zip(resp.url().port_or_known_default())
             .filter(|_| resp.remote_addr().is_some())
             .map(|(h, p)| (h.to_owned(), p));
+    }
+
+    /// The address that answered last.
+    pub(crate) fn last(&self) -> Option<url::Url> {
+        self.inner.lock().unwrap().last.clone()
     }
 
     /// The server asked last and the address it answered from; None behind a proxy, and for a
