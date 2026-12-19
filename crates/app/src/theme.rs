@@ -9,11 +9,13 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use crate::palette::{CLASSIC, Metrics, Palette, Theme};
 
+mod faces;
 mod fallback;
 mod fonts;
 #[cfg(test)]
 mod tests;
 
+use self::faces::regular_face;
 use self::fallback::*;
 pub use self::fonts::*;
 
@@ -222,9 +224,24 @@ pub fn apply_mode(ctx: &egui::Context) {
     );
 }
 
+/// DDM's look follows the system's (Dark Mode support on, Always dark off; [`update`]).
+static FOLLOWS: AtomicBool = AtomicBool::new(false);
+
 /// The winit window theme for a dark (true) or light caption.
 pub fn system_theme(dark: bool) -> egui::SystemTheme {
-    if dark {
+    window_look(
+        dark,
+        cfg!(target_os = "macos") && FOLLOWS.load(Ordering::Relaxed),
+    )
+}
+
+/// `asks_windows`: the system's look is read from what it gives DDM's own windows, as on macOS. One
+/// given a look of its own answers with that for ever, and DDM stayed light once the Mac turned
+/// dark: while DDM follows the system, its windows are given none.
+fn window_look(dark: bool, asks_windows: bool) -> egui::SystemTheme {
+    if asks_windows {
+        egui::SystemTheme::SystemDefault
+    } else if dark {
         egui::SystemTheme::Dark
     } else {
         egui::SystemTheme::Light
@@ -248,7 +265,10 @@ pub fn update(dark_mode_support: bool, always_dark: bool, ctx: &egui::Context) -
     #[cfg(not(any(windows, target_os = "linux")))]
     let system_dark = ctx.system_theme() == Some(egui::Theme::Dark);
     let want = wanted(dark_mode_support, always_dark, system_dark);
-    DARK.swap(want, Ordering::Relaxed) != want
+    let follows = dark_mode_support && !always_dark;
+    // Told to follow the system from now on: the windows' own look is taken back ([`window_look`]).
+    let told = FOLLOWS.swap(follows, Ordering::Relaxed) != follows;
+    DARK.swap(want, Ordering::Relaxed) != want || (told && cfg!(target_os = "macos"))
 }
 
 /// Did the desktop say its look changed since the last call? On Linux, the portal's and the theme

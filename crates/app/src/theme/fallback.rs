@@ -146,7 +146,13 @@ pub(super) const FALLBACK_FONTS: &[FallbackFont] = &[
             (0xFFE0, 0xFFEF),
             (0x20000, 0x3FFFF),
         ],
-        files: &["msyh.ttc", "msjh.ttc", "YuGothM.ttc", "msgothic.ttc"],
+        files: &[
+            "msyh.ttc",
+            "msjh.ttc",
+            "simsun.ttc",
+            "YuGothM.ttc",
+            "msgothic.ttc",
+        ],
     },
 ];
 
@@ -204,6 +210,12 @@ pub(super) const MACOS_FALLBACK_FONTS: &[FallbackFont] = &[
         key: "ethiopic",
         ranges: &[(0x1200, 0x139F), (0x2D80, 0x2DDF), (0xAB00, 0xAB2F)],
         files: &["Supplemental/Kefa.ttc", "Kefa.ttc"],
+    },
+    // Arial Unicode has no Sinhala.
+    FallbackFont {
+        key: "sinhala",
+        ranges: &[(0x0D80, 0x0DFF)],
+        files: &["Supplemental/Sinhala Sangam MN.ttc"],
     },
     // Armenian, Hebrew and the Arabic script (Persian, Urdu: #533) too: the system font (SF)
     // has none of them, and Windows' Segoe UI, which has them, isn't there. The same font an
@@ -277,7 +289,10 @@ fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
                     });
                 tweak.subpixel_binning = Some(false);
             }
-            Some(egui::FontData::from_owned(bytes).tweak(tweak))
+            let index = super::regular_face(&bytes);
+            let mut font = egui::FontData::from_owned(bytes).tweak(tweak);
+            font.index = index;
+            Some(font)
         })
         .clone()?;
     Some((key, font))
