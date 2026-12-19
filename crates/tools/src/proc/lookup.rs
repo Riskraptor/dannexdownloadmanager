@@ -119,16 +119,24 @@ pub fn look_up_with(
     };
     // A 403 is more often the program's than the cookies': as a browser first, with them.
     if refuses_program(&first) {
-        refusal_fallback(run, ours, first).or_else(bare)
+        match refusal_fallback(run, ours, first) {
+            Err(e @ ProcError::Stopped(_)) => Err(e),
+            other => other.or_else(bare),
+        }
     } else {
         bare(first)
     }
 }
 
-pub(super) fn browser_impersonation(ours: &[String]) -> Vec<String> {
+/// The browsers a refused page is asked as, in turn: a site that refuses one may know the others.
+const AS_BROWSERS: [&str; 3] = ["chrome", "safari", "firefox"];
+/// No other browser is tried once the tries before took this long: the person is waiting.
+const BROWSERS_TIME: Duration = Duration::from_secs(40);
+
+pub(super) fn browser_impersonation(ours: &[String], browser: &str) -> Vec<String> {
     let mut args = ours.to_vec();
     if !args.iter().any(|a| a == "--impersonate") {
-        args.extend(["--impersonate".into(), "chrome".into()]);
+        args.extend(["--impersonate".into(), browser.into()]);
     }
     args
 }
@@ -149,24 +157,40 @@ fn refuses_program(error: &ProcError) -> bool {
         .any(|w| text.contains(w))
 }
 
-/// The page asked for as a browser does, for a site that [`refuses_program`]s.
-fn refusal_fallback(
+/// The page asked for as a browser does, for a site that [`refuses_program`]s: as each of
+/// [`AS_BROWSERS`] while the site goes on refusing and [`BROWSERS_TIME`] isn't over.
+pub(super) fn refusal_fallback(
     run: impl Fn(&[String]) -> Result<Vec<u8>, ProcError>,
     ours: &[String],
     first: ProcError,
 ) -> Result<LookedUp, ProcError> {
-    if let Ok(json) = run(&browser_impersonation(ours)) {
-        return Ok(LookedUp {
-            json,
-            without_cookies: None,
-        });
+    let begun = std::time::Instant::now();
+    let found = |json| LookedUp {
+        json,
+        without_cookies: None,
+    };
+    // The person's own arguments name the browser: that one alone.
+    let own = ours.iter().any(|a| a == "--impersonate");
+    let browsers = if own { &AS_BROWSERS[..1] } else { &AS_BROWSERS };
+    for (i, browser) in browsers.iter().enumerate() {
+        let args = browser_impersonation(ours, browser);
+        // A site with a reader of its own first; the reader of any page asks as a browser only
+        // when told to.
+        if i == 0 {
+            match run(&args) {
+                Ok(json) => return Ok(found(json)),
+                Err(e @ ProcError::Stopped(_)) => return Err(e),
+                Err(_) => {}
+            }
+        }
+        match run(&generic_impersonation(&args)) {
+            Ok(json) => return Ok(found(json)),
+            Err(e @ ProcError::Stopped(_)) => return Err(e),
+            // Another browser helps only where this one was refused, or isn't known to yt-dlp.
+            Err(e) if !(refuses_program(&e) || e.to_string().contains("mpersonate")) => break,
+            Err(_) if begun.elapsed() > BROWSERS_TIME => break,
+            Err(_) => {}
+        }
     }
-    let generic = generic_impersonation(&browser_impersonation(ours));
-    match run(&generic) {
-        Ok(json) => Ok(LookedUp {
-            json,
-            without_cookies: None,
-        }),
-        Err(_) => Err(first),
-    }
+    Err(first)
 }

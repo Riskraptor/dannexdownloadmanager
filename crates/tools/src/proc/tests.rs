@@ -410,13 +410,63 @@ fn a_403_look_up_tries_browser_and_generic_impersonation() {
         "--referer".to_owned(),
         "https://example.test/".to_owned(),
     ];
-    let browser = browser_impersonation(&ours);
+    let browser = browser_impersonation(&ours, "chrome");
     assert!(browser.contains(&"--impersonate".to_owned()));
     assert!(browser.contains(&"chrome".to_owned()));
     let generic = generic_impersonation(&browser);
     assert!(generic.contains(&"--extractor-args".to_owned()));
     assert!(generic.contains(&"generic:impersonate".to_owned()));
     assert_eq!(&browser[..ours.len()], ours.as_slice());
+}
+
+/// A page that refuses a program was asked as one browser only.
+#[test]
+fn a_refused_page_is_asked_as_other_browsers_too() {
+    let failed = |message: &str| ProcError::Failed {
+        tool: "yt-dlp".into(),
+        message: message.into(),
+    };
+    // The browsers asked as, in turn, until `answer` gives the page, and what came of it.
+    let asked = |ours: &[&str], answer: &dyn Fn(&str) -> Result<Vec<u8>, ProcError>| {
+        let ours: Vec<String> = ours.iter().map(|s| s.to_string()).collect();
+        let seen = std::cell::RefCell::new(Vec::new());
+        let run = |args: &[String]| {
+            let at = args.iter().position(|a| a == "--impersonate").unwrap();
+            let any = args.iter().any(|a| a == "generic:impersonate");
+            seen.borrow_mut()
+                .push(format!("{}{}", args[at + 1], if any { "+" } else { "" }));
+            answer(&args[at + 1])
+        };
+        let res = refusal_fallback(run, &ours, failed("HTTP Error 403: Forbidden"));
+        (seen.into_inner(), res.map(|l| l.json))
+    };
+    let refused = || Err(failed("HTTP Error 403: Forbidden"));
+
+    let (seen, res) = asked(&["-J"], &|b| match b {
+        "firefox" => Ok(b"{}".to_vec()),
+        _ => refused(),
+    });
+    assert_eq!(seen, ["chrome", "chrome+", "safari+", "firefox+"]);
+    assert_eq!(res.unwrap(), b"{}");
+    // Refused as each of them: the first refusal is the one told.
+    let (seen, res) = asked(&["-J"], &|_| refused());
+    assert_eq!(seen.len(), 4);
+    assert!(res.unwrap_err().to_string().contains("403"));
+    // Let in, with nothing there: no other browser finds more.
+    let (seen, _) = asked(&["-J"], &|_| Err(failed("no video on the page")));
+    assert_eq!(seen, ["chrome", "chrome+"]);
+    // One yt-dlp doesn't know is passed over.
+    let (seen, _) = asked(&["-J"], &|b| match b {
+        "safari" => Err(failed("Impersonate target \"safari\" is not available")),
+        _ => refused(),
+    });
+    assert_eq!(seen.last().map(String::as_str), Some("firefox+"));
+    // The person's own choice of browser, and a stop, end it there.
+    let (seen, _) = asked(&["--impersonate", "edge"], &|_| refused());
+    assert_eq!(seen, ["edge", "edge+"]);
+    let (seen, res) = asked(&["-J"], &|_| Err(ProcError::Stopped("yt-dlp".into())));
+    assert_eq!(seen, ["chrome"]);
+    assert!(matches!(res, Err(ProcError::Stopped(_))));
 }
 
 fn yt(chosen: Option<&BrowserCookies>, ours: &[&str]) -> Vec<String> {
