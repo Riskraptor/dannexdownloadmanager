@@ -172,7 +172,8 @@ For files whose names differ only by a number or a letter, such as `photo001.jpg
 3. Under **Fill the * with**, choose **Numbers** or **Letters**, then **From** and **To**.
 4. For numbers, set **Digits** to the number of digits. With 3, the files are `photo001.jpg`, `photo002.jpg` and so on.
 5. If the server needs a login, tick **Log in to the server**.
-6. Check **First file**, **Second file** and **Last file**, then click **OK**.
+6. In **Save to**, choose a folder for all of them, or leave it empty: each file then goes to its category's folder.
+7. Check **First file**, **Second file** and **Last file**, then click **OK**.
 
 The downloads go to a queue. As with Download Later, DDM asks which queue unless you turn off **Options → Downloads → Ask for the queue after a batch download**.
 
