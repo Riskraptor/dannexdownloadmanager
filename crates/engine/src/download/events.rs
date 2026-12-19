@@ -55,6 +55,19 @@ pub struct SegmentView {
     pub end: u64,
 }
 
+/// What a finished download can't vouch for in its file (`Download::doubt`): it is kept, and the
+/// person told.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Doubt {
+    /// The server never said how long it is, and wouldn't say when asked after it came: a
+    /// connection cut half-way would have looked the same.
+    Size,
+    /// The checksum the server sent beside it isn't the file's. Servers get theirs wrong (a
+    /// file replaced, its checksum not), so only a checksum the person gave fails a download.
+    Checksum,
+}
+
 /// A point-in-time view for progress displays.
 #[derive(Clone, Debug)]
 pub struct Snapshot {

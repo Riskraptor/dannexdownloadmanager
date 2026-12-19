@@ -32,6 +32,11 @@ tokio.workspace = true
 tokio-util.workspace = true
 url.workspace = true
 httpdate.workspace = true
+# A file the server compressed for the way, undone as it is saved (src/download/coded.rs; all
+# three already in the tree).
+flate2.workspace = true
+brotli-decompressor = "6.2.0"
+zstd = { version = "0.14.3", default-features = false }
 sha2.workspace = true
 md-5.workspace = true
 sha1.workspace = true

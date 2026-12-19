@@ -418,7 +418,7 @@ pub fn state_text(s: &LinkState) -> String {
 /// A look-up's failure as a link's state.
 pub fn state_of(e: &mdm_engine::Error) -> LinkState {
     match e {
-        mdm_engine::Error::GotWebPage => LinkState::Page,
+        mdm_engine::Error::GotWebPage | mdm_engine::Error::GotMessage(_) => LinkState::Page,
         mdm_engine::Error::Status(s) => match s.as_u16() {
             404 | 410 => LinkState::Offline(s.as_u16()),
             401 | 403 => LinkState::NeedsLogin,

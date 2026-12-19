@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use mdm_engine::Download;
 use mdm_engine::download::State;
+use mdm_engine::{Doubt, Download};
 use serde::{Deserialize, Serialize};
 use url::Url;
 

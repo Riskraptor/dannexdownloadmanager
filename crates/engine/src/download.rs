@@ -46,6 +46,7 @@ mod reading;
 // its sources (the main address, mirrors, other servers with the same file: `multi`), resuming,
 // the finished file's checks and repairs.
 mod clients;
+mod coded;
 mod connections;
 mod first;
 mod held;
@@ -60,6 +61,7 @@ mod playlist;
 mod race;
 mod repair;
 mod resume;
+mod single;
 #[cfg(test)]
 mod tests;
 mod transfer;
@@ -74,6 +76,7 @@ pub use self::reading::*;
 
 // What the parts share among themselves (each takes it, and this module's imports, with
 // `use super::*`).
+use self::coded::*;
 use self::connections::*;
 use self::first::*;
 use self::held::*;
@@ -87,6 +90,7 @@ use self::plan::*;
 use self::race::race;
 use self::repair::*;
 use self::resume::*;
+use self::single::*;
 use self::transfer::*;
 
 // What the engine's other modules use (browserlike.rs, ftp.rs).
@@ -94,4 +98,6 @@ pub(crate) use self::connections::{Body, Head};
 #[cfg(feature = "browser-connection")]
 pub(crate) use self::first::{add_cookies, set_cookies};
 pub(crate) use self::pages::{is_bot_check, is_web_page, named};
+#[cfg(feature = "browser-connection")]
+pub(crate) use self::single::tells_its_end;
 pub(crate) use self::transfer::{cancellable, parse_content_range, retry_after};

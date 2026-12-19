@@ -63,17 +63,35 @@ pub(super) struct Ctx {
 /// An answer's body coming in: an HTTP response, or an FTP transfer.
 pub(crate) enum Body {
     Http(Response),
+    /// An HTTP response whose first bytes were looked at (`Body::peek`): they come first.
+    Looked(Looked),
     Ftp(crate::ftp::Transfer),
     /// An answer to the browser-like connection (#668, `crate::browserlike`).
     #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
     Browser(crate::browserlike::Stream),
 }
 
+/// An HTTP response with its first bytes held, and what it said of itself before they were taken
+/// from it.
+pub(crate) struct Looked {
+    first: Option<Bytes>,
+    rest: Response,
+    len: Option<u64>,
+}
+
+/// How long an answer's first bytes are waited for, to look at them: they follow its headers at
+/// once, except where the server makes the file as it goes. The download then goes on unlooked.
+const PEEK_WAIT: Duration = Duration::from_millis(500);
+
 impl Body {
     /// The next bytes; None at the end.
     pub(super) async fn chunk(&mut self) -> Result<Option<bytes::Bytes>, Error> {
         match self {
             Body::Http(r) => Ok(r.chunk().await?),
+            Body::Looked(l) => match l.first.take() {
+                Some(b) => Ok(Some(b)),
+                None => Ok(l.rest.chunk().await?),
+            },
             Body::Ftp(t) => t.chunk().await,
             Body::Browser(b) => b.chunk().await,
         }
@@ -83,8 +101,56 @@ impl Body {
     pub(super) fn len(&self) -> Option<u64> {
         match self {
             Body::Http(r) => r.content_length(),
+            Body::Looked(l) => l.len,
             Body::Ftp(t) => t.expected(),
             Body::Browser(b) => b.len(),
+        }
+    }
+
+    /// The body with its first bytes, which stay in it: None when there are none, or they don't
+    /// come within `PEEK_WAIT`. An FTP transfer isn't looked at.
+    pub(super) async fn peek(
+        self,
+        cancel: &CancellationToken,
+    ) -> Result<(Body, Option<Bytes>), Error> {
+        match self {
+            Body::Http(mut rest) => {
+                let len = rest.content_length();
+                let first = cancellable(cancel, async {
+                    // Nothing is lost when the wait ends first: the bytes stay in the response.
+                    match tokio::time::timeout(PEEK_WAIT, rest.chunk()).await {
+                        Ok(chunk) => Ok(chunk?),
+                        Err(_) => Ok(None),
+                    }
+                })
+                .await?;
+                let body = Body::Looked(Looked {
+                    first: first.clone(),
+                    rest,
+                    len,
+                });
+                Ok((body, first))
+            }
+            Body::Looked(l) => {
+                let first = l.first.clone();
+                Ok((Body::Looked(l), first))
+            }
+            Body::Browser(mut b) => {
+                let first = cancellable(cancel, b.peek(PEEK_WAIT)).await?;
+                Ok((Body::Browser(b), first))
+            }
+            ftp @ Body::Ftp(_) => Ok((ftp, None)),
+        }
+    }
+
+    /// Whether the answer says where it ends (`single::tells_its_end`); FTP's server does as the
+    /// transfer ends (`done`).
+    pub(super) fn tells_its_end(&self) -> bool {
+        match self {
+            Body::Http(r) => tells_its_end(r.version(), r.headers(), r.content_length()),
+            Body::Looked(l) => tells_its_end(l.rest.version(), l.rest.headers(), l.len),
+            Body::Ftp(_) => true,
+            Body::Browser(b) => b.tells_its_end(),
         }
     }
 
@@ -94,7 +160,7 @@ impl Body {
     pub(super) async fn done(self, at_end: bool) -> bool {
         match self {
             // Read the end of the body so the connection goes back to the pool.
-            Body::Http(mut r) => {
+            Body::Http(mut r) | Body::Looked(Looked { rest: mut r, .. }) => {
                 if !at_end {
                     let _ = r.chunk().await;
                 }
@@ -115,6 +181,8 @@ pub(crate) struct Head {
     pub(crate) headers: HeaderMap,
     /// Where the answer came from, its redirects followed.
     pub(crate) url: Url,
+    /// The file's bytes it brings, when it says. Not a compressed answer's length (`coding`),
+    /// which is what comes, not what the file is.
     pub(crate) len: Option<u64>,
 }
 
@@ -124,7 +192,9 @@ impl Head {
             status: resp.status(),
             headers: resp.headers().clone(),
             url: resp.url().clone(),
-            len: resp.content_length(),
+            len: resp
+                .content_length()
+                .filter(|_| coding(resp.headers(), resp.url()).is_none()),
         }
     }
 }

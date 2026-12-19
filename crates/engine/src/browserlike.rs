@@ -60,12 +60,19 @@ pub(crate) struct Browser {
 pub(crate) struct Stream {
     #[cfg(feature = "browser-connection")]
     inner: std::pin::Pin<Box<dyn futures::Stream<Item = wreq::Result<Bytes>> + Send>>,
+    /// Its first bytes, taken to look at them (`peek`): they come first.
+    first: Option<Bytes>,
     len: Option<u64>,
+    /// The answer says where it ends (`download::tells_its_end`).
+    tells_its_end: bool,
 }
 
 impl Stream {
     /// The next bytes; None at the end.
     pub(crate) async fn chunk(&mut self) -> Result<Option<Bytes>, Error> {
+        if let Some(b) = self.first.take() {
+            return Ok(Some(b));
+        }
         #[cfg(feature = "browser-connection")]
         {
             use futures::StreamExt;
@@ -79,9 +86,24 @@ impl Stream {
         Ok(None)
     }
 
+    /// Its first bytes, left in it: None when there are none, or not within `wait`.
+    pub(crate) async fn peek(&mut self, wait: std::time::Duration) -> Result<Option<Bytes>, Error> {
+        if self.first.is_none() {
+            self.first = match tokio::time::timeout(wait, self.chunk()).await {
+                Ok(chunk) => chunk?,
+                Err(_) => None,
+            };
+        }
+        Ok(self.first.clone())
+    }
+
     /// The bytes it will carry, if known.
     pub(crate) fn len(&self) -> Option<u64> {
         self.len
+    }
+
+    pub(crate) fn tells_its_end(&self) -> bool {
+        self.tells_its_end
     }
 }
 
@@ -200,6 +222,7 @@ mod imp {
     use super::{Browser, MAX_REDIRECTS, Stream, net_error};
     use crate::download::{
         Body, Error, Head, Options, Proxy, add_cookies, cancellable, scoped_headers, set_cookies,
+        tells_its_end,
     };
     use crate::net::{self, NetError, Route};
 
@@ -523,7 +546,9 @@ mod imp {
                 len: resp.content_length(),
             };
             let body = Body::Browser(Stream {
+                first: None,
                 len: head.len,
+                tells_its_end: tells_its_end(resp.version(), &head.headers, head.len),
                 inner: Box::pin(resp.bytes_stream()),
             });
             return Ok((head, body, headers));

@@ -41,6 +41,10 @@ pub struct ResumeState {
     /// The hash the finished file must have (the user's or the server's), if known.
     #[serde(default)]
     pub checksum: Option<crate::verify::Hash>,
+    /// `checksum` is what the server sent beside the file, not the person's: one that isn't the
+    /// file's doesn't fail the download.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub servers_checksum: bool,
     /// The first run got past a refusal by asking with `Options::agent_fallback` instead of the
     /// browser's User-Agent (#372): a resume asks the same way. Saved as `asked_as_ddm`; a state
     /// from Dannex up to 0.6.5 says `asked_as_mdm`.
@@ -87,6 +91,7 @@ impl ResumeState {
             segments: Vec::new(),
             content_type: None,
             checksum: None,
+            servers_checksum: false,
             asked_as_mdm: false,
             asked_as_own: false,
             final_get: false,

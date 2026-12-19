@@ -572,6 +572,7 @@ impl App {
                 item.status = Status::Error;
                 item.error = Some(why);
                 item.bot_check = None;
+                item.doubt = None;
                 item.last_try = Some(model::now_stamp());
             }
             self.dirty = true;

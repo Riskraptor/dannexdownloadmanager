@@ -45,6 +45,7 @@ impl Item {
             rename_on_complete,
             preexisting_folder,
             bot_check,
+            doubt,
             link_expired,
             replaces,
             context,
@@ -104,6 +105,7 @@ impl Item {
             rename_on_complete: rename_on_complete.clone(),
             preexisting_folder: *preexisting_folder,
             bot_check: bot_check.clone(),
+            doubt: *doubt,
             link_expired: *link_expired,
             replaces: replaces.clone(),
             // The list writes its Referer alone.

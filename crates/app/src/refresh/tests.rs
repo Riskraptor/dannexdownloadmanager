@@ -243,6 +243,7 @@ fn expired_links_are_told_by_the_failure_or_the_address() {
         (Error::Status(StatusCode::GONE), true),
         (Error::LinkExpired, true),
         (Error::GotWebPage, true),
+        (Error::GotMessage("expired".into()), true),
         (Error::Status(StatusCode::UNAUTHORIZED), false),
         (Error::DiskFull, false),
         (Error::BotCheck, false),

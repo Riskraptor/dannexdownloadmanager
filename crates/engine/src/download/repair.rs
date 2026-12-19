@@ -40,17 +40,58 @@ pub(super) async fn verify_part(
     }
 }
 
+/// The hash a finished file is checked against, and whose word it is.
+#[derive(Clone, Debug)]
+pub(super) struct Expected {
+    pub(super) hash: crate::verify::Hash,
+    /// The server's, sent beside the file (`Digest`), not the person's: one that isn't the
+    /// file's is told (`Doubt::Checksum`), and the file kept.
+    pub(super) servers: bool,
+}
+
+impl Expected {
+    /// The person's hash, else the one the server sent.
+    pub(super) fn of(
+        given: Option<&crate::verify::Hash>,
+        servers: impl FnOnce() -> Option<crate::verify::Hash>,
+    ) -> Option<Expected> {
+        let of = |servers| move |hash| Expected { hash, servers };
+        given
+            .cloned()
+            .map(of(false))
+            .or_else(|| servers().map(of(true)))
+    }
+
+    /// `outcome` of checking the file against this hash: the server's own hash not being the
+    /// file's is no failure.
+    pub(super) fn settle(&self, outcome: Result<(), Error>, shared: &Shared) -> Result<(), Error> {
+        match outcome {
+            Err(Error::ChecksumMismatch(algo)) if self.servers => {
+                shared.doubts(
+                    Doubt::Checksum,
+                    format!(
+                        "The {algo} checksum the server sent isn't the file's; the file is kept"
+                    ),
+                );
+                Ok(())
+            }
+            other => other,
+        }
+    }
+}
+
 /// Check the finished part file (`size` bytes): against the whole-file `checksum` first, and
 /// when that fails or there is none, piece by piece against `pieces`. Bad pieces are fetched
 /// again (`repair`: a round of connections over them alone, from other sources than those that
 /// sent them, `Sources::blame`), up to `PIECE_ROUNDS` times. Without `repair` (one connection, no
 /// ranges) bad pieces can only fail the download. A file whose pieces are all good but whose
-/// whole-file hash isn't fails: no piece can be told then.
+/// whole-file hash isn't fails: no piece can be told then (the server's own hash is the wrong
+/// one, `Expected::servers`).
 pub(super) async fn verify_and_repair(
     shared: &Arc<Shared>,
     part: &Path,
     size: u64,
-    checksum: Option<&crate::verify::Hash>,
+    checksum: Option<&Expected>,
     pieces: Option<&Arc<crate::verify::Pieces>>,
     repair: Option<Repair<'_>>,
 ) -> Result<(), Error> {
@@ -62,12 +103,16 @@ pub(super) async fn verify_and_repair(
         fits
     });
     let Some(pieces) = pieces else {
-        return verify_part(shared, part, checksum).await;
+        let checked = verify_part(shared, part, checksum.map(|c| &c.hash)).await;
+        return match checksum {
+            Some(c) => c.settle(checked, shared),
+            None => checked,
+        };
     };
     let mut ctx = repair.as_ref().map(|r| r.ctx.clone());
     for round in 1..=PIECE_ROUNDS + 1 {
         if checksum.is_some() {
-            match verify_part(shared, part, checksum).await {
+            match verify_part(shared, part, checksum.map(|c| &c.hash)).await {
                 Ok(()) => return Ok(()),
                 Err(Error::ChecksumMismatch(_)) => {}
                 Err(e) => return Err(e),
@@ -82,8 +127,8 @@ pub(super) async fn verify_and_repair(
         };
         let algo = pieces.algo.name();
         if bad.is_empty() {
-            if let Some(h) = checksum {
-                return Err(Error::ChecksumMismatch(h.algo.name()));
+            if let Some(c) = checksum.filter(|c| !c.servers) {
+                return Err(Error::ChecksumMismatch(c.hash.algo.name()));
             }
             shared.event(format!("All {} pieces verified ({algo})", pieces.count()));
             return Ok(());

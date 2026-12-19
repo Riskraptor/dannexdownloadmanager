@@ -262,7 +262,10 @@ pub(super) async fn run_resume(
     }
     let file = Arc::new(file);
     let (dest, size) = (saved.dest.clone(), saved.size);
-    let checksum = opts.checksum.clone().or_else(|| saved.checksum.clone());
+    let mut checksum = Expected::of(opts.checksum.as_ref(), || saved.checksum.clone());
+    if let Some(c) = &mut checksum {
+        c.servers &= saved.servers_checksum;
+    }
     let web_page_ok = expects_web_page(&dest, saved.content_type.as_deref());
     let lanes = lanes_for(
         &opts,
@@ -440,8 +443,10 @@ pub(super) async fn whole_again(
     if !same_file(ctx, &head) {
         return Err(Error::FileChanged);
     }
-    let got = single_stream(Body::Http(resp), &ctx.file, shared, &ctx.opts, cancel).await?;
-    if got != ctx.size {
+    // Its length is the file's: not compressed for the way, and it says where it ends.
+    let body = Body::Http(resp);
+    let came = single_stream(body, None, &ctx.file, shared, &ctx.opts, cancel).await?;
+    if came.size != ctx.size {
         return Err(Error::ShortBody);
     }
     Ok(())

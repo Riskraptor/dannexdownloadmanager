@@ -179,6 +179,14 @@ impl Job {
         }
     }
 
+    /// Once it is done: what can't be vouched for in its file, if anything.
+    pub fn doubt(&self) -> Option<mdm_engine::Doubt> {
+        match self {
+            Job::File(d) => d.doubt(),
+            _ => None,
+        }
+    }
+
     pub fn speed_limit(&self) -> Option<u64> {
         match self {
             Job::File(d) => d.speed_limit(),

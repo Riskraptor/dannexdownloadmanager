@@ -184,6 +184,7 @@ impl Download {
             partial_seen: Default::default(),
             disk_wait: Default::default(),
             networks: Default::default(),
+            doubt: Default::default(),
         });
         let task = tokio::spawn(f(shared.clone(), cancel.clone()));
         Download {
@@ -220,6 +221,11 @@ impl Download {
     /// and which connection is on which.
     pub fn networks(&self) -> Option<Networks> {
         self.shared.networks.lock().unwrap().clone()
+    }
+
+    /// Once it is done: what can't be vouched for in its file, if anything.
+    pub fn doubt(&self) -> Option<Doubt> {
+        *self.shared.doubt.lock().unwrap()
     }
 
     pub async fn wait(self) -> Result<Outcome, Error> {
@@ -269,9 +275,17 @@ pub(super) struct Shared {
     pub(super) disk_wait: std::sync::atomic::AtomicU64,
     /// Its networks as last looked at (`Download::networks`).
     pub(super) networks: Mutex<Option<Networks>>,
+    /// What can't be vouched for in the finished file (`Download::doubt`).
+    pub(super) doubt: Mutex<Option<Doubt>>,
 }
 
 impl Shared {
+    /// The finished file is kept, but not vouched for: noted, and said in the event log.
+    pub(super) fn doubts(&self, what: Doubt, said: impl Into<String>) {
+        *self.doubt.lock().unwrap() = Some(what);
+        self.event(said);
+    }
+
     pub(super) fn snapshot(&self) -> Snapshot {
         let mut s = self.view.lock().unwrap().clone();
         s.server = self.seen.get().and_then(|seen| seen.get());

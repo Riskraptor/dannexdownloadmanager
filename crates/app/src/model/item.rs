@@ -121,6 +121,10 @@ pub struct Item {
     /// restart, in the same browser.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bot_check: Option<crate::handback::BotCheck>,
+    /// It finished, but its file can't be vouched for (the server never said how long it is, or
+    /// sent a checksum that isn't the file's): the list and Download complete say so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doubt: Option<mdm_engine::Doubt>,
     /// Its last run ended on an expired link (crate::refresh::expired): the progress window
     /// and the error offer Refresh download address. Set and cleared as each run ends; kept, so
     /// it is still offered after a restart.
@@ -361,6 +365,7 @@ impl Item {
             rename_on_complete: None,
             preexisting_folder: false,
             bot_check: None,
+            doubt: None,
             link_expired: false,
             replaces: None,
             provisional: false,
@@ -641,9 +646,17 @@ impl Item {
             // i18n: a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
             Status::Complete if self.missing => crate::i18n::t("File missing").into(),
             // A warning stands against its file: said where it is seen before Open.
-            Status::Complete => crate::safety::status_note(self)
-                // i18n: a download's status (state it is in, not a command): finished
-                .unwrap_or_else(|| crate::i18n::t("Complete").into()),
+            Status::Complete => crate::safety::status_note(self).unwrap_or_else(|| {
+                match self.doubt {
+                    // i18n: a finished download's status in the list, short: the server never said how long the file is, so DDM can't tell whether all of it came
+                    Some(Doubt::Size) => crate::i18n::t("Complete, size not confirmed"),
+                    // i18n: a finished download's status in the list, short: the checksum the server sent with the file isn't the file's (often the server's mistake)
+                    Some(Doubt::Checksum) => crate::i18n::t("Complete, checksum differs"),
+                    // i18n: a download's status (state it is in, not a command): finished
+                    None => crate::i18n::t("Complete"),
+                }
+                .into()
+            }),
             Status::Error => match self.again_in() {
                 Some(time) => crate::i18n::fmt(
                     // i18n: the list's Status column, short: the download failed (the network, a server that is down, a site that refused) and starts again by itself; {time} is the time until then, e.g. "1 min 25 sec"

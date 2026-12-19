@@ -220,6 +220,11 @@ pub(super) fn build(
     {
         headers.insert(header::USER_AGENT, HeaderValue::from_static(site));
     }
+    // The file's bytes as they are: a server that compresses them on the way gives no size and
+    // takes no ranges (and one that does all the same is undone, `coded`).
+    headers
+        .entry(header::ACCEPT_ENCODING)
+        .or_insert(HeaderValue::from_static("identity"));
     let req = match post {
         Some(body) => client.post(url).body(body.clone()),
         None => client.get(url),

@@ -796,62 +796,6 @@ pub(super) async fn flush(
     Ok(end)
 }
 
-/// Servers without range support: one connection, written in order, under the download's own
-/// limit and those it shares (`Options::shared_limits`). Returns the size.
-pub(super) async fn single_stream(
-    mut body: Body,
-    file: &Arc<File>,
-    shared: &Arc<Shared>,
-    opts: &Options,
-    cancel: &CancellationToken,
-) -> Result<u64, Error> {
-    shared.conn(0, |c| c.status = ConnStatus::Receiving);
-    let expected = body.len();
-    let mut pos = 0u64;
-    loop {
-        let next = tokio::select! {
-            _ = cancel.cancelled() => return Err(Error::Cancelled),
-            n = body.chunk() => n,
-        };
-        let Some(chunk) = next? else { break };
-        // Stop ends a limiter's wait too (under a low limit it is seconds long).
-        let paid = async {
-            shared.limiter.acquire(chunk.len() as u64).await;
-            for l in opts.shared_limits() {
-                l.acquire(chunk.len() as u64).await;
-            }
-        };
-        tokio::select! {
-            _ = cancel.cancelled() => return Err(Error::Cancelled),
-            _ = paid => {}
-        }
-        let (f, at, n) = (file.clone(), pos, chunk.len() as u64);
-        tokio::task::spawn_blocking(move || write_all_at(&f, at, &chunk))
-            .await
-            .expect("writer panicked")?;
-        pos += n;
-        let mut v = shared.view.lock().unwrap();
-        v.downloaded = pos;
-        if let Some(c) = v.connections.first_mut() {
-            c.downloaded = pos;
-        }
-    }
-    if expected.is_some_and(|e| e != pos) {
-        return Err(Error::ShortBody);
-    }
-    // Its end as the protocol says it: an FTP server that wouldn't say the size (no SIZE) tells
-    // only on its control connection whether the transfer was whole (226) or cut off (426, 451),
-    // the data connection closing the same either way.
-    let whole = tokio::time::timeout(opts.read_timeout, body.done(true))
-        .await
-        .unwrap_or(false);
-    if expected.is_none() && !whole {
-        return Err(Error::ShortBody);
-    }
-    shared.conn(0, |c| c.status = ConnStatus::Finished);
-    Ok(pos)
-}
-
 pub(super) fn read_at(file: &File, mut at: u64, len: usize) -> io::Result<Vec<u8>> {
     let mut buf = vec![0u8; len];
     let mut got = 0;

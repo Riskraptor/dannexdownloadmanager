@@ -28,7 +28,7 @@ pub mod verify;
 
 pub use dns::{Dns, DnsChoice, DnsError};
 pub use download::{
-    Begin, Destination, Download, Error, Event, FileHook, KeptAnswer, NetKind, NetworkState,
+    Begin, Destination, Doubt, Download, Error, Event, FileHook, KeptAnswer, NetKind, NetworkState,
     NetworkView, Networks, Options, Outcome, ProbeInfo, Proxy, Request, Snapshot, fetch,
     hop_client, http_client, probe, probe_kept, supported,
 };

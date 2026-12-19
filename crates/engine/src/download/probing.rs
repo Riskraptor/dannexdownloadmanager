@@ -91,7 +91,7 @@ pub async fn probe_kept(
     };
     let seen = Arc::new(crate::server::ServerSeen::default());
     let client = client(opts, &target, &as_get, &seen)?;
-    let expects = expects_other_file(opts.expected_type.as_deref(), None, &url);
+    let expects = Expects::of(opts.expected_type.as_deref(), None, &url);
     // Where the look asked, and with what: asked again there if the site refuses (#668).
     let (asked_at, asked_with) = (target.clone(), headers.clone());
     // A browser's User-Agent refused (#372), or hung up on: asked once more as DDM.
@@ -102,7 +102,7 @@ pub async fn probe_kept(
         opts.cookies.as_deref(),
         opts.post.as_ref(),
         opts.site_agent(),
-        expects,
+        expects.no_page,
         &CancellationToken::new(),
     )
     .await
@@ -123,7 +123,7 @@ pub async fn probe_kept(
                 opts.cookies.as_deref(),
                 opts.post.as_ref(),
                 plain.site_agent(),
-                expects,
+                expects.no_page,
                 &CancellationToken::new(),
             )
             .await;
@@ -131,7 +131,7 @@ pub async fn probe_kept(
         }
         asked => (client, asked, Asked::Given),
     };
-    let (head, body, browser, headers, took) = match asked {
+    let (mut head, body, browser, headers, took) = match asked {
         Ok((resp, headers, took)) => {
             seen.answered(&resp);
             (Head::of(&resp), Body::Http(resp), None, headers, took)
@@ -142,7 +142,7 @@ pub async fn probe_kept(
         Err(e) if refused_as_a_program(&e) && unlocked.is_none() && opts.post.is_none() => {
             let cancel = CancellationToken::new();
             let (b, (head, body, headers, took)) =
-                browser_ask(opts, &asked_at, &asked_with, expects, &cancel)
+                browser_ask(opts, &asked_at, &asked_with, &expects, &cancel)
                     .await
                     .map_err(|other| match other {
                         Error::Cancelled | Error::Adapter(_) => other,
@@ -169,6 +169,14 @@ pub async fn probe_kept(
             other => (Some(other), true),
         },
         playlist::Looks::File => (Some(body), true),
+    };
+    // A page, or a few words of the site's, under the film's or the archive's own name.
+    let body = match body {
+        Some(body) => {
+            let cancel = CancellationToken::new();
+            Some(look(&mut head, body, &expects, &cancel).await?.0)
+        }
+        None => None,
     };
     let final_url = head.url.clone();
     let (size, from_zero) = match head.status {

@@ -88,6 +88,7 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
         println!();
     }
     let file = dl.snapshot().file;
+    let doubt = dl.doubt();
     let brought: Vec<String> = dl
         .networks()
         .map(|n| n.list)
@@ -101,7 +102,8 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
             let secs = started.elapsed().as_secs_f64();
             if json {
                 emit(
-                    json!({ "event": "done", "path": out.path, "size": out.size, "seconds": secs }),
+                    json!({ "event": "done", "path": out.path, "size": out.size, "seconds": secs,
+                            "doubt": doubt }),
                 );
             } else {
                 println!(
@@ -111,6 +113,15 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
                 );
                 if !brought.is_empty() {
                     println!("over {}", brought.join(", "));
+                }
+                match doubt {
+                    Some(mdm_engine::Doubt::Size) => println!(
+                        "the server never said how long the file is: whether all of it came can't be told"
+                    ),
+                    Some(mdm_engine::Doubt::Checksum) => {
+                        println!("the checksum the server sent isn't the file's")
+                    }
+                    None => {}
                 }
             }
             Ok(())
