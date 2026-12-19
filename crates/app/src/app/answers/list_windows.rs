@@ -16,13 +16,13 @@ impl App {
                     if let Some((ids, _)) = self.queue_pick.take()
                         && q < self.queues.len()
                     {
-                        for id in ids {
+                        for &id in &ids {
                             if !self.queues[q].items.contains(&id) {
                                 self.queues[q].items.push(id);
                             }
                         }
                         if start {
-                            self.start_queue(q);
+                            self.start_queue_for(q, &ids);
                         }
                         self.dirty = true;
                     }

@@ -253,7 +253,7 @@ impl App {
         }
         self.queues[0].items.extend(ids.iter().copied());
         if sub.opts.start_now {
-            self.start_queue(0);
+            self.start_queue_for(0, &ids);
         }
         self.dirty = true;
     }

@@ -57,14 +57,23 @@ impl App {
         }
     }
 
+    /// Queue `q` started by the person: all of it, what was paused in it too.
     pub(super) fn start_queue(&mut self, q: usize) {
+        self.run_queue(q, None);
+    }
+
+    /// Queue `q` started for the downloads `added` to it just now (a playlist, links, a
+    /// subscription's news): what else the person paused in it stays paused.
+    pub(super) fn start_queue_for(&mut self, q: usize, added: &[u64]) {
+        self.run_queue(q, Some(added));
+    }
+
+    fn run_queue(&mut self, q: usize, added: Option<&[u64]>) {
         if !self.queues[q].running {
             self.sound(2);
         }
         self.queues[q].running = true;
-        for id in &self.queues[q].items {
-            self.stopped_by_hand.remove(id);
-        }
+        queue::wake(&self.queues[q], &mut self.stopped_by_hand, added);
         self.tick_queues();
     }
 

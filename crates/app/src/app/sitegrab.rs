@@ -691,7 +691,7 @@ impl App {
         self.grabs.store.open = true;
         self.view = View::Grabber(id);
         if start && !added.is_empty() {
-            self.start_queue(q);
+            self.start_queue_for(q, &added);
         }
     }
 
