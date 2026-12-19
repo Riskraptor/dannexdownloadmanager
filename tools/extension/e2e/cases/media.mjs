@@ -300,6 +300,10 @@ export const MEDIA_CASES = {
     const want = (process.env.E2E_SITES || "").split(",").filter(Boolean);
     if (!want.length) throw new Skip("real sites only with E2E_SITES (all, or names)");
     const list = SITES.filter((x) => want.includes("all") || want.includes(x.name));
+    // A new data folder has no video helper yet (DDM fetches it as it starts, ~100 MB): until it
+    // is there the button opens the Download video window instead of its menu, as it should.
+    const helper = path.join(data, "tools", "ffmpeg", "current.json");
+    if (WIN && !fs.existsSync(helper)) await until("DDM's video helper to be there", 600000, () => fs.existsSync(helper)).catch((e) => console.error(`  ${e.message}`));
     const out = [];
     for (const [i, site] of list.entries()) {
       if (i) await sleep(Number(process.env.E2E_SITES_GAP_MS || 8000));
