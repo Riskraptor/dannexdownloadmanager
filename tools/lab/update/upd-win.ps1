@@ -254,7 +254,8 @@ function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $
     if ($s.resume) {
       & "$copy\dannexdownloadmanager.exe" /d "http://127.0.0.1:$Port/gen/80M/movie.bin?rate=300K" /p "$w\Downloads" /n | Out-Null
       Start-Sleep 4
-      Log "  a download is running: $((Get-ChildItem "$w\Downloads" -Recurse -File | Measure-Object Length -Sum).Sum) bytes"
+      # Its part and its resume state are in the data folder's temp until it is done.
+      Log "  a download is running: $(@(Get-ChildItem "$data\temp" -Filter "*.ddm.part").Count) part file"
     }
     $before = [UW]::Of([uint32]$app.Id) | ForEach-Object { $_.Key }
     & "$copy\dannexdownloadmanager.exe" /show updates | Out-Null
@@ -312,7 +313,7 @@ function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $
     if ($s.resume -and $r.started) {
       # The part file has its full size from the start: the download's progress is its resume
       # state (saved every 2 s while it runs), which only the new copy can write now.
-      $state = { (Get-ChildItem "$w\Downloads" -Filter "*.ddm.json" | ForEach-Object { (Get-FileHash $_.FullName).Hash }) -join "," }
+      $state = { (Get-ChildItem "$data\temp" -Filter "*.ddm.json" | ForEach-Object { (Get-FileHash $_.FullName).Hash }) -join "," }
       Start-Sleep 6
       $a = & $state
       Start-Sleep 5
