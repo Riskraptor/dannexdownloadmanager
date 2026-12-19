@@ -13,6 +13,12 @@ pub(super) enum TorrentChecked {
         there: bool,
         preexisting: bool,
     },
+    /// A torrent the person added (Add torrent), to add now: whether its folder holds others'
+    /// files (`torrent_preexisting`).
+    Asked {
+        add: Box<crate::torrentdlg::TorrentAdd>,
+        preexisting: bool,
+    },
     /// Torrent `id`, added already: whether its folder held files before.
     Added { id: u64, preexisting: bool },
     /// A torrent an RSS rule found (#39), to add: `there`, files of its names are in its folder
@@ -20,6 +26,7 @@ pub(super) enum TorrentChecked {
     Rss {
         add: Box<crate::torrentdlg::TorrentAdd>,
         there: bool,
+        preexisting: bool,
         rule: String,
         feed: u64,
         title: String,
@@ -448,13 +455,19 @@ impl App {
     }
 
     /// Add torrent → Download Now / Later. Through the debrid account when torrents go there
-    /// (#44): the .torrent's magnet link (its hash, name and trackers), all its files.
+    /// (#44): the .torrent's magnet link (its hash, name and trackers), all its files. Its
+    /// folder is looked at beside the window first (a big folder, or a drive that sleeps), then
+    /// it is added (`poll_torrent_checks`).
     pub(super) fn add_torrent(&mut self, add: crate::torrentdlg::TorrentAdd) {
-        self.add_torrent_with(add, None);
+        let through_account = self.torrent_account().is_some();
+        self.check_torrent_beside(move || TorrentChecked::Asked {
+            preexisting: torrent_preexisting(&add, through_account),
+            add: Box::new(add),
+        });
     }
 
-    /// [`Self::add_torrent`]; `preexisting`: whether its folder already holds files of others
-    /// (`torrent_preexisting`), when that was asked beside the window (#743), else asked now.
+    /// [`Self::add_torrent`], its folder looked at: `preexisting`, whether it already holds
+    /// files of others (`torrent_preexisting`).
     pub(super) fn add_torrent_with(
         &mut self,
         add: crate::torrentdlg::TorrentAdd,
@@ -480,7 +493,8 @@ impl App {
     }
 
     /// [`Self::add_torrent_with`] in DDM's own torrent session (never through a debrid account:
-    /// Watch now streams it). Returns the new download's id.
+    /// Watch now streams it). Returns the new download's id. Its folder not looked at yet
+    /// (`preexisting` None) is looked at now, beside the window.
     pub(super) fn add_torrent_here(
         &mut self,
         add: crate::torrentdlg::TorrentAdd,
@@ -501,7 +515,6 @@ impl App {
         self.torrent_host.met_peers(&meta.info_hash, &meta.peers);
         let folder = meta.folder_in(&add.dir);
         let dest = crate::torrents::dest_for(meta, &add.dir, add.files.as_deref());
-        let preexisting = preexisting.unwrap_or_else(|| torrent_preexisting(&add, false));
         let picked = crate::torrents::chosen_set(add.files.as_deref());
         let size = meta
             .files
@@ -524,8 +537,11 @@ impl App {
                 crate::i18n::mark("from a torrent file")
             },
         );
+        if preexisting.is_none() {
+            self.folder_taken_beside(id, folder.clone());
+        }
         if let Some(item) = self.item(id) {
-            item.preexisting_folder = preexisting;
+            item.preexisting_folder = preexisting.unwrap_or(false);
             item.torrent = Some(crate::torrents::TorrentSpec {
                 hash: meta.info_hash.clone(),
                 files: add.files.clone(),
@@ -847,6 +863,12 @@ impl App {
                     }
                     self.add_torrent_with(*add, Some(preexisting));
                 }
+                TorrentChecked::Asked { add, preexisting } => {
+                    // Added another way while its folder was looked at.
+                    if !self.torrent_hashes().contains(&add.meta.info_hash) {
+                        self.add_torrent_with(*add, Some(preexisting));
+                    }
+                }
                 TorrentChecked::Added { id, preexisting } => {
                     if preexisting
                         && let Some(item) = self.item(id)
@@ -860,10 +882,14 @@ impl App {
                 TorrentChecked::Rss {
                     add,
                     there,
+                    preexisting,
                     rule,
                     feed,
                     title,
-                } => self.rss_checked(*add, there, &rule, feed, &title),
+                } => {
+                    let taken = super::rss_feeds::Taken { there, preexisting };
+                    self.rss_checked(*add, taken, &rule, feed, &title);
+                }
             }
         }
     }
