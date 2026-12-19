@@ -138,7 +138,7 @@ impl OptionsDialog {
         winui::paragraph(
             &p,
             o.x + 21.0,
-            o.y + 234.0,
+            o.y + 240.0,
             note,
             crate::theme::colors().warning,
             o.x + 404.0,

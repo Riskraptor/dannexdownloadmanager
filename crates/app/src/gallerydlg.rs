@@ -230,16 +230,25 @@ impl GalleryDialog {
             if let Some((x, _)) = install_at {
                 status_right = x - 9.0;
             }
-            let rc = winui::fit(
-                ui,
-                &p,
-                o.x + 11.0,
-                line_y,
-                msg,
-                winui::MUTED(),
-                o.x + status_right,
-                "gallery-offer",
-            );
+            // As many lines as it takes; on one above what went wrong, when that is said.
+            let rc = if self.error.is_some() {
+                let right = o.x + status_right;
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 11.0,
+                    line_y,
+                    msg,
+                    winui::MUTED(),
+                    right,
+                    "gallery-offer",
+                )
+            } else {
+                let right = o.x + status_right;
+                let lines =
+                    winui::paragraph(&p, o.x + 11.0, line_y, msg, winui::MUTED(), right, 13.0);
+                r(o, 11.0, 60.0, status_right - 11.0, 13.0 * lines as f32)
+            };
             winui::readable(ui, rc, "gallery-status", msg);
             if let Some((x, w)) = install_at
                 && winui::button(

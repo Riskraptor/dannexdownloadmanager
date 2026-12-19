@@ -3,27 +3,6 @@
 
 use super::*;
 
-/// `caption` as it fits from its English pen `x` to the far edge of what the painter may draw on
-/// (the window, or the box it sits in), keeping a 6 px margin, and ending 5 px before English x
-/// `until` (a control after the caption): whole, or cut with "..." (true).
-pub(super) fn fit_caption_until(
-    p: &Painter,
-    x: f32,
-    caption: &str,
-    until: Option<f32>,
-) -> (String, bool) {
-    let clip = p.clip_rect();
-    // The far edge in English coordinates: the screen's left edge when mirrored.
-    let edge = if rtl() { mx(clip.left()) } else { clip.right() };
-    let end = until.map_or(edge - 6.0, |u| (u - 5.0).min(edge - 6.0));
-    let room = end - x;
-    if text_width(p, caption) <= room {
-        (caption.to_owned(), false)
-    } else {
-        (ellipsize(p, &tahoma(), caption, room.max(0.0)), true)
-    }
-}
-
 /// A painter whose shapes no one sees (fully transparent: a list's row out of view, made for a
 /// screen reader's sake): its text is neither laid out nor measured, it has no width.
 pub fn unseen(p: &Painter) -> bool {
@@ -49,7 +28,7 @@ fn galley_in(
 }
 
 /// A line of a text of several, in that text's `direction`: one line of a translated paragraph
-/// may hold nothing but a name in Latin letters.
+/// may hold nothing but a name in Latin letters. Returns its rect on screen.
 pub(super) fn text_line(
     p: &Painter,
     x: f32,
@@ -57,9 +36,14 @@ pub(super) fn text_line(
     line: &str,
     color: Color32,
     direction: egui::epaint::text::TextDirection,
-) {
-    let g = galley_in(p, tahoma(), line, color, direction);
-    note_caption(p, line, paint_from(p, x, baseline, g, color));
+) -> Rect {
+    paint_from(
+        p,
+        x,
+        baseline,
+        galley_in(p, tahoma(), line, color, direction),
+        color,
+    )
 }
 
 /// Draw `s` with its pen (its start) at English `x` and its baseline (last cap row) at

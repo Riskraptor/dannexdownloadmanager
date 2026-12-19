@@ -3,6 +3,75 @@
 
 use super::*;
 
+/// A check box's or radio button's caption as its room takes it: on one line; where it is longer,
+/// on two (a translation's); where that is still too long, or it holds data (a name, an
+/// address), on one that ends in "...".
+struct Caption {
+    lines: Vec<String>,
+    cut: bool,
+}
+
+/// From a caption's first baseline to its second.
+const CAPTION_LINE: f32 = 12.0;
+
+impl Caption {
+    /// `caption` from its English pen `x` to the far edge of what the painter may draw on (the
+    /// window, or the box it sits in), keeping a 6 px margin, and ending 5 px before English x
+    /// `until` (a control after it).
+    fn of(p: &Painter, x: f32, caption: &str, until: Option<f32>) -> Caption {
+        let clip = p.clip_rect();
+        // The far edge in English coordinates: the screen's left edge when mirrored.
+        let edge = if rtl() { mx(clip.left()) } else { clip.right() };
+        let end = until.map_or(edge - 6.0, |u| (u - 5.0).min(edge - 6.0));
+        let room = (end - x).max(0.0);
+        let one = |s: String, cut| Caption {
+            lines: vec![s],
+            cut,
+        };
+        if text_width(p, caption) <= room {
+            return one(caption.to_owned(), false);
+        }
+        let data = caption.contains('\u{2068}');
+        let two = fit_lines(p, tahoma(), caption, room);
+        if !data && two.len() == 2 && two.iter().all(|l| text_width(p, l) <= room) {
+            return Caption {
+                lines: two,
+                cut: false,
+            };
+        }
+        one(ellipsize(p, &tahoma(), caption, room), true)
+    }
+
+    /// Where the pointer takes the glyph at `glyph` and its caption (English).
+    fn hit(&self, p: &Painter, glyph: Pos2) -> Rect {
+        let w = self
+            .lines
+            .iter()
+            .map(|l| text_width(p, l))
+            .fold(0.0, f32::max);
+        let over = self.lines.len().saturating_sub(1) as f32 * CAPTION_LINE / 2.0;
+        Rect::from_min_size(
+            glyph - vec2(0.0, over),
+            vec2(16.0 + w + 2.0, 13.0 + 2.0 * over),
+        )
+    }
+
+    /// Its lines, level with the glyph at `glyph` (English) when there are two.
+    fn paint(&self, p: &Painter, glyph: Pos2, caption: &str, color: Color32) {
+        let (x, baseline) = (glyph.x + 16.0, glyph.y + 10.0);
+        let [first, second] = &self.lines[..] else {
+            text(p, x, baseline, &self.lines[0], color);
+            return;
+        };
+        let over = CAPTION_LINE / 2.0;
+        // In the whole caption's direction: one line of it may hold nothing but a name.
+        let way = direction(caption);
+        let a = text_line(p, x, baseline - over, first, color, way);
+        let b = text_line(p, x, baseline + over, second, color, way);
+        note_caption(p, caption, a.union(b));
+    }
+}
+
 /// The English x where the translated `caption` of a checkbox whose glyph is at English x `x`
 /// ends ([`checkbox_light_until`]'s caption starts 16 px after its glyph): what a control after
 /// it may come up to.
@@ -94,7 +163,7 @@ pub fn checkbox_light(
 }
 
 /// [`checkbox_light`] whose caption must end before English x `until` (a box after it on the
-/// same row).
+/// same row); a translation longer than that takes two lines ([`Caption`]).
 pub fn checkbox_light_until(
     ui: &mut Ui,
     glyph: Pos2,
@@ -105,12 +174,10 @@ pub fn checkbox_light_until(
 ) -> Response {
     let caption = crate::i18n::t(caption);
     let p = ui.painter().clone();
-    // A caption longer than its room ends in "..." at the edge, whole on hover (UI rule).
-    let (shown, cut) = fit_caption_until(&p, glyph.x + 16.0, caption, until);
-    let w = text_width(&p, &shown);
+    let shown = Caption::of(&p, glyph.x + 16.0, caption, until);
     // `glyph` is English; the glyph and its caption (after it) are placed on screen.
     let english = glyph;
-    let hit = rect(Rect::from_min_size(english, vec2(16.0 + w + 2.0, 13.0)));
+    let hit = rect(shown.hit(&p, english));
     let glyph = at(english, 13.0);
     let sense = if enabled {
         Sense::click()
@@ -143,12 +210,41 @@ pub fn checkbox_light_until(
     } else {
         LIGHT_DISABLED()
     };
-    text(&p, english.x + 16.0, glyph.y + 10.0, &shown, color);
-    if cut {
+    shown.paint(&p, english, caption, color);
+    // One that ends in "..." shows whole on hover (UI rule).
+    if shown.cut {
         resp.on_hover_text(caption)
     } else {
         resp
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_caption_too_long_for_its_room_takes_two_lines() {
+    super::tests::with_painter(|p| {
+        let s = "Andere Server mit derselben Datei verwenden";
+        let whole = text_width(p, s);
+        // The 5 px before the control after it are kept free.
+        let of = |s: &str, room: f32| Caption::of(p, 100.0, s, Some(105.0 + room));
+        let one = of(s, whole.ceil());
+        assert_eq!((one.lines, one.cut), (vec![s.to_owned()], false));
+        let two = of(s, whole - 20.0);
+        assert_eq!(
+            two.lines,
+            ["Andere Server mit", "derselben Datei verwenden"]
+        );
+        assert!(!two.cut);
+        // Both lines are clicked, level with the box.
+        let hit = two.hit(p, pos2(0.0, 50.0));
+        assert_eq!((hit.top(), hit.bottom()), (44.0, 69.0));
+        // Too long for two, or an address: one line that says it was cut.
+        let cut = of(s, 60.0);
+        assert!(cut.cut && cut.lines.len() == 1, "{:?}", cut.lines);
+        let data = format!("{} \u{2014} site", crate::i18n::isolate("A name of words"));
+        let data = of(&data, text_width(p, &data) - 10.0);
+        assert!(data.cut && data.lines.len() == 1, "{:?}", data.lines);
+    });
 }
 
 /// An era theme's check box (or, `round`, radio button) in `rc` (13 × 13), `on` when checked:
@@ -493,12 +589,10 @@ pub fn radio_light_until(
 ) -> Response {
     let caption = crate::i18n::t(caption);
     let p = ui.painter().clone();
-    // A caption longer than its room ends in "..." at the edge, whole on hover (UI rule).
-    let (shown, cut) = fit_caption_until(&p, glyph.x + 16.0, caption, until);
-    let w = text_width(&p, &shown);
+    let shown = Caption::of(&p, glyph.x + 16.0, caption, until);
     // `glyph` is English; the glyph and its caption (after it) are placed on screen.
     let english = glyph;
-    let hit = rect(Rect::from_min_size(english, vec2(16.0 + w + 2.0, 13.0)));
+    let hit = rect(shown.hit(&p, english));
     let glyph = at(english, 13.0);
     let sense = if enabled {
         Sense::click()
@@ -573,8 +667,9 @@ pub fn radio_light_until(
     } else {
         LIGHT_DISABLED()
     };
-    text(&p, english.x + 16.0, glyph.y + 10.0, &shown, color);
-    if cut {
+    shown.paint(&p, english, caption, color);
+    // One that ends in "..." shows whole on hover (UI rule).
+    if shown.cut {
         resp.on_hover_text(caption)
     } else {
         resp

@@ -4,7 +4,7 @@
 use super::*;
 
 /// `f` with a painter whose Tahoma is the interface font (as on macOS and Linux).
-pub(super) fn with_painter(f: impl FnOnce(&Painter)) {
+pub(in crate::winui) fn with_painter(f: impl FnOnce(&Painter)) {
     let ctx = egui::Context::default();
     let mut defs = egui::FontDefinitions::default();
     install_fonts(&mut defs, None);
