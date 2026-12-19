@@ -2,7 +2,9 @@
 //! nothing is named by its link's words.
 
 use super::super::named::by_words;
-use super::super::pages::links_on;
+use mdm_sitegrab::folder::{File, Folder};
+
+use super::super::pages::{Read, files_of, links_on};
 use super::*;
 
 fn url(s: &str) -> Url {
@@ -37,7 +39,11 @@ fn a_page_given_is_read_once_and_its_links_listed() {
         link("https://files.example/album/8", None),
         link("https://files.example/b.zip", None),
     ];
-    g.page_answers().send((0, Some(links))).unwrap();
+    let read = Read {
+        links,
+        folder: None,
+    };
+    g.page_answers().send((0, Some(read))).unwrap();
     let read = g.take_pages();
     assert_eq!(read.len(), 1);
     assert_eq!((read[0].0.len(), read[0].1.as_str()), (2, "files.example"));
@@ -226,4 +232,146 @@ fn the_window_names_files_by_their_links_words() {
     g.add(volumes.to_vec(), String::new(), |_| false);
     assert_eq!(names(&g)[0], "1459196862990387.rar");
     assert_eq!(names(&g)[1], "1459196862990387.r00");
+}
+
+fn file(at: &str, folders: &[&str], name: &str, size: Option<u64>) -> File {
+    File {
+        url: url(at),
+        folders: folders.iter().map(|f| (*f).to_owned()).collect(),
+        name: name.into(),
+        named: true,
+        size,
+        hash: None,
+        ask: size.is_none(),
+    }
+}
+
+/// A folder given is read at once, its files stand for it, and what is ticked keeps its folders:
+/// two files of one name and size in two of them are two files.
+#[test]
+fn a_folder_given_lists_its_files_in_their_folders() {
+    let at = "ftp://files.example/pub/";
+    let mut g = grabber();
+    // Looked up or not, a folder is read.
+    g.look_up = false;
+    g.add(vec![link(at, None)], String::new(), |_| false);
+    g.may_read(0);
+    let asked = g.next_pages();
+    assert_eq!((asked.len(), g.pages_to_read()), (1, 1));
+    let files = vec![
+        file("ftp://files.example/pub/a.iso", &[], "a.iso", Some(9)),
+        file(
+            "ftp://files.example/pub/1/read.txt",
+            &["1"],
+            "read.txt",
+            Some(5),
+        ),
+        file(
+            "ftp://files.example/pub/2/read.txt",
+            &["2"],
+            "read.txt",
+            Some(5),
+        ),
+        file(
+            "ftp://files.example/pub/2/..%2Fx.html",
+            &["2"],
+            "../x.html",
+            None,
+        ),
+    ];
+    let folder = Folder {
+        name: "pub".into(),
+        files,
+        cut: true,
+    };
+    let read = files_of(folder, &url(at), None, &link(at, None));
+    g.page_answers().send((0, Some(read))).unwrap();
+    for (found, from) in g.take_pages() {
+        assert_eq!(from, "pub (a part of it)");
+        g.add(found, from, |_| false);
+    }
+    assert_eq!(
+        shown_names(&mut g),
+        ["a.iso", "read.txt", "read.txt", ".._x.html"]
+    );
+    // All but the one whose size its folder doesn't say is known.
+    assert_eq!(g.look_ups().1, 1);
+    assert_eq!(g.summary().0, 4);
+    let picked = g.picked();
+    assert!(picked.folder.is_none());
+    let goes: Vec<_> = (picked.links.iter())
+        .map(|l| l.found.under(Path::new("D")).join(&l.name))
+        .collect();
+    let want = [
+        "pub/a.iso",
+        "pub/1/read.txt",
+        "pub/2/read.txt",
+        "pub/2/.._x.html",
+    ];
+    assert_eq!(goes, want.map(|p| Path::new("D").join(p)));
+    g.set_grouped(true);
+    assert_eq!(shown_names(&mut g)[0], "<pub>");
+}
+
+/// A folder that is shut, or none after all, is looked up as any link: the row says why.
+#[test]
+fn a_folder_that_cant_be_read_is_looked_up() {
+    let mut g = grabber();
+    let drive = "https://drive.google.com/drive/folders/1aBcDeFgHiJkLmNoPqRsTuVwXyZ012345";
+    g.add(vec![link(drive, None)], String::new(), |_| false);
+    g.may_read(0);
+    assert!(g.next_checks().is_empty(), "read, not looked up");
+    assert_eq!(g.next_pages().len(), 1);
+    g.page_answers().send((0, None)).unwrap();
+    assert!(g.take_pages().is_empty());
+    assert_eq!(g.next_checks().len(), 1);
+    answer(&mut g, 0, Err(LinkState::Failed("a folder".into())));
+    assert!(g.next_pages().is_empty() && g.pages_to_read() == 0);
+    // An FTP folder written without its slash: the server has no such file.
+    let mut g = grabber();
+    g.add(
+        vec![link("ftp://files.example/pub", None)],
+        String::new(),
+        |_| false,
+    );
+    g.may_read(0);
+    assert!(g.next_pages().is_empty());
+    answer(&mut g, 0, Err(LinkState::Failed("No such file".into())));
+    assert_eq!(g.next_pages().len(), 1);
+}
+
+#[test]
+fn a_titles_file_is_named_by_its_server() {
+    let at = "https://drive.google.com/drive/folders/1aBcDeFgHiJkLmNoPqRsTuVwXyZ012345";
+    let plan = File {
+        named: false,
+        ask: false,
+        ..file(
+            "https://docs.google.com/document/d/x/edit",
+            &[],
+            "The plan",
+            None,
+        )
+    };
+    let folder = Folder {
+        name: "Trip: all".into(),
+        files: vec![plan],
+        cut: false,
+    };
+    let given = Imported {
+        cookies: Some("sid=1".into()),
+        ..link(at, None)
+    };
+    let read = files_of(folder, &url(at), None, &given);
+    assert_eq!(read.links[0].cookies, None, "another host's");
+    let mut g = grabber();
+    g.add(read.links, String::new(), |_| false);
+    assert_eq!(shown_names(&mut g), ["The plan"]);
+    assert!(g.next_checks().is_empty());
+    let picked = g.picked();
+    assert!(!picked.links[0].named);
+    assert_eq!(
+        picked.links[0].found.under(Path::new("D")),
+        Path::new("D").join("Trip_ all")
+    );
 }

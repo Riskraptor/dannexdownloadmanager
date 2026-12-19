@@ -474,6 +474,19 @@ impl App {
         }
     }
 
+    /// The files of the folder at `url` (handed over with `cmd`) listed in Link grabber.
+    pub(super) fn open_folder(&mut self, url: &url::Url, cmd: &ipc::Command) {
+        let found = crate::transfer::Imported {
+            url: url.to_string(),
+            referer: cmd.referer.clone(),
+            cookies: cmd.cookies.clone(),
+            user_agent: cmd.user_agent.clone(),
+            private: cmd.private,
+            ..Default::default()
+        };
+        self.show_import(vec![found], String::new(), true);
+    }
+
     /// Link grabber's ticked links, into the main queue, each to its category's folder (or the
     /// one "Save all to" chose) with the referer, cookies and User-Agent it came with; a split
     /// archive's volumes tagged as one set (extracted when all are in, if its row says so);
@@ -501,14 +514,19 @@ impl App {
             let Ok(url) = url::Url::parse(l.found.url.trim()) else {
                 continue;
             };
-            let dir = match &picked.folder {
-                Some(dir) => dir.clone(),
-                None => self.settings.category_dir(l.category, &self.downloads),
+            let dir = match (&picked.folder, &l.found.inside) {
+                (Some(dir), _) => dir.clone(),
+                // A folder's files stay together, whatever kind each is.
+                (None, Some(_)) => (self.settings).category_dir(Category::General, &self.downloads),
+                (None, None) => self.settings.category_dir(l.category, &self.downloads),
             };
+            let dir = l.found.under(&dir);
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &l.name);
             let context = l.found.context();
             let d = l.found;
+            // What its folder's list says the file must be is checked once it is in.
+            let hash = d.inside.and_then(|f| f.hash);
             let id = self.push_item(
                 url,
                 dest,
@@ -528,6 +546,9 @@ impl App {
             }
             // A name the server didn't give (not looked up) may still change.
             self.name_guessed(id, !l.named);
+            if let Some(i) = self.items.last_mut().filter(|i| i.id == id) {
+                i.checksum = hash;
+            }
             self.queues[0].items.push(id);
             added.push(id);
         }
@@ -560,6 +581,7 @@ impl App {
     /// Link grabber's look-ups (Options → Archives → "Look links up"): the next links, each
     /// with its own request (the page's referer and cookies), on the runtime.
     pub(super) fn grabber_checks(&mut self, ctx: &egui::Context) {
+        self.grabber_pages(ctx);
         if !self.settings.grabber_check {
             return;
         }
@@ -589,11 +611,10 @@ impl App {
                 g.checking(i);
             }
         }
-        self.grabber_pages(ctx);
     }
 
-    /// The web pages given to Link grabber: the next ones read, and the links of those read
-    /// listed.
+    /// The web pages and folders given to Link grabber: the next ones read, and the links of
+    /// those read listed.
     fn grabber_pages(&mut self, ctx: &egui::Context) {
         let Some(g) = &mut self.grabber else { return };
         let answers = g.page_answers();

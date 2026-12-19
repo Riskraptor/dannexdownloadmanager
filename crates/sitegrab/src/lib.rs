@@ -7,6 +7,8 @@
 //! - [`robots`] reads robots.txt (pure).
 //! - [`offline`] places a site's files on the disk and makes their links lead to each other, to
 //!   read the site offline (pure).
+//! - [`folder`] reads a folder of files whole ("Index of" pages, FTP, shared folders, releases),
+//!   for Link grabber.
 //! - [`Crawl`] runs a grab on a Tokio runtime with the engine's HTTP client (the user's proxy,
 //!   DNS, network adapter and User-Agent), politely: a few requests at once, a pause between
 //!   two to one site, robots.txt followed unless the user says otherwise. A grab stopped (or
@@ -14,6 +16,7 @@
 
 pub mod extract;
 pub mod filter;
+pub mod folder;
 pub mod offline;
 pub mod robots;
 pub mod shown;

@@ -152,6 +152,18 @@ impl App {
                     self.gallery_dlg =
                         Some(crate::gallerydlg::GalleryDialog::new(dir, new.url.as_str()));
                 }
+                // A folder of files: Link grabber lists them to tick.
+                Outcome::Done(new) if crate::grabber::is_folder(&new.url) => {
+                    self.add_url = None;
+                    let mut url = new.url;
+                    // The login typed for it goes with each of its files' addresses.
+                    if let Some((user, pass)) = new.login.filter(|_| mdm_engine::ftp::is_ftp(&url))
+                    {
+                        let _ = url.set_username(&user);
+                        let _ = url.set_password(Some(&pass));
+                    }
+                    self.open_folder(&url, &Default::default());
+                }
                 Outcome::Done(new) => {
                     self.add_url = None;
                     self.add_url_goes_on(new, ctx);

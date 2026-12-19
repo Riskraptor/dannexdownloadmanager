@@ -501,6 +501,7 @@ impl App {
                     match tab {
                         "videos" => g.sample_videos(),
                         "pages" => g.sample_pages(),
+                        "folder" => g.sample_folder(),
                         _ => g.sample(),
                     }
                 }

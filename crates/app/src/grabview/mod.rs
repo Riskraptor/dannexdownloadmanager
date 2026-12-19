@@ -294,11 +294,11 @@ fn reading(g: &Grabber, o: Pos2, p: &egui::Painter) -> bool {
 fn reading_text(g: &Grabber) -> Option<String> {
     let n = g.pages_to_read() as u64;
     (n > 0).then(|| {
-        // i18n: Link grabber, while the web pages the person gave it ({n} of them) are read: their links are listed next
+        // i18n: Link grabber, while the web pages and the folders on servers that the person gave it ({n} of them) are read: their links and files are listed next
         let text = crate::i18n::tn(
             n,
-            "Reading the links of {n} page...",
-            "Reading the links of {n} pages...",
+            "Reading {n} page or folder...",
+            "Reading {n} pages or folders...",
         );
         crate::i18n::fmt(&text, &[("n", &crate::i18n::integer(n))])
     })

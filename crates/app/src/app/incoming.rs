@@ -113,6 +113,7 @@ impl App {
                     user_agent: cmd.user_agent.clone(),
                     private: cmd.private,
                     text: text.trim().to_owned(),
+                    inside: None,
                 })
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
@@ -238,6 +239,15 @@ impl App {
         // on a link to one, the command line): Download video, never the page as a file.
         if !self.headless && pages::videos_go(&url, &cmd) {
             self.open_video_page(url.to_string(), cmd);
+            return;
+        }
+        // A folder of files (an FTP folder, a shared Google Drive folder, a release's files): its
+        // files listed to tick in Link grabber, never its page as a file.
+        if !(self.headless || cmd.silent || cmd.later || cmd.assistant)
+            && cmd.mime.is_none()
+            && crate::grabber::is_folder(&url)
+        {
+            self.open_folder(&url, &cmd);
             return;
         }
         // A download waits for a new address (Refresh download address): this one is looked at

@@ -116,7 +116,12 @@ impl Grabber {
     pub(super) fn name_by_words(&mut self, i: usize) {
         let l = &self.links[i];
         let shared = |text: &str| self.texts.get(&text.to_lowercase()).is_some_and(|n| *n > 1);
-        if l.video() || l.text().is_empty() || shared(l.text()) || self.one_of_a_set(i) {
+        if l.video()
+            || l.found.inside.is_some()
+            || l.text().is_empty()
+            || shared(l.text())
+            || self.one_of_a_set(i)
+        {
             return;
         }
         let page = l.found.referer.as_deref();

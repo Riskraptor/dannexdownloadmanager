@@ -73,14 +73,18 @@ impl Grabber {
                 let dir = match &all {
                     Some(dir) => dir.clone(),
                     None => {
-                        let cat = self.category_of(i);
+                        // A folder's files stay together, whatever kind each is.
+                        let cat = match l.found.inside {
+                            Some(_) => Category::General,
+                            None => self.category_of(i),
+                        };
                         folders
                             .entry(cat)
                             .or_insert_with(|| category_folder(cat, &self.downloads, &self.dirs))
                             .clone()
                     }
                 };
-                let path = dir.join(&l.name);
+                let path = l.found.under(&dir).join(&l.name);
                 if l.disk_path.as_ref() != Some(&path) {
                     let l = &mut self.links[i];
                     l.on_disk = None;

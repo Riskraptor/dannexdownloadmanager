@@ -120,7 +120,8 @@ site on its real host names for the end-to-end tests (`labserver/src/drive.rs`).
 
 FTP and FTPS (`ftp.rs`) go through the same planner, workers and state: a segment is `REST` +
 `RETR` on a control session instead of a ranged `GET`, `SIZE` and `MDTM` stand in for the
-headers, and sessions are pooled per download and reused between segments.
+headers, and sessions are pooled per download and reused between segments. `ftp/folder.rs` lists a
+server's folder with the folders in it, on one session (`MLSD`, else `LIST`).
 
 Metalinks (`metalink.rs`: Metalink 3 and RFC 5854's Metalink 4) are read into files, each with
 its sources (priority, country), size, strongest whole-file hash and piece hashes, and a name
@@ -264,7 +265,7 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/sublangs.rs` (subtitle languages for videos not looked up yet) | the drop-down of a playlist's window and of Options → Regional (`SubsPick`), and the window with every language and its search box (`LangList`), which a single video's window uses too |
 | `crates/nmhost/src/main.rs` (the native host) | `wire` (the messages), `caller`, `answer`, `menu` (the video button's menu), `deliver` (to the app), `port` (the extension's open port: messages by id), `link` (the open line to the app, its pushes, or a connection per command for an older app), `register`, `tests` (with `tests/video`, the video button's questions, and `tests/messages`; `crates/nmhost/tests/port.rs` runs the host against a fake app) |
 | `crates/debrid/src/lib.rs` (debrid accounts) | the services' modules, `http` (the client, each service's budget; `Http` re-exported), `session` (an account signed in: its token, its calls), `signin` (sign-in by code) |
-| `crates/sitegrab/src/crawl.rs` (a grab running) | `fetch` (the context its requests share, a job fetched), `explore` (pages level by level, links followed or collected, the files' sizes); `offline.rs`, `crates/ipc/src/browsers.rs` and `capture.rs` keep their tests in `<module>/tests.rs` |
+| `crates/sitegrab/src/crawl.rs` (a grab running) | `fetch` (the context its requests share, a job fetched), `explore` (pages level by level, links followed or collected, the files' sizes); `folder.rs` reads a folder of files whole for Link grabber, the folders in it too, each kind of place in `folder/` (`index`: "Index of" pages, `drive`, `github`: releases, `hub`: Hugging Face; FTP's is the engine's); `offline.rs`, `crates/ipc/src/browsers.rs` and `capture.rs` keep their tests in `<module>/tests.rs` |
 | `crates/engine/tests/e2e/main.rs` (the end-to-end test, `--test e2e`) | the shared helpers in `main.rs`; the tests by subject: `connections`, `checksums`, `ranges`, `resume`, `redirects`, `disk`, `speed`, `links` |
 | `extension/background.js` (the extension's background) | plain scripts in `extension/background/`, run in order in one scope: `core`, `native`, `remote`, `status`, `copies`, `rules`, `requests`, `tab-media`, `sent`, `in-frame`, `cookies`, `proxy`, `capture`, `opened`, `firefox-answers`, `menus`, `start`, `messages`, `lookup`, `youtube`, `page-data`, `played`, `toolbar`, `main`. Chromium's service worker (`background.js`) imports them; Firefox's and Safari's manifests list them; `tools/extension/test.mjs` and `check-pack.mjs` keep the three lists the same |
 | `extension/video.js` (the button over videos) | its parts in `extension/video/`, which the three manifests load before it, in order: `address`, `qualities`, `look` (plain code and data), then `dock`, `place`, `ahead`, `picks`, `soon`, `whole` (a playlist's half of the button, and the button on a playlist's own page), each made once by video.js with its context (`ctx`: its state through accessors). Each part is a closure of its own, so a copy injected again into an open page declares nothing twice |
@@ -515,9 +516,11 @@ on macOS AppleScript's `display notification`.
 
 Link grabber (`grabber/`, its window `grabview/`) is built for pages of thousands of links:
 the rows, counts by kind of file and duplicates are made again only when something changed (a
-generation number), and only the rows in view are drawn; look-ups run sixteen at a time (six per
-host) and answer on a channel; whether a file is already on the disk is asked on a thread of its
-own (#743). The extension sends each link's text with it (`links` and `texts` in step, the
+generation number), and only the rows in view are drawn; look-ups run twenty-four at a time (eight
+per host) and answer on a channel; whether a file is already on the disk is asked on a thread of
+its own (#743). A page or a folder given to it (`grabber/pages.rs`) is read for its links or files;
+a folder's files (`transfer::InFolder`) keep their names, their folders under the destination, and
+the checksum the folder's list says. The extension sends each link's text with it (`links` and `texts` in step, the
 native host keeping them so as it drops links it doesn't download: `Command::link_texts`).
 Links to videos' pages (`mdm_tools::lists::is_one_video`) are a kind of their own
 (`grabber/videos.rs`): they go to Download video, never saved as web pages.

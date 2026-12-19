@@ -9,8 +9,9 @@
 //! file linked twice shown once; links already in the download list or on the disk marked and
 //! left unticked; a split archive's volumes together under one row with "Extract when done";
 //! videos' pages a kind of their own, for Download video (`videos`); grouped by site on demand.
-//! A web page's own address given here is read, and its links listed (`pages`); a file whose name
-//! says nothing is named by its link's words (`named`).
+//! A web page's own address given here is read, and its links listed (`pages`); a folder's (FTP,
+//! "Index of", a shared folder, a release) lists its files, which keep their folders; a file
+//! whose name says nothing is named by its link's words (`named`).
 //! Built for thousands of links: the rows are made again only when something changed (`shown`),
 //! looked up in parallel (`lookup`), the disk asked beside the window (`disk`, #743).
 //!
@@ -38,7 +39,7 @@ use crate::model::Category;
 use crate::transfer::Imported;
 
 pub use link::{Kind, Link, LinkState, state_of, state_text};
-pub use pages::read_page;
+pub use pages::{is_folder, read_page};
 pub use shown::Counts;
 pub use videos::PickedVideos;
 
@@ -229,7 +230,10 @@ impl Grabber {
             if self.list.is_none() {
                 self.list = videos::ListPage::of(&d);
             }
-            let site = self.site_index(&url);
+            // A folder's files are grouped by it, as others by their site.
+            let folder = d.inside.as_ref().and_then(|f| f.folders.first());
+            let site = folder.cloned().unwrap_or_else(|| link::site_of(&url));
+            let site = self.site_index(site);
             let known = known(&url);
             let link = Link::new(d, url, site, known);
             if !self.same_video(&link) {
@@ -251,8 +255,7 @@ impl Grabber {
         self.changed();
     }
 
-    fn site_index(&mut self, url: &Url) -> usize {
-        let name = link::site_of(url);
+    fn site_index(&mut self, name: String) -> usize {
         if let Some(k) = self.sites.iter().position(|s| s.name == name) {
             return k;
         }

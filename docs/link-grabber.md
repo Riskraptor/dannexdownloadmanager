@@ -14,6 +14,15 @@
 - **Pasting.** Choose **Tasks → Link grabber...** and press **Ctrl+V**: every web address in the copied text is added.
 - **A page's address.** Paste the address of a web page, and DDM reads the page and lists its links, as the browser's **Download all links** does, with the text the page shows for each. It does so for up to 20 pages given together (pasted, dropped or from a list), when [links are looked up](#looking-links-up); the pages they link to are not read (for a whole site there is the [site grabber](site-grabber.md)). A page that makes its links with scripts shows few of them this way: send those from the browser.
 
+- **A folder's address.** A folder of files is read whole, the folders in it too, and its files are listed to tick; **Link text** shows the folder each one is in. This works for:
+  - an FTP server's folder (`ftp://ftp.example.org/pub/`);
+  - an "Index of" page, the plain list a web server shows for a folder;
+  - a Google Drive folder that everyone with its link may open (documents, sheets and slides in it are saved as Office files);
+  - a GitHub project's **Releases** page, or one release's: its files, with the checksums GitHub shows for them;
+  - a model's, a dataset's or a space's page on Hugging Face, or a folder in it, with the checksums of its large files.
+
+  An address of one of these (but for an "Index of" page) typed in **Add URL**, or sent from the browser with **Download with DDM**, opens Link grabber too. What you download keeps its folders: `pub` becomes a folder in your General folder, or in the one **Save all to** names, with the same folders in it. A file with a checksum is checked when it is in. Up to 20,000 files are listed, from up to 1,000 folders on the web or 2,000 on FTP; when there is more, or a folder in it can't be opened, the window's title says **(a part of it)**.
+
 Links that come while the window is open join the ones already there. A link that is already in the window isn't added twice.
 
 ## The list
@@ -50,7 +59,7 @@ Some rows carry a mark after the name, and come unticked:
 
 When nothing is left to show, the window says why: the links lead to web pages, or none match the search. If the page they came from is itself a playlist or a channel, it offers **List the whole playlist** or **List the whole channel**; **Show the web pages** turns **Hide web pages** off.
 
-**Group by site** puts the links under a row for each site they are on, which ticks, opens and closes like a split archive's.
+**Group by site** puts the links under a row for each site they are on (a folder's files under a row for the folder), which ticks, opens and closes like a split archive's.
 
 ## Looking links up
 

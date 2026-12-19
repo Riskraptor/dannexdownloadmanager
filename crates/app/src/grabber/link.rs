@@ -224,6 +224,8 @@ pub struct Link {
     pub(super) named: bool,
     pub size: Option<u64>,
     pub state: LinkState,
+    /// A folder being read for its files (pages.rs): not looked up, and gone once they are here.
+    pub(super) folder: bool,
     pub on: bool,
     /// Ticked or unticked by hand: what the window would tick by itself no longer applies.
     pub(super) touched: bool,
@@ -257,19 +259,31 @@ pub struct Link {
 
 impl Link {
     pub(super) fn new(found: Imported, url: Url, site: usize, known: bool) -> Link {
-        let video = super::videos::key(&url);
-        let name = match &video {
-            Some(key) => super::videos::name(&found.text, key),
-            None => mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url)),
+        let inside = found.inside.as_ref();
+        let video = super::videos::key(&url).filter(|_| inside.is_none());
+        let name = match (&video, inside) {
+            (Some(key), _) => super::videos::name(&found.text, key),
+            (None, Some(file)) => file.name.clone(),
+            (None, None) => {
+                mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
+            }
+        };
+        let named = inside.is_some_and(|f| f.named);
+        let size = inside.and_then(|f| f.size);
+        // What its folder's list says is all there is to know.
+        let state = match inside {
+            Some(f) if !f.ask => LinkState::Online,
+            _ => LinkState::Unchecked,
         };
         let mut link = Link {
             video,
             found,
             url,
             name,
-            named: false,
-            size: None,
-            state: LinkState::Unchecked,
+            named,
+            size,
+            state,
+            folder: false,
             on: !known,
             touched: false,
             known,
@@ -321,6 +335,8 @@ impl Link {
         }
         match self.state {
             LinkState::Page => true,
+            // A folder's list has files, whatever they are called.
+            _ if self.found.inside.is_some() => false,
             LinkState::Online => self.page_named,
             _ => !self.file_named,
         }
@@ -346,9 +362,20 @@ impl Link {
         self.file_named
     }
 
+    /// The folders a folder's file is in, as one line; empty for any other link.
+    pub(super) fn folders(&self) -> String {
+        (self.found.inside.as_ref()).map_or_else(String::new, |f| f.folders.join("/"))
+    }
+
+    /// Whether it is looked up at all, now or before.
+    pub(super) fn looked_up(&self) -> bool {
+        let told = self.found.inside.as_ref().is_some_and(|f| !f.ask);
+        !(self.known || self.removed || self.folder || told || self.video())
+    }
+
     /// Waiting for its look-up (a video's page has none here: Download video looks it up).
     pub(super) fn waits(&self) -> bool {
-        self.state == LinkState::Unchecked && !self.known && !self.removed && !self.video()
+        self.state == LinkState::Unchecked && self.looked_up()
     }
 
     pub(super) fn renamed(&mut self) {
@@ -378,7 +405,12 @@ impl Link {
                 self.state = LinkState::Online;
                 self.size = info.size;
                 self.landed = Some(address_key(&info.final_url));
-                let name = better_name(&self.name, &info);
+                // A folder's file keeps the name it has there.
+                let listed = self.found.inside.as_ref().is_some_and(|f| f.named);
+                let name = match listed {
+                    true => self.name.clone(),
+                    false => better_name(&self.name, &info),
+                };
                 self.named = true;
                 if name != self.name {
                     self.name = name;

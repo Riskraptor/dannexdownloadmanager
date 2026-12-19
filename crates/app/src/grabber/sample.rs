@@ -184,6 +184,40 @@ impl Grabber {
         );
     }
 
+    /// `/show grabber:folder`: a folder of a server, read whole.
+    pub fn sample_folder(&mut self) {
+        let file = |folders: &str, name: &str, size: u64| {
+            let at = format!("ftp://files.example.org/fonts/{folders}/{name}");
+            let folders = folders.split('/').filter(|f| !f.is_empty());
+            mdm_sitegrab::folder::File {
+                url: Url::parse(&at).expect("a sample's address"),
+                folders: folders.map(str::to_owned).collect(),
+                name: name.to_owned(),
+                named: true,
+                size: Some(size),
+                hash: None,
+                ask: false,
+            }
+        };
+        let folder = mdm_sitegrab::folder::Folder {
+            name: "fonts".to_owned(),
+            files: vec![
+                file("", "readme.txt", 4_410),
+                file("", "all-fonts.zip", 88_200_310),
+                file("open/regular", "Sample-Regular.ttf", 310_220),
+                file("open/regular", "license.txt", 4_410),
+                file("open/bold", "Sample-Bold.ttf", 322_118),
+                file("open/bold", "license.txt", 4_410),
+                file("specimens", "Sample.pdf", 2_410_998),
+            ],
+            cut: false,
+        };
+        let at = Url::parse("ftp://files.example.org/fonts/").expect("a sample's address");
+        let name = folder.name.clone();
+        let read = super::pages::files_of(folder, &at, None, &Imported::default());
+        self.add(read.links, name, |_| false);
+    }
+
     fn sample_page(&mut self, links: impl Iterator<Item = (String, &'static str)>) {
         self.look_up = false;
         let found = links

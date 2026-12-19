@@ -83,8 +83,17 @@ can't open, gets **no access**.
 **The video button over a Drive video** downloads the original file, not one of the player's
 smaller copies.
 
-**Folders** aren't downloaded yet: a folder's link gets **this is a Google Drive folder, not a
-file**. Open the folder in the browser and download its files from there.
+**Folders.** A folder that everyone with its link may open has its files listed in
+[Link grabber](link-grabber.md#where-links-come-from), those in the folders inside it too: tick
+the ones you want, and they keep their folders. One that isn't shared with everyone gets **this is
+a Google Drive folder, not a file**: open it in the browser and download its files from there.
+
+## Whole folders: FTP, GitHub releases, Hugging Face
+
+The address of an FTP server's folder (`ftp://ftp.example.org/pub/`), of a GitHub project's
+releases or of a model or dataset on Hugging Face opens [Link grabber](link-grabber.md) with the
+files there to tick, each with its size and, where the site gives one, its checksum. An "Index of"
+page is listed the same way when you paste its address in Link grabber.
 
 ## WeTransfer links
 
@@ -199,7 +208,7 @@ To add every link in a text file:
 
 The downloads join the **Main download queue**, ready to start (**Start** starts it too). **Tasks → Import → From an IDM list (.ef2)** reads a list exported from IDM, with each download's referrer and cookies.
 
-**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**), or a web page's address, whose links DDM then lists. See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
+**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**), or the address of a web page or a folder, whose links or files DDM then lists. See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
 
 To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import.
 
