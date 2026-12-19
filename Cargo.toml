@@ -48,6 +48,9 @@ egui = "0.37.0"
 egui-winit = { version = "0.37.0", default-features = false }
 egui_extras = { version = "0.37.0", features = ["svg", "image"] }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+# The parser egui reads fonts with, its version and features: a font file is looked at with it
+# before egui gets it (crates/app theme/usable.rs).
+skrifa = { version = "0.44", default-features = false, features = ["std", "autohint_shaping"] }
 dirs = "7.0.0"
 # Gzipped IP blocklists, read to convert them for librqbit (crates/torrent blocklist.rs).
 flate2 = "1.1.10"
