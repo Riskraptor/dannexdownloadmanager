@@ -128,7 +128,11 @@ impl ByEngine {
         let Ok(page) = url::Url::parse(url) else {
             return (Engined::Failed("not a web address".into()), false);
         };
-        let choose = with_selector(&self.choose, selector);
+        let mut choose = with_selector(&self.choose, selector);
+        // The run leaves the browser's cookies out (`Cookies`): so does choosing.
+        if browser.iter().any(|a| a == proc::NO_COOKIES) {
+            choose = proc::without_cookies(&choose);
+        }
         let pick = self.pick.with(selector);
         let mut rerouted = false;
         loop {

@@ -122,15 +122,23 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     {
         return fake_channel(tab);
     }
-    // #352: yt-dlp's answer when the cookies leave it nothing to offer.
-    if args
-        .last()
-        .is_some_and(|u| u == "https://cookies.example/none")
-        && has("--cookies")
-    {
-        eprintln!(
-            "ERROR: [youtube] abc: Requested format is not available. Use --list-formats for a list of available formats"
-        );
+    // #352: yt-dlp's answers when the cookies leave it nothing to offer, when the site refuses
+    // them and when they can't be read.
+    let with_cookies = match args.last().map(String::as_str) {
+        Some("https://cookies.example/none") => Some(
+            "[youtube] abc: Requested format is not available. Use --list-formats for a list of available formats",
+        ),
+        Some("https://cookies.example/robots") => {
+            Some("[youtube] abc: Sign in to confirm you're not a bot.")
+        }
+        Some("https://cookies.example/refused") => {
+            Some("[generic] Unable to download webpage: HTTP Error 403: Forbidden")
+        }
+        Some("https://cookies.example/unreadable") => Some("Could not copy Chrome cookie database"),
+        _ => None,
+    };
+    if let Some(error) = with_cookies.filter(|_| has("--cookies")) {
+        eprintln!("ERROR: {error}");
         return ExitCode::FAILURE;
     }
     let home = std::env::current_exe()
@@ -146,7 +154,11 @@ pub(super) fn fake_ytdlp() -> ExitCode {
             .unwrap_or(0);
         let _ = std::fs::write(&file, (n + 1).to_string());
         // #769: a page of the test's, its links signed for a little while from now.
-        match std::fs::read_to_string(home.join("page.json")) {
+        // One for a look-up with cookies, when the test has it.
+        let page = Some(home.join("page-cookies.json"))
+            .filter(|p| has("--cookies") && p.is_file())
+            .unwrap_or_else(|| home.join("page.json"));
+        match std::fs::read_to_string(page) {
             Ok(page) => {
                 let ms = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)

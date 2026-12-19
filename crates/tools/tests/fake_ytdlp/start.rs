@@ -209,7 +209,7 @@ pub(super) fn start_checks(me: &Path) {
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         std::fs::write(tools.path().join("page.json"), &page).unwrap();
         let slot = InfoSlot::new(Instant::now());
-        slot.fill(page.as_bytes().to_vec(), false);
+        slot.fill(page.as_bytes().to_vec(), None);
         let menu = Preloaded {
             slot,
             selector: "b[height=360]".into(),

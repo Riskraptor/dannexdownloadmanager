@@ -44,13 +44,31 @@ pub(super) fn list_checks(me: &Path) {
     let (args, _file) = cookies.args(page).unwrap();
     let out =
         mdm_tools::proc::look_up(&exe, &["-J".to_owned()], page, Duration::from_secs(30)).unwrap();
-    assert!(!out.without_cookies, "no cookies, so nothing to retry");
+    assert!(
+        out.without_cookies.is_none(),
+        "no cookies, so nothing to retry"
+    );
     let first = ["-J".to_owned()]
         .into_iter()
         .chain(args)
         .collect::<Vec<_>>();
     let out = mdm_tools::proc::look_up(&exe, &first, page, Duration::from_secs(30)).unwrap();
-    assert!(out.without_cookies, "the second look-up, without them");
+    use mdm_tools::proc::Cookieless;
+    assert_eq!(
+        out.without_cookies,
+        Some(Cookieless::NoFormat),
+        "the second look-up, without them"
+    );
+    // Refused with them, or not readable: once more without them too.
+    for (page, why) in [
+        ("robots", Cookieless::Refused),
+        ("refused", Cookieless::Refused),
+        ("unreadable", Cookieless::Unreadable),
+    ] {
+        let page = format!("https://cookies.example/{page}");
+        let out = mdm_tools::proc::look_up(&exe, &first, &page, Duration::from_secs(30)).unwrap();
+        assert_eq!(out.without_cookies, Some(why), "{page}");
+    }
 
     // Six thousand, whole: all of them, in order, the private ones marked.
     let t = Instant::now();

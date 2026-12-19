@@ -191,6 +191,50 @@ pub(super) fn engine_checks(me: &Path) {
         "{log:?}"
     );
 
+    // Addresses the site refuses to the browser's session (YouTube's, at times), while the same
+    // page without its cookies has good ones: once more without them, and said.
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let good = page("/gen/3M/v.mp4?seed=1", "/gen/1M/a.m4a?seed=2", "https");
+    let refused = page(
+        "/gen/3M/v.mp4?seed=1&expires=1",
+        "/gen/1M/a.m4a?seed=2&expires=1",
+        "https",
+    );
+    std::fs::write(tools.path().join("page.json"), good).unwrap();
+    std::fs::write(tools.path().join("page-cookies.json"), refused).unwrap();
+    let signed_in = mdm_tools::proc::FromBrowser {
+        cookies: Some("session=1".into()),
+        ..Default::default()
+    };
+    let job = VideoJob::start(
+        &fake_in(me, tools.path()),
+        "https://video.example/talk",
+        "bv*+ba/b",
+        out.path(),
+        "Talk",
+        None,
+        None,
+        None,
+        &signed_in,
+        &Subs::default(),
+        Some(engine(2)),
+    )
+    .expect("started");
+    let (p, _) = wait(&job);
+    let log = log_of(&p);
+    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+    assert!(
+        std::fs::read(out.path().join("Talk.mp4")).unwrap() == expected(),
+        "the page's without cookies"
+    );
+    assert_eq!(
+        log.iter()
+            .filter(|t| t.ends_with("looking the page up again without your sign-in"))
+            .count(),
+        1,
+        "{log:?}"
+    );
+
     // Addresses good only in three seconds, as the page says (`available_at`): waited for, the
     // seconds left said meanwhile, and not one request refused.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());

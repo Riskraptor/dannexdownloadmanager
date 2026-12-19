@@ -94,7 +94,7 @@ fn every_quality_starts() {
         {
             let dir = tempfile::tempdir().unwrap();
             let slot = InfoSlot::new(Instant::now());
-            slot.fill(stdout.clone(), false);
+            slot.fill(stdout.clone(), None);
             let menu = Preloaded {
                 slot,
                 selector: c.selector.clone(),

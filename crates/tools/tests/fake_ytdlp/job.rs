@@ -185,7 +185,10 @@ pub(super) fn preloaded_checks(me: &Path) {
     let menu_of = |page: &str, label: &str, without_cookies: Option<bool>| {
         let slot = InfoSlot::new(Instant::now());
         match without_cookies {
-            Some(w) => slot.fill(page.as_bytes().to_vec(), w),
+            Some(w) => slot.fill(
+                page.as_bytes().to_vec(),
+                w.then_some(mdm_tools::proc::Cookieless::NoFormat),
+            ),
             None => slot.fail(),
         }
         Some(Preloaded {

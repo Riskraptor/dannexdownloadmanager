@@ -683,8 +683,49 @@ fn a_look_up_without_cookies_keeps_the_rest() {
     assert!(with_cookies(&ours, None));
     assert!(with_cookies(&["-J".to_owned()], Some(&firefox)));
     assert!(!with_cookies(&["-J".to_owned()], None));
+    // Said once, however often it is asked; the chosen browser's aren't there then.
+    let bare = without_cookies(&ours);
+    assert_eq!(without_cookies(&bare), bare);
+    assert!(!with_cookies(&bare, Some(&firefox)));
     // Told so, the chosen browser's cookies aren't read either.
     assert_eq!(yt(Some(&firefox), &["-J", NO_COOKIES]), ["-J", NO_COOKIES]);
+}
+
+/// What is worth a second try without the cookies.
+#[test]
+fn a_refusal_is_tried_without_the_cookies() {
+    use Cookieless::*;
+    for (error, why) in [
+        (
+            "[youtube] x: Requested format is not available.",
+            Some(NoFormat),
+        ),
+        (
+            "[youtube] x: Sign in to confirm you're not a bot.",
+            Some(Refused),
+        ),
+        (
+            "unable to download video data: HTTP Error 403: Forbidden",
+            Some(Refused),
+        ),
+        ("the server answered 403 Forbidden", Some(Refused)),
+        (
+            "could not find chrome cookies database in \"C:\\x\"",
+            Some(Unreadable),
+        ),
+        // Nothing had been sent: the same question again would get the same answer.
+        (
+            "[youtube] x: Sign in to confirm you're not a bot. (failed to decrypt cookie)",
+            None,
+        ),
+        (
+            "[youtube] x: Private video. Sign in if you've been granted access",
+            None,
+        ),
+        ("HTTP Error 404: Not Found", None),
+    ] {
+        assert_eq!(Cookieless::of(error), why, "{error}");
+    }
 }
 
 /// #229: why the browser's cookies didn't help stays on the failure's message.

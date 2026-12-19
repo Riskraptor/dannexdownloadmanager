@@ -273,7 +273,9 @@ pub(super) fn relaxed(selector: &str) -> Option<String> {
 /// - the chosen quality not offered at all (left out by the move, #94) falls back to the nearest
 ///   one below it, said in the log; never the whole download's failure while another quality
 ///   is there;
-/// - no video left at all after the move: once more on the page's own servers, unmoved.
+/// - no video left at all after the move: once more on the page's own servers, unmoved;
+/// - the site refuses the streams of a page looked up with the browser's cookies (YouTube ties
+///   them to the session): once more without them.
 ///
 /// Whenever it is given up, yt-dlp's whole job is ended (#79).
 #[allow(clippy::too_many_arguments)]
@@ -297,6 +299,7 @@ pub(super) fn supervise(
     let mut looked_again = false;
     let mut relaxed_to: Option<String> = None;
     let mut reroute = true;
+    let mut cookies = Cookies::default();
     let mut last = String::from("yt-dlp stopped");
     for _ in 0..5 {
         let page = preloaded.take();
@@ -314,6 +317,7 @@ pub(super) fn supervise(
             page.as_ref(),
             engine,
             recording,
+            &mut cookies,
         ) {
             Attempt::Stopped => return,
             Attempt::Done(f, problems, quality) => {
@@ -386,6 +390,12 @@ pub(super) fn supervise(
                 } else if rerouted && !looked_again {
                     looked_again = true;
                     note(progress, format!("{error}; looking the page up again"));
+                } else if cookies.refused_with(&error, browser) {
+                    cookies.left_out = true;
+                    note(
+                        progress,
+                        format!("{error}; looking the page up again without your sign-in"),
+                    );
                 } else {
                     last = error;
                     break;
@@ -422,6 +432,35 @@ pub(super) fn supervise(
         p.events
             .push((std::time::SystemTime::now(), format!("Failed: {last}")));
         p.state = State::Failed(last);
+    }
+}
+
+/// The browser's cookies in a download's runs.
+#[derive(Default)]
+pub(super) struct Cookies {
+    /// Left out from here on: the site refused them, or they can't be read.
+    left_out: bool,
+    /// This run had its page: a refusal after it is the streams', not the page's (whose look-up
+    /// has tried without them already).
+    page: bool,
+}
+
+impl Cookies {
+    /// Whether `error` is a refusal that may not come without the cookies these runs have.
+    fn refused_with(&self, error: &str, browser: &[String]) -> bool {
+        !self.left_out
+            && self.page
+            && proc::with_cookies(browser, proc::browser_cookies().as_ref())
+            && proc::Cookieless::of(error) == Some(proc::Cookieless::Refused)
+    }
+
+    /// `args` as this run gives them.
+    fn args(&self, args: &[String]) -> Vec<String> {
+        if self.left_out {
+            proc::without_cookies(args)
+        } else {
+            args.to_vec()
+        }
     }
 }
 
@@ -568,6 +607,7 @@ pub(super) fn attempt(
     preloaded: Option<&Preloaded>,
     engine: Option<&ByEngine>,
     recording: Option<&Arc<Recording>>,
+    cookies: &mut Cookies,
 ) -> Attempt {
     let failed = |error: String, rerouted: bool| Attempt::Failed { error, rerouted };
     let t = Instant::now();
@@ -577,15 +617,16 @@ pub(super) fn attempt(
         Some(page) => Ok(page),
         // Stopped while waiting for it: nothing more to do.
         None if progress.lock().unwrap().state == State::Stopped => return Attempt::Stopped,
-        None => look_up(exe, url, browser),
+        None => look_up(exe, url, &cookies.args(browser)),
     };
+    cookies.page = page.is_ok();
     let mut info = match page {
         Ok((v, without_cookies)) => {
-            if without_cookies {
-                note(
-                    progress,
-                    "The site offered no format with the browser's cookies; looked the page up without them".into(),
-                );
+            if let Some(why) = without_cookies {
+                if let Some(text) = why.note() {
+                    note(progress, text.into());
+                }
+                cookies.left_out |= why.for_all();
             }
             v
         }
@@ -620,11 +661,16 @@ pub(super) fn attempt(
         rerouted = !changed.is_empty();
     }
     // Languages wanted on any video: what this one has of them.
+    let browser = cookies.args(browser);
+    let browser = browser.as_slice();
     let SubsHere {
         ours,
-        retry,
+        mut retry,
         missing,
-    } = subs.on(ours, &info);
+    } = subs.on(&cookies.args(ours), &info);
+    if let Some(r) = &mut retry {
+        r.base = cookies.args(&r.base);
+    }
     let ours = ours.as_slice();
     // Written only once yt-dlp is to read it.
     let mut file = InfoFile::new();
