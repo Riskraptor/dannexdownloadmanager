@@ -620,7 +620,7 @@ pub(super) async fn receive(
                         // bytes would otherwise wait here and keep the file from being whole, its
                         // part's rest fetched by another connection meanwhile (`race`).
                         if silent >= STALL_TICK
-                            && !buf.is_empty()
+                            && buf.len() > 0
                             && !ctx.shared.flushing.load(Ordering::Acquire)
                             && let Some(end) = flush(ctx, id, &mut pos, &mut buf).await?
                         {
