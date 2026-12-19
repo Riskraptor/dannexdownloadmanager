@@ -140,18 +140,12 @@ impl App {
                 self.dirty = true;
             }
             Event::Offer { id, file } => {
-                let offered = self.remote.as_ref().map(|r| r.offer(&file));
-                let Some(item) = self.item(id) else { return };
-                match offered {
-                    Some(Ok(_)) => item.note(crate::i18n::t(
-                        // i18n: a download's log: its file is offered to the paired phone, whose DDM page saves it
-                        "Sent to the paired phone: its DDM page saves it",
-                    )),
-                    _ => item.note(crate::i18n::t(
-                        // i18n: a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
-                        "Not sent: pair a phone first (Options, Remote)",
-                    )),
-                }
+                // The file is looked at beside the window.
+                let remote = self.remote.clone();
+                self.ask_beside(move || super::beside::Beside::PhoneOffered {
+                    id,
+                    offered: remote.is_some_and(|r| r.offer(&file).is_ok()),
+                });
             }
             Event::Failed {
                 id,
@@ -170,6 +164,18 @@ impl App {
                 tracing::info!("after download {id}: {why}");
             }
         }
+    }
+
+    /// Download `id`'s file is offered to the paired phone, or can't be: its log says so.
+    pub(super) fn phone_offered(&mut self, id: u64, offered: bool) {
+        let Some(item) = self.item(id) else { return };
+        item.note(if offered {
+            // i18n: a download's log: its file is offered to the paired phone, whose DDM page saves it
+            crate::i18n::t("Sent to the paired phone: its DDM page saves it")
+        } else {
+            // i18n: a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
+            crate::i18n::t("Not sent: pair a phone first (Options, Remote)")
+        });
     }
 
     /// Download `id` sent to `dest` now (finished), or once it finishes (chosen again: not).

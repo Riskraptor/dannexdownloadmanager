@@ -130,6 +130,10 @@ struct Inner {
     pairing: Mutex<pairing::Pairing>,
     /// Files offered to the paired devices (Send to phone).
     sent: Mutex<sent::Sent>,
+    /// When their files were last looked at, and the sends the window read last
+    /// ([`Remote::sends`]).
+    sent_looked: Mutex<Option<std::time::Instant>>,
+    sent_shown: Mutex<Vec<sent::SendView>>,
     /// Files the paired devices send this computer, how each is going this run, the ones the
     /// person is asked about, and those saved.
     uploads: Mutex<uploads::Uploads>,
@@ -205,6 +209,8 @@ impl Remote {
                 devices: Mutex::new(devices),
                 pairing: Mutex::default(),
                 sent: Mutex::new(sent),
+                sent_looked: Mutex::default(),
+                sent_shown: Mutex::default(),
                 uploads: Mutex::new(uploads),
                 tracker: Mutex::default(),
                 asks: Mutex::default(),
@@ -501,13 +507,8 @@ impl Remote {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let id = self
-            .inner
-            .sent
-            .lock()
-            .unwrap()
-            .add(path, &name)
-            .map_err(|e| e.to_string())?;
+        let file = sent::Looked::at(path, &name, None).map_err(|e| e.to_string())?;
+        let id = self.inner.sent.lock().unwrap().add(file, None);
         // The pages see it at their next look at the list.
         self.inner.sink.wake();
         Ok(id)
@@ -528,13 +529,8 @@ impl Remote {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let id = self
-            .inner
-            .sent
-            .lock()
-            .unwrap()
-            .add_to(path, &name, Some(device))
-            .map_err(|e| e.to_string())?;
+        let file = sent::Looked::at(path, &name, None).map_err(|e| e.to_string())?;
+        let id = self.inner.sent.lock().unwrap().add(file, Some(device));
         http::tell_outbox(&self.inner, Some(device));
         self.inner.sink.wake();
         Ok(id)
@@ -568,10 +564,29 @@ impl Remote {
         }
     }
 
-    /// Each send to each paired device it is for, newest first, and how it is going.
+    /// Each send to each paired device it is for, newest first, and how it is going. The window
+    /// asks at every frame, so it never waits for the disk: the files are looked at beside it,
+    /// and while the offers are being written down it gets the last answer (it is woken for what
+    /// changes).
     pub fn sends(&self) -> Vec<sent::SendView> {
+        if self.inner.offers_due() {
+            let inner = self.inner.clone();
+            self.inner.rt.spawn_blocking(move || {
+                if inner.look_at_offers() {
+                    inner.sink.wake();
+                }
+            });
+        }
         let ids: Vec<String> = self.devices().into_iter().map(|d| d.id).collect();
-        self.inner.sent.lock().unwrap().sends(&ids)
+        let now = match self.inner.sent.try_lock() {
+            Ok(mut s) => Some(s.sends(&ids)),
+            Err(_) => None,
+        };
+        let mut shown = self.inner.sent_shown.lock().unwrap();
+        if let Some(now) = now {
+            *shown = now;
+        }
+        shown.clone()
     }
 
     /// Send `id` again (it failed on the phone, or ran out).
@@ -596,6 +611,28 @@ impl Remote {
 }
 
 impl Inner {
+    /// Whether the files offered are due a look ([`Inner::look_at_offers`]): then it is the
+    /// caller's to make. Every few seconds is enough: one gone meanwhile is answered "not there"
+    /// when it is asked for.
+    fn offers_due(&self) -> bool {
+        const EVERY: Duration = Duration::from_secs(10);
+        let mut at = self.sent_looked.lock().unwrap();
+        let due = at.is_none_or(|t| t.elapsed() >= EVERY);
+        if due {
+            *at = Some(std::time::Instant::now());
+        }
+        due
+    }
+
+    /// Look at the files offered, the offers unlocked meanwhile (a drive can take seconds):
+    /// those gone are no longer offered. Whether any was gone.
+    fn look_at_offers(&self) -> bool {
+        let files = self.sent.lock().unwrap().files();
+        let gone: std::collections::HashSet<PathBuf> =
+            files.into_iter().filter(|f| !f.is_file()).collect();
+        !gone.is_empty() && self.sent.lock().unwrap().gone(&gone)
+    }
+
     /// Stop what listens, then listen again as `st.config` says, and say so on the network.
     fn restart(this: &Arc<Inner>, st: &mut State) {
         Inner::listen(this, st);

@@ -22,6 +22,7 @@ pub(super) async fn with_offers(s: &super::State, device: &str, answer: Response
         Ok(v) => v,
         Err(_) => return json(String::from_utf8_lossy(&body).into_owned()),
     };
+    super::outbox::look_at_offers(&s.inner).await;
     let shown = s.inner.sent.lock().unwrap().shown_to(device);
     if let Some(obj) = list.as_object_mut() {
         obj.insert(

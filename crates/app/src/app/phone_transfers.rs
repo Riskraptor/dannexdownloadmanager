@@ -284,12 +284,22 @@ impl App {
         }
     }
 
-    /// Send now: each file in the phone's outbox (a folder as a folder), the downloads' logs
-    /// told.
+    /// Send now: each file in the phone's outbox (a folder as a folder). The files are looked at
+    /// beside the window (a thousand of them, or a drive that sleeps, take a while); the
+    /// downloads' logs are told once they are in (`phone_sent`).
     fn phone_send_now(&mut self, device: &str, name: &str, paths: &[PathBuf], ids: &[u64]) {
         let Some(r) = self.remote.clone() else { return };
-        let (sent, why) = r.offer_many_to(paths, device);
-        tracing::info!("phones: {sent} file(s) sent to a phone");
+        let (device, name) = (device.to_owned(), name.to_owned());
+        let (paths, ids) = (paths.to_vec(), ids.to_vec());
+        self.ask_beside(move || {
+            let (sent, why) = r.offer_many_to(&paths, &device);
+            tracing::info!("phones: {sent} file(s) sent to a phone");
+            super::beside::Beside::PhoneSent { name, ids, why }
+        });
+    }
+
+    /// Files are in a phone's outbox (or why some aren't): the downloads' logs say so.
+    pub(super) fn phone_sent(&mut self, name: &str, ids: &[u64], why: &[String]) {
         let note = if why.is_empty() {
             crate::i18n::fmt(
                 // i18n: a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
