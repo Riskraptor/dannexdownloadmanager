@@ -49,6 +49,12 @@ pub struct Desk {
     pub rows: Option<crate::app::RowDrag>,
     /// Where in the toolbar the keys are.
     pub toolbar: crate::chrome::ToolbarKeys,
+    /// The small window of the running downloads, and when it last went: a click on the
+    /// notification-area icon takes its focus, which closes it before the click comes in.
+    pub small: Option<crate::smallwin::Small>,
+    pub small_shut: Option<std::time::Instant>,
+    /// The icon's last double click: a single click comes in after it too.
+    pub icon_double: Option<std::time::Instant>,
 }
 
 impl Desk {
@@ -103,6 +109,11 @@ pub struct DeskSettings {
     /// Downloads → Statistics → Count my downloads.
     #[serde(rename = "statistics_on")]
     pub statistics: bool,
+    /// View → Small window: it is there, and over the other windows (its pin).
+    pub small_window: bool,
+    pub small_on_top: bool,
+    /// View → DDM tray icon: a click on the icon shows the running downloads in that window.
+    pub tray_downloads: bool,
 }
 
 impl Default for DeskSettings {
@@ -116,6 +127,9 @@ impl Default for DeskSettings {
             list_pane: false,
             list_pane_width: crate::listpane::WIDTH,
             statistics: true,
+            small_window: false,
+            small_on_top: true,
+            tray_downloads: false,
         }
     }
 }

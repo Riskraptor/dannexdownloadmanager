@@ -229,6 +229,13 @@ impl App {
                 style.is_none(),
             ),
             Sep,
+            // i18n: View → Tray icon: a check item; a click on DDM's icon in the notification area shows a small window with the running downloads over it, instead of DDM's window
+            I(
+                "A &click shows the running downloads",
+                Cmd::ToggleTrayDownloads,
+                s.tray_icon,
+                s.desk.tray_downloads,
+            ),
             I(
                 // i18n: View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
                 "Show download s&peed in the tray tooltip",
@@ -447,6 +454,9 @@ impl App {
         }
         if let Some(d) = &mut self.drop_target {
             d.rescale(ctx, ratio);
+        }
+        if let Some(small) = &mut self.desk.small {
+            small.rescale(ratio);
         }
         false
     }

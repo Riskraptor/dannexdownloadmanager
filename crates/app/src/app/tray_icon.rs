@@ -286,7 +286,15 @@ impl App {
                     self.show_window(ctx);
                     continue;
                 }
-                TrayCmd::Toggle => {
+                TrayCmd::Double => {
+                    self.tray_double_click(ctx);
+                    continue;
+                }
+                TrayCmd::SmallWindow => Cmd::ToggleSmallWindow,
+                TrayCmd::Toggle(at) => {
+                    if self.tray_click(at, ctx) {
+                        continue;
+                    }
                     self.toggle_window(ctx);
                     continue;
                 }

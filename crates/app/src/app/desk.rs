@@ -24,6 +24,7 @@ impl App {
     /// At every tick, window or not: what DDM's windows keep.
     pub(super) fn desk_tick(&mut self, ctx: &egui::Context) {
         self.when_done_tick(ctx);
+        self.small_window_tick(ctx);
         if let Some(kept) = places::changed() {
             self.settings.desk.places = kept;
             self.dirty = true;

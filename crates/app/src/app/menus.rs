@@ -252,6 +252,13 @@ impl App {
                     true,
                     self.settings.desk.list_pane,
                 ),
+                // i18n: View menu: a check item: a small window with the running downloads' bars and speeds, over the other windows, for when the main window is out of the way
+                I(
+                    "Small &window",
+                    Cmd::ToggleSmallWindow,
+                    true,
+                    self.settings.desk.small_window,
+                ),
                 self.arrange_menu(),
                 self.toolbar_menu(),
                 self.tray_menu(),

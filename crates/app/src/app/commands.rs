@@ -129,6 +129,9 @@ pub(super) enum Cmd {
     ToggleNotify,
     /// View → Tray icon → Show progress on the taskbar button, or on DDM's icon in the dock.
     ToggleTaskbarProgress,
+    /// View → Small window; and View → Tray icon → A click shows the running downloads.
+    ToggleSmallWindow,
+    ToggleTrayDownloads,
     Open,
     OpenWith,
     OpenFolder,
@@ -457,6 +460,11 @@ impl App {
             }
             Cmd::ToggleTaskbarProgress => {
                 self.settings.taskbar_progress = !self.settings.taskbar_progress;
+                self.dirty = true;
+            }
+            Cmd::ToggleSmallWindow => self.toggle_small_window(),
+            Cmd::ToggleTrayDownloads => {
+                self.settings.desk.tray_downloads = !self.settings.desk.tray_downloads;
                 self.dirty = true;
             }
             Cmd::Theme(id) => {

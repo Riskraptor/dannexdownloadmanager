@@ -884,6 +884,7 @@ impl App {
         // before, which runs minimized too.
         self.poll_picks(&ctx);
         self.drop_target(&ctx);
+        self.small_window(&ctx);
         self.main_drops(&ctx);
         self.remember_layout(&ctx);
         // Light or dark: IDM follows Windows' app mode (checked every 2 s) unless View → Dark

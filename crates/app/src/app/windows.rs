@@ -520,6 +520,16 @@ impl App {
             // Link grabber with a page's links, looked up (the docs' screenshots, #37);
             // `grabber:videos`: a channel's page, its videos; `grabber:pages`: a page with
             // nothing but links to other pages.
+            // The small window of the running downloads; `small-window:passing`: as a click on the
+            // notification-area icon shows it.
+            "small-window" if tab == "passing" => {
+                self.desk.small = Some(crate::smallwin::Small::passing(None));
+                ctx.request_ui_pass(egui::ViewportId::ROOT);
+            }
+            "small-window" => {
+                self.settings.desk.small_window = true;
+                ctx.request_ui_pass(egui::ViewportId::ROOT);
+            }
             "grabber" => {
                 self.show_import(Vec::new(), String::new());
                 if let Some(g) = &mut self.grabber {

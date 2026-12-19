@@ -96,6 +96,7 @@ mod secrets;
 mod selection;
 mod settings;
 mod sitegrabdlg;
+mod smallwin;
 mod speedgraph;
 mod starttime;
 mod stats;
