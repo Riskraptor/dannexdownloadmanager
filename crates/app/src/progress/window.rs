@@ -248,7 +248,7 @@ impl Progress {
                 .as_ref()
                 != Some(&want)
                 && let Some(h) =
-                    crate::win32::thin_frame(&title_now, shown, scale, want.2.as_deref())
+                    crate::win32::thin_frame(&title_now, shown, scale, want.2.as_deref(), false)
             {
                 ctx.data_mut(|d| {
                     d.insert_temp(key.with("framed"), want);

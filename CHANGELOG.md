@@ -221,6 +221,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   when the monitor does. Windows still in reach don't move.
 - Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
 - Fixed: two of the Scheduler's check boxes and two of its lines were a pixel beside the others.
+- Fixed on Windows: with a style theme, a window opened from DDM's main window (About, Delete) had a
+  taskbar button of its own and could end up behind it, and as it closed the keyboard could go to
+  another program. It belongs to the main window now, as with the other themes.
 - Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
 - Fixed on Windows: DDM's window no longer stops while Windows takes its time to say whether it is
   in light or dark mode, and a new mode, accent or contrast theme shows at once, also when DDM is

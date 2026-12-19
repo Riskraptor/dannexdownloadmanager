@@ -22,17 +22,27 @@ pub fn kept_frame(title: &str, drawn: bool) -> Option<isize> {
 /// once applied (call again each frame until it is).
 pub fn sized_frame(title: &str, drawn: bool, owned: bool) -> Option<isize> {
     let hwnd = kept_frame(title, drawn)?;
-    if owned && let Some(main) = find_own_window(crate::MAIN_TITLE) {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{GWLP_HWNDPARENT, WS_EX_APPWINDOW};
-        // SAFETY: our own windows, on their thread; the owner is the main window, which lives as
-        // long as DDM does.
-        unsafe {
-            SetWindowLongPtrW(hwnd as HWND, GWLP_HWNDPARENT, main as isize);
-            let ex = GetWindowLongPtrW(hwnd as HWND, GWL_EXSTYLE) as u32 & !WS_EX_APPWINDOW;
-            SetWindowLongPtrW(hwnd as HWND, GWL_EXSTYLE, ex as isize);
-        }
+    if owned {
+        own_by_main(hwnd as HWND);
     }
     Some(hwnd)
+}
+
+/// Dialog `hwnd`, opened from the main window ([`dialog_owned_by_main`]), made that window's own,
+/// as IDM's are: kept above it, with no taskbar button, and as it closes Windows gives the keyboard
+/// back to the main window, not to whichever window is next.
+pub(super) fn own_by_main(hwnd: HWND) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GWLP_HWNDPARENT, WS_EX_APPWINDOW};
+    let Some(main) = find_own_window(crate::MAIN_TITLE) else {
+        return;
+    };
+    // SAFETY: our own windows, on their thread; the owner is the main window, which lives as long
+    // as DDM does.
+    unsafe {
+        SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, main as isize);
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & !WS_EX_APPWINDOW;
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex as isize);
+    }
 }
 
 /// The client size of our window; none while it is minimized.

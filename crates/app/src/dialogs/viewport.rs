@@ -571,6 +571,7 @@ pub(super) fn framed_window<T>(
     {
         let framed = key.with("framed");
         let scale = ctx.input_for(vid, |i| i.pixels_per_point);
+        let owned = ctx.data(|d| d.get_temp::<bool>(key.with("owned")).unwrap_or(false));
         // The size and whose title bar it is: either changing frames it again, as does a new
         // scale (the interface size, #262; another monitor's).
         let want = [shown[0], shown[1] + if drawn { 1e6 } else { 0.0 }];
@@ -578,7 +579,6 @@ pub(super) fn framed_window<T>(
             // The system's own sizing frame, which the person resizes: never sized from here.
             let want = [0.0, if drawn { 1e6 } else { 0.0 }];
             if ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
-                let owned = ctx.data(|d| d.get_temp::<bool>(key.with("owned")).unwrap_or(false));
                 if let Some(h) = crate::win32::sized_frame(title, drawn, owned) {
                     ctx.data_mut(|d| {
                         d.insert_temp(framed, want);
@@ -588,14 +588,13 @@ pub(super) fn framed_window<T>(
             }
         } else if rescaled || ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
             if drawn {
-                if let Some(h) = crate::win32::thin_frame(title, shown, scale, None) {
+                if let Some(h) = crate::win32::thin_frame(title, shown, scale, None, owned) {
                     ctx.data_mut(|d| {
                         d.insert_temp(framed, want);
                         d.insert_temp(key.with("hwnd"), h);
                     });
                 }
             } else {
-                let owned = ctx.data(|d| d.get_temp::<bool>(key.with("owned")).unwrap_or(false));
                 let light = !crate::theme::dark_surface();
                 if crate::win32::dialog_frame(title, shown, light, scale, owned) {
                     ctx.data_mut(|d| d.insert_temp(framed, want));
