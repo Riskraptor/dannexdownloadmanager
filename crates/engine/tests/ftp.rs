@@ -446,8 +446,8 @@ async fn a_whole_folder_is_listed() {
         .await;
         let url = s.url("/pub/").parse().unwrap();
         let none = HeaderMap::new();
-        let opts = opts(&s);
-        let found = mdm_engine::ftp::list_folder(&url, &none, &opts, 100);
+        let with = opts(&s);
+        let found = mdm_engine::ftp::list_folder(&url, &none, &with, 100);
         let found = found.await.unwrap();
         assert!(!found.cut);
         let files: Vec<_> = (found.files.iter())
