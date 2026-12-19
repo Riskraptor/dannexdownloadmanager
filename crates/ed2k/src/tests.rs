@@ -258,6 +258,30 @@ async fn a_one_part_file_comes_from_the_links_own_source_beside_a_file_of_its_na
     c.shutdown();
 }
 
+/// Downloaded again while its old files are still being deleted: the call returns at once, and
+/// nothing is written before they are gone.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_download_waits_for_its_old_files_to_go() {
+    let bytes = data(300_000, 6);
+    let a = Peer::new(bytes.clone()).listen().await;
+    let mut l = link("again.bin", &bytes);
+    l.sources = vec![server_addr(a)];
+    let c = client(Vec::new(), false);
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("again.bin");
+    let (gone, going) = std::sync::mpsc::channel::<()>();
+    let d = c.download_after(l, dest.clone(), Options::default(), move || {
+        let _ = going.recv();
+    });
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert_eq!(d.view().phase, Phase::Starting);
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    gone.send(()).unwrap();
+    assert_eq!(watch(&d, 60, |_| {}).await, Phase::Done);
+    assert_eq!(std::fs::read(&dest).unwrap(), *bytes);
+    c.shutdown();
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn checked_parts_are_shared_with_other_clients() {
     let bytes = data(2 * PART_SIZE as usize + 1000, 4);

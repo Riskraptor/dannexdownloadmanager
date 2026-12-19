@@ -11,10 +11,19 @@ use crate::parts::Ranges;
 /// How often the state is saved while bytes come.
 const SAVE_EVERY: Duration = Duration::from_secs(10);
 
-pub(super) async fn run(client: Client, inner: Arc<Inner>, dl: Arc<Dl>) {
+pub(super) async fn run(
+    client: Client,
+    inner: Arc<Inner>,
+    dl: Arc<Dl>,
+    first: Box<dyn FnOnce() + Send>,
+) {
     let opened = {
         let dl = dl.clone();
-        tokio::task::spawn_blocking(move || open(&dl)).await
+        tokio::task::spawn_blocking(move || {
+            first();
+            open(&dl)
+        })
+        .await
     };
     if let Err(e) = opened.map_err(std::io::Error::other).and_then(|r| r) {
         fail(

@@ -443,6 +443,18 @@ impl Client {
     /// Downloads `link` to `dest` (its part file and state in DDM's places for them, resumed
     /// when there).
     pub fn download(&self, link: FileLink, dest: PathBuf, opts: Options) -> Download {
+        self.download_after(link, dest, opts, || {})
+    }
+
+    /// [`Self::download`], `first` done before its part file is opened, on the thread that opens
+    /// it: what waits for an earlier run's files to be gone waits there, never its caller.
+    pub fn download_after(
+        &self,
+        link: FileLink,
+        dest: PathBuf,
+        opts: Options,
+        first: impl FnOnce() + Send + 'static,
+    ) -> Download {
         let st = St {
             phase: Phase::Starting,
             parts: Parts::new(link.size),
@@ -474,9 +486,12 @@ impl Client {
             stop: CancellationToken::new(),
             wake: Notify::new(),
         });
-        self.inner
-            .rt
-            .spawn(run::run(self.clone(), self.inner.clone(), dl.clone()));
+        self.inner.rt.spawn(run::run(
+            self.clone(),
+            self.inner.clone(),
+            dl.clone(),
+            Box::new(first),
+        ));
         Download {
             dl,
             client: self.clone(),
