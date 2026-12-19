@@ -567,6 +567,24 @@ impl App {
         Some(id)
     }
 
+    /// The Torrent files window of download `id`: its files are read beside the window, which
+    /// opens once they are.
+    pub(super) fn open_torrent_files(&mut self, id: u64) {
+        let Some(asked) = self
+            .items
+            .iter()
+            .find(|i| i.id == id)
+            .and_then(|i| crate::torrentfiles::Asked::of(i, &self.torrent_host))
+        else {
+            return;
+        };
+        self.ask_beside(move || {
+            super::beside::Beside::TorrentFiles(
+                crate::torrentfiles::TorrentFiles::read(asked).map(Box::new),
+            )
+        });
+    }
+
     /// Right-click → Torrent → Download in order (`in_order`), or its first and last pieces
     /// first (#39): kept with the torrent, and applied now if it runs (the next piece each peer
     /// is asked for follows it).

@@ -732,9 +732,8 @@ impl App {
                 }
             }
             Cmd::TorrentFiles => {
-                if let Some(item) = target.and_then(|id| self.items.iter().find(|i| i.id == id)) {
-                    self.torrent_files =
-                        crate::torrentfiles::TorrentFiles::new(item, &self.torrent_host);
+                if let Some(id) = target {
+                    self.open_torrent_files(id);
                 }
             }
             Cmd::Play => {
