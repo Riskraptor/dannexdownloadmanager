@@ -15,7 +15,9 @@
 //!
 //! A failure that an expired link explains (403, 404, 410, a web page instead of the file, a
 //! signed address whose time is up: `expiry`) offers Refresh download address on the error
-//! itself. A video's or a gallery's address is its page: looked up again as it starts, and a
+//! itself, and DDM looks by itself at once, without opening anything: a link that ran out in
+//! the night goes on before anyone sees it (unless failed downloads aren't tried again). A video's
+//! or a gallery's address is its page: looked up again as it starts, and a
 //! stream's address that dies on the way is looked up again by the engine (`StreamLink`).
 
 use std::collections::HashMap;
@@ -79,6 +81,8 @@ pub struct Wait {
     /// The page it came from, and the browser it came from (by Options' names).
     pub page: Option<String>,
     pub browser: Option<String>,
+    /// DDM looks by itself, as the link ran out: with nothing found it waits for nobody.
+    pub by_itself: bool,
     pub phase: Phase,
     /// When it began waiting for a click (the limit counts from there).
     pub since: Instant,

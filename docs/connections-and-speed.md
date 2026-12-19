@@ -120,6 +120,8 @@ A download that failed on something that passes starts again by itself, from whe
 
 The **Status** column counts down to the next try (**Again in 1 min 25 sec**), and the download's progress window says what it waits for. **Resume Download** tries at once; **Stop Download** ends the waiting. A download the bot check turned away can also go to your browser meanwhile: right-click it → **Download with the browser**.
 
+A link that ran out is looked for again on the page the download came from, once; with a new link found there the download goes on (see [When the link has expired](guide-resume-broken-download.md#when-the-link-has-expired)).
+
 Anything else stays failed until you start it again: a file that isn't there, a wrong password, a full disk. How often DDM tries is in **Options → Downloads → When a download fails, try again**. Downloads in a running queue are tried again every 30 seconds, as often as the queue's own settings say.
 
 ## Several internet connections at once

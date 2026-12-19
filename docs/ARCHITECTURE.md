@@ -100,8 +100,8 @@ request to a host over one HTTP/2 connection, so a shared client would turn an H
 connection, HTTP/2 keeps its gain for a download: a part cut short by a split ends its stream,
 and the warm connection serves the next request. The lanes time their own silence, the waits
 for the disk left out (reqwest's read timeout runs while a write is held up). A connection that
-goes silent while the others receive reconnects after a few seconds (`stalled`) instead of
-waiting out the read timeout. An answer that runs past its part (the first request's, or a range
+goes silent while the others receive, or once they are done, reconnects after a few seconds
+(`stalled`) instead of waiting out the read timeout. An answer that runs past its part (the first request's, or a range
 a split has shortened since) reads on into the next part while nothing of that has arrived
 (`Planner::absorb_next`), as far as the answer runs: bytes on their way are never dropped for a
 request not yet answered, which a server may ignore or a signed link whose time is up refuse. A

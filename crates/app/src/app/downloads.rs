@@ -486,6 +486,7 @@ impl App {
         // Started by the person (its window shows): no longer a queue's quiet download.
         if show {
             self.queue_started.remove(&id);
+            self.refreshing.by_hand(id);
         }
         let rt = self.rt.clone();
         let Some(item) = self.item(id) else { return };

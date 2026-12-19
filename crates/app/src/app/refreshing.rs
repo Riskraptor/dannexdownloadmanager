@@ -68,6 +68,9 @@ pub(super) struct Refreshing {
     pub(super) paste: Option<refresh::PasteLink>,
     /// A new download going on its way after its look: not looked at again.
     replaying: bool,
+    /// The downloads DDM looked for a new address for by itself, and the bytes each had then: not
+    /// again before the address found brought more.
+    by_itself: HashMap<u64, u64>,
 }
 
 impl Refreshing {
@@ -77,6 +80,12 @@ impl Refreshing {
             || !self.candidates.is_empty()
             || !self.asks.is_empty()
             || self.paste.is_some()
+    }
+
+    /// The person starts download `id`: should its link have run out, DDM may look by itself
+    /// again.
+    pub(super) fn by_hand(&mut self, id: u64) {
+        self.by_itself.remove(&id);
     }
 }
 
@@ -94,6 +103,32 @@ impl App {
     /// there, the page opens in its browser and the download waits for a new address. A video's
     /// or a gallery's address is its page: it starts again, which looks the page up again.
     pub(super) fn refresh_address(&mut self, id: u64) {
+        self.refresh_begins(id, false);
+    }
+
+    /// Download `id` just failed: when its link ran out, DDM looks for a new one by itself, as
+    /// Refresh download address does first, but opens no page and asks for nothing. With none
+    /// found the failure stands, Refresh download address offered on it.
+    pub(super) fn refresh_by_itself(&mut self, id: u64) {
+        let again = self.settings.retry_failed != Some(0) && !self.stopped_by_hand.contains(&id);
+        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+            return;
+        };
+        let somewhere = page_of(item).is_some() || item.context.from_browser.is_some();
+        let before = self.refreshing.by_itself.get(&id);
+        if again
+            && somewhere
+            && refresh::offered(item)
+            && before.is_none_or(|had| item.downloaded > *had)
+        {
+            let had = item.downloaded;
+            self.refreshing.by_itself.insert(id, had);
+            self.refresh_begins(id, true);
+        }
+    }
+
+    /// [`Self::refresh_address`], or the look DDM takes `by_itself`.
+    fn refresh_begins(&mut self, id: u64, by_itself: bool) {
         let Some(item) = self.items.iter().find(|i| i.id == id) else {
             return;
         };
@@ -127,6 +162,7 @@ impl App {
             validators: None,
             page: page.clone(),
             browser,
+            by_itself,
             phase: Phase::Looking,
             since: Instant::now(),
         };
@@ -148,15 +184,23 @@ impl App {
                     "its page on {h}"
                 ))
         );
-        // Held as one stopped by hand while it waits: a queue's retries leave it.
-        self.stopped_by_hand.insert(id);
-        self.auto_resume.forget(id);
+        // Held as one stopped by hand while it waits: a queue's retries leave it (a look by itself
+        // is over soon, and leaves them as they are).
+        if !by_itself {
+            self.stopped_by_hand.insert(id);
+            self.auto_resume.forget(id);
+        }
         if let Some(item) = self.item(id) {
-            item.retry = None;
-            // i18n: event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
-            item.note(crate::i18n::t(
-                "Refresh download address: looking for a new address",
-            ));
+            if !by_itself {
+                item.retry = None;
+            }
+            item.note(if by_itself {
+                // i18n: event log entry: the download's link ran out; DDM looks by itself for a new link to the file on the web page it came from
+                crate::i18n::t("The link ran out: looking for a new one by itself")
+            } else {
+                // i18n: event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
+                crate::i18n::t("Refresh download address: looking for a new address")
+            });
         }
         self.refreshing.waits.begin(wait, Instant::now());
         // Begun again: an earlier look's answer is no longer this one's.
@@ -430,6 +474,18 @@ impl App {
             self.take_address(id, url, context, false, from);
             return;
         }
+        if wait.by_itself {
+            tracing::info!("refresh: {:?}: no new link found by itself", wait.file);
+            self.refreshing.waits.end(id);
+            if let Some(item) = self.item(id) {
+                // i18n: event log entry: the download's link ran out and DDM found no new one by itself; Refresh download address (the right-click menu's item, same words) opens the download's page
+                item.note(crate::i18n::t(
+                    "No new link found by itself; Refresh download address opens its page",
+                ));
+            }
+            self.dirty = true;
+            return;
+        }
         let (page, browser) = (wait.page.clone(), wait.browser.clone());
         let opened = page.is_some() && !self.headless;
         if let Some(page) = page.filter(|_| opened) {
@@ -637,6 +693,7 @@ impl App {
             if again { ", from the start" } else { "" }
         );
         let now = Instant::now();
+        let by_itself = self.refreshing.waits.get(id).is_some_and(|w| w.by_itself);
         self.refreshing
             .waits
             .set(id, Phase::Taken { at: now, again }, now);
@@ -644,7 +701,18 @@ impl App {
             self.refreshing.waits.end(id);
         }
         self.dirty = true;
-        self.start(id, true);
+        let queued = self
+            .queues
+            .iter()
+            .any(|q| q.running && q.items.contains(&id));
+        if by_itself && queued {
+            // Its queue starts it in its turn.
+            if let Some(item) = self.item(id) {
+                item.status = Status::Queued;
+            }
+        } else {
+            self.start(id, !by_itself);
+        }
     }
 
     /// Download `id` waits no more, as its notice's Cancel says.
