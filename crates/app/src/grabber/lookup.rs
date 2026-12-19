@@ -110,10 +110,12 @@ impl Grabber {
         self.lookups.answers.0.clone()
     }
 
-    /// How many links are looked up in all (none in the list already, none taken out), and how
-    /// many have answered.
+    /// How many links are looked up in all (none in the list already, none taken out, no
+    /// video's page), and how many have answered.
     pub fn look_ups(&self) -> (usize, usize) {
-        let all = self.links.iter().filter(|l| !l.known && !l.removed).count();
+        let all = (self.links.iter())
+            .filter(|l| !l.known && !l.removed && !l.video())
+            .count();
         (self.lookups.looked.min(all), all)
     }
 

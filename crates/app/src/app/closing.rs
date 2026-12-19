@@ -41,6 +41,7 @@ impl Drop for App {
         // grabber's projects (a grab under way stopped, to continue at the next start).
         self.rss_saver.flush();
         self.subs.flush();
+        self.lists.flush();
         self.stats.flush();
         if let Some(s) = &mut self.net.store {
             s.flush();

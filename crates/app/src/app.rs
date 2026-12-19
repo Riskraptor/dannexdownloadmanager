@@ -56,6 +56,8 @@ mod speed;
 mod ed2k_cmds;
 /// The Library's side of the main window (crate::library).
 mod library_cmds;
+/// Whole playlists and channels (crate::lists).
+mod lists_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
 mod player_remote;
@@ -113,6 +115,7 @@ use self::duplicates::*;
 use self::import_export::*;
 use self::incoming::*;
 use self::list_view::*;
+use self::lists_cmds::*;
 use self::menus::*;
 use self::moves::*;
 use self::network::*;

@@ -8,9 +8,9 @@
 //! Beyond IDM: the links filtered by kind of file and by a search, sorted by any column; the same
 //! file linked twice shown once; links already in the download list or on the disk marked and
 //! left unticked; a split archive's volumes together under one row with "Extract when done";
-//! grouped by site on demand. Built for thousands of links: the rows are made again only when
-//! something changed (`shown`), looked up in parallel (`lookup`), the disk asked beside the
-//! window (`disk`, #743).
+//! videos' pages a kind of their own, for Download video (`videos`); grouped by site on demand.
+//! Built for thousands of links: the rows are made again only when something changed (`shown`),
+//! looked up in parallel (`lookup`), the disk asked beside the window (`disk`, #743).
 //!
 //! This folder is the model (what the window shows and does, tested without a window);
 //! `grabview` draws it.
@@ -22,8 +22,9 @@ mod sample;
 mod shown;
 #[cfg(test)]
 mod tests;
+mod videos;
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use url::Url;
@@ -34,6 +35,7 @@ use crate::transfer::Imported;
 
 pub use link::{Kind, Link, LinkState, state_of, state_text};
 pub use shown::Counts;
+pub use videos::PickedVideos;
 
 /// The list's columns, as it can be sorted by them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -91,6 +93,8 @@ pub struct Picked {
     pub links: Vec<PickedLink>,
     /// The split archives the links name (`PickedLink::set`).
     pub sets: Vec<PickedSet>,
+    /// The videos' pages among them, for Download video.
+    pub videos: PickedVideos,
 }
 
 pub struct PickedLink {
@@ -126,6 +130,12 @@ pub struct Grabber {
     extract_default: bool,
     /// The addresses here (without a #fragment): a link is added once.
     addresses: HashSet<String>,
+    /// The videos here, by what tells them apart, and each one's link.
+    videos: HashMap<String, usize>,
+    /// The page the links are on, when it is a playlist's or a channel's itself; asked for, the
+    /// list waits here for the app.
+    list: Option<videos::ListPage>,
+    list_asked: Option<Imported>,
     /// The search box's text, the kind of file shown (None: all), the column sorted by and
     /// whether downward, and whether links are grouped by site.
     pub search: String,
@@ -168,6 +178,9 @@ impl Grabber {
             save_to,
             extract_default: true,
             addresses: HashSet::new(),
+            videos: HashMap::new(),
+            list: None,
+            list_asked: None,
             search: String::new(),
             filter: None,
             sort: None,
@@ -202,9 +215,15 @@ impl Grabber {
             if !self.addresses.insert(link::address_key(&url)) {
                 continue;
             }
+            if self.list.is_none() {
+                self.list = videos::ListPage::of(&d);
+            }
             let site = self.site_index(&url);
             let known = known(&url);
-            self.links.push(Link::new(d, url, site, known));
+            let link = Link::new(d, url, site, known);
+            if !self.same_video(&link) {
+                self.links.push(link);
+            }
         }
         if !source.is_empty() && !self.source.split(", ").any(|s| s == source) {
             self.source = if self.source.is_empty() {
@@ -248,7 +267,7 @@ impl Grabber {
     }
 
     /// Per kind: the links the search finds.
-    pub fn kind_counts(&mut self) -> [usize; 7] {
+    pub fn kind_counts(&mut self) -> [usize; Kind::ALL.len()] {
         self.shown().kinds
     }
 
@@ -428,6 +447,14 @@ impl Grabber {
         let mut sets: Vec<Option<usize>> = vec![None; self.sets.len()];
         for (i, l) in self.links.iter().enumerate() {
             if !l.on || !self.shows(l) {
+                continue;
+            }
+            if l.video() {
+                if out.videos.videos.is_empty() {
+                    out.videos.found = l.found.clone();
+                    out.videos.source.clone_from(&self.source);
+                }
+                out.videos.videos.push((l.url.clone(), l.name.clone()));
                 continue;
             }
             let set = l.set.map(|k| {

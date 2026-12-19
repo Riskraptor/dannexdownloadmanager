@@ -229,6 +229,12 @@ impl App {
             }
             None => {}
         }
+        // A video's page, or one that lists videos (a playlist, a channel: the right-click menu
+        // on a link to one, the command line): Download video, never the page as a file.
+        if !self.headless && pages::videos_go(&url, &cmd) {
+            self.open_video_page(url.to_string(), cmd);
+            return;
+        }
         // A download waits for a new address (Refresh download address): this one is looked at
         // first, and may be its new address (refreshing.rs).
         let from = if cmd.referer.is_some() || cmd.cookies.is_some() {
@@ -969,5 +975,6 @@ fn take_stream_keys(cmd: &ipc::Command) {
     tracing::info!("The browser handed over {kept} stream key(s)");
 }
 
+mod pages;
 #[cfg(test)]
 mod title_tests;

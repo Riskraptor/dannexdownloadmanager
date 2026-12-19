@@ -58,6 +58,7 @@ impl App {
         self.torrent_settings_answer(ctx);
         self.rss_answer(ctx);
         self.subs_windows(ctx);
+        self.lists_window(ctx);
         self.torrent_answers(ctx);
         self.metalink_answer(ctx);
         self.gallery_answer(ctx);

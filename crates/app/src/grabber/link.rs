@@ -55,10 +55,12 @@ pub enum Kind {
     Program,
     Image,
     Other,
+    /// A video's page on a video site: no file, it goes to Download video (videos.rs).
+    Videos,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Video,
         Kind::Audio,
         Kind::Archive,
@@ -66,6 +68,7 @@ impl Kind {
         Kind::Program,
         Kind::Image,
         Kind::Other,
+        Kind::Videos,
     ];
 
     /// A file's kind, by its extension (a split archive's volumes are archives).
@@ -147,6 +150,8 @@ impl Kind {
             Kind::Image => crate::i18n::mark("Images"),
             // i18n: Link grabber: a filter button: links to any other kind of file
             Kind::Other => crate::i18n::mark("Other"),
+            // i18n: Link grabber: a filter button: links to videos' own pages on video sites (YouTube, Vimeo), not to files
+            Kind::Videos => crate::i18n::mark("Videos"),
         }
     }
 
@@ -209,6 +214,9 @@ pub(super) fn site_of(url: &Url) -> String {
 }
 
 pub struct Link {
+    /// The page of one video (videos.rs): what tells it from others
+    /// (`mdm_tools::lists::video_key`). None: a file, or a page of another kind.
+    pub(super) video: Option<String>,
     pub found: Imported,
     pub(super) url: Url,
     pub name: String,
@@ -249,8 +257,13 @@ pub struct Link {
 
 impl Link {
     pub(super) fn new(found: Imported, url: Url, site: usize, known: bool) -> Link {
-        let name = mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url));
+        let video = super::videos::key(&url);
+        let name = match &video {
+            Some(key) => super::videos::name(&found.text, key),
+            None => mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url)),
+        };
         let mut link = Link {
+            video,
             found,
             url,
             name,
@@ -303,11 +316,19 @@ impl Link {
     /// name is a page's or no file's (`about`, `view.php`). A file the server names is a file,
     /// whatever its extension, but for a page's own (`.html`).
     pub fn page(&self) -> bool {
+        if self.video() {
+            return false;
+        }
         match self.state {
             LinkState::Page => true,
             LinkState::Online => self.page_named,
             _ => !self.file_named,
         }
+    }
+
+    /// The page of one video, for Download video.
+    pub fn video(&self) -> bool {
+        self.video.is_some()
     }
 
     /// Ticked by the window itself: a file (or not known to be none) not in the list or on the
@@ -325,16 +346,22 @@ impl Link {
         self.file_named
     }
 
-    /// Waiting for its look-up.
+    /// Waiting for its look-up (a video's page has none here: Download video looks it up).
     pub(super) fn waits(&self) -> bool {
-        self.state == LinkState::Unchecked && !self.known && !self.removed
+        self.state == LinkState::Unchecked && !self.known && !self.removed && !self.video()
     }
 
     pub(super) fn renamed(&mut self) {
-        self.kind = Kind::of(&self.name);
-        self.file_named = file_like(&self.name);
-        self.page_named = web_page(&self.name);
-        self.volume = mdm_extract::volume_key(&self.name);
+        // A video's title may end as a file's name would ("Part 2.001").
+        let file = !self.video();
+        self.kind = if file {
+            Kind::of(&self.name)
+        } else {
+            Kind::Videos
+        };
+        self.file_named = file && file_like(&self.name);
+        self.page_named = file && web_page(&self.name);
+        self.volume = mdm_extract::volume_key(&self.name).filter(|_| file);
         self.hay = format!(
             "{}\n{}\n{}",
             self.name.to_lowercase(),

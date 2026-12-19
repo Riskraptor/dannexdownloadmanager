@@ -139,6 +139,8 @@ pub struct OptionsDialog {
     pub player_wanted: Option<bool>,
     /// eD2k (ours): what the page keeps beside the settings (`Ed2kPage`).
     ed2k: Ed2kPage,
+    /// Regional → Preferred subtitle languages: its drop-down (crate::sublangs).
+    preferred_subs: crate::sublangs::SubsPick,
 }
 
 impl OptionsDialog {
@@ -208,6 +210,12 @@ impl OptionsDialog {
                 })))
             }
             "exception" => self.sub = Some(Sub::Exception(None, String::new(), "1".into())),
+            // Regional → More languages...
+            "languages" => {
+                self.page = 9;
+                self.preferred_subs.tick(&["hr"]);
+                self.preferred_subs.open_more();
+            }
             "addresses" => {
                 self.sub = Some(Sub::Addresses(self.s.excluded_addresses.join("\n")));
             }
@@ -262,12 +270,16 @@ impl OptionsDialog {
             convert_send: false,
             player_wanted: None,
             ed2k: Ed2kPage::from(settings),
+            preferred_subs: crate::sublangs::SubsPick::new(&settings.preferred_subs, false),
         }
     }
 
     /// `Done(settings)` on OK.
     pub fn show(&mut self, ctx: &egui::Context, downloads: &std::path::Path) -> Outcome<Settings> {
-        let modal = self.sub.is_some() || self.cat_edit.is_some() || self.restore_ask.is_some();
+        let modal = self.sub.is_some()
+            || self.cat_edit.is_some()
+            || self.restore_ask.is_some()
+            || self.preferred_subs.asking();
         let outcome = window(
             ctx,
             "options",
@@ -349,6 +361,9 @@ impl OptionsDialog {
         );
         if self.sub.is_some() {
             self.sub_dialog(ctx);
+        }
+        if self.preferred_subs.more(ctx) {
+            self.keep_preferred_subs();
         }
         if let Some(d) = &mut self.cat_edit {
             match d.show(ctx, &crate::categories::names()) {

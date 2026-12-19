@@ -7,8 +7,8 @@ pub(super) fn checks(me: &Path) {
     let subs = |langs: &[&str], embed: bool| Subs {
         langs: langs.iter().map(|l| l.to_string()).collect(),
         automatic: true,
-        with_uploaders: false,
         embed,
+        ..Default::default()
     };
 
     // English refused every time: the video and the Russian ones are saved, English is told.
@@ -55,18 +55,25 @@ pub(super) fn checks(me: &Path) {
 
 /// The owner's report (0.6.5): English subtitles of an Indonesian video "couldn't be downloaded:
 /// youtube.com refused (too many requests)". They were YouTube's machine translation, which it
-/// refuses to every program at once and again later (HTTP 429 "automated queries"), while the
-/// captions of the language spoken come. Asked for in the same run with those captions, the
-/// translation refused leaves them in its place and says so, without the pointless pause and
-/// second run; given, it leaves no stand-in behind.
+/// refuses to programs much of the time (HTTP 429 "automated queries"), while the captions of the
+/// language spoken come. Asked for in the same run with those captions, then by itself twice, a
+/// little later each time; still refused, it leaves them in its place and says so; given, at
+/// once or later, it leaves no stand-in behind. A site that goes on refusing isn't asked for
+/// every video after that.
 pub(super) fn translation_checks(me: &Path) {
     let english = Subs {
         langs: vec!["en".into()],
         automatic: true,
-        with_uploaders: false,
-        embed: false,
+        ..Default::default()
     };
     let page = "https://video.example/translated";
+
+    // Refused once: the second try brings it, and the stand-in goes.
+    let (p, files, _out) = download_page(me, page, "refuse-once", &english);
+    assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
+    assert_eq!(files, ["Talk.en.srt", "Talk.mp4"]);
+    assert!(p.sub_problems.is_empty(), "{:?}", p.sub_problems);
+
     let (p, files, out) = download_page(me, page, "refuse-always", &english);
     assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
     assert_eq!(files, ["Talk.mp4", "Talk.ru-orig.srt"]);
@@ -87,11 +94,7 @@ pub(super) fn translation_checks(me: &Path) {
         )
     );
     let tries = std::fs::read_to_string(out.path().join("tries.txt")).unwrap();
-    assert_eq!(
-        tries.trim(),
-        "1",
-        "one run: no second one for a translation"
-    );
+    assert_eq!(tries.trim(), "3", "with the video, and twice after it");
     let log = log_of(&p);
     assert!(
         log.iter()
@@ -99,7 +102,21 @@ pub(super) fn translation_checks(me: &Path) {
         "{log:?}"
     );
 
-    // The translation given: only it is left.
+    // The next video a moment later: the site is refusing them, so nothing is asked of it; the
+    // captions it would translate are there all the same.
+    let (p, files, out) = download_page(me, page, "refuse-always", &english);
+    assert_eq!(files, ["Talk.mp4", "Talk.ru-orig.srt"]);
+    assert_eq!(p.sub_problems[0].reason, SubReason::Translation);
+    let tries = std::fs::read_to_string(out.path().join("tries.txt")).unwrap();
+    assert_eq!(tries.trim(), "1", "{:?}", log_of(&p));
+    let args = std::fs::read_to_string(out.path().join("args.txt")).unwrap();
+    assert!(
+        !args.lines().any(|a| a.split(',').any(|l| l == "en")),
+        "{args}"
+    );
+
+    // Asked again after a while. The translation given: only it is left.
+    std::thread::sleep(Duration::from_secs(3));
     let (p, files, _out) = download_page(me, page, "give", &english);
     assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
     assert_eq!(files, ["Talk.en.srt", "Talk.mp4"]);
@@ -112,4 +129,27 @@ pub(super) fn translation_checks(me: &Path) {
     assert_eq!(p.sub_problems[0].reason, SubReason::TooManyRequests);
     let tries = std::fs::read_to_string(out.path().join("tries.txt")).unwrap();
     assert_eq!(tries.trim(), "2");
+}
+
+/// Languages wanted on any video (a whole playlist's choice), found in each one's own list: the
+/// uploader's under its own code, the site's captions of the language spoken; one the video
+/// hasn't got is told, and never costs the video.
+pub(super) fn wanted_checks(me: &Path) {
+    let wanted = |langs: &[&str], automatic: bool| {
+        let langs: Vec<String> = langs.iter().map(|l| l.to_string()).collect();
+        Subs::wanted(&langs, automatic, false)
+    };
+    let page = "https://video.example/uploaders";
+    let (p, files, _out) = download_page(me, page, "give", &wanted(&["de", "ru", "ja"], true));
+    assert!(matches!(p.state, State::Done(_)), "{:?}", p.state);
+    assert_eq!(files, ["Talk.de-AT.srt", "Talk.mp4", "Talk.ru.srt"]);
+    assert_eq!(p.sub_problems.len(), 1, "{:?}", p.sub_problems);
+    assert_eq!(
+        (p.sub_problems[0].name.as_str(), &p.sub_problems[0].reason),
+        ("Japanese", &SubReason::NotThere)
+    );
+    // Only what people wrote: the speech the site heard isn't taken for Russian.
+    let (p, files, _out) = download_page(me, page, "give", &wanted(&["de", "ru"], false));
+    assert_eq!(files, ["Talk.de-AT.srt", "Talk.mp4"]);
+    assert_eq!(p.sub_problems[0].name, "Russian");
 }

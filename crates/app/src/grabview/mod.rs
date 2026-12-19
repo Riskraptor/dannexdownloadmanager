@@ -5,7 +5,7 @@
 //! far the look-ups have got; "Save all to"; what Download now or Add to queue would add.
 //!
 //! The keys: Ctrl+F the search box (Escape empties it, Enter goes back to the list), Ctrl+A
-//! ticks every link shown, Ctrl+Shift+A unticks them, Ctrl+I turns them round, Alt+1 to Alt+8
+//! ticks every link shown, Ctrl+Shift+A unticks them, Ctrl+I turns them round, Alt+1 to Alt+9
 //! show one kind of file (Alt+1 all), Space ticks the selected row, Delete takes it out, Left and
 //! Right close and open a split archive's or a site's row, Ctrl+C copies the selected link's
 //! address, Ctrl+V adds the addresses in the clipboard, Enter downloads the ticked links.
@@ -273,14 +273,42 @@ fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2) {
         true,
     );
     g.set_grouped(grouped);
-    looking_up(g, ui, o);
+    if !looking_up(g, ui, o) {
+        whole_list(g, ui, o);
+    }
+}
+
+/// Under the list, on the right, when the page is a playlist's or a channel's itself: every
+/// video of it listed in Download video (the page shows only its first ones).
+fn whole_list(g: &mut Grabber, ui: &mut Ui, o: Pos2) {
+    let Some(label) = whole_list_label(g) else {
+        return;
+    };
+    let p = ui.painter().clone();
+    let w = winui::text_width(&p, crate::i18n::t(label));
+    let x = o.x + W - M - w;
+    if winui::link(ui, &p, x, o.y + UNDER_Y + 15.0, label, "grabber-list-page") {
+        g.ask_list();
+    }
+}
+
+/// What the link to the page's own list says (English); None: the page is no list.
+fn whole_list_label(g: &Grabber) -> Option<&'static str> {
+    Some(if g.list_page()? {
+        // i18n: a link in Link grabber, when the links' page is a channel of a video site: opens Download video with every video and playlist of the channel
+        crate::i18n::mark("List the whole channel")
+    } else {
+        // i18n: a link in Link grabber, when the links' page is a playlist of a video site: opens Download video with every video of the playlist
+        crate::i18n::mark("List the whole playlist")
+    })
 }
 
 /// Under the list, on the right, while links are being looked up: how many have answered.
-fn looking_up(g: &Grabber, ui: &Ui, o: Pos2) {
+/// False when none is.
+fn looking_up(g: &Grabber, ui: &Ui, o: Pos2) -> bool {
     let (done, all) = g.look_ups();
     if !g.look_up || done >= all {
-        return;
+        return false;
     }
     let p = ui.painter().clone();
     let line = crate::i18n::fmt(
@@ -299,6 +327,7 @@ fn looking_up(g: &Grabber, ui: &Ui, o: Pos2) {
         .request_repaint_after(std::time::Duration::from_millis(250));
     let base = o.y + UNDER_Y + 15.0;
     winui::text_right(&p, o.x + right - bar_w - 8.0, base, &line, winui::MUTED());
+    true
 }
 
 /// "Save all to": off, each file goes to its own category's folder (as Add URL and IDM); on,
@@ -365,7 +394,7 @@ struct Keys {
     all: bool,
     none: bool,
     invert: bool,
-    /// Alt+1 (all) to Alt+8: the kind to show.
+    /// Alt+1 (all) to Alt+9: the kind to show.
     kind: Option<Option<Kind>>,
 }
 
@@ -388,6 +417,7 @@ fn shortcuts(ui: &Ui, typing: bool) -> Keys {
             Key::Num6,
             Key::Num7,
             Key::Num8,
+            Key::Num9,
         ];
         for (n, key) in digits.into_iter().enumerate() {
             if i.consume_key(Modifiers::ALT, key) {

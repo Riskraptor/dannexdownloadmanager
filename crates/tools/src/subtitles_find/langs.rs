@@ -69,6 +69,103 @@ const TABLE: &[(&str, &str, &str, &str)] = &[
     ("tl", "tgl", "Tagalog", "Tagalog"),
 ];
 
+/// Languages video sites write or translate subtitles in, beside [`TABLE`]'s (no provider of
+/// Find subtitles has them): code (ISO 639), English name, the language's own name (the English
+/// one where it isn't known here).
+const SITES: &[(&str, &str, &str)] = &[
+    ("ab", "Abkhazian", "Аԥсшәа"),
+    ("aa", "Afar", "Qafar"),
+    ("af", "Afrikaans", "Afrikaans"),
+    ("ak", "Akan", "Akan"),
+    ("am", "Amharic", "አማርኛ"),
+    ("as", "Assamese", "অসমীয়া"),
+    ("ay", "Aymara", "Aymar aru"),
+    ("ba", "Bashkir", "Башҡортса"),
+    ("be", "Belarusian", "Беларуская"),
+    ("bho", "Bhojpuri", "भोजपुरी"),
+    ("br", "Breton", "Brezhoneg"),
+    ("my", "Burmese", "မြန်မာဘာသာ"),
+    ("ceb", "Cebuano", "Cebuano"),
+    ("co", "Corsican", "Corsu"),
+    ("dv", "Divehi", "ދިވެހިބަސް"),
+    ("dz", "Dzongkha", "རྫོང་ཁ"),
+    ("eo", "Esperanto", "Esperanto"),
+    ("ee", "Ewe", "Eʋegbe"),
+    ("fo", "Faroese", "Føroyskt"),
+    ("fj", "Fijian", "Vosa Vakaviti"),
+    ("gaa", "Ga", "Ga"),
+    ("lg", "Ganda", "Luganda"),
+    ("gn", "Guarani", "Avañe'ẽ"),
+    ("gu", "Gujarati", "ગુજરાતી"),
+    ("ht", "Haitian Creole", "Kreyòl ayisyen"),
+    ("ha", "Hausa", "Hausa"),
+    ("haw", "Hawaiian", "ʻŌlelo Hawaiʻi"),
+    ("hmn", "Hmong", "Hmoob"),
+    ("ig", "Igbo", "Igbo"),
+    ("iu", "Inuktitut", "ᐃᓄᒃᑎᑐᑦ"),
+    ("ga", "Irish", "Gaeilge"),
+    ("jv", "Javanese", "Basa Jawa"),
+    ("kl", "Kalaallisut", "Kalaallisut"),
+    ("kn", "Kannada", "ಕನ್ನಡ"),
+    ("kha", "Khasi", "Khasi"),
+    ("km", "Khmer", "ខ្មែរ"),
+    ("rw", "Kinyarwanda", "Ikinyarwanda"),
+    ("kri", "Krio", "Krio"),
+    ("ku", "Kurdish", "Kurdî"),
+    ("ky", "Kyrgyz", "Кыргызча"),
+    ("lo", "Lao", "ລາວ"),
+    ("la", "Latin", "Latina"),
+    ("ln", "Lingala", "Lingála"),
+    ("lb", "Luxembourgish", "Lëtzebuergesch"),
+    ("mg", "Malagasy", "Malagasy"),
+    ("mt", "Maltese", "Malti"),
+    ("gv", "Manx", "Gaelg"),
+    ("mi", "Māori", "Māori"),
+    ("mr", "Marathi", "मराठी"),
+    ("mn", "Mongolian", "Монгол"),
+    ("ne", "Nepali", "नेपाली"),
+    ("nso", "Northern Sotho", "Sesotho sa Leboa"),
+    ("ny", "Nyanja", "Chichewa"),
+    ("oc", "Occitan", "Occitan"),
+    ("or", "Odia", "ଓଡ଼ିଆ"),
+    ("om", "Oromo", "Afaan Oromoo"),
+    ("os", "Ossetic", "Ирон"),
+    ("ps", "Pashto", "پښتو"),
+    ("pa", "Punjabi", "ਪੰਜਾਬੀ"),
+    ("qu", "Quechua", "Runasimi"),
+    ("rn", "Rundi", "Ikirundi"),
+    ("sm", "Samoan", "Gagana Sāmoa"),
+    ("sg", "Sango", "Sängö"),
+    ("sa", "Sanskrit", "संस्कृतम्"),
+    ("gd", "Scottish Gaelic", "Gàidhlig"),
+    ("sn", "Shona", "ChiShona"),
+    ("sd", "Sindhi", "سنڌي"),
+    ("si", "Sinhala", "සිංහල"),
+    ("so", "Somali", "Soomaali"),
+    ("st", "Southern Sotho", "Sesotho"),
+    ("su", "Sundanese", "Basa Sunda"),
+    ("ss", "Swati", "SiSwati"),
+    ("tg", "Tajik", "Тоҷикӣ"),
+    ("tt", "Tatar", "Татарча"),
+    ("bo", "Tibetan", "བོད་སྐད་"),
+    ("ti", "Tigrinya", "ትግርኛ"),
+    ("to", "Tongan", "Lea faka-Tonga"),
+    ("ts", "Tsonga", "Xitsonga"),
+    ("tn", "Tswana", "Setswana"),
+    ("tk", "Turkmen", "Türkmençe"),
+    ("ug", "Uyghur", "ئۇيغۇرچە"),
+    ("uz", "Uzbek", "Oʻzbekcha"),
+    ("ve", "Venda", "Tshivenḓa"),
+    ("war", "Waray", "Winaray"),
+    ("cy", "Welsh", "Cymraeg"),
+    ("fy", "Western Frisian", "Frysk"),
+    ("wo", "Wolof", "Wolof"),
+    ("xh", "Xhosa", "IsiXhosa"),
+    ("yi", "Yiddish", "ייִדיש"),
+    ("yo", "Yoruba", "Yorùbá"),
+    ("zu", "Zulu", "IsiZulu"),
+];
+
 /// ISO 639-2/B codes that differ from the /T ones (providers use either).
 const BIBLIOGRAPHIC: &[(&str, &str)] = &[
     ("fre", "fr"),
@@ -95,14 +192,65 @@ pub fn all() -> impl Iterator<Item = &'static str> {
     TABLE.iter().map(|r| r.0)
 }
 
+/// Every language a video site may have subtitles in, [`all`]'s first (the most spoken in
+/// subtitles), then the rest by their English names.
+pub fn on_sites() -> impl Iterator<Item = &'static str> {
+    all().chain(SITES.iter().map(|r| r.0))
+}
+
 /// The language's own name ("Deutsch"), or its code when it has none here.
 pub fn native(code: &str) -> &str {
-    TABLE.iter().find(|r| r.0 == code).map_or(code, |r| r.3)
+    let site = || SITES.iter().find(|r| r.0 == code).map(|r| r.2);
+    TABLE
+        .iter()
+        .find(|r| r.0 == code)
+        .map(|r| r.3)
+        .or_else(site)
+        .unwrap_or(code)
 }
 
 /// Its English name ("German").
 pub fn english(code: &str) -> Option<&'static str> {
-    TABLE.iter().find(|r| r.0 == code).map(|r| r.2)
+    let site = || SITES.iter().find(|r| r.0 == code).map(|r| r.1);
+    TABLE
+        .iter()
+        .find(|r| r.0 == code)
+        .map(|r| r.2)
+        .or_else(site)
+}
+
+/// A video site's language code ("hr", "pt-BR", "zh-Hans", "iw", "en-GB", "fr-orig") as DDM's
+/// language, without a country DDM doesn't tell apart. None: not a language DDM knows.
+pub fn of_site(tag: &str) -> Option<&'static str> {
+    let t = tag.trim().to_ascii_lowercase().replace('_', "-");
+    let t = t.strip_suffix("-orig").unwrap_or(&t);
+    let mut parts = t.split('-');
+    let base = parts.next()?;
+    let rest: Vec<&str> = parts.collect();
+    let code = match base {
+        // The script tells the two written Chineses apart, else the country.
+        "zh" => {
+            let traditional = ["hant", "tw", "hk", "mo"];
+            if rest.iter().any(|p| traditional.contains(p)) {
+                "zh-tw"
+            } else {
+                "zh-cn"
+            }
+        }
+        "yue" => "zh-tw",
+        "pt" if rest.contains(&"br") => "pt-br",
+        "pt" => "pt-pt",
+        "nb" | "nn" => "no",
+        "fil" => "tl",
+        "iw" => "he",
+        "in" => "id",
+        "ji" => "yi",
+        "jw" => "jv",
+        "mo" => "ro",
+        "sh" => "sr",
+        b => b,
+    };
+    on_sites().find(|c| *c == code)
 }
 
 /// Its ISO 639-2/T code ("deu").

@@ -468,6 +468,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
         "ed2k_servers": ["203.0.113.5:4661"],
     });
     // Apart: one more entry above passes the macro's recursion limit.
+    written["preferred_subs"] = json!({ "langs": ["hr"], "automatic": true, "wanted": true });
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();

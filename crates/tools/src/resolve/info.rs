@@ -2,6 +2,7 @@
 //! page.
 
 use super::*;
+use crate::lists::Tab;
 
 #[derive(Deserialize)]
 struct RawVideo {
@@ -128,6 +129,12 @@ pub struct ListPage {
     pub title: String,
     /// How many videos, when the site says (a playlist does, a channel doesn't).
     pub total: Option<u64>,
+    /// Whose list it is, when the site says (a channel's name).
+    pub channel: Option<String>,
+    /// A channel ([`crate::lists::channel`]): its id, and its lists of videos (videos, Shorts,
+    /// live streams; those it has). Empty for any other list.
+    pub channel_id: Option<String>,
+    pub tabs: Vec<Tab>,
 }
 
 /// What a page is: one video, or a list of them.
@@ -143,19 +150,62 @@ struct RawKind {
     kind: Option<String>,
     title: Option<String>,
     playlist_count: Option<u64>,
+    channel: Option<String>,
+    uploader: Option<String>,
+    channel_id: Option<String>,
+    webpage_url: Option<String>,
+    entries: Option<Vec<Option<RawList>>>,
+}
+
+/// One of a list's entries, only to tell a channel's own lists.
+#[derive(Deserialize)]
+struct RawList {
+    url: Option<String>,
+}
+
+/// The lists of videos a channel's look-up names: its entries when it has several, else the one
+/// it was taken to. Empty: not a channel's.
+fn channel_tabs(kind: &RawKind) -> Vec<Tab> {
+    let tab = |u: &str| {
+        reqwest::Url::parse(u)
+            .ok()
+            .and_then(|u| crate::lists::channel(&u))
+            .map(|c| c.tab)
+            .filter(|t| *t != Tab::Playlists)
+    };
+    let mut tabs = Vec::new();
+    let entries = kind.entries.iter().flatten().flatten();
+    for t in entries.filter_map(|e| tab(e.url.as_deref()?)) {
+        if !tabs.contains(&t) {
+            tabs.push(t);
+        }
+    }
+    if tabs.is_empty() {
+        tabs.extend(kind.webpage_url.as_deref().and_then(tab));
+    }
+    tabs
 }
 
 /// Parse `yt-dlp -J` output: a video, or a list's first page (`_type: playlist`).
 pub fn parse_looked(json: &[u8]) -> Option<Looked> {
     let kind: RawKind = serde_json::from_slice(json).ok()?;
     if kind.kind.as_deref() == Some("playlist") {
+        let tabs = channel_tabs(&kind);
         return Some(Looked::List(ListPage {
+            channel_id: kind.channel_id.clone().filter(|_| !tabs.is_empty()),
+            // A channel of several lists says how many lists, not videos.
+            total: kind.playlist_count.filter(|_| tabs.is_empty()),
+            tabs,
             title: kind
                 .title
                 .map(|t| t.trim().to_owned())
                 .filter(|t| !t.is_empty())
                 .unwrap_or_else(|| "playlist".into()),
-            total: kind.playlist_count,
+            channel: kind
+                .channel
+                .or(kind.uploader)
+                .map(|c| c.trim().to_owned())
+                .filter(|c| !c.is_empty()),
         }));
     }
     parse(json).map(Looked::Video)

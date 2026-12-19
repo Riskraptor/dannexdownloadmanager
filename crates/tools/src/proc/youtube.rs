@@ -159,6 +159,7 @@ mod tests {
                 hash: "0004de42".into(),
             }),
             sabr: false,
+            captions: None,
         }
     }
 

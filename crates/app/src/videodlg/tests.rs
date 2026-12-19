@@ -4,7 +4,7 @@ use super::*;
 /// the last video's choice (`pref`, settings.video_subs) where this video has that language
 /// ([`picks_for`]), else none.
 fn default_subs(v: &Video, c: &Choice, pref: &Subs) -> Subs {
-    let subs = mdm_tools::resolve::sub_choices(v, crate::i18n::code());
+    let subs = mdm_tools::resolve::sub_choices(v, &[crate::i18n::code()]);
     subs_for_choice(c, &subs_at(&subs, &picks_for(&subs, pref), pref.embed))
 }
 
@@ -245,6 +245,7 @@ fn sub(code: &str, automatic: bool) -> SubChoice {
         name: code.into(),
         automatic,
         translated: false,
+        from: None,
     }
 }
 
@@ -416,7 +417,7 @@ fn the_quality_menu_adds_what_the_window_would() {
                 // yt-dlp's title is the page's own, which no browser title replaces.
                 assert_eq!(page_title(&context, &v, page), None);
                 d.video = Some((v.clone(), choices.clone()));
-                d.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
+                d.subs = mdm_tools::resolve::sub_choices(&v, &[crate::i18n::code()]);
                 d.sub_picks = picks_for(&d.subs, &d.pref);
                 for (i, c) in choices.iter().enumerate() {
                     d.chosen = i;
@@ -668,7 +669,7 @@ fn without_a_music_category_sound_goes_as_video() {
 fn a_playlist_as_sound_saves_in_music() {
     let (video, music) = dirs();
     let many = |d: &VideoDialog| match d.added() {
-        Some(VideoOut::Many(add)) => (add.folder.parent().unwrap().to_owned(), add.category),
+        Some(VideoOut::Many(add)) => (add.folder.parent().unwrap().to_owned(), add.how.category),
         _ => panic!("a playlist is added"),
     };
     // "Audio only, original" (7), then "Up to 1080p" (3).

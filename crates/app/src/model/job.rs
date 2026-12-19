@@ -224,6 +224,11 @@ pub fn sub_notice(p: &mdm_tools::video::SubProblem, site: &str) -> String {
             ),
             &[("language", language), ("site", site)],
         ),
+        SubReason::NotThere => crate::i18n::fmt(
+            // i18n: after a video download: {language} = a language's name (one of the preferred languages, or of those chosen for a whole playlist); this video has none in it
+            crate::i18n::t("This video has no subtitles in {language}."),
+            &[("language", language)],
+        ),
         SubReason::Other(why) => crate::i18n::fmt(
             // i18n: after a video download: {language} = a language's name, {reason} = the helper program's own (English) words
             crate::i18n::t("Subtitles in {language} couldn't be downloaded: {reason}"),
@@ -254,6 +259,10 @@ pub struct VideoSpec {
     /// recorded from its start or from now (`mdm_tools::video::Take`).
     #[serde(default, skip_serializing_if = "mdm_tools::video::Take::is_whole")]
     pub take: mdm_tools::video::Take,
+    /// The playlist or channel it was downloaded with (`crate::lists`), and the subtitles it
+    /// came without: counted once the whole list has ended.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list: Option<crate::lists::Tag>,
 }
 
 #[cfg(test)]
