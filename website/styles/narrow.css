@@ -14,6 +14,7 @@
   .phones-head { max-width: 460px; margin-inline: auto; }
   .also-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doc { grid-template-columns: minmax(0, 1fr); }
+  .doc > *, .doc > .prose { grid-area: auto; }
   .doc-nav { position: static; max-height: none; padding: 16px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
   .feature-stage { grid-template-columns: minmax(0, 1fr); }
   .tt-group { grid-template-columns: minmax(0, 1fr); }
