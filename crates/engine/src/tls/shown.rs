@@ -188,7 +188,7 @@ fn words(tag: u8, v: &[u8]) -> String {
     const UTF_16: u8 = 0x1e;
     const MOST: usize = 100;
     let text = if tag == UTF_16 {
-        let units = v.chunks_exact(2).map(|b| u16::from_be_bytes([b[0], b[1]]));
+        let units = v.as_chunks().0.iter().map(|b| u16::from_be_bytes(*b));
         String::from_utf16_lossy(&units.collect::<Vec<u16>>())
     } else {
         String::from_utf8_lossy(v).into_owned()
