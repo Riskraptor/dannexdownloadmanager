@@ -10,6 +10,8 @@ use super::*;
 
 /// A part is raced for once its connection has had it this long.
 const HELD: Duration = Duration::from_secs(2);
+/// A holder silent this long counts as bringing nothing, whatever its pace was.
+const QUIET: Duration = Duration::from_millis(1500);
 /// The most left of a part that is fetched twice (it waits in memory).
 pub const MOST: u64 = 4 << 20;
 /// Races at once: what they hold in memory stays under this many [`MOST`].
@@ -49,9 +51,13 @@ impl Planner {
                     && !self.racing.values().any(|start| *start == s.start)
             })
             .map(|s| {
+                let quiet = s
+                    .heard_at
+                    .or(s.given_at)
+                    .is_some_and(|t| t.elapsed() >= QUIET);
                 let speed = s
                     .worker
-                    .filter(|_| s.receiving)
+                    .filter(|_| s.receiving && !quiet)
                     .and_then(|h| self.speeds.get(&h).copied())
                     .unwrap_or(0);
                 // Nothing coming, or no pace known after two seconds: the longest there is.

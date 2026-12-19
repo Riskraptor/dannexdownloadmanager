@@ -53,6 +53,8 @@ pub struct Segment {
     pub receiving: bool,
     /// When the current worker got it.
     pub given_at: Option<std::time::Instant>,
+    /// When that worker last claimed bytes of it: how long it has been silent (`race`).
+    pub heard_at: Option<std::time::Instant>,
 }
 
 impl Segment {
@@ -192,6 +194,7 @@ impl Planner {
                 worker: None,
                 receiving: false,
                 given_at: None,
+                heard_at: None,
             })
             .collect();
         Ok(Planner {
@@ -398,6 +401,7 @@ impl Planner {
         }
         let n = len.min(s.unclaimed());
         s.reserved += n;
+        s.heard_at = Some(std::time::Instant::now());
         if n > 0 {
             s.receiving = true;
         }
@@ -478,6 +482,7 @@ impl Planner {
         s.worker = Some(w);
         s.receiving = false;
         s.given_at = Some(std::time::Instant::now());
+        s.heard_at = None;
         s.reserved = s.cursor;
         Assignment {
             from: s.cursor,
@@ -497,6 +502,7 @@ fn fresh(start: u64, end: u64, worker: Option<WorkerId>) -> Segment {
         worker,
         receiving: false,
         given_at: worker.map(|_| std::time::Instant::now()),
+        heard_at: None,
     }
 }
 
