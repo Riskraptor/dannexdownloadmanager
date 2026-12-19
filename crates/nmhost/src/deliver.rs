@@ -173,11 +173,14 @@ pub(super) fn start_detached(app: &std::path::Path) -> io::Result<std::process::
         cmd.process_group(0);
     }
     #[cfg(target_os = "linux")]
-    for (name, value) in without_the_browsers(&std::env::vars_os().collect(), caller_program()) {
-        match value {
-            Some(v) => cmd.env(name, v),
-            None => cmd.env_remove(name),
-        };
+    {
+        let vars: Vec<_> = std::env::vars_os().collect();
+        for (name, value) in without_the_browsers(&vars, caller_program()) {
+            match value {
+                Some(v) => cmd.env(name, v),
+                None => cmd.env_remove(name),
+            };
+        }
     }
     cmd.spawn()
 }
@@ -189,7 +192,7 @@ pub(super) fn start_detached(app: &std::path::Path) -> io::Result<std::process::
 /// from a browser's AppImage took that file for its own.
 #[cfg(any(target_os = "linux", test))]
 pub(super) fn without_the_browsers(
-    vars: &Vec<(std::ffi::OsString, std::ffi::OsString)>,
+    vars: &[(std::ffi::OsString, std::ffi::OsString)],
     browser: Option<&std::path::Path>,
 ) -> Vec<(std::ffi::OsString, Option<std::ffi::OsString>)> {
     /// An AppImage says these of itself: this host is never part of one.
