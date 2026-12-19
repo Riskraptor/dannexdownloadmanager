@@ -5,10 +5,22 @@
 use super::*;
 
 impl App {
-    /// Each frame (#35): the route connections take, from the adapter watch. When it changes,
-    /// everything running stops (its connections were held to the route before, or to none;
-    /// sockets that are bound can't leak, this is so they don't wait for a timeout) and the
-    /// torrent session with it; what was stopped so starts again once the route lets it.
+    /// At the start of every tick, before the commands waiting are handled, and as Options are
+    /// applied: how DDM's connections leave this computer, shared with everything that opens one.
+    /// The adapter first (what ran on another route stops), then the proxy (its configuration
+    /// script asked for again when due, `pacfetch`), the DNS, and the torrent session's settings.
+    pub(super) fn share_network(&mut self, ctx: &egui::Context) {
+        self.network_adapter_tick(ctx);
+        // A configuration script that couldn't be had at start (no network yet) is asked for
+        // again, and one that arrived read again now and then (pacfetch.rs).
+        if self.settings.proxy_mode == 2 {
+            crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
+        }
+        crate::settings::share_net(&self.settings, self.route.clone());
+        self.torrent_host
+            .set_config(crate::torrents::wanted_config(&self.settings));
+    }
+
     /// Each frame (#44): the debrid accounts set up again when they, or DDM's network settings
     /// (the API calls take the same proxy, DNS and adapter), changed; then the services' host
     /// lists read, off the window's thread. No account: no request at all.
@@ -68,7 +80,11 @@ impl App {
         crate::debrid::Route::new(&self.debrid, &self.settings)
     }
 
-    pub(super) fn network_adapter_tick(&mut self, ctx: &egui::Context) {
+    /// Each frame (#35): the route connections take, from the adapter watch. When it changes,
+    /// everything running stops (its connections were held to the route before, or to none;
+    /// sockets that are bound can't leak, this is so they don't wait for a timeout) and the
+    /// torrent session with it; what was stopped so starts again once the route lets it.
+    fn network_adapter_tick(&mut self, ctx: &egui::Context) {
         let route = self.netwatch.route(&self.settings.net_adapter, ctx);
         crate::settings::share_route(route.clone());
         if route != self.route {
@@ -153,7 +169,7 @@ impl App {
         }
     }
 
-    pub(super) fn route_changed(&mut self, before: &mdm_engine::Route) {
+    fn route_changed(&mut self, before: &mdm_engine::Route) {
         // The network is back (an adapter has an address again): the downloads it failed go on
         // now, not at the end of their wait.
         if matches!(before, mdm_engine::Route::Down { .. })
@@ -183,6 +199,19 @@ impl App {
                 self.adapter_paused.push(id);
             }
         }
+        // Answers kept open for downloads not started yet came over the route before: closed, the
+        // download asks again. An open Download File Info looks its address up again too.
+        self.kept_answers.clear();
+        let ctx = self.ui_ctx.clone();
+        for fi in &mut self.file_infos {
+            fi.follow_adapter(&self.route, &ctx);
+        }
+        if !self.settings.net_adapter.trim().is_empty() {
+            self.grab_adapter_changed();
+        }
+        self.search.network_changed();
+        // The eD2k client would stay a minute more on the adapter before.
+        self.ed2k_host.shutdown();
         // The torrent session's sockets were bound as things were.
         if !before.is_any() || !self.route.is_any() {
             self.torrent_host.stop_now(&self.rt);

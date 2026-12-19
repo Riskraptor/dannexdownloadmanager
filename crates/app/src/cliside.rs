@@ -27,6 +27,18 @@ impl mdm_cli::FromApp for CliSide {
             Some(options_for(&settings, url).await)
         })
     }
+
+    fn route(&self) -> mdm_engine::Route {
+        crate::store::settings_only().map_or(mdm_engine::Route::Any, |s| chosen_route(&s))
+    }
+}
+
+/// The network adapter `settings` choose, as it is now; `Route::Any` when they choose none.
+fn chosen_route(settings: &Settings) -> mdm_engine::Route {
+    if settings.net_adapter.trim().is_empty() {
+        return mdm_engine::Route::Any;
+    }
+    crate::netwatch::route_now(&settings.net_adapter)
 }
 
 /// The options the app's own download of `url` starts with under `settings` (none handed over

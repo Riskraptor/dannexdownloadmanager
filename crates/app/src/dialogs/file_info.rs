@@ -37,11 +37,11 @@ pub struct FileInfo {
     /// requests carry (app::RequestParts).
     pub(super) rt: tokio::runtime::Handle,
     pub(super) request: crate::app::RequestParts,
-    pub(super) probe: Arc<Mutex<Option<Probed>>>,
+    pub(super) probe: Asking<Probed>,
     pub(super) info: Option<Result<ProbeInfo, String>>,
     /// A `.metalink` / `.meta4` URL is read first; its one file is then probed just like a
     /// normal address. The descriptor itself is never put in the downloads list.
-    pub(super) metalink: Option<Arc<Mutex<Option<MetalinkRead>>>>,
+    pub(super) metalink: Option<Asking<MetalinkRead>>,
     pub(super) metalink_error: Option<String>,
     /// Alternate locations and the publisher's expected hashes from the Metalink's file.
     pub(super) mirrors: Vec<Url>,
@@ -188,11 +188,11 @@ impl FileInfo {
         )
         .then(|| start_metalink(rt, ctx, &new.url, &request));
         let (probe, info) = if metalink.is_some() {
-            (Arc::new(Mutex::new(None)), None)
+            (Asking::default(), None)
         } else {
             match from_browser {
                 Some(file_name) => (
-                    Arc::new(Mutex::new(None)),
+                    Asking::default(),
                     Some(Ok(ProbeInfo {
                         final_url: context
                             .final_url

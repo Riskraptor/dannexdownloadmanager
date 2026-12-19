@@ -13,12 +13,13 @@
 
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
-use std::net::{SocketAddr, SocketAddrV4, ToSocketAddrs};
+use std::net::{SocketAddr, SocketAddrV4};
 use std::path::Path;
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use mdm_engine::{DnsChoice, Route};
 use tokio::net::UdpSocket;
 use tokio::sync::oneshot;
 use tokio::time::Instant;
@@ -56,6 +57,8 @@ pub struct Dht {
     /// The answers to other nodes, and the torrents heard in their queries.
     pub server: Arc<Server>,
     bootstrap: Vec<String>,
+    /// How the routers' names are looked up.
+    dns: DnsChoice,
 }
 
 /// Our node as kept between runs (`node.json`): its id and its port, so the nodes that keep it
@@ -73,7 +76,14 @@ impl Dht {
             rpc,
             table: Arc::new(Mutex::new(table)),
             bootstrap,
+            dns: DnsChoice::default(),
         }
+    }
+
+    /// The routers' names looked up with `dns` (else the system's).
+    pub fn with_dns(mut self, dns: DnsChoice) -> Dht {
+        self.dns = dns;
+        self
     }
 
     /// Answers other nodes from now on (the crawl runs), or no longer (read-only again).
@@ -104,22 +114,12 @@ impl Dht {
         self.table.lock().unwrap().len()
     }
 
-    /// Asks the routers (and a few saved nodes) for nodes until the table has some: the
-    /// routers' names are resolved here, on a blocking thread.
+    /// Asks the routers (and a few saved nodes) for nodes until the table has some.
     pub async fn bootstrap(&self) -> usize {
-        let names = self.bootstrap.clone();
-        let local = self.rpc.local();
-        let routers: Vec<SocketAddrV4> = tokio::task::spawn_blocking(move || {
-            names
-                .iter()
-                .filter_map(|n| n.to_socket_addrs().ok())
-                .flatten()
-                .filter_map(krpc::v4)
-                .filter(|a| local || krpc::routable(a, false))
-                .collect()
-        })
-        .await
-        .unwrap_or_default();
+        let routers = tokio::select! {
+            r = self.routers() => r,
+            _ = self.rpc.stopped() => return self.nodes(),
+        };
         let saved: Vec<SocketAddrV4> = {
             let t = self.table.lock().unwrap();
             t.some(16).into_iter().map(|n| n.addr).collect()
@@ -145,6 +145,32 @@ impl Dht {
             }
         }
         self.nodes()
+    }
+
+    /// The routers' addresses: their names looked up together, through the DHT's own network.
+    async fn routers(&self) -> Vec<SocketAddrV4> {
+        let local = self.rpc.local();
+        let mut asks = tokio::task::JoinSet::new();
+        for name in &self.bootstrap {
+            let Some((host, port)) = name.rsplit_once(':') else {
+                continue;
+            };
+            let Ok(port) = port.parse::<u16>() else {
+                continue;
+            };
+            let (host, dns, route) = (host.to_owned(), self.dns.clone(), self.rpc.route().clone());
+            asks.spawn(async move {
+                let ips = mdm_engine::dns::lookup(&dns, &host, port, &[], &route).await;
+                let ips = ips.unwrap_or_default().into_iter();
+                ips.map(|ip| SocketAddr::new(ip, port)).collect::<Vec<_>>()
+            });
+        }
+        let mut out = Vec::new();
+        while let Some(found) = asks.join_next().await {
+            let found = found.unwrap_or_default().into_iter().filter_map(krpc::v4);
+            out.extend(found.filter(|a| local || krpc::routable(a, false)));
+        }
+        out
     }
 
     /// The nodes worth keeping for the next start (`nodes.json`).

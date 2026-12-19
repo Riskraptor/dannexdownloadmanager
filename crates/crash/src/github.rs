@@ -150,14 +150,14 @@ struct Search {
     items: Vec<Found>,
 }
 
+/// Where GitHub searches issues: the address [`find`] asks.
+pub const SEARCH: &str = "https://api.github.com/search/issues";
+
 /// The issue already filed for `signature` (its body holds it: the form's Signature field), open
 /// ones first. None when there is none or GitHub can't be asked.
 pub async fn find(http: &reqwest::Client, signature: &str) -> Option<Found> {
     let q = format!("repo:{REPO} is:issue in:body \"{signature}\"");
-    let url = format!(
-        "https://api.github.com/search/issues?q={}&sort=updated&per_page=5",
-        enc(&q)
-    );
+    let url = format!("{SEARCH}?q={}&sort=updated&per_page=5", enc(&q));
     let r = http
         .get(url)
         .header("Accept", "application/vnd.github+json")

@@ -39,6 +39,10 @@ impl App {
             }
         }
         self.settings = new;
+        // The network adapter, the proxy and the DNS first: what is applied below, and what the
+        // rest of this frame starts, goes as they say.
+        let ctx = self.ui_ctx.clone();
+        self.share_network(&ctx);
         // The eD2k client running takes the servers and the upload limit at once (the port and
         // incoming connections, its next start).
         self.ed2k_host.apply(&self.settings);

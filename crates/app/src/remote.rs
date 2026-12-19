@@ -57,7 +57,9 @@ pub fn own_relay(typed: &str) -> Option<url::Url> {
 }
 
 /// Reach from anywhere as `settings` say: on or off, iroh's public relays or the user's own
-/// (`remote_relay`). `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
+/// (`remote_relay`). Off while a network adapter is chosen: iroh opens its own connections (the
+/// relays', its names' look-ups, the holes in the routers) and can't be held to one adapter, and
+/// nothing may go around it. `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
 /// relay but one of the test's own on this computer, nothing published, so nothing reaches the
 /// network.
 pub fn reach(settings: &Settings) -> mdm_remote::reach::Settings {
@@ -80,7 +82,7 @@ pub fn reach(settings: &Settings) -> mdm_remote::reach::Settings {
         config.lookup = false;
     }
     mdm_remote::reach::Settings {
-        on: settings.remote_anywhere,
+        on: settings.remote_anywhere && settings.net_adapter.trim().is_empty(),
         config,
     }
 }
@@ -508,6 +510,23 @@ mod tests {
         assert!(ar.rtl);
         assert_eq!(page_texts("en-US").texts["Pair"], "Pair");
         assert!(de.texts.contains_key("unit:{n} MB"));
+    }
+
+    /// Reach from anywhere can't be held to a network adapter: it stays off while one is chosen,
+    /// connected or not, and the choice comes back with **Any**.
+    #[test]
+    fn reach_from_anywhere_is_off_while_an_adapter_is_chosen() {
+        let on = |adapter: &str, anywhere: bool| {
+            reach(&Settings {
+                net_adapter: adapter.into(),
+                remote_anywhere: anywhere,
+                ..Settings::default()
+            })
+            .on
+        };
+        assert!(on("", true) && on("  ", true));
+        assert!(!on("Lab adapter", true));
+        assert!(!on("", false) && !on("Lab adapter", false));
     }
 
     /// Options → Remote → Files and reach → Relay server: a relay's address is the one reach

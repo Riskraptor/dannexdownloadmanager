@@ -9,6 +9,7 @@
 //! state, the phone, the size and the time in columns, its buttons in one column at the far end.
 //! Laid out in English coordinates and mirrored in a right-to-left interface, as the list is.
 
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
 use egui::Rect;
@@ -31,6 +32,10 @@ pub(crate) struct ViewState {
     to: Option<String>,
     /// Files (or a folder) chosen in the system's dialog, on its thread, for that phone.
     picked: Picked,
+    /// Which of the files the phones sent are no longer where they were saved, asked beside the
+    /// window (a drive can take seconds), and the last answer.
+    look: crate::launch::Asked<Vec<PathBuf>, HashSet<PathBuf>>,
+    gone: HashSet<PathBuf>,
     /// Made-up sends to a made-up phone drawn in place of the real ones (`/show
     /// phones:sending`, off the screens: the bars' screenshots).
     pub(crate) sample_sends: bool,
@@ -144,9 +149,7 @@ impl App {
         match a {
             Act::Pick(..) | Act::Pair => {}
             Act::CancelUpload(id) => r.cancel_upload(&id),
-            Act::Open(p) => {
-                let _ = open::that_detached(&p);
-            }
+            Act::Open(p) => dialogs::open_file(&p),
             Act::Show(p) => crate::dialogs::show_in_folder(&p),
             Act::SendBack(device, p) => self.send_to_phone(&device, vec![p], Vec::new()),
             Act::Answer(id, ok) => r.answer(&id, ok),
@@ -189,6 +192,29 @@ impl App {
         });
     }
 
+    /// The files of `history` (those the view lists) that are gone, as last looked at: again
+    /// every few seconds while the view shows, never on the window's thread.
+    fn phones_gone(&mut self, history: &[mdm_remote::history::Received]) -> HashSet<PathBuf> {
+        let view = &mut self.phones.view;
+        let files: Vec<PathBuf> = history
+            .iter()
+            .take(sections::MOST_SENT)
+            .map(|h| h.path.clone())
+            .collect();
+        let found = view.look.get(
+            &files,
+            Duration::from_secs(3),
+            Duration::ZERO,
+            Some(&self.ui_ctx),
+            |files| files.iter().filter(|f| !f.exists()).cloned().collect(),
+        );
+        // Another list: the last answer meanwhile, so nothing flickers.
+        if let Some(gone) = found {
+            view.gone = gone;
+        }
+        view.gone.clone()
+    }
+
     /// The view itself: its parts top to bottom, scrolled; the buttons clicked.
     fn phones_body(&mut self, ui: &mut Ui, rect: Rect) -> Vec<Act> {
         let c = crate::theme::colors();
@@ -198,6 +224,7 @@ impl App {
             sample::data()
         } else if let Some(r) = self.remote.clone() {
             let mut d = Data::of(&r);
+            d.gone = self.phones_gone(&d.history);
             if self.phones.view.sample_sends {
                 d.sends = sample::sends();
             }
@@ -256,8 +283,8 @@ pub(super) struct Data {
     pub asks: Vec<mdm_remote::asks::Ask>,
     pub sends: Vec<mdm_remote::sent::SendView>,
     pub history: Vec<mdm_remote::history::Received>,
-    /// Whether a file the phones sent is still where it was saved (the made-up files: as if).
-    pub on_disk: fn(&std::path::Path) -> bool,
+    /// The files the phones sent that are no longer where they were saved.
+    pub gone: HashSet<PathBuf>,
 }
 
 impl Data {
@@ -269,7 +296,7 @@ impl Data {
             asks: Vec::new(),
             sends: Vec::new(),
             history: Vec::new(),
-            on_disk: |p| p.exists(),
+            gone: HashSet::new(),
         }
     }
 

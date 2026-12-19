@@ -16,6 +16,12 @@ pub(super) enum TorrentChecked {
         /// (`Lookup::ask`).
         ask: Option<String>,
     },
+    /// A torrent the person added (Add torrent), to add now: whether its folder holds others'
+    /// files (`torrent_preexisting`).
+    Asked {
+        add: Box<crate::torrentdlg::TorrentAdd>,
+        preexisting: bool,
+    },
     /// Torrent `id`, added already: whether its folder held files before.
     Added { id: u64, preexisting: bool },
     /// A torrent an RSS rule found (#39), to add: `there`, files of its names are in its folder
@@ -23,6 +29,7 @@ pub(super) enum TorrentChecked {
     Rss {
         add: Box<crate::torrentdlg::TorrentAdd>,
         there: bool,
+        preexisting: bool,
         rule: String,
         feed: u64,
         title: String,
@@ -157,8 +164,6 @@ impl App {
     }
 
     pub(super) fn torrent_tick(&mut self) {
-        let cfg = crate::torrents::state_dir().and_then(|d| self.settings.torrent_config(d));
-        self.torrent_host.set_config(cfg);
         self.torrent_host
             .set_upload(self.settings.torrent_upload_limit());
         self.torrent_host.set_cache(self.settings.torrent_cache);
@@ -444,13 +449,19 @@ impl App {
     }
 
     /// Add torrent → Download Now / Later. Through the debrid account when torrents go there
-    /// (#44): the .torrent's magnet link (its hash, name and trackers), all its files.
+    /// (#44): the .torrent's magnet link (its hash, name and trackers), all its files. Its
+    /// folder is looked at beside the window first (a big folder, or a drive that sleeps), then
+    /// it is added (`poll_torrent_checks`).
     pub(super) fn add_torrent(&mut self, add: crate::torrentdlg::TorrentAdd) {
-        self.add_torrent_with(add, None);
+        let through_account = self.torrent_account().is_some();
+        self.check_torrent_beside(move || TorrentChecked::Asked {
+            preexisting: torrent_preexisting(&add, through_account),
+            add: Box::new(add),
+        });
     }
 
-    /// [`Self::add_torrent`]; `preexisting`: whether its folder already holds files of others
-    /// (`torrent_preexisting`), when that was asked beside the window (#743), else asked now.
+    /// [`Self::add_torrent`], its folder looked at: `preexisting`, whether it already holds
+    /// files of others (`torrent_preexisting`).
     pub(super) fn add_torrent_with(
         &mut self,
         add: crate::torrentdlg::TorrentAdd,
@@ -476,7 +487,8 @@ impl App {
     }
 
     /// [`Self::add_torrent_with`] in DDM's own torrent session (never through a debrid account:
-    /// Watch now streams it). Returns the new download's id.
+    /// Watch now streams it). Returns the new download's id. Its folder not looked at yet
+    /// (`preexisting` None) is looked at now, beside the window.
     pub(super) fn add_torrent_here(
         &mut self,
         add: crate::torrentdlg::TorrentAdd,
@@ -497,7 +509,6 @@ impl App {
         self.torrent_host.met_peers(&meta.info_hash, &meta.peers);
         let folder = meta.folder_in(&add.dir);
         let dest = crate::torrents::dest_for(meta, &add.dir, add.files.as_deref());
-        let preexisting = preexisting.unwrap_or_else(|| torrent_preexisting(&add, false));
         let picked = crate::torrents::chosen_set(add.files.as_deref());
         let size = meta
             .files
@@ -520,8 +531,11 @@ impl App {
                 crate::i18n::mark("from a torrent file")
             },
         );
+        if preexisting.is_none() {
+            self.folder_taken_beside(id, folder.clone());
+        }
         if let Some(item) = self.item(id) {
-            item.preexisting_folder = preexisting;
+            item.preexisting_folder = preexisting.unwrap_or(false);
             item.torrent = Some(crate::torrents::TorrentSpec {
                 hash: meta.info_hash.clone(),
                 files: add.files.clone(),
@@ -546,6 +560,24 @@ impl App {
         }
         self.dirty = true;
         Some(id)
+    }
+
+    /// The Torrent files window of download `id`: its files are read beside the window, which
+    /// opens once they are.
+    pub(super) fn open_torrent_files(&mut self, id: u64) {
+        let Some(asked) = self
+            .items
+            .iter()
+            .find(|i| i.id == id)
+            .and_then(|i| crate::torrentfiles::Asked::of(i, &self.torrent_host))
+        else {
+            return;
+        };
+        self.ask_beside(move || {
+            super::beside::Beside::TorrentFiles(
+                crate::torrentfiles::TorrentFiles::read(asked).map(Box::new),
+            )
+        });
     }
 
     /// Right-click → Torrent → Download in order (`in_order`), or its first and last pieces
@@ -761,79 +793,6 @@ impl App {
         }
     }
 
-    /// The torrents a paired device sent whose files are known now: added with every file
-    /// (into the category's folder), as an RSS rule adds one; never over files already there.
-    pub(super) fn poll_remote_torrents(&mut self) {
-        let mut ready = Vec::new();
-        self.remote_torrents
-            .retain_mut(|l| match l.slot.lock().unwrap().take() {
-                Some(res) => {
-                    ready.push((res, l.category, l.queue, l.from_magnet, l.ask.take()));
-                    false
-                }
-                None => true,
-            });
-        for (res, category, queue, from_magnet, ask) in ready {
-            let meta = match res {
-                Ok(meta) => meta,
-                Err(e) => {
-                    tracing::warn!("a torrent could not be read: {e}");
-                    self.torrent_waiting.extend(ask.map(|a| (a, None)));
-                    continue;
-                }
-            };
-            if self.torrent_hashes().contains(&meta.info_hash) {
-                continue;
-            }
-            let category = category.unwrap_or_else(|| crate::torrentdlg::category_of(&meta));
-            let dir = crate::model::category_folder(
-                category,
-                &self.downloads,
-                &self.settings.category_dirs,
-            );
-            // Its folder is looked at beside the window (#743), then it is added
-            // (`poll_torrent_checks`).
-            let add = crate::torrentdlg::TorrentAdd {
-                files: crate::torrentdlg::chosen_but(&self.settings.torrent_skip, &meta.files),
-                meta,
-                dir,
-                category,
-                start_now: queue.is_none(),
-                from_magnet,
-                in_order: false,
-                queue,
-                quiet: true,
-            };
-            let through_account = self.torrent_account().is_some();
-            self.check_torrent_beside(move || {
-                let there = !add.meta.existing_in(&add.dir).is_empty();
-                let preexisting = !there && torrent_preexisting(&add, through_account);
-                TorrentChecked::Sent {
-                    add: Box::new(add),
-                    there,
-                    preexisting,
-                    ask,
-                }
-            });
-        }
-    }
-
-    /// Ask `check` about a torrent's folder on a thread other than the window's (#743): a
-    /// sleeping hard disk, a USB drive or a network folder can take seconds to answer. The
-    /// answer comes to `poll_torrent_checks`.
-    pub(super) fn check_torrent_beside(
-        &mut self,
-        check: impl FnOnce() -> TorrentChecked + Send + 'static,
-    ) {
-        let (tx, rx) = std::sync::mpsc::channel();
-        let ctx = self.ui_ctx.clone();
-        crate::launch::blocking(&self.rt, move || {
-            let _ = tx.send(check());
-            ctx.request_repaint();
-        });
-        self.torrent_checks.push(rx);
-    }
-
     /// Whether torrent `id`'s place `folder` already held files as it was added
     /// (`Item::preexisting_folder`), asked beside the window (#743).
     pub(super) fn folder_taken_beside(&mut self, id: u64, folder: PathBuf) {
@@ -841,63 +800,6 @@ impl App {
             id,
             preexisting: crate::deferred_rename::folder_has_any_entries(&folder),
         });
-    }
-
-    /// The torrents' folders looked at: a paired device's torrent is added now (never over
-    /// files of its names already there), and a torrent added already learns whether its
-    /// folder held files before, while nothing of its own has come into it.
-    pub(super) fn poll_torrent_checks(&mut self) {
-        let mut done = Vec::new();
-        self.torrent_checks.retain(|rx| match rx.try_recv() {
-            Ok(c) => {
-                done.push(c);
-                false
-            }
-            Err(std::sync::mpsc::TryRecvError::Empty) => true,
-            Err(_) => false,
-        });
-        for c in done {
-            match c {
-                TorrentChecked::Sent {
-                    add,
-                    there,
-                    preexisting,
-                    ask,
-                } => {
-                    if there {
-                        tracing::warn!(
-                            "{}: its files are already in {}",
-                            add.meta.name,
-                            add.dir.display()
-                        );
-                        self.torrent_waiting.extend(ask.map(|a| (a, None)));
-                        continue;
-                    }
-                    // Sent twice, or added another way meanwhile.
-                    if self.torrent_hashes().contains(&add.meta.info_hash) {
-                        continue;
-                    }
-                    self.add_torrent_with(*add, Some(preexisting));
-                }
-                TorrentChecked::Added { id, preexisting } => {
-                    if preexisting
-                        && let Some(item) = self.item(id)
-                        && item.downloaded == 0
-                        && item.written_files.is_none()
-                    {
-                        item.preexisting_folder = true;
-                        self.dirty = true;
-                    }
-                }
-                TorrentChecked::Rss {
-                    add,
-                    there,
-                    rule,
-                    feed,
-                    title,
-                } => self.rss_checked(*add, there, &rule, feed, &title),
-            }
-        }
     }
 }
 

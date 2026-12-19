@@ -513,6 +513,14 @@ impl App {
         }
     }
 
+    /// The network adapter changed (`App::route_changed`): the grab under way is held to the one
+    /// before, so it stops; Continue goes on from there, through the adapter as it is now.
+    pub(super) fn grab_adapter_changed(&self) {
+        if let Some((_, c)) = &self.grabs.crawl {
+            c.stop();
+        }
+    }
+
     /// Keep the wizard's project and start its grab (`resume`: from where its last run
     /// stopped), with the connection settings downloads use. One grab at a time.
     fn grab_crawl(&mut self, resume: bool) {

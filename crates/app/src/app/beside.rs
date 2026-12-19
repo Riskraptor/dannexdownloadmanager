@@ -44,6 +44,18 @@ pub(super) enum Beside {
     /// File Properties → another folder, or Move to folder for a selection: each download's
     /// free name there (`naming::destination`, `place_in`), to move it to.
     Moves(Vec<(u64, PathBuf)>),
+    /// A torrent's files read for its Torrent files window (None: its `.torrent` is gone).
+    TorrentFiles(Option<Box<crate::torrentfiles::TorrentFiles>>),
+    /// Files sent to a phone are in its outbox (`App::phone_send_now`): the phone's name, the
+    /// downloads they are, and why some weren't sent.
+    PhoneSent {
+        name: String,
+        ids: Vec<u64>,
+        why: Vec<String>,
+    },
+    /// After a download → Send to the phone: whether its file is offered (a phone is paired,
+    /// the file is there).
+    PhoneOffered { id: u64, offered: bool },
     /// A gallery's start: gallery-dl as found in DDM's tools folder (None: not installed).
     GalleryTool {
         id: u64,
@@ -148,6 +160,14 @@ impl App {
                         self.start_move(id, target);
                     }
                 }
+                Beside::TorrentFiles(read) => {
+                    // Of a download still in the list.
+                    if let Some(w) = read.filter(|w| self.items.iter().any(|i| i.id == w.id)) {
+                        self.torrent_files = Some(*w);
+                    }
+                }
+                Beside::PhoneSent { name, ids, why } => self.phone_sent(&name, &ids, &why),
+                Beside::PhoneOffered { id, offered } => self.phone_offered(id, offered),
                 Beside::GalleryTool { id, show, tool } => self.gallery_found(id, show, tool),
             }
         }

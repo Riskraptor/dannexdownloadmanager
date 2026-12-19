@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use crate::{Remote, asks, history, receiving};
+use crate::{Remote, asks, history, receiving, sent};
 
 /// Seen this lately (seconds), a phone is here even without its app listening.
 pub const HERE_FOR: i64 = 45;
@@ -109,23 +109,28 @@ impl Remote {
 
     /// Send the files at `paths` to paired device `device`: how many were sent, and why the
     /// others weren't.
+    /// The disk is asked about each: never on the window's thread.
     pub fn offer_many_to(&self, paths: &[PathBuf], device: &str) -> (usize, Vec<String>) {
-        let mut sent = 0;
+        if !self.devices().iter().any(|d| d.id == device) {
+            return (0, vec!["no such device".into()]);
+        }
+        let mut files = Vec::new();
         let mut why = Vec::new();
         for p in paths {
             if p.is_dir() {
-                match self.offer_folder_to(p, device) {
-                    Ok(n) => sent += n,
-                    Err(e) => why.push(e),
+                let inside = looked_folder(p);
+                if inside.is_empty() {
+                    why.push("the folder has no files".into());
                 }
+                files.extend(inside);
                 continue;
             }
-            match self.offer_to(p, device) {
-                Ok(_) => sent += 1,
-                Err(e) => why.push(e),
+            match sent::Looked::at(p, &file_name(p), None) {
+                Ok(f) => files.push(f),
+                Err(e) => why.push(e.to_string()),
             }
         }
-        (sent, why)
+        (self.offer_looked(files, device), why)
     }
 
     /// Send the folder at `dir` to paired device `device` as a folder: each of its files (the
@@ -134,38 +139,28 @@ impl Remote {
         if !self.devices().iter().any(|d| d.id == device) {
             return Err("no such device".into());
         }
-        let top = dir
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "folder".into());
-        let files = folder_files(dir, FOLDER_MOST);
+        let files = looked_folder(dir);
         if files.is_empty() {
             return Err("the folder has no files".into());
         }
-        let mut n = 0;
-        {
-            let mut sent = self.inner.sent.lock().unwrap();
-            for (path, rel) in &files {
-                let folder = if rel.is_empty() {
-                    top.clone()
-                } else {
-                    format!("{top}/{rel}")
-                };
-                let name = path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default();
-                if sent
-                    .add_in(path, &name, Some(device), Some(&folder))
-                    .is_ok()
-                {
-                    n += 1;
-                }
-            }
+        Ok(self.offer_looked(files, device))
+    }
+
+    /// Offer `files` to paired device `device` at once, which hears of them once: how many.
+    fn offer_looked(&self, files: Vec<sent::Looked>, device: &str) -> usize {
+        if files.is_empty() {
+            return 0;
         }
+        let n = self
+            .inner
+            .sent
+            .lock()
+            .unwrap()
+            .add_many(files, Some(device))
+            .len();
         crate::http::tell_outbox(&self.inner, Some(device));
         self.inner.sink.wake();
-        Ok(n)
+        n
     }
 
     /// Stop sending `id` to `device` (Cancel).
@@ -173,6 +168,32 @@ impl Remote {
         self.inner.sent.lock().unwrap().cancel(id, device);
         crate::http::tell_outbox(&self.inner, Some(device));
     }
+}
+
+fn file_name(path: &Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+/// The folder at `dir` to send as a folder: each of its files (the first [`FOLDER_MOST`]) with
+/// the folder it is in, starting with `dir`'s own name.
+fn looked_folder(dir: &Path) -> Vec<sent::Looked> {
+    let top = match file_name(dir) {
+        n if n.is_empty() => "folder".to_owned(),
+        n => n,
+    };
+    folder_files(dir, FOLDER_MOST)
+        .iter()
+        .filter_map(|(path, rel)| {
+            let folder = if rel.is_empty() {
+                top.clone()
+            } else {
+                format!("{top}/{rel}")
+            };
+            sent::Looked::at(path, &file_name(path), Some(&folder)).ok()
+        })
+        .collect()
 }
 
 /// The files under `dir` (its folders too, links not followed), at most `most`, each with the

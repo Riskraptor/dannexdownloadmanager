@@ -1,5 +1,6 @@
 //! Torrent RSS feeds (#39): fetched in the background, their rules' articles looked up and added.
 
+use super::torrent_cmds::{TorrentChecked, torrent_preexisting};
 use super::*;
 
 /// What an RSS fetch or look-up sends back to the app (`App::rss_tick`).
@@ -12,6 +13,14 @@ pub(super) enum RssEvent {
         title: String,
         res: Result<mdm_torrent::Meta, String>,
     },
+}
+
+/// What the folder a rule's torrent goes into holds already, looked at beside the window.
+pub(super) struct Taken {
+    /// Files of the torrent's own names: it isn't added.
+    pub(super) there: bool,
+    /// Files of others (`torrent_preexisting`).
+    pub(super) preexisting: bool,
 }
 
 impl App {
@@ -130,10 +139,9 @@ impl App {
                         mdm_torrent::Source::File(crate::torrents::fetch_torrent(remote).await?)
                     }
                 };
-                let t = host.session(known).await?;
-                t.metadata(&src, std::time::Duration::from_secs(180), None)
+                host.metadata(known, &src, std::time::Duration::from_secs(180), None)
                     .await
-                    .map_err(|e| crate::errors::torrent(&e))
+                    .map_err(|(e, _)| e)
             }
             .await;
             out.lock().unwrap().push(RssEvent::Looked {
@@ -165,7 +173,7 @@ impl App {
         let meta = match res {
             Ok(m) => m,
             Err(e) => {
-                tracing::warn!("rss: rule {:?}: {title}: {e}", r.name);
+                tracing::warn!("rss: rule {:?}: {title:?}: {e}", r.name);
                 self.rss.note(
                     now,
                     crate::i18n::fmt(
@@ -211,21 +219,26 @@ impl App {
             quiet: false,
         };
         let (rule, title) = (r.name.clone(), title.to_owned());
-        self.check_torrent_beside(move || TorrentChecked::Rss {
-            there: !add.meta.existing_in(&add.dir).is_empty(),
-            add: Box::new(add),
-            rule,
-            feed,
-            title,
+        let through_account = self.torrent_account().is_some();
+        self.check_torrent_beside(move || {
+            let there = !add.meta.existing_in(&add.dir).is_empty();
+            TorrentChecked::Rss {
+                there,
+                preexisting: !there && torrent_preexisting(&add, through_account),
+                add: Box::new(add),
+                rule,
+                feed,
+                title,
+            }
         });
     }
 
     /// A torrent RSS rule `rule` found in `feed` (`rss_add`), its folder looked at beside the
-    /// window: added, unless files of its names are there (`there`) or the list has it by now.
+    /// window: added, unless files of its names are there or the list has it by now.
     pub(super) fn rss_checked(
         &mut self,
         add: crate::torrentdlg::TorrentAdd,
-        there: bool,
+        taken: Taken,
         rule: &str,
         feed: u64,
         title: &str,
@@ -247,9 +260,9 @@ impl App {
             return;
         }
         let dir = add.dir.clone();
-        if there {
+        if taken.there {
             tracing::warn!(
-                "rss: rule {:?}: {title}: its files are already in {}",
+                "rss: rule {:?}: {title:?}: its files are already in {}",
                 rule,
                 dir.display()
             );
@@ -270,7 +283,7 @@ impl App {
             return;
         }
         let hash = add.meta.info_hash.clone();
-        self.add_torrent(add);
+        self.add_torrent_with(add, Some(taken.preexisting));
         let feed = self
             .rss
             .feeds

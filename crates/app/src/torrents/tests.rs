@@ -328,3 +328,124 @@ fn the_files_tabs_rows_are_read_in_place() {
     assert!(set.contains(&59_999) && !set.contains(&60_000));
     assert!(chosen_set(None).is_none());
 }
+
+/// A torrent host whose session stays on this computer, with the network adapter the test says.
+fn a_host(dir: &Path, route: Arc<Mutex<mdm_engine::Route>>) -> Host {
+    let mut host = Host::new(Some(Config {
+        listen: false,
+        offline: true,
+        dht: false,
+        lsd: false,
+        upnp: false,
+        ..Config::new(dir.to_owned())
+    }));
+    host.route = Arc::new(move || route.lock().unwrap().clone());
+    host
+}
+
+#[cfg(not(target_os = "macos"))]
+fn a_route(v4: [u8; 4]) -> mdm_engine::Route {
+    mdm_engine::Route::Bound(Arc::new(mdm_engine::net::Binding {
+        label: "Lab adapter".into(),
+        name: "lo".into(),
+        index: 1,
+        v4: Some(v4.into()),
+        ..Default::default()
+    }))
+}
+
+/// The network adapter changes while the torrent session starts: the session that comes out is
+/// held to the adapter as it is then, and none comes out when it is gone.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_session_starting_while_the_adapter_changes_is_held_to_the_new_one() {
+    let dir = tempfile::tempdir().unwrap();
+    // The first answer is read before the session starts, the others once it has.
+    let changing = |after: mdm_engine::Route| {
+        let mut host = a_host(dir.path(), Default::default());
+        let asked = std::sync::atomic::AtomicUsize::new(0);
+        host.route =
+            Arc::new(
+                move || match asked.fetch_add(1, std::sync::atomic::Ordering::SeqCst) {
+                    0 => mdm_engine::Route::Any,
+                    _ => after.clone(),
+                },
+            );
+        host
+    };
+    let gone = changing(mdm_engine::Route::Down {
+        label: "Lab adapter".into(),
+    });
+    assert!(gone.session(HashSet::new()).await.is_err());
+    assert!(gone.get().is_none(), "no session without the adapter");
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        let route = a_route([127, 0, 0, 1]);
+        let came = changing(route.clone());
+        let t = came.session(HashSet::new()).await.unwrap();
+        let (cfg, held) = came.running.lock().unwrap().clone().unwrap();
+        assert_eq!(cfg.bind, route_bind(&route).unwrap());
+        assert!(cfg.bind.is_some());
+        assert_eq!(held, route);
+        t.stop().await;
+    }
+}
+
+/// The adapter changes while the session is being started by someone else (the lock held):
+/// stopping it waits for the start instead of giving up.
+#[tokio::test(flavor = "multi_thread")]
+async fn stopping_a_session_that_starts_is_not_lost() {
+    let dir = tempfile::tempdir().unwrap();
+    let route = Arc::new(Mutex::new(mdm_engine::Route::Any));
+    let host = a_host(dir.path(), route.clone());
+    host.session(HashSet::new()).await.unwrap();
+    let starting = host.cell.lock().await;
+    *route.lock().unwrap() = mdm_engine::Route::Down {
+        label: "Lab adapter".into(),
+    };
+    host.stop_now(&tokio::runtime::Handle::current());
+    drop(starting);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while host.running.lock().unwrap().is_some() {
+        assert!(std::time::Instant::now() < until, "still on the old route");
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert!(host.session(HashSet::new()).await.is_err());
+}
+
+/// A magnet link's look-up ends with the session that asks it (the adapter changed), and goes on
+/// with the next one: here there is none, the adapter being gone.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_look_up_ends_with_its_session() {
+    let dir = tempfile::tempdir().unwrap();
+    let route = Arc::new(Mutex::new(mdm_engine::Route::Any));
+    let host = a_host(dir.path(), route.clone());
+    // A peer on this computer that never answers: the look-up has someone to wait for.
+    let peer = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let src = mdm_torrent::Source::magnet(&format!(
+        "magnet:?xt=urn:btih:5b4f0c3a9e1d27f86c0b3a4e9d1f2a7c6e8b0d14&x.pe={}",
+        peer.local_addr().unwrap()
+    ))
+    .unwrap();
+    let asking = {
+        let host = host.clone();
+        tokio::spawn(async move {
+            let wait = std::time::Duration::from_secs(600);
+            host.metadata(HashSet::new(), &src, wait, None).await
+        })
+    };
+    let (_asked, _) = peer.accept().await.unwrap();
+    *route.lock().unwrap() = mdm_engine::Route::Down {
+        label: "Lab adapter".into(),
+    };
+    host.stop_now(&tokio::runtime::Handle::current());
+    let res = tokio::time::timeout(std::time::Duration::from_secs(20), asking)
+        .await
+        .expect("the look-up ended with the session")
+        .unwrap();
+    let Err((why, late)) = res else {
+        panic!("no peer had the file list");
+    };
+    assert!(!late);
+    assert!(why.contains("Lab adapter"), "{why}");
+}

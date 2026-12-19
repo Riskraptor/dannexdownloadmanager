@@ -9,6 +9,9 @@ authors.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The network adapter chosen, for the DHT's socket and the peers asked; DDM's DNS for the
+# routers' names.
+mdm-engine.workspace = true
 # A torrent's info dictionary checked against its info hash (BEP 9).
 sha1.workspace = true
 hex.workspace = true

@@ -737,6 +737,59 @@ fn a_name_the_command_line_gave_is_kept_and_the_size_looked_up() {
     assert_eq!(fi.dest().file_name().unwrap(), "browser.bin");
 }
 
+/// The network adapter changes while Download File Info is open: an address that couldn't be
+/// looked up without it is looked up again, the download goes through the adapter as it is now,
+/// and the look's answer, kept open over the one before, is not handed to it.
+#[test]
+fn download_file_info_follows_the_network_adapter() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt
+        .block_on(mdm_labserver::LabServer::start(Default::default()))
+        .unwrap();
+    let ctx = egui::Context::default();
+    let downloads = tempfile::tempdir().unwrap();
+    let url = Url::parse(&lab.url("/gen/1M/adapter.bin?seed=3")).unwrap();
+    let gone = mdm_engine::Route::Down {
+        label: "Lab adapter".into(),
+    };
+    let mut fi = FileInfo::new(
+        NewUrl { url, login: None },
+        Default::default(),
+        crate::app::RequestParts {
+            headers: Default::default(),
+            opts: mdm_engine::Options {
+                route: gone.clone(),
+                ..Default::default()
+            },
+        },
+        Default::default(),
+        downloads.path().to_owned(),
+        Vec::new(),
+        rt.handle(),
+        &ctx,
+    );
+    let answer = |fi: &mut FileInfo| {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        while fi.info.is_none() && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            fi.follow_probe();
+        }
+    };
+    answer(&mut fi);
+    assert!(matches!(fi.info, Some(Err(_))), "{:?}", fi.info);
+    assert!(lab.log().is_empty());
+
+    fi.follow_adapter(&mdm_engine::Route::Any, &ctx);
+    answer(&mut fi);
+    assert_eq!(fi.size(), Some(1 << 20), "{:?}", fi.info);
+    assert!(fi.kept.is_some());
+
+    fi.follow_adapter(&gone, &ctx);
+    assert_eq!(fi.request.opts.route, gone);
+    assert_eq!(fi.size(), Some(1 << 20), "what is known stays");
+    assert!(fi.take_kept().is_none(), "the old connection is closed");
+}
+
 /// One Download File Info per download handed over, as IDM's: each window's id is its own
 /// (the first keeps the one it always had), and nothing else reads as one of them (the
 /// questions asked over one, the off-screen tests' `/show file-info-preview`).

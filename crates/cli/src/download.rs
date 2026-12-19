@@ -77,13 +77,15 @@ impl Get {
         } = self;
         if mdm_ed2k::link::is_ed2k(&url) {
             let args = Ed2kArgs {
+                route: hold(app, adapter.as_deref())?,
+                dns,
                 link: url,
                 output,
                 servers: ed2k_servers,
                 server_met: ed2k_server_met,
                 seconds,
             };
-            return crate::ed2k::get(args, json).await;
+            return crate::ed2k::get(args, json, app).await;
         }
         let url = url::Url::parse(url.trim())
             .with_context(|| format!("`{url}`: not an address (http, https or ftp)"))?;

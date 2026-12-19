@@ -6,7 +6,8 @@
 //!   address and port (6800); its methods in [`rpc`], each a command the app answers as the
 //!   automation API ([`mdm_ipc::Command::aria2`]).
 //! * aria2's secret: `token:SECRET` first in each call's parameters. Options makes one when it is
-//!   turned on (it can be emptied, for this computer only).
+//!   turned on (it can be emptied, for this computer only). An address that tries many waits
+//!   ([`tries`]).
 //! * This computer only (127.0.0.1) unless the local network is allowed, which needs a secret.
 //! * Web pages can't use it behind the person's back: on 127.0.0.1 a request must name this
 //!   computer (`Host`: no DNS rebinding), and without a secret only a request from no page or
@@ -17,18 +18,22 @@ use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{DefaultBodyLimit, Request, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 
 pub mod rpc;
+pub mod tries;
 pub mod ws;
 
 pub use rpc::Backend;
 
 /// aria2's default port.
 pub const PORT: u16 = 6800;
+
+/// The shortest secret Options lets the local network in with (DDM's own have 20 characters).
+pub const LAN_SECRET: usize = 12;
 
 /// The largest request taken (a .torrent in base64 fits).
 const MAX_BODY: usize = 16 << 20;
@@ -141,7 +146,9 @@ impl Aria2 {
             backend: self.backend.clone(),
             secret: config.secret.clone(),
             local: !addr.ip().is_unspecified(),
-        }));
+            tries: Default::default(),
+        }))
+        .into_make_service_with_connect_info::<SocketAddr>();
         let task = self.rt.spawn(async move {
             let _ = axum::serve(listener, app).await;
         });
@@ -163,13 +170,17 @@ pub struct Shared {
     pub secret: String,
     /// On 127.0.0.1 only: a request must name this computer.
     pub local: bool,
+    /// The wrong secrets sent lately, by address.
+    pub tries: tries::Tries,
 }
 
 impl Shared {
-    /// The answer's body to a request's.
-    pub fn answer(&self, body: &[u8]) -> Vec<u8> {
+    /// The answer's body to a request's, sent by `from`.
+    pub fn answer(&self, from: IpAddr, body: &[u8]) -> Vec<u8> {
         let rpc = rpc::Rpc {
             secret: &self.secret,
+            from,
+            tries: &self.tries,
             backend: self.backend.as_ref(),
             settle: std::time::Duration::from_millis(150),
         };
@@ -213,6 +224,9 @@ impl Shared {
 }
 
 type S = State<Arc<Shared>>;
+
+/// The address the connection comes from.
+type Peer = ConnectInfo<SocketAddr>;
 
 /// `/jsonrpc`: POST, its preflight, and the WebSocket.
 pub fn router(shared: Arc<Shared>) -> Router {
@@ -264,12 +278,18 @@ async fn preflight(State(s): S, headers: HeaderMap) -> Response {
     cors(&headers, StatusCode::NO_CONTENT.into_response())
 }
 
-async fn post_rpc(State(s): S, headers: HeaderMap, body: Bytes) -> Response {
+async fn post_rpc(
+    State(s): S,
+    ConnectInfo(peer): Peer,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     if !s.allows(&headers) {
         return refused();
     }
     let shared = s.clone();
-    let Ok(answer) = tokio::task::spawn_blocking(move || shared.answer(&body)).await else {
+    let Ok(answer) = tokio::task::spawn_blocking(move || shared.answer(peer.ip(), &body)).await
+    else {
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     };
     cors(
@@ -279,7 +299,7 @@ async fn post_rpc(State(s): S, headers: HeaderMap, body: Bytes) -> Response {
 }
 
 /// `GET /jsonrpc`: a WebSocket (aria2's GET with its parameters in the address isn't taken).
-async fn get_rpc(State(s): S, mut req: Request) -> Response {
+async fn get_rpc(State(s): S, ConnectInfo(peer): Peer, mut req: Request) -> Response {
     let headers = req.headers().clone();
     if !s.allows(&headers) {
         return refused();
@@ -305,7 +325,7 @@ async fn get_rpc(State(s): S, mut req: Request) -> Response {
     tokio::spawn(async move {
         if let Ok(upgraded) = on.await {
             let answer: Arc<dyn Fn(Vec<u8>) -> Vec<u8> + Send + Sync> =
-                Arc::new(move |body: Vec<u8>| shared.answer(&body));
+                Arc::new(move |body: Vec<u8>| shared.answer(peer.ip(), &body));
             ws::serve(hyper_util::rt::TokioIo::new(upgraded), answer).await;
         }
     });

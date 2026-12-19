@@ -57,6 +57,7 @@ pub(super) async fn run_fresh(
     );
     let kept = kept.filter(|k| {
         k.url == req.url
+            && k.route == opts.route
             && k.at.elapsed() < KEEP_ANSWER_FOR
             && !(expects && is_web_page(&k.head.headers) && !named(&k.head.headers))
     });

@@ -39,6 +39,17 @@ pub fn origin(url: &url::Url) -> Option<String> {
     Some(u.to_string())
 }
 
+/// What a mark says of a file that came from elsewhere but has no web address (a paired phone's):
+/// what browsers write then.
+const NO_ADDRESS: &str = "about:internet";
+
+/// Where the mark on a download's file says it came from: its address ([`origin`]); for a file
+/// a paired phone sent (listed by where it is on this computer, `file:`), no address. None: it
+/// isn't marked here (a torrent's files are, as they are made).
+pub fn marked_from(url: &url::Url) -> Option<String> {
+    origin(url).or_else(|| (url.scheme() == "file").then(|| NO_ADDRESS.to_owned()))
+}
+
 /// One line of a mark: what follows a line break never becomes a key of its own.
 fn one_line(s: &str) -> &str {
     s.split(['\r', '\n']).next().unwrap_or("")
@@ -146,7 +157,9 @@ pub fn ensure(path: &Path, url: &url::Url, referrer: Option<&str>) {
     if !on() || !path.is_file() {
         return;
     }
-    let Some(host) = origin(url) else { return };
+    let Some(host) = marked_from(url) else {
+        return;
+    };
     #[cfg(windows)]
     {
         if has_zone(path) {

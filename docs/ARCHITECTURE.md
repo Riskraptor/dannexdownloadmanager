@@ -525,7 +525,8 @@ The windows' frames are measured, not guessed (`crates/app/src/framestats.rs`):
 `MDM_FRAME_STATS=1` logs, every second, the main window's passes, how many came from input, what
 they cost (the main window, the progress windows, their layout) and which lines of code asked for
 the others; `MDM_SYNTHETIC_LIST=10000` (with a scratch `MDM_DATA_DIR`) adds that many made-up rows;
-`MDM_BENCH_SCROLL=10` scrolls the list by itself for ten seconds and logs the frames' times. An idle
+`MDM_BENCH_SCROLL=10` scrolls the list by itself for ten seconds and logs the frames' times, with
+every row selected when `MDM_BENCH_SELECTED=1`. An idle
 window has no frames but its clock's (one every 2 s); the list makes only the rows in view.
 
 The time from a browser's download to Download File Info and to the file's first bytes is logged

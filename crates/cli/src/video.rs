@@ -97,7 +97,8 @@ pub(super) struct VideoGet {
           value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
     connections: u32,
     /// The network adapter the downloads go through (#35), as `get --adapter`: the
-    /// engine's connections, and the video helper's (and the joining helper it starts).
+    /// engine's connections, and the video helper's (and the joining helper it starts). Without
+    /// it, the one chosen in the app's Options → Proxy / Socks, if any.
     #[arg(long)]
     adapter: Option<String>,
     /// Only a part of the video, `START-END` in h:mm:ss, m:ss or seconds ("1:00-2:30"; "1:00-"
@@ -116,7 +117,7 @@ pub(super) struct VideoGet {
 }
 
 impl VideoGet {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
         let VideoGet {
             url,
             format,
@@ -136,10 +137,7 @@ impl VideoGet {
                 .map_err(|e| anyhow::anyhow!("--section {range}: {}", e.english()))?,
             None => None,
         };
-        let route = adapter.map(|a| mdm_engine::net::route_for(&a, &mdm_engine::net::adapters()));
-        if let Some(r) = &route {
-            mdm_tools::proc::set_route(r.clone());
-        }
+        let route = hold(app, adapter.as_deref())?;
         let subs = subs_arg(&subs, auto_subs, embed_subs);
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
         let tool = mdm_tools::installed(&dir).ok_or_else(|| {
@@ -328,12 +326,12 @@ fn subs_arg(langs: &str, automatic: bool, embed: bool) -> mdm_tools::video::Subs
 /// each (a gallery's files share them), through `route`.
 pub(super) fn video_engine(
     connections: u32,
-    route: Option<mdm_engine::Route>,
+    route: mdm_engine::Route,
 ) -> mdm_tools::streams::Engine {
     mdm_tools::streams::Engine {
         handle: tokio::runtime::Handle::current(),
         opts: Options {
-            route: route.unwrap_or_default(),
+            route,
             ..opts(connections)
         },
     }

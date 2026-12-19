@@ -196,7 +196,7 @@ impl App {
         // Completed downloads' notification, once they stop coming in quick succession.
         if self.tray_kept.notifier.waiting() {
             if let Some((title, body)) = self.tray_kept.notifier.due(Instant::now()) {
-                tracing::info!("notification: {title}");
+                tracing::info!("notification: {title:?}");
                 match &self.tray {
                     Some(t) => t.notify(&title, &body),
                     // Linux and macOS notify without the icon; Windows' come from it.

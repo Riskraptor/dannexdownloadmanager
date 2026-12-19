@@ -4,7 +4,7 @@
 //! checks every part and the file's hash; resumes from its part file after a stop; downloads a
 //! wrong block again; takes a link's own source; and shares the parts it has checked.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddrV4};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
@@ -35,7 +35,7 @@ fn client(servers: Vec<ServerAddr>, listen: bool) -> Client {
         user_hash: new_user_hash(),
         servers,
         listen,
-        bind: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+        listen_on: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
         port: 0,
         upload_limit: 8 << 20,
         timings: timings(),
@@ -258,6 +258,30 @@ async fn a_one_part_file_comes_from_the_links_own_source_beside_a_file_of_its_na
     c.shutdown();
 }
 
+/// Downloaded again while its old files are still being deleted: the call returns at once, and
+/// nothing is written before they are gone.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_download_waits_for_its_old_files_to_go() {
+    let bytes = data(300_000, 6);
+    let a = Peer::new(bytes.clone()).listen().await;
+    let mut l = link("again.bin", &bytes);
+    l.sources = vec![server_addr(a)];
+    let c = client(Vec::new(), false);
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("again.bin");
+    let (gone, going) = std::sync::mpsc::channel::<()>();
+    let d = c.download_after(l, dest.clone(), Options::default(), move || {
+        let _ = going.recv();
+    });
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert_eq!(d.view().phase, Phase::Starting);
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    gone.send(()).unwrap();
+    assert_eq!(watch(&d, 60, |_| {}).await, Phase::Done);
+    assert_eq!(std::fs::read(&dest).unwrap(), *bytes);
+    c.shutdown();
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn checked_parts_are_shared_with_other_clients() {
     let bytes = data(2 * PART_SIZE as usize + 1000, 4);
@@ -285,5 +309,76 @@ async fn checked_parts_are_shared_with_other_clients() {
     }
     d.stop();
     assert_eq!(watch(&d, 10, |_| {}).await, Phase::Stopped);
+    c.shutdown();
+}
+
+/// A second address of this computer (Linux: its loopback device) as the chosen adapter, with
+/// these addresses. Not on macOS, which holds sockets by the interface's index.
+#[cfg(not(target_os = "macos"))]
+fn adapter(v4: Option<Ipv4Addr>, v6: Option<std::net::Ipv6Addr>) -> mdm_engine::Route {
+    mdm_engine::Route::Bound(Arc::new(mdm_engine::net::Binding {
+        label: "Lab adapter".into(),
+        name: "lo".into(),
+        v4,
+        v6,
+        loopback_too: true,
+        ..Default::default()
+    }))
+}
+
+#[cfg(not(target_os = "macos"))]
+#[tokio::test]
+async fn an_address_the_adapter_cant_reach_is_refused() {
+    let l = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .await
+        .unwrap();
+    let at = l.local_addr().unwrap();
+    let down = mdm_engine::Route::Down {
+        label: "Lab adapter".into(),
+    };
+    for route in [adapter(None, Some(std::net::Ipv6Addr::LOCALHOST)), down] {
+        let r = crate::peer::connect(at, &route, Duration::from_secs(3)).await;
+        assert!(r.is_err(), "{route:?}");
+    }
+    let came = tokio::time::timeout(Duration::from_millis(300), l.accept()).await;
+    assert!(came.is_err(), "connected to around the adapter");
+}
+
+#[cfg(not(target_os = "macos"))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_client_keeps_to_the_network_adapter() {
+    let l = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .await
+        .unwrap();
+    let SocketAddr::V4(server) = l.local_addr().unwrap() else {
+        unreachable!("loopback IPv4")
+    };
+    let own = Ipv4Addr::new(127, 0, 0, 2);
+    let cfg = Config {
+        user_hash: new_user_hash(),
+        servers: vec![server_addr(server)],
+        listen: true,
+        route: adapter(Some(own), None),
+        port: 0,
+        timings: timings(),
+        ..Config::default()
+    };
+    let c = Client::new(cfg, tokio::runtime::Handle::current());
+    let dir = tempfile::tempdir().unwrap();
+    let l2 = link("test.bin", &data(1000, 7));
+    let _d = c.download(l2, dir.path().join("test.bin"), Options::default());
+    let (_login, from) = tokio::time::timeout(Duration::from_secs(10), l.accept())
+        .await
+        .expect("it logs in")
+        .unwrap();
+    // Linux holds it to the device; Windows by the adapter's address.
+    if cfg!(windows) {
+        assert_eq!(from.ip(), own);
+        let mut listened = c.inner.listened.subscribe();
+        let _ = listened.wait_for(|v| *v).await;
+        let at = |ip: Ipv4Addr| tokio::net::TcpStream::connect((ip, c.port()));
+        assert!(at(own).await.is_ok(), "other clients reach it there");
+        assert!(at(Ipv4Addr::LOCALHOST).await.is_err(), "and nowhere else");
+    }
     c.shutdown();
 }

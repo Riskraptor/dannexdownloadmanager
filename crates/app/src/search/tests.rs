@@ -336,6 +336,88 @@ fn a_question_while_search_is_off_says_so() {
     assert!(s.service.is_none(), "nothing started");
 }
 
+/// The look at the DHT goes through the chosen network adapter (here a second address of this
+/// computer) and nowhere else: it waits while that one is down, and follows when it changes.
+#[cfg(windows)]
+#[test]
+fn the_look_at_the_dht_keeps_to_the_network_adapter() {
+    use std::net::{Ipv4Addr, UdpSocket};
+    use std::sync::{Arc, Mutex};
+
+    use mdm_engine::Route;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().to_path_buf();
+    let down = Route::Down {
+        label: "Lab adapter".into(),
+    };
+    let route = Arc::new(Mutex::new(down.clone()));
+    let now = route.clone();
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+        .unwrap();
+    let svc = Service::start_through(
+        rt.handle(),
+        &egui::Context::default(),
+        dir.clone(),
+        Arc::new(move || service::Net {
+            route: now.lock().unwrap().clone(),
+            dns: Default::default(),
+            routers: Vec::new(),
+        }),
+    );
+    let waits = |what: &str, done: &dyn Fn() -> bool| {
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while !done() {
+            assert!(Instant::now() < deadline, "{what}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    svc.configure(Config {
+        on: true,
+        rate: 16 * 1024,
+        set_rate: 16 * 1024,
+        max_disk: 64 << 20,
+        pause: None,
+        sources: Default::default(),
+    });
+    let waiting = service::State::Waiting(Pause::Network);
+    waits("it says why it waits", &|| svc.read(|s| s.state) == waiting);
+    // Our node is written down as soon as it has a socket: it never had one.
+    let node = dir.join("node.json");
+    assert!(!node.exists(), "a socket was opened with the adapter down");
+
+    *route.lock().unwrap() = Route::Bound(Arc::new(mdm_engine::net::Binding {
+        label: "Lab adapter".into(),
+        v4: Some(Ipv4Addr::new(127, 0, 0, 2)),
+        loopback_too: true,
+        ..Default::default()
+    }));
+    svc.network_changed();
+    waits("its node started", &|| node.exists());
+    let port = mdm_search::dht::Dht::load_myself(&node).unwrap().port;
+    assert!(
+        UdpSocket::bind((Ipv4Addr::new(127, 0, 0, 2), port)).is_err(),
+        "it waits on the adapter's address"
+    );
+    assert!(
+        UdpSocket::bind((Ipv4Addr::LOCALHOST, port)).is_ok(),
+        "and on no other"
+    );
+
+    *route.lock().unwrap() = down;
+    svc.network_changed();
+    waits("its socket closed with the adapter", &|| {
+        UdpSocket::bind((Ipv4Addr::new(127, 0, 0, 2), port)).is_ok()
+    });
+    waits("it says why it waits again", &|| {
+        svc.read(|s| s.state) == waiting
+    });
+    svc.quit();
+}
+
 #[test]
 fn a_damaged_index_is_set_aside_and_a_new_one_started() {
     let tmp = tempfile::tempdir().unwrap();

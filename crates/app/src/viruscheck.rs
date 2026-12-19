@@ -23,6 +23,10 @@ pub const DEFAULT_TYPES: &str = "EXE MSI MSIX MSP APPX APPXBUNDLE CAB ZIP RAR 7Z
 /// The longest a check may take before it is ended (a scan of a large archive takes minutes).
 const LIMIT: Duration = Duration::from_secs(30 * 60);
 
+/// The checks running at once: when a thousand files finish together (a phone's photos), the rest
+/// wait their turn.
+const AT_ONCE: usize = 4;
+
 /// A program offered with one click: its name, where it is, its arguments.
 pub struct Preset {
     pub name: &'static str,
@@ -214,7 +218,8 @@ pub fn start(
     tx: std::sync::mpsc::Sender<Done>,
     ctx: egui::Context,
 ) {
-    crate::launch::spawn("virus check", move || {
+    static CHECKS: crate::launch::Line = crate::launch::Line::new("virus check", AT_ONCE);
+    CHECKS.add(move || {
         let verdict = run(&program, &args, &file, LIMIT);
         tracing::info!("virus check of download {id}: {verdict:?}");
         let _ = tx.send(Done {

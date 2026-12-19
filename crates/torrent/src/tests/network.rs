@@ -308,3 +308,58 @@ fn the_dht_has_fallback_routers() {
     };
     assert_eq!(bootstrap_nodes(&own), ["127.0.0.1:6881"]);
 }
+
+/// What a UDP tracker says of a swarm is asked through the adapter the session is held to, as
+/// its announces are: by the adapter's address on Windows, by its device on Linux (whose index
+/// macOS goes by: no test there).
+#[cfg(not(target_os = "macos"))]
+#[tokio::test]
+async fn a_udp_tracker_is_asked_through_the_adapter() {
+    let tracker = tokio::net::UdpSocket::bind((Ipv4Addr::LOCALHOST, 0))
+        .await
+        .unwrap();
+    let announce = format!("udp://{}/announce", tracker.local_addr().unwrap());
+    let ask = |bind: Bind| {
+        let announce = announce.clone();
+        async move {
+            let out = crate::scrape::Udp {
+                route: bind.route(),
+                from: None,
+            };
+            let cfg = Config::new(PathBuf::new());
+            let client = crate::http::client(&cfg, true, false).unwrap();
+            crate::scrape::ask(&announce, &"ab".repeat(20), &client, false, &out, true).await
+        }
+    };
+    let device = |name: &str| Bind::Device {
+        name: name.into(),
+        index: 0,
+        v4_only: true,
+    };
+    let held = if cfg!(windows) {
+        Bind::Address(Ipv4Addr::new(127, 0, 0, 2).into())
+    } else {
+        device("lo")
+    };
+    let mut buf = [0u8; 64];
+    let asking = tokio::spawn(ask(held));
+    let (n, from) = tokio::time::timeout(Duration::from_secs(10), tracker.recv_from(&mut buf))
+        .await
+        .expect("asked")
+        .unwrap();
+    assert_eq!(n, 16, "BEP 15's connect");
+    if cfg!(windows) {
+        assert_eq!(from.ip(), Ipv4Addr::new(127, 0, 0, 2));
+    }
+    asking.abort();
+    let _ = asking.await;
+    // An adapter that is gone: refused, instead of asked by another way.
+    let gone = if cfg!(windows) {
+        // TEST-NET-1: no computer has it.
+        Bind::Address(Ipv4Addr::new(192, 0, 2, 77).into())
+    } else {
+        device("ddm-none0")
+    };
+    let r = ask(gone).await;
+    assert!(matches!(r, Scrape::Failed(_)), "{r:?}");
+}

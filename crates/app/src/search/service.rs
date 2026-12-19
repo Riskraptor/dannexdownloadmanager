@@ -4,21 +4,24 @@
 //! never waits for the index or the network.
 
 use std::collections::HashSet;
-use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mdm_search::dht::{self, Dht, Rpc, Table};
+use mdm_search::dht;
 use mdm_search::{
     Budget, Counters, Crawler, Details, File, Filters, Hit, Id, Index, Order, Results, Settings,
     Snapshot, Totals, Want,
 };
 use tokio::sync::mpsc;
-use tokio_util::sync::CancellationToken;
 
 use super::sources::{self, Indexer, Outcome};
+
+mod node;
+
+pub use node::{Net, NetNow};
+use node::{Node, ready};
 
 /// Why the crawl waits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,6 +32,8 @@ pub enum Pause {
     DataPlan,
     /// Downloads are running (and the person wants them to have the line).
     Downloads,
+    /// The network DDM goes through isn't connected (the chosen adapter, or every network).
+    Network,
 }
 
 /// What the window asks for.
@@ -186,6 +191,8 @@ enum Ask {
     Swarm(Id),
     Burst(Duration),
     Forget,
+    /// DDM's network changed ([`Service::network_changed`]).
+    Network,
     /// A paired device's (or the automation API's) question, answered on `reply`.
     Remote(RemoteAsk, std::sync::mpsc::SyncSender<String>),
     Quit,
@@ -216,23 +223,24 @@ impl Asker {
     }
 }
 
-/// What the crawl runs on while it runs.
-struct Running {
-    dht: Arc<Dht>,
-    crawler: Option<Crawler>,
-    stop: CancellationToken,
-    /// When the DHT was last used for a lookup (it stays up a while after one).
-    used: Instant,
-}
-
 /// "Look for more": how long the crawl runs when asked to.
 pub const BURST: Duration = Duration::from_secs(10 * 60);
 
 impl Service {
     pub fn start(rt: &tokio::runtime::Handle, ctx: &egui::Context, dir: PathBuf) -> Service {
+        Service::start_through(rt, ctx, dir, Arc::new(Net::own))
+    }
+
+    /// [`Service::start`], the DHT reached as `net` says each time it is asked (the tests').
+    pub fn start_through(
+        rt: &tokio::runtime::Handle,
+        ctx: &egui::Context,
+        dir: PathBuf,
+        net: NetNow,
+    ) -> Service {
         let (tx, rx) = mpsc::unbounded_channel();
         let shared = Arc::new(Mutex::new(Shared::default()));
-        rt.spawn(run(rx, shared.clone(), ctx.clone(), dir));
+        rt.spawn(run(rx, shared.clone(), ctx.clone(), dir, net));
         Service {
             tx,
             shared,
@@ -264,6 +272,12 @@ impl Service {
             *last = Some(c.clone());
             let _ = self.tx.send(Ask::Config(c));
         }
+    }
+
+    /// DDM's connections go another way from now on (an adapter chosen, gone or back): what
+    /// runs on the DHT stops at once, and starts again through the new one.
+    pub fn network_changed(&self) {
+        let _ = self.tx.send(Ask::Network);
     }
 
     /// Search the index for `text` (the newest generation wins: an older one not started yet
@@ -359,6 +373,7 @@ async fn run(
     shared: Arc<Mutex<Shared>>,
     ctx: egui::Context,
     dir: PathBuf,
+    net: NetNow,
 ) {
     let index = {
         let path = dir.join("index.sqlite");
@@ -375,7 +390,6 @@ async fn run(
     };
     let counters = Arc::new(Counters::default());
     let budget = Arc::new(Budget::new(0));
-    let mut running: Option<Running> = None;
     let mut config: Option<Config> = None;
     let mut burst_until: Option<Instant> = None;
     let mut window: std::collections::VecDeque<(Instant, u64)> = Default::default();
@@ -390,11 +404,14 @@ async fn run(
     };
     // The totals being counted now (at most one count at a time).
     let counting = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    // A crawl or the DHT being stopped beside the loop (each of its tasks joined: a few ms
-    // measured, however long a task takes to see the stop): a search asked meanwhile, the
-    // phone's too, never waits for it. A new crawl starts once it
-    // is done (the old one's end would turn the node's answers off under the new one).
-    let mut stopping: Option<tokio::task::JoinHandle<()>> = None;
+    let mut node = Node::new(
+        counters.clone(),
+        budget.clone(),
+        dir.clone(),
+        shared.clone(),
+        ctx.clone(),
+        net,
+    );
     {
         let ix = index.clone();
         let sh = shared.clone();
@@ -411,8 +428,13 @@ async fn run(
             },
             _ = tick.tick() => None,
         };
+        if node.follow_network() {
+            crawl_since = None;
+        }
         match ask {
             Some(Ask::Quit) => break,
+            // Followed just above.
+            Some(Ask::Network) => {}
             Some(Ask::Config(c)) => {
                 budget.set_rate(c.rate);
                 {
@@ -512,16 +534,7 @@ async fn run(
                 });
             }
             Some(Ask::Files(hash)) => {
-                let r = ensure_dht(
-                    &mut running,
-                    &mut stopping,
-                    &counters,
-                    &budget,
-                    &dir,
-                    &shared,
-                    &ctx,
-                )
-                .await;
+                let r = node.ensure().await;
                 let Some(r) = r else {
                     shared.lock().unwrap().files = Some((hash, Files::Failed));
                     continue;
@@ -563,16 +576,7 @@ async fn run(
                 });
             }
             Some(Ask::Fetch(hash)) => {
-                let r = ensure_dht(
-                    &mut running,
-                    &mut stopping,
-                    &counters,
-                    &budget,
-                    &dir,
-                    &shared,
-                    &ctx,
-                )
-                .await;
+                let r = node.ensure().await;
                 if let Some(r) = r {
                     r.used = Instant::now();
                     let (dht, ix, sh, cx) =
@@ -629,16 +633,7 @@ async fn run(
                 }
             }
             Some(Ask::Swarm(hash)) => {
-                let r = ensure_dht(
-                    &mut running,
-                    &mut stopping,
-                    &counters,
-                    &budget,
-                    &dir,
-                    &shared,
-                    &ctx,
-                )
-                .await;
+                let r = node.ensure().await;
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
                 let Some(r) = r else {
                     sh.lock().unwrap().checking.remove(&hash);
@@ -682,12 +677,7 @@ async fn run(
                 });
             }
             Some(Ask::Forget) => {
-                if let Some(h) = stopping.take() {
-                    let _ = h.await;
-                }
-                if let Some(r) = running.take() {
-                    stop_running(r, &dir).await;
-                }
+                node.stop().await;
                 let ix = index.clone();
                 let _ = crate::launch::blocking_here(move || ix.clear()).await;
                 {
@@ -716,30 +706,15 @@ async fn run(
                     Some(Pause::Downloads) if bursting => None,
                     p => p,
                 };
-                let lookups_live = running
+                let lookups_live = node
+                    .running
                     .as_ref()
                     .is_some_and(|r| r.used.elapsed() < Duration::from_secs(120));
-                if !wanted
-                    && !lookups_live
-                    && let Some(r) = running.take()
-                {
-                    let d = dir.clone();
-                    stop_beside(&mut stopping, async move { stop_running(r, &d).await });
+                if !wanted && !lookups_live && node.stop_beside() {
                     crawl_since = None;
                 }
-                let still_stopping = stopping.as_ref().is_some_and(|h| !h.is_finished());
-                if wanted && !still_stopping {
-                    let r = ensure_dht(
-                        &mut running,
-                        &mut stopping,
-                        &counters,
-                        &budget,
-                        &dir,
-                        &shared,
-                        &ctx,
-                    )
-                    .await;
-                    if let Some(r) = r
+                if wanted && !node.stopping() {
+                    if let Some(r) = node.ensure().await
                         && r.crawler.is_none()
                     {
                         r.crawler = Some(Crawler::start(
@@ -769,19 +744,10 @@ async fn run(
                         crawl_since = Some((Instant::now(), counters.snapshot().indexed));
                         tracing::info!("search: the crawl started ({} KB/s)", c.rate / 1024);
                     }
-                } else if !wanted
-                    && let Some(r) = &mut running
-                    && let Some(cr) = r.crawler.take()
-                {
-                    stop_beside(&mut stopping, async move {
-                        let t = Instant::now();
-                        cr.stop().await;
-                        let ms = t.elapsed().as_millis();
-                        tracing::info!("search: the crawl stopped (in {ms} ms, beside the loop)");
-                    });
+                } else if !wanted && node.stop_crawl() {
                     crawl_since = None;
                 }
-                if let Some(cr) = running.as_ref().and_then(|r| r.crawler.as_ref()) {
+                if let Some(cr) = node.running.as_ref().and_then(|r| r.crawler.as_ref()) {
                     cr.set_paused(pause.is_some());
                     cr.set_rate(c.rate);
                     cr.set_max_disk(c.max_disk);
@@ -803,14 +769,16 @@ async fn run(
                     .filter(|(t, _)| t.elapsed() > Duration::from_secs(60))
                     .map(|(t, n)| (snap.indexed - n) as f64 * 3600.0 / t.elapsed().as_secs_f64())
                     .unwrap_or(0.0);
-                let nodes = running.as_ref().map_or(0, |r| r.dht.nodes());
-                let state = match &running {
+                let nodes = node.running.as_ref().map_or(0, |r| r.dht.nodes());
+                let state = match &node.running {
                     Some(r) if r.crawler.is_some() => match pause {
                         Some(p) => State::Waiting(p),
                         None if nodes == 0 => State::NoNetwork,
                         None if snap.replies == 0 => State::Starting,
                         None => State::Crawling,
                     },
+                    _ if wanted && node.down() => State::Waiting(Pause::Network),
+                    _ if wanted && node.refused() => State::NoNetwork,
                     _ => State::Off,
                 };
                 {
@@ -830,90 +798,14 @@ async fn run(
                         busy.store(false, Ordering::Relaxed);
                     });
                 }
-                if running.is_some() || ticks.is_multiple_of(5) {
+                if node.running.is_some() || ticks.is_multiple_of(5) {
                     ctx.request_repaint();
                 }
             }
         }
     }
-    if let Some(h) = stopping.take() {
-        let _ = h.await;
-    }
-    if let Some(r) = running.take() {
-        stop_running(r, &dir).await;
-    }
+    node.stop().await;
     index.tidy();
-}
-
-/// The DHT, started if it isn't: its socket, the nodes saved last time, the routers asked. One
-/// still being stopped (`stopping`) ends first: the new one takes its port and its nodes.
-async fn ensure_dht<'a>(
-    running: &'a mut Option<Running>,
-    stopping: &mut Option<tokio::task::JoinHandle<()>>,
-    counters: &Arc<Counters>,
-    budget: &Arc<Budget>,
-    dir: &std::path::Path,
-    shared: &Arc<Mutex<Shared>>,
-    ctx: &egui::Context,
-) -> Option<&'a mut Running> {
-    if running.is_none() {
-        if let Some(h) = stopping.take() {
-            let _ = h.await;
-        }
-        let stop = CancellationToken::new();
-        // Our node as last time (its id and port: the nodes that keep it find it again), else
-        // a new one.
-        let me = Dht::load_myself(&dir.join("node.json"));
-        let id = me.map_or_else(Id::random, |m| m.id);
-        let mut rpc = None;
-        for port in [me.map_or(0, |m| m.port), 0] {
-            match Rpc::bind_as(
-                SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
-                id,
-                counters.clone(),
-                budget.clone(),
-                false,
-                stop.clone(),
-            )
-            .await
-            {
-                Ok(r) => {
-                    rpc = Some(r);
-                    break;
-                }
-                Err(e) if port == 0 => {
-                    tracing::warn!("search: no UDP socket for the DHT: {e}");
-                    return None;
-                }
-                Err(_) => {}
-            }
-        }
-        let rpc = rpc?;
-        let saved = Dht::load(&dir.join("nodes.json"), false);
-        let n = saved.len();
-        let d = Arc::new(Dht::new(
-            rpc,
-            Table::new(saved),
-            dht::BOOTSTRAP.iter().map(|s| (*s).to_owned()).collect(),
-        ));
-        shared.lock().unwrap().state = State::Starting;
-        ctx.request_repaint();
-        // The routers asked beside the service's loop: a search typed meanwhile never waits for
-        // the network.
-        let boot = d.clone();
-        boot.save_myself(&dir.join("node.json"));
-        tokio::spawn(async move {
-            let found = boot.bootstrap().await;
-            tracing::info!("search: the DHT started ({n} saved nodes, {found} known after asking)");
-        });
-        *running = Some(Running {
-            dht: d,
-            crawler: None,
-            stop,
-            used: Instant::now(),
-        });
-    }
-    running.as_mut()
 }
 
 /// The index, opened; one that can't be (a damaged file) is set aside as
@@ -939,43 +831,4 @@ pub(super) fn open_or_set_aside(
         }
         Err(e) => Err(e),
     }
-}
-
-/// Waits until the DHT knows enough nodes to look a torrent up (asking the routers again when
-/// it knows none), for at most a few seconds.
-async fn ready(dht: &Dht) {
-    // A lookup asks the eight closest nodes it knows.
-    const READY_NODES: usize = 8;
-    let until = Instant::now() + Duration::from_secs(8);
-    while dht.nodes() < READY_NODES && Instant::now() < until {
-        if dht.nodes() == 0 {
-            dht.bootstrap().await;
-        } else {
-            tokio::time::sleep(Duration::from_millis(250)).await;
-        }
-    }
-}
-
-/// `stop` run beside the service's loop, after what was being stopped already (`stopping`):
-/// the DHT's port and nodes are let go in order, before a new crawl or DHT takes them.
-fn stop_beside(
-    stopping: &mut Option<tokio::task::JoinHandle<()>>,
-    stop: impl std::future::Future<Output = ()> + Send + 'static,
-) {
-    let before = stopping.take();
-    *stopping = Some(tokio::spawn(async move {
-        if let Some(h) = before {
-            let _ = h.await;
-        }
-        stop.await;
-    }));
-}
-
-async fn stop_running(r: Running, dir: &std::path::Path) {
-    if let Some(c) = r.crawler {
-        c.stop().await;
-    }
-    r.dht.save(&dir.join("nodes.json"));
-    r.dht.save_myself(&dir.join("node.json"));
-    r.stop.cancel();
 }

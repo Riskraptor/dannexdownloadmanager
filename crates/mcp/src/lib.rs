@@ -46,7 +46,8 @@ pub struct AddArgs {
     /// The address: http, https, ftp or ftps, or a magnet link (the app then asks the user
     /// which of the torrent's files to take).
     pub url: String,
-    /// The folder to save it in (default: the app's folder for that kind of file).
+    /// The folder to save it in: one of the app's download folders, or a folder inside one
+    /// (default, and for any other folder: the app's folder for that kind of file).
     pub folder: Option<String>,
     /// The file name to save it as (default: from the address or the server).
     pub file_name: Option<String>,
@@ -148,20 +149,22 @@ impl Server {
                  https, ftp and ftps addresses and magnet links."
             ));
         }
-        self.call(Command {
-            url: Some(url.clone()),
-            dir: args.folder.filter(|d| !d.trim().is_empty()),
-            name: args.file_name.filter(|n| !n.trim().is_empty()),
-            later: args.later,
-            silent: true,
-            ..Default::default()
-        })
-        .await?;
-        Ok(if args.later {
+        let later = args.later;
+        let cmd = add(args);
+        let folder = cmd.dir.clone();
+        self.call(cmd).await?;
+        let mut said = if later {
             format!("Added {url} to the main queue (not started). list_downloads shows it.")
         } else {
             format!("Added {url} and started it. list_downloads shows its progress.")
-        })
+        };
+        if let Some(d) = folder {
+            said += &format!(
+                " It is saved in {d} only if that is inside the user's download folders, else in \
+                 the app's own folder for that kind of file: list_downloads shows where."
+            );
+        }
+        Ok(said)
     }
 
     #[tool(
@@ -250,6 +253,20 @@ impl ServerHandler for Server {
             env!("CARGO_PKG_VERSION"),
         ))
         .with_instructions(INSTRUCTIONS)
+    }
+}
+
+/// `add_download`'s command: with no window, and marked as an assistant's, so the app keeps the
+/// folder it names to the download folders.
+fn add(args: AddArgs) -> Command {
+    Command {
+        url: Some(args.url.trim().to_owned()),
+        dir: args.folder.filter(|d| !d.trim().is_empty()),
+        name: args.file_name.filter(|n| !n.trim().is_empty()),
+        later: args.later,
+        silent: true,
+        assistant: true,
+        ..Default::default()
     }
 }
 
@@ -436,5 +453,26 @@ mod tests {
         assert!(!addable("file:///etc/passwd"));
         assert!(!addable("javascript:alert(1)"));
         assert!(!addable("example.com/a.zip"));
+    }
+
+    /// What an assistant adds says so, over the channel too: the app holds its folder to the
+    /// download folders (crates/app `App::command_goes_on`).
+    #[test]
+    fn what_an_assistant_adds_says_so() {
+        let cmd = add(AddArgs {
+            url: " https://example.com/a.zip ".into(),
+            folder: Some("D:\\Elsewhere".into()),
+            file_name: Some("  ".into()),
+            later: false,
+        });
+        assert!(cmd.assistant && cmd.silent && cmd.name.is_none());
+        let line = serde_json::to_string(&cmd).unwrap();
+        let read: Command = serde_json::from_str(&line).unwrap();
+        assert!(read.assistant);
+        assert_eq!(read.dir.as_deref(), Some("D:\\Elsewhere"));
+        assert_eq!(read.url.as_deref(), Some("https://example.com/a.zip"));
+        // Nobody else's command carries the word.
+        let plain = serde_json::to_string(&Command::default()).unwrap();
+        assert!(!plain.contains("assistant"));
     }
 }

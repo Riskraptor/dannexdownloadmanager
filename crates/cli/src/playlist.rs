@@ -93,7 +93,7 @@ pub(super) struct PlaylistGet {
 }
 
 impl PlaylistGet {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
         let PlaylistGet {
             url,
             format,
@@ -148,7 +148,7 @@ impl PlaylistGet {
                 None,
                 &Default::default(),
                 &Default::default(),
-                Some(video_engine(connections, None)),
+                Some(video_engine(connections, route.clone())),
             )?;
             let state = loop {
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;

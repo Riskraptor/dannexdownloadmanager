@@ -320,6 +320,8 @@ impl App {
                 | View::Unfinished(Some(Category::Torrents))
                 | View::Finished(Some(Category::Torrents))
         );
+        // First of all: a command below may open a look-up, a torrent or a download at once.
+        self.share_network(ctx);
         let mut handled = false;
         // A command, or the quality menu's choice: it may open a window.
         let mut opens = false;
@@ -328,6 +330,17 @@ impl App {
             match inc.reply {
                 // Torrent search's questions are answered by the search, off this thread.
                 Some(reply) if inc.cmd.asks_search() => self.answer_search(&inc.cmd, reply),
+                // Where a phone's file goes: the disk is asked, beside the window.
+                Some(reply)
+                    if inc.cmd.remote
+                        && !inc.cmd.aria2
+                        && inc.cmd.upload.is_some()
+                        && self.settings.remote_on =>
+                {
+                    if let Some(ask) = &inc.cmd.upload {
+                        self.place_upload(ask, reply);
+                    }
+                }
                 Some(reply) => {
                     opens |= inc.cmd.video_pick.is_some();
                     let _ = reply.send(self.answer(&inc.cmd));
@@ -355,16 +368,7 @@ impl App {
         // runs no `ui`, and the queues, the Scheduler's starts and stops, the download limits,
         // the kill switch, saving the list, the clipboard monitor, the update check, the tray and
         // the taskbar's progress all stood still until the window was restored.
-        // A configuration script that couldn't be had at start (no network yet) is asked for
-        // again, and one that arrived read again now and then (pacfetch.rs).
-        if self.settings.proxy_mode == 2 {
-            crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
-        }
-        crate::settings::share_proxy(self.settings.proxy());
-        crate::settings::share_dns(self.settings.dns());
         crate::films::configure(&self.rt, ctx, &self.settings.films);
-        crate::settings::share_video_cookies(&self.settings);
-        crate::settings::share_site_cookies(&self.settings);
         // Options → Save to → Temporary directory: where new downloads keep their parts.
         mdm_engine::naming::set_temp_dir(
             Some(PathBuf::from(self.settings.temp_dir.trim())).filter(|d| d.is_absolute()),
@@ -373,7 +377,6 @@ impl App {
             self.follow_assistive_technology(ctx);
             self.bring_windows_with_main(ctx);
         }
-        self.network_adapter_tick(ctx);
         // The video helpers DDM gets by itself when one is missing (autohelpers.rs).
         crate::autohelpers::tick(ctx, &self.rt);
         self.limit_restart_tick();

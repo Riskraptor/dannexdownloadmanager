@@ -119,7 +119,7 @@ pub fn state_key(s: State) -> &'static str {
         State::Waiting(Pause::Metered) => "waiting-metered",
         State::Waiting(Pause::DataPlan) => "waiting-plan",
         State::Waiting(Pause::Downloads) => "waiting-downloads",
-        State::NoNetwork => "no-network",
+        State::Waiting(Pause::Network) | State::NoNetwork => "no-network",
         State::Off => "off",
     }
 }
@@ -216,6 +216,7 @@ mod tests {
             State::Waiting(Pause::Metered),
             State::Waiting(Pause::DataPlan),
             State::Waiting(Pause::Downloads),
+            State::Waiting(Pause::Network),
             State::NoNetwork,
             State::Off,
         ] {

@@ -44,9 +44,9 @@ pub(super) struct TorrentInfo {
 }
 
 impl TorrentInfo {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
         let TorrentInfo { source } = self;
-        let (t, _dir) = torrents().await?;
+        let (t, _dir) = torrents(&route).await?;
         let m = t
             .metadata(&torrent_source(&source)?, Duration::from_secs(180), None)
             .await?;
@@ -93,7 +93,7 @@ pub(super) struct TorrentGet {
 }
 
 impl TorrentGet {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
         let TorrentGet {
             source,
             output,
@@ -101,7 +101,7 @@ impl TorrentGet {
             seconds,
             use_existing,
         } = self;
-        let (t, _dir) = torrents().await?;
+        let (t, _dir) = torrents(&route).await?;
         let m = t
             .metadata(&torrent_source(&source)?, Duration::from_secs(180), None)
             .await?;
@@ -176,10 +176,17 @@ impl TorrentGet {
     }
 }
 
-/// A throwaway torrent session for the command line (its own state folder, nothing kept).
-async fn torrents() -> anyhow::Result<(mdm_torrent::Torrents, tempfile::TempDir)> {
+/// A throwaway torrent session for the command line (its own state folder, nothing kept), held
+/// to `route`'s network adapter.
+async fn torrents(
+    route: &mdm_engine::Route,
+) -> anyhow::Result<(mdm_torrent::Torrents, tempfile::TempDir)> {
     let dir = tempfile::tempdir()?;
-    let t = mdm_torrent::Torrents::start(mdm_torrent::Config::new(dir.path().to_owned())).await?;
+    let cfg = mdm_torrent::Config {
+        bind: mdm_torrent::Bind::through(route)?,
+        ..mdm_torrent::Config::new(dir.path().to_owned())
+    };
+    let t = mdm_torrent::Torrents::start(cfg).await?;
     Ok((t, dir))
 }
 

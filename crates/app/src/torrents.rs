@@ -28,7 +28,7 @@ mod tests;
 mod watched;
 
 pub use blocklist::{BLOCKLIST_FILE, refresh_blocklist};
-pub use host::{Act, Done, Host, route_bind};
+pub use host::{Act, Done, Host, route_bind, wanted_config};
 pub use kept::{
     Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, magnet_of,
     magnet_url, new_trackers, save_torrent, state_dir, torrent_file,

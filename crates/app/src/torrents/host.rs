@@ -7,31 +7,19 @@ use super::*;
 /// How the torrent session is held to the network adapter as it is (#35, #143): None without
 /// one chosen; else why torrents can't start (it isn't connected).
 pub fn route_bind(route: &mdm_engine::Route) -> Result<Option<mdm_torrent::Bind>, String> {
-    let down = |label: &str| {
+    mdm_torrent::Bind::through(route).map_err(|_| {
         crate::i18n::fmt(
             // i18n: an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
             crate::i18n::t("the network adapter {adapter} is not connected"),
-            &[("adapter", label)],
+            &[("adapter", route.label().unwrap_or_default())],
         )
-    };
-    match route {
-        mdm_engine::Route::Any => Ok(None),
-        mdm_engine::Route::Down { label } => Err(down(label)),
-        // Windows: its address (strong host model, see mdm_engine::net); IPv4 when it has one.
-        #[cfg(windows)]
-        mdm_engine::Route::Bound(b) => {
-            b.v4.map(std::net::IpAddr::V4)
-                .or(b.v6.map(std::net::IpAddr::V6))
-                .map(|ip| Some(mdm_torrent::Bind::Address(ip)))
-                .ok_or_else(|| down(&b.label))
-        }
-        // Linux and macOS: its device.
-        #[cfg(not(windows))]
-        mdm_engine::Route::Bound(b) => Ok(Some(mdm_torrent::Bind::Device {
-            name: b.name.clone(),
-            v4_only: b.v6.is_none(),
-        })),
-    }
+    })
+}
+
+/// The settings the next torrent session starts with, as Torrent settings say (None: they ask for
+/// a proxy there isn't, `Settings::torrent_config`, or DDM has no folder for its data).
+pub fn wanted_config(settings: &crate::settings::Settings) -> Option<Config> {
+    settings.torrent_config(state_dir()?)
 }
 
 /// The most torrents whose met peers wait for their first start (`Host::met_peers`).
@@ -45,7 +33,11 @@ pub struct Host {
     /// The settings the next session starts with (None: they can't be met, see
     /// Settings::torrent_config) and those of the one running.
     pub(super) wanted: Arc<Mutex<Option<Config>>>,
-    pub(super) running: Arc<Mutex<Option<Config>>>,
+    pub(super) running: Arc<Mutex<Option<Running>>>,
+    /// How connections leave this computer now (`own_route`; a test's own).
+    pub(super) route: Arc<dyn Fn() -> mdm_engine::Route + Send + Sync>,
+    /// DDM is closing (`shutdown`): no session starts any more.
+    pub(super) closed: Arc<std::sync::atomic::AtomicBool>,
     /// The global cap (D-012), bytes/s: every torrent together stays under it (`set_cap`).
     pub(super) cap: Arc<Mutex<Option<u64>>>,
     /// Torrent settings' upload limit for all torrents together, bytes/s (`set_upload`).
@@ -68,6 +60,9 @@ pub struct Host {
     /// What each torrent's trackers said when last asked (`scrapes`), by info hash.
     pub(super) scrapes: Arc<Mutex<std::collections::HashMap<String, super::Scraped>>>,
 }
+
+/// How the session running was started: its settings, and the network adapter it is held to.
+pub(super) type Running = (Config, mdm_engine::Route);
 
 /// A Files tab choice waiting (`Host::choose`): the torrent as the list has it, its files, and
 /// whether it is held paused.
@@ -117,11 +112,15 @@ pub enum Done {
 }
 
 impl Host {
-    pub fn new() -> Self {
+    /// `wanted`: the settings the first session starts with ([`wanted_config`]), known from the
+    /// start: the magnet link that opened DDM starts one at once.
+    pub fn new(wanted: Option<Config>) -> Self {
         Host {
             cell: Arc::new(tokio::sync::Mutex::new(None)),
-            wanted: Arc::new(Mutex::new(state_dir().map(Config::new))),
+            wanted: Arc::new(Mutex::new(wanted)),
             running: Arc::new(Mutex::new(None)),
+            route: Arc::new(crate::settings::own_route),
+            closed: Default::default(),
             cap: Arc::new(Mutex::new(None)),
             upload: Arc::new(Mutex::new(None)),
             cache: Default::default(),
@@ -513,7 +512,9 @@ impl Host {
 
     /// Whether the running session was started with other settings than those wanted now.
     pub fn settings_changed(&self) -> bool {
-        self.get().is_some() && *self.running.lock().unwrap() != *self.wanted.lock().unwrap()
+        self.get().is_some()
+            && self.running.lock().unwrap().as_ref().map(|(cfg, _)| cfg)
+                != self.wanted.lock().unwrap().as_ref()
     }
 
     /// The session, started if needed. `known`: the torrents the list has (the rest of what
@@ -523,25 +524,7 @@ impl Host {
         if let Some(t) = cell.as_ref() {
             return Ok(t.clone());
         }
-        // i18n: an error: the app has no folder for its torrent data
-        state_dir().ok_or(crate::i18n::t("no data folder for torrents"))?;
-        // Held to the adapter as it is now, not as it was when the settings were last read.
-        let bind = route_bind(&crate::settings::own_route())?;
-        let mut cfg = self.wanted.lock().unwrap().clone().ok_or_else(|| {
-            // i18n: an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
-            crate::i18n::t(
-                "Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy",
-            )
-            .to_owned()
-        })?;
-        cfg.bind = bind;
-        let t = Torrents::start(cfg.clone()).await.map_err(|e| {
-            crate::i18n::fmt(
-                // i18n: an error, with the reason
-                crate::i18n::t("torrents could not start: {error}"),
-                &[("error", &e.to_string())],
-            )
-        })?;
+        let (t, running) = self.start_held().await?;
         for hash in t.hashes() {
             if known.contains(&hash) {
                 let _ = t.pause(&hash).await;
@@ -554,28 +537,129 @@ impl Host {
         t.set_cache(self.cache.load(std::sync::atomic::Ordering::Relaxed));
         let t = Arc::new(t);
         *cell = Some(t.clone());
-        *self.running.lock().unwrap() = Some(cfg);
+        *self.running.lock().unwrap() = Some(running);
         Ok(t)
+    }
+
+    /// A new session, held to the network adapter as it is once it runs. The adapter can change
+    /// while one starts (a VPN that comes up or goes down): its sockets were bound as things were
+    /// before, so it is stopped, unused, and another one started.
+    async fn start_held(&self) -> Result<(Torrents, Running), String> {
+        loop {
+            let route = (self.route)();
+            let bind = route_bind(&route)?;
+            if self.closed.load(std::sync::atomic::Ordering::Relaxed) {
+                return Err(crate::errors::torrent(&mdm_torrent::TorrentError::Stopped));
+            }
+            let mut cfg = self.wanted.lock().unwrap().clone().ok_or_else(|| {
+                if state_dir().is_none() {
+                    // i18n: an error: the app has no folder for its torrent data
+                    return crate::i18n::t("no data folder for torrents").to_owned();
+                }
+                // i18n: an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
+                crate::i18n::t(
+                    "Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy",
+                )
+                .to_owned()
+            })?;
+            cfg.bind = bind;
+            let started = Torrents::start(cfg.clone()).await;
+            if (self.route)() != route {
+                tracing::info!("torrents: the network adapter changed meanwhile: starting again");
+                if let Ok(t) = started {
+                    t.stop().await;
+                }
+                continue;
+            }
+            let t = started.map_err(|e| {
+                crate::i18n::fmt(
+                    // i18n: an error, with the reason
+                    crate::i18n::t("torrents could not start: {error}"),
+                    &[("error", &e.to_string())],
+                )
+            })?;
+            return Ok((t, (cfg, route)));
+        }
+    }
+
+    /// A torrent's file list (`Torrents::metadata`), from the session, started if needed. A
+    /// session stopped meanwhile (the network adapter changed) ends the look-up with it: asked
+    /// again of the next one. The error says whether it only took too long (no peer answered).
+    pub async fn metadata(
+        &self,
+        known: HashSet<String>,
+        src: &mdm_torrent::Source,
+        wait: std::time::Duration,
+        lookup: Option<&mdm_torrent::Lookup>,
+    ) -> Result<mdm_torrent::Meta, (String, bool)> {
+        use mdm_torrent::TorrentError as E;
+        loop {
+            let t = self.session(known.clone()).await.map_err(|e| (e, false))?;
+            match t.metadata(src, wait, lookup).await {
+                Err(E::Stopped) if !self.closed.load(std::sync::atomic::Ordering::Relaxed) => {
+                    // The stopped session is taken out of the cell before it is stopped: the
+                    // next turn never finds it again.
+                }
+                Err(e) => {
+                    let late = matches!(e, E::MetadataTimeout);
+                    return Err((crate::errors::torrent(&e), late));
+                }
+                Ok(meta) => return Ok(meta),
+            }
+        }
+    }
+
+    /// The session taken out (the next one starts anew); None when none runs, or one is starting.
+    fn take(&self) -> Option<Arc<Torrents>> {
+        let t = self.cell.try_lock().ok()?.take()?;
+        *self.running.lock().unwrap() = None;
+        Some(t)
     }
 
     /// Stop the session now, whatever it is doing (the network adapter changed, #35: its sockets
     /// were bound to the one before, or to none). The next one starts as things are then.
     pub fn stop_now(&self, rt: &tokio::runtime::Handle) {
-        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+        if let Ok(mut cell) = self.cell.try_lock() {
+            let t = cell.take();
+            *self.running.lock().unwrap() = None;
+            drop(cell);
+            if let Some(t) = t {
+                rt.spawn(async move { t.stop().await });
+            }
             return;
-        };
-        *self.running.lock().unwrap() = None;
-        rt.spawn(async move { t.stop().await });
+        }
+        // One is starting: waited for, and stopped unless it started on the adapter as it is now
+        // (`start_held` looks once more as it ends).
+        let host = self.clone();
+        rt.spawn(async move {
+            let mut cell = host.cell.lock().await;
+            let held = host
+                .running
+                .lock()
+                .unwrap()
+                .as_ref()
+                .map(|(_, r)| r.clone());
+            if held.is_none_or(|r| r == (host.route)()) {
+                return;
+            }
+            let t = cell.take();
+            *host.running.lock().unwrap() = None;
+            drop(cell);
+            if let Some(t) = t {
+                t.stop().await;
+            }
+        });
     }
 
     /// Stop the session as DDM exits, waiting for it (5 s at most): each torrent's pieces are
     /// saved for the next start (`Torrents::stop`). Ending the process without it lost what came
     /// since librqbit's last write of them (up to 16 MiB a torrent, fetched again).
     pub fn shutdown(&self, rt: &tokio::runtime::Handle) {
-        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+        self.closed
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        let Some(t) = self.take() else {
             return;
         };
-        *self.running.lock().unwrap() = None;
         let rt = rt.clone();
         // On a thread of its own: blocking on the runtime from inside it (a headless run) isn't
         // allowed.
@@ -598,11 +682,9 @@ impl Host {
         if !idle || !(stop_idle || self.settings_changed()) {
             return;
         }
-        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
-            return;
-        };
-        *self.running.lock().unwrap() = None;
-        rt.spawn(async move { t.stop().await });
+        if let Some(t) = self.take() {
+            rt.spawn(async move { t.stop().await });
+        }
     }
 
     /// Stop sharing these finished torrents: out of the session, their files stay.

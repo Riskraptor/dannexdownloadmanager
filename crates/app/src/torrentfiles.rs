@@ -35,9 +35,24 @@ const TABLE: crate::progress::Frame = crate::progress::Frame {
     w: W - 34.0,
 };
 
-impl TorrentFiles {
-    pub fn new(item: &Item, host: &crate::torrents::Host) -> Option<Self> {
-        let spec = item.torrent.as_ref()?;
+/// A download's torrent, for its files to be read beside the window ([`TorrentFiles::read`]):
+/// its `.torrent`, and each file's size on the disk while the session doesn't hold it (tens of
+/// thousands of files, perhaps on a drive that sleeps).
+pub struct Asked {
+    pub id: u64,
+    name: String,
+    spec: crate::torrents::TorrentSpec,
+    complete: bool,
+    session: Option<InSession>,
+}
+
+/// The files the session has of a torrent, those chosen and how far each is, as last read.
+type InSession = (Vec<mdm_torrent::FileEntry>, Option<Vec<usize>>, Vec<u64>);
+
+impl Asked {
+    /// What the list and the session know of `item`'s torrent (None: it isn't one).
+    pub fn of(item: &Item, host: &crate::torrents::Host) -> Option<Asked> {
+        let spec = item.torrent.clone()?;
         // As last read: the window's thread never waits on librqbit (#693).
         let session = host.get().and_then(|t| {
             let (files, chosen, _) = t.seen_files(&spec.hash)?;
@@ -47,6 +62,27 @@ impl TorrentFiles {
                 .unwrap_or_default();
             Some((files, chosen, file_done))
         });
+        Some(Asked {
+            id: item.id,
+            name: item.file_name.clone(),
+            complete: item.status == Status::Complete,
+            spec,
+            session,
+        })
+    }
+}
+
+impl TorrentFiles {
+    /// The window for `asked`'s files; None when its `.torrent` can't be read. Asks the disk:
+    /// for a thread other than the window's.
+    pub fn read(asked: Asked) -> Option<Self> {
+        let Asked {
+            id,
+            name,
+            spec,
+            complete,
+            session,
+        } = asked;
         let (files, chosen, session_done) = if let Some((files, chosen, file_done)) = session {
             (files, chosen, Some(file_done))
         } else {
@@ -58,8 +94,7 @@ impl TorrentFiles {
             )
         };
         // `folder` already holds a torrent of several files' own folder (Meta::folder_in).
-        let root = spec.folder.clone();
-        let complete = item.status == Status::Complete;
+        let root = spec.folder;
         let picked = crate::torrents::chosen_set(chosen.as_deref());
         let rows: Vec<_> = files
             .into_iter()
@@ -85,12 +120,12 @@ impl TorrentFiles {
             .sum();
         let heading = format!(
             "{}  ({}, {})",
-            item.file_name,
+            name,
             crate::i18n::tn(rows.len() as u64, "{n} file", "{n} files"),
             crate::model::size(total)
         );
         Some(Self {
-            id: item.id,
+            id,
             heading,
             typed: String::new(),
             shown: (0..rows.len()).collect(),

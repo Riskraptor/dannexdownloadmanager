@@ -47,6 +47,10 @@ pub fn state(s: State) -> &'static str {
         }
         // i18n: Search: status line: the look at the DHT waits while downloads run (so they have the connection)
         State::Waiting(Pause::Downloads) => crate::i18n::t("Waiting while downloads run"),
+        // i18n: Search: status line: the look at the DHT waits because the network adapter chosen in Options (a VPN's, usually), or every network, isn't connected
+        State::Waiting(Pause::Network) => {
+            crate::i18n::t("Waiting: the network DDM uses isn't connected")
+        }
         // i18n: Search: status line: no DHT node answers (no internet, or UDP blocked by a firewall or the network)
         State::NoNetwork => {
             crate::i18n::t("No DHT node answers: no internet, or a firewall blocks UDP")

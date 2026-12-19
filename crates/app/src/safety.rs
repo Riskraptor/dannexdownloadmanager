@@ -37,7 +37,7 @@ pub use self::hub::Hub;
 pub use self::motw::where_froms;
 #[cfg(windows)]
 pub use self::motw::zone_identifier;
-pub use self::motw::{on as marks_on, origin};
+pub use self::motw::{marked_from, on as marks_on};
 pub use self::props::{LABELS as PROPS_LABELS, ROWS_H as PROPS_ROWS_H, rows as props_rows};
 pub use self::risk::{Reason, Warning};
 pub use self::sniff::{Content, Mismatch};

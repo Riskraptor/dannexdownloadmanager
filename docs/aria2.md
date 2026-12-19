@@ -34,7 +34,7 @@ Everything else (aria2's own options, peers, servers, changing a download's posi
 ## The address and the secret
 
 - `POST /jsonrpc` takes one request or several in an array; a WebSocket on `/jsonrpc` takes them as text messages. aria2's `GET /jsonrpc?method=…` form isn't taken.
-- Every call starts with the secret, as for aria2: `"params": ["token:SECRET", …]`. A wrong or missing one is answered `{"code": 1, "message": "Unauthorized"}`.
+- Every call starts with the secret, as for aria2: `"params": ["token:SECRET", …]`. A wrong or missing one is answered `{"code": 1, "message": "Unauthorized"}`. An address that tries ten different wrong ones within a minute waits until that minute is over: the right one is refused too until then.
 - **New** makes another secret; the programs then need the new one.
 
 For example, with the secret `s3cret`:
@@ -51,7 +51,7 @@ The result is the download's GID: its DDM id (42 here) in 16 hexadecimal digits,
 
 ## Security
 
-- It listens on this computer only (`127.0.0.1`), unless you tick **Also from other devices on the local network**, which needs a secret. Then any device on the network that has the secret can add downloads and see the list, the folders included.
+- It listens on this computer only (`127.0.0.1`), unless you tick **Also from other devices on the local network**, which needs a secret of 12 characters or more (DDM's own has 20). Then any device on the network that has the secret can add downloads and see the list, the folders included.
 - Web pages in your browser can't use it behind your back. On `127.0.0.1` a request must be sent to this computer's own name (`127.0.0.1`, `localhost`): a page can't point a name of its own at it. Without a secret, only programs on this computer and browser add-ons are let in, never a web page; with a secret, a page that has it can (that's how AriaNg works, from its site or a file).
 - Empty the secret only if every program you use asks for none and runs on this computer.
 

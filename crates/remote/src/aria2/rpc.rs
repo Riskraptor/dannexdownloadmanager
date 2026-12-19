@@ -7,6 +7,8 @@ use mdm_ipc::Command;
 use mdm_ipc::api::{AddAnswer, DownloadInfo, ErrorAnswer, ListAnswer};
 use serde_json::{Map, Value, json};
 
+use super::tries::Tries;
+
 /// Where the requests go: the app's command channel ([`mdm_ipc::Sink`]), or a test's.
 pub trait Backend: Send + Sync {
     /// `cmd`'s one-line JSON answer; None when the app didn't answer.
@@ -83,6 +85,9 @@ impl Fault {
 /// (`token:SECRET`); empty, none is asked for.
 pub struct Rpc<'a> {
     pub secret: &'a str,
+    /// Who asks, and the wrong secrets sent lately.
+    pub from: std::net::IpAddr,
+    pub tries: &'a Tries,
     pub backend: &'a dyn Backend,
     /// Asking the list again while a removed download stops (a test's is short).
     pub settle: std::time::Duration,
@@ -136,7 +141,12 @@ impl Rpc<'_> {
         if token.is_some() {
             params.remove(0);
         }
-        if !self.secret.is_empty() && !token.as_deref().is_some_and(|t| same(t, self.secret)) {
+        let now = std::time::Instant::now();
+        if !self.secret.is_empty()
+            && !self
+                .tries
+                .right(self.from, token.as_deref(), self.secret, now)
+        {
             return Err(Fault::aria2("Unauthorized"));
         }
         let p = Params(params);
@@ -606,12 +616,6 @@ fn keys_ref(s: Value, keys: Option<&[String]>) -> Value {
 
 fn error(id: Value, f: &Fault) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "error": f.to_json() })
-}
-
-/// The same secret, compared in a time that doesn't tell how much of it matched.
-fn same(a: &str, b: &str) -> bool {
-    let (a, b) = (a.as_bytes(), b.as_bytes());
-    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
 /// This run's session id (aria2's `getSessionInfo`): random, made once.

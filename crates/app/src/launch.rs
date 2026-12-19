@@ -11,8 +11,10 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 mod blocking;
+mod line;
 mod spawner;
 pub use self::blocking::{blocking, blocking_here, expected_panic, keep_spare};
+pub use self::line::Line;
 pub use self::spawner::window_thread;
 
 /// Run `cmd` quietly on a thread of its own, waiting at most `limit` for it; when it can't

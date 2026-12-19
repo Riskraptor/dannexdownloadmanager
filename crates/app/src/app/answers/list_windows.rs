@@ -158,10 +158,7 @@ impl App {
             self.apply_properties(c);
         }
         for id in files_requested {
-            if let Some(item) = self.items.iter().find(|i| i.id == id) {
-                self.torrent_files =
-                    crate::torrentfiles::TorrentFiles::new(item, &self.torrent_host);
-            }
+            self.open_torrent_files(id);
         }
         let mut hashes = Vec::new();
         self.checksums.retain_mut(|c| match c.show(ctx) {

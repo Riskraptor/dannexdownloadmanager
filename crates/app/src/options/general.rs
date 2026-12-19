@@ -674,12 +674,27 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
     .clicked()
     {
         let title = crate::i18n::t("Export").to_owned();
-        winui::start_pick(ui.ctx(), "opt-panels-export", move || {
-            rfd::FileDialog::new()
+        let sites = e.sites.clone();
+        winui::start_pick_for(ui.ctx(), "opt-panels-export", move || {
+            let path = rfd::FileDialog::new()
                 .set_title(title)
                 .add_filter("TXT", &["txt"])
                 .set_file_name("sites.txt")
-                .save_file()
+                .save_file()?;
+            // Written here, on the dialog's thread: what to say of it is all that is left.
+            Some(
+                match std::fs::write(&path, mdm_ipc::capture::sites_to_text(&sites)) {
+                    Ok(()) => crate::i18n::tn(
+                        sites.split_whitespace().count() as u64,
+                        "{n} site saved to the file.",
+                        "{n} sites saved to the file.",
+                    ),
+                    Err(err) => crate::i18n::fmt(
+                        crate::i18n::t("The list could not be saved: {error}"),
+                        &[("error", &err.to_string())],
+                    ),
+                },
+            )
         });
     }
     if winui::button_light(
@@ -692,28 +707,19 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
     .clicked()
     {
         let title = crate::i18n::t("Import").to_owned();
-        winui::start_pick(ui.ctx(), "opt-panels-import", move || {
-            rfd::FileDialog::new()
+        winui::start_pick_for(ui.ctx(), "opt-panels-import", move || {
+            let path = rfd::FileDialog::new()
                 .set_title(title)
                 .add_filter("TXT", &["txt"])
-                .pick_file()
+                .pick_file()?;
+            Some(read_sites_file(&path).map_err(|e| e.to_string()))
         });
     }
-    if let Some(path) = winui::picked(ui.ctx(), "opt-panels-export") {
-        e.said = match std::fs::write(&path, mdm_ipc::capture::sites_to_text(&e.sites)) {
-            Ok(()) => crate::i18n::tn(
-                e.sites.split_whitespace().count() as u64,
-                "{n} site saved to the file.",
-                "{n} sites saved to the file.",
-            ),
-            Err(err) => crate::i18n::fmt(
-                crate::i18n::t("The list could not be saved: {error}"),
-                &[("error", &err.to_string())],
-            ),
-        };
+    if let Some(said) = winui::picked_for::<String>(ui.ctx(), "opt-panels-export") {
+        e.said = said;
     }
-    if let Some(path) = winui::picked(ui.ctx(), "opt-panels-import") {
-        e.said = match read_sites_file(&path) {
+    if let Some(read) = winui::picked_for::<Result<String, String>>(ui.ctx(), "opt-panels-import") {
+        e.said = match read {
             Ok(text) => {
                 let (merged, added) = mdm_ipc::capture::merge_sites(&e.sites, &text);
                 e.sites = merged;
@@ -725,7 +731,7 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
             }
             Err(err) => crate::i18n::fmt(
                 crate::i18n::t("The file could not be read: {error}"),
-                &[("error", &err.to_string())],
+                &[("error", &err)],
             ),
         };
     }

@@ -55,6 +55,9 @@ impl App {
         // MDM_BENCH_SCROLL (developers): the list scrolls by itself, timed (framestats.rs).
         if let Some(step) = crate::framestats::bench_scroll(&ctx) {
             self.list.bench_scroll(step, ids.len());
+            if crate::framestats::bench_selected() && self.selection.ids().len() < ids.len() {
+                self.selection.apply(crate::selection::Pick::All, &ids);
+            }
         }
         // The Status cell's tip, the download's recent events: made for the row under the
         // pointer only (twelve dated lines for every row, every frame, before).
@@ -160,12 +163,14 @@ impl App {
         }
     }
 
-    /// The downloads the selection-wide commands would act on.
+    /// The downloads the selection-wide commands would act on. The buttons and the menus ask at
+    /// every frame, with thousands selected too (Ctrl+A): the list is gone through once.
     pub(super) fn chosen(&self, target: Option<u64>) -> Vec<&Item> {
-        self.targets(target)
-            .into_iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == id))
-            .collect()
+        let ids: std::collections::HashSet<u64> = self.targets(target).into_iter().collect();
+        if ids.is_empty() {
+            return Vec::new();
+        }
+        self.items.iter().filter(|i| ids.contains(&i.id)).collect()
     }
 
     /// The list's rows as drawn: the view's downloads in the list's order that pass the column
@@ -311,7 +316,21 @@ impl App {
     /// [`Self::view_ids`]'s downloads as places in `items` (each sort key worked out once, not
     /// at every comparison).
     pub(super) fn view_order(&self) -> Vec<usize> {
-        let shown = (0..self.items.len()).filter(|&k| self.in_view(self.view, &self.items[k]));
+        // A queue's downloads, looked up at once: it may hold thousands, asked at every frame.
+        let queue: Option<std::collections::HashSet<u64>> = match self.view {
+            View::Queue(q) => self
+                .queues
+                .get(q)
+                .map(|q| q.items.iter().copied().collect()),
+            _ => None,
+        };
+        let shown = (0..self.items.len()).filter(|&k| {
+            let i = &self.items[k];
+            match &queue {
+                Some(ids) => i.listed() && ids.contains(&i.id),
+                None => self.in_view(self.view, i),
+            }
+        });
         // Not by a column this view doesn't show (a torrent column out of the Torrents view).
         let Some((col, asc)) = self.list.sort.filter(|(c, _)| self.list.is_shown(*c)) else {
             return shown.collect();

@@ -341,7 +341,7 @@ async fn pair(
                 s.inner.devices.lock().unwrap().set_node(&device.id, n);
             }
             s.inner.pairing.lock().unwrap().done(&device.name);
-            tracing::info!("remote control: {} paired ({})", device.name, peer.0.ip());
+            tracing::info!("remote control: {:?} paired ({})", device.name, peer.0.ip());
             // The app shows it (Options' list, the pairing window).
             s.inner.sink.wake();
             // `computer`: this DDM's id, as its mDNS records' `id` says it (crate::advert).
