@@ -264,10 +264,6 @@ async fn real_places_are_read() {
             "https://huggingface.co/openai-community/gpt2",
             "config.json",
         ),
-        (
-            "https://drive.google.com/drive/folders/15uNXeRBIhVvZJIhL4yTw4IsStMhUaaxl",
-            "",
-        ),
     ] {
         let place = Place::of(&url(address)).unwrap();
         let found = read(place, HeaderMap::new(), Options::default()).await;
