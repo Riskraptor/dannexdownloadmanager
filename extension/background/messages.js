@@ -399,6 +399,13 @@ async function targetStream(m, page, sender, named) {
   if (youtube && (m.list === true || named)) return "";
   const strict = (!youtube && Boolean(named) && named !== page) || (!youtube && m.url === null);
   const file = typeof m.src === "string" && /^https?:/i.test(m.src) ? m.src : "";
+  // Not played yet: the streams its page wrote for it (video/find.js `written`, with a click only),
+  // read before they are believed, as any answer that may be one (sniffTab).
+  if (!strict && Array.isArray(m.written) && sender.tab) {
+    for (const url of m.written.slice(0, 5)) {
+      if (typeof url === "string" && url.length <= URL_MAX && /^https?:/i.test(url)) noteMaybe({ tabId: sender.tab.id, frameId: sender.frameId, url }, { mime: "" });
+    }
+  }
   const poster = typeof m.poster === "string" && /^https?:/i.test(m.poster) ? m.poster : "";
   return file || (await streamFor(sender, { poster, duration: m.duration, strict }));
 }

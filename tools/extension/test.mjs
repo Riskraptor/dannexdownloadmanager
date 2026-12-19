@@ -13,6 +13,7 @@ const AREAS = [
   "requests",
   "asked",
   "opened",
+  "find",
   "players",
   "video-messages",
   "tab-media",

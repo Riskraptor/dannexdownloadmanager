@@ -16,7 +16,8 @@
 // own that puts its names in globalThis.__ddmVideoParts, so a copy injected again declares
 // nothing twice): address (the video's own address), qualities (the menu's plain logic), look
 // (icon, texts, style, markup); then, made once below with the button's context (`ctx`: its
-// state through accessors, its functions and elements), dock (#audio, #drm), place (where it
+// state through accessors, its functions and elements), find (which videos the page shows), dock
+// (#audio, #drm), place (where it
 // sits, the drag), ahead (asking the app, ahead of a click too), picks (the qualities' menu),
 // soon (the button as soon as the tab has the frame's stream) and whole (a whole playlist).
 (() => {
@@ -25,6 +26,8 @@
   const prev = globalThis.__mdmVideoButton;
   if (prev && typeof prev === "object" && prev.alive()) return;
   if (prev && typeof prev.teardown === "function") prev.teardown();
+  // Firefox ends an older copy's script with the extension's old version, and leaves its button.
+  for (const left of document.querySelectorAll("ddm-video-button")) left.remove();
   const ext = globalThis.browser ?? globalThis.chrome;
   const parts = globalThis.__ddmVideoParts || {};
   const { SITES, siteName, videoPage } = parts.address;
@@ -150,8 +153,11 @@
   let scan = 0;
   // Kept on screen while the keyboard is on it (not after a mouse click: that leaves focus too),
   // or on the video's player (its own controls).
+  // In fullscreen the player keeps the focus for the whole film: the button fades with the
+  // player's own controls then, a moment after the last key or move.
   const keyboardOn = () =>
-    Boolean(shadow.activeElement && shadow.activeElement.matches(":focus-visible")) || playerFocused();
+    Boolean(shadow.activeElement && shadow.activeElement.matches(":focus-visible")) ||
+    (playerFocused() && !(document.fullscreenElement && Date.now() - lastMove > IDLE_MS));
   let focusedPlayer = null;
   const playerFocused = () =>
     Boolean(video && focusedPlayer && document.activeElement === focusedPlayer &&
@@ -242,47 +248,6 @@
   const videos = document.getElementsByTagName("video");
   const audios = document.getElementsByTagName("audio");
 
-  // Videos and sound players inside open shadow roots (players built as web components), looked
-  // for again every few seconds at most (`now`: at once, for a player media.js says plays there).
-  let shadowed = [];
-  let shadowedAt = 0;
-  function shadowVideos(now = false) {
-    if (!now && Date.now() - shadowedAt < 3000) return shadowed;
-    shadowedAt = Date.now();
-    const found = [];
-    const walk = (root, depth) => {
-      if (depth > 4) return;
-      const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-      for (let n = w.nextNode(), seen = 0; n && seen < 20000; n = w.nextNode(), seen++) {
-        if (n.shadowRoot) {
-          found.push(...n.shadowRoot.querySelectorAll("video, audio"));
-          walk(n.shadowRoot, depth + 1);
-        }
-      }
-    };
-    walk(document.documentElement, 0);
-    shadowed = found;
-    return found;
-  }
-
-  // A video's box on the page: its own; or, while YouTube's player hasn't given it one (nothing
-  // played yet: autoplay held back, "Sign in to confirm you're not a bot" or another message in
-  // its place, a player waiting for its click), its player's, when that player is on the page
-  // to be seen (what is at its middle is its own): the button shows over the video all the same.
-  function boxOf(v) {
-    const r = v.getBoundingClientRect();
-    if (v === DOCK || !(v instanceof HTMLVideoElement) || (r.width >= MIN_W && r.height >= MIN_H)) return r;
-    const p = v.closest(".html5-video-player");
-    if (!p) return r;
-    const box = p.getBoundingClientRect();
-    if (box.width < MIN_W || box.height < MIN_H) return r;
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return box;
-    const at = document.elementFromPoint(x, y);
-    return at && (p.contains(at) || at === root) ? box : r;
-  }
-
   function eligible(v) {
     // The sound with nothing to point at, on its player's bar (#audio): while it is there.
     if (v === DOCK) return dockLive();
@@ -298,43 +263,13 @@
     return longEnough(v.duration, panelOpts.minSeconds);
   }
 
-  // Does the page show `v` as a player one can point at: a video big enough to be content, a sound
-  // player with its own controls, visible?
-  function showsAsPlayer(v) {
-    const r = boxOf(v);
-    const audio = v instanceof HTMLAudioElement;
-    // A smaller one, its frame's stream known: video/soon.js.
-    if (audio ? !v.controls || r.width < MIN_W || r.height < MIN_AUDIO_H : (r.width < MIN_W || r.height < MIN_H) && !ctx.small(v, r)) {
-      return false;
-    }
-    const s = getComputedStyle(v);
-    return s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05;
-  }
-
-  // The topmost eligible video under (x, y): players lay their controls over the video, so the
-  // video itself rarely gets the pointer's events.
-  function videoAt(x, y) {
-    let best = null;
-    for (const v of [...videos, ...audios, ...shadowVideos()]) {
-      const r = boxOf(v);
-      if (x < r.left || x > r.right || y < r.top || y > r.bottom || !eligible(v)) continue;
-      if (!best || r.width * r.height < best.r.width * best.r.height) best = { v, r };
-    }
-    return best && best.v;
-  }
-
   // ---- showing and hiding ---------------------------------------------------------------------
   function attach() {
-    // Over the video in fullscreen: inside the fullscreen element (a fullscreen <video> itself
-    // can't hold it: then it hides). The dock hides in fullscreen.
-    const fs = document.fullscreenElement;
-    if (video === DOCK) {
-      if (root.parentNode !== document.documentElement) document.documentElement.appendChild(root);
-      return !fs;
-    }
-    const parent = fs && fs !== video && fs.contains(video) ? fs : document.documentElement;
-    if (root.parentNode !== parent) parent.appendChild(root);
-    return !(fs && (fs === video || !fs.contains(video)));
+    // Over a video in fullscreen or in a dialog: inside that (layerOf); a fullscreen <video> itself
+    // can't hold it: then it hides. The dock hides in fullscreen.
+    const parent = video === DOCK ? document.documentElement : layerOf(video);
+    if (parent && root.parentNode !== parent) parent.appendChild(root);
+    return Boolean(parent) && !(video === DOCK && document.fullscreenElement);
   }
 
   function show(v) {
@@ -443,7 +378,8 @@
     if (near || onButton) nearAt = now;
     const stays = near || now - nearAt < LINGER_MS;
     // Shown because it started playing (autoShow): it stays, faded, while it plays in view.
-    const auto = autoplayed === video && !video.paused && inView(video);
+    // Not in fullscreen: nothing stays over the film.
+    const auto = autoplayed === video && !video.paused && !document.fullscreenElement && inView(video);
     const inUse = onButton || menuOpen || dragging || keyboardOn();
     pill.classList.toggle("resting", auto && !inUse && !(stays && now - lastMove <= IDLE_MS));
     if (!auto && !inUse && (!stays || now - lastMove > IDLE_MS)) {
@@ -481,7 +417,7 @@
   const FILES_PLAY_MS = 1000;
   const HIDDEN_VIDEO_MS = 700;
   function autoShow(v) {
-    if (never || dragging || menuOpen || document.hidden || !(v instanceof HTMLMediaElement)) return;
+    if (never || dragging || menuOpen || document.hidden || document.fullscreenElement || !(v instanceof HTMLMediaElement)) return;
     ask().then(() => {
       if (allowed !== true || menuOpen || dragging || v.paused) return;
       // A sound: on its bar. A video hidden as it starts (a player fading its picture in, as
@@ -577,6 +513,13 @@
       // Encrypted (DRM): no tool can save it; say so rather than send it.
       if (d.drm) return flash("err", protectedText(video));
       const asked = askedOf(d, video);
+      // Not played yet: the streams its page wrote for it, read by the click (never before: what
+      // was asked ahead didn't know them).
+      const written = ctx.written(video);
+      if (written.length) {
+        asked.written = written;
+        dropAhead();
+      }
       // A sound (the dock, a sound player) or YouTube Music: the menu opens on its Audio tab.
       const audioFirst = isAudio(video) || /^music\.youtube\.com$/i.test(location.hostname);
       const j = { video, src: playedFor(video, asked), href: location.href, asked, started: Date.now(), token: "", count: 0, direct: [], base: [], audioFirst };
@@ -798,17 +741,18 @@
     get place() { return place; }, set place(v) { place = v; },
     get video() { return video; }, set video(v) { video = v; },
     AHEAD_KEEP_MS, AHEAD_RETRY_MS, AHEAD_TRIES, AUTO_MS, CLIP_S, CORNER_SPOTS, DRAG_PX, INSET,
-    MIN_AUDIO_H, MIN_W, SETTLE_S, ask, audios, autoShow, boxOf, closeMenu, describe, download, ext,
+    MIN_AUDIO_H, MIN_H, MIN_W, SETTLE_S, SITES, ask, audios, autoShow, closeMenu, describe, download,
+    eligible, ext, siteName,
     allRow, flash, go, host, idleLabel, inView, isDismissed, label, landedAt, lang, listRow, listRows, live,
     menu, more, note, openRow, picks, pill, privateWindow, qualities, relook, root, rows, run, send,
-    shadow, shadowVideos, show, showsAsPlayer, t, tWith, tabList, tabs, teardown, videos,
+    shadow, show, t, tWith, tabList, tabs, teardown, videos,
   };
-  for (const p of ["dock", "place", "ahead", "picks", "soon", "whole"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
+  for (const p of ["find", "dock", "place", "ahead", "picks", "soon", "whole"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
   const {
-    DOCK, aheadKey, applyRows, askAhead, askFiles, askFilesAhead, askLookup, askPage, askedOf, audioLabel,
+    DOCK, aheadKey, applyRows, askAhead, askFiles, askFilesAhead, askLookup, askPage, askedOf, audioLabel, boxOf,
     checkAhead, choosePick, current, dockAddress, dockLive, dockOn, dropAhead, dropLookup, follow,
-    heard, hiddenSound, isAudio, isProtected, looseNews, offerPage, openPicks, playedFor, position,
-    protectedText, said, sendWanted, setIdle, snap, takeAhead, useWindow, within,
+    heard, hiddenSound, isAudio, isProtected, layerOf, looseNews, offerPage, openPicks, playedFor, position,
+    protectedText, said, sendWanted, setIdle, showsAsPlayer, snap, takeAhead, useWindow, videoAt, within,
   } = ctx;
 
   // ---- wiring -----------------------------------------------------------------------------------
@@ -859,7 +803,13 @@
   }, { capture: true, passive: true });
   // The keyboard in use (any key, in the page or the button's menu): see focusHere.
   addEventListener("keydown", (e) => {
-    if (e.isTrusted) lastInput = "key";
+    if (!e.isTrusted) return;
+    lastInput = "key";
+    // The player's own controls show again with a key in fullscreen: so does the button.
+    if (document.fullscreenElement && video && playerFocused()) {
+      lastMove = Date.now();
+      show(video);
+    }
   }, { capture: true, passive: true });
   // A video with the keyboard's focus, or a player around one (its controls), gets the button
   // too, kept while the focus stays there; Tab goes from there to the button.
