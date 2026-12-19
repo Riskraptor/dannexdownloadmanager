@@ -79,36 +79,6 @@ pub fn read_headers(text: &str) -> Result<HeaderMap, usize> {
     Ok(out)
 }
 
-/// A proxy as typed: an address with or without its scheme (then an HTTP proxy) and login. None
-/// when it isn't one.
-pub fn read_proxy(typed: &str) -> Option<mdm_engine::Proxy> {
-    let typed = typed.trim();
-    let whole = if typed.contains("://") {
-        typed.to_owned()
-    } else {
-        format!("http://{typed}")
-    };
-    let mut url = url::Url::parse(&whole).ok()?;
-    let kinds = ["http", "https", "socks4", "socks4a", "socks5", "socks5h"];
-    if !kinds.contains(&url.scheme()) || url.host_str().is_none_or(str::is_empty) {
-        return None;
-    }
-    let decode = |s: &str| {
-        let decoded = percent_encoding::percent_decode_str(s);
-        decoded.decode_utf8_lossy().into_owned()
-    };
-    let user = decode(url.username());
-    let login = (!user.is_empty()).then(|| (user, decode(url.password().unwrap_or_default())));
-    url.set_username("").ok()?;
-    url.set_password(None).ok()?;
-    Some(mdm_engine::Proxy::Manual {
-        url: url.as_str().trim_end_matches('/').to_owned(),
-        login,
-        http: true,
-        https: true,
-    })
-}
-
 impl Site {
     /// Nothing of its own is set.
     pub fn plain(&self) -> bool {
@@ -128,7 +98,7 @@ impl Site {
             SiteProxy::System => Some(mdm_engine::Proxy::System),
             // One that can't be read was never let into the list (the window checks it); from a
             // file edited by hand, the download goes as the others do.
-            SiteProxy::Own => read_proxy(&self.proxy_address),
+            SiteProxy::Own => mdm_engine::Proxy::read(&self.proxy_address),
         }
     }
 
@@ -306,7 +276,7 @@ mod tests {
 
     #[test]
     fn a_proxy_is_read_as_typed() {
-        let manual = |typed: &str| match read_proxy(typed) {
+        let manual = |typed: &str| match mdm_engine::Proxy::read(typed) {
             Some(mdm_engine::Proxy::Manual { url, login, .. }) => Some((url, login)),
             _ => None,
         };

@@ -50,7 +50,7 @@ impl SiteEdit {
             return Err(Some(not_a_header(line)));
         }
         if self.site.proxy == SiteProxy::Own
-            && settings::read_proxy(&self.site.proxy_address).is_none()
+            && mdm_engine::Proxy::read(&self.site.proxy_address).is_none()
         {
             let typed = !self.site.proxy_address.trim().is_empty();
             return Err(typed.then(|| {

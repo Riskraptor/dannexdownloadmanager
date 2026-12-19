@@ -15,7 +15,6 @@ use mdm_engine::{Destination, Download, Options, Proxy, Request};
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::json;
 
-mod adapter;
 mod download;
 mod ed2k;
 mod gallery;
@@ -26,12 +25,12 @@ mod remote;
 mod torrent;
 mod video;
 mod watch;
+mod way;
 
 #[cfg(test)]
 mod tests;
 
 // The commands' parts (each takes this module's imports with `use super::*`).
-use self::adapter::hold;
 use self::download::*;
 use self::ed2k::Ed2kArgs;
 use self::gallery::*;
@@ -41,6 +40,9 @@ use self::remote::*;
 use self::torrent::*;
 use self::video::*;
 use self::watch::*;
+use self::way::{Through, hold, parse_proxy};
+
+pub use self::way::Way;
 
 #[derive(Parser)]
 #[command(
@@ -55,6 +57,12 @@ struct Cli {
     /// or `stopped`, for a download; one object for a question), `{"error": …}` on failure.
     #[arg(long, global = true)]
     json: bool,
+    /// The proxy for this command: "none" (straight to the servers), "system" (the system's), or
+    /// an address, "http://host:port" or "socks5://host:port". With a login,
+    /// "http://name@host:port", and its password in the variable DDM_PROXY_PASSWORD. Without it,
+    /// as in the app's Options → Proxy / Socks. Not for torrents and eD2k files.
+    #[arg(long, global = true, value_name = "PROXY", value_parser = parse_proxy)]
+    proxy: Option<Proxy>,
     #[command(subcommand)]
     cmd: Cmd,
 }
@@ -176,9 +184,10 @@ pub trait FromApp: Send + Sync {
     /// → User-Agent, from the app's settings file. None: no settings to read.
     fn options<'a>(&'a self, url: &'a url::Url) -> Pending<'a, Option<Options>>;
 
-    /// The network adapter chosen in Options → Proxy / Socks, as it is now, for the commands
-    /// that aren't one address's download (torrents, eD2k, the helpers). `Route::Any`: none.
-    fn route(&self) -> mdm_engine::Route;
+    /// The way Options choose, as it is now, for the commands that aren't one address's download
+    /// (the helpers, torrents, eD2k): Options → Proxy / Socks with its network adapter, and
+    /// Connection → DNS.
+    fn way(&self) -> Pending<'_, Way>;
 
     /// Torrent settings (the DHT, encryption, the proxy, the blocklist...) for a session that
     /// keeps its data in `state`. None: no settings to read. `Err`: they can't be met, so no
@@ -280,7 +289,15 @@ pub fn main_with(args: Vec<OsString>, app: Option<&dyn FromApp>) -> ExitCode {
     let cli = Cli::parse_from(std::iter::once(OsString::from(NAME)).chain(args));
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let json = cli.json;
-    match rt.block_on(run(cli.cmd, json, app)) {
+    let done = match cli.proxy {
+        None => rt.block_on(run(cli.cmd, json, app)),
+        Some(_) if !cli.cmd.takes_a_proxy() => Err(anyhow::anyhow!(
+            "--proxy is for downloads, videos, galleries and DDM's helpers: torrents and eD2k \
+             files go as the app's Options say, and the running app's downloads as it sends them"
+        )),
+        Some(proxy) => rt.block_on(run(cli.cmd, json, Some(&Through { app, proxy }))),
+    };
+    match done {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) if e.is::<Reported>() => ExitCode::FAILURE,
         Err(e) => {
@@ -295,30 +312,51 @@ pub fn main_with(args: Vec<OsString>, app: Option<&dyn FromApp>) -> ExitCode {
     }
 }
 
+impl Cmd {
+    /// Can `--proxy` say how this command goes?
+    fn takes_a_proxy(&self) -> bool {
+        match self {
+            Cmd::Get(get) => !mdm_ed2k::link::is_ed2k(&get.url),
+            Cmd::Resume(_)
+            | Cmd::InstallVideoHelper
+            | Cmd::InstallJoinHelper
+            | Cmd::InstallGalleryHelper
+            | Cmd::GalleryGet(_)
+            | Cmd::VideoInfo(_)
+            | Cmd::VideoGet(_)
+            | Cmd::PlaylistInfo(_)
+            | Cmd::PlaylistGet(_)
+            | Cmd::PostInfo(_)
+            | Cmd::PostGet(_) => true,
+            _ => false,
+        }
+    }
+}
+
 async fn run(cmd: Cmd, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
     match cmd {
         Cmd::Get(c) => c.run(json, app).await,
-        Cmd::InstallVideoHelper => install::ytdlp(json, hold(app, None)?).await,
-        Cmd::InstallJoinHelper => install::ffmpeg(json, hold(app, None)?).await,
-        Cmd::InstallGalleryHelper => install::gallery_dl(json, hold(app, None)?).await,
+        Cmd::InstallVideoHelper => install::ytdlp(json, &hold(app, None).await?).await,
+        Cmd::InstallJoinHelper => install::ffmpeg(json, &hold(app, None).await?).await,
+        Cmd::InstallGalleryHelper => install::gallery_dl(json, &hold(app, None).await?).await,
         Cmd::GalleryGet(c) => c.run(json, app).await,
         Cmd::VideoInfo(c) => {
-            hold(app, None)?;
+            hold(app, None).await?;
             c.run(json).await
         }
         Cmd::PlaylistInfo(c) => {
-            hold(app, None)?;
+            hold(app, None).await?;
             c.run(json).await
         }
-        Cmd::PlaylistGet(c) => c.run(json, hold(app, None)?).await,
+        Cmd::PlaylistGet(c) => c.run(json, &hold(app, None).await?).await,
         Cmd::PostInfo(c) => {
-            hold(app, None)?;
+            hold(app, None).await?;
             c.run(json).await
         }
-        Cmd::PostGet(c) => c.run(json, hold(app, None)?).await,
+        Cmd::PostGet(c) => c.run(json, &hold(app, None).await?).await,
         Cmd::TorrentCreate(c) => c.run(json).await,
-        Cmd::TorrentInfo(c) => c.run(json, hold(app, None)?, app).await,
-        Cmd::TorrentGet(c) => c.run(json, hold(app, None)?, app).await,
+        Cmd::TorrentInfo(c) => c.run(json, hold(app, None).await?.route, app).await,
+        Cmd::TorrentGet(c) => c.run(json, hold(app, None).await?.route, app).await,
         Cmd::VideoGet(c) => c.run(json, app).await,
         Cmd::Status => ask(mdm_ipc::Command {
             query: Some("list".into()),

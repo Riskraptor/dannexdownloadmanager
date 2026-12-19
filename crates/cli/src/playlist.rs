@@ -9,11 +9,26 @@ pub(super) struct PlaylistInfo {
     /// The playlist's or channel's address.
     url: String,
     /// The first entry (from 1).
-    #[arg(long, default_value_t = 1)]
+    #[arg(long, default_value_t = 1, value_parser = from_one)]
     from: u64,
-    /// How many entries at most (none: to the end of the list).
-    #[arg(long)]
+    /// How many entries at most (without it: to the end of the list).
+    #[arg(long, value_parser = from_one)]
     count: Option<u64>,
+}
+
+/// `--from` and `--count`: a list's entries are counted from 1, and taking none of them is
+/// nothing to do.
+fn from_one(typed: &str) -> Result<u64, String> {
+    match typed.trim().parse() {
+        Ok(0) => Err("a list's videos are counted from 1".into()),
+        Ok(n) => Ok(n),
+        Err(_) => Err("not a number".into()),
+    }
+}
+
+/// The last entry of `count` from `from` on (None: the list's own last).
+fn last(from: u64, count: Option<u64>) -> Option<u64> {
+    count.map(|n| from.saturating_add(n - 1))
 }
 
 impl PlaylistInfo {
@@ -23,7 +38,7 @@ impl PlaylistInfo {
         let tool = mdm_tools::installed(&dir).ok_or_else(|| {
             anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
         })?;
-        let to = count.map(|c| from + c.max(1) - 1);
+        let to = last(from, count);
         let listing =
             mdm_tools::playlist::Listing::start(&tool.exe, &url, &Default::default(), from, to)?;
         let mut seen = 0;
@@ -75,8 +90,8 @@ pub(super) struct PlaylistGet {
     url: String,
     /// One quality for all: a selector such as "bv*[height<=720]+ba/b[height<=720]", "ba",
     /// "mp3:0" (as for `video-get`); by default each video's best.
-    #[arg(short, long, default_value = "bv*+ba/b")]
-    format: String,
+    #[arg(short, long)]
+    format: Option<String>,
     /// Folder to save into: a folder named after the list is made there.
     #[arg(short, long, default_value = ".")]
     output: PathBuf,
@@ -85,15 +100,15 @@ pub(super) struct PlaylistGet {
           value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
     connections: u32,
     /// The first entry (from 1).
-    #[arg(long, default_value_t = 1)]
+    #[arg(long, default_value_t = 1, value_parser = from_one)]
     from: u64,
-    /// How many entries at most (none: to the end of the list).
-    #[arg(long)]
+    /// How many entries at most (without it: to the end of the list).
+    #[arg(long, value_parser = from_one)]
     count: Option<u64>,
 }
 
 impl PlaylistGet {
-    pub(super) async fn run(self, json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, way: &Way) -> anyhow::Result<()> {
         let PlaylistGet {
             url,
             format,
@@ -107,7 +122,8 @@ impl PlaylistGet {
             anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
         })?;
         let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
-        let to = count.map(|c| from + c.max(1) - 1);
+        let format = format.unwrap_or_else(|| best(ffmpeg.is_some()).to_owned());
+        let to = last(from, count);
         let listing =
             mdm_tools::playlist::Listing::start(&tool.exe, &url, &Default::default(), from, to)?;
         while !listing.progress().done {
@@ -148,7 +164,7 @@ impl PlaylistGet {
                 None,
                 &Default::default(),
                 &Default::default(),
-                Some(video_engine(connections, route.clone())),
+                Some(video_engine(connections, way)),
             )?;
             let state = loop {
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;

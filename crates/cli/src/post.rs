@@ -119,7 +119,7 @@ pub(super) struct PostGet {
 }
 
 impl PostGet {
-    pub(super) async fn run(self, json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, way: &Way) -> anyhow::Result<()> {
         let PostGet {
             url,
             output,
@@ -127,7 +127,7 @@ impl PostGet {
             connections,
         } = self;
         let post = look(&url).await?;
-        let engine = video_engine(connections, route);
+        let engine = video_engine(connections, way);
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
         let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
         let ytdlp = mdm_tools::installed(&dir).map(|t| t.exe);

@@ -223,6 +223,38 @@ pub enum Proxy {
     Pac { script: Arc<str> },
 }
 
+impl Proxy {
+    /// A proxy as a person types it: an address with or without its scheme (then an HTTP proxy)
+    /// and login, for every download. None when it isn't one.
+    pub fn read(typed: &str) -> Option<Proxy> {
+        let typed = typed.trim();
+        let whole = if typed.contains("://") {
+            typed.to_owned()
+        } else {
+            format!("http://{typed}")
+        };
+        let mut url = Url::parse(&whole).ok()?;
+        let kinds = ["http", "https", "socks4", "socks4a", "socks5", "socks5h"];
+        if !kinds.contains(&url.scheme()) || url.host_str().is_none_or(str::is_empty) {
+            return None;
+        }
+        let decode = |s: &str| {
+            let decoded = percent_encoding::percent_decode_str(s);
+            decoded.decode_utf8_lossy().into_owned()
+        };
+        let user = decode(url.username());
+        let login = (!user.is_empty()).then(|| (user, decode(url.password().unwrap_or_default())));
+        url.set_username("").ok()?;
+        url.set_password(None).ok()?;
+        Some(Proxy::Manual {
+            url: url.as_str().trim_end_matches('/').to_owned(),
+            login,
+            http: true,
+            https: true,
+        })
+    }
+}
+
 impl Default for Options {
     fn default() -> Self {
         Options {
