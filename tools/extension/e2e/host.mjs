@@ -80,8 +80,10 @@ export function regSnapshot(dir) {
 }
 
 // The keys as they were before the run: compared byte for byte; one that differs (per user only,
-// never HKLM) is removed and imported again from its copy. What was found, for the summary.
-export function regRestore(before, dir, written = []) {
+// never HKLM) is removed and imported again from its copy. With `putBack` false (E2E_HOST_NAME's
+// run, which never writes the real name: what differs is an installed copy's own doing, such as its
+// update) they are only compared. What was found, for the summary.
+export function regRestore(before, dir, written = [], putBack = true) {
   if (!WIN) return unixRestore(before, written);
   const after = regSnapshot(dir);
   const changed = [];
@@ -90,7 +92,7 @@ export function regRestore(before, dir, written = []) {
     const same = (a.bytes === null && b.bytes === null) || (a.bytes && b.bytes && a.bytes.equals(b.bytes));
     if (same) continue;
     changed.push(b.key);
-    if (!b.key.startsWith("HKCU")) continue;
+    if (!putBack || !b.key.startsWith("HKCU")) continue;
     spawnSync("reg", ["delete", b.key, "/f", ...b.view], { stdio: "ignore" });
     if (b.bytes) spawnSync("reg", ["import", b.file, ...b.view], { stdio: "ignore" });
   }
