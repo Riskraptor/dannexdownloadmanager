@@ -826,7 +826,7 @@ fn every_message_told_is_shown() {
     assert_eq!(next_told(), said("Open", "a is gone\n\nc is gone"));
     assert_eq!(next_told(), said("Delete", "b is in use"));
     assert_eq!(next_told(), None);
-    for i in 0..TOLD_TOGETHER + 3 {
+    for i in 0..files::TOLD_TOGETHER + 3 {
         tell("Open", format!("{i}"));
     }
     assert_eq!(

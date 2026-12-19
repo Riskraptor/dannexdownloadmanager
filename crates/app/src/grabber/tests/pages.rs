@@ -313,6 +313,13 @@ fn a_folder_given_lists_its_files_in_their_folders() {
     assert_eq!(shown_names(&mut g)[0], "<pub>");
 }
 
+fn failed(why: &str) -> LinkState {
+    LinkState::Failed {
+        why: why.into(),
+        short: None,
+    }
+}
+
 /// A folder that is shut, or none after all, is looked up as any link: the row says why.
 #[test]
 fn a_folder_that_cant_be_read_is_looked_up() {
@@ -325,7 +332,7 @@ fn a_folder_that_cant_be_read_is_looked_up() {
     g.page_answers().send((0, None)).unwrap();
     assert!(g.take_pages().is_empty());
     assert_eq!(g.next_checks().len(), 1);
-    answer(&mut g, 0, Err(LinkState::Failed("a folder".into())));
+    answer(&mut g, 0, Err(failed("a folder")));
     assert!(g.next_pages().is_empty() && g.pages_to_read() == 0);
     // An FTP folder written without its slash: the server has no such file.
     let mut g = grabber();
@@ -336,7 +343,7 @@ fn a_folder_that_cant_be_read_is_looked_up() {
     );
     g.may_read(0);
     assert!(g.next_pages().is_empty());
-    answer(&mut g, 0, Err(LinkState::Failed("No such file".into())));
+    answer(&mut g, 0, Err(failed("No such file")));
     assert_eq!(g.next_pages().len(), 1);
 }
 

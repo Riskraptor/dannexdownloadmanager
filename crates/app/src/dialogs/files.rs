@@ -63,7 +63,7 @@ pub fn next_told() -> Option<(&'static str, String)> {
 }
 
 /// The most messages of one title in one box.
-const TOLD_TOGETHER: usize = 5;
+pub(super) const TOLD_TOGETHER: usize = 5;
 
 /// Open a downloaded file with its program, or say why not (moved or deleted since, no
 /// program for it): on a thread of its own, as the file may be on a drive slow to answer
