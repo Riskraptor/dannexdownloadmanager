@@ -100,6 +100,10 @@
       } catch {
         return "";
       }
+      // `Report%2Ezip`: as the file will be called, where the address decodes.
+      try {
+        name = decodeURIComponent(name);
+      } catch {}
     }
     const base = name.split("/").pop() || "";
     const dot = base.lastIndexOf(".");
