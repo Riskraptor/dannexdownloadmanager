@@ -400,7 +400,23 @@ pub struct Request {
 }
 
 /// Whether the engine can download `url`: http, https, ftp, ftps (implicit TLS) and ftpes
-/// (explicit TLS). Magnet links are the torrent engine's.
+/// (explicit TLS), each with the server to ask (`ftps:` may stand in a page without one: "a link"
+/// the Link grabber listed, and that could only fail). Magnet links are the torrent engine's.
 pub fn supported(url: &Url) -> bool {
-    matches!(url.scheme(), "http" | "https") || crate::ftp::is_ftp(url)
+    (matches!(url.scheme(), "http" | "https") || crate::ftp::is_ftp(url))
+        && url.host_str().is_some_and(|h| !h.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_link_names_its_server() {
+        let ok = |s: &str| super::supported(&s.parse().unwrap());
+        for s in ["https://a.org/f", "ftp://a.org/f", "ftps://a.org/f"] {
+            assert!(ok(s), "{s}");
+        }
+        for s in ["ftps:", "ftpes:///f", "ftps:f", "magnet:?xt=urn:btih:0"] {
+            assert!(!ok(s), "{s}");
+        }
+    }
 }

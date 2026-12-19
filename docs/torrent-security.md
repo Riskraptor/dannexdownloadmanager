@@ -10,7 +10,7 @@ A torrent comes from other people's computers, not from one website. That change
 - **What you download, on your local network.** DDM tells other computers on your network which torrents it has, so they can share faster. On public Wi-Fi, turn off **Find peers on the local network**.
 - **That you use DDM.** Peers see the name "DannexDownloadManager" and its major version, not the exact build.
 
-DDM's torrents don't use **encryption** (sometimes called "protocol encryption"). That kind of encryption only hides the traffic from simple filters. It never hides who you are, so DDM doesn't claim to offer it. Some peers that require it won't connect.
+DDM **encrypts** its connections to the peers that can ("protocol encryption"), and connects without it to the others. **Torrent settings → More... → Encryption** can ask for *Encrypted connections only* (fewer peers then) or *No encryption*. It hides the traffic from simple filters, such as a network that slows torrents down. It never hides who you are: the other side still sees your IP address.
 
 ## What reaches your computer
 
@@ -24,9 +24,11 @@ The torrent engine is written in Rust, which rules out many memory bugs, and DDM
 
 ## Trackers
 
-A torrent names the trackers DDM asks for peers. DDM doesn't contact a tracker on your own computer or your local network (`127.0.0.1`, `192.168.…`, `localhost` and the like), so a torrent can't make DDM send requests into the network it sits in. **Add trackers...** follows the same rule: it refuses such an address and tells you why, rather than keeping one that would never be asked. The same goes for the peers a magnet link names (`x.pe`): DDM asks only those on the internet.
+A torrent names the trackers DDM asks for peers. DDM doesn't contact a tracker on your own computer or your local network (`127.0.0.1`, `192.168.…`, `localhost` and the like), so a torrent can't make DDM send requests into the network it sits in. **Trackers...** follows the same rule: it refuses such an address and tells you why, rather than keeping one that would never be asked. The same goes for the peers a magnet link names (`x.pe`): DDM asks only those on the internet.
 
 The **Trackers** tab asks each tracker how many peers share the torrent (a scrape), as its announces do: the same trackers only, through your proxy when one is set (a UDP tracker isn't asked then), and at most every 5 minutes.
+
+**Torrent settings → More...** can give a torrent that finds no one more trackers to ask: the ones you type there, and, with **Ask a public list of trackers too** (off by default), up to 40 from a list published on GitHub, which DDM fetches once a day. Those trackers then see your IP address and which torrent you look for. A private torrent never asks them.
 
 A `.torrent` file fetched from a web address goes through the same checks as one opened from disk, and DDM reads at most 10 MB of it.
 

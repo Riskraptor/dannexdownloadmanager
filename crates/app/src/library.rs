@@ -41,7 +41,7 @@ mod worker;
 #[cfg(test)]
 mod tests;
 
-use std::hash::{Hash, Hasher};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::time::{Duration, Instant};
@@ -62,6 +62,11 @@ const START_AFTER: Duration = Duration::from_secs(15);
 /// How often the downloads are looked at for changes: often while the Library shows.
 const LOOK_SHOWN: Duration = Duration::from_secs(2);
 const LOOK_HIDDEN: Duration = Duration::from_secs(10);
+
+/// The longest a look at the downloads holds the window up at a time, and how many rows are
+/// looked at between two looks at the clock.
+const LOOK_AT_ONCE: Duration = Duration::from_millis(2);
+const LOOK_ROWS: usize = 256;
 
 /// When the Library's thread couldn't start (the system out of memory), how long until it is
 /// tried again.
@@ -84,6 +89,8 @@ pub struct Library {
     /// The downloads' signature as last sent, and when they were last looked at.
     sig: Option<u64>,
     looked: Option<Instant>,
+    /// The look under way.
+    look: Option<Look>,
     /// The player's memory's generation as last read.
     generation: Option<u64>,
     shown: bool,
@@ -102,6 +109,7 @@ impl Default for Library {
             born: Instant::now(),
             sig: None,
             looked: None,
+            look: None,
             generation: None,
             shown: false,
             sample: false,
@@ -111,26 +119,53 @@ impl Default for Library {
     }
 }
 
+/// A look at the downloads, a part at a time ([`LOOK_AT_ONCE`]): a list of tens of thousands
+/// takes several ticks and no frame waits for it. A download that changes behind it is seen by
+/// the next look.
+#[derive(Default)]
+struct Look {
+    /// The rows before it were looked at.
+    at: usize,
+    seen: DefaultHasher,
+}
+
+impl Look {
+    /// Goes on while `more` answers so; the downloads' signature once it has seen every row.
+    fn go_on(&mut self, items: &[Item], mut more: impl FnMut() -> bool) -> Option<u64> {
+        loop {
+            // The list may have become shorter since.
+            let rest = items.get(self.at..).unwrap_or_default();
+            let now = &rest[..rest.len().min(LOOK_ROWS)];
+            sign(now, &mut self.seen);
+            self.at += now.len();
+            if now.len() == rest.len() {
+                return Some(self.seen.finish());
+            }
+            if !more() {
+                return None;
+            }
+        }
+    }
+}
+
 /// What a look at the downloads compares: each finished download's id, place and what it
 /// holds (hashed as bytes: no path is parsed).
-fn signature(items: &[Item]) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
+fn sign(items: &[Item], h: &mut DefaultHasher) {
     for i in items
         .iter()
         .filter(|i| i.status == Status::Complete && i.listed() && !i.only_watched())
     {
-        i.id.hash(&mut h);
-        i.dest.as_os_str().hash(&mut h);
-        i.missing.hash(&mut h);
-        (i.gallery.is_some(), i.remote.is_some()).hash(&mut h);
+        i.id.hash(h);
+        i.dest.as_os_str().hash(h);
+        i.missing.hash(h);
+        (i.gallery.is_some(), i.remote.is_some()).hash(h);
         if let Some(t) = &i.torrent {
-            t.folder.as_os_str().hash(&mut h);
-            t.files.hash(&mut h);
+            t.folder.as_os_str().hash(h);
+            t.files.hash(h);
         }
-        i.written_files.as_ref().map(Vec::len).hash(&mut h);
-        i.log.last().map(|(at, _)| *at).hash(&mut h);
+        i.written_files.as_ref().map(Vec::len).hash(h);
+        i.log.last().map(|(at, _)| *at).hash(h);
     }
-    h.finish()
 }
 
 impl Library {
@@ -164,7 +199,8 @@ impl Library {
         if gone {
             self.worker = None;
             self.failed = Some(Instant::now());
-            (self.sig, self.looked, self.generation, self.shown) = (None, None, None, false);
+            (self.sig, self.looked, self.look) = (None, None, None);
+            (self.generation, self.shown) = (None, false);
             return;
         }
         let Some((tx, _)) = &self.worker else {
@@ -183,14 +219,27 @@ impl Library {
             let _ = tx.send(worker::Job::Memory);
         }
         let every = if shown { LOOK_SHOWN } else { LOOK_HIDDEN };
-        if self.looked.is_none_or(|t| t.elapsed() >= every) {
+        if self.look.is_none() && self.looked.is_none_or(|t| t.elapsed() >= every) {
             self.looked = Some(Instant::now());
-            let sig = signature(items);
-            if self.sig != Some(sig) {
-                self.sig = Some(sig);
-                let sources = items.iter().filter_map(scan::Source::of).collect();
-                let _ = tx.send(worker::Job::Sources(sources));
+            self.look = Some(Look::default());
+        }
+        let until = Instant::now() + LOOK_AT_ONCE;
+        let seen = self
+            .look
+            .as_mut()
+            .map(|l| l.go_on(items, || Instant::now() < until));
+        match seen {
+            Some(Some(sig)) => {
+                self.look = None;
+                if self.sig != Some(sig) {
+                    self.sig = Some(sig);
+                    let sources = items.iter().filter_map(scan::Source::of).collect();
+                    let _ = tx.send(worker::Job::Sources(sources));
+                }
             }
+            // The rest at the next frame; while the Library is hidden, whenever that comes.
+            Some(None) if shown => ctx.request_repaint(),
+            _ => {}
         }
     }
 

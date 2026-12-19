@@ -331,3 +331,33 @@ async fn a_service_down_for_a_moment_is_asked_again() {
     let log: Vec<String> = s.events.into_iter().map(|e| e.text).collect();
     assert!(log.iter().any(|e| e.contains("asking again in")), "{log:?}");
 }
+
+/// Stopped while a file comes: it names the file it was writing, so deleting the download with its
+/// files takes that one's parts too.
+#[tokio::test]
+async fn a_torrent_stopped_part_way_knows_its_files() {
+    let (_lab, d) = setup(ServiceKind::RealDebrid).await;
+    let dir = tempfile::tempdir().unwrap();
+    let order = Order {
+        net: Options {
+            speed_limit: Some(64 << 10),
+            ..Options::default()
+        },
+        ..order(&d, "one00001", dir.path())
+    };
+    let t = RemoteTorrent::start(&d, order);
+    let until = async |there: &dyn Fn(&mdm_engine::Snapshot) -> bool| {
+        for _ in 0..600 {
+            if there(&t.snapshot()) {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("{:?}", t.snapshot().events);
+    };
+    until(&|s| s.downloaded > 0).await;
+    assert!(t.saved_files().is_empty(), "nothing whole yet");
+    t.cancel();
+    until(&|s| s.state == State::Cancelled).await;
+    assert_eq!(t.saved_files(), [dir.path().join("video.mkv")]);
+}

@@ -112,6 +112,15 @@ impl Row {
     pub fn has_it(&self) -> bool {
         matches!(self.state, State::Connected | State::Added { .. })
     }
+
+    /// It has reached DDM from there at least once.
+    pub fn reached(&self) -> bool {
+        match self.state {
+            State::Connected => true,
+            State::Added { at } => at > 0,
+            _ => false,
+        }
+    }
 }
 
 /// The pages the extension comes from ([`Pages::own`]; a test's own).

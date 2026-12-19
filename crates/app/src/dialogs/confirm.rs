@@ -44,21 +44,19 @@ impl ConfirmDelete {
             |ui, o| {
                 let p = ui.painter().clone();
                 let black = winui::LIGHT_TEXT();
-                let text = if n == 1 && self.unfinished {
-                    crate::i18n::t(
-                        "The selected download is not complete. Are you sure you want to delete
-it from DDM list of downloads?",
-                    )
-                    .to_owned()
-                } else if n == 1 {
-                    // The whole name (two similar names must stay apart): the box grows.
-                    let name = self.name.clone();
+                let text = if n == 1 {
+                    let asked = if self.unfinished {
+                        crate::i18n::mark(
+                            "\"{name}\" isn't complete yet. Delete it from DDM's list?",
+                        )
+                    } else {
+                        crate::i18n::mark("Delete \"{name}\" from DDM's list?")
+                    };
+                    // The whole name (two similar names must stay apart): the box grows. It
+                    // keeps its own direction (an Arabic one reads right to left).
                     crate::i18n::fmt(
-                        crate::i18n::t(
-                            "Are you sure you want to delete \"{name}\" from DDM list of downloads?",
-                        ),
-                        // A file name keeps its own direction (an Arabic one reads right to left).
-                        &[("name", &crate::i18n::isolate(&name))],
+                        crate::i18n::t(asked),
+                        &[("name", &crate::i18n::isolate(&self.name))],
                     )
                 } else {
                     // Two or more (one download has its own sentences above); the singular form
@@ -67,8 +65,8 @@ it from DDM list of downloads?",
                         // i18n: never shown for a single download
                         &crate::i18n::tn(
                             n,
-                            "Are you sure you want to delete {n} download from DDM list of downloads?",
-                            "Are you sure you want to delete these {n} downloads from DDM list of downloads?",
+                            "Delete {n} download from DDM's list?",
+                            "Delete these {n} downloads from DDM's list?",
                         ),
                         &[("n", &crate::i18n::integer(n))],
                     )

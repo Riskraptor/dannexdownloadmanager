@@ -117,14 +117,41 @@ pub fn r(origin: Pos2, x: f32, y: f32, w: f32, h: f32) -> Rect {
     rect(Rect::from_min_size(origin + vec2(x, y), vec2(w, h)))
 }
 
-/// The paragraph direction of interface text: the interface's.
-pub fn direction() -> egui::epaint::text::TextDirection {
+/// The paragraph direction of interface text: the interface's, but a sentence nobody translated
+/// (a site's English error) keeps its own in a right-to-left one: laid out from the right, it
+/// showed its full stop and brackets at the wrong end.
+pub fn direction(s: &str) -> egui::epaint::text::TextDirection {
     use egui::epaint::text::TextDirection;
-    if crate::i18n::rtl() {
+    if crate::i18n::rtl() && !foreign_sentence(s) {
         TextDirection::RightToLeft
     } else {
         TextDirection::LeftToRight
     }
+}
+
+/// Whether `s` is a sentence in a left-to-right script (four words or more, so never a name or a
+/// label like "URL:", which belong to the interface's own line) with no right-to-left letter. What
+/// is isolated in it (a file's name in a translated sentence) counts for neither.
+pub(super) fn foreign_sentence(s: &str) -> bool {
+    let (mut depth, mut words, mut letters) = (0u32, 0, 0);
+    for c in s.chars() {
+        match c {
+            '\u{2066}'..='\u{2068}' => depth += 1,
+            '\u{2069}' => depth = depth.saturating_sub(1),
+            _ if depth > 0 => {}
+            '\u{0590}'..='\u{08ff}'
+            | '\u{fb1d}'..='\u{fdff}'
+            | '\u{fe70}'..='\u{fefc}'
+            | '\u{10800}'..='\u{10fff}'
+            | '\u{1e800}'..='\u{1efff}' => return false,
+            c if c.is_alphabetic() => {
+                letters += 1;
+                words += usize::from(letters == 2);
+            }
+            _ => letters = 0,
+        }
+    }
+    words >= 4
 }
 
 /// The English x of the window's near and far edges, 6 px in: where a text may start and end.

@@ -70,6 +70,8 @@
 .bench-switch button:focus-visible, .variant-seg button:focus-visible { outline-offset: -5px; }
 .bench-note { max-width: 58ch; margin-top: 14px; color: var(--ink-2); }
 .bench-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; direction: ltr; }
+/* The seven cards' room, kept until the measurements are in: the page below doesn't jump. */
+.bench-grid:empty { min-height: 764px; }
 .bench-card { min-width: 0; padding: 16px 18px 12px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
 .bench-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .bench-card h3 { font-size: 17px; }

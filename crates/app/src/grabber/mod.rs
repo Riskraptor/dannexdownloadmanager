@@ -24,6 +24,7 @@ mod lookup;
 mod named;
 mod pages;
 mod sample;
+mod search;
 mod shown;
 #[cfg(test)]
 mod tests;

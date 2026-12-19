@@ -125,6 +125,27 @@ fn data_keeps_its_own_lines_and_reads_left_to_right() {
     });
 }
 
+/// In an Arabic window an English error reads as English; names and labels stay the line's own.
+#[test]
+fn a_sentence_nobody_translated_keeps_its_own_direction() {
+    for s in [
+        "The site answered: not found (404).",
+        "Unsupported URL: https://example.org/watch (see the help).",
+    ] {
+        assert!(foreign_sentence(s), "{s}");
+    }
+    for s in [
+        "URL:",
+        "Dannex Download Manager",
+        "12:30 - 2026-11-06",
+        "",
+        "\u{62e}\u{637}\u{623}: the site answered not found (404).",
+        "\u{2068}A long film name in English.mkv\u{2069}.",
+    ] {
+        assert!(!foreign_sentence(s), "{s}");
+    }
+}
+
 #[test]
 fn data_starts_at_the_left_of_its_room_in_rtl_too() {
     assert_eq!(data_left(24.0, 400.0), 24.0);
@@ -233,11 +254,12 @@ fn a_caption_apart_is_clicked_where_it_is_seen_in_rtl() {
                 events,
                 ..Default::default()
             };
-            let _ = ctx.run_ui(input, |ui| {
+            let mut out = ctx.run_ui(input, |ui| {
                 let _s = mirrored();
                 let caption = r(pos2(100.0, 50.0), 10.0, 0.0, 150.0, 20.0);
                 caption_click(ui, caption, "apart", &mut on, true);
             });
+            out.textures_delta.clear();
         }
         on
     };

@@ -388,8 +388,8 @@ impl Body {
     pub(super) fn grid_lines(&self, frame: &Frame, cols: &[(usize, f32, f32)]) {
         let bp = &self.painter;
         for (_, _, x1) in cols.iter().filter(|_| frame.n > 0) {
-            // One line at col.right + 1.
-            fill(bp, x1 + 1.0, self.top, x1 + 1.0, frame.rb, GRID_V_RIGHT());
+            // On the column's last pixel, where the header's divider is: one straight line.
+            fill(bp, *x1, self.top, *x1, frame.rb, GRID_V_RIGHT());
         }
     }
 }

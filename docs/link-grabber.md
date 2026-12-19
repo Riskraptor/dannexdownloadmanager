@@ -48,7 +48,8 @@ Some rows carry a mark after the name, and come unticked:
 
 ## Finding and ticking links
 
-- **Search links** (**Ctrl+F**) shows the links whose name, text or address contain what you type. **Esc** empties it.
+- **Search links** (**Ctrl+F**) shows the links whose name, text or address contain what you type. A size finds files by theirs: `>100 KB` (at least that large), `<2 GB` (at most), alone or beside words (`.jpg >100 KB`); a link shows once its server said how large its file is. **Esc** empties it.
+  - A page's pictures without its icons: right-click the page → **Download all images with DDM**, click **Tick none**, type `>100 KB`, then click **Tick all**.
 - The buttons under it show one kind of file: **Video**, **Audio**, **Archives**, **Documents**, **Programs**, **Images**, **Other** or **Videos** (videos' own pages, see below), those the links have, each with how many there are (**All** shows them all). **Alt+1** to **Alt+9** do the same from the keyboard.
 - **Tick all** (**Ctrl+A**), **Tick none** (**Ctrl+Shift+A**) and **Invert** (**Ctrl+I**) act on the links shown: choose **Images**, then **Tick none**, to leave out every picture.
 - **Space** ticks or unticks the selected row, **Delete** takes it out of the window, **Ctrl+C** copies its address, and typing a name's first letters goes to it.

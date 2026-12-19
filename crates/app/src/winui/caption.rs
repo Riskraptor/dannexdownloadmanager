@@ -1,6 +1,8 @@
 #![cfg_attr(not(windows), allow(dead_code))]
 use super::*;
 
+mod eras;
+
 crate::theme::themed! {
     /// A title bar we draw ourselves (Windows 11's caption, both themes).
     pub CAPTION_BG => caption;
@@ -56,6 +58,9 @@ struct Style {
     era: Option<Shine>,
     tile: egui::Vec2,
     hang: bool,
+    /// Windows 8's: flat tiles this high hung from the bar's top, Close red while the window is
+    /// the active one.
+    flat: Option<f32>,
 }
 
 fn style() -> Style {
@@ -72,11 +77,16 @@ fn style() -> Style {
         era: None,
         tile: egui::Vec2::ZERO,
         hang: false,
+        flat: None,
     };
     match crate::theme::current().controls.caption {
         CaptionLook::System => windows,
+        // Windows 8: the title centred, tiles 20 points high at the bar's top, Close wider.
         CaptionLook::Metro => Style {
+            button_w: 27.0,
+            close_w: 46.0,
             centred: true,
+            flat: Some(20.0),
             ..windows
         },
         // libadwaita's header bar: 24-point round buttons 6 apart, no icon, a bold title.
@@ -147,25 +157,10 @@ fn bar_colour(active: bool) -> Color32 {
     }
 }
 
-/// An era's bar, shaded from its top: XP's light edge on a deep colour, Windows 7's glassy
-/// halves, Mac OS X's light grey falling to the bar's colour.
-fn bar_stops(era: Shine, bar: Color32, g: Color32) -> Vec<(f32, Color32)> {
-    use crate::derive::{mix, shade};
-    match era {
-        Shine::Luna => vec![
-            (0.0, mix(bar, g, 0.45)),
-            (0.12, mix(bar, g, 0.12)),
-            (0.5, bar),
-            (1.0, shade(bar, -0.06)),
-        ],
-        Shine::Aero => vec![
-            (0.0, mix(bar, g, 0.45)),
-            (0.5, mix(bar, g, 0.2)),
-            (0.5, bar),
-            (1.0, mix(bar, g, 0.1)),
-        ],
-        Shine::Aqua => vec![(0.0, mix(bar, g, 0.6)), (1.0, bar)],
-    }
+/// The middle of `face` on a whole screen pixel, where a glyph drawn around it is crisp.
+fn glyph_centre(face: Rect, ppp: f32) -> Pos2 {
+    let c = face.center();
+    pos2(on_pixel(ppp, c.x), on_pixel(ppp, c.y))
 }
 
 /// A caption button of a title bar we draw ourselves, from the window's end inwards: Close,
@@ -206,8 +201,7 @@ impl CaptionButton {
     }
 
     /// Its glyph: the theme's icon set's where it has one, else Segoe Fluent's shapes drawn
-    /// as our own vectors, 10 px across and 1 px wide at `size` 1 and `width` 1 (Restore's
-    /// two squares while maximized).
+    /// as our own vectors ([`Self::shape`]).
     #[allow(clippy::too_many_arguments)]
     fn glyph(
         self,
@@ -219,9 +213,11 @@ impl CaptionButton {
         size: f32,
         width: f32,
     ) {
-        let px = 16.0 * size * ui.ctx().pixels_per_point();
+        let ppp = ui.ctx().pixels_per_point();
+        let px = 16.0 * size * ppp;
         if let Some((src, tint)) = crate::themeicons::source(self.need(maximized), px, ink, true) {
-            let rc = Rect::from_center_size(c, vec2(16.0, 16.0) * size);
+            // On whole pixels: the picture as it is, not drawn again between two (soft).
+            let rc = snap(ppp, Rect::from_center_size(c, vec2(16.0, 16.0) * size));
             let img = egui::Image::new(src);
             if let Ok(egui::load::TexturePoll::Ready { texture }) =
                 img.load_for_size(ui.ctx(), rc.size())
@@ -235,7 +231,18 @@ impl CaptionButton {
                 return;
             }
         }
-        let s = Stroke::new(width, ink);
+        self.shape(p, c, ink, maximized, size, width);
+    }
+
+    /// Its glyph as our own vectors, 10 px across and 1 px wide at `size` 1 and `width` 1
+    /// (Restore's two squares while maximized); straight lines whole pixels wide, so crisp at
+    /// every scaling.
+    fn shape(self, p: &Painter, c: Pos2, ink: Color32, maximized: bool, size: f32, width: f32) {
+        let ppp = p.pixels_per_point();
+        let s = match self {
+            CaptionButton::Close => Stroke::new(width, ink),
+            _ => Stroke::new((width * ppp).round().max(1.0) / ppp, ink),
+        };
         let v = |x: f32, y: f32| c + vec2(x, y) * size;
         if self == CaptionButton::Maximize && maximized {
             p.rect_stroke(
@@ -339,6 +346,7 @@ fn caption_button(
     b: CaptionButton,
     enabled: bool,
     active: bool,
+    joined: eras::Joined,
     close_tip: Option<&'static str>,
 ) -> bool {
     let tip = caption_tip(b, close_tip).map(crate::i18n::t);
@@ -366,11 +374,11 @@ fn caption_button(
     let st = style();
     let maximized = ui.ctx().input(|i| i.viewport().maximized) == Some(true);
     if let Some(era) = st.era {
-        era_button(
+        eras::button(
             ui,
             &resp,
             rc,
-            b,
+            (b, joined),
             era,
             (hover, pressed, enabled, active),
             maximized,
@@ -382,11 +390,37 @@ fn caption_button(
         return clicked;
     }
     let circle = st.circle;
+    let ppp = ui.ctx().pixels_per_point();
+    // Windows 8's tile, a pixel clear of the window's border (over it, Close lost its top row
+    // and its last column); the place clicked is the whole `rc`.
+    let face = st.flat.map_or(rc, |h| {
+        let one = if maximized {
+            0.0
+        } else {
+            ppp.round().max(1.0) / ppp
+        };
+        let mut tile = eras::tile_in(rc, vec2(0.0, h), true, ppp).translate(vec2(0.0, one));
+        if close && rtl() {
+            tile.min.x += one;
+        } else if close {
+            tile.max.x -= one;
+        }
+        tile
+    });
+    // Windows 8's Close is red at rest too, in the active window.
+    let red = st.flat.is_some() && close && enabled && active;
     let fill = match (pressed, hover, close) {
+        (true, _, true) if red => Some(crate::derive::shade(CLOSE_HOVER(), -0.1)),
+        (false, true, true) if red => Some(crate::derive::mix(
+            CLOSE_HOVER(),
+            crate::theme::colors().gloss,
+            0.2,
+        )),
         (true, _, true) => Some(close_pressed()),
         (false, true, true) => Some(CLOSE_HOVER()),
         (true, _, false) => Some(CAPTION_PRESSED()),
         (false, true, false) => Some(CAPTION_HOVER()),
+        _ if red => Some(CLOSE_HOVER()),
         // GNOME's round buttons show at rest too.
         _ if circle.is_some() && enabled => Some(CAPTION_BUTTON()),
         _ => None,
@@ -397,7 +431,7 @@ fn caption_button(
                 p.circle_filled(rc.center(), d / 2.0, f);
             }
             None => {
-                p.rect_filled(rc, 0.0, f);
+                p.rect_filled(face, 0.0, f);
             }
         }
     }
@@ -405,17 +439,23 @@ fn caption_button(
         CAPTION_BG()
     } else if close && pressed {
         CLOSE_INK().gamma_multiply(0.7)
-    } else if close && hover {
+    } else if close && (hover || red) {
         CLOSE_INK()
     } else if !enabled || !active {
         caption_ink_inactive()
     } else {
         CAPTION_INK()
     };
-    b.glyph(ui, p, rc.center().round(), ink, maximized, 1.0, 1.0);
+    let at = glyph_centre(face, ppp);
+    if st.flat.is_some() && b == CaptionButton::Minimize {
+        // The icon set's dash lies between two rows of pixels; ours on one.
+        b.shape(p, at, ink, maximized, 1.0, 1.0);
+    } else {
+        b.glyph(ui, p, at, ink, maximized, 1.0, 1.0);
+    }
     let ring = match circle {
         Some(d) => Rect::from_center_size(rc.center(), vec2(d, d)),
-        None => rc.shrink(3.0),
+        None => face.shrink(3.0),
     };
     show_focus(ui, &resp, ring);
     let clicked = resp.clicked();
@@ -423,119 +463,6 @@ fn caption_button(
         resp.on_hover_text(tip);
     }
     clicked
-}
-
-/// An era theme's caption button (#45) in its place `rc`: a shaded tile with an edge, its
-/// own face at rest (Close red; Mac OS X's graphite until the pointer is on it), lighter
-/// under the pointer and darker pressed, faded while greyed or the window inactive; the
-/// glyph light on it (Windows 7's with a shadow), or Mac OS X's dark one shown only under
-/// the pointer. There, our Hide button is a plain picture in the bar, as a toolbar's.
-fn era_button(
-    ui: &Ui,
-    resp: &Response,
-    rc: Rect,
-    b: CaptionButton,
-    era: Shine,
-    (hover, pressed, enabled, active): (bool, bool, bool, bool),
-    maximized: bool,
-) {
-    use crate::derive::{mix, shade};
-    let p = ui.painter();
-    let c = crate::theme::colors();
-    let st = style();
-    let close = b == CaptionButton::Close;
-    let bar = bar_colour(active);
-    let at = rc.center().round();
-    if era == Shine::Aqua && b == CaptionButton::ToTray {
-        if hover || pressed {
-            let tint = if pressed {
-                CAPTION_PRESSED()
-            } else {
-                CAPTION_HOVER()
-            };
-            p.rect_filled(Rect::from_center_size(at, vec2(22.0, 22.0)), 4.0, tint);
-        }
-        let ink = if enabled && active {
-            CAPTION_INK()
-        } else {
-            caption_ink_inactive()
-        };
-        b.glyph(ui, p, at, ink, maximized, 1.0, 1.0);
-        show_focus(ui, resp, Rect::from_center_size(at, vec2(22.0, 22.0)));
-        return;
-    }
-    let size = vec2(
-        if st.tile.x > 0.0 {
-            st.tile.x
-        } else {
-            rc.width()
-        },
-        st.tile.y,
-    );
-    let tile = if st.hang {
-        Rect::from_min_size(pos2(at.x - size.x / 2.0, rc.top()), size)
-    } else {
-        Rect::from_center_size(at, size)
-    };
-    let base = if close && (era != Shine::Aqua || hover || pressed) {
-        CLOSE_HOVER()
-    } else {
-        CAPTION_BUTTON()
-    };
-    let base = if pressed {
-        shade(base, -0.1)
-    } else if hover {
-        mix(base, c.gloss, 0.3)
-    } else {
-        base
-    };
-    let base = if enabled && active {
-        base
-    } else {
-        mix(base, bar, 0.55)
-    };
-    let (top, bottom) = match era {
-        Shine::Luna => (3.0, 3.0),
-        Shine::Aero => (0.0, 4.0),
-        Shine::Aqua => (size.y / 2.0, size.y / 2.0),
-    };
-    fill_shaded_corners(p, tile, top, bottom, &era.stops(base, c.gloss));
-    let edge = match era {
-        Shine::Luna => c.gloss.gamma_multiply(0.9),
-        Shine::Aero => shade(bar, -0.35),
-        Shine::Aqua => shade(base, -0.2),
-    };
-    let corners = egui::CornerRadius {
-        nw: top as u8,
-        ne: top as u8,
-        sw: bottom as u8,
-        se: bottom as u8,
-    };
-    p.rect_stroke(tile, corners, Stroke::new(1.0, edge), StrokeKind::Inside);
-    let (size, width) = match era {
-        Shine::Luna => (0.8, 2.0),
-        Shine::Aero => (0.9, 1.5),
-        Shine::Aqua => (0.55, 1.4),
-    };
-    let at = tile.center().round();
-    if era == Shine::Aqua {
-        // Mac OS X shows its buttons' glyphs only under the pointer.
-        if hover || pressed {
-            b.glyph(ui, p, at, CAPTION_INK(), maximized, size, width);
-        }
-    } else {
-        let ink = if enabled && active {
-            CLOSE_INK()
-        } else {
-            CLOSE_INK().gamma_multiply(0.7)
-        };
-        if era == Shine::Aero {
-            let shadow = Color32::from_black_alpha(110);
-            b.glyph(ui, p, at + vec2(1.0, 1.0), shadow, maximized, size, width);
-        }
-        b.glyph(ui, p, at, ink, maximized, size, width);
-    }
-    show_focus(ui, resp, tile);
 }
 
 /// What a drawn title bar did: the button pressed, and where its buttons and its icon are (in
@@ -572,7 +499,7 @@ pub fn title_bar(
     let bar = bar_colour(active);
     let top = match st.era {
         Some(era) => {
-            let stops = bar_stops(era, bar, crate::theme::colors().gloss);
+            let stops = eras::bar_stops(era, bar, crate::theme::colors().gloss);
             fill_shaded(&p, rect, 0.0, &stops);
             stops.first().map_or(bar, |s| s.1)
         }
@@ -586,13 +513,16 @@ pub fn title_bar(
     // This bar's own Close tooltip, if its window gave one (`close_tip`): for this bar only.
     let close_tip = CLOSE_TIP.with(std::cell::Cell::take);
     // From the window's end inwards, each as wide as its kind is.
-    let mut from_end = st.end;
-    for (b, enabled) in buttons {
+    // On whole screen pixels: every button of a kind as wide as the next, its glyph crisp.
+    let ppp = ui.ctx().pixels_per_point();
+    let mut from_end = on_pixel(ppp, st.end);
+    for (i, (b, enabled)) in buttons.iter().enumerate() {
         let bw = if *b == CaptionButton::Close {
             st.close_w
         } else {
             st.button_w
         };
+        let bw = on_pixel(ppp, bw);
         let x0 = if rtl {
             rect.left() + from_end
         } else {
@@ -601,7 +531,8 @@ pub fn title_bar(
         from_end += bw;
         let rc = Rect::from_min_size(pos2(x0, rect.top()), vec2(bw, rect.height()));
         let tip = close_tip.filter(|_| *b == CaptionButton::Close);
-        if caption_button(ui, rc, *b, *enabled, active, tip) {
+        let joined = eras::Joined::of(buttons, i);
+        if caption_button(ui, rc, *b, *enabled, active, joined, tip) {
             pressed = Some(*b);
         }
         rects.push(rc);

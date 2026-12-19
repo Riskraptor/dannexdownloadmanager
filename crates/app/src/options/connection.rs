@@ -322,7 +322,16 @@ impl OptionsDialog {
         let p = ui.painter().clone();
         let can = crate::network::CAN_TELL;
         let box_x = (winui::checkbox_caption_end(&p, 21.0, METERED) + 8.0).clamp(150.0, 300.0);
-        let check = winui::checkbox_light_until(
+        // What the system says now.
+        let now = match crate::network::status().cost {
+            // i18n: Options → Connection, after the metered-connection setting: the connection is metered now
+            crate::network::Known::Is(c) if c.metered => Some(crate::i18n::t("metered now")),
+            // i18n: Options → Connection, after the metered-connection setting: the connection is not metered now
+            crate::network::Known::Is(_) => Some(crate::i18n::t("not metered now")),
+            _ => None,
+        }
+        .filter(|_| can);
+        let mut check = winui::checkbox_light_until(
             ui,
             o + vec2(21.0, 465.0),
             &mut self.s.network.metered_hold,
@@ -334,7 +343,7 @@ impl OptionsDialog {
             // i18n: tooltip of the greyed metered-connection setting (Options → Connection) on macOS
             let why =
                 crate::i18n::t("Not on this system yet: DDM can't tell a metered connection here");
-            check.on_hover_text(why).on_disabled_hover_text(why);
+            check = check.on_hover_text(why).on_disabled_hover_text(why);
         }
         let on = can && self.s.network.metered_hold;
         winui::number_field(
@@ -349,26 +358,14 @@ impl OptionsDialog {
         // i18n: unit after a number box: megabytes
         let unit = crate::i18n::t("MB");
         winui::label(&p, o.x + box_x + 56.0, o.y + 474.0, unit, on);
-        // What the system says now, quietly after it.
-        let now = match crate::network::status().cost {
-            // i18n: Options → Connection, after the metered-connection setting: the connection is metered now
-            crate::network::Known::Is(c) if c.metered => Some(crate::i18n::t("metered now")),
-            // i18n: Options → Connection, after the metered-connection setting: the connection is not metered now
-            crate::network::Known::Is(_) => Some(crate::i18n::t("not metered now")),
-            _ => None,
-        };
-        if let Some(now) = now.filter(|_| can) {
+        // That quietly after it, or over the check box where a longer language leaves no room.
+        if let Some(now) = now {
             let x = box_x + 56.0 + winui::text_width(&p, unit).ceil() + 10.0;
-            winui::fit(
-                ui,
-                &p,
-                o.x + x,
-                o.y + 474.0,
-                now,
-                LIGHT_DISABLED(),
-                o.x + 408.0,
-                "opt-metered-now",
-            );
+            if x + winui::text_width(&p, now) <= 408.0 {
+                winui::text(&p, o.x + x, o.y + 474.0, now, LIGHT_DISABLED());
+            } else {
+                check.on_hover_text(now);
+            }
         }
         self.metered_mb.retain(|c| c.is_ascii_digit());
         self.metered_mb.truncate(6);

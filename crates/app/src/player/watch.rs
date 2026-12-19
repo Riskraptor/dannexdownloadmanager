@@ -404,8 +404,8 @@ mod tests {
     #[test]
     fn the_folder_goes_and_the_hidden_one_once_empty() {
         let dir = tempfile::tempdir().unwrap();
-        let a = folder_for(dir.path(), "aa");
-        let b = folder_for(dir.path(), "bb");
+        let a = folder_for(dir.path(), "08ada5a7a6183aae1e09d831df6748d566095a10");
+        let b = folder_for(dir.path(), "dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c");
         for f in [&a, &b] {
             std::fs::create_dir_all(f.join("Show")).unwrap();
             std::fs::write(f.join("Show").join("e1.mkv"), b"x").unwrap();

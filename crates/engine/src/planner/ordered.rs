@@ -27,6 +27,8 @@ pub(super) struct Play {
     /// How long a part is for a connection whose own pace isn't known (`set_play_part`); 0 until
     /// known.
     part: u64,
+    /// No part is longer, whatever its connection's pace (`set_play_most`); 0: [`MOST`] alone.
+    most: u64,
     /// Connections that leave their segment at their next claim, for one nearer the place.
     leaving: HashSet<WorkerId>,
 }
@@ -67,7 +69,7 @@ impl Planner {
             })
             .collect();
         held.sort_unstable_by(|a, b| b.cmp(a));
-        let part = self.play.part.clamp(LEAST, MOST);
+        let part = self.part_of(self.play.part, LEAST);
         let open = self.open_parts(at, self.racing.len() + held.len(), part);
         let mut open = open.iter();
         let mut racing: Vec<WorkerId> = self.racing.keys().copied().collect();
@@ -93,6 +95,20 @@ impl Planner {
     /// pace is known (`set_speed`) gets two seconds of that.
     pub fn set_play_part(&mut self, bytes: u64) {
         self.play.part = bytes;
+    }
+
+    /// No part is longer than this while the file plays (0: no bound): under a speed limit a
+    /// connection brings its share of the limit, however fast it was without one.
+    pub fn set_play_most(&mut self, bytes: u64) {
+        self.play.most = bytes;
+    }
+
+    fn part_of(&self, bytes: u64, least: u64) -> u64 {
+        let most = match self.play.most {
+            0 => MOST,
+            most => most.min(MOST),
+        };
+        bytes.clamp(least, most.max(least))
     }
 
     /// The file can be read from `at` up to here: `at` itself when its byte isn't written yet.
@@ -152,11 +168,11 @@ impl Planner {
     /// part in turn.
     fn part_for(&self, w: WorkerId) -> u64 {
         let Some(v) = self.speeds.get(&w).copied() else {
-            return self.play.part.clamp(LEAST, MOST);
+            return self.part_of(self.play.part, LEAST);
         };
         let slow = self.speeds.values().any(|o| *o / 4 >= v);
         let least = if slow { LEAST_SLOW } else { LEAST };
-        v.saturating_mul(2).clamp(least, MOST)
+        self.part_of(v.saturating_mul(2), least)
     }
 
     /// How far `pos` is from what a player reads next, in its order; 0 when nobody plays the file.
@@ -425,6 +441,33 @@ mod tests {
                 p.written_from(0)
             );
         }
+    }
+
+    /// A speed limit set while it plays: the paces measured without it no longer say how long a
+    /// part may be, and no connection is left with the whole rest of the file.
+    #[test]
+    fn under_a_speed_limit_parts_are_short() {
+        let mut p = Planner::new(200 * MIB, MIB);
+        for w in 0..4 {
+            p.assign(w, None).unwrap();
+            bring(&mut p, w, MIB);
+            p.set_speed(w, 20 * MIB);
+        }
+        p.set_play_part(40 * MIB);
+        p.set_play_most(512 << 10);
+        p.play_from(Some(105 * MIB), true);
+        let mut at = 105 * MIB;
+        for w in [4, 0, 1, 2] {
+            p.leaves(w);
+            let a = p.assign(w, None).unwrap();
+            assert_eq!((a.from, a.to), (at, at + (512 << 10)), "connection {w}");
+            at = a.to;
+        }
+        tiled(&p);
+        // Without the limit, two seconds of each one's pace again.
+        p.set_play_most(0);
+        let a = p.assign(3, None).unwrap();
+        assert_eq!((a.from, a.to), (at, at + MOST));
     }
 
     /// The place played is in a slow connection's part: others bring what it won't have in a

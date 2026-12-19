@@ -103,7 +103,9 @@ fn how_long_ago_in_words() {
     assert_eq!(words::ago(now - 300, now), "5 min ago");
     assert_eq!(words::ago(now - 3 * 3600, now), "3 hours ago");
     assert_eq!(words::ago(now - 86_400, now), "1 day ago");
-    assert!(!words::ago(now - 90 * 86_400, now).is_empty(), "a date");
+    // A day without its time: the column has room for no more.
+    let day = words::ago(now - 90 * 86_400, now);
+    assert!(!day.is_empty() && !day.contains(':'), "{day}");
     assert_eq!(
         words::swarm(Some(12), Some(40)).as_deref(),
         Some("12 seeds, 40 peers")

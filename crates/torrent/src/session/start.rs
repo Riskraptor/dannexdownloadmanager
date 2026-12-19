@@ -290,7 +290,7 @@ impl Torrents {
             configure_upnp_http_client: Some(Arc::new(guard::configure_upnp)),
             // A UDP tracker's addresses, as its name resolves: a name that leads to this
             // computer or the local network isn't sent anything.
-            udp_tracker_filter: udp_tracker_filter(local),
+            udp_tracker_filter: udp_tracker_filter(local || cfg.local_udp_trackers),
             // The peers others name (trackers, the DHT, other peers), only at addresses on the
             // internet: one on this computer or the local network would let a torrent make DDM
             // connect into the network it sits in, as a tracker there would (`trackers`). The

@@ -163,7 +163,10 @@ fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, keys: &Keys) -> bool {
     let p = ui.painter().clone();
     let search_rc = r(o, M, TOP, SEARCH_W, 23.0);
     let mut search = g.search.clone();
-    let typed = winui::edit_light(ui, search_rc, &mut search, true, false);
+    let typed = winui::edit_light(ui, search_rc, &mut search, true, false).on_hover_text(
+        // i18n: Link grabber: the search box's tip. ">100 KB" and "<2 GB" are typed as they are, in any language
+        crate::i18n::t("Part of a name, a text or an address, or a size: >100 KB, <2 GB"),
+    );
     // i18n: what a screen reader calls Link grabber's search box
     let search_name = crate::i18n::t("Search links");
     ui.ctx()

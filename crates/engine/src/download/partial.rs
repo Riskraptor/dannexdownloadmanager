@@ -60,6 +60,7 @@ pub(super) fn take_work(ctx: &Ctx, id: WorkerId, picked: Picked, after: Option<u
         let a = ctx.shared.with_planner(|pl| {
             pl.set_split_floor(floor);
             pl.set_play_part(quick.saturating_mul(2));
+            pl.set_play_most(share(ctx).map_or(0, |v| v.saturating_mul(2)));
             pl.set_least_gain(gain);
             match &held {
                 // Played meanwhile (`Reading::play_from`), the player's next part comes first,

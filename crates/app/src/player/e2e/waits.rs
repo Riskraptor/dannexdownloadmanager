@@ -74,7 +74,7 @@ async fn change(p: &mut Probe, prop: &str, value: Value) -> Duration {
 #[ignore = "needs the player (MDM_TEST_MPV) and MDM_TEST_FFMPEG"]
 async fn another_sound_track_and_other_subtitles_while_it_streams() {
     let _ = tracing_subscriber::fmt()
-        .with_env_filter("mdm_app::player=debug")
+        .with_env_filter("dannexdownloadmanager::app::player=debug")
         .with_test_writer()
         .try_init();
     let player = the_player().await;

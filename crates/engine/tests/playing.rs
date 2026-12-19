@@ -104,6 +104,35 @@ async fn the_place_played_comes_first() {
     assert!(std::fs::read(&out.path).unwrap() == want(51, 0, SIZE as usize));
 }
 
+/// A speed limit, and a line far quicker than it: a player that goes far ahead gets the next
+/// seconds of the film at the limit's whole speed. (One connection was given all the rest of the
+/// file, and brought it at its eighth of the limit: a film at three times its rate stood for
+/// eight seconds and more after a seek.)
+#[tokio::test(flavor = "multi_thread")]
+async fn the_place_played_comes_first_under_a_speed_limit() {
+    const LIMIT: u64 = 2 << 20;
+    let s = server("").await;
+    let dir = tempfile::tempdir().unwrap();
+    let dl = start(s.url("/gen/64M/limited.mp4?seed=54"), dir.path(), 8);
+    // Set while it runs, its connections' real paces measured by then; or from the start.
+    dl.set_speed_limit(Some(LIMIT));
+    until_in(&dl, 3 << 20).await;
+    let reading = dl.reading();
+    for at in [40u64 << 20, 20 << 20] {
+        reading.play_from(Some(at));
+        let first = until_there(&dl, at, 256 << 10).await;
+        let more = first + until_there(&dl, at, 3 << 20).await;
+        println!("{at}: the first part after {first:?}, 3 MiB after {more:?}");
+        assert!(first < Duration::from_secs(2), "{at}: {first:?}");
+        assert!(more < Duration::from_millis(3500), "{at}: {more:?}");
+        assert!(read_part(&dl, at, 1 << 20) == want(54, at, 1 << 20));
+    }
+    dl.set_speed_limit(None);
+    reading.play_from(None);
+    let out = dl.wait().await.expect("it ends");
+    assert!(std::fs::read(&out.path).unwrap() == want(54, 0, 64 << 20));
+}
+
 /// A server that ignores ranges sends the file once, from its start: a player that goes ahead
 /// must not cost the one answer that brings it.
 #[tokio::test(flavor = "multi_thread")]
