@@ -78,6 +78,9 @@ pub(super) fn tab_row(
         .collect()
 }
 
+/// The pages in the tabs' order, as the keys go through them.
+pub(super) const ORDER: [usize; 13] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10, 12];
+
 /// The two-row tab strip and the page frame; returns the page clicked.
 pub(super) fn tabs(ui: &mut Ui, o: Pos2, page: usize) -> Option<usize> {
     // (page, label, x0, x1, label x): the rows never move sideways, only swap front and back.
@@ -157,6 +160,12 @@ pub(super) fn tabs(ui: &mut Ui, o: Pos2, page: usize) -> Option<usize> {
             true,
             Some(sel),
         );
+        // In the order the arrows take them.
+        winui::expose_place(
+            &resp,
+            ORDER.iter().position(|p| *p == i).unwrap_or(i),
+            ORDER.len(),
+        );
         let resp = winui::enter_is_not_a_click(ui, resp);
         if resp.clicked() && !sel {
             clicked = Some(i);
@@ -165,7 +174,6 @@ pub(super) fn tabs(ui: &mut Ui, o: Pos2, page: usize) -> Option<usize> {
             winui::keep_keys(ui, &resp, true, false, false);
             if resp.has_focus() {
                 // Left / Right (mirrored in RTL), Home / End through the pages in order.
-                const ORDER: [usize; 13] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10, 12];
                 let at = ORDER.iter().position(|p| *p == i).unwrap_or(0) as isize;
                 let fwd = if winui::rtl() { -1 } else { 1 };
                 let to = if winui::take_key(ui, egui::Key::ArrowRight) {

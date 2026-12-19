@@ -127,6 +127,9 @@ pub const NO_DIAL_UP: &str = crate::i18n::mark("This system has no dial-up conne
 pub struct Progress {
     pub id: u64,
     details: bool,
+    /// The person showed or hid the details just now: kept for the next windows (taken by the
+    /// app).
+    pub details_chosen: Option<bool>,
     tab: Tab,
     /// Tabs taken off the strip with their "Hide tab" button (#326), for this window.
     hidden_tabs: Vec<Tab>,
@@ -172,6 +175,10 @@ pub struct Progress {
     pub tray: bool,
     /// Options → General → "Minimize to the notification area": Minimize hides it there too.
     pub minimize_to_tray: bool,
+    /// Its own taskbar button shows how far the download is (Windows; View → DDM tray icon → Show
+    /// progress on the taskbar button; set by the app each frame).
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub on_taskbar: bool,
     /// DDM's main window is shown (set by the app each frame): the glide's frames draw it too.
     pub main_shown: bool,
     /// This download's speed second by second, for its speed graph (set by the app each frame;
@@ -252,6 +259,7 @@ impl Progress {
         Progress {
             id,
             details: true,
+            details_chosen: None,
             tab: Tab::Status,
             hidden_tabs: Vec::new(),
             ttab: TTab::Files,
@@ -276,6 +284,7 @@ impl Progress {
             start_minimized: false,
             tray: false,
             minimize_to_tray: false,
+            on_taskbar: false,
             main_shown: true,
             speed: None,
             nets: None,
@@ -304,6 +313,12 @@ impl Progress {
     pub fn open_as(&mut self, opens: Opens) {
         self.hidden = opens == Opens::Hidden;
         self.start_minimized = opens == Opens::Minimized;
+    }
+
+    /// Open with the details shown or hidden, as the last window was left.
+    pub fn with_details(mut self, shown: bool) -> Self {
+        self.details = shown;
+        self
     }
 
     fn status_drop(&self) -> f32 {

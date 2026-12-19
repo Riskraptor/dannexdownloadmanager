@@ -199,14 +199,13 @@ impl App {
 
     /// View → Tray icon: the notification-area icon in full colour (3D style), as the flat mark
     /// in the taskbar's ink (Classic style), or not shown (Don't show: closing the window leaves
-    /// it in the taskbar or the Dock, `tray`); the download speed in its tooltip, and on Windows
-    /// the progress on the taskbar button.
+    /// it in the taskbar or the Dock, `tray`); the download speed in its tooltip, and the
+    /// progress on the taskbar button or on DDM's icon in the dock.
     pub(super) fn tray_menu(&self) -> MenuEntry<Cmd> {
         use crate::tray::TrayStyle;
         use MenuEntry::{Item as I, Radio, Sep, Sub};
         let s = &self.settings;
         let style = s.tray_icon.then_some(s.tray_style);
-        #[allow(unused_mut)]
         let mut items = vec![
             Radio(
                 // i18n: View → Tray icon: DDM's icon in the notification area in full colour, the default (a style's name)
@@ -230,6 +229,13 @@ impl App {
                 style.is_none(),
             ),
             Sep,
+            // i18n: View → Tray icon: a check item; a click on DDM's icon in the notification area shows a small window with the running downloads over it, instead of DDM's window
+            I(
+                "A &click shows the running downloads",
+                Cmd::ToggleTrayDownloads,
+                s.tray_icon,
+                s.desk.tray_downloads,
+            ),
             I(
                 // i18n: View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
                 "Show download s&peed in the tray tooltip",
@@ -246,16 +252,24 @@ impl App {
                 s.notify_complete,
             ),
         ];
-        // The taskbar button's green bar is Windows' (ITaskbarList3, win32.rs): macOS's Dock and
-        // Linux's docks have no common way to show a program's progress, so there is no item.
-        #[cfg(windows)]
+        // Windows' taskbar button; macOS's Dock and the Linux docks that show a program's
+        // progress (unix/dock.rs).
         items.push(I(
-            // i18n: View → Tray icon: a check item; every running download's progress as one bar on DDM's taskbar button (Windows)
-            "Show progress on the &taskbar button",
+            if cfg!(windows) {
+                // i18n: View → Tray icon: a check item; every running download's progress as one bar on DDM's taskbar button (Windows)
+                crate::i18n::menu_mark("Show progress on the &taskbar button")
+            } else {
+                // i18n: View → Tray icon: a check item; every running download's progress as one bar on DDM's icon in the dock (macOS, Linux)
+                crate::i18n::menu_mark("Show progress on DDM's icon in the &dock")
+            },
             Cmd::ToggleTaskbarProgress,
             true,
             s.taskbar_progress,
         ));
+        items.push(Sep);
+        // i18n: View → Tray icon: opens a window where the keys are pressed that show or hide DDM while any other program is in use
+        let key = crate::i18n::menu_mark("&Key that shows or hides DDM...");
+        items.push(I(key, Cmd::ShowKey, true, false));
         // i18n: View menu: submenu with the notification-area (tray) icon's settings
         Sub("DDM &tray icon", true, items)
     }
@@ -467,6 +481,9 @@ impl App {
         }
         if let Some(d) = &mut self.drop_target {
             d.rescale(ctx, ratio);
+        }
+        if let Some(small) = &mut self.desk.small {
+            small.rescale(ratio);
         }
         false
     }

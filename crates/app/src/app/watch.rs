@@ -281,10 +281,13 @@ impl App {
         // answered just means no look at the clipboard.
         let Some(before) = self.clip_seen.clone() else {
             match self.clip_asked {
+                // One that couldn't be read (another program held it) is asked for again.
                 Some(ask) => {
-                    if let Some(text) = crate::clipboard::answer(ask) {
+                    if let Some(found) = crate::clipboard::found(ask) {
                         self.clip_asked = None;
-                        self.clip_seen = Some(text.map(|t| t.trim().to_owned()));
+                        if let crate::clipboard::Found::Holds(text) = found {
+                            self.clip_seen = Some(text.map(|t| t.trim().to_owned()));
+                        }
                     }
                 }
                 None => self.clip_asked = Some(crate::clipboard::ask()),
@@ -319,9 +322,44 @@ impl App {
                 return;
             }
         }
-        if catches {
+        // One DDM has already, whole or on its way, isn't asked about again.
+        if catches && !self.has_link(&text) {
             self.handle_command(cmd, ctx);
+            return;
         }
+        // Several links copied together: to tick in Link grabber.
+        if self.settings.clipboard_autostart {
+            let mut links = copied_links(&self.settings, &text);
+            links.retain(|l| !self.has_link(l));
+            if links.len() > 1 {
+                let found = links
+                    .into_iter()
+                    .map(|url| crate::transfer::Imported {
+                        url,
+                        ..Default::default()
+                    })
+                    .collect();
+                // i18n: in Import, where the addresses came from: copied to the clipboard
+                let source = crate::i18n::t("Copied links").to_owned();
+                self.show_import(found, source);
+            }
+        }
+    }
+
+    /// Whether a copied link needs no asking: the list has its download, finished with its file
+    /// still there, on its way or waiting its turn. One that failed, was stopped or whose file is
+    /// gone may be what it was copied for.
+    fn has_link(&self, link: &str) -> bool {
+        self.items
+            .iter()
+            .any(|i| i.url.as_str() == link && in_good_hands(i, self.waits_its_turn(i.id)))
+    }
+
+    /// Whether download `id` waits in a queue that runs.
+    fn waits_its_turn(&self, id: u64) -> bool {
+        self.queues
+            .iter()
+            .any(|q| q.running && q.items.contains(&id))
     }
 
     /// IDM looks for a new version once a week; so do we (off: the switch in Check for updates). Found: the
@@ -365,7 +403,13 @@ impl App {
         if self.update_checked_this_run.is_none() && self.settings.update_check {
             ctx.request_repaint_after(crate::help::CHECK_AFTER_START);
         }
-        let done = self.auto_update.as_ref().and_then(crate::help::Slot::take);
+        // A new version's window waits as the others that come by themselves do (desk::hold).
+        let ready = self.auto_update.as_ref().is_some_and(|s| s.ready());
+        let done = if ready && !self.windows_wait() {
+            self.auto_update.as_ref().and_then(crate::help::Slot::take)
+        } else {
+            None
+        };
         if let Some(res) = done {
             self.auto_update = None;
             if res.is_err() {
@@ -386,6 +430,11 @@ impl App {
 /// type it takes, or a magnet link (Add torrent) when torrents are among those types, as a
 /// .torrent's address is.
 pub(super) fn clipboard_catches(settings: &crate::settings::Settings, text: &str) -> bool {
+    // Several copied together are no address (the parser drops line breaks, and all of them ran
+    // together into one): `copied_links`. A long one a mail broke over two lines is.
+    if text.lines().skip(1).any(|l| l.contains("://")) {
+        return false;
+    }
     if mdm_torrent::Source::magnet(text).is_some() {
         return settings.clipboard_type("magnet.torrent");
     }
@@ -398,6 +447,45 @@ pub(super) fn clipboard_catches(settings: &crate::settings::Settings, text: &str
     };
     let name = mdm_engine::naming::file_name(None, &url);
     mdm_engine::supported(&url) && settings.clipboard_type(&name)
+}
+
+/// The most links taken from one copied text.
+const COPIED_LINKS: usize = 5_000;
+
+/// The links copied together, one on each line and nothing else (a text with links in it is
+/// reading matter, not a list): the ones of the types the clipboard monitor takes, each once.
+/// Fewer than two are none.
+pub(super) fn copied_links(settings: &crate::settings::Settings, text: &str) -> Vec<String> {
+    let mut seen = std::collections::HashSet::new();
+    let mut links = Vec::new();
+    let lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
+    for line in lines.take(COPIED_LINKS) {
+        if line.contains(char::is_whitespace) {
+            return Vec::new();
+        }
+        let Ok(url) = url::Url::parse(line) else {
+            return Vec::new();
+        };
+        if mdm_engine::supported(&url)
+            && clipboard_catches(settings, line)
+            && seen.insert(url.to_string())
+        {
+            links.push(line.to_owned());
+        }
+    }
+    if links.len() < 2 {
+        links.clear();
+    }
+    links
+}
+
+/// Whether download `item` is whole, its file there, on its way, or `waiting` its turn.
+pub(super) fn in_good_hands(item: &Item, waiting: bool) -> bool {
+    match item.status {
+        Status::Complete => !item.missing,
+        Status::Error => false,
+        _ => item.live.is_some() || waiting,
+    }
 }
 
 /// A debrid service's host list that didn't come is asked for again after this long.

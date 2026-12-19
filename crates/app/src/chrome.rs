@@ -11,17 +11,21 @@ use crate::icons::Icon;
 use crate::scrollbar;
 use crate::winui::{self, text_font, text_width_font};
 
+mod alt;
 mod categories;
 mod icons;
 mod menu_bar;
 mod popup;
 mod toolbar;
+mod toolbar_keys;
 
+pub use self::alt::*;
 pub use self::categories::*;
 pub use self::icons::*;
 pub use self::menu_bar::*;
 pub use self::popup::*;
 pub use self::toolbar::*;
+pub use self::toolbar_keys::*;
 
 /// Height of our menu bar band incl. its #f0f0f0 bottom line (IDM: non-client y −20…−1).
 pub const MENU_H: f32 = 20.0;

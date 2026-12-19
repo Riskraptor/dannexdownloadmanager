@@ -122,6 +122,11 @@ pub const fn mark(source: &'static str) -> &'static str {
     source
 }
 
+/// [`mark`] for a menu's command: its translation is the menus' (`tc("menu", …)`).
+pub const fn menu_mark(source: &'static str) -> &'static str {
+    source
+}
+
 /// The translation of `source` (English); `source` itself when there is none.
 pub fn t(source: &str) -> &str {
     i18n().t(lang(), source)

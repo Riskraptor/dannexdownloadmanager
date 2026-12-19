@@ -6,6 +6,7 @@ use super::*;
 mod dialog;
 mod lookups;
 mod networks;
+mod page;
 mod place;
 mod preview;
 mod room;
@@ -70,6 +71,15 @@ pub struct FileInfo {
     pub context: mdm_ipc::Command,
     /// Start or Later held while the folder is looked at, and asked to be created when missing.
     pub(super) asking: FolderGate<Start>,
+    /// The name in Save As is the person's own (typed): one that is taken is asked about.
+    pub(super) typed: bool,
+    /// A file there whose replacing was agreed to in the system's Save window.
+    pub(super) agreed: Option<PathBuf>,
+    pub(super) naming: NameGate<Start>,
+    /// The answer: the file there is replaced once the download is whole.
+    pub replace: bool,
+    /// The file the download started early goes into, which is in nobody's way. The app sets it.
+    pub own: Option<PathBuf>,
     /// The download already running while the dialog shows (Options → Downloads → "Start
     /// downloading immediately while displaying Download File Info dialog").
     pub early: Option<u64>,
@@ -105,6 +115,10 @@ pub struct FileInfo {
     pub(super) place: SaveAsPlace,
     /// The folder it goes to: whether it takes files, and the room on its drive.
     pub(super) space: crate::space::Space,
+    /// The address is a web page: its links, once asked for (`page.rs`), and those found, which
+    /// the app shows in Link grabber as this window closes.
+    pub(super) page: Option<page::PageFiles>,
+    pub page_links: Option<Vec<crate::transfer::Imported>>,
     /// When it opened: the log says how long the address took to answer (#3).
     pub opened: std::time::Instant,
     /// Preview's window: a ZIP archive's files, read from its end before it downloads.
@@ -247,6 +261,11 @@ impl FileInfo {
             category_open: false,
             context,
             asking: FolderGate::default(),
+            typed: false,
+            agreed: None,
+            naming: NameGate::default(),
+            replace: false,
+            own: None,
             early: None,
             folders: Vec::new(),
             folders_open: false,
@@ -261,6 +280,8 @@ impl FileInfo {
             space: Default::default(),
             opened: std::time::Instant::now(),
             preview: None,
+            page: None,
+            page_links: None,
             slot: 0,
         }
     }
@@ -280,6 +301,15 @@ impl FileInfo {
         // Fitted to the new folder too (#28): a deeper one leaves a long name less room.
         self.save_as = self.place.name_in(folder, &name);
         self.edited = true;
+        self.typed = false;
+    }
+
+    /// The file chosen in the system's Save window, which asks about one that is there.
+    pub(super) fn set_file(&mut self, file: PathBuf) {
+        self.save_as = display_path(&file);
+        self.edited = true;
+        self.typed = true;
+        self.agreed = Some(file);
     }
 
     /// "Always save … files to this folder": the category and the folder to keep for it.
@@ -346,6 +376,7 @@ impl FileInfo {
             .unwrap_or_default();
         let folder = crate::model::category_folder(c, &self.downloads, &self.dirs);
         self.save_as = self.place.name_in(&folder, &name);
+        self.typed = false;
     }
 
     /// Preview pressed, as its button does once the address has answered (`/show
@@ -354,6 +385,14 @@ impl FileInfo {
         if self.probed() && preview::listable(&self.save_as) {
             self.open_preview(ctx);
         }
+    }
+
+    /// The question about a name that is taken, as Start asks it (`/show name-taken`, the
+    /// off-screen pictures).
+    pub fn ask_taken(&mut self) {
+        self.typed = true;
+        self.naming.held = Some(Start::Later);
+        self.naming.question = Some(NameTaken::new(&self.dest()));
     }
 
     /// The category and folder for a file named `name` that the address answered with (or
@@ -395,6 +434,22 @@ impl FileInfo {
             self.preview = None;
         }
         let out = ensure_folder(ctx, &mut self.asking, out, &folder);
+        // A name of the person's own that is taken: replaced, or both kept. DDM's names are
+        // numbered as they are given.
+        let dest = self.dest();
+        let out = if self.typed && self.own.as_ref() != Some(&dest) {
+            let agreed = self.agreed.as_ref() == Some(&dest);
+            match ensure_name(ctx, &mut self.naming, out, &dest, agreed) {
+                Outcome::Done((start, replace)) => {
+                    self.replace = replace;
+                    Outcome::Done(start)
+                }
+                Outcome::Closed => Outcome::Closed,
+                Outcome::Open => Outcome::Open,
+            }
+        } else {
+            out
+        };
         // #394: more downloads wait their turn behind this one (the browser's selected links):
         // Cancel (the button, Escape, the window's ×) asks whether they are cancelled too.
         if matches!(out, Outcome::Closed) && self.waiting > 0 && !self.cancel_ask {

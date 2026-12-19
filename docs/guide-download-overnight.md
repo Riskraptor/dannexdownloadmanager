@@ -37,7 +37,7 @@ The **Q** column now shows a queue icon for each of them.
 
 1. Open the **Files in the queue** tab.
 2. Set **Run [N] downloads at once**. Four is the default. Use 1 to download them one by one.
-3. The list shows the order they will run in. Use the arrow buttons under it to move a download up or down.
+3. The list shows the order they will run in. Drag a download to its place, or use the arrow buttons under the list.
 
 ## 4. Decide what happens at the end (optional)
 
@@ -53,7 +53,7 @@ Back on the **Schedule** tab:
 
 1. Click **Apply**, then **Close**.
 2. Leave DDM running. Closing the main window is fine: DDM keeps going in the tray. Don't use **Tasks → Exit**.
-3. Make sure the computer doesn't go to sleep before the start time.
+3. Make sure the computer doesn't go to sleep before the start time: tick [Wake the computer to run this queue](queues-and-scheduler.md#wake-the-computer-to-run-a-queue), or set its sleep settings.
 
 At the start time the queue starts on its own. In the morning, the finished files are under **Finished** in the categories.
 

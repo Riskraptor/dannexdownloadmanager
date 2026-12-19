@@ -101,22 +101,32 @@ impl App {
                 // i18n: verb: save the download list to a file
                 Sub(
                     "E&xport",
-                    !self.items.is_empty(),
+                    true,
                     vec![
                         // i18n: Tasks → Export: save the list as an IDM list file (.ef2), which IDM imports; keep "IDM" and ".ef2"
                         I(
                             "As an &IDM list (.ef2)...",
                             Cmd::Export { ef2: true },
-                            true,
+                            !self.items.is_empty(),
                             false,
                         ),
                         // i18n: Tasks → Export: save the list's addresses as a text file, one per line
                         I(
                             "As a &text file...",
                             Cmd::Export { ef2: false },
-                            true,
+                            !self.items.is_empty(),
                             false,
                         ),
+                        // i18n: Tasks → Export: the addresses (of the downloads chosen when there are several, else of all) to the clipboard
+                        I(
+                            "To the &clipboard",
+                            Cmd::ExportClipboard,
+                            !self.items.is_empty(),
+                            false,
+                        ),
+                        Sep,
+                        // i18n: Tasks → Export and Tasks → Import: DDM's own settings, as a file
+                        I("&DDM settings...", Cmd::ExportSettings, true, false),
                     ],
                 ),
                 // i18n: verb: load downloads from a file
@@ -140,6 +150,10 @@ impl App {
                         ),
                         // i18n: Tasks → Import: brings downloads back from a copy of the download list DDM kept on an earlier day
                         I("&Earlier copy of the list...", Cmd::ListCopies, true, false),
+                        // i18n: Tasks → Import: the links in the text on the clipboard
+                        I("From the &clipboard", Cmd::ImportClipboard, true, false),
+                        Sep,
+                        I("&DDM settings...", Cmd::ImportSettings, true, false),
                     ],
                 ),
                 Sep,
@@ -201,6 +215,8 @@ impl App {
                 I("S&cheduler", Cmd::Scheduler, true, false),
                 Sub("Start &queue", true, self.queue_drop(true)),
                 Sub("S&top queue", true, self.queue_drop(false)),
+                // i18n: Downloads menu: a submenu choosing what happens once every download is done (nothing, DDM closes, the computer shuts down...)
+                Sub("&When all downloads are done", true, self.when_done_menu()),
                 Sep,
                 Sub(
                     "Speed &Limiter",
@@ -244,6 +260,20 @@ impl App {
                     Cmd::ToggleCategories,
                     true,
                     false,
+                ),
+                I(
+                    // i18n: View menu: a check item: a pane beside the download list with the chosen download's picture and details
+                    "Details &pane",
+                    Cmd::ToggleListPane,
+                    true,
+                    self.settings.desk.list_pane,
+                ),
+                // i18n: View menu: a check item: a small window with the running downloads' bars and speeds, over the other windows, for when the main window is out of the way
+                I(
+                    "Small &window",
+                    Cmd::ToggleSmallWindow,
+                    true,
+                    self.settings.desk.small_window,
                 ),
                 self.arrange_menu(),
                 self.toolbar_menu(),

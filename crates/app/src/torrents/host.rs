@@ -649,10 +649,10 @@ impl Host {
         });
     }
 
-    /// Stop the session as DDM exits, waiting for it (5 s at most): each torrent's pieces are
+    /// Stop the session as DDM exits, waiting for it (`within` at most): each torrent's pieces are
     /// saved for the next start (`Torrents::stop`). Ending the process without it lost what came
     /// since librqbit's last write of them (up to 16 MiB a torrent, fetched again).
-    pub fn shutdown(&self, rt: &tokio::runtime::Handle) {
+    pub fn shutdown(&self, rt: &tokio::runtime::Handle, within: std::time::Duration) {
         self.closed
             .store(true, std::sync::atomic::Ordering::Relaxed);
         let Some(t) = self.take() else {
@@ -665,7 +665,7 @@ impl Host {
             .name("torrents-stop".into())
             .spawn(move || {
                 rt.block_on(async {
-                    let _ = tokio::time::timeout(std::time::Duration::from_secs(5), t.stop()).await;
+                    let _ = tokio::time::timeout(within, t.stop()).await;
                 })
             });
         // No thread for it (the system out of memory): the torrents end with the process.

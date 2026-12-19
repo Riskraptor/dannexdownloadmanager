@@ -3,13 +3,14 @@
 
 use egui::{Pos2, Rect, Sense, Ui, pos2, vec2};
 
-use super::{ACCENT, CHIP, CHIP_EDGE, CHIPS_Y, M, ON_ACCENT, W};
+use super::{ACCENT, CHIP, CHIP_EDGE, CHIPS_Y, M, ON_ACCENT};
 use crate::grabber::{Grabber, Kind};
 use crate::winui::{self, LIGHT_TEXT, text};
 
 const CHIP_H: f32 = 24.0;
 
-pub(super) fn show(g: &mut Grabber, ui: &mut Ui, o: Pos2, key: Option<Option<Kind>>) {
+/// The buttons from `o`, in a window `wide`; `key`: the one a key chose.
+pub(super) fn show(g: &mut Grabber, ui: &mut Ui, o: Pos2, wide: f32, key: Option<Option<Kind>>) {
     let p = ui.painter().clone();
     let counts = g.kind_counts();
     let all: usize = counts.iter().sum();
@@ -39,7 +40,7 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, o: Pos2, key: Option<Option<Kin
             })
             .collect()
     };
-    let room = W - 2.0 * M;
+    let room = wide - 2.0 * M;
     let gap = 6.0;
     let mut pad = 10.0;
     let mut widths = natural(pad);

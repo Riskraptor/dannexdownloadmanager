@@ -75,14 +75,7 @@ pub fn bar(
     };
     let max = (total - page).max(0.0);
     let avail = (len - 2.0 * THICK).max(0.0);
-    // Win32: MulDiv(avail, page, total), rounded; never smaller than a usable grip.
-    let thumb = if total > 0.0 {
-        (avail * page / total)
-            .round()
-            .clamp(8.0_f32.min(avail), avail)
-    } else {
-        avail
-    };
+    let thumb = thumb_length(avail, page, total);
     let start = |pos: f32| {
         THICK
             + if max > 0.0 {
@@ -225,10 +218,12 @@ pub fn bar(
     // Windows 8's and the classic bars: arrows always shown, a square thumb the bar's width.
     let classic = crate::theme::current().controls.scroll == crate::palette::ScrollLook::Classic;
     let expanded = classic || resp.hovered() || resp.dragged();
-    if thumb > 0.0 {
+    if len >= 2.0 * THICK {
         if expanded {
             let ink = ink_of(Part::Thumb);
-            if classic {
+            if thumb == 0.0 {
+                // The arrows alone.
+            } else if classic {
                 span(at(s, 2.0), at(e, THICK - 3.0), ink);
             } else {
                 // 6 px thumb at v 6..11 with rounded caps.
@@ -253,7 +248,7 @@ pub fn bar(
                     );
                 }
             }
-        } else {
+        } else if thumb > 0.0 {
             // 2 px line at v 8..9, one #85 pixel at each end.
             let ink = INK_C();
             span(at(s, 8.0), at(e, 9.0), ink);
@@ -278,4 +273,35 @@ pub fn corner(ui: &Ui, x: f32, y: f32) {
         y + THICK - 1.0,
         CORNER(),
     );
+}
+
+/// The least a thumb is long, to be seen and taken hold of.
+const LEAST_THUMB: f32 = 8.0;
+
+/// The thumb's length in the `avail` px between the arrows, for `page` of `total` in view (Win32:
+/// MulDiv, rounded); none where a bar is too short for one (it was a dash one pixel long).
+fn thumb_length(avail: f32, page: f32, total: f32) -> f32 {
+    if avail < LEAST_THUMB {
+        0.0
+    } else if total > 0.0 {
+        (avail * page / total).round().clamp(LEAST_THUMB, avail)
+    } else {
+        avail
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::thumb_length;
+
+    #[test]
+    fn a_short_bar_has_no_thumb() {
+        assert_eq!(thumb_length(1.0, 1.0, 2.0), 0.0);
+        assert_eq!(thumb_length(7.0, 1.0, 100.0), 0.0);
+        assert_eq!(thumb_length(8.0, 1.0, 100.0), 8.0);
+        assert_eq!(thumb_length(100.0, 1.0, 2.0), 50.0);
+        assert_eq!(thumb_length(100.0, 1.0, 1000.0), 8.0);
+        assert_eq!(thumb_length(100.0, 3.0, 2.0), 100.0);
+        assert_eq!(thumb_length(100.0, 0.0, 0.0), 100.0);
+    }
 }

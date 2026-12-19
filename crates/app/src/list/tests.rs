@@ -17,6 +17,11 @@ fn data_cells_keep_their_own_direction() {
     assert_eq!(cell_text(6, "Oct 29"), format!("{LRI}Oct 29{PDI}"));
     // Interface text (a status) is laid out in the interface's direction as it is.
     assert_eq!(cell_text(3, "Complete"), "Complete");
+    // So is every speed, its unit being a word (an average and an upload stood the other way
+    // round than the transfer rate beside them).
+    for speed in [5, UPLOAD, AVERAGE] {
+        assert_eq!(cell_text(speed, "2.0 MB/sec"), "2.0 MB/sec");
+    }
     // A cut keeps the "..." inside the isolate: the closing mark goes, the dots follow the
     // name, not the paragraph.
     let cut: String = cell_text(0, "abcdef").chars().take(4).collect::<String>() + "...";
@@ -42,11 +47,13 @@ fn moving_a_column_right_and_left() {
     // Drop "File Name" (slot 0) at the boundary after "Size" (x = 150 + 20 + 75 = 245); Source,
     // hidden by default, stays first.
     move_column(&mut st, &cols, 0, 246.0);
-    assert_eq!(st.order[..5], [SOURCE, 1, 2, 0, 3]);
+    assert_eq!(st.order[0], SOURCE);
+    assert_eq!(st.shown()[..4], [1, 2, 0, 3]);
     let cols = spans(&st);
     // And to the very left of the shown ones.
     move_column(&mut st, &cols, 0, 1.0);
-    assert_eq!(st.order[..3], [SOURCE, 0, 1]);
+    assert_eq!(st.order[0], SOURCE);
+    assert_eq!(st.shown()[..3], [0, 1, 2]);
     assert_eq!(st.shown()[0], 0);
 }
 
@@ -58,6 +65,7 @@ fn row(source: &str, status: &'static str, name: &str, queued: bool) -> Row {
         status_group: status,
         icon: IconKey::Silk("page_white"),
         queued,
+        dimmed: false,
         cells,
     }
 }
@@ -295,7 +303,10 @@ fn a_layout_saved_before_the_added_columns_still_loads() {
     // Source first, the three torrent columns after Transfer rate, Added after Last Try Date.
     assert_eq!(
         st.order,
-        [SOURCE, 0, 2, 1, 3, 4, 5, UPLOAD, PEERS, RATIO, 6, ADDED, 7]
+        [
+            SOURCE, STATE, 0, 2, LENGTH, 1, 3, 4, 5, UPLOAD, PEERS, RATIO, AVERAGE, 6, ADDED,
+            SAVED_TO, 7
+        ]
     );
     assert_eq!(st.widths[0], 200.0, "the saved widths stay");
     assert_eq!(st.widths[ADDED], DEFAULT_WIDTHS[ADDED]);
@@ -345,10 +356,7 @@ fn a_layout_saved_before_the_torrent_columns_gets_them() {
     };
     let mut st = ListState::default();
     st.apply(old);
-    assert_eq!(
-        st.order,
-        [SOURCE, 0, 1, 2, 3, 4, 5, UPLOAD, PEERS, RATIO, 6, ADDED, 7]
-    );
+    assert_eq!(st.order, DEFAULT_ORDER.to_vec());
     assert!(st.widths[UPLOAD] > 0.0 && st.widths[PEERS] > 0.0 && st.widths[RATIO] > 0.0);
     // None of the torrent columns were in that layout, so all three get their defaults.
     assert_eq!(st.widths[UPLOAD], DEFAULT_WIDTHS[UPLOAD]);
@@ -381,10 +389,7 @@ fn a_layout_saved_by_052_keeps_peers_as_peers() {
     };
     let mut st = ListState::default();
     st.apply(old);
-    assert_eq!(
-        st.order,
-        [SOURCE, 0, 1, 2, 3, 4, 5, UPLOAD, PEERS, RATIO, 6, ADDED, 7]
-    );
+    assert_eq!(st.order, DEFAULT_ORDER.to_vec());
     assert_eq!(
         st.widths[PEERS], 64.0,
         "Peers keeps the width 0.5.2 saved for it"

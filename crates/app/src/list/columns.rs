@@ -5,11 +5,12 @@
 /// "Added" (2026-10-30: when the download was added; sorts in order of addition), "Source"
 /// (D-014: a Web or Torrent chip, first by default), and a torrent's "Peers" and "Share ratio"
 /// (#357: how many peers it has connected and what it has given back). "Upload speed" (#357: what
-/// it sends) is the last slot: a saved layout is indexed by slot, so it must not take a slot an
-/// older build already meant something else by.
+/// it sends), then a file's "Length", "Average speed", "Saved to" and "State": a saved layout is
+/// indexed by slot, so a new column comes last and never takes a slot an older build already meant
+/// something else by.
 ///
 /// [`Row::cells`]: super::Row::cells
-pub const COLS: usize = 13;
+pub const COLS: usize = 17;
 pub const TITLES: [&str; COLS] = [
     "File Name",
     // i18n: column title: one letter for Queue (the column is narrow)
@@ -33,6 +34,14 @@ pub const TITLES: [&str; COLS] = [
     "Share ratio",
     // i18n: column title: what a torrent sends to peers, bytes per second
     "Upload speed",
+    // i18n: column title: how long a video or a song plays
+    "Length",
+    // i18n: column title: a download's average speed, from its start to its end
+    "Average speed",
+    // i18n: column title: the folder a download's file is in
+    "Saved to",
+    // i18n: column title over small pictures (an arrow, a tick, a cross): how the download stands
+    "State",
 ];
 /// View → Arrange files' orders that have no column of their own: by the folder a download is
 /// saved in, by its Referer, by the web page it belongs to. Sort slots after the columns' (a
@@ -57,27 +66,40 @@ pub const RATIO: usize = 11;
 /// The "Upload speed" column's data slot (what a torrent sends; blank for anything else). The
 /// last slot, so a layout saved before it existed still means what it meant.
 pub const UPLOAD: usize = 12;
+/// The "Length" column's data slot: how long a video or a song plays (app/lengths.rs).
+pub const LENGTH: usize = 13;
+/// The "Average speed" column's data slot (`Item::spent`).
+pub const AVERAGE: usize = 14;
+/// The "Saved to" column's data slot: the folder the file is in.
+pub const SAVED_TO: usize = 15;
+/// The "State" column's data slot: a small picture of the Status filter's value (mark.rs).
+pub const STATE: usize = 16;
 
 /// IDM's default column widths (and ours for Added, room for a 12-hour clock's
-/// `Oct 28 9:05:01 AM 2026`, Source, Peers, Share ratio and Upload speed).
+/// `Oct 28 9:05:01 AM 2026`, Source, a torrent's three and the last four).
 pub const DEFAULT_WIDTHS: [f32; COLS] = [
-    150.0, 20.0, 75.0, 65.0, 75.0, 95.0, 65.0, 200.0, 145.0, 62.0, 64.0, 92.0, 100.0,
+    150.0, 20.0, 75.0, 65.0, 75.0, 95.0, 65.0, 200.0, 145.0, 62.0, 64.0, 92.0, 100.0, 62.0, 100.0,
+    200.0, 44.0,
 ];
-/// Default display order: Source first, then IDM's, a torrent's three columns after its rate, and
-/// Added after Last Try Date.
-pub const DEFAULT_ORDER: [usize; COLS] =
-    [SOURCE, 0, 1, 2, 3, 4, 5, UPLOAD, PEERS, RATIO, 6, ADDED, 7];
+/// Default display order: Source and State first, then IDM's, with each of ours beside the column
+/// it goes with (Length after Size, a torrent's three and Average speed after the rate, Added and
+/// Saved to after Last Try Date).
+pub const DEFAULT_ORDER: [usize; COLS] = [
+    SOURCE, STATE, 0, 1, 2, LENGTH, 3, 4, 5, UPLOAD, PEERS, RATIO, AVERAGE, 6, ADDED, SAVED_TO, 7,
+];
 /// The columns shown by default: IDM's own set (File Name, Q, Size, Status, Time left, Transfer
-/// rate, Last Try Date, Description). Added and Source are offered (the header's menu, the
-/// Columns window), off; the torrent columns follow the view ([`DEFAULT_AUTO`]).
+/// rate, Last Try Date, Description). Ours are offered (the header's menu, the Columns window),
+/// off; the torrent columns follow the view ([`DEFAULT_AUTO`]).
 pub const DEFAULT_VISIBLE: [bool; COLS] = [
-    true, true, true, true, true, true, true, true, false, false, false, false, false,
+    true, true, true, true, true, true, true, true, false, false, false, false, false, false,
+    false, false, false,
 ];
 /// The columns that follow the view by default: Peers, Share ratio and Upload speed show in the
 /// Torrents category's view, empty as they are for every web download elsewhere, until the
 /// person shows or hides one (from then on it is theirs, in every view).
 pub const DEFAULT_AUTO: [bool; COLS] = [
-    false, false, false, false, false, false, false, false, false, false, true, true, true,
+    false, false, false, false, false, false, false, false, false, false, true, true, true, false,
+    false, false, false,
 ];
 
 const MIN_WIDTH: f32 = 16.0;
@@ -87,6 +109,7 @@ const MIN_WIDTH: f32 = 16.0;
 pub fn min_width(col: usize) -> f32 {
     match col {
         1 => DEFAULT_WIDTHS[1],
+        STATE => 20.0,
         0 => 60.0,
         SOURCE => 40.0,
         _ => 36.0,

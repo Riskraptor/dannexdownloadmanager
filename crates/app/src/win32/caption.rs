@@ -1,5 +1,5 @@
-//! Title bars the theme draws (`Drawn`): a window without the system's caption, its colour, its
-//! window menu and maximizing to the work area; the system's caption and menus made dark.
+//! Title bars the theme draws (`Drawn`): a window without the system's caption, its window menu
+//! and maximizing to the work area; the system's caption and menus made dark.
 
 use super::*;
 
@@ -9,8 +9,14 @@ pub(crate) enum Drawn {
     /// A fixed size (the progress window, a dialog with a style theme's title bar): a plain
     /// popup, all client, as the drop target and the menus are (#210, #231).
     Fixed,
+    /// [`Drawn::Fixed`] on Windows 10, which draws no border round a window without a caption
+    /// style: the system's own 1 px line is round the client.
+    Edged,
     /// Resizable (the main window with a style theme): a popup with the system's sizing frame,
-    /// for resizing on every edge, Aero Snap and Snap Layouts, the shadow, and maximizing.
+    /// for resizing on every edge, Aero Snap and Snap Layouts, the shadow, and maximizing. The
+    /// frame's other sides are clear, but its top is painted, in a colour no program can choose
+    /// on Windows 10, and it put the title bar lower than a dialog's: that strip is the client's
+    /// too, and its top edge sizes the window from inside it ([`top_edge_hit`]).
     Sizable,
 }
 
@@ -18,18 +24,33 @@ pub(crate) enum Drawn {
 pub(super) const DRAWN_SUBCLASS: usize = 0x1d8;
 
 impl Drawn {
+    /// How this Windows frames a window of a fixed size ([`Drawn::Sizable`] is the same on
+    /// both). Neither kind keeps a caption style: hidden by our WM_NCCALCSIZE, as Windows 10 had
+    /// it until now, the window's picture was put a title bar lower than its input there: a black
+    /// band over the window, and every click landing above what it was meant for.
+    pub(super) fn fixed() -> Drawn {
+        if windows_11() {
+            Drawn::Fixed
+        } else {
+            Drawn::Edged
+        }
+    }
+
     pub(super) fn data(self) -> usize {
         match self {
             Drawn::Fixed => 0,
             Drawn::Sizable => 1,
+            Drawn::Edged => 2,
         }
     }
-}
 
-thread_local! {
-    /// The colour last given to each resizable window's frame above its drawn title bar.
-    pub(super) static CAPTION_COLOUR: std::cell::RefCell<std::collections::HashMap<isize, u32>> =
-        Default::default();
+    fn of(data: usize) -> Drawn {
+        match data {
+            1 => Drawn::Sizable,
+            2 => Drawn::Edged,
+            _ => Drawn::Fixed,
+        }
+    }
 }
 
 thread_local! {
@@ -50,12 +71,9 @@ pub(super) struct MenuModeFns {
     pub(super) flush_menu_themes: unsafe extern "system" fn(),
 }
 
-/// Whether the windows whose title bar is ours are framed without a caption style
-/// ([`caption_less`], #208): on Windows 11 (build 22000 on), which rounds such a window when asked
-/// and draws its border. Windows 10 does neither for a window without a caption style, so it
-/// keeps the frames above (the caption style, its caption given to the client): the band they
-/// showed was seen on a Windows 11 build only.
-pub(super) fn caption_less_frames() -> bool {
+/// Windows 11 (build 22000 on): it rounds a window without a caption style when asked and draws
+/// its border; Windows 10 does neither.
+pub(super) fn windows_11() -> bool {
     use windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE;
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
@@ -78,10 +96,12 @@ pub(super) fn caption_less_frames() -> bool {
 /// drop target (#231). Here what the styles describe is what the window is: the system's own
 /// WM_NCCALCSIZE frames it, no other reading can differ.
 pub(crate) fn drawn_style(style: u32, kind: Drawn) -> u32 {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{WS_CAPTION, WS_POPUP};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{WS_BORDER, WS_CAPTION, WS_POPUP};
+    // WS_CAPTION is WS_BORDER and WS_DLGFRAME: both go, the border comes back where wanted.
     let plain = (style & !(WS_CAPTION | WS_THICKFRAME)) | WS_POPUP;
     match kind {
         Drawn::Fixed => plain,
+        Drawn::Edged => plain | WS_BORDER,
         Drawn::Sizable => plain | WS_THICKFRAME,
     }
 }
@@ -141,12 +161,12 @@ pub(super) unsafe fn caption_less(hwnd: HWND, kind: Drawn) {
 /// `hwnd` is a window of this thread.
 pub(super) unsafe fn caption_back(hwnd: HWND) {
     use windows_sys::Win32::Graphics::Dwm::{
-        DWMWA_CAPTION_COLOR, DWMWA_COLOR_DEFAULT, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DEFAULT,
-        DwmSetWindowAttribute,
+        DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DEFAULT, DwmSetWindowAttribute,
     };
     use windows_sys::Win32::UI::Shell::RemoveWindowSubclass;
     use windows_sys::Win32::UI::WindowsAndMessaging::{SWP_NOSIZE, WS_CAPTION, WS_POPUP};
-    // SAFETY: (the caller's) our own window; DWM attributes read from locals during the calls.
+    // SAFETY: (the caller's) our own window; the DWM attribute is read from a local during the
+    // call.
     unsafe {
         RemoveWindowSubclass(hwnd, Some(caption_less_proc), DRAWN_SUBCLASS);
         let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
@@ -158,13 +178,6 @@ pub(super) unsafe fn caption_back(hwnd: HWND) {
             &corner as *const _ as *const c_void,
             size_of::<i32>() as u32,
         );
-        let colour = DWMWA_COLOR_DEFAULT;
-        DwmSetWindowAttribute(
-            hwnd,
-            DWMWA_CAPTION_COLOR as u32,
-            &colour as *const u32 as *const c_void,
-            size_of::<u32>() as u32,
-        );
         SetWindowPos(
             hwnd,
             std::ptr::null_mut(),
@@ -174,37 +187,6 @@ pub(super) unsafe fn caption_back(hwnd: HWND) {
             0,
             SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
         );
-    }
-    CAPTION_COLOUR.with(|m| {
-        if let Ok(mut m) = m.try_borrow_mut() {
-            m.remove(&(hwnd as isize));
-        }
-    });
-}
-
-/// The colour of the sizing frame's strip above the main window's drawn title bar (`rgb`, the
-/// top of the bar), so the two read as one bar (Windows 11 paints the frame of a window without
-/// a caption style in its caption colour). Cheap: DWM is asked only when it changes.
-pub fn caption_colour(hwnd: isize, rgb: [u8; 3]) {
-    use windows_sys::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DwmSetWindowAttribute};
-    if !caption_less_frames() {
-        return;
-    }
-    let colour = u32::from_le_bytes([rgb[0], rgb[1], rgb[2], 0]);
-    let changed = CAPTION_COLOUR.with(|m| {
-        m.try_borrow_mut()
-            .is_ok_and(|mut m| m.insert(hwnd, colour) != Some(colour))
-    });
-    if changed {
-        // SAFETY: our own window; the colour is read from a local during the call.
-        unsafe {
-            DwmSetWindowAttribute(
-                hwnd as HWND,
-                DWMWA_CAPTION_COLOR as u32,
-                &colour as *const u32 as *const c_void,
-                size_of::<u32>() as u32,
-            );
-        }
     }
 }
 
@@ -282,12 +264,8 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         WM_STYLECHANGING, WM_SYSCOMMAND,
     };
     const HT_MAX: LRESULT = HTMAXBUTTON as LRESULT;
-    let sizable = data == Drawn::Sizable.data();
-    let kind = if sizable {
-        Drawn::Sizable
-    } else {
-        Drawn::Fixed
-    };
+    let kind = Drawn::of(data);
+    let sizable = kind == Drawn::Sizable;
     let at = |lp: LPARAM| {
         (
             (lp & 0xffff) as i16 as i32,
@@ -307,8 +285,21 @@ pub(super) unsafe extern "system" fn caption_less_proc(
             return 0;
         }
         // The system's frame for these styles, nothing of ours or winit's: what any reading of
-        // the styles finds.
-        WM_NCCALCSIZE => return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
+        // the styles finds. A resizable one's top is its client's ([`Drawn::Sizable`]), unless it
+        // is maximized: that strip is beyond the work area then.
+        WM_NCCALCSIZE => {
+            // SAFETY: lParam points to a RECT, or to NCCALCSIZE_PARAMS, whose first field is one
+            // (Win32 contract): the window going in, its client coming out. Our own window.
+            unsafe {
+                let rect = lparam as *mut RECT;
+                let top = (sizable && !rect.is_null() && IsZoomed(hwnd) == 0).then(|| (*rect).top);
+                let res = DefWindowProcW(hwnd, msg, wparam, lparam);
+                if let Some(top) = top {
+                    (*rect).top = top;
+                }
+                return res;
+            }
+        }
         // Activation changes repaint the non-client area: with lParam -1 the system skips that.
         WM_NCACTIVATE => return unsafe { DefSubclassProc(hwnd, msg, wparam, -1) },
         WM_SYSCOMMAND if (wparam & 0xFFF0) == SC_HIDE_TO_TRAY => {
@@ -410,6 +401,13 @@ pub(super) unsafe extern "system" fn caption_less_proc(
                 info.ptMaxPosition = pos;
                 info.ptMaxSize = size;
             }
+            // Its sizes were bounded (winit) with a title bar of the system's counted in, which it
+            // has none of: one kept at one height was that much too high.
+            if info.ptMinTrackSize.y == info.ptMaxTrackSize.y {
+                let over = counted_caption(hwnd);
+                info.ptMinTrackSize.y -= over;
+                info.ptMaxTrackSize.y -= over;
+            }
             return res;
         }
         _ => {}
@@ -420,24 +418,76 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         let mut pt = POINT { x, y };
         // SAFETY: our own window; the point is a local.
         unsafe { ScreenToClient(hwnd, &mut pt) };
+        let edge = if sizable {
+            top_edge_hit(hwnd, pt)
+        } else {
+            None
+        };
         let hit = CAPTION_HITS.with(|m| {
             m.try_borrow().ok().and_then(|m| {
                 m.get(&(hwnd as isize)).map(|h| {
-                    if sizable
-                        && h.max_button
-                            .and_then(|i| h.buttons.get(i))
-                            .is_some_and(|b| inside(b, pt.x, pt.y))
-                    {
-                        HT_MAX
-                    } else {
-                        frame_hit(pt.x, pt.y, h)
+                    let button = h.buttons.iter().position(|b| inside(b, pt.x, pt.y));
+                    match (button, edge) {
+                        // A button that reaches the window's top is clicked there too, as the
+                        // system's are: the edge sizes the window beside the buttons.
+                        (Some(i), _) if sizable && h.max_button == Some(i) => HT_MAX,
+                        (Some(_), _) => HTCLIENT,
+                        (None, Some(edge)) => edge,
+                        (None, None) => frame_hit(pt.x, pt.y, h),
                     }
                 })
             })
         });
-        return hit.unwrap_or(HTCLIENT);
+        return hit.or(edge).unwrap_or(HTCLIENT);
     }
     res
+}
+
+/// The sizing edge at the client's top ([`Drawn::Sizable`]: the frame's top is the client's), its
+/// corners at the ends; none where `pt` is elsewhere, or while the window is maximized.
+fn top_edge_hit(hwnd: HWND, pt: windows_sys::Win32::Foundation::POINT) -> Option<LRESULT> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetClientRect, HTTOP, HTTOPLEFT, HTTOPRIGHT, IsZoomed,
+    };
+    let band = top_frame(hwnd);
+    // SAFETY: plain queries about our own window, into a local.
+    let width = unsafe {
+        if IsZoomed(hwnd) != 0 || !(0..band).contains(&pt.y) {
+            return None;
+        }
+        let mut rc: RECT = zeroed();
+        GetClientRect(hwnd, &mut rc);
+        rc.right
+    };
+    Some(if pt.x < 2 * band {
+        HTTOPLEFT as LRESULT
+    } else if pt.x >= width - 2 * band {
+        HTTOPRIGHT as LRESULT
+    } else {
+        HTTOP as LRESULT
+    })
+}
+
+/// How much higher the system's frame with a title bar is than the one window `hwnd` has.
+fn counted_caption(hwnd: HWND) -> i32 {
+    use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForWindow};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetClientRect, GetWindowRect, IsIconic, WS_CAPTION, WS_THICKFRAME,
+    };
+    // SAFETY: plain queries about our own window, into locals.
+    unsafe {
+        let (mut whole, mut client, mut f): (RECT, RECT, RECT) = (zeroed(), zeroed(), zeroed());
+        if IsIconic(hwnd) != 0
+            || GetWindowRect(hwnd, &mut whole) == 0
+            || GetClientRect(hwnd, &mut client) == 0
+        {
+            return 0;
+        }
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 | WS_CAPTION | WS_THICKFRAME;
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+        AdjustWindowRectExForDpi(&mut f, style, 0, ex, GetDpiForWindow(hwnd).max(96));
+        ((f.bottom - f.top) - (whole.bottom - whole.top - client.bottom)).max(0)
+    }
 }
 
 /// Where and how large window `hwnd` is when maximized: its monitor's work area (not over the
@@ -657,6 +707,15 @@ mod caption_less_tests {
         // Applied again (winit setting its own styles once more), nothing changes.
         assert_eq!(drawn_style(fixed, Drawn::Fixed), fixed);
         assert_eq!(drawn_style(sizable, Drawn::Sizable), sizable);
+        // Windows 10's fixed one: no caption either (it kept one, hidden), a 1 px line round it.
+        let line = drawn_style(WINIT_PROGRESS, Drawn::Edged);
+        assert_ne!(line & WS_CAPTION, WS_CAPTION);
+        assert_ne!(line & WS_POPUP, 0);
+        assert_eq!(drawn_style(line, Drawn::Edged), line);
+        assert_eq!(styles_frame(line, drawn_ex_style(WINIT_EX)), [1, 1, 1, 1]);
+        for kind in [Drawn::Fixed, Drawn::Edged, Drawn::Sizable] {
+            assert_eq!(Drawn::of(kind.data()), kind);
+        }
         // IDM's dialog frame goes; the taskbar button stays.
         let ex = drawn_ex_style(WINIT_EX | WS_EX_DLGMODALFRAME);
         assert_eq!(ex & WS_EX_DLGMODALFRAME, 0);
@@ -664,15 +723,22 @@ mod caption_less_tests {
     }
 
     /// A real (hidden, off-screen) window with winit's styles, framed by caption_less: its client
-    /// is where its styles say, it keeps its styles when they are set again (winit does on every
+    /// is where its styles say (a resizable one's from the window's very top, so that its title
+    /// bar is as high as a fixed one's), it keeps its styles when they are set again (winit does on every
     /// change of its flags), its edges size it (resizable) or don't (fixed), and maximized it
     /// fills its monitor's work area, not the whole monitor.
     #[test]
     fn caption_less_frames_a_real_window_as_its_styles_say() {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{HTBOTTOMRIGHT, HTLEFT, HTTOP};
-        for (n, (style, kind)) in [(WINIT_PROGRESS, Drawn::Fixed), (WINIT_MAIN, Drawn::Sizable)]
-            .into_iter()
-            .enumerate()
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            HTBOTTOMRIGHT, HTLEFT, HTMAXBUTTON, HTTOP,
+        };
+        for (n, (style, kind)) in [
+            (WINIT_PROGRESS, Drawn::Fixed),
+            (WINIT_MAIN, Drawn::Sizable),
+            (WINIT_PROGRESS, Drawn::Edged),
+        ]
+        .into_iter()
+        .enumerate()
         {
             let title = format!("mdm caption-less test {n} {}", std::process::id());
             let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
@@ -720,10 +786,14 @@ mod caption_less_tests {
                 let mut at = windows_sys::Win32::Foundation::POINT { x: 0, y: 0 };
                 windows_sys::Win32::Graphics::Gdi::ClientToScreen(hwnd, &mut at);
                 let [l, t, r, b] = styles_frame(st, ex);
-                assert_eq!([at.x - w.left, at.y - w.top], [l, t]);
+                // The resizable one's frame has its top too (its title bar began 7 px lower than
+                // a dialog's at 125 %), on both systems.
+                let sizable = kind == Drawn::Sizable;
+                let above = if sizable { 0 } else { t };
+                assert_eq!([at.x - w.left, at.y - w.top], [l, above], "{kind:?}");
                 assert_eq!(
                     [c.right, c.bottom],
-                    [w.right - w.left - l - r, w.bottom - w.top - t - b]
+                    [w.right - w.left - l - r, w.bottom - w.top - above - b]
                 );
                 // Its edges: the system's sizing edges where it is resizable, else the client's
                 // (the progress window keeps its size).
@@ -736,23 +806,43 @@ mod caption_less_tests {
                     )
                 };
                 let mid = (w.top + w.bottom) / 2;
-                let sizable = kind == Drawn::Sizable;
+                let inside = if kind == Drawn::Edged { 1 } else { 0 };
                 assert_eq!(
-                    hit(w.left + 1, mid),
+                    hit(w.left + 1 + inside, mid),
                     if sizable { HTLEFT as LRESULT } else { HTCLIENT }
                 );
                 assert_eq!(
-                    hit((w.left + w.right) / 2, w.top + 1),
+                    hit((w.left + w.right) / 2, w.top + 1 + inside),
                     if sizable { HTTOP as LRESULT } else { HTCLIENT }
                 );
                 assert_eq!(
-                    hit(w.right - 2, w.bottom - 2),
+                    hit(w.right - 2 - inside, w.bottom - 2 - inside),
                     if sizable {
                         HTBOTTOMRIGHT as LRESULT
                     } else {
                         HTCLIENT
                     }
                 );
+                // Its buttons reach the window's top: clicked there, the edge beside them sizing.
+                if sizable {
+                    let key = hwnd as isize;
+                    let bar = CaptionHits {
+                        strip_h: 32,
+                        icon: [0, 0, 32, 32],
+                        buttons: vec![
+                            [c.right - 46, 0, c.right, 32],
+                            [c.right - 92, 0, c.right - 46, 32],
+                        ],
+                        max_button: Some(1),
+                    };
+                    set_caption_hits(key, bar);
+                    let from_end = |n: i32| hit(at.x + c.right - n, w.top + 1);
+                    assert_eq!(from_end(20), HTCLIENT);
+                    assert_eq!(from_end(70), HTMAXBUTTON as LRESULT);
+                    assert_eq!(from_end(200), HTTOP as LRESULT);
+                    assert_eq!(hit(at.x + 100, w.top + 20), HTCAPTION);
+                    forget_caption(key);
+                }
                 // Resized, the client follows as the styles say.
                 SetWindowPos(
                     hwnd,
@@ -764,7 +854,7 @@ mod caption_less_tests {
                     SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE,
                 );
                 GetClientRect(hwnd, &mut c);
-                assert_eq!([c.right, c.bottom], [700 - l - r, 500 - t - b]);
+                assert_eq!([c.right, c.bottom], [700 - l - r, 500 - above - b]);
                 // Maximized (asked, not done: that would show it): its monitor's work area.
                 if sizable {
                     let mut info: MINMAXINFO = zeroed();

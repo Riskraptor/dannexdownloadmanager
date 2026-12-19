@@ -152,6 +152,84 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: a saved sign-in is used only for the folder it was saved for, and a secure DNS server is
   found through the network adapter you chose.
 
+### The list and DDM's windows
+
+- **DDM's own windows wait while you watch a film, play or present.** Download complete and the like
+  no longer open over a full-screen program or a locked screen. What finished meanwhile shows in one
+  window afterwards, and **Later** puts it off for half an hour, an hour, eight hours or until DDM
+  starts again. Off in **Options > Downloads > How DDM's windows open**.
+- **A details pane beside the list** (**View > Details pane**): the selected download's picture,
+  state, size, speeds, folder and dates, with its file and folder a click away.
+- **New columns to tick:** **State** (a small picture), **Length** (how long a video or a song plays),
+  **Average speed** and **Saved to**. A finished download whose file is gone is drawn fainter.
+- **Drag downloads** onto a queue or a category, and on Windows out of DDM's window: the finished
+  ones' files are copied where you let go.
+- **A small window with the running downloads** (**View > Small window**) stays in sight while you do
+  something else, and a click on the tray icon can show the same list (**View > DDM tray icon**).
+- **A key of your choice shows or hides DDM from any program** (**View > DDM tray icon**).
+- **Take your settings along.** **Tasks > Export > DDM settings** saves them to a file, with your
+  passwords only if you ask, locked with one you choose. **Tasks > Import > DDM settings** lists what
+  would change and takes what you tick.
+- **When all downloads are done** (Downloads menu): close DDM, sleep, hibernate or shut down, once,
+  for tonight, after a countdown you can cancel.
+- **Windows open where you left them,** each kind at its own place and size, also between two
+  screens of different scales. Link grabber, the Scheduler and Download File Info can be made larger.
+- **Link grabber** selects several links with Ctrl and Shift, takes magnet links, and adds to the
+  queue you choose. When a look-up fails its column says in a word or two what to do, and the whole
+  sentence when you point at it.
+- **The Scheduler's files** can be selected several at a time and dragged to their place.
+- **A web page's address offers its files.** Download File Info says **Web page**, and **Files...**
+  lists what the page links to in Link grabber.
+- **Links from the clipboard:** copy several and Link grabber opens with them, or use **Tasks > Import
+  > From the clipboard**. **Export > To the clipboard** copies the addresses of the selected
+  downloads. A link DDM has already isn't asked about again. Link files (`.url`, `.webloc`) can be
+  dropped on DDM.
+- **Speeds in bits,** as internet plans name theirs: **Options > Regional > Show speeds in**. The speed
+  limit shows beside the speed under the list.
+- **Keep the computer awake while downloading** (Options > Downloads), and Statistics counts failed
+  tries and can be switched off.
+- **macOS and Linux:** the running downloads' progress on DDM's icon in the dock.
+- **Windows:** a download's own window shows its progress on its taskbar button too.
+- **The keyboard reaches the toolbar:** Tab goes from the list to the categories to the toolbar, where
+  the arrows move and Enter presses.
+- **A name typed in Save As that another file has is asked about:** replace it, or keep both. **...**
+  beside it opens the system's Save window, for the folder and the name together.
+- Fixed: **turn off, sleep or close "when done" no longer cuts off other downloads** still running,
+  and **Close DDM when done** closes it even when closing the window goes to the notification area.
+- Fixed: **Windows shutting down or restarting, and logging out on Linux and macOS, no longer lose
+  the list's last changes** and the downloads' last seconds. DDM saves and ends by itself.
+- Fixed: Enter on a check box in Options changed it and pressed OK at once, the other way round.
+- Fixed: Left and Right in Add URL's address and in Save As moved to the next button instead of along
+  the text; Alt alone opens the menu bar, and Alt+Tab no longer leaves a menu open.
+- Fixed: a letter that runs a menu's command was typed into the box under the menu too, and **Copy**
+  in a right-click menu copied nothing after Select all.
+- Fixed: on Windows 10 with a theme that draws its own title bar, a black band covered the window and
+  clicks landed above their button.
+- Fixed: with such a theme the main window's title bar was higher than the other windows' and its
+  buttons hung below the window's top, and the window was a little taller at every start.
+- Fixed: a window could open out of sight on a second screen with another scale.
+- Fixed: clicking a download link twice opened two windows for one file; two different files of one
+  address were taken for the same.
+- Fixed: the computer's clock set back started or stopped every queue; **Download Later** followed by
+  Cancel stopped the download; a queue's **Once on** date was forgotten when its start time was
+  unticked for a while.
+- Fixed: menus stayed on the screen when DDM's window was hidden, and a quick Ctrl+click counted as a
+  plain one on a busy computer.
+- Fixed on Linux: DDM froze at start without a session bus, its window could vanish right after it
+  came back from the tray or come back smaller, and menus ran off the screen's edge.
+- Fixed on macOS: windows you asked for opened behind the browser, a click on the Dock icon didn't
+  bring DDM's window back, and Cmd+W closed nothing.
+- Fixed: a number box left empty, such as the download limit's, gets back the number it had; Batch
+  download keeps the zeros typed before a number (**001**).
+- Fixed on macOS: DDM stayed light after the system turned dark; Chinese could be drawn very bold.
+- Fixed on Linux and macOS: **Start with the system** was ticked though the program it started was
+  gone.
+- Fixed: in Arabic and other right-to-left languages an upload speed stood the wrong way round in the
+  list; in the Scheduler long column titles (German) ran over the next column.
+- `--version` and `--help` answer in the terminal instead of opening DDM.
+- Screen readers hear the progress window's figures, what the small buttons of Download File Info do,
+  and which tab of how many is open; a size just under a megabyte reads 1.00 MB, not 1024.00 KB.
+
 ### Windows and the browser extension
 
 - **Test browser integration tells the truth about every browser on the computer:** whether DDM's

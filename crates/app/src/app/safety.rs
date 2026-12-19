@@ -264,10 +264,9 @@ impl App {
         safety::gate_set(id, warns);
         self.dirty = true;
         if let Some(t) = text {
-            match self.complete.iter_mut().find(|c| c.id == id) {
-                Some(c) => c.notices.push(t),
+            if !self.finished_note(id, &t) {
                 // i18n: window title: the warning before a downloaded program opens (flagged by VirusTotal, a program in disguise, or from an unusual source)
-                None => dialogs::tell(crate::i18n::mark("Safety warning"), format!("{name}\n{t}")),
+                dialogs::tell(crate::i18n::mark("Safety warning"), format!("{name}\n{t}"));
             }
         }
     }

@@ -35,9 +35,14 @@ pub use self::words::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TrayCmd {
     Show,
-    /// Left click on the icon: the window back when hidden or behind other
-    /// windows, hidden there when frontmost.
-    Toggle,
+    /// Left click on the icon, where (the screen's own pixels, as far as the system says): the
+    /// window back when hidden or behind other windows, hidden there when frontmost; or the
+    /// running downloads beside the icon (View → DDM tray icon).
+    Toggle(Option<(i32, i32)>),
+    /// A double click on it: the window, in front. Windows sends a click before and after it.
+    Double,
+    /// The small window of the running downloads: there or not.
+    SmallWindow,
     AddUrl,
     Batch,
     /// Pause every running download (Stop all), and resume those it paused.

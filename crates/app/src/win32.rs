@@ -21,18 +21,20 @@ use windows_sys::Win32::UI::Shell::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetIconInfo, GetWindowLongPtrW,
-    GetWindowThreadProcessId, ICONINFO, InternalGetWindowText, NCCALCSIZE_PARAMS, SWP_FRAMECHANGED,
-    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WM_NCCALCSIZE,
-    WM_NCHITTEST, WS_EX_DLGMODALFRAME, WS_THICKFRAME,
+    GetWindowThreadProcessId, ICONINFO, InternalGetWindowText, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WM_NCCALCSIZE, WM_NCHITTEST,
+    WS_EX_DLGMODALFRAME, WS_THICKFRAME,
 };
 
 mod adapters;
 mod bin;
+mod busy;
 mod caption;
 mod drag_out;
 mod ed2k_assoc;
 mod firewall;
 mod frame;
+mod hotkey;
 mod icons;
 mod installed;
 mod keychain;
@@ -40,12 +42,15 @@ mod memory;
 mod netcost;
 mod open_with;
 mod own_windows;
+mod place;
 mod player;
 mod popup;
 mod power;
 mod process;
 mod registry;
+mod session;
 mod shell;
+mod sized;
 mod startup;
 mod system;
 mod taskbar;
@@ -56,11 +61,13 @@ mod wifi;
 
 pub use self::adapters::*;
 pub use self::bin::*;
+pub use self::busy::*;
 pub use self::caption::*;
 pub use self::drag_out::*;
 pub use self::ed2k_assoc::*;
 pub use self::firewall::*;
 pub use self::frame::*;
+pub use self::hotkey::Hotkey;
 pub use self::icons::*;
 pub use self::installed::*;
 pub use self::keychain::*;
@@ -68,12 +75,15 @@ pub use self::memory::*;
 pub use self::netcost::*;
 pub use self::open_with::*;
 pub use self::own_windows::*;
+pub use self::place::*;
 pub use self::player::*;
 pub use self::popup::*;
 pub use self::power::*;
 pub use self::process::*;
 pub use self::registry::*;
+pub use self::session::*;
 pub use self::shell::*;
+pub use self::sized::*;
 pub use self::startup::*;
 pub use self::system::*;
 pub use self::taskbar::*;

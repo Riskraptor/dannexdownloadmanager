@@ -434,7 +434,7 @@ pub(super) fn fit_width(
         .fold(0.0, f32::max);
     match col {
         // The queue icon and the source chip have their own sizes.
-        1 | SOURCE => DEFAULT_WIDTHS[col],
+        1 | SOURCE | STATE => DEFAULT_WIDTHS[col],
         _ => title.max(cells).ceil().max(min_width(col)),
     }
 }

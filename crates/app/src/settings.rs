@@ -27,6 +27,7 @@ pub use self::account::*;
 pub use self::defaults::*;
 pub(crate) use self::disk::fnv;
 pub use self::dns::*;
+pub(crate) use self::downloads::joined_archive_passwords;
 pub use self::history::*;
 use self::migrate::automatic_agent;
 pub use self::own_net::*;
@@ -522,4 +523,8 @@ pub struct Settings {
     /// player/cache.rs). Flattened: `watch_*` keys.
     #[serde(flatten)]
     pub watch: crate::app::player::cache::WatchSettings,
+    /// How DDM's windows behave around the person, and the list's pane (crate::desk); flattened,
+    /// so its keys stand with the others.
+    #[serde(flatten)]
+    pub desk: crate::desk::DeskSettings,
 }

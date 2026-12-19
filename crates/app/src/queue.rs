@@ -5,6 +5,7 @@
 
 use std::time::{Duration, Instant};
 
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use serde::{Deserialize, Serialize};
 
 /// IDM: "If the file that IDM cannot download is left alone in the queue, IDM will retry …
@@ -201,13 +202,27 @@ pub fn requeue_failed(q: &mut Queue, id: u64) {
     }
 }
 
-/// Did the clock pass `t` (h, m, s) between `prev` and `now` (seconds since midnight)?
-pub fn crossed(t: (u8, u8, u8), prev: u32, now: u32) -> bool {
-    let s = t.0 as u32 * 3600 + t.1 as u32 * 60 + t.2 as u32;
-    if prev <= now {
-        prev < s && s <= now
+/// The day on which the clock passed `t` (h, m, s) between `prev` (not counted) and `now`, if it
+/// did: today, or yesterday when midnight came in between. A clock that went back passed nothing:
+/// taken for midnight, it started and stopped every queue, each autumn when summer time ends.
+pub fn crossed(t: (u8, u8, u8), prev: NaiveDateTime, now: NaiveDateTime) -> Option<NaiveDate> {
+    let at = NaiveTime::from_hms_opt(t.0.into(), t.1.into(), t.2.into())?;
+    [Some(now.date()), now.date().pred_opt()]
+        .into_iter()
+        .flatten()
+        .find(|day| prev < day.and_time(at) && day.and_time(at) <= now)
+}
+
+/// From when the next look counts ([`crossed`]): the clock as it is, but for one that went back
+/// by an hour or less (the end of summer time, a correction): the times in that hour have been,
+/// and don't come twice. Further back is a clock put right, or a journey: its times come again.
+pub fn clock_from(prev: NaiveDateTime, now: NaiveDateTime) -> NaiveDateTime {
+    // The look itself comes up to some seconds after the change.
+    let hour = chrono::TimeDelta::seconds(3600);
+    if now < prev && prev - now <= hour {
+        prev
     } else {
-        s > prev || s <= now
+        now
     }
 }
 
@@ -294,8 +309,51 @@ mod tests {
     #[test]
     fn schedule_time_crossing() {
         let eleven_pm = (23, 0, 0);
-        assert!(crossed(eleven_pm, 82_799, 82_800));
-        assert!(!crossed(eleven_pm, 82_800, 82_801));
-        assert!(crossed((0, 0, 5), 86_398, 6), "across midnight");
+        let day = |d| NaiveDate::from_ymd_opt(2026, 11, d).unwrap();
+        let at = |d, h, m, s| day(d).and_hms_opt(h, m, s).unwrap();
+        assert_eq!(
+            crossed(eleven_pm, at(6, 22, 59, 59), at(6, 23, 0, 0)),
+            Some(day(6))
+        );
+        assert_eq!(crossed(eleven_pm, at(6, 23, 0, 0), at(6, 23, 0, 1)), None);
+        // Across midnight, each on its own day.
+        let midnight = (at(6, 23, 59, 58), at(7, 0, 0, 6));
+        assert_eq!(crossed((0, 0, 5), midnight.0, midnight.1), Some(day(7)));
+        assert_eq!(crossed((23, 59, 59), midnight.0, midnight.1), Some(day(6)));
+        // The computer slept through it.
+        assert_eq!(
+            crossed(eleven_pm, at(6, 20, 0, 0), at(7, 8, 0, 0)),
+            Some(day(6))
+        );
+    }
+
+    /// The clock goes back: no queue starts or stops by it, and the hour that comes twice when
+    /// summer time ends counts once.
+    #[test]
+    fn a_clock_put_back_passes_nothing() {
+        let at = |h, m, s| {
+            NaiveDate::from_ymd_opt(2026, 10, 25)
+                .unwrap()
+                .and_hms_opt(h, m, s)
+                .unwrap()
+        };
+        // 02:59:59 is followed by 02:00:00.
+        let (before, after) = (at(2, 59, 59), at(2, 0, 1));
+        for t in [(23, 0, 0), (1, 0, 0), (2, 30, 0), (8, 0, 0)] {
+            assert_eq!(crossed(t, before, after), None, "{t:?}");
+        }
+        // Half past two came already: not again.
+        let from = clock_from(before, after);
+        assert_eq!(from, before);
+        assert_eq!(crossed((2, 30, 0), from, at(2, 30, 1)), None);
+        assert_eq!(
+            crossed((3, 0, 0), from, at(3, 0, 1)),
+            Some(before.date()),
+            "then the clock goes on"
+        );
+        // Put back by hours: its times come again.
+        let from = clock_from(at(20, 0, 0), at(9, 0, 0));
+        assert_eq!(from, at(9, 0, 0));
+        assert!(crossed((12, 0, 0), from, at(12, 0, 1)).is_some());
     }
 }

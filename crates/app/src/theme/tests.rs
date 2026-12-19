@@ -28,7 +28,17 @@ fn a_font_that_cannot_be_drawn_with_is_passed_over() {
 }
 
 mod mode_tests {
-    use super::wanted;
+    use super::{wanted, window_look};
+
+    /// macOS: a window with a look of its own hides the system's, which is read through it.
+    #[test]
+    fn a_window_that_tells_the_systems_look_is_given_none() {
+        for dark in [false, true] {
+            assert_eq!(window_look(dark, true), egui::SystemTheme::SystemDefault);
+        }
+        assert_eq!(window_look(true, false), egui::SystemTheme::Dark);
+        assert_eq!(window_look(false, false), egui::SystemTheme::Light);
+    }
 
     /// #60: Always dark wins whatever the system says; otherwise Dark Mode support follows it.
     #[test]
@@ -97,6 +107,14 @@ mod glyph_tests {
                 );
             }
         }
+    }
+
+    /// Sinhala, which Arial Unicode hasn't got: named before it.
+    #[test]
+    fn macos_names_a_font_for_sinhala() {
+        let font = super::fallback_entry(super::MACOS_FALLBACK_FONTS, '\u{0DC3}')
+            .expect("a font for Sinhala");
+        assert!(font.files.iter().all(|f| f.contains("Sinhala")));
     }
 
     /// The same names drawn with macOS's own fonts: the fallback finds a file that is there and

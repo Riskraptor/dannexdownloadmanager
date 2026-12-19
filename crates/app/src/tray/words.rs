@@ -31,6 +31,9 @@ pub struct TipRow {
 
 /// A speed as short as the tip needs it: `4.2 MB/sec`, `980 KB/sec`, in the language's units.
 fn short_rate(bps: f64) -> String {
+    if let Some(bits) = crate::model::rate_bits(bps, 1) {
+        return bits;
+    }
     let (n, decimals, unit) = if bps >= 1024.0 * 1024.0 {
         (bps / (1024.0 * 1024.0), 1, "{n} MB/sec")
     } else {
@@ -42,29 +45,34 @@ fn short_rate(bps: f64) -> String {
 /// The tip: the app's name while nothing runs; else DDM's short name with how many run and how
 /// fast together, then each, with its part done and speed (`45% movie.mkv, 2.1 MB/sec`), its
 /// name shortened so that as many as Windows' tip holds show, the rest counted ("+3 more").
-/// Over `networks` internet connections at once, that too (under two: nothing to say).
-pub fn tip_text(title: &str, rows: &[TipRow], networks: usize) -> String {
+/// Over `networks` internet connections at once, that too (under two: nothing to say). `limits`:
+/// the Speed Limiter's, of all together and of each, said after the speed.
+pub fn tip_text(
+    title: &str,
+    rows: &[TipRow],
+    networks: usize,
+    limits: (Option<u64>, Option<u64>),
+) -> String {
     if rows.is_empty() {
         return title.to_owned();
     }
     let len = |s: &str| s.encode_utf16().count();
     let total: f64 = rows.iter().map(|r| r.rate).sum();
-    let mut tip = format!(
-        "DDM: {}",
-        crate::i18n::fmt(
-            crate::i18n::t("{count}, {speed}"),
-            &[
-                (
-                    "count",
-                    &crate::i18n::tn(rows.len() as u64, "{n} downloading", "{n} downloading"),
-                ),
-                ("speed", &short_rate(total)),
-            ],
-        )
+    let mut speed = crate::i18n::fmt(
+        crate::i18n::t("{count}, {speed}"),
+        &[
+            (
+                "count",
+                &crate::i18n::tn(rows.len() as u64, "{n} downloading", "{n} downloading"),
+            ),
+            ("speed", &short_rate(total)),
+        ],
     );
     if networks > 1 {
-        tip = crate::networks::over_text(&tip, networks);
+        speed = crate::networks::over_text(&speed, networks);
     }
+    let speed = crate::model::with_limit(speed, limits.0, limits.1);
+    let mut tip = format!("DDM: {speed}");
     for (k, row) in rows.iter().enumerate() {
         let left = rows.len() - k - 1;
         // Room for "+n more" when rows stay behind.

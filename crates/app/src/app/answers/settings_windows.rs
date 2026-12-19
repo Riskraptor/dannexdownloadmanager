@@ -92,7 +92,12 @@ impl App {
                 self.scheduler = Some(s);
             }
         }
-        crate::statsdlg::run(ctx, &mut self.statistics, &mut self.stats);
+        let mut on = self.settings.desk.statistics;
+        crate::statsdlg::run(ctx, &mut self.statistics, &mut self.stats, &mut on);
+        if on != self.settings.desk.statistics {
+            self.settings.desk.statistics = on;
+            self.dirty = true;
+        }
         if let Some(d) = &mut self.speed_settings {
             match d.show(ctx) {
                 Outcome::Open => {}

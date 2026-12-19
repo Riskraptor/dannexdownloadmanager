@@ -47,7 +47,10 @@ everywhere.
 | **Ctrl+Space** | Select or unselect the download with the dotted outline |
 | **Page Up** / **Page Down** | Move a page up / down |
 | **Home** / **End** | Select the first / last download |
-| **Tab** / **Shift+Tab**, or **F6** | Move between the download list and the Categories tree |
+| **Tab** / **Shift+Tab**, or **F6** | Move between the download list, the Categories tree and the toolbar |
+| **Left** / **Right**, **Home** / **End** | In the toolbar: the button before / after, the first / last one |
+| **Enter** or **Space** | In the toolbar: press the button |
+| **Down** | In the toolbar: open the menu of a button with an arrow |
 
 In the **Categories** tree, **Up** / **Down** choose a node, **Left** / **Right** close and open
 a branch, and **Home** / **End** go to the first / last node. **Left** on a category inside a
@@ -66,7 +69,6 @@ whichever of the two has the keys is in the selection colour, the other one's in
 | **Enter**, or an item's underlined letter | Run the highlighted item |
 | **Esc** | Close a menu or dialog (an open drop-down list first) |
 | **Enter** | In **Download File Info**: **Start Download** |
-| **Tab** or **F6** | Move between the **Categories** pane and the download list |
 | **Up** / **Down**, **Left** / **Right** | In the **Categories** pane: the next category; close or open a branch, go to its parent or first category |
 | **Shift+F10** or the **Menu** key | In the **Categories** pane: the selected category's menu (**Properties**, **Add category**, **Delete**) |
 | **Ctrl++** / **Ctrl+−** | Make everything larger / smaller, in every window (**View → Interface size**, 100 % to 200 %) |
@@ -90,12 +92,22 @@ A window larger than the screen at a big interface size scrolls.
 | Type a name | Jump to the item that starts with it, in a list or a drop-down |
 | **Delete** | Remove the selected item of a list (a login, an exception, a queue: asks first) |
 
+In the Scheduler's **Files in the queue**, **Ctrl+click** and **Shift+click** select several
+downloads, **Ctrl+A** all of them, and **Alt+Up** / **Alt+Down** move them up or down.
+
 In **Add URL**'s address and **Download File Info**'s **Save As**, **Up** / **Down** go through
 the addresses and folders used before.
 
 Right-click any text box for **Undo**, **Cut**, **Copy**, **Paste**, **Delete** and **Select
 all**. A read-only value (an address, a path, a version) copies with **Ctrl+C** or its
 right-click menu.
+
+## From any other program
+
+**View → DDM tray icon → Key that shows or hides DDM...** takes a shortcut of your choice, such as
+**Ctrl+Alt+D**: press it in any program to bring DDM up, and again to put it away. None is set until
+you choose one. On a Linux desktop with Wayland, give a key to the command `dannexdownloadmanager`
+in the desktop's own keyboard settings instead.
 
 ## In Link grabber
 
@@ -105,10 +117,11 @@ right-click menu.
 | **Ctrl+A** / **Ctrl+Shift+A** | Tick / untick every link shown |
 | **Ctrl+I** | Turn the ticks of the links shown round |
 | **Alt+1** to **Alt+9** | Show links of every kind (**Alt+1**), or of one kind, in the order of the buttons |
-| **Space** | Tick or untick the selected link (or split archive, or site) |
-| **Delete** | Take the selected link (or split archive, or site) out of the window |
+| **Ctrl+click**, **Shift+click**, **Shift+Up** / **Shift+Down** | Select several links |
+| **Space** | Tick or untick the selected links (or split archive, or site) |
+| **Delete** | Take the selected links (or split archive, or site) out of the window |
 | **Left** / **Right** | Close / open a split archive's or a site's row |
-| **Ctrl+C** | Copy the selected link's address |
+| **Ctrl+C** | Copy the selected links' addresses |
 | **Ctrl+V** | Add the addresses in the copied text |
 | **Enter** | **Download now** |
 

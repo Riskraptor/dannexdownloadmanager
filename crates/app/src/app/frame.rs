@@ -36,6 +36,7 @@ impl App {
         self.after_load();
         self.take_made();
         self.poll_missing();
+        self.lengths_tick();
         self.poll_leftovers();
         self.poll_virus_checks();
         self.lan_catalog();
@@ -53,6 +54,8 @@ impl App {
         self.poll_video_adds();
         self.poll_playlist_adds();
         self.poll_beside(ctx);
+        self.poll_clipboard_links();
+        self.magnets_tick();
         self.poll_tools_wait();
         self.poll_gallery_adds();
         self.poll_post_looks();
@@ -128,7 +131,9 @@ impl App {
         // Beyond IDM: the bytes these reads found, for the speed graphs and the statistics.
         let reads = crate::stats::take_reads(&mut self.items);
         self.speeds.tick(&reads);
-        self.stats.record(&self.items, &reads, &finished);
+        let on = self.settings.desk.statistics;
+        self.stats
+            .record(&self.items, &reads, (&finished, &failed), on);
         self.network_usage(&reads);
         let now = Instant::now();
         self.check_limits(now);
@@ -145,6 +150,7 @@ impl App {
                 queue::requeue_failed(q, id);
             }
             self.schedule_auto_resume(id, now);
+            self.tell_failed(id);
         }
         self.auto_resume_tick(now, ctx);
         for id in &finished {
@@ -305,7 +311,8 @@ impl App {
             let v = i.viewport();
             (v.outer_rect, v.inner_rect, v.maximized, v.minimized)
         });
-        if minimized == Some(true) {
+        // Nor how a hidden window reads (X11: no longer maximized), or one on its way back.
+        if minimized == Some(true) || self.hidden || self.desk.back.settling(Instant::now()) {
             return;
         }
         if let Some(m) = maximized {
@@ -371,6 +378,9 @@ impl App {
                 }
                 None => {
                     opens = true;
+                    if !inc.cmd.remote {
+                        crate::dialogs::asked_outside(ctx);
+                    }
                     crate::starttime::taken(&inc.cmd, inc.at);
                     crate::instant::command(&inc.cmd, inc.at);
                     self.handle_command(inc.cmd, ctx);
@@ -407,6 +417,7 @@ impl App {
         self.limit_restart_tick();
         self.debrid_tick();
         self.poll(ctx);
+        self.desk_tick(ctx);
         self.refresh_tick(ctx);
         self.poll_remote_torrents();
         self.subs_tick(ctx);
@@ -429,12 +440,16 @@ impl App {
             self.tray(ctx);
             // The taskbar button's green bar: everything running, as one; none when View → Tray
             // icon → Show progress on the taskbar button is off (a bar shown is taken away).
+            // On Linux and macOS, on DDM's icon in the dock (unix/dock.rs).
+            let progress = self
+                .overall_progress()
+                .filter(|_| self.settings.taskbar_progress);
             #[cfg(windows)]
-            crate::win32::taskbar_progress(
-                crate::MAIN_TITLE,
-                self.overall_progress()
-                    .filter(|_| self.settings.taskbar_progress),
-            );
+            if let Some(main) = crate::win32::find_own_window(crate::MAIN_TITLE) {
+                crate::win32::taskbar_progress(main as isize, progress);
+            }
+            #[cfg(not(windows))]
+            crate::unix::dock_progress(progress);
         }
         if self
             .ticked

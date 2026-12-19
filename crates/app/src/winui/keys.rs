@@ -216,8 +216,13 @@ pub fn focus_on_press(resp: &Response) {
 /// Space only, as in Windows: Enter is the dialog's default button (it ticked the box and
 /// pressed OK). Links do open on Enter.
 pub fn enter_is_not_a_click(ui: &Ui, mut resp: Response) -> Response {
-    if resp.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-        resp.flags.remove(egui::response::Flags::CLICKED);
+    // A key's click has a flag of its own in egui, beside the pointer's.
+    if resp.has_focus()
+        && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.key_pressed(egui::Key::Space))
+    {
+        use egui::response::Flags;
+        resp.flags
+            .remove(Flags::CLICKED | Flags::FAKE_PRIMARY_CLICKED);
     }
     resp
 }
@@ -239,6 +244,13 @@ pub fn keep_keys(ui: &Ui, resp: &Response, horizontal: bool, vertical: bool, esc
             )
         });
     }
+}
+
+/// [`keep_keys`] for a text box that also answers Up and Down (or Escape, `escape`) itself: Left
+/// and Right stay its own, moving in its text. `keep_keys` replaces what the box asked for, and
+/// without them Left or Right took the keys to the control beside it.
+pub fn keep_edit_keys(ui: &Ui, edit: &Response, escape: bool) {
+    keep_keys(ui, edit, true, true, escape);
 }
 
 /// Type-ahead, as Windows lists and drop-downs have it: letters typed while it has the keys

@@ -5,9 +5,9 @@
 Every download, finished or not, has a row in the list. The categories on the left choose which rows you see.
 
 The strip under the list says how many downloads it shows and how many are selected, and while
-downloads run, how many and how fast in all (the tray icon's tip says the same). While a column
-filter hides rows it says **(filtered)**, with **Clear filters**. When the list is empty it says
-why: nothing in this category or queue, or the column filters hide everything (with **Clear all
+downloads run, how many and how fast in all, with the speed limit beside it while there is one (the
+tray icon's tip says the same). While a column filter hides rows it says **(filtered)**, with
+**Clear filters**. When the list is empty it says why: nothing in this category or queue, or the column filters hide everything (with **Clear all
 filters**).
 
 DDM opens where you left it: the window's place and size, the Categories pane, its open
@@ -21,23 +21,27 @@ branches and the category or queue you were looking at.
 By default the list shows the columns IDM users know: **File Name**, **Q**, **Size**, **Status**,
 **Time left**, **Transfer rate**, **Last Try Date** and **Description**. The torrent columns
 (**Upload speed**, **Peers**, **Share ratio**) show in the **Torrents** category, where they mean
-something, until you show or hide one yourself. **Source** and **Added** are there to tick when you
-want them.
+something, until you show or hide one yourself. **Source**, **State**, **Length**, **Average speed**,
+**Saved to** and **Added** are there to tick when you want them.
 
 | Column | What it shows |
 |---|---|
 | **Source** | **Web** (a web server) or **Torrent**. |
+| **State** | How the download stands, as a small picture: an arrow while it downloads, two bars when stopped, a clock while it waits, a tick when complete, a cross after an error, an empty ring when its file is gone. |
 | **File Name** | The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or DDM's where the system has none. |
 | **Q** | A queue icon when the download is in a queue. |
 | **Size** | The file's size, when the server told it. |
 | **Status** | How far it is, or **Complete**, **Error** and so on; **Waiting for a new address** while [Refresh download address](guide-resume-broken-download.md#when-the-link-has-expired) waits for the new link to its file. |
+| **Length** | How long a finished video or song plays. |
 | **Time left** | While it downloads. |
 | **Transfer rate** | The current speed. |
 | **Upload speed** | A torrent: what it sends to peers, while it runs. |
 | **Peers** | A torrent's connected peers while it runs, seeders and leechers alike. |
 | **Share ratio** | A torrent: what it has sent to peers against what it took. |
+| **Average speed** | Its size against the time it took, from its start to its end, pauses left out. |
 | **Last Try Date** | When it last ran. |
 | **Added** | When you added it. |
+| **Saved to** | The folder its file is in. |
 | **Description** | Your note from **Download File Info** or **Properties**. |
 
 - **Sort:** click a column title. Click again to reverse the order, and a third time to go back to the order of addition. **View → Arrange files** does the same from the menu, and also sorts by what has no column: **By Save Path** (the folder, then the name), **By Referer** (the address the download was asked from) and **By Parent Web Page** (the page it came from, as File Properties shows it). The order is kept for the next start.
@@ -69,6 +73,13 @@ column. From the keyboard, or on a narrow column, right-click the title and choo
 A filtered column's title is tinted and keeps its funnel, in blue, and the strip under the list
 says **(filtered)**. To remove every filter, click **Clear filters** there, or right-click a
 column title and choose **Clear all filters**. Filters last until you close DDM.
+
+## The details pane
+
+**View → Details pane** (off by default) puts a pane beside the list with the selected download at a
+glance: its picture (a video's or a photo's own, a song's cover), its name and state, size, speeds,
+folder, address and dates, and buttons for its file and folder, or **Stop** and **Resume**. With
+several downloads selected it adds them up. Drag its edge to make it wider or narrower.
 
 ## Categories
 
@@ -103,12 +114,32 @@ the whole window.
 
 Drag a link from a browser (or a page's text with links in it) onto the list to add it: one
 link opens **Download File Info**, several open **Link grabber** to choose which to add. Drop a
-`.torrent` file to add the torrent, or a list of addresses (`.txt`, `.ef2`) to import it. The
+`.torrent` file to add the torrent, a list of addresses (`.txt`, `.ef2`) to import it, or a link
+file (`.url`, `.webloc`, a Linux desktop's link) to add the address in it. The
 list is outlined while something you can drop is over it. On macOS and Linux, files can be
 dropped (links from a browser only on Windows).
 
 Right-click the list's blank space for **Add new download**, **Select all**, **Arrange files**,
 **Clear all filters** and **Delete All Completed**.
+
+## Dragging downloads
+
+Drag one or several downloads from the list:
+
+- onto a queue in the **Categories** pane: they join it, in the list's order;
+- onto a category: they become its, and their finished files move to its folder;
+- out of DDM's window (Windows): the finished ones' files are copied where you let go, to the
+  desktop, a folder or a message, as from Explorer.
+
+Rest on a closed branch and it opens. **Esc** lets go without doing anything.
+
+## Several downloads finished at once
+
+When downloads finish while DDM's windows [wait](options.md#downloads) (a film is full screen, the
+computer is locked), or while you still look at the **Download complete** window of another, one
+window lists them all: each with its size, folder, the time it took and its average speed, and why
+for one that failed. Select one to open it or its folder, or to try it again; a double-click opens it.
+**Later** puts them all off: for 30 minutes, an hour, eight hours, or until DDM starts again.
 
 ## Opening a download
 
@@ -121,7 +152,7 @@ The right-click menu has everything you can do with a download: **Open**, **Open
 
 **Redownload** downloads the file again from the start. A finished file is replaced under the same name, as in IDM, not saved again as "name (1)": the old file stays as it is until the new copy is complete, so if the new download fails or you stop it, you still have the old one (resume it later and it still replaces the file). A new download of a name that is already taken in the folder is still saved under the next free name, "name (1)", and never replaces that file.
 
-A finished download whose file was deleted or moved by another program says **File missing** in the list. DDM never hands a file that isn't there to Windows: **Open** and **Open folder** ask what to do instead. **Redownload** gets the file again, **Locate...** lets you pick where the file is now (the list then follows it), and **Open folder** opens the folder it was saved in. **Remove** works as usual, with or without **Also delete the files from disk**.
+A finished download whose file was deleted or moved by another program says **File missing** in the list, in fainter text. A file on a drive that is unplugged now isn't called missing. DDM never hands a file that isn't there to Windows: **Open** and **Open folder** ask what to do instead. **Redownload** gets the file again, **Locate...** lets you pick where the file is now (the list then follows it), and **Open folder** opens the folder it was saved in. **Remove** works as usual, with or without **Also delete the files from disk**.
 
 **Open with...** (here and in **Download complete**) shows the system's own choice of apps: Windows' **Open with** window, whose **Always** (or **Always use this app**) makes that app the one **Open** uses from then on; on Linux the desktop's **Open With** chooser; on macOS the list of applications. **Open folder** opens the file's folder with the file selected.
 
@@ -180,6 +211,13 @@ Typing the start of a name while the list has the focus jumps to the first downl
 
 ![Find file: a name to look for, with where to look](images/help/find.webp)
 *Downloads → Find (Ctrl+F).*
+
+## Statistics
+
+**Downloads → Statistics...** shows what DDM downloaded today, this week, this month and in all: how
+much, how many files, how many tries failed and the average speed, each of the last 30 days, and
+the sites and file types most came from. The figures stay on your computer. Untick **Count my
+downloads** to count nothing more (what was counted stays until **Reset**).
 
 ## Deleting downloads
 

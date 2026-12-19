@@ -16,6 +16,8 @@ pub struct ListResponse {
     pub enter: Option<usize>,
     /// Alt+Enter: the focused row's Properties.
     pub properties: Option<usize>,
+    /// The selected rows are dragged from here on (the press was on one of them).
+    pub drag_rows: bool,
     /// Right-click: the row (None = blank space) and where its menu opens.
     pub context: Option<(Option<usize>, Pos2)>,
     /// The header was right-clicked here (column chooser), and the column under the pointer.
@@ -233,6 +235,7 @@ pub fn show(
 
     // ---- body ------------------------------------------------------------------------------
     let body = Body::new(ui, st, &frame, &p, &cols, focus, &mut out);
+    st.rows_at = screen(body.rect);
     body.paint(
         ui, st, &frame, &cols, source, selected, focus, icons, status_tip,
     );
@@ -246,5 +249,6 @@ pub fn show(
     // ---- row hit testing -------------------------------------------------------------------
     body.clicks(ui, &frame, selected, focus, menu_key, &mut out);
     body.marquee(ui, st, &frame, &mut out);
+    body.drag(ui, st, &frame, selected, &mut out);
     out
 }

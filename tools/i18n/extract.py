@@ -50,7 +50,7 @@ SINKS = {
     "button": (2, ""), "button_light": (2, ""), "checkbox": (3, ""), "checkbox_until": (3, ""),
     "checkbox_light": (3, ""), "checkbox_light_until": (3, ""), "radio_light_until": (3, ""),
     "radio_light": (3, ""), "window": (2, ""), "question": (2, ""), "notice": (2, ""), "row": (1, ""), "t": (0, ""), "tc": (1, None),
-    "tn": (1, "@plural"), "mark": (0, ""), "branch": (0, ""),
+    "tn": (1, "@plural"), "mark": (0, ""), "menu_mark": (0, "menu"), "branch": (0, ""),
     "Item": (0, "menu"), "I": (0, "menu"), "Radio": (0, "menu"), "Sub": (0, "menu"),
     "off": (0, "menu"), "by": (0, "menu"), "link": (4, ""),
     # Options' own page helpers (options.rs), which translate their labels.
@@ -83,7 +83,8 @@ PAIRS = re.compile(r"const SHORTCUTS: \[\(&str, &str\); \d+\] = \[(.*?)\];", re.
 # rustfmt puts a long pair on its own lines with a trailing comma.
 PAIR = re.compile(r"\(\s*" + LIT + r"\s*,\s*" + LIT + r"\s*,?\s*\)")
 # Units craft-i18n looks up for sizes and speeds (model.rs).
-UNITS = ["{n} KB", "{n} MB", "{n} GB", "{n} KB/sec", "{n} MB/sec", "{n} KB/s", "{n} MB/s"]
+UNITS = ["{n} KB", "{n} MB", "{n} GB", "{n} KB/sec", "{n} MB/sec", "{n} KB/s", "{n} MB/s",
+         "{n} kbit/s", "{n} Mbit/s", "{n} Gbit/s"]
 
 # What a text given to each call is.
 ROLES = {

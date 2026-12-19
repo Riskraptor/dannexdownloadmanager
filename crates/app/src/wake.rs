@@ -12,8 +12,8 @@
 //! - macOS: `pmset schedule wake` and IOKit's scheduled power events need an administrator;
 //!   DDM never asks for one by itself, so the option says why.
 //!
-//! While a queue with the option runs, the computer is kept from sleeping (Windows: a power
-//! request; Linux: logind's sleep and idle inhibitor; macOS: `caffeinate`), so a computer woken
+//! While a queue with the option runs, and while anything downloads (crate::desk::awake), the
+//! computer is kept from sleeping (Windows: a power request; Linux: logind's sleep and idle inhibitor; macOS: `caffeinate`), so a computer woken
 //! for it doesn't fall asleep again before the downloads are done. Afterwards the system's own
 //! sleep settings apply again, and the queue's "Turn off computer when done" can put it to
 //! sleep at once.
@@ -22,6 +22,7 @@ use std::sync::mpsc::{Receiver, Sender};
 
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDateTime, TimeZone, Utc};
 
+use crate::desk::awake::Why;
 use crate::queue::{Queue, Schedule};
 
 /// The computer is woken this long before the start, so the network is back by then.
@@ -261,10 +262,10 @@ impl Waker {
         }
     }
 
-    /// Keep the computer awake while `on` (a queue with the option is running). Returns at once:
-    /// the system is asked on the holder's thread, and its answer read on a later call.
-    pub fn keep_awake(&mut self, on: bool, queue: &str) {
-        if !on {
+    /// Keep the computer awake while there is a reason to (`why`, crate::desk::awake). Returns at
+    /// once: the system is asked on the holder's thread, and its answer read on a later call.
+    pub fn keep_awake(&mut self, why: Option<Why>) {
+        let Some(why) = why else {
             self.refused = None;
             if std::mem::take(&mut self.awake) {
                 tracing::info!("wake: no longer keeping the computer awake");
@@ -274,7 +275,7 @@ impl Waker {
                 self.holder.release();
             }
             return;
-        }
+        };
         if let Some(held) = self.holder.answer() {
             if held {
                 tracing::info!("wake: keeping the computer awake");
@@ -293,11 +294,15 @@ impl Waker {
         {
             return;
         }
-        let reason = crate::i18n::fmt(
-            // i18n: why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
-            crate::i18n::t("Dannex Download Manager is running the queue \"{queue}\""),
-            &[("queue", crate::i18n::t(queue))],
-        );
+        let reason = match why {
+            Why::Queue(queue) => crate::i18n::fmt(
+                // i18n: why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
+                crate::i18n::t("Dannex Download Manager is running the queue \"{queue}\""),
+                &[("queue", crate::i18n::t(queue))],
+            ),
+            // i18n: why the computer isn't going to sleep, in the system's list of programs that keep it awake
+            Why::Downloads => crate::i18n::t("Dannex Download Manager is downloading").to_owned(),
+        };
         if !self.holder.hold(reason) {
             self.refusal();
         }
@@ -633,7 +638,7 @@ mod tests {
         let start = Instant::now();
         while !done(w) && start.elapsed() < limit {
             let t = Instant::now();
-            w.keep_awake(on, QUEUE);
+            w.keep_awake(on.then_some(Why::Queue(QUEUE)));
             assert!(
                 t.elapsed() < std::time::Duration::from_millis(50),
                 "keep_awake waited {:?}",
@@ -648,7 +653,7 @@ mod tests {
         let secs = std::time::Duration::from_secs;
         let (mut w, asked) = waker(secs(2), true);
         let t = Instant::now();
-        w.keep_awake(true, QUEUE);
+        w.keep_awake(Some(Why::Queue(QUEUE)));
         assert!(t.elapsed() < std::time::Duration::from_millis(50));
         assert!(!w.awake, "not held before the system said so");
         // Every tick returns at once while the system takes its time, and it is asked once.
@@ -658,7 +663,7 @@ mod tests {
         assert!(asked.lock().unwrap()[0].as_deref().unwrap().contains(QUEUE));
         // The queue stops: let go, at once too.
         let t = Instant::now();
-        w.keep_awake(false, "");
+        w.keep_awake(None);
         assert!(t.elapsed() < std::time::Duration::from_millis(50));
         assert!(!w.awake);
         let start = Instant::now();
@@ -688,7 +693,7 @@ mod tests {
         assert_eq!(asked.lock().unwrap().len(), 2);
         assert!(!w.awake);
         // Nothing held: nothing to let go.
-        w.keep_awake(false, "");
+        w.keep_awake(None);
         assert_eq!(w.refused, None);
         std::thread::sleep(std::time::Duration::from_millis(100));
         assert_eq!(asked.lock().unwrap().len(), 2);
@@ -697,8 +702,8 @@ mod tests {
     #[test]
     fn stopping_while_the_hold_is_on_its_way_lets_it_go() {
         let (mut w, asked) = waker(std::time::Duration::from_millis(300), true);
-        w.keep_awake(true, QUEUE);
-        w.keep_awake(false, "");
+        w.keep_awake(Some(Why::Queue(QUEUE)));
+        w.keep_awake(None);
         let start = Instant::now();
         while asked.lock().unwrap().len() < 2 && start.elapsed() < std::time::Duration::from_secs(3)
         {
@@ -708,14 +713,14 @@ mod tests {
         assert!(asked[0].is_some() && asked[1].is_none(), "{asked:?}");
         // The late "yes" is never taken for the stopped queue's.
         std::thread::sleep(std::time::Duration::from_millis(50));
-        w.keep_awake(false, "");
+        w.keep_awake(None);
         assert!(!w.awake);
     }
 
     #[test]
     fn quitting_waits_for_a_hanging_system_at_most_a_second() {
         let (mut w, asked) = waker(std::time::Duration::from_secs(10), true);
-        w.keep_awake(true, QUEUE);
+        w.keep_awake(Some(Why::Queue(QUEUE)));
         std::thread::sleep(std::time::Duration::from_millis(50));
         let t = Instant::now();
         w.clear();
