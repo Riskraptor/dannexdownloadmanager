@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mdm_debrid::torrents::{Order, RemoteTorrent};
+use mdm_debrid::torrents::{Order, RemoteTorrent, Wanted};
 use mdm_debrid::{Account, Credential, Debrid, Http, ServiceKind, Services};
 use mdm_engine::download::State;
 use mdm_engine::{Options, ServiceFault};
@@ -35,20 +35,29 @@ async fn setup(service: ServiceKind) -> (LabServer, Debrid) {
 }
 
 async fn run(d: &Debrid, hash: &str, folder: &Path) -> (RemoteTorrent, mdm_engine::Snapshot) {
-    let order = Order {
+    finish(d, order(d, hash, folder)).await
+}
+
+fn order(d: &Debrid, hash: &str, folder: &Path) -> Order {
+    Order {
         account: d.torrent_account().expect("an account").0,
         magnet: format!("magnet:?xt=urn:btih:{hash}&dn=Lab%20Show")
             .parse()
             .unwrap(),
         transfer: None,
         folder: folder.to_owned(),
+        wanted: None,
+        written: Some(Vec::new()),
         net: Options {
             max_retries: 1,
             retry_delay: Duration::from_millis(50),
             ..Options::default()
         },
         poll: Duration::from_millis(50),
-    };
+    }
+}
+
+async fn finish(d: &Debrid, order: Order) -> (RemoteTorrent, mdm_engine::Snapshot) {
     let t = RemoteTorrent::start(d, order);
     for _ in 0..600 {
         let s = t.snapshot();
@@ -179,6 +188,8 @@ async fn a_stopped_torrent_continues_from_its_transfer() {
         magnet: "magnet:?xt=urn:btih:5678&dn=Again".parse().unwrap(),
         transfer: None,
         folder: dir.path().to_owned(),
+        wanted: None,
+        written: Some(Vec::new()),
         net: Options::default(),
         poll: Duration::from_millis(300),
     };
@@ -222,4 +233,101 @@ async fn a_stopped_torrent_continues_from_its_transfer() {
         "video.mkv"
     ));
     assert!(!held(&lab).await.contains(&id));
+}
+
+/// A torrent of several files with one ticked: only that one is asked for and downloaded, into
+/// the torrent's folder.
+#[tokio::test]
+async fn only_the_ticked_files_come() {
+    for service in ServiceKind::ALL {
+        let (_lab, d) = setup(service).await;
+        let dir = tempfile::tempdir().unwrap();
+        let ticked = Order {
+            wanted: Some(vec![Wanted {
+                path: "extras/notes.txt".into(),
+                size: 64 << 10,
+            }]),
+            ..order(&d, "717", dir.path())
+        };
+        let (_t, s) = finish(&d, ticked).await;
+        assert_eq!(s.state, State::Done, "{service:?}: {:?}", s.error);
+        let show = dir.path().join("Lab Show");
+        assert!(
+            same(&show.join("extras").join("notes.txt"), "64K", "notes.txt"),
+            "{service:?}"
+        );
+        assert!(!show.join("video.mkv").exists(), "{service:?}: left out");
+        assert_eq!(s.downloaded, 64 << 10, "{service:?}");
+        assert_eq!(s.file.as_deref(), Some(show.as_path()), "{service:?}");
+    }
+}
+
+/// Another file under one of its names, even of the same size, is left as it is; the torrent's
+/// own comes beside it. Its own from an earlier run are known again, and not downloaded twice.
+#[tokio::test]
+async fn a_strangers_file_is_not_taken_for_the_torrents() {
+    let (_lab, d) = setup(ServiceKind::RealDebrid).await;
+    let dir = tempfile::tempdir().unwrap();
+    let show = dir.path().join("Lab Show");
+    std::fs::create_dir_all(&show).unwrap();
+    let stranger = vec![7u8; 2 << 20];
+    std::fs::write(show.join("video.mkv"), &stranger).unwrap();
+    let first = order(&d, "834", dir.path());
+    let (t, s) = finish(&d, first.clone()).await;
+    assert_eq!(s.state, State::Done, "{:?}", s.error);
+    assert!(std::fs::read(show.join("video.mkv")).unwrap() == stranger);
+    let own = show.join("video (1).mkv");
+    assert!(same(&own, "2M", "video.mkv"));
+    assert!(t.saved_files().contains(&own));
+    // Downloaded again: gone from the service's list, so it is sent anew; its files are there.
+    let again = Order {
+        transfer: t.transfer(),
+        written: t.written(None),
+        ..first.clone()
+    };
+    let (t, s) = finish(&d, again).await;
+    assert_eq!(s.state, State::Done, "{:?}", s.error);
+    assert_eq!(s.downloaded, (2 << 20) + (64 << 10));
+    assert!(!show.join("video (2).mkv").exists());
+    assert_eq!(t.saved_files().len(), 2);
+    // Added before DDM kept them: the length decides, so a short one isn't taken.
+    std::fs::write(show.join("video.mkv"), [7u8; 100]).unwrap();
+    let old = Order {
+        written: None,
+        ..first
+    };
+    let (_t, s) = finish(&d, old).await;
+    assert_eq!(s.state, State::Done, "{:?}", s.error);
+    assert!(same(&show.join("video (2).mkv"), "2M", "video.mkv"));
+}
+
+/// Ready, with its file list still to come: waited for. One that never comes is an error, and the
+/// torrent stays at the service.
+#[tokio::test]
+async fn a_torrent_ready_without_files_is_waited_for_and_never_removed_empty() {
+    for service in ServiceKind::ALL {
+        let (lab, d) = setup(service).await;
+        let dir = tempfile::tempdir().unwrap();
+        let (_t, s) = run(&d, "e0e01", dir.path()).await;
+        assert_eq!(s.state, State::Done, "{service:?}: {:?}", s.error);
+        assert!(dir.path().join("Lab Show").join("video.mkv").is_file());
+        let empty = tempfile::tempdir().unwrap();
+        let (t, s) = run(&d, "e0ff1", empty.path()).await;
+        assert_eq!(s.state, State::Failed, "{service:?}");
+        assert_eq!(t.failure(), Some(ServiceFault::NoFiles), "{service:?}");
+        let id = t.transfer().unwrap();
+        assert!(held(&lab).await.contains(&id), "{service:?}: still there");
+        assert_eq!(std::fs::read_dir(empty.path()).unwrap().count(), 0);
+    }
+}
+
+/// Real-Debrid down for maintenance for a moment: asked again, not "the file is gone".
+#[tokio::test]
+async fn a_service_down_for_a_moment_is_asked_again() {
+    let (_lab, d) = setup(ServiceKind::RealDebrid).await;
+    let dir = tempfile::tempdir().unwrap();
+    let (_t, s) = run(&d, "50501", dir.path()).await;
+    assert_eq!(s.state, State::Done, "{:?}", s.error);
+    let log: Vec<String> = s.events.into_iter().map(|e| e.text).collect();
+    assert!(log.iter().any(|e| e.contains("asking again in")), "{log:?}");
 }

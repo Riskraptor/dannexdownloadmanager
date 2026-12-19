@@ -366,9 +366,18 @@ pub(crate) async fn files(
     kind: Kind,
     id: u64,
     i: &Item,
+    wanted: Option<&[crate::torrents::Wanted]>,
 ) -> Result<Vec<RemoteFile>, Fault> {
-    let mut out = Vec::with_capacity(i.files.len());
-    for f in &i.files {
+    // Each file's link is a request of its own: none for the files left out.
+    let there: Vec<(&str, u64)> = i.files.iter().map(|f| (f.name.as_str(), f.size)).collect();
+    let mut asked = wanted
+        .map(|w| crate::torrents::pick(w, &there))
+        .unwrap_or_default();
+    if asked.is_empty() {
+        asked = (0..i.files.len()).collect();
+    }
+    let mut out = Vec::with_capacity(asked.len());
+    for f in asked.into_iter().map(|n| &i.files[n]) {
         out.push(RemoteFile {
             path: f.name.clone(),
             size: f.size,

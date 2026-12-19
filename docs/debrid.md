@@ -48,9 +48,14 @@ the list:
 
 - Your computer never connects to the torrent's peers.
 - A `.torrent` file is sent as its magnet link (its hash, its name and its trackers). Every file
-  of the torrent is downloaded; the service fetches the whole torrent.
+  you ticked in Add torrent is downloaded. Real-Debrid is asked for those alone; the other services
+  fetch the whole torrent, and DDM takes the ticked files from them.
 - Stopped, or after a restart, the download continues where it was: the service isn't sent the
   torrent again, and files already downloaded aren't downloaded again.
+- A file of something else that already has one of the torrent's names stays as it is: the
+  torrent's own is saved with a number.
+- A torrent the service calls ready but lists no files for is asked about again for a while. If the
+  list never comes, the download says so, and the torrent stays at the service.
 - A file name that would land outside the torrent's folder (`../`) stops the download, and
   nothing is written.
 - If the service can't get the torrent (no peers, too big, refused), the list says why.

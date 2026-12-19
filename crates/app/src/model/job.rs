@@ -35,6 +35,13 @@ pub struct RemoteSpec {
     /// from it"): ready at once there.
     #[serde(default)]
     pub cached: bool,
+    /// The files ticked of a torrent of several, by their path in it and their size; None: all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wanted: Option<Vec<(String, u64)>>,
+    /// The files it writes, so that another file of the same name is never taken for one of its
+    /// own; None: added by a Dannex that didn't keep them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub written: Option<Vec<mdm_debrid::torrents::Written>>,
 }
 
 /// A gallery download's choice (#58).

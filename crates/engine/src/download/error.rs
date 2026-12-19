@@ -136,6 +136,8 @@ impl Error {
             Error::Status(s) => down(*s) && *s != StatusCode::INTERNAL_SERVER_ERROR,
             // Too many sessions, or the service is closing; a local error.
             Error::FtpReply { code, .. } => matches!(code, 421 | 451),
+            // A debrid service (#44) that is down, busy, or can't reach the file's host now.
+            Error::Refused(Refusal::Service { fault, .. }) => fault.retry_wait().is_some(),
             _ => false,
         }
     }
@@ -144,6 +146,7 @@ impl Error {
     pub fn asked_to_wait(&self) -> Option<Duration> {
         match self {
             Error::Throttled(_, after) => *after,
+            Error::Refused(Refusal::Service { fault, .. }) => fault.retry_wait(),
             _ => None,
         }
     }

@@ -175,10 +175,11 @@ impl Item {
             spec.saved = Some(saved);
         }
         // The service's id for a torrent sent to it (#44), kept to continue after a restart.
-        if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut())
-            && spec.transfer.is_none()
-        {
-            spec.transfer = r.transfer();
+        if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut()) {
+            spec.transfer = r.transfer().or(spec.transfer.take());
+            if let Some(w) = r.written(spec.written.as_deref()) {
+                spec.written = Some(w);
+            }
         }
         if let Some(server) = &s.server {
             self.server = Some(crate::whereis::Seen::from(server));

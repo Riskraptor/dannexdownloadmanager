@@ -140,6 +140,8 @@ fn order(folder: &Path, hash: &str, transfer: Option<String>) -> Order {
         magnet: magnet(hash),
         transfer,
         folder: folder.to_owned(),
+        wanted: None,
+        written: Some(Vec::new()),
         net: Options {
             max_retries: 1,
             retry_delay: Duration::from_millis(50),

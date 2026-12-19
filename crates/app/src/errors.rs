@@ -173,6 +173,10 @@ pub fn service(service: &str, fault: &mdm_engine::ServiceFault) -> String {
         F::TorrentUnavailable => {
             t("{service} can't get this torrent: nobody shares it, or its link can't be read")
         }
+        // i18n: a debrid service's error: the torrent sent to it is done there, but it lists no files to download; it is still at the service, and Resume asks for them again
+        F::NoFiles => {
+            t("{service} says the torrent is ready, but gives no files for it: resume it later")
+        }
         F::UnsafeName(name) => {
             return fmt(
                 // i18n: a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it

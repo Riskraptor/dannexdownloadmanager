@@ -9,8 +9,9 @@
 //!   only `<name>/video.mkv`; `bad…` gives a file whose path climbs out of the folder
 //!   (`../../escape.bin`); `ca5e…` is one the service has already (its cache): ready at the first
 //!   poll, and its cache checks say so; `f00d…` is cached too, but every check of it (and
-//!   AllDebrid's upload) answers only after 2 s; anything else is ready after two status polls,
-//!   and the checks say the service hasn't it.
+//!   AllDebrid's upload) answers only after 2 s; `e0e0…` is ready with no files at first (and
+//!   `e0ff…` for ever); `5050…` answers its first status polls with the service's 503 page;
+//!   anything else is ready after two status polls, and the checks say the service hasn't it.
 //! - Real-Debrid's and AllDebrid's file links are the fake host's (`http://hoster.test/file/…`),
 //!   unrestricted as any link; Premiumize's are the lab's own direct links (`/gen/…`).
 //! - `GET /_debrid/torrents` lists what the accounts still hold (a test checks the cleanup): their
@@ -32,7 +33,8 @@ struct Torrent {
     name: String,
     hash: String,
     polls: u32,
-    selected: bool,
+    /// The files chosen (Real-Debrid), by their number from 1; empty once all are.
+    selected: Option<Vec<usize>>,
 }
 
 static TORRENTS: Mutex<Option<HashMap<String, Torrent>>> = Mutex::new(None);
@@ -44,6 +46,10 @@ fn with<T>(f: impl FnOnce(&mut HashMap<String, Torrent>) -> T) -> T {
 
 /// The files of a torrent: (path in it, size text, bytes).
 fn files(t: &Torrent) -> Vec<(String, &'static str, u64)> {
+    // Ready at its service's third or fourth poll; its list comes a few polls later, or never.
+    if t.hash.starts_with("e0ff") || (t.hash.starts_with("e0e0") && t.polls < 8) {
+        return Vec::new();
+    }
     let mut v = vec![
         (format!("{}/video.mkv", t.name), "2M", 2 << 20),
         (format!("{}/extras/notes.txt", t.name), "64K", 64 << 10),
@@ -111,7 +117,7 @@ fn add(service: &'static str, text: &str) -> Option<(String, String, String)> {
                 hash: hash.clone(),
                 // One the service has: as good as fetched already.
                 polls: if in_cache(&hash) { 10 } else { 0 },
-                selected: false,
+                selected: None,
             },
         )
     });
@@ -207,15 +213,22 @@ pub async fn rd_info(headers: HeaderMap, Path(id): Path<String>) -> Response {
     let Some((polls, dead)) = poll(&id, "rd") else {
         return rd_error(StatusCode::NOT_FOUND, "unknown_ressource", 7);
     };
+    if polls < 3 && with(|m| m[&id].hash.starts_with("5050")) {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "<html>Down for maintenance</html>",
+        )
+            .into_response();
+    }
     let (name, hash, selected, files) = with(|m| {
         let t = &m[&id];
-        (t.name.clone(), t.hash.clone(), t.selected, files(t))
+        (t.name.clone(), t.hash.clone(), t.selected.clone(), files(t))
     });
     let (status, progress) = if dead {
         ("dead", 0)
     } else if polls == 1 {
         ("magnet_conversion", 0)
-    } else if !selected {
+    } else if selected.is_none() {
         ("waiting_files_selection", 0)
     } else if polls < 4 {
         ("downloading", 50)
@@ -223,13 +236,19 @@ pub async fn rd_info(headers: HeaderMap, Path(id): Path<String>) -> Response {
         ("downloaded", 100)
     };
     let ready = status == "downloaded";
+    let chosen = |i: usize| {
+        selected
+            .as_ref()
+            .is_some_and(|s| s.is_empty() || s.contains(&(i + 1)))
+    };
     let list: Vec<Value> = files
         .iter()
         .enumerate()
-        .map(|(i, (p, _, b))| json!({"id": i + 1, "path": format!("/{p}"), "bytes": b, "selected": i32::from(selected)}))
+        .map(|(i, (p, _, b))| json!({"id": i + 1, "path": format!("/{p}"), "bytes": b, "selected": i32::from(chosen(i))}))
         .collect();
     let links: Vec<String> = if ready {
-        files.iter().map(|(p, s, _)| host_link(p, s)).collect()
+        let taken = files.iter().enumerate().filter(|(i, _)| chosen(*i));
+        taken.map(|(_, (p, s, _))| host_link(p, s)).collect()
     } else {
         Vec::new()
     };
@@ -247,10 +266,15 @@ pub async fn rd_select(headers: HeaderMap, Path(id): Path<String>, body: Bytes) 
     if !token_ok(&headers) {
         return rd_error(StatusCode::UNAUTHORIZED, "bad_token", 8);
     }
-    if field(&form(&body), "files").as_deref() != Some("all") {
+    let asked = field(&form(&body), "files").unwrap_or_default();
+    let numbers: Option<Vec<usize>> = match asked.as_str() {
+        "all" => Some(Vec::new()),
+        ids => ids.split(',').map(|i| i.parse().ok()).collect(),
+    };
+    let Some(numbers) = numbers else {
         return rd_error(StatusCode::BAD_REQUEST, "wrong_parameter", 2);
-    }
-    match with(|m| m.get_mut(&id).map(|t| t.selected = true)) {
+    };
+    match with(|m| m.get_mut(&id).map(|t| t.selected = Some(numbers))) {
         Some(()) => StatusCode::NO_CONTENT.into_response(),
         None => rd_error(StatusCode::NOT_FOUND, "unknown_ressource", 7),
     }
