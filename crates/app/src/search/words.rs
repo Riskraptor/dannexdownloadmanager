@@ -136,7 +136,7 @@ pub fn ago(then: i64, now: i64) -> String {
         );
     }
     chrono::DateTime::from_timestamp(then, 0)
-        .map(|t| crate::model::when_text(t.with_timezone(&chrono::Local).naive_local()))
+        .map(|t| crate::regional::short_date(t.with_timezone(&chrono::Local).date_naive()))
         .unwrap_or_default()
 }
 

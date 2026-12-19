@@ -14,7 +14,7 @@ use crate::films::{Card, Pressed};
 use crate::winui::{self, ButtonKind};
 
 use super::service::Files;
-use super::{release, results, tree, words};
+use super::{release, tree, words};
 
 /// The pane's width (English), the results get the rest.
 pub const WIDTH: f32 = 340.0;
@@ -44,6 +44,10 @@ pub struct Asked {
 pub struct PaneState {
     pub closed: HashSet<String>,
     pub rows: winui::RowList,
+    /// How far the pane is scrolled, and how tall all of it was last frame: a low window has no
+    /// room for it whole.
+    scroll: f32,
+    total: f32,
     /// Its film, read from its name and as many files as were known then.
     film: Option<(Id, usize, Card)>,
 }
@@ -125,12 +129,10 @@ fn tag(
     Some(x + w + 6.0)
 }
 
-/// The pane in `rc` (English).
+/// The pane in `rc` (English), scrolled by the wheel where it doesn't fit.
 pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
-    let mut asked = Asked::default();
-    let hit = s.hit;
-    let p = ui.painter().clone();
     let c = crate::theme::colors();
+    let p = ui.painter().clone();
     p.rect_filled(winui::rect(rc), 0.0, c.list);
     p.rect_filled(
         winui::rect(Rect::from_min_max(
@@ -140,6 +142,59 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
         0.0,
         c.grid,
     );
+    let max = (st.total - rc.height()).max(0.0);
+    st.scroll = st.scroll.clamp(0.0, max);
+    let bar = crate::scrollbar::THICK;
+    let room = Rect::from_min_max(
+        pos2(rc.left(), rc.top() - st.scroll),
+        pos2(rc.right() - if max > 0.0 { bar } else { 0.0 }, rc.bottom()),
+    );
+    let clip = ui.clip_rect();
+    ui.set_clip_rect(clip.intersect(winui::rect(rc)));
+    let drawn = contents(ui, room, s, st);
+    st.total = drawn.bottom + st.scroll - rc.top();
+    if max > 0.0 {
+        if !drawn.list_scrolls && ui.rect_contains_pointer(winui::rect(rc)) {
+            st.scroll -= ui.input(|i| i.smooth_scroll_delta.y);
+        }
+        let track = Rect::from_min_max(pos2(rc.right() - bar, rc.top()), rc.max);
+        crate::scrollbar::bar(
+            ui,
+            egui::Id::unique("search-details-scroll"),
+            winui::rect(track),
+            true,
+            st.total,
+            rc.height(),
+            40.0,
+            &mut st.scroll,
+        );
+        st.scroll = st.scroll.clamp(0.0, max);
+    }
+    ui.set_clip_rect(clip);
+    drawn.asked
+}
+
+/// What [`contents`] drew.
+struct Drawn {
+    asked: Asked,
+    /// Where it ends, the room under it included.
+    bottom: f32,
+    /// The pointer is over the files, which have more rows than show: the wheel is theirs.
+    list_scrolls: bool,
+}
+
+/// A file's row in the pane, and how many show at least (the pane scrolls rather than show
+/// fewer).
+const FILE_H: f32 = 22.0;
+const FILES_LEAST: usize = 5;
+
+/// The pane's contents from the top of `rc` (above the pane when scrolled) to its bottom, or
+/// past it where that leaves no room for the files.
+fn contents(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Drawn {
+    let mut asked = Asked::default();
+    let hit = s.hit;
+    let p = ui.painter().clone();
+    let c = crate::theme::colors();
     let (left, right) = (rc.left() + PAD, rc.right() - PAD);
     let mut y = rc.top() + PAD;
 
@@ -387,27 +442,38 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
         winui::text_fit(&p, hx, y, n, c.muted, right);
     }
     y += 8.0;
-    let list = Rect::from_min_max(pos2(left, y), pos2(right, rc.bottom() - 8.0));
     // Its details on their way from the index: its files' rows to come, as bones.
     let coming = s.details.is_none() && hit.source.is_none() && hit.files > 0;
+    let lines = tree::lines(&files_known, &st.closed);
+    let more = hit.files.saturating_sub(files_known.len() as u64);
+    let n = lines.len() + usize::from(more > 0);
+    let least = match (files_known.is_empty(), coming) {
+        (true, true) => FILES_LEAST.min(hit.files as usize),
+        (true, false) => 1,
+        (false, _) => FILES_LEAST.min(n),
+    };
+    let least = y + FILE_H * least as f32 + 2.0;
+    let list = Rect::from_min_max(pos2(left, y), pos2(right, least.max(rc.bottom() - 8.0)));
+    let drawn = |asked, list_scrolls| Drawn {
+        asked,
+        bottom: list.bottom() + 8.0,
+        list_scrolls,
+    };
     if files_known.is_empty()
         && let Some(alpha) =
             crate::loading::shown(ui, egui::Id::unique("search-files-coming"), coming)
     {
         let area = winui::rect(list.shrink2(vec2(1.0, 1.0)));
-        crate::loading::rows(ui, &p, area, 22.0, &FILE_BONES, c.list, alpha);
+        crate::loading::rows(ui, &p, area, FILE_H, &FILE_BONES, c.list, alpha);
     }
-    if list.height() < results::ROW_H || files_known.is_empty() {
-        if files_known.is_empty() && hit.source.is_some() {
+    if files_known.is_empty() {
+        if hit.source.is_some() {
             // i18n: Search: the details pane: a source's result whose files show once Add torrent has its metadata
             let why = crate::i18n::t("Its files show in Add torrent.");
             winui::text_fit(&p, left, y + 18.0, why, c.muted, right);
         }
-        return asked;
+        return drawn(asked, false);
     }
-    let lines = tree::lines(&files_known, &st.closed);
-    let more = hit.files.saturating_sub(files_known.len() as u64);
-    let n = lines.len() + usize::from(more > 0);
     st.rows.name = crate::i18n::t("Files");
     let mut toggle: Option<String> = None;
     winui::row_list(
@@ -415,7 +481,7 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
         "search-files",
         winui::rect(list),
         n,
-        22.0,
+        FILE_H,
         &mut st.rows,
         |ui, clip, i, row, look| {
             let base = row.top() + 15.0;
@@ -494,7 +560,9 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
     {
         st.closed.insert(path);
     }
-    asked
+    let own = FILE_H * n as f32 + 2.0 > list.height();
+    let over = own && ui.rect_contains_pointer(winui::rect(list));
+    drawn(asked, over)
 }
 
 /// `s` wrapped to `room` in `font`: at spaces, or anywhere in a word too long for a line; at
@@ -533,4 +601,65 @@ fn wrap(p: &egui::Painter, font: &FontId, s: &str, room: f32, max: usize) -> Vec
         lines.push(winui::ellipsize(p, font, &rest, room));
     }
     lines.iter().map(|l| l.trim_end().to_owned()).collect()
+}
+
+#[cfg(test)]
+#[test]
+fn a_low_window_scrolls_the_pane_instead_of_dropping_its_files() {
+    let sample = super::sample::results();
+    let d = &sample.details[0];
+    let mut st = PaneState::default();
+    let ctx = egui::Context::default();
+    let mut defs = egui::FontDefinitions::default();
+    winui::install_fonts(&mut defs, None);
+    ctx.set_fonts(defs);
+    let mut draw = |st: &mut PaneState, high: f32, wheel: f32| {
+        let over = egui::Event::PointerMoved(pos2(100.0, 20.0));
+        let turn = egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: vec2(0.0, -wheel),
+            modifiers: egui::Modifiers::NONE,
+            source: egui::MouseWheelSource::Trackpad,
+            phase: egui::TouchPhase::Move,
+        };
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(WIDTH, 700.0))),
+            events: if wheel > 0.0 {
+                vec![over, turn]
+            } else {
+                vec![over]
+            },
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            let shown = Shown {
+                hit: &d.hit,
+                details: Some(d),
+                files: None,
+                checking: false,
+                now: d.hit.added,
+                films: crate::films::Ask::Never,
+            };
+            let rc = Rect::from_min_size(pos2(0.0, 0.0), vec2(WIDTH, high));
+            show(ui, rc, shown, st);
+        });
+        out.textures_delta.clear();
+    };
+    // All of it in a high one: it takes the room there is and nothing scrolls.
+    draw(&mut st, 600.0, 0.0);
+    draw(&mut st, 600.0, 50.0);
+    assert_eq!((st.total, st.scroll), (600.0, 0.0));
+    // A low one: its files' three rows are under its edge, a turn of the wheel away.
+    draw(&mut st, 200.0, 0.0);
+    let total = st.total;
+    assert!(total > 200.0 + 3.0 * FILE_H, "{total}");
+    for _ in 0..40 {
+        draw(&mut st, 200.0, 60.0);
+    }
+    assert_eq!(st.scroll, st.total - 200.0);
+    assert!((st.total - total).abs() < 40.0, "{} {total}", st.total);
+    // Room again: back at its top.
+    draw(&mut st, 600.0, 0.0);
+    draw(&mut st, 600.0, 0.0);
+    assert_eq!(st.scroll, 0.0);
 }
