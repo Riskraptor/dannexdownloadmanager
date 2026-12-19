@@ -142,7 +142,6 @@ pub fn is_video(path: &Path, facts: &Facts) -> bool {
 }
 
 /// What the file at `path` is from its name alone ([`classify_with`] knowing nothing more).
-#[cfg(test)]
 pub fn classify(path: &Path) -> What {
     classify_with(path, &Facts::default())
 }
