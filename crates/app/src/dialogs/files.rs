@@ -5,17 +5,34 @@ use super::*;
 
 /// Something that failed, to tell the user (the app shows it in its notice): from any window,
 /// without a handle on the app.
-pub(super) static TOLD: std::sync::Mutex<Vec<(&'static str, String)>> =
-    std::sync::Mutex::new(Vec::new());
+#[cfg(not(test))]
+static TOLD: std::sync::Mutex<Vec<(&'static str, String)>> = std::sync::Mutex::new(Vec::new());
+
+// Each test its own: they run side by side, and one read what another was told.
+#[cfg(test)]
+thread_local! {
+    static TOLD: std::cell::RefCell<Vec<(&'static str, String)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
 
 /// Tell the user `text` under the window title `title` (English, marked; the text translated).
 pub fn tell(title: &'static str, text: String) {
+    #[cfg(not(test))]
     TOLD.lock().unwrap().push((title, text));
+    #[cfg(test)]
+    TOLD.with_borrow_mut(|told| told.push((title, text)));
 }
 
 /// What [`tell`] was given since the last call (the app shows it).
 pub fn told() -> Vec<(&'static str, String)> {
-    std::mem::take(&mut *TOLD.lock().unwrap())
+    #[cfg(not(test))]
+    {
+        std::mem::take(&mut *TOLD.lock().unwrap())
+    }
+    #[cfg(test)]
+    {
+        TOLD.take()
+    }
 }
 
 /// Open a downloaded file with its program, or say why not (moved or deleted since, no

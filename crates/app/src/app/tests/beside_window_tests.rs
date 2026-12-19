@@ -101,7 +101,6 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
         "gone: nothing to wait for"
     );
     // One that can't go (here a folder in its place) is said, its row gone all the same.
-    let _one = TOLD_TESTS.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::create_dir_all(at.join("inside")).unwrap();
     let _ = crate::dialogs::told();
     let fate = crate::trash::Fate::Good;
@@ -118,9 +117,6 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
         "{told:?}"
     );
 }
-
-/// The tests that look at what was told (one list for the whole process), one at a time.
-static TOLD_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// A gallery stopped part-way: Delete with its files takes those it saved and the parts of those
 /// it was at, never another file of the folder.
@@ -140,16 +136,11 @@ fn a_stopped_gallery_goes_with_its_files_and_their_parts() {
     item.written_files = Some(vec![saved.clone(), begun.clone()]);
     let own = own_files(&item).unwrap();
     let fate = crate::trash::Fate::Good;
-    let _one = TOLD_TESTS.lock().unwrap_or_else(|e| e.into_inner());
     delete_files(&with_parts(&item, &own), &own, "birds", fate);
     assert!(!saved.exists() && !part.exists());
     assert!(other.is_file(), "the person's own file stays");
-    // Other tests tell things at the same time.
     let told = crate::dialogs::told();
-    assert!(
-        !told.iter().any(|(_, m)| m.contains("birds")),
-        "one not there isn't said: {told:?}"
-    );
+    assert!(told.is_empty(), "one not there isn't said: {told:?}");
 }
 
 /// Delete sends a finished file to the Recycle Bin: one the bin doesn't take stays in its folder;
