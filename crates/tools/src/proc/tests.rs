@@ -691,8 +691,11 @@ fn fixed_arguments_come_last_and_the_url_after_the_separator() {
         .map(|a| a.to_string_lossy().into_owned())
         .collect();
     // This computer's Node.js or Bun, if it has one (#360); tested on its own below.
-    if let Some(i) = args.iter().position(|a| a == "--js-runtimes") {
-        args.drain(i..=i + 1);
+    // And its system's proxy, when it has one.
+    for own in ["--js-runtimes", "--proxy"] {
+        if let Some(i) = args.iter().position(|a| a == own) {
+            args.drain(i..=i + 1);
+        }
     }
     assert_eq!(
         args,

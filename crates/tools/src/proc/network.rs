@@ -39,9 +39,9 @@ fn dns() -> mdm_engine::DnsChoice {
 }
 
 /// Options -> Proxy / Socks for the helpers (#363): yt-dlp and gallery-dl go through the same proxy
-/// as DDM's downloads. The app shares it as it changes ([`set_proxy`]).
+/// as DDM's downloads. The app shares it as it changes ([`set_proxy`]); the system's until then.
 static PROXY: std::sync::RwLock<mdm_engine::Proxy> =
-    std::sync::RwLock::new(mdm_engine::Proxy::None);
+    std::sync::RwLock::new(mdm_engine::Proxy::System);
 
 /// The proxy every helper run goes through (the app's setting).
 pub fn set_proxy(proxy: mdm_engine::Proxy) {
