@@ -134,7 +134,7 @@ For those, a new speed limit starts the download again with it, from where it wa
 
 ## Subtitles
 
-When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of the automatic ones, those in the language spoken, in your preferred languages, in English and in your interface language are listed.
+When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of the automatic ones, those in the language spoken, in your preferred languages, in English and in your interface language are listed. For a video DDM takes straight from its player's stream, they are the ones the player's own menu shows, when the stream lists them.
 
 On YouTube the automatic captions come in more than a hundred other languages too, translated by YouTube from the language spoken: *Croatian (auto-translated from French)*. They are listed after the real ones; **More languages...** at the end of the list shows them all, with a search box that finds a language by its own name or by its name in yours.
 

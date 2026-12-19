@@ -22,6 +22,7 @@ mod players;
 mod podcast;
 mod server;
 mod site;
+mod stream_subs;
 mod streams;
 pub mod tube;
 pub mod web;

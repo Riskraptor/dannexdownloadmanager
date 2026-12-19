@@ -365,7 +365,7 @@ impl Picture {
 async fn picture_at(address: &str, opts: &mdm_engine::Options) -> Result<Picture, String> {
     let url = url::Url::parse(address).map_err(|e| e.to_string())?;
     let asked = crate::direct::Asked::default();
-    let bytes = crate::direct::bytes(&url, &asked, opts, PICTURE)
+    let bytes = crate::direct::bytes(&url, &url, &asked, opts, PICTURE)
         .await
         .map_err(|e| e.to_string())?;
     let kind = picture_kind(&bytes).ok_or("it isn't a picture a song can hold")?;
@@ -377,7 +377,7 @@ pub(super) struct Scratch(pub(super) PathBuf);
 
 impl Scratch {
     /// A new one holding `bytes`: never over, or through, what is there already.
-    fn with(ext: &str, bytes: &[u8]) -> std::io::Result<Scratch> {
+    pub(super) fn with(ext: &str, bytes: &[u8]) -> std::io::Result<Scratch> {
         use std::io::Write;
         use std::sync::atomic::AtomicU64;
         static N: AtomicU64 = AtomicU64::new(0);

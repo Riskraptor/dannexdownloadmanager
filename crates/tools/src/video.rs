@@ -26,6 +26,7 @@ use crate::proc::{self, ProcError};
 use crate::servers;
 
 mod by_engine;
+mod captions;
 mod choice;
 mod direct_run;
 mod extras;

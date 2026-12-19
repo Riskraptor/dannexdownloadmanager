@@ -7,6 +7,7 @@
 //!
 //! `MDM_TEST_FFMPEG` (an ffmpeg program) adds the checks that join a picture and its sound.
 
+mod captions;
 mod harness;
 mod joined;
 mod servers;
@@ -558,6 +559,7 @@ fn tube_with(
             page: None,
             engine: engine(rt, 3),
             expected: None,
+            subs: Default::default(),
         },
         move || dest,
     )

@@ -26,6 +26,8 @@ pub struct DirectStart {
     pub engine: crate::streams::Engine,
     /// The size the choice was shown with.
     pub expected: Option<u64>,
+    /// The subtitles wanted, of those its manifest lists.
+    pub subs: Subs,
 }
 
 impl VideoJob {
@@ -98,6 +100,8 @@ fn direct(
         }),
         first: first.clone(),
     };
+    // The languages wanted that the stream has nothing in.
+    let mut missing = Vec::new();
     // What an earlier run of this download kept, when it began on the disk: gone on with.
     let saved = match s
         .saved
@@ -143,6 +147,7 @@ fn direct(
                     s.selector
                 ));
             };
+            (k.captions, missing) = captions::chosen(&s.subs, &read.captions);
             // The pieces as the reading read them (DASH's, an HLS playlist's), for the streams'
             // first run: nothing asked twice.
             for st in &mut k.streams {
@@ -184,6 +189,15 @@ fn direct(
         format!("Read by DDM itself: {streams} stream(s), {how}"),
     );
     let relink = crate::direct::relinker(again);
+    // Its subtitles come beside its pieces, and are waited for before its file is made: a stop
+    // then leaves the pieces to go on with.
+    let coming = std::cell::RefCell::new(captions::ask(
+        saved.captions.clone(),
+        saved.manifest.clone().unwrap_or(s.manifest.clone()),
+        s.asked.clone(),
+        &s.engine,
+    ));
+    let had = std::cell::RefCell::new(None);
     let ran = crate::direct::run_saved(
         &saved,
         &s.engine,
@@ -191,9 +205,29 @@ fn direct(
         &relink,
         s.ffmpeg.as_deref(),
         &Reporter(progress),
-        &|| progress.lock().unwrap().finishing = true,
+        &|| {
+            progress.lock().unwrap().finishing = true;
+            if let Some(c) = coming.take() {
+                had.replace(c.wait(&s.engine.handle, stop));
+            }
+        },
         stop,
     );
+    if let Ran::Done(f) = &ran {
+        let mut end = captions::Ended::default();
+        if !saved.captions.is_empty() {
+            end = captions::give_to(f, had.take(), s.subs.embed, s.ffmpeg.as_deref(), stop);
+        }
+        for m in &missing {
+            end.notes
+                .push(format!("No subtitles in {}: the stream lists none", m.code));
+        }
+        end.notes.into_iter().for_each(|n| note(progress, n));
+        let mut p = progress.lock().unwrap();
+        p.side_files = end.beside;
+        p.sub_problems = end.problems;
+        p.sub_problems.extend(missing);
+    }
     end_with(ran, progress);
 }
 

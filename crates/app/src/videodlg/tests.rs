@@ -483,6 +483,7 @@ fn the_quality_menu_adds_what_the_window_would() {
         title: "master".into(),
         duration: None,
         formats: Vec::new(),
+        captions: Vec::new(),
     };
     assert_eq!(
         page_title(&with_title, &read.video(), page),

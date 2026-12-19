@@ -121,6 +121,7 @@ impl App {
             page: ytdlp.zip(page).map(|(t, p)| (t.exe, p, browser)),
             engine,
             expected: item.size,
+            subs: spec.subs.clone(),
         };
         let job = mdm_tools::video::VideoJob::begin_direct(start, move || look.video());
         tracing::info!("video {}: started, read by DDM itself (no yt-dlp)", item.id);

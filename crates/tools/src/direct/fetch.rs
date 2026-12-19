@@ -65,14 +65,16 @@ pub async fn text(
     Ok((url, text))
 }
 
-/// The bytes at `url`, `most` at most, asked as `asked` says (a video's picture).
+/// The bytes at `url`, `most` at most, asked as `asked` says (a video's picture, its subtitles;
+/// `own` as for [`text`]).
 pub(crate) async fn bytes(
     url: &Url,
+    own: &Url,
     asked: &Asked,
     opts: &mdm_engine::Options,
     most: usize,
 ) -> Result<Vec<u8>, Refused> {
-    let (_, mut resp) = answer(url, url, asked, opts).await?;
+    let (_, mut resp) = answer(url, own, asked, opts).await?;
     let coding = resp.coding();
     let mut body = Vec::new();
     while let Some(chunk) = resp.chunk().await.map_err(Refused::Network)? {

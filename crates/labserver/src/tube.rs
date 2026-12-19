@@ -47,7 +47,8 @@
 //! pieces sent compressed though nobody asked; `quiet`: the key, without saying so), `file=1` (the
 //! pieces are parts of one file, all.ts, by `EXT-X-BYTERANGE`), `file=whole` (its server ignores
 //! the ranges and sends it whole, 200), `file=short` (the first answer for each part is half of
-//! it), `cut=N` (piece N's first answer stops in the middle, its length never said).
+//! it), `cut=N` (piece N's first answer stops in the middle, its length never said), `subs=1`
+//! (subtitles in three languages, the last one's files gone: `stream_subs`).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -315,6 +316,9 @@ pub(crate) async fn file(
     let Some(p) = Params::of(q, Some(&id)) else {
         return gone();
     };
+    if file.starts_with("subs_") {
+        return crate::stream_subs::file(&file).map_or_else(gone, |(ty, text)| typed(ty, text));
+    }
     let host = headers
         .get(header::HOST)
         .and_then(|h| h.to_str().ok())
@@ -352,8 +356,13 @@ pub(crate) async fn file(
                 return gone();
             }
             let text = format!(
-                "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=1280x720,\
+                "#EXTM3U\n#EXT-X-VERSION:3\n{}#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=1280x720,\
                  CODECS=\"avc1.4d401f,mp4a.40.2\"\n{}video.m3u8?{}\n",
+                if p.raw.contains("subs=1") {
+                    crate::stream_subs::media(&p.query())
+                } else {
+                    String::new()
+                },
                 // `split`: on the other host (a CDN's), by its full address.
                 if p.split {
                     format!("http://{}/tube/{}/", other_host(&host), p.id)

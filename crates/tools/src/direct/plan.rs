@@ -86,6 +86,9 @@ pub struct Saved {
     /// What its page gives the finished file (its chapters, a song's cover).
     #[serde(default, skip_serializing_if = "crate::video::Extras::is_empty")]
     pub extras: crate::video::Extras,
+    /// The subtitles chosen of those the manifest lists.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub captions: Vec<Caption>,
 }
 
 impl Saved {
@@ -175,6 +178,7 @@ impl Saved {
             },
             manifest: None,
             extras: Default::default(),
+            captions: Vec::new(),
         }
     }
 }
@@ -242,6 +246,7 @@ impl Read {
             finish: picked.finish,
             manifest: Some(self.manifest.clone()),
             extras: Default::default(),
+            captions: Vec::new(),
         })
     }
 

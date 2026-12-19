@@ -40,7 +40,7 @@ impl Read {
                     language: None,
                 })
                 .collect(),
-            subtitles: Vec::new(),
+            subtitles: self.captions.iter().map(Caption::track).collect(),
             automatic: Vec::new(),
             language: None,
             direct: false,
