@@ -196,8 +196,9 @@ impl Grabber {
     /// `/show grabber:folder`: a folder of a server, read whole.
     pub fn sample_folder(&mut self) {
         let file = |folders: &str, name: &str, size: u64| {
-            let at = format!("ftp://files.example.org/fonts/{folders}/{name}");
             let folders = folders.split('/').filter(|f| !f.is_empty());
+            let at: String = folders.clone().map(|f| format!("{f}/")).collect();
+            let at = format!("ftp://files.example.org/fonts/{at}{name}");
             mdm_sitegrab::folder::File {
                 url: Url::parse(&at).expect("a sample's address"),
                 folders: folders.map(str::to_owned).collect(),
