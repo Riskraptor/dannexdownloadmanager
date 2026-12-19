@@ -65,13 +65,15 @@ function noteSent(d) {
   const seen = sentHeaders(d.requestHeaders);
   // A redirect's next request has the same id: what the first one carried stays with its address
   // (the app asks that address first).
-  const first = was && was.url && was.url !== d.url ? was.first || { url: was.url, headers: was.headers, cookie: was.cookie } : was && was.first;
+  const led = was && was.url && was.url !== d.url;
+  const first = led ? was.first || { url: was.url, headers: was.headers, cookie: was.cookie, postBody: was.postBody } : was && was.first;
   pendingSent.set(d.requestId, {
     at: Date.now(),
     url: d.url,
     store: storeOf(d),
     ...seen,
-    ...(was && was.postBody ? { postBody: was.postBody } : {}),
+    // A body goes on with a redirect only while the request stays a POST.
+    ...(was && was.postBody && !(led && d.method && d.method !== "POST") ? { postBody: was.postBody } : {}),
     ...(first ? { first } : {}),
   });
 }
@@ -136,9 +138,9 @@ function sentAnswered(d, tabId) {
   const p = pendingSent.get(d.requestId);
   pendingSent.delete(d.requestId);
   if (!p || !sentWorth(d)) return;
-  const post = p.postBody ? postBodyOf(p.postBody) : null;
-  keepSent(d.url, tabId, { headers: p.headers || [], cookie: p.cookie || "", post, store: p.store });
-  if (p.first) keepSent(p.first.url, tabId, { headers: p.first.headers || [], cookie: p.first.cookie || "", post, store: p.store });
+  const bodyOf = (x) => (x.postBody ? postBodyOf(x.postBody) : null);
+  keepSent(d.url, tabId, { headers: p.headers || [], cookie: p.cookie || "", post: bodyOf(p), store: p.store });
+  if (p.first) keepSent(p.first.url, tabId, { headers: p.first.headers || [], cookie: p.first.cookie || "", post: bodyOf(p.first), store: p.store });
 }
 
 // A kept body as the app posts it again (`postOf`'s shape), or null.

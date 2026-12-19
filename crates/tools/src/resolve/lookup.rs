@@ -10,7 +10,7 @@ pub const LOOK_UP_TIMEOUT: Duration = Duration::from_secs(90);
 /// Look `url` up with yt-dlp: one video (`--no-playlist`: a video in a playlist is that video),
 /// or, for a page that is a list, only what it is and its first entry, flat (#69: never every
 /// video of a 6,000-long playlist at once; `--flat-playlist -I 1:1` doesn't change a video's
-/// look-up).
+/// look-up). Of a channel, which lists of videos it has as well ([`ListPage::tabs`]).
 pub fn look_up(exe: &Path, url: &str, browser: &proc::FromBrowser) -> Result<Looked, ProcError> {
     look_up_kept(exe, url, browser).map(|(looked, _)| looked)
 }
@@ -32,12 +32,21 @@ pub fn look_up_kept_until(
     browser: &proc::FromBrowser,
     stop: Option<&std::sync::atomic::AtomicBool>,
 ) -> Result<(Looked, proc::LookedUp), ProcError> {
+    // A channel is asked at its own page, whichever of its lists the address names: that says
+    // which lists of videos it has (at most three).
+    let channel = reqwest::Url::parse(url)
+        .ok()
+        .and_then(|u| crate::lists::channel(&u));
+    let (url, items) = match &channel {
+        Some(c) => (c.page.as_str(), "1:3"),
+        None => (url, "1:1"),
+    };
     let mut args: Vec<String> = [
         "-J",
         "--no-playlist",
         "--flat-playlist",
         "--playlist-items",
-        "1:1",
+        items,
         "--no-warnings",
     ]
     .map(String::from)
@@ -55,6 +64,8 @@ pub fn look_up_kept_until(
     )?;
     // One video of a post of several (`post::item_page`): that video, not a list of one.
     out.json = crate::post::only_item_json(url, std::mem::take(&mut out.json));
+    out.json =
+        captions::as_the_player(std::mem::take(&mut out.json), url, browser.youtube.as_ref());
     let looked = parse_looked(&out.json).ok_or_else(|| ProcError::Failed {
         tool: "yt-dlp".into(),
         message: "it gave no video information".into(),

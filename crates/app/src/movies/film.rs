@@ -494,7 +494,7 @@ fn seasons(ui: &mut Ui, p: &egui::Painter, rc: Rect, d: &Details, st: &mut State
                 }
                 y += 24.0 * f32::from(s.episodes.clamp(1, 6)) + 12.0;
             }
-            Answer::Failed(_) => {
+            Answer::Failed => {
                 winui::text(p, rc.left() + 26.0, y + 14.0, &words::failed(), c.muted);
                 y += 28.0;
             }

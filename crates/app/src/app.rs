@@ -57,6 +57,8 @@ mod ed2k_cmds;
 /// The Library's side of the main window (crate::library).
 mod library_cmds;
 // The Movies page (movies/).
+/// Whole playlists and channels (crate::lists).
+mod lists_cmds;
 mod movies_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
@@ -89,6 +91,7 @@ mod phone_transfers;
 mod phones_view;
 pub(crate) use self::phone_files::writable as phone_folder_writable;
 pub(crate) use self::phone_files::{ASK as PHONE_ASK, PER_PHONE as PHONE_PER_PHONE};
+mod drive_player;
 mod import_export;
 mod incoming;
 mod lan_boost;
@@ -116,10 +119,12 @@ use self::beside::*;
 use self::commands::*;
 use self::disk::*;
 use self::downloads::*;
+use self::drive_player::*;
 use self::duplicates::*;
 use self::import_export::*;
 use self::incoming::*;
 use self::list_view::*;
+use self::lists_cmds::*;
 use self::menus::*;
 use self::moves::*;
 use self::network::*;

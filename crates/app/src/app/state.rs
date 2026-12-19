@@ -153,6 +153,10 @@ pub struct App {
     /// nothing looked up again).
     pub(super) video_waiting:
         std::collections::VecDeque<(String, ipc::Command, Option<Box<crate::videolookup::Pick>>)>,
+    /// Videos ticked in Link grabber, for Download video, with its "Save all to" folder: each
+    /// lot opens in it when it is free.
+    pub(super) grabbed_videos:
+        std::collections::VecDeque<(crate::grabber::PickedVideos, Option<PathBuf>)>,
     /// Download video closed this frame: the next waiting page opens after a frame without it.
     pub(super) video_closed: bool,
     /// Downloads a running queue started (until the person starts one again): no progress window
@@ -211,6 +215,8 @@ pub struct App {
     pub(super) rss_events: std::sync::Arc<std::sync::Mutex<Vec<RssEvent>>>,
     /// Subscriptions (subscriptions.rs, `subs`), kept in subscriptions.json.
     pub(super) subs: SubsHub,
+    /// Whole playlists and channels under way (lists.rs, `lists_cmds`), kept in playlists.json.
+    pub(super) lists: ListsHub,
     /// Torrents whose list numbers wait for the session after an action (Recheck, files
     /// chosen; `torrent_resync`), by info hash: true when what the check found goes in the
     /// event log.
@@ -421,11 +427,8 @@ pub struct App {
     /// Videos being added, their folders read beside the window (#743, `poll_video_adds`).
     pub(super) video_adds: Vec<VideoAdding>,
     /// Playlists being added, their folders read beside the window (#743,
-    /// `poll_playlist_adds`): what was chosen, and the names there to come.
-    pub(super) playlist_adds: Vec<(
-        crate::playlistdlg::PlaylistAdd,
-        std::sync::mpsc::Receiver<Vec<String>>,
-    )>,
+    /// `poll_playlist_adds`).
+    pub(super) playlist_adds: Vec<ListAdding>,
     /// Galleries being added, their folders looked at beside the window (#743,
     /// `poll_gallery_adds`).
     pub(super) gallery_adds: Vec<GalleryAdding>,
@@ -603,7 +606,10 @@ impl App {
             if settings.launch_on_startup && mdm_ipc::portable_dir().is_none() {
                 crate::unix::update_run_at_startup();
             }
-            if mdm_ipc::portable_dir().is_none() && !crate::offscreen() {
+            if mdm_ipc::portable_dir().is_none()
+                && mdm_ipc::place::passing().is_none()
+                && !crate::offscreen()
+            {
                 crate::unix::register_browsers();
             }
         }
@@ -778,6 +784,7 @@ impl App {
             batch: None,
             video_dlg: None,
             video_waiting: Default::default(),
+            grabbed_videos: Default::default(),
             video_closed: false,
             queue_started: Default::default(),
             lookups: Default::default(),
@@ -809,6 +816,7 @@ impl App {
             rss_busy: Default::default(),
             rss_events: Default::default(),
             subs: SubsHub::load(),
+            lists: ListsHub::load(),
             torrent_resync: HashMap::new(),
             torrent_idle_since: None,
             accountant: Default::default(),

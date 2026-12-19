@@ -130,8 +130,12 @@ pub struct Opts {
     pub pattern: String,
     pub quality: Quality,
     pub format: Format,
-    /// The subtitles chosen in Download video, with each video.
+    /// Subtitles with each video: `subs`, else the preferred languages (Options), else the ones
+    /// last chosen in Download video.
     pub subtitles: bool,
+    /// Those of the playlist or channel it was downloaded with ("Keep it up to date").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subs: Option<mdm_tools::video::Subs>,
     /// Only items published on or after this day (`YYYY-MM-DD`).
     pub after: Option<String>,
     /// Keep the last this many files, older ones deleted (0: all of them).
@@ -151,6 +155,7 @@ impl Default for Opts {
             quality: Quality::Best,
             format: Format::Video,
             subtitles: false,
+            subs: None,
             after: None,
             keep: 0,
             tabs: Tabs::default(),

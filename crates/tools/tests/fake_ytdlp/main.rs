@@ -53,6 +53,7 @@ fn main() -> ExitCode {
     if std::env::var_os("MDM_SUBS_RETRY_SECS").is_some() {
         checks(&me);
         translation_checks(&me);
+        wanted_checks(&me);
         job_checks(&me);
         begin_checks(&me);
         list_checks(&me);

@@ -38,7 +38,8 @@ pub enum Answer<T> {
     Unasked,
     Waiting,
     Ready(Arc<T>),
-    Failed(String),
+    /// No answer came (why is in the log); asked again in a while.
+    Failed,
 }
 
 impl<T> Answer<T> {
@@ -61,7 +62,7 @@ enum State {
     Absent,
     Waiting,
     Ready(Held),
-    Failed(String, Instant),
+    Failed(Instant),
 }
 
 struct Entry {
@@ -287,8 +288,8 @@ fn get<T: Send + Sync + 'static>(
                     };
                 }
                 State::Waiting => return Answer::Waiting,
-                State::Failed(why, at) if !may_ask || at.elapsed() < AGAIN => {
-                    return Answer::Failed(why.clone());
+                State::Failed(at) if !may_ask || at.elapsed() < AGAIN => {
+                    return Answer::Failed;
                 }
                 State::Absent if !may_ask => return Answer::Unasked,
                 State::Absent | State::Failed(..) => {}
@@ -346,7 +347,7 @@ fn get<T: Send + Sync + 'static>(
                 Err(why) => {
                     tracing::info!("films: no answer from TMDB: {why}");
                     if !shown {
-                        say(State::Failed(why, Instant::now()));
+                        say(State::Failed(Instant::now()));
                     }
                 }
             }
@@ -553,8 +554,8 @@ mod tests {
 
         // Refused: said, and not asked over and over.
         let refused = || found("refused", None, None, true);
-        assert!(matches!(settled(refused), Answer::Failed(_)));
-        assert!(matches!(refused(), Answer::Failed(_)));
+        assert!(matches!(settled(refused), Answer::Failed));
+        assert!(matches!(refused(), Answer::Failed));
         assert_eq!(lab.log().len(), 4);
 
         forget_all();

@@ -49,6 +49,8 @@ for (const kind of ["chromium", "chrome-store", "firefox", "safari"]) {
     ...m.content_scripts.flatMap((c) => c.js),
     // Opened by background.js: the status page, the toolbar button's grey look.
     "install.html",
+    // Opened by background/links.js: a page's links for another DDM.
+    "links.html",
     "icons/icon-off-16.png",
     "icons/icon-off-24.png",
     "icons/icon-off-32.png",
@@ -79,7 +81,7 @@ for (const kind of ["chromium", "chrome-store", "firefox", "safari"]) {
   // Nothing asks for a permission it no longer uses (the toolbar button counts no downloads).
   assert.ok(!(m.permissions || []).includes("alarms"), `${kind}: no alarms permission`);
   // Every script and stylesheet the pages load is in the package.
-  for (const page of ["install.html", "options.html"]) {
+  for (const page of ["install.html", "options.html", "links.html"]) {
     const html = readFileSync(new URL(page, dir), "utf8");
     for (const [, f] of html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))"/g)) assert.ok(existsSync(new URL(f, dir)), `${kind}: ${page} loads ${f}, which is there`);
   }

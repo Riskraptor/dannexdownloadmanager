@@ -8,12 +8,16 @@ async function handOff(d) {
   // What the browser's own request for the file carried (sent.js): its Cookie header as sent,
   // the site's own headers, a script's POST body. The app asks as the browser did.
   const sent = sentFor(d.url, storeOf(d));
-  const post = d.post || (sent && sent.post) || null;
+  // `post`: the form it is the answer to; undefined, a file a page's player fetched itself, which
+  // may have asked with a body. A link never takes one along.
+  const post = d.post === undefined ? (sent && sent.post) || null : d.post;
   const message = {
     url: d.url,
     finalUrl: d.finalUrl && d.finalUrl !== d.url ? d.finalUrl : "",
     referrer: d.referrer || "",
-    cookies: cookiesAsSent(sent && sent.cookie, await cookieHeader(d.url, d)),
+    // The page it was started from, to go back to for a new address (never a private window's).
+    ...(d.page && !d.incognito && d.page.length <= URL_MAX ? { pageUrl: d.page } : {}),
+    ...(await fileCookies(d, sent)),
     filename: d.filename || "",
     // A player's file named after its title: the app names it as it names a video.
     ...(d.title ? { title: d.title } : {}),
@@ -29,20 +33,28 @@ async function handOff(d) {
   return native(message);
 }
 
-// Colab's runtime proxy uses an ephemeral token tied to the browser's partitioned session.
-// Only the actual proxy transfer URL is left to the browser: a normal file linked from a Colab
-// notebook must still be capturable by DDM (#603).
-function colabRuntimeProxy(...urls) {
+// Google Drive's viewer fetches a PDF here for its Print command, in a frame it prints.
+const DRIVE_PRINT = /^https?:\/\/doc-[a-z0-9-]+[.-]apps-viewer\.googleusercontent\.com(:[0-9]+)?\/viewer\/secure\/pdf\//i;
+
+// Files only the page they come from can fetch, or that it fetches for itself: the browser's,
+// whatever Options say.
+const PAGE_ONLY = [
+  // Colab's runtime proxy uses an ephemeral token tied to the browser's partitioned session.
+  // Only the actual proxy transfer URL is left to the browser: a normal file linked from a Colab
+  // notebook must still be capturable by DDM (#603).
+  (u, host) =>
+    (host === "prod.r.colab.dev" || host.endsWith(".prod.r.colab.dev") || /(?:^|[-.])colab\.googleusercontent\.com$/.test(host)) &&
+    u.searchParams.has("colab-runtime-proxy-token"),
+  // Telegram Web's own script puts a file together in the page and gives it an address of the
+  // page's, which Telegram's server only answers with the page again.
+  (u, host) => host === "web.telegram.org",
+  (u) => DRIVE_PRINT.test(u.href),
+];
+function pageOnly(...urls) {
   return urls.some((value) => {
-    if (!value) return false;
     try {
       const u = new URL(value);
-      const host = u.hostname.toLowerCase();
-      const proxyHost =
-        host === "prod.r.colab.dev"
-        || host.endsWith(".prod.r.colab.dev")
-        || /(?:^|[-.])colab\.googleusercontent\.com$/.test(host);
-      return proxyHost && u.searchParams.has("colab-runtime-proxy-token");
+      return PAGE_ONLY.some((is) => is(u, u.hostname.toLowerCase()));
     } catch {
       return false;
     }
@@ -149,7 +161,8 @@ async function syncTakeRule() {
   const dnr = ext.declarativeNetRequest;
   if (FIREFOX || !dnr || !dnr.updateSessionRules) return;
   forget(takes, TAKE_MS);
-  const tabIds = [...takes.keys()].filter((id) => id >= 0);
+  // An older browser: only what it downloads anyway (HEADER_RULES).
+  const tabIds = HEADER_RULES ? [...takes.keys()].filter((id) => id >= 0) : [];
   const rule = {
     id: TAKE_RULE,
     priority: 3,
@@ -160,76 +173,81 @@ async function syncTakeRule() {
     condition: {
       tabIds,
       resourceTypes: ["main_frame", "sub_frame"],
-      excludedResponseHeaders: [{ header: "content-type", values: ["text/html*", "application/xhtml+xml*", "text/plain*"] }],
+      excludedResponseHeaders: [{ header: "content-type", values: ["text/html*", "application/xhtml+xml*", "text/plain*"] }, IS_ATTACHMENT],
     },
   };
   try {
     await dnr.updateSessionRules({ removeRuleIds: [TAKE_RULE], addRules: tabIds.length ? [rule] : [] });
   } catch {
-    // A browser without header conditions (Chrome before 128): only what it downloads anyway.
+    // Refused: only what it downloads anyway.
   }
 }
 
-// The file name to offer the app the download under (`{name}`, `forced`: a click with the take
-// keys leads to it), or why Options leave it to the browser (`{left, name}`), or null: the
-// browser keeps it and there is nothing to say (not a web address, paused, Alt held, a form that
-// can't be posted again, DDM not reached).
-async function candidate(item, url, tabId) {
+// What to offer the app the download with: {name, form, page} (`forced`: a click with the take
+// keys leads to it; `form`: the form it answers, `page`: where it was started), or why Options
+// leave it to the browser (`{left, name}`; `site`: the page's address, when its site is why), or
+// null: the browser keeps it and there is nothing to say (not a web address, paused, Alt held, a
+// form that can't be posted again, DDM not reached). `clicked`: a link just clicked (`link`).
+async function candidate(item, url, tabId, clicked) {
   if (!/^https?:/i.test(url)) return null; // blob:, data:, file: stay the browser's
+  // As its download begins, before anything else is asked for at its address.
+  const first = firstUrl(item);
+  const form = clicked ? undefined : postOf(first, item.requestId);
+  const start = startOf(item, url);
   const { paused } = await ext.storage.local.get({ paused: false });
   if (paused) return null;
   // The Chrome Web Store's copy is in this browser too and takes it: never both.
   if ((await copyState(COPY_DOWNLOAD_MS)).dormant) return null;
-  // An Alt-click is the next download of that link's, however slow its server is to answer (half
-  // a minute), and that one only: a plain click on the same link afterwards is DDM's again.
-  forget(bypass, 30000);
-  const first = firstUrl(item);
-  const held = [item.url, url, first].filter((u) => bypass.has(u));
-  if (held.length) {
-    for (const u of held) bypass.delete(u);
-    return null;
-  }
+  if (leftByKeys(item, url, tabId, clicked)) return null;
   // A button's, a form's or a script's download with Options' keys (requests.js heldFor).
   const keyed = heldFor();
   if (keyed === "prevent") return null;
-  if (postOf(first) === null) return null; // a form not to post again
-  if (colabRuntimeProxy(first, url)) return null;
+  if (form === null) return null; // a form not to post again
+  if (pageOnly(first, url)) return null;
   const r = await currentRules();
   if (!r) return null;
-  const name = (item.filename || "").split(/[\\/]/).pop() || url.split(/[?#]/)[0].split("/").pop() || "";
+  const name = servedName(item, url) || (item.filename || "").split(/[\\/]/).pop() || url.split(/[?#]/)[0].split("/").pop() || "";
+  const { page, sites } = await start;
   // The file a click with the take keys led to: DDM's, whatever its type, size or site.
-  if (keyed || (await takenBy(item, tabId))) return { name, forced: true };
+  if (keyed || (await takenBy(item, tabId))) return { name, form, page, forced: true };
   const left = (why) => ({ left: why, name });
   if (!r.capture) return left(r.captureOff || "browser");
   const by = excludedBy(r, first) || excludedBy(r, url);
   if (by) return left(by);
+  // A site left to the browser may serve its files from another one.
+  const listed = sites.find((u) => siteExcluded(r, u));
+  if (listed) return { ...left("page-site"), site: listed };
   const type = extensionOf(name);
   if (!type || !typePatterns(r.types).some((p) => p.test(type))) return left("file-type");
   // Smaller than Options' minimum (when the browser knows the size already).
   const size = item.totalBytes > 0 ? item.totalBytes : item.fileSize;
   if (r.minKb > 0 && size > 0 && size < r.minKb * 1024) return left("small");
   if (!(await siteAccess(first))) return left("site-access");
-  return { name };
+  return { name, form, page };
 }
 
 // Why it stays with the browser, said (the status page, DDM's log).
 function leftAlone(c, item, url) {
-  if (c && c.left) noteLeft(c.left, c.name, firstUrl(item) || url, item.incognito, false).catch(() => {});
+  if (c && c.left) noteLeft(c.left, c.name, c.site || firstUrl(item) || url, item.incognito, false).catch(() => {});
 }
 
-// Offer the download to the app under `name` (`forced`: whatever Options' rules say); true if it
-// took it.
-async function offer(item, url, name, forced = false) {
+// Offer the download to the app as `candidate` gave it (`forced`: whatever Options' rules say);
+// true if it took it.
+async function offer(item, url, { name, form, page, forced }) {
   const first = firstUrl(item);
+  // One form, one download: nothing after this one takes it along.
+  posts.delete(first);
   const reply = await handOff({
-    explicit: forced,
+    explicit: Boolean(forced),
     url: first,
     finalUrl: url,
+    hops: hopsTo(url),
     referrer: item.referrer,
+    page,
     filename: name,
     size: item.totalBytes > 0 ? item.totalBytes : item.fileSize,
     mime: item.mime,
-    post: postOf(first),
+    post: form || null,
     incognito: item.incognito,
     storeId: item.cookieStoreId,
   });
@@ -239,7 +257,7 @@ async function offer(item, url, name, forced = false) {
     // Refused by Options in the app (changed since the extension asked, or a rule only the app
     // checks, as a redirect's end): the host logged it; the status page says it.
     const why = declinedOf(reply);
-    if (why) await noteLeft(why, name, first, item.incognito, true).catch(() => {});
+    if (why) await noteLeft(why, name, (why === "page-site" && (page || item.referrer)) || first, item.incognito, true).catch(() => {});
   }
   return Boolean(reply.ok);
 }
@@ -268,12 +286,12 @@ async function link(url, referrer, incognito, name) {
   if (r && r.opened === false && OPENED[type]) return { taken: false };
   const filename = name || addressName(url);
   const item = { url, referrer, incognito, ...(filename ? { filename } : {}) };
-  const c = await candidate(item, url).catch(() => null);
+  const c = await candidate(item, url, undefined, true).catch(() => null);
   if (!c || c.left) {
     leftAlone(c, item, url);
     return { taken: false };
   }
-  return { taken: await offer(item, url, c.name).catch(() => false) };
+  return { taken: await offer(item, url, { ...c, page: referrer }).catch(() => false) };
 }
 
 // Tabs opened in the last seconds: one the download was opened in (a link opened in a new tab
@@ -331,9 +349,32 @@ async function drop(item) {
 // ("Unchecked runtime.lastError: Invalid filename") in the extension's Errors. So it is given
 // only for a download another extension started (its `downloads.download` name and folder, Save
 // In's); a page's download is answered with no suggestion, which leaves the browser's own name.
+// A file made a download by DDM's own rule (opened.js) has lost its server's name to it, and is
+// given that one.
 function noName(suggest, item) {
-  if (item && item.byExtensionId) suggest({ filename: "..", conflictAction: "uniquify" });
+  const served = servedName(item, item.finalUrl || item.url);
+  if (item.byExtensionId) suggest({ filename: "..", conflictAction: "uniquify" });
+  else if (served) suggest({ filename: served, conflictAction: "uniquify" });
   else suggest();
+}
+
+// Chromium: a download another extension started names itself only once every extension has been
+// asked (its name for it is nobody's to see before), so it is offered to the app then, under that
+// name, as Firefox offers one: paused meanwhile.
+const othersNamed = new Map(); // download id -> {at, item}
+async function offerPaused(item, url, tabId) {
+  const c = await candidate(item, url, tabId).catch(() => null);
+  if (!c || c.left) return leftAlone(c, item, url);
+  let paused = false;
+  try {
+    await ext.downloads.pause(item.id);
+    paused = true;
+  } catch {
+    // Not pausable (no resume support), or finished already.
+  }
+  const taken = await offer(item, url, c).catch(() => false);
+  if (taken) drop(item);
+  else if (paused) ext.downloads.resume(item.id).catch(() => {});
 }
 
 if (SAFARI) {
@@ -345,9 +386,15 @@ if (SAFARI) {
   // asks the address once more: a form's download is posted again with its body).
   ext.downloads.onDeterminingFilename.addListener((item, suggest) => {
     const url = item.finalUrl || item.url;
+    if (item.byExtensionId && ext.downloads.onChanged) {
+      forget(othersNamed, 120000);
+      othersNamed.set(item.id, { at: Date.now(), item });
+      noName(suggest, item);
+      return;
+    }
     candidate(item, url)
       .then(async (c) => {
-        const taken = Boolean(c && c.name && !c.left) && (await offer(item, url, c.name, Boolean(c.forced)));
+        const taken = Boolean(c && c.name && !c.left) && (await offer(item, url, c));
         if (taken) return drop(item);
         // The browser goes on first; why is said after.
         noName(suggest, item);
@@ -355,6 +402,14 @@ if (SAFARI) {
       })
       .catch(() => noName(suggest, item));
     return true; // suggest() comes later
+  });
+  ext.downloads.onChanged?.addListener((change) => {
+    const named = change.filename && change.filename.current;
+    const waiting = named && othersNamed.get(change.id);
+    if (!waiting) return;
+    othersNamed.delete(change.id);
+    const item = { ...waiting.item, filename: named };
+    offerPaused(item, item.finalUrl || item.url).catch(() => {});
   });
 } else {
   // Firefox names the file before the download is created and has no such pause. Most are
@@ -367,18 +422,6 @@ if (SAFARI) {
     const url = item.finalUrl || item.url;
     forget(decided, 120000);
     if (decided.has(url) || decided.has(firstUrl(item))) return;
-    const c = await candidate(item, url).catch(() => null);
-    if (!c || c.left) return leftAlone(c, item, url);
-    const name = c.name;
-    let paused = false;
-    try {
-      await ext.downloads.pause(item.id);
-      paused = true;
-    } catch {
-      // Not pausable (no resume support), or finished already.
-    }
-    const taken = await offer(item, url, name, Boolean(c.forced)).catch(() => false);
-    if (taken) drop(item);
-    else if (paused) ext.downloads.resume(item.id).catch(() => {});
+    await offerPaused(item, url);
   });
 }

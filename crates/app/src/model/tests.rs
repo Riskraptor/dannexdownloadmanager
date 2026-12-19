@@ -311,6 +311,23 @@ mod page_tests {
         assert_eq!(odd.web_page(), None);
     }
 
+    /// The page its tab showed, not the Referer cut to the site: Refresh download address opens it.
+    #[test]
+    fn a_handed_over_download_keeps_the_page_it_was_on() {
+        let from = |web_page: Option<&str>, referer: Option<&str>| {
+            page_from(&mdm_ipc::Command {
+                web_page: web_page.map(str::to_owned),
+                referer: referer.map(str::to_owned),
+                ..Default::default()
+            })
+        };
+        let (page, site) = ("https://files.test/tools/a", "https://files.test/");
+        assert_eq!(from(Some(page), Some(site)).as_deref(), Some(page));
+        assert_eq!(from(None, Some(site)).as_deref(), Some(site));
+        assert_eq!(from(Some("about:blank"), Some(site)).as_deref(), Some(site));
+        assert_eq!(from(None, Some("about:blank")), None);
+    }
+
     /// The Referer and the page are written with the list (File Properties shows them after a
     /// restart; a resume sends the Referer again); the cookies and the User-Agent never are.
     #[test]

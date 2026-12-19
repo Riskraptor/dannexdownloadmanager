@@ -20,6 +20,19 @@ pub struct Imported {
     pub text: String,
 }
 
+impl Imported {
+    /// What the browser sent with it, for a request of its own.
+    pub fn context(&self) -> mdm_ipc::Command {
+        mdm_ipc::Command {
+            referer: self.referer.clone(),
+            cookies: self.cookies.clone(),
+            user_agent: self.user_agent.clone(),
+            private: self.private,
+            ..Default::default()
+        }
+    }
+}
+
 /// One address per line: the list's downloads (not one waiting for Download File Info's
 /// answer, `Item::listed`).
 pub fn export_text(items: &[Item]) -> String {

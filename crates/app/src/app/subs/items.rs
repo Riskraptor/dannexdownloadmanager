@@ -196,11 +196,7 @@ impl App {
                         Kind::Video => {
                             let (selector, ext) =
                                 subs::selector(sub.opts.quality, sub.opts.format, merge);
-                            let subtitles = if sub.opts.subtitles && !sub.opts.format.sound_only() {
-                                self.settings.video_subs.clone()
-                            } else {
-                                Default::default()
-                            };
+                            let subtitles = self.subs_subtitles(&sub.opts);
                             (
                                 Some(model::VideoSpec {
                                     selector,

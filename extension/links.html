@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title data-i18n="name"></title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="page wide">
+  <header class="page-head">
+    <img src="icons/icon-48.png" width="24" height="24" alt="">
+    <h1 id="title"></h1>
+  </header>
+  <main>
+    <p id="gone" class="card" hidden data-i18n="links_gone"></p>
+    <section id="pick" class="card" hidden>
+      <p class="note first" data-i18n="links_note"></p>
+      <input id="search" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="links_search">
+      <label class="choice all"><input id="all" type="checkbox"> <span data-i18n="links_all"></span></label>
+      <ul id="list" class="links"></ul>
+      <div class="actions end">
+        <span id="count" class="note" role="status"></span>
+        <button id="add" class="primary" data-i18n="links_download"></button>
+      </div>
+    </section>
+  </main>
+  <script src="pages.js"></script>
+  <script src="links.js"></script>
+</body>
+</html>

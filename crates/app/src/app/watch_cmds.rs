@@ -27,7 +27,7 @@ impl App {
         let hash = add.meta.info_hash.clone();
         let usual = add.dir.clone();
         if self.settings.watch.after == After::Saved {
-            let id = self.add_torrent_here(add.to_watch(usual), None);
+            let id = self.add_torrent_here(add.into_watched(usual), None);
             self.play_when_there(id);
             return;
         }
@@ -54,7 +54,7 @@ impl App {
                 });
             }
             let _ = tx.send(player_side::Prepared {
-                add: add.to_watch(folder),
+                add: add.into_watched(folder),
                 made,
             });
             ctx.request_repaint();

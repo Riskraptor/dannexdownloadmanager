@@ -9,6 +9,7 @@ use serde::Deserialize;
 use crate::proc::{self, ProcError};
 
 mod audio;
+mod captions;
 mod info;
 mod lookup;
 mod offer;

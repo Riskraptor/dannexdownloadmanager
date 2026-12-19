@@ -33,7 +33,7 @@ impl VideoInfo {
         let choices = mdm_tools::resolve::choices(&v, merge);
         // The subtitles a person would be offered (the automatic ones: the spoken
         // language's and English).
-        let subs = mdm_tools::resolve::sub_choices(&v, "en");
+        let subs = mdm_tools::resolve::sub_choices(&v, &["en"]);
         if json {
             let choices: Vec<_> = choices
                 .iter()
@@ -256,6 +256,9 @@ impl VideoGet {
                                 (mdm_tools::video::SubReason::Translation, None) => {
                                     "the site refused its automatic translation".to_owned()
                                 }
+                                (mdm_tools::video::SubReason::NotThere, _) => {
+                                    "the video has none".to_owned()
+                                }
                                 (mdm_tools::video::SubReason::Other(w), _) => w.clone(),
                             };
                             (s.code.clone(), s.name.clone(), why, s.beside)
@@ -317,8 +320,8 @@ fn subs_arg(langs: &str, automatic: bool, embed: bool) -> mdm_tools::video::Subs
     mdm_tools::video::Subs {
         langs,
         automatic,
-        with_uploaders: false,
         embed,
+        ..Default::default()
     }
 }
 

@@ -365,12 +365,14 @@ impl App {
         if self.update_checked_this_run.is_none() && self.settings.update_check {
             ctx.request_repaint_after(crate::help::CHECK_AFTER_START);
         }
-        let done = self
-            .auto_update
-            .as_ref()
-            .and_then(|s| s.lock().unwrap().take());
+        let done = self.auto_update.as_ref().and_then(crate::help::Slot::take);
         if let Some(res) = done {
             self.auto_update = None;
+            if res.is_err() {
+                let now = chrono::Utc::now().timestamp();
+                self.update_checked_this_run =
+                    Some(now - crate::help::CHECK_EVERY + crate::help::CHECK_AGAIN);
+            }
             if let (Ok(crate::help::Found::Newer(rel)), None) = (res, &self.updates) {
                 tracing::info!("update available: {}", rel.version);
                 self.updates = Some(crate::help::Updates::found(rel));

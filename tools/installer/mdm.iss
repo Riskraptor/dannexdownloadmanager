@@ -211,7 +211,8 @@ Name: "startup"; Description: "{cm:TaskStartup}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [Files]
-Source: "{#Bin}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
+; The program itself comes last, below: a setup the power going cuts off leaves the old DDM, which
+; says the update didn't install and offers it again (crates/app/src/update/restart.rs).
 Source: "{#Bin}\{#HostExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Bin}\dannexdownloadmanager-cli.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Bin}\dannexdownloadmanager-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
@@ -229,6 +230,7 @@ Source: "{#Helpers}\yt-dlp\*"; DestDir: "{app}\helpers\yt-dlp"; Flags: ignorever
 Source: "{#Helpers}\ffmpeg\*"; DestDir: "{app}\helpers\ffmpeg"; Flags: ignoreversion recursesubdirs {#HelpersFlag}
 Source: "{#Helpers}\mpv\*"; DestDir: "{app}\helpers\mpv"; Flags: ignoreversion recursesubdirs {#HelpersFlag}; Tasks: player
 #endif
+Source: "{#Bin}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 
 [InstallDelete]
 #ifndef UpdateOnly

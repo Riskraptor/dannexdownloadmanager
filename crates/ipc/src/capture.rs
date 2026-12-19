@@ -96,6 +96,13 @@ pub struct CaptureRules {
     /// Options → General → Customize DDM menu items...: the right-click items the browsers
     /// don't show (`MENU_ITEMS` names). The ones it lists are off; an item added later shows.
     pub browser_menu_hidden: Vec<String>,
+    /// Test browser integration → Let browsers offer the extension: registering with the
+    /// browsers also has those that take such offers (Chrome, Edge …) ask the person about the
+    /// store's extension at their next start (crates/nmhost).
+    pub extension_offers: bool,
+    /// Torrent settings → Open magnet links and .torrent files with Dannex Download Manager: a
+    /// magnet link clicked in a page is DDM's too, whatever program the system gives them to.
+    pub torrent_associations: bool,
 }
 
 impl Default for CaptureRules {
@@ -121,6 +128,8 @@ impl Default for CaptureRules {
             key_force: DEFAULT_KEY_FORCE.into(),
             key_take: String::new(),
             browser_menu_hidden: Vec::new(),
+            extension_offers: true,
+            torrent_associations: false,
         }
     }
 }
@@ -196,16 +205,19 @@ pub enum Declined {
     Browser,
     FileType,
     Site,
+    /// The page the download came from is on an excluded site, the file on another server.
+    PageSite,
     Address,
     Small,
 }
 
 impl Declined {
-    pub const ALL: [Declined; 6] = [
+    pub const ALL: [Declined; 7] = [
         Declined::IntegrationOff,
         Declined::Browser,
         Declined::FileType,
         Declined::Site,
+        Declined::PageSite,
         Declined::Address,
         Declined::Small,
     ];
@@ -219,6 +231,7 @@ impl Declined {
             Declined::Browser => "browser",
             Declined::FileType => "file-type",
             Declined::Site => "site",
+            Declined::PageSite => "page-site",
             Declined::Address => "address",
             Declined::Small => "small",
         }
@@ -240,6 +253,9 @@ impl Declined {
             Declined::FileType => "its type isn't in Options > File types",
             Declined::Site => {
                 "its site is in Options > File types > Don't start downloading automatically from the following sites"
+            }
+            Declined::PageSite => {
+                "the page it came from is on a site in Options > File types > Don't start downloading automatically from the following sites"
             }
             Declined::Address => {
                 "its address is in Options > File types > Edit list (addresses left to the browser)"
@@ -327,6 +343,14 @@ impl CaptureRules {
         }
     }
 
+    /// Is `url` (a file's address, or the page it came from) on a site left to the browser?
+    pub fn site_excluded(&self, url: &str) -> bool {
+        let host = host_of(url);
+        self.excluded_sites
+            .split_whitespace()
+            .any(|p| site_listed(&host, p))
+    }
+
     /// May `browser` hand `url` (saved as `file_name`) over?
     pub fn accepts(&self, url: &str, file_name: &str, browser: &str) -> Result<(), Declined> {
         if let Some(off) = self.capture_off(browser) {
@@ -335,12 +359,7 @@ impl CaptureRules {
         if !self.auto_type(file_name) {
             return Err(Declined::FileType);
         }
-        let host = host_of(url);
-        if self
-            .excluded_sites
-            .split_whitespace()
-            .any(|p| host_matches(&host, p))
-        {
+        if self.site_excluded(url) {
             return Err(Declined::Site);
         }
         if self
@@ -413,13 +432,12 @@ impl CaptureRules {
             && !top.is_some_and(|t| !t.is_empty() && self.panel_hidden_on(t))
     }
 
-    /// Is `page` (an address) on a site the button stays off? A name without `*.` takes its
-    /// subdomains too (#532: `youtube.com` listed, the button still showed on www.youtube.com).
+    /// Is `page` (an address) on a site the button stays off, or a subdomain of one (#532)?
     pub fn panel_hidden_on(&self, page: &str) -> bool {
         let host = host_of(page);
         self.video_panel_sites
             .split_whitespace()
-            .any(|p| host_matches(&host, p) || host_matches(&host, &format!("*.{p}")))
+            .any(|p| site_listed(&host, p))
     }
 }
 
@@ -431,7 +449,7 @@ pub fn add_site(sites: &str, host: &str) -> String {
         && host
             .chars()
             .all(|c| c.is_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '[' | ']'));
-    if !one_host || sites.split_whitespace().any(|p| host_matches(&host, p)) {
+    if !one_host || sites.split_whitespace().any(|p| site_listed(&host, p)) {
         return sites.to_owned();
     }
     let mut out = sites.trim().to_owned();
@@ -577,7 +595,26 @@ pub fn host_of(url: &str) -> String {
     } else {
         host.split(':').next().unwrap_or(host)
     };
-    host.to_ascii_lowercase()
+    // `example.com.` is the same host, written out in full.
+    host.trim_end_matches('.').to_ascii_lowercase()
+}
+
+/// Is `host` on the site `pattern` names, in a list of sites left alone? The site itself or any
+/// of its subdomains, written `example.com` or `*.example.com`; any other `*` is any run of
+/// characters (`cdn*.example.com`). A scheme, a port, a path or a last dot don't count. The
+/// extension reads the list the same (background/rules.js, `siteListed`).
+pub fn site_listed(host: &str, pattern: &str) -> bool {
+    let pattern = host_of(pattern.trim());
+    let base = pattern.strip_prefix("*.").unwrap_or(&pattern);
+    let under = |h: &str| {
+        if base.contains('*') {
+            wildcard(base, h)
+        } else {
+            h == base
+        }
+    };
+    // Each of the host's own names from the whole one up: www.example.com, example.com, com.
+    !base.is_empty() && (under(host) || host.match_indices('.').any(|(i, _)| under(&host[i + 1..])))
 }
 
 /// `host` is `pattern` (case-insensitive) or, for `*.example.com`, one of its subdomains.

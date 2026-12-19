@@ -262,6 +262,16 @@ impl Item {
                         .iter()
                         .map(|p| sub_notice(p, site))
                         .collect();
+                    // A whole playlist says it once, at its end (one that came beside the
+                    // video is there).
+                    if let Some(tag) = self.video.as_mut().and_then(|v| v.list.as_mut()) {
+                        tag.missing = done
+                            .sub_problems
+                            .iter()
+                            .filter(|p| !p.beside)
+                            .map(|p| p.name.clone())
+                            .collect();
+                    }
                     self.pending_mark = Some(PendingMark {
                         main_file: s.file.clone(),
                         side_files: done.side_files,

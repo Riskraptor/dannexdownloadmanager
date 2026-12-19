@@ -100,4 +100,45 @@ pub(super) fn list_checks(me: &Path) {
         kept,
         "nothing listed after the stop"
     );
+    channel_checks(&exe);
+}
+
+/// A channel says which lists of videos it has, whichever of them its address names; its
+/// playlists are told from videos, and each one's size is asked after.
+fn channel_checks(exe: &Path) {
+    use mdm_tools::lists::{Tab, channel};
+    use mdm_tools::playlist::{Counts, Listing};
+    use mdm_tools::resolve::{Looked, look_up};
+    let none = Default::default();
+    let page = "https://www.youtube.com/@ddm-fake/shorts";
+    let Looked::List(l) = look_up(exe, page, &none).unwrap() else {
+        panic!("a channel taken for a video");
+    };
+    assert_eq!(l.channel.as_deref(), Some("A fake channel"));
+    assert_eq!(l.channel_id.as_deref(), Some("UC0123456789abcdefghijkl"));
+    assert_eq!((l.tabs, l.total), (vec![Tab::Videos, Tab::Shorts], None));
+
+    let playlists = channel(&page.parse().unwrap()).unwrap().playlists();
+    let l = Listing::start(exe, &playlists, &none, 1, None).unwrap();
+    while !l.progress().done {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let all = l.entries_from(0);
+    assert_eq!(all.len(), 2);
+    assert!(all.iter().all(|e| e.list), "{all:?}");
+    assert_eq!(
+        (all[1].index, all[1].title.as_str()),
+        (2, "The second course")
+    );
+
+    let pages = all.iter().map(|e| e.url.clone()).enumerate().collect();
+    let counts = Counts::start(exe, &none, pages, || {});
+    let mut came = Vec::new();
+    let end = Instant::now() + Duration::from_secs(30);
+    while came.len() < 2 {
+        assert!(Instant::now() < end, "never counted: {came:?}");
+        came.extend(counts.take());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(came, [(0, Some(6)), (1, Some(40))]);
 }

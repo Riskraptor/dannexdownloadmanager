@@ -580,6 +580,12 @@ pub fn open_combo_checks(ui: &mut Ui, id: &str) {
     ui.data_mut(|d| d.insert_temp(key, true));
 }
 
+/// [`combo_checks`] `id` closed: an item of it opened a window of its own.
+pub fn close_combo_checks(ui: &mut Ui, id: &str) {
+    let key = widget_id(ui, ("combo-checks", id));
+    ui.data_mut(|d| d.insert_temp(key, false));
+}
+
 /// A spin box's arrows in `zone` ([`spin_zone`]): up and down halves inside the box, without
 /// borders of their own, tinted under the pointer and pressed as the box's other parts are.
 /// Returns +1 / −1 for a click (held: repeats), 0 otherwise.

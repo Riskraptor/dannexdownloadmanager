@@ -75,6 +75,16 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   timer, a small window that stays on top, repeating a part, and a page of every key (press ?).
 - **A file that can't be played says so,** instead of the player closing with no word.
 
+### Videos
+
+- **Whole playlists and channels.** Paste a playlist's or a channel's address, or choose **Whole
+  playlist** under the button over a video: DDM lists every video, you untick what you don't want,
+  and they come in one quality, each playlist in its own folder, numbered in its order. A channel
+  shows its playlists too, to take one or several. **Keep it up to date** downloads new videos as
+  they are published.
+- **Subtitles in the languages you choose, for every video of a list,** the uploader's or the
+  site's automatic ones, beside the file or inside it. DDM says which videos have none.
+
 ### Downloads and the network
 
 - **One download over several internet connections at once:** Wi-Fi, a cable and a phone together
@@ -95,6 +105,23 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Windows and the browser extension
 
+- **Test browser integration tells the truth about every browser on the computer:** whether DDM's
+  extension is connected, its version and where it came from, with one button for what to do next.
+- **DDM finds more browsers, and Edge can offer the extension by itself,** as Chrome does. A switch
+  turns these offers off.
+- **Check for updates moves steadily,** says when the line is slow or offline, and tries again
+  within seconds. An update goes to the copy of DDM that asked for it, your downloads go on after
+  it, and one cut off halfway is undone at the next start.
+- **The download button shows over more players, before a video plays too,** and keeps its video on
+  a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
+  player.
+- **Links handed over while DDM is busy are neither lost nor downloaded twice,** and a download
+  taken from the browser keeps its name, page and cookies.
+- **A magnet link clicked in a page goes to DDM** when DDM opens magnet links, and **Download all
+  links** takes any number of them.
+- **Linux:** DDM can be pinned to the dock, has its page in the software centre, and Firefox
+  installed as a Flatpak can reach it. **macOS:** a .torrent opened in Finder, a magnet link and
+  an eD2k link reach DDM.
 - **Long languages fit.** In German and other languages with long words, check boxes, buttons and
   notes in Options, Customize toolbar, Choose columns and Keyboard shortcuts are no longer cut off.
 - **An empty RSS or Subscriptions window says what to do** in the list itself.

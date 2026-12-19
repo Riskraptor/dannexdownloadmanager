@@ -4,7 +4,20 @@
 
 When the browser can't hand a download to DDM, it keeps the download itself, so nothing is lost. The extension's toolbar button then turns grey with a red **!**. Click it: the extension's status page opens, says in a sentence or two what's wrong and the one thing to do, and turns into **Dannex Download Manager is installed** by itself once DDM answers (it asks again every two seconds while it is open). Its **Help** link brings you to the matching section below. You can open it any time: right-click the toolbar button → **Help**.
 
-To check DDM's side, open **Options → General** in DDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy, that the browsers can find DDM, and which browsers' extension has connected (and which copy: the Chrome Web Store's, or the one loaded from DDM's folder); **How to fix it** opens the section for the first that fails.
+To check DDM's side, open **Options → General** in DDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy and that the browsers can find DDM; **How to fix it** opens the section for the first that fails. Under that it lists the browsers on this computer, each as it is now:
+
+| It says | It means | Its button |
+|---|---|---|
+| **Connected now** | The browser is open and its extension is on the line to DDM | None |
+| **Added, last connected ...** | The extension is there; the browser is closed, or hasn't needed DDM since | None |
+| **Added, not connected yet** | The extension is there and has never reached DDM: open the browser once | None |
+| **Waiting for your answer in this browser** | The browser asks whether to turn the extension on | **Turn it on** |
+| **Turned off in this browser** | You, or the browser, switched it off there | **Turn it on** opens its page, which has the switch |
+| **Turned off by the browser itself** | [More](#blocked) | **What to do** |
+| **Off, because this browser's developer mode is off**, **Not running: its folder is gone** | The extension was loaded from a folder, and the browser doesn't run it | **Get it from the store** |
+| **Not added** | The extension isn't in this browser. Where it was turned down or removed, the browser won't offer it again by itself | **Add the extension** opens its page there |
+
+Under the browser's name are the extension's version and where it came from: the Chrome Web Store, Firefox's add-ons, or the folder it was loaded from, and in how many of the browser's profiles it is. A copy you remove from a browser leaves the list. DDM reads this from the browsers' own lists of extensions on your computer, only for its own extension, and sends it nowhere. A portable browser is listed once its extension has reached DDM, while its program is there.
 
 ## What the toolbar button shows {#toolbar}
 
@@ -49,10 +62,11 @@ The browser can't find the small helper program it talks to. It is registered wh
 2. Already installed? Open DDM, then **Options → General → Test browser integration**, and click **Set it up** if it offers to.
 3. The portable copy can't be connected: it writes nothing outside its own folder. Use the installed copy for browser integration. See [Portable mode](portable.md).
 4. On Linux and macOS, DDM sets browser integration up itself each time it starts: start DDM once. **Test browser integration** says what went wrong if it couldn't, such as **The helper program the browsers start is missing**: **Set it up** puts it back.
-5. Restart the browser after setting it up.
-6. **Zen, Helium, Brave Origin or another browser built on Firefox or Chromium, as your only browser on Linux or macOS?** Older versions of DDM set browser integration up only for the browsers they knew; the current one also knows Brave Origin and the Beta, Dev and Nightly versions of Brave, Chrome and Edge. Update DDM and start it once.
-7. **The AppImage on Linux:** the AppImage's files are gone once it quits, so DDM keeps a copy of its helper program in its data folder (`~/.local/share/dannexdownloadmanager/browser-host`) and points the browsers there. Start DDM once after moving or renaming the AppImage, or after an AppImage manager (Gear Lever, AppImageLauncher and the like) moved it, so the helper knows where to start it from.
-8. **Zen on Windows:** Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program ([zen-browser/desktop#15432](https://github.com/zen-browser/desktop/issues/15432)), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.
+5. **DDM runs from a temporary folder** (you opened it inside its zip), or on a Mac **DDM isn't in Applications yet** (you opened it from its disk image or from Downloads): that folder goes away, so DDM doesn't point the browsers at it. Unpack the zip to a folder of its own, or drag DDM to Applications, and start it from there.
+6. Restart the browser after setting it up.
+7. **Zen, Helium, Brave Origin or another browser built on Firefox or Chromium, as your only browser on Linux or macOS?** Older versions of DDM set browser integration up only for the browsers they knew; the current one also knows Brave Origin and the Beta, Dev and Nightly versions of Brave, Chrome and Edge. Update DDM and start it once.
+8. **The AppImage on Linux:** the AppImage's files are gone once it quits, so DDM keeps a copy of its helper program in its data folder (`~/.local/share/dannexdownloadmanager/browser-host`) and points the browsers there. Start DDM once after moving or renaming the AppImage, or after an AppImage manager (Gear Lever, AppImageLauncher and the like) moved it, so the helper knows where to start it from.
+9. **Zen on Windows:** Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program ([zen-browser/desktop#15432](https://github.com/zen-browser/desktop/issues/15432)), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.
 
 ## DDM didn't start in time {#not-running}
 
@@ -90,6 +104,14 @@ DDM's helper serves only its own extension. The browser says this copy isn't one
 Downloads still work, but some of the extension's features need a newer DDM. Update it with **Help → Check for updates...** in DDM.
 
 If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.
+
+## The browser turned the extension off {#blocked}
+
+Chrome, Edge and the others can turn an extension off by themselves. Open the browser's extensions page (`chrome://extensions`, `edge://extensions` or `brave://extensions`) and look at **Dannex Download Manager**: the browser writes the reason there.
+
+- **Managed by your organization:** your workplace or school decides which extensions run. Ask whoever looks after the computer; DDM works without the extension meanwhile (**Add URL**, or copy a link).
+- **May have been corrupted:** click **Repair** beside it.
+- **Anything else:** remove it there, then add it again from [its page](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih).
 
 ## DDM is newer than the extension {#extension-behind}
 
@@ -153,7 +175,11 @@ Browsers installed as a Flatpak or a Snap run in a sandbox, which decides whethe
 
   `gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore --object-path /org/freedesktop/impl/portal/PermissionStore --method org.freedesktop.impl.portal.PermissionStore.Delete webextensions com.dannexdownloadmanager.host`
 - **Chromium as a Snap** (Ubuntu's Chromium) starts DDM's helper inside its sandbox, where it can't reach DDM, so DDM doesn't list it in **Add Dannex Download Manager to your browser**. Use Firefox, or Google Chrome from its own `.deb`.
-- **Flatpak browsers** (such as Zen's `app.zen_browser.zen`) can't start DDM's helper, so DDM doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own `.deb`, `.rpm`, tarball or AppImage) to use browser integration.
+- **Firefox as a Flatpak** can reach DDM from Firefox 157 on, through a service of the system's that starts DDM's helper outside the sandbox. DDM puts its browser files where that service looks; the rest is yours to allow, as it opens the sandbox for every extension's helper:
+  1. Install the package `xdg-native-messaging-proxy` from your distribution, where it has it.
+  2. Let Firefox talk to it: `flatpak override --user --talk-name=org.freedesktop.NativeMessagingProxy org.mozilla.firefox`
+  3. In Firefox, open `about:config`, set `widget.use-xdg-desktop-portal.native-messaging-proxy` to `1` and restart Firefox. Then add the extension from [its page](https://addons.mozilla.org/firefox/addon/dannex-download-manager/).
+- **Other Flatpak browsers** (such as Zen's `app.zen_browser.zen`, or Chrome's) can't start DDM's helper, so DDM doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own `.deb`, `.rpm`, tarball or AppImage) to use browser integration.
 
 ## Next steps
 

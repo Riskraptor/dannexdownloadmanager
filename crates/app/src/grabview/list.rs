@@ -68,21 +68,7 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
     let body = Rect::from_min_max(pos2(inner.left(), head.bottom()), inner.max);
     let rows: Vec<Row> = g.rows().to_vec();
     if rows.is_empty() {
-        let note = if g.links.is_empty() {
-            // i18n: Link grabber, while it is empty
-            crate::i18n::t("Paste links here (Ctrl+V), or send a page's links from the browser.")
-        } else {
-            // i18n: Link grabber, when no link is found by the search or shown by the kind chosen
-            crate::i18n::t("No links match the search or the kind of file chosen.")
-        };
-        let w = winui::text_width(&p, note);
-        text(
-            &p,
-            body.center().x - w / 2.0,
-            body.center().y + 4.0,
-            note,
-            winui::MUTED(),
-        );
+        empty(g, ui, body);
         return;
     }
     // The selection follows its row through changes (sorting, filtering, links arriving).
@@ -134,6 +120,42 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
     }
     if let Some(row) = acts.toggle {
         g.tick_row(row);
+    }
+}
+
+/// The list with nothing in it: why, and what can be done about it.
+fn empty(g: &mut Grabber, ui: &mut Ui, body: Rect) {
+    let p = ui.painter().clone();
+    let pages = g.hidden() as u64;
+    let hidden = pages > 0 && g.filter.is_none() && g.search.trim().is_empty();
+    let note = if g.links.is_empty() {
+        // i18n: Link grabber, while it is empty
+        crate::i18n::t("Paste links here (Ctrl+V), or send a page's links from the browser.")
+            .to_owned()
+    } else if hidden {
+        // i18n: Link grabber, when all the page's links ({n} of them) are hidden by "Hide web pages"
+        let text = crate::i18n::tn(
+            pages,
+            "The {n} link here leads to a web page, not to a file or a video.",
+            "The {n} links here lead to web pages, not to files or videos.",
+        );
+        crate::i18n::fmt(&text, &[("n", &crate::i18n::integer(pages))])
+    } else {
+        // i18n: Link grabber, when no link is found by the search or shown by the kind chosen
+        crate::i18n::t("No links match the search or the kind of file chosen.").to_owned()
+    };
+    let middle = |s: &str| body.center().x - winui::text_width(&p, s) / 2.0;
+    let mut y = body.center().y + 4.0;
+    text(&p, middle(&note), y, &note, winui::MUTED());
+    if !hidden {
+        return;
+    }
+    y += 26.0;
+    // i18n: a link in Link grabber's empty list: shows the links to web pages after all
+    let show = crate::i18n::mark("Show the web pages");
+    let x = middle(crate::i18n::t(show));
+    if winui::link(ui, &p, x, y, show, "grabber-show-pages") {
+        g.set_hide_pages(false);
     }
 }
 

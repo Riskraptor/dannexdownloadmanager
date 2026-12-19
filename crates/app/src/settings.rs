@@ -121,6 +121,13 @@ pub struct Settings {
     /// The browser extension is offered at each start until a browser has it, unless "Don't ask
     /// again" was pressed (extension.rs).
     pub extension_never_ask: bool,
+    /// Test browser integration: Chrome and Edge offer the extension by themselves, at their next
+    /// start (crates/nmhost writes the offer where their makers document it; the person accepts
+    /// it there). On by default, as before 2.5, when Chrome alone did.
+    pub extension_offers: bool,
+    /// The browsers installed when DDM last looked (a start): one that is new since, without the
+    /// extension, is offered it once. Empty until the first look, which offers nothing.
+    pub extension_browsers: Vec<String>,
     /// General: offer to download (Download File Info) links of the listed file types copied
     /// to the clipboard. On by default: without the browser extension, copying a link is the
     /// quickest way in.
@@ -451,6 +458,12 @@ pub struct Settings {
     /// Download video from a page: the subtitles last chosen (#68), offered again for the
     /// next video when it has that language (none at first).
     pub video_subs: mdm_tools::video::Subs,
+    /// Options → Regional → Preferred subtitle languages: ticked already for every video, whole
+    /// playlist and subscription (`crate::sublangs`); none at first. The automatic ones are
+    /// taken where the uploader gave none, unless unticked.
+    pub preferred_subs: mdm_tools::video::Subs,
+    /// Download video, a whole playlist: its files numbered by their place in it (on).
+    pub list_numbers: bool,
     /// Options → Sites Logins → Cookies for video sites (#229): the browser whose cookies
     /// yt-dlp reads on this computer when the extension passed none (yt-dlp's name: `firefox`,
     /// `chrome`...; empty: off, the default), and its profile (a name or a folder; empty: the

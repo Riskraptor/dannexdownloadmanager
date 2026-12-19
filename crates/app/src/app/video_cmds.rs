@@ -76,10 +76,14 @@ impl App {
             Some((page, cmd)) => crate::videodlg::VideoDialog::for_page(dir, page, cmd),
             None => crate::videodlg::VideoDialog::new(dir),
         }
-        // Subtitles are asked for each video (#68): none ticked at first, so a choice made once
-        // never slows every video after it (a subscription that asks for them still takes the
-        // last languages chosen).
-        .with_subs(Default::default())
+        // Subtitles are asked for each video (#68): the preferred languages (Options) are ticked
+        // at first, none without them, so a choice made once never slows every video after it.
+        .with_subs(crate::sublangs::preferred(&self.settings.preferred_subs))
+        .with_lists(crate::playlistdlg::Start {
+            subs: crate::sublangs::preferred(&self.settings.preferred_subs),
+            numbers: self.settings.list_numbers,
+            downloaded: self.downloaded_videos(),
+        })
         .with_music_folder(music)
     }
 
@@ -284,99 +288,6 @@ impl App {
             .video_dialog(Some((p.address(), p.context().clone())))
             .chosen(p);
         self.video_dlg = Some(dlg);
-    }
-
-    /// A playlist's videos (#69), one download each, into its folder: the folder is read once,
-    /// beside the window (#743: a sleeping hard disk, a USB drive or a network folder can take
-    /// seconds to answer), and they are added once the names there are known
-    /// (`poll_playlist_adds`).
-    pub(super) fn add_playlist(&mut self, add: crate::playlistdlg::PlaylistAdd) {
-        let (tx, names) = std::sync::mpsc::channel();
-        let (dir, ctx) = (add.folder.clone(), self.ui_ctx.clone());
-        // Files being removed there (Delete with its files…) are gone first (`Removing`).
-        let waits = self.removals_in(Some(&add.folder), &Writes::Folder);
-        crate::launch::blocking(&self.rt, move || {
-            for w in waits {
-                let _ = w.recv();
-            }
-            let _ = tx.send(mdm_engine::naming::names_in(&dir));
-            ctx.request_repaint();
-        });
-        self.playlist_adds.push((add, names));
-    }
-
-    /// The playlists whose folders have been read (`add_playlist`), added in the order they came.
-    pub(super) fn poll_playlist_adds(&mut self) {
-        if self.playlist_adds.is_empty() {
-            return;
-        }
-        let mut ready = Vec::new();
-        for (add, names) in std::mem::take(&mut self.playlist_adds) {
-            match names.try_recv() {
-                Ok(there) => ready.push((add, there)),
-                Err(std::sync::mpsc::TryRecvError::Empty) => self.playlist_adds.push((add, names)),
-                // The read ended without an answer: nothing known there.
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => ready.push((add, Vec::new())),
-            }
-        }
-        for (add, there) in ready {
-            self.playlist_added(add, &there);
-        }
-    }
-
-    /// Playlist `add`'s videos added, its folder holding `there` (lowercase, read beside the
-    /// window): names picked from that and the rows as they are now (naming::Stems::among, never
-    /// the disk), added at once and saved once, then queued (Download Now starts the main queue,
-    /// so its "N at the same time" applies).
-    pub(super) fn playlist_added(
-        &mut self,
-        add: crate::playlistdlg::PlaylistAdd,
-        there: &[String],
-    ) {
-        let started = Instant::now();
-        let folder = add.folder;
-        let mut stems = playlist_stems(&folder, there, &self.items);
-        self.items.reserve(add.entries.len());
-        let mut ids = Vec::with_capacity(add.entries.len());
-        for (page, title) in add.entries {
-            let stem = mdm_engine::naming::nice_title(&title, Some(page.as_str()));
-            let dest = stems.pick(&format!("{stem}.{}", add.ext));
-            let id = self.push_item(
-                page,
-                dest,
-                add.category,
-                String::new(),
-                None,
-                None,
-                add.context.clone(),
-                // i18n: where a download came from, in its log: a playlist or channel, by DDM's video helper
-                // i18n: how a download was added (its log): one video of a playlist or a channel
-                crate::i18n::mark("from a playlist"),
-            );
-            // push_item adds at the end: no search through the list for each one.
-            if let Some(item) = self.items.last_mut() {
-                item.video = Some(model::VideoSpec {
-                    selector: add.selector.clone(),
-                    subs: Default::default(),
-                    ..Default::default()
-                });
-            }
-            ids.push(id);
-        }
-        let Some(&first) = ids.first() else { return };
-        self.selection.set(first);
-        if add.start_now {
-            self.queues[0].items.extend(ids.iter().copied());
-            self.start_queue(0);
-        } else {
-            self.queue_later(ids.clone(), self.settings.queue_panel_later);
-        }
-        self.dirty = true;
-        eprintln!(
-            "playlist: {} downloads added in {} ms",
-            ids.len(),
-            started.elapsed().as_millis()
-        ); // not translated: a log line
     }
 
     /// Start a video item: yt-dlp (installed and verified) finds it, DDM's engine downloads its

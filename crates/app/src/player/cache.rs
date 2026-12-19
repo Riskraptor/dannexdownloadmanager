@@ -127,7 +127,8 @@ pub fn going(
     }
     all.iter()
         .zip(goes)
-        .filter_map(|(w, g)| g.then(|| w.hash.clone()))
+        .filter(|(_, goes)| *goes)
+        .map(|(w, _)| w.hash.clone())
         .collect()
 }
 

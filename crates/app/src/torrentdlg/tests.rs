@@ -534,7 +534,7 @@ fn watch_now_opens_the_player_alone() {
         quiet: false,
         name: None,
     }
-    .to_watch(PathBuf::from("D:/Downloads/Torrents/.ddm-watch/aa"));
+    .into_watched(PathBuf::from("D:/Downloads/Torrents/.ddm-watch/aa"));
     assert!(add.quiet && add.start_now && add.in_order);
     assert_eq!(add.queue, None);
     assert_eq!(

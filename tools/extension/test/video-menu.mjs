@@ -2,7 +2,7 @@
 // files first; nothing of IDM's in the extension; translations complete.
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
-import { videoSource, fakeApi, load, ok } from "./harness.mjs";
+import { videoSource, extensionText, fakeApi, load, ok } from "./harness.mjs";
 
 // The qualities' menu (video.js; its plain functions run here): the questions' pace and their
 // minute, a row's text, and what a page can never make it do.
@@ -215,7 +215,8 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(firstWindow(null), false);
   // …and every way there goes through it: the window's message is sent from useWindow alone,
   // after firstWindow, and each answer is read by lookupAction.
-  assert.equal(source.split('send({ type: "video",').length, 2, "one place sends the window's message");
+  assert.equal(source.split('send({ type: "video",').length, 3, "one place sends the window's message for a video, one for a whole list");
+  assert.ok(/send\(\{ type: "video", url, list: true \}\)/.test(fn("sendList")), "a whole list: its address alone");
   assert.ok(/if \(!firstWindow\(j\)\) return;[^]*send\(\{ type: "video",/.test(fn("useWindow")), "useWindow: once per click");
   for (const name of ["firstAnswer", "settle", "sendPick"]) assert.ok(fn(name).includes("lookupAction(s, t"), `${name} reads answers with lookupAction`);
   assert.ok(fn("sendPick").includes("lookupAction(s, t, true)"), "sendPick: a choice's answer");
@@ -276,7 +277,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   // stay once the pointer left.
   assert.ok(/const focusHere = \(\) => \{\s*const a = shadow\.activeElement;\s*return ctx\.lastInput === "key" &&/.test(source), "focusHere: the keyboard only");
   assert.ok(/if \(back && lastInput === "key"\) go\.focus\(\);\s*else if \(back\) shadow\.activeElement\.blur\(\);/.test(fn("closeMenu")), "closeMenu: back to the button for the keyboard only");
-  assert.ok(/if \(e\.isTrusted\) lastInput = "pointer";/.test(source) && /if \(e\.isTrusted\) lastInput = "key";/.test(source), "what was used last: the person's own input");
+  assert.ok(/if \(e\.isTrusted\) lastInput = "pointer";/.test(source) && /if \(!e\.isTrusted\) return;\s*lastInput = "key";/.test(source), "what was used last: the person's own input");
   // Its texts: English's, kept as the fallback too.
   const english = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
   for (const key of ["video_looking", "video_open_mdm", "video_no_choices", "video_playlist", "video_no_ytdlp", "video_too_long", "video_busy", "video_queued", "video_failed_lookup", "video_pick_waiting", "video_pick_gone"]) {
@@ -416,6 +417,39 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(listPage("https://m.youtube.com/watch?v=x&list=OLAK5uy_kXnL3Ef4R7yd8pYvP7f6wWwEgbBrS2Nw4"), "https://www.youtube.com/playlist?list=OLAK5uy_kXnL3Ef4R7yd8pYvP7f6wWwEgbBrS2Nw4");
   for (const none of ["https://www.youtube.com/watch?v=x&list=RDx", "https://www.youtube.com/watch?v=x&list=RDMMaqz-KE-bpKQ", "https://www.youtube.com/watch?v=x&list=TLPQMjgxMTIwMjZ", "https://www.youtube.com/watch?v=x", "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012", "https://vimeo.com/watch?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012", "not an address"]) {
     assert.equal(listPage(none), null, none);
+  }
+  // A whole playlist at one click (video/whole.js): "This video | Whole playlist (6)" on a video
+  // played from one, "Download this playlist (6 videos)" on its own page.
+  {
+    const world = {};
+    new Function("globalThis", extensionText("video/whole.js"))(world);
+    const { ownListPage, listSize, wholeText } = world.__ddmVideoParts.lists;
+    const id = "PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012";
+    assert.equal(ownListPage(`https://www.youtube.com/playlist?list=${id}&si=x`), `https://www.youtube.com/playlist?list=${id}`);
+    assert.equal(ownListPage(`https://m.youtube.com/playlist?list=${id}`), `https://www.youtube.com/playlist?list=${id}`);
+    for (const none of [`https://www.youtube.com/watch?v=x&list=${id}`, "https://www.youtube.com/playlist?list=WL", "https://www.youtube.com/playlist?list=RDaqz-KE-bpKQ", "https://www.youtube.com/playlist", `https://youtube.com.evil.test/playlist?list=${id}`, "not an address"]) {
+      assert.equal(ownListPage(none), null, none);
+    }
+    // How many: the panel's own word, else the page's links to its videos while they are all there.
+    const links = (n) => Array.from({ length: n }, (_, i) => `/watch?v=video${i}&list=${id}&index=${i + 1}`);
+    assert.equal(listSize(id, [], " 2 / 6 "), 6);
+    assert.equal(listSize(id, [], "12 / 1,204"), 1204);
+    assert.equal(listSize(id, [...links(6), ...links(6), "/watch?v=other&list=PLanother00000", "/about", "http://["], ""), 6, "each video once, this list's only");
+    assert.equal(listSize(id, links(100), ""), 0, "a page's first hundred: there may be more");
+    assert.equal(listSize(id, [], "Mix - 2 of many"), 0);
+    const said = (key, n) => (n ? `${key} ${n}` : key);
+    assert.equal(wholeText(6, false, said, "en"), "video_whole_count 6");
+    assert.equal(wholeText(0, false, said, "en"), "video_whole");
+    assert.equal(wholeText(1204, true, said, "en"), "video_list_page_count 1,204");
+    assert.equal(wholeText(1, true, said, "en"), "video_list_page", "one video: no \"(1 videos)\"");
+    // Its words: English's, kept as the fallback too.
+    const english = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
+    for (const key of ["video_this", "video_whole", "video_whole_count", "video_list_page", "video_list_page_count"]) {
+      assert.ok(source.includes(`${key}: ${JSON.stringify(english[key].message.replace("$count$", "$1"))}`), `FALLBACK: ${key}`);
+    }
+    // The person's own clicks only; beside a narrow video or a preview, the menu alone has it.
+    assert.equal(source.split("if (!e.isTrusted || ctx.busy || !ctx.video) return;").length, 2);
+    assert.ok(/closest\("#movie_player"\) && boxOf\(v\)\.width >= BOTH_W/.test(fn("offerWhole")));
   }
 
   // The background's reading of YouTube's player response (a real one, Big Buck Bunny's, as
@@ -565,7 +599,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.ok(/addEventListener\("playing", \(e\) => e\.isTrusted && autoShow\(e\.target\)/.test(source), "the button over a video that starts playing");
   assert.ok(/if \(video && video !== v && pill\.classList\.contains\("shown"\) && autoplayed !== video\) return;/.test(fn("autoShow")), "the pointer's own video keeps it");
   assert.ok(/!eligible\(v\) \|\| !inView\(v\)/.test(fn("autoShow")), "by Options' rules, in view");
-  assert.ok(/const auto = autoplayed === video && !video\.paused && inView\(video\);/.test(fn("tick")) && /\.pill\.shown\.resting \{ opacity: \.5; \}/.test(source), "faded while it plays in view");
+  assert.ok(/const auto = autoplayed === video && !video\.paused && !document\.fullscreenElement && inView\(video\);/.test(fn("tick")) && /\.pill\.shown\.resting \{ opacity: \.5; \}/.test(source), "faded while it plays in view");
   // Nothing in its words says where a row came from or how it was found (the owner's rule).
   const english = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
   const BEHIND = /as played|from the page|\bstreams?\b|manifest|variant|\bdirect(ly)?\b|sniff|candidate/i;

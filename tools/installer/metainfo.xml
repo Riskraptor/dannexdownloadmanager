@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DDM in the software centres (GNOME Software, KDE Discover): AppStream's description of it, installed by the .deb, the .rpm and the AppImage. build-linux.sh fills in @VERSION@ and @DATE@. -->
+<component type="desktop-application">
+  <id>io.github.riskraptor.dannexdownloadmanager</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Dannex Download Manager</name>
+  <summary>Download files, videos and torrents faster</summary>
+  <developer id="io.github.riskraptor">
+    <name>Riskraptor</name>
+  </developer>
+  <description>
+    <p>Dannex Download Manager (DDM) downloads with several connections at once, and picks up where it stopped after a lost connection, a restart or a crash.</p>
+    <p>What it does:</p>
+    <ul>
+      <li>Takes the downloads of Chrome, Edge, Firefox and other browsers, through its extension</li>
+      <li>Downloads videos and music from web pages, in the quality you choose</li>
+      <li>Downloads torrents and magnet links, and plays them while they download</li>
+      <li>Keeps downloads in categories and queues, with a scheduler and a speed limiter</li>
+      <li>Speaks more than 80 languages, with a light and a dark theme</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dannexdownloadmanager.desktop</launchable>
+  <icon type="stock">dannexdownloadmanager</icon>
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+  <keywords>
+    <keyword>download</keyword>
+    <keyword>torrent</keyword>
+    <keyword>magnet</keyword>
+    <keyword>video</keyword>
+  </keywords>
+  <url type="homepage">https://dannex.kavangi.co.ke/</url>
+  <url type="bugtracker">https://github.com/Riskraptor/dannexdownloadmanager/issues</url>
+  <url type="vcs-browser">https://github.com/Riskraptor/dannexdownloadmanager</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The download list</caption>
+      <image>https://dannex.kavangi.co.ke/assets/screens/main-light.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>The dark theme</caption>
+      <image>https://dannex.kavangi.co.ke/assets/screens/main-dark.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>A download's progress, connection by connection</caption>
+      <image>https://dannex.kavangi.co.ke/assets/screens/progress-light.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>A torrent</caption>
+      <image>https://dannex.kavangi.co.ke/assets/screens/torrent-light.webp</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>dannexdownloadmanager</binary>
+    <mediatype>application/x-bittorrent</mediatype>
+    <mediatype>x-scheme-handler/magnet</mediatype>
+    <mediatype>x-scheme-handler/ed2k</mediatype>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

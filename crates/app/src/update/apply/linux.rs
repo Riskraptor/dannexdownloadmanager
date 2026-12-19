@@ -8,6 +8,7 @@ use std::process::Command;
 
 use mdm_tools::update::{self as tools, Install};
 
+use super::super::cut;
 use super::super::job::Shared;
 use super::super::{ADMIN_LIMIT, Failure, Next, Phase, TOOL_LIMIT, folder, io_failure};
 use super::admin::{Admin, Elevated, admin_outcome, elevated};
@@ -30,7 +31,7 @@ pub(super) fn tar_gz(file: &Path, here: &Here, sh: &Shared) -> Result<Next, Fail
         let new = new.inspect_err(|_| drop_stage(&stage))?;
         test_hold("MDM_TEST_UPDATE_PREPARE_HOLD", sh);
         no_return(sh, Phase::Replacing).inspect_err(|_| drop_stage(&stage))?;
-        let swapped = tools::swap_in(&new, dir, &[], &[&here.exe_name]);
+        let swapped = cut::swap(&new, dir, &[], &here.exe_name);
         drop_stage(&stage);
         swapped.map_err(|e| Failure::from_tools(&e))?;
         tools::remove_former(dir);
@@ -74,6 +75,8 @@ pub(super) fn app_image(file: &Path, sh: &Shared) -> Result<Next, Failure> {
             let _ = std::fs::remove_file(&staged);
             return Err(f);
         }
+        // Its bytes on the disk before its name: a power cut leaves the old one or the new one.
+        cut::flush(&staged);
         tools::retry_io(|| std::fs::rename(&staged, &target), tools::RETRY).map_err(|e| {
             let _ = std::fs::remove_file(&staged);
             io_failure(&e, e.to_string())

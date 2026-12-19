@@ -727,3 +727,33 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.equal(sent.cookies, "cdn=c1", "the header stays the stream's own");
   ok("a stream's AES-128 keys asked for as its page asks, and handed over with it; the page's cookies in the jar");
 }
+
+// One video loaded twice in a tab left open (its address signed anew): the newest is played; two
+// videos as long as each other are still two.
+{
+  const LIST = (s) => ({ body: `#EXTM3U\n#EXT-X-TARGETDURATION:${s}\n#EXTINF:${s},\na.ts\n#EXT-X-ENDLIST\n` });
+  const H = [{ name: "Content-Type", value: "application/vnd.apple.mpegurl" }];
+  const played = async (urls) => {
+    serve(Object.fromEntries(urls.map((u) => [u, LIST(61)])));
+    const url = "https://feed.test/";
+    const { api, calls, listeners } = fakeApi({ firefox: false, tabs: { 9: { id: 9, url } } });
+    load(api, false);
+    listeners.tabUpdated(9, { url });
+    await settle();
+    for (const u of urls) listeners.responseStarted({ tabId: 9, frameId: 0, type: "xmlhttprequest", statusCode: 200, method: "GET", url: u, responseHeaders: H });
+    await settle();
+    // A video of a feed nothing names (`url` null): only a stream known to be its own.
+    await new Promise((r) => listeners.message({ type: "video", src: "", url: null, duration: 61 }, { id: "ours", url, frameId: 0, tab: { id: 9, url } }, r));
+    const m = natives(calls).find((x) => x.video);
+    return (m && m.src) || "";
+  };
+  const one = "https://c1.test/v/7/720/index.m3u8?id=7&token=aaa&expires=1700000000";
+  const again = "https://c2.test/v/7/720/index.m3u8?id=7&token=bbb&expires=1700009999";
+  assert.equal(await played([one, again]), again);
+  assert.equal(await played([one, again.replace("id=7", "id=8")]), "", "another video as long");
+  assert.equal(await played([one, again.replace("/720/", "/1080/")]), "", "another quality");
+  const inPath = (time, hash) => `https://c1.test/${hash}/${time}/v/7/index.m3u8`;
+  const newest = inPath(1700009999, "9f8e7d6c5b4a39281706f5e4");
+  assert.equal(await played([inPath(1700000000, "0a1b2c3d4e5f60718293a4b5"), newest]), newest);
+  ok("one video loaded again is one video: its newest address");
+}

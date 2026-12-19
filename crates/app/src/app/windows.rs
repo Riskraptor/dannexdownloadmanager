@@ -227,13 +227,16 @@ impl App {
             }
             // Download video from a page with a sample video's subtitles (#68).
             // `video-subs:flac`: with that choice picked (screenshots of the lower choices);
-            // `video-subs:several`: two languages ticked, the Subtitles list open.
+            // `video-subs:several`: two languages ticked, the Subtitles list open;
+            // `video-subs:whole`: the video is one of a playlist.
             "video-subs" => {
                 self.run(Cmd::VideoPage, None, ctx);
                 if let Some(v) = &mut self.video_dlg {
                     v.show_sample();
                     if tab == "several" {
                         v.tick_sample_subs();
+                    } else if tab == "whole" {
+                        v.show_sample_whole();
                     } else if !tab.is_empty() {
                         v.pick(tab);
                     }
@@ -489,11 +492,17 @@ impl App {
             // its Start does, then its Download all (tests/site_grab.rs).
             "site-grabber-run" if crate::offscreen() => self.grab_test_run(tab),
             "site-grabber-download" if crate::offscreen() => self.grab_test_download(),
-            // Link grabber with a page's links, looked up (the docs' screenshots, #37).
+            // Link grabber with a page's links, looked up (the docs' screenshots, #37);
+            // `grabber:videos`: a channel's page, its videos; `grabber:pages`: a page with
+            // nothing but links to other pages.
             "grabber" => {
                 self.show_import(Vec::new(), String::new());
                 if let Some(g) = &mut self.grabber {
-                    g.sample();
+                    match tab {
+                        "videos" => g.sample_videos(),
+                        "pages" => g.sample_pages(),
+                        _ => g.sample(),
+                    }
                 }
             }
             "options" => {

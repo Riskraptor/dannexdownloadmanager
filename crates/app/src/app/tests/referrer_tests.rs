@@ -116,6 +116,36 @@ fn a_drive_players_button_downloads_the_file() {
     );
     let folder = "https://drive.google.com/drive/folders/1s52ek_4YTDRt_EOkx1FS53u-vJa0c4nu";
     assert_eq!(drive_file_behind_player(&cmd(folder, None)), None);
+    // A video played in a shared folder: the player's address names its file, or its stream's.
+    let player = "https://youtube.googleapis.com/embed/?ps=docs&docid=1s52ek_4YTDRt_EOkx1FS53u-vJa0c4nu&partnerid=30";
+    let stream = "https://rr1---sn-x.c.drive.google.com/videoplayback?expire=1&driveid=1s52ek_4YTDRt_EOkx1FS53u-vJa0c4nu&itag=22";
+    for (video, from) in [
+        (player, Some(folder)),
+        (stream, Some(player)),
+        (stream, Some(folder)),
+        (
+            "https://rr1---sn-x.googlevideo.com/videoplayback?id=2",
+            Some(player),
+        ),
+    ] {
+        assert_eq!(
+            drive_file_behind_player(&cmd(video, from)).as_deref(),
+            Some(page),
+            "{video}"
+        );
+    }
+    assert_eq!(
+        drive_file_behind_player(&cmd(&format!("{player}&resourcekey=0-abc"), None)).as_deref(),
+        Some(&*format!("{page}?resourcekey=0-abc"))
+    );
+    // The same word on another site's address says nothing; nor does one that is no file's name.
+    for other in [
+        "https://tube.test/embed/?docid=1s52ek_4YTDRt_EOkx1FS53u-vJa0c4nu",
+        "https://youtube.googleapis.com/embed/?docid=short",
+        "https://youtube.googleapis.com/embed/?docid=../../../drive/folders/1s52ek_4YTDRt",
+    ] {
+        assert_eq!(drive_file_behind_player(&cmd(other, Some(folder))), None);
+    }
 }
 
 /// The quality menu leaves a Drive file's player to the window's click (the file itself),

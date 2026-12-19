@@ -115,7 +115,7 @@ const pageStatus = (listeners) =>
   const rust = readFileSync(new URL("../../../crates/ipc/src/capture.rs", import.meta.url), "utf8");
   const body = /pub fn code\(self\)[\s\S]*?\n    \}\n/.exec(rust)[0];
   const codes = [...body.matchAll(/=> "([a-z-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(codes, ["integration-off", "browser", "file-type", "site", "address", "small"]);
+  assert.deepEqual(codes, ["integration-off", "browser", "file-type", "site", "page-site", "address", "small"]);
   const en = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
   // The app's own code for a download handed back to the browser (#376, mdm_ipc::HANDED_BACK).
   const ipc = readFileSync(new URL("../../../crates/ipc/src/lib.rs", import.meta.url), "utf8");
@@ -325,7 +325,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   const { api, listeners } = fakeApi({ firefox: false });
   load(api, false);
   await settle();
-  assert.equal(listeners.headersReceived, undefined);
+  assert.equal(listeners.headersReceived(answer("https://x.test/a.zip", { "Content-Type": "application/zip" })), undefined);
   ok("#208 Chromium: answers aren't held");
 }
 // #603: only a tokenized Colab runtime-proxy transfer stays with the browser. A normal

@@ -57,6 +57,10 @@ impl VideoDialog {
             open_subs: false,
             embed: false,
             pref: Subs::default(),
+            more_subs: None,
+            translated: Vec::new(),
+            lists: Default::default(),
+            whole: None,
             clip: Default::default(),
             preloaded: None,
             single: false,
@@ -71,7 +75,14 @@ impl VideoDialog {
         }
     }
 
-    /// Offer `pref` (the last video's subtitles, settings.video_subs) for the videos looked up.
+    /// What a playlist's list opens with: the subtitles preferred, its files numbered or not,
+    /// and what is downloaded already.
+    pub fn with_lists(mut self, start: crate::playlistdlg::Start) -> Self {
+        self.lists = start;
+        self
+    }
+
+    /// Offer `pref` (the preferred subtitles) for the videos looked up.
     pub fn with_subs(mut self, pref: Subs) -> Self {
         self.embed = pref.embed;
         self.pref = pref;
@@ -102,6 +113,37 @@ impl VideoDialog {
             auto_look: true,
             ..Self::blank(folder)
         }
+    }
+
+    /// The videos ticked in Link grabber, `title` saying where they came from, in place of a
+    /// page to look up: called on a window opened for the page they were on, its lists' start
+    /// set ([`Self::with_lists`]).
+    pub fn for_videos(
+        mut self,
+        title: String,
+        videos: Vec<(url::Url, String)>,
+        ctx: &egui::Context,
+    ) -> Self {
+        self.auto_look = false;
+        self.looked_up = self.page.trim().to_owned();
+        self.list = Some(crate::playlistdlg::PlaylistView::given(
+            &self.looked_up,
+            title,
+            videos,
+            self.lists.clone(),
+            ctx,
+        ));
+        self
+    }
+
+    /// Save to is `dir`, whatever is chosen (Link grabber's "Save all to").
+    pub fn saving_to(mut self, dir: Option<PathBuf>) -> Self {
+        if let Some(dir) = dir {
+            self.folder = dir.display().to_string();
+            self.video_dir.clone_from(&self.folder);
+            self.music_dir = None;
+        }
+        self
     }
 
     /// Opened for the browser's quality menu's choice: found ([`Self::picked`]), or by its key
@@ -227,8 +269,15 @@ impl VideoDialog {
         self.error = choices
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
-        self.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
-        self.sub_picks = picks_for(&self.subs, &self.pref);
+        let ui = mdm_tools::subtitles_find::langs::from_ui(crate::i18n::code());
+        let wanted: Vec<&str> = std::iter::once(ui.as_str())
+            .chain(self.pref.langs.iter().map(String::as_str))
+            .filter(|l| *l != ALL_UPLOADERS)
+            .collect();
+        self.subs = mdm_tools::resolve::sub_choices(&v, &wanted);
+        self.sub_picks = first_picks(&v, &mut self.subs, &self.pref);
+        self.translated = mdm_tools::resolve::translations(&v);
+        self.more_subs = None;
         self.video = Some((v, choices));
         // A new video: From / To are its start and end, a live one records from now.
         self.reset_part();
@@ -356,6 +405,7 @@ impl VideoDialog {
                             &self.looked_up,
                             browser,
                             l,
+                            self.lists.clone(),
                         ));
                     }
                 }
@@ -387,6 +437,7 @@ impl VideoDialog {
             self.confirmed = Some(now);
             ctx.request_repaint();
         }
+        self.more_languages(ctx);
         let out = if self.is_single() {
             window(
                 ctx,
@@ -402,11 +453,8 @@ impl VideoDialog {
                 ctx,
                 "video-page",
                 "Download video from a page",
-                // The part's row under the list (none for a playlist).
-                [
-                    500.0,
-                    391.0 + if self.list.is_some() { 0.0 } else { PART_ROW },
-                ],
+                // The part's row under the list (a playlist: its options' under the subtitles).
+                [500.0, 391.0 + PART_ROW],
                 false,
                 winui::BG(),
                 |ui, o| self.body(ui, o, rt),
@@ -453,7 +501,10 @@ impl VideoDialog {
         {
             // The same video: the subtitles stay ticked, and the part or the live broadcast's
             // start as chosen, as the person left them.
-            let picks = std::mem::take(&mut self.sub_picks);
+            let subs = (
+                std::mem::take(&mut self.subs),
+                std::mem::take(&mut self.sub_picks),
+            );
             let part = (
                 std::mem::take(&mut self.part_from),
                 std::mem::take(&mut self.part_to),
@@ -461,7 +512,7 @@ impl VideoDialog {
                 self.live_start,
             );
             self.set_video(v);
-            self.sub_picks = picks;
+            (self.subs, self.sub_picks) = subs;
             (
                 self.part_from,
                 self.part_to,

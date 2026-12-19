@@ -16,6 +16,77 @@ fn safari_helper_finds_its_app() {
     assert_eq!(bundle_of(std::path::Path::new("/usr/bin/nmhost")), None);
 }
 
+/// Linux: DDM started by a browser gets the person's environment, without what the browser (here
+/// one in an AppImage, with a wrapper that names its own libraries) put there for itself.
+#[test]
+fn ddm_gets_none_of_the_browsers_libraries() {
+    let vars = |v: &[(&str, &str)]| v.iter().map(|(n, v)| (n.into(), v.into())).collect();
+    let changed = |env: &[(&str, &str)], browser: Option<&str>| {
+        let mut c: Vec<(String, Option<String>)> =
+            without_the_browsers(&vars(env), browser.map(std::path::Path::new))
+                .into_iter()
+                .map(|(n, v)| {
+                    (
+                        n.into_string().unwrap(),
+                        v.map(|v| v.into_string().unwrap()),
+                    )
+                })
+                .collect();
+        c.sort();
+        c
+    };
+    let gone = |n: &str| (n.to_owned(), None);
+    let now = |n: &str, v: &str| (n.to_owned(), Some(v.to_owned()));
+    assert_eq!(
+        changed(
+            &[
+                ("HOME", "/home/u"),
+                ("PATH", "/tmp/.mount_x/usr/bin:/usr/bin:/bin"),
+                ("APPIMAGE", "/home/u/Apps/browser.AppImage"),
+                ("APPDIR", "/tmp/.mount_x"),
+                ("OWD", "/home/u"),
+                ("ARGV0", "browser"),
+                ("LD_PRELOAD", "/tmp/.mount_x/usr/lib/exec.so"),
+                ("GTK_PATH", "/tmp/.mount_x/usr/lib/gtk-3.0"),
+                ("LD_LIBRARY_PATH", "/tmp/.mount_x/usr/lib:/opt/cuda/lib"),
+            ],
+            Some("/tmp/.mount_x/usr/lib/browser"),
+        ),
+        [
+            gone("APPDIR"),
+            gone("APPIMAGE"),
+            gone("ARGV0"),
+            gone("GTK_PATH"),
+            now("LD_LIBRARY_PATH", "/opt/cuda/lib"),
+            gone("LD_PRELOAD"),
+            gone("OWD"),
+            now("PATH", "/usr/bin:/bin"),
+        ]
+    );
+    // An installed browser whose wrapper names its own folder; the person's entry stays.
+    assert_eq!(
+        changed(
+            &[
+                (
+                    "LD_LIBRARY_PATH",
+                    "/opt/google/chrome:/opt/google/chrome/lib:/opt/mine"
+                ),
+                ("XDG_DATA_DIRS", "/usr/local/share:/usr/share"),
+            ],
+            Some("/opt/google/chrome/chrome"),
+        ),
+        [now("LD_LIBRARY_PATH", "/opt/mine")]
+    );
+    // Nothing of a browser's: nothing changes, whatever its folder is.
+    let plain = [
+        ("LD_LIBRARY_PATH", "/opt/mine:/usr/lib"),
+        ("PATH", "/usr/bin"),
+    ];
+    assert!(changed(&plain, Some("/usr/lib/firefox/firefox")).is_empty());
+    assert!(changed(&plain, None).is_empty());
+    assert!(changed(&[("APPDIR", "/"), ("PATH", "/usr/bin")], None) == [gone("APPDIR")]);
+}
+
 /// The Chrome Web Store's copy and the app folder's (unpacked) both connect, and both are
 /// served: the manifest's allowed_origins and the host's own caller check agree.
 #[test]
@@ -189,6 +260,34 @@ fn options_decide_what_is_taken() {
     );
     assert!(r.ok && r.types.unwrap().contains("ZIP"));
     assert_eq!(file_name_of(&msg("https://x.org/f/b.rar?x=1", "")), "b.rar");
+    // A site left alone, its file on another server: by the page, or the referrer, it came from.
+    let alone = mdm_ipc::capture::CaptureRules {
+        excluded_sites: "shop.test".into(),
+        ..Default::default()
+    };
+    let file = || msg("https://files.cdn.test/a.zip", "a.zip");
+    assert!(verdict(&file(), &alone).is_ok());
+    for from in [
+        Message {
+            referrer: Some("https://www.shop.test/".into()),
+            ..file()
+        },
+        Message {
+            page_url: Some("https://shop.test/orders/7".into()),
+            ..file()
+        },
+    ] {
+        assert_eq!(
+            verdict(&from, &alone),
+            Err(mdm_ipc::capture::Declined::PageSite)
+        );
+        assert!(verdict(&from, &mdm_ipc::capture::CaptureRules::default()).is_ok());
+        let asked = Message {
+            explicit: true,
+            ..from
+        };
+        assert!(verdict(&asked, &alone).is_ok(), "asked for: always");
+    }
     // Right-click → Download with Dannex Download Manager: any link, whatever Options say.
     let mut page = msg("https://example.com/page.html", "");
     assert!(verdict(&page, &rules).is_err());

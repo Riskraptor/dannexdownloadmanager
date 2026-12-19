@@ -64,10 +64,11 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     if let Some(pid) = mdm_ipc::app_pid() {
         win32::allow_foreground(pid);
     }
-    match link::send(cmd) {
-        Ok(()) => return Ok(()),
-        Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
-        Err(mdm_ipc::SendError::NotRunning(_)) => {}
+    // The same hand-over at every try and by every way (a line, a connection, the app just
+    // started): the app takes it once.
+    let handed = mdm_ipc::Handover::new(cmd.clone());
+    if let Some(got) = tried(&handed) {
+        return got;
     }
     let dir = exe_dir().map_err(Undelivered::NotRunning)?;
     // Beside the app, or (an AppImage's host, copied out of its mount: unix.rs) the path
@@ -107,10 +108,8 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
         // its channel file and a refused connection on this computer, a millisecond (#3: every
         // 100 ms, the download waited up to that much longer than the app's start).
         std::thread::sleep(START_POLL);
-        match link::send(cmd) {
-            Ok(()) => return Ok(()),
-            Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
-            Err(mdm_ipc::SendError::NotRunning(_)) => {}
+        if let Some(got) = tried(&handed) {
+            return got;
         }
         // It quit (another copy took over, or it failed to start): that one may answer still.
         // (`open` returns at once, the app being another process.)
@@ -124,6 +123,17 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     Err(Undelivered::NotRunning(
         "Dannex Download Manager did not start".into(),
     ))
+}
+
+/// One try at handing over to the running app; None when none listens.
+fn tried(handed: &mdm_ipc::Handover) -> Option<Result<(), Undelivered>> {
+    use mdm_ipc::SendError;
+    match link::send(handed) {
+        Ok(()) => Some(Ok(())),
+        Err(SendError::NotRunning(_)) => None,
+        Err(SendError::Refused(e)) => Some(Err(Undelivered::Refused(e))),
+        Err(SendError::NoAnswer(e)) => Some(Err(Undelivered::Refused(format!("no answer: {e}")))),
+    }
 }
 
 /// Start the app outside the browser's reach: browsers end a host's whole process tree (on
@@ -162,7 +172,63 @@ pub(super) fn start_detached(app: &std::path::Path) -> io::Result<std::process::
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
+    #[cfg(target_os = "linux")]
+    for (name, value) in without_the_browsers(&std::env::vars_os().collect(), caller_program()) {
+        match value {
+            Some(v) => cmd.env(name, v),
+            None => cmd.env_remove(name),
+        };
+    }
     cmd.spawn()
+}
+
+/// What to change in the environment `vars` a browser (`browser`, its program) started this host
+/// with, so that the app gets the person's, not the browser's: a new value for a variable, or None
+/// to take it away. The app and every program it starts (the player, a file opened) otherwise
+/// load the browser's own libraries, which are often older than what they need, and a DDM started
+/// from a browser's AppImage took that file for its own.
+#[cfg(any(target_os = "linux", test))]
+pub(super) fn without_the_browsers(
+    vars: &Vec<(std::ffi::OsString, std::ffi::OsString)>,
+    browser: Option<&std::path::Path>,
+) -> Vec<(std::ffi::OsString, Option<std::ffi::OsString>)> {
+    /// An AppImage says these of itself: this host is never part of one.
+    const OF_AN_APPIMAGE: [&str; 4] = ["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
+    /// Loaded into every program started.
+    const LOADED: [&str; 2] = ["LD_PRELOAD", "LD_AUDIT"];
+    let folder = |p: &std::path::Path| p.has_root() && p.parent().is_some();
+    let mount = vars
+        .iter()
+        .find(|(n, _)| n == "APPDIR")
+        .map(|(_, v)| PathBuf::from(v))
+        .filter(|m| folder(m));
+    let own = browser
+        .and_then(std::path::Path::parent)
+        .filter(|f| folder(f));
+    let mut changed = Vec::new();
+    for (name, value) in vars {
+        if OF_AN_APPIMAGE.iter().chain(&LOADED).any(|n| name == n) {
+            changed.push((name.clone(), None));
+            continue;
+        }
+        // A list of folders (LD_LIBRARY_PATH, GTK_PATH, QT_PLUGIN_PATH...): the browser's go.
+        let Some(list) = value.to_str() else {
+            continue;
+        };
+        let browsers = |entry: &str| {
+            let entry = std::path::Path::new(entry);
+            mount.as_ref().is_some_and(|m| entry.starts_with(m))
+                || (name == "LD_LIBRARY_PATH" && own.is_some_and(|f| entry.starts_with(f)))
+        };
+        let kept: Vec<&str> = list.split(':').filter(|e| !browsers(e)).collect();
+        if kept.len() < list.split(':').count() {
+            // An empty entry is the folder a program runs in: never left alone in the list.
+            let kept = kept.join(":");
+            let kept = kept.trim_matches(':');
+            changed.push((name.clone(), (!kept.is_empty()).then(|| kept.into())));
+        }
+    }
+    changed
 }
 
 pub(super) fn exe_dir() -> Result<PathBuf, String> {
@@ -198,6 +264,11 @@ pub(super) fn handed_line(waited_ms: u128, rules_ms: u128, total_ms: u128) -> St
 /// ([`copy_of`]: Test browser integration in the app names it): one at a time and answered in
 /// turn when the browser starts a host for each, or all on an open port (port.rs).
 pub(super) fn serve(copy: &str) -> io::Result<()> {
+    // Which program the browser is takes a look at the processes running: done while its first
+    // message is on its way, so that nothing waits for it (#3).
+    let _ = std::thread::Builder::new()
+        .name("ddm-host-caller".into())
+        .spawn(caller_program);
     let mut stdin = io::stdin().lock();
     let out: port::Out = std::sync::Arc::new(std::sync::Mutex::new(io::stdout()));
     let mut open: Option<std::sync::Arc<port::Port>> = None;
@@ -242,7 +313,12 @@ fn serve_one(mut m: Message, copy: &str, read: std::time::Instant) -> Reply {
     let rules_ms = read.elapsed().as_millis();
     m.named = custom_browser(&rules);
     // This browser has the extension: the app stops offering it (extension.rs).
-    mdm_ipc::extension::mark_seen(browser(&m), m.v.as_deref().unwrap_or_default(), copy);
+    mdm_ipc::extension::mark_seen(
+        browser(&m),
+        m.v.as_deref().unwrap_or_default(),
+        copy,
+        caller_program(),
+    );
     let hands = hands_over(&m);
     let reply = answer(m, &rules);
     // The host's part of the time from a click to the download (#3), for DDM's log: never the

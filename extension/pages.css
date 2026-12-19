@@ -1,4 +1,4 @@
-/* The extension's two pages (install.html: the status page; options.html), in Dannex's Comet
+/* The extension's pages (install.html: the status page; options.html; links.html), in Dannex's Comet
    colours: night and the comet's warm head by day, the head and its amber glow on night by night
    (prefers-color-scheme). Calm, small, readable (WCAG AA in both), and only logical sides (start
    and end, never left and right), for right-to-left languages. */
@@ -304,6 +304,28 @@ input[type="radio"] { flex: none; margin: 0; accent-color: var(--primary); }
 .key-row select { flex: none; min-width: 8em; font: inherit; }
 .choice { display: flex; align-items: center; gap: 8px; margin-block-start: 8px; cursor: pointer; }
 #remote-form { margin-block-start: 6px; padding-inline-start: 24px; }
+
+/* links.html: a page's links for another DDM, one row each. */
+body.page.wide { max-width: 860px; }
+.note.first { margin-block-start: 0; }
+.choice.all { margin-block-start: 14px; font-weight: 500; }
+input[type="checkbox"]:not([role="switch"]) { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+.links { list-style: none; max-height: calc(100vh - 360px); min-height: 180px; margin: 10px 0 0; padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+/* Thousands of rows: only those in view are laid out. */
+.links li { content-visibility: auto; contain-intrinsic-size: auto 46px; }
+.links li + li { border-block-start: 1px solid var(--line); }
+.links label { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 5px 12px; cursor: pointer; }
+.links label:hover { background: var(--fill); }
+.links input { grid-row: span 2; }
+.link-text, .link-url { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
+.link-text { font-size: 14px; }
+.link-url { color: var(--muted); font-size: 12px; }
+[dir="rtl"] .link-url { text-align: end; }
+.links .sent { opacity: 0.55; }
+.links .sent .link-url::before { content: "✓ "; }
+.links .failed .link-url { color: var(--bad-text); }
+.actions.end { align-items: center; justify-content: space-between; }
+.actions.end .note { margin: 0; font-variant-numeric: tabular-nums; }
 
 footer {
   display: flex;

@@ -11,6 +11,9 @@ const VIDEO_BONES: [crate::loading::Col; 3] = [
     crate::loading::Col::end(6.0, 52.0),
 ];
 
+/// The bottom buttons' row.
+const BUTTONS_Y: f32 = 358.0 + PART_ROW;
+
 impl VideoDialog {
     pub(super) fn body(
         &mut self,
@@ -31,8 +34,8 @@ impl VideoDialog {
             winui::TEXT(),
         );
         // Look up is as wide as its label in this language (#172); the address ends 8 px before.
-        let (look_x, look_w) =
-            winui::buttons_to_right(&p, 489.0, 8.0, &[("Look up", 90.0)], 160.0)[0];
+        let look_row = roomy(&p, [("Look up", 90.0)], 160.0, 478.0);
+        let (look_x, look_w) = winui::buttons_to_right(&p, 489.0, 8.0, &look_row, 160.0)[0];
         let edit = winui::edit(
             ui,
             r(o, 11.0, 28.0, look_x - 8.0 - 11.0, 21.0),
@@ -106,6 +109,7 @@ impl VideoDialog {
             // A list being listed stops (dropped).
             self.list = None;
             self.error = None;
+            self.whole = None;
         }
 
         // The status line: a helper coming / looking up / the title. The helpers come by
@@ -148,8 +152,10 @@ impl VideoDialog {
         };
         // Try again, as wide as its label in this language, and the status line up to 9 px
         // before it (to the window's edge without one).
-        let again_at = waiting
-            .map(|_| winui::buttons_to_right(&p, 489.0, 8.0, &[("Try again", 90.0)], 200.0)[0]);
+        let again_at = waiting.map(|_| {
+            let again = roomy(&p, [("Try again", 90.0)], 200.0, 478.0);
+            winui::buttons_to_right(&p, 489.0, 8.0, &again, 200.0)[0]
+        });
         let status_right = again_at.map_or(489.0, |(x, _)| x - 9.0);
         // #351: a page whose better videos need ffmpeg says so in place of its title (still in
         // File name): YouTube without a JavaScript runtime leaves nothing but the sound to offer
@@ -306,6 +312,8 @@ impl VideoDialog {
                 o.x + 489.0,
                 "video-flac",
             );
+        } else if self.list.is_none() {
+            self.whole_line(ui, o);
         }
 
         // A playlist's or a channel's videos (#69), or the video's choices.
@@ -398,7 +406,8 @@ impl VideoDialog {
         // The labels before the boxes: a column as wide as the longest of them in this
         // language (German's "Speichern unter" is past the English 59 px), up to 150 px, the
         // boxes after it; longer still, a label is cut and shown whole on hover.
-        // The rows below the list move down by the part's row (a playlist has none).
+        // The rows below the list move down by the part's row (a playlist has none: its options
+        // are under the subtitles instead).
         let dy = if self.list.is_some() { 0.0 } else { PART_ROW };
         let live = self.video.as_ref().is_some_and(|(v, _)| v.live);
         let labels = [
@@ -473,8 +482,16 @@ impl VideoDialog {
         }
         label(ui, 297.0 + dy, labels[1], winui::TEXT());
         if let Some(list) = &mut self.list {
-            // One quality for every video; their names are their titles (no subtitles).
+            // One quality and the same subtitles for every video; their names are their titles.
             list.quality_row(ui, r(o, bx, 284.0, 489.0 - bx, 21.0), ffmpeg.is_some());
+            let on = list.subtitles_row(ui, o, bx, ffmpeg.is_some());
+            list.options_row(ui, o);
+            let shade = if on {
+                winui::TEXT()
+            } else {
+                winui::TEXT_DISABLED()
+            };
+            label(ui, 328.0, labels[2], shade);
         } else {
             winui::edit(
                 ui,
@@ -512,26 +529,28 @@ impl VideoDialog {
         };
         // The bottom row, each button as wide as its label in this language (#172): Helpers at the
         // left, as wide as the room before Download Now allows.
-        let [now_at, later_at, cancel_at] = winui::buttons_to_right(
+        let [helpers, now, later, cancel] = roomy(
             &p,
-            489.0,
-            8.0,
-            &[("Download Now", 105.0), ("Later", 73.0), ("Cancel", 73.0)],
+            [
+                ("Helpers...", 90.0),
+                ("Download Now", 105.0),
+                ("Later", 73.0),
+                ("Cancel", 73.0),
+            ],
             160.0,
-        )[..] else {
+            478.0,
+        );
+        let [now_at, later_at, cancel_at] =
+            winui::buttons_to_right(&p, 489.0, 8.0, &[now, later, cancel], 160.0)[..]
+        else {
             unreachable!("three buttons")
         };
-        let helpers_at = winui::buttons_from_left(
-            &p,
-            11.0,
-            8.0,
-            &[("Helpers...", 90.0)],
-            now_at.0 - 8.0 - 11.0,
-        )[0];
+        let helpers_at =
+            winui::buttons_from_left(&p, 11.0, 8.0, &[helpers], now_at.0 - 8.0 - 11.0)[0];
         // Where yt-dlp and ffmpeg come from: DDM's own copies or the person's (#51).
         if winui::button(
             ui,
-            r(o, helpers_at.0, 358.0 + dy, helpers_at.1, 21.0),
+            r(o, helpers_at.0, BUTTONS_Y, helpers_at.1, 21.0),
             // i18n: button in Download video: where DDM takes its helper programs from
             "Helpers...",
             ButtonKind::Normal,
@@ -542,9 +561,12 @@ impl VideoDialog {
         {
             self.open_helpers();
         }
+        // A window in front of this one has the keys: the question before adding many, or every
+        // subtitle language.
+        let asking = self.more_subs.is_some() || self.list.as_ref().is_some_and(|l| l.asking());
         let now = winui::button(
             ui,
-            r(o, now_at.0, 358.0 + dy, now_at.1, 21.0),
+            r(o, now_at.0, BUTTONS_Y, now_at.1, 21.0),
             "Download Now",
             kind(true),
             false,
@@ -559,10 +581,10 @@ impl VideoDialog {
         let now = winui::why_disabled(now, stale, "Look up the new address first");
         // i18n: why Download Now is greyed: a playlist's videos are still being listed
         let now = winui::why_disabled(now, listing, "Wait for the list, or stop listing").clicked()
-            || (ready && winui::enter_pressed(ui));
+            || (ready && !asking && winui::enter_pressed(ui));
         let later = winui::button(
             ui,
-            r(o, later_at.0, 358.0 + dy, later_at.1, 21.0),
+            r(o, later_at.0, BUTTONS_Y, later_at.1, 21.0),
             // i18n: button: add it now, start downloading later
             "Later",
             kind(false),
@@ -572,15 +594,13 @@ impl VideoDialog {
         .clicked();
         let cancel = winui::button(
             ui,
-            r(o, cancel_at.0, 358.0 + dy, cancel_at.1, 21.0),
+            r(o, cancel_at.0, BUTTONS_Y, cancel_at.1, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,
             None,
         )
         .clicked();
-        // Escape answers the playlist's question first, when it's asked.
-        let asking = self.list.as_ref().is_some_and(|l| l.asking());
         if cancel || (winui::escape_pressed(ui) && !asking) {
             return Outcome::Closed;
         }

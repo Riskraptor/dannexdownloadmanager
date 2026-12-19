@@ -326,6 +326,7 @@ impl Link {
     /// The host ends, the extension told why (`app-exit`: the app quit; `idle`: no app and
     /// nothing asked), after what it is answering now (a moment at most).
     fn leave(&self, why: &str) -> ! {
+        port::seen_until_now();
         let start = Instant::now();
         while self.working.load(Ordering::SeqCst) > 0 && start.elapsed() < LEAVE_WAIT {
             std::thread::sleep(Duration::from_millis(10));
@@ -369,16 +370,17 @@ pub(super) fn lookups() -> Option<Arc<Link>> {
     LINK.get().filter(|l| l.line().is_some()).cloned()
 }
 
-/// [`mdm_ipc::send`], over the line when there is one.
-pub(super) fn send(cmd: &mdm_ipc::Command) -> Result<(), mdm_ipc::SendError> {
+/// [`mdm_ipc::Handover::send`], over the line when there is one.
+pub(super) fn send(handed: &mdm_ipc::Handover) -> Result<(), mdm_ipc::SendError> {
     if let Some(line) = LINK.get().and_then(|l| l.line()) {
-        match line.send(cmd) {
-            // The line went before the app had it: a connection of its own, as ever.
-            Err(mdm_ipc::SendError::NotRunning(_)) => {}
+        match line.send(handed.cmd()) {
+            // The line went before the app had it, or before it said so: a connection of its
+            // own, as ever (the app takes it once).
+            Err(mdm_ipc::SendError::NotRunning(_) | mdm_ipc::SendError::NoAnswer(_)) => {}
             got => return got,
         }
     }
-    mdm_ipc::send(cmd)
+    handed.send()
 }
 
 /// [`mdm_ipc::request_checked`], over the line when there is one.

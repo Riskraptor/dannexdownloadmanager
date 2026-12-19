@@ -76,7 +76,7 @@ pub(in crate::chrome) fn menu_size<C>(
 /// resizable, no taskbar button, always on top. On Windows it is created hidden: its first pass
 /// makes it a plain popup ([`style_popup`]) and [`show_popup`] shows it then.
 pub fn popup_viewport(title: &str) -> egui::ViewportBuilder {
-    egui::ViewportBuilder::default()
+    crate::window_builder()
         .with_title(title)
         .with_decorations(false)
         .with_resizable(false)

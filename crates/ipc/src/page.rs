@@ -178,6 +178,9 @@ pub struct YouTubeFacts {
     pub tokens: Vec<PoToken>,
     pub player: Option<PlayerScript>,
     pub sabr: bool,
+    /// The address the page's player asked for its captions at, as it asked: a machine
+    /// translation is asked for at the same one (`mdm_tools::resolve`).
+    pub captions: Option<String>,
 }
 
 /// A proof-of-origin token a YouTube page's request carried, for what (`gvs`: its media
@@ -211,6 +214,7 @@ impl std::fmt::Debug for YouTubeFacts {
             .field("tokens", &self.tokens)
             .field("player", &self.player)
             .field("sabr", &self.sabr)
+            .field("captions", &self.captions.as_ref().map(|_| "(hidden)"))
             .finish()
     }
 }
@@ -233,6 +237,24 @@ fn plain(s: &str, max: usize, allowed: &[u8]) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || allowed.contains(&b))
 }
 
+/// Whether `address` is YouTube's captions of `video`, written as a browser writes an address.
+fn captions_of(address: &str, video: &str) -> bool {
+    let Some(query) = [
+        "https://www.youtube.com/api/timedtext?",
+        "https://m.youtube.com/api/timedtext?",
+        "https://music.youtube.com/api/timedtext?",
+        "https://www.youtube-nocookie.com/api/timedtext?",
+    ]
+    .iter()
+    .find_map(|s| address.strip_prefix(s)) else {
+        return false;
+    };
+    plain(query, 2 * TOKEN_MAX, b"-_=%.&,+~*'()!$@:/?")
+        && query
+            .split('&')
+            .any(|p| p.strip_prefix("v=").is_some_and(|v| v == video))
+}
+
 impl YouTubeFacts {
     /// What may be taken of what the extension sent: a video id of YouTube's form, and each
     /// value only when made of the characters its kind has (base64url, `%`-escaped), the rest
@@ -249,7 +271,9 @@ impl YouTubeFacts {
                 tokens.push(t);
             }
         }
+        let captions = self.captions.filter(|c| captions_of(c, &self.video));
         Some(YouTubeFacts {
+            captions,
             visitor_data: self.visitor_data.filter(|v| token(v)),
             client: self
                 .client
@@ -384,8 +408,11 @@ mod tests {
                 hash: "0004de42".into(),
             }),
             sabr: true,
+            captions: Some(CAPTIONS.into()),
         }
     }
+
+    const CAPTIONS: &str = "https://www.youtube.com/api/timedtext?v=aqz-KE-bpKQ&sparams=ip%2Cv&signature=A1.B2&lang=en&pot=MnSubs%3D";
 
     #[test]
     fn youtube_facts_keep_only_what_fits() {
@@ -394,6 +421,7 @@ mod tests {
         assert_eq!(f.ytdlp_client(), Some("web"));
         assert_eq!(f.tokens, [token("gvs", "Mn-_=")]);
         assert!(f.player.is_some() && f.sabr && f.visitor_data.is_some());
+        assert_eq!(f.captions.as_deref(), Some(CAPTIONS));
 
         let mut bad = facts();
         bad.visitor_data = Some("a;b".into());
@@ -404,6 +432,19 @@ mod tests {
         });
         let f = bad.checked().unwrap();
         assert_eq!((f.visitor_data, f.client, f.player), (None, None, None));
+
+        // Captions of that video only, on YouTube, with nothing an address doesn't have.
+        for address in [
+            CAPTIONS.replace("v=aqz-KE-bpKQ", "v=another0000"),
+            CAPTIONS.replace("www.youtube.com", "youtube.evil.example"),
+            CAPTIONS.replace("https:", "http:"),
+            format!("{CAPTIONS}\r\nX: y"),
+            format!("{CAPTIONS}&x={}", "y".repeat(9000)),
+        ] {
+            let mut f = facts();
+            f.captions = Some(address.clone());
+            assert_eq!(f.checked().unwrap().captions, None, "{address}");
+        }
 
         for video in ["", "short", "aqz-KE-bpKQ0", "aqz KE-bpKQ"] {
             let mut f = facts();
@@ -416,6 +457,7 @@ mod tests {
     fn debug_never_shows_a_token_or_the_visitor_data() {
         let shown = format!("{:?}", facts());
         assert!(!shown.contains("Mn-_=") && !shown.contains("CgtWaXNpdG9y"));
+        assert!(!shown.contains("MnSubs") && shown.contains("captions: Some(\"(hidden)\")"));
         assert!(shown.contains("aqz-KE-bpKQ") && shown.contains("gvs: (hidden)"));
     }
 

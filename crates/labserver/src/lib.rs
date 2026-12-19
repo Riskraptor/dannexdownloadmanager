@@ -11,6 +11,7 @@ pub mod faults;
 mod feeds;
 mod films;
 pub mod ftp;
+pub mod lists;
 mod media;
 mod metalinks;
 mod mirrors;

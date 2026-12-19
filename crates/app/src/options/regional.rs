@@ -1,4 +1,5 @@
-//! Options → Regional (ours): how dates and times are written in the list and the Scheduler.
+//! Options → Regional (ours): how dates and times are written in the list and the Scheduler, and
+//! the languages subtitles are wanted in.
 
 use super::*;
 
@@ -123,5 +124,67 @@ impl OptionsDialog {
             crate::i18n::t("Used by the list of downloads and the Scheduler."),
             LIGHT_DISABLED(),
         );
+        self.subtitle_languages(ui, o);
+    }
+
+    /// Preferred subtitle languages: ticked already for each video, whole playlist and
+    /// subscription (`settings.preferred_subs`).
+    fn subtitle_languages(&mut self, ui: &mut Ui, o: Pos2) {
+        let p = ui.painter().clone();
+        // i18n: Options → Regional: group box title: the languages subtitles are downloaded in, with videos from web pages
+        group(ui, o, 16.0, 354.0, 392.0, 100.0, "Subtitles with videos");
+        // i18n: Options → Regional → Subtitles with videos: label before the list of languages (several can be ticked)
+        let label = crate::i18n::t("Preferred languages:");
+        let (rect, cut) = winui::text_right_within(
+            &p,
+            o.x + 186.0,
+            o.y + 387.0,
+            label,
+            LIGHT_TEXT(),
+            o.x + 30.0,
+        );
+        if cut {
+            winui::full_on_hover(ui, rect, "preferred-subs-label", label);
+        }
+        let rc = r(o, 192.0, 372.0, 200.0, 21.0);
+        if self.preferred_subs.show(ui, rc, true, "opt-preferred-subs") {
+            self.keep_preferred_subs();
+        }
+        let any = self.preferred_subs.any();
+        let mut embed = self.s.preferred_subs.embed && any;
+        if winui::checkbox_light_until(
+            ui,
+            o + vec2(30.0, 402.0),
+            &mut embed,
+            "Put them into the video",
+            any,
+            Some(o.x + 402.0),
+        )
+        .clicked()
+        {
+            self.s.preferred_subs.embed = embed;
+        }
+        winui::paragraph(
+            &p,
+            o.x + 30.0,
+            o.y + 434.0,
+            // i18n: Options → Regional → Subtitles with videos: a note under the languages
+            crate::i18n::t(
+                "Ticked already for each video, playlist and subscription; change them there at any time.",
+            ),
+            LIGHT_DISABLED(),
+            o.x + 400.0,
+            13.0,
+        );
+    }
+
+    /// The drop-down's languages into the settings the dialog edits.
+    pub(super) fn keep_preferred_subs(&mut self) {
+        let embed = self.s.preferred_subs.embed;
+        self.s.preferred_subs = mdm_tools::video::Subs {
+            // Kept while no language is ticked: the box is as it was for the next one.
+            embed,
+            ..self.preferred_subs.subs(embed)
+        };
     }
 }

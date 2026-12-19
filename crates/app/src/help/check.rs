@@ -3,10 +3,11 @@
 //! everyone behind one, a whole mobile network), through DDM's own connection settings, with
 //! every version's notes since the running one; why not, in plain words ([`CheckError`]).
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use super::VERSION;
+use super::tries::{self, Step};
 
 /// GitHub's page of the newest release, which leads to `releases/tag/<tag>`, and where a
 /// release's files are (`<DOWNLOADS>/<tag>/<file>`).
@@ -15,8 +16,8 @@ const DOWNLOADS: &str = "https://github.com/Riskraptor/dannexdownloadmanager/rel
 /// A release's own files at its tag (`<RAW>/<tag>/CHANGELOG.md`): every version's notes since
 /// the running one.
 const RAW: &str = "https://raw.githubusercontent.com/Riskraptor/dannexdownloadmanager";
-/// The longest a check may take, all its questions together.
-const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
+/// The longest a new version's details may take (its files, its notes), once its number is known.
+const DETAILS_LIMIT: Duration = Duration::from_secs(12);
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Release {
@@ -56,7 +57,7 @@ pub enum Found {
 pub enum CheckError {
     /// No connection to the server; the system's words.
     Offline(String),
-    /// No answer in time ([`CHECK_TIMEOUT`]).
+    /// No answer in time, tried a few times ([`tries`]).
     TimedOut,
     /// GitHub turned DDM away for now (403, 429), its release page too.
     Limited,
@@ -133,38 +134,75 @@ impl CheckError {
     }
 }
 
-pub type Slot = Arc<Mutex<Option<Result<Found, CheckError>>>>;
+#[derive(Default)]
+struct Now {
+    step: Step,
+    answer: Option<Result<Found, CheckError>>,
+}
+
+/// A check on its way: where it is, then its answer. Dropped (Cancel, the window closed), it
+/// stops.
+pub struct Slot {
+    now: Arc<Mutex<Now>>,
+    task: tokio::task::JoinHandle<()>,
+}
+
+impl Slot {
+    fn lock(&self) -> std::sync::MutexGuard<'_, Now> {
+        self.now.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn step(&self) -> Step {
+        self.lock().step
+    }
+
+    /// Its answer, once.
+    pub fn take(&self) -> Option<Result<Found, CheckError>> {
+        self.lock().answer.take()
+    }
+}
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
 
 /// Ask GitHub for the latest release in the background; the answer lands in the slot.
 pub fn check(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> Slot {
-    let slot: Slot = Arc::new(Mutex::new(None));
-    let (out, ctx) = (slot.clone(), ctx.clone());
-    rt.spawn(async move {
-        let res = latest().await;
+    let now = Arc::new(Mutex::new(Now::default()));
+    let (out, ctx) = (now.clone(), ctx.clone());
+    let task = rt.spawn(async move {
+        let on = |step: Step| {
+            out.lock().unwrap_or_else(PoisonError::into_inner).step = step;
+            ctx.request_repaint();
+        };
+        let res = latest(&on).await;
         match &res {
             Ok(Found::Newer(rel)) => tracing::info!("update check: {} is out", rel.version),
             Ok(Found::Latest) => tracing::info!("update check: this is the latest"),
             Err(e) => tracing::warn!("update check failed: {e:?}"),
         }
-        *out.lock().unwrap() = Some(res);
+        out.lock().unwrap_or_else(PoisonError::into_inner).answer = Some(res);
         ctx.request_repaint();
     });
-    slot
+    Slot { now, task }
 }
 
-async fn latest() -> Result<Found, CheckError> {
+async fn latest(on: &(dyn Fn(Step) + Sync)) -> Result<Found, CheckError> {
     let net = crate::settings::own_net();
     // MDM_UPDATE_FEED: a release as GitHub's API words it, at another address (tests of Update
     // now, as MDM_DATA_DIR is for a separate list).
-    let asked = async {
-        match std::env::var("MDM_UPDATE_FEED") {
-            Ok(feed) => ask(&net, &feed).await,
-            Err(_) => from_release_page(&net).await,
-        }
-    };
-    tokio::time::timeout(CHECK_TIMEOUT, asked)
-        .await
-        .unwrap_or(Err(CheckError::TimedOut))
+    if let Ok(feed) = std::env::var("MDM_UPDATE_FEED") {
+        return tries::answer(tries::PLAN, on, || ask(&net, &feed)).await;
+    }
+    let newest = tries::answer(tries::PLAN, on, || newest_release(&net)).await?;
+    let version = newest.0.trim_start_matches(['v', 'V']).to_owned();
+    if !newer(&version, VERSION) {
+        return Ok(Found::Latest);
+    }
+    on(Step::Details);
+    Ok(Found::Newer(details(&net, newest, version).await))
 }
 
 /// A client for `url` with DDM's connection: Options' proxy, DNS and network adapter, as
@@ -215,16 +253,14 @@ async fn changelog_of(net: &mdm_engine::Options, url: &str) -> Option<String> {
         let answer = client_for(net, url).ok()?.get(url).send().await.ok()?;
         answer.error_for_status().ok()?.text().await.ok()
     };
-    tokio::time::timeout(Duration::from_secs(15), get)
+    tokio::time::timeout(DETAILS_LIMIT, get)
         .await
         .ok()
         .flatten()
 }
 
-/// The newest release from its page's address (`…/releases/tag/<tag>`), its files at their
-/// fixed addresses (this copy's, those of its names the release has, with their sizes; and the
-/// signed checksum list), its notes and date from its CHANGELOG.
-async fn from_release_page(net: &mdm_engine::Options) -> Result<Found, CheckError> {
+/// The newest release: its tag, from the address its page leads to, and that address.
+async fn newest_release(net: &mdm_engine::Options) -> Result<(String, String), CheckError> {
     let page = client_for(net, LATEST_PAGE)?
         .head(LATEST_PAGE)
         .send()
@@ -235,47 +271,96 @@ async fn from_release_page(net: &mdm_engine::Options) -> Result<Found, CheckErro
     }
     let tag = tag_in(page.url())
         .ok_or_else(|| CheckError::BadAnswer(format!("no version in {}", page.url())))?;
-    let version = tag.trim_start_matches(['v', 'V']).to_owned();
-    if !newer(&version, VERSION) {
-        return Ok(Found::Latest);
-    }
-    let install = mdm_tools::update::Install::detect();
-    // This copy's file, by each of its names (the smaller update first, where it fits), as far as
-    // the release has it: a name it lacks answers 404.
-    let mut assets = Vec::new();
-    let mut sizes = Vec::new();
-    let client = client_for(net, DOWNLOADS)?;
-    for name in install.assets(&version) {
-        let url = format!("{DOWNLOADS}/{tag}/{name}");
-        let Ok(answer) = client.head(&url).send().await else {
-            continue;
-        };
-        if !answer.status().is_success() {
-            continue;
-        }
-        if let Some(size) = answer.content_length().filter(|s| *s > 0) {
-            sizes.push((name.clone(), size));
-        }
-        assets.push((name, url));
-    }
+    Ok((tag, page.url().to_string()))
+}
+
+/// What is known of a new version beyond its number, each part as far as it comes in time: its
+/// files at their fixed addresses (this copy's, those of its names the release has, with their
+/// sizes; and the signed checksum list), its notes and date from its CHANGELOG.
+async fn details(
+    net: &mdm_engine::Options,
+    (tag, page): (String, String),
+    version: String,
+) -> Release {
+    let names = mdm_tools::update::Install::detect().assets(&version);
+    let changelog = format!("{RAW}/{tag}/CHANGELOG.md");
+    let (files, log) = tokio::join!(files_of(net, &tag, &names), changelog_of(net, &changelog));
+    let (mut assets, sizes) = files;
     for name in ["SHA256SUMS.txt", "SHA256SUMS.txt.sig"] {
         assets.push((name.to_owned(), format!("{DOWNLOADS}/{tag}/{name}")));
     }
-    let log = changelog_of(net, &format!("{RAW}/{tag}/CHANGELOG.md"))
-        .await
-        .unwrap_or_default();
+    let log = log.unwrap_or_default();
     let notes =
         crate::notes::joined_notes(&crate::notes::sections_between(&log, VERSION, &version))
             .unwrap_or_default();
-    Ok(Found::Newer(Release {
+    Release {
         date: crate::notes::section_date(&log, &version).unwrap_or_default(),
         notes,
-        page: page.url().to_string(),
+        page,
         assets,
         sizes,
         tag,
         version,
-    }))
+    }
+}
+
+type Files = (Vec<(String, String)>, Vec<(String, u64)>);
+
+/// This copy's file by each of its `names` (the smaller update first, where it fits), as far as
+/// the release `tag` has it, with their sizes: a name it lacks answers 404.
+async fn files_of(net: &mdm_engine::Options, tag: &str, names: &[String]) -> Files {
+    let mut asked = tokio::task::JoinSet::new();
+    for (i, name) in names.iter().enumerate() {
+        let url = format!("{DOWNLOADS}/{tag}/{name}");
+        let Ok(client) = client_for(net, &url) else {
+            continue;
+        };
+        asked.spawn(async move {
+            let ask = client.head(&url).send();
+            let got = tokio::time::timeout(DETAILS_LIMIT, ask).await;
+            let there = match got {
+                Ok(Ok(a)) => Some(a.status().is_success().then(|| a.content_length())),
+                // No answer says nothing of the file.
+                _ => None,
+            };
+            (i, url, there)
+        });
+    }
+    let mut answers: Vec<_> = Vec::new();
+    while let Some(Ok(a)) = asked.join_next().await {
+        answers.push(a);
+    }
+    answers.sort_by_key(|(i, ..)| *i);
+    files_from(names, answers)
+}
+
+/// [`files_of`]'s answers: (which name, its address, what was said of it: not there, there with
+/// its size, or nothing at all).
+#[allow(clippy::type_complexity)]
+fn files_from(
+    names: &[String],
+    answers: Vec<(usize, String, Option<Option<Option<u64>>>)>,
+) -> Files {
+    let (mut assets, mut sizes, mut unknown) = (Vec::new(), Vec::new(), None);
+    for (i, url, there) in answers {
+        let name = names[i].clone();
+        match there {
+            Some(Some(size)) => {
+                if let Some(size) = size.filter(|s| *s > 0) {
+                    sizes.push((name.clone(), size));
+                }
+                assets.push((name, url));
+            }
+            Some(None) => {}
+            None => unknown = Some((name, url)),
+        }
+    }
+    // A slow line, and no file confirmed: the last name is the one every release has, so Update
+    // now is still there to try (and says so if it can't).
+    if assets.is_empty() {
+        assets.extend(unknown);
+    }
+    (assets, sizes)
 }
 
 /// The tag a release page's address names (`…/releases/tag/v2.0.1`): letters, digits, dots and
@@ -401,6 +486,72 @@ mod tests {
             parse_release("not json", "0.1.0"),
             Err(CheckError::BadAnswer(_))
         ));
+    }
+
+    /// A release's files on a slow line: those confirmed, else the one every release has; never
+    /// one the server said isn't there.
+    #[test]
+    fn a_releases_files_as_far_as_known() {
+        let names = ["x-update.exe".to_owned(), "x-setup.exe".to_owned()];
+        let at = |i: usize, there| (i, format!("https://d.test/{}", names[i]), there);
+        let got = |answers| {
+            let (a, s) = files_from(&names, answers);
+            let a: Vec<String> = a.into_iter().map(|(n, _)| n).collect();
+            (a, s.len())
+        };
+        let there = Some(Some(Some(5)));
+        assert_eq!(got(vec![at(0, there), at(1, there)]).1, 2);
+        assert_eq!(
+            got(vec![at(0, Some(None)), at(1, Some(Some(None)))]),
+            (vec!["x-setup.exe".to_owned()], 0)
+        );
+        assert_eq!(
+            got(vec![at(0, None), at(1, None)]),
+            (vec!["x-setup.exe".to_owned()], 0)
+        );
+        assert_eq!(got(vec![at(0, Some(None)), at(1, Some(None))]), (vec![], 0));
+        assert_eq!(got(vec![at(0, there), at(1, None)]).0, ["x-update.exe"]);
+    }
+
+    /// A server that takes the connection and says nothing, then answers: the check has its
+    /// answer on the second try, on a connection of its own.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_silent_server_is_asked_again() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        const PLAN: tries::Plan = tries::Plan {
+            tries: &[
+                tries::Try {
+                    pause: Duration::ZERO,
+                    limit: Duration::from_millis(400),
+                },
+                tries::Try {
+                    pause: Duration::from_millis(5),
+                    limit: Duration::from_secs(20),
+                },
+            ],
+            slow_after: Duration::from_millis(100),
+        };
+        let server = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let feed = format!("http://{}/latest", server.local_addr().unwrap());
+        tokio::spawn(async move {
+            let (silent, _) = server.accept().await.unwrap();
+            let (mut s, _) = server.accept().await.unwrap();
+            let mut buf = [0u8; 2048];
+            let _ = s.read(&mut buf).await;
+            let body = r#"{"tag_name":"v0.0.1"}"#;
+            let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n", body.len());
+            s.write_all((head + body).as_bytes()).await.unwrap();
+            drop(silent);
+        });
+        let steps = Mutex::new(Vec::new());
+        let net = mdm_engine::Options::default();
+        let on = |s: Step| steps.lock().unwrap().push(s);
+        let got = tries::answer(PLAN, on, || ask(&net, &feed)).await;
+        assert_eq!(got, Ok(Found::Latest));
+        assert_eq!(
+            *steps.lock().unwrap(),
+            [Step::Asking, Step::Slow, Step::Again]
+        );
     }
 
     /// The release page's address names the newest release (never GitHub's API, whose hourly

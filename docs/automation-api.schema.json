@@ -1746,6 +1746,14 @@
     "YouTubeFacts": {
       "description": "What a YouTube watch page knew as it played video `video`\n([`Command::youtube`](crate::Command::youtube)), for DDM's look-up of it through the video\nhelper's YouTube arguments: the page's visitor data, whether it is signed in, the InnerTube\nclient it plays as (`WEB`, `MWEB`, ...), the proof-of-origin tokens its own requests carried,\nits player script's version, and whether it is offered only through YouTube's own streaming\nprotocol (SABR).",
       "properties": {
+        "captions": {
+          "default": null,
+          "description": "The address the page's player asked for its captions at, as it asked: a machine\ntranslation is asked for at the same one (`mdm_tools::resolve`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "client": {
           "default": null,
           "type": [

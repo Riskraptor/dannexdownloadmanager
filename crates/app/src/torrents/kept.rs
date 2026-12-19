@@ -96,13 +96,13 @@ pub(super) fn leaving(hash: &str) {
     LEAVING.lock().unwrap().insert(hash.to_owned());
 }
 
+/// Told which files couldn't be deleted, and why.
+pub type Undeleted = Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>;
+
 /// Delete the .torrent kept for a torrent [`leaving`] and the parts of its unticked files, and
 /// before them, when `delete` is there, its files in its folder: `delete` is told which couldn't
 /// be. One added again before that keeps them all ([`save_torrent`]). Blocks: beside the window.
-pub(super) fn forget_copy(
-    spec: &TorrentSpec,
-    delete: Option<Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>>,
-) {
+pub(super) fn forget_copy(spec: &TorrentSpec, delete: Option<Undeleted>) {
     let _one = COPIES.lock().unwrap();
     if !LEAVING.lock().unwrap().remove(&spec.hash) {
         return;

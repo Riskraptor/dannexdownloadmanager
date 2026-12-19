@@ -704,7 +704,7 @@ impl Host {
         &self,
         rt: &tokio::runtime::Handle,
         spec: &TorrentSpec,
-        delete: Option<Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>>,
+        delete: Option<super::kept::Undeleted>,
     ) {
         super::kept::leaving(&spec.hash);
         let (host, spec) = (self.clone(), spec.clone());
@@ -714,7 +714,8 @@ impl Host {
             if let Some(t) = t {
                 let _ = t.remove(&spec.hash).await;
             }
-            crate::launch::blocking_here(move || super::kept::forget_copy(&spec, delete)).await;
+            let _ =
+                crate::launch::blocking_here(move || super::kept::forget_copy(&spec, delete)).await;
         });
     }
 }
