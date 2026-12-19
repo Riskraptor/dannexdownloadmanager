@@ -114,7 +114,11 @@ async fn a_torrent_goes_on_at_once_when_the_network_is_back() {
     // is a minute or more away.
     link.up.send_replace(false);
     let dead = || {
-        let t = leecher.session.get(id(&h).unwrap()).unwrap().stats();
+        let t = leecher
+            .session
+            .get(crate::session::id(&h).unwrap())
+            .unwrap()
+            .stats();
         t.live.is_some_and(|l| {
             let p = &l.snapshot.peer_stats;
             (p.queued, p.connecting, p.live, p.dead) == (0, 0, 0, 1)
