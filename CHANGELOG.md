@@ -225,6 +225,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on Windows: with a style theme, a window opened from DDM's main window (About, Delete) had a
   taskbar button of its own and could end up behind it, and as it closed the keyboard could go to
   another program. It belongs to the main window now, as with the other themes.
+- Fixed on Windows: after DDM was minimized and brought back with one of its windows open (About,
+  Delete, Options), closing that window left the keyboard with the taskbar. It goes back to the
+  window it was opened from.
 - Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
 - Fixed on Windows: DDM's window no longer stops while Windows takes its time to say whether it is
   in light or dark mode, and a new mode, accent or contrast theme shows at once, also when DDM is

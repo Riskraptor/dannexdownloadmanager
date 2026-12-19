@@ -365,6 +365,65 @@ pub fn dialog_owned_by_main() -> bool {
     }
 }
 
+/// The window of ours in front as a dialog is asked for, which gets the keyboard back as the dialog
+/// closes ([`give_back`]); 0 when another program's is.
+pub fn own_in_front() -> isize {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    // SAFETY: a plain query.
+    let front = unsafe { GetForegroundWindow() };
+    if on_the_screen(front) {
+        front as isize
+    } else {
+        0
+    }
+}
+
+/// Our dialog titled `title` is closing: the window it was asked for in (`from`,
+/// [`own_in_front`]) comes to the front, or the main window when that one is gone, while the dialog
+/// still has the keyboard, as Windows lets a program pass it on only then. Windows does it by
+/// itself except once DDM was minimized and brought back with the dialog open: the keyboard then
+/// went to the taskbar, and DDM's keys did nothing until a click in its window. Nothing changes
+/// when the dialog isn't in front: the person works elsewhere.
+pub fn give_back(title: &str, from: isize) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
+    let Some(dialog) = find_own_window(title) else {
+        return;
+    };
+    let main = MAIN_WINDOW.load(std::sync::atomic::Ordering::Relaxed) as HWND;
+    // SAFETY: a plain query, then a window of ours brought forward by the program in front.
+    unsafe {
+        let front = GetForegroundWindow();
+        if let Some(to) = goes_back_to(front, dialog, [from as HWND, main], on_the_screen) {
+            SetForegroundWindow(to);
+        }
+    }
+}
+
+/// Which of `openers` (the first there is) the keyboard goes to as `dialog` closes, `front` in
+/// front; none while the dialog isn't.
+fn goes_back_to(
+    front: HWND,
+    dialog: HWND,
+    openers: [HWND; 2],
+    there: impl Fn(HWND) -> bool,
+) -> Option<HWND> {
+    if front != dialog {
+        return None;
+    }
+    openers.into_iter().find(|h| *h != dialog && there(*h))
+}
+
+/// Whether `hwnd` is a window of this program that shows (neither hidden nor minimized).
+fn on_the_screen(hwnd: HWND) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+    let mut pid = 0u32;
+    // SAFETY: plain queries; no window, or a gone one, answers 0.
+    unsafe {
+        GetWindowThreadProcessId(hwnd, &mut pid);
+        pid == GetCurrentProcessId() && IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0
+    }
+}
+
 /// Our window titled `title` kept above every program's windows (`on_top`, as IDM keeps its
 /// questions and Download complete), or not: topmost on, or off and put just under the window in
 /// front (turned off alone, Windows would place it above every
@@ -533,6 +592,37 @@ mod find_own_window_tests {
                 DestroyWindow(longer);
             }
         }
+    }
+
+    /// As a dialog closes the keyboard goes back where it was asked for, or to the main window when
+    /// that one is gone; and nowhere when the person is in another window.
+    #[test]
+    fn a_closing_dialog_gives_the_keyboard_back() {
+        let [other, dialog, options, main] = [1isize, 2, 3, 4].map(|h| h as HWND);
+        let all = |h: HWND| h == options || h == main || h == dialog;
+        let back = |front, from, there: &dyn Fn(HWND) -> bool| {
+            goes_back_to(front, dialog, [from, main], there)
+        };
+        // Opened from the main window, and from Options.
+        assert_eq!(back(dialog, main, &all), Some(main));
+        assert_eq!(back(dialog, options, &all), Some(options));
+        // Options closed meanwhile, or DDM wasn't in front then.
+        assert_eq!(back(dialog, options, &|h| h == main), Some(main));
+        assert_eq!(
+            back(dialog, std::ptr::null_mut(), &|h| h == main),
+            Some(main)
+        );
+        // DDM in the notification area.
+        assert_eq!(back(dialog, main, &|_| false), None);
+        // Another program, or another window of DDM's, is in front.
+        assert_eq!(back(other, main, &all), None);
+        assert_eq!(back(options, main, &all), None);
+
+        let hidden = test_window(&format!("mdm give back test {}", std::process::id()));
+        assert!(!on_the_screen(hidden), "a hidden window");
+        // SAFETY: the test's own window, on its thread.
+        unsafe { DestroyWindow(hidden) };
+        assert!(!on_the_screen(std::ptr::null_mut()));
     }
 
     /// A hidden test window of this thread titled `title`, destroyed by the caller.
