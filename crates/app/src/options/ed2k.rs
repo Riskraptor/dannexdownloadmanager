@@ -30,6 +30,9 @@ pub(super) struct Ed2kPage {
     pub holder: Option<Ed2kHolding>,
 }
 
+// i18n: Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+const INCOMING: &str = crate::i18n::mark("Take incoming connections (high ID)");
+
 impl Ed2kPage {
     pub(super) fn from(s: &Settings) -> Ed2kPage {
         Ed2kPage {
@@ -297,13 +300,18 @@ impl OptionsDialog {
         group(ui, o, 16.0, 332.0, 392.0, 76.0, "Connection");
         // i18n: Options → eD2k: label before the TCP port number told to other eD2k clients
         let label = crate::i18n::t("Port:");
+        // The box and the check box after it start earlier where the check box's caption is
+        // longer than the room after their usual place.
+        let over = (winui::checkbox_caption_end(&p, 176.0, INCOMING) - 394.0).max(0.0);
+        let field_x = (100.0 - over).max(30.0 + winui::text_width(&p, label).ceil() + 8.0);
+        let field_x = field_x.min(100.0);
         let (rect, cut) = winui::label_into(
             &p,
             o.x + 30.0,
             o.y + 363.0,
             label,
             LIGHT_TEXT(),
-            o.x + 100.0,
+            o.x + field_x,
             o.x + 30.0,
         );
         if cut {
@@ -311,7 +319,7 @@ impl OptionsDialog {
         }
         winui::number_field(
             ui,
-            r(o, 100.0, 350.0, 60.0, 21.0),
+            r(o, field_x, 350.0, 60.0, 21.0),
             &mut self.ed2k.port,
             1,
             65_535,
@@ -320,10 +328,9 @@ impl OptionsDialog {
         );
         winui::checkbox_light_until(
             ui,
-            o + vec2(176.0, 352.0),
+            o + vec2(field_x + 76.0, 352.0),
             &mut self.s.ed2k_incoming,
-            // i18n: Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
-            "Take incoming connections (high ID)",
+            INCOMING,
             true,
             Some(o.x + 394.0),
         )

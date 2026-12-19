@@ -380,16 +380,21 @@ impl OptionsDialog {
         // i18n: Options → General: label before Keys...: the keys held while clicking a link to leave it to the browser, or to have DDM download it
         let label = crate::i18n::t("Keys that leave a link to the browser, or give it to DDM");
         // Inside the browsers' group box: it starts no further out than the group's frame.
-        let (rect, cut) = winui::text_right_within(
-            &p,
-            o.x + keys_at.0 - 6.0,
-            o.y + 379.0,
-            label,
-            LIGHT_TEXT(),
-            o.x + 22.0,
-        );
-        if cut {
-            winui::full_on_hover(ui, rect, ("general-right", 379), label);
+        // On two lines where the sentence is longer than the room beside the button.
+        let lines = winui::fit_lines(&p, winui::tahoma(), label, keys_at.0 - 28.0);
+        let up = if lines.len() > 1 { 7.0 } else { 0.0 };
+        for (k, line) in lines.iter().enumerate() {
+            let (rect, cut) = winui::text_right_within(
+                &p,
+                o.x + keys_at.0 - 6.0,
+                o.y + 379.0 - up + 14.0 * k as f32,
+                line,
+                LIGHT_TEXT(),
+                o.x + 22.0,
+            );
+            if cut {
+                winui::full_on_hover(ui, rect, ("general-right", 379, k), label);
+            }
         }
         if winui::button_light(
             ui,
