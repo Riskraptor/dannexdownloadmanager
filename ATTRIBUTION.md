@@ -60,6 +60,13 @@ The list of films free to watch (`crates/films/src/free.tsv`) is built by `tools
 from [Wikidata](https://www.wikidata.org/) (Creative Commons CC0) and from each film's own page at
 the [Internet Archive](https://archive.org/), which serves the films.
 
+## Torrents
+
+Torrents are downloaded by [librqbit](https://github.com/ikatson/rqbit) (Igor Katson and
+contributors, Apache-2.0: `vendor/librqbit/LICENSE`), in the copy the project DDM grew from keeps,
+[anefzaoui/rqbit](https://github.com/anefzaoui/rqbit), with DDM's own changes
+(`vendor/librqbit/CHANGES.md`).
+
 ## Torrent search
 
 The index of torrent search (`crates/search`) is [SQLite](https://sqlite.org/)'s full-text search

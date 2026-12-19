@@ -161,14 +161,22 @@ Choose **Tasks → Torrent settings...** (or the arrow next to **Add Torrent**):
 - **Keep sharing torrents after they finish** — off by default: a finished torrent stops, like any download. Turn it on to keep uploading to other peers after your download is complete.
   - **Stop sharing at a share ratio of** — a finished torrent stops being shared once it has sent that many times what it has (2.00: twice). Off by default.
   - **Stop sharing after sharing for … minutes** — or once it has been shared that long, over all its runs. Off by default.
+  - **Stop sharing once it is shared by … others** — or once its trackers say that many others share the whole of it: it no longer needs you. Off by default; DDM asks the trackers every half hour.
 
-  A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again.
+  A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. A torrent can also have its own choice, in its progress window, whatever is set here for the rest.
 - **Limit uploading for all torrents to** — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it.
 - **Open magnet links and .torrent files with Dannex Download Manager** — your browser's magnet links and the `.torrent` files you open then open in **Add torrent**. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example *Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager*. See [Which program opens torrents](#which-program-opens-torrents).
 - **Take .torrent files from the browser, and copied magnet links** — on by default: the browser hands its `.torrent` downloads to DDM, and a copied magnet link opens **Add torrent** (with the clipboard offer on). It is `TORRENT` in **Options → File types**, so either place changes both.
 - **Also ask torrent cache websites for a magnet's file list** — off by default. Torrent cache websites keep the `.torrent` files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. **Add torrent** says *Cache websites: asking...*, then *not there* when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see [Torrents and your security](torrent-security.md#torrent-cache-websites). It applies at once, also while torrents run.
 
 The same window has the network switches (incoming connections, the port, UPnP, uTP, the DHT, a SOCKS5 proxy) and the blocklist: see [Torrents and your security](torrent-security.md). **Use uTP too** (on by default) lets peers connect over uTP as well as TCP, on the same port: it's the protocol most torrent programs try first, and it gives way to your other traffic, so browsing stays quick while torrents run.
+
+**More...** opens the settings fewer people need:
+
+- **Trackers to ask when nobody shares a torrent** — one address a line. DDM asks them only for a torrent that finds no one, never for a private torrent. **Ask a public list of trackers too** adds a list kept up to date on the web; those trackers then see what you download.
+- **Add the new .torrent files of this folder** — DDM watches the folder you choose and adds each `.torrent` saved in it. **Start them without asking** skips the Add torrent window. The files there are never moved or deleted.
+- **Files of a torrent to leave unticked** — names with `*` for anything, separated by `;`, for example `*sample*; *.exe; *.url`. They start unticked in **Add torrent**; you can still tick them.
+- **Encryption** — *Encrypt when the other side can* (the default), *Encrypted connections only*, or *No encryption*.
 
 ### Using another torrent app
 

@@ -30,6 +30,33 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A torrent's hash alone,** pasted in Add torrent, Add URL or Search, is taken as its magnet link.
 - **Saved searches.** Tick **Tell me about new ones** beside Search's filters and DDM tells you when
   it finds a new torrent for those words. It only tells you: nothing is downloaded by itself.
+- **Choose a torrent's name as you add it,** and add several torrents with one answer: the folder
+  and the choices of the first go for all of them.
+- **Download a file first.** Right-click a file in the Files tab or the Torrent files window; its
+  mark shows it comes before the others. A box finds files by name in a torrent of many.
+- **Each torrent can share its own way** (its progress window), whatever Torrent settings say for
+  the rest, and sharing can stop once enough others share it.
+- **Right-click a torrent > Torrent > Trackers...** shows its trackers, adds and removes them, and
+  **Save .torrent file...** keeps a copy.
+- **A torrent nobody is sharing steps aside** in a queue, so the next one can download, and is tried
+  again later.
+- **More settings** (Torrent settings > More...): trackers to ask when nobody shares a torrent, a
+  folder whose new .torrent files are added by themselves, files to leave unticked by their names,
+  and encrypted connections.
+- **A drive that is full or a folder DDM can't save in is said before the download starts.**
+- **The torrent engine is newer:** it dials its peers again at once when the network comes back,
+  makes a torrent's files only when their first data comes, and opens fewer of them at a time.
+- Fixed: **Delete with its files** left a finished torrent's files on the disk, and those of a
+  gallery or of a torrent that came through a debrid account. It deletes the files DDM saved, and
+  never others in the same folder.
+- Fixed: a finished torrent wasn't shared again when you turned sharing back on, raised a limit, or
+  when the network adapter changed.
+- Fixed: files you had deleted from a shared torrent were downloaded again at the next start.
+- Fixed: a torrent's progress fell to 0 % for a moment while its files were checked or one more of
+  them was ticked.
+- Fixed: OK in File Properties was refused for a torrent not finished yet, and the Torrent files
+  window showed files as whole before they were.
+- Fixed: the command line follows Torrent settings, and RSS feeds keep their place after an error.
 
 ### Dannex Player
 

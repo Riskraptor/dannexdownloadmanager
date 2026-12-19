@@ -16,6 +16,9 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   episodes' names
 - 🔄 Watch now opens only the player, and plays a torrent already in the list; Save keeps what is
   watched
+- 🔄 Torrents: a name chosen while adding, several with one answer, a file before the others, each
+  torrent's own sharing and trackers, a watched folder, files left unticked by their names,
+  encryption, a newer engine; Delete with its files for finished torrents and galleries
 - 🔄 Search: saved searches that tell of new torrents; a torrent's hash alone taken as its magnet
 - 🔄 The Dannex Player: changing the sound or the subtitles while streaming no longer stops it,
   every wait shown with its reason, the next episode, pictures along the bar, subtitle looks, a
