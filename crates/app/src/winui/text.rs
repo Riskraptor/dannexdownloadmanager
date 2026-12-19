@@ -30,12 +30,36 @@ pub fn unseen(p: &Painter) -> bool {
     p.opacity() == 0.0
 }
 
-/// `s` laid out on one line in the interface's direction (nothing for an [`unseen`] painter).
+/// `s` laid out on one line in its [`direction`] (nothing for an [`unseen`] painter).
 pub fn galley(p: &Painter, font: FontId, s: &str, color: Color32) -> std::sync::Arc<egui::Galley> {
+    galley_in(p, font, s, color, direction(s))
+}
+
+fn galley_in(
+    p: &Painter,
+    font: FontId,
+    s: &str,
+    color: Color32,
+    direction: egui::epaint::text::TextDirection,
+) -> std::sync::Arc<egui::Galley> {
     let s = if unseen(p) { "" } else { s };
     let mut job = egui::text::LayoutJob::simple(s.to_owned(), font, color, f32::INFINITY);
-    job.direction = direction();
+    job.direction = direction;
     p.layout_job(job)
+}
+
+/// A line of a text of several, in that text's `direction`: one line of a translated paragraph
+/// may hold nothing but a name in Latin letters.
+pub(super) fn text_line(
+    p: &Painter,
+    x: f32,
+    baseline: f32,
+    line: &str,
+    color: Color32,
+    direction: egui::epaint::text::TextDirection,
+) {
+    let g = galley_in(p, tahoma(), line, color, direction);
+    note_caption(p, line, paint_from(p, x, baseline, g, color));
 }
 
 /// Draw `s` with its pen (its start) at English `x` and its baseline (last cap row) at
@@ -148,7 +172,17 @@ pub fn text_font(
     s: &str,
     color: Color32,
 ) -> Rect {
-    let g = galley(p, font, s, color);
+    paint_from(p, x, baseline, galley(p, font, s, color), color)
+}
+
+/// `g` with its start at English `x`; its rect on screen.
+fn paint_from(
+    p: &Painter,
+    x: f32,
+    baseline: f32,
+    g: std::sync::Arc<egui::Galley>,
+    color: Color32,
+) -> Rect {
     // The text's box in English, then on screen (its start at the mirrored edge in RTL).
     let left = rect(Rect::from_min_size(
         pos2(x.round(), 0.0),
