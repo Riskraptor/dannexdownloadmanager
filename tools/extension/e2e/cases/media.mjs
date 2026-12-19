@@ -254,6 +254,23 @@ export const MEDIA_CASES = {
       if (edge < 0 || edge > 24 || b.r > box.r + 1 || b.l < box.l - 1) throw new Error(`the button isn't on the player box: ${JSON.stringify(b)}, the box ${JSON.stringify(box)}`);
       const { m, ms: rowsMs } = await menuRows(b, "the hidden sound");
       done.push(`podcast box: button over it ${ms} ms after the play, rows ${rowsMs} ms after the click (${m.rows.map((r) => r.name).join(", ")})`);
+      // The player asks for the same episode again, at another address (the Internet Archive's, on a
+      // slow line): the menu stays. Another episode: the menu, the first one's, goes.
+      const load = (src, name) => s.evaluate(`(async () => {
+        const a = document.querySelector("#player-box audio") || document.querySelector("audio");
+        a.src = ${JSON.stringify(src)};
+        await a.play();
+        // (As many sites do: the new one plays before the page says its name.)
+        await new Promise((r) => setTimeout(r, 250));
+        if (${JSON.stringify(name)}) navigator.mediaSession.metadata = new MediaMetadata({ title: ${JSON.stringify(name)}, artist: "Lab Podcast" });
+      })()`);
+      await load(`/media/tone.mp3?again=1&b=${t.name}`, "");
+      await sleep(700);
+      const kept = await s.picks("row");
+      if (!kept || !kept.rows.some(isFile)) throw new Error("the same episode at another address closed the menu");
+      await load(`/media/tone.mp3?episode=2&b=${t.name}`, "Episode 2");
+      await until("the menu gone with its episode", 3000, async () => !(await s.picks("row")));
+      done.push("the same episode loaded again keeps the menu, another one closes it");
       // A click elsewhere closes the menu.
       await s.mouse(5, 300, "click");
       // A radio's next song: a second hidden player started silent and faded in as the first one

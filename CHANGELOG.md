@@ -165,6 +165,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   player.
 - Fixed: a song picked under the download button on some music sites was saved under its server's
   file name instead of its artist and title.
+- Fixed: on a slow connection, the download button's menu closed by itself over a song whose player
+  loaded it again.
 - Fixed: the download button was missing for a song that starts silent and fades in, as on internet
   radio pages.
 - Fixed: a question of DDM's could stay above the program you went to, when that program's own

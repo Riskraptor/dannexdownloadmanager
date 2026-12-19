@@ -7,8 +7,20 @@
     const { LOOKUP_MS, appRows, bestTitle, firstWindow, followLookup, groupChoices, lengthText, listPage, lookupAction, replyState, rowKind, rowText, titleSays } = parts.qualities;
     // Still the lookup the menu is for: the menu open on the same video (the same element playing
     // the same thing) on the same page. Whatever answers a lookup after that is dropped.
-    const current = (j) =>
-      ctx.job === j && ctx.video === j.video && (!j.src || ctx.playedFor(ctx.video, j.asked) === j.src) && location.href === j.href;
+    const current = (j) => ctx.job === j && ctx.video === j.video && location.href === j.href && samePlayed(j);
+
+    // The player still plays what the menu is for. A song keeps its menu when its player asks for
+    // it again at another address (the Internet Archive's, on a slow line: another server, another
+    // try), for as long as it has the same name: looked at twice a second, as a page may change
+    // the address first and the name a moment later, and this is asked at every frame.
+    function samePlayed(j) {
+      const now = j.src ? ctx.playedFor(ctx.video, j.asked) : "";
+      if (now === j.src) return true;
+      if (!j.asked.track) return false;
+      const n = j.named;
+      if (!n || n.src !== now || Date.now() - n.at > 500) j.named = { src: now, at: Date.now(), same: ctx.trackOf(ctx.video) === j.asked.track };
+      return j.named.same;
+    }
 
     function openPicks(j) {
       if (!current(j) || (ctx.menuOpen && ctx.panel === picks)) return;
