@@ -441,8 +441,8 @@ pub fn check(volume: &Volume, size: u64) -> Result<(), Refusal> {
     let needed = size.saturating_add(MARGIN);
     if needed > volume.free {
         return Err(Refusal::NoSpace {
-            needed: size,
-            free: volume.free.saturating_sub(MARGIN.min(volume.free)),
+            needed,
+            free: volume.free,
         });
     }
     Ok(())
@@ -472,8 +472,15 @@ pub fn human(bytes: u64) -> String {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Refusal {
-    NoSpace { needed: u64, free: u64 },
-    TooBigForFileSystem { size: u64, file_system: String },
+    /// All that must be free (the file and [`MARGIN`]), and what is.
+    NoSpace {
+        needed: u64,
+        free: u64,
+    },
+    TooBigForFileSystem {
+        size: u64,
+        file_system: String,
+    },
 }
 
 #[cfg(test)]
@@ -527,9 +534,17 @@ mod tests {
     #[test]
     fn needs_the_file_plus_a_margin() {
         assert!(check(&vol(10 << 30, "NTFS"), 1 << 30).is_ok());
+        // Told as they are: freeing the difference is enough.
+        let free = (1 << 30) + MARGIN - 1;
+        let needed = free + 1;
+        assert_eq!(
+            check(&vol(free, "NTFS"), 1 << 30),
+            Err(Refusal::NoSpace { needed, free })
+        );
+        assert!(check(&vol(needed, "NTFS"), 1 << 30).is_ok());
         assert!(matches!(
-            check(&vol((1 << 30) + MARGIN - 1, "NTFS"), 1 << 30),
-            Err(Refusal::NoSpace { .. })
+            check(&vol(MARGIN / 2, "NTFS"), 1 << 20),
+            Err(Refusal::NoSpace { free, .. }) if free == MARGIN / 2
         ));
     }
 
