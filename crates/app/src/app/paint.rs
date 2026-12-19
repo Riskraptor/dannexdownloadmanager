@@ -575,7 +575,13 @@ impl App {
                     };
                 }
             }
-            if let Some(ev) = chrome::categories(
+            // Downloads dragged from the list: the rows that take them.
+            let takes = self.drop_rows(&rows);
+            let mut drop = chrome::TreeDrop {
+                takes: &takes,
+                over: None,
+            };
+            let event = chrome::categories(
                 ui,
                 &mut self.icons,
                 o,
@@ -584,9 +590,11 @@ impl App {
                 right,
                 &tree,
                 self.tree_keys && free,
-            )
-            .or(tree_event)
-            {
+                &mut drop,
+            );
+            let over = drop.over;
+            self.drag_over_tree(&ctx, &rows, over);
+            if let Some(ev) = event.or(tree_event) {
                 // A click in the tree gives it the keys.
                 self.tree_keys = true;
                 self.list.set_keys(false);

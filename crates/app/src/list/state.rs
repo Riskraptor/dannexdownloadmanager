@@ -43,6 +43,10 @@ pub struct ListState {
     /// A selection box being dragged: where it started (x in content, y in rows' space) and
     /// whether Ctrl adds it to the selection.
     pub(super) marquee: Option<(Pos2, bool)>,
+    /// A press on a row that may become a drag of the selected ones: where it was.
+    pub(super) row_press: Option<Pos2>,
+    /// Where on the screen the rows were drawn last.
+    pub rows_at: Rect,
     /// Type-ahead: the letters typed so far and when the last one came (seconds).
     pub(super) typed: String,
     /// A menu is open: its keys (and letters) are its own, not the list's.
@@ -82,6 +86,8 @@ impl Default for ListState {
             fit_all: false,
             filter_hscroll: 0.0,
             marquee: None,
+            row_press: None,
+            rows_at: Rect::NOTHING,
             typed: String::new(),
             menu_open: false,
             typed_at: 0.0,

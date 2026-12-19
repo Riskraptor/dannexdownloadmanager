@@ -45,6 +45,8 @@ pub struct Desk {
     )>,
     /// Link grabber's magnet links, on their way into the list.
     pub magnets: crate::app::Magnets,
+    /// Downloads dragged from the list, until they are let go.
+    pub rows: Option<crate::app::RowDrag>,
     /// Where in the toolbar the keys are.
     pub toolbar: crate::chrome::ToolbarKeys,
 }

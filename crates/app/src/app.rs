@@ -52,6 +52,7 @@ mod duplicates;
 mod moves;
 mod removal;
 mod renames;
+mod row_drag;
 mod speed;
 // Videos and galleries, torrents and their feeds.
 /// eD2k links and downloads (crate::ed2k).
@@ -153,6 +154,7 @@ pub(crate) use self::clipboard_links::ClipAsk;
 pub(crate) use self::downloads::{RequestParts, mark_hook};
 pub(crate) use self::grab_magnets::Magnets;
 pub(crate) use self::lengths::{Lengths, played};
+pub(crate) use self::row_drag::RowDrag;
 pub(crate) use self::state::App;
 
 /// A node of the Categories tree, what the list shows (saved: the last one comes back).

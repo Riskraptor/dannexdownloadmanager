@@ -100,6 +100,10 @@ impl App {
         if let Some(i) = r.properties {
             self.properties(ids[i]);
         }
+        if r.drag_rows {
+            self.begin_row_drag(self.selection.ids().to_vec());
+        }
+        self.follow_row_drag(&ctx, &ids);
         // A finished download: Open or Properties (IDM's default), as the context menu sets.
         // Enter on the focused row does what a double-click does (as Explorer's Enter runs a
         // row's default command); the item menu's "Enter" moves with it.
