@@ -860,7 +860,7 @@ impl App {
         // MDM_FRAME_STATS: what this pass costs and why it came (framestats.rs).
         let stats = crate::framestats::begin();
         // A lost graphics device is noticed before this frame paints (renderer.rs).
-        crate::renderer::frame_begin();
+        crate::renderer::frame_begin(ui.ctx());
         // Off-screen test runs: no window of ours may become the foreground one (win32.rs). Linux
         // and macOS need no such pass: their off-screen windows open inactive (main.rs `quiet`)
         // and nothing raises them then (dialogs::raise).
@@ -958,6 +958,6 @@ impl App {
         crate::framestats::pass_done(&ctx, stats);
         crate::instant::pass_end();
         crate::crash::frame_end();
-        crate::renderer::frame_done(&ctx);
+        crate::renderer::frame_done();
     }
 }

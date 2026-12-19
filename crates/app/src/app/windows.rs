@@ -129,8 +129,8 @@ impl App {
                     ctx.set_zoom_factor(z);
                 }
             }
-            // The system's graphics API's device lost on purpose (Direct3D, Vulkan, Metal); DDM
-            // starts again (renderer.rs).
+            // The graphics card lost on purpose, or OpenGL drawing no more; DDM starts again
+            // (renderer/lost.rs).
             #[cfg(gpu)]
             "renderer-lost" if crate::offscreen() => crate::renderer::test_device_lost(),
             "torrent-settings" => self.run(Cmd::TorrentSettings, None, ctx),

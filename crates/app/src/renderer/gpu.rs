@@ -1,179 +1,102 @@
-use super::{
-    Adapters, DRAWN, FIRST_FRAME_WITHIN, GPU, Why, clock_counted, file, remember_failure, testing,
-};
-use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
+use super::{Adapters, GPU, hooks, lost, testing};
+use eframe::egui_wgpu::{RenderState, WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
 use eframe::wgpu;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 /// The API's name in the log and the crash reports.
 fn api() -> &'static str {
     GPU.map_or("wgpu", |g| g.name())
 }
 
-/// The try under way is the system's API's (a failed one goes on to OpenGL in the same
-/// process).
-pub static TRYING: AtomicBool = AtomicBool::new(false);
-
-/// The first frame of this start must come within [`FIRST_FRAME_WITHIN`]; if it doesn't (a
-/// driver stuck in its first present, a window left black), the API is remembered as failed
-/// and DDM starts again, drawing with OpenGL.
-pub fn watch_first_frame() {
-    let _ = std::thread::Builder::new()
-        .name("first frame watch".into())
-        .spawn(|| {
-            // The API's time only: DDM's own work meanwhile isn't counted (#280).
-            let mut within = FIRST_FRAME_WITHIN;
-            let mut since = cpu_times();
-            loop {
-                let over = clock_counted().is_some_and(|d| d >= within);
-                if DRAWN.load(Ordering::Relaxed) || !TRYING.load(Ordering::Relaxed) {
-                    return;
-                }
-                if !over {
-                    std::thread::sleep(Duration::from_millis(100));
-                    continue;
-                }
-                // A computer too busy for the driver to draw (other programs' work: six builds at
-                // 93 % kept the first frame back 23 s, 2026-12-02) is not a broken driver: waited
-                // for longer, up to FIRST_FRAME_MOST, while it stays that busy.
-                let now = cpu_times();
-                let busy = busy_share(since, now);
-                if busy.is_some_and(|b| b >= BUSY) && within < FIRST_FRAME_MOST {
-                    tracing::info!(
-                        "{}: no first frame within {} s, the computer {:.0} % busy: waiting longer",
-                        api(),
-                        within.as_secs(),
-                        busy.unwrap_or(0.0) * 100.0
-                    );
-                    within = (within + FIRST_FRAME_WITHIN).min(FIRST_FRAME_MOST);
-                    since = now;
-                    continue;
-                }
-                break;
-            }
-            let why = format!(
-                "{} drew no first frame within {} s ({} s after start)",
-                api(),
-                FIRST_FRAME_WITHIN.as_secs(),
-                super::since_start() / 1000
-            );
-            remember_failure(Why::NoFirstFrame, &why);
-            // Remembered as this reason, not as a start that ended before its first frame.
-            if let Some(f) = file(super::STARTING) {
-                let _ = std::fs::remove_file(f);
-            }
-            start_again(&why);
-        });
-}
-
-/// How busy the whole computer must have been (a share of its processors' time) for a late first
-/// frame to be put down to it rather than to the driver.
-const BUSY: f32 = 0.85;
-/// The longest a busy computer's first frame is waited for.
-const FIRST_FRAME_MOST: Duration = Duration::from_secs(60);
-
-/// The whole computer's processor time so far, (idle, total) (win32.rs, unix.rs).
-fn cpu_times() -> Option<(u64, u64)> {
-    #[cfg(windows)]
-    return crate::win32::cpu_times();
-    #[cfg(unix)]
-    return crate::unix::cpu_times();
-    #[cfg(not(any(windows, unix)))]
-    None
-}
-
-/// How busy the computer was between two readings of [`cpu_times`] (0 to 1); None without both.
-fn busy_share(before: Option<(u64, u64)>, after: Option<(u64, u64)>) -> Option<f32> {
-    let ((idle0, total0), (idle1, total1)) = (before?, after?);
-    let total = total1.checked_sub(total0).filter(|t| *t > 0)?;
-    let idle = idle1.saturating_sub(idle0).min(total);
-    Some(1.0 - idle as f32 / total as f32)
-}
-
-/// When the graphics card is lost twice this close together, the API counts as failing.
-const LOST_AGAIN_WITHIN: Duration = Duration::from_secs(600);
-/// When the card was last lost (its time inside).
-const LOST: &str = "lost";
-
 /// wgpu's errors go to the log instead of ending DDM (its default handler panics), and a
 /// device lost while DDM runs (a driver update or reset: none of the three APIs recovers
 /// by itself) starts DDM again, with the same API, or with OpenGL after a second loss
 /// within 10 minutes.
-pub fn watch_device(device: &wgpu::Device) {
+pub fn watch_device(state: &RenderState) {
+    let device = &state.device;
     device.on_uncaptured_error(Arc::new(|e| {
         tracing::error!("{}: {e}", api());
     }));
     device.set_device_lost_callback(|reason, message| {
         let testing = TEST_LOSS.load(Ordering::Relaxed);
-        if reason != wgpu::DeviceLostReason::Unknown && !testing {
-            return;
+        if (reason == wgpu::DeviceLostReason::Unknown || testing)
+            && let Some(api) = GPU
+        {
+            lost(
+                api,
+                &format!("the graphics card was lost ({reason:?}: {message})"),
+            );
         }
-        let why = format!("the graphics card was lost ({reason:?}: {message})");
-        let now = SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs());
-        let last = file(LOST)
-            .and_then(|f| std::fs::read_to_string(f).ok())
-            .and_then(|t| t.trim().parse::<u64>().ok());
-        if last.is_some_and(|t| now.saturating_sub(t) < LOST_AGAIN_WITHIN.as_secs()) {
-            remember_failure(Why::LostTwice, &format!("{why}, twice within 10 minutes"));
-        } else if let Some(f) = file(LOST) {
-            let _ = std::fs::write(f, now.to_string());
-        }
-        start_again(&why);
     });
-    let _ = DEVICE.set(device.clone());
+    let _ = DRAWS.set((device.clone(), state.queue.clone()));
 }
 
-static DEVICE: std::sync::OnceLock<wgpu::Device> = std::sync::OnceLock::new();
+/// What draws, and what is sent to it.
+static DRAWS: OnceLock<(wgpu::Device, wgpu::Queue)> = OnceLock::new();
 
 /// Each main-window pass, before its frame is painted: wgpu notices a lost device here and
 /// calls [`watch_device`]'s callback, before painting with it would fail.
 pub fn poll() {
-    if let Some(d) = DEVICE.get() {
-        let _ = d.poll(wgpu::PollType::Poll);
+    if let Some((device, _)) = DRAWS.get() {
+        let _ = device.poll(wgpu::PollType::Poll);
     }
 }
+
+/// A new window waits for the card ([`earlier_work_busy`]).
+static WAITING: AtomicBool = AtomicBool::new(false);
+/// The number of that wait, and of the last one whose work the card has done.
+static ASKED: AtomicU64 = AtomicU64::new(0);
+static DONE: AtomicU64 = AtomicU64::new(0);
+
+/// How long a new window waits for the card at once, in the pass that brings it: a card in order
+/// is done with the frame before within it.
+const AT_ONCE: Duration = Duration::from_millis(40);
+
+/// Has the card still work to do that DDM sent it before a new window first waited? wgpu makes a
+/// window's surface only once all of it is done, and waits for that however long it takes. What
+/// is drawn while the window waits isn't counted: it is never all done.
+pub fn earlier_work_busy() -> bool {
+    let Some((device, queue)) = DRAWS.get() else {
+        return false;
+    };
+    if !WAITING.load(Ordering::Relaxed) {
+        let done = device.poll(wgpu::PollType::Wait {
+            submission_index: None,
+            timeout: Some(AT_ONCE),
+        });
+        // Any other error (the card lost) isn't a wait: the window's own making says it.
+        if !matches!(done, Err(wgpu::PollError::Timeout)) {
+            return false;
+        }
+        WAITING.store(true, Ordering::Relaxed);
+        let asked = ASKED.fetch_add(1, Ordering::Relaxed) + 1;
+        queue.on_submitted_work_done(move || DONE.store(asked, Ordering::Relaxed));
+        return true;
+    }
+    let _ = device.poll(wgpu::PollType::Poll);
+    let done = DONE.load(Ordering::Relaxed) >= ASKED.load(Ordering::Relaxed);
+    if done {
+        WAITING.store(false, Ordering::Relaxed);
+    }
+    !done
+}
+
+/// The new window opens all the same: the next one waits for the work sent by then.
+pub fn stop_waiting() {
+    WAITING.store(false, Ordering::Relaxed);
+}
+
 static TEST_LOSS: AtomicBool = AtomicBool::new(false);
 
 /// `/show renderer-lost` (off-screen test copies): lose the device on purpose.
 pub fn lose_device() {
-    if let Some(d) = DEVICE.get() {
+    if let Some((device, _)) = DRAWS.get() {
         TEST_LOSS.store(true, Ordering::Relaxed);
-        d.destroy();
+        device.destroy();
         poll();
     }
-}
-
-/// End this copy and start DDM again: the new one waits for this one to be gone (as after
-/// an update), and draws as the failure markers now say.
-fn start_again(why: &str) {
-    tracing::warn!("{why}: starting DDM again");
-    // The AppImage file itself on Linux (this program sits in its temporary mount).
-    #[cfg(windows)]
-    let program = std::env::current_exe().ok();
-    #[cfg(unix)]
-    let program = crate::unix::program();
-    let started = program.and_then(|exe| {
-        std::process::Command::new(exe)
-            .arg(crate::update::UPDATED)
-            // An override would bring the same failure back.
-            .env_remove("MDM_RENDERER")
-            .spawn()
-            .ok()
-    });
-    if started.is_none() {
-        tracing::error!("DDM couldn't start again");
-    }
-    crate::crash::clean_exit();
-    // The window thread may be stuck in the driver: end at once, without unwinding.
-    #[cfg(windows)]
-    crate::win32::end_process(std::process::id());
-    #[cfg(unix)]
-    crate::unix::end_process(std::process::id());
-    std::process::exit(1);
 }
 
 pub fn options(adapters: Adapters) -> WgpuConfiguration {
@@ -252,10 +175,16 @@ pub fn options(adapters: Adapters) -> WgpuConfiguration {
     if testing("MDM_TEST_SOFTWARE_CARD") {
         tracing::info!("testing: a software renderer counts as a graphics card");
     }
-    WgpuConfiguration {
+    let mut config = WgpuConfiguration {
         wgpu_setup: WgpuSetup::CreateNew(setup),
         ..Default::default()
+    };
+    // Its windows all present the same way: where not every one may wait for the screen, none
+    // does, and DDM spaces its frames itself (hooks.rs).
+    if hooks::swaps() != hooks::Swaps::AsMade {
+        config.surface.present_mode = wgpu::PresentMode::AutoNoVsync;
     }
+    config
 }
 
 pub fn describe(info: &wgpu::AdapterInfo) -> String {
@@ -273,19 +202,4 @@ pub fn describe(info: &wgpu::AdapterInfo) -> String {
         s.push_str(" [software]");
     }
     s
-}
-
-#[cfg(test)]
-mod busy_tests {
-    use super::busy_share;
-
-    #[test]
-    fn how_busy_the_computer_was_between_two_readings() {
-        let near = |a: Option<f32>, b: f32| a.is_some_and(|a| (a - b).abs() < 1e-4);
-        assert!(near(busy_share(Some((100, 1000)), Some((150, 2000))), 0.95));
-        assert!(near(busy_share(Some((100, 1000)), Some((1000, 2000))), 0.1));
-        // No time passed, or a reading missing: unknown.
-        assert_eq!(busy_share(Some((100, 1000)), Some((100, 1000))), None);
-        assert_eq!(busy_share(None, Some((1, 2))), None);
-    }
 }

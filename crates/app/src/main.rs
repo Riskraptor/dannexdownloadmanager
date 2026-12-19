@@ -684,7 +684,7 @@ fn app() -> eframe::Result {
     let plan = renderer::plan(
         loaded.settings.renderer,
         renderer::overridden(&args).as_deref(),
-        renderer::failed_before().is_some(),
+        renderer::failed_before(),
     );
     let options = || eframe::NativeOptions {
         viewport: viewport.clone(),

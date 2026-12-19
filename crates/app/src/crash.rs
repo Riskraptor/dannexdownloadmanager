@@ -124,6 +124,11 @@ fn hook_panics() {
         if crate::launch::expected_panic(info.payload_as_str().unwrap_or_default()) {
             return;
         }
+        // The graphics card lost while drawing: DDM starts again (it doesn't come back here).
+        crate::renderer::lost_panic(
+            info.payload_as_str().unwrap_or_default(),
+            &info.location().map(|l| l.to_string()).unwrap_or_default(),
+        );
         let p = Panic {
             message: info
                 .payload_as_str()

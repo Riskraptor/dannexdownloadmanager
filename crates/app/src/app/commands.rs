@@ -556,9 +556,7 @@ impl App {
             #[cfg(gpu)]
             Cmd::DrawWith(api) => {
                 // Chosen again after it failed here: its next start is tried.
-                if Some(api) == crate::renderer::GPU {
-                    crate::renderer::forget_failure();
-                }
+                crate::renderer::forget_failure(api);
                 tracing::info!("draw with {api:?} from the next start");
                 self.settings.renderer = Some(api);
                 self.dirty = true;

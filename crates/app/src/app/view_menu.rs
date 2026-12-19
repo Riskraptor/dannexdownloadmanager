@@ -348,19 +348,30 @@ impl App {
         let gpu = renderer::GPU.unwrap_or(Api::OpenGl);
         let on = chosen == gpu;
         let draw = Cmd::DrawWith(gpu);
-        // Its choice, and the note when it failed here.
+        // Its choice, and the note when it failed here (`active`: what draws instead).
+        let opengl_draws = renderer::active() == Some(Api::OpenGl);
         let (choice, failed_note) = match gpu {
             Api::Direct3D => (
                 // i18n: View → Draw with: a graphics system's name (Microsoft's), usually kept as is
                 Radio("Direct3D", draw, true, on),
-                // i18n: View → Draw with: a greyed note; Direct3D failed on this computer, so OpenGL draws the windows
-                off("Direct3D didn't start here: OpenGL draws"),
+                if opengl_draws {
+                    // i18n: View → Draw with: a greyed note; Direct3D failed on this computer, so OpenGL draws the windows
+                    off("Direct3D didn't start here: OpenGL draws")
+                } else {
+                    // i18n: View → Draw with: a greyed note; Direct3D failed on this computer, so DDM draws its windows without the graphics card
+                    off("Direct3D didn't work here: the processor draws")
+                },
             ),
             Api::Vulkan => (
                 // i18n: View → Draw with: a graphics system's name (Khronos', used on Linux), usually kept as is
                 Radio("Vulkan", draw, true, on),
-                // i18n: View → Draw with: a greyed note; Vulkan failed on this computer, so OpenGL draws the windows
-                off("Vulkan didn't start here: OpenGL draws"),
+                if opengl_draws {
+                    // i18n: View → Draw with: a greyed note; Vulkan failed on this computer, so OpenGL draws the windows
+                    off("Vulkan didn't start here: OpenGL draws")
+                } else {
+                    // i18n: View → Draw with: a greyed note; Vulkan failed on this computer, so DDM draws its windows without the graphics card
+                    off("Vulkan didn't work here: the processor draws")
+                },
             ),
             _ => (
                 // i18n: View → Draw with: a graphics system's name (Apple's), usually kept as is
@@ -379,22 +390,34 @@ impl App {
             ),
             choice,
         ];
-        let failed = renderer::gpu_failed().filter(|_| on);
-        if renderer::active().is_some_and(|a| a != chosen) {
+        let failed = renderer::failed(chosen);
+        // What draws isn't the choice, or is it without the graphics card: the choice failed.
+        if renderer::active().is_some_and(|a| a != chosen) || renderer::software() {
             items.push(Sep);
             let last = match failed {
                 Some(why) => {
-                    items.push(failed_note);
+                    items.push(if on {
+                        failed_note
+                    } else {
+                        // i18n: View → Draw with: a greyed note; OpenGL failed on this computer, so DDM draws its windows in another way
+                        off("OpenGL didn't work here: another way draws")
+                    });
                     // Why, under it ("it": Direct3D, Vulkan or Metal).
                     match why {
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: no graphics card here has a driver for that graphics system ("it")
                         Why::NoAdapter => off("No graphics card here has a driver for it"),
-                        // i18n: View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
+                        // i18n: View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with another one
                         Why::NoFirstFrame => off("Its first frame didn't show in time"),
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
                         Why::EndedEarly => off("Its last start ended before its first frame"),
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: the graphics card stopped working twice (a driver update or reset)
                         Why::LostTwice => off("The graphics card was lost twice in 10 minutes"),
+                        // i18n: View → Draw with: a greyed note under "… didn't work here"; why: DDM's window froze inside the graphics card's driver
+                        Why::FrozeInDriver => off("DDM stopped answering in the card's driver"),
+                        // i18n: View → Draw with: a greyed note under "… didn't work here"; why: DDM crashed inside the graphics card's driver
+                        Why::CrashedInDriver => off("DDM closed in the card's driver"),
+                        // i18n: View → Draw with: a greyed note under "OpenGL didn't work here"; why: the graphics card's OpenGL is an old version that draws DDM's windows wrong
+                        Why::TooOld => off("This graphics card's OpenGL is too old"),
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: another error, written in DDM's log
                         Why::Other => off("It couldn't start: the log says why"),
                     }
