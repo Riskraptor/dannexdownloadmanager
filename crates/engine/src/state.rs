@@ -148,9 +148,13 @@ impl ResumeState {
         craft_atomic::atomic_write(path, &json)
     }
 
-    /// Bytes already on disk.
+    /// Bytes already on disk. A part that makes no sense (a damaged file) counts as empty; the
+    /// download then starts over (`Planner::resume`).
     pub fn downloaded(&self) -> u64 {
-        self.segments.iter().map(|s| s.cursor - s.start).sum()
+        let written = |s: &SavedSegment| s.cursor.min(s.end).saturating_sub(s.start);
+        self.segments
+            .iter()
+            .fold(0, |sum, s| sum.saturating_add(written(s)).min(self.size))
     }
 }
 
@@ -473,6 +477,20 @@ mod tests {
         let loaded = ResumeState::load(&state_path(&dest)).unwrap();
         assert_eq!(loaded, s);
         assert_eq!(loaded.downloaded(), 20);
+    }
+
+    /// The list shows an unfinished download's size from here before anything checks the file.
+    #[test]
+    fn a_part_that_ends_before_it_starts_counts_as_empty() {
+        let url: Url = "http://x/a.bin".parse().unwrap();
+        let mut s = ResumeState::new(url.clone(), url, "a.bin".into(), 100, Default::default());
+        let part = |start, cursor, end| SavedSegment { start, cursor, end };
+        s.segments = vec![part(0, 10, 50), part(50, 20, 100)];
+        assert_eq!(s.downloaded(), 10);
+        s.segments = vec![part(0, 10, 50), part(50, u64::MAX, 70)];
+        assert_eq!(s.downloaded(), 30);
+        s.segments = vec![part(90, 95, 20), part(0, u64::MAX, u64::MAX)];
+        assert_eq!(s.downloaded(), 100);
     }
 
     const LM: &str = "Wed, 21 Oct 2015 07:28:00 GMT";
