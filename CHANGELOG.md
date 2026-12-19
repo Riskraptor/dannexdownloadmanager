@@ -47,8 +47,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The torrent engine is newer:** it dials its peers again at once when the network comes back,
   makes a torrent's files only when their first data comes, and opens fewer of them at a time.
 - Fixed: **Delete with its files** left a finished torrent's files on the disk, and those of a
-  gallery or of a torrent that came through a debrid account. It deletes the files DDM saved, and
-  never others in the same folder.
+  gallery or of a torrent that came through a debrid account, finished or stopped. It deletes the
+  files DDM saved, and never others in the same folder.
+- Fixed: files of a photo gallery stopped and started again later weren't all marked as downloaded
+  from the internet.
 - Fixed: a finished torrent wasn't shared again when you turned sharing back on, raised a limit, or
   when the network adapter changed.
 - Fixed: files you had deleted from a shared torrent were downloaded again at the next start.
