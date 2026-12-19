@@ -28,7 +28,7 @@ class UpkeepTest {
             assertEquals("$h", Upkeep.LINGER, Upkeep.patience(true, setOf(h)))
         }
         // Hours may pass before these: the app is woken for them.
-        for (h in listOf(Hold.SCHEDULE, Hold.CHARGER, Hold.SPACE, Hold.FOLDER)) {
+        for (h in listOf(Hold.SCHEDULE, Hold.STOPPED, Hold.CHARGER, Hold.SPACE, Hold.FOLDER)) {
             assertEquals("$h", Upkeep.IDLE, Upkeep.patience(true, setOf(h)))
         }
         assertEquals("nothing waits", Upkeep.IDLE, Upkeep.patience(true, emptySet()))
@@ -44,6 +44,6 @@ class UpkeepTest {
         assertEquals(setOf(Wake.WIFI, Wake.CHARGER), Upkeep.wakes(setOf(Hold.WIFI, Hold.CHARGER), s))
         assertEquals(setOf(Wake.ROOM), Upkeep.wakes(setOf(Hold.SPACE, Hold.SCHEDULE, Hold.FOLDER), s))
         assertEquals(emptySet<Wake>(), Upkeep.wakes(emptySet(), s))
-        for (h in Hold.entries - Hold.SCHEDULE - Hold.FOLDER) assertEquals("$h", 1, Upkeep.wakes(setOf(h), s).size)
+        for (h in Hold.entries - Hold.SCHEDULE - Hold.STOPPED - Hold.FOLDER) assertEquals("$h", 1, Upkeep.wakes(setOf(h), s).size)
     }
 }

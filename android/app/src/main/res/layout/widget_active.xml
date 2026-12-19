@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home screen widget: the Comet, what downloads now, a button to add one. -->
+<!-- The home screen widget: what downloads now (and what is next), a button that pauses it or
+     lets it go on in the Comet's place, a button to add one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -7,32 +8,61 @@
     android:background="@drawable/widget_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <ImageView
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:id="@+id/widget_icon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:contentDescription="@null"
+        android:padding="6dp"
         android:src="@mipmap/ic_launcher" />
 
-    <TextView
-        android:id="@+id/widget_text"
+    <ImageView
+        android:id="@+id/widget_toggle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/widget_toggle_background"
+        android:padding="13dp"
+        android:visibility="gone"
+        android:src="@drawable/ic_widget_pause" />
+
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
         android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:text="@string/widget_idle"
-        android:textColor="@color/widget_text"
-        android:textSize="14sp" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/widget_idle"
+            android:textColor="@color/widget_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_note"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/widget_add"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/widget_add_background"
         android:contentDescription="@string/action_add_download"
-        android:padding="8dp"
+        android:padding="12dp"
         android:src="@drawable/ic_widget_add" />
 </LinearLayout>

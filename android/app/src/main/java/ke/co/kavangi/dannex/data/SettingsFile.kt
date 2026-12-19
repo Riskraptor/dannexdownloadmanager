@@ -16,8 +16,8 @@ import kotlinx.serialization.json.put
 /**
  * Settings → Privacy and data → Export and Import: the settings as a small JSON file, to keep or
  * to carry to another phone. Folders aren't in it (a folder's permission belongs to this phone
- * and this install), nor what was asked once; a share target that is a computer this phone
- * hasn't paired goes back to Ask.
+ * and this install), nor its queues but the main one's hours, nor what was asked once; a share
+ * target that is a computer this phone hasn't paired goes back to Ask.
  */
 object SettingsFile {
     const val APP = "dannex-android-settings"
@@ -25,7 +25,7 @@ object SettingsFile {
 
     /** Keys that stay on this phone. */
     private val LOCAL = setOf(
-        "folder_uri", "folder_label", "received_uri", "received_label", "kind_folders", "torrent_uri", "torrent_label",
+        "folder_uri", "folder_label", "received_uri", "received_label", "kind_folders", "torrent_uri", "torrent_label", "new_queue",
         "asked_torrent_default", "asked_battery", "asked_phone", "welcome_done", "setup_hidden",
     )
 

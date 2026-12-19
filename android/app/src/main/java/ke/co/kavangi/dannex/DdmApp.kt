@@ -6,25 +6,33 @@ import android.os.Build
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import ke.co.kavangi.dannex.core.ActiveWidget
 import ke.co.kavangi.dannex.core.LastStop
 import ke.co.kavangi.dannex.core.NetworkMonitor
 import ke.co.kavangi.dannex.core.NetworkMoves
 import ke.co.kavangi.dannex.core.SelfUpdate
 import ke.co.kavangi.dannex.data.Db
 import ke.co.kavangi.dannex.data.DownloadState
+import ke.co.kavangi.dannex.data.QueueEntity
+import ke.co.kavangi.dannex.data.Settings
 import ke.co.kavangi.dannex.data.SettingsStore
+import ke.co.kavangi.dannex.data.WhenDone
 import ke.co.kavangi.dannex.downloads.Downloads
 import ke.co.kavangi.dannex.downloads.Hold
 import ke.co.kavangi.dannex.downloads.Notices
 import ke.co.kavangi.dannex.downloads.Restarted
 import ke.co.kavangi.dannex.downloads.Storage
 import ke.co.kavangi.dannex.downloads.TransfersWorker
+import ke.co.kavangi.dannex.queues.Queues
+import ke.co.kavangi.dannex.queues.Upcoming
+import ke.co.kavangi.dannex.queues.queueEnded
 import ke.co.kavangi.dannex.remote.Computers
 import ke.co.kavangi.dannex.remote.Discovery
 import ke.co.kavangi.dannex.remote.Outbox
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.remote.TokenVault
 import ke.co.kavangi.dannex.torrent.TorrentEngine
+import ke.co.kavangi.dannex.torrent.TorrentPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -111,6 +119,48 @@ class Graph(val context: Context) {
         )
     }
 
+    val queues = Queues(db.queues(), db.downloads(), mirror = { q ->
+        // The main queue's hours, as Settings had them before there were queues.
+        settings.update { it.copy(scheduleOn = q.timed && q.stops, scheduleStart = q.startMinute, scheduleEnd = q.stopMinute, scheduleDays = q.days) }
+    })
+
+    /** A queue's list is done: told, or everything else paused and that told, as it says. */
+    private suspend fun queueEnded(e: Queues.Ended) {
+        if (e.queue.whenDone == WhenDone.NOTHING) return
+        val stopped = if (e.queue.whenDone == WhenDone.STOP_ALL) pauseAll() else 0
+        notices.queueEnded(e, stopped)
+    }
+
+    /** Pause every download and torrent on the phone; how many ran or were to. */
+    suspend fun pauseAll(): Int {
+        val waiting = db.downloads().runnable().size
+        val running = torrents.torrents.value.filter { it.active || it.phase == TorrentPhase.WAITING_WIFI }
+        downloads.pauseAll().join()
+        running.forEach { torrents.pause(it.hash) }
+        return waiting + running.size
+    }
+
+    /** Let everything that was paused, or failed, go on. */
+    suspend fun resumeAll() {
+        downloads.resumeAll().join()
+        torrents.torrents.value.filter { it.phase == TorrentPhase.PAUSED }.forEach { torrents.resume(it.hash) }
+    }
+
+    /**
+     * Every setting at once (a settings file read, Reset): the main queue takes the hours in
+     * [next]. Answers what puts back both as they were.
+     */
+    suspend fun replaceSettings(next: Settings): suspend () -> Unit {
+        val before = settings.current()
+        val main = queues.main
+        settings.replace(next)
+        queues.adopt(next)
+        return {
+            settings.replace(before)
+            queues.change(QueueEntity.MAIN) { main }
+        }
+    }
+
     val downloads: Downloads by lazy {
         Downloads(
             context, db.downloads(), db.taken(), storage, settings.flow, network.state, network.batterySaver, notices,
@@ -119,6 +169,8 @@ class Graph(val context: Context) {
                 settings.loaded()
                 if (restarted.waits(settings.flow.value)) db.downloads().runnable().forEach { db.downloads().setState(it.id, DownloadState.PAUSED) }
             },
+            queues = queues,
+            queueEnded = ::queueEnded,
         )
     }
 
@@ -190,6 +242,9 @@ class DdmApp : Application() {
                 TransfersWorker.scheduleSentCheck(this@DdmApp, it)
             }
         }
+        // The widget says what is next, or paused, while nothing runs (the transfers' service
+        // updates it twice a second while something does).
+        g.scope.launch { Upcoming.of(g).collect { ActiveWidget.update(this@DdmApp) } }
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 g.onScreen = true

@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.TileService
+import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import ke.co.kavangi.dannex.BuildConfig
@@ -16,6 +17,8 @@ import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.downloads.paused
 import ke.co.kavangi.dannex.graph
+import ke.co.kavangi.dannex.queues.Upcoming
+import ke.co.kavangi.dannex.queues.words
 import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.RemoteJson
 import ke.co.kavangi.dannex.remote.RemoteResult
@@ -39,8 +42,8 @@ class ActionsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val g = context.graph
         when (intent.action) {
-            PAUSE_ALL -> g.downloads.pauseAll()
-            RESUME_ALL -> g.downloads.resumeAll()
+            PAUSE_ALL -> soon(g) { pauseAll() }
+            RESUME_ALL -> soon(g) { resumeAll() }
             RETRY, RESUME, SAVE -> g.downloads.resume(intent.getLongExtra(EXTRA_ID, 0))
             PAUSE -> {
                 val id = intent.getLongExtra(EXTRA_ID, 0)
@@ -63,6 +66,18 @@ class ActionsReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 val job = g.scope.launch { sendPostAgain(g, computer, share) }
                 g.scope.launch { withTimeoutOrNull(8_000) { job.join() }; pending.finish() }
+            }
+        }
+    }
+
+    /** [act], the process kept for it meanwhile (a widget's button may have started the app for this alone). */
+    private fun soon(g: ke.co.kavangi.dannex.Graph, act: suspend ke.co.kavangi.dannex.Graph.() -> Unit) {
+        val pending = goAsync()
+        g.scope.launch {
+            try {
+                withTimeoutOrNull(8_000) { g.act() }
+            } finally {
+                pending.finish()
             }
         }
     }
@@ -131,23 +146,54 @@ class ActionsReceiver : BroadcastReceiver() {
     }
 }
 
-/** The home screen's widget: what downloads now, at what speed; a tap opens DDM. */
+/**
+ * The home screen's widget: what downloads now and at what speed, or what is paused; the queue
+ * whose hour is next; buttons that pause everything or let it go on, and add a download. A tap
+ * opens DDM.
+ */
 class ActiveWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = update(context)
 
     companion object {
-        /** Show [running] downloads at [speed] (bytes per second) on every widget. */
-        fun update(context: Context, running: Int = 0, speed: Long = 0) {
+        /** What the widget says: [running] transfers at [speed] (bytes per second), and what is ahead. */
+        internal fun words(context: Context, fmt: Formats, running: Int, speed: Long, ahead: Upcoming): Pair<String, String?> {
+            val res = context.resources
+            val paused = if (ahead.paused > 0) res.getQuantityString(R.plurals.paused_count, ahead.paused, ahead.paused) else null
+            val next = ahead.next?.words(context, fmt)
+            return when {
+                running > 0 -> res.getQuantityString(R.plurals.notif_active_files, running, running) + " · " + fmt.speed(speed) to (next ?: paused)
+                next != null -> next to res.getQuantityString(R.plurals.files_count, ahead.next.files, ahead.next.files)
+                ahead.waiting > 0 -> res.getQuantityString(R.plurals.waiting_count, ahead.waiting, ahead.waiting) to paused
+                paused != null -> paused to null
+                else -> context.getString(R.string.widget_idle) to null
+            }
+        }
+
+        /** Show [running] transfers at [speed] (bytes per second) and what is [ahead] on every widget. */
+        fun update(context: Context, running: Int = 0, speed: Long = 0, ahead: Upcoming? = null) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, ActiveWidget::class.java))
             if (ids.isEmpty()) return
             val fmt = Formats(context)
+            val next = ahead ?: Upcoming.now(context.graph)
+            val (text, note) = words(context, fmt, running, speed, next)
+            // Pause what runs, or let go on what was paused; nothing to do: the app's own mark there.
+            val pause = running > 0
+            val resume = !pause && next.paused > 0
             val views = RemoteViews(context.packageName, R.layout.widget_active).apply {
-                setTextViewText(
-                    R.id.widget_text,
-                    if (running > 0) context.resources.getQuantityString(R.plurals.notif_active_files, running, running) + " · " + fmt.speed(speed)
-                    else context.getString(R.string.widget_idle),
-                )
+                setTextViewText(R.id.widget_text, text)
+                setTextViewText(R.id.widget_note, note.orEmpty())
+                setViewVisibility(R.id.widget_note, if (note != null) View.VISIBLE else View.GONE)
+                setViewVisibility(R.id.widget_icon, if (pause || resume) View.GONE else View.VISIBLE)
+                setViewVisibility(R.id.widget_toggle, if (pause || resume) View.VISIBLE else View.GONE)
+                if (pause || resume) {
+                    setImageViewResource(R.id.widget_toggle, if (pause) R.drawable.ic_widget_pause else R.drawable.ic_widget_play)
+                    setContentDescription(R.id.widget_toggle, context.getString(if (pause) R.string.action_pause_all else R.string.action_resume_all))
+                    setOnClickPendingIntent(
+                        R.id.widget_toggle,
+                        ActionsReceiver.intent(context, if (pause) ActionsReceiver.PAUSE_ALL else ActionsReceiver.RESUME_ALL, request = if (pause) 10 else 11),
+                    )
+                }
                 setOnClickPendingIntent(
                     R.id.widget_root,
                     PendingIntent.getActivity(

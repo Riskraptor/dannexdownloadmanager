@@ -143,4 +143,24 @@ class TitlesAndLinksTest {
             "https://example.com/p/abc",
         )) assertFalse(no, VideoPages.isPostPage(no))
     }
+
+    @Test
+    fun every_link_in_a_text_once_in_its_order() {
+        val text = """
+            Two films (https://example.org/a.mp4) and https://example.org/b.mp4, then again https://example.org/a.mp4.
+            www.example.net/c.zip
+            https://example.org/go?to=https://example.com/inner.zip
+            magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel
+            no link: xhttps://example.org/d
+        """.trimIndent()
+        assertEquals(
+            listOf(
+                "https://example.org/a.mp4", "https://example.org/b.mp4", "https://www.example.net/c.zip",
+                "https://example.org/go?to=https://example.com/inner.zip",
+                "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel",
+            ),
+            Links.all(text),
+        )
+        assertEquals(emptyList<String>(), Links.all("nothing here"))
+    }
 }

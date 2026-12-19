@@ -20,6 +20,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Run DDM on a server](server.md)** — DDM without a window on a home server or NAS (Docker, Unraid), downloading into its folders; send it downloads from your phone or browser.
 - **[Control DDM from your phone](remote-control.md)** — add links, magnets and torrents from a phone or another computer, and watch and control the list; with DDM for Android, from anywhere, with files both ways.
 - **[Downloads on your Android phone](phone-downloads.md)** — what keeps a phone's downloads running with the screen off (Tecno, Infinix, Xiaomi, Samsung and others need one or two switches), changing between Wi-Fi and mobile data, memory cards and large files.
+- **[Queues on your Android phone](phone-queues.md)** — downloads that start at night, on weekdays, on Wi-Fi or while the phone charges; and what the phone's Downloads page does: search, sort, a file's own page, checksums, many links at once.
 - **[Programs made for aria2](aria2.md)** — AriaNg and aria2's browser add-ons send their downloads to DDM and show its list, over aria2's JSON-RPC.
 
 ## Organising

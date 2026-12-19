@@ -53,6 +53,7 @@ import ke.co.kavangi.dannex.data.Days
 import ke.co.kavangi.dannex.ui.oneui.DialogButton
 import ke.co.kavangi.dannex.ui.oneui.FilterChip
 import ke.co.kavangi.dannex.ui.oneui.OneDialog
+import ke.co.kavangi.dannex.ui.queues.dayLetters
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import java.text.DateFormatSymbols
@@ -117,7 +118,7 @@ fun <T> Choice(title: String, options: List<Pair<T, String>>, selected: T, onDis
 
 /** A value on a scale of steps (connections, a limit, a ratio): the value large, a slider under it. */
 @Composable
-private fun StepDialog(ask: Ask.Steps, dismiss: () -> Unit) {
+internal fun StepDialog(ask: Ask.Steps, dismiss: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val start = ask.values.indexOfFirst { it >= ask.current }.let { if (it < 0) ask.values.lastIndex else it }
     var v by remember(ask) { mutableFloatStateOf(start.toFloat()) }
@@ -199,7 +200,7 @@ private fun WindowDialog(ask: Ask.Window, dismiss: () -> Unit) {
 }
 
 @Composable
-private fun TimeField(label: String, value: String, modifier: Modifier, onClick: () -> Unit) {
+internal fun TimeField(label: String, value: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Ddm.colors
     androidx.compose.foundation.layout.Column(
         modifier.clip(RoundedCornerShape(16.dp)).background(c.accentSoft)
@@ -218,7 +219,11 @@ fun DayPicker(days: Int, onChange: (Int) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val locale = phoneLocale()
     val order = remember(locale) { weekOrder(Calendar.getInstance(locale).firstDayOfWeek) }
-    val short = remember(locale) { DateFormatSymbols.getInstance(locale).shortWeekdays }
+    // Whole words as short names (Arabic) would be cut to the same letters: their own initials then.
+    val short = remember(locale) {
+        val names = DateFormatSymbols.getInstance(locale).shortWeekdays.toList()
+        if (names.any { it.length > 5 }) dayLetters(locale).let { l -> List(8) { if (it == 0) "" else l[Days.iso(it)] } } else names
+    }
     val long = remember(locale) { DateFormatSymbols.getInstance(locale).weekdays }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         order.forEach { iso ->
@@ -284,7 +289,7 @@ private fun ManyDialog(ask: Ask.Many, dismiss: () -> Unit) {
 }
 
 @Composable
-private fun TextDialog(ask: Ask.Text, dismiss: () -> Unit) {
+internal fun TextDialog(ask: Ask.Text, dismiss: () -> Unit) {
     var text by remember(ask) { mutableStateOf(ask.value) }
     val error = ask.check(text)
     val c = Ddm.colors
@@ -355,7 +360,7 @@ private fun FolderDialog(env: Env, ask: Ask.Folder, dismiss: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeDialog(title: String, minute: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+internal fun TimeDialog(title: String, minute: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
     val context = LocalContext.current
     val state = rememberTimePickerState(minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context))
     OneDialog(

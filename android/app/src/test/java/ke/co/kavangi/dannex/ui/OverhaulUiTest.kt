@@ -28,6 +28,7 @@ import ke.co.kavangi.dannex.ui.phone.Entry
 import ke.co.kavangi.dannex.ui.phone.NowPanel
 import ke.co.kavangi.dannex.ui.phone.PhoneUi
 import ke.co.kavangi.dannex.ui.phone.SetupCard
+import ke.co.kavangi.dannex.ui.phone.Totals
 import ke.co.kavangi.dannex.ui.phone.byDay
 import ke.co.kavangi.dannex.ui.share.ShareItem
 import ke.co.kavangi.dannex.ui.share.ShareItems
@@ -196,7 +197,7 @@ class OverhaulUiTest {
     fun the_now_panel_pauses_all_and_keeps_its_height() {
         var paused = 0
         var ui by mutableStateOf(
-            PhoneUi(entries = FakeData.downloads, all = 7, speed = 5_000_000, running = 2, activeDone = 100, activeSize = 1_000, unfinished = 5),
+            PhoneUi(entries = FakeData.downloads, all = 7, totals = Totals.of(FakeData.downloads)),
         )
         set { NowPanel(ui, rememberFormats(), onPauseAll = { paused++ }, onResumeAll = {}) }
         rule.onNodeWithContentDescription("Pause all").performClick()

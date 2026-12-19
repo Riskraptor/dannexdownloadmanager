@@ -90,9 +90,9 @@ class Notices(internal val context: Context, private val settings: () -> Setting
 
     /**
      * What runs now, for the transfers' foreground service: counts, speed and progress; or what
-     * they wait for ([waiting]) while nothing runs.
+     * they wait for ([waiting]) while nothing runs; and the queue whose hour is next ([next]).
      */
-    fun active(files: Int, torrents: Int, speed: Long, done: Long, size: Long, waiting: Set<Hold> = emptySet()): Notification {
+    fun active(files: Int, torrents: Int, speed: Long, done: Long, size: Long, waiting: Set<Hold> = emptySet(), next: String? = null): Notification {
         val idle = files + torrents == 0 || waiting.isNotEmpty()
         val title = when {
             waiting.isNotEmpty() -> context.getString(waiting.min().words)
@@ -116,6 +116,7 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             .setSmallIcon(R.drawable.ic_stat_ddm)
             .setContentTitle(title)
             .setContentText(text)
+            .setSubText(next)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -125,7 +126,7 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             .apply {
                 if (size > 0 && !idle) setProgress(1000, ((done * 1000) / size).toInt().coerceIn(0, 1000), false)
                 else if (!idle) setProgress(0, 0, true)
-                if (files > 0) {
+                if (files + torrents > 0) {
                     addAction(0, context.getString(R.string.action_pause_all_short), ActionsReceiver.intent(context, ActionsReceiver.PAUSE_ALL, request = 2))
                 }
             }

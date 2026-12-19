@@ -7,7 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FileOpen
@@ -28,9 +29,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,13 +50,20 @@ import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.naming.VideoPages
+import ke.co.kavangi.dannex.queues.Standing
+import ke.co.kavangi.dannex.queues.label
+import ke.co.kavangi.dannex.queues.words
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
 import ke.co.kavangi.dannex.share.Sent
+import ke.co.kavangi.dannex.ui.oneui.Card
+import ke.co.kavangi.dannex.ui.oneui.Divider
+import ke.co.kavangi.dannex.ui.oneui.NavRow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Sheet
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.share.NameTakenChoice
 import ke.co.kavangi.dannex.ui.share.QualityList
@@ -68,9 +78,16 @@ import kotlinx.coroutines.withContext
 
 /** Add a download: a link or a magnet link (filled from the clipboard), or a .torrent file. */
 @Composable
-fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget: String? = null, openSend: (() -> Unit)? = null) {
+fun AddSheet(
+    onDismiss: () -> Unit,
+    openTorrent: (String) -> Unit,
+    initialTarget: String? = null,
+    openSend: (() -> Unit)? = null,
+    openSeveral: (() -> Unit)? = null,
+) {
     val g = rememberGraph()
     val context = LocalContext.current
+    val fmt = rememberFormats()
     val scope = rememberCoroutineScope()
     val states by g.computers.states.collectAsStateWithLifecycle()
     val computers by g.computers.list.collectAsStateWithLifecycle()
@@ -83,6 +100,10 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<Sent?>(null) }
     var always by remember { mutableStateOf(false) }
+    // The queue it waits in: Settings' choice until another is picked here.
+    val queues by g.queues.list.collectAsStateWithLifecycle()
+    var queue by rememberSaveable { mutableLongStateOf(settings.newQueue.toLong()) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
     val sender = remember { Sender(g) }
 
     // A link on the clipboard is what the person most likely came to add (unless Settings →
@@ -136,7 +157,7 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
         busy = true
         result = null
         scope.launch {
-            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload, folder?.first, duplicates)
+            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload, folder?.first, duplicates, queue)
             else sender.toComputer(target, payload, quality = quality?.wire ?: settings.videoQuality.wire.takeIf { it.isNotEmpty() })
             busy = false
             result = r
@@ -198,7 +219,7 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             )
         }
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SoftButton(stringResource(R.string.action_pick_torrent), icon = Icons.Rounded.FileOpen) {
                 pick.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
             }
@@ -206,6 +227,12 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
                 SoftButton(stringResource(R.string.action_send_files), icon = Icons.Rounded.Upload) {
                     onDismiss()
                     openSend()
+                }
+            }
+            if (openSeveral != null) {
+                SoftButton(stringResource(R.string.add_several_title), icon = Icons.AutoMirrored.Rounded.PlaylistAdd) {
+                    onDismiss()
+                    openSeveral()
                 }
             }
         }
@@ -235,13 +262,20 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
                     modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
                 )
             }
-            if (target == ShareTarget.PHONE && settings.askFolder && torrent == null && !Links.isMagnet(link.trim())) {
+            // A torrent has no queue and its own page; a file waits in one and is saved somewhere.
+            if (target == ShareTarget.PHONE && torrent == null && !Links.isMagnet(link.trim())) {
                 Spacer(Modifier.height(6.dp))
-                ke.co.kavangi.dannex.ui.oneui.Card {
-                    ke.co.kavangi.dannex.ui.oneui.NavRow(
-                        stringResource(R.string.add_folder),
-                        folder?.second ?: stringResource(R.string.folder_use_default),
-                    ) { pickFolder.launch(null) }
+                Card {
+                    NavRow(
+                        stringResource(R.string.info_queue),
+                        queues.firstOrNull { it.id == queue }?.let { q ->
+                            listOfNotNull(q.label(context), g.queues.standing(q).takeIf { it !is Standing.Open }?.words(context, fmt, q.timed)).joinToString(" · ")
+                        } ?: stringResource(R.string.queue_none),
+                    ) { choosing = true }
+                    if (settings.askFolder) {
+                        Divider()
+                        NavRow(stringResource(R.string.add_folder), folder?.second ?: stringResource(R.string.folder_use_default)) { pickFolder.launch(null) }
+                    }
                 }
             }
             result?.let {
@@ -262,4 +296,5 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             icon = Icons.Rounded.Download,
         ) { send() }
     }
+    if (choosing) QueueChoice(listOf(queue), queues, { choosing = false }) { queue = it }
 }

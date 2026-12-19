@@ -13,9 +13,11 @@ class Formats(private val context: Context) {
 
     private val locale: Locale get() = androidx.core.os.ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
 
+    /** The phone's language, its numbers in Latin digits. */
+    private val latin: Locale get() = Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
+
     private fun number(v: Double, digits: Int): String {
-        val l = Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
-        return NumberFormat.getNumberInstance(l).apply {
+        return NumberFormat.getNumberInstance(latin).apply {
             minimumFractionDigits = digits
             maximumFractionDigits = digits
         }.format(v)
@@ -38,9 +40,7 @@ class Formats(private val context: Context) {
     }
 
     /** A count with the phone's grouping (12,345), Latin digits. */
-    fun count(n: Long): String = NumberFormat.getIntegerInstance(
-        Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build(),
-    ).format(n)
+    fun count(n: Long): String = NumberFormat.getIntegerInstance(latin).format(n)
 
     fun speed(bytesPerSecond: Long): String = context.getString(R.string.unit_per_second, size(bytesPerSecond.coerceAtLeast(0)))
 
@@ -68,7 +68,7 @@ class Formats(private val context: Context) {
 
     /** A time of day, [minute] after midnight, as the phone writes times (24-hour or AM/PM). */
     fun timeOfDay(minute: Int): String {
-        val l = Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
+        val l = latin
         val pattern = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else
             android.text.format.DateFormat.getBestDateTimePattern(l, "hmma")
         val c = java.util.Calendar.getInstance().apply {
@@ -76,6 +76,30 @@ class Formats(private val context: Context) {
             set(java.util.Calendar.MINUTE, minute % 60)
         }
         return java.text.SimpleDateFormat(pattern, l).format(c.time)
+    }
+
+    /** The time of day [at] (a moment) falls on, on this phone's clock. */
+    fun hour(at: Long): String = java.util.Calendar.getInstance().run {
+        timeInMillis = at
+        timeOfDay(get(java.util.Calendar.HOUR_OF_DAY) * 60 + get(java.util.Calendar.MINUTE))
+    }
+
+    /** The day of the week [at] falls on, in full. */
+    fun weekday(at: Long): String = java.text.SimpleDateFormat("EEEE", latin).format(java.util.Date(at))
+
+    /** A moment to come: its hour when it is less than a day away, else its day too ("Mon, 01:00"). */
+    fun soon(at: Long, now: Long = System.currentTimeMillis()): String =
+        if (at - now < 24 * 3_600_000L) hour(at)
+        else context.getString(R.string.moment_day_time, java.text.SimpleDateFormat("EEE", latin).format(java.util.Date(at)), hour(at))
+
+    /** A moment as a list writes it: its time when it was today, its day and time before. */
+    fun moment(at: Long, now: Long = System.currentTimeMillis()): String {
+        val then = java.util.Calendar.getInstance().apply { timeInMillis = at }
+        val today = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        val sameYear = then.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR)
+        if (sameYear && then.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR)) return hour(at)
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(latin, if (sameYear) "dMMM" else "dMMMy")
+        return context.getString(R.string.moment_day_time, java.text.SimpleDateFormat(pattern, latin).format(then.time), hour(at))
     }
 }
 

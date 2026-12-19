@@ -44,8 +44,8 @@ internal object Upkeep {
 
     /**
      * What wakes the app for [holds] under [s]: each wait by itself, so a file waiting for the
-     * charger doesn't keep back one waiting for Wi-Fi. The schedule wakes at its hour
-     * (Schedule.wakeIn); a memory card put back says so itself (BootReceiver).
+     * charger doesn't keep back one waiting for Wi-Fi. A queue wakes at its hour (QueueAlarm) or
+     * when the person starts it; a memory card put back says so itself (BootReceiver).
      */
     fun wakes(holds: Set<Hold>, s: Settings): Set<Wake> = holds.mapNotNull {
         when (it) {
@@ -55,7 +55,7 @@ internal object Upkeep {
             Hold.SIGN_IN -> Wake.NETWORK
             Hold.CHARGER -> Wake.CHARGER
             Hold.SPACE -> Wake.ROOM
-            Hold.SCHEDULE, Hold.FOLDER -> null
+            Hold.SCHEDULE, Hold.STOPPED, Hold.FOLDER -> null
         }
     }.toSet()
 }
