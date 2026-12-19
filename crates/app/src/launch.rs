@@ -42,14 +42,55 @@ pub fn run_detached_with_fallback(
     });
 }
 
+/// Why the system opened nothing.
+// Linux and macOS say only that it failed.
+#[cfg_attr(unix, allow(dead_code))]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NotOpened {
+    /// It has no program for it.
+    NoProgram,
+    /// The person said no to the system's own question (its security warning, the
+    /// administrator's).
+    Cancelled,
+    /// In the system's words.
+    Failed(String),
+}
+
+/// For the log, and the box that says a file could not be opened.
+impl std::fmt::Display for NotOpened {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            NotOpened::NoProgram => f.write_str("no program opens it"),
+            NotOpened::Cancelled => f.write_str("cancelled"),
+            NotOpened::Failed(said) => f.write_str(said),
+        }
+    }
+}
+
 /// Hand `target` (a file, a folder or an address) to the system's program for it, on a thread
-/// of its own: the `open` crate waits for the launcher it starts (up to 250 ms each on Windows
-/// and Linux, until it exits on macOS).
+/// of its own ([`open_now`]): nobody is told when it can't be, the log is.
 pub fn open(target: impl AsRef<OsStr>) {
     let target = target.as_ref().to_owned();
     spawn("launch", move || {
-        let _ = open::that_detached(&target);
+        if let Err(e) = open_now(&target) {
+            tracing::warn!("not opened: {e}");
+        }
     });
+}
+
+/// [`open`], waited for: until Windows has asked what it asks (its security warning), the
+/// launcher has run for 250 ms (Linux) or ended (macOS). Never on the window's thread. An
+/// off-screen copy opens nothing ([`crate::offscreen`]).
+pub fn open_now(target: impl AsRef<OsStr>) -> Result<(), NotOpened> {
+    let target = target.as_ref();
+    if crate::offscreen() {
+        tracing::info!("open: asked for (off-screen: nothing opened)");
+        return Ok(());
+    }
+    #[cfg(windows)]
+    return crate::win32::shell_open(target);
+    #[cfg(unix)]
+    open::that_detached(target).map_err(|e| NotOpened::Failed(crate::errors::io(&e)))
 }
 
 /// Run `job` on a thread of its own named `name`, and return at once: for what a window hands

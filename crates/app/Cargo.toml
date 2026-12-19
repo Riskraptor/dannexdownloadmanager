@@ -63,7 +63,6 @@ mdm-sitegrab.workspace = true
 mdm-search.workspace = true
 mdm-tools.workspace = true
 mdm-torrent.workspace = true
-open.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -156,6 +155,9 @@ security-framework = "3.7.0"
 # Crash reports on Linux and macOS: thread and process ids, signals (unix.rs).
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
+# Files, folders and addresses in the system's program for them (launch.rs); Windows is asked
+# itself (win32/shell_open.rs).
+open.workspace = true
 
 [build-dependencies]
 # Packs the translation catalogs (build.rs).

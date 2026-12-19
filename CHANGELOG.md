@@ -237,6 +237,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Windows and the browser extension
 
+- **Open is quicker, and works where a company blocks PowerShell.** A file, a folder or a web page
+  goes straight to its program. When you cancel Windows' security warning it isn't asked again.
+  With no mail program, Tell a friend's **Email** copies the message for you.
 - **Test browser integration tells the truth about every browser on the computer:** whether DDM's
   extension is connected, its version and where it came from, with one button for what to do next.
 - **DDM finds more browsers, and Edge can offer the extension by itself,** as Chrome does. A switch
