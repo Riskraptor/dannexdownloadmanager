@@ -325,14 +325,11 @@ impl App {
         if self.maximized == Some(false)
             && let (Some(outer), Some(inner)) = (outer, inner)
         {
-            let rect = [
-                (outer.min.x * zoom).round() as i32,
-                (outer.min.y * zoom).round() as i32,
-                (inner.width() * zoom).round() as i32,
-                (inner.height() * zoom).round() as i32,
-            ];
-            if s.window != Some(rect) {
-                s.window = Some(rect);
+            let (window, pixels) =
+                dialogs::places::main_left(outer.min, inner.size(), zoom, ctx.pixels_per_point());
+            let kept = (Some(window), cfg!(windows).then_some(pixels));
+            if (s.window, s.window_pixels) != kept {
+                (s.window, s.window_pixels) = kept;
                 self.dirty = true;
             }
         }

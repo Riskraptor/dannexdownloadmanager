@@ -3,7 +3,8 @@
 //! centred over the main window (IDM's small questions) keep nothing.
 //!
 //! Dialogs are drawn far from the settings: they read and leave their places here, and the app
-//! saves them as they change (`App::keep_places`).
+//! saves them as they change (`App::keep_places`). The main window's own place is in the settings
+//! ([`main_left`], [`main_opens`]).
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -109,6 +110,46 @@ pub fn opens_at(place: Place, per_point: f32, step: usize) -> Pos2 {
 pub fn stacked(step: usize) -> Vec2 {
     let step = if step == 0 { 0 } else { (step - 1) % 6 + 1 };
     vec2(26.0, 26.0) * step as f32
+}
+
+/// The main window at `outer` with a client of `size` points (interface size `zoom`, a point of it
+/// `per_point` pixels), as the settings keep it: in points at 100 % interface size
+/// (`Settings::window`), and its corner in the screen's pixels (`Settings::window_pixels`).
+pub fn main_left(outer: Pos2, size: Vec2, zoom: f32, per_point: f32) -> (Place, [i32; 2]) {
+    let [x, y, ..] = place_of(outer, size * zoom, zoom);
+    let [left, top, w, h] = place_of(outer, size * zoom, per_point);
+    ([x, y, w, h], [left, top])
+}
+
+/// Where the main window opens.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Spot {
+    /// At this pixel of the screen, once it is made: until then nobody knows on which monitor,
+    /// and so with what scale, the system makes it.
+    Pixel([i32; 2]),
+    /// At this point, as the system counts them.
+    Point([f32; 2]),
+    /// Where the system puts a new window.
+    Anywhere,
+}
+
+/// How large (points at 100 % interface size) and where the main window opens, left at `window`
+/// and `pixels` ([`main_left`]); no `pixels` in the settings of a DDM before 2.5, nor outside
+/// Windows. None for a size it can't have. `seen`: whether a spot is on a screen now.
+pub fn main_opens(
+    window: Option<Place>,
+    pixels: Option<[i32; 2]>,
+    seen: impl Fn(i32, i32) -> bool,
+) -> Option<([f32; 2], Spot)> {
+    let [x, y, w, h] = window.filter(|[_, _, w, h]| *w >= 600 && *h >= 300)?;
+    // A little inside its title bar, where it can be taken hold of.
+    let in_reach = |x: i32, y: i32| seen(x.saturating_add(40), y.saturating_add(10));
+    let spot = match pixels {
+        Some([left, top]) if in_reach(left, top) => Spot::Pixel([left, top]),
+        None if in_reach(x, y) => Spot::Point([x as f32, y as f32]),
+        _ => Spot::Anywhere,
+    };
+    Some(([w as f32, h as f32], spot))
 }
 
 /// Where a dialog opens: centred over the main window (as IDM's are), inside the screen's work
@@ -255,6 +296,52 @@ mod tests {
         // of the screen, not the same number of points.
         let there = place_of(pos2(2000.0, 100.0), Vec2::ZERO, 1.5);
         assert_eq!(opens_at(there, 1.0, 0) * 1.0, pos2(3000.0, 150.0));
+    }
+
+    /// Two monitors: a first one of 2880 pixels at 150 %, a second right of it at 100 %. The main
+    /// window left on the second opens there, whichever of them the system makes it on.
+    #[test]
+    fn the_main_window_opens_on_the_monitor_it_was_left_on() {
+        let seen = |x: i32, y: i32| (0..4800).contains(&x) && (0..1080).contains(&y);
+        let (window, pixels) = main_left(pos2(3000.0, 100.0), vec2(930.0, 470.0), 1.0, 1.0);
+        assert_eq!((window, pixels), ([3000, 100, 930, 470], [3000, 100]));
+        // By its points alone, made on the first monitor, it opened at pixel 4500.
+        assert_eq!(
+            main_opens(Some(window), Some(pixels), seen),
+            Some(([930.0, 470.0], Spot::Pixel([3000, 100])))
+        );
+        // Left on the first one, at 125 % interface size: the same pixel and the same size.
+        let (window, pixels) = main_left(pos2(800.0, 80.0), vec2(800.0, 400.0), 1.25, 1.875);
+        assert_eq!((window, pixels), ([1000, 100, 1000, 500], [1500, 150]));
+        assert_eq!(
+            main_opens(Some(window), Some(pixels), seen),
+            Some(([1000.0, 500.0], Spot::Pixel([1500, 150])))
+        );
+    }
+
+    #[test]
+    fn the_main_window_opens_from_older_settings_and_off_a_screen_that_is_gone() {
+        let seen = |x: i32, y: i32| (0..1920).contains(&x) && (0..1080).contains(&y);
+        let size = [930.0, 470.0];
+        // Before 2.5: in points, as then.
+        assert_eq!(
+            main_opens(Some([100, 50, 930, 470]), None, seen),
+            Some((size, Spot::Point([100.0, 50.0])))
+        );
+        // Its monitor is gone: as large, on one that is there.
+        assert_eq!(
+            main_opens(Some([100, 50, 930, 470]), Some([3000, 100]), seen),
+            Some((size, Spot::Anywhere))
+        );
+        assert_eq!(
+            main_opens(Some([3000, 50, 930, 470]), None, seen),
+            Some((size, Spot::Anywhere))
+        );
+        // Nothing kept, or a damaged file's numbers.
+        assert_eq!(main_opens(None, Some([100, 50]), seen), None);
+        assert_eq!(main_opens(Some([0, 0, 10, 10]), None, seen), None);
+        let far = Some([i32::MAX, i32::MIN, 930, 470]);
+        assert_eq!(main_opens(far, None, seen), Some((size, Spot::Anywhere)));
     }
 
     #[test]

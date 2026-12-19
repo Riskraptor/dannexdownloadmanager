@@ -384,6 +384,7 @@ pub const NAMES: &[Named] = &[
 /// The settings that stay on their computer, and why.
 pub const STAYS: &[(&str, &str)] = &[
     ("window", "a window's place on this screen"),
+    ("window_pixels", "a window's place on this screen"),
     ("window_maximized", "a window's place on this screen"),
     ("window_places", "the windows' places on this screen"),
     ("categories_width", "a window's layout on this screen"),

@@ -41,6 +41,7 @@ impl Default for Settings {
             confirm_delete: true,
             categories_width: 143,
             window: None,
+            window_pixels: None,
             window_maximized: false,
             show_categories: true,
             branches: [true, false, false, false],

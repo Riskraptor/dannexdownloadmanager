@@ -14,6 +14,24 @@ pub fn place_window(title: &str, at: [i32; 2]) -> bool {
     true
 }
 
+/// Our window titled `title`, made and not shown yet, opened at screen pixel `at` with a client of
+/// `size` points. On a monitor of another scale than the one it was made on it takes that one's,
+/// and so does its size: winit leaves the size of a window to be maximized as it is, and it came
+/// back from that too small or too large.
+pub fn open_at(title: &str, at: [i32; 2], size: [f32; 2]) {
+    use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+    let Some(hwnd) = find_own_window(title) else {
+        return;
+    };
+    move_to(hwnd, at);
+    // SAFETY: a plain query about our own window.
+    let per_point = unsafe { GetDpiForWindow(hwnd) }.max(96) as f32 / 96.0;
+    let pixels = |points: f32| (points * per_point).round() as i32;
+    super::sized::keep_client(hwnd, (pixels(size[0]), pixels(size[1])));
+    // Its new scale may have moved its corner a little: it would wander at every start.
+    move_to(hwnd, at);
+}
+
 /// Our window titled `title`, whose size has just changed with its monitor's scale, brought back
 /// whole into that monitor's work area (its title bar first, when it is larger).
 pub fn keep_on_monitor(title: &str) {
@@ -67,6 +85,54 @@ fn kept_in(rect: [i32; 4], area: [i32; 4]) -> Option<[i32; 2]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A real (hidden, off-screen) window, made elsewhere at another size, as the main window is.
+    #[test]
+    fn a_window_opens_where_and_as_large_as_it_was_left() {
+        use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, GetWindowRect,
+            RegisterClassW, WNDCLASSW, WS_OVERLAPPEDWINDOW,
+        };
+        let class: Vec<u16> = "ddm-open-at-test\0".encode_utf16().collect();
+        let title = format!("ddm open at test {}", std::process::id());
+        let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
+        // SAFETY: a class registered with the system's own procedure and a hidden window of it on
+        // this thread, destroyed below; the strings are NUL-terminated, the rectangles locals.
+        unsafe {
+            let mut wc: WNDCLASSW = zeroed();
+            wc.lpfnWndProc = Some(DefWindowProcW);
+            wc.lpszClassName = class.as_ptr();
+            RegisterClassW(&wc);
+            let hwnd = CreateWindowExW(
+                0,
+                class.as_ptr(),
+                wide.as_ptr(),
+                WS_OVERLAPPEDWINDOW,
+                -20000,
+                -20000,
+                600,
+                400,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null(),
+            );
+            assert!(!hwnd.is_null());
+            open_at(&title, [-19000, -18000], [900.0, 460.0]);
+            let dpi = GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
+            let (mut outer, mut client): (RECT, RECT) = (zeroed(), zeroed());
+            GetWindowRect(hwnd, &mut outer);
+            GetClientRect(hwnd, &mut client);
+            DestroyWindow(hwnd);
+            assert_eq!((outer.left, outer.top), (-19000, -18000));
+            let pixels = |points: f32| (points * dpi).round() as i32;
+            assert_eq!(
+                (client.right, client.bottom),
+                (pixels(900.0), pixels(460.0))
+            );
+        }
+    }
 
     #[test]
     fn a_window_is_kept_whole_on_its_monitor() {

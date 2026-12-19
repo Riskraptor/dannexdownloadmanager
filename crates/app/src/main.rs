@@ -674,16 +674,18 @@ fn app() -> eframe::Result {
     // Secrets from before (sealed, or kept as they were) go to the system's keychain now; the
     // list is saved with their references once it holds them (secrets.rs, #44).
     let _ = loaded.settings.for_disk();
+    use dialogs::places::Spot;
     #[cfg(unix)]
     use unix::on_a_screen;
     #[cfg(windows)]
     use win32::on_a_screen;
-    let saved = loaded
-        .settings
-        .window
+    let (size, spot) = Some(&loaded.settings)
         .filter(|_| scale::test_zoom().is_none() && !offscreen())
-        .filter(|[x, y, w, h]| *w >= 600 && *h >= 300 && on_a_screen(x + 40, y + 10));
-    let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
+        .and_then(|s| {
+            let pixels = s.window_pixels.filter(|_| cfg!(windows));
+            dialogs::places::main_opens(s.window, pixels, on_a_screen)
+        })
+        .unwrap_or(([930.0 * z, 470.0 * z], Spot::Anywhere));
     let mut viewport = quiet(
         window_builder()
             .with_title(MAIN_TITLE)
@@ -692,8 +694,8 @@ fn app() -> eframe::Result {
             .with_maximized(loaded.settings.window_maximized && !offscreen())
             .with_icon(app_icon()),
     );
-    if let Some([x, y, ..]) = saved {
-        viewport = viewport.with_position([x as f32, y as f32]);
+    if let Spot::Point(at) = spot {
+        viewport = viewport.with_position(at);
     }
     if offscreen() {
         viewport = viewport.with_position(offscreen_at());
@@ -720,6 +722,11 @@ fn app() -> eframe::Result {
     let result = renderer::run("dannexdownloadmanager", &plan, options, move |cc| {
         #[cfg(windows)]
         win32::set_main_window(cc);
+        // Still hidden: it shows there, maximized on that monitor when it was left so.
+        #[cfg(windows)]
+        if let Spot::Pixel(at) = spot {
+            win32::open_at(MAIN_TITLE, at, size);
+        }
         scale::start(&cc.egui_ctx, z);
         let _ = window.set(cc.egui_ctx.clone());
         clipboard::wake(&cc.egui_ctx);

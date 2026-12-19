@@ -72,6 +72,9 @@ pub struct Settings {
     /// The main window as last left: position and size (x, y, width, height, in points at 100 %
     /// interface size: the system's own logical pixels), and maximized.
     pub window: Option<[i32; 4]>,
+    /// Windows: that place in the screen's pixels, the one thing monitors of different scales
+    /// share (`dialogs::places::main_opens`).
+    pub window_pixels: Option<[i32; 2]>,
     pub window_maximized: bool,
     /// The Categories pane shown, its branches open (All, Unfinished, Finished, Queues),
     /// and the node last shown.

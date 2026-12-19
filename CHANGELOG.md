@@ -209,7 +209,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   clicks landed above their button.
 - Fixed: with such a theme the main window's title bar was higher than the other windows' and its
   buttons hung below the window's top, and the window was a little taller at every start.
-- Fixed: a window could open out of sight on a second screen with another scale.
+- Fixed: a window could open out of sight on a second screen with another scale, the main window
+  too: it opens on the screen it was left on.
 - Fixed: clicking a download link twice opened two windows for one file; two different files of one
   address were taken for the same.
 - Fixed: the computer's clock set back started or stopped every queue; **Download Later** followed by

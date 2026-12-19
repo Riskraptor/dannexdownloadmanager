@@ -468,6 +468,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     // their own.
     let mut written = json!({
         "window": [10, 20, 800, 600],
+        "window_pixels": [15, 30],
         "view": "All",
         "renderer": "opengl",
         "list_font": "large",

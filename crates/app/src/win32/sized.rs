@@ -45,8 +45,9 @@ fn client_size(hwnd: HWND) -> Option<(i32, i32)> {
     }
 }
 
-/// Our window given back the client size `room` it had before its frame changed ([`kept_frame`]).
-fn keep_client(hwnd: HWND, room: (i32, i32)) {
+/// Our window given back the client size `room` it had before its frame changed ([`kept_frame`]),
+/// or the one it was left with ([`open_at`]).
+pub(super) fn keep_client(hwnd: HWND, room: (i32, i32)) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsZoomed};
     let Some(now) = client_size(hwnd) else { return };
     let (dx, dy) = (room.0 - now.0, room.1 - now.1);

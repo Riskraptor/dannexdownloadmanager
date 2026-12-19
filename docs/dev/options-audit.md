@@ -140,7 +140,7 @@ with its own fresh reading, so a stale copy in the extension can't take a file O
 | `drop_target`, `drop_target_pos` | TM → Show drop target | `drop_target` each frame | by reading |
 | `double_click_open` | the list's right-click → On double click | the list | by reading |
 | `update_check` | Help → Check for updates | `auto_update_check` each frame | `help` tests |
-| `show_categories`, `branches`, `view`, `categories_width`, `window`, `window_maximized` | the main window itself | `app/frame.rs`, `paint.rs`; the window's place at each start | by reading |
+| `show_categories`, `branches`, `view`, `categories_width`, `window`, `window_pixels`, `window_maximized` | the main window itself | `app/frame.rs`, `paint.rs`; the window's place at each start | by reading |
 | `url_history`, `folder_history`, `video_subs` | remembered as used | Add URL, Download File Info, Download video | `settings::tests::history_keeps_each_entry_once_newest_first` |
 | `phone_files`, `phone_files_last`, `phone_folders` | O → Remote → Phones | `app/phone_files.rs` | out of this audit (being changed) |
 | `search.*` | Torrent search | `search.rs` | out of this audit (being changed) |
