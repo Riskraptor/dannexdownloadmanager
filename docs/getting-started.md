@@ -227,7 +227,7 @@ Closing the main window doesn't quit DDM. It hides in the notification area, and
 
 On Linux this needs a tray, which most desktops have (KDE Plasma, Xfce, Cinnamon, Ubuntu's GNOME or GNOME with the AppIndicator extension, waybar's tray). On a desktop without one (some tiling window managers), closing the window quits DDM, since there would be nowhere to bring it back from.
 
-- Click the tray icon to bring the window back.
+- Click the tray icon to bring the window back. With **View → DDM tray icon → A click shows the running downloads** ticked, a click shows a small list of them instead while something downloads, and a double-click brings the window.
 - Hold the pointer over it: its tip lists each running download with how far it is and how fast it goes (as many as the tip holds, the rest counted).
 - Right-click it for **Add new download**, **Add batch download**, **Downloads in progress**, **Pause all downloads**, **Resume all downloads**, **Speed Limiter**, the main download queue, **Scheduler**, **Notify when downloads complete**, **Options** and **Exit**.
 - **Downloads in progress** lists the running downloads. Choose one to see its progress window.
@@ -255,7 +255,21 @@ when closing the window** is on, and Minimize leaves it there too (on Linux, wit
 quits DDM). **Show download speed in the tray tooltip** adds how many downloads run and how fast
 to the icon's tip, and each running download with its part done and speed. **Notify when
 downloads complete** is there too. On Windows, **Show progress on the taskbar button** shows
-every running download's progress as one bar on DDM's taskbar button.
+every running download's progress as one bar on DDM's taskbar button; on a Mac, and on Linux docks
+that can (Ubuntu's, KDE Plasma's, Plank), **Show progress on DDM's icon in the dock** does the same.
+
+**Key that shows or hides DDM...**, in the same menu, takes a shortcut that works in every program:
+click the box, press the keys (two of **Ctrl**, **Alt** and **Shift** with a letter or a digit, or
+one of them with a function key), and DDM says at once whether another program has them already. On
+a Linux desktop with Wayland no program can hear keys pressed in another; give a key to the command
+`dannexdownloadmanager` in the desktop's own keyboard settings instead.
+
+## The small window
+
+**View → Small window** keeps the running downloads in sight while you do something else: a small
+window with each one's bar, speed and time left, and buttons to pause, resume and open. Click a
+download to see its progress window. Drag the window where you like and make it wider or narrower by
+its edge; the pin keeps it above other windows. It steps aside while a program is full screen.
 
 ## Where DDM keeps its data
 
