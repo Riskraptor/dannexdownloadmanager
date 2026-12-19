@@ -27,6 +27,8 @@ const LATER: Duration = Duration::from_secs(120);
 const SERVER: [u64; 5] = [30, 60, 120, 300, 600];
 /// It is given up on after this many in a row: about a day.
 const SERVER_TRIES: u32 = 147;
+/// Those of about its first hour.
+const SERVER_HOUR: u32 = 8;
 /// The longest wait a server may ask for itself (`Retry-After`).
 const MOST_SAID: Duration = Duration::from_secs(3600);
 
@@ -58,6 +60,19 @@ struct Count {
     why: Why,
     /// The bytes the download had at the last one.
     bytes: u64,
+}
+
+impl Count {
+    /// Whether what it waits for has kept it waiting for about an hour (a site that refused its
+    /// bot check: a second time).
+    fn long(&self) -> bool {
+        let soon = match self.why {
+            Why::Network => TRIES,
+            Why::Server(_) => SERVER_HOUR,
+            Why::Site(_) => 1,
+        };
+        self.tries > soon
+    }
 }
 
 #[derive(Default)]
@@ -121,7 +136,7 @@ impl AutoResume {
     pub fn soon(&self) -> impl Iterator<Item = u64> + '_ {
         self.waiting
             .iter()
-            .filter(|(_, (_, tries, _))| *tries <= TRIES)
+            .filter(|(_, (_, count))| !count.long())
             .map(|(id, _)| *id)
     }
 

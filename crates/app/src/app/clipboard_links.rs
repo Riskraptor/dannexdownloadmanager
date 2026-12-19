@@ -59,7 +59,7 @@ impl App {
             Goes::Grabber(found) => {
                 // i18n: Link grabber: where its links came from: the text on the clipboard
                 let source = crate::i18n::t("Clipboard").to_owned();
-                self.show_import(found, source);
+                self.show_import(found, source, true);
             }
             Goes::Nothing => {
                 self.notice = Some((

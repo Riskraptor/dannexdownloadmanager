@@ -470,7 +470,6 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     // their own.
     let mut written = json!({
         "window": [10, 20, 800, 600],
-        "window_pixels": [15, 30],
         "view": "All",
         "renderer": "opengl",
         "list_font": "large",
@@ -511,6 +510,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     });
     // Apart: one more entry above passes the macro's recursion limit.
     written["retry_failed"] = json!(3);
+    written["window_pixels"] = json!([15, 30]);
     written["preferred_subs"] = json!({ "langs": ["hr"], "automatic": true, "wanted": true });
     written["sites"] = json!([{ "site": "example.com", "connections": 4, "user_agent": "Own/1.0",
         "headers": "", "proxy": "None", "proxy_address": "" }]);

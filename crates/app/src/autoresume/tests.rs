@@ -167,3 +167,28 @@ fn the_network_back_leaves_the_other_waits() {
     assert_eq!(a.due(t + Duration::from_secs(30)), [2]);
     assert_eq!(a.due(t + Duration::from_secs(120)), [3]);
 }
+
+/// What is done when the downloads end ("Shut down", "Sleep") waits about an hour for a server or
+/// the network, not the day a server that is down gets; and for a site's first rest.
+#[test]
+fn the_computers_end_waits_an_hour_for_them() {
+    let waited = |why, bound: u32| {
+        let mut a = AutoResume::default();
+        let (t, mut total) = (Instant::now(), 0);
+        for _ in 0..bound {
+            let r = a.failed(1, 100, why, None, t).unwrap();
+            if a.soon().next().is_none() {
+                return Some(total);
+            }
+            total += r.wait.as_secs();
+            a.due(t + r.wait);
+        }
+        None
+    };
+    for why in [Why::Network, Why::Server(None)] {
+        let total = waited(why, 200).expect("not for ever");
+        assert!((3000..=4000).contains(&total), "{why:?}: {total} s");
+    }
+    let rest = Duration::from_secs(1800);
+    assert_eq!(waited(Why::Site(rest), 9), Some(1800));
+}

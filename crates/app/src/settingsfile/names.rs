@@ -57,6 +57,13 @@ const SCHEDULER: &str = mark("Scheduler");
 const LIMITER: &str = mark("Speed Limiter");
 const STATISTICS: &str = mark("Statistics");
 
+/// Apart: a choice within [`NAMES`] keeps what follows it from lasting as long as it must.
+const BINNED: &str = if cfg!(windows) {
+    mark("Then move the archives to the Recycle Bin")
+} else {
+    mark("Then move the archives to the Trash")
+};
+
 const KB_S: &str = mark("KBytes/sec");
 
 const fn n(page: &'static str, key: &'static str, name: &'static str, kind: Kind) -> Named {
@@ -281,11 +288,7 @@ pub const NAMES: &[Named] = &[
     n(ACCOUNTS, "debrid_cached", mark("Take torrents the service already has from it (they start at once)"), Switch),
     // Options → Archives, Link grabber.
     n(ARCHIVES, "extract_auto", mark("Extract archives when their download completes"), Switch),
-    n(ARCHIVES, "extract_delete", if cfg!(windows) {
-        mark("Then move the archives to the Recycle Bin")
-    } else {
-        mark("Then move the archives to the Trash")
-    }, Switch),
+    n(ARCHIVES, "extract_delete", BINNED, Switch),
     n(ARCHIVES, "archive_passwords_keep", mark("Keep the passwords that open archives, and try them first"), Switch),
     // i18n: a setting's name: the passwords that opened archives, kept for the next ones
     n(ARCHIVES, "archive_passwords", mark("The passwords kept for archives"), Secret),

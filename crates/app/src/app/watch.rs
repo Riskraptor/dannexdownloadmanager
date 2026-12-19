@@ -425,7 +425,7 @@ impl App {
                     .collect();
                 // i18n: in Import, where the addresses came from: copied to the clipboard
                 let source = crate::i18n::t("Copied links").to_owned();
-                self.show_import(found, source);
+                self.show_import(found, source, false);
             }
         }
     }
