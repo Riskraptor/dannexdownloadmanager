@@ -34,6 +34,12 @@ pub enum Error {
     /// Checked before starting: the file and a safety margin don't fit on the drive.
     #[error("not enough disk space: {} needed, {} free", disk::human(*needed), disk::human(*free))]
     NoSpace { needed: u64, free: u64 },
+    /// It would fit, but not beside the downloads under way, which still write `others` bytes
+    /// to that drive.
+    #[error(
+        "not enough disk space: {needed} bytes needed, {free} free, {others} of them for the downloads under way"
+    )]
+    NoSpaceLeft { needed: u64, free: u64, others: u64 },
     /// The drive filled up while downloading (another program took the space).
     #[error("the disk is full")]
     DiskFull,
@@ -142,6 +148,7 @@ impl Error {
                 | Error::BadState(_)
                 | Error::Io(_)
                 | Error::NoSpace { .. }
+                | Error::NoSpaceLeft { .. }
                 | Error::DiskFull
                 | Error::TooBigForDrive { .. }
                 | Error::DestinationUnavailable(_)

@@ -49,6 +49,21 @@ pub fn describe(e: &Error) -> String {
             t("disk error: {error}"),
             &[("error", &os_text(&io.to_string()))],
         ),
+        Error::NoSpaceLeft {
+            needed,
+            free,
+            others,
+        } => fmt(
+            // i18n: why a download didn't start: the drive has {free} free, but the downloads running now still need {others} of it
+            t(
+                "not enough disk space: {needed} needed, {free} free, of which the downloads under way still need {others}",
+            ),
+            &[
+                ("needed", &crate::model::size(*needed)),
+                ("free", &crate::model::size(*free)),
+                ("others", &crate::model::size(*others)),
+            ],
+        ),
         Error::NoSpace { needed, free } => fmt(
             t("not enough disk space: {needed} needed, {free} free"),
             &[
