@@ -118,7 +118,7 @@ const SYMBOL_FONTS: &[&str] = &["Apple Symbols.ttf", "ZapfDingbats.ttf"];
 const SYMBOL_PATTERN: &str = ":charset=2024 2192 21a9 21e7 2318 2325 2326 2714 2716";
 
 /// The symbol fonts' bytes, in fallback order ([`SYMBOL_FONTS`], [`SYMBOL_PATTERN`]).
-fn symbol_fonts() -> Vec<Vec<u8>> {
+pub(super) fn symbol_fonts() -> Vec<Vec<u8>> {
     #[cfg(any(windows, target_os = "macos"))]
     return SYMBOL_FONTS
         .iter()
@@ -254,6 +254,8 @@ pub(super) fn fc_next_best(pattern: &str) -> Option<(std::path::PathBuf, Vec<u8>
 
 /// `fc-match` for `pattern`: its best answer, or every one, best first (`all`). Fonts that scale
 /// come before any other: a system can prefer a bitmap font for a language, or for everything.
+/// So do those in one colour: an emoji's best font is most often one of coloured pictures, which
+/// DDM can't draw.
 #[cfg(not(any(windows, target_os = "macos")))]
 pub(super) fn fc_ask(pattern: &str, all: bool) -> std::process::Command {
     let mut ask = std::process::Command::new("fc-match");
@@ -261,7 +263,7 @@ pub(super) fn fc_ask(pattern: &str, all: bool) -> std::process::Command {
         ask.arg("-s");
     }
     ask.args(["-f", "%{file}\n"])
-        .arg(format!("{pattern}:scalable=true"))
+        .arg(format!("{pattern}:scalable=true:color=false"))
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
     ask

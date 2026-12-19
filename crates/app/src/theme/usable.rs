@@ -22,7 +22,8 @@ pub fn read_font(path: &Path) -> Option<Vec<u8>> {
 }
 
 /// Whether the first face of `bytes` is whole, as the parser egui reads fonts with sees it, and
-/// has glyphs egui draws: outlines or colour ones, not bitmaps only.
+/// has glyphs egui draws: outlines. Coloured pictures or bitmaps alone would come out as nothing
+/// (egui is built without its colour fonts).
 pub(super) fn usable(bytes: &[u8]) -> bool {
     let Ok(font) = skrifa::FontRef::from_index(bytes, 0) else {
         return false;
@@ -38,8 +39,5 @@ pub(super) fn usable(bytes: &[u8]) -> bool {
         && font.hhea().is_ok()
         && font.maxp().is_ok()
         && font.cmap().is_ok()
-        && (font.outline_glyphs().format().is_some()
-            || font.colr().is_ok()
-            || font.sbix().is_ok()
-            || font.cbdt().is_ok())
+        && font.outline_glyphs().format().is_some()
 }
