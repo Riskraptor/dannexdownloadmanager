@@ -85,7 +85,7 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
     let gone = files.clone();
     let remover = std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(150));
-        delete_files(&gone, &gone[..1], "file.zip");
+        delete_files(&gone, &gone[..1], "file.zip", crate::trash::Fate::Good);
         drop(done);
     });
     match look(&again, waits).decide() {
@@ -100,9 +100,16 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
         "gone: nothing to wait for"
     );
     // One that can't go (here a folder in its place) is said, its row gone all the same.
+    let _one = TOLD_TESTS.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::create_dir_all(at.join("inside")).unwrap();
     let _ = crate::dialogs::told();
-    delete_files(&files_of(&at, true), std::slice::from_ref(&at), "file.zip");
+    let fate = crate::trash::Fate::Good;
+    delete_files(
+        &files_of(&at, true),
+        std::slice::from_ref(&at),
+        "file.zip",
+        fate,
+    );
     let told = crate::dialogs::told();
     assert!(
         told.iter()
@@ -110,6 +117,9 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
         "{told:?}"
     );
 }
+
+/// The tests that look at what was told (one list for the whole process), one at a time.
+static TOLD_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// A gallery stopped part-way: Delete with its files takes those it saved and the parts of those
 /// it was at, never another file of the folder.
@@ -128,13 +138,46 @@ fn a_stopped_gallery_goes_with_its_files_and_their_parts() {
     item.gallery = Some(Default::default());
     item.written_files = Some(vec![saved.clone(), begun.clone()]);
     let own = own_files(&item).unwrap();
-    delete_files(&with_parts(&item, &own), &own, "birds");
+    let fate = crate::trash::Fate::Good;
+    let _one = TOLD_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+    delete_files(&with_parts(&item, &own), &own, "birds", fate);
     assert!(!saved.exists() && !part.exists());
     assert!(other.is_file(), "the person's own file stays");
+    // Other tests tell things at the same time.
+    let told = crate::dialogs::told();
     assert!(
-        crate::dialogs::told().is_empty(),
-        "one not there isn't said"
+        !told.iter().any(|(_, m)| m.contains("birds")),
+        "one not there isn't said: {told:?}"
     );
+}
+
+/// Delete sends a finished file to the Recycle Bin: one the bin doesn't take stays in its folder;
+/// what DDM kept for itself beside it goes for good. Windows' own silent delete
+/// took such a file for good without a word.
+#[test]
+fn a_file_the_bin_does_not_take_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let at = dir.path().join("kept by the bin.zip");
+    std::fs::write(&at, b"all of it").unwrap();
+    resume_state(&row(1, &at, Status::Complete));
+    let bin = crate::trash::Fate::Bin;
+    delete_files(
+        &files_of(&at, true),
+        std::slice::from_ref(&at),
+        "kept by the bin.zip",
+        bin,
+    );
+    assert_eq!(std::fs::read(&at).unwrap(), b"all of it");
+    assert!(!state_path(&at).exists());
+    // Asked for good, it goes.
+    let good = crate::trash::Fate::Good;
+    delete_files(
+        &files_of(&at, true),
+        std::slice::from_ref(&at),
+        "kept by the bin.zip",
+        good,
+    );
+    assert!(!at.exists());
 }
 
 /// What a start writes, and so which removals it waits for: a file its name and the names

@@ -782,7 +782,8 @@ impl App {
                 }
                 _ if running => Some("running: pause it first"),
                 _ => {
-                    deleting.extend(self.remove_download(id, action == "delete"));
+                    let fate = (action == "delete").then_some(crate::trash::Fate::BinElseGood);
+                    deleting.extend(self.remove_download(id, fate));
                     None
                 }
             };

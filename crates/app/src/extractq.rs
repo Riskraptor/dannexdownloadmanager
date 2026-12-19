@@ -277,6 +277,14 @@ impl Extracts {
             for (entry, why) in &report.skipped {
                 tracing::info!("extract: left out {entry:?}: {why}");
             }
+            if job.delete {
+                note(
+                    items,
+                    // i18n: in a download's log: the archive was to be deleted after extracting, but stays because some of it was left out
+                    crate::i18n::t("The archive was kept, as not all of it was extracted")
+                        .to_owned(),
+                );
+            }
         }
         if report.renamed > 0 {
             note(
@@ -333,26 +341,6 @@ pub fn seven_zip() -> Option<PathBuf> {
         Some(v) => Some(PathBuf::from(v)),
         None => mdm_extract::find_7zip(),
     }
-}
-
-/// Tests only: archives "moved to the Recycle Bin" go into this folder instead, so a test never
-/// fills the real (per-user, shared) Recycle Bin or Trash. Never set for users.
-const TEST_TRASH: &str = "MDM_TEST_TRASH_DIR";
-
-/// Move `files` to the Recycle Bin (the Trash), or into `MDM_TEST_TRASH_DIR` when a test set it.
-fn to_trash(files: &[PathBuf]) -> bool {
-    if let Some(dir) = std::env::var_os(TEST_TRASH).filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        return std::fs::create_dir_all(&dir).is_ok()
-            && files.iter().all(|f| {
-                let name = f.file_name().unwrap_or_default();
-                std::fs::rename(f, dir.join(name)).is_ok()
-            });
-    }
-    #[cfg(windows)]
-    return crate::win32::to_recycle_bin(files);
-    #[cfg(unix)]
-    return crate::unix::to_trash(files);
 }
 
 /// Why `name` wasn't extracted, for its download's log.
@@ -415,11 +403,13 @@ fn start(job: Job, ctx: &egui::Context) -> Running {
         .spawn(move || {
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&j, &stop)))
                 .unwrap_or_else(|_| Err(Error::Damaged("the decoder failed".into())));
-            // Extracted: the archive (and its volumes) to the Trash, when asked.
-            let trashed = (r.is_ok() && j.delete).then(|| {
+            // Extracted whole: the archive (and its volumes) to the Trash, when asked. One that
+            // had entries left out is kept: it is the only place they are.
+            let whole = r.as_ref().is_ok_and(|r| r.skipped.is_empty());
+            let trashed = (whole && j.delete).then(|| {
                 let present: Vec<PathBuf> =
                     j.files.iter().filter(|f| f.exists()).cloned().collect();
-                to_trash(&present)
+                crate::trash::all_to_bin(&present)
             });
             *slot.lock().unwrap() = Some((r, trashed));
             ctx.request_repaint();

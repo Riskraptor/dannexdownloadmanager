@@ -183,12 +183,13 @@ Typing the start of a name while the list has the focus jumps to the first downl
 
 Select one or more downloads and press **Delete**, click **Delete** on the toolbar, or choose **File → Remove**. DDM asks first:
 
-- **Also delete the file from disk** — tick it to delete the files too. For an unfinished download, this deletes the part downloaded so far. Leave it unticked to take the downloads off the list and keep the files.
-- **Don't show this again** — DDM stops asking and does what you answered this time. To be asked again, tick **Options → General → Confirm before deleting downloads**.
+- **Also delete the file from disk** — tick it to delete the files too. They go to the Recycle Bin (the Trash on a Mac and on Linux), where you can get them back. For an unfinished download, this deletes the part downloaded so far, for good. Leave it unticked to take the downloads off the list and keep the files.
+- **Delete for good, not to the Recycle Bin** — shown once the box above is ticked. A file that has no bin to go to (a network folder, some USB drives, a file too big for the bin) is named in the window before you answer, because it is deleted for good.
+- **Don't show this again** — DDM stops asking: **Delete** then takes downloads off the list and keeps their files, **Shift+Delete** deletes the files too. To be asked again, tick **Options → General → Confirm before deleting downloads**.
 
 Click **Yes** to delete, or **No** to keep everything.
 
-**Shift+Delete** opens the same question with **Also delete the file from disk** already ticked, for that time only. After a plain **Delete**, DDM remembers your answer and ticks the box the same way next time.
+**Shift+Delete** opens the same question with **Also delete the file from disk** already ticked, for that time only. **Delete** always opens it unticked.
 
 After deleting, the next download in the list is selected, so you can press **Delete** again.
 

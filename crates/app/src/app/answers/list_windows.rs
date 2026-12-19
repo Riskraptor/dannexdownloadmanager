@@ -118,8 +118,9 @@ impl App {
                 Outcome::Closed => self.confirm_delete = None,
                 Outcome::Done((files, dont_show)) => {
                     let ids = std::mem::take(&mut d.ids);
+                    let fates = d.fates(files);
                     self.confirm_delete = None;
-                    self.remove_downloads(&ids, files);
+                    self.remove_downloads_as(&ids, fates);
                     if dont_show {
                         self.settings.confirm_delete = false;
                     }

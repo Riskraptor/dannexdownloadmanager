@@ -110,6 +110,7 @@ mod torrentdlg;
 mod torrentfiles;
 mod torrents;
 mod transfer;
+mod trash;
 mod tray;
 #[cfg(unix)]
 mod unix;

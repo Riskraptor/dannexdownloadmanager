@@ -1,7 +1,10 @@
 //! The questions: Delete's confirmation, a duplicate download link, the queue to add to, a plain
 //! OK / Cancel, and deleting a category.
 
+use std::collections::HashSet;
+
 use super::*;
+use crate::trash::Fate;
 
 // ---- Confirm deletion of downloads (client 374 × 120, light) ----------------------------------
 
@@ -16,6 +19,12 @@ pub struct ConfirmDelete {
     pub(super) unfinished: bool,
     pub(super) files: bool,
     pub(super) dont_show: bool,
+    /// The finished downloads among them, whose files go to the system's bin, with their names.
+    pub finished: Vec<(u64, String)>,
+    /// Those whose files have no bin to go to; None until the drives have answered.
+    pub no_bin: Option<HashSet<u64>>,
+    /// "Delete for good": never ticked by itself.
+    pub(super) for_good: bool,
 }
 
 impl ConfirmDelete {
@@ -28,17 +37,80 @@ impl ConfirmDelete {
             unfinished,
             files,
             dont_show: false,
+            finished: Vec::new(),
+            no_bin: None,
+            for_good: false,
         }
+    }
+
+    /// What Yes does with each download's file (`files`: the box is ticked): only those ticked,
+    /// or said to have no bin, go for good. One the bin turns down after all stays.
+    pub fn fates(&self, files: bool) -> impl Fn(u64) -> Option<Fate> + use<> {
+        let no_bin = self.no_bin.clone().unwrap_or_default();
+        let for_good = self.for_good;
+        move |id| {
+            files.then_some(if for_good || no_bin.contains(&id) {
+                Fate::Good
+            } else {
+                Fate::Bin
+            })
+        }
+    }
+
+    /// The finished files that go for good because there is no bin for them: how many, and the
+    /// first names.
+    fn lost(&self) -> Option<String> {
+        let no_bin = self.no_bin.as_ref()?;
+        let names: Vec<&str> = self
+            .finished
+            .iter()
+            .filter(|(id, _)| no_bin.contains(id))
+            .map(|(_, name)| name.as_str())
+            .collect();
+        if names.is_empty() {
+            return None;
+        }
+        let n = names.len() as u64;
+        let mut said = names
+            .iter()
+            .take(NAMED)
+            .map(|n| crate::i18n::isolate(n))
+            .collect::<Vec<_>>()
+            .join(", ");
+        if names.len() > NAMED {
+            said.push_str(", …");
+        }
+        let text = if cfg!(windows) {
+            // i18n: Delete's question, under "Also delete the files from disk" while it is ticked (Windows): these files have no Recycle Bin to go to (their drive has none, it is turned off, or the file is too big for it); {names} are the first few
+            crate::i18n::tn(
+                n,
+                "{n} file can't go to the Recycle Bin and is deleted for good: {names}",
+                "{n} files can't go to the Recycle Bin and are deleted for good: {names}",
+            )
+        } else {
+            // i18n: Delete's question, under "Also delete the files from disk" while it is ticked (macOS, Linux): these files have no Trash to go to; {names} are the first few
+            crate::i18n::tn(
+                n,
+                "{n} file can't go to the Trash and is deleted for good: {names}",
+                "{n} files can't go to the Trash and are deleted for good: {names}",
+            )
+        };
+        Some(crate::i18n::fmt(
+            &text,
+            &[("n", &crate::i18n::integer(n)), ("names", &said)],
+        ))
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(bool, bool)> {
         let n = self.ids.len() as u64;
         let extra = grow_extra(ctx, "confirm-delete");
+        // Under "Also delete the files", while it is ticked: where they go.
+        let where_to = grow_extra(ctx, "confirm-delete-where");
         question(
             ctx,
             "confirm-delete",
             "Confirm deletion of downloads",
-            [374.0, 146.0 + extra],
+            [374.0, 146.0 + extra + where_to],
             false,
             winui::LIGHT_BG(),
             |ui, o| {
@@ -91,6 +163,48 @@ it from DDM list of downloads?",
                     )
                 };
                 winui::checkbox_light(ui, o + vec2(24.0, 60.0), &mut self.files, &files, true);
+                let mut below = 0.0;
+                if self.files && !self.finished.is_empty() {
+                    // Nothing to choose when no file of them has a bin.
+                    let any = self
+                        .no_bin
+                        .as_ref()
+                        .is_none_or(|b| b.len() < self.finished.len());
+                    if any {
+                        winui::checkbox_light_until(
+                            ui,
+                            o + vec2(42.0, 79.0),
+                            &mut self.for_good,
+                            if cfg!(windows) {
+                                // i18n: Delete's question, under "Also delete the files from disk" (Windows): check box; unticked, finished files go to the Recycle Bin, where they can be had back
+                                "Delete for good, not to the Recycle Bin"
+                            } else {
+                                // i18n: Delete's question, under "Also delete the files from disk" (macOS, Linux): check box; unticked, finished files go to the Trash, where they can be had back
+                                "Delete for good, not to the Trash"
+                            },
+                            true,
+                            Some(o.x + 362.0),
+                        );
+                        below += 19.0;
+                    }
+                    if !self.for_good
+                        && let Some(text) = self.lost()
+                    {
+                        let y = o.y + 86.0 + below;
+                        let lines = winui::paragraph(
+                            &p,
+                            o.x + 42.0,
+                            y,
+                            &text,
+                            winui::ERROR(),
+                            o.x + 362.0,
+                            13.0,
+                        );
+                        below += lines as f32 * 13.0 + 6.0;
+                    }
+                }
+                grow_px(ui.ctx(), "confirm-delete-where", below);
+                let o = o + vec2(0.0, below);
                 let yes = winui::button_light(
                     ui,
                     r(o, 94.0, 86.0, 73.0, 21.0),
@@ -125,6 +239,9 @@ it from DDM list of downloads?",
         )
     }
 }
+
+/// How many of the files that go for good Delete's question names.
+const NAMED: usize = 3;
 
 /// "Duplicate download link": the address is already in the list (Options → Downloads → "If a
 /// duplicate download link is added: Show a dialog and ask what to do"). `Done` with the
@@ -353,17 +470,34 @@ impl QueuePick {
 pub struct Confirm {
     pub(super) title: &'static str,
     pub(super) text: String,
+    /// No is the button Enter presses ([`Confirm::no_first`]).
+    no_first: bool,
 }
 
 impl Confirm {
     pub fn new(title: &'static str, text: String) -> Self {
-        Confirm { title, text }
+        Confirm {
+            title,
+            text,
+            no_first: false,
+        }
+    }
+
+    /// For what a hasty Enter shouldn't do.
+    pub fn no_first(mut self) -> Self {
+        self.no_first = true;
+        self
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
         let text = self.text.clone();
         let key = format!("confirm-{}", self.title);
         let extra = grow_extra(ctx, &key);
+        let (yes_kind, no_kind) = match self.no_first {
+            true => (ButtonKind::Normal, ButtonKind::Default),
+            false => (ButtonKind::Default, ButtonKind::Normal),
+        };
+        let no_first = self.no_first;
         question(
             ctx,
             &key,
@@ -388,7 +522,7 @@ impl Confirm {
                     ui,
                     r(o, 234.0, 64.0, 73.0, 21.0),
                     "Yes",
-                    ButtonKind::Default,
+                    yes_kind,
                     false,
                     None,
                 )
@@ -397,14 +531,16 @@ impl Confirm {
                     ui,
                     r(o, 316.0, 64.0, 73.0, 21.0),
                     "No",
-                    ButtonKind::Normal,
+                    no_kind,
                     false,
                     None,
                 )
                 .clicked();
-                if no || winui::escape_pressed(ui) {
+                // A button clicked goes before Enter (Space or Enter on a focused one is a click).
+                let enter = !yes && !no && winui::enter_pressed(ui);
+                if no || winui::escape_pressed(ui) || enter && no_first {
                     Outcome::Closed
-                } else if yes || winui::enter_pressed(ui) {
+                } else if yes || enter {
                     Outcome::Done(())
                 } else {
                     Outcome::Open
