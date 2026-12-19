@@ -199,10 +199,18 @@ impl Extension {
                 set_up();
             }
         } else if rows.is_some() {
-            let (line, color) = if connected {
+            let (line, color) = if rows.is_some_and(|r| r.iter().any(status::Row::reached)) {
                 (
                     crate::i18n::t("Extension added: downloads from your browser now come here."),
                     winui::SUCCESS(),
+                )
+            } else if connected {
+                (
+                    // i18n: the browser extension's window: the extension is in a browser, which hasn't run since
+                    crate::i18n::t(
+                        "Extension added. Open the browser once: from then on its downloads come here.",
+                    ),
+                    muted,
                 )
             } else {
                 (
