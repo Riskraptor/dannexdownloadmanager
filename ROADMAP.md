@@ -23,11 +23,17 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 - 🔄 The Dannex Player: changing the sound or the subtitles while streaming no longer stops it,
   every wait shown with its reason, the next episode, pictures along the bar, subtitle looks, a
   small window on top, a sleep timer, a page of its keys
+- 🔄 Play while downloading: a video or a song from the web plays before it is whole, the part
+  being watched brought first
 - 🔄 One download over several networks at once (cable, Wi-Fi, a phone):
   [#12](https://github.com/Riskraptor/dannexdownloadmanager/issues/12)
 - 🔄 Whole playlists and channels with the subtitles chosen, translated ones too
 - 🔄 Setting up the browsers' extension shown step by step, and checking for updates with a bar
   that moves
+- 🔄 DDM's window never held up by a drive, a phone or a list of thousands; the chosen network
+  adapter kept to by everything DDM sends
+- 🔄 Dannex for Android: its own browser, videos looked up on the phone itself, queues, and
+  downloads that go on when the phone's battery saver or a change of network would stop them
 
 ### Looking into it
 

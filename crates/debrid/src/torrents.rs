@@ -471,8 +471,11 @@ impl RemoteTorrent {
                 let last = dl.snapshot();
                 sh.events
                     .extend(last.events.into_iter().map(|e| (e.at, e.text)));
-                if last.state != State::Done && !dest.as_os_str().is_empty() {
-                    sh.saved_files.push(dest.clone());
+                // Where it was writing: not always `dest`, when a file of that name was there.
+                if last.state != State::Done
+                    && let Some(file) = last.file
+                {
+                    sh.saved_files.push(file);
                 }
                 dl
             };

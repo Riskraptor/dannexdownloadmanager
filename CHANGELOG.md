@@ -47,8 +47,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The torrent engine is newer:** it dials its peers again at once when the network comes back,
   makes a torrent's files only when their first data comes, and opens fewer of them at a time.
 - Fixed: **Delete with its files** left a finished torrent's files on the disk, and those of a
-  gallery or of a torrent that came through a debrid account. It deletes the files DDM saved, and
-  never others in the same folder.
+  gallery or of a torrent that came through a debrid account, finished or stopped. It deletes the
+  files DDM saved, and never others in the same folder.
+- Fixed: files of a photo gallery stopped and started again later weren't all marked as downloaded
+  from the internet.
 - Fixed: a finished torrent wasn't shared again when you turned sharing back on, raised a limit, or
   when the network adapter changed.
 - Fixed: files you had deleted from a shared torrent were downloaded again at the next start.
@@ -115,6 +117,13 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
+- Fixed: a question of DDM's could stay above the program you went to, when that program's own
+  window is kept on top.
+- Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and
+  others) showed as boxes on Windows.
+- **Link grabber's search takes a size:** `>100 KB` leaves a page's icons out.
+- Fixed: on a page full of players, each one's button sends its own video, and Safari takes a link
+  whose file type is written in codes (`Report%2Ezip`).
 - **Links handed over while DDM is busy are neither lost nor downloaded twice,** and a download
   taken from the browser keeps its name, page and cookies.
 - **A magnet link clicked in a page goes to DDM** when DDM opens magnet links, and **Download all

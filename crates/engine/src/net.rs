@@ -137,6 +137,19 @@ impl Binding {
             }
     }
 
+    /// Windows: what `socket` sends goes out through this adapter, whatever the system's routes
+    /// say ([`set_interface_pin`]). Its address, bound besides, is what others answer to.
+    #[cfg(windows)]
+    fn hold(&self, socket: &socket2::Socket, v6: bool) -> std::io::Result<()> {
+        match PIN.get() {
+            Some(hold) if !self.loopback_too && self.index != 0 => {
+                let raw = std::os::windows::io::AsRawSocket::as_raw_socket(socket);
+                hold(raw, v6, self.index)
+            }
+            _ => Ok(()),
+        }
+    }
+
     /// Bind `socket` (not yet connected) so that it can only reach `dst` through this adapter.
     fn pin(&self, socket: &socket2::Socket, dst: SocketAddr) -> std::io::Result<()> {
         // Windows: the strong host model makes the source address enough.
@@ -147,13 +160,7 @@ impl Binding {
                 SocketAddr::V6(_) => self.v6.map(IpAddr::V6),
             }
             .ok_or_else(|| std::io::Error::other("no address of that family"))?;
-            if let Some(hold) = PIN.get()
-                && !self.loopback_too
-                && self.index != 0
-            {
-                let raw = std::os::windows::io::AsRawSocket::as_raw_socket(socket);
-                hold(raw, dst.is_ipv6(), self.index)?;
-            }
+            self.hold(socket, dst.is_ipv6())?;
             socket.bind(&SocketAddr::new(local, 0).into())
         }
         // Linux: the device itself (an address alone would not hold, see the module's notes).

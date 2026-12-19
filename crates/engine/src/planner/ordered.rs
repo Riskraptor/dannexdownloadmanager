@@ -11,6 +11,9 @@ use std::collections::HashSet;
 const LEAST: u64 = 256 << 10;
 /// The longest.
 const MOST: u64 = 32 << 20;
+/// The shortest beside connections much quicker than its own (another network's, another
+/// server's): [`LEAST`] would keep the player waiting for this one.
+const LEAST_SLOW: u64 = 64 << 10;
 /// A place this little ahead of what a connection receives now is left to that connection.
 const SOON: u64 = 256 << 10;
 /// With more segments than this, finished neighbours are joined (a film is thousands of parts).
@@ -21,7 +24,8 @@ const MANY: usize = 64;
 pub(super) struct Play {
     /// The place it reads from; None: nobody plays the file.
     at: Option<u64>,
-    /// How long a part is (`set_play_part`); 0 until known.
+    /// How long a part is for a connection whose own pace isn't known (`set_play_part`); 0 until
+    /// known.
     part: u64,
     /// Connections that leave their segment at their next claim, for one nearer the place.
     leaving: HashSet<WorkerId>,
@@ -37,9 +41,9 @@ struct Open {
 
 impl Planner {
     /// The file is played from byte `at` on: what follows it comes first, in order. With `move_now`
-    /// (the server is known to answer ranges) the connections farthest from it leave what they
-    /// receive for it; else only what they ask for next follows it. None: no longer played, the
-    /// download goes on as usual.
+    /// (the server is known to answer ranges) those fetching a part a second time (`race`), then the
+    /// connections farthest from it, leave what they receive for it; else only what they ask for
+    /// next follows it. None: no longer played, the download goes on as usual.
     pub fn play_from(&mut self, at: Option<u64>, move_now: bool) {
         self.play.leaving.clear();
         let Some(at) = at.filter(|_| self.size > 0) else {
@@ -63,8 +67,15 @@ impl Planner {
             })
             .collect();
         held.sort_unstable_by(|a, b| b.cmp(a));
-        let open = self.open_parts(at, held.len());
-        for (o, (far, w)) in open.iter().zip(held) {
+        let part = self.play.part.clamp(LEAST, MOST);
+        let open = self.open_parts(at, self.racing.len() + held.len(), part);
+        let mut open = open.iter();
+        let mut racing: Vec<WorkerId> = self.racing.keys().copied().collect();
+        racing.sort_unstable();
+        for (w, _) in racing.iter().zip(open.by_ref()) {
+            self.racing.remove(w);
+        }
+        for (o, (far, w)) in open.zip(held) {
             if self.order(at, o.from) >= far {
                 break;
             }
@@ -78,7 +89,8 @@ impl Planner {
     }
 
     /// How long a part is while the file plays: what one connection receives in about two
-    /// seconds (0: not known yet), so a request costs little beside it.
+    /// seconds (0: not known yet), so a request costs little beside it. A connection whose own
+    /// pace is known (`set_speed`) gets two seconds of that.
     pub fn set_play_part(&mut self, bytes: u64) {
         self.play.part = bytes;
     }
@@ -107,7 +119,7 @@ impl Planner {
         if self.segs.len() > MANY {
             self.join_finished();
         }
-        let o = self.open_parts(at, 1).pop()?;
+        let o = self.open_parts(at, 1, self.part_for(w)).pop()?;
         let mut i = o.seg;
         if self.segs[i].worker.is_some() || o.from > self.segs[i].cursor {
             self.cut(i, o.from);
@@ -135,6 +147,23 @@ impl Planner {
         self.min_split == u64::MAX
     }
 
+    /// What worker `w` brings in about two seconds: the part it is given. Over several networks
+    /// one connection may be a hundred times as fast as another, and the player waits for each
+    /// part in turn.
+    fn part_for(&self, w: WorkerId) -> u64 {
+        let Some(v) = self.speeds.get(&w).copied() else {
+            return self.play.part.clamp(LEAST, MOST);
+        };
+        let slow = self.speeds.values().any(|o| *o / 4 >= v);
+        let least = if slow { LEAST_SLOW } else { LEAST };
+        v.saturating_mul(2).clamp(least, MOST)
+    }
+
+    /// How far `pos` is from what a player reads next, in its order; 0 when nobody plays the file.
+    pub(super) fn after_play(&self, pos: u64) -> u64 {
+        self.play.at.map_or(0, |at| self.order(at, pos))
+    }
+
     /// How far after the player's place `pos` is, the part before that place coming last.
     fn order(&self, at: u64, pos: u64) -> u64 {
         if pos >= at {
@@ -145,14 +174,17 @@ impl Planner {
     }
 
     /// Whether `at`, in segment `s`, is so far ahead of what its connection receives that a new
-    /// request brings it sooner.
+    /// request brings it sooner: more than that connection brings in a second, when its pace is
+    /// known.
     fn late(&self, s: &Segment, at: u64) -> bool {
-        at > s.reserved + self.floor.max(SOON)
+        let soon = self.floor.max(SOON);
+        let pace = s.worker.and_then(|h| self.speeds.get(&h).copied());
+        at > s.reserved + pace.map_or(soon, |v| soon.min(v.max(LEAST_SLOW)))
     }
 
-    /// The first `most` parts nobody brings, in order from `at`, then from the file's start.
-    fn open_parts(&self, at: u64, most: usize) -> Vec<Open> {
-        let part = self.play.part.clamp(LEAST, MOST);
+    /// The first `most` parts nobody brings, each about `part` long, in order from `at`, then from
+    /// the file's start.
+    fn open_parts(&self, at: u64, most: usize, part: u64) -> Vec<Open> {
         let count = self.segs.len();
         let here = self.segs.partition_point(|s| s.end <= at);
         let mut out = Vec::new();
@@ -171,12 +203,16 @@ impl Planner {
             let mut from = match s.worker {
                 None => s.cursor.max(lo),
                 Some(_) if k == 0 && self.late(s, at) => at,
-                // Its connection brings what it is at; the rest of it is anyone's, if it is worth a
-                // request.
-                Some(_) => {
-                    let after = s.reserved.saturating_add(part);
+                // Its connection brings what it is at, as much as it has in two seconds at its own
+                // pace; the rest of it is anyone's, if it is worth a request.
+                Some(h) => {
+                    let own = self
+                        .speeds
+                        .get(&h)
+                        .map_or(part, |v| v.saturating_mul(2).clamp(LEAST_SLOW, MOST));
+                    let after = s.reserved.saturating_add(own);
                     let after = (after - after % ALIGN).max(lo);
-                    if hi.saturating_sub(after) < part / 2 {
+                    if hi.saturating_sub(after) < own / 2 {
                         continue;
                     }
                     after
@@ -341,6 +377,77 @@ mod tests {
         assert!(matches!(p.claim(0, MIB, 4096), Claim::Granted(4096)));
         // Another connection helps from a part after what it is at now.
         assert_eq!(p.assign(1, None).unwrap().from, 2 * MIB + 4096);
+        tiled(&p);
+    }
+
+    /// A film played over a quick and a slow network: the slow one's connection gets parts it
+    /// brings in a moment, never one the player would wait minutes for.
+    #[test]
+    fn a_slow_network_never_keeps_the_player_waiting() {
+        let pace = |speed| {
+            Some(Pace {
+                speed,
+                setup: std::time::Duration::from_millis(100),
+            })
+        };
+        // Bytes a tenth of a second: two connections at 8 MB/s, one at 80 KB/s.
+        let tenth = [800_000u64, 800_000, 8_000];
+        let mut p = Planner::new(400 * MIB, MIB);
+        p.set_play_part(16 * MIB);
+        p.play_from(Some(0), false);
+        let mut to = [0; 3];
+        for w in [2, 0, 1] {
+            let a = p.assign_paced(w as WorkerId, None, pace(tenth[w] * 10));
+            to[w] = a.unwrap().to;
+        }
+        // The player reads 2 MB/s from the second second on.
+        for tick in 1..=200u64 {
+            for w in 0..3 {
+                let mut left = tenth[w];
+                while left > 0 {
+                    let id = w as WorkerId;
+                    let Some(s) = p.segments().iter().find(|s| s.worker == Some(id)).copied()
+                    else {
+                        let a = p.assign_paced(id, Some(to[w]), pace(tenth[w] * 10));
+                        to[w] = a.unwrap().to;
+                        continue;
+                    };
+                    let n = left.min(s.end - s.reserved);
+                    bring(&mut p, id, n);
+                    left -= n;
+                }
+            }
+            tiled(&p);
+            let reads = tick.saturating_sub(20) * 200_000;
+            assert!(
+                p.written_from(0) >= reads,
+                "after {tick} tenths of a second the player has {} of {reads}",
+                p.written_from(0)
+            );
+        }
+    }
+
+    /// The place played is in a slow connection's part: others bring what it won't have in a
+    /// moment.
+    #[test]
+    fn the_rest_of_a_slow_connections_part_is_anyones() {
+        let mut p = Planner::new(20 * MIB, MIB);
+        p.assign(0, None).unwrap();
+        bring(&mut p, 0, MIB);
+        p.set_speed(0, 100_000);
+        p.set_play_part(16 * MIB);
+        p.play_from(Some(MIB), true);
+        assert!(!p.leaves(0), "it brings the next bytes");
+        let a = p.assign(1, None).unwrap();
+        assert!(a.from > MIB && a.from <= MIB + 200_000, "{a:?}");
+        tiled(&p);
+        // A place it would reach in two seconds is another connection's at once.
+        let mut p = Planner::new(20 * MIB, MIB);
+        p.assign(0, None).unwrap();
+        bring(&mut p, 0, MIB);
+        p.set_speed(0, 100_000);
+        p.play_from(Some(MIB + (200 << 10)), false);
+        assert_eq!(p.assign(1, None).unwrap().from, MIB + (200 << 10));
         tiled(&p);
     }
 

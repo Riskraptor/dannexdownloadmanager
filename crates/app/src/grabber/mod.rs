@@ -19,6 +19,7 @@ mod disk;
 mod link;
 mod lookup;
 mod sample;
+mod search;
 mod shown;
 #[cfg(test)]
 mod tests;

@@ -757,3 +757,23 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.equal(await played([inPath(1700000000, "0a1b2c3d4e5f60718293a4b5"), newest]), newest);
   ok("one video loaded again is one video: its newest address");
 }
+
+// A page full of players, each in its own frame: the first one's button still sends its stream,
+// however many the others loaded after it, and so it does once the browser wakes the extension.
+{
+  serve({});
+  const url = "https://wall.test/";
+  const stream = (n, part = "master") => `https://cdn.test/${n}/${part}.m3u8`;
+  const H2 = [{ name: "Content-Type", value: "application/vnd.apple.mpegurl" }];
+  const { api, calls, listeners } = fakeApi({ firefox: false, tabs: { 9: { id: 9, url } } });
+  load(api, false);
+  listeners.tabUpdated(9, { url });
+  await settle();
+  const loads = (frameId, part) => listeners.responseStarted({ tabId: 9, frameId, type: "xmlhttprequest", statusCode: 200, method: "GET", url: stream(frameId, part), responseHeaders: H2 });
+  for (let n = 1; n <= 70; n += 1) loads(n);
+  for (let n = 1; n <= 70; n += 1) loads(n, "720p");
+  await settle();
+  assert.equal(await streamSent(listeners, calls, 9, 1, url), stream(1), "the first of more players than the cap");
+  assert.equal(await streamSent(listeners, calls, 9, 70, url), stream(70));
+  ok("a page with more players than the cap: each one's first stream stays");
+}

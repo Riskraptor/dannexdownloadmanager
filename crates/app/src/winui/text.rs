@@ -620,7 +620,7 @@ mod tests {
     fn names(captions: &[(&str, f32, f32)], controls: &[(f32, f32)]) -> Vec<Option<String>> {
         let ctx = egui::Context::default();
         let mut out = Vec::new();
-        let _ = ctx.run_ui(Default::default(), |ui| {
+        let mut frame = ctx.run_ui(Default::default(), |ui| {
             out.clear();
             let p = ui.painter().clone();
             for (s, right, top) in captions {
@@ -632,6 +632,7 @@ mod tests {
                 out.push(caption_for(ui.ctx(), at));
             }
         });
+        frame.textures_delta.clear();
         out
     }
 

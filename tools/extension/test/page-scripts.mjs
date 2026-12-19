@@ -47,6 +47,9 @@ import { H, res } from "./helpers.mjs";
   assert.deepEqual(await send({ type: "link", url: "https://x.test/f/My%20Report.zip?x=1" }, sender), { taken: true });
   assert.equal(natives(calls)[0].filename, "My Report.zip");
   calls.length = 0;
+  assert.deepEqual(await send({ type: "link", url: "https://x.test/f/Report%2Ezip" }, sender), { taken: true });
+  assert.equal(natives(calls)[0].filename, "Report.zip", "its type too");
+  calls.length = 0;
   assert.deepEqual(await send({ type: "link", url: "https://x.test/f/bad%ZZ.zip" }, sender), { taken: true });
   assert.equal(natives(calls)[0].filename, "bad%ZZ.zip", "not percent-encoding: left as it is");
   // page.js's "rules" at a page's start: fresh ones aren't asked for again.
@@ -141,6 +144,11 @@ import { H, res } from "./helpers.mjs";
   assert.ok(e.defaultPrevented);
   ({ e } = t.click("https://x.test/f/page.html"));
   assert.ok(!e.defaultPrevented, "not a listed type");
+  // An address written in percent-encoding names the same file.
+  ({ e } = t.click("https://x.test/f/Report%2Ezip"));
+  assert.ok(e.defaultPrevented, "the type is the decoded name's");
+  ({ e } = t.click("https://x.test/f/bad%ZZ.zip"));
+  assert.ok(e.defaultPrevented, "one that doesn't decode is read as written");
   ({ a } = t.click("https://x.test/f/a.zip", { altKey: true }));
   assert.deepEqual(t.sent.at(-1), { type: "bypass", url: "https://x.test/f/a.zip" });
   await t.settle();

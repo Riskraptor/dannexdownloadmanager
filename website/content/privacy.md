@@ -43,6 +43,7 @@ Only if you choose them:
 - **The DNS you choose.** With a DNS other than the system's in **Options → Connection → DNS** (Cloudflare, Google, Quad9, AdGuard, NextDNS or your own), DDM asks it, over HTTPS, TLS or TCP, for the addresses of the servers it downloads from. That service sees those names and your IP address, under its own privacy terms.
 - **Your debrid accounts.** A link or torrent you send through a Real-Debrid, AllDebrid or Premiumize account in **Options → Accounts** goes to that service, which then serves the file. Its sign-in stays on your computer, with the passwords above.
 - **Codeberg, for the gallery helper.** If you download an image gallery, DDM installs its gallery helper from its official releases on Codeberg and checks its author's signature; the helper then talks to the site you asked for.
+- **A public list of torrent trackers**, only if you tick it under **Torrent settings → More...**: DDM fetches the list from GitHub once a day, and asks its trackers for a torrent that finds no one. They see your IP address and that torrent's fingerprint.
 - **A torrent IP blocklist**, if you give one: DDM fetches it from the address you entered, again every 7 days.
 - **Your own devices, for the remote control.** Off until you turn it on in **Options → Remote**: then DDM answers, over HTTPS on your local network, only the phones and computers you paired with its code.
 

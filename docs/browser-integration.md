@@ -93,7 +93,7 @@ When you click a download, the extension checks DDM's Options:
 
 When the browser keeps a download, the extension's status page (right-click its toolbar button → **Help**) says which of these left it there, with the file's name, and DDM's log has a line for each one (`logs\ddm.log` in [DDM's data folder](crash-reports.md#where-reports-are-kept)).
 
-Both the address you clicked and the one its redirects led to are checked, so a site you excluded stays excluded even when it sends you to another server. Everything else stays with the browser. Changes in Options reach the browser as soon as you save them (in Safari, within a minute); you don't need to restart it.
+The address you clicked, the one its redirects led to and the page you clicked it on are all checked, so a site you excluded stays excluded even when its files come from another server. Everything else stays with the browser. Changes in Options reach the browser as soon as you save them (in Safari, within a minute); you don't need to restart it.
 
 When DDM takes a download, it gets the browser's file name, size and type with it, so **Download File Info** shows them at once without asking the server again. A download from a form (a button that posts and gets a file back) is posted again by DDM with the form's data; a form that sends a file stays with the browser.
 
@@ -319,7 +319,7 @@ players.
 
 ## Keys to force or prevent capture
 
-Hold **Alt** while clicking a link to let the browser download it instead of DDM. In Firefox, Alt+click saves a link only when its `browser.altClickSave` setting is on (in `about:config`); otherwise right-click the link and choose **Save Link As...**, which the browser keeps.
+Hold **Alt** while clicking a link to let the browser download it instead of DDM. The link is followed as a plain click follows it, so a site that checks your browser first can do so, and the file it leads to stays in the browser.
 
 Hold **Ctrl+Alt** while clicking a link to have DDM download it whatever its type, as **Download with DDM** in the right-click menu does: a page, a picture, a file type Options leave to the browser. Neither the page nor the browser does anything else with that click (no tab opens).
 
