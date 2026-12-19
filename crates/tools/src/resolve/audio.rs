@@ -20,6 +20,22 @@ pub struct AudioOut {
     pub quality: Option<String>,
 }
 
+impl AudioOut {
+    /// The joining helper's arguments that encode a sound so.
+    pub(crate) fn encoded(&self) -> Vec<String> {
+        let of = |args: &[&str]| args.iter().map(|a| (*a).to_owned()).collect();
+        match (self.format, self.quality.as_deref()) {
+            ("mp3", Some("0") | None) => of(&["-c:a", "libmp3lame", "-q:a", "0"]),
+            ("mp3", Some(kbps)) => {
+                let kbps = format!("{}k", kbps.trim_end_matches(['K', 'k']));
+                of(&["-c:a", "libmp3lame", "-b:a", &kbps])
+            }
+            ("opus", _) => of(&["-c:a", "libopus", "-b:a", "160k"]),
+            _ => of(&["-c:a", "flac"]),
+        }
+    }
+}
+
 /// The conversion an audio choice's selector asks for (MP3 #32, Opus and FLAC #70); none for a
 /// video or the original sound.
 pub fn audio_conversion(selector: &str) -> Option<AudioOut> {

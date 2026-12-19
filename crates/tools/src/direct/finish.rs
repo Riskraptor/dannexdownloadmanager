@@ -185,30 +185,6 @@ pub fn finish(
             let out = crate::resolve::audio_conversion(selector)
                 .ok_or_else(|| Unfinished::Failed("no such conversion".into()))?;
             let source = &first.path;
-            let codec: Vec<String> = match out.format {
-                "mp3" => match out.quality.as_deref() {
-                    Some("0") | None => vec![
-                        "-c:a".into(),
-                        "libmp3lame".into(),
-                        "-q:a".into(),
-                        "0".into(),
-                    ],
-                    Some(k) => vec![
-                        "-c:a".into(),
-                        "libmp3lame".into(),
-                        "-b:a".into(),
-                        k.trim_end_matches(['K', 'k']).to_owned() + "k",
-                    ],
-                },
-                // Opus as it is when it already is; else encoded.
-                "opus" => vec![
-                    "-c:a".into(),
-                    "libopus".into(),
-                    "-b:a".into(),
-                    "160k".into(),
-                ],
-                _ => vec!["-c:a".into(), "flac".into()],
-            };
             let temp = saved.output.with_file_name(format!(
                 "{}.ddm-converting.{}",
                 saved
@@ -223,7 +199,7 @@ pub fn finish(
             cmd.args(["-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i"])
                 .arg(source)
                 .args(["-vn", "-map", "0:a:0"])
-                .args(&codec)
+                .args(out.encoded())
                 .arg(&temp);
             match crate::proc::output_until(cmd, "ffmpeg", Duration::from_secs(3600), Some(stop)) {
                 Ok(_) => {

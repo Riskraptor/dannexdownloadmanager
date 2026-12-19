@@ -9,10 +9,13 @@ use mdm_tools::video::{LiveFrom, Progress, Take};
 const SECOND: u64 = 188 * 16;
 /// The start of the fake ffmpeg's MP4s.
 const MP4: &[u8] = b"\0\0\0\x10ftypisom\0\0\0\0";
+/// The start of its files of a sound alone.
+const SOUND: &[u8] = b"sound\0";
 
 /// ffmpeg, as far as a recording needs it: it describes a file (as long as its bytes say), puts
 /// the streams of `-i` in one MP4 (their bytes after each other), or a list's files (`-f
-/// concat`). With `short.txt` beside the MP4 only the first two seconds get there.
+/// concat`); asked for the sound alone, a file of it. With `short.txt` beside the MP4 only the
+/// first two seconds get there; with `no-sound.txt`, no sound can be made.
 pub(super) fn fake_ffmpeg() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let inputs: Vec<PathBuf> = args
@@ -20,17 +23,25 @@ pub(super) fn fake_ffmpeg() -> ExitCode {
         .filter(|w| w[0] == "-i")
         .map(|w| PathBuf::from(&w[1]))
         .collect();
-    if !args.iter().any(|a| a == "copy") {
+    if args.last().map(PathBuf::from).as_ref() == inputs.last() {
         let len = std::fs::metadata(&inputs[0]).map_or(0, |m| m.len());
+        let alone = std::fs::read(&inputs[0]).is_ok_and(|b| b.starts_with(SOUND));
+        let picture = "  Stream #0:0: Video: h264 (High), yuv420p, 1280x720, 30 fps\n";
         eprintln!(
-            "  Duration: 00:00:{:05.2}, start: 0.000000, bitrate: 24 kb/s\n  \
-             Stream #0:0: Video: h264 (High), yuv420p, 1280x720, 30 fps\n\
+            "  Duration: 00:00:{:05.2}, start: 0.000000, bitrate: 24 kb/s\n{}  \
+             Stream #0:1: Audio: aac (LC), 48000 Hz, stereo, fltp, 96 kb/s\n\
              At least one output file must be specified",
-            len as f64 / SECOND as f64
+            len as f64 / SECOND as f64,
+            if alone { "" } else { picture }
         );
         return ExitCode::FAILURE;
     }
     let out = PathBuf::from(args.last().expect("an output"));
+    let alone = args.iter().any(|a| a == "0:a:0");
+    if alone && out.with_file_name("no-sound.txt").exists() {
+        eprintln!("Conversion failed!");
+        return ExitCode::FAILURE;
+    }
     let files = match args.iter().any(|a| a == "concat") {
         true => std::fs::read_to_string(&inputs[0])
             .expect("the list")
@@ -40,14 +51,18 @@ pub(super) fn fake_ffmpeg() -> ExitCode {
         false => inputs,
     };
     let mut made = Vec::new();
+    let mut made_of_sounds = false;
     for f in files {
         let bytes = std::fs::read(f).expect("an input");
-        made.extend_from_slice(bytes.strip_prefix(MP4).unwrap_or(&bytes));
+        made_of_sounds |= bytes.starts_with(SOUND);
+        let of = bytes.strip_prefix(MP4).or(bytes.strip_prefix(SOUND));
+        made.extend_from_slice(of.unwrap_or(&bytes));
     }
     if out.with_file_name("short.txt").exists() {
         made.truncate(2 * SECOND as usize);
     }
-    std::fs::write(&out, [MP4, &made].concat()).expect("the MP4");
+    let start = if alone || made_of_sounds { SOUND } else { MP4 };
+    std::fs::write(&out, [start, &made].concat()).expect("the file");
     ExitCode::SUCCESS
 }
 
@@ -60,6 +75,8 @@ pub(super) fn fake_ffmpeg_in(me: &Path, dir: &Path) -> PathBuf {
 
 struct Broadcast {
     exe: PathBuf,
+    /// The choice it is recorded with.
+    selector: &'static str,
     ffmpeg: PathBuf,
     out: tempfile::TempDir,
     _tools: tempfile::TempDir,
@@ -70,6 +87,7 @@ impl Broadcast {
         let tools = tempfile::tempdir().unwrap();
         Broadcast {
             exe: fake_in(me, tools.path()),
+            selector: "b",
             ffmpeg: fake_ffmpeg_in(me, tools.path()),
             out: tempfile::tempdir().unwrap(),
             _tools: tools,
@@ -81,7 +99,7 @@ impl Broadcast {
         VideoJob::start_with(
             &self.exe,
             page,
-            "b",
+            self.selector,
             self.out.path(),
             "Talk",
             None,
@@ -151,7 +169,8 @@ fn stopped(job: &VideoJob, before: u64) -> Progress {
 /// Whose seconds the MP4 at `path` holds, one after another: (run, how many).
 fn runs_in(path: &Path) -> Vec<(u8, usize)> {
     let bytes = std::fs::read(path).unwrap();
-    let bytes = bytes.strip_prefix(MP4).expect("an MP4");
+    let of = bytes.strip_prefix(MP4).or(bytes.strip_prefix(SOUND));
+    let bytes = of.expect("a file it made");
     let mut runs: Vec<(u8, usize)> = Vec::new();
     for second in bytes.chunks_exact(SECOND as usize) {
         match runs.last_mut() {
@@ -168,6 +187,7 @@ pub(super) fn recording_checks(me: &Path) {
     ended_by_itself(me);
     short_mp4(me);
     found_to_be_live(me);
+    the_sound_alone(me);
 }
 
 /// The connection is lost, and the recording started again (as Resume and a restart of DDM do):
@@ -258,4 +278,58 @@ fn found_to_be_live(me: &Path) {
     assert!(job.is_recording());
     assert_eq!(p.helper, Some(mdm_tools::streams::Helper::Live));
     assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
+}
+
+/// A choice of the sound alone, stopped, joined after a break or over by itself: that sound's file
+/// and no picture; when it can't be made, all that came.
+fn the_sound_alone(me: &Path) {
+    let sound_of = |selector| Broadcast {
+        selector,
+        ..Broadcast::new(me)
+    };
+    let is_sound = |p: &Path| std::fs::read(p).unwrap().starts_with(SOUND);
+    let now = Some(LiveFrom::Now);
+    let page = "https://video.example/talk";
+
+    for (selector, name) in [
+        ("flac:", "Talk.flac"),
+        ("mp3:192", "Talk.mp3"),
+        ("ba", "Talk.m4a"),
+    ] {
+        let b = sound_of(selector);
+        let p = stopped(&b.start("live", page, now), 0);
+        assert_eq!(p.state, State::Done(b.path(name)), "{p:?}");
+        assert_eq!(b.files(), [name]);
+        assert!(is_sound(&b.path(name)));
+        let log = log_of(&p);
+        assert!(!log.iter().any(|l| l.contains("kept as it was")), "{log:?}");
+        let len = std::fs::metadata(b.path(name)).unwrap().len();
+        assert_eq!((p.downloaded, p.total), (len, Some(len)));
+    }
+
+    let b = sound_of("flac:");
+    b.record("live-drops");
+    let p = stopped(&b.start("live", page, now), 20 * SECOND);
+    assert_eq!(p.state, State::Done(b.path("Talk.flac")), "{p:?}");
+    assert_eq!(b.files(), ["Talk.flac"]);
+    assert_eq!(runs_in(&b.path("Talk.flac"))[0], (1, 20));
+
+    // Over by itself: DDM converts it, not the run.
+    let b = sound_of("mp3:0");
+    let p = b.record("live-ends");
+    assert_eq!(p.state, State::Done(b.path("Talk.mp3")), "{p:?}");
+    assert_eq!(b.files(), ["Talk.mp3"]);
+    let args = std::fs::read_to_string(b.path("args.txt")).unwrap();
+    assert!(!args.lines().any(|a| a == "-x"), "{args}");
+
+    let b = sound_of("flac:");
+    std::fs::write(b.path("no-sound.txt"), "").unwrap();
+    let p = stopped(&b.start("live", page, now), 0);
+    assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
+    let log = log_of(&p);
+    let said = |what: &str| log.iter().any(|l| l.contains(what));
+    assert!(
+        said("couldn't be made into a FLAC") && said("kept as it was"),
+        "{log:?}"
+    );
 }

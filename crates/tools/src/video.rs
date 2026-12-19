@@ -205,8 +205,8 @@ impl VideoJob {
             engine.is_some(),
             take,
         )?;
-        let job = VideoJob::running(cookies.is_none(), engine.as_ref(), take, ffmpeg);
-        job.recording.set_place(dir, stem);
+        let job = VideoJob::running(cookies.is_none(), engine.as_ref(), selector, take, ffmpeg);
+        job.recording.set_place(dir, stem, "");
         plan.recording = Some(job.recording.clone());
         plan.after = After {
             ffmpeg: ffmpeg.map(Path::to_owned),
@@ -305,7 +305,13 @@ impl VideoJob {
         // are the subtitles alone.
         let engine =
             engine.filter(|_| take.is_whole() && !crate::resolve::subtitles_alone(selector));
-        let job = VideoJob::running(!prepared.has_cookies(), engine.as_ref(), take, ffmpeg);
+        let job = VideoJob::running(
+            !prepared.has_cookies(),
+            engine.as_ref(),
+            selector,
+            take,
+            ffmpeg,
+        );
         let (take, recording) = (take.clone(), job.recording.clone());
         let (exe, url, selector) = (exe.to_owned(), url.to_owned(), selector.to_owned());
         let (ffmpeg, subs) = (ffmpeg.map(Path::to_owned), subs.clone());
@@ -343,8 +349,12 @@ impl VideoJob {
             let stem = dest
                 .file_stem()
                 .map_or_else(|| "video".to_owned(), |s| s.to_string_lossy().into_owned());
+            let ext = dest
+                .extension()
+                .map(|e| e.to_string_lossy().into_owned())
+                .unwrap_or_default();
             progress.lock().unwrap_or_else(|p| p.into_inner()).place = Some(dest);
-            recording.set_place(&dir, &stem);
+            recording.set_place(&dir, &stem, &ext);
             let _ = std::fs::create_dir_all(&dir);
             let mut plan = match Plan::new(
                 &selector,
@@ -411,6 +421,7 @@ impl VideoJob {
     fn running(
         given_none: bool,
         engine: Option<&crate::streams::Engine>,
+        selector: &str,
         take: &Take,
         ffmpeg: Option<&Path>,
     ) -> VideoJob {
@@ -474,7 +485,7 @@ impl VideoJob {
         }));
         VideoJob {
             child: Arc::new(Mutex::new(None)),
-            recording: Recording::new(ffmpeg, take.live, progress.clone()),
+            recording: Recording::new(ffmpeg, selector, take.live, progress.clone()),
             progress,
             current: Arc::new(crate::streams::Current::new(
                 engine.and_then(|e| e.opts.speed_limit),

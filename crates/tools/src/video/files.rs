@@ -65,7 +65,7 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
     let working = match parts.as_slice() {
         ["temp", ext] => media(ext),
         // A recording's file being made (recorded.rs), its DDM closed meanwhile.
-        [made, "mp4" | "txt"] if made.starts_with("ddm-recording") => true,
+        [made, ext] if made.starts_with("ddm-recording") => media(ext) || *ext == "txt",
         [f, ext] if format(f) => media(ext),
         [f, ext, "ddm" | "mdm", "part" | "json"] if format(f) => media(ext),
         [f, tail @ ..] if format(f) => unfinished(tail),

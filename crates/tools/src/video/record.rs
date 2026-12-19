@@ -5,7 +5,7 @@
 //! merges at the end. Stopped, yt-dlp never gets there: DDM makes the file itself, as it does of
 //! what several runs recorded (recorded.rs).
 
-use super::recorded::{ARGS, Kept, Runs, bytes, keep, put_aside};
+use super::recorded::{ARGS, Holds, Kept, Runs, bytes, keep, put_aside, unconverted};
 use super::*;
 
 /// A job as the recording of a live broadcast: from its start when one was asked for
@@ -16,6 +16,8 @@ pub(super) struct Recording {
     progress: Arc<Mutex<Progress>>,
     since: Mutex<Instant>,
     ffmpeg: Option<PathBuf>,
+    /// What its choice saves: all of it, or the sound alone.
+    holds: Mutex<Holds>,
     /// Where it goes (folder, stem), once known.
     place: Mutex<Option<(PathBuf, String)>>,
     /// Stop asked to keep it: the file is being made.
@@ -43,9 +45,10 @@ impl Drop for Ran {
 }
 
 impl Recording {
-    /// `from`: a live broadcast was asked for, recorded from there.
+    /// `from`: a live broadcast was asked for, recorded from there; `selector`: the choice made.
     pub(super) fn new(
         ffmpeg: Option<&Path>,
+        selector: &str,
         from: Option<LiveFrom>,
         progress: Arc<Mutex<Progress>>,
     ) -> Arc<Recording> {
@@ -54,6 +57,7 @@ impl Recording {
             progress,
             since: Mutex::new(Instant::now()),
             ffmpeg: ffmpeg.map(Path::to_owned),
+            holds: Mutex::new(Holds::of(selector, "")),
             place: Mutex::new(None),
             keeping: AtomicBool::new(false),
             over: Arc::new(AtomicBool::new(false)),
@@ -93,14 +97,20 @@ impl Recording {
         Ran(self.over.clone())
     }
 
-    pub(super) fn set_place(&self, dir: &Path, stem: &str) {
+    /// It goes to `dir/<stem>.<ext>` (`ext` empty: not said).
+    pub(super) fn set_place(&self, dir: &Path, stem: &str, ext: &str) {
+        let mut holds = self.holds.lock().unwrap_or_else(|p| p.into_inner());
+        if *holds == Holds::All {
+            *holds = Holds::of("", ext);
+        }
+        drop(holds);
         *self.place.lock().unwrap_or_else(|p| p.into_inner()) =
             Some((dir.to_owned(), stem.to_owned()));
     }
 
     /// Before a run of yt-dlp with `ours`: what an earlier one recorded is put aside
-    /// ([`put_aside`]). The arguments for this one, whose file DDM finishes ([`ARGS`]; not
-    /// without ffmpeg, nor a sound being converted).
+    /// ([`put_aside`]). The arguments for this one, whose file DDM finishes ([`ARGS`],
+    /// [`unconverted`]; not without ffmpeg).
     pub(super) fn begin_run(&self, ours: Vec<String>) -> Result<Vec<String>, String> {
         if let Some((dir, stem)) = self.place()
             && put_aside(&dir, &stem)? > 0
@@ -110,10 +120,11 @@ impl Recording {
                 "What was recorded before is kept, and joined with the rest at the end".into(),
             );
         }
-        let mut ours = ours;
-        if self.ffmpeg.is_some() && !ours.iter().any(|a| a == "-x") {
-            ours.extend(ARGS.map(String::from));
+        if self.ffmpeg.is_none() {
+            return Ok(ours);
         }
+        let mut ours = unconverted(ours);
+        ours.extend(ARGS.map(String::from));
         Ok(ours)
     }
 
@@ -147,7 +158,8 @@ impl Recording {
         } else {
             Runs::Follow
         };
-        let kept = keep(&dir, &stem, self.ffmpeg.as_deref(), ended, how)?;
+        let holds = self.holds.lock().unwrap_or_else(|p| p.into_inner()).clone();
+        let kept = keep(&dir, &stem, self.ffmpeg.as_deref(), ended, how, &holds)?;
         *made = Some(kept.clone());
         Ok(kept)
     }
@@ -212,12 +224,16 @@ impl Recording {
             p.finishing = false;
             match kept {
                 Ok(kept) => {
+                    let after =
+                        crate::video::clock(rec.running_for().unwrap_or_default().as_secs());
+                    let how = if kept.as_it_was {
+                        "; kept as it was"
+                    } else {
+                        ""
+                    };
                     p.events.push((
                         std::time::SystemTime::now(),
-                        format!(
-                            "Recording stopped after {}; kept as it was",
-                            crate::video::clock(rec.running_for().unwrap_or_default().as_secs())
-                        ),
+                        format!("Recording stopped after {after}{how}"),
                     ));
                     done(&mut p, kept);
                 }

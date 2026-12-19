@@ -6,9 +6,13 @@
 //!   `<stem>.recording<N>.<ext>.part`, and joined with the rest at the end.
 //! - Each recording is put in an MP4 without encoding anything, and what was recorded is only
 //!   deleted once the MP4 is as long ([`as_long`]); else it is kept beside it, or in its place.
+//! - A choice of the sound alone gets that and no picture ([`sound`]), under the same rule.
 
 use super::*;
 use crate::convert::{Media, probe};
+
+mod sound;
+pub(super) use sound::Holds;
 
 /// Making the file reads and writes hours of video once or twice.
 const MAKING: Duration = Duration::from_secs(3600);
@@ -22,6 +26,8 @@ pub(super) struct Kept {
     pub(super) beside: Vec<PathBuf>,
     /// What the download's log says of it.
     pub(super) notes: Vec<String>,
+    /// Its streams are those recorded, none left out and none encoded again.
+    pub(super) as_it_was: bool,
 }
 
 /// The number of `first`, the first part of a name after `<stem>.`, when it marks an earlier
@@ -372,11 +378,44 @@ pub(super) enum Runs {
 }
 
 /// What was recorded of `<stem>` in `dir`, by this run and the ones before it, made into one file
-/// that plays. `ended`: the file yt-dlp made of this run's when the broadcast ended by itself
-/// ([`ARGS`] keep what it made it of); None: stopped, its parts as they are. With `ffmpeg`, in an
-/// MP4 as they are; without it, or for what it can't put there whole, the originals, each a file
-/// of its own.
+/// that plays, holding what its choice asked for (`holds`). `ended`: the file yt-dlp made of this
+/// run's when the broadcast ended by itself ([`ARGS`] keep what it made it of); None: stopped, its
+/// parts as they are. With `ffmpeg`, in an MP4 as they are, or the sound alone; without it, or for
+/// what it can't put there whole, the originals, each a file of its own.
 pub(super) fn keep(
+    dir: &Path,
+    stem: &str,
+    ffmpeg: Option<&Path>,
+    ended: Option<PathBuf>,
+    how: Runs,
+    holds: &Holds,
+) -> Result<Kept, String> {
+    let Holds::Sound(out) = holds else {
+        return keep_all(dir, stem, ffmpeg, ended, how);
+    };
+    let out = out.as_ref();
+    let made = ffmpeg.and_then(|f| sound::kept(dir, stem, f, ended.as_deref(), how, out));
+    if let Some(kept) = made {
+        tidy(dir, stem);
+        return Ok(kept);
+    }
+    let mut kept = keep_all(dir, stem, ffmpeg, ended, how)?;
+    let why = match ffmpeg {
+        Some(_) => "",
+        None => " without the part that converts",
+    };
+    kept.notes.insert(
+        0,
+        format!(
+            "The recording couldn't be made into {}{why}: all that came is kept",
+            sound::called(out)
+        ),
+    );
+    Ok(kept)
+}
+
+/// [`keep`] with the picture and its sound.
+fn keep_all(
     dir: &Path,
     stem: &str,
     ffmpeg: Option<&Path>,
@@ -396,7 +435,10 @@ pub(super) fn keep(
             runs.extend(made_of(ffmpeg, parts, mine));
         }
     }
-    let mut kept = Kept::default();
+    let mut kept = Kept {
+        as_it_was: true,
+        ..Default::default()
+    };
     if ffmpeg.is_some() && runs.iter().any(|m| m.as_it_came) {
         kept.notes.push(
             "What was recorded couldn't be put in an MP4 whole: it is kept as it came".into(),
@@ -454,14 +496,33 @@ pub(super) fn keep(
                 .push(format!("What was recorded is in {files} files"));
         }
     }
-    // The pieces a stopped run was still fetching, and its notes of them.
+    tidy(dir, stem);
+    Ok(kept)
+}
+
+/// The pieces a stopped run was still fetching, and its notes of them, taken away.
+fn tidy(dir: &Path, stem: &str) {
     for p in own_files(dir, stem, false) {
         let n = p.to_string_lossy().to_lowercase();
         if n.contains(".part-frag") || n.ends_with(".ytdl") {
             let _ = std::fs::remove_file(&p);
         }
     }
-    Ok(kept)
+}
+
+/// `ours` without the sound's conversion: DDM makes the file a recording's choice asked for
+/// itself, however the recording ends.
+pub(super) fn unconverted(ours: Vec<String>) -> Vec<String> {
+    let mut out = Vec::with_capacity(ours.len());
+    let mut args = ours.into_iter();
+    while let Some(a) = args.next() {
+        match a.as_str() {
+            "-x" => {}
+            "--audio-format" | "--audio-quality" => drop(args.next()),
+            _ => out.push(a),
+        }
+    }
+    out
 }
 
 /// yt-dlp's arguments for a recording whose file DDM finishes: what it merges stays until the
@@ -529,7 +590,7 @@ mod tests {
                 ("Live.f140.m4a.part".to_owned(), 100)
             ]
         );
-        let kept = keep(d, "Live", None, None, Runs::LastHoldsAll).unwrap();
+        let kept = keep(d, "Live", None, None, Runs::LastHoldsAll, &Holds::All).unwrap();
         assert_eq!(kept.file.file_name().unwrap(), "Live (2).ts");
         assert_eq!(std::fs::read(&kept.file).unwrap(), ts(4));
         assert_eq!(kept.beside, [d.join("Live (as recorded).m4a")]);
@@ -539,7 +600,7 @@ mod tests {
         // Nothing recorded yet: said so.
         let empty = tempfile::tempdir().unwrap();
         assert_eq!(
-            keep(empty.path(), "Live", None, None, Runs::Follow).unwrap_err(),
+            keep(empty.path(), "Live", None, None, Runs::Follow, &Holds::All).unwrap_err(),
             "nothing was recorded"
         );
     }
@@ -560,7 +621,7 @@ mod tests {
         }
         assert_eq!(recorded(d, "Live").len(), 1, "this run's alone");
         assert_eq!(bytes(d, "Live"), Some(3 * (3 * 188 + 1)));
-        let kept = keep(d, "Live", None, None, Runs::Follow).unwrap();
+        let kept = keep(d, "Live", None, None, Runs::Follow, &Holds::All).unwrap();
         assert_eq!(kept.file, d.join("Live.ts"));
         assert_eq!(*std::fs::read(&kept.file).unwrap().last().unwrap(), 3);
         for (i, f) in kept.beside.iter().enumerate() {
