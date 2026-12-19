@@ -26,10 +26,10 @@ export const labLog = async () => (await fetch(`${LAB}/_log`)).json();
 // DDM's own requests for `p` (a program's: no Sec-Fetch-Mode, which browsers send).
 const ddmAsked = async (p) => (await labLog()).filter((e) => e.path === p && !e.sec_fetch_mode);
 
-// The click on the button `b` (`x`: where its main part is), then its menu's rows: DDM's look-up
-// of what the extension handed over.
-async function rowsAfterClick(s, b, x) {
-  await clickMain(s, b, x);
+// The click on the button `b` (`x`: where its main part is; `shown`: where it is now, for one in a
+// frame), then its menu's rows: DDM's look-up of what the extension handed over.
+async function rowsAfterClick(s, b, x, shown) {
+  await clickMain(s, b, x, shown);
   return until("the stream's qualities in the menu", 30000, async () => {
     const p = await s.picks("row");
     if (p && !p.busy && !p.rows.length) throw new Error(`the menu shows no qualities: "${p.note}"`);
@@ -112,14 +112,15 @@ const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 export const CATCH_CASES = {
   // A stream behind a token the page's script sends (Authorization: Bearer; the lab's tube with
-  // `auth`): its playlists and key answer nobody else (401). The extension hands over what the
-  // player's requests carried, DDM asks with it, to that host only (the pieces' other host gets
-  // none), and the download completes, decrypted.
+  // `auth`): its playlists and key answer nobody else (401). The extension hands over the playlists
+  // and the key the player got, and what its requests carried: whatever DDM still asks that host
+  // for goes with it, the pieces' other host gets none, and the download completes, decrypted.
   async token(t) {
     if (!WIN) throw new Skip(NO_UIA);
     const s = t.session;
     const id = `e2etok${t.name}${Date.now() % 1000000}`;
     const pieces = 20;
+    const logAt = logFrom().length;
     const b = await tubeButton(s, id, `pieces=${pieces}&ext=ts&aes=1&once=0&auth=lab42`);
     const done = await pickAndDownload(s, await rowsAfterClick(s, b), /\b720p\b/);
     const size = fs.statSync(done.path).size;
@@ -127,10 +128,11 @@ export const CATCH_CASES = {
     const asked = [];
     for (const f of ["index.m3u8", "video.m3u8", "key.bin"]) asked.push(...(await ddmAsked(`/tube/${id}/${f}`)));
     const said = asked.map((e) => `${e.path.split("/").pop()} ${e.status}`).join(", ");
-    if (!asked.length || asked.some((e) => e.status !== 200 || !/^Bearer /.test(e.authorization || ""))) throw new Error(`DDM's own requests: ${said || "none"}`);
+    if (asked.some((e) => e.status !== 200 || !/^Bearer /.test(e.authorization || ""))) throw new Error(`DDM's own requests: ${said}`);
+    if (!asked.length && !/handed over [1-9]\d* stream playlist/.test(logFrom(logAt))) throw new Error("DDM asked for nothing and was handed no playlist");
     const pieceAsks = (await labLog()).filter((e) => e.path.startsWith(`/tube/${id}/s_`) && !e.sec_fetch_mode);
     if (!pieceAsks.length || pieceAsks.some((e) => e.authorization)) throw new Error("the token went to the pieces' other host, or DDM asked for no piece");
-    return `DDM asked with the page's token (${said}), the pieces' other host got none; ${pieces} pieces decrypted into ${path.basename(done.path)} (${size} bytes)`;
+    return `${said ? `DDM asked with the page's token (${said})` : "the playlists and the key handed over, DDM asked for neither"}, the pieces' other host got none; ${pieces} pieces decrypted into ${path.basename(done.path)} (${size} bytes)`;
   },
 
   // Playlists that answer once (the lab's tube with `manifest_once`: addresses signed for one
@@ -196,7 +198,7 @@ export const CATCH_CASES = {
       if (!b) await sleep(200);
     }
     if (!b) throw new Error("no button over the inline frame's player");
-    const m = await rowsAfterClick(s, b, b.l + 14);
+    const m = await rowsAfterClick(s, b, b.l + 14, () => at("ddm-video-button"));
     await s.mouse(2, 2, "click");
     if (!/read by DDM in \d+ ms, no yt-dlp/.test(logFrom(logAt))) throw new Error("the look-up wasn't DDM's own reading of the stream (its log line is missing)");
     return `the button over the about:srcdoc frame's player, its stream's qualities listed: ${m.rows.map((r) => r.name).join(", ")}`;
