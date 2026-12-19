@@ -161,24 +161,30 @@ where
     fn call(&mut self, req: R) -> Self::Future {
         let seen = self.seen.clone();
         let fut = self.inner.call(req);
-        Box::pin(async move {
-            let started = Instant::now();
-            let dns = std::cell::Cell::new(Duration::ZERO);
-            let (res, dns) = DNS_SPENT
-                .scope(dns, async move {
-                    let res = fut.await;
-                    (res, DNS_SPENT.with(|c| c.get()))
-                })
-                .await;
-            if res.is_ok() {
-                seen.connected_in(started.elapsed().saturating_sub(dns));
-            }
-            if !dns.is_zero() {
-                seen.looked_up_in(dns);
-            }
-            res
-        })
+        Box::pin(async move { timed(&seen, fut).await })
     }
+}
+
+/// A connection's opening (`opening`) timed into `seen`.
+pub(crate) async fn timed<T, E>(
+    seen: &ServerSeen,
+    opening: impl Future<Output = Result<T, E>>,
+) -> Result<T, E> {
+    let started = Instant::now();
+    let dns = std::cell::Cell::new(Duration::ZERO);
+    let (res, dns) = DNS_SPENT
+        .scope(dns, async move {
+            let res = opening.await;
+            (res, DNS_SPENT.with(|c| c.get()))
+        })
+        .await;
+    if res.is_ok() {
+        seen.connected_in(started.elapsed().saturating_sub(dns));
+    }
+    if !dns.is_zero() {
+        seen.looked_up_in(dns);
+    }
+    res
 }
 
 #[cfg(test)]

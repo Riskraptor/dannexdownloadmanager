@@ -3,6 +3,7 @@
 
 use egui::{Rect, Ui, pos2, vec2};
 use mdm_search::{Filters, Kind};
+use serde::{Deserialize, Serialize};
 
 use crate::winui;
 
@@ -11,8 +12,10 @@ use super::words;
 const MB: u64 = 1 << 20;
 const GB: u64 = 1 << 30;
 
-/// The filters chosen (indexes into each drop-down's choices).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The filters chosen (indexes into each drop-down's choices; kept with a saved search, so a new
+/// choice goes at the end of its list).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Chosen {
     /// 0: every type; else `Kind::ALL[i - 1]`.
     pub kind: usize,

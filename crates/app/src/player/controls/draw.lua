@@ -52,6 +52,24 @@ function D.circle(d)
         r, r + k, d, r - k, d, r, d, r + k, r + k, d, r, d, r - k, d, r + k, r, r - k, r - k, r)
 end
 
+-- A part of a ring `d` wide and `t` thick around (cx, cy), from and to 0..1 of the way round,
+-- clockwise from its top.
+function D.arc(out, cx, cy, d, t, from, to, colour, alpha)
+    local r1, r2 = d / 2, d / 2 - t
+    local steps = math.max(3, math.ceil((to - from) * 72))
+    local pts = {}
+    local function point(r, f)
+        local a = (f - 0.25) * 2 * math.pi
+        pts[#pts + 1] = string.format("%s %.2f %.2f", #pts == 0 and "m" or "l",
+            r1 + math.cos(a) * r, r1 + math.sin(a) * r)
+    end
+    for i = 0, steps do point(r1, from + (to - from) * i / steps) end
+    for i = steps, 0, -1 do point(r2, from + (to - from) * i / steps) end
+    -- Its place is the ring's, whichever part of it is drawn (the path starts at the square's
+    -- corner).
+    D.shape(out, cx - r1, cy - r1, colour, alpha, "m 0 0 " .. table.concat(pts, " "))
+end
+
 local function poly(out, x, y, c, a, pts)
     local p = { string.format("m %.1f %.1f", pts[1], pts[2]) }
     for i = 3, #pts, 2 do p[#p + 1] = string.format("l %.1f %.1f", pts[i], pts[i + 1]) end
@@ -218,6 +236,14 @@ end
 function I.check(out, x, y, s, c, a)
     poly(out, x, y, c, a, { s * 0.16, s * 0.52, s * 0.26, s * 0.42, s * 0.42, s * 0.58, s * 0.76, s * 0.24,
         s * 0.86, s * 0.34, s * 0.42, s * 0.78 })
+end
+
+-- An arrow into a tray: Save.
+function I.save(out, x, y, s, c, a)
+    D.shape(out, x + s * 0.455, y + s * 0.12, c, a, D.rect(s * 0.09, s * 0.36))
+    poly(out, x, y, c, a, { s * 0.27, s * 0.4, s * 0.73, s * 0.4, s * 0.5, s * 0.66 })
+    poly(out, x, y, c, a, { s * 0.12, s * 0.58, s * 0.21, s * 0.58, s * 0.21, s * 0.79, s * 0.79, s * 0.79,
+        s * 0.79, s * 0.58, s * 0.88, s * 0.58, s * 0.88, s * 0.88, s * 0.12, s * 0.88 })
 end
 
 -- A gear: Settings.

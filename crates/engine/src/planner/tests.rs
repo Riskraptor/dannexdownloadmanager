@@ -454,6 +454,54 @@ fn paced_splits_finish_sooner_across_unequal_servers() {
     assert!(q <= h * 1.05, "paced {q} s, halves {h} s");
 }
 
+/// A connection that all but stopped keeps the least a request is worth, not the megabyte it
+/// would hold the file up with.
+#[test]
+fn a_crawling_connection_keeps_little_of_its_part() {
+    let mut p = Planner::new(MB, 64 * 1024);
+    p.assign(0, None);
+    p.set_speed(0, 16 * 1024); // 64 s for all of it
+    let a = p.assign_paced(1, None, pace(2 * MB, 50)).unwrap();
+    assert_eq!((a.from, a.to), (64 * 1024, MB));
+    check_invariants(&p);
+}
+
+/// One server: connections of equal speed split no smaller parts than halving does (a request
+/// costs the server one), a slow one is helped out of a part as small.
+#[test]
+fn one_server_gets_no_request_that_wins_nothing() {
+    let split = |size: u64, holder: u64, floor: bool| {
+        let mut p = Planner::new(size, 16 * 1024);
+        p.assign(0, None);
+        if floor {
+            // What halving asks: 200 ms at 10 MB/s.
+            p.set_split_floor(2 * MB);
+            return p.assign(1, None).is_some();
+        }
+        p.set_speed(0, holder);
+        p.set_least_gain(std::time::Duration::from_millis(100));
+        p.assign_paced(1, None, pace(10 * MB, 200)).is_some()
+    };
+    for size in [MB, 3 * MB, 5 * MB, 20 * MB] {
+        let halves = split(size, 0, true);
+        assert_eq!(split(size, 10 * MB, false), halves, "{size} bytes left");
+    }
+    assert!(split(MB, MB / 2, false), "2 s more on the slow one");
+}
+
+/// Eight connections to one server, one of them slow: shared by speed, the file ends close to
+/// when all of them together could bring it.
+#[test]
+fn one_slow_connection_doesnt_hold_the_file_up() {
+    let mut speeds = [2 * MB; 8];
+    speeds[3] = MB / 32;
+    let halves = simulate(&speeds, 64 * MB, false);
+    let paced = simulate(&speeds, 64 * MB, true);
+    let ideal = 64.0 / (14.0 + 1.0 / 32.0);
+    assert!(paced < halves, "paced {paced} s, halves {halves} s");
+    assert!(paced < ideal * 1.1, "paced {paced} s, ideal {ideal} s");
+}
+
 // ---- randomized simulation -------------------------------------------------------------------
 
 #[derive(Clone, Debug)]

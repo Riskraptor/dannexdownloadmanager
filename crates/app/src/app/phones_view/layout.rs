@@ -396,7 +396,10 @@ impl Page<'_> {
         }
         let w = (self.cols.name_end - self.cols.name).clamp(0.0, 420.0);
         let rc = Rect::from_min_size(pos2(self.cols.name, at), vec2(w, 3.0));
-        winui::progress_bar(&self.p, rc, fraction, self.ui.input(|i| i.time));
+        match fraction {
+            Some(_) => winui::progress_bar(&self.p, rc, fraction, 0.0),
+            None => crate::loading::busy_bar(self.ui, &self.p, rc),
+        }
     }
 
     /// A row's buttons, ending before the Forget square's place at the buttons' column's end,

@@ -269,6 +269,19 @@ pub fn paragraph(
     lines.len()
 }
 
+/// An empty list's message in the middle of its box `rc` (where it is on screen, as [`r`] gives
+/// it): what to do to fill it, in the muted ink, on as many lines as it takes.
+pub fn empty_hint(p: &Painter, rc: Rect, s: &str) {
+    const LINE: f32 = 17.0;
+    let rc = rect(rc);
+    let lines = wrap_lines(p, &reflow(s), (rc.width() - 48.0).clamp(80.0, 340.0));
+    let top = rc.center().y - LINE * (lines.len() as f32 - 1.0) / 2.0 + 4.0;
+    for (i, line) in lines.iter().enumerate() {
+        let x = rc.center().x - text_width(p, line.trim_end()) / 2.0;
+        text(p, x.floor(), top + LINE * i as f32, line, MUTED());
+    }
+}
+
 /// Data shown as it is (a crash report, release notes), from English `x` to `right`, first
 /// baseline at `baseline`, `line_h` apart; returns the lines drawn. Its line breaks are its own
 /// in every language (a line longer than the room wraps, as in [`paragraph`]), and it reads left

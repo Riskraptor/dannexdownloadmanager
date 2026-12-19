@@ -6,6 +6,7 @@ use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use mdm_engine::Route;
 use mdm_search::bencode::{self, Out, Value};
 use mdm_search::dht::{self, Dht, Rpc, Table};
 use mdm_search::krpc::Node;
@@ -91,6 +92,7 @@ async fn a_lookup_asks_past_silent_nodes_without_waiting_them_out() {
     let stop = CancellationToken::new();
     let rpc = Rpc::bind(
         SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        &Route::Any,
         Arc::new(Counters::default()),
         Arc::new(Budget::new(0)),
         true,

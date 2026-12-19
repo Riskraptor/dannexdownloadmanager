@@ -4,6 +4,9 @@
 
 use super::*;
 
+mod folders;
+use self::folders::{keep_to_folders, within_folders};
+
 impl App {
     /// A command from the command line, a second launch, or the browser (ipc.rs).
     pub(super) fn handle_command(&mut self, mut cmd: ipc::Command, ctx: &egui::Context) {
@@ -136,10 +139,13 @@ impl App {
     /// while not looked at yet: the command waits for the answer (`Beside::TorrentPath`).
     pub(super) fn command_goes_on(
         &mut self,
-        cmd: ipc::Command,
+        mut cmd: ipc::Command,
         file: Option<bool>,
         ctx: &egui::Context,
     ) {
+        if cmd.assistant {
+            keep_to_folders(&mut cmd, &self.download_folders());
+        }
         // A Metalink file on this computer (command line, file association, a drop): read
         // beside the window, then its file in Download File Info or its files in Add Metalink.
         let url = cmd.url.clone().unwrap_or_default();
@@ -167,7 +173,6 @@ impl App {
         }
         // An eD2k link: a file's goes on as an address, its name and size the link's; a
         // server's or a server list's adds to Options → eD2k's servers.
-        let mut cmd = cmd;
         let ed2k = match self.ed2k_command(&mut cmd) {
             super::ed2k_cmds::Ed2kCommand::Not => None,
             super::ed2k_cmds::Ed2kCommand::Done => return,
@@ -368,10 +373,8 @@ impl App {
             if cmd.url.is_some() || cmd.torrent_file.is_some() {
                 return self.remote_add(cmd.clone());
             }
-            // Files a paired device sends (crates/remote uploads.rs): where, and done.
-            if let Some(ask) = &cmd.upload {
-                return self.upload_place(ask);
-            }
+            // A file a paired device sent came whole (crates/remote uploads.rs; where it goes was
+            // answered beside the window, `place_upload`).
             if let Some(done) = &cmd.upload_done {
                 return self.upload_landed(done);
             }
@@ -580,32 +583,16 @@ impl App {
         let queue = cmd.later.then(|| queue.unwrap_or(0));
         let text = cmd.url.clone().unwrap_or_default();
         let torrent = match cmd.torrent_file.take() {
-            Some(bytes) => Some((mdm_torrent::Source::File(bytes), false)),
-            None => mdm_torrent::Source::magnet(text.trim()).map(|m| (m, true)),
+            Some(bytes) => Some(mdm_torrent::Source::File(bytes)),
+            None => mdm_torrent::Source::magnet(text.trim()),
         };
-        if let Some((source, from_magnet)) = torrent {
-            let slot: crate::remote::Slot = Default::default();
-            let (out, host, known) = (
-                slot.clone(),
-                self.torrent_host.clone(),
-                self.session_hashes(),
-            );
-            self.rt.spawn(async move {
-                let res = match host.session(known).await {
-                    Ok(t) => t
-                        .metadata(&source, crate::torrentdlg::METADATA_WAIT, None)
-                        .await
-                        .map_err(|e| crate::errors::torrent(&e)),
-                    Err(e) => Err(e),
-                };
-                *out.lock().unwrap() = Some(res);
-            });
-            self.remote_torrents.push(crate::remote::Lookup {
-                slot,
+        if let Some(source) = torrent {
+            let how = crate::remote::How {
                 category,
                 queue,
-                from_magnet,
-            });
+                ..Default::default()
+            };
+            self.look_up_quietly(crate::torrentdlg::Sought::Here(source), how);
             return line(&AddAnswer {
                 id: None,
                 pending: true,
@@ -690,7 +677,7 @@ impl App {
             .as_deref()
             .filter(|d| cmd.aria2 && std::path::Path::new(d).is_absolute())
             .map(PathBuf::from)
-            .filter(|d| self.within_download_folders(d));
+            .filter(|d| within_folders(d, &self.download_folders()));
         let guessed = given_name.is_none();
         let name = given_name.unwrap_or_else(|| {
             mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
@@ -862,55 +849,6 @@ pub(super) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
                 })
                 .is_some()
         })
-}
-
-impl App {
-    /// Whether folder `dir` (absolute) is one of the download folders or inside one: DDM's
-    /// downloads folder, a category's own folder, a custom category's. `..` never counts, and
-    /// letter case doesn't on Windows and macOS.
-    fn within_download_folders(&self, dir: &std::path::Path) -> bool {
-        use std::path::Component;
-        if dir.components().any(|c| matches!(c, Component::ParentDir)) {
-            return false;
-        }
-        let mut roots = vec![self.downloads.clone()];
-        roots.extend(
-            self.settings
-                .category_dirs
-                .iter()
-                .map(|(_, d)| PathBuf::from(d)),
-        );
-        roots.extend(
-            self.settings
-                .custom_categories
-                .iter()
-                .filter_map(|c| c.folder.as_deref().map(PathBuf::from)),
-        );
-        roots
-            .iter()
-            .filter(|r| r.is_absolute())
-            .any(|r| folder_within(dir, r))
-    }
-}
-
-/// Whether `dir` is `root` or inside it, component by component (`C:\Downloads2` is not inside
-/// `C:\Downloads`), letter case aside where the file system ignores it.
-fn folder_within(dir: &std::path::Path, root: &std::path::Path) -> bool {
-    let fold = |p: &std::path::Path| -> Vec<String> {
-        p.components()
-            .filter(|c| !matches!(c, std::path::Component::CurDir))
-            .map(|c| {
-                let s = c.as_os_str().to_string_lossy().into_owned();
-                if cfg!(any(windows, target_os = "macos")) {
-                    s.to_lowercase()
-                } else {
-                    s
-                }
-            })
-            .collect()
-    };
-    let (d, r) = (fold(dir), fold(root));
-    !r.is_empty() && d.len() >= r.len() && d[..r.len()] == r[..]
 }
 
 /// A stream's keys as the browser's page got them (`stream_keys`, with the video button's

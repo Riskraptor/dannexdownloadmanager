@@ -4,8 +4,6 @@
 use super::*;
 
 impl Settings {
-    /// Options → Proxy / Socks for the engine. An automatic configuration script (PAC) is run
-    /// once it has been fetched (pacfetch.rs); until then, the system's settings.
     /// The SOCKS5 proxy torrents may use: Proxy / Socks' manual one when its address is a
     /// `socks5://` (or `socks5h://`) one, with its login; librqbit takes no other kind.
     pub fn socks5_proxy(&self) -> Option<String> {
@@ -27,6 +25,8 @@ impl Settings {
         Some(url.as_str().trim_end_matches('/').to_owned())
     }
 
+    /// Options → Proxy / Socks for the engine. An automatic configuration script (PAC) is run
+    /// once it has been fetched (pacfetch.rs); until then, the system's settings.
     pub fn proxy(&self) -> mdm_engine::Proxy {
         use mdm_engine::Proxy;
         match self.proxy_mode {

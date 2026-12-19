@@ -1,7 +1,7 @@
 //! The Dannex Player's side of the main window (`player`): Play for a torrent (streamed while
-//! it downloads, starting it if it waits) or a finished file, the file a player moves to chosen,
-//! Add torrent's Watch now and its Keep it, and Watch now's endings (removed with its files, or
-//! moved to the usual folder), cleaned up at start after a crash.
+//! it downloads, starting it if it waits), a video or a song from the web (the same,
+//! `player_web`) or a finished file, the file a player moves to chosen,
+//! and the endings of what was watched without saving (`watch_cmds`) once its download stopped.
 
 use super::*;
 
@@ -11,27 +11,25 @@ impl App {
     /// every playable file in its order, starting where it was left (or at its first episode, its
     /// main file); a stopped one starts first. A finished file plays from the disk.
     pub(super) fn play(&mut self, id: u64) {
-        self.play_picked(id, None, false);
+        self.play_picked(id, None);
     }
 
-    /// [`Self::play`] from torrent file `picked`; `watch`: a torrent watched without saving it
-    /// (Watch now).
-    pub(super) fn play_picked(&mut self, id: u64, picked: Option<usize>, watch: bool) {
+    /// [`Self::play`] from torrent file `picked`.
+    pub(super) fn play_picked(&mut self, id: u64, picked: Option<usize>) {
         let Some(item) = self.items.iter().find(|i| i.id == id) else {
             return;
         };
         let (status, live, label) = (item.status, item.live.is_some(), item.file_name.clone());
-        // Through a debrid service, still downloading (#44): it starts if it waits, and plays
-        // once the service has its files.
-        if item.remote.is_some() && status != Status::Complete {
+        // Through a debrid service (#44), or an ordinary download, not finished: it starts if it
+        // waits, and plays once the service has its files, or its server answered.
+        if player::web_playable(item) || (item.remote.is_some() && status != Status::Complete) {
             if !live && self.item(id).is_some_and(|i| i.can_start()) {
                 self.start(id, false);
             }
-            if !self.play_remote(id, picked) {
+            if !self.play_stream(id, picked) {
                 self.players.waiting.push(player_side::Waiting {
                     id,
                     picked,
-                    watch,
                     since: Instant::now(),
                 });
             }
@@ -56,11 +54,10 @@ impl App {
         if !live && status != Status::Complete && self.item(id).is_some_and(|i| i.can_start()) {
             self.start(id, false);
         }
-        if !self.play_stream(id, picked, watch) {
+        if !self.play_stream(id, picked) {
             self.players.waiting.push(player_side::Waiting {
                 id,
                 picked,
-                watch,
                 since: Instant::now(),
             });
         }
@@ -68,7 +65,7 @@ impl App {
 
     /// Stream torrent `id` into the player; false while the session doesn't have its files yet
     /// (it is waited for, `player_tick`).
-    fn play_stream(&mut self, id: u64, picked: Option<usize>, watch: bool) -> bool {
+    fn play_stream(&mut self, id: u64, picked: Option<usize>) -> bool {
         if self.items.iter().any(|i| i.id == id && i.remote.is_some()) {
             return self.play_remote(id, picked);
         }
@@ -78,7 +75,7 @@ impl App {
             .find(|i| i.id == id)
             .and_then(|i| i.torrent.clone().map(|s| (s, i.file_name.clone())))
         else {
-            return true;
+            return self.play_web(id);
         };
         let Some(t) = self.torrent_host.get() else {
             return false;
@@ -159,7 +156,11 @@ impl App {
             }),
             entries,
             remote: None,
-            watch,
+            // Asked of what is written down, not of how it was started: one opened again from the
+            // list while it isn't saved has its Save too.
+            watch: player::watch::get(&spec.hash)
+                .filter(|w| !w.kept)
+                .map(|w| w.usual),
         };
         player::play(plan, &self.ui_ctx);
         true
@@ -176,8 +177,7 @@ impl App {
     ) {
         let ctx = self.ui_ctx.clone();
         crate::launch::blocking(&self.rt, move || {
-            let files = crate::torrents::torrent_file(&spec.hash)
-                .and_then(|f| std::fs::read(f).ok())
+            let files = crate::torrents::read_torrent(&spec.hash)
                 .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
                 .unwrap_or_default();
             let folder = spec.folder.clone();
@@ -212,7 +212,9 @@ impl App {
                     start,
                     torrent: None,
                     remote: None,
-                    watch: false,
+                    watch: player::watch::get(&spec.hash)
+                        .filter(|w| !w.kept)
+                        .map(|w| w.usual),
                 },
                 &ctx,
             );
@@ -245,7 +247,7 @@ impl App {
                     start,
                     torrent: None,
                     remote: None,
-                    watch: false,
+                    watch: None,
                 },
                 &ctx,
             );
@@ -273,7 +275,7 @@ impl App {
                     start: 0,
                     torrent: None,
                     remote: None,
-                    watch: false,
+                    watch: None,
                 },
                 &ctx,
             );
@@ -323,101 +325,13 @@ impl App {
             .map(|f| f.size)
             .sum();
         tracing::info!("player: files {missing:?} of a torrent are chosen to play them");
-        self.choose_files(id, now, all, size);
-    }
-
-    /// Add torrent → Watch now: the torrent goes into a hidden temporary folder beside the usual
-    /// one (`player::watch`), downloads its files in order, and plays at once (its first episode,
-    /// or its main file). When the player closes it goes with its files, unless Keep it was chosen.
-    pub(super) fn watch_torrent(&mut self, mut add: crate::torrentdlg::TorrentAdd) {
-        let hash = add.meta.info_hash.clone();
-        let usual = add.dir.clone();
-        let folder = player::watch::folder_for(&usual, &hash);
-        if let Err(e) = std::fs::create_dir_all(&folder) {
-            self.notice = Some((
-                crate::i18n::mark("Add torrent"),
-                crate::i18n::fmt(
-                    // i18n: message when Watch now can't make its temporary folder, with the reason
-                    crate::i18n::t("The torrent couldn't be watched: {error}"),
-                    &[("error", &e.to_string())],
-                ),
-            ));
-            return;
-        }
-        // Hidden in Explorer too (elsewhere its dot hides it).
-        #[cfg(windows)]
-        crate::win32::hide_folder(&usual.join(player::watch::FOLDER));
-        player::watch::add(&hash, folder.clone(), usual);
-        add.dir = folder;
-        add.start_now = true;
-        add.in_order = true;
-        add.queue = None;
-        let Some(id) = self.add_torrent_here(add, Some(false)) else {
-            player::watch::forget(&hash);
-            return;
+        let choice = crate::torrents::FileChoice {
+            files: now,
+            all,
+            size,
+            first: spec.first,
         };
-        if let Some(item) = self.item(id) {
-            // i18n: event log entry: the torrent was added with Add torrent → Watch now (it plays at once, and goes when the player closes unless kept)
-            item.note(crate::i18n::t("Watching, not saved"));
-        }
-        self.players.waiting.push(player_side::Waiting {
-            id,
-            picked: None,
-            watch: true,
-            since: Instant::now(),
-        });
-    }
-
-    /// Keep it (the progress window's button, the right-click menu's, K in the player): a torrent
-    /// watched without saving becomes a normal download, moved to the usual folder once its player
-    /// closes.
-    pub(super) fn keep_watched(&mut self, id: u64) {
-        let Some(hash) = self
-            .item(id)
-            .and_then(|i| i.torrent.as_ref().map(|t| t.hash.clone()))
-        else {
-            return;
-        };
-        if !player::watch::keep(&hash) {
-            return;
-        }
-        if let Some(item) = self.item(id) {
-            // i18n: event log entry: a torrent watched without saving was kept (Keep it): it becomes a normal download in the usual folder
-            item.note(crate::i18n::t("Kept"));
-        }
-        self.dirty = true;
-        player::kept(id);
-        // No player for it any more (its window was closed meanwhile): moved now.
-        if !player::playing(id) {
-            self.finish_watch(id);
-        }
-    }
-
-    /// A torrent watched without saving, its player closed: kept, it moves to the usual folder;
-    /// not, it goes with its files. A running one is stopped first (`player_tick` waits for it).
-    fn finish_watch(&mut self, id: u64) {
-        let Some(hash) = self
-            .item(id)
-            .and_then(|i| i.torrent.as_ref().map(|t| t.hash.clone()))
-        else {
-            return;
-        };
-        let Some(w) = player::watch::get(&hash) else {
-            return;
-        };
-        // Once (a player's end and K can both ask).
-        if !self.players.finishing.insert(id) {
-            return;
-        }
-        if self.item(id).is_some_and(|i| i.live.is_some()) {
-            self.stop_by_hand(id);
-        }
-        if w.kept {
-            let resume = self.item(id).is_some_and(|i| i.status != Status::Complete);
-            self.players.keeping.push((id, resume));
-        } else {
-            self.players.removing.push(id);
-        }
+        self.choose_files(id, choice);
     }
 
     /// What the players said, the torrents waiting to play, and Watch now's endings: at every
@@ -432,11 +346,16 @@ impl App {
             self.players.cleaned = true;
             self.clean_watched();
         }
+        self.tidy_watched();
         player::tick(&self.rt, &ctx);
+        self.web_tick();
         for e in player::take_events() {
             match e {
-                player::Event::Playing { item, index, .. } => self.choose_for_player(item, index),
-                player::Event::Keep { item } => self.keep_watched(item),
+                player::Event::Playing { item, hash, index } => {
+                    player::watch::plays(&hash);
+                    self.choose_for_player(item, index);
+                }
+                player::Event::Keep { item, folder } => self.keep_watched(item, folder),
                 player::Event::FindSubs { item, from } => self.find_subtitles_playing(item, from),
                 player::Event::Failed { item, why } => {
                     if let Some(i) = self.item(item) {
@@ -444,7 +363,12 @@ impl App {
                     }
                     self.notice = Some((crate::i18n::mark("Dannex Player"), why));
                 }
-                player::Event::Ended { item, hash, watch } => {
+                player::Event::Ended {
+                    item,
+                    hash,
+                    watch,
+                    left,
+                } => {
                     if player::playing(item) {
                         continue;
                     }
@@ -466,16 +390,29 @@ impl App {
                     {
                         let _ = t.set_order(&hash, spec.order());
                     }
-                    // Watch now's torrent (whichever player of it closed last): kept or gone.
+                    // Watch now's torrent (whichever player of it closed last): saved, waiting for
+                    // the next time, or gone.
                     let watched = self
                         .item(item)
                         .and_then(|i| i.torrent.as_ref())
                         .is_some_and(|t| player::watch::get(&t.hash).is_some());
                     if watch || watched {
-                        self.finish_watch(item);
+                        self.finish_watch(item, left);
                     }
                 }
             }
+        }
+        // Watch now's folders, made beside the window.
+        let mut ready = Vec::new();
+        self.players.prepared.retain(|rx| match rx.try_recv() {
+            Ok(p) => {
+                ready.push(p);
+                false
+            }
+            Err(e) => e == std::sync::mpsc::TryRecvError::Empty,
+        });
+        for p in ready {
+            self.watch_prepared(p);
         }
         // Torrents waiting for the session to have them, then they play (3 minutes at most: a
         // magnet's file list, a session that can't start).
@@ -484,21 +421,28 @@ impl App {
             if self.item(w.id).is_none() {
                 continue;
             }
-            if self.play_stream(w.id, w.picked, w.watch) {
+            if self.play_stream(w.id, w.picked) {
                 continue;
             }
             if w.since.elapsed() < Duration::from_secs(180) {
                 self.players.waiting.push(w);
                 ctx.request_repaint_after(Duration::from_millis(250));
             } else {
+                let torrent = self
+                    .item(w.id)
+                    .is_some_and(|i| i.torrent.is_some() || i.remote.is_some());
                 self.notice = Some((
                     crate::i18n::mark("Dannex Player"),
-                    // i18n: message when a torrent couldn't play because its download didn't start within 3 minutes
-                    crate::i18n::t("The torrent didn't start.").to_owned(),
+                    if torrent {
+                        // i18n: message when a torrent couldn't play because its download didn't start within 3 minutes
+                        crate::i18n::t("The torrent didn't start.").to_owned()
+                    } else {
+                        // i18n: message when a video or a song couldn't play because its download didn't start within 3 minutes
+                        crate::i18n::t("The download didn't start.").to_owned()
+                    },
                 ));
-                if w.watch {
-                    self.finish_watch(w.id);
-                }
+                // Watched without saving, and never seen: it goes with its files.
+                self.finish_watch(w.id, Default::default());
             }
         }
         // Watch now's endings, once each torrent has stopped.
@@ -535,128 +479,6 @@ impl App {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
     }
-
-    /// A torrent watched without saving goes: off the list with its files, then its temporary
-    /// folder (whatever is left in it).
-    fn remove_watched(&mut self, id: u64) {
-        let Some(hash) = self
-            .item(id)
-            .and_then(|i| i.torrent.as_ref().map(|t| t.hash.clone()))
-        else {
-            return;
-        };
-        let folder = player::watch::get(&hash).map(|w| w.folder);
-        self.players.finishing.remove(&id);
-        tracing::info!("player: a torrent watched without saving goes, with its files");
-        self.remove_downloads(&[id], true);
-        player::watch::forget(&hash);
-        if let Some(folder) = folder {
-            // After the session has let go of its files (it removes them on its own thread).
-            crate::launch::blocking(&self.rt, move || {
-                std::thread::sleep(Duration::from_millis(500));
-                player::watch::remove_folder(&folder);
-            });
-        }
-    }
-
-    /// A kept torrent goes to the usual folder: out of the session (its pieces kept), its file or
-    /// folder renamed there (the same drive), back in the session at its new place. Beside the
-    /// window; `kept_moved` takes the answer.
-    fn move_kept(&mut self, id: u64, resume: bool) {
-        let Some(item) = self.item(id) else { return };
-        let Some(spec) = item.torrent.clone() else {
-            return;
-        };
-        let Some(w) = player::watch::get(&spec.hash) else {
-            return;
-        };
-        let from = item.dest.clone();
-        let session = self.torrent_host.get();
-        let (tx, rx) = std::sync::mpsc::channel();
-        let ctx = self.ui_ctx.clone();
-        self.rt.spawn(async move {
-            let res = player_side::move_kept(session, &spec, &w, &from).await;
-            let _ = tx.send(player_side::Moved {
-                id,
-                hash: spec.hash.clone(),
-                resume,
-                res,
-            });
-            ctx.request_repaint();
-        });
-        self.players.moves.push(rx);
-    }
-
-    /// A kept torrent's move done: the row names its new place, and it goes on downloading.
-    fn kept_moved(&mut self, done: player_side::Moved) {
-        player::watch::forget(&done.hash);
-        self.players.finishing.remove(&done.id);
-        let Some(item) = self.item(done.id) else {
-            return;
-        };
-        match done.res {
-            Ok((dest, folder, temp)) => {
-                item.note(crate::i18n::fmt(
-                    // i18n: event log entry: a kept torrent (watched without saving first) was moved to its folder; {folder} is where it is now
-                    crate::i18n::t("Moved to {folder}"),
-                    &[("folder", &crate::i18n::ltr(&dest.display().to_string()))],
-                ));
-                let old = item.dest.clone();
-                if let Some(files) = item.written_files.as_mut() {
-                    for p in files {
-                        if let Ok(rel) = p.strip_prefix(&old) {
-                            *p = dest.join(rel);
-                        }
-                    }
-                }
-                item.dest = dest;
-                if let Some(spec) = item.torrent.as_mut() {
-                    spec.folder = folder;
-                }
-                crate::launch::blocking(&self.rt, move || player::watch::remove_folder(&temp));
-            }
-            Err(why) => {
-                tracing::warn!("player: a kept torrent stays in its temporary folder: {why}");
-                item.note(crate::i18n::fmt(
-                    // i18n: event log entry: a kept torrent couldn't be moved to its folder and stays where it downloaded, with the reason
-                    crate::i18n::t("Couldn't move it: {error}"),
-                    &[("error", &why)],
-                ));
-            }
-        }
-        self.dirty = true;
-        if done.resume && self.item(done.id).is_some_and(|i| i.can_start()) {
-            self.start(done.id, false);
-        }
-    }
-
-    /// At start: what an earlier run left of Watch now (DDM closed or crashed while one played).
-    /// Kept ones move to the usual folder; the rest go with their files; a temporary folder left
-    /// without its download goes too.
-    fn clean_watched(&mut self) {
-        for w in player::watch::all() {
-            let id = self
-                .items
-                .iter()
-                .find(|i| {
-                    i.torrent
-                        .as_ref()
-                        .is_some_and(|t| t.hash.eq_ignore_ascii_case(&w.hash))
-                })
-                .map(|i| i.id);
-            match id {
-                // Stopped first if it started again with DDM; then moved, or gone.
-                Some(id) => self.finish_watch(id),
-                None => {
-                    player::watch::forget(&w.hash);
-                    let folder = w.folder.clone();
-                    crate::launch::blocking(&self.rt, move || {
-                        player::watch::remove_folder(&folder)
-                    });
-                }
-            }
-        }
-    }
 }
 
 /// The app's side of the Dannex Player: what waits, and Watch now's endings under way.
@@ -665,11 +487,11 @@ pub(super) mod player_side {
     use std::sync::Arc;
     use std::time::Instant;
 
-    /// A torrent that plays once the session has its files.
+    /// A download that plays once it can: the session has the torrent's files, the server of
+    /// a file from the web answered.
     pub struct Waiting {
         pub id: u64,
         pub picked: Option<usize>,
-        pub watch: bool,
         pub since: Instant,
     }
 
@@ -682,9 +504,19 @@ pub(super) mod player_side {
         pub res: Result<(PathBuf, PathBuf, PathBuf), String>,
     }
 
+    /// Watch now's torrent, its temporary folder made (or why it couldn't be).
+    pub struct Prepared {
+        pub add: crate::torrentdlg::TorrentAdd,
+        pub made: Result<(), String>,
+    }
+
     #[derive(Default)]
     pub struct Players {
+        pub prepared: Vec<std::sync::mpsc::Receiver<Prepared>>,
         pub waiting: Vec<Waiting>,
+        /// Ordinary downloads played while they download (`player_web`), as long as their
+        /// players are open.
+        pub web: Vec<(u64, std::sync::Weak<crate::app::player::web::WebFile>)>,
         /// Watch now's torrents to remove, and to move (with: start again after), once stopped.
         pub removing: Vec<u64>,
         pub keeping: Vec<(u64, bool)>,
@@ -692,6 +524,10 @@ pub(super) mod player_side {
         pub moved: Vec<Moved>,
         /// What an earlier run left was cleaned up.
         pub cleaned: bool,
+        /// When what waits for a next time was last looked over, and the drives' free room as it
+        /// is asked.
+        pub tidied: Option<Instant>,
+        pub free: Option<std::sync::mpsc::Receiver<std::collections::HashMap<PathBuf, u64>>>,
         /// Watch now's torrents being finished (removed or moved): each once.
         pub finishing: std::collections::HashSet<u64>,
     }
@@ -725,25 +561,12 @@ pub(super) mod player_side {
             None => None,
         };
         let (f, t2) = (from.to_owned(), to.clone());
-        let renamed = crate::launch::blocking_here(move || {
-            if let Some(parent) = t2.parent() {
-                std::fs::create_dir_all(parent)?;
-            }
-            let mut res = std::fs::rename(&f, &t2);
-            // A file still held a moment (the player closing).
-            for _ in 0..20 {
-                if res.is_ok() {
-                    break;
-                }
-                std::thread::sleep(std::time::Duration::from_millis(150));
-                res = std::fs::rename(&f, &t2);
-            }
-            res
-        })
-        .await
-        .map_err(|e| e.to_string())?;
+        let renamed =
+            crate::launch::blocking_here(move || crate::app::player::watch::move_to(&f, &t2))
+                .await
+                .map_err(|e| e.to_string())?;
         let folder = if several { to.clone() } else { usual.clone() };
-        let bytes = crate::torrents::torrent_file(&spec.hash).and_then(|f| std::fs::read(f).ok());
+        let bytes = crate::torrents::read_torrent(&spec.hash);
         if let Err(e) = renamed {
             // Back in the session where it was.
             if let (Some(t), Some(bytes)) = (&session, &bytes) {

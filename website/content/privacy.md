@@ -38,6 +38,8 @@ Your download list, settings, logins you save in **Sites Logins**, the history o
 
 Only if you choose them:
 
+- **The Movie Database (TMDB), for films' pictures and stories.** Nothing is asked until you open the **Movies** page, which then asks TMDB (`api.themoviedb.org`, pictures from `image.tmdb.org`) for what is popular, what you search for there and the films you open. Beside a torrent's files DDM asks you first, then sends the title, the year and your language: never file names, the torrent's hash or anything about you, and nothing at all for a private torrent. TMDB sees your IP address, under its own privacy terms. The answers are kept on your computer; **Forget what was looked up** deletes them.
+- **The Internet Archive, for the films free to watch.** The list of them comes with DDM. Their small pictures come from `archive.org` when the page shows them, and the films when you play or download one.
 - **The DNS you choose.** With a DNS other than the system's in **Options → Connection → DNS** (Cloudflare, Google, Quad9, AdGuard, NextDNS or your own), DDM asks it, over HTTPS, TLS or TCP, for the addresses of the servers it downloads from. That service sees those names and your IP address, under its own privacy terms.
 - **Your debrid accounts.** A link or torrent you send through a Real-Debrid, AllDebrid or Premiumize account in **Options → Accounts** goes to that service, which then serves the file. Its sign-in stays on your computer, with the passwords above.
 - **Codeberg, for the gallery helper.** If you download an image gallery, DDM installs its gallery helper from its official releases on Codeberg and checks its author's signature; the helper then talks to the site you asked for.

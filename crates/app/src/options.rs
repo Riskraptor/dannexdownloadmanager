@@ -27,6 +27,7 @@ mod file_types;
 mod general;
 mod lan;
 mod logins;
+mod networks;
 mod phones;
 mod proxy;
 mod regional;
@@ -48,6 +49,7 @@ use self::downloads::*;
 use self::ed2k::*;
 use self::general::*;
 use self::logins::*;
+use self::networks::*;
 use self::proxy::*;
 use self::remote::*;
 use self::safety::*;
@@ -201,6 +203,7 @@ impl OptionsDialog {
             "socks" => self.sub = Some(Sub::Socks(SocksEdit::from(&self.s))),
             "virus" => self.sub = Some(Sub::Virus(VirusEdit::from(&self.s))),
             "dns" => self.sub = Some(Sub::Dns(DnsEdit::from(&self.s))),
+            "networks" => self.sub = Some(Sub::Networks(Box::new(NetsEdit::from(&self.s)))),
             "login" => self.sub = Some(Sub::Login(Box::default())),
             // Sites Logins → New → Cookies, a site and a pasted header given.
             "logincookies" => {

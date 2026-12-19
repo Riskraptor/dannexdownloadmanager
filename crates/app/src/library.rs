@@ -23,19 +23,19 @@
 mod detail;
 mod filter;
 mod grab;
-mod header;
+pub(crate) mod header;
 mod layout;
 mod media;
 mod menu;
-mod naming;
+pub(crate) mod naming;
 mod probe;
 mod sample;
 mod scan;
 mod shelves;
 mod thumbs;
-mod tile;
+pub mod tile;
 mod view;
-mod words;
+pub(crate) mod words;
 mod worker;
 
 #[cfg(test)]
@@ -48,7 +48,7 @@ use std::time::{Duration, Instant};
 
 pub use filter::Filter;
 pub use layout::Page;
-pub use media::Media;
+pub use media::{Media, What as MediaWhat, classify as what_of};
 pub use menu::LibCmd;
 pub use shelves::Snapshot;
 
@@ -117,7 +117,7 @@ fn signature(items: &[Item]) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     for i in items
         .iter()
-        .filter(|i| i.status == Status::Complete && i.listed())
+        .filter(|i| i.status == Status::Complete && i.listed() && !i.only_watched())
     {
         i.id.hash(&mut h);
         i.dest.as_os_str().hash(&mut h);

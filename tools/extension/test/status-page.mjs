@@ -15,8 +15,9 @@ export const english = (key, subs = []) => {
 // document: `answer(m)` is the background's answer to each message; `nav` the browser's navigator;
 // its timers are run by hand (`run()`: those due, in order). Returns its elements by ID, what it
 // asked (and the whole messages), what it opened, and the timers. `os`: what
-// runtime.getPlatformInfo says ("android": Firefox for Android; none: a browser without it).
-export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/141" }, search = "", hash = "", manifest = { permissions: [] }, extra = {}, os }) {
+// runtime.getPlatformInfo says ("android": Firefox for Android; none: a browser without it);
+// `runtime`: more of the browser's runtime functions.
+export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/141" }, search = "", hash = "", manifest = { permissions: [] }, extra = {}, runtime = {}, os }) {
   const els = {};
   const element = (tag = "div") => {
     const classes = new Set();
@@ -79,6 +80,7 @@ export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "C
       getURL: (p) => `chrome-extension://ours/${p}`,
       openOptionsPage: async () => opened.push("options"),
       reload: () => opened.push("reload"),
+      ...runtime,
       ...(os ? { getPlatformInfo: async () => ({ os, arch: "aarch64" }) } : {}),
     },
     storage: { local: { get: async (d) => d, set: async () => {} }, onChanged: { addListener: (f) => storageListeners.push(f) } },
@@ -106,7 +108,7 @@ export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "C
     for (const f of storageListeners) await f(JSON.parse(JSON.stringify(changes)), "local");
     await settle();
   };
-  return { els, asked, sent, opened, timers, run, changed };
+  return { els, api, asked, sent, opened, timers, run, changed };
 }
 // A status page note's sentences (one line each), as one text.
 const noteText = (li) => li.children.filter((c) => c.tag === "p" && !c.classList.contains("note")).map((c) => c.textContent).join(" ");
@@ -278,6 +280,24 @@ ok("the status page: the download for this computer's system");
   };
   let n = await notes({ behind: true, copy: "store" });
   assert.deepEqual(n.texts, [`${english("page_behind", ["0.7.0"])} ${english("page_behind_store")}`]);
+  // Asked of the store once however often it is pressed, the button busy until it answers.
+  {
+    const checks = [];
+    const answers = [];
+    const runtime = { requestUpdateCheck: () => (checks.push(1), new Promise((done) => answers.push(done))) };
+    const page = runPage("install.js", { answer: () => ({ connected: true, app: "0.7.0", version: "0.6.5", browser: "chromium", behind: true, copy: "store" }), runtime });
+    await settle();
+    const li = page.els.notes.children[0];
+    const b = li.children.find((c) => c.children.length).children[0];
+    b.click();
+    b.click();
+    assert.equal(checks.length, 1, "asked once");
+    assert.ok(b.classList.contains("busy"));
+    answers[0]({ status: "no_update" });
+    await settle();
+    assert.ok(!b.classList.contains("busy"));
+    assert.ok(li.children.some((c) => c.textContent === english("page_up_to_date")));
+  }
   n = await notes({ behind: true, copy: "unpacked" });
   assert.equal(n.buttons[0].textContent, english("page_reload"));
   n.buttons[0].click();
@@ -329,6 +349,27 @@ ok("the status page: the download for this computer's system");
   assert.ok(!(plain.els.more && plain.els.more.open), "More closed");
   assert.equal(plain.els.version.textContent, "Dannex Download Manager 0.6.5");
   assert.deepEqual([plain.els.help.href, plain.els.support.href], ["https://dannex.kavangi.co.ke/help/browser-help.html", "https://github.com/sponsors/Riskraptor"]);
+  // Pair: busy until the other DDM answers (it may take seconds), asked once, then what it said.
+  {
+    let reply;
+    const page = runPage("options.js", { answer: (m) => (m.type === "state" ? { connected: true, version: "0.6.5", paused: false } : m.type === "remote-pair" ? { ok: false, why: "wrong-code" } : { ok: true }) });
+    const real = page.api.runtime.sendMessage;
+    page.api.runtime.sendMessage = async (m) => {
+      if (m.type === "remote-pair") await new Promise((done) => (reply = done));
+      return real(m);
+    };
+    await settle();
+    const pair = page.els["remote-pair"];
+    pair.click();
+    pair.click();
+    await settle();
+    assert.ok(pair.classList.contains("busy") && page.els["remote-said"].hidden);
+    reply();
+    await settle();
+    assert.equal(page.asked.filter((x) => x === "remote-pair").length, 1, "asked once");
+    assert.ok(!pair.classList.contains("busy") && !page.els["remote-said"].hidden);
+    assert.equal(page.els["remote-said"].textContent, english("remote_wrong_code"));
+  }
   // Turned off here: the toolbar button's switch.
   plain.els.take.checked = false;
   await plain.els.take.fire("change", { target: { checked: false } });

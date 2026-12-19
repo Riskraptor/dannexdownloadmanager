@@ -3,10 +3,10 @@
 //!
 //! Its parts: the window itself (`window`), what it shows under its title bar (`body`), the tab
 //! strip (`tabs`), the Download status tab (`status`) and its deferred rename (`rename`), the
-//! Speed Limiter and When done tabs (`limits`), the bar's glide (`glide`), a torrent's details
+//! Speed Limiter and When done tabs (`limits`), the Networks tab (`networks`), the bar's glide (`glide`), a torrent's details
 //! (`torrent`) and the connections (`connections`).
 
-use egui::{Color32, Pos2, Ui, ViewportId, vec2};
+use egui::{Color32, Pos2, Ui, ViewportId, pos2, vec2};
 use mdm_engine::Snapshot;
 use mdm_engine::download::ConnStatus;
 
@@ -22,7 +22,9 @@ mod body;
 mod connections;
 mod glide;
 mod limits;
+mod networks;
 mod rename;
+mod share;
 mod status;
 mod table;
 mod tabs;
@@ -30,9 +32,11 @@ mod torrent;
 mod window;
 
 pub use self::glide::*;
+pub(crate) use self::status::why_not;
 
 // What the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::connections::*;
+use self::networks::*;
 use self::status::*;
 use self::table::*;
 use self::tabs::*;
@@ -41,7 +45,7 @@ use self::tabs::*;
 use self::window::{closing_action, window_title};
 
 // What the torrent's Files window uses too (torrentfiles.rs).
-pub(crate) use self::table::{Frame, files_table, table_body_height, table_first_row};
+pub(crate) use self::table::{FileRows, Frame, files_table, table_body_height, table_first_row};
 
 /// Extra height added to the top tab pane for the deferred Rename row on Download status.
 const RENAME_DROP: f32 = 28.0;
@@ -140,6 +144,11 @@ pub struct Progress {
     up_kb: String,
     /// An upload limit change to report (`Action::UploadLimit`).
     pending_upload: Option<Option<u64>>,
+    /// A torrent's own sharing once finished (progress/share.rs): the choice, its box's text, and
+    /// a change to report (`Action::Share`).
+    share: crate::torrents::OwnShare,
+    share_text: String,
+    pending_share: Option<crate::torrents::OwnShare>,
     /// Files ticked or unticked in a torrent's Files tab, to report (`Action::Choose`).
     pending_choose: Option<Action>,
     show_complete: bool,
@@ -168,6 +177,12 @@ pub struct Progress {
     /// This download's speed second by second, for its speed graph (set by the app each frame;
     /// none before it has run in this session).
     pub speed: Option<crate::speedgraph::History>,
+    /// The internet connections it goes over at once, or may (set by the app each frame; None:
+    /// the usual way, over one).
+    pub nets: Option<crate::networks::Shown>,
+    net_rows: winui::RowList,
+    /// A network ticked or unticked in the Networks tab, to report (`Action::Network`).
+    pending_net: Option<(String, bool)>,
     /// When done, used when "Show download complete dialog" is off.
     hang_up: bool,
     exit: bool,
@@ -210,20 +225,19 @@ pub enum Action {
     Refresh,
     /// A torrent's video or sound in the Dannex Player while it downloads (crate::app::player).
     Play,
-    /// Keep it: a torrent watched without saving (Watch now) becomes a normal download.
+    /// Save: a torrent watched without saving (Watch now) becomes a normal download.
     Keep,
     /// Set this download's speed limit (bytes/s, None = off).
     /// This download's limit (None: unlimited); `true`: remember it for the file.
     Limit(Option<u64>, bool),
     /// A torrent's own upload limit (bytes/s, None: off), kept with it (`TorrentSpec`).
     UploadLimit(Option<u64>),
-    /// A torrent's files to download from now on (#39, its Files tab): indexes into its list,
-    /// whether that is every file, and their size together.
-    Choose {
-        files: Vec<usize>,
-        all: bool,
-        size: u64,
-    },
+    /// A torrent's own sharing once finished, kept with it (`TorrentSpec::share`).
+    Share(crate::torrents::OwnShare),
+    /// A torrent's files to download from now on (#39, its Files tab).
+    Choose(crate::torrents::FileChoice),
+    /// Download over this network (its id) too, or no longer.
+    Network(String, bool),
     /// Set or clear the deferred rename (`Item::rename_on_complete`).
     Rename(Option<String>),
     /// Close the dialog, keep downloading.
@@ -249,6 +263,9 @@ impl Progress {
             up_on: false,
             up_kb: "50".into(),
             pending_upload: None,
+            share: Default::default(),
+            share_text: String::new(),
+            pending_share: None,
             pending_choose: None,
             show_complete,
             complete_chosen: false,
@@ -261,6 +278,9 @@ impl Progress {
             minimize_to_tray: false,
             main_shown: true,
             speed: None,
+            nets: None,
+            net_rows: winui::RowList::default(),
+            pending_net: None,
             hang_up: false,
             exit: false,
             turn_off_on: false,

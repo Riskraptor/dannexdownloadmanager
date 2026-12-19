@@ -157,6 +157,10 @@ pub struct Command {
     /// may only add, list and act, as the remote control.
     #[serde(skip)]
     pub aria2: bool,
+    /// Sent by the MCP server (crates/mcp) for an AI assistant, which may have read a page that
+    /// tells it what to add: `dir` counts only inside the download folders.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub assistant: bool,
     /// The remote control: `url` is a video's page shared from a paired device, downloaded in
     /// this quality (`best`, `1080`, `720`, `480`, `audio`, `mp3`; `ask` opens Download video on
     /// the computer); empty: the phone hasn't chosen yet (never read from a request line).

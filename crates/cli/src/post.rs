@@ -119,7 +119,7 @@ pub(super) struct PostGet {
 }
 
 impl PostGet {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
         let PostGet {
             url,
             output,
@@ -127,6 +127,7 @@ impl PostGet {
             connections,
         } = self;
         let post = look(&url).await?;
+        let engine = video_engine(connections, route);
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
         let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
         let ytdlp = mdm_tools::installed(&dir).map(|t| t.exe);
@@ -143,7 +144,7 @@ impl PostGet {
             let name = post.file_name(i);
             let free = mdm_engine::naming::stem_destination(&folder, &name, |_| false);
             let saved = match it.how {
-                mdm_tools::post::How::File => file(it, &post.page, free, connections).await,
+                mdm_tools::post::How::File => file(it, &post.page, free, &engine.opts).await,
                 mdm_tools::post::How::Video => {
                     let exe = ytdlp.as_deref().ok_or_else(|| {
                         anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
@@ -155,7 +156,7 @@ impl PostGet {
                         &folder,
                         &free,
                         ffmpeg.as_deref(),
-                        connections,
+                        engine.clone(),
                     )
                     .await
                 }
@@ -193,7 +194,7 @@ async fn file(
     it: &mdm_tools::post::Item,
     page: &str,
     dest: PathBuf,
-    connections: u32,
+    opts: &Options,
 ) -> anyhow::Result<PathBuf> {
     let url = url::Url::parse(&it.url)?;
     let mut headers = HeaderMap::new();
@@ -213,7 +214,7 @@ async fn file(
             headers,
             dest: Destination::File(dest),
         },
-        opts(connections),
+        opts.clone(),
     );
     let out = dl.wait().await?;
     Ok(out.path)
@@ -228,7 +229,7 @@ async fn video(
     folder: &std::path::Path,
     dest: &std::path::Path,
     ffmpeg: Option<&std::path::Path>,
-    connections: u32,
+    engine: mdm_tools::streams::Engine,
 ) -> anyhow::Result<PathBuf> {
     let stem = dest
         .file_stem()
@@ -245,7 +246,7 @@ async fn video(
         None,
         &Default::default(),
         &Default::default(),
-        Some(video_engine(connections, None)),
+        Some(engine),
     )?;
     loop {
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;

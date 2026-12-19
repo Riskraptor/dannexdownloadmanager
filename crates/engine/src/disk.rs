@@ -57,6 +57,43 @@ pub fn same_volume(a: &Path, b: &Path) -> Option<bool> {
     Some(id(a)? == id(b)?)
 }
 
+/// A name of its own for each try: several folders are tried at once.
+fn try_name() -> String {
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!(".ddm-write-{}-{n}", std::process::id())
+}
+
+/// Whether `dir` takes files now, made when it isn't there: one is written in it and removed.
+pub fn writable(dir: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let file = dir.join(try_name());
+    std::fs::write(&file, b"")?;
+    let _ = std::fs::remove_file(&file);
+    Ok(())
+}
+
+/// Whether `dir` would take files, nothing left behind: one is written in it and removed; when it
+/// isn't there yet, a folder is made and removed in the nearest folder above it that is (Windows
+/// lets a person make folders in `C:\`, and no files).
+pub fn takes_files(dir: &Path) -> std::io::Result<()> {
+    let dir = std::path::absolute(dir)?;
+    let there = dir
+        .ancestors()
+        .find(|p| p.exists())
+        .ok_or(std::io::ErrorKind::NotFound)?;
+    if !there.is_dir() {
+        return Err(std::io::ErrorKind::NotADirectory.into());
+    }
+    if there == dir {
+        return writable(there);
+    }
+    let made = there.join(try_name());
+    std::fs::create_dir(&made)?;
+    let _ = std::fs::remove_dir(&made);
+    Ok(())
+}
+
 /// Make folder `dir` hidden, as DDM's own folders beside a person's files are (`.ddm`, where
 /// unfinished downloads wait on a drive other than DDM's temporary folder's): Windows' hidden
 /// attribute; on Linux and macOS its name's dot is what hides it.
@@ -448,6 +485,43 @@ mod tests {
             free,
             file_system: fs.into(),
         }
+    }
+
+    /// A folder that isn't there yet is asked of the one above it and isn't made; a file in the
+    /// way, or one the system keeps from writing, is told with the reason.
+    #[test]
+    fn a_folder_says_whether_it_takes_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let left = || std::fs::read_dir(dir.path()).unwrap().count();
+        takes_files(dir.path()).unwrap();
+        takes_files(&dir.path().join("new/deeper")).unwrap();
+        assert_eq!(left(), 0, "nothing left, nothing made");
+        writable(&dir.path().join("new/deeper")).unwrap();
+        assert!(dir.path().join("new/deeper").is_dir());
+
+        let file = dir.path().join("a.txt");
+        std::fs::write(&file, b"x").unwrap();
+        assert!(takes_files(&file).is_err());
+        assert!(takes_files(&file.join("under")).is_err());
+        assert!(writable(&file.join("under")).is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"x", "left as it was");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_of_others_refuses() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let locked = dir.path().join("locked");
+        std::fs::create_dir(&locked).unwrap();
+        std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o555)).unwrap();
+        // Root writes anywhere.
+        if std::fs::write(locked.join("x"), b"").is_err() {
+            let denied = std::io::ErrorKind::PermissionDenied;
+            assert_eq!(takes_files(&locked).unwrap_err().kind(), denied);
+            assert_eq!(takes_files(&locked.join("a/b")).unwrap_err().kind(), denied);
+        }
+        std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o755)).unwrap();
     }
 
     #[test]

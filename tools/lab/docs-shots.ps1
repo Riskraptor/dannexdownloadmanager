@@ -60,7 +60,11 @@ param(
   [string]$Prepare = "",
   # More of the lab server's arguments ('--ed2k 127.0.0.1:4661 --ed2k-link-file <file>': a fake
   # eD2k network beside it, whose file's link -Prepare can hand to DDM).
-  [string]$ServerArgs = ""
+  [string]$ServerArgs = "",
+  # DDM doesn't download what it would get by itself in a new data folder, the video helpers and
+  # the player (some 100 MB a run): a program of Windows' stands in for the helpers. Not for
+  # shots that use a video or the player.
+  [switch]$NoFetch
 )
 $ErrorActionPreference = "Stop"
 # With -Show, its list instead of the built-in one (unless -Only names some of those too). From
@@ -189,6 +193,12 @@ try {
     ',"update_check":false,"torrent_incoming":false,"torrent_upnp":false,"torrent_dht":false,"torrent_lsd":false,"torrent_stop_idle":true' +
     ',"category_dirs":[' + ($dirs -join ",") + ']' + $(if ($Settings) { ",$Settings" } else { "" }) +
     $(if ($LabDns) { ',"dns_mode":1,"dns_provider":"custom","dns_servers":' + (& $q $LabDns) + ',"dns_fallback":false' } else { "" }) + '}}')
+  if ($NoFetch) {
+    New-Item -ItemType Directory -Force "$work\data\tools\mpv" | Out-Null
+    Set-Content "$work\data\tools\mpv\wanted" "off"
+    $there = @{ version = "2026.12.01"; exe = "$env:SystemRoot\System32\where.exe" }
+    @{ "yt-dlp" = $there; ffmpeg = $there } | ConvertTo-Json | Set-Content "$work\data\tools\programs.json"
+  }
   if ($LabDns) {
     $dns = Start-Process -PassThru -WindowStyle Hidden python -ArgumentList "`"$root\tools\lab\lab-dns.py`" --bind $LabDns --name $UrlHost"
   }

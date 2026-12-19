@@ -6,7 +6,7 @@
 //! The list is changed in the torrent itself (`announce`, `announce-list`, outside the info
 //! dictionary, so its hash stays the same) and in a magnet link (`tr=`).
 
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 /// Whether DDM may contact `tracker`.
 pub fn allowed(tracker: &str, proxied: bool) -> bool {
@@ -19,53 +19,123 @@ pub fn allowed(tracker: &str, proxied: bool) -> bool {
         _ => return false,
     }
     match url.host() {
-        // A `udp://` address's host is opaque to the url crate (not a special scheme): an IPv4
-        // address comes as a name, and is checked as the address it is.
-        Some(url::Host::Domain(d)) => match d.parse::<IpAddr>() {
-            Ok(ip) => public(ip),
-            Err(_) => {
-                let d = d.trim_end_matches('.').to_ascii_lowercase();
-                !(d == "localhost" || d.ends_with(".localhost") || d.ends_with(".local"))
-            }
-        },
+        Some(url::Host::Domain(d)) => named(d),
         Some(url::Host::Ipv4(a)) => public(IpAddr::V4(a)),
         Some(url::Host::Ipv6(a)) => public(IpAddr::V6(a)),
         None => false,
     }
 }
 
+/// Names (and the names under them) that never lead to a tracker on the internet.
+const NOT_PUBLIC_NAMES: [&str; 6] = [
+    "localhost",
+    "local",
+    "localdomain",
+    "home.arpa",
+    "internal",
+    "lan",
+];
+
+/// Whether a host given by name may be contacted. A host may reach this as written, and the
+/// system then reads an address in it in any of the forms an address takes: a host given as an
+/// address is checked as one, and one written in another form than the usual dotted one
+/// (`167772161`, `0x0a000001`, `010.0.0.1`, `127.1`) is refused, as no tracker writes its
+/// address so.
+fn named(host: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    if let Some(v6) = host.strip_prefix('[').and_then(|h| h.strip_suffix(']')) {
+        return v6.parse::<Ipv6Addr>().is_ok_and(|a| public(IpAddr::V6(a)));
+    }
+    let host = host.trim_end_matches('.');
+    // Plain names only: letters, digits, `-` and `_`, in labels between dots. An escape (`%31`)
+    // or any other character could read differently to whatever reads the name next.
+    let plain = |label: &str| {
+        !label.is_empty()
+            && label
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+    };
+    if !host.split('.').all(plain) {
+        return false;
+    }
+    if let Ok(a) = host.parse::<Ipv4Addr>() {
+        return public(IpAddr::V4(a));
+    }
+    // A name ending in a number is an address in another form (the URL standard's "ends in a
+    // number": decimal, or hexadecimal after `0x`).
+    let last = host.rsplit('.').next().unwrap_or_default();
+    let number = last.bytes().all(|c| c.is_ascii_digit())
+        || last
+            .strip_prefix("0x")
+            .is_some_and(|h| h.bytes().all(|c| c.is_ascii_hexdigit()));
+    // A name of one label (`router`) is found nearby, never on the internet.
+    let under = |name: &str| {
+        host == name
+            || host
+                .strip_suffix(name)
+                .is_some_and(|rest| rest.ends_with('.'))
+    };
+    !(number || !host.contains('.') || NOT_PUBLIC_NAMES.iter().any(|n| under(n)))
+}
+
 /// An address on the internet (not this computer, the local network or a reserved range).
 pub(crate) fn public(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(a) => {
+            let o = a.octets();
             !(a.is_loopback()
                 || a.is_private()
                 || a.is_link_local()
                 || a.is_unspecified()
                 || a.is_broadcast()
                 || a.is_multicast()
+                // 0.0.0.0/8, "this network": 0.0.0.1 reaches the machine's own stack.
+                || o[0] == 0
                 // 100.64.0.0/10, carrier-grade NAT.
-                || (a.octets()[0] == 100 && (a.octets()[1] & 0xc0) == 64))
+                || (o[0] == 100 && (o[1] & 0xc0) == 64)
+                || (o[0] == 192 && o[1] == 0 && o[2] == 0)
+                // 198.18.0.0/15, the benchmark ranges.
+                || (o[0] == 198 && (o[1] & 0xfe) == 18)
+                // 240.0.0.0/4, reserved (255.255.255.255 is the broadcast, above).
+                || o[0] >= 240)
         }
         IpAddr::V6(a) => {
-            let seg = a.segments()[0];
+            let s = a.segments();
+            // IPv4 inside IPv6 that isn't the mapped form: compatible (::a.b.c.d) and NAT64
+            // (64:ff9b::a.b.c.d). Whichever it is, its IPv4 rules decide.
+            let embedded = (s[..6] == [0; 6] && !a.is_unspecified() && !a.is_loopback())
+                .then_some([s[6], s[7]])
+                .or_else(|| {
+                    (s[0] == 0x64 && s[1] == 0xff9b && s[2..6] == [0; 4]).then_some([s[6], s[7]])
+                });
+            if let Some([hi, lo]) = embedded {
+                let v4 = Ipv4Addr::new((hi >> 8) as u8, hi as u8, (lo >> 8) as u8, lo as u8);
+                return public(IpAddr::V4(v4));
+            }
             !(a.is_loopback()
                 || a.is_unspecified()
                 || a.is_multicast()
-                || (seg & 0xfe00) == 0xfc00 // unique local
-                || (seg & 0xffc0) == 0xfe80 // link local
+                || (s[0] & 0xfe00) == 0xfc00 // unique local
+                || (s[0] & 0xffc0) == 0xfe80 // link local
                 || a.to_ipv4_mapped().is_some_and(|v4| !public(IpAddr::V4(v4))))
         }
     }
 }
 
+/// A magnet link as librqbit reads it (`Magnet::parse`): through the URL parser, which drops
+/// tabs, line breaks and the fragment. None when it has no query or can't be read (librqbit
+/// refuses it then, with the same parser).
+fn magnet_url(magnet: &str) -> Option<url::Url> {
+    url::Url::parse(magnet).ok().filter(|u| u.query().is_some())
+}
+
 /// A magnet link's trackers (`tr=`), each once, in its order.
 pub fn in_magnet(magnet: &str) -> Vec<String> {
-    let Some((_, query)) = magnet.split_once('?') else {
+    let Some(url) = magnet_url(magnet) else {
         return Vec::new();
     };
     let mut out: Vec<String> = Vec::new();
-    for (k, v) in url::form_urlencoded::parse(query.as_bytes()) {
+    for (k, v) in url.query_pairs() {
         let v = v.trim();
         if k.eq_ignore_ascii_case("tr") && !v.is_empty() && !out.iter().any(|t| t == v) {
             out.push(v.to_owned());
@@ -74,51 +144,89 @@ pub fn in_magnet(magnet: &str) -> Vec<String> {
     out
 }
 
-/// A magnet link with only the trackers DDM may contact.
+/// The parts of a magnet link librqbit gets (BEP 9): its hash (`xt`), its name (`dn`) and its
+/// trackers (`tr`). DDM reads the rest itself, from the link as it was given: the files it
+/// selects (`so=`), its web seeds (`ws=`) and its peers (`x.pe`), each with DDM's own limits.
+const MAGNET_KEYS: [&str; 3] = ["xt", "dn", "tr"];
+
+/// Normalizes a `xt=urn:btih:<32-char base32>` parameter to uppercase so `librqbit::Magnet::parse`
+/// accepts lowercase RFC 4648 Base32 info hashes. Other pairs are kept unchanged.
+fn normalize_magnet_xt<'a>(pair: &'a str, value: &str) -> std::borrow::Cow<'a, str> {
+    let Some(rest) = value
+        .get(..9)
+        .filter(|p| p.eq_ignore_ascii_case("urn:btih:"))
+        .map(|_| &value[9..])
+    else {
+        return std::borrow::Cow::Borrowed(pair);
+    };
+    let is_base32 = rest.len() == 32
+        && rest
+            .bytes()
+            .all(|b| b.is_ascii_alphabetic() || matches!(b, b'2'..=b'7'));
+    if is_base32
+        && (rest.bytes().any(|b| b.is_ascii_lowercase()) || !value.starts_with("urn:btih:"))
+    {
+        std::borrow::Cow::Owned(format!("xt=urn:btih:{}", rest.to_ascii_uppercase()))
+    } else {
+        std::borrow::Cow::Borrowed(pair)
+    }
+}
+
+/// A magnet link with only the parts librqbit gets ([`MAGNET_KEYS`]), and of its trackers only those
+/// DDM may contact. Each pair is read decoded, its name as well as its value (`%74r=` is a
+/// `tr=`), with the names as librqbit matches them; the pairs kept stay as they were written
+/// (except lowercase Base32 `urn:btih:` hashes, which are uppercased for `librqbit`).
 pub fn filter_magnet(magnet: &str, proxied: bool) -> String {
-    let Some((head, query)) = magnet.split_once('?') else {
+    let Some(url) = magnet_url(magnet) else {
         return magnet.to_owned();
     };
-    let kept: Vec<&str> = query
+    let kept: Vec<std::borrow::Cow<'_, str>> = url
+        .query()
+        .unwrap_or_default()
         .split('&')
-        .filter(|kv| match kv.split_once('=') {
-            Some((k, v)) if k.eq_ignore_ascii_case("tr") => {
-                let v = url::form_urlencoded::parse(format!("x={v}").as_bytes())
-                    .next()
-                    .map(|(_, v)| v.into_owned())
-                    .unwrap_or_default();
-                allowed(&v, proxied)
-            }
-            _ => true,
-        })
+        .filter_map(
+            |pair| match url::form_urlencoded::parse(pair.as_bytes()).next() {
+                Some((k, v)) if k == "tr" => {
+                    allowed(&v, proxied).then_some(std::borrow::Cow::Borrowed(pair))
+                }
+                Some((k, v)) if k == "xt" => Some(normalize_magnet_xt(pair, &v)),
+                Some((k, _)) if MAGNET_KEYS.contains(&k.as_ref()) => {
+                    Some(std::borrow::Cow::Borrowed(pair))
+                }
+                _ => None,
+            },
+        )
         .collect();
-    format!("{head}?{}", kept.join("&"))
+    format!("{}?{}", &url[..url::Position::AfterPath], kept.join("&"))
 }
 
 /// A .torrent with only the trackers DDM may contact; everything else byte for byte, so its
-/// info hash is the same. None when it isn't a bencoded dictionary.
+/// info hash is the same. An `announce` or `announce-list` that can't be read goes as a whole.
+/// None when it isn't a bencoded dictionary: the torrent is then refused.
 pub fn filter_torrent(bytes: &[u8], proxied: bool) -> Option<Vec<u8>> {
-    let entries = top_level(bytes)?;
+    let entries = tracker_entries(bytes)?;
+    // An `announce-list` replaces `announce` ([`listed`]): when none of its trackers is kept,
+    // `announce` goes too, or the torrent would ask a tracker it never named for its peers.
+    let list = entries
+        .iter()
+        .find(|(k, _)| *k == b"announce-list")
+        .map(|e| e.1);
+    let replaced = list.and_then(list_of_lists).is_some_and(|t| !t.is_empty());
+    let none_kept = list
+        .and_then(|v| kept(v, proxied))
+        .is_some_and(|t| t.is_empty());
     let mut out = b"d".to_vec();
     for (key, value) in entries {
         match key {
             b"announce" => {
-                let url = string_at(value)?;
-                if allowed(&String::from_utf8_lossy(url), proxied) {
+                let ok = string_at(value).is_some_and(|url| may_contact(url, proxied));
+                if ok && !(replaced && none_kept) {
                     push_string(&mut out, key);
                     out.extend_from_slice(value);
                 }
             }
             b"announce-list" => {
-                let tiers: Vec<Vec<&[u8]>> = list_of_lists(value)?
-                    .into_iter()
-                    .map(|tier| {
-                        tier.into_iter()
-                            .filter(|u| allowed(&String::from_utf8_lossy(u), proxied))
-                            .collect::<Vec<_>>()
-                    })
-                    .filter(|tier| !tier.is_empty())
-                    .collect();
+                let tiers = kept(value, proxied).unwrap_or_default();
                 if !tiers.is_empty() {
                     push_string(&mut out, key);
                     out.push(b'l');
@@ -142,10 +250,31 @@ pub fn filter_torrent(bytes: &[u8], proxied: bool) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// An `announce-list`'s tiers with only the trackers DDM may contact, and only the tiers left
+/// with one. None when it isn't a list of lists.
+fn kept(value: &[u8], proxied: bool) -> Option<Vec<Vec<&[u8]>>> {
+    Some(
+        list_of_lists(value)?
+            .into_iter()
+            .map(|tier| {
+                tier.into_iter()
+                    .filter(|u| may_contact(u, proxied))
+                    .collect::<Vec<_>>()
+            })
+            .filter(|tier| !tier.is_empty())
+            .collect(),
+    )
+}
+
+/// [`allowed`] for a tracker as a torrent stores it: bytes, which must be text.
+fn may_contact(url: &[u8], proxied: bool) -> bool {
+    std::str::from_utf8(url).is_ok_and(|u| allowed(u, proxied))
+}
+
 /// A .torrent's trackers, each once, in its order: `announce-list`'s tiers, or `announce` when
 /// it has no list (BEP 12: a list replaces it).
 pub fn listed(bytes: &[u8]) -> Vec<String> {
-    let Some(entries) = top_level(bytes) else {
+    let Some(entries) = tracker_entries(bytes) else {
         return Vec::new();
     };
     let value = |k: &[u8]| entries.iter().find(|(key, _)| *key == k).map(|e| e.1);
@@ -168,7 +297,7 @@ pub fn listed(bytes: &[u8]) -> Vec<String> {
 /// with only `announce` gets a list holding it first; one with none gets `announce` too. None
 /// when it isn't a bencoded dictionary.
 pub fn add(bytes: &[u8], more: &[String]) -> Option<Vec<u8>> {
-    let entries = top_level(bytes)?;
+    let entries = tracker_entries(bytes)?;
     let have = listed(bytes);
     let mut fresh: Vec<&str> = Vec::new();
     for u in more.iter().map(|u| u.trim()) {
@@ -189,25 +318,75 @@ pub fn add(bytes: &[u8], more: &[String]) -> Option<Vec<u8>> {
         _ => have.iter().map(|u| vec![u.as_bytes()]).collect(),
     };
     tiers.extend(fresh.iter().map(|u| vec![u.as_bytes()]));
-    let mut list = b"l".to_vec();
-    for tier in &tiers {
-        list.push(b'l');
-        for u in tier {
-            push_string(&mut list, u);
-        }
-        list.push(b'e');
+    Some(with_tiers(entries, &tiers))
+}
+
+/// A .torrent with exactly the trackers of `all`, in its tiers where it had them and each new
+/// one in a tier of its own after them; everything else byte for byte, so its info hash is the
+/// same. None when it isn't a bencoded dictionary.
+pub fn set(bytes: &[u8], all: &[String]) -> Option<Vec<u8>> {
+    let entries = tracker_entries(bytes)?;
+    let have = listed(bytes);
+    let mut tiers: Vec<Vec<&[u8]>> = match entries
+        .iter()
+        .find(|(k, _)| *k == b"announce-list")
+        .map(|e| list_of_lists(e.1))
+    {
+        Some(None) => return None,
+        Some(Some(list)) if !list.is_empty() => list,
+        _ => have.iter().map(|u| vec![u.as_bytes()]).collect(),
+    };
+    let wanted = |u: &&[u8]| {
+        let u = String::from_utf8_lossy(u);
+        all.iter().any(|a| a.trim() == u.trim())
+    };
+    for tier in &mut tiers {
+        tier.retain(wanted);
     }
-    list.push(b'e');
+    tiers.retain(|t| !t.is_empty());
+    let mut new: Vec<&str> = Vec::new();
+    for u in all.iter().map(|u| u.trim()) {
+        if !u.is_empty() && !have.iter().any(|h| h == u) && !new.contains(&u) {
+            new.push(u);
+        }
+    }
+    tiers.extend(new.iter().map(|u| vec![u.as_bytes()]));
+    Some(with_tiers(entries, &tiers))
+}
+
+/// The dictionary `entries` with these tiers of trackers (none: without any).
+fn with_tiers(entries: Vec<(&[u8], &[u8])>, tiers: &[Vec<&[u8]>]) -> Vec<u8> {
     let mut out: Vec<(&[u8], Vec<u8>)> = entries
         .into_iter()
         .filter(|(k, _)| *k != b"announce-list")
         .map(|(k, v)| (k, v.to_vec()))
         .collect();
-    out.push((b"announce-list", list));
-    if !out.iter().any(|(k, _)| *k == b"announce") {
-        let mut first = Vec::new();
-        push_string(&mut first, fresh[0].as_bytes());
-        out.push((b"announce", first));
+    let first = tiers.iter().flatten().next().copied();
+    // `announce` stays while it is still one of them; else the first, or none.
+    let keeps = out
+        .iter()
+        .find(|(k, _)| *k == b"announce")
+        .and_then(|(_, v)| string_at(v))
+        .is_some_and(|u| tiers.iter().flatten().any(|t| *t == u));
+    if !keeps {
+        out.retain(|(k, _)| *k != b"announce");
+        if let Some(u) = first {
+            let mut one = Vec::new();
+            push_string(&mut one, u);
+            out.push((b"announce", one));
+        }
+    }
+    if first.is_some() {
+        let mut list = b"l".to_vec();
+        for tier in tiers {
+            list.push(b'l');
+            for u in tier {
+                push_string(&mut list, u);
+            }
+            list.push(b'e');
+        }
+        list.push(b'e');
+        out.push((b"announce-list", list));
     }
     // A dictionary's keys are sorted (bencode); the info dictionary's bytes are untouched.
     out.sort_by(|a, b| a.0.cmp(b.0));
@@ -217,13 +396,49 @@ pub fn add(bytes: &[u8], more: &[String]) -> Option<Vec<u8>> {
         done.extend_from_slice(&v);
     }
     done.push(b'e');
-    Some(done)
+    done
+}
+
+/// The trackers of a text that lists them one a line (`#` starts a comment): those DDM may
+/// contact, each once, at most `most`.
+pub fn from_list(text: &str, most: usize) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in text.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with('#') || line.len() > 512 {
+            continue;
+        }
+        if allowed(line, false) && !out.iter().any(|o| o == line) {
+            out.push(line.to_owned());
+            if out.len() == most {
+                break;
+            }
+        }
+    }
+    out
 }
 
 pub(crate) fn push_string(out: &mut Vec<u8>, s: &[u8]) {
     out.extend_from_slice(s.len().to_string().as_bytes());
     out.push(b':');
     out.extend_from_slice(s);
+}
+
+/// The top-level dictionary's entries, with `announce` and `announce-list` each where it first
+/// appears: a key a dictionary repeats (bencode doesn't allow it, a crafted file can) counts once,
+/// so what [`listed`] reads, what [`filter_torrent`] checks and what is written back are the same
+/// trackers, and a second list can't slip past the filter. Every other entry stays as it is.
+fn tracker_entries(bytes: &[u8]) -> Option<Vec<(&[u8], &[u8])>> {
+    let mut entries = top_level(bytes)?;
+    let (mut announce, mut list) = (false, false);
+    entries.retain(|(key, _)| {
+        let seen = match *key {
+            b"announce" => &mut announce,
+            b"announce-list" => &mut list,
+            _ => return true,
+        };
+        !std::mem::replace(seen, true)
+    });
+    Some(entries)
 }
 
 /// The top-level dictionary's entries: each key and its value's bytes.
@@ -279,9 +494,10 @@ fn list_of_lists(value: &[u8]) -> Option<Vec<Vec<&[u8]>>> {
     Some(tiers)
 }
 
-/// Where the value at `at` ends; nesting is limited (librqbit 9.0.1's crash was unbounded depth).
+/// Where the value at `at` ends; nesting is limited (librqbit 9.0.1's crash was unbounded depth),
+/// as deep as librqbit reads (its `DEFAULT_MAX_DEPTH`): a torrent it reads is one read here.
 fn skip(b: &[u8], at: usize, depth: usize) -> Option<usize> {
-    if depth > 64 {
+    if depth > 128 {
         return None;
     }
     match *b.get(at)? {
@@ -299,161 +515,4 @@ fn skip(b: &[u8], at: usize, depth: usize) -> Option<usize> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn local_and_odd_trackers_are_dropped() {
-        for ok in [
-            "http://tracker.example.org:80/announce",
-            "https://t.example/announce",
-            "udp://tracker.opentrackr.org:1337/announce",
-            "http://8.8.8.8/announce",
-            "udp://93.184.216.34:6969/announce",
-        ] {
-            assert!(allowed(ok, false), "{ok}");
-        }
-        for bad in [
-            "http://127.0.0.1:8080/announce",
-            "http://localhost/announce",
-            "http://router.local/announce",
-            "http://192.168.1.1/announce",
-            "http://10.0.0.5/a",
-            "http://169.254.1.1/a",
-            "http://100.64.0.1/a",
-            "http://[::1]/a",
-            "http://[fd00::1]/a",
-            "http://[::ffff:192.168.0.1]/a",
-            // udp:// hosts are opaque to the url crate: an address there was let through.
-            "udp://127.0.0.1:6969/announce",
-            "udp://192.168.1.1:1337/announce",
-            "udp://10.1.2.3:80",
-            "udp://[::1]:6969/announce",
-            "udp://[fe80::1]:6969/announce",
-            "udp://localhost:6969/announce",
-            "file:///etc/passwd",
-            "wss://t.example/a",
-            "not a url",
-        ] {
-            assert!(!allowed(bad, false), "{bad}");
-        }
-        assert!(
-            !allowed("udp://tracker.example:1337/a", true),
-            "UDP goes around the proxy"
-        );
-        assert!(allowed("https://t.example/a", true));
-    }
-
-    #[test]
-    fn magnets_lose_only_the_trackers_dropped() {
-        let m = "magnet:?xt=urn:btih:abc&dn=x&tr=udp%3A%2F%2Ft.example%3A1337&tr=http%3A%2F%2F127.0.0.1%2Fa";
-        assert_eq!(
-            filter_magnet(m, false),
-            "magnet:?xt=urn:btih:abc&dn=x&tr=udp%3A%2F%2Ft.example%3A1337"
-        );
-        assert_eq!(filter_magnet(m, true), "magnet:?xt=urn:btih:abc&dn=x");
-        assert_eq!(
-            in_magnet(&format!("{m}&tr=udp%3A%2F%2Ft.example%3A1337&tr=")),
-            ["udp://t.example:1337", "http://127.0.0.1/a"]
-        );
-        assert!(in_magnet("magnet:?xt=urn:btih:abc").is_empty());
-    }
-
-    /// Add trackers (#39): new ones after the ones there, each once, keys still sorted, the info
-    /// dictionary byte for byte.
-    #[test]
-    fn trackers_are_added_after_the_ones_there() {
-        let info = b"d6:lengthi5e4:name1:a12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaae";
-        let s = |v: &str| format!("{}:{v}", v.len());
-        let with = |head: &str| {
-            let mut t = format!("d{head}4:info").into_bytes();
-            t.extend(info);
-            t.push(b'e');
-            t
-        };
-        let (a, b, c) = (
-            "http://a.example/announce",
-            "udp://b.example:1337/announce",
-            "https://c.example/announce",
-        );
-        let more = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-
-        // Only `announce`: a list with it first, then the new ones, each a tier.
-        let one = with(&format!("8:announce{}", s(a)));
-        let out = add(&one, &more(&[b, a, b, " ", c])).unwrap();
-        assert_eq!(
-            out,
-            with(&format!(
-                "8:announce{}13:announce-listll{}el{}el{}ee",
-                s(a),
-                s(a),
-                s(b),
-                s(c)
-            ))
-        );
-        assert_eq!(listed(&out), [a, b, c]);
-
-        // A list already: kept as it is, the new one after; a comment key stays in its place.
-        let listed_one = with(&format!(
-            "8:announce{}13:announce-listll{}{}ee7:comment2:hi",
-            s(a),
-            s(a),
-            s(b)
-        ));
-        let out = add(&listed_one, &more(&[c])).unwrap();
-        assert_eq!(
-            out,
-            with(&format!(
-                "8:announce{}13:announce-listll{}{}el{}ee7:comment2:hi",
-                s(a),
-                s(a),
-                s(b),
-                s(c)
-            ))
-        );
-
-        // None at all (a magnet's): `announce` and a list.
-        let bare = with("");
-        let out = add(&bare, &more(&[b])).unwrap();
-        assert_eq!(
-            out,
-            with(&format!("8:announce{}13:announce-listll{}ee", s(b), s(b)))
-        );
-        // Nothing new: the same bytes.
-        assert_eq!(add(&out, &more(&[b])).unwrap(), out);
-        assert_eq!(add(b"junk", &more(&[a])), None);
-
-        // The hash is the same: the info bytes are untouched.
-        let at = |t: &[u8]| t.windows(info.len()).position(|w| w == info).is_some();
-        assert!(at(&add(&one, &more(&[c])).unwrap()));
-    }
-
-    /// The trackers change; the info dictionary, and so the hash, doesn't.
-    #[test]
-    fn torrents_keep_their_info_byte_for_byte() {
-        let info = b"d6:lengthi5e4:name1:a12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaae";
-        let s = |v: &str| format!("{}:{v}", v.len());
-        let (local, udp) = ("http://127.0.0.1/announce", "udp://t.example:1337/a");
-        let mut t = format!(
-            "d8:announce{}13:announce-listll{}el{}ee4:info",
-            s(local),
-            s(local),
-            s(udp)
-        )
-        .into_bytes();
-        t.extend(info);
-        t.push(b'e');
-        let out = filter_torrent(&t, false).unwrap();
-        let mut want = format!("d13:announce-listll{}ee4:info", s(udp)).into_bytes();
-        want.extend(info);
-        want.push(b'e');
-        assert_eq!(out, want);
-        // With a proxy nothing is left: no tracker keys at all.
-        let mut bare = b"d4:info".to_vec();
-        bare.extend(info);
-        bare.push(b'e');
-        assert_eq!(filter_torrent(&t, true).unwrap(), bare);
-        assert_eq!(filter_torrent(b"not bencode", false), None);
-        assert_eq!(filter_torrent(b"d4:infoi1e", false), None, "unterminated");
-    }
-}
+mod tests;

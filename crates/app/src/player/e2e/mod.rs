@@ -19,12 +19,15 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 use super::*;
 
+mod advances;
 mod controls;
 mod local;
 mod net;
 mod pictures;
 mod speed;
 mod subs_found;
+mod waits;
+mod web;
 
 /// The player for the tests: `MDM_TEST_MPV`, else DDM's own install of the newest release in a
 /// temporary folder (once per run), else (Linux) the system's.
@@ -258,7 +261,7 @@ fn plan_for(item: u64, t: &Arc<Torrents>, hash: &str, picked: Option<usize>) -> 
             sizes: files.iter().map(|f| f.size).collect(),
         }),
         remote: None,
-        watch: false,
+        watch: None,
     }
 }
 
@@ -316,7 +319,7 @@ fn events_for(item: u64) -> Vec<Event> {
         .into_iter()
         .filter(|e| match e {
             Event::Playing { item: i, .. }
-            | Event::Keep { item: i }
+            | Event::Keep { item: i, .. }
             | Event::Ended { item: i, .. }
             | Event::Failed { item: i, .. }
             | Event::FindSubs { item: i, .. } => *i == item,

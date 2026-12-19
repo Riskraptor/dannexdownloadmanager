@@ -1,0 +1,32 @@
+# librqbit-lsd 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it:
+# vendor/librqbit/CHANGES.md says where it comes from and what DDM changed.
+
+[package]
+name = "librqbit-lsd"
+version = "9.1.0"
+edition = "2024"
+description = "Local Service Discovery implementation used by rqbit."
+license = "Apache-2.0"
+repository = "https://github.com/ikatson/rqbit"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+anyhow = { version = "1" }
+librqbit-dualstack-sockets = { version = "0.7" }
+tokio = { version = "1", features = ["time"] }
+tokio-util = { version = "0.7" }
+librqbit-core = { version = "9.1.0", default-features = false }
+rand = { version = "0.10" }
+futures = { version = "0.3" }
+bstr = { version = "1" }
+parking_lot = { version = "0.12" }
+httparse = { version = "1" }
+atoi = { version = "3" }
+tracing = { version = "0.1" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }

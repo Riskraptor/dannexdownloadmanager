@@ -1,0 +1,33 @@
+# librqbit-peer-protocol 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it:
+# vendor/librqbit/CHANGES.md says where it comes from and what DDM changed.
+
+[package]
+name = "librqbit-peer-protocol"
+version = "9.1.0"
+edition = "2024"
+description = "Protocol for working with torrent peers. Used in rqbit torrent client."
+license = "Apache-2.0"
+documentation = "https://docs.rs/librqbit-peer-protocol"
+repository = "https://github.com/ikatson/rqbit"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+serde = { version = "1" }
+serde_derive = { version = "1" }
+byteorder = { version = "1" }
+buffers = { package = "librqbit-buffers", version = "9.1.0" }
+bencode = { package = "librqbit-bencode", version = "9.1.0", default-features = false }
+clone_to_owned = { package = "librqbit-clone-to-owned", version = "9.1.0" }
+librqbit-core = { version = "9.1.0", default-features = false }
+bitvec = { version = "1" }
+anyhow = { version = "1" }
+bytes = { version = "1" }
+itertools = { version = "0.15" }
+thiserror = { version = "2" }
+tracing = { version = "0.1" }
+
+[dev-dependencies]
+criterion = { version = "0.8" }

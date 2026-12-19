@@ -368,11 +368,16 @@ impl RssWindow {
                 ),
             }
         } else {
-            (
-                // i18n: RSS feeds window: shown when there are no feeds yet
-                crate::i18n::t("Type a feed's address above and click Add feed.").into(),
-                winui::MUTED(),
-            )
+            // No feed yet: said in the empty list.
+            if store.feeds.is_empty() {
+                winui::empty_hint(
+                    &p,
+                    r(o, 264.0, 76.0, 476.0, 330.0),
+                    // i18n: RSS feeds window: shown when there are no feeds yet
+                    crate::i18n::t("Type a feed's address above and click Add feed."),
+                );
+            }
+            (String::new(), winui::MUTED())
         };
         winui::fit(
             ui,
@@ -695,17 +700,30 @@ impl RssWindow {
             if let Some(at) = rule.feeds.iter().position(|f| *f == id) {
                 rule.feeds.remove(at);
             } else {
+                // A removed feed's id (`Store::remove_feed`) has done its work.
+                rule.feeds.retain(|f| feeds.iter().any(|(id, _)| id == f));
                 rule.feeds.push(id);
             }
         }
-        if rule.feeds.is_empty() {
-            winui::text(
+        if !feeds.iter().any(|(id, _)| rule.feeds.contains(id)) {
+            let (words, color) = if rule.feeds.is_empty() {
+                // i18n: RSS feeds window, Download rules: no feed ticked means the rule watches all of them
+                let every = crate::i18n::t("None ticked: every feed.");
+                (every, winui::MUTED())
+            } else {
+                // i18n: RSS feeds window, Download rules: the rule does nothing now, until a feed is ticked in the list above
+                let gone = crate::i18n::t("Its feed was removed: tick another one.");
+                (gone, winui::ERROR())
+            };
+            winui::fit(
+                ui,
                 &p,
                 o.x + 380.0,
                 o.y + 356.0,
-                // i18n: RSS feeds window, Download rules: no feed ticked means the rule watches all of them
-                crate::i18n::t("None ticked: every feed."),
-                winui::MUTED(),
+                words,
+                color,
+                o.x + 740.0,
+                ("rss", 4),
             );
         }
         let changed = *rule != before;

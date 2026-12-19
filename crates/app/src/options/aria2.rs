@@ -117,7 +117,7 @@ impl OptionsDialog {
                     self.s.aria2_secret = new_secret();
                 }
                 self.s.aria2_secret = self.s.aria2_secret.trim().to_owned();
-                let can_lan = on && !self.s.aria2_secret.is_empty();
+                let can_lan = on && self.aria2_lan_secret();
                 let mut shown_lan = self.s.aria2_lan && can_lan;
                 let resp = winui::checkbox_light(
                     ui,
@@ -130,8 +130,8 @@ impl OptionsDialog {
                 winui::why_disabled(
                     resp,
                     on && !can_lan,
-                    // i18n: why "Also from other devices on the local network" is greyed: it needs a secret
-                    "Type a secret first.",
+                    // i18n: why "Also from other devices on the local network" is greyed: the secret typed is too short (12 characters at least)
+                    "Type a secret of 12 characters or more first.",
                 );
                 if can_lan {
                     self.s.aria2_lan = shown_lan;
@@ -181,7 +181,23 @@ impl OptionsDialog {
                 }
             },
         );
-        matches!(out, Outcome::Open)
+        let open = matches!(out, Outcome::Open);
+        // Closed with too short a secret: not from the network, as the box showed.
+        if !open && self.s.aria2_on && !self.aria2_lan_secret() {
+            self.s.aria2_lan = false;
+        }
+        open
+    }
+
+    /// Whether the secret as typed is long enough to let the local network in: other devices
+    /// could guess a short one. One that lets it in already, unchanged, still does.
+    fn aria2_lan_secret(&self) -> bool {
+        let secret = &self.s.aria2_secret;
+        secret.chars().count() >= mdm_remote::aria2::LAN_SECRET
+            || (self.from.aria2_on
+                && self.from.aria2_lan
+                && !secret.is_empty()
+                && *secret == self.from.aria2_secret)
     }
 
     /// The endpoint's state in a line, and whether all is well: what OK changes, else as it runs.

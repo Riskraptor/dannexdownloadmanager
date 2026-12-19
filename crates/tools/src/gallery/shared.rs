@@ -27,7 +27,8 @@ pub(super) struct Shared {
     pub(super) counted: HashSet<String>,
     /// The files saved this run (at most `KEEP_PATHS`).
     pub(super) files_saved: Vec<PathBuf>,
-    /// Every file of this gallery seen this run: saved or already there (at most `KEEP_PATHS`).
+    /// Every file of this gallery seen this run: saved or already there (at most `KEEP_PATHS`),
+    /// and those a stop cut short (their part files are there).
     pub(super) known: Vec<PathBuf>,
     /// The listed files left for gallery-dl to download (#769).
     pub(super) left: Vec<PathBuf>,

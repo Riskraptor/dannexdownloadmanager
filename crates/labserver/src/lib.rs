@@ -9,6 +9,7 @@ pub mod drive;
 pub mod ed2k;
 pub mod faults;
 mod feeds;
+mod films;
 pub mod ftp;
 pub mod lists;
 mod media;
@@ -26,4 +27,4 @@ pub mod tube;
 pub mod web;
 
 pub use faults::Faults;
-pub use server::{Config, HELP, Held, LabServer, LogEntry, LogSink, SlotHold};
+pub use server::{Client, Config, HELP, Held, LabServer, LogEntry, LogSink, SlotHold};

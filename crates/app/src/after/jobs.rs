@@ -43,7 +43,10 @@ pub enum Event {
         from: PathBuf,
         to: PathBuf,
         target: Target,
-        keep_original: bool,
+        /// The original went to the Recycle Bin.
+        trashed: bool,
+        /// The new file's size.
+        size: Option<u64>,
     },
     /// Put into a folder (`moved`: the file itself).
     Sent {
@@ -72,7 +75,15 @@ struct Running {
     /// 0.0 to 1.0, as f32 bits; above 1.0: not known.
     progress: Arc<AtomicU32>,
     stop: Arc<AtomicBool>,
-    done: Receiver<Result<PathBuf, String>>,
+    done: Receiver<Result<Made, String>>,
+}
+
+/// What a finished step made, looked at on its own thread (the window's never asks the disk).
+struct Made {
+    file: PathBuf,
+    /// A conversion's: the original is gone to the Recycle Bin, and the new file's size.
+    trashed: bool,
+    size: Option<u64>,
 }
 
 #[derive(Default)]
@@ -255,24 +266,25 @@ impl Jobs {
         let Some(r) = slot.take() else { return };
         let mut work = r.work;
         match (lane, result) {
-            (Lane::Convert, Ok(to)) => {
+            (Lane::Convert, Ok(made)) => {
                 self.events.push(Event::Converted {
                     id: work.id,
                     from: work.file.clone(),
-                    to: to.clone(),
+                    to: made.file.clone(),
                     target: work.convert.unwrap_or(Target::Phone),
-                    keep_original: work.keep_original,
+                    trashed: made.trashed,
+                    size: made.size,
                 });
-                work.file = to;
+                work.file = made.file;
                 work.convert = None;
                 self.queue_send(work);
             }
-            (Lane::Send, Ok(to)) => {
+            (Lane::Send, Ok(made)) => {
                 let moved = matches!(work.send, Some(Dest::Cloud { .. })) && work.cloud_move;
                 self.events.push(Event::Sent {
                     id: work.id,
                     from: work.file.clone(),
-                    to,
+                    to: made.file,
                     moved,
                 });
             }
@@ -344,7 +356,12 @@ impl Jobs {
                     super::to_trash(&job.input);
                 }
             }
-            let _ = tx.send(res.map(|d| d.path).map_err(|e| convert_words(&e)));
+            let made = res.map(|d| Made {
+                trashed: !keep && !job.input.exists(),
+                size: std::fs::metadata(&d.path).map(|m| m.len()).ok(),
+                file: d.path,
+            });
+            let _ = tx.send(made.map_err(|e| convert_words(&e)));
         });
         self.converting = Some(Running {
             work,
@@ -376,7 +393,11 @@ fn start_send(work: Work) -> Running {
             }
             Err(e) => Err(e),
         };
-        let _ = tx.send(res);
+        let _ = tx.send(res.map(|file| Made {
+            file,
+            trashed: false,
+            size: None,
+        }));
     });
     Running {
         work,

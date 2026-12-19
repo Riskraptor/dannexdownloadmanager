@@ -40,6 +40,8 @@ craft-i18n.workspace = true
 mdm-cli.workspace = true
 mdm-ed2k.workspace = true
 mdm-engine.workspace = true
+# Films and series as people know them: a torrent's picture and story, the Movies page (films.rs).
+mdm-films.workspace = true
 mdm-extract.workspace = true
 mdm-geo.workspace = true
 mdm-ipc.workspace = true

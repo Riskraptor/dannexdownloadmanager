@@ -735,6 +735,10 @@
             "null"
           ]
         },
+        "assistant": {
+          "description": "Sent by the MCP server (crates/mcp) for an AI assistant, which may have read a page that\ntells it what to add: `dir` counts only inside the download folders.",
+          "type": "boolean"
+        },
         "browser_waits": {
           "default": false,
           "description": "From the browser: its own download, which waits for the app's answer and goes on as the\nbrowser's when the app leaves it (not a link asked for from its right-click menu, which\nhas no download of its own). Only such a one is answered `handed-back` ([`HANDED_BACK`])\nwhen the user chose \"Download with the browser\" for its address a moment ago (#376). An\nolder native host never says so: nothing is handed back then.",

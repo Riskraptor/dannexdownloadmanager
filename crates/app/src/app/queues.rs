@@ -99,6 +99,7 @@ impl App {
             // Stopped by hand, or a failed one handed to the browser (#376): not retried.
             Status::Stopped | Status::Error if self.stopped_by_hand.contains(&id) => Member::Held,
             Status::Queued | Status::Stopped => Member::Waiting,
+            Status::Downloading if self.torrent_rest.resting(id) => Member::Resting,
             Status::Downloading => Member::Running,
             Status::Complete => Member::Complete,
             Status::Error => {
@@ -141,6 +142,7 @@ impl App {
             }
         }
         let now = Instant::now();
+        self.look_at_resting(now);
         for q in 0..self.queues.len() {
             if !self.queues[q].running {
                 continue;
@@ -170,6 +172,37 @@ impl App {
             .map(|q| q.name.clone());
         self.wake
             .keep_awake(waking.is_some(), waking.as_deref().unwrap_or_default());
+    }
+
+    /// Torrents nobody sends anything for leave their queue place, and take one again when bytes
+    /// come; their event logs say so.
+    fn look_at_resting(&mut self, now: Instant) {
+        let running = self
+            .items
+            .iter()
+            .filter(|i| i.torrent.is_some() && i.live.is_some() && i.status == Status::Downloading)
+            .map(|i| (i.id, i.downloaded, i.torrent_check.is_some()));
+        let turns = self.torrent_rest.look(running, now);
+        for (id, turn) in turns {
+            if !self
+                .queues
+                .iter()
+                .any(|q| q.running && q.items.contains(&id))
+            {
+                continue;
+            }
+            if let Some(item) = self.item(id) {
+                item.note(match turn {
+                    // i18n: event log entry: a torrent in a running queue has received nothing for some minutes; it keeps looking for other computers that share it, and the queue starts its next download meanwhile
+                    crate::torrents::Turn::Rests => crate::i18n::t(
+                        "Nobody sends it anything now: the queue goes on with the next download while this one keeps looking",
+                    ),
+                    // i18n: event log entry: a torrent that had received nothing for a while is downloading again
+                    crate::torrents::Turn::Wakes => crate::i18n::t("Downloading again"),
+                });
+                self.dirty = true;
+            }
+        }
     }
 
     /// Scheduler → Download limits: stop at the limit, go on when the window has room.

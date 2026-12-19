@@ -38,6 +38,12 @@ impl App {
             self.settings.remote_on,
             self.settings.automation_api,
         );
+        if let Some((title, body)) = self.search.take_news()
+            && !self.headless
+        {
+            tracing::info!("notification: {title}");
+            self.phone_notify(&title, &body);
+        }
         // Its traffic counts in the data plan's usage, with the torrents' (it is BitTorrent's).
         let used = self.search.take_bytes();
         if used > 0 {
@@ -101,7 +107,8 @@ impl App {
         // No download is selected behind it (Delete, Move/Rename act on none).
         self.selection.retain(&[]);
         let settings = self.settings.search.clone();
-        if self.search.paint(ui, outer, &settings) {
+        self.search.view.films = self.settings.films.ask;
+        if self.search.paint(ui, outer, &settings, &self.movies.later) {
             *chosen = Some((Cmd::Search, None));
         }
         let n = self.items.iter().filter(|i| i.listed()).count();
@@ -174,6 +181,13 @@ impl App {
         match c {
             SearchCmd::Add(link) => self.open_torrent_dialog(Some(link), ctx),
             SearchCmd::Watch(link) => {
+                // In the list already (watched before, or downloading): that one plays.
+                if let Some(id) = mdm_torrent::magnet::info_hash(&link)
+                    .and_then(|h| self.torrent_item(&crate::safety::hex(&h)))
+                {
+                    self.play(id);
+                    return;
+                }
                 self.open_torrent_dialog(Some(link.clone()), ctx);
                 // Add torrent plays it as its own Watch now once it has the files (a torrent
                 // with nothing to play stays open, for the person to choose).
@@ -183,7 +197,16 @@ impl App {
                     d.watch_when_ready();
                 }
             }
+            SearchCmd::Later(hash, title, link) => {
+                self.movies.later.toggle(crate::movies::Entry {
+                    what: crate::movies::What::Torrent { hash, link },
+                    title,
+                    year: None,
+                    added: crate::library::unix_now(),
+                });
+            }
             SearchCmd::Copy(link) => crate::copy_text(ctx, link),
+            SearchCmd::Page(page) => crate::launch::open(page),
             SearchCmd::Set(s) => self.search_cmd_set(s),
         }
     }

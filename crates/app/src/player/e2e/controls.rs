@@ -36,7 +36,7 @@ fn files_plan(item: u64, videos: &[PathBuf]) -> Plan {
         start: 0,
         torrent: None,
         remote: None,
-        watch: false,
+        watch: None,
     }
 }
 

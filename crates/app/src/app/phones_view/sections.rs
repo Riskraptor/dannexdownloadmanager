@@ -14,7 +14,7 @@ use super::{Act, Data};
 
 /// The most rows of the parts that move, and of what the phones sent.
 const MOST: usize = 30;
-const MOST_SENT: usize = 200;
+pub(super) const MOST_SENT: usize = 200;
 
 /// The phone's icon, as the Categories tree draws the node.
 fn phone_icon() -> IconKey {
@@ -414,12 +414,11 @@ pub(super) fn sent(page: &mut Page, data: &Data) {
     }
     for (k, h) in data.history.iter().enumerate().take(MOST_SENT) {
         let top = page.y;
-        // Only drawn rows look at the disk.
         if !page.shown(top, ROW_H) {
             page.y += ROW_H;
             continue;
         }
-        let gone = !(data.on_disk)(&h.path);
+        let gone = data.gone.contains(&h.path);
         if page.frame(top, ROW_H, ("sent", k), !gone) {
             page.acts.push(Act::Open(h.path.clone()));
         }

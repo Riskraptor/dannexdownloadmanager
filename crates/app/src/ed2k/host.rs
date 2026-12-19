@@ -59,15 +59,15 @@ pub struct Host {
 }
 
 impl Host {
-    /// The client, made now with `cfg` when there is none.
-    pub fn client(
-        &self,
-        rt: &tokio::runtime::Handle,
-        cfg: impl FnOnce() -> mdm_ed2k::Config,
-    ) -> mdm_ed2k::Client {
+    /// The client, made now with `cfg` when there is none, or when the one running goes through
+    /// another network adapter than `cfg`'s (that one ends).
+    pub fn client(&self, rt: &tokio::runtime::Handle, cfg: mdm_ed2k::Config) -> mdm_ed2k::Client {
         let mut c = self.client.lock().unwrap();
+        if let Some(old) = c.take_if(|c| c.route() != cfg.route) {
+            tracing::info!("ed2k: the network adapter changed, client made again");
+            old.shutdown();
+        }
         c.get_or_insert_with(|| {
-            let cfg = cfg();
             tracing::info!(
                 "ed2k: client made: {} server(s), port {}, incoming {}, upload {} B/s",
                 cfg.servers.len(),
@@ -85,8 +85,8 @@ impl Host {
         self.client.lock().unwrap().clone()
     }
 
-    /// The servers and the upload limit of `s`, for the client running (the port, incoming
-    /// connections and the network adapter are taken by the next one).
+    /// The servers and the upload limit of `s`, for the client running (the port and incoming
+    /// connections are taken by the next one; another network adapter ends it at once).
     pub fn apply(&self, s: &crate::settings::Settings) {
         if let Some(c) = self.running() {
             c.set_servers(s.ed2k_server_list());
@@ -112,7 +112,8 @@ impl Host {
         }
     }
 
-    /// DDM ends: every eD2k download stops where it is (its state saved).
+    /// DDM ends, or its connections go another way: the client's all close, and every eD2k
+    /// download stops where it is (its state saved).
     pub fn shutdown(&self) {
         if let Some(c) = self.client.lock().unwrap().take() {
             c.shutdown();

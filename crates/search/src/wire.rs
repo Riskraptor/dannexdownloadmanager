@@ -13,6 +13,8 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
+use mdm_engine::Route;
+use mdm_engine::net::tcp_connect;
 use sha1::{Digest, Sha1};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -90,13 +92,14 @@ fn peer_id() -> [u8; 20] {
 }
 
 pub async fn fetch(
+    route: &Route,
     peer: SocketAddr,
     hash: Id,
     want: Want,
     budget: &Arc<Budget>,
     counters: &Arc<Counters>,
 ) -> Result<Got, WireError> {
-    fetch_in_turn(peer, hash, want, budget, counters, None).await
+    fetch_in_turn(route, peer, hash, want, budget, counters, None).await
 }
 
 /// [`fetch`], several peers of one torrent asked at once: they connect and shake hands
@@ -104,6 +107,7 @@ pub async fn fetch(
 /// if it fails (without it, each peer that answered sent the whole dictionary: in the
 /// measurements, 55 KB received per torrent for 30 KB of metadata).
 pub async fn fetch_in_turn(
+    route: &Route,
     peer: SocketAddr,
     hash: Id,
     want: Want,
@@ -115,7 +119,7 @@ pub async fn fetch_in_turn(
     // The SYN, its answer and the ACK.
     budget.take(180).await;
     Counters::add(&counters.tcp_out, 120);
-    let stream = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(peer))
+    let stream = tokio::time::timeout(CONNECT_TIMEOUT, tcp_connect(route, peer))
         .await
         .map_err(|_| WireError::Connect)?
         .map_err(|_| WireError::Connect)?;

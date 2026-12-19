@@ -147,6 +147,68 @@ pub(super) fn ended_lines(s: &LookupStatus) -> (String, String, Option<&'static 
     (found, sources, hint)
 }
 
+/// A torrent as it is asked for, before its file list is known.
+pub enum Sought {
+    /// A magnet link, or a .torrent's bytes.
+    Here(Source),
+    /// A .torrent on the web.
+    Web(Box<crate::torrents::Remote>),
+    /// A .torrent file.
+    File(PathBuf),
+}
+
+impl Sought {
+    /// What `text` names: a magnet link, a web address (asked for with `remote`'s request when it
+    /// is that one, else as DDM's own downloads are, #39) or a file.
+    pub fn of(text: &str, remote: Option<&crate::torrents::Remote>) -> Sought {
+        let text = text.trim();
+        if let Some(magnet) = Source::magnet(text) {
+            return Sought::Here(magnet);
+        }
+        let web = url::Url::parse(text)
+            .ok()
+            .filter(|u| matches!(u.scheme(), "http" | "https"));
+        match web {
+            Some(url) => Sought::Web(Box::new(match remote.filter(|r| r.url == url) {
+                Some(r) => r.clone(),
+                None => crate::torrents::Remote {
+                    url,
+                    parts: crate::app::RequestParts {
+                        headers: Default::default(),
+                        opts: crate::settings::own_net(),
+                    },
+                },
+            })),
+            None => Sought::File(text.trim_matches('"').into()),
+        }
+    }
+
+    pub fn is_magnet(&self) -> bool {
+        matches!(self, Sought::Here(Source::Magnet(_)))
+    }
+
+    /// The magnet link or the .torrent's bytes; or why there are none, in words.
+    pub async fn read(self) -> Result<Source, String> {
+        let path = match self {
+            Sought::Here(source) => return Ok(source),
+            Sought::Web(remote) => {
+                return crate::torrents::fetch_torrent(*remote)
+                    .await
+                    .map(Source::File);
+            }
+            Sought::File(path) => path,
+        };
+        // At most mdm_torrent::MAX_TORRENT_FILE (#40): a bigger file isn't a torrent.
+        match crate::launch::blocking_here(move || mdm_torrent::read_file(&path)).await {
+            Ok(Ok(bytes)) => Ok(Source::File(bytes)),
+            Ok(Err(e)) if e.kind() == std::io::ErrorKind::InvalidData => Err(
+                crate::errors::torrent(&mdm_torrent::TorrentError::NotATorrent),
+            ),
+            _ => Err(crate::i18n::t("Enter a magnet link or choose a .torrent file").to_owned()),
+        }
+    }
+}
+
 impl TorrentDialog {
     /// The magnet link, .torrent path or address in its box.
     pub fn source(&self) -> &str {
@@ -163,6 +225,11 @@ impl TorrentDialog {
     /// now); a torrent with nothing to play stays open for the person to choose.
     pub fn watch_when_ready(&mut self) {
         self.watch_ready = true;
+    }
+
+    /// The torrent asked for with Watch now, when the list has it already.
+    pub fn take_here(&mut self) -> Option<String> {
+        self.here.take()
     }
 
     /// `source`: a magnet link, a .torrent path or a .torrent's web address (`remote`: how to
@@ -193,6 +260,8 @@ impl TorrentDialog {
             downloads,
             category_dirs,
             known,
+            here: None,
+            series: None,
             host,
             lookup: None,
             lookup_task: None,
@@ -206,6 +275,7 @@ impl TorrentDialog {
             rows: Default::default(),
             tree: Vec::new(),
             open: Vec::new(),
+            find: Default::default(),
             error: None,
             from_magnet: false,
             focused: false,
@@ -217,6 +287,14 @@ impl TorrentDialog {
             clip,
             space: Default::default(),
             watch_ready: false,
+            one_copy: false,
+            skip: String::new(),
+            name: Default::default(),
+            others: 0,
+            same: false,
+            more_files: Vec::new(),
+            more_trackers: None,
+            card: None,
         };
         if !d.source.is_empty() {
             d.look_up(rt, ctx);
@@ -252,27 +330,15 @@ impl TorrentDialog {
     }
 
     pub(super) fn look_up(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        // An info hash alone: the magnet link it stands for, in the box too.
+        if let Some(Source::Magnet(link)) = Source::typed(&self.source)
+            && link != self.source.trim()
+        {
+            self.source = link;
+        }
         let text = self.source.trim().to_owned();
-        let magnet = Source::magnet(&text);
-        self.from_magnet = magnet.is_some();
-        // A .torrent file is read with the rest of the look-up, off the window's thread (a
-        // path on a slow share froze every window).
-        let path = text.trim_matches('"').to_owned();
-        // A web address: fetched (#39), with the request it came with when it is that one.
-        let web = url::Url::parse(&text)
-            .ok()
-            .filter(|u| matches!(u.scheme(), "http" | "https"))
-            .map(|url| match self.remote.clone().filter(|r| r.url == url) {
-                Some(r) => r,
-                None => crate::torrents::Remote {
-                    url,
-                    parts: crate::app::RequestParts {
-                        headers: Default::default(),
-                        opts: crate::settings::own_net(),
-                    },
-                },
-            });
-        let not_found = crate::i18n::t("Enter a magnet link or choose a .torrent file").to_owned();
+        let sought = Sought::of(&text, self.remote.as_ref());
+        self.from_magnet = sought.is_magnet();
         let slot: Slot = Arc::new(Mutex::new(None));
         let progress = Arc::new(Lookup::default());
         let (out, host, known, ctx, watch) = (
@@ -283,46 +349,19 @@ impl TorrentDialog {
             progress.clone(),
         );
         let task = rt.spawn(async move {
-            let src = match (magnet, web) {
-                (Some(m), _) => m,
-                (None, Some(web)) => match crate::torrents::fetch_torrent(web).await {
-                    Ok(bytes) => Source::File(bytes),
-                    Err(e) => {
-                        *out.lock().unwrap() = Some(Err((e, false)));
-                        ctx.request_repaint();
-                        return;
-                    }
-                },
-                // At most mdm_torrent::MAX_TORRENT_FILE (#40): a bigger file isn't a torrent.
-                (None, None) => match crate::launch::blocking_here(move || {
-                    mdm_torrent::read_file(std::path::Path::new(&path))
-                })
-                .await
-                {
-                    Ok(Ok(bytes)) => Source::File(bytes),
-                    Ok(Err(e)) if e.kind() == std::io::ErrorKind::InvalidData => {
-                        let e = crate::errors::torrent(&mdm_torrent::TorrentError::NotATorrent);
-                        *out.lock().unwrap() = Some(Err((e, false)));
-                        ctx.request_repaint();
-                        return;
-                    }
-                    _ => {
-                        *out.lock().unwrap() = Some(Err((not_found, false)));
-                        ctx.request_repaint();
-                        return;
-                    }
-                },
+            // A .torrent file is read here too, off the window's thread (a path on a slow share
+            // froze every window).
+            let src = match sought.read().await {
+                Ok(src) => src,
+                Err(e) => {
+                    *out.lock().unwrap() = Some(Err((e, false)));
+                    ctx.request_repaint();
+                    return;
+                }
             };
-            let res = match host.session(known).await {
-                Ok(t) => t
-                    .metadata(&src, METADATA_WAIT, Some(&watch))
-                    .await
-                    .map_err(|e| {
-                        let late = matches!(e, mdm_torrent::TorrentError::MetadataTimeout);
-                        (crate::errors::torrent(&e), late)
-                    }),
-                Err(e) => Err((e, false)),
-            };
+            let res = host
+                .metadata(known, &src, METADATA_WAIT, Some(&watch))
+                .await;
             *out.lock().unwrap() = Some(res);
             ctx.request_repaint();
         });
@@ -332,14 +371,98 @@ impl TorrentDialog {
         self.progress = Some(progress);
         self.ended = None;
         self.meta = None;
+        self.card = None;
         self.rows = Default::default();
         self.error = None;
+    }
+
+    /// The names left unticked when its files come (`Settings::torrent_skip`).
+    pub fn leave_out(&mut self, names: &str) {
+        self.skip = names.to_owned();
+    }
+
+    /// The new trackers a torrent of the list is to be given, once: its hash, and them.
+    pub fn take_trackers(&mut self) -> Option<(String, Vec<String>)> {
+        self.more_trackers.take()
+    }
+
+    /// The look-up's answer: the torrent's files, ticked, or what went wrong.
+    pub(super) fn answered(&mut self, res: Result<Meta, (String, bool)>) {
+        self.lookup = None;
+        self.started = None;
+        match res {
+            Ok(meta) if self.known.contains(&meta.info_hash) => {
+                if self.watch_ready {
+                    self.here = Some(meta.info_hash.clone());
+                }
+                let fresh = crate::torrents::new_trackers(&meta);
+                self.error = Some(if fresh.is_empty() {
+                    crate::i18n::t("This torrent is already in the download list").into()
+                } else {
+                    let n = fresh.len() as u64;
+                    self.more_trackers = Some((meta.info_hash.clone(), fresh));
+                    crate::i18n::tn(
+                        n,
+                        // i18n: Add torrent, of a torrent the list has: this copy of it names {n} trackers the list's didn't have; they were added to it
+                        "This torrent is already in the download list. {n} new tracker was added to it.",
+                        "This torrent is already in the download list. {n} new trackers were added to it.",
+                    )
+                });
+            }
+            Ok(meta) => {
+                // A magnet link's own choice (`so=`, BEP 53), else every file.
+                self.chosen = match &meta.selected {
+                    Some(sel) => {
+                        let mut on = vec![false; meta.files.len()];
+                        for i in sel {
+                            if let Some(c) = on.get_mut(*i) {
+                                *c = !meta.files[*i].padding;
+                            }
+                        }
+                        on
+                    }
+                    None => {
+                        let out = mdm_torrent::find::left_out(&self.skip, &meta.files);
+                        let mut on: Vec<bool> = meta.files.iter().map(|f| !f.padding).collect();
+                        for i in out.into_iter().flatten() {
+                            on[i] = false;
+                        }
+                        on
+                    }
+                };
+                self.contents = media::contents(&meta.files);
+                self.quick = false;
+                self.tree = build_tree(&meta);
+                self.find.clear();
+                // Open the first two levels; deeper folders start closed.
+                self.open = self.tree.iter().map(|n| n.depth < 2).collect();
+                if !self.folder_edited {
+                    let dir =
+                        category_folder(category_of(&meta), &self.downloads, &self.category_dirs);
+                    self.folder = dir.display().to_string();
+                }
+                self.know(&meta);
+                self.name = super::naming::Name::of(&meta);
+                self.meta = Some(meta);
+                if self.one_copy {
+                    self.tick_copy();
+                }
+            }
+            Err((e, late)) => {
+                self.error = Some(e);
+                self.ended = late
+                    .then(|| self.progress.as_ref().map(|p| p.status()))
+                    .flatten();
+            }
+        }
     }
 
     pub fn show(
         &mut self,
         ctx: &egui::Context,
         rt: &tokio::runtime::Handle,
+        films: &mut crate::films::FilmSettings,
+        later: &mut crate::movies::Later,
     ) -> Outcome<TorrentAdd> {
         if let Some(clip) = self.clip.take()
             && self.fill_from_clipboard(&clip)
@@ -348,58 +471,19 @@ impl TorrentDialog {
         }
         let looked = self.lookup.as_ref().and_then(|s| s.lock().unwrap().take());
         if let Some(res) = looked {
-            self.lookup = None;
-            self.started = None;
-            match res {
-                Ok(meta) if self.known.contains(&meta.info_hash) => {
-                    self.error =
-                        Some(crate::i18n::t("This torrent is already in the download list").into());
-                }
-                Ok(meta) => {
-                    // A magnet link's own choice (`so=`, BEP 53), else every file.
-                    self.chosen = match &meta.selected {
-                        Some(sel) => {
-                            let mut on = vec![false; meta.files.len()];
-                            for i in sel {
-                                if let Some(c) = on.get_mut(*i) {
-                                    *c = !meta.files[*i].padding;
-                                }
-                            }
-                            on
-                        }
-                        None => meta.files.iter().map(|f| !f.padding).collect(),
-                    };
-                    self.contents = media::contents(&meta.files);
-                    self.quick = false;
-                    self.tree = build_tree(&meta);
-                    // Open the first two levels; deeper folders start closed.
-                    self.open = self.tree.iter().map(|n| n.depth < 2).collect();
-                    if !self.folder_edited {
-                        let dir = category_folder(
-                            category_of(&meta),
-                            &self.downloads,
-                            &self.category_dirs,
-                        );
-                        self.folder = dir.display().to_string();
-                    }
-                    self.meta = Some(meta);
-                }
-                Err((e, late)) => {
-                    self.error = Some(e);
-                    self.ended = late
-                        .then(|| self.progress.as_ref().map(|p| p.status()))
-                        .flatten();
-                }
-            }
+            self.answered(res);
         }
         let out = window(
             ctx,
             "add-torrent",
             "Add torrent",
-            [W, H],
+            [self.width(), self.height()],
             false,
             winui::BG(),
-            |ui, o| self.body(ui, o, rt),
+            |ui, o| {
+                self.film(ui, o, films, later);
+                self.body(ui, o, rt)
+            },
         );
         let folder = crate::dialogs::resolve_path(&self.folder);
         let out = crate::dialogs::ensure_folder(ctx, &mut self.asking, out, &folder);
@@ -414,35 +498,37 @@ impl TorrentDialog {
         match out {
             Outcome::Open => Outcome::Open,
             Outcome::Closed => Outcome::Closed,
-            Outcome::Done(()) => {
-                let Some(meta) = self.meta.take() else {
-                    return Outcome::Closed;
-                };
-                let all = self
-                    .chosen
-                    .iter()
-                    .zip(&meta.files)
-                    .all(|(c, f)| *c || f.padding);
-                let files = (!all).then(|| {
-                    self.chosen
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, c)| **c)
-                        .map(|(i, _)| i)
-                        .collect()
-                });
-                Outcome::Done(TorrentAdd {
-                    category: category_of(&meta),
-                    meta,
-                    dir: crate::dialogs::resolve_path(&self.folder),
-                    files,
-                    start_now: self.start_now.unwrap_or(true),
-                    from_magnet: self.from_magnet,
-                    in_order: self.in_order,
-                    queue: None,
-                    quiet: false,
-                })
-            }
+            Outcome::Done(()) => self.add().map_or(Outcome::Closed, Outcome::Done),
         }
+    }
+
+    /// What the window's choices add (the torrent goes with it).
+    pub(super) fn add(&mut self) -> Option<TorrentAdd> {
+        let meta = self.meta.take()?;
+        let all = self
+            .chosen
+            .iter()
+            .zip(&meta.files)
+            .all(|(c, f)| *c || f.padding);
+        let files = (!all).then(|| {
+            self.chosen
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| **c)
+                .map(|(i, _)| i)
+                .collect()
+        });
+        Some(TorrentAdd {
+            category: category_of(&meta),
+            meta,
+            dir: crate::dialogs::resolve_path(&self.folder),
+            files,
+            start_now: self.start_now.unwrap_or(true),
+            from_magnet: self.from_magnet,
+            in_order: self.in_order,
+            queue: None,
+            quiet: false,
+            name: self.name.chosen(),
+        })
     }
 }

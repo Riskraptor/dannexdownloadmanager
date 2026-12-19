@@ -278,7 +278,21 @@ impl Progress {
             a => a,
         };
         let action = match action {
+            Action::None => self
+                .pending_share
+                .take()
+                .map_or(Action::None, Action::Share),
+            a => a,
+        };
+        let action = match action {
             Action::None => self.pending_choose.take().unwrap_or(Action::None),
+            a => a,
+        };
+        let action = match action {
+            Action::None => match self.pending_net.take() {
+                Some((net, on)) => Action::Network(net, on),
+                None => Action::None,
+            },
             a => a,
         };
         let action = match action {

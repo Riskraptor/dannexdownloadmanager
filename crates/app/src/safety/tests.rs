@@ -56,6 +56,17 @@ fn a_marks_address_has_no_login() {
     );
     assert_eq!(motw::origin(&url("magnet:?xt=urn:btih:00")), None);
     assert_eq!(motw::origin(&url("file:///C:/a.exe")), None);
+    // A paired phone's file, listed by its place here, is marked as from elsewhere; a torrent's
+    // files are marked as they are made.
+    assert_eq!(
+        motw::marked_from(&url("file:///C:/a.exe")).as_deref(),
+        Some("about:internet")
+    );
+    assert_eq!(motw::marked_from(&url("magnet:?xt=urn:btih:00")), None);
+    assert_eq!(
+        motw::marked_from(&url("https://me@files.test/a.exe")).as_deref(),
+        Some("https://files.test/a.exe")
+    );
 }
 
 #[test]

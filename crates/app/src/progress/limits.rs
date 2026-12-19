@@ -8,6 +8,9 @@ impl Progress {
     pub(super) fn limiter_page(&mut self, ui: &mut Ui, o: Pos2, item: &Item) -> bool {
         let p = ui.painter().clone();
         if !self.limit_init {
+            if let Some(t) = &item.torrent {
+                self.read_own_share(t.share);
+            }
             if let Some(rate) = item.torrent.as_ref().and_then(|t| t.upload_limit) {
                 self.up_on = true;
                 self.up_kb = (rate / 1024).max(1).to_string();
@@ -105,7 +108,7 @@ impl Progress {
         // Its caption is two lines drawn below; a click on them ticks it too.
         winui::caption_click(
             ui,
-            r(o, 51.0, 127.0, 450.0, 27.0),
+            r(o, 51.0, 127.0, if torrent { 240.0 } else { 450.0 }, 27.0),
             "remember-limit",
             &mut self.remember,
             true,
@@ -135,6 +138,7 @@ impl Progress {
         );
         if item.torrent.is_some() {
             self.upload_limit(ui, &p, o);
+            self.own_share(ui, o);
         }
         hide_tab(ui, o)
     }

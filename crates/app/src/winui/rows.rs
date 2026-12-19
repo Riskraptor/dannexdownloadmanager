@@ -436,6 +436,17 @@ pub fn row_check_mixed(p: &Painter, glyph: Pos2) {
     );
 }
 
+/// The mark of a torrent's file downloaded before the others, at English point `at` (8 × 7 px):
+/// an arrow pointing up.
+pub fn first_mark(p: &Painter, at: Pos2) {
+    let pts = [(0.0, 7.0), (4.0, 0.0), (8.0, 7.0)];
+    let pts = pts
+        .iter()
+        .map(|(x, y)| pos2(mx(at.x + x), at.y + y))
+        .collect();
+    p.add(egui::Shape::convex_polygon(pts, LINK(), Stroke::NONE));
+}
+
 /// A tree row's expander at English point `at`: ▸ when closed (pointing into the row: ◂ in
 /// RTL), ▾ when open (Add torrent's folders, Link grabber's packages).
 pub fn tree_expander(p: &Painter, at: Pos2, open: bool) {

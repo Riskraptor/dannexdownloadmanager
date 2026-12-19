@@ -43,6 +43,7 @@ impl App {
         // The Dannex Player: what the players said, torrents waiting to play, Watch now.
         self.player_tick();
         self.library_tick();
+        self.movies_tick(ctx);
         self.search_tick();
         self.poll_duplicates(ctx);
         self.poll_video_adds();
@@ -74,6 +75,7 @@ impl App {
         }
         let mut finished = Vec::new();
         let mut failed = Vec::new();
+        let mut cut_short = Vec::new();
         let mut any_live = false;
         for i in &mut self.items {
             if i.poll() {
@@ -83,8 +85,16 @@ impl App {
                     Status::Error => failed.push(i.id),
                     _ => {}
                 }
+                if i.status != Status::Complete && i.pending_mark.is_some() {
+                    cut_short.push(i.id);
+                }
             }
             any_live |= i.live.is_some();
+        }
+        // A gallery stopped or failed: what it saved so far is marked now, its next run says only
+        // what it saves itself.
+        for id in cut_short {
+            self.flush_pending_mark(id);
         }
         // One started early behind Download File Info isn't in the list yet: its end waits for
         // the dialog's answer (`held_finished`); a failure is the dialog's to see (Start starts
@@ -263,7 +273,7 @@ impl App {
             Some(self.view).filter(|v| {
                 !matches!(
                     v,
-                    View::Grabber(_) | View::Library | View::Search | View::Phones
+                    View::Grabber(_) | View::Library | View::Movies | View::Search | View::Phones
                 )
             }),
         );
@@ -321,6 +331,8 @@ impl App {
                 | View::Unfinished(Some(Category::Torrents))
                 | View::Finished(Some(Category::Torrents))
         );
+        // First of all: a command below may open a look-up, a torrent or a download at once.
+        self.share_network(ctx);
         let mut handled = false;
         // A command, or the quality menu's choice: it may open a window.
         let mut opens = false;
@@ -329,6 +341,17 @@ impl App {
             match inc.reply {
                 // Torrent search's questions are answered by the search, off this thread.
                 Some(reply) if inc.cmd.asks_search() => self.answer_search(&inc.cmd, reply),
+                // Where a phone's file goes: the disk is asked, beside the window.
+                Some(reply)
+                    if inc.cmd.remote
+                        && !inc.cmd.aria2
+                        && inc.cmd.upload.is_some()
+                        && self.settings.remote_on =>
+                {
+                    if let Some(ask) = &inc.cmd.upload {
+                        self.place_upload(ask, reply);
+                    }
+                }
                 Some(reply) => {
                     opens |= inc.cmd.video_pick.is_some();
                     let _ = reply.send(self.answer(&inc.cmd));
@@ -356,15 +379,7 @@ impl App {
         // runs no `ui`, and the queues, the Scheduler's starts and stops, the download limits,
         // the kill switch, saving the list, the clipboard monitor, the update check, the tray and
         // the taskbar's progress all stood still until the window was restored.
-        // A configuration script that couldn't be had at start (no network yet) is asked for
-        // again, and one that arrived read again now and then (pacfetch.rs).
-        if self.settings.proxy_mode == 2 {
-            crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
-        }
-        crate::settings::share_proxy(self.settings.proxy());
-        crate::settings::share_dns(self.settings.dns());
-        crate::settings::share_video_cookies(&self.settings);
-        crate::settings::share_site_cookies(&self.settings);
+        crate::films::configure(&self.rt, ctx, &self.settings.films);
         // Options → Save to → Temporary directory: where new downloads keep their parts.
         mdm_engine::naming::set_temp_dir(
             Some(PathBuf::from(self.settings.temp_dir.trim())).filter(|d| d.is_absolute()),
@@ -373,7 +388,7 @@ impl App {
             self.follow_assistive_technology(ctx);
             self.bring_windows_with_main(ctx);
         }
-        self.network_adapter_tick(ctx);
+        self.networks_tick(ctx);
         // The video helpers DDM gets by itself when one is missing (autohelpers.rs).
         crate::autohelpers::tick(ctx, &self.rt);
         self.limit_restart_tick();

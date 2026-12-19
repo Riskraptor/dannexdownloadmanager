@@ -1,5 +1,6 @@
 //! How a download from outside is named and where an aria2 program may put it.
 
+use super::folders::folder_within;
 use super::*;
 
 /// An aria2 program's folder counts only inside a download folder: the folder itself or one
@@ -23,6 +24,40 @@ fn an_aria2_folder_inside_the_download_folders_only() {
             std::path::Path::new(r"c:\users\A\downloads\Video"),
             root
         ));
+    }
+}
+
+/// An AI assistant's folder is used inside a download folder only, and nothing else it asked
+/// for is lost with it.
+#[test]
+fn an_assistants_folder_stays_in_the_download_folders() {
+    let root = if cfg!(windows) {
+        PathBuf::from(r"C:\Users\a\Downloads")
+    } else {
+        PathBuf::from("/home/a/Downloads")
+    };
+    let roots = [root.clone(), PathBuf::from("relative")];
+    let kept = |dir: &std::path::Path| {
+        let mut cmd = ipc::Command {
+            url: Some("https://example.com/a.zip".into()),
+            name: Some("a.zip".into()),
+            dir: Some(dir.to_string_lossy().into_owned()),
+            assistant: true,
+            ..Default::default()
+        };
+        keep_to_folders(&mut cmd, &roots);
+        assert_eq!(cmd.name.as_deref(), Some("a.zip"));
+        cmd.dir.is_some()
+    };
+    assert!(kept(&root) && kept(&root.join("Papers")));
+    for outside in [
+        root.join("..").join("Startup"),
+        root.with_file_name("Startup"),
+        root.parent().unwrap().to_owned(),
+        PathBuf::from("Papers"),
+        PathBuf::from("relative"),
+    ] {
+        assert!(!kept(&outside), "{}", outside.display());
     }
 }
 

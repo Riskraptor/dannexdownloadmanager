@@ -295,6 +295,7 @@ pub(super) fn resolver_for(opts: &Options, url: &Url) -> Arc<dns::Resolver> {
         &opts.dns,
         &opts.extra_roots,
         &opts.route,
+        opts.link.as_ref(),
     ))
 }
 

@@ -41,6 +41,17 @@ pub fn share_route(route: mdm_engine::Route) {
     mdm_tools::proc::set_route(route);
 }
 
+/// Everything DDM fetches by itself goes as `s` says from now on, through `route`: shared before
+/// anything is fetched (as DDM starts, as Options are applied, at every tick). The adapter comes
+/// first: a proxy's configuration script is itself fetched through it.
+pub fn share_net(s: &Settings, route: mdm_engine::Route) {
+    share_route(route);
+    share_proxy(s.proxy());
+    share_dns(s.dns());
+    share_video_cookies(s);
+    share_site_cookies(s);
+}
+
 impl Settings {
     /// Options → Sites Logins → Cookies for video sites, as yt-dlp is given it (None: off, or
     /// a browser yt-dlp doesn't read).

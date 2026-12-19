@@ -1,7 +1,8 @@
 //! A session started as Torrent settings say: its listener, its DHT (and how it is doing, in
-//! DDM's log), its port kept for the next one, and the saved torrents checked before librqbit
-//! restores them.
+//! DDM's log), and its port kept for the next one.
 
+use super::ports::*;
+use super::saved::prepare_saved;
 use super::*;
 
 /// Torrents checking their files at once (librqbit's default is 3). A torrent waits for a free
@@ -38,6 +39,16 @@ pub const DHT_BOOTSTRAP: &[&str] = &[
     "router.bittorrent.com:6881",
     "router.utorrent.com:6881",
 ];
+
+/// Which UDP tracker addresses the session may send to: those on the internet
+/// (`trackers::public`), as for the trackers a torrent names. None (every address) for a test's
+/// session (`any`): offline, or with its trackers on loopback.
+fn udp_tracker_filter(any: bool) -> Option<librqbit::UdpTrackerAddrFilter> {
+    (!any).then(|| {
+        Arc::new(|tracker: SocketAddr| trackers::public(tracker.ip()))
+            as librqbit::UdpTrackerAddrFilter
+    })
+}
 
 /// The DHT's first nodes: the ones a test names, else [`DHT_BOOTSTRAP`].
 pub(crate) fn bootstrap_nodes(cfg: &Config) -> Vec<String> {
@@ -146,82 +157,6 @@ pub(crate) fn log_network(session: &Session, saved_nodes: bool, mode: librqbit::
     }
 }
 
-/// Before librqbit restores its saved torrents (`session.json` and a `<hash>.torrent` for each,
-/// in `dir`), take out the ones the name check refuses, and those saved without their .torrent
-/// (whose names it can't check): the app adds those again itself, through `add` and its own
-/// copy. The rest keep only the trackers DDM may contact (`trackers`, `proxied`), in the list and
-/// in their .torrent; an Internet Archive item added before DDM knew them gets the Archive's web
-/// seed and trackers in its .torrent (`archive::with_known`). Rewritten through a temporary file; a list that can't be read is left to
-/// librqbit. Each one kept tells `parking` its chosen files and folder (its files are opened as
-/// the session restores it).
-pub(crate) fn prepare_saved(
-    dir: &Path,
-    proxied: bool,
-    parking: &parking::Registry,
-    archive: &url::Url,
-) {
-    let db = dir.join("session.json");
-    let Ok(text) = std::fs::read_to_string(&db) else {
-        return;
-    };
-    let Ok(mut doc) = serde_json::from_str::<serde_json::Value>(&text) else {
-        return;
-    };
-    let Some(saved) = doc.get_mut("torrents").and_then(|t| t.as_object_mut()) else {
-        return;
-    };
-    let mut changed = false;
-    saved.retain(|_, entry| {
-        let Some(hash) = entry.get("info_hash").and_then(|h| h.as_str()) else {
-            changed = true;
-            return false;
-        };
-        let hash = hash.to_ascii_lowercase();
-        let file = dir.join(format!("{hash}.torrent"));
-        let bytes = std::fs::read(&file).ok().filter(|b| check_bytes(b).is_ok());
-        let Some(bytes) = bytes else {
-            for ext in ["torrent", "bitv"] {
-                let _ = std::fs::remove_file(dir.join(format!("{hash}.{ext}")));
-            }
-            changed = true;
-            return false;
-        };
-        let known = archive::with_known(&bytes, archive);
-        let wanted = known.as_deref().unwrap_or(&bytes);
-        if let Some(filtered) = trackers::filter_torrent(wanted, proxied).filter(|f| *f != bytes) {
-            let _ = std::fs::write(&file, filtered);
-        }
-        if let Some(list) = entry.get_mut("trackers").and_then(|t| t.as_array_mut()) {
-            let before = list.len();
-            list.retain(|t| t.as_str().is_some_and(|t| trackers::allowed(t, proxied)));
-            changed |= list.len() != before;
-        }
-        if let Some(folder) = entry.get("output_folder").and_then(|f| f.as_str()) {
-            let files = entry.get("only_files").and_then(|f| f.as_array()).map(|f| {
-                f.iter()
-                    .filter_map(|i| i.as_u64().map(|i| i as usize))
-                    .collect()
-            });
-            parking.want(&hash, files, PathBuf::from(folder));
-        }
-        true
-    });
-    if !changed {
-        return;
-    }
-    let Ok(out) = serde_json::to_string(&doc) else {
-        return;
-    };
-    let tmp = dir.join("session.json.ddm-tmp");
-    if std::fs::write(&tmp, &out).is_ok()
-        && std::fs::read_to_string(&tmp).is_ok_and(|back| back == out)
-    {
-        let _ = std::fs::rename(&tmp, &db);
-    } else {
-        let _ = std::fs::remove_file(&tmp);
-    }
-}
-
 impl Torrents {
     pub async fn start(cfg: Config) -> Result<Torrents, TorrentError> {
         std::fs::create_dir_all(&cfg.state_dir).map_err(engine)?;
@@ -255,7 +190,8 @@ impl Torrents {
         } else {
             None
         };
-        let listen = |port: u16| ListenerOptions {
+        let listen = |port: u16, require_utp: bool| ListenerOptions {
+            require_utp,
             // uTP (BEP 29) on the same port as TCP: libtorrent's and µTorrent's peers try it
             // first. librqbit's outgoing uTP connections leave from this listener's socket.
             mode: transport(&cfg),
@@ -284,9 +220,13 @@ impl Torrents {
             .filter(|p| p.is_file())
             .and_then(|p| url::Url::from_file_path(p).ok())
             .map(|u| u.to_string());
-        let opts = |port: u16| SessionOptions {
+        // A test's session: its peers and trackers are on this computer.
+        let local = cfg.offline || cfg.listen_ip.is_some_and(|ip| ip.is_loopback());
+        let guard = guard::Guard::new(cfg.proxy.as_deref(), cfg.direct);
+        // `require_utp`: uTP's bind failing fails the start, so another port is tried.
+        let opts = |port: u16, require_utp: bool| SessionOptions {
             dht: dht(),
-            listen: listening.then(|| listen(port)),
+            listen: listening.then(|| listen(port, require_utp)),
             // Through a proxy, its own handshake comes first: librqbit's timeout then.
             connect: Some(ConnectionOptions {
                 proxy_url: cfg.proxy.clone(),
@@ -338,7 +278,34 @@ impl Torrents {
             // Its HTTP clients (trackers, UPnP) with DDM's TLS setup: on a system without CA
             // certificates librqbit's own can't be built and the session wouldn't start; with
             // it, plain HTTP trackers work and HTTPS ones fail saying why (mdm_engine::tls).
-            configure_http_client: Some(Arc::new(mdm_engine::tls::configure)),
+            // A tracker's redirects and the addresses its name leads to are held to the same
+            // rule as the trackers a torrent names (`guard`).
+            configure_http_client: Some({
+                let guard = guard.clone();
+                Arc::new(move |b| guard.configure(b))
+            }),
+            // UPnP's own: the router is on the local network, which the trackers' client keeps
+            // away from. librqbit asks only the device that answered its search, at its own
+            // address; this client looks up no name and follows no redirect off it.
+            configure_upnp_http_client: Some(Arc::new(guard::configure_upnp)),
+            // A UDP tracker's addresses, as its name resolves: a name that leads to this
+            // computer or the local network isn't sent anything.
+            udp_tracker_filter: udp_tracker_filter(local),
+            // The peers others name (trackers, the DHT, other peers), only at addresses on the
+            // internet: one on this computer or the local network would let a torrent make DDM
+            // connect into the network it sits in, as a tracker there would (`trackers`). The
+            // local network's peers come from local peer discovery, which isn't asked.
+            peer_filter: Some(
+                Arc::new(move |peer: SocketAddr| local || trackers::public(peer.ip()))
+                    as librqbit::PeerFilter,
+            ),
+            // librqbit notices the network coming back (a new address, a wake from sleep, the
+            // DHT answering again) and dials the peers that died with it at once. A test's
+            // session is on loopback and is told itself (`Torrents::network_changed`).
+            disable_network_watch: cfg.offline,
+            encryption: cfg.encryption,
+            // DDM serves web seeds itself, as peers (`webseed`): never asked twice.
+            web_seed_filter: Some(Arc::new(|_: &url::Url| false) as librqbit::WebSeedFilter),
             ..Default::default()
         };
         let archive = cfg
@@ -348,21 +315,72 @@ impl Torrents {
         prepare_saved(&cfg.state_dir.join("session"), proxied, &parking, &archive);
         let saved_nodes = dht_on && cfg.state_dir.join("dht.json").is_file();
         let output = cfg.state_dir.join("unsorted");
-        let port = cfg.port.or(saved).unwrap_or(0);
-        let session = match Session::new_with_opts(output.clone(), opts(port)).await {
-            // The saved port taken (another program has it now): any other one. A port set in
-            // Torrent settings is kept, and its error says why.
-            Err(e) if saved.is_some() => {
-                tracing::warn!(
-                    "torrents: can't listen on port {port} again ({e:#}); taking another one"
-                );
-                Session::new_with_opts(output, opts(0)).await
+        // With uTP and TCP, a port that UDP has free too (`ports`), else librqbit's choice.
+        let both = listening && cfg.utp && cfg.tcp;
+        let for_both = |port: u16| both.then(|| port_for_both(&listen(port, false))).flatten();
+        // The port asked, once free for both (or after `PORT_WAIT`).
+        let asked_free = match cfg.port.or(saved).filter(|_| both) {
+            Some(port) => {
+                let deadline = std::time::Instant::now() + PORT_WAIT;
+                loop {
+                    let free = free_for_both(&listen(port, false), port, false).is_some();
+                    if free || std::time::Instant::now() >= deadline {
+                        break free;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
             }
-            started => started,
-        }
-        // With its causes: "error starting listeners: error binding: …" says why (an adapter's
-        // address gone, #143).
-        .map_err(|e| engine(format!("{e:#}")))?;
+            None => true,
+        };
+        let mut port = match (cfg.port, saved) {
+            // A port set in Torrent settings is kept: TCP only while UDP can't have it.
+            (Some(port), _) => {
+                if !asked_free {
+                    tracing::warn!(
+                        "torrents: port {port} is taken for UDP; uTP is off until it is free"
+                    );
+                }
+                port
+            }
+            (None, Some(saved)) if asked_free => saved,
+            // The saved port taken for UDP (or TCP): another that both have free.
+            (None, Some(saved)) => match for_both(0) {
+                Some(port) => {
+                    tracing::warn!(
+                        "torrents: port {saved} is no longer free for TCP and UDP; taking {port}"
+                    );
+                    port
+                }
+                None => saved,
+            },
+            (None, None) => for_both(0).unwrap_or(0),
+        };
+        // A port free for both when it was picked can be taken for UDP in the moment before
+        // librqbit binds it, and librqbit would then keep TCP alone for the session's whole run.
+        // So a port DDM picked is asked with uTP required, and a start that fails on it tries
+        // another, UTP_TRIES ports in all; the last keeps TCP alone if it must. A port set in
+        // Torrent settings is kept as asked for (warned above), never moved away from: its
+        // error says why.
+        let picked = listening && cfg.port.is_none();
+        let mut try_ = 1;
+        let session = loop {
+            let last = !picked || try_ == UTP_TRIES;
+            #[cfg(test)]
+            gap::reached(&cfg.state_dir, port);
+            match Session::new_with_opts(output.clone(), opts(port, both && !last)).await {
+                Ok(started) => break started,
+                Err(e) if !last => {
+                    tracing::warn!(
+                        "torrents: can't listen on port {port} ({e:#}); taking another one"
+                    );
+                    port = for_both(0).unwrap_or(0);
+                    try_ += 1;
+                }
+                // With its causes: "error starting listeners: error binding: …" says why (an
+                // adapter's address gone, #143).
+                Err(e) => return Err(engine(format!("{e:#}"))),
+            }
+        };
         log_network(&session, saved_nodes, transport(&cfg));
         watch_dht(&session);
         // The torrents' web seeds (BEP 19), served to the session as peers of DDM's own.
@@ -390,7 +408,10 @@ impl Torrents {
             local: cfg.offline,
             http: crate::http::client(&cfg, cfg.offline, true),
             // A set listen address (tests, on loopback) is where UDP goes from too.
-            bind_ip: bind_ip.or(cfg.listen_ip),
+            udp: crate::scrape::Udp {
+                route: cfg.bind.as_ref().map(Bind::route).unwrap_or_default(),
+                from: cfg.listen_ip,
+            },
             adding: tokio::sync::Mutex::new(()),
             session_dir: cfg.state_dir.join("session"),
             checks,

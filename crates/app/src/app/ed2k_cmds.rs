@@ -126,10 +126,8 @@ impl App {
 
     /// Start (or resume, from its part file) eD2k download `id`.
     pub(super) fn start_ed2k(&mut self, id: u64, show: bool) {
-        // Redownload's removal of its part file and state first (it is quick: a moment at most).
-        if let Some(clearing) = self.clearing.remove(&id) {
-            let _ = clearing.recv_timeout(Duration::from_secs(2));
-        }
+        // Redownload's removal of its part file and state first: the run waits for it.
+        let clearing = self.clearing.remove(&id);
         self.settings.ensure_ed2k_user_hash();
         // The row changes either way (started, or its error), and the identity may be new.
         self.dirty = true;
@@ -149,7 +147,7 @@ impl App {
             (None, _) => return fail(item, crate::i18n::t("its eD2k link isn't valid").into()),
             (_, Err(why)) => return fail(item, why),
         };
-        let client = host.client(&rt, || cfg);
+        let client = host.client(&rt, cfg);
         // Its own remembered limit first, as a file download's.
         let limit = item.own_limit.or(limit);
         item.replaces = None;
@@ -159,8 +157,11 @@ impl App {
             link,
             item.dest.clone(),
             item.url.clone(),
-            limit,
-            global,
+            mdm_ed2k::Options {
+                limit,
+                global: Some(global),
+            },
+            clearing,
         );
         item.note(if item.downloaded > 0 {
             // i18n: event log entry, past tense: the download resumed (just now)

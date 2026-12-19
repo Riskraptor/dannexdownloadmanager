@@ -428,11 +428,11 @@ impl App {
         let any_resumable = chosen.iter().any(|i| i.can_start());
         let any_idle = chosen.iter().any(|i| i.live.is_none());
         let all_done = any && chosen.iter().all(|i| i.status == Status::Complete);
-        let queue_of = |q: &Queue| chosen.iter().all(|i| q.items.contains(&i.id)) && any;
-        let in_queue = self
-            .queues
-            .iter()
-            .any(|q| chosen.iter().any(|i| q.items.contains(&i.id)));
+        // How many of them each queue holds (the list gone through once, not once for each).
+        let ids: std::collections::HashSet<u64> = chosen.iter().map(|i| i.id).collect();
+        let held = |q: &Queue| q.items.iter().filter(|id| ids.contains(*id)).count();
+        let queue_of = |q: &Queue| any && held(q) == ids.len();
+        let in_queue = self.queues.iter().any(|q| held(q) > 0);
         // The other queues they can go to; finished files only to synchronization queues.
         let targets: Vec<MenuEntry<Cmd>> = self
             .queues
@@ -588,7 +588,8 @@ impl App {
                         ),
                         // i18n: right-click → Torrent: ask the torrent's trackers for peers again now
                         I("Reannounce", Cmd::TorrentReannounce, !busy && going, false),
-                        I("Add trackers...", Cmd::TorrentAddTrackers, !busy, false),
+                        // i18n: right-click → Torrent submenu: the selected torrent's trackers, to add to or edit
+                        I("Trackers...", Cmd::TorrentTrackers, !busy, false),
                         Sep,
                         // i18n: right-click → Torrent, a choice with a check mark: download the torrent's files from their start, to watch a video while it downloads
                         I(
@@ -606,29 +607,26 @@ impl App {
                         ),
                         Sep,
                         I("Copy magnet link", Cmd::TorrentCopyMagnet, true, false),
+                        // i18n: right-click → Torrent submenu: save the selected torrent's .torrent file somewhere
+                        I("Save .torrent file...", Cmd::TorrentSaveFile, true, false),
                     ],
                 ),
             );
         }
-        // A video or a sound (a torrent with one, while it downloads too, or a finished file): the
-        // Dannex Player first in the menu, where it is seen; a torrent watched without saving
-        // (Watch now) offers Keep it beside it.
+        // A video or a sound (a torrent with one, a file from the web, while they download too):
+        // the Dannex Player first in the menu, where it is seen; a torrent watched without
+        // saving (Watch now) offers Save beside it.
         if let Some(i) = it.filter(|i| player::item_playable(&self.torrent_host, i)) {
-            let downloading =
-                (i.torrent.is_some() || i.remote.is_some()) && i.status != Status::Complete;
-            let mut first = vec![if downloading {
-                // i18n: right-click menu, first item for a torrent with a video or sound file still downloading: plays it in the Dannex Player while its pieces arrive
+            let mut first = vec![if i.status != Status::Complete {
+                // i18n: right-click menu, first item for a video or sound file (or a torrent with one) still downloading: plays it in the Dannex Player while it arrives
                 I("Play while downloading", Cmd::Play, true, false)
             } else {
                 // i18n: right-click menu, first item for a finished video or sound file: plays it in the Dannex Player
                 I("Play", Cmd::Play, true, false)
             }];
-            if i.torrent
-                .as_ref()
-                .is_some_and(|t| player::watch::unsaved(&t.hash))
-            {
-                // i18n: right-click menu of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder
-                first.push(I("Keep it", Cmd::KeepWatched, true, false));
+            if i.only_watched() {
+                // i18n: right-click menu of a torrent watched without saving (Watch now): keep it as a normal download in its folder
+                first.push(I("Save", Cmd::KeepWatched, true, false));
             }
             if crate::subfind::offered(&self.torrent_host, i) {
                 // i18n: right-click menu of a video (or a torrent with one): finds subtitles for it on subtitle sites, saves them beside it and shows them in the Dannex Player

@@ -80,6 +80,55 @@ pub struct Snapshot {
     pub server: Option<crate::Server>,
 }
 
+/// The networks a download goes over at once (`Options::networks`), as its progress shows them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Networks {
+    pub list: Vec<NetworkView>,
+    /// Which network each connection (`ConnView::id`) is on: its place in `list`.
+    pub of: Vec<(WorkerId, usize)>,
+    /// What each brought in this run: `[from, to)` of the file, and its place in `list`.
+    pub brought: Vec<(u64, u64, usize)>,
+    /// Measured: together they bring no more than one of them did alone (they share the same
+    /// line, or the server is the limit).
+    pub no_gain: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct NetworkView {
+    /// `networks::Given::id` and `name`.
+    pub id: String,
+    pub name: String,
+    pub state: NetworkState,
+    /// Bytes it brought in this run.
+    pub downloaded: u64,
+    /// Bytes/s now (over the last seconds).
+    pub speed: u64,
+    /// Its connections open, and those of them receiving.
+    pub connections: u32,
+    pub receiving: u32,
+    /// How many connections the server takes from it, when fewer than DDM would open (learned).
+    pub cap: Option<u32>,
+    /// Its speed limit, bytes/s.
+    pub limit: Option<u64>,
+}
+
+/// How a network of a download does.
+#[derive(Clone, Debug, PartialEq)]
+pub enum NetworkState {
+    /// In use.
+    Active,
+    /// The server can't be reached through it now; tried again every few seconds.
+    Unreachable,
+    /// The server turns it away (its answer); tried again now and then.
+    Refused(String),
+    /// Not connected.
+    Offline,
+    /// Its data allowance is used up.
+    LimitReached,
+    /// Switched off for this download.
+    Off,
+}
+
 /// One entry of a download's event log; `seq` counts up within one `Download`.
 #[derive(Clone, Debug)]
 pub struct Event {

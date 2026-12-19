@@ -56,6 +56,22 @@ pub(crate) async fn serve(
         return (StatusCode::FORBIDDEN, "link expired\n").into_response();
     }
     let f = shared.faults().overridden_by(&q.faults);
+    let (f, line) = match shared.client(entry.peer.ip()) {
+        Some((own, line)) => (f.overridden_by(&own), Some(line)),
+        None => (f, None),
+    };
+    // Its line is dead: no answer, until the client gives up or its line is set again.
+    if line.as_ref().is_some_and(|l| l.dead().is_some()) {
+        let changed = shared.faults_changed.notified();
+        if matches!(line.as_ref().and_then(|l| l.dead()), Some(Dead::Silent)) {
+            changed.await;
+        }
+        shared.record(entry, 0, "fault:gone");
+        return Body::from_stream(futures::stream::once(async {
+            Err::<Bytes, _>(io::Error::other("fault: gone"))
+        }))
+        .into_response();
+    }
 
     // The bot check stands in front of the site, as Cloudflare's does: before its own checks.
     let a_program = entry.sec_fetch_mode.is_none() || entry.browser_tls == Some(false);
@@ -270,6 +286,7 @@ pub(crate) async fn serve(
         pos: start,
         end,
         rate,
+        line,
         drop_at,
         // A URL's own stall stays; the server's is lifted with `set_faults`.
         stall_at: f.stall_at.filter(|at| (start..end).contains(at)),

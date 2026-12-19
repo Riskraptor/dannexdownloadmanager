@@ -90,16 +90,25 @@ impl OptionsDialog {
                 winui::ERROR(),
             ),
         };
-        winui::fit(
-            ui,
-            &p,
-            o.x + 30.0,
-            o.y + 272.0,
-            &rar,
-            ink,
-            o.x + 400.0,
-            "opt-rar-tool",
-        );
+        // On two lines where the sentence is longer (a path is cut instead, whole on hover).
+        let mut lines = match self.seven_zip {
+            Some(_) => vec![rar],
+            None => winui::fit_lines(&p, winui::tahoma(), &rar, 370.0),
+        };
+        lines.truncate(2);
+        let up = if lines.len() > 1 { 5.0 } else { 0.0 };
+        for (k, line) in lines.iter().enumerate() {
+            winui::fit(
+                ui,
+                &p,
+                o.x + 30.0,
+                o.y + 272.0 - up + 13.0 * k as f32,
+                line,
+                ink,
+                o.x + 400.0,
+                ("opt-rar-tool", k),
+            );
+        }
         // i18n: Options → Archives: group box title
         group(ui, o, 16.0, 300.0, 392.0, 72.0, "Link grabber");
         winui::checkbox_light(

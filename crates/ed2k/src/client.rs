@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use mdm_engine::limiter::Limiter;
+use mdm_engine::{DnsChoice, Route};
 use tokio::sync::{Notify, mpsc, watch};
 use tokio_util::sync::CancellationToken;
 
@@ -31,9 +32,14 @@ pub struct Config {
     /// Take connections from other clients (else the servers give DDM a "low ID", and only
     /// clients that take connections can be downloaded from).
     pub listen: bool,
-    /// The address connections leave from and are taken on (a chosen network adapter's); None:
-    /// the system's choice.
-    pub bind: Option<IpAddr>,
+    /// The network adapter connections leave by and are taken on; kept for the client's life (a
+    /// change makes a new client).
+    pub route: Route,
+    /// The DNS the servers' names are looked up with.
+    pub dns: DnsChoice,
+    /// Connections are taken on this address only (tests: this computer's own); None: every one
+    /// the route has.
+    pub listen_on: Option<IpAddr>,
     /// The servers, tried in order.
     pub servers: Vec<ServerAddr>,
     /// Bytes/s for every upload together; 0: nothing is shared (and no file is offered).
@@ -50,7 +56,9 @@ impl Default for Config {
             name: CLIENT_NAME.into(),
             port: 4662,
             listen: false,
-            bind: None,
+            route: Route::Any,
+            dns: DnsChoice::default(),
+            listen_on: None,
             servers: Vec::new(),
             upload_limit: 32 * 1024,
             max_peers: 8,
@@ -244,6 +252,16 @@ impl Client {
     /// The port DDM listens on (when it does).
     pub fn port(&self) -> u16 {
         self.inner.port.load(Ordering::Relaxed)
+    }
+
+    /// The network adapter this client was made for.
+    pub fn route(&self) -> Route {
+        self.inner.cfg.lock().unwrap().route.clone()
+    }
+
+    /// It was shut down: no connection of its is left.
+    pub fn ended(&self) -> bool {
+        self.inner.stop.is_cancelled()
     }
 
     /// How many eD2k downloads run.

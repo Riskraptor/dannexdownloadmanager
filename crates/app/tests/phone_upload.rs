@@ -168,6 +168,25 @@ fn a_file_from_a_phone_lands_in_the_list() {
         // Remembered with how it came.
         let received = std::fs::read_to_string(data.join("remote").join("received.json")).unwrap();
         assert!(received.contains("photo.jpg") && received.contains("\"via\":\"local\""));
+        // Checked as a download is: its hash is in the list, and Windows' mark on the file.
+        let until = Instant::now() + wait;
+        while !std::fs::read_to_string(data.join("downloads.json")).is_ok_and(|l| l.contains(&sha))
+        {
+            assert!(
+                Instant::now() < until,
+                "the file from the phone was not checked"
+            );
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        if cfg!(windows) {
+            let mut zone = landed.into_os_string();
+            zone.push(":Zone.Identifier");
+            let mark = std::fs::read_to_string(zone).unwrap();
+            assert!(
+                mark.contains("ZoneId=3") && mark.contains("about:internet"),
+                "{mark}"
+            );
+        }
     }));
     let _ = Command::new(APP)
         .arg("/exit")

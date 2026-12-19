@@ -6,8 +6,10 @@
 //! (`trackers::allowed`), and through the session's proxy and adapter as its announces go (a
 //! UDP tracker isn't asked through a proxy, which librqbit's announces don't use either).
 
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::time::Duration;
+
+use mdm_engine::Route;
 
 /// A tracker's numbers for one torrent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -187,15 +189,31 @@ fn udp_error(answer: &[u8]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&answer[8..]).trim().to_owned())
 }
 
-/// Ask a UDP tracker (BEP 15): connect, then scrape `hash`. `bind`: the address to send from
-/// (the session's adapter).
-async fn udp(
-    announce: &str,
-    hash: &[u8; 20],
-    bind: Option<IpAddr>,
-    wait: Duration,
-    local: bool,
-) -> Scrape {
+/// How a scrape's UDP leaves the computer.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Udp {
+    /// Through the session's adapter only.
+    pub route: Route,
+    /// From this address (tests, on loopback); None: any the route has.
+    pub from: Option<IpAddr>,
+}
+
+impl Udp {
+    fn reaches(&self, to: SocketAddr) -> bool {
+        self.route.check(to.ip()).is_ok() && self.from.is_none_or(|ip| ip.is_ipv4() == to.is_ipv4())
+    }
+
+    async fn socket(&self, to: SocketAddr) -> std::io::Result<tokio::net::UdpSocket> {
+        let from = self.from.unwrap_or(match to {
+            SocketAddr::V4(_) => Ipv4Addr::UNSPECIFIED.into(),
+            SocketAddr::V6(_) => Ipv6Addr::UNSPECIFIED.into(),
+        });
+        mdm_engine::net::udp_bind(&self.route, SocketAddr::new(from, 0)).await
+    }
+}
+
+/// Ask a UDP tracker (BEP 15): connect, then scrape `hash`, its packets leaving as `out` says.
+async fn udp(announce: &str, hash: &[u8; 20], out: &Udp, wait: Duration, local: bool) -> Scrape {
     let Ok(url) = url::Url::parse(announce.trim()) else {
         return Scrape::Unsupported;
     };
@@ -210,11 +228,8 @@ async fn udp(
         Ok(a) => a.collect(),
         Err(e) => return Scrape::Failed(e.to_string()),
     };
-    // The bound address's family only (a session held to an adapter sends nothing else).
-    let Some(to) = addrs
-        .into_iter()
-        .find(|a| bind.is_none_or(|b| b.is_ipv4() == a.is_ipv4()))
-    else {
+    // The adapter's family only (a session held to an adapter sends nothing else).
+    let Some(to) = addrs.into_iter().find(|a| out.reaches(*a)) else {
         return Scrape::Failed("it has no address of the adapter's kind".into());
     };
     // Its resolved address may be one DDM doesn't contact (a name pointing into the network).
@@ -222,12 +237,7 @@ async fn udp(
     {
         return Scrape::Skipped;
     }
-    let from: SocketAddr = match (bind, to) {
-        (Some(ip), _) => SocketAddr::new(ip, 0),
-        (None, SocketAddr::V4(_)) => (std::net::Ipv4Addr::UNSPECIFIED, 0).into(),
-        (None, SocketAddr::V6(_)) => (std::net::Ipv6Addr::UNSPECIFIED, 0).into(),
-    };
-    let sock = match tokio::net::UdpSocket::bind(from).await {
+    let sock = match out.socket(to).await {
         Ok(s) => s,
         Err(e) => return Scrape::Failed(e.to_string()),
     };
@@ -273,14 +283,13 @@ async fn udp(
 
 /// Ask `tracker` about the torrent `hash` (40 hex digits). `client`: the HTTP client
 /// (`crate::http`, through the session's proxy and adapter); `proxied`: UDP trackers aren't
-/// asked; `bind`: the address UDP goes from; `local`: trackers on this computer are asked too
-/// (tests).
+/// asked; `out`: how UDP leaves; `local`: trackers on this computer are asked too (tests).
 pub(crate) async fn ask(
     tracker: &str,
     hash: &str,
     client: &reqwest::Client,
     proxied: bool,
-    bind: Option<IpAddr>,
+    out: &Udp,
     local: bool,
 ) -> Scrape {
     let Some(hash) = parse_hash(hash) else {
@@ -292,7 +301,7 @@ pub(crate) async fn ask(
         match scheme.as_deref() {
             Ok("http" | "https") if allowed || local => http(client, tracker, &hash).await,
             Ok("udp") if proxied => Scrape::Skipped,
-            Ok("udp") if allowed || local => udp(tracker, &hash, bind, TIMEOUT / 3, local).await,
+            Ok("udp") if allowed || local => udp(tracker, &hash, out, TIMEOUT / 3, local).await,
             Ok("http" | "https" | "udp") => Scrape::Skipped,
             _ => Scrape::Unsupported,
         }

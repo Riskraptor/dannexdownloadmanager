@@ -3,7 +3,7 @@ use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
-use anyhow::{Context, bail};
+use anyhow::Context;
 use buffers::{ByteBuf, ByteBufOwned};
 use librqbit_core::{
     lengths::{ChunkInfo, ValidPieceIndex},
@@ -18,6 +18,18 @@ use crate::{
     storage::TorrentStorage,
     type_aliases::{BF, FileInfos, PeerHandle},
 };
+
+/// Returned by [`FileOps::initial_check`] when it stopped because a pause was requested.
+#[derive(Debug)]
+pub(crate) struct InitialCheckPaused;
+
+impl std::fmt::Display for InitialCheckPaused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("initial check paused")
+    }
+}
+
+impl std::error::Error for InitialCheckPaused {}
 
 pub fn update_hash_from_file<Sha1: ISha1>(
     file_id: usize,
@@ -111,7 +123,7 @@ impl<'a> FileOps<'a> {
 
         for piece_info in self.torrent.lengths().iter_piece_infos() {
             if pause_requested.load(Ordering::Relaxed) {
-                bail!("initial check paused");
+                return Err(InitialCheckPaused.into());
             }
 
             piece_files.clear();
@@ -197,7 +209,9 @@ impl<'a> FileOps<'a> {
 
         for (file_idx, fi) in self.file_infos.iter().enumerate() {
             let file_len = fi.len;
-            if absolute_offset > file_len {
+            // A file that ends where this starts has nothing in it: it isn't touched (a paused
+            // torrent's file opened again, or a finished file written to, for 0 bytes).
+            if absolute_offset >= file_len {
                 absolute_offset -= file_len;
                 continue;
             }
@@ -274,7 +288,9 @@ impl<'a> FileOps<'a> {
 
         for (file_idx, file_info) in self.file_infos.iter().enumerate() {
             let file_len = file_info.len;
-            if absolute_offset > file_len {
+            // A file that ends where this starts has nothing in it: it isn't touched (a paused
+            // torrent's file opened again, or a finished file written to, for 0 bytes).
+            if absolute_offset >= file_len {
                 absolute_offset -= file_len;
                 continue;
             }
@@ -318,7 +334,9 @@ impl<'a> FileOps<'a> {
 
         for (file_idx, file_info) in self.file_infos.iter().enumerate() {
             let file_len = file_info.len;
-            if absolute_offset > file_len {
+            // A file that ends where this starts has nothing in it: it isn't touched (a paused
+            // torrent's file opened again, or a finished file written to, for 0 bytes).
+            if absolute_offset >= file_len {
                 absolute_offset -= file_len;
                 continue;
             }

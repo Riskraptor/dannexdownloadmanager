@@ -291,7 +291,7 @@ impl App {
             return;
         }
         let (title, body) = news_text(&news);
-        tracing::info!("notification: {title}");
+        tracing::info!("notification: {title:?}");
         match &self.tray {
             Some(t) => t.notify(&title, &body),
             #[cfg(not(windows))]

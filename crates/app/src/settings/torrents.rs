@@ -25,6 +25,9 @@ impl Settings {
             // service discovery).
             lsd: self.torrent_lsd || self.lan_boost,
             proxy,
+            // "No proxy/socks": the HTTP trackers too are asked directly.
+            direct: self.proxy() == mdm_engine::Proxy::None,
+            encryption: self.torrent_encryption,
             blocklist,
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
             bind: crate::torrents::route_bind(&own_route()).ok().flatten(),
@@ -32,8 +35,8 @@ impl Settings {
         })
     }
 
-    /// Torrent settings' seeding limits: the share ratio and the seconds of sharing at which a
-    /// finished torrent stops being shared (None: that limit is off).
+    /// Torrent settings' seeding limits: the share ratio, the seconds of sharing and the
+    /// number of others sharing it at which a finished torrent stops being shared (None: that limit is off).
     pub fn sharing_limits(&self) -> crate::torrents::SharingLimits {
         crate::torrents::SharingLimits {
             ratio: self
@@ -42,6 +45,18 @@ impl Settings {
             secs: self
                 .torrent_stop_minutes_on
                 .then(|| u64::from(self.torrent_stop_minutes.max(1)) * 60),
+            seeds: self
+                .torrent_stop_seeds_on
+                .then_some(self.torrent_stop_seeds.max(1)),
+        }
+    }
+
+    /// Torrent settings' sharing of finished torrents: a torrent follows it unless it has a
+    /// choice of its own (`TorrentSpec::sharing`).
+    pub fn sharing(&self) -> crate::torrents::Sharing {
+        crate::torrents::Sharing {
+            keep: self.torrent_keep_sharing,
+            limits: self.sharing_limits(),
         }
     }
 

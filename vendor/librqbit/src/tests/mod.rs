@@ -1,7 +1,18 @@
 mod e2e;
 mod e2e_another_local_client;
+mod e2e_encryption;
+mod e2e_have;
+mod e2e_init_pause;
+mod e2e_lazy_files;
+mod e2e_network_back;
 mod e2e_padded_files;
+mod e2e_pause_bitv;
 mod e2e_pause_during_check;
+mod e2e_release_files;
 mod e2e_stream;
+mod e2e_web_seed;
+mod fake_peer;
 mod http_client_hook;
+mod peer_filter;
+mod session_teardown;
 pub mod test_util;

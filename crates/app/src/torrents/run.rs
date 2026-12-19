@@ -50,19 +50,22 @@ pub struct Run {
     pub(super) url: url::Url,
     pub(super) stopped: Arc<Mutex<bool>>,
     /// Keep sharing once finished (D-018; off by default).
-    pub(super) keep_sharing: bool,
+    pub(super) keep_sharing: Arc<std::sync::atomic::AtomicBool>,
     /// Where its files are (`TorrentSpec::folder`).
     pub(super) folder: PathBuf,
     /// Its files' Mark-of-the-Web (#40): 0 not yet, 1 once librqbit created them, 2 finished.
     pub(super) marked: Arc<std::sync::atomic::AtomicU8>,
+    /// Finished, it is leaving the session (`leave`).
+    pub(super) leaving: Arc<std::sync::atomic::AtomicBool>,
     /// Its own limits, bytes/s, (download, upload): the download one from the Speed Limiter's
     /// "for one file" or the progress window, the upload one from the progress window
     /// (`TorrentSpec::upload_limit`). Set on the torrent once it is in the session, and again
     /// on each change.
     pub(super) limit: Arc<Mutex<(Option<u64>, Option<u64>)>>,
-    /// The order its pieces are downloaded in (`TorrentSpec::order`): set once it is in the
-    /// session, and again on each change.
-    pub(super) order: Arc<Mutex<mdm_torrent::PieceOrder>>,
+    /// The order its pieces are downloaded in (`TorrentSpec::order`) and the files that come
+    /// before the others (`TorrentSpec::first`): set once it is in the session, and again on
+    /// each change.
+    pub(super) order: Arc<Mutex<(mdm_torrent::PieceOrder, Vec<usize>)>>,
     /// The torrents an action is busy with (`Host::act`): while this one is, it shows as
     /// checking, with the bytes last seen (`last`: done, total), not as gone or stopped.
     pub(super) busy: Arc<Mutex<HashSet<String>>>,
@@ -101,6 +104,8 @@ pub struct Details {
     pub order: Arc<Vec<usize>>,
     /// Per entry: chosen.
     pub chosen: Vec<bool>,
+    /// Per entry: downloaded before the others.
+    pub first: Vec<bool>,
     /// Per entry: bytes there.
     pub done: Vec<u64>,
     pub piece_length: u32,
@@ -113,6 +118,13 @@ pub struct Details {
 }
 
 impl Details {
+    /// Whether the Files tab's row `k` goes before the others.
+    pub fn is_first(&self, k: usize) -> bool {
+        self.order
+            .get(k)
+            .is_some_and(|i| self.first.get(*i).copied().unwrap_or(false))
+    }
+
     /// How many files the Files tab lists.
     pub fn len(&self) -> usize {
         self.order.len()
@@ -159,7 +171,7 @@ impl Run {
     ) -> Run {
         let state = Arc::new(Mutex::new(RunState::Starting));
         let own = Arc::new(Mutex::new((limit, spec.upload_limit)));
-        let order = Arc::new(Mutex::new(spec.order()));
+        let order = Arc::new(Mutex::new((spec.order(), spec.first.clone())));
         let busy = host.busy.clone();
         let (out, host, spec2, own2) = (state.clone(), host.clone(), spec.clone(), own.clone());
         let order2 = order.clone();
@@ -170,16 +182,16 @@ impl Run {
                     // The files the list has chosen, and its order, before it asks any peer
                     // for a piece.
                     follow_choice(&t, &spec2).await;
-                    let _ = t.set_order(&spec2.hash, *order2.lock().unwrap());
+                    {
+                        let order = order2.lock().unwrap();
+                        let _ = t.set_order(&spec2.hash, order.0);
+                        let _ = t.set_first(&spec2.hash, &order.1);
+                    }
                     t.resume(&spec2.hash)
                         .await
                         .map_err(|e| crate::errors::torrent(&e))?;
                 } else {
-                    let file = torrent_file(&spec2.hash).ok_or(crate::i18n::t("no data folder"))?;
-                    let bytes = std::fs::read(&file).map_err(|_| {
-                        // i18n: an error: the copy of the .torrent file the app keeps is missing
-                        crate::i18n::t("the .torrent file kept for it is gone").to_owned()
-                    })?;
+                    let bytes = super::kept::kept_torrent(&spec2.hash)?;
                     // A magnet's first start: the peers its file list came from first.
                     let mut peers = host.take_met(&spec2.hash);
                     peers.extend(lab_peers());
@@ -211,7 +223,8 @@ impl Run {
                     *out.lock().unwrap() = RunState::Ready(t.clone());
                     let _ = t.set_torrent_limits(&spec2.hash, own.0, own.1);
                     // Added just now: still checking its files, no piece asked for yet.
-                    let _ = t.set_order(&spec2.hash, *order);
+                    let _ = t.set_order(&spec2.hash, order.0);
+                    let _ = t.set_first(&spec2.hash, &order.1);
                 }
                 Err(e) => *out.lock().unwrap() = RunState::Failed(e),
             }
@@ -222,9 +235,10 @@ impl Run {
             hash: spec.hash.clone(),
             url,
             stopped: Arc::new(Mutex::new(false)),
-            keep_sharing,
+            keep_sharing: Arc::new(std::sync::atomic::AtomicBool::new(keep_sharing)),
             folder: spec.folder.clone(),
             marked: Arc::new(std::sync::atomic::AtomicU8::new(0)),
+            leaving: Default::default(),
             limit: own,
             order,
             busy,
@@ -253,6 +267,33 @@ impl Run {
         });
     }
 
+    /// Finished and not shared: its files marked, then out of the session, once. In this order:
+    /// marking a file can change its time, by which the pieces kept for later are believed.
+    fn leave(&self, t: &Arc<Torrents>) {
+        use std::sync::atomic::Ordering;
+        if self.leaving.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let mark = self.marked.fetch_max(2, Ordering::SeqCst) < 2;
+        let (t, hash, folder) = (t.clone(), self.hash.clone(), self.folder.clone());
+        let leaving = self.leaving.clone();
+        self.rt.spawn(async move {
+            if mark {
+                let (t, hash) = (t.clone(), hash.clone());
+                let _ = tokio::task::spawn_blocking(move || {
+                    if let Some((files, _, _)) = t.files(&hash) {
+                        mark_files(&folder, &files);
+                    }
+                })
+                .await;
+            }
+            // Tried again at the next look when it didn't go.
+            if t.remove(&hash).await.is_err() {
+                leaving.store(false, Ordering::SeqCst);
+            }
+        });
+    }
+
     pub(super) fn session(&self) -> Option<Arc<Torrents>> {
         match &*self.state.lock().unwrap() {
             RunState::Ready(t) => Some(t.clone()),
@@ -263,12 +304,15 @@ impl Run {
     /// What the list shows. On the window's thread: the session's numbers as last read
     /// (`Torrents::seen`), never waiting on librqbit (#693).
     pub fn snapshot(&self) -> Snapshot {
+        // As it last was, until the session says: starting, checking its files (librqbit counts
+        // what it has checked then, from 0), busy, failed or gone, the list read 0 %.
+        let (done, size) = *self.last.lock().unwrap();
         let mut s = Snapshot {
             state: State::Probing,
             url: self.url.clone(),
             file: None,
-            size: None,
-            downloaded: 0,
+            size,
+            downloaded: done,
             resumable: Some(true),
             segments: Vec::new(),
             connections: Vec::new(),
@@ -281,7 +325,9 @@ impl Run {
         };
         if *self.stopped.lock().unwrap() {
             s.state = State::Cancelled;
-            if let Some(st) = self.session().and_then(|t| t.seen(&self.hash)) {
+            if let Some(st) = self.session().and_then(|t| t.seen(&self.hash))
+                && st.phase != Phase::Checking
+            {
                 s.downloaded = st.done;
                 s.size = Some(st.total);
             }
@@ -289,7 +335,6 @@ impl Run {
         }
         if self.busy.lock().unwrap().contains(&self.hash) {
             s.state = State::Verifying;
-            (s.downloaded, s.size) = *self.last.lock().unwrap();
             return s;
         }
         let t = match &*self.state.lock().unwrap() {
@@ -302,11 +347,8 @@ impl Run {
             RunState::Ready(t) => t.clone(),
         };
         let Some(st) = t.seen(&self.hash) else {
-            let (done, size) = *self.last.lock().unwrap();
             if size.is_some_and(|total| total > 0 && done >= total) {
                 s.state = State::Done;
-                s.downloaded = done;
-                s.size = size;
                 return s;
             }
             s.state = State::Failed;
@@ -314,9 +356,13 @@ impl Run {
             s.error = Some(crate::i18n::t("the torrent is no longer there").into());
             return s;
         };
-        s.downloaded = st.done;
-        s.size = Some(st.total);
-        *self.last.lock().unwrap() = (st.done, s.size);
+        if st.phase == Phase::Checking {
+            s.size = size.or(Some(st.total));
+        } else {
+            s.downloaded = st.done;
+            s.size = Some(st.total);
+            *self.last.lock().unwrap() = (st.done, s.size);
+        }
         s.state = match st.phase {
             Phase::Checking => State::Verifying,
             Phase::Downloading => State::Downloading,
@@ -325,11 +371,12 @@ impl Run {
             Phase::Error => State::Failed,
         };
         s.error = st.error;
-        self.mark_when(&t, st.phase);
         // Done: it stops sharing (a download manager finishes downloads; D-018), unless the
         // person chose to keep sharing.
-        if s.state == State::Done && !self.keep_sharing {
-            self.remove_in_background(&t);
+        if s.state == State::Done && !self.keep_sharing.load(std::sync::atomic::Ordering::Relaxed) {
+            self.leave(&t);
+        } else {
+            self.mark_when(&t, st.phase);
         }
         s
     }
@@ -344,7 +391,7 @@ impl Run {
     pub(super) fn remove_in_background(&self, t: &Arc<Torrents>) {
         let (t, hash) = (t.clone(), self.hash.clone());
         self.rt.spawn(async move {
-            let _ = t.remove(&hash, false).await;
+            let _ = t.remove(&hash).await;
         });
     }
 
@@ -360,6 +407,18 @@ impl Run {
                 self.pause_in_background(&t);
             }
         }
+    }
+
+    /// What the list had of it before this run (bytes there, its size): shown until the session
+    /// has looked at its files.
+    pub fn had(&self, done: u64, size: Option<u64>) {
+        *self.last.lock().unwrap() = (done, size);
+    }
+
+    /// The bytes checked so far, and of how many, while its files are read and checked.
+    pub fn checking(&self) -> Option<(u64, u64)> {
+        let st = self.session()?.seen(&self.hash)?;
+        st.checked.map(|checked| (checked, st.total))
     }
 
     /// This torrent's own download limit (#39: not every torrent's): now if it is in the
@@ -380,10 +439,25 @@ impl Run {
     /// is.
     pub fn set_order(&self, order: mdm_torrent::PieceOrder) {
         let mut own = self.order.lock().unwrap();
-        *own = order;
+        own.0 = order;
         if let Some(t) = self.session() {
             let _ = t.set_order(&self.hash, order);
         }
+    }
+
+    /// The files downloaded before the others: now if it is in the session, else once it is.
+    pub fn set_first(&self, files: &[usize]) {
+        let mut own = self.order.lock().unwrap();
+        files.clone_into(&mut own.1);
+        if let Some(t) = self.session() {
+            let _ = t.set_first(&self.hash, files);
+        }
+    }
+
+    /// Whether it goes on being shared once finished, changed while it runs (its own choice).
+    pub fn set_keep_sharing(&self, on: bool) {
+        self.keep_sharing
+            .store(on, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// This torrent's own upload limit: now if it is in the session, else once it is.
@@ -419,6 +493,7 @@ impl Run {
                 entries: Default::default(),
                 order: Default::default(),
                 chosen: Vec::new(),
+                first: Vec::new(),
                 done: Vec::new(),
                 piece_length: 0,
                 private: false,
@@ -447,10 +522,17 @@ pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
             *c = true;
         }
     }
+    let mut first = vec![false; entries.len()];
+    for i in t.first(hash).unwrap_or_default() {
+        if let Some(f) = first.get_mut(i) {
+            *f = true;
+        }
+    }
     Some(Details {
         entries,
         order,
         chosen: on,
+        first,
         done,
         piece_length,
         private: t.seen_private(hash),

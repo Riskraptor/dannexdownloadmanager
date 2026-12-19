@@ -42,7 +42,8 @@ fn short_rate(bps: f64) -> String {
 /// The tip: the app's name while nothing runs; else DDM's short name with how many run and how
 /// fast together, then each, with its part done and speed (`45% movie.mkv, 2.1 MB/sec`), its
 /// name shortened so that as many as Windows' tip holds show, the rest counted ("+3 more").
-pub fn tip_text(title: &str, rows: &[TipRow]) -> String {
+/// Over `networks` internet connections at once, that too (under two: nothing to say).
+pub fn tip_text(title: &str, rows: &[TipRow], networks: usize) -> String {
     if rows.is_empty() {
         return title.to_owned();
     }
@@ -61,6 +62,9 @@ pub fn tip_text(title: &str, rows: &[TipRow]) -> String {
             ],
         )
     );
+    if networks > 1 {
+        tip = crate::networks::over_text(&tip, networks);
+    }
     for (k, row) in rows.iter().enumerate() {
         let left = rows.len() - k - 1;
         // Room for "+n more" when rows stay behind.

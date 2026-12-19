@@ -127,6 +127,10 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     // (`win32::caption_dark` in `update`).
     let settings = crate::store::load().settings;
     crate::i18n::set_lang(settings.language.as_deref());
+    // What it fetches (the release's symbols, the issue already filed) goes as the app's own
+    // requests do: this process has shared nothing yet.
+    let route = crate::netwatch::route_now(&settings.net_adapter);
+    crate::settings::share_net(&settings, route);
     // And its interface size (#262): the window is made before the zoom applies, so its size is
     // given zoomed (brought inside the screen at its first frame).
     let zoom = crate::scale::startup(settings.interface_size);
@@ -321,13 +325,6 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
         else {
             return;
         };
-        let Ok(http) = reqwest::Client::builder()
-            .user_agent(concat!("DannexDownloadManager/", env!("CARGO_PKG_VERSION")))
-            .timeout(Duration::from_secs(120))
-            .build()
-        else {
-            return;
-        };
         // The release's symbols, when the stacks need them and they aren't here yet.
         if let (Some(v), true, false) = (version.as_deref(), missing, from_source)
             && !mdm_crash::symbols::have(&data, v)
@@ -356,20 +353,45 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
                 }
             }
         }
-        // The issue already filed for the same problem.
+        // The issue already filed for the same problem; not looked up while the network adapter
+        // chosen isn't connected (no client is made then).
+        let Some(http) = search_client(&crate::settings::own_net()) else {
+            return;
+        };
         let signature = shared
             .lock()
             .ok()
             .and_then(|s| s.made.as_ref().map(|m| m.signature.clone()));
         if let Some(sig) = signature {
             set(&shared, &ctx, |s| s.searching = true);
-            let found = rt.block_on(github::find(&http, &sig));
+            let found = rt
+                .block_on(async {
+                    tokio::time::timeout(SEARCH_TIME, github::find(&http, &sig)).await
+                })
+                .ok()
+                .flatten();
             set(&shared, &ctx, |s| {
                 s.searching = false;
                 s.found = found;
             });
         }
     });
+}
+
+/// How long the search for the issue already filed may take.
+const SEARCH_TIME: Duration = Duration::from_secs(120);
+
+/// The client that search goes with, as `net` says (Options' proxy, DNS and network adapter, as
+/// every request of DDM's own); None while that adapter isn't connected.
+fn search_client(net: &mdm_engine::Options) -> Option<reqwest::Client> {
+    let url = url::Url::parse(github::SEARCH).ok()?;
+    match mdm_engine::http_client(net, &url) {
+        Ok(c) => Some(c),
+        Err(e) => {
+            tracing::info!("crash report: GitHub not asked: {e}");
+            None
+        }
+    }
 }
 
 fn set(shared: &Mutex<Shared>, ctx: &egui::Context, f: impl FnOnce(&mut Shared)) {
@@ -529,9 +551,10 @@ impl ReportWindow {
                 true,
             ),
             None => {
+                let x = crate::loading::before_line(ui, &p, o.x + 24.0, o.y + 226.0);
                 winui::text(
                     &p,
-                    o.x + 24.0,
+                    x,
                     o.y + 226.0,
                     // i18n: crash report window: shown while the crash dump is being read
                     crate::i18n::t("Reading the crash data…"),
@@ -776,6 +799,18 @@ fn fields(notes: &Notes, kind: Kind, signature: &str, what: &str) -> github::Fie
 
 #[cfg(test)]
 mod tests {
+    /// The issue already filed is looked up as Options say, and not at all while the network
+    /// adapter chosen isn't connected.
+    #[test]
+    fn the_issue_search_keeps_to_the_network_adapter() {
+        let mut net = mdm_engine::Options::default();
+        assert!(super::search_client(&net).is_some());
+        net.route = mdm_engine::Route::Down {
+            label: "Lab adapter".into(),
+        };
+        assert!(super::search_client(&net).is_none());
+    }
+
     #[test]
     fn the_report_fills_fields_the_crash_form_has() {
         // A Windows checkout may give the form CRLF line ends.

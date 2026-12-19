@@ -38,6 +38,21 @@ function ready() {
   frame(() => frame(() => document.body && document.body.classList.add("ready")));
 }
 
+// A button at work on what it asks for (`run`): a second press does nothing, a screen reader
+// hears that it is busy, and a small ring turns in it when the answer takes more than a moment
+// (pages.css). Not disabled: the keyboard's place stays on it.
+async function atWork(b, run) {
+  if (b.classList.contains("busy")) return undefined;
+  b.classList.add("busy");
+  b.setAttribute("aria-busy", "true");
+  try {
+    return await run();
+  } finally {
+    b.classList.remove("busy");
+    b.setAttribute("aria-busy", "false");
+  }
+}
+
 // The browser's page for this extension (its details: site access, private windows, Remove).
 // Chromium's (Edge, Brave, Opera and Vivaldi open chrome:// addresses as their own); Firefox
 // lets no extension open about:addons, so its pages say where to go instead.

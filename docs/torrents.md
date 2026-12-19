@@ -115,7 +115,15 @@ A torrent in order isn't faster to finish, and it helps the swarm less: use it f
 
 ### Play while downloading
 
-To watch or listen right away, in your browser's own player, click **Play while downloading** in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to **Download in order** with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.
+To watch or listen right away, in the Dannex Player, click **Play while downloading** in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to **Download in order** with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. A series plays from the episode you were at, and goes on with the next. The player reads from an address that works only on your own computer and only for that torrent: nothing is shared with other devices.
+
+### Watch without saving
+
+**Watch now** in **Add torrent** (or beside a result in [Torrent search](torrent-search.md)) plays a torrent at once in the Dannex Player: a series starts at its first episode, anything else at its main file. DDM downloads what you are about to see first, and shows on the player's bar which parts are already there. A circle turns while the film waits for the network, with what it waits for.
+
+Nothing has to be saved. Close the player and the film waits in a temporary folder, so it goes on from the same place next time, from **Continue watching** on the [Movies](movies.md) page or from its row in the list, which says **Not saved**. It is cleared away by itself: an hour after you watched it to the end, after 14 days, or when these films together take more than 20 GB, or the drive runs short. An unfinished one then moves to **Watch later**, so you can find it again. **Movies → Settings...** changes the days and the size, or clears each film as soon as its player closes.
+
+To keep it, press **Save** in the player (or **K**), in its progress window, or in its row's right-click menu: once the player closes it moves to your torrents folder and is an ordinary download from then on. A film you moved yourself is yours too: DDM doesn't touch it again.
 
 ## RSS feeds
 
@@ -153,14 +161,22 @@ Choose **Tasks → Torrent settings...** (or the arrow next to **Add Torrent**):
 - **Keep sharing torrents after they finish** — off by default: a finished torrent stops, like any download. Turn it on to keep uploading to other peers after your download is complete.
   - **Stop sharing at a share ratio of** — a finished torrent stops being shared once it has sent that many times what it has (2.00: twice). Off by default.
   - **Stop sharing after sharing for … minutes** — or once it has been shared that long, over all its runs. Off by default.
+  - **Stop sharing once it is shared by … others** — or once its trackers say that many others share the whole of it: it no longer needs you. Off by default; DDM asks the trackers every half hour.
 
-  A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again.
+  A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. A torrent can also have its own choice, in its progress window, whatever is set here for the rest.
 - **Limit uploading for all torrents to** — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it.
 - **Open magnet links and .torrent files with Dannex Download Manager** — your browser's magnet links and the `.torrent` files you open then open in **Add torrent**. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example *Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager*. See [Which program opens torrents](#which-program-opens-torrents).
 - **Take .torrent files from the browser, and copied magnet links** — on by default: the browser hands its `.torrent` downloads to DDM, and a copied magnet link opens **Add torrent** (with the clipboard offer on). It is `TORRENT` in **Options → File types**, so either place changes both.
 - **Also ask torrent cache websites for a magnet's file list** — off by default. Torrent cache websites keep the `.torrent` files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. **Add torrent** says *Cache websites: asking...*, then *not there* when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see [Torrents and your security](torrent-security.md#torrent-cache-websites). It applies at once, also while torrents run.
 
 The same window has the network switches (incoming connections, the port, UPnP, uTP, the DHT, a SOCKS5 proxy) and the blocklist: see [Torrents and your security](torrent-security.md). **Use uTP too** (on by default) lets peers connect over uTP as well as TCP, on the same port: it's the protocol most torrent programs try first, and it gives way to your other traffic, so browsing stays quick while torrents run.
+
+**More...** opens the settings fewer people need:
+
+- **Trackers to ask when nobody shares a torrent** — one address a line. DDM asks them only for a torrent that finds no one, never for a private torrent. **Ask a public list of trackers too** adds a list kept up to date on the web; those trackers then see what you download.
+- **Add the new .torrent files of this folder** — DDM watches the folder you choose and adds each `.torrent` saved in it. **Start them without asking** skips the Add torrent window. The files there are never moved or deleted.
+- **Files of a torrent to leave unticked** — names with `*` for anything, separated by `;`, for example `*sample*; *.exe; *.url`. They start unticked in **Add torrent**; you can still tick them.
+- **Encryption** — *Encrypt when the other side can* (the default), *Encrypted connections only*, or *No encryption*.
 
 ### Using another torrent app
 

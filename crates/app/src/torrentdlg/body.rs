@@ -5,6 +5,19 @@
 use super::quick::*;
 use super::*;
 
+/// The system's chooser of .torrent files, one or several (`winui::picked_for`, a list of paths).
+pub(crate) fn pick_torrents(ctx: &egui::Context, key: &str) {
+    // i18n: the kind of file the Open dialog lists
+    let kind = crate::i18n::t("Torrent files").to_owned();
+    let title = crate::i18n::t("Open torrent file").to_owned();
+    winui::start_pick_for::<Vec<PathBuf>>(ctx, key, move || {
+        rfd::FileDialog::new()
+            .add_filter(kind, &["torrent"])
+            .set_title(title)
+            .pick_files()
+    });
+}
+
 impl TorrentDialog {
     pub(super) fn body(
         &mut self,
@@ -48,19 +61,10 @@ impl TorrentDialog {
         )
         .clicked();
         if browse && !busy {
-            // i18n: the kind of file the Open dialog lists
-            let kind = crate::i18n::t("Torrent files").to_owned();
-            let title = crate::i18n::t("Open torrent file").to_owned();
-            winui::start_pick(ui.ctx(), "torrent-file", move || {
-                rfd::FileDialog::new()
-                    .add_filter(kind, &["torrent"])
-                    .set_title(title)
-                    .pick_file()
-            });
+            pick_torrents(ui.ctx(), "torrent-file");
         }
-        if let Some(f) = winui::picked(ui.ctx(), "torrent-file") {
-            self.source = f.display().to_string();
-            self.look_up(rt, ui.ctx());
+        if let Some(files) = winui::picked_for(ui.ctx(), "torrent-file") {
+            self.chosen_files(files, rt, ui.ctx());
         }
         let can_look = !busy && !self.source.trim().is_empty();
         // While it looks up, the button stops it (a magnet with no peers took up to 3 minutes).
@@ -118,7 +122,7 @@ impl TorrentDialog {
                 // i18n: the torrent's name, then {files} = "3 files" and {size} = its total size
                 crate::i18n::t("{name}  ({files}, {size})"),
                 &[
-                    ("name", &m.name),
+                    ("name", &self.name.title),
                     (
                         "files",
                         &crate::i18n::tn(shown as u64, "{n} file", "{n} files"),
@@ -133,12 +137,14 @@ impl TorrentDialog {
             };
             crate::fileicons::paint_at(ui, &p, kind, egui::pos2(o.x + 11.0, line - 12.0), 16.0);
             let x = o.x + 11.0 + crate::fileicons::INDENT;
-            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), o.x + RIGHT);
+            let end = o.x + self.summary_end();
+            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), end);
             if cut {
                 winui::full_on_hover(ui, rect, "torrent-name", &summary);
             }
         }
 
+        self.find_box(ui, o);
         self.file_list(ui, r(o, 11.0, LIST_Y, W - 22.0, LIST_H));
         self.selected_path(ui, &p, o);
 
@@ -168,9 +174,8 @@ impl TorrentDialog {
             None,
         )
         .clicked()
-            && let Some(m) = &self.meta
         {
-            self.chosen = m.files.iter().map(|f| !f.padding).collect();
+            self.tick_found(true);
         }
         if winui::button(
             ui,
@@ -182,7 +187,7 @@ impl TorrentDialog {
         )
         .clicked()
         {
-            self.chosen.iter_mut().for_each(|c| *c = false);
+            self.tick_found(false);
         }
         let quick_rect = r(o, quick_at.0, PICK_Y, quick_at.1, 21.0);
         let pressed = winui::button(ui, quick_rect, &quick_label, kind(has, false), false, None);
@@ -242,7 +247,7 @@ impl TorrentDialog {
                     ),
                     winui::TEXT(),
                 ),
-                space::Fit::Refused(why) => {
+                space::Fit::Refused(why) | space::Fit::Locked(why) => {
                     (crate::regional::list(&[&selected, why]), winui::ERROR())
                 }
                 space::Fit::Unknown => (selected, winui::TEXT()),
@@ -294,21 +299,11 @@ impl TorrentDialog {
             self.folder = d.display().to_string();
             self.folder_edited = true;
         }
-        if let Some(m) = &self.meta {
-            let goes = m.folder_in(&crate::dialogs::resolve_path(&self.folder));
-            let s = crate::i18n::fmt(
-                // i18n: {folder} = the folder the torrent's files are saved in
-                crate::i18n::t("Files go to: {folder}"),
-                &[("folder", &crate::i18n::ltr(&goes.display().to_string()))],
-            );
-            let (rect, cut) =
-                winui::text_fit(&p, o.x + fx, o.y + GOES_Y, &s, winui::MUTED(), o.x + RIGHT);
-            if cut {
-                winui::full_on_hover(ui, rect, "torrent-goes", &s);
-            }
-        }
+        self.name_row(ui, &p, o, fx);
+        self.others_row(ui, o);
 
         // The bottom row, each button as wide as its label in this language (#192).
+        let bottom = self.height() - 32.0;
         let [watch_at, now_at, later_at, cancel_at] = winui::buttons_to_right(
             &p,
             RIGHT,
@@ -327,14 +322,18 @@ impl TorrentDialog {
         // its right-click menu). Its caption stops before the buttons.
         winui::checkbox_until(
             ui,
-            pos2(o.x + 14.0, o.y + BOTTOM_Y + 4.0),
+            pos2(o.x + 14.0, o.y + bottom + 4.0),
             &mut self.in_order,
             // i18n: Add torrent, a checkbox: download the files from their start, to watch a video while it downloads
             "Download in order",
             has,
             Some(o.x + watch_at.0),
         );
-        let ready = has && count > 0 && !self.folder.trim().is_empty() && !busy;
+        let ready = has
+            && count > 0
+            && !self.folder.trim().is_empty()
+            && !busy
+            && self.name.error.is_none();
         // Watch now (the Dannex Player): plays at once without saving it (crate::app::player::
         // watch), for a torrent with a video or sound file.
         let watchable = ready
@@ -345,7 +344,7 @@ impl TorrentDialog {
             });
         let pressed = winui::button(
             ui,
-            r(o, watch_at.0, BOTTOM_Y, watch_at.1, 21.0),
+            r(o, watch_at.0, bottom, watch_at.1, 21.0),
             // i18n: Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
             "Watch now",
             kind(watchable, false),
@@ -364,27 +363,31 @@ impl TorrentDialog {
             self.start_now = Some(true);
             return Outcome::Done(());
         }
-        // Not when it can't fit on the drive (Later still adds it: room may be made first).
-        let fits = !matches!(fit, space::Fit::Refused(_));
+        // Not when it can't go there (Later still adds it: room may be made first, or the folder
+        // given to this account).
+        let why = match fit {
+            // i18n: why Add torrent's Download Now is greyed: the files ticked don't fit on the drive (the line above says why)
+            space::Fit::Refused(_) => Some(crate::i18n::mark(
+                "The files ticked don't fit on this drive",
+            )),
+            // i18n: why Add torrent's Download Now is greyed: the system doesn't let DDM write in the folder chosen (the line above says why)
+            space::Fit::Locked(_) => Some(crate::i18n::mark("DDM can't save in this folder")),
+            space::Fit::Fits(_) | space::Fit::Unknown => None,
+        };
+        let fits = why.is_none();
         let now = winui::button(
             ui,
-            r(o, now_at.0, BOTTOM_Y, now_at.1, 21.0),
+            r(o, now_at.0, bottom, now_at.1, 21.0),
             "Download Now",
             kind(ready && fits, true),
             false,
             None,
         );
-        let now = winui::why_disabled(
-            now,
-            ready && !fits,
-            // i18n: why Add torrent's Download Now is greyed: the files ticked don't fit on the drive (the line above says why)
-            "The files ticked don't fit on this drive",
-        )
-        .clicked()
+        let now = winui::why_disabled(now, ready && !fits, why.unwrap_or_default()).clicked()
             || (ready && fits && winui::enter_pressed(ui));
         let later = winui::button(
             ui,
-            r(o, later_at.0, BOTTOM_Y, later_at.1, 21.0),
+            r(o, later_at.0, bottom, later_at.1, 21.0),
             // i18n: button: add it now, start downloading later
             "Later",
             kind(ready, false),
@@ -394,7 +397,7 @@ impl TorrentDialog {
         .clicked();
         let cancel = winui::button(
             ui,
-            r(o, cancel_at.0, BOTTOM_Y, cancel_at.1, 21.0),
+            r(o, cancel_at.0, bottom, cancel_at.1, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,
@@ -418,7 +421,7 @@ impl TorrentDialog {
         if self.meta.is_none() || self.lookup.is_some() {
             return;
         }
-        let rows = super::tree::visible_rows(&self.tree, &self.open);
+        let rows = self.shown_rows();
         let Some(node) = self
             .rows
             .selected

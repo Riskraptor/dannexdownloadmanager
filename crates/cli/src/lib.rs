@@ -15,6 +15,7 @@ use mdm_engine::{Destination, Download, Options, Proxy, Request};
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::json;
 
+mod adapter;
 mod download;
 mod ed2k;
 mod gallery;
@@ -30,6 +31,7 @@ mod watch;
 mod tests;
 
 // The commands' parts (each takes this module's imports with `use super::*`).
+use self::adapter::hold;
 use self::download::*;
 use self::ed2k::Ed2kArgs;
 use self::gallery::*;
@@ -173,6 +175,20 @@ pub trait FromApp: Send + Sync {
     /// configuration script fetched first), Connection → DNS, the network adapter and Downloads
     /// → User-Agent, from the app's settings file. None: no settings to read.
     fn options<'a>(&'a self, url: &'a url::Url) -> Pending<'a, Option<Options>>;
+
+    /// The network adapter chosen in Options → Proxy / Socks, as it is now, for the commands
+    /// that aren't one address's download (torrents, eD2k, the helpers). `Route::Any`: none.
+    fn route(&self) -> mdm_engine::Route;
+
+    /// Torrent settings (the DHT, encryption, the proxy, the blocklist...) for a session that
+    /// keeps its data in `state`. None: no settings to read. `Err`: they can't be met, so no
+    /// torrent starts (in English).
+    fn torrents(&self, state: PathBuf) -> Option<Result<mdm_torrent::Config, String>>;
+
+    /// The internet connections `names` (their names, kinds or addresses; none: those ticked
+    /// in Options → Connection → Internet connections), for one download over all of them.
+    /// `Err`: why not, in plain words.
+    fn networks(&self, names: &[String]) -> Result<Option<mdm_engine::networks::Choice>, String>;
 }
 
 /// One JSON line on stdout (`--json`).
@@ -282,19 +298,28 @@ pub fn main_with(args: Vec<OsString>, app: Option<&dyn FromApp>) -> ExitCode {
 async fn run(cmd: Cmd, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
     match cmd {
         Cmd::Get(c) => c.run(json, app).await,
-        Cmd::InstallVideoHelper => install::ytdlp(json).await,
-        Cmd::InstallJoinHelper => install::ffmpeg(json).await,
-        Cmd::InstallGalleryHelper => install::gallery_dl(json).await,
-        Cmd::GalleryGet(c) => c.run(json).await,
-        Cmd::VideoInfo(c) => c.run(json).await,
-        Cmd::PlaylistInfo(c) => c.run(json).await,
-        Cmd::PlaylistGet(c) => c.run(json).await,
-        Cmd::PostInfo(c) => c.run(json).await,
-        Cmd::PostGet(c) => c.run(json).await,
+        Cmd::InstallVideoHelper => install::ytdlp(json, hold(app, None)?).await,
+        Cmd::InstallJoinHelper => install::ffmpeg(json, hold(app, None)?).await,
+        Cmd::InstallGalleryHelper => install::gallery_dl(json, hold(app, None)?).await,
+        Cmd::GalleryGet(c) => c.run(json, app).await,
+        Cmd::VideoInfo(c) => {
+            hold(app, None)?;
+            c.run(json).await
+        }
+        Cmd::PlaylistInfo(c) => {
+            hold(app, None)?;
+            c.run(json).await
+        }
+        Cmd::PlaylistGet(c) => c.run(json, hold(app, None)?).await,
+        Cmd::PostInfo(c) => {
+            hold(app, None)?;
+            c.run(json).await
+        }
+        Cmd::PostGet(c) => c.run(json, hold(app, None)?).await,
         Cmd::TorrentCreate(c) => c.run(json).await,
-        Cmd::TorrentInfo(c) => c.run(json).await,
-        Cmd::TorrentGet(c) => c.run(json).await,
-        Cmd::VideoGet(c) => c.run(json).await,
+        Cmd::TorrentInfo(c) => c.run(json, hold(app, None)?, app).await,
+        Cmd::TorrentGet(c) => c.run(json, hold(app, None)?, app).await,
+        Cmd::VideoGet(c) => c.run(json, app).await,
         Cmd::Status => ask(mdm_ipc::Command {
             query: Some("list".into()),
             ..Default::default()

@@ -213,6 +213,16 @@ pub fn spinner(ui: &Ui, center: egui::Pos2, radius: f32) {
     ring(ui, ui.painter(), center, radius);
 }
 
+/// The ring before a line of text that waits for something (a status line's, centred on `y`),
+/// which would have begun at `x` (in English: on screen it is mirrored with the text). Returns
+/// where the text begins now.
+pub fn before_line(ui: &Ui, p: &egui::Painter, x: f32, y: f32) -> f32 {
+    const R: f32 = 5.0;
+    let at = egui::Rect::from_center_size(egui::pos2(x + R + 1.0, y), egui::Vec2::splat(R * 2.0));
+    ring(ui, p, crate::winui::rect(at).center(), R);
+    x + R * 2.0 + 8.0
+}
+
 /// One turn of the ring's comet, clockwise from the top (the phone app's: 1.8 s), on the clock
 /// every sign shares.
 const TURN: f64 = 1.8;

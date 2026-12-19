@@ -37,6 +37,12 @@ pub(super) struct Get {
     /// Proxy / Socks, if any.
     #[arg(long)]
     pub(super) adapter: Option<String>,
+    /// Over several internet connections at once: their names ("Wi-Fi,Ethernet"), kinds
+    /// ("phone") or addresses, separated by commas; without any, those ticked in the app's
+    /// Options → Connection → Internet connections. Without it, as set there.
+    #[arg(long, value_name = "NAMES", num_args = 0..=1, default_missing_value = "",
+          value_delimiter = ',', conflicts_with = "adapter")]
+    pub(super) networks: Option<Vec<String>>,
     /// Download the address itself, never through a debrid account. Without it, a link
     /// from a file host that an account in the app's Options → Accounts takes goes through
     /// that account, as in the app.
@@ -69,6 +75,7 @@ impl Get {
             checksum,
             dns,
             adapter,
+            networks,
             direct,
             one_server,
             ed2k_servers,
@@ -77,13 +84,15 @@ impl Get {
         } = self;
         if mdm_ed2k::link::is_ed2k(&url) {
             let args = Ed2kArgs {
+                route: hold(app, adapter.as_deref())?,
+                dns,
                 link: url,
                 output,
                 servers: ed2k_servers,
                 server_met: ed2k_server_met,
                 seconds,
             };
-            return crate::ed2k::get(args, json).await;
+            return crate::ed2k::get(args, json, app).await;
         }
         let url = url::Url::parse(url.trim())
             .with_context(|| format!("`{url}`: not an address (http, https or ftp)"))?;
@@ -102,6 +111,13 @@ impl Get {
         if let Some(a) = adapter {
             // Worked out once, as the app does each second (a missing adapter: Down).
             opts.route = mdm_engine::net::route_for(&a, &mdm_engine::net::adapters());
+            opts.networks = None;
+        }
+        if let Some(names) = networks {
+            opts.networks = match app {
+                Some(app) => app.networks(&names).map_err(anyhow::Error::msg)?,
+                None => anyhow::bail!("--networks needs Dannex Download Manager's own program"),
+            };
         }
         let opts = through_account(app, &url, direct, opts, json).await?;
         let req = Request { url, headers, dest };

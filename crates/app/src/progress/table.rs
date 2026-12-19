@@ -4,6 +4,7 @@
 //! the file's own name stays in sight; every cut cell is whole on hover.
 
 use super::*;
+use crate::torrents::FileUse;
 
 /// A progress window's table rows (px).
 pub(super) const TABLE_ROW: f32 = 17.0;
@@ -46,10 +47,17 @@ pub(crate) fn file_columns(frame: Frame) -> ([(f32, &'static str); 3], [f32; 2])
     )
 }
 
-/// The Files tab's table of a torrent's files, ticked or not: the progress window's (`shown`: 6
-/// rows, `frame` [`PROGRESS_TABLE`]) and the Files window's (torrentfiles.rs, taller and wider).
-/// `n` rows, each made by `row` only when shown (its file's path, size, done) with `ticked`. The
-/// row whose box was clicked.
+/// A table's rows when they are a torrent's files, each after its type's icon and a box to tick.
+pub(crate) struct FileRows<'a> {
+    pub ticked: &'a dyn Fn(usize) -> bool,
+    /// Downloaded before the others: an arrow before its progress.
+    pub first: &'a dyn Fn(usize) -> bool,
+}
+
+/// The Files tab's table of a torrent's files: the progress window's (`shown`: 6 rows, `frame`
+/// [`PROGRESS_TABLE`]) and the Torrent files window's (torrentfiles.rs, taller and wider). `n`
+/// rows, each made by `row` only when shown (its file's path, size, done). What was asked of
+/// which row: by its box, or by its right-click menu.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn files_table(
     ui: &mut Ui,
@@ -59,24 +67,12 @@ pub(crate) fn files_table(
     id: &str,
     n: usize,
     row: &dyn Fn(usize) -> Vec<String>,
-    ticked: &dyn Fn(usize) -> bool,
+    files: &FileRows,
     shown: usize,
-) -> Option<usize> {
+) -> Option<(usize, FileUse)> {
     let (heads, seps) = file_columns(frame);
-    table_in(
-        ui,
-        p,
-        o,
-        frame,
-        id,
-        &heads,
-        &seps,
-        n,
-        row,
-        true,
-        Some(ticked),
-        shown,
-    )
+    let files = Some(files);
+    table_in(ui, p, o, frame, id, &heads, &seps, n, row, files, shown)
 }
 
 /// The height of a [`table_in`] of `shown` rows' body (the progress window's 6: 100 px).
@@ -85,9 +81,7 @@ pub(crate) fn table_body_height(shown: usize) -> f32 {
 }
 
 /// A table of `rows` in the progress window ([`PROGRESS_TABLE`], 6 rows): headers at x, column
-/// lines at `seps`, rows of text cut to their column (whole on hover). `checks`: a check box
-/// before each row (the Files tab); the row whose box was clicked.
-#[allow(clippy::too_many_arguments)]
+/// lines at `seps`, rows of text cut to their column (whole on hover).
 pub(super) fn table(
     ui: &mut Ui,
     p: &egui::Painter,
@@ -96,10 +90,8 @@ pub(super) fn table(
     heads: &[(f32, &str)],
     seps: &[f32],
     rows: &[Vec<String>],
-    icons: bool,
-    checks: Option<&[bool]>,
-) -> Option<usize> {
-    let ticked = |k: usize| checks.and_then(|c| c.get(k).copied()).unwrap_or(false);
+) {
+    let row = |k: usize| rows[k].clone();
     table_in(
         ui,
         p,
@@ -109,20 +101,17 @@ pub(super) fn table(
         heads,
         seps,
         rows.len(),
-        &|k| rows[k].clone(),
-        icons,
-        checks
-            .is_some()
-            .then_some(&ticked as &dyn Fn(usize) -> bool),
+        &row,
+        None,
         6,
-    )
+    );
 }
 
 /// A table in the connections table's frame, `frame` across its window, showing `shown` rows of
 /// `n` (it grows down from the same top): headers at x, column lines at `seps`, each row's cells
 /// made by `row` only when it is shown, cut to their column (whole on hover), scrolled by the
-/// wheel. `icons`: the first column holds files, each after its type's icon, cut in its middle;
-/// `checks`: a check box before each row's icon, ticked or not. The row whose box was clicked.
+/// wheel. `files`: the first column holds files, cut in their middle. What was asked of which
+/// file.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn table_in(
     ui: &mut Ui,
@@ -134,11 +123,10 @@ pub(crate) fn table_in(
     seps: &[f32],
     n: usize,
     row: &dyn Fn(usize) -> Vec<String>,
-    icons: bool,
-    checks: Option<&dyn Fn(usize) -> bool>,
+    files: Option<&FileRows>,
     shown: usize,
-) -> Option<usize> {
-    let mut clicked = None;
+) -> Option<(usize, FileUse)> {
+    let mut asked = None;
     let (x0, right) = (frame.x, frame.right());
     let body_h = table_body_height(shown);
     let outer = r(o, x0, 273.0, frame.w, body_h + 28.0);
@@ -183,22 +171,31 @@ pub(crate) fn table_in(
         // Only rows wholly shown take a click (not one cut off at an edge while it glides).
         let whole = top >= body.top() - 0.01
             && top + TABLE_ROW <= body.top() + TABLE_ROW * visible as f32 + 0.01;
+        // Its menu, under the box and the texts (which leave it the right button).
+        if files.is_some() && whole {
+            let at = egui::Rect::from_min_size(
+                egui::pos2(body.left(), top),
+                egui::vec2(body.width() - 17.0, TABLE_ROW),
+            );
+            let resp = ui.interact(winui::rect(at), key.with(("row", k)), winui::pointer_only());
+            if resp.secondary_clicked()
+                && let Some(at) = resp.interact_pointer_pos()
+            {
+                ui.ctx().data_mut(|d| d.insert_temp(key, (k, at)));
+            }
+        }
         for (c, cell) in cells.iter().enumerate() {
             let mut x = heads.get(c).map_or(o.x + x0 + 8.0, |h| o.x + h.0);
-            // A table of files (the Files tab): each name after its type's icon, and its check
-            // box first when files can be chosen (#39).
-            if icons
-                && c == 0
-                && let Some(ticked) = checks
+            // A torrent's file (#39): its box, its type's icon, its path.
+            if c == 0
+                && let Some(files) = files
             {
-                let mut on = ticked(k);
+                let mut on = (files.ticked)(k);
                 let at = egui::pos2(x - 4.0, top + 2.0);
                 if whole && winui::row_check(ui, &clip, at, &mut on, cell, (id, k)) {
-                    clicked = Some(k);
+                    asked = Some((k, FileUse::of(on, false)));
                 }
                 x += 17.0;
-            }
-            if icons && c == 0 {
                 crate::fileicons::paint_at(
                     ui,
                     &clip,
@@ -215,12 +212,37 @@ pub(crate) fn table_in(
                     cell,
                     (right_of(c) - x).max(0.0),
                 );
-                let rect = text(&clip, x, top + 12.0, &shown, winui::TEXT());
-                winui::copyable(ui, rect.intersect(body), (id, k, c), cell, shown != *cell);
+                // In its own direction, whatever the interface's, as in the list.
+                let drawn = crate::i18n::isolate(&shown);
+                let rect = text(&clip, x, top + 12.0, &drawn, winui::TEXT());
+                if shown != *cell {
+                    winui::full_on_hover(ui, rect.intersect(body), (id, k, c), cell);
+                }
                 continue;
+            }
+            if c == 2 && files.is_some_and(|f| (f.first)(k)) {
+                winui::first_mark(&clip, egui::pos2(x, top + 5.0));
+                let mark = egui::Rect::from_min_size(
+                    egui::pos2(x - 2.0, top),
+                    egui::vec2(12.0, TABLE_ROW),
+                );
+                winui::full_on_hover(
+                    ui,
+                    winui::rect(mark).intersect(body),
+                    (id, k, "first"),
+                    // i18n: the hint of the small arrow beside a torrent file's progress
+                    crate::i18n::t("Downloaded before the others"),
+                );
+                x += 12.0;
             }
             let (rect, cut) =
                 winui::text_fit(&clip, x, top + 12.0, cell, winui::TEXT(), right_of(c));
+            if files.is_some() {
+                if cut {
+                    winui::full_on_hover(ui, rect.intersect(body), (id, k, c), cell);
+                }
+                continue;
+            }
             // Cells hold info hashes, folders, trackers, peers: copyable (whole on hover).
             winui::copyable(ui, rect.intersect(body), (id, k, c), cell, cut);
         }
@@ -233,7 +255,58 @@ pub(crate) fn table_in(
         n,
         visible,
     );
-    clicked
+    if let Some(files) = files {
+        asked = file_menu(ui, key, n, row, files).or(asked);
+    }
+    asked
+}
+
+/// The right-click menu of a file's row, open since `table_in` put the row and the place under
+/// `key`: what was chosen for which row.
+fn file_menu(
+    ui: &egui::Ui,
+    key: egui::Id,
+    n: usize,
+    row: &dyn Fn(usize) -> Vec<String>,
+    files: &FileRows,
+) -> Option<(usize, FileUse)> {
+    use crate::chrome::{MenuEntry, MenuKind, PopupResult, popup};
+    let ctx = ui.ctx().clone();
+    let (k, at) = ctx.data(|d| d.get_temp::<(usize, Pos2)>(key))?;
+    let close = || ctx.data_mut(|d| d.remove::<(usize, Pos2)>(key));
+    if k >= n {
+        close();
+        return None;
+    }
+    let now = FileUse::of((files.ticked)(k), (files.first)(k));
+    let item = |label, to: FileUse| MenuEntry::Radio(label, Some(to), true, now == to);
+    let entries = [
+        // i18n: right-click menu of a torrent's file: download it before the torrent's other files
+        item("Download &first", FileUse::First),
+        // i18n: right-click menu of a torrent's file: download it, in its turn
+        item("&Download", FileUse::Download),
+        // i18n: right-click menu of a torrent's file: leave it out
+        item("Do&n't download", FileUse::Skip),
+        MenuEntry::Sep,
+        MenuEntry::Item("&Copy", None, true, false),
+    ];
+    let id = format!("file-{key:?}");
+    match popup(&ctx, MenuKind::Context, &id, at, &entries, &|_| None) {
+        PopupResult::Open | PopupResult::Neighbor(_) => None,
+        PopupResult::Dismissed => {
+            close();
+            None
+        }
+        PopupResult::Chosen(to) => {
+            close();
+            if to.is_none()
+                && let Some(path) = row(k).into_iter().next()
+            {
+                crate::copy_text(&ctx, path);
+            }
+            to.filter(|to| *to != now).map(|to| (k, to))
+        }
+    }
 }
 
 /// This frame's place of a table of `n` rows, `visible` of them shown in `body`, kept under

@@ -51,7 +51,13 @@ impl App {
             0
         };
         for p in &mut self.progress {
-            p.keep_sharing = self.settings.torrent_keep_sharing;
+            let all = self.settings.sharing();
+            p.keep_sharing = self
+                .items
+                .iter()
+                .find(|i| i.id == p.id)
+                .and_then(|i| i.torrent.as_ref())
+                .map_or(all.keep, |t| t.sharing(all).keep);
             if p.host.is_none() {
                 p.host = Some(self.torrent_host.clone());
             }
@@ -67,6 +73,8 @@ impl App {
             }
             p.hidden = false;
             p.speed = self.speeds.of(p.id).cloned();
+            let shown = self.items.iter().find(|i| i.id == p.id);
+            p.nets = shown.and_then(|i| self.nets.shown(i));
             if let Some(item) = self.items.iter().find(|i| i.id == p.id) {
                 if item.status == Status::Complete {
                     p.rename_disabled_reason = None;
@@ -147,7 +155,7 @@ impl App {
             progress::Action::Refresh => self.refresh_address(id),
             // The Dannex Player (its window stays: the download goes on).
             progress::Action::Play => self.play(id),
-            progress::Action::Keep => self.keep_watched(id),
+            progress::Action::Keep => self.keep_watched(id, None),
             progress::Action::Rename(name) => {
                 if let Some(item) = self.item(id) {
                     item.rename_on_complete = name;
@@ -198,6 +206,7 @@ impl App {
                     self.reapply_helper_limits();
                 }
             }
+            progress::Action::Network(net, on) => self.switch_network(id, &net, on),
             progress::Action::UploadLimit(limit) => {
                 if let Some(item) = self.item(id)
                     && let Some(spec) = item.torrent.as_mut()
@@ -211,9 +220,8 @@ impl App {
                     self.dirty = true;
                 }
             }
-            progress::Action::Choose { files, all, size } => {
-                self.choose_files(id, files, all, size)
-            }
+            progress::Action::Share(share) => self.set_own_share(id, share),
+            progress::Action::Choose(choice) => self.choose_files(id, choice),
         }
     }
 

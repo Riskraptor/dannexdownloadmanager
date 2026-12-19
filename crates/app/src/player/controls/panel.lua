@@ -97,7 +97,7 @@ function P.render(c, S, bottom)
         -- Where the list is scrolled to.
         local th = (last - top) * fit / n
         local ty = top + (last - top - th) * S.panel_scroll / math.max(1, n - fit)
-        D.shape(out, x + w - 6 * u, ty, D.WHITE, "B0", D.pill(3 * u, th))
+        D.shape(out, x + w - 6 * u, ty, D.WHITE, "B0", D.round(3 * u, th, 1.5 * u))
     end
 
     -- Add files...

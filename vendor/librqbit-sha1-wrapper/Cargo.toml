@@ -1,0 +1,25 @@
+# librqbit-sha1-wrapper 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it:
+# vendor/librqbit/CHANGES.md says where it comes from and what DDM changed.
+
+[package]
+name = "librqbit-sha1-wrapper"
+version = "9.1.0"
+edition = "2024"
+description = "Common interface around various sha1 implementations used in rqbit torrent client."
+license = "Apache-2.0"
+documentation = "https://docs.rs/librqbit-sha1-wrapper"
+repository = "https://github.com/ikatson/rqbit"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[features]
+default = ["sha1-crypto-hash"]
+sha1-crypto-hash = ["crypto-hash"]
+sha1-ring = ["aws-lc-rs"]
+
+[dependencies]
+assert_cfg = { version = "0.1" }
+crypto-hash = { version = "0.3", optional = true }
+aws-lc-rs = { version = "1.12", optional = true }

@@ -76,6 +76,7 @@ See [Browser integration](browser-integration.md).
 - **Each download uses up to** — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.
 - **Allow more than 32 connections** — raises the most to 128, for the number above and for the exceptions. Most servers allow far fewer from one address; DDM notices and asks those for fewer. Turned off again, any higher number comes back to 32.
 - **Exceptions** — a different number for some servers. **New** adds one (the server's name and the number of connections); **Edit** and **Delete** change or remove the selected one. Rows marked **(auto)** are limits DDM learned by itself from servers that refused more connections. They can't be edited and fade away by themselves.
+- **Internet connections...** — one download over several internet connections at once: Wi-Fi, a cable, a phone. Off by default. For each connection: whether downloads use it, its speed limit, its data limit a day, a week or a month, its name and colour. See [Several internet connections at once](connections-and-speed.md#several-internet-connections-at-once).
 - **Download limits** — at most a set amount in any few hours. The same setting is in the Scheduler; see [Queues and the Scheduler](queues-and-scheduler.md#download-limits).
 - **DNS** — which DNS turns the servers' names into addresses for DDM's downloads, its own downloads (helpers, updates) and FTP. **The system's DNS** is the default (on Windows 11 it can already be encrypted, in Windows' own network settings). Or pick **Cloudflare**, **Google**, **Quad9**, **AdGuard** or **NextDNS**, or **Another DNS...** to type your own; **Settings...** chooses how it's asked:
   - **DNS over HTTPS** (the default) or **DNS over TLS**: encrypted, so nobody on the way sees or changes the names you look up.
@@ -106,7 +107,7 @@ More in [Connections and speed](connections-and-speed.md).
   - How it holds: Windows binds the adapter's own address. Windows then sends those packets only through that adapter (its strong host model). Linux binds the device itself (Linux 5.7 or newer), and macOS binds the interface. An address of a kind the adapter doesn't have (IPv6 on an IPv4-only VPN) is refused, not sent around it.
   - The system's DNS asks the names in its own way, and Windows may ask over every adapter. To keep the names inside the adapter too, choose a DNS under [Connection](#connection) → **DNS**: DDM then asks it through the adapter.
   - Video pages and image galleries: DDM's video and gallery helpers, and the joining and converting helper the video helper starts, can't be held to an adapter themselves, so while one is chosen DDM gives them a proxy of its own on this computer (`127.0.0.1`, with a password only they get). DDM opens their connections through the adapter, as it opens its own, and looks the names up with the DNS you chose. When the adapter disconnects, their connections close and the downloads stop with the others. Video formats that can't go through a proxy (RTMP, RTSP, MMS, FTP) are refused rather than sent around it.
-  - Not held to the adapter yet, so they don't start while one is chosen: `ftps://` (implicit TLS; `ftp://` with TLS is fine).
+  - Not held to the adapter yet, so they don't start while one is chosen: `ftps://` (implicit TLS; `ftp://` with TLS is fine), and [Reach this computer from anywhere](#remote), which comes back when you choose **Any** again. Your phone still reaches DDM on your local network: that traffic stays on it.
   - Connections to this computer itself (`localhost`) aren't bound. A proxy on this computer carries the downloads, and where it sends them is up to it.
   - On macOS a VPN that reconnects may get a new interface (`utun5` instead of `utun4`): pick it again.
 - **Use passive mode for FTP** — on by default: for FTP downloads DDM opens the data connections itself (passive mode), which works through routers and firewalls. Turn it off only for a server that needs active mode (the server connects back to you). FTP never goes through the proxy above. See [FTP and FTPS](adding-downloads.md#ftp-and-ftps).
@@ -197,6 +198,7 @@ Control DDM from your phone or another computer on the local network: see
   server**: empty, iroh's public relays carry the encrypted data when the phone can't connect
   directly; or the `https://` address of a relay you run yourself (iroh-relay). A box framed in
   red holds something that isn't a relay's address, and the public relays are used until it is.
+  It stays off while a [network adapter](#proxy--socks) is chosen, and the window says so.
   Then where files from phones go, and what was sent to them. See
   [Control DDM from your phone](remote-control.md#from-anywhere).
 

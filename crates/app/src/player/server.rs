@@ -22,11 +22,36 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_util::io::ReaderStream;
 use tokio_util::sync::CancellationToken;
 
-/// What a file of the torrent is read from: the session's stream (the app), or anything that can
-/// open a file by its index (the tests).
+/// What a file being played is read from: the torrent session's stream, a download's part file
+/// (`web`), a debrid service's link, or anything that can open a file by its index (the tests).
 pub trait Files: Send + Sync + 'static {
     /// The file at `index`, from its start, as its pieces come.
     fn open(&self, index: usize) -> futures_like::BoxFuture<std::io::Result<Box<dyn Stream>>>;
+
+    /// How file `index` comes, for the words under the sign of a wait and the parts on the
+    /// seek bar. None: nothing is said of it.
+    fn coming(&self, _index: usize) -> Option<Coming> {
+        None
+    }
+
+    /// File `index` on the disk, once it is all there.
+    fn whole(&self, _index: usize) -> Option<std::path::PathBuf> {
+        None
+    }
+}
+
+/// How a file comes while it is played.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Coming {
+    pub size: u64,
+    /// Its parts that are there, `[from, to)` in bytes, in order.
+    pub parts: Vec<(u64, u64)>,
+    /// Bytes a second.
+    pub rate: f64,
+    /// It comes from its start to its end only, wherever the player goes.
+    pub in_order: bool,
+    /// Why nothing comes, in words, when that is known.
+    pub why: Option<String>,
 }
 
 /// A seekable reader of one file.
@@ -132,8 +157,30 @@ struct Shared {
     /// reads a file over one connection at a time; after a seek, the stream at the old place
     /// would keep its pieces asked for first until its next piece came and its write failed).
     newest: Arc<Mutex<HashMap<usize, CancellationToken>>>,
+    places: Places,
     /// [`Tuning::one_reader`]: end the answer before for the same file.
     one_reader: bool,
+}
+
+/// The byte each file was last read from, by its index: where the player went in it.
+#[derive(Clone, Default)]
+pub struct Places(Arc<Mutex<HashMap<usize, u64>>>);
+
+impl Places {
+    pub fn of(&self, index: usize) -> Option<u64> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&index)
+            .copied()
+    }
+
+    fn set(&self, index: usize, from: u64) {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(index, from);
+    }
 }
 
 /// What the server does to be fast (all of it in the app; the speed tests turn parts off to
@@ -156,6 +203,7 @@ pub struct Server {
     base: String,
     task: tokio::task::JoinHandle<()>,
     root: CancellationToken,
+    places: Places,
 }
 
 /// A file's stream that ends (as if the file ended there) once `cancelled` is: its librqbit
@@ -189,6 +237,11 @@ impl Server {
     /// The web page that plays `Page::index` (the browser fallback).
     pub fn page_url(&self) -> String {
         format!("{}/page", self.base)
+    }
+
+    /// Where each file is read from, kept up to date.
+    pub fn places(&self) -> Places {
+        self.places.clone()
     }
 
     /// Its token (the tests ask with another).
@@ -234,6 +287,7 @@ pub fn start(
     let (listener, address) = loopback_listener(rt)?;
     let token = hex::encode(rand::random::<[u8; 24]>());
     let root = CancellationToken::new();
+    let places = Places::default();
     let state = Shared {
         files,
         names: Arc::new(names),
@@ -241,6 +295,7 @@ pub fn start(
         page,
         root: root.clone(),
         newest: Arc::default(),
+        places: places.clone(),
         one_reader: tuning.one_reader,
     };
     let app = Router::new()
@@ -256,6 +311,7 @@ pub fn start(
         base: format!("http://{address}/{token}"),
         task,
         root,
+        places,
     })
 }
 
@@ -336,6 +392,7 @@ async fn media(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let (start, end) =
         range(headers.get(header::RANGE), length).ok_or(StatusCode::RANGE_NOT_SATISFIABLE)?;
+    s.places.set(index, start);
     stream
         .seek(SeekFrom::Start(start))
         .await

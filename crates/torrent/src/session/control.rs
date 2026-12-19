@@ -126,6 +126,26 @@ impl Torrents {
         Ok(())
     }
 
+    /// The files downloaded before the others (indexes into `Meta::files`). Never waits, as
+    /// [`Self::seen`].
+    pub fn first(&self, hash: &str) -> Option<Vec<usize>> {
+        let levels = self.handle(hash)?.file_priorities();
+        Some((0..levels.len()).filter(|i| levels[*i] > 0).collect())
+    }
+
+    /// Download `files` before the others (none: no file first), running or not: the next piece
+    /// each peer is asked for follows it. Which files are downloaded at all is [`Self::choose`]'s.
+    /// Never waits, as [`Self::seen`].
+    pub fn set_first(&self, hash: &str, files: &[usize]) -> Result<(), TorrentError> {
+        let h = self.handle(hash).ok_or(TorrentError::Unknown)?;
+        let mut levels = vec![0; files.iter().max().map_or(0, |i| i + 1)];
+        for i in files {
+            levels[*i] = 1;
+        }
+        h.set_file_priorities(levels);
+        Ok(())
+    }
+
     /// Ask its trackers (and the DHT) for peers again now: a running torrent is paused and
     /// started again, which announces it afresh; a paused one announces when it starts.
     pub async fn reannounce(&self, hash: &str) -> Result<(), TorrentError> {
@@ -164,6 +184,21 @@ impl Torrents {
         if self.session.ratelimits.get_config().upload_bps != want {
             self.session.ratelimits.set_upload_bps(want);
         }
+    }
+
+    /// Protocol encryption for the connections to peers made and accepted from now on; those
+    /// already open stay as they are. Cheap: called each frame, as the limits.
+    pub fn set_encryption(&self, policy: Encryption) {
+        if self.session.encryption() != policy {
+            self.session.set_encryption(policy);
+        }
+    }
+
+    /// The network came back (or another took its place): the peers that went with it are dialled
+    /// again at once, the trackers and the DHT asked. librqbit notices by itself; a caller that
+    /// knows sooner says so. False: nothing to do yet (it was told a moment ago).
+    pub fn network_changed(&self) -> bool {
+        self.session.network_changed()
     }
 
     /// Torrent settings' "Also ask torrent cache websites": a magnet's file list is asked of

@@ -6,8 +6,12 @@ use crate::*;
 
 pub(crate) mod control;
 pub(crate) mod files;
+pub(crate) mod kept;
 pub(crate) mod metadata;
+pub(crate) mod ports;
 pub(crate) mod read;
+pub(crate) mod saved;
+pub(crate) mod share;
 pub(crate) mod start;
 
 pub struct Torrents {
@@ -21,8 +25,8 @@ pub struct Torrents {
     /// DDM's own requests' HTTP client (`crate::http`: the session's proxy and adapter), for
     /// trackers' scrapes; None when it couldn't be built.
     http: Option<reqwest::Client>,
-    /// The address the session is held to (`Config::bind`): a scrape's UDP leaves from it.
-    bind_ip: Option<std::net::IpAddr>,
+    /// How a scrape's UDP leaves: held to the adapter as the session is (`Config::bind`).
+    udp: crate::scrape::Udp,
     /// One add at a time: librqbit gives a new torrent the saved ids' highest plus one, so two
     /// adds at once both took id 0, and the second was answered "already managed" with the
     /// first one's handle: it was never added (two torrents started together, #39).
@@ -86,5 +90,6 @@ pub struct DetachedTorrent {
     paused: bool,
     limits: Option<(Option<u64>, Option<u64>)>,
     order: PieceOrder,
+    first: Vec<usize>,
     piece_map: Option<Vec<u8>>,
 }

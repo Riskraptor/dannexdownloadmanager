@@ -8,6 +8,7 @@ use std::net::{SocketAddr, SocketAddrV4};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use mdm_engine::Route;
 use tokio::time::Instant;
 
 use crate::budget::Budget;
@@ -84,7 +85,8 @@ pub async fn metadata(
 }
 
 /// [`metadata`], with a peer that announced it (`peer`, asked first) and the peers that
-/// couldn't be reached lately (`memory`).
+/// couldn't be reached lately (`memory`). It ends with the DHT (stopped, or started again
+/// through another network): no peer is asked on after it.
 #[allow(clippy::too_many_arguments)]
 pub async fn metadata_from(
     dht: &Dht,
@@ -97,9 +99,31 @@ pub async fn metadata_from(
     counters: &Arc<Counters>,
     memory: Option<&Arc<PeerMemory>>,
 ) -> Fetched {
+    tokio::select! {
+        f = ask(dht, hash, from, peer, lookup, want, budget, counters, memory) => f,
+        _ = dht.rpc.stopped() => Fetched {
+            got: None,
+            peers: Peers::default(),
+        },
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn ask(
+    dht: &Dht,
+    hash: Id,
+    from: Option<SocketAddrV4>,
+    peer: Option<SocketAddrV4>,
+    lookup: u32,
+    want: Want,
+    budget: &Arc<Budget>,
+    counters: &Arc<Counters>,
+    memory: Option<&Arc<PeerMemory>>,
+) -> Fetched {
     let usable = |p: &SocketAddrV4| memory.is_none_or(|m| m.usable(p));
+    let route = dht.rpc.route();
     if let Some(p) = peer.filter(usable) {
-        let got = from_peers_with(&[p], hash, want, budget, counters, memory).await;
+        let got = from_peers_with(route, &[p], hash, want, budget, counters, memory).await;
         if got.is_some() {
             Counters::add(&counters.peers_from_announce, 1);
             let peers = Peers {
@@ -131,22 +155,24 @@ pub async fn metadata_from(
     }
     let mut ask: Vec<SocketAddrV4> = peers.peers.iter().copied().filter(usable).collect();
     ask.retain(|p| Some(*p) != peer);
-    let got = from_peers_with(&ask, hash, want, budget, counters, memory).await;
+    let got = from_peers_with(route, &ask, hash, want, budget, counters, memory).await;
     Fetched { got, peers }
 }
 
 /// The metadata from the first of `peers` that gives it, `AT_ONCE` asked together.
 pub async fn from_peers(
+    route: &Route,
     peers: &[SocketAddrV4],
     hash: Id,
     want: Want,
     budget: &Arc<Budget>,
     counters: &Arc<Counters>,
 ) -> Option<Got> {
-    from_peers_with(peers, hash, want, budget, counters, None).await
+    from_peers_with(route, peers, hash, want, budget, counters, None).await
 }
 
 async fn from_peers_with(
+    route: &Route,
     peers: &[SocketAddrV4],
     hash: Id,
     want: Want,
@@ -162,9 +188,11 @@ async fn from_peers_with(
         while running.len() < AT_ONCE {
             let Some(p) = queue.next() else { break };
             let (budget, counters, turn) = (budget.clone(), counters.clone(), turn.clone());
+            let route = route.clone();
             running.spawn(async move {
                 let at = SocketAddr::V4(p);
-                let r = wire::fetch_in_turn(at, hash, want, &budget, &counters, Some(turn)).await;
+                let turn = Some(turn);
+                let r = wire::fetch_in_turn(&route, at, hash, want, &budget, &counters, turn).await;
                 (p, r)
             });
         }

@@ -5,6 +5,7 @@ use super::*;
 
 mod dialog;
 mod lookups;
+mod networks;
 mod place;
 mod preview;
 #[cfg(test)]
@@ -37,11 +38,11 @@ pub struct FileInfo {
     /// requests carry (app::RequestParts).
     pub(super) rt: tokio::runtime::Handle,
     pub(super) request: crate::app::RequestParts,
-    pub(super) probe: Arc<Mutex<Option<Probed>>>,
+    pub(super) probe: Asking<Probed>,
     pub(super) info: Option<Result<ProbeInfo, String>>,
     /// A `.metalink` / `.meta4` URL is read first; its one file is then probed just like a
     /// normal address. The descriptor itself is never put in the downloads list.
-    pub(super) metalink: Option<Arc<Mutex<Option<MetalinkRead>>>>,
+    pub(super) metalink: Option<Asking<MetalinkRead>>,
     pub(super) metalink_error: Option<String>,
     /// Alternate locations and the publisher's expected hashes from the Metalink's file.
     pub(super) mirrors: Vec<Url>,
@@ -92,6 +93,9 @@ pub struct FileInfo {
     /// "Download through …" unticked: downloaded directly instead (`Item::direct`). Unticked
     /// from the start when the browser had already started the download.
     pub direct: bool,
+    /// The internet connections chosen for it (`networks.rs`, kept as `Item::networks`); None:
+    /// those ticked in Options.
+    pub networks: Option<Vec<String>>,
     /// Whether Save As names a folder, looked at off the window's thread: it is asked every
     /// frame, and a folder on a network share that doesn't answer would freeze the window.
     pub(super) dest_dir: crate::launch::Asked<PathBuf, bool>,
@@ -188,11 +192,11 @@ impl FileInfo {
         )
         .then(|| start_metalink(rt, ctx, &new.url, &request));
         let (probe, info) = if metalink.is_some() {
-            (Arc::new(Mutex::new(None)), None)
+            (Asking::default(), None)
         } else {
             match from_browser {
                 Some(file_name) => (
-                    Arc::new(Mutex::new(None)),
+                    Asking::default(),
                     Some(Ok(ProbeInfo {
                         final_url: context
                             .final_url
@@ -249,6 +253,7 @@ impl FileInfo {
             route,
             through,
             direct,
+            networks: None,
             opened: std::time::Instant::now(),
             preview: None,
             slot: 0,

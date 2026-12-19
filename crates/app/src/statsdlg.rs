@@ -41,11 +41,14 @@ impl Statistics {
     fn show(&mut self, ctx: &egui::Context, s: &Stats) -> (bool, bool) {
         let today = crate::clock::now().date_naive();
         let mut ask = false;
+        // Several internet connections: what each brought takes room under the lists.
+        let nets = by_network(today);
+        let more = networks_height(nets.len());
         let out = crate::dialogs::window(
             ctx,
             "statistics",
             "Statistics",
-            SIZE,
+            [SIZE[0], SIZE[1] + more],
             true,
             winui::LIGHT_BG(),
             |ui, o| {
@@ -53,7 +56,8 @@ impl Statistics {
                 days(ui, o, s, today);
                 sites(ui, o, s);
                 kinds(ui, o, s);
-                footer(ui, o, s, &mut ask)
+                networks(ui, o, &nets);
+                footer(ui, o + egui::vec2(0.0, more), s, &mut ask)
             },
         );
         if ask && self.confirm.is_none() {
@@ -474,6 +478,80 @@ fn kinds(ui: &Ui, o: Pos2, s: &Stats) {
             share,
             &format!("{}\n{}", model::size(t.bytes), files_finished(t.files)),
             ("stats-kind", k),
+        );
+    }
+}
+
+/// What each of several internet connections brought this month (crate::networks), most first:
+/// its name, colour and bytes today and this month. Empty for who downloads over one.
+fn by_network(today: NaiveDate) -> Vec<(String, egui::Color32, u64, u64)> {
+    use crate::networks as nets;
+    let (used, plan) = (nets::used(), nets::now());
+    let dark = crate::theme::dark();
+    let one = |id: &String| {
+        let month = nets::used_since(&used, id, stats::month_start(today));
+        let net = plan.get(id);
+        let name = match net {
+            Some(n) => n.name.clone(),
+            // i18n: Statistics: an internet connection (a phone, a hotspot) that isn't there any more
+            None => crate::i18n::t("Another connection").to_owned(),
+        };
+        let colour = match net {
+            Some(n) => nets::colour(n.colour, dark),
+            None => winui::MUTED(),
+        };
+        (name, colour, nets::used_since(&used, id, today), month)
+    };
+    let mut all: Vec<_> = used.keys().map(one).filter(|n| n.3 > 0).collect();
+    all.sort_by_key(|n| std::cmp::Reverse(n.3));
+    all.truncate(NETWORKS);
+    all
+}
+
+/// Networks shown at most: two columns of three.
+const NETWORKS: usize = 6;
+
+/// How much taller the window is for `n` networks.
+fn networks_height(n: usize) -> f32 {
+    match n.div_ceil(2) {
+        0 => 0.0,
+        rows => 26.0 + 31.0 * rows as f32 + 12.0,
+    }
+}
+
+fn networks(ui: &Ui, o: Pos2, all: &[(String, egui::Color32, u64, u64)]) {
+    if all.is_empty() {
+        return;
+    }
+    let y = 498.0;
+    let h = networks_height(all.len()) - 12.0;
+    // i18n: Statistics, group box title: the internet connections (Wi-Fi, a cable, a phone) used together, by what came over each this month
+    group(ui, o, 12.0, y, 536.0, h, "Internet connections, this month");
+    let sum = all.iter().map(|n| n.3).sum::<u64>().max(1) as f64;
+    for (k, (name, colour, today, month)) in all.iter().enumerate() {
+        let (x, top) = (
+            22.0 + 274.0 * (k % 2) as f32,
+            y + 18.0 + 31.0 * (k / 2) as f32,
+        );
+        let share = *month as f64 / sum;
+        let dot = r(o, x, top + 4.0, 8.0, 8.0);
+        ui.painter().rect_filled(dot, 2.0, *colour);
+        let tip = crate::i18n::fmt(
+            // i18n: Statistics, in an internet connection's tooltip: {size} came over it today
+            crate::i18n::t("{size} today"),
+            &[("size", &model::size(*today))],
+        );
+        share_row(
+            ui,
+            o,
+            x + 13.0,
+            229.0,
+            top,
+            name,
+            &model::size(*month),
+            share,
+            &tip,
+            ("stats-net", k),
         );
     }
 }

@@ -6,7 +6,7 @@
 //! The download list is the truth: on start, torrents the session restored but the list no
 //! longer has are forgotten (their files stay), and the rest wait paused until started.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -18,21 +18,27 @@ use serde::{Deserialize, Serialize};
 mod blocklist;
 mod host;
 mod kept;
+mod lonely;
+mod rest;
 mod run;
 mod scrapes;
 mod spec;
 #[cfg(test)]
 mod tests;
+mod watched;
 
 pub use blocklist::{BLOCKLIST_FILE, refresh_blocklist};
-pub use host::{Act, Done, Host, route_bind};
+pub use host::{Act, Done, Host, route_bind, wanted_config};
 pub use kept::{
-    Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, magnet_of,
-    magnet_url, save_torrent, state_dir, torrent_file,
+    Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, keep_torrent,
+    magnet_of, magnet_url, new_trackers, read_torrent, state_dir,
 };
+pub use lonely::{List as TrackerList, Lonely, published as published_trackers};
+pub use rest::{Rest, Turn};
 pub use run::{Details, Run, details_of};
 pub use scrapes::{Scraped, scrape_status};
 pub use spec::{
-    Accountant, Reached, SharingLimits, TorrentSpec, clear_live, share_ratio, share_ratio_text,
-    sharing_limit_reached,
+    Accountant, FileChoice, FileUse, OwnShare, Reached, Sharing, SharingLimits, TorrentSpec,
+    clear_live, share_ratio, share_ratio_text,
 };
+pub use watched::Watched;

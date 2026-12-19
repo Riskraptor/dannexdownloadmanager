@@ -53,6 +53,12 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         // A web site to save for offline reading (`web`).
         .route("/web/", get(crate::web::index))
         .route("/web/{*path}", get(crate::web::path))
+        // A made-up film service, as The Movie Database (`films`).
+        .route("/3/search/{kind}", get(crate::films::search))
+        .route("/3/trending/all/week", get(crate::films::trending))
+        .route("/3/{kind}/{id}", get(crate::films::details))
+        .route("/3/tv/{id}/season/{n}", get(crate::films::season))
+        .route("/t/p/{size}/{name}", get(crate::films::picture))
         // A channel, its playlists, their videos and captions (`lists`).
         .route("/lists/channel", get(crate::lists::channel))
         .route("/lists/playlist", get(crate::lists::playlist))

@@ -49,6 +49,24 @@ unRAR restriction for its RAR code), run as a separate program when the user has
 It is neither bundled nor linked: UnRAR's licence doesn't allow its code in a GPL program, and a
 built-in 7z decoder made DDM about 1 MB larger.
 
+## Movies
+
+The pictures, descriptions, casts and ratings of films and series (the Movies page, and beside a
+torrent's files) come from [The Movie Database](https://www.themoviedb.org/) (TMDB), asked only
+when you open Movies or say yes beside a torrent. This product uses the TMDB API but is not
+endorsed or certified by TMDB.
+
+The list of films free to watch (`crates/films/src/free.tsv`) is built by `tools/films/build.py`
+from [Wikidata](https://www.wikidata.org/) (Creative Commons CC0) and from each film's own page at
+the [Internet Archive](https://archive.org/), which serves the films.
+
+## Torrents
+
+Torrents are downloaded by [librqbit](https://github.com/ikatson/rqbit) (Igor Katson and
+contributors, Apache-2.0: `vendor/librqbit/LICENSE`), in the copy the project DDM grew from keeps,
+[anefzaoui/rqbit](https://github.com/anefzaoui/rqbit), with DDM's own changes
+(`vendor/librqbit/CHANGES.md`).
+
 ## Torrent search
 
 The index of torrent search (`crates/search`) is [SQLite](https://sqlite.org/)'s full-text search

@@ -10,6 +10,8 @@
 //!   `MDM_DATA_DIR` set (a scratch data folder): never in someone's own list.
 //! - `MDM_BENCH_SCROLL=10`: the list scrolls by itself for that many seconds, a row a frame from
 //!   the top (after two seconds for the window to settle), and the log gets the frames' times.
+//! - `MDM_BENCH_SELECTED=1`: with it, every row is selected as the scroll begins, as Ctrl+A
+//!   does: what the buttons and the menus ask of a big selection at every frame.
 //!
 //! Nothing here runs unless its variable is set; no text of it is shown to users.
 
@@ -266,6 +268,11 @@ pub fn bench_scroll(ctx: &egui::Context) -> Option<f32> {
         }
         Some(_) => Some(1.0),
     }
+}
+
+/// The scroll benchmark selects every row as it begins (`MDM_BENCH_SELECTED`).
+pub fn bench_selected() -> bool {
+    env_flag("MDM_BENCH_SELECTED").is_some()
 }
 
 /// `MDM_SYNTHETIC_LIST`'s rows to add (made-up downloads), when it is set together with

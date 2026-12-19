@@ -135,10 +135,16 @@ impl ChecksumDialog {
                         LIGHT_TEXT(),
                     ),
                 };
+                let reading = matches!(&self.check, Some(c) if c.lock().unwrap().is_none());
+                let x = if reading && hash.is_some() {
+                    crate::loading::before_line(ui, &p, o.x + 11.0, o.y + 72.0)
+                } else {
+                    o.x + 11.0
+                };
                 winui::fit(
                     ui,
                     &p,
-                    o.x + 11.0,
+                    x,
                     o.y + 72.0,
                     &line,
                     color,

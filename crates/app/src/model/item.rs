@@ -56,6 +56,10 @@ pub struct Item {
     /// settings for this file on download stop/resume"): used again whenever it starts.
     #[serde(default)]
     pub own_limit: Option<u64>,
+    /// The internet connections it goes over (their ids, crate::networks), chosen as it was
+    /// added or in its progress window; None: those ticked in Options.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub networks: Option<Vec<String>>,
     /// A video from a page, downloaded by yt-dlp (its `url` is the page).
     #[serde(default)]
     pub video: Option<VideoSpec>,
@@ -335,6 +339,7 @@ impl Item {
             safety: None,
             added: Some(now_stamp()),
             own_limit: None,
+            networks: None,
             video: None,
             torrent: None,
             ed2k: None,
@@ -391,6 +396,14 @@ impl Item {
     pub fn listed(&self) -> bool {
         !self.provisional
     }
+
+    /// A torrent opened with Watch now and not saved: it is cleared away again by itself.
+    pub fn only_watched(&self) -> bool {
+        self.torrent
+            .as_ref()
+            .is_some_and(|t| crate::app::player::watch::unsaved(&t.hash))
+    }
+
     /// This row's resume state is at its place. `downloaded` can't say: after a crash the list
     /// holds what it held at its last save, often nothing.
     pub fn owns_resume_state(&self) -> bool {
@@ -563,9 +576,10 @@ impl Item {
     pub fn torrent_checking(&self) -> Option<String> {
         self.torrent.as_ref()?;
         let (checked, total) = match (&self.live, &self.snap) {
-            (Some(_), Some(s)) if s.state == State::Verifying => {
-                (s.downloaded, s.size.unwrap_or(0))
-            }
+            (Some(live), Some(s)) if s.state == State::Verifying => match &live.dl {
+                Job::Torrent(run) => run.checking()?,
+                _ => return None,
+            },
             (Some(_), _) => return None,
             (None, _) => self.torrent_check?,
         };

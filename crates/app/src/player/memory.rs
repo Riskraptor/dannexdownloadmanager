@@ -23,6 +23,12 @@ const KEPT: usize = 500;
 /// How many watched files are kept (the oldest go first).
 const WATCHED_KEPT: usize = 5000;
 
+/// How many shows' and films' chosen tracks are kept (the oldest go first).
+const TRACKS_KEPT: usize = 500;
+
+/// [`Tracks::subs`] when the person turned the subtitles off.
+pub const NO_SUBS: &str = "no";
+
 /// A file played less than this from its start, or this close to its end, isn't remembered: it
 /// starts from the beginning next time.
 const EDGE: f64 = 15.0;
@@ -58,6 +64,20 @@ pub struct Place {
     pub at: i64,
 }
 
+/// The sound track and the subtitles the person chose for a show or a film, by their language as
+/// its file says it ("" : never chosen).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Tracks {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sound: String,
+    /// Or [`NO_SUBS`].
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub subs: String,
+    /// When (unix seconds), to forget the oldest first.
+    #[serde(default)]
+    pub at: i64,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Memory {
     #[serde(default)]
@@ -68,6 +88,13 @@ pub struct Memory {
     /// The files played to their end (or left in their last moments), and when (unix seconds).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub watched: BTreeMap<String, i64>,
+    /// The tracks chosen, by show or file (`talk::tracks`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tracks: BTreeMap<String, Tracks>,
+    /// What the person set in the player's menus (`controls/tune.lua`): how the subtitles look,
+    /// louder sound, the night's.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub settings: BTreeMap<String, String>,
 }
 
 /// The key of file `index` of torrent `hash`.
@@ -111,6 +138,8 @@ impl Memory {
         let mut now = Memory::load(dir);
         merge(&mut now.places, &before.places, &self.places);
         merge(&mut now.watched, &before.watched, &self.watched);
+        merge(&mut now.tracks, &before.tracks, &self.tracks);
+        merge(&mut now.settings, &before.settings, &self.settings);
         if self.volume != before.volume {
             now.volume = self.volume;
         }
@@ -127,6 +156,32 @@ impl Memory {
         change(&mut now);
         now.save(dir)?;
         Ok(now)
+    }
+
+    /// `group`'s tracks are `tracks` from now on.
+    pub fn choose(&mut self, group: &str, tracks: Tracks) {
+        self.tracks.insert(group.to_owned(), tracks);
+        trim(&mut self.tracks, TRACKS_KEPT, |t| t.at);
+    }
+
+    /// The player's setting `name` is `value`: kept when it is one of the controls' own.
+    pub fn set(&mut self, name: &str, value: &str) {
+        let known = ["sub_scale", "sub_look", "gain", "night"].contains(&name);
+        let plain =
+            value.len() <= 12 && value.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
+        if known && plain {
+            self.settings.insert(name.to_owned(), value.to_owned());
+        }
+    }
+
+    /// The settings as the controls read them ("gain=6;night=yes").
+    pub fn settings_line(&self) -> String {
+        let all: Vec<String> = self
+            .settings
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect();
+        all.join(";")
     }
 
     /// Where `key` starts: its place when it was left in the middle.
@@ -218,9 +273,10 @@ fn trim<V>(map: &mut BTreeMap<String, V>, kept: usize, at: impl Fn(&V) -> i64) {
 /// The player's own keys, in its settings folder (mpv's input.conf syntax), over mpv's defaults:
 /// the wheel and the arrows up and down change the volume (as most players do), N and P go to the
 /// next and the previous file, F8 opens the playlist, K keeps a torrent watched without saving,
-/// D finds subtitles (MPC-HC's key; DDM hears both) and S saves a picture into Pictures (with the
-/// subtitles; Shift+S without), said in the controls' own design. What the keys do is said by DDM's controls,
-/// in their own design (`no-osd`: never the player's own words and floating bar).
+/// D finds subtitles (MPC-HC's key; DDM hears both), S saves a picture into Pictures (with the
+/// subtitles; Shift+S without), L repeats a part, W is the small window, I says what plays and F1
+/// shows them all. What the keys do is said by DDM's controls, in their own design (`no-osd`:
+/// never the player's own words and floating bar).
 const INPUT_CONF: &str = "\
 # Dannex Player's keys (written by Dannex Download Manager; changes are replaced).
 SPACE no-osd cycle pause
@@ -247,6 +303,17 @@ BS no-osd set speed 1.0
 j no-osd cycle sub
 J no-osd cycle sub down
 SHARP no-osd cycle audio
+. no-osd frame-step
+, no-osd frame-back-step
+z no-osd add sub-delay -0.1
+Z no-osd add sub-delay 0.1
+l script-binding ddm_controls/part
+w script-binding ddm_controls/small
+W script-binding ddm_controls/small
+i script-binding ddm_controls/details
+I script-binding ddm_controls/details
+F1 script-binding ddm_controls/keys
+? script-binding ddm_controls/keys
 F8 script-binding ddm_controls/playlist
 n playlist-next
 N playlist-prev
@@ -335,6 +402,13 @@ pub const CONTROLS: &[(&str, &str)] = &[
     ("menu.lua", include_str!("controls/menu.lua")),
     ("panel.lua", include_str!("controls/panel.lua")),
     ("now.lua", include_str!("controls/now.lua")),
+    ("wait.lua", include_str!("controls/wait.lua")),
+    ("save.lua", include_str!("controls/save.lua")),
+    ("cards.lua", include_str!("controls/cards.lua")),
+    ("help.lua", include_str!("controls/help.lua")),
+    ("tune.lua", include_str!("controls/tune.lua")),
+    ("langs.lua", include_str!("controls/langs.lua")),
+    ("peek.lua", include_str!("controls/peek.lua")),
 ];
 /// Its folder's name; the player names the script after it, "-" made "_" (`script-binding
 /// ddm_controls/playlist`).
@@ -404,13 +478,14 @@ mod tests {
         config_dir(dir.path()).unwrap();
         assert_eq!(std::fs::read_to_string(&main).unwrap(), CONTROLS[0].1);
         // Its words come from DDM (script-opts `ddm-...`), the defaults English; its parts are
-        // found beside it.
+        // found beside it, each used by it or by another.
         let main = CONTROLS[0].1;
+        let all: String = CONTROLS.iter().map(|(_, text)| *text).collect();
         assert!(main.contains(r#"read_options(opts, "ddm")"#));
         assert!(main.contains("ddm-controls-test"));
         for (name, _) in &CONTROLS[1..] {
             let part = name.trim_end_matches(".lua");
-            assert!(main.contains(&format!("require \"{part}\"")), "{part}");
+            assert!(all.contains(&format!("require \"{part}\"")), "{part}");
         }
     }
 
@@ -486,6 +561,49 @@ mod tests {
         assert_eq!(m.start("p"), Some(100.0));
         let m = Memory::edit(dir.path(), |m| m.unwatch("q")).unwrap();
         assert!(!m.is_watched("q") && m.is_watched("lib"));
+    }
+
+    /// What the person chose for a show, and how they set the player: kept beside another
+    /// player's, only the controls' own settings taken.
+    #[test]
+    fn chosen_tracks_and_settings_are_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let start = Memory::load(dir.path());
+        let (mut a, mut b) = (start.clone(), start.clone());
+        let german = Tracks {
+            sound: "deu".into(),
+            subs: NO_SUBS.into(),
+            at: 4,
+        };
+        a.choose("s:night garden", german.clone());
+        a.set("gain", "6");
+        a.set("night", "yes");
+        b.choose("s:other", Tracks::default());
+        b.set("sub_scale", "1.2");
+        // Not a setting of theirs, or not a value of one.
+        b.set("volume", "3");
+        b.set("gain", "1;night=no");
+        b.set("sub_look", "a_very_long_value");
+        a.save_changes(&start, dir.path()).unwrap();
+        b.save_changes(&start, dir.path()).unwrap();
+        let m = Memory::load(dir.path());
+        assert_eq!(m.tracks.get("s:night garden"), Some(&german));
+        assert!(m.tracks.contains_key("s:other"));
+        assert_eq!(m.settings_line(), "gain=6;night=yes;sub_scale=1.2");
+        // Only the newest are kept.
+        let mut m = m;
+        for i in 0..TRACKS_KEPT {
+            let at = 100 + i as i64;
+            m.choose(
+                &format!("x{i}"),
+                Tracks {
+                    at,
+                    ..german.clone()
+                },
+            );
+        }
+        assert_eq!(m.tracks.len(), TRACKS_KEPT);
+        assert!(!m.tracks.contains_key("s:night garden"), "the oldest went");
     }
 
     #[test]

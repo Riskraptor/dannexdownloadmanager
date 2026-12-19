@@ -49,18 +49,20 @@ pub(crate) fn client(cfg: &crate::Config, local: bool, proxy: bool) -> Option<re
             attempt.follow()
         }
     });
-    build(cfg, proxy, redirects)
+    build(cfg, local, proxy, redirects)
 }
 
 /// [`client`] that follows no redirect, through `cfg.proxy`: torrent cache websites' (`cache`),
 /// whose redirect is no file (an unknown torrent sent elsewhere, an HTTPS address sent to a
 /// plain HTTP one that would show what is asked to everyone on the way).
 pub(crate) fn no_redirects(cfg: &crate::Config) -> Option<reqwest::Client> {
-    build(cfg, true, reqwest::redirect::Policy::none())
+    let local = cfg.offline || cfg.caches.is_some();
+    build(cfg, local, true, reqwest::redirect::Policy::none())
 }
 
 fn build(
     cfg: &crate::Config,
+    local: bool,
     proxy: bool,
     redirects: reqwest::redirect::Policy,
 ) -> Option<reqwest::Client> {
@@ -71,6 +73,15 @@ fn build(
         .read_timeout(Duration::from_secs(30));
     if proxy && let Some(p) = &cfg.proxy {
         b = b.proxy(reqwest::Proxy::all(p).ok()?);
+    } else if cfg.direct {
+        b = b.no_proxy();
+    }
+    // A name that leads to this computer or the local network isn't asked either.
+    if !local {
+        let through = cfg.proxy.as_deref().filter(|_| proxy);
+        b = b.dns_resolver(std::sync::Arc::new(crate::guard::Guard::new(
+            through, cfg.direct,
+        )));
     }
     match &cfg.bind {
         Some(crate::Bind::Address(ip)) => b = b.local_address(*ip),

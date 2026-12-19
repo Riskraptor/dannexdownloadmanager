@@ -57,7 +57,7 @@ impl Progress {
         let pieces = d.as_ref().map(|d| d.pieces.as_slice()).unwrap_or(&[]);
         piece_bar(p, o, pieces);
         let Some(d) = &d else {
-            table(ui, p, o, "t-none", &[(25.0, "")], &[], &[], false, None);
+            table(ui, p, o, "t-none", &[(25.0, "")], &[], &[]);
             text(
                 p,
                 o.x + 25.0,
@@ -71,8 +71,11 @@ impl Progress {
             TTab::Files => {
                 // Each row made only while it is shown: a torrent may have tens of thousands.
                 let row = |k: usize| file_row(d, k);
-                let ticked = |k: usize| d.file(k).is_some_and(|f| f.2);
-                let clicked = files_table(
+                let files = FileRows {
+                    ticked: &|k| d.file(k).is_some_and(|f| f.2),
+                    first: &|k| d.is_first(k),
+                };
+                let asked = files_table(
                     ui,
                     p,
                     o,
@@ -80,15 +83,17 @@ impl Progress {
                     "t-files",
                     d.len(),
                     &row,
-                    &ticked,
+                    &files,
                     6,
                 );
                 // A box ticked or unticked (#39): the torrent downloads those files from now
                 // on; the last one ticked can't be unticked (a torrent of nothing).
-                if let Some(row) = clicked {
-                    let mut on: Vec<bool> = d.files().map(|f| f.2).collect();
-                    on[row] = !on[row];
-                    self.choose_ticked(d, &on);
+                if let Some((row, to)) = asked {
+                    let mut marks: Vec<(bool, bool)> = (0..d.len())
+                        .map(|k| ((files.ticked)(k), d.is_first(k)))
+                        .collect();
+                    marks[row] = to.marks();
+                    self.choose(d, &marks);
                 }
                 self.files_quick(ui, p, o, d, tabs_end);
             }
@@ -105,17 +110,7 @@ impl Progress {
                         ("size", &model::size(u64::from(d.piece_length))),
                     ],
                 );
-                table(
-                    ui,
-                    p,
-                    o,
-                    "t-pieces",
-                    &[(25.0, head.as_str())],
-                    &[],
-                    &[],
-                    false,
-                    None,
-                );
+                table(ui, p, o, "t-pieces", &[(25.0, head.as_str())], &[], &[]);
                 piece_legend(p, o);
                 piece_grid(p, o, pieces);
             }
@@ -212,8 +207,6 @@ impl Progress {
                     ],
                     &[125.0],
                     &rows,
-                    false,
-                    None,
                 );
             }
         }
@@ -221,18 +214,13 @@ impl Progress {
 }
 
 impl Progress {
-    /// The Files tab's files ticked as `on` says (one per row): the torrent downloads those from
-    /// now on (`Action::Choose`); never none (a torrent of nothing).
-    fn choose_ticked(&mut self, d: &crate::torrents::Details, on: &[bool]) {
-        if !on.iter().any(|b| *b) {
-            return;
+    /// The Files tab's files ticked, and first, as `marks` say (one per row): the torrent
+    /// downloads those from now on (`Action::Choose`); never none (a torrent of nothing).
+    fn choose(&mut self, d: &crate::torrents::Details, marks: &[(bool, bool)]) {
+        let rows = d.files().zip(marks).map(|(f, m)| (f.0, f.1.size, m.0, m.1));
+        if let Some(choice) = crate::torrents::FileChoice::of(rows) {
+            self.pending_choose = Some(Action::Choose(choice));
         }
-        let chosen = d.files().zip(on).filter(|(_, b)| **b);
-        self.pending_choose = Some(Action::Choose {
-            files: chosen.clone().map(|(f, _)| f.0).collect(),
-            all: on.iter().all(|b| *b),
-            size: chosen.map(|(f, _)| f.1.size).sum(),
-        });
     }
 
     /// Quick select at the end of the Files tab's row of tabs, when they leave room for it: a
@@ -284,7 +272,8 @@ impl Progress {
                 crate::chrome::PopupResult::Chosen(pick) => {
                     let on = mdm_torrent::media::pick(&entries, &chosen, pick);
                     if on != chosen {
-                        self.choose_ticked(d, &on);
+                        let marks = (0..d.len()).map(|k| (on[k], d.is_first(k)));
+                        self.choose(d, &marks.collect::<Vec<_>>());
                     }
                     open = false;
                 }
@@ -483,17 +472,7 @@ impl Progress {
                 ]
             })
             .collect();
-        table(
-            ui,
-            p,
-            o,
-            "t-peers",
-            &PEER_HEADS,
-            &PEER_SEPS,
-            &rows,
-            false,
-            None,
-        );
+        table(ui, p, o, "t-peers", &PEER_HEADS, &PEER_SEPS, &rows);
         // The flags over the room left for them, for the rows shown.
         let first = table_first_row(ui.ctx(), "t-peers");
         let body = r(o, 19.0, 299.0, 508.0, table_body_height(6));
@@ -535,7 +514,7 @@ impl Progress {
             let rows = vec![vec![
                 crate::i18n::t("None: peers come from the DHT and other peers").into(),
             ]];
-            table(ui, p, o, "t-trackers", &heads[..1], &[], &rows, false, None);
+            table(ui, p, o, "t-trackers", &heads[..1], &[], &rows);
             return;
         }
         let hash = item.torrent.as_ref().map(|t| t.hash.clone());
@@ -566,6 +545,6 @@ impl Progress {
                 }
             })
             .collect();
-        table(ui, p, o, "t-trackers", &heads, &seps, &rows, false, None);
+        table(ui, p, o, "t-trackers", &heads, &seps, &rows);
     }
 }

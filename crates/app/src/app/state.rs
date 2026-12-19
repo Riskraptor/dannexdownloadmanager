@@ -184,8 +184,7 @@ pub struct App {
     pub(super) torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
     /// Magnet links and .torrents handed over while Add torrent was open (#507), oldest first:
     /// each opens in Add torrent when the one before it closes.
-    pub(super) torrent_waiting:
-        std::collections::VecDeque<(String, Option<crate::torrents::Remote>)>,
+    pub(super) torrent_waiting: std::collections::VecDeque<crate::remote::Waiting>,
     /// Add torrent closed this frame: the next waiting one opens after a frame without it.
     pub(super) torrent_closed: bool,
     /// Torrents asked about at the debrid service, by info hash, and those waiting for its
@@ -200,7 +199,13 @@ pub struct App {
     pub(super) metalink_closed: bool,
     pub(super) torrent_settings: Option<crate::torrentdlg::TorrentSettings>,
     /// Right-click → Torrent → Add trackers… (#39).
-    pub(super) add_trackers: Option<crate::torrentdlg::AddTrackers>,
+    pub(super) trackers_dlg: Option<crate::torrentdlg::Trackers>,
+    /// Torrent settings → More.
+    pub(super) torrent_more: Option<crate::torrentdlg::MoreSettings>,
+    /// Torrents without a peer, the published trackers, the watched folder (`torrent_help`).
+    pub(super) lonely: crate::torrents::Lonely,
+    pub(super) tracker_list: crate::torrents::TrackerList,
+    pub(super) watched: crate::torrents::Watched,
     pub(super) torrent_files: Option<crate::torrentfiles::TorrentFiles>,
     /// RSS feeds and their download rules (#39, rss.rs), kept in rss.json; the window; the
     /// feeds being fetched; what the fetches and look-ups sent back (`rss_tick`).
@@ -221,6 +226,8 @@ pub struct App {
     /// What each torrent sent, run after run (`torrent_accounts`), when last counted (whole
     /// seconds), and when its totals last made the list be saved.
     pub(super) accountant: crate::torrents::Accountant,
+    /// The running torrents nobody sends anything for, out of their queues' places.
+    pub(super) torrent_rest: crate::torrents::Rest,
     pub(super) account_at: Instant,
     pub(super) account_saved: Instant,
     /// Each running torrent's bytes from peers as last seen (by item id), and the torrents'
@@ -272,6 +279,8 @@ pub struct App {
     pub(super) debrid_asking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub(super) route: mdm_engine::Route,
     pub(super) adapter_paused: Vec<u64>,
+    /// The finished torrents that are shared wait for the next session (`share_tick`).
+    pub(super) share_waits: bool,
     /// Videos and galleries (#708): yt-dlp and gallery-dl take a speed limit only as they start
     /// (`--limit-rate`). The limits each running one was started under (`helper_limits`), the limit
     /// set in its progress window without Remember (it lasts until it is stopped), and the ones
@@ -343,6 +352,8 @@ pub struct App {
     pub(super) players: super::player_cmds::player_side::Players,
     /// The Library (crate::library, app/library_cmds.rs).
     pub(super) library: crate::library::Library,
+    /// The Movies page (crate::movies, app/movies_cmds.rs).
+    pub(super) movies: crate::movies::Movies,
     /// Torrent search (crate::search, app/search_cmds.rs).
     pub(super) search: crate::search::Search,
     /// A finished queue asked to turn the computer off: the countdown, cancellable.
@@ -358,6 +369,8 @@ pub struct App {
     /// The network side (beyond IDM): metered connections, the data plan, "Leave room for other
     /// apps", "Why is it slow?" (app/network.rs).
     pub(super) net: crate::network::Network,
+    /// Several internet connections at once (beyond IDM, #12; app/networks.rs).
+    pub(super) nets: super::networks::Nets,
     /// "Show warning before stopping downloads": the notice, while open.
     pub(super) limit_notice: Option<dialogs::LimitNotice>,
     /// The notification-area icon (created on the first frame), the window hidden in it, and
@@ -531,6 +544,10 @@ impl App {
         ));
         crate::theme::select(&first_theme, ctx);
         crate::theme::apply(ctx);
+        // Whether the connection is metered, asked beside the window from here on: the first
+        // frame waits for the answer.
+        let net = crate::network::Network::default();
+        net.watch.begin();
         // The zoom main.rs started at (View → Interface size, #262).
         let zoom = crate::scale::startup(loaded.settings.interface_size);
         let sweep_at_start = loaded.whole && !loaded.items.is_empty();
@@ -562,6 +579,11 @@ impl App {
         crate::i18n::set_lang(settings.language.as_deref());
         crate::theme::language_fonts(ctx);
         crate::regional::set(&settings.regional);
+        // How DDM's connections leave this computer (the chosen network adapter, the proxy, the
+        // DNS), known before anything below starts one: the command that started DDM is handled
+        // at the first tick, and the remote control listens from here on.
+        let route = crate::netwatch::route_now(&settings.net_adapter);
+        crate::settings::share_net(&settings, route.clone());
         if settings.proxy_mode == 2 {
             crate::pacfetch::refresh(&settings.proxy_script, &rt);
         }
@@ -666,6 +688,7 @@ impl App {
             _ => View::All,
         };
         let show_categories = settings.show_categories;
+        let torrent_host = crate::torrents::Host::new(crate::torrents::wanted_config(&settings));
         // The remote control (#141): off unless Options → Remote turned it on.
         // The aria2-compatible endpoint: off unless Options → Remote → aria2 programs... is on.
         let aria2 = crate::remote::start_aria2(&rt, sink.clone(), &settings);
@@ -780,7 +803,11 @@ impl App {
             metalink_waiting: Default::default(),
             metalink_closed: false,
             torrent_settings: None,
-            add_trackers: None,
+            trackers_dlg: None,
+            torrent_more: None,
+            lonely: Default::default(),
+            tracker_list: Default::default(),
+            watched: Default::default(),
             torrent_files: None,
             rss: crate::rss::Store::path()
                 .map(|p| crate::rss::Store::load(&p))
@@ -793,6 +820,7 @@ impl App {
             torrent_resync: HashMap::new(),
             torrent_idle_since: None,
             accountant: Default::default(),
+            torrent_rest: Default::default(),
             account_at: Instant::now(),
             account_saved: Instant::now(),
             torrent_fetched: HashMap::new(),
@@ -801,7 +829,7 @@ impl App {
             file_speed: (0.0, Instant::now(), 0),
             blocklist_busy: Default::default(),
             torrents_started: false,
-            torrent_host: crate::torrents::Host::new(),
+            torrent_host,
             ed2k_host: Default::default(),
             remote,
             aria2,
@@ -818,8 +846,9 @@ impl App {
             debrid_from: 0,
             debrid_hosts_asked: None,
             debrid_asking: Default::default(),
-            route: mdm_engine::Route::Any,
+            route,
             adapter_paused: Vec::new(),
+            share_waits: false,
             helper_rates: HashMap::new(),
             helper_started: HashMap::new(),
             helper_own: HashMap::new(),
@@ -846,13 +875,15 @@ impl App {
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),
+            movies: Default::default(),
             search,
             turn_off: None,
             exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),
             host_limits: Default::default(),
             quota: Default::default(),
-            net: Default::default(),
+            net,
+            nets: Default::default(),
             limit_notice: None,
             clip_seen: None,
             clip_asked: None,

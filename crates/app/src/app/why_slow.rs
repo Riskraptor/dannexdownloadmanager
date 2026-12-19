@@ -67,12 +67,12 @@ impl App {
             }
             NetCmd::Cheap => {
                 let store = self.net.store();
-                let all = ids.iter().all(|id| store.saved.cheap.contains(id));
-                for id in &ids {
-                    store.saved.cheap.retain(|x| x != id);
-                    if !all {
-                        store.saved.cheap.push(*id);
-                    }
+                let cheap = &mut store.saved.cheap;
+                let chosen: std::collections::HashSet<u64> = ids.iter().copied().collect();
+                let all = cheap.iter().filter(|x| chosen.contains(*x)).count() >= chosen.len();
+                cheap.retain(|x| !chosen.contains(x));
+                if !all {
+                    cheap.extend(ids);
                 }
                 store.changed(true);
                 // Weighed at once: a running one outside cheap hours stops now.
@@ -314,7 +314,7 @@ impl App {
                     self.net.restart.push(id);
                 }
             }
-            net::Fix::AddTrackers => self.run(Cmd::TorrentAddTrackers, Some(id), ctx),
+            net::Fix::AddTrackers => self.run(Cmd::TorrentTrackers, Some(id), ctx),
             // Options at its page, with the window that holds the setting.
             net::Fix::DnsSettings => self.options_at(CONNECTION_PAGE, "dns", ctx),
             net::Fix::ProxySettings => self.options_at(PROXY_PAGE, "", ctx),

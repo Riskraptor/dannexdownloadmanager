@@ -28,6 +28,7 @@ mod errors;
 mod extension;
 mod extractq;
 mod fileicons;
+mod films;
 mod find;
 mod firewall;
 mod framestats;
@@ -56,9 +57,11 @@ mod lowmem;
 mod metalinkdlg;
 mod missing;
 mod model;
+mod movies;
 mod native;
 mod netwatch;
 mod network;
+mod networks;
 mod notes;
 mod notify;
 mod options;
@@ -365,6 +368,9 @@ fn main() -> std::process::ExitCode {
     // PAC's myIpAddress from the routing table, not a UDP socket (a firewall prompt, #35).
     #[cfg(windows)]
     mdm_engine::net::set_source_lookup(win32::source_address);
+    // And its sockets held to one adapter by its index (several internet connections at once).
+    #[cfg(windows)]
+    mdm_engine::net::set_interface_pin(win32::hold_to_interface);
     // dannexdownloadmanager-cli's commands (crates/cli): its launcher starts this program for
     // them. Nothing of the app's runs: no window, instance, crash monitor or crash log.
     if let Some(cli) = mdm_cli::launched(std::env::args_os().collect()) {

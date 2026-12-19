@@ -154,3 +154,31 @@ fn properties_say_where_it_comes_from() {
     v.phase = Phase::Stopped;
     assert_eq!(server_line(Some(&v)), "eD2k network");
 }
+
+/// The client is made for the network adapter chosen: with another one, the next download gets
+/// a new client and the one before ends, instead of staying a minute more where it was.
+#[test]
+fn the_client_follows_the_network_adapter() {
+    use mdm_engine::Route;
+
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let host = Host::default();
+    let through = |route: Route| mdm_ed2k::Config {
+        route,
+        ..Default::default()
+    };
+    let adapter = Route::Bound(std::sync::Arc::new(mdm_engine::net::Binding {
+        label: "Lab adapter".into(),
+        v4: Some(Ipv4Addr::new(127, 0, 0, 2)),
+        ..Default::default()
+    }));
+    let first = host.client(rt.handle(), through(Route::Any));
+    let same = host.client(rt.handle(), through(Route::Any));
+    assert!(!first.ended() && !same.ended());
+    let next = host.client(rt.handle(), through(adapter.clone()));
+    assert_eq!(next.route(), adapter);
+    assert!(first.ended() && !next.ended());
+    // As the adapter goes away: its connections close at once.
+    host.shutdown();
+    assert!(next.ended() && host.running().is_none());
+}

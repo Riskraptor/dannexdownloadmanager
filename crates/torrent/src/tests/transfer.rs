@@ -79,7 +79,7 @@ async fn seed_to_a_second_session_with_only_the_chosen_file() {
 
     leecher.pause(&h2).await.unwrap();
     assert_eq!(leecher.stats(&h2).unwrap().phase, Phase::Paused);
-    leecher.remove(&h2, false).await.unwrap();
+    leecher.remove(&h2).await.unwrap();
     assert!(!leecher.has(&h2));
     assert!(
         out.join(&meta.files[only_b].path).exists(),
@@ -125,7 +125,7 @@ async fn recheck_of_a_released_torrent_checks_it_all() {
         .unwrap();
     wait(&s1, &hash, "first check");
     // Released when finished, then Recheck adds it again paused.
-    s1.remove(&hash, false).await.unwrap();
+    s1.remove(&hash).await.unwrap();
     s1.add(&torrent, &src, None, Vec::new(), true)
         .await
         .unwrap();
@@ -137,7 +137,7 @@ async fn recheck_of_a_released_torrent_checks_it_all() {
     // A new session restores it (session.json); the app removes it, then Recheck adds it.
     let s2 = Torrents::start(offline(&state)).await.unwrap();
     for h in s2.hashes() {
-        s2.remove(&h, false).await.unwrap();
+        s2.remove(&h).await.unwrap();
     }
     s2.add(&torrent, &src, None, Vec::new(), true)
         .await
@@ -238,7 +238,7 @@ async fn removing_finished_torrent_releases_file_while_session_runs() {
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
 
-    session.remove(&hash, false).await.unwrap();
+    session.remove(&hash).await.unwrap();
     let original = src.join("data.bin");
     let moved = src.join("released.bin");
     std::fs::rename(&original, &moved).unwrap();
@@ -457,13 +457,9 @@ async fn many_files_with_any_names_pause_restart_finish_and_go() {
         let got = std::fs::read(out.join(path)).unwrap_or_default();
         assert!(got == *data, "{} arrived whole", path.display());
     }
-    leecher.remove(&h, true).await.unwrap();
+    leecher.remove(&h).await.unwrap();
     assert!(!leecher.has(&h));
-    let deadline = std::time::Instant::now() + Duration::from_secs(10);
-    while files.iter().any(|(p, _)| out.join(p).exists()) {
-        assert!(std::time::Instant::now() < deadline, "its files stayed");
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
+    assert!(files.iter().all(|(p, _)| out.join(p).exists()), "they stay");
     seeder.stop().await;
     leecher.stop().await;
 }

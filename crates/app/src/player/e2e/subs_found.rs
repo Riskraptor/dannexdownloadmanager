@@ -105,7 +105,7 @@ async fn subtitles_found_saved_and_shown_in_the_playing_player() {
         start: 0,
         torrent: None,
         remote: None,
-        watch: false,
+        watch: None,
     };
     let data = dir.path().join("player-data");
     let (ipc_path, tx, task) = run(plan, &player, &data);

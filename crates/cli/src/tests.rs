@@ -85,6 +85,15 @@ impl mdm_engine::Unlocker for Service {
 
 struct Fake {
     broken: bool,
+    /// Options' network adapter.
+    route: mdm_engine::Route,
+}
+
+fn fake(broken: bool) -> Fake {
+    Fake {
+        broken,
+        route: Default::default(),
+    }
 }
 
 impl FromApp for Fake {
@@ -123,6 +132,50 @@ impl FromApp for Fake {
             })
         })
     }
+
+    fn route(&self) -> mdm_engine::Route {
+        self.route.clone()
+    }
+
+    /// Torrent settings with the DHT off and a port set (broken: they can't be met).
+    fn torrents(&self, state: PathBuf) -> Option<Result<mdm_torrent::Config, String>> {
+        Some(if self.broken {
+            Err("no SOCKS5 proxy".into())
+        } else {
+            Ok(mdm_torrent::Config {
+                dht: false,
+                port: Some(51413),
+                ..mdm_torrent::Config::new(state)
+            })
+        })
+    }
+
+    fn networks(&self, names: &[String]) -> Result<Option<mdm_engine::networks::Choice>, String> {
+        if self.broken {
+            return Err("this computer has one internet connection now".into());
+        }
+        let board = mdm_engine::networks::Board::new();
+        Ok(Some(mdm_engine::networks::Choice::new(
+            board,
+            Some(names.to_vec()),
+        )))
+    }
+}
+
+/// The torrent commands keep to the app's Torrent settings, but for the port, which the app may
+/// be listening on; settings that can't be met start nothing.
+#[test]
+fn torrents_keep_to_the_apps_settings() {
+    let config = |app| torrent::config(&mdm_engine::Route::Any, app, "state".into());
+    let (off, on) = (fake(false), fake(true));
+    let cfg = config(Some(&off as &dyn FromApp)).unwrap();
+    assert!(!cfg.dht, "the DHT off stays off");
+    assert_eq!(cfg.port, None);
+    assert!(config(Some(&on as &dyn FromApp)).is_err());
+    assert!(
+        config(None).unwrap().dht,
+        "without the app: the engine's own"
+    );
 }
 
 /// `get` and `resume` start from the app's Options (its proxy, DNS and User-Agent), the command
@@ -131,7 +184,7 @@ impl FromApp for Fake {
 #[tokio::test]
 async fn downloads_take_the_apps_proxy_dns_and_user_agent() {
     let url: url::Url = "http://files.test/a.zip".parse().unwrap();
-    let app = Fake { broken: false };
+    let app = fake(false);
     let o = app_options(Some(&app), &url, 5).await;
     assert_eq!(o.max_connections, 5, "-c over Options' connections");
     assert!(
@@ -144,7 +197,7 @@ async fn downloads_take_the_apps_proxy_dns_and_user_agent() {
     assert!(!o.automatic_agent);
     for o in [
         app_options(None, &url, 5).await,
-        app_options(Some(&Fake { broken: true }), &url, 5).await,
+        app_options(Some(&fake(true)), &url, 5).await,
     ] {
         assert_eq!(o.max_connections, 5);
         assert!(matches!(o.proxy, Proxy::None));
@@ -174,11 +227,32 @@ fn dns_and_adapter_are_the_apps_unless_given() {
     assert_eq!(dns, Some(mdm_engine::DnsChoice::default()));
 }
 
+/// `--networks` takes names separated by commas, or none (those ticked in Options); one adapter
+/// and several networks can't both be asked for.
+#[test]
+fn several_networks_by_name() {
+    let parse = |a: &[&str]| {
+        let all = [NAME, "get", "http://files.test/a.zip"];
+        match Cli::try_parse_from(all.iter().chain(a).copied()).map(|c| c.cmd) {
+            Ok(Cmd::Get(get)) => Some(get.networks),
+            _ => None,
+        }
+    };
+    assert_eq!(parse(&[]), Some(None), "as Options say");
+    let names = |n: &[&str]| Some(Some(n.iter().map(|s| s.to_string()).collect::<Vec<_>>()));
+    assert_eq!(
+        parse(&["--networks", "Wi-Fi,Ethernet 2"]),
+        names(&["Wi-Fi", "Ethernet 2"])
+    );
+    assert!(parse(&["--networks"]).flatten().is_some());
+    assert_eq!(parse(&["--networks", "Wi-Fi", "--adapter", "wg0"]), None);
+}
+
 #[tokio::test]
 async fn downloads_go_through_the_apps_accounts_unless_direct() {
     let host: url::Url = "http://hoster.test/file/1".parse().unwrap();
     let other: url::Url = "http://example.test/a.zip".parse().unwrap();
-    let fake = Fake { broken: false };
+    let fake = fake(false);
     let via = |u, direct, a: Option<&'static Fake>| {
         let u: &url::Url = u;
         let u = u.clone();
@@ -199,7 +273,7 @@ async fn downloads_go_through_the_apps_accounts_unless_direct() {
     assert_eq!(via(&host, true, Some(fake)).await, None);
     assert_eq!(via(&other, false, Some(fake)).await, None);
     assert_eq!(via(&host, false, None).await, None);
-    let broken: &'static Fake = Box::leak(Box::new(Fake { broken: true }));
+    let broken: &'static Fake = Box::leak(Box::new(self::fake(true)));
     assert_eq!(via(&host, false, Some(broken)).await, None);
 }
 
@@ -221,4 +295,46 @@ fn the_launcher_flag_starts_the_command_line() {
     // A link named as the launcher (Linux and macOS).
     let named = launched(args(&["/usr/bin/dannexdownloadmanager-cli", "status"]));
     assert_eq!(named.is_some(), cfg!(unix));
+}
+
+/// Every command that reaches the network keeps to the adapter chosen in the app's Options:
+/// while it isn't connected, each stops before anything is sent, and says why.
+#[tokio::test]
+async fn no_command_goes_around_the_apps_network_adapter() {
+    let app = Fake {
+        route: mdm_engine::Route::Down {
+            label: "Lab adapter".into(),
+        },
+        ..fake(false)
+    };
+    let ed2k = "ed2k://|file|a.iso|10|0123456789ABCDEF0123456789ABCDEF|/";
+    let magnet = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10";
+    let page = "http://127.0.0.1:9/page";
+    for a in [
+        &["get", ed2k][..],
+        &["torrent-info", magnet],
+        &["torrent-get", magnet],
+        &["video-info", page],
+        &["video-get", page],
+        &["playlist-info", page],
+        &["playlist-get", page],
+        &["post-info", page],
+        &["post-get", page],
+        &["gallery-get", page],
+        &["install-video-helper"],
+        &["install-join-helper"],
+        &["install-gallery-helper"],
+    ] {
+        let cli = Cli::try_parse_from(std::iter::once(NAME).chain(a.iter().copied())).unwrap();
+        let e = run(cli.cmd, true, Some(&app)).await.unwrap_err();
+        assert!(
+            e.to_string()
+                .contains("the network adapter Lab adapter is not connected"),
+            "{a:?}: {e:#}"
+        );
+    }
+    // A torrent is made from files here: nothing to send.
+    let made = Cli::try_parse_from([NAME, "torrent-create", "no-such-file", "-o", "x.torrent"]);
+    let e = run(made.unwrap().cmd, true, Some(&app)).await.unwrap_err();
+    assert!(!e.to_string().contains("not connected"), "{e:#}");
 }

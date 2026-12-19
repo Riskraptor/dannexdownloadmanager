@@ -157,12 +157,11 @@ impl PhoneFile {
                     _ if g.size == 0 => Some(1.0),
                     _ => Some(g.have as f32 / g.size as f32),
                 };
-                winui::progress_bar(
-                    &p,
-                    r(o, 14.0, 50.0, 412.0, 6.0),
-                    fraction,
-                    ui.input(|i| i.time),
-                );
+                let bar = r(o, 14.0, 50.0, 412.0, 6.0);
+                match fraction {
+                    Some(_) => winui::progress_bar(&p, bar, fraction, 0.0),
+                    None => crate::loading::busy_bar(ui, &p, bar),
+                }
                 let details = crate::phones::details(v);
                 let (rect, cut) = winui::label_into(
                     &p,

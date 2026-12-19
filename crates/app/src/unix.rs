@@ -11,6 +11,7 @@
 //! `shell`, `power`…), as `win32`'s are; the rest of the app calls them as `unix::…`, through the
 //! re-exports here. Only this module tree may use `unsafe`, allowed item by item.
 
+mod adapters;
 mod browser_host;
 mod browsers;
 mod ed2k_assoc;
@@ -40,6 +41,7 @@ mod wifi;
 #[cfg(target_os = "linux")]
 mod window_system;
 
+pub use self::adapters::*;
 pub use self::browser_host::*;
 pub use self::browsers::*;
 pub use self::ed2k_assoc::*;

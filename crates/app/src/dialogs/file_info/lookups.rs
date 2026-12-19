@@ -3,14 +3,89 @@
 
 use super::*;
 
+/// Something asked of a server beside the window: where its answer lands. Dropped (the dialog
+/// closed, another address asked), it is asked no further.
+pub(in crate::dialogs) struct Asking<T> {
+    slot: Arc<Mutex<Option<T>>>,
+    task: Option<tokio::task::AbortHandle>,
+}
+
+impl<T> Default for Asking<T> {
+    fn default() -> Self {
+        Asking {
+            slot: Default::default(),
+            task: None,
+        }
+    }
+}
+
+impl<T> Drop for Asking<T> {
+    fn drop(&mut self) {
+        if let Some(task) = &self.task {
+            task.abort();
+        }
+    }
+}
+
+impl<T: Send + 'static> Asking<T> {
+    /// `ask` run on `rt`; the window is drawn again once its answer is there.
+    pub(in crate::dialogs) fn start(
+        rt: &tokio::runtime::Handle,
+        ctx: &egui::Context,
+        ask: impl std::future::Future<Output = T> + Send + 'static,
+    ) -> Self {
+        let slot = Arc::new(Mutex::new(None));
+        let (out, ctx) = (slot.clone(), ctx.clone());
+        let task = rt.spawn(async move {
+            let answer = ask.await;
+            *out.lock().unwrap() = Some(answer);
+            ctx.request_repaint();
+            // In the window at once, the main window in the notification area too (#3).
+            crate::starttime::nudge();
+        });
+        Asking {
+            slot,
+            task: Some(task.abort_handle()),
+        }
+    }
+
+    /// Its answer, once it has come; given once.
+    pub(in crate::dialogs) fn take(&self) -> Option<T> {
+        self.slot.lock().unwrap().take()
+    }
+}
+
 impl FileInfo {
+    /// The network adapter changed while the dialog is open (`App::route_changed`): the download
+    /// goes through it as it is now, and what came over the one before is let go: the look's open
+    /// answer closed, a look under way ended and asked again (one that couldn't reach the server
+    /// too). A name and size already known stay, the browser's own among them.
+    pub(crate) fn follow_adapter(&mut self, route: &mdm_engine::Route, ctx: &egui::Context) {
+        if self.request.opts.route == *route {
+            return;
+        }
+        self.request.opts.route = route.clone();
+        self.kept = None;
+        if self.metalink.is_some() || self.metalink_error.take().is_some() {
+            self.info = None;
+            self.metalink = Some(start_metalink(&self.rt, ctx, &self.url, &self.request));
+        } else if !self.probed() {
+            self.info = None;
+            self.probe = start_probe(&self.rt, ctx, &self.url, &self.request);
+        }
+        if self.preview.as_ref().is_some_and(Preview::waits) {
+            self.preview = None;
+            self.open_preview(ctx);
+        }
+    }
+
     /// Takes the look-up's answer once it has come: its size and the rest, and its name for
     /// Save As unless a name was chosen (typed, or given with the address: `edited`).
     pub(in crate::dialogs) fn follow_probe(&mut self) {
         if self.info.is_some() {
             return;
         }
-        let Some(res) = self.probe.lock().unwrap().take() else {
+        let Some(res) = self.probe.take() else {
             return;
         };
         let res = res.map(|(pi, kept)| {
@@ -82,7 +157,7 @@ impl FileInfo {
     /// go to Add Metalink (`handoff`; the app closes this dialog and opens that window).
     pub(in crate::dialogs) fn follow_metalink(&mut self, ctx: &egui::Context) {
         let Some(look) = &self.metalink else { return };
-        let Some(result) = look.lock().unwrap().take() else {
+        let Some(result) = look.take() else {
             return;
         };
         self.metalink = None;
@@ -248,42 +323,34 @@ pub(in crate::dialogs) fn start_metalink(
     ctx: &egui::Context,
     url: &Url,
     request: &crate::app::RequestParts,
-) -> Arc<Mutex<Option<MetalinkRead>>> {
+) -> Asking<MetalinkRead> {
     use mdm_engine::metalink::{MAX_MANIFEST, MetalinkError};
-    let slot = Arc::new(Mutex::new(None));
-    let (slot_out, url, ctx) = (slot.clone(), url.clone(), ctx.clone());
+    let url = url.clone();
     let (headers, opts) = (request.headers.clone(), request.opts.clone());
-    rt.spawn(async move {
-        let result = async {
-            let net = |e: reqwest::Error| crate::errors::describe(&mdm_engine::Error::from(e));
-            let too_large = || crate::metalinkdlg::describe(&MetalinkError::TooLarge);
-            let client =
-                mdm_engine::http_client(&opts, &url).map_err(|e| crate::errors::describe(&e))?;
-            let mut response = client.get(url).headers(headers).send().await.map_err(net)?;
-            if !response.status().is_success() {
-                let status = mdm_engine::Error::Status(response.status());
-                return Err(crate::errors::describe(&status));
-            }
-            if response.content_length().is_some_and(|n| n > MAX_MANIFEST) {
+    Asking::start(rt, ctx, async move {
+        let net = |e: reqwest::Error| crate::errors::describe(&mdm_engine::Error::from(e));
+        let too_large = || crate::metalinkdlg::describe(&MetalinkError::TooLarge);
+        let client =
+            mdm_engine::http_client(&opts, &url).map_err(|e| crate::errors::describe(&e))?;
+        let mut response = client.get(url).headers(headers).send().await.map_err(net)?;
+        if !response.status().is_success() {
+            let status = mdm_engine::Error::Status(response.status());
+            return Err(crate::errors::describe(&status));
+        }
+        if response.content_length().is_some_and(|n| n > MAX_MANIFEST) {
+            return Err(too_large());
+        }
+        let source = response.url().clone();
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(net)? {
+            bytes.extend_from_slice(&chunk);
+            if bytes.len() as u64 > MAX_MANIFEST {
                 return Err(too_large());
             }
-            let source = response.url().clone();
-            let mut bytes = Vec::new();
-            while let Some(chunk) = response.chunk().await.map_err(net)? {
-                bytes.extend_from_slice(&chunk);
-                if bytes.len() as u64 > MAX_MANIFEST {
-                    return Err(too_large());
-                }
-            }
-            mdm_engine::metalink::parse_bytes(&bytes, &source)
-                .map_err(|e| crate::metalinkdlg::describe(&e))
         }
-        .await;
-        *slot_out.lock().unwrap() = Some(result);
-        ctx.request_repaint();
-        crate::starttime::nudge();
-    });
-    slot
+        mdm_engine::metalink::parse_bytes(&bytes, &source)
+            .map_err(|e| crate::metalinkdlg::describe(&e))
+    })
 }
 
 pub(in crate::dialogs) fn start_probe(
@@ -291,22 +358,16 @@ pub(in crate::dialogs) fn start_probe(
     ctx: &egui::Context,
     url: &Url,
     request: &crate::app::RequestParts,
-) -> Arc<Mutex<Option<Probed>>> {
-    let probe = Arc::new(Mutex::new(None));
-    let (slot, url, ctx) = (probe.clone(), url.clone(), ctx.clone());
+) -> Asking<Probed> {
+    let url = url.clone();
     let (headers, mut opts) = (request.headers.clone(), request.opts.clone());
     // A video stream's playlist is said, never sized as the file (the download goes on as a
     // video: `App::as_stream`).
     opts.streams = true;
-    rt.spawn(async move {
+    Asking::start(rt, ctx, async move {
         // In the interface language (the engine's own words are English).
-        let res = mdm_engine::probe_kept(url, headers, &opts)
+        mdm_engine::probe_kept(url, headers, &opts)
             .await
-            .map_err(|e| crate::errors::describe(&e));
-        *slot.lock().unwrap() = Some(res);
-        ctx.request_repaint();
-        // Its size in the window at once, the main window in the notification area too (#3).
-        crate::starttime::nudge();
-    });
-    probe
+            .map_err(|e| crate::errors::describe(&e))
+    })
 }

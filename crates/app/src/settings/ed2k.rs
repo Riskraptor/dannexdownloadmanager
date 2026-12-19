@@ -51,21 +51,17 @@ impl Settings {
     /// an error when that adapter isn't connected (nothing may then go around it). Off-screen
     /// test copies take no connections (they would ask the firewall).
     pub fn ed2k_config(&self) -> Result<mdm_ed2k::Config, String> {
-        let bind = match own_route() {
-            mdm_engine::Route::Any => None,
-            mdm_engine::Route::Bound(b) => Some(
-                b.v4.map(std::net::IpAddr::V4)
-                    .or(b.v6.map(std::net::IpAddr::V6))
-                    .ok_or_else(|| adapter_down(&b.label))?,
-            ),
-            mdm_engine::Route::Down { label } => return Err(adapter_down(&label)),
-        };
+        let own = own_net();
+        if let mdm_engine::Route::Down { label } = &own.route {
+            return Err(adapter_down(label));
+        }
         Ok(mdm_ed2k::Config {
             user_hash: mdm_ed2k::user_hash_from_hex(&self.ed2k_user_hash)
                 .unwrap_or_else(mdm_ed2k::new_user_hash),
             port: self.ed2k_port,
             listen: self.ed2k_incoming && !crate::offscreen(),
-            bind,
+            route: own.route,
+            dns: own.dns,
             servers: self.ed2k_server_list(),
             upload_limit: self.ed2k_upload_limit(),
             ..mdm_ed2k::Config::default()
