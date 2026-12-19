@@ -16,10 +16,31 @@ use crate::films::{self, Answer, Picture};
 use crate::library::Snapshot;
 use crate::winui::{self, ButtonKind};
 
-const POSTER: egui::Vec2 = egui::Vec2::new(200.0, 300.0);
-/// The wide picture over the page's top, and how far down the rest begins on it.
-const WIDE_H: f32 = 240.0;
-const OVER: f32 = 132.0;
+/// How tall the pictures at the page's top are, so that a low window still shows the film's
+/// name, its facts and its buttons without scrolling.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Head {
+    poster: egui::Vec2,
+    /// The wide picture over the page's top, and how far down the poster begins on it.
+    wide: f32,
+    over: f32,
+}
+
+impl Head {
+    /// For a page seen `view` px at a time.
+    fn of(view: f32) -> Head {
+        // Under the wide picture: a name's line, two of facts, the buttons.
+        let wide = (view - 134.0).clamp(110.0, 240.0);
+        let over = (wide - 108.0).max(super::view::PAD);
+        let high = (view - over - super::view::PAD).clamp(210.0, 300.0);
+        Head {
+            poster: egui::Vec2::new((high / 1.5).round(), high),
+            wide,
+            over,
+        }
+    }
+}
+
 const LINE: f32 = 17.0;
 /// A story's longest line reads well.
 const READ: f32 = 640.0;
@@ -113,13 +134,14 @@ impl Known<'_> {
     }
 }
 
-/// Draws `one`'s page from `rc`'s top (English; scrolled already). Its height, and what was
-/// asked of the app.
+/// Draws `one`'s page from `rc`'s top (English; scrolled already), seen `view` px at a time.
+/// Its height, and what was asked of the app.
 #[allow(clippy::too_many_arguments)]
 pub fn show(
     ui: &mut Ui,
     p: &egui::Painter,
     rc: Rect,
+    view: f32,
     one: &One,
     st: &mut State,
     later: &mut Later,
@@ -148,15 +170,16 @@ pub fn show(
         details: details.as_deref(),
     };
 
+    let head = Head::of(view);
     let mut top = rc.top() + super::view::PAD;
     if let Some(path) = film.and_then(|f| f.wide.as_deref()) {
-        wide(ui, p, rc, path);
-        top = rc.top() + OVER;
+        wide(ui, p, rc, head.wide, path);
+        top = rc.top() + head.over;
     }
     // Beside its poster, or under it in a narrow window.
-    let at = Rect::from_min_size(pos2(rc.left(), top), POSTER);
+    let at = Rect::from_min_size(pos2(rc.left(), top), head.poster);
     tile::picture(ui, p, at, one, asks, Size::Large);
-    let beside = rc.width() >= POSTER.x + 24.0 + 280.0;
+    let beside = rc.width() >= head.poster.x + 24.0 + 280.0;
     let (left, mut y) = if beside {
         (
             at.right() + 24.0,
@@ -166,14 +189,14 @@ pub fn show(
         (rc.left(), at.bottom() + 26.0)
     };
     if film.is_some_and(|f| f.wide.is_some()) && beside {
-        y = rc.top() + WIDE_H + 8.0;
+        y = rc.top() + head.wide + 8.0;
     }
     let right = rc.right();
 
-    let head = heading();
-    for line in lines(p, &head, known.title, right - left, 3) {
+    let big = heading();
+    for line in lines(p, &big, known.title, right - left, 3) {
         let line = crate::i18n::isolate(&line);
-        winui::text_font(p, head.clone(), left, y, &line, c.text);
+        winui::text_font(p, big.clone(), left, y, &line, c.text);
         y += 25.0;
     }
     let same = key(known.original) == key(known.title);
@@ -325,11 +348,11 @@ pub fn show(
 }
 
 /// The wide picture across the page's top, going into the page's colour under it.
-fn wide(ui: &Ui, p: &egui::Painter, rc: Rect, path: &str) {
+fn wide(ui: &Ui, p: &egui::Painter, rc: Rect, high: f32, path: &str) {
     let pad = super::view::PAD;
     let at = Rect::from_min_max(
         pos2(rc.left() - pad, rc.top()),
-        pos2(rc.right() + pad, rc.top() + WIDE_H),
+        pos2(rc.right() + pad, rc.top() + high),
     );
     let Picture::Ready(texture, size) = films::picture(path, Size::Wide) else {
         return;
@@ -541,4 +564,24 @@ fn chevron(p: &egui::Painter, at: egui::Pos2, open: bool, color: Color32) {
     };
     p.line_segment([at + a, at + b], s);
     p.line_segment([at + b, at + c], s);
+}
+
+#[cfg(test)]
+#[test]
+fn a_low_window_shows_a_films_buttons() {
+    // The usual window has the pictures at their full size.
+    let full = Head::of(620.0);
+    assert_eq!((full.wide, full.over), (240.0, 132.0));
+    assert_eq!(full.poster, egui::Vec2::new(200.0, 300.0));
+    for view in [250.0, 310.0, 360.0, 420.0] {
+        let head = Head::of(view);
+        // The name's line, two of facts and the buttons under the wide picture.
+        assert!(
+            head.wide + 8.0 + 25.0 + 2.0 * LINE + 4.0 + 26.0 <= view,
+            "{view}"
+        );
+        // The poster begins on it, and shows whole where a small one can.
+        assert!(head.over < head.wide);
+        assert!(head.poster.y == 210.0 || head.over + head.poster.y <= view);
+    }
 }
