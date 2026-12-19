@@ -365,6 +365,33 @@ pub fn tools(e: &mdm_tools::Error) -> String {
     }
 }
 
+/// Why a part DDM gets by itself for videos couldn't be downloaded: which server, what went
+/// wrong, what to look at. Any other trouble (the disk, a release that isn't right) as [`tools`].
+pub fn part(e: &mdm_tools::Error) -> String {
+    use mdm_tools::Error as E;
+    let server = match e {
+        E::Http(h) if h.status().is_none() => h.url().and_then(|u| u.host_str()),
+        E::Download(mdm_engine::Error::Http(h)) => h.url().and_then(|u| u.host_str()),
+        _ => None,
+    };
+    let unreachable = match e {
+        E::Http(h) => h.status().is_none(),
+        E::Download(d) => d.network_lost(),
+        _ => false,
+    };
+    if !unreachable {
+        return tools(e);
+    }
+    let server = server.unwrap_or("github.com");
+    fmt(
+        // i18n: a part DDM needs for videos couldn't be downloaded; {server} = the server it comes from (github.com), {reason} = what went wrong ("cannot connect to the server")
+        t(
+            "{server}: {reason}. Check the connection, and that no firewall, antivirus or proxy blocks this server.",
+        ),
+        &[("server", &ltr(server)), ("reason", &tools(e))],
+    )
+}
+
 /// A network error in words a user can act on, with Windows' own description of the cause
 /// (Windows words it in its display language) but not the address, which the window shows.
 fn http(e: &reqwest::Error) -> String {
@@ -446,6 +473,21 @@ mod tests {
             );
         }
         assert!(video(&F::Server(Some(503)), &url).contains("503"));
+    }
+
+    /// A part that couldn't be downloaded: the server and what to look at; the disk's trouble as
+    /// it is.
+    #[test]
+    fn a_part_that_didnt_come_says_where_from() {
+        let lost = mdm_tools::Error::Download(Error::ShortBody);
+        let said = part(&lost);
+        assert!(
+            said.contains("github.com") && said.contains("firewall"),
+            "{said}"
+        );
+        let disk = mdm_tools::Error::Io(std::io::Error::other("no room"));
+        assert_eq!(part(&disk), tools(&disk));
+        assert!(!part(&mdm_tools::Error::BadChecksum).contains("github.com"));
     }
 
     #[test]

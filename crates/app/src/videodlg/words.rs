@@ -26,6 +26,16 @@ pub(super) fn no_format(e: &str) -> bool {
         || lower.contains("forcing sabr")
 }
 
+/// A part DDM gets by itself couldn't be got (`why`, a sentence): said in Download video, beside
+/// Try again.
+pub(super) fn part_failed(why: &str) -> String {
+    crate::i18n::fmt(
+        // i18n: Download video, when a part DDM needs for videos couldn't be downloaded; {reason} = why and what to look at, a sentence or two ("github.com: cannot connect to the server. Check the connection, ...")
+        crate::i18n::t("DDM isn't ready for videos yet. {reason}"),
+        &[("reason", why)],
+    )
+}
+
 /// A YouTube look-up that found no video because nothing here reads its page's scripts
 /// (`mdm_tools::scripts`): DDM is getting what does, or why it couldn't (`failed`).
 fn scripts_error(failed: Option<String>) -> String {
@@ -334,6 +344,7 @@ pub(crate) fn tools_outdated(e: &str) -> bool {
         "failed to extract any player response",
         "confirm you are on the latest version",
         "requested format is not available",
+        "the page needs to be reloaded",
     ]
     .iter()
     .any(|w| lower.contains(w))

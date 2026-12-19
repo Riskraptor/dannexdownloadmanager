@@ -225,8 +225,8 @@ pub(super) const ASK_RELEASES_EVERY: std::time::Duration = std::time::Duration::
 /// A look-up with yt-dlp `used` failed in a way that says yt-dlp may be too old
 /// ([`tools_outdated`]): the newer yt-dlp to try once more with, when there is one — installed
 /// meanwhile (the session's update), or now, its releases asked at most every
-/// [`ASK_RELEASES_EVERY`]. None: nothing newer (the error stands), the person's own or the
-/// system's copy (theirs to update), or no tools folder. Blocks the look-up's thread meanwhile.
+/// [`ASK_RELEASES_EVERY`]; DDM's own in place of the system's, when that one is older. None:
+/// nothing newer (the error stands), the person's own copy (theirs to update), or no tools folder. Blocks the look-up's thread meanwhile.
 pub(crate) fn ytdlp_after_failure(
     used: &std::path::Path,
     rt: &tokio::runtime::Handle,
@@ -245,15 +245,25 @@ pub(crate) fn ytdlp_after_failure(
             return Some(now);
         }
         let look = dir.clone();
-        let refreshable = crate::launch::blocking_here(move || mdm_tools::refreshable(&look))
-            .await
-            .unwrap_or(false);
-        if !refreshable || asked.is_some_and(|at| at.elapsed() < ASK_RELEASES_EVERY) {
+        let (refreshable, system) = crate::launch::blocking_here(move || {
+            let system = mdm_tools::installed(&look).is_some_and(|i| i.is_system());
+            (mdm_tools::refreshable(&look), system)
+        })
+        .await
+        .unwrap_or_default();
+        if !(refreshable || system) || asked.is_some_and(|at| at.elapsed() < ASK_RELEASES_EVERY) {
             return None;
         }
         *asked = Some(std::time::Instant::now());
-        match mdm_tools::install_latest(&dir, &crate::settings::own_net(), None).await {
-            Ok(i) => {
+        let net = crate::settings::own_net();
+        let newest = if system {
+            mdm_tools::install_over_old_system_copy(&dir, &net).await
+        } else {
+            mdm_tools::install_latest(&dir, &net, None).await.map(Some)
+        };
+        match newest {
+            Ok(None) => None,
+            Ok(Some(i)) => {
                 tracing::info!("yt-dlp after a failed look-up: {}", i.version);
                 tools_changed(None);
                 (i.exe != used).then_some(i.exe)

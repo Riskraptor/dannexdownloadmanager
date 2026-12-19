@@ -159,10 +159,15 @@ impl VideoDialog {
             .is_some_and(|(v, _)| ffmpeg.is_none() && mdm_tools::resolve::needs_merging(v));
         // i18n: Download video, when what it needs for videos couldn't be got yet (offline): it comes by itself once online; the Try again button beside it tries at once
         let not_yet = crate::i18n::t("Almost ready: this finishes by itself once you're online.");
+        // Online, and it couldn't be got all the same: what stood in the way.
+        let not_yet = waiting
+            .filter(|_| !crate::autohelpers::offline())
+            .and_then(|t| crate::autohelpers::failed(t.helper()))
+            .map_or_else(|| not_yet.to_owned(), |why| part_failed(&why));
         let merge_note = if !merges {
             None
         } else if waiting == Some(Tool::Ffmpeg) {
-            Some(not_yet.to_owned())
+            Some(not_yet.clone())
         } else if missing == Some(Tool::Ffmpeg) {
             Some(getting_ready(coming.flatten()))
         } else {
@@ -219,7 +224,7 @@ impl VideoDialog {
                 &p,
                 o.x + 11.0,
                 line_y,
-                not_yet,
+                &not_yet,
                 winui::MUTED(),
                 o.x + status_right,
                 "video-offer",

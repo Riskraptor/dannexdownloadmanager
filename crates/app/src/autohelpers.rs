@@ -200,7 +200,7 @@ async fn run(dir: PathBuf) {
                 }
                 Err(e) => {
                     tracing::warn!("video helpers: {} could not be downloaded: {e}", h.name());
-                    let why = crate::errors::tools(&e);
+                    let why = crate::errors::part(&e);
                     set(|s| {
                         s.current = None;
                         s.failed = Some((h, why));
@@ -236,6 +236,11 @@ fn wait_after(failures: u32) -> Duration {
 
 fn is_down(route: &mdm_engine::Route) -> bool {
     matches!(route, mdm_engine::Route::Down { .. })
+}
+
+/// Whether the network adapter chosen for DDM isn't there: nothing can be got until it is.
+pub fn offline() -> bool {
+    is_down(&crate::settings::own_route())
 }
 
 /// Until the network is there (the adapter watch says so), or "Try now".

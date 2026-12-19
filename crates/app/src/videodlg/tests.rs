@@ -108,6 +108,10 @@ fn why_a_video_cant_be_had_in_plain_words() {
             "ERROR: [youtube] abc: Requested format is not available. Use --list-formats for a list of available formats",
             "can't read this video yet",
         ),
+        (
+            "ERROR: [youtube] abc: The page needs to be reloaded.",
+            "can't read this video yet",
+        ),
     ];
     for (e, want) in cases {
         let text = said(e, false);
@@ -132,6 +136,7 @@ fn why_a_video_cant_be_had_in_plain_words() {
     assert!(lookup_error(age, false, Some(&firefox)).contains("wasn't enough"));
     // The tools may be too old for these: the look-up updates them and tries again.
     assert!(tools_outdated(cases[11].0) && tools_outdated(cases[12].0));
+    assert!(tools_outdated(cases[13].0));
     assert!(!tools_outdated(cases[0].0) && !tools_outdated(age));
 }
 

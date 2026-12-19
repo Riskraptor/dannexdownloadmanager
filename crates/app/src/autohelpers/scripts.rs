@@ -78,7 +78,7 @@ pub fn get(rt: &tokio::runtime::Handle) -> bool {
         }
         Err(e) => {
             tracing::warn!("video helpers: what reads scripts could not be downloaded: {e}");
-            Some((Instant::now(), crate::errors::tools(e)))
+            Some((Instant::now(), crate::errors::part(e)))
         }
     };
     drop(s);

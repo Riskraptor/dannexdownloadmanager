@@ -259,7 +259,7 @@ impl GalleryDialog {
                 let net = crate::settings::own_net();
                 rt.spawn(async move {
                     let res = mdm_tools::gallery::install_latest(&dir, &net, None).await;
-                    *out.lock().unwrap() = Some(res.map_err(|e| crate::errors::tools(&e)));
+                    *out.lock().unwrap() = Some(res.map_err(|e| crate::errors::part(&e)));
                     ctx.request_repaint();
                 });
                 self.install = Some(slot);
