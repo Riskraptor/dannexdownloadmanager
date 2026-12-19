@@ -178,7 +178,13 @@ impl Progress {
             fit(ui, label, vx, base, &value, vc);
             // After the speed while it downloads: what holds it back (crate::network).
             if label == "Transfer rate" && item.status == Status::Downloading && !value.is_empty() {
-                let x = vx + winui::text_width(p, &value).ceil() + 14.0;
+                let mut x = vx + winui::text_width(p, &value).ceil() + 14.0;
+                // Over several networks: what together makes of it.
+                if let Some((n, times)) = self.nets.as_ref().and_then(|n| n.gain()) {
+                    let gain = gain_text(n, times);
+                    text(p, o.x + x, o.y + base, &gain, winui::SUCCESS());
+                    x += winui::text_width(p, &gain).ceil() + 14.0;
+                }
                 if winui::link(
                     ui,
                     p,
@@ -283,7 +289,7 @@ impl Progress {
 
         let validated = crate::deferred_rename::validate_name(&self.rename_text);
         let error_reason = if enabled {
-            validated.as_ref().err().copied().map(rename_error_message)
+            validated.as_ref().err().copied().map(why_not)
         } else {
             None
         };
@@ -349,7 +355,7 @@ impl Progress {
     }
 }
 
-pub(super) fn rename_error_message(err: crate::deferred_rename::RenameError) -> &'static str {
+pub(crate) fn why_not(err: crate::deferred_rename::RenameError) -> &'static str {
     use crate::deferred_rename::RenameError;
     match err {
         // i18n: reason shown on the Rename box when the entered name ends with a period

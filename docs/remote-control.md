@@ -203,7 +203,9 @@ are those of iroh, the open-source library DDM connects with, unless you set you
 **Files and reach... → Relay server** (a relay's `https://` address, iroh-relay); it applies when
 you click OK, and DDM's log names the relay in use. Only devices you paired are let in: any other
 is refused before anything is said. DDM's log says, for each connection, whether it went directly
-or through a relay, and its round trip.
+or through a relay, and its round trip. While a **Network adapter** is chosen in
+[Options → Proxy / Socks](options.md#proxy--socks), reach from anywhere stays off (it can't be held to
+one adapter); your phone still reaches DDM on the local network.
 
 Phones paired before this version: pair them again, or let their app send its key once over
 the home network (`POST /api/node`), to reach DDM from anywhere.

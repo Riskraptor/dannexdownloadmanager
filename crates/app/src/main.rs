@@ -28,6 +28,7 @@ mod errors;
 mod extension;
 mod extractq;
 mod fileicons;
+mod films;
 mod find;
 mod firewall;
 mod framestats;
@@ -56,9 +57,11 @@ mod lowmem;
 mod metalinkdlg;
 mod missing;
 mod model;
+mod movies;
 mod native;
 mod netwatch;
 mod network;
+mod networks;
 mod notes;
 mod notify;
 mod options;
@@ -296,6 +299,19 @@ pub fn quiet(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
     }
 }
 
+/// The application's name to the desktop on Linux: Wayland's app id and X11's window class of
+/// every window of ours ([`window_builder`]). The desktop matches a window to the desktop entry
+/// with that name, or whose `StartupWMClass=` says it (tools/installer/build-linux.sh), so DDM
+/// pinned to the dock is the launcher's, whatever an AppImage manager named the entry.
+pub const APP_ID: &str = "dannexdownloadmanager";
+
+/// A new window's builder: every window of ours starts from it, so each carries [`APP_ID`]. A
+/// dialog without it had no app id on Wayland, and the dock showed it apart from DDM. Windows
+/// and macOS have no such name: nothing changes there.
+pub fn window_builder() -> egui::ViewportBuilder {
+    egui::ViewportBuilder::default().with_app_id(APP_ID)
+}
+
 /// How this start shows the main window (#226).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
@@ -352,6 +368,9 @@ fn main() -> std::process::ExitCode {
     // PAC's myIpAddress from the routing table, not a UDP socket (a firewall prompt, #35).
     #[cfg(windows)]
     mdm_engine::net::set_source_lookup(win32::source_address);
+    // And its sockets held to one adapter by its index (several internet connections at once).
+    #[cfg(windows)]
+    mdm_engine::net::set_interface_pin(win32::hold_to_interface);
     // dannexdownloadmanager-cli's commands (crates/cli): its launcher starts this program for
     // them. Nothing of the app's runs: no window, instance, crash monitor or crash log.
     if let Some(cli) = mdm_cli::launched(std::env::args_os().collect()) {
@@ -433,11 +452,12 @@ fn exit_running(cmd: &mdm_ipc::Command, wait: std::time::Duration) {
         }
         return;
     }
-    if mdm_ipc::send(cmd).is_ok() {
-        // Quit once its lock on the data folder is free.
-        while mdm_ipc::instance_lock().is_none() && std::time::Instant::now() < until {
-            pause();
-        }
+    // Told until it has heard it (a copy just started opens its channel first, a busy one may
+    // answer late), or is gone.
+    let _ = mdm_ipc::Handover::new(cmd.clone()).send_waiting(wait, mdm_ipc::instance_held);
+    // Quit once its lock on the data folder is free.
+    while mdm_ipc::instance_held() && std::time::Instant::now() < until {
+        pause();
     }
 }
 
@@ -470,13 +490,14 @@ fn app() -> eframe::Result {
     // Started by an update (update.rs): the old copy may still be closing; this one waits for
     // it rather than handing it anything.
     let after_update = args.iter().any(|a| a.eq_ignore_ascii_case(update::UPDATED));
+    let handed = mdm_ipc::Handover::new(cmd.clone().unwrap_or_default());
     if !after_update {
         // `/exit` starts nothing: it closes the copy that runs, if one does, and waits for it.
         if let Some(exit) = cmd.as_ref().filter(|c| c.exit) {
             exit_running(exit, EXIT_WAIT);
             return Ok(());
         }
-        if mdm_ipc::send(&cmd.clone().unwrap_or_default()).is_ok() {
+        if handed.send().is_ok() {
             return Ok(());
         }
     }
@@ -488,7 +509,8 @@ fn app() -> eframe::Result {
         mdm_ipc::instance_lock()
     };
     let Some(_instance) = lock else {
-        let _ = mdm_ipc::send_waiting(&cmd.unwrap_or_default(), std::time::Duration::from_secs(10));
+        // The same hand-over: a copy that has it already takes it once.
+        let _ = handed.send_waiting(std::time::Duration::from_secs(10), || true);
         return Ok(());
     };
     // The start's steps, in ms after `main` began (the log's "starting" line).
@@ -536,6 +558,10 @@ fn app() -> eframe::Result {
     });
     // The remote control (#141) sends its commands down the same channel.
     let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
+    // A .torrent opened in Finder, a magnet link clicked: macOS tells the app, not its command
+    // line.
+    #[cfg(target_os = "macos")]
+    unix::receive_opened(sink.clone());
     // A browser's download handed back to it (#376) is answered on the channel's own thread.
     let _ = mdm_ipc::serve_gated(tx, move || wake(), Some(handback::gate()));
     steps.push(("channel", renderer::started_ms()));
@@ -635,7 +661,7 @@ fn app() -> eframe::Result {
         .filter(|[x, y, w, h]| *w >= 600 && *h >= 300 && on_a_screen(x + 40, y + 10));
     let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
     let mut viewport = quiet(
-        egui::ViewportBuilder::default()
+        window_builder()
             .with_title(MAIN_TITLE)
             .with_inner_size(size)
             .with_min_inner_size([600.0 * z, 300.0 * z])
@@ -682,6 +708,40 @@ fn app() -> eframe::Result {
 
 #[cfg(test)]
 mod tests {
+    /// Every window carries the name the desktop entry gives the dock: none is made any other
+    /// way (a menu's and the drop target's builder too).
+    #[test]
+    fn every_window_says_whose_it_is() {
+        use super::APP_ID;
+        assert_eq!(super::window_builder().app_id.as_deref(), Some(APP_ID));
+        let popup = crate::chrome::popup_viewport("x");
+        assert_eq!(popup.app_id.as_deref(), Some(APP_ID));
+        let script = include_str!("../../../tools/installer/build-linux.sh");
+        assert!(script.contains(&format!("StartupWMClass={APP_ID}\n")));
+        assert!(script.contains(&format!("/applications/{APP_ID}.desktop")));
+        // Written apart, so that this file is not a match of its own.
+        let made = ["ViewportBuilder", "::default()"].concat();
+        let mut folders = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut found = Vec::new();
+        while let Some(dir) = folders.pop() {
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = e.path();
+                if path.is_dir() {
+                    folders.push(path);
+                } else if path.extension().is_some_and(|x| x == "rs") {
+                    let text = std::fs::read_to_string(&path).unwrap();
+                    let code = text.split("#[cfg(test)]").next().unwrap_or_default();
+                    found.extend(
+                        code.lines()
+                            .filter(|l| l.contains(&made) && !l.contains(".with_app_id(APP_ID)"))
+                            .map(|l| format!("{}: {}", path.display(), l.trim())),
+                    );
+                }
+            }
+        }
+        assert!(found.is_empty(), "use crate::window_builder(): {found:#?}");
+    }
+
     use super::{Start, start_mode};
 
     /// The tests that take the process-wide clipboard lock, one at a time: they run in parallel

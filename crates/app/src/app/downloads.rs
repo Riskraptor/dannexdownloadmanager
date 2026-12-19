@@ -122,6 +122,7 @@ impl App {
         );
         self.name_guessed(id, fi.name_guessed());
         self.set_direct(id, fi.direct);
+        self.set_networks(id, fi.networks.as_ref());
         self.metalink_parts(id, fi);
         self.number_at_start(id);
         self.selection.set(id);
@@ -177,6 +178,7 @@ impl App {
             },
         );
         self.set_direct(id, fi.direct);
+        self.set_networks(id, fi.networks.as_ref());
         // A Metalink's file started early goes with its mirrors and hashes as one added later
         // does (1.1.5 started it from its first address alone, its hash unchecked).
         self.metalink_parts(id, fi);
@@ -320,7 +322,10 @@ impl App {
         if ids.is_empty() {
             return;
         }
-        if ask && self.queue_pick.is_none() {
+        // Asked already, for others added just before: one answer for all.
+        if ask && let Some((asked, _)) = &mut self.queue_pick {
+            asked.extend(ids);
+        } else if ask {
             let names = self.queues.iter().map(|q| q.name.clone()).collect();
             self.queue_pick = Some((ids, dialogs::QueuePick::new(names)));
         } else {
@@ -355,7 +360,7 @@ impl App {
         item.direct = crate::debrid::browser_started(&context);
         // The page it came from (the browser's, a site grabber project's), as File Properties
         // shows it: kept with the list, as the Referer is.
-        item.page = context.referer.clone().filter(|r| model::web_address(r));
+        item.page = model::page_from(&context);
         // An eD2k link's file keeps its whole link (its sources), handed over with it.
         item.ed2k = crate::ed2k::Ed2kSpec::for_row(&item.url, &context);
         item.context = context;
@@ -580,6 +585,8 @@ impl App {
         // A video stream's playlist where the file was expected is DDM's to download as a video
         // (`App::as_stream`), never saved as the file.
         opts.streams = true;
+        // Over several internet connections at once (Options → Connection).
+        opts.networks = self.networks_for(id);
         // What the disk has to say (a resume state there, a place another row holds, its folder
         // there or not) is asked beside the window as the download starts (`StartLook`, #743): a
         // sleeping hard disk, a USB drive or a network folder holds up no frame, and the row
@@ -906,9 +913,9 @@ pub(crate) fn mark_files(files: &[std::path::PathBuf], url: &str, referrer: Opti
 
 /// Marks each file the engine starts writing as downloaded from the web (Mark-of-the-Web, macOS'
 /// quarantine: win32 / unix `mark_downloaded`), as browsers mark theirs: web and FTP addresses,
-/// written without a login (`safety::origin`; an FTP address may carry one).
+/// written without a login (`safety::marked_from`; an FTP address may carry one).
 pub(crate) fn mark_hook(url: &url::Url, referrer: Option<&str>) -> mdm_engine::FileHook {
-    let (host, referrer) = (crate::safety::origin(url), referrer.map(str::to_owned));
+    let (host, referrer) = (crate::safety::marked_from(url), referrer.map(str::to_owned));
     mdm_engine::FileHook::new(move |path: &std::path::Path| {
         let Some(host) = &host else {
             return;

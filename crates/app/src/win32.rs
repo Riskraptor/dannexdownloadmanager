@@ -26,12 +26,14 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_NCHITTEST, WS_EX_DLGMODALFRAME, WS_THICKFRAME,
 };
 
+mod adapters;
 mod caption;
 mod drag_out;
 mod ed2k_assoc;
 mod firewall;
 mod frame;
 mod icons;
+mod installed;
 mod keychain;
 mod memory;
 mod netcost;
@@ -51,12 +53,14 @@ mod torrent_assoc;
 mod tray;
 mod wifi;
 
+pub use self::adapters::*;
 pub use self::caption::*;
 pub use self::drag_out::*;
 pub use self::ed2k_assoc::*;
 pub use self::firewall::*;
 pub use self::frame::*;
 pub use self::icons::*;
+pub use self::installed::*;
 pub use self::keychain::*;
 pub use self::memory::*;
 pub use self::netcost::*;

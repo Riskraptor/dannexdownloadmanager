@@ -21,21 +21,30 @@ impl App {
                 let rt = self.rt.clone();
                 crate::launch::blocking(&rt, crate::assoc::follow_ed2k);
             }
-            if self.settings.torrent_keep_sharing {
-                self.torrent_host.set_sharing(
-                    &self.rt,
-                    self.session_hashes(),
-                    self.complete_torrents(),
-                    true,
-                );
-            }
+            self.share_waits = true;
+            self.share_tick();
         }
     }
 
     /// Torrent settings: the network, the limits, sharing and the file handlers.
     pub(super) fn torrent_settings_answer(&mut self, ctx: &egui::Context) {
+        if let Some(m) = &mut self.torrent_more {
+            match m.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.torrent_more = None,
+                Outcome::Done(more) => {
+                    self.torrent_more = None;
+                    more.apply(&mut self.settings);
+                    self.dirty = true;
+                }
+            }
+        }
         if let Some(t) = &mut self.torrent_settings {
-            match t.show(ctx) {
+            let shown = t.show(ctx);
+            if t.take_more() && self.torrent_more.is_none() {
+                self.torrent_more = Some(crate::torrentdlg::MoreSettings::new(&self.settings));
+            }
+            match shown {
                 Outcome::Open => {}
                 Outcome::Closed => self.torrent_settings = None,
                 Outcome::Done(crate::torrentdlg::TorrentChoice {
@@ -55,34 +64,16 @@ impl App {
                         self.settings.torrent_upload_on,
                         self.settings.torrent_upload_kb,
                     ) = upload;
-                    // Seeding limits: the tick stops those over them; raised, the finished
-                    // torrents now under them are shared again (when sharing stays on).
-                    let s = &mut self.settings;
-                    let before = s.sharing_limits();
-                    s.torrent_stop_ratio_on = seeding.ratio_on;
-                    s.torrent_stop_ratio = seeding.ratio;
-                    s.torrent_stop_minutes_on = seeding.minutes_on;
-                    s.torrent_stop_minutes = seeding.minutes;
-                    if share
-                        && share == self.settings.torrent_keep_sharing
-                        && before != self.settings.sharing_limits()
-                    {
-                        self.torrent_host.set_sharing(
-                            &self.rt,
-                            self.session_hashes(),
-                            self.complete_torrents(),
-                            true,
-                        );
-                    }
-                    if share != self.settings.torrent_keep_sharing {
-                        self.settings.torrent_keep_sharing = share;
-                        self.torrent_host.set_sharing(
-                            &self.rt,
-                            self.session_hashes(),
-                            self.complete_torrents(),
-                            share,
-                        );
-                    }
+                    self.change_sharing(|app| {
+                        let s = &mut app.settings;
+                        s.torrent_keep_sharing = share;
+                        s.torrent_stop_ratio_on = seeding.ratio_on;
+                        s.torrent_stop_ratio = seeding.ratio;
+                        s.torrent_stop_minutes_on = seeding.minutes_on;
+                        s.torrent_stop_minutes = seeding.minutes;
+                        s.torrent_stop_seeds_on = seeding.seeds_on;
+                        s.torrent_stop_seeds = seeding.seeds;
+                    });
                     // Ticked now: the person asks DDM to open them (the system's way; Windows'
                     // Default apps where another app was chosen there). Unticked: what points at
                     // DDM goes, the setup's too (the window showed it ticked). Off the window's
@@ -152,17 +143,17 @@ impl App {
         }
     }
 
-    /// Add trackers, a torrent's Files, and Add torrent with the next torrent that waited
+    /// A torrent's Trackers and Files, and Add torrent with the next torrent that waited
     /// for it.
     pub(super) fn torrent_answers(&mut self, ctx: &egui::Context) {
-        if let Some(d) = &mut self.add_trackers {
+        if let Some(d) = &mut self.trackers_dlg {
             match d.show(ctx) {
                 Outcome::Open => {}
-                Outcome::Closed => self.add_trackers = None,
+                Outcome::Closed => self.trackers_dlg = None,
                 Outcome::Done(list) => {
                     let id = d.id;
-                    self.add_trackers = None;
-                    self.torrent_act(id, crate::torrents::Act::AddTrackers(list));
+                    self.trackers_dlg = None;
+                    self.torrent_act(id, crate::torrents::Act::SetTrackers(list));
                 }
             }
         }
@@ -176,8 +167,8 @@ impl App {
                 Outcome::Done(_) => self.torrent_files = None,
             }
         }
-        if let Some((id, (files, all, size))) = torrent_files_selection {
-            self.choose_files(id, files, all, size);
+        if let Some((id, choice)) = torrent_files_selection {
+            self.choose_files(id, choice);
         }
         // The next torrent handed over while Add torrent was open (#507), a frame after it
         // closed: that frame without it closes its window, and the next one opens as a window
@@ -196,7 +187,35 @@ impl App {
             }
         }
         if let Some(t) = &mut self.torrent_dlg {
-            let closed = match t.show(ctx, &self.rt) {
+            let more = t.take_more_files();
+            self.torrent_waiting
+                .extend(more.into_iter().map(|f| (f, None)));
+            t.others(self.torrent_waiting.len());
+            let films = self.settings.films.ask;
+            let shown = t.show(
+                ctx,
+                &self.rt,
+                &mut self.settings.films,
+                &mut self.movies.later,
+            );
+            self.dirty |= films != self.settings.films.ask;
+            let here = t.take_here();
+            let trackers = t.take_trackers();
+            let same = t.is_same_for_the_others();
+            // One the list has, which this copy names more trackers for.
+            if let Some((hash, list)) = trackers
+                && let Some(id) = self.torrent_item(&hash)
+            {
+                self.torrent_act(id, crate::torrents::Act::AddTrackers(list));
+            }
+            let closed = match shown {
+                // Watch now of one the list has (watched before, or downloading): that one plays.
+                Outcome::Open if here.is_some() => {
+                    if let Some(id) = here.and_then(|h| self.torrent_item(&h)) {
+                        self.play(id);
+                    }
+                    true
+                }
                 Outcome::Open => false,
                 Outcome::Closed => true,
                 Outcome::Done(add) => {
@@ -207,12 +226,20 @@ impl App {
                     {
                         self.dirty = true;
                     }
+                    let like = same.then(|| crate::remote::Like {
+                        dir: add.dir.clone(),
+                        start_now: add.start_now,
+                        in_order: add.in_order,
+                    });
                     self.torrent_dlg = None;
                     // Watch now: played at once, without saving (player::watch).
                     if player::take_watch_now(ctx) {
-                        self.watch_torrent(add);
+                        self.watch_torrent(add, None);
                     } else {
                         self.add_torrent(add);
+                        if let Some(like) = like {
+                            self.add_the_others(like);
+                        }
                     }
                     true
                 }

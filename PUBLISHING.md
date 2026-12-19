@@ -12,6 +12,7 @@ do (accounts, store forms, payments). Secrets are named here, never written here
 | Extension in Edge Add-ons / Firefox add-ons | not listed yet | you: one form per store (Edge also installs from the Chrome Web Store) |
 | Website (https://dannex.kavangi.co.ke) | online: GitHub Pages, DNS in Vercel | automatic |
 | Windows code signing (no SmartScreen warning) | not set up | optional, a certificate |
+| winget, Scoop, Chocolatey | files made with each release, not handed in yet | you: an account and a first submission each |
 | Private vulnerability reporting, Dependabot alerts | on (since 2026-11-22) | done |
 
 ## 1. Releasing a new version
@@ -216,7 +217,56 @@ people have run them. A code-signing certificate removes that:
 With a .pfx certificate, save it yourself as secrets `CODESIGN_PFX_BASE64` (the .pfx file in
 base64) and `CODESIGN_PASSWORD`; the Release workflow then signs every program and the installer.
 
-## 6. Checklist for each release
+## 6. Package managers (winget, Scoop, Chocolatey)
+
+`tools/release/packages.py` writes what the three need from a published release: the version, each
+file's address and its SHA-256 from the release's `SHA256SUMS.txt`. It sends nothing. Each
+**Release** run makes the files too (artifact `package-managers`).
+
+```
+python tools/release/packages.py X.Y.Z        # into target/packages/
+python tools/release/packages.py test         # its tests
+```
+
+All three download the release's own files, so they work only once the release is out. DDM keeps
+updating itself wherever it was installed from; a package manager that is a version behind then
+changes nothing (Scoop shows the older version until its own update).
+
+**winget** (free; a GitHub account)
+1. Fork https://github.com/microsoft/winget-pkgs and copy `target/packages/winget/manifests` into
+   it: the files already have their folder, `manifests/r/Riskraptor/DannexDownloadManager/X.Y.Z/`.
+2. Check them: `winget validate --manifest <that folder>`. To try the install, use Windows Sandbox
+   (the repository's `Tools/SandboxTest.ps1`), not your own PC.
+3. Open a pull request with this one version. The first time, a bot asks you to accept
+   Microsoft's contributor agreement. Automatic checks install DDM and scan it with several
+   antivirus programs, then a person approves it.
+4. Each later version is a new pull request of the same kind. People then run
+   `winget install Riskraptor.DannexDownloadManager`.
+
+An unsigned setup may be stopped by the antivirus checks: [code signing](#5-windows-code-signing-optional)
+helps, and a false alarm can be reported at https://www.microsoft.com/wdsi/filesubmission.
+
+**Scoop** (free; a GitHub account)
+- Your own bucket, at once: a public repository `scoop-dannex` with the file in its `bucket`
+  folder. People run `scoop bucket add dannex https://github.com/Riskraptor/scoop-dannex`, then
+  `scoop install dannex-download-manager`.
+- Or Scoop's *Extras* bucket: open an issue there proposing DDM first (pull requests without one
+  are rarely taken), then a pull request titled `dannex-download-manager: Add version X.Y.Z`, with
+  `/verify` as its first comment. Their robot then follows new releases by itself.
+
+The manifest takes the plain zip, sets up browser integration for the user and removes it again on
+uninstall. The list and settings stay in the user's profile.
+
+**Chocolatey** (free; an account on https://community.chocolatey.org)
+1. Create the account and copy its API key from your account page. Keep it in your password
+   manager, never in the repository: `choco apikey add --source https://push.chocolatey.org/ --key <key>`.
+2. In `target/packages/chocolatey`: `choco pack`, then try it in a virtual machine
+   (`choco install dannex-download-manager --source .`).
+3. `choco push dannex-download-manager.X.Y.Z.nupkg --source https://push.chocolatey.org/`. Automatic
+   checks run, then a moderator reads the first versions; answer on the package's page.
+4. Each later version: the same `pack` and `push`.
+
+## 7. Checklist for each release
 
 - [ ] CI green on `main`
 - [ ] `Cargo.toml` version and `CHANGELOG.md` heading
@@ -225,6 +275,7 @@ base64) and `CODESIGN_PASSWORD`; the Release workflow then signs every program a
 - [ ] `dannex-android.apk` (signed with the Android key) uploaded to the release
 - [ ] Chrome Web Store / Edge / Opera: new zip uploaded (automatic for Chrome with its secrets)
 - [ ] Firefox add-ons: new version (automatic with its secrets)
+- [ ] winget / Scoop / Chocolatey, once they carry DDM: the new version's files handed in ([6](#6-package-managers-winget-scoop-chocolatey))
 
 ## Store listing texts
 

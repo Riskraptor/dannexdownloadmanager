@@ -17,10 +17,11 @@ mod details;
 mod filters;
 mod lane;
 mod menu;
-mod release;
+pub(crate) mod release;
 mod remote;
 mod results;
 mod sample;
+pub mod saved;
 mod service;
 mod setup;
 mod setup_cards;
@@ -29,7 +30,7 @@ pub mod sources;
 mod states;
 mod tree;
 mod view;
-mod words;
+pub(crate) mod words;
 
 #[cfg(test)]
 mod tests;
@@ -39,7 +40,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
 pub use lane::Lane;
-pub use menu::{NodeCmd, SearchCmd, node_entries};
+pub use menu::{NodeCmd, SearchCmd, magnet, node_entries};
 pub use service::{Pause, Service};
 pub use view::Page;
 
@@ -175,6 +176,13 @@ pub fn pause_for(
 /// search's index open, a lookup's DHT).
 const IDLE_STOP: Duration = Duration::from_secs(120);
 
+/// The saved searches as they were written last.
+fn kept_searches() -> saved::List {
+    mdm_ipc::data_dir().map_or_else(saved::List::default, |d| {
+        saved::List::load(&d.join("search"))
+    })
+}
+
 /// The Search on the window's side: the service (started when first needed) and the view.
 #[derive(Default)]
 pub struct Search {
@@ -195,6 +203,10 @@ pub struct Search {
     pub asked_on_by: Option<String>,
     /// The phones' searches answered beside the window ([`Search::open_lane`]).
     pub lane: Lane,
+    /// The searches the person wants to be told about (read when the service first starts).
+    saved: Option<saved::List>,
+    /// What they found and nobody was told yet.
+    news: Vec<(String, usize)>,
 }
 
 impl Search {
@@ -241,6 +253,39 @@ impl Search {
                 pause,
                 sources: s.sources(),
             });
+        }
+        self.tick_saved(s);
+    }
+
+    /// The saved searches asked of the index when it is time, and their answer taken.
+    fn tick_saved(&mut self, s: &SearchSettings) {
+        let Some(svc) = &self.service else { return };
+        let saved = self.saved.get_or_insert_with(kept_searches);
+        if svc.read(|x| x.saved.is_some()) {
+            let mut answer = None;
+            svc.write(|x| answer = x.saved.take());
+            if let Some((wanted, found)) = answer {
+                self.news.extend(saved.answered(&wanted, &found));
+            }
+        }
+        // Nothing new comes while the look for torrents is off.
+        if s.on
+            && let Some(wanted) = saved.due(s.adult, mdm_search::crawler::now())
+        {
+            svc.saved(wanted);
+        }
+    }
+
+    /// What the saved searches found since the last call, as a notification says it.
+    pub fn take_news(&mut self) -> Option<(String, String)> {
+        let news = std::mem::take(&mut self.news);
+        (!news.is_empty()).then(|| saved::told(&news))
+    }
+
+    /// DDM's connections go another way from now on: the DHT follows at once.
+    pub fn network_changed(&self) {
+        if let Some(svc) = &self.service {
+            svc.network_changed();
         }
     }
 
@@ -323,8 +368,16 @@ impl Search {
 
     /// The view in `rect` (English, the list's place); true when it asked the app for something
     /// ([`Search::take_asked`]).
-    pub fn paint(&mut self, ui: &mut egui::Ui, rect: egui::Rect, s: &SearchSettings) -> bool {
-        let asked = view::show(ui, rect, &mut self.view, s, self.service.as_ref());
+    pub fn paint(
+        &mut self,
+        ui: &mut egui::Ui,
+        rect: egui::Rect,
+        s: &SearchSettings,
+        later: &crate::movies::Later,
+    ) -> bool {
+        let saved = self.saved.get_or_insert_with(kept_searches);
+        let svc = self.service.as_ref();
+        let asked = view::show(ui, rect, &mut self.view, s, svc, later, saved);
         let any = !asked.is_empty();
         self.asked.extend(asked);
         any

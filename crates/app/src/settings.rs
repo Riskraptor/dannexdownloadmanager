@@ -121,6 +121,13 @@ pub struct Settings {
     /// The browser extension is offered at each start until a browser has it, unless "Don't ask
     /// again" was pressed (extension.rs).
     pub extension_never_ask: bool,
+    /// Test browser integration: Chrome and Edge offer the extension by themselves, at their next
+    /// start (crates/nmhost writes the offer where their makers document it; the person accepts
+    /// it there). On by default, as before 2.5, when Chrome alone did.
+    pub extension_offers: bool,
+    /// The browsers installed when DDM last looked (a start): one that is new since, without the
+    /// extension, is offered it once. Empty until the first look, which offers nothing.
+    pub extension_browsers: Vec<String>,
     /// General: offer to download (Download File Info) links of the listed file types copied
     /// to the clipboard. On by default: without the browser extension, copying a link is the
     /// quickest way in.
@@ -350,6 +357,9 @@ pub struct Settings {
     pub torrent_port: u16,
     pub torrent_dht: bool,
     pub torrent_lsd: bool,
+    /// More torrent settings → Encryption: connections to peers encrypted when the peer can
+    /// (Prefer, the default), always (Require: the others are refused) or never (Disabled).
+    pub torrent_encryption: mdm_torrent::Encryption,
     /// Torrents go through Proxy / Socks' SOCKS5 proxy (a manual `socks5://` one only).
     pub torrent_proxy: bool,
     /// A blocklist's address (empty: none), fetched again every `BLOCKLIST_DAYS`.
@@ -371,6 +381,19 @@ pub struct Settings {
     pub torrent_stop_ratio: u32,
     pub torrent_stop_minutes_on: bool,
     pub torrent_stop_minutes: u32,
+    /// Or once so many others have the whole of it, as its trackers say (off by default).
+    pub torrent_stop_seeds_on: bool,
+    pub torrent_stop_seeds: u32,
+    /// Torrent settings → More: trackers asked when nobody shares a torrent (one a line), and
+    /// those of a published list too (off: they see what is downloaded).
+    pub torrent_trackers: String,
+    pub torrent_public_trackers: bool,
+    /// A folder whose new .torrent files are added, with Add torrent or straight away.
+    pub torrent_watch_on: bool,
+    pub torrent_watch: String,
+    pub torrent_watch_start: bool,
+    /// Names left unticked when a torrent is added ("*.exe; *sample*").
+    pub torrent_skip: String,
     /// Options → eD2k (mdm-ed2k): the servers, tried in order ("host:port"); a server list's
     /// address (a `server.met`, fetched with Update); DDM's identity on the network (32 hex
     /// digits, made once); the port told to others, and whether their connections are taken
@@ -474,8 +497,19 @@ pub struct Settings {
     /// plan (crate::network). Flattened: each of its settings is a key of its own (`net_*`).
     #[serde(flatten)]
     pub network: crate::network::NetSettings,
+    /// Several internet connections at once (beyond IDM, GitHub #12; crate::networks), `nets_*`.
+    #[serde(flatten)]
+    pub several: crate::networks::Several,
     /// Torrent search (beyond IDM, crate::search): the crawl (off), its share of the
     /// connection, the index's room, whether adult results show. Flattened: `search_*` keys.
     #[serde(flatten)]
     pub search: crate::search::SearchSettings,
+    /// Films' pictures and stories (beyond IDM, crate::films): when a torrent's film is looked
+    /// up (asked each time), the person's own key. Flattened: `films_*` keys.
+    #[serde(flatten)]
+    pub films: crate::films::FilmSettings,
+    /// What becomes of a torrent watched without saving when its player closes (beyond IDM,
+    /// player/cache.rs). Flattened: `watch_*` keys.
+    #[serde(flatten)]
+    pub watch: crate::app::player::cache::WatchSettings,
 }

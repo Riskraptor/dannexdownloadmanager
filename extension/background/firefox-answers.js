@@ -17,17 +17,26 @@ const SHOWN = /^(text\/|image\/|video\/|audio\/|multipart\/|application\/(pdf|xh
 
 // The file name a Content-Disposition gives (filename*=UTF-8''…, else filename="…"), or "".
 function dispositionName(cd) {
-  const star = /filename\*\s*=\s*([\w-]+)'[^']*'([^;]+)/i.exec(cd);
+  const star = /filename\*\s*=\s*"?([\w-]+)'[^']*'([^;]+)/i.exec(cd);
   if (star) {
-    try {
-      return decodeURIComponent(star[2].trim().replace(/^"|"$/g, ""));
-    } catch {
-      // Not percent-encoded as it says: the plain name below.
-    }
+    const name = decodedStar(star[1], star[2].trim().replace(/"$/, ""));
+    if (name) return name;
   }
   const plain = /(?:^|;)\s*filename\s*=\s*("((?:[^"\\]|\\.)*)"|[^;]+)/i.exec(cd);
   if (!plain) return "";
   return decodedPlain((plain[2] !== undefined ? plain[2].replace(/\\(.)/g, "$1") : plain[1]).trim());
+}
+
+// A name percent-encoded in the characters it says ("UTF-8''...", "ISO-8859-1''..."), or "" when
+// it isn't (the plain name is used then). UTF-8 whenever it is that, whatever it says, else one
+// character a byte, as older servers write an accent.
+function decodedStar(charset, text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    if (!/^(iso-?8859-1|latin-?1|windows-1252|us-ascii)$/i.test(charset) || /%(?![0-9a-f]{2})/i.test(text)) return "";
+    return text.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(Number.parseInt(hex, 16)));
+  }
 }
 
 // A plain `filename` as sent, or its percent-encoded UTF-8 decoded when that is what it holds
@@ -68,7 +77,7 @@ function answerFile(d) {
   const attachment = /^attachment/i.test(cd);
   // A click with the take keys led here: anything but a page is the file it leads to.
   const taking = takes.has(d.tabId) && mime && !pageType(mime) && !/^text\/plain/.test(mime);
-  const opened = !attachment && (taking || openedTypes.some((m) => mime.startsWith(m)));
+  const opened = !attachment && (taking || (openedTypes.some((m) => mime.startsWith(m)) && !pageOnly(d.url)));
   // No type: the browser guesses from the bytes (a page, mostly); a download it becomes is
   // still seen by onCreated.
   if (!attachment && !opened && (!mime || SHOWN.test(mime))) return null;
@@ -81,8 +90,9 @@ function answerFile(d) {
     }
   }
   name = name.split(/[\\/]/).pop() || "";
-  // The size the file will have: the length of an answer that isn't compressed on the way.
-  const size = get("content-encoding") ? 0 : Number(get("content-length")) || 0;
+  // The size the file will have: the length of an answer that isn't compressed on the way
+  // ("identity" says it isn't).
+  const size = /^(identity)?$/i.test(get("content-encoding")) ? Number(get("content-length")) || 0 : 0;
   return { name, size, mime, opened };
 }
 
@@ -115,6 +125,7 @@ async function headersReceived(d) {
   const ref = referrers.get(d.requestId);
   const item = {
     url: d.url,
+    requestId: d.requestId,
     filename: file.name,
     totalBytes: file.size,
     fileSize: file.size,
@@ -137,7 +148,7 @@ async function headersReceived(d) {
     if (!file.opened) leftAlone(c, item, d.url);
     return {};
   }
-  const taken = await offer(item, d.url, c.name, Boolean(c.forced)).catch(() => false);
+  const taken = await offer(item, d.url, c).catch(() => false);
   if (!taken) return {};
   closeDownloadTab(d.tabId, [first, d.url]).catch(() => {});
   return { cancel: true };
@@ -146,7 +157,7 @@ async function headersReceived(d) {
 if (FIREFOX && ext.webRequest && ext.webRequest.onHeadersReceived) {
   ext.webRequest.onHeadersReceived.addListener(
     (d) => headersReceived(d).catch(() => ({})),
-    { urls: ["<all_urls>"], types: ["main_frame", "sub_frame"] },
+    { urls: ["<all_urls>"], types: PAGE_LOADS },
     ["blocking", "responseHeaders"],
   );
 }

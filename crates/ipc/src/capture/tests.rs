@@ -271,6 +271,40 @@ fn excluded_sites_addresses_and_browsers_are_left_to_the_browser() {
     );
 }
 
+/// A site left alone counts for its subdomains however it is written, a `*` anywhere is any run of
+/// characters, and a last dot changes nothing (tools/extension/test/asked.mjs: the extension's
+/// reading of the same list).
+#[test]
+fn a_listed_site_takes_its_subdomains() {
+    for (host, pattern, listed) in [
+        ("example.com", "example.com", true),
+        ("www.example.com", "example.com", true),
+        ("a.b.example.com", "*.example.com", true),
+        ("example.com", "*.example.com", true),
+        ("badexample.com", "example.com", false),
+        ("com", "example.com", false),
+        ("example.com", "Example.com.", true),
+        ("example.com", "https://example.com:8080/private", true),
+        ("cdn12.example.com", "cdn*.example.com", true),
+        ("eu.cdn12.example.com", "cdn*.example.com", true),
+        ("example.com", "cdn*.example.com", false),
+        ("example.org", "example.*", true),
+        ("example.com", "", false),
+        ("example.com", "*.", false),
+    ] {
+        assert_eq!(site_listed(host, pattern), listed, "{host} on {pattern:?}");
+    }
+    assert_eq!(host_of("https://Example.com./a.zip"), "example.com");
+    let r = CaptureRules {
+        excluded_sites: "example.com.".into(),
+        ..CaptureRules::default()
+    };
+    for url in ["https://example.com/a.zip", "https://dl.example.com./a.zip"] {
+        assert_eq!(r.accepts(url, "a.zip", CHROME), Err(Declined::Site));
+    }
+    assert!(r.site_excluded("https://www.example.com/page"));
+}
+
 #[test]
 fn hosts_and_patterns() {
     assert_eq!(

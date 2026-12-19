@@ -6,6 +6,8 @@
 //! torrent of tens of thousands of files is built in a moment and only the rows in view are
 //! drawn.
 
+use std::path::Path;
+
 use super::lookup::{ended_lines, lookup_lines};
 use super::quick::*;
 use super::*;
@@ -194,13 +196,25 @@ impl TorrentDialog {
             );
             return;
         }
-        let rows = visible_rows(&self.tree, &self.open);
+        let rows = self.shown_rows();
+        if rows.is_empty() && self.find.hits().is_some() {
+            // i18n: a torrent's file list: the search box's words match none of its files
+            let note = crate::i18n::t("No file here matches.");
+            let w = winui::text_width(&p, note);
+            let c = body.center();
+            text(&p, c.x - w / 2.0, c.y + 4.0, note, winui::MUTED());
+            return;
+        }
         // What a screen reader calls the tree (its rows carry each file's name).
         self.rows.name = crate::i18n::t("Files");
         // The shared row list over the body (its frame on the list's): a click selects, the
         // box, Space or a double-click on a file ticks, a double-click or the arrow opens a
         // folder, Right / Left open and close the selected one.
         let (tree, open, chosen) = (&self.tree, &self.open, &self.chosen);
+        // While something is looked for, every folder shown is open, and its box speaks of the
+        // files found in it.
+        let hits = self.find.hits();
+        let series = self.series;
         let mut toggle = None;
         let mut flip_open = None;
         let ev = winui::row_list(
@@ -226,9 +240,9 @@ impl TorrentDialog {
                     if ar.clicked() {
                         flip_open = Some(n);
                     }
-                    winui::tree_expander(clip, pos2(x + 4.0, top + 5.0), open[n]);
+                    winui::tree_expander(clip, pos2(x + 4.0, top + 5.0), hits.is_some() || open[n]);
                 }
-                let state = tri_state(node, chosen);
+                let state = tri_state(node, chosen, hits);
                 let glyph = pos2(x + 16.0, top + 2.0);
                 let mut on = state == Tri::All;
                 let size = crate::dialogs::dialog_size(node.size);
@@ -292,6 +306,22 @@ impl TorrentDialog {
                         &crate::i18n::isolate(&node.path),
                     );
                 }
+                // An episode's own name after it, in the room there is.
+                let after = left + winui::text_width(clip, &shown) + 10.0;
+                if let Some(series) = series
+                    && !is_dir
+                    && shown == node.name
+                    && type_x - 10.0 - after > 48.0
+                    && let Some(name) = series.name(Path::new(&node.path))
+                {
+                    let color = if look.selected {
+                        look.ink
+                    } else {
+                        winui::MUTED()
+                    };
+                    let name = crate::i18n::isolate(&name);
+                    winui::text_fit(clip, after, top + 12.0, &name, color, type_x - 10.0);
+                }
                 let size_color = if is_dir && !look.selected {
                     winui::MUTED()
                 } else {
@@ -328,14 +358,17 @@ impl TorrentDialog {
                 flip_open = Some(n);
             }
         }
-        if let Some(n) = flip_open {
+        if let Some(n) = flip_open.filter(|_| self.find.hits().is_none()) {
             self.open[n] = !self.open[n];
         }
         if let Some(n) = toggle {
             // A folder (or file): all of it on, unless it already is all on.
-            let on = tri_state(&self.tree[n], &self.chosen) != Tri::All;
+            let hits = self.find.hits();
+            let on = tri_state(&self.tree[n], &self.chosen, hits) != Tri::All;
             for &f in &self.tree[n].files {
-                self.chosen[f] = on;
+                if hits.is_none_or(|h| h[f]) {
+                    self.chosen[f] = on;
+                }
             }
         }
     }
@@ -345,7 +378,7 @@ impl TorrentDialog {
     /// How far the widest name of the rows shown reaches from a row's left edge (its indent,
     /// box and icon), for a double-click on the Name column's edge.
     pub(super) fn widest_name(&self, p: &egui::Painter) -> f32 {
-        visible_rows(&self.tree, &self.open)
+        self.shown_rows()
             .into_iter()
             .map(|n| {
                 let node = &self.tree[n];
@@ -384,11 +417,17 @@ pub(super) enum Tri {
     All,
 }
 
-pub(super) fn tri_state(node: &Node, chosen: &[bool]) -> Tri {
-    let on = node.files.iter().filter(|f| chosen[**f]).count();
+/// A row's box: how much at or under it is chosen; of the files found alone, while something is
+/// looked for.
+pub(super) fn tri_state(node: &Node, chosen: &[bool], hits: Option<&[bool]>) -> Tri {
+    let (mut on, mut of) = (0, 0);
+    for f in node.files.iter().filter(|f| hits.is_none_or(|h| h[**f])) {
+        of += 1;
+        on += usize::from(chosen[*f]);
+    }
     match on {
         0 => Tri::None,
-        n if n == node.files.len() => Tri::All,
+        n if n == of => Tri::All,
         _ => Tri::Some,
     }
 }
@@ -455,7 +494,7 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
     // Folders first, by name as people sort them ("Season 2" before "Season 10"), a sample's or
     // extras' folder ("Sample", "Featurettes", "Screens") after the others; then files, a series'
     // episodes in order (`media::file_order`), at every level.
-    let extras = |name: &str| media::is_extra(&std::path::Path::new(name).join("file"));
+    let extras = |name: &str| media::is_extra(&Path::new(name).join("file"));
     for n in 0..nodes.len() {
         let kids = std::mem::take(&mut nodes[n].children);
         let (mut dirs, mut files): (Vec<usize>, Vec<usize>) =

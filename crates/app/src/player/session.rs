@@ -38,6 +38,13 @@ pub struct Measured {
     /// Times it stopped to wait for data while playing, and for how long in all.
     pub stalls: u32,
     pub stalled: Duration,
+    /// Other sound tracks and subtitles chosen, and the longest it stopped for one (or for a
+    /// seek's first moments).
+    pub changes: u32,
+    pub slowest_change: Duration,
+    /// Seeks, and the longest until its picture showed there.
+    pub seeks: u32,
+    pub slowest_seek: Duration,
 }
 
 /// The bytes of a file's start, and of its end, asked for first as it starts to play: what a
@@ -169,37 +176,22 @@ pub(super) async fn session(
     // Not the starting file's pieces: the player's own reads ask for them first already, and
     // reading them ahead of it as well made its first frame later (the speed test: 3.4 s → 6.6 s
     // on a slow web seed). The next file's are (`talk`), once the one playing is safe.
-    let mut warming = Vec::new();
-    // Every subtitle file, whole, one after the other: the starting file's first, then the next
-    // ones' (the player is given them once there, `talk`).
-    if let Some(t) = &plan.torrent {
-        let n = plan.entries.len();
-        let subs: Vec<(usize, u64)> = (0..n)
-            .map(|k| (plan.start + k) % n)
-            .flat_map(|e| plan.entries[e].subs.iter())
-            .filter_map(|s| match s.from {
-                From::Torrent(i) => Some((i, t.sizes.get(i).copied().unwrap_or(0))),
-                From::Disk(_) | From::Remote(_) => None,
-            })
-            .collect();
-        if !subs.is_empty() {
-            let (torrents, hash) = (t.torrents.clone(), t.hash.clone());
-            warming.push(tokio::spawn(async move {
-                for (i, size) in subs {
-                    let within = Duration::from_secs(120);
-                    warm(torrents.clone(), hash.clone(), i, 0, size, within, 2).await;
-                }
-                true
-            }));
-        }
-    }
     let (entries, subs) = playlist(&plan, server.as_ref(), &mem);
     let lang = crate::i18n::code();
+    let tracks = plan
+        .entries
+        .get(plan.start)
+        .and_then(|e| mem.tracks.get(&group_of(e)))
+        .cloned()
+        .unwrap_or_default();
+    let settings = mem.settings_line();
     let opts = args::Opts {
         config_dir: &config,
         ipc: &ipc_path,
         volume: mem.volume,
         lang,
+        tracks: &tracks,
+        settings: &settings,
         version: player.version,
         streaming: streams && tuning.cache,
         window,
@@ -271,18 +263,18 @@ pub(super) async fn session(
         Ok(conn) => {
             #[cfg(windows)]
             brand_window(pid);
-            let mut talk = Talk {
-                plan: &plan,
-                kept: &kept,
-                targets: &targets,
-                added: Vec::new(),
-                subs: &subs,
-                mem: &mut mem,
+            let mut talk = Talk::new(
+                &plan,
+                &kept,
+                &targets,
+                &subs,
+                &mut mem,
                 tuning,
                 started,
-                heard: Heard::default(),
-                warming,
-            };
+                server.as_ref().map(server::Server::places),
+                tracks.clone(),
+            );
+            talk.peek_home = Some(dir.join("peek"));
             talk.converse(conn, &mut orders).await;
             for w in &talk.warming {
                 w.abort();
@@ -291,9 +283,6 @@ pub(super) async fn session(
         }
         Err(e) => {
             // It ended (a file it couldn't play at all, a crash), or never listened.
-            for w in &warming {
-                w.abort();
-            }
             tracing::warn!("player: no word from it: {e}");
             Heard::default()
         }
@@ -314,10 +303,14 @@ pub(super) async fn session(
     .flatten();
     tracing::info!(
         item = %plan.label,
-        "player: closed ({waited:?}); first frame after {:?}, {} stall(s), {:?} stalled",
+        "player: closed ({waited:?}); first frame after {:?}, {} stall(s), {:?} stalled; {} track change(s), at most {:?}; {} seek(s), at most {:?}",
         heard.measured.first_frame,
         heard.measured.stalls,
-        heard.measured.stalled
+        heard.measured.stalled,
+        heard.measured.changes,
+        heard.measured.slowest_change,
+        heard.measured.seeks,
+        heard.measured.slowest_seek
     );
     // Where it was left.
     if let Some(key) = &heard.key
@@ -330,7 +323,11 @@ pub(super) async fn session(
         tracing::warn!("player: its places couldn't be kept: {e}");
     }
     drop(server);
-    Ok(heard.measured)
+    // Nothing of it showed, and it closed by itself: said, or its window only came and went.
+    match &heard.unplayable {
+        Some(why) if heard.measured.first_frame.is_none() => Err(why.clone()),
+        _ => Ok(heard.measured),
+    }
 }
 
 /// Give the player's window DDM's icon once it has one (Windows), on a thread of its own.

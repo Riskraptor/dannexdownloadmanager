@@ -689,7 +689,9 @@ pub(super) fn metalink_sources(
     headers: &HeaderMap,
     seen: &Arc<crate::server::ServerSeen>,
 ) {
-    if !verified || opts.post.is_some() {
+    // Over several networks (`nets`) the download stays with its own server: servers are
+    // compared by speed, which would be the networks' then.
+    if !verified || opts.post.is_some() || opts.link.is_some() {
         return;
     }
     let mut known = HashSet::new();

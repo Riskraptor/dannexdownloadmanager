@@ -26,6 +26,10 @@ impl App {
             #[cfg(unix)]
             crate::unix::set_run_at_startup(new.launch_on_startup);
         }
+        // Test browser integration → Let Chrome and Edge offer the extension by themselves.
+        if new.extension_offers != self.settings.extension_offers {
+            crate::extension::offer(new.extension_offers);
+        }
         // Options → eD2k → Open eD2k links with DDM: ticked, the person asks DDM to open them
         // (Windows' Default apps where another app was chosen there); unticked, what points at
         // DDM goes. Off the window's thread: the system's settings are written.
@@ -39,6 +43,11 @@ impl App {
             }
         }
         self.settings = new;
+        self.nets.stale();
+        // The network adapter, the proxy and the DNS first: what is applied below, and what the
+        // rest of this frame starts, goes as they say.
+        let ctx = self.ui_ctx.clone();
+        self.share_network(&ctx);
         // The eD2k client running takes the servers and the upload limit at once (the port and
         // incoming connections, its next start).
         self.ed2k_host.apply(&self.settings);

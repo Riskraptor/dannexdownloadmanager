@@ -3,6 +3,131 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Movies
+
+- **Movies, a page of films to look through.** Films in the public domain and openly licensed ones
+  play at once (**Watch now**) or download; every other film and series can be searched and read
+  about: its picture, story, cast, length, seasons and episodes, trailer. Pictures and descriptions
+  come from The Movie Database (TMDB), asked only once you open the page. Films that aren't free to
+  share have no Watch now; one already in your Library plays from there.
+- **Continue watching.** A film opened with Watch now and closed before its end waits on the Movies
+  page with how far you got, and goes on from there: nothing is fetched again. What you watch clears
+  itself away: an hour after its end, two weeks after you last watched it, or sooner when these films
+  take more than 20 GB or the drive fills up. One you hadn't finished moves to Watch later, your
+  place remembered. **Settings...** there changes the days and the size, or saves everything.
+- **Watch later,** a list of films and torrents to come back to. Nothing downloads until you ask.
+
+### Torrents
+
+- **Add torrent shows what a film or series is:** its picture, year, rating and story beside its
+  files, the main film already chosen, episodes by season with their names. DDM asks before it
+  looks a title up, and never for a private torrent.
+- **Watch now opens only the player,** not the download's window as well. Save (in the player, the
+  progress window and the list) keeps what you watch as an ordinary download.
+- **Watch now of a torrent already in your list plays that one** instead of saying it is there.
+- **A torrent's hash alone,** pasted in Add torrent, Add URL or Search, is taken as its magnet link.
+- **Saved searches.** Tick **Tell me about new ones** beside Search's filters and DDM tells you when
+  it finds a new torrent for those words. It only tells you: nothing is downloaded by itself.
+- **Choose a torrent's name as you add it,** and add several torrents with one answer: the folder
+  and the choices of the first go for all of them.
+- **Download a file first.** Right-click a file in the Files tab or the Torrent files window; its
+  mark shows it comes before the others. A box finds files by name in a torrent of many.
+- **Each torrent can share its own way** (its progress window), whatever Torrent settings say for
+  the rest, and sharing can stop once enough others share it.
+- **Right-click a torrent > Torrent > Trackers...** shows its trackers, adds and removes them, and
+  **Save .torrent file...** keeps a copy.
+- **A torrent nobody is sharing steps aside** in a queue, so the next one can download, and is tried
+  again later.
+- **More settings** (Torrent settings > More...): trackers to ask when nobody shares a torrent, a
+  folder whose new .torrent files are added by themselves, files to leave unticked by their names,
+  and encrypted connections.
+- **A drive that is full or a folder DDM can't save in is said before the download starts.**
+- **The torrent engine is newer:** it dials its peers again at once when the network comes back,
+  makes a torrent's files only when their first data comes, and opens fewer of them at a time.
+- Fixed: **Delete with its files** left a finished torrent's files on the disk, and those of a
+  gallery or of a torrent that came through a debrid account. It deletes the files DDM saved, and
+  never others in the same folder.
+- Fixed: a finished torrent wasn't shared again when you turned sharing back on, raised a limit, or
+  when the network adapter changed.
+- Fixed: files you had deleted from a shared torrent were downloaded again at the next start.
+- Fixed: a torrent's progress fell to 0 % for a moment while its files were checked or one more of
+  them was ticked.
+- Fixed: OK in File Properties was refused for a torrent not finished yet, and the Torrent files
+  window showed files as whole before they were.
+- Fixed: the command line follows Torrent settings, and RSS feeds keep their place after an error.
+
+### Dannex Player
+
+- **A video or a song plays while it downloads.** Click **Play while downloading** in its progress
+  window, or right-click it in the list. DDM brings the part you watch first, wherever you go in
+  it, and the rest of the file after it. Torrents already played this way.
+- **Changing the sound track or the subtitles while a film streams no longer stops everything.** A
+  subtitle file that comes slowly no longer holds up the other buttons, and the player starts again
+  as soon as it has enough, rather than after a fixed wait.
+- **Waiting is shown, and says for what:** opening, finding the place, changing the sound, or the
+  network, with how fast the film comes.
+- **The next episode** is offered at an episode's end, and the sound and subtitles chosen for one
+  episode are kept for the next.
+- **Moving along the bar shows the picture there,** and the parts already downloaded show in it.
+- **More to set:** how subtitles look and where they are, quieter nights, louder speech, a sleep
+  timer, a small window that stays on top, repeating a part, and a page of every key (press ?).
+- **A file that can't be played says so,** instead of the player closing with no word.
+
+### Videos
+
+- **Whole playlists and channels.** Paste a playlist's or a channel's address, or choose **Whole
+  playlist** under the button over a video: DDM lists every video, you untick what you don't want,
+  and they come in one quality, each playlist in its own folder, numbered in its order. A channel
+  shows its playlists too, to take one or several. **Keep it up to date** downloads new videos as
+  they are published.
+- **Subtitles in the languages you choose, for every video of a list,** the uploader's or the
+  site's automatic ones, beside the file or inside it. DDM says which videos have none.
+
+### Downloads and the network
+
+- **One download over several internet connections at once:** Wi-Fi, a cable and a phone together
+  (Options > Connection; off until you turn it on). The progress window shows what each one
+  brings, and each can have its own speed limit and data allowance.
+- **Command line: `get --networks`** downloads over the connections you name.
+- **The last parts of a file are shared out by each connection's speed,** and a connection that
+  goes silent no longer holds up the end.
+- **The network adapter you chose holds from DDM's first moment,** for everything DDM sends:
+  torrent search, eD2k, trackers, the command line and crash reports too. Reaching DDM from
+  anywhere is off while an adapter is chosen.
+- **Sending many files to a phone, selecting thousands of downloads, a torrent's long file list and
+  adding torrents no longer hold DDM's window.** A thousand small files reach a phone in a
+  fraction of a second instead of a minute.
+- Files sent from a phone are checked as downloads are, crash reports leave names and addresses
+  out, downloads an AI assistant starts stay in your download folders, and aria2 programs on the
+  network need a longer secret.
+
+### Windows and the browser extension
+
+- **Test browser integration tells the truth about every browser on the computer:** whether DDM's
+  extension is connected, its version and where it came from, with one button for what to do next.
+- **DDM finds more browsers, and Edge can offer the extension by itself,** as Chrome does. A switch
+  turns these offers off.
+- **Check for updates moves steadily,** says when the line is slow or offline, and tries again
+  within seconds. An update goes to the copy of DDM that asked for it, your downloads go on after
+  it, and one cut off halfway is undone at the next start.
+- **The download button shows over more players, before a video plays too,** and keeps its video on
+  a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
+  player.
+- **Links handed over while DDM is busy are neither lost nor downloaded twice,** and a download
+  taken from the browser keeps its name, page and cookies.
+- **A magnet link clicked in a page goes to DDM** when DDM opens magnet links, and **Download all
+  links** takes any number of them.
+- **Linux:** DDM can be pinned to the dock, has its page in the software centre, and Firefox
+  installed as a Flatpak can reach it. **macOS:** a .torrent opened in Finder, a magnet link and
+  an eD2k link reach DDM.
+- **Long languages fit.** In German and other languages with long words, check boxes, buttons and
+  notes in Options, Customize toolbar, Choose columns and Keyboard shortcuts are no longer cut off.
+- **An empty RSS or Subscriptions window says what to do** in the list itself.
+- **The extension's pages show when they wait:** Pair and Check for updates turn a small ring until
+  the answer comes, and a switch isn't shown off before its setting is known.
+
 ## [2.4.5] - 2026-12-16
 
 ### Videos and music

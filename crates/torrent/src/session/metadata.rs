@@ -14,8 +14,22 @@ pub(crate) const RETRY_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
 impl Torrents {
     /// The file list, without downloading. A magnet asks the swarm, for at most `wait`; how
-    /// that goes counts in `lookup`, if given, and DDM's log says how it ended.
+    /// that goes counts in `lookup`, if given, and DDM's log says how it ended. It ends with the
+    /// session: one stopped because the network adapter changed must not go on asking peers
+    /// through its old connections (`TorrentError::Stopped`: ask the next session).
     pub async fn metadata(
+        &self,
+        src: &Source,
+        wait: Duration,
+        lookup: Option<&Lookup>,
+    ) -> Result<Meta, TorrentError> {
+        tokio::select! {
+            _ = self.session.cancellation_token().cancelled() => Err(TorrentError::Stopped),
+            got = self.ask_metadata(src, wait, lookup) => got,
+        }
+    }
+
+    async fn ask_metadata(
         &self,
         src: &Source,
         wait: Duration,

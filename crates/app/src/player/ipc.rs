@@ -60,6 +60,8 @@ pub enum Msg {
     StartFile,
     /// It is loaded (its tracks known): its subtitle files are added then.
     FileLoaded,
+    /// It goes elsewhere in the file (its picture stands until [`Msg::PlaybackRestart`]).
+    Seek,
     /// It plays (after loading, and after each seek).
     PlaybackRestart,
     /// A file ended: why ("eof", "stop", "quit", "error", "redirect"), and its error.
@@ -91,6 +93,7 @@ pub fn parse(line: &str) -> Option<Msg> {
             ),
             "start-file" => Msg::StartFile,
             "file-loaded" => Msg::FileLoaded,
+            "seek" => Msg::Seek,
             "playback-restart" => Msg::PlaybackRestart,
             "end-file" => Msg::EndFile {
                 reason: v
@@ -140,9 +143,60 @@ pub fn command(args: &[Value], id: Option<u64>) -> String {
     s
 }
 
-/// Show `text` on the player's picture for `ms` milliseconds (0: take it away).
-pub fn show_text(text: &str, ms: u64) -> String {
-    command(&[json!("show-text"), json!(text), json!(ms)], None)
+/// [`command`], done beside what the player is told next: a file it has to wait for (a subtitle
+/// file still coming) never holds the orders after it. Answered with `id` once done.
+pub fn command_beside(args: &[Value], id: u64) -> String {
+    let mut s = json!({ "command": args, "request_id": id, "async": true }).to_string();
+    s.push('\n');
+    s
+}
+
+/// A message to the player's controls (`controls/*.lua`): `name`, then its words.
+fn to_controls(name: &str, words: &[&str]) -> String {
+    let mut args = vec![json!("script-message"), json!(name)];
+    args.extend(words.iter().map(|w| json!(w)));
+    command(&args, None)
+}
+
+/// Say `text` in the controls' own design for a moment.
+pub fn say(text: &str) -> String {
+    to_controls("ddm-say", &[text])
+}
+
+/// What it waits for (`patience::Cause::word`), how far it is (0 to 1) when that is known, and a
+/// line under it: the controls show them in their sign of a wait.
+pub fn waits(cause: &str, part: Option<f64>, line: &str) -> String {
+    let part = part.map_or(String::new(), |p| format!("{:.3}", p.clamp(0.0, 1.0)));
+    to_controls("ddm-wait", &[cause, &part, line])
+}
+
+/// Which parts of the file playing are on the disk, each from and to 0..1 of it: the seek bar's
+/// lower layer.
+pub fn there(parts: &[(f64, f64)]) -> String {
+    let list: Vec<String> = parts
+        .iter()
+        .map(|(a, b)| format!("{a:.4}-{b:.4}"))
+        .collect();
+    to_controls("ddm-there", &[&list.join(",")])
+}
+
+/// The small picture over the seek bar (`peek`): the file it is for and the place, as the controls
+/// asked; where it is ("" : none now), and its size.
+pub fn peek(turn: &str, key: &str, path: &str, w: u32, h: u32) -> String {
+    to_controls(
+        "ddm-peek-is",
+        &[turn, key, path, &w.to_string(), &h.to_string()],
+    )
+}
+
+/// A torrent watched without saving it: where Save puts it (its folder as shown).
+pub fn unsaved(folder: &str) -> String {
+    to_controls("ddm-unsaved", &[folder])
+}
+
+/// It is saved now: said, and the controls' Save goes.
+pub fn saved(text: &str) -> String {
+    to_controls("ddm-saved", &[text])
 }
 
 #[cfg(test)]
@@ -185,6 +239,7 @@ mod tests {
             Some(Msg::StartFile)
         );
         assert_eq!(parse(r#"{"event":"file-loaded"}"#), Some(Msg::FileLoaded));
+        assert_eq!(parse(r#"{"event":"seek"}"#), Some(Msg::Seek));
         assert_eq!(parse(r#"{"event":"idle"}"#), Some(Msg::Other));
         assert_eq!(
             parse(r#"{"data":12.5,"error":"success","request_id":7}"#),
@@ -217,8 +272,21 @@ mod tests {
         let v: Value = serde_json::from_str(c.trim()).unwrap();
         assert_eq!(v["request_id"], 9);
         assert!(c.ends_with('\n') && !c.trim_end().contains('\n'));
-        let s = show_text("Getting the first pieces...\nwait", 1000);
+        let s = say("Getting the first pieces...\nwait");
         assert!(s.trim_end().lines().count() == 1, "{s}");
+        let v: Value =
+            serde_json::from_str(command_beside(&[json!("sub-add"), json!("a.srt")], 1001).trim())
+                .unwrap();
+        assert_eq!(
+            (&v["async"], &v["request_id"]),
+            (&json!(true), &json!(1001))
+        );
+        assert_eq!(
+            waits("seek", Some(0.25), "1.2 MB/s"),
+            "{\"command\":[\"script-message\",\"ddm-wait\",\"seek\",\"0.250\",\"1.2 MB/s\"]}\n"
+        );
+        assert!(waits("stall", None, "").contains("\"stall\",\"\",\"\""));
+        assert!(there(&[(0.0, 0.25), (0.5, 1.0)]).contains("0.0000-0.2500,0.5000-1.0000"));
 
         assert!(new_path().contains("ddm-player-"));
         assert_ne!(new_path(), new_path());

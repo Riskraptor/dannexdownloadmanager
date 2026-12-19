@@ -15,7 +15,7 @@ pub(super) const MULTI_MIN: u64 = 2 << 20;
 
 /// Measures of a connection's pace count once it has received this long (TCP's slow start
 /// left out).
-const MEASURE_AFTER: Duration = Duration::from_secs(1);
+pub(super) const MEASURE_AFTER: Duration = Duration::from_secs(1);
 
 /// Rounds of the end's spot checks (each fetches again what a server failed).
 const SPOT_ROUNDS: usize = 2;
@@ -63,7 +63,7 @@ pub(super) fn search(
     hashed: bool,
     cancel: &CancellationToken,
 ) -> Option<Searching> {
-    if !eligible(ctx) {
+    if !eligible(ctx) || ctx.nets.is_some() {
         return None;
     }
     let target = ctx.target();
@@ -317,9 +317,9 @@ pub(super) fn another_server(ctx: &Ctx, id: WorkerId, picked: &Picked, e: &Error
     false
 }
 
-/// With several servers, connection `id`'s pace on `src` (`speed` after `on_net`, `received`
-/// bytes): the planner splits by it, the server's figures follow it, a server far slower than
-/// the others is left out, and a connection a better server has room for moves there (both
+/// Connection `id`'s pace on `src` (`speed` after `on_net`, `received` bytes): the planner splits
+/// by it and the server's figures follow it. With several servers, one far slower than the
+/// others is left out, and a connection a better server has room for moves there (both
 /// `SlowConnection`: its part goes on from where it is, on the other server). Never under a
 /// speed limit, which slows every connection on purpose.
 pub(super) fn paced(
@@ -330,7 +330,7 @@ pub(super) fn paced(
     received: u64,
     on_net: Duration,
 ) -> Option<Error> {
-    if !ctx.sources.is_multi() || limited(ctx) {
+    if ctx.net.is_some() || limited(ctx) {
         return None;
     }
     let measured = on_net >= MEASURE_AFTER;
@@ -340,11 +340,14 @@ pub(super) fn paced(
         if received >= 256 * 1024 {
             src.best.fetch_max(speed, Ordering::Relaxed);
         }
-        if !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
-            ctx.sources
-                .drop_source(src.index, "much slower than the others", &ctx.shared);
-            return Some(Error::SlowConnection);
-        }
+    }
+    if !ctx.sources.is_multi() {
+        return None;
+    }
+    if measured && !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
+        ctx.sources
+            .drop_source(src.index, "much slower than the others", &ctx.shared);
+        return Some(Error::SlowConnection);
     }
     // Before its own pace is known, a connection moves only to try a server no one has yet.
     if ctx.sources.others() > 0 && ctx.sources.should_move(src.index, speed, measured) {

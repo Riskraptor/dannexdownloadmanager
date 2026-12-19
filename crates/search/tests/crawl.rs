@@ -10,6 +10,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use mdm_engine::Route;
 use mdm_search::bencode::{self, Out, Value};
 use mdm_search::dht::{Dht, Rpc, Table};
 use mdm_search::{Budget, Counters, Crawler, Filters, Id, Index, Order, Settings, Want};
@@ -257,6 +258,7 @@ async fn the_crawler_indexes_what_the_dht_tracks_and_finds_it() {
     let budget = Arc::new(Budget::new(0));
     let rpc = Rpc::bind(
         SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        &Route::Any,
         counters.clone(),
         budget.clone(),
         true,
@@ -391,6 +393,7 @@ async fn the_crawler_indexes_what_the_dht_tracks_and_finds_it() {
     let stop2 = CancellationToken::new();
     let rpc = Rpc::bind(
         SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        &Route::Any,
         counters.clone(),
         budget.clone(),
         true,

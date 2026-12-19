@@ -44,31 +44,36 @@ impl OptionsDialog {
         let title = crate::i18n::mark("Remote control");
         header(ui, o, Icon::PageRemote, title);
         let adapters = self.adapters_now();
-        winui::checkbox_light(
+        // Longer translations end with the page's list, not at the window's edge.
+        let page_end = Some(o.x + 406.0);
+        winui::checkbox_light_until(
             ui,
             o + vec2(21.0, 88.0),
             &mut self.s.remote_on,
             // i18n: Options → Remote check box (off by default)
             "Let phones and computers on the local network control DDM",
             true,
+            page_end,
         );
-        winui::checkbox_light(
+        winui::checkbox_light_until(
             ui,
             o + vec2(21.0, 108.0),
             &mut self.s.lan_boost,
             // i18n: Options → Remote check box (off by default): LAN Boost, other computers' DDMs on the home network give this one the files they have or are downloading, and the other way; keep "LAN Boost" and DDM as they are
             "LAN Boost: share downloads with your other DDMs",
             true,
+            page_end,
         );
         // The automation API (app/incoming.rs): what `dannexdownloadmanager-cli api on/off`
         // switches, read at each request, so OK applies it at once.
-        let api = winui::checkbox_light(
+        let api = winui::checkbox_light_until(
             ui,
             o + vec2(21.0, 128.0),
             &mut self.s.automation_api,
             // i18n: Options → Remote check box (off by default): the automation API, programs on this computer (scripts, the command line, AI assistants) list and control the downloads; keep "API" and DDM as they are
             "Automation API: let programs on this computer control DDM",
             true,
+            page_end,
         );
         if api.hovered() {
             // i18n: tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
@@ -250,13 +255,17 @@ impl OptionsDialog {
             crate::i18n::t("Paired devices:"),
             LIGHT_TEXT(),
         );
+        // i18n: Options → Remote: link opening Files and reach (phones reaching this computer from anywhere, files sent both ways)
+        let reach = crate::i18n::mark("Files and reach...");
+        // It starts where the English one does, or earlier to end with the list under it.
+        let wide = winui::text_width(&p, crate::i18n::t(reach));
+        let reach_x = (406.0 - wide).min(300.0).floor();
         if winui::link(
             ui,
             &p,
-            o.x + 300.0,
+            o.x + reach_x,
             o.y + 312.0,
-            // i18n: Options → Remote: link opening Files and reach (phones reaching this computer from anywhere, files sent both ways)
-            crate::i18n::mark("Files and reach..."),
+            reach,
             "opt-remote-phones",
         ) {
             self.sub = Some(Sub::Phones);

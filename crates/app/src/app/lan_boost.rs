@@ -72,10 +72,8 @@ impl App {
         let Some(item) = self.items.iter().find(|i| i.id == id) else {
             return;
         };
-        let from = Some(PathBuf::from(&self.settings.phone_files_last))
-            .filter(|p| p.is_dir())
-            .or_else(|| item.dest.parent().map(PathBuf::from))
-            .unwrap_or_default();
+        let last = PathBuf::from(&self.settings.phone_files_last);
+        let beside = item.dest.parent().map(PathBuf::from).unwrap_or_default();
         let title = crate::i18n::fmt(
             // i18n: title of the folder picker for a file a paired phone sent (Options → Remote → Files from phones: Ask each time); {file} = its name
             crate::i18n::t("Where should {file} go?"),
@@ -83,6 +81,8 @@ impl App {
         );
         self.phone_file_asking = Some(id);
         winui::start_pick(&self.ui_ctx, "app-phone-file", move || {
+            // Asked here, on the picker's own thread: its drive may sleep, or be a network's.
+            let from = if last.is_dir() { last } else { beside };
             rfd::FileDialog::new()
                 .set_title(title)
                 .set_directory(from)

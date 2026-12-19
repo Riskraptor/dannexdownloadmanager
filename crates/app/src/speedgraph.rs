@@ -361,6 +361,63 @@ fn plot(
     ));
 }
 
+/// The same, in layers (a download over several networks): each one's colour and seconds,
+/// oldest first, stacked; the line on top is what they add up to.
+fn plot_layers(
+    p: &Painter,
+    rc: Rect,
+    layers: &[(Color32, &[f32])],
+    span: usize,
+    scale: f32,
+    mirrored: bool,
+) {
+    let n = layers.iter().map(|(_, v)| v.len()).max().unwrap_or(0);
+    let n = n.min(span);
+    if n < 2 || span < 2 || scale <= 0.0 || rc.width() <= 0.0 {
+        return;
+    }
+    let step = rc.width() / (span - 1) as f32;
+    // `back` seconds ago, `sum` bytes a second.
+    let at = |back: usize, sum: f32| {
+        let back = back as f32 * step;
+        let x = if mirrored {
+            rc.left() + back
+        } else {
+            rc.right() - back
+        };
+        let y = rc.bottom() - (sum / scale).clamp(0.0, 1.0) * rc.height();
+        pos2(x, y)
+    };
+    let mut under = vec![0.0_f32; n];
+    for (colour, values) in layers {
+        let over: Vec<f32> = (0..n)
+            .map(|back| {
+                // A network that joined later brought nothing before.
+                let v = values
+                    .len()
+                    .checked_sub(back + 1)
+                    .map_or(0.0, |i| values[i]);
+                under[back] + v
+            })
+            .collect();
+        let fill = colour.gamma_multiply(0.55);
+        let mut mesh = egui::Mesh::default();
+        for back in 1..n {
+            let i = mesh.vertices.len() as u32;
+            mesh.colored_vertex(at(back, over[back]), fill);
+            mesh.colored_vertex(at(back - 1, over[back - 1]), fill);
+            mesh.colored_vertex(at(back, under[back]), fill);
+            mesh.colored_vertex(at(back - 1, under[back - 1]), fill);
+            mesh.add_triangle(i, i + 1, i + 2);
+            mesh.add_triangle(i + 1, i + 3, i + 2);
+        }
+        p.add(egui::Shape::mesh(mesh));
+        let line: Vec<Pos2> = (0..n).rev().map(|back| at(back, over[back])).collect();
+        p.add(egui::Shape::line(line, egui::Stroke::new(1.5, *colour)));
+        under = over;
+    }
+}
+
 /// A one-pixel line across `rc` (on screen) at `y`, or down it at `x`.
 fn rule(p: &Painter, from: Pos2, to: Pos2, c: Color32) {
     let rc = Rect::from_min_max(
@@ -429,12 +486,14 @@ pub const BAND: f32 = 70.0;
 /// The progress window's speed graph in its band (beyond IDM): `o` is the window's layout origin
 /// (English, its Rename row's drop included); the graph sits at y 180, the width of the progress
 /// bar, its figures under it: the speed now (where the line ends) while it `runs`, its average
-/// and its peak; `salt` tells the windows apart.
+/// and its peak; `layers`: each network's part of it (none: over one); `salt` tells the windows
+/// apart.
 pub fn progress_band(
     ui: &Ui,
     p: &Painter,
     o: Pos2,
     history: Option<&History>,
+    layers: &[(Color32, &[f32])],
     runs: bool,
     salt: u64,
 ) {
@@ -449,15 +508,12 @@ pub fn progress_band(
             EASE,
         );
         let clip = p.with_clip_rect(inner.intersect(p.clip_rect()));
-        plot(
-            &clip,
-            inner.shrink2(vec2(0.0, 1.0)),
-            &values,
-            KEEP,
-            scale,
-            winui::rtl(),
-            1.5,
-        );
+        let inside = inner.shrink2(vec2(0.0, 1.0));
+        if layers.is_empty() {
+            plot(&clip, inside, &values, KEEP, scale, winui::rtl(), 1.5);
+        } else {
+            plot_layers(&clip, inside, layers, KEEP, scale, winui::rtl());
+        }
         chart_label(p, o, 22.0, 192.0, &rate_short(h.scale()));
     } else {
         // i18n: progress window: inside the empty speed graph, before the download has sent anything in this session

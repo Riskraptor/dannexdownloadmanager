@@ -67,6 +67,8 @@ pub(crate) struct Shared {
     pub(super) conn_reqs: Mutex<HashMap<SocketAddr, u64>>,
     /// Each client's `max_conns` slots in use.
     pub(super) active: Mutex<HashMap<IpAddr, Vec<Arc<SlotUse>>>>,
+    /// The addresses treated in a way of their own (`LabServer::set_client`).
+    pub(super) clients: RwLock<HashMap<IpAddr, (Faults, Arc<Line>)>>,
     pub(super) log: Mutex<Vec<LogEntry>>,
     pub(super) on_log: Option<LogSink>,
     /// The fake Drive's virus-scan pages' `uuid`s handed out (`drive`).

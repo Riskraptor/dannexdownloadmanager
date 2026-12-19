@@ -109,6 +109,20 @@ impl Source {
             .is_some_and(|s| s.eq_ignore_ascii_case("magnet:?"))
             .then(|| Source::Magnet(t.to_owned()))
     }
+
+    /// What a person typed or pasted where a torrent is asked for: a magnet link, or an info
+    /// hash alone (40 hex digits, or 32 base32 letters) as the magnet link it stands for. Not
+    /// for texts DDM finds by itself (the clipboard): a git commit looks the same.
+    pub fn typed(text: &str) -> Option<Source> {
+        Source::magnet(text).or_else(|| {
+            let t = text.trim();
+            if !matches!(t.len(), 32 | 40) || !t.bytes().all(|b| b.is_ascii_alphanumeric()) {
+                return None;
+            }
+            let link = format!("magnet:?xt=urn:btih:{t}");
+            magnet::info_hash(&link).map(|_| Source::Magnet(link))
+        })
+    }
 }
 
 /// One file inside a torrent.
@@ -164,12 +178,15 @@ impl Meta {
                     }
                 })
                 .collect();
-            let name = name.trim().trim_end_matches('.');
-            dir.join(if name.is_empty() {
-                &self.info_hash
+            let name = name.trim().trim_end_matches(['.', ' ']);
+            if name.is_empty() {
+                dir.join(&self.info_hash)
+            } else if mdm_engine::naming::is_windows_reserved(name) {
+                // `CON`, `NUL.2024`: Windows makes no folder of a device's name.
+                dir.join(format!("_{name}"))
             } else {
-                name
-            })
+                dir.join(name)
+            }
         } else {
             dir.to_owned()
         }

@@ -1,0 +1,21 @@
+[package]
+name = "mdm-films"
+description = "Films and series as people know them: what The Movie Database says of one (its picture, story, cast, where to watch it), asked for through the app's own connections and kept on this computer for a while; and which film a file's name means"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

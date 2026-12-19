@@ -3,6 +3,9 @@
 -- at the top (a song says its own in its view).
 
 local D = require "draw"
+local Z = require "save"
+local T = require "tune"
+local Peek = require "peek"
 local B = {}
 
 -- How high the bar's region is (its clicks), in units of the controls' size.
@@ -43,7 +46,7 @@ function B.render(c, S)
             D.shape(out, 0, 0, D.SHADE, "E8", D.rect(W, band * (8 - i) / 8))
         end
         D.text(out, 24 * u, band * 0.43, 4, size, D.WHITE, "00",
-            D.fit(get("media-title", ""), size, W - 48 * u), true)
+            D.fit(get("media-title", ""), size, W - 48 * u - Z.mark(c, S, band)), true)
     end
 
     -- The seek bar.
@@ -56,14 +59,29 @@ function B.render(c, S)
     local ty = sy - th / 2
     D.shape(out, sx, ty, D.WHITE, "C8", D.pill(sw, th))
     if duration > 0 then
+        -- What is on the disk (a torrent's pieces as they come): it plays soon after a click there.
+        for _, r in ipairs(S.there or {}) do
+            D.shape(out, sx + sw * r[1], ty, D.WHITE, "A8", D.pill(math.max(sw * (r[2] - r[1]), u), th))
+        end
+        -- What the player has read: at once.
         local cache = get("demuxer-cache-state", {})
         for _, r in ipairs(cache["seekable-ranges"] or {}) do
             local a1 = clamp((r.start or 0) / duration, 0, 1)
             local a2 = clamp((r["end"] or 0) / duration, 0, 1)
-            if a2 > a1 then D.shape(out, sx + sw * a1, ty, D.WHITE, "98", D.pill(sw * (a2 - a1), th)) end
+            if a2 > a1 then D.shape(out, sx + sw * a1, ty, D.WHITE, "78", D.pill(sw * (a2 - a1), th)) end
         end
         local f = clamp(pos / duration, 0, 1)
         D.shape(out, sx, ty, D.ACCENT, "00", D.pill(math.max(sw * f, th), th))
+        -- The part played again and again: its two ends (one, while only its start is chosen).
+        local from, to = T.part()
+        if from then
+            local a1 = clamp(from / duration, 0, 1)
+            local a2 = clamp((to or pos) / duration, a1, 1)
+            D.shape(out, sx + sw * a1, ty - 3 * u, D.WHITE, "40", D.rect(math.max(sw * (a2 - a1), 2 * u), th + 6 * u))
+            for _, e in ipairs({ a1, to and a2 or a1 }) do
+                D.shape(out, sx + sw * e - 1.5 * u, ty - 6 * u, D.WHITE, "00", D.rect(3 * u, th + 12 * u))
+            end
+        end
         local chapters = get("chapter-list", {})
         for _, ch in ipairs(chapters) do
             local cf = (ch.time or 0) / duration
@@ -83,6 +101,7 @@ function B.render(c, S)
             end
             local tw = D.width(label, 15 * u) + 24 * u
             local tx = clamp(sx + sw * hf - tw / 2, 6 * u, W - tw - 6 * u)
+            Peek.render(c, S, hf * duration, duration, sx + sw * hf, sy - 54 * u)
             D.shape(out, tx, sy - 46 * u, D.INK, "18", D.round(tw, 28 * u, 8 * u))
             D.text(out, tx + tw / 2, sy - 32 * u, 5, 15 * u, D.WHITE, "00", label, true)
             c.no_tip = true
@@ -148,7 +167,8 @@ function B.render(c, S)
     end
     x = button("mute", x, "volume", muted and opts.tip_unmute or opts.tip_mute,
         function() mp.command("cycle mute") end, { muted = muted, level = volume })
-    if not tiny then
+    -- (A small window has the wheel and the arrows for it, and the room for the other buttons.)
+    if not narrow then
         local vw, vh = 88 * u, 4 * u
         local vx, vy = x, cy - vh / 2
         local vf = clamp(volume / 100, 0, 1)
@@ -176,37 +196,46 @@ function B.render(c, S)
         x = x + tw
     end
 
-    -- From the right.
+    -- From the right, in this order; in a small window the ones that matter least leave the bar
+    -- first (`rank`), and Settings has them instead (S.left_out).
     local rx = W - margin + 6 * u - slot
-    local function rbutton(id, icon, tip, act, extra)
-        if rx < x then return end
-        button(id, rx, icon, tip, act, extra)
+    local sid = get("sid", false)
+    -- Lit while something repeats.
+    local looping = (get("loop-file", "no") ~= "no" and get("loop-file", false) ~= false)
+        or (get("loop-playlist", "no") ~= "no" and get("loop-playlist", false) ~= false)
+        or T.part() ~= nil
+    local function opens(kind)
+        return function(at) S.open_menu(kind, at) end
+    end
+    local right = {
+        { "full", fs and "window" or "full", fs and opts.tip_window or opts.tip_full,
+            function() mp.command("cycle fullscreen") end, rank = 1 },
+        { "more", "gear", opts.tip_settings, opens("more"), { on = looping }, rank = 2 },
+        { "ontop", "ontop", opts.tip_ontop, function() mp.command("cycle ontop") end,
+            { on = get("ontop", false) }, rank = 8 },
+        { "list", "list", opts.tip_list, function() S.toggle_panel() end, { on = S.panel_open }, rank = 6 },
+        S.tracks("audio") > 0 and { "audio", "audio", opts.tip_audio, opens("audio"), rank = 5 } or false,
+        { "subs", "subs", opts.tip_subs, opens("subs"), { on = sid ~= false and sid ~= "no" }, rank = 3 },
+        S.unsaved and { "save", "save", opts.tip_save, opens("save"), { on = true }, rank = 4 } or false,
+    }
+    local there = {}
+    for _, b in ipairs(right) do
+        if b then there[#there + 1] = b end
+    end
+    S.left_out = {}
+    local room = math.max(1, math.floor((rx + slot - x - 4 * u) / slot))
+    while #there > room do
+        local worst = 1
+        for i, b in ipairs(there) do
+            if b.rank > there[worst].rank then worst = i end
+        end
+        S.left_out[there[worst][1]] = true
+        table.remove(there, worst)
+    end
+    for _, b in ipairs(there) do
+        local at = rx + slot / 2
+        button(b[1], rx, b[2], b[3], function() b[4](at) end, b[5])
         rx = rx - slot
-    end
-    rbutton("full", fs and "window" or "full", fs and opts.tip_window or opts.tip_full,
-        function() mp.command("cycle fullscreen") end)
-    do
-        -- Settings: repeat, shuffle, the picture's shape, a picture of the video. Lit while
-        -- something repeats.
-        local ax = rx + slot / 2
-        local looping = (get("loop-file", "no") ~= "no" and get("loop-file", false) ~= false)
-            or (get("loop-playlist", "no") ~= "no" and get("loop-playlist", false) ~= false)
-        rbutton("more", "gear", opts.tip_settings, function() S.open_menu("more", ax) end,
-            { on = looping })
-    end
-    if not narrow then
-        rbutton("ontop", "ontop", opts.tip_ontop, function() mp.command("cycle ontop") end, { on = get("ontop", false) })
-    end
-    rbutton("list", "list", opts.tip_list, function() S.toggle_panel() end, { on = S.panel_open })
-    if S.tracks("audio") > 1 then
-        local ax = rx + slot / 2
-        rbutton("audio", "audio", opts.tip_audio, function() S.open_menu("audio", ax) end)
-    end
-    do
-        local ax = rx + slot / 2
-        local sid = get("sid", false)
-        rbutton("subs", "subs", opts.tip_subs, function() S.open_menu("subs", ax) end,
-            { on = sid ~= false and sid ~= "no" })
     end
     if not tiny and rx > x then
         local speed = get("speed", 1) or 1

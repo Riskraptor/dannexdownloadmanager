@@ -66,7 +66,7 @@ async fn the_window_s_numbers_follow_the_session() {
     // A pause and a removal show at once, not at the next reading.
     session.pause(&hash).await.unwrap();
     assert_eq!(session.seen(&hash).unwrap().phase, Phase::Paused);
-    session.remove(&hash, false).await.unwrap();
+    session.remove(&hash).await.unwrap();
     assert!(session.seen(&hash).is_none());
     tokio::time::sleep(watch::EVERY * 3).await;
     assert!(session.seen(&hash).is_none(), "still gone after readings");
@@ -89,8 +89,15 @@ async fn the_piece_order_is_set_and_kept() {
     assert_eq!(t.order(&hash), Some(PieceOrder::default()));
     t.set_order(&hash, PieceOrder::RarestFirst).unwrap();
     assert_eq!(t.order(&hash), Some(PieceOrder::RarestFirst));
+    // The files downloaded before the others too.
+    assert_eq!(t.first(&hash), Some(Vec::new()));
+    t.set_first(&hash, &[0]).unwrap();
+    assert_eq!(t.first(&hash), Some(vec![0]));
     t.readd(&hash, &bytes, false).await.unwrap();
     assert_eq!(t.order(&hash), Some(PieceOrder::RarestFirst), "kept");
+    assert_eq!(t.first(&hash), Some(vec![0]), "kept");
+    t.set_first(&hash, &[]).unwrap();
+    assert_eq!(t.first(&hash), Some(Vec::new()));
     assert!(
         t.set_order(&"0".repeat(40), PieceOrder::RarestFirst)
             .is_err()

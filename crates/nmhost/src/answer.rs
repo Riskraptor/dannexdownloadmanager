@@ -58,6 +58,7 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
                 take,
             }),
             menu: Some(rules.menu_shown()),
+            magnets: Some(rules.torrent_associations),
             store: mdm_ipc::extension::store_page(),
             page_data: Some(page_data(rules, browser)),
             ..Default::default()
@@ -297,7 +298,8 @@ pub(super) fn log_line(message: &str) {
 }
 
 /// Whether Options let the browser hand `m` over; an explicit request always may. Both
-/// addresses must pass when redirects led elsewhere (an excluded site sending to a CDN).
+/// addresses must pass when redirects led elsewhere (an excluded site sending to a CDN), and so
+/// must the page it came from (an excluded site's link to another server).
 pub(super) fn verdict(
     m: &Message,
     rules: &mdm_ipc::capture::CaptureRules,
@@ -307,6 +309,10 @@ pub(super) fn verdict(
     }
     let (name, browser) = (file_name_of(m), browser(m));
     rules.accepts(&m.url, &name, browser)?;
+    let mut pages = [&m.page_url, &m.referrer].into_iter().flatten();
+    if pages.any(|p| rules.site_excluded(p)) {
+        return Err(mdm_ipc::capture::Declined::PageSite);
+    }
     if rules.too_small(m.size) {
         return Err(mdm_ipc::capture::Declined::Small);
     }
@@ -334,6 +340,7 @@ pub(super) fn to_command(m: Message) -> mdm_ipc::Command {
     let video_title = (!m.video).then(|| some(m.title)).flatten();
     mdm_ipc::Command {
         video_title,
+        web_page: some(m.page_url).filter(|_| !m.private),
         final_url: some(m.final_url).filter(|f| *f != m.url),
         url: Some(m.url),
         name,

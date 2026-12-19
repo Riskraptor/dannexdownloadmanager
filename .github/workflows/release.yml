@@ -396,3 +396,20 @@ jobs:
           # The website links to the latest published release: rebuild it now that the files are
           # there (a release made with this token starts no workflow by itself).
           gh workflow run pages.yml --ref main
+
+      # The files for winget, Scoop and Chocolatey, kept with the run for the maintainer to hand
+      # in (PUBLISHING.md, "Package managers"): nothing is sent, no key is used. The release is
+      # out by now: a failure here is only said.
+      - name: Package managers' files
+        id: packages
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 tools/release/packages.py test
+          python3 tools/release/packages.py "${GITHUB_REF_NAME}" --sums dist/SHA256SUMS.txt --out packages
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.packages.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: package-managers
+          path: packages

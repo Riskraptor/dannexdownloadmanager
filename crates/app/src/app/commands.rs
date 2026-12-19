@@ -164,17 +164,19 @@ pub(super) enum Cmd {
     /// Right-click → Torrent → Download in order, and its first and last pieces first (#39).
     TorrentInOrder,
     TorrentEndsFirst,
-    TorrentAddTrackers,
+    TorrentTrackers,
     TorrentFiles,
     /// Right-click → Play (its first item): the download in the Dannex Player (a torrent while it
     /// downloads, a finished video or sound file).
     Play,
-    /// Right-click → Keep it: a torrent watched without saving (Watch now) becomes a normal
+    /// Right-click → Save: a torrent watched without saving (Watch now) becomes a normal
     /// download.
     KeepWatched,
     /// Right-click → Find subtitles... for a video (crate::subfind).
     FindSubtitles,
     TorrentCopyMagnet,
+    /// Torrent → Save .torrent file...
+    TorrentSaveFile,
     /// Tasks → RSS feeds… (also the Add Torrent button's arrow), #39: true opens it on its
     /// Download rules tab.
     RssFeeds(bool),
@@ -205,6 +207,10 @@ pub(super) enum Cmd {
     GrabProject(sitegrab::GrabAct),
     /// The Library's commands (its node's menu, its view: app/library_cmds.rs).
     Library(crate::library::LibCmd),
+    /// The Movies page asked for something (what, `Movies::take_asked`: app/movies_cmds.rs).
+    Movies,
+    /// Its node's right-click menu.
+    MoviesNode(crate::movies::NodeCmd),
     /// Torrent search's view asked for something (what, `Search::take_asked`: app/search_cmds.rs).
     Search,
     /// Torrent search's node's right-click menu.
@@ -724,20 +730,19 @@ impl App {
                     self.toggle_torrent_order(id, matches!(cmd, Cmd::TorrentInOrder));
                 }
             }
-            Cmd::TorrentAddTrackers => {
-                let torrent = |i: &&Item| i.torrent.is_some();
-                if let Some(i) = target
-                    .and_then(|id| self.items.iter().find(|i| i.id == id))
-                    .filter(torrent)
-                {
-                    self.add_trackers =
-                        Some(crate::torrentdlg::AddTrackers::new(i.id, &i.file_name));
+            Cmd::TorrentTrackers => {
+                if let Some(id) = target {
+                    self.open_trackers(id);
+                }
+            }
+            Cmd::TorrentSaveFile => {
+                if let Some(id) = target {
+                    self.save_torrent_file(id, ctx);
                 }
             }
             Cmd::TorrentFiles => {
-                if let Some(item) = target.and_then(|id| self.items.iter().find(|i| i.id == id)) {
-                    self.torrent_files =
-                        crate::torrentfiles::TorrentFiles::new(item, &self.torrent_host);
+                if let Some(id) = target {
+                    self.open_torrent_files(id);
                 }
             }
             Cmd::Play => {
@@ -747,7 +752,7 @@ impl App {
             }
             Cmd::KeepWatched => {
                 if let Some(id) = target {
-                    self.keep_watched(id);
+                    self.keep_watched(id, None);
                 }
             }
             Cmd::FindSubtitles => {
@@ -766,14 +771,7 @@ impl App {
                 }
             }
             Cmd::OpenTorrentFile => {
-                let kind = crate::i18n::t("Torrent files").to_owned();
-                let title = crate::i18n::t("Open torrent file").to_owned();
-                winui::start_pick(ctx, "app-torrent-file", move || {
-                    rfd::FileDialog::new()
-                        .add_filter(kind, &["torrent"])
-                        .set_title(title)
-                        .pick_file()
-                });
+                crate::torrentdlg::pick_torrents(ctx, "app-torrent-file");
             }
             Cmd::OpenMetalinkFile => {
                 // i18n: the kind of file the Open dialog lists (.metalink, .meta4)
@@ -862,6 +860,12 @@ impl App {
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),
+            Cmd::Movies => {
+                if let Some(c) = self.movies.take_asked() {
+                    self.movies_cmd(c, ctx);
+                }
+            }
+            Cmd::MoviesNode(c) => self.movies_node_cmd(c, ctx),
             Cmd::Search => {
                 for c in self.search.take_asked() {
                     self.search_cmd(c, ctx);

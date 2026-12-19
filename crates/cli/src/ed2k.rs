@@ -11,6 +11,9 @@ const SHOW: Duration = Duration::from_millis(1000);
 
 /// What `get` takes for an eD2k link besides the link and the output.
 pub(super) struct Ed2kArgs {
+    pub route: mdm_engine::Route,
+    /// The DNS `--dns` names; None: the app's.
+    pub dns: Option<mdm_engine::DnsChoice>,
     pub link: String,
     pub output: PathBuf,
     pub servers: Vec<String>,
@@ -27,8 +30,12 @@ fn destination(output: &std::path::Path, link: &mdm_ed2k::FileLink) -> PathBuf {
     }
 }
 
-/// The servers: those given, then a server list's (fetched).
-async fn servers(given: &[String], met: Option<&str>) -> anyhow::Result<Vec<mdm_ed2k::ServerAddr>> {
+/// The servers: those given, then a server list's (fetched as `get` fetches a file: `net`).
+async fn servers(
+    given: &[String],
+    met: Option<&url::Url>,
+    net: &Options,
+) -> anyhow::Result<Vec<mdm_ed2k::ServerAddr>> {
     let mut out: Vec<mdm_ed2k::ServerAddr> = Vec::new();
     for s in given {
         let a = mdm_ed2k::ServerAddr::parse(s)
@@ -38,7 +45,9 @@ async fn servers(given: &[String], met: Option<&str>) -> anyhow::Result<Vec<mdm_
         }
     }
     if let Some(url) = met {
-        let mut resp = reqwest::get(url)
+        let mut resp = mdm_engine::http_client(net, url)?
+            .get(url.clone())
+            .send()
             .await
             .and_then(|r| r.error_for_status())
             .with_context(|| format!("the server list at {url}"))?;
@@ -64,7 +73,7 @@ async fn servers(given: &[String], met: Option<&str>) -> anyhow::Result<Vec<mdm_
 }
 
 /// Download an eD2k file's link (`get ed2k://|file|…|/`).
-pub(super) async fn get(a: Ed2kArgs, json: bool) -> anyhow::Result<()> {
+pub(super) async fn get(a: Ed2kArgs, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
     let link = match mdm_ed2k::Link::parse(&a.link) {
         Ok(mdm_ed2k::Link::File(f)) => f,
         Ok(_) => anyhow::bail!(
@@ -72,7 +81,19 @@ pub(super) async fn get(a: Ed2kArgs, json: bool) -> anyhow::Result<()> {
         ),
         Err(e) => anyhow::bail!("not an eD2k file's link: {e}"),
     };
-    let servers = servers(&a.servers, a.server_met.as_deref()).await?;
+    let met = a.server_met.as_deref().map(|m| {
+        url::Url::parse(m).with_context(|| format!("`{m}`: not an address (http or https)"))
+    });
+    let met = met.transpose()?;
+    // The app's proxy and DNS (a proxy can differ by address: the server list's, the only one
+    // there is), the command line's choices over them.
+    let any = url::Url::parse("http://ed2k.invalid/").expect("an address");
+    let mut net = app_options(app, met.as_ref().unwrap_or(&any), 1).await;
+    net.route = a.route.clone();
+    if let Some(dns) = a.dns {
+        net.dns = dns;
+    }
+    let servers = servers(&a.servers, met.as_ref(), &net).await?;
     if servers.is_empty() && link.sources.is_empty() {
         anyhow::bail!(
             "no eD2k server and no source in the link: give one with --ed2k-server host:port or \
@@ -83,6 +104,8 @@ pub(super) async fn get(a: Ed2kArgs, json: bool) -> anyhow::Result<()> {
     let cfg = mdm_ed2k::Config {
         user_hash: mdm_ed2k::new_user_hash(),
         servers,
+        route: a.route,
+        dns: net.dns,
         ..mdm_ed2k::Config::default()
     };
     let client = mdm_ed2k::Client::new(cfg, tokio::runtime::Handle::current());

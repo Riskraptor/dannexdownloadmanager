@@ -149,6 +149,14 @@ impl Customize {
             o.x + 369.0,
             "toolbar-caption",
         );
+        // The buttons beside the list, as wide as their longest label in this language; the list
+        // gives them the room.
+        let side_w = ["Move up", "Move down", "Reset"]
+            .iter()
+            .map(|l| winui::button_width(&p, l, 117.0))
+            .fold(0.0, f32::max)
+            .min(165.0);
+        let side_x = 369.0 - side_w;
         // i18n: what a screen reader calls Customize toolbar's list of buttons
         self.rows.name = crate::i18n::t("Toolbar buttons");
         let n = self.list.len();
@@ -157,7 +165,7 @@ impl Customize {
         let ev = winui::row_list(
             ui,
             "toolbar-buttons",
-            r(o, 11.0, 30.0, 230.0, LIST_H),
+            r(o, 11.0, 30.0, side_x - 22.0, LIST_H),
             n,
             ROW_H,
             &mut self.rows,
@@ -199,7 +207,7 @@ impl Customize {
         // Move up, Move down and Reset beside the list.
         let up = winui::button_light(
             ui,
-            r(o, 252.0, 30.0, 117.0, 23.0),
+            r(o, side_x, 30.0, side_w, 23.0),
             // i18n: button in Customize toolbar: the selected button one place earlier on the toolbar
             "Move up",
             if sel.is_some_and(|s| s > 0) {
@@ -212,7 +220,7 @@ impl Customize {
         .clicked();
         let down = winui::button_light(
             ui,
-            r(o, 252.0, 59.0, 117.0, 23.0),
+            r(o, side_x, 59.0, side_w, 23.0),
             // i18n: button in Customize toolbar: the selected button one place later on the toolbar
             "Move down",
             if sel.is_some_and(|s| s + 1 < n) {
@@ -225,7 +233,7 @@ impl Customize {
         .clicked();
         let reset = winui::button_light(
             ui,
-            r(o, 252.0, 98.0, 117.0, 23.0),
+            r(o, side_x, 98.0, side_w, 23.0),
             // i18n: button in Customize toolbar: every button shown again, in its first order
             "Reset",
             ButtonKind::Normal,

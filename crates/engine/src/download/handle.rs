@@ -181,6 +181,7 @@ impl Download {
             own_limits: Default::default(),
             partial_seen: Default::default(),
             disk_wait: Default::default(),
+            networks: Default::default(),
         });
         let task = tokio::spawn(f(shared.clone(), cancel.clone()));
         Download {
@@ -211,6 +212,12 @@ impl Download {
     /// slow?": a share of their time that large says the disk is the limit).
     pub fn disk_wait(&self) -> Duration {
         Duration::from_nanos(self.shared.disk_wait.load(Ordering::Relaxed))
+    }
+
+    /// The networks it goes over at once (`Options::networks`), when it does: what each brings,
+    /// and which connection is on which.
+    pub fn networks(&self) -> Option<Networks> {
+        self.shared.networks.lock().unwrap().clone()
     }
 
     pub async fn wait(self) -> Result<Outcome, Error> {
@@ -254,6 +261,8 @@ pub(super) struct Shared {
     /// Nanoseconds the connections spent waiting for their writes to the disk, all together
     /// (`Download::disk_wait`).
     pub(super) disk_wait: std::sync::atomic::AtomicU64,
+    /// Its networks as last looked at (`Download::networks`).
+    pub(super) networks: Mutex<Option<Networks>>,
 }
 
 impl Shared {

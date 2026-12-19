@@ -6,9 +6,9 @@ use super::*;
 /// What every connection needs to fetch a segment.
 pub(super) struct Ctx {
     /// The file's version; each range request's `If-Range` is chosen from them.
-    pub(super) validators: Mutex<Validators>,
+    pub(super) validators: Arc<Mutex<Validators>>,
     /// Where ranges come from now (after redirects); switched when it expires.
-    pub(super) target: Mutex<Target>,
+    pub(super) target: Arc<Mutex<Target>>,
     /// The servers ranges come from: the main address (`target`), a verified Metalink's
     /// mirrors, other servers proven to have the same file (`crate::sources`). Shared by the
     /// rounds of a repair (`again`).
@@ -18,14 +18,14 @@ pub(super) struct Ctx {
     pub(super) origin: Option<(Url, HeaderMap)>,
     /// When asking the origin last failed to help (one refresh at a time; after a failure,
     /// none for `REFRESH_EVERY`).
-    pub(super) refreshed: tokio::sync::Mutex<Option<std::time::Instant>>,
+    pub(super) refreshed: Arc<tokio::sync::Mutex<Option<std::time::Instant>>>,
     pub(super) size: u64,
     pub(super) file: Arc<File>,
     pub(super) opts: Options,
     pub(super) shared: Arc<Shared>,
     pub(super) cancel: CancellationToken,
     /// `RANGES_*`: learned from the first range answer.
-    pub(super) ranges: AtomicU8,
+    pub(super) ranges: Arc<AtomicU8>,
     /// The first answer advertised ranges (`Accept-Ranges: bytes`, or a 206): a full answer to
     /// a range request with the same ETag is then an edge that missed the range this time, not
     /// a server without ranges (#136).
@@ -35,7 +35,7 @@ pub(super) struct Ctx {
     /// didn't offer them (one range request asks first, `supervise`).
     pub(super) wait_for_ranges: bool,
     /// Signalled by every 206 answer.
-    pub(super) range_answered: tokio::sync::Notify,
+    pub(super) range_answered: Arc<tokio::sync::Notify>,
     /// Where a POST download's redirects turned into GETs (refreshing the target).
     pub(super) as_get: AsGet,
     /// The file itself is a web page; otherwise an HTML answer is a sign-in wall or an error.
@@ -53,6 +53,11 @@ pub(super) struct Ctx {
     /// Where its resume state is saved (`naming::new_state_path` for a new download; a resume's
     /// where it was found).
     pub(super) state_file: PathBuf,
+    /// The networks the download goes over at once (`Options::networks`, `nets`); None: the one
+    /// way out of every download until now.
+    pub(super) nets: Option<Arc<Nets>>,
+    /// The one of `nets` this connection is held to (a connection's own view, `Ctx::on_net`).
+    pub(super) net: Option<Arc<Net>>,
 }
 
 /// An answer's body coming in: an HTTP response, or an FTP transfer.
@@ -143,8 +148,8 @@ impl Ctx {
     /// (those left out stay out).
     pub(super) fn again(&self, cancel: CancellationToken) -> Ctx {
         Ctx {
-            validators: Mutex::new(self.validators.lock().unwrap().clone()),
-            target: Mutex::new(self.target()),
+            validators: Arc::new(Mutex::new(self.validators.lock().unwrap().clone())),
+            target: Arc::new(Mutex::new(self.target())),
             sources: self.sources.clone(),
             origin: self.origin.clone(),
             refreshed: Default::default(),
@@ -153,7 +158,7 @@ impl Ctx {
             opts: self.opts.clone(),
             shared: self.shared.clone(),
             cancel,
-            ranges: AtomicU8::new(self.ranges.load(Ordering::SeqCst)),
+            ranges: Arc::new(AtomicU8::new(self.ranges.load(Ordering::SeqCst))),
             advertised: self.advertised,
             wait_for_ranges: false,
             range_answered: Default::default(),
@@ -164,6 +169,8 @@ impl Ctx {
             lanes: self.lanes.clone(),
             ttfb: self.ttfb,
             state_file: self.state_file.clone(),
+            nets: self.nets.clone(),
+            net: None,
         }
     }
 
@@ -184,7 +191,7 @@ impl Ctx {
             return false;
         }
         let Some((url, mut headers)) = refresh_final_url(
-            &self.target().client,
+            &self.plain_client(),
             origin,
             headers,
             self.opts.cookies.as_deref(),
@@ -375,6 +382,9 @@ fn refill_target(ctx: &Ctx, wanted: u32, step: u32) -> u32 {
 /// download (`Refill`): a network blip, a server that cut connections or turned extra ones away
 /// for a while never leaves the rest of the download on fewer connections.
 pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), Error> {
+    if let Some(nets) = ctx.nets.clone() {
+        return nets::supervise(ctx, nets, first).await;
+    }
     let mut set = Workers::new();
     let mut next_id: WorkerId = 0;
     if let Some(body) = first {
@@ -552,9 +562,9 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
 /// connection before another could start, and the download stayed on one (CI on a busy machine,
 /// 2026-12-05: 4 MiB at 512 KB/s, answers 1 s late, read 2 s after the answer: 6 s on one
 /// connection).
-struct Ramp {
+pub(super) struct Ramp {
     /// When it looks next.
-    at: tokio::time::Instant,
+    pub(super) at: tokio::time::Instant,
     /// The looks so far: when, and what the download had received then (the first always kept).
     seen: Vec<(tokio::time::Instant, u64)>,
     /// Between two looks.
@@ -568,7 +578,7 @@ struct Ramp {
 const RAMP_SEEN: usize = 32;
 
 impl Ramp {
-    fn new(ctx: &Ctx, started: tokio::time::Instant) -> Ramp {
+    pub(super) fn new(ctx: &Ctx, started: tokio::time::Instant) -> Ramp {
         let look = (ctx.ttfb / 2).clamp(RAMP_LOOK_MIN, RAMP_LOOK_MAX);
         Ramp {
             at: started + look / 2,
@@ -579,7 +589,7 @@ impl Ramp {
     }
 
     /// How many connections the download has, once decided; `None` to look again at `at`.
-    fn look(&mut self, ctx: &Ctx, max: u32) -> Option<u32> {
+    pub(super) fn look(&mut self, ctx: &Ctx, max: u32) -> Option<u32> {
         let now = tokio::time::Instant::now();
         let got = ctx.shared.got.load(Ordering::Relaxed);
         self.at = now + self.every;

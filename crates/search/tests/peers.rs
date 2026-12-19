@@ -6,7 +6,9 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
+use mdm_engine::Route;
 use mdm_search::bencode::{self, Out, Value};
+use mdm_search::fetch;
 use mdm_search::wire::{self, Want, WireError};
 use mdm_search::{Budget, Counters, Id};
 use sha1::{Digest, Sha1};
@@ -143,7 +145,7 @@ async fn ask(lie: Lie, want: Want) -> Result<wire::Got, WireError> {
     let at = peer(lie, info, hash).await;
     let budget = Arc::new(Budget::new(0));
     let counters = Arc::new(Counters::default());
-    wire::fetch(at, hash, want, &budget, &counters).await
+    wire::fetch(&Route::Any, at, hash, want, &budget, &counters).await
 }
 
 #[tokio::test]
@@ -201,7 +203,7 @@ async fn peers_asked_together_send_the_metadata_once() {
     }
     let budget = Arc::new(Budget::new(0));
     let counters = Arc::new(Counters::default());
-    let got = mdm_search::fetch::from_peers(&peers, hash, Want::Whole, &budget, &counters)
+    let got = fetch::from_peers(&Route::Any, &peers, hash, Want::Whole, &budget, &counters)
         .await
         .unwrap();
     assert!(got.verified);
@@ -220,7 +222,8 @@ async fn peers_asked_together_send_the_metadata_once() {
         SocketAddr::V4(a) => a,
         SocketAddr::V6(_) => unreachable!(),
     };
-    let got = mdm_search::fetch::from_peers(&[liar, honest], hash, Want::Whole, &budget, &counters)
+    let peers = [liar, honest];
+    let got = fetch::from_peers(&Route::Any, &peers, hash, Want::Whole, &budget, &counters)
         .await
         .expect("the honest peer's");
     assert_eq!(got.torrent.name, "Elephants Dream (test copy).ogv");
@@ -240,7 +243,15 @@ async fn no_peer_there() {
     drop(gone);
     let budget = Arc::new(Budget::new(0));
     let counters = Arc::new(Counters::default());
-    let r = wire::fetch(at, Id::random(), Want::Whole, &budget, &counters).await;
+    let r = wire::fetch(
+        &Route::Any,
+        at,
+        Id::random(),
+        Want::Whole,
+        &budget,
+        &counters,
+    )
+    .await;
     assert!(matches!(r, Err(WireError::Connect)), "{r:?}");
     assert_eq!(counters.snapshot().peers_tried, 1);
 }

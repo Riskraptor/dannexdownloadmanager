@@ -35,7 +35,7 @@ impl App {
         }
         // A download whose size has just become known stops at once on a metered connection
         // (or under the data plan), not up to a second later: a fast line moves a lot in that.
-        if self.net.cost().metered() || self.settings.network.plan.on {
+        if self.metered_now() || self.settings.network.plan.on {
             self.stop_running_that_must_wait();
         }
         if self.net.ticked.is_some_and(|t| t.elapsed() < TICK) {
@@ -122,7 +122,7 @@ impl App {
         net::hold(
             &item,
             &net::GateNow {
-                metered: self.net.cost().metered(),
+                metered: self.metered_now(),
                 metered_over: self.settings.network.metered_over(),
                 plan: &plan,
                 room,
@@ -358,7 +358,7 @@ impl App {
         if !reads.iter().any(|r| r.bytes > 0) {
             return;
         }
-        let metered = self.net.cost().metered();
+        let metered = self.metered_now();
         let today = crate::clock::now().date_naive();
         let store = self.net.store();
         for r in reads.iter().filter(|r| r.bytes > 0) {

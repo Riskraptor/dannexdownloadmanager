@@ -38,6 +38,9 @@ pub(super) struct Message {
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").
     pub(super) brands: Vec<String>,
     pub(super) filename: Option<String>,
+    /// The page whose link, form or script started the download (`mdm_ipc::Command::web_page`);
+    /// an older extension, or a private window, sends none.
+    pub(super) page_url: Option<String>,
     /// Where the browser's redirects from `url` ended.
     pub(super) final_url: Option<String>,
     /// The browser's own download: its size (bytes, when known) and type.
@@ -224,6 +227,10 @@ pub(super) struct Reply {
     /// extension builds its menu again when they change.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) menu: Option<Vec<&'static str>>,
+    /// For `rules`: DDM is the one to open magnet links (Torrent settings): the extension gives
+    /// it those clicked in a page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) magnets: Option<bool>,
     /// For `panel`: the Download panels' settings beyond on or off.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) panel: Option<PanelLook>,

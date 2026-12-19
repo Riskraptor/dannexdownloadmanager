@@ -202,7 +202,9 @@ pub(super) fn reg_subkeys(
 /// browser" (StartMenuInternet, this user's then everyone's), named by their program
 /// (mdm_ipc::browsers::windows_named: Helium's chrome.exe isn't Chrome) or else by their own
 /// display name; then the known programs registered only under the shell's App Paths (a zip or
-/// portable install). The browser extension's offer (extension.rs) opens its page in each.
+/// portable install), and those in the folders their own setups use (`WINDOWS_PLACES`: a channel
+/// beside another, a browser that registers nowhere, the Microsoft Store's Firefox). The browser
+/// extension's windows (extension.rs) list them and open its page in each.
 pub fn browsers() -> Vec<(String, std::path::PathBuf)> {
     use mdm_ipc::browsers::{command_program, windows_can_run_extension, windows_named};
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
@@ -248,7 +250,30 @@ pub fn browsers() -> Vec<(String, std::path::PathBuf)> {
             add(name.to_owned(), std::path::PathBuf::from(path));
         }
     }
+    let folder = |v: &str| std::env::var_os(v).map(std::path::PathBuf::from);
+    let everyones: Vec<_> = ["ProgramFiles", "ProgramFiles(x86)"]
+        .into_iter()
+        .filter_map(folder)
+        .collect();
+    let bases: Vec<_> =
+        mdm_ipc::browsers::program_bases(&everyones, folder("LOCALAPPDATA").as_deref()).collect();
+    for (place, name) in mdm_ipc::browsers::WINDOWS_PLACES {
+        for base in &bases {
+            add((*name).to_owned(), base.join(place));
+        }
+    }
     out
+}
+
+/// Whether the browsers offer DDM's extension to everyone on this computer (the setup run for all
+/// users wrote it, or an administrator): Chrome reads that key in the registry's 32-bit view.
+pub fn extension_offered_to_everyone() -> bool {
+    use windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE;
+    [r"Software\WOW6432Node", "Software"].iter().any(|view| {
+        let id = mdm_ipc::extension::STORE_ID;
+        let key = format!(r"{view}\Google\Chrome\Extensions\{id}");
+        reg_string_in(HKEY_LOCAL_MACHINE, &key, "update_url").is_some()
+    })
 }
 
 /// Where browser integration stands: a browser looking for the native host (Chrome's key,

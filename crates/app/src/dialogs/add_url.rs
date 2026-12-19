@@ -282,7 +282,12 @@ impl AddUrl {
                         }
                         return Outcome::Open;
                     }
-                    match crate::model::parse_address(&self.address) {
+                    // A torrent's info hash alone, else an address.
+                    let typed = match mdm_torrent::Source::typed(&self.address) {
+                        Some(mdm_torrent::Source::Magnet(link)) => Url::parse(&link),
+                        _ => crate::model::parse_address(&self.address),
+                    };
+                    match typed {
                         Ok(url) if mdm_engine::supported(&url) || url.scheme() == "magnet" => {
                             return Outcome::Done(NewUrl {
                                 url,

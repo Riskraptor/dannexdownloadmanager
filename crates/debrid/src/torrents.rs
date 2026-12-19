@@ -468,8 +468,12 @@ impl RemoteTorrent {
                 let mut sh = self.shared.lock().unwrap();
                 let dl = sh.current.take().expect("the file's download");
                 sh.at = None;
-                let ev = dl.snapshot().events;
-                sh.events.extend(ev.into_iter().map(|e| (e.at, e.text)));
+                let last = dl.snapshot();
+                sh.events
+                    .extend(last.events.into_iter().map(|e| (e.at, e.text)));
+                if last.state != State::Done && !dest.as_os_str().is_empty() {
+                    sh.saved_files.push(dest.clone());
+                }
                 dl
             };
             if self.cancel.is_cancelled() {
@@ -508,7 +512,8 @@ impl RemoteTorrent {
         Ok(())
     }
 
-    /// The files written for this torrent, for checking whether its folder holds untracked files.
+    /// The files written for this torrent, and the one a stop or a failure cut short: for
+    /// checking whether its folder holds untracked files, and to delete them with it.
     pub fn saved_files(&self) -> Vec<PathBuf> {
         self.shared.lock().unwrap().saved_files.clone()
     }

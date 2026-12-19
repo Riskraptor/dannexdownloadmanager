@@ -44,9 +44,14 @@ pub(super) struct TorrentInfo {
 }
 
 impl TorrentInfo {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(
+        self,
+        json: bool,
+        route: mdm_engine::Route,
+        app: Option<&dyn FromApp>,
+    ) -> anyhow::Result<()> {
         let TorrentInfo { source } = self;
-        let (t, _dir) = torrents().await?;
+        let (t, _dir) = torrents(&route, app).await?;
         let m = t
             .metadata(&torrent_source(&source)?, Duration::from_secs(180), None)
             .await?;
@@ -93,7 +98,12 @@ pub(super) struct TorrentGet {
 }
 
 impl TorrentGet {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(
+        self,
+        json: bool,
+        route: mdm_engine::Route,
+        app: Option<&dyn FromApp>,
+    ) -> anyhow::Result<()> {
         let TorrentGet {
             source,
             output,
@@ -101,7 +111,7 @@ impl TorrentGet {
             seconds,
             use_existing,
         } = self;
-        let (t, _dir) = torrents().await?;
+        let (t, _dir) = torrents(&route, app).await?;
         let m = t
             .metadata(&torrent_source(&source)?, Duration::from_secs(180), None)
             .await?;
@@ -177,14 +187,37 @@ impl TorrentGet {
 }
 
 /// A throwaway torrent session for the command line (its own state folder, nothing kept).
-async fn torrents() -> anyhow::Result<(mdm_torrent::Torrents, tempfile::TempDir)> {
+async fn torrents(
+    route: &mdm_engine::Route,
+    app: Option<&dyn FromApp>,
+) -> anyhow::Result<(mdm_torrent::Torrents, tempfile::TempDir)> {
     let dir = tempfile::tempdir()?;
-    let t = mdm_torrent::Torrents::start(mdm_torrent::Config::new(dir.path().to_owned())).await?;
+    let cfg = config(route, app, dir.path().to_owned())?;
+    let t = mdm_torrent::Torrents::start(cfg).await?;
     Ok((t, dir))
 }
 
+/// What its session keeps to: the app's Torrent settings (the DHT off stays off here), held to
+/// `route`'s network adapter. Its port is its own: the app may be listening on the one set.
+pub(super) fn config(
+    route: &mdm_engine::Route,
+    app: Option<&dyn FromApp>,
+    state: PathBuf,
+) -> anyhow::Result<mdm_torrent::Config> {
+    let cfg = match app.and_then(|a| a.torrents(state.clone())) {
+        Some(Ok(cfg)) => cfg,
+        Some(Err(why)) => anyhow::bail!(why),
+        None => mdm_torrent::Config::new(state),
+    };
+    Ok(mdm_torrent::Config {
+        bind: mdm_torrent::Bind::through(route)?,
+        port: None,
+        ..cfg
+    })
+}
+
 fn torrent_source(s: &str) -> anyhow::Result<mdm_torrent::Source> {
-    match mdm_torrent::Source::magnet(s) {
+    match mdm_torrent::Source::typed(s) {
         Some(m) => Ok(m),
         None => Ok(mdm_torrent::Source::File(mdm_torrent::read_file(
             std::path::Path::new(s),

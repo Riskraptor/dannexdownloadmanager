@@ -364,9 +364,12 @@ impl App {
             View::Cat(c) => i.category == c,
             View::Unfinished(c) => i.status != Status::Complete && in_cat(c, i),
             View::Finished(c) => i.status == Status::Complete && in_cat(c, i),
-            View::Queue(_) | View::Grabber(_) | View::Library | View::Search | View::Phones => {
-                false
-            }
+            View::Queue(_)
+            | View::Grabber(_)
+            | View::Library
+            | View::Movies
+            | View::Search
+            | View::Phones => false,
         };
         if !self
             .items
@@ -507,6 +510,14 @@ impl App {
         if let Some(d) = self.grabs.dlg.as_mut().filter(|d| d.id() == id) {
             d.set_status(Some(status));
             d.crawl_ended(p, |u| known.contains(u));
+        }
+    }
+
+    /// The network adapter changed (`App::route_changed`): the grab under way is held to the one
+    /// before, so it stops; Continue goes on from there, through the adapter as it is now.
+    pub(super) fn grab_adapter_changed(&self) {
+        if let Some((_, c)) = &self.grabs.crawl {
+            c.stop();
         }
     }
 

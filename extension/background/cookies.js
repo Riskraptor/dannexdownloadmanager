@@ -53,6 +53,25 @@ async function videoCookies(url, ctx, more = []) {
   return { cookies: header(list), cookieJar };
 }
 
+// A file's: the Cookie header of its first address and, when the browser went on from it to other
+// sites (a sign-in, a file server), the jar with each of their cookies, for the app to go the same
+// way. `d`: the hand-off (handOff); `sent`: what the first address's own request carried.
+const FILE_JAR_MAX = 256 * 1024;
+async function fileCookies(d, sent) {
+  const way = [...(d.hops || []), d.finalUrl].filter((u) => u && siteOf(u) !== siteOf(d.url));
+  const cookie = sent ? sent.cookie : "";
+  if (!way.length) return { cookies: cookiesAsSent(cookie, await cookieHeader(d.url, d)) };
+  const found = await videoCookies(d.url, d, way);
+  let jar = jarWithSent(found.cookieJar, d.url, cookie);
+  // The last one's own request too: its partitioned cookies aren't listed.
+  const last = sentFor(way[way.length - 1], storeOf(d));
+  if (last) jar = jarWithSent(jar, way[way.length - 1], last.cookie);
+  // Bounded: the host reads 1 MB a message.
+  let size = 0;
+  const cookieJar = jar.filter((c) => (size += JSON.stringify(c).length) <= FILE_JAR_MAX);
+  return { cookies: cookiesAsSent(cookie, found.cookies), ...(cookieJar.length ? { cookieJar } : {}) };
+}
+
 // Has the user left this extension the site? With access limited ("On click", some sites), its
 // cookies can't be read, and a download handed over without them would fail.
 async function siteAccess(url) {

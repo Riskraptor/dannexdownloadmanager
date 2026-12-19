@@ -21,8 +21,8 @@ pub fn checkbox(
     checkbox_until(ui, box_min, checked, caption, enabled, None)
 }
 
-/// A checkbox's caption drawn apart from it (two lines, a paragraph) in English `caption`: a
-/// click on it ticks the box too, as on a caption the box draws itself.
+/// A checkbox's caption drawn apart from it (two lines, a paragraph) in `caption`, where it is
+/// on screen ([`r`]): a click on it ticks the box too, as on a caption the box draws itself.
 pub fn caption_click(
     ui: &mut Ui,
     caption: Rect,
@@ -35,7 +35,7 @@ pub fn caption_click(
     } else {
         Sense::hover()
     };
-    let resp = ui.interact(rect(caption), widget_id(ui, ("caption", id)), sense);
+    let resp = ui.interact(caption, widget_id(ui, ("caption", id)), sense);
     pass_focus_on(ui, &resp, enabled);
     if resp.clicked() {
         *checked = !*checked;

@@ -15,8 +15,12 @@ pub enum SearchCmd {
     /// Watch it now in the Dannex Player (Add torrent opens with it and plays it once it has
     /// its files, as its Watch now does).
     Watch(String),
+    /// In or out of Watch later (its hash, its name, its magnet link).
+    Later(String, String, String),
     /// Copy its magnet link.
     Copy(String),
+    /// Open its film's page in the browser.
+    Page(String),
     /// Its settings changed in the view (the crawl turned on or off, its limits).
     Set(SearchSettings),
 }
@@ -46,7 +50,14 @@ pub enum Pick {
 }
 
 /// A result's right-click menu.
-pub fn entries(hash: &Id, link: &str, playable: bool) -> Vec<MenuEntry<Pick>> {
+/// `later`: it is in Watch later already.
+pub fn entries(
+    hash: &Id,
+    name: &str,
+    link: &str,
+    playable: bool,
+    later: bool,
+) -> Vec<MenuEntry<Pick>> {
     use MenuEntry::{Item as I, Sep};
     let link = link.to_owned();
     vec![
@@ -63,6 +74,13 @@ pub fn entries(hash: &Id, link: &str, playable: bool) -> Vec<MenuEntry<Pick>> {
             Pick::App(SearchCmd::Watch(link.clone())),
             playable,
             false,
+        ),
+        // i18n: the list of films and torrents the person saved to watch another time (menu, ticked while it is in it)
+        I(
+            "Watch &later",
+            Pick::App(SearchCmd::Later(hash.hex(), name.to_owned(), link.clone())),
+            playable || later,
+            later,
         ),
         Sep,
         I(

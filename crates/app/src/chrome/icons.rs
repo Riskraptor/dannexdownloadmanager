@@ -74,6 +74,10 @@ pub(super) fn silk(name: &str) -> Option<egui::ImageSource<'static>> {
     if name == "phone" {
         return Some(egui::include_image!("../../assets/icons/app/phone.svg"));
     }
+    // And the Movies node's clapperboard.
+    if name == "clapper" {
+        return Some(egui::include_image!("../../assets/icons/app/clapper.svg"));
+    }
     macro_rules! icons {
         ($($n:literal),*) => {
             match name {

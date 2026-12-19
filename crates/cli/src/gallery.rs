@@ -19,13 +19,14 @@ pub(super) struct GalleryGet {
     #[arg(short, long, default_value_t = Options::default().max_connections,
           value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
     pub(super) connections: u32,
-    /// The network adapter gallery-dl and the files go through (#35), as `get --adapter`.
+    /// The network adapter the gallery helper and the files go through (#35), as `get
+    /// --adapter`. Without it, the one chosen in the app's Options → Proxy / Socks, if any.
     #[arg(long)]
     adapter: Option<String>,
 }
 
 impl GalleryGet {
-    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
         use mdm_tools::video::State;
         let GalleryGet {
             url,
@@ -34,11 +35,7 @@ impl GalleryGet {
             connections,
             adapter,
         } = self;
-        let route = adapter.map(|a| {
-            let route = mdm_engine::net::route_for(&a, &mdm_engine::net::adapters());
-            mdm_tools::proc::set_route(route.clone());
-            route
-        });
+        let route = hold(app, adapter.as_deref())?;
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
         // A gallery-dl of the person's too old for DDM is passed over (#236), said plainly.
         let old = mdm_tools::gallery::chosen_too_old(&dir).map(|old| {

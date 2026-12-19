@@ -42,6 +42,17 @@ impl App {
             if crate::extension::worth_asking(&self.settings) {
                 self.extension = Some(crate::extension::Extension::new());
             }
+            crate::extension::look_at_start(ctx, self.settings.extension_browsers.clone());
+        }
+        // A browser installed since the last start, without the extension: offered once.
+        if let Some(look) = crate::extension::looked_at_start() {
+            if look.offer && self.extension.is_none() && crate::extension::may_ask(&self.settings) {
+                self.extension = Some(crate::extension::Extension::new());
+            }
+            if look.names != self.settings.extension_browsers {
+                self.settings.extension_browsers = look.names;
+                self.dirty = true;
+            }
         }
         if let Some(d) = &mut self.extension {
             match d.show(ctx) {

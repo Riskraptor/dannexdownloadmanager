@@ -148,15 +148,20 @@ pub fn kept_for_retry(name: &str, running: &str) -> bool {
         .is_some_and(|version| crate::help::newer(version, running))
 }
 
-/// At start, once this is the running copy: what an update set aside (the old programs, a
-/// Mac's old app, a stage left half-way) is removed, and its downloaded files but those of a
-/// newer version ([`kept_for_retry`]).
+/// At start, once this is the running copy: an update cut off half-way is put back; what one set
+/// aside (the old programs, a Mac's old app, a stage left half-way) is removed, and its
+/// downloaded files but those of a newer version ([`kept_for_retry`]).
 pub fn tidy() {
     let Ok(exe) = std::env::current_exe() else {
         return;
     };
     if let Some(dir) = exe.parent() {
-        mdm_tools::update::remove_old(dir);
+        // The old files an update cut off half-way set aside go back before the rest goes.
+        if super::cut::put_back(dir) {
+            mdm_tools::update::remove_old(dir);
+        }
+        #[cfg(windows)]
+        right_version(dir);
     }
     if let Some(bundle) = mdm_tools::update::app_bundle(&exe) {
         let _ = std::fs::remove_dir_all(bundle.with_extension("app.old"));
@@ -175,6 +180,21 @@ pub fn tidy() {
                 std::fs::remove_file(&path)
             };
         }
+    }
+}
+
+/// Windows' list of installed apps names the version that runs (a setup ended before its last
+/// steps leaves the former one there): for this user's own installed copy.
+#[cfg(windows)]
+fn right_version(dir: &std::path::Path) {
+    use mdm_tools::update::Install;
+    if crate::offscreen() || Install::detect() != Install::Installer {
+        return;
+    }
+    let entries = crate::win32::installed();
+    if super::installed::outdated(dir, &entries, crate::help::VERSION) {
+        tracing::info!("installed apps: another version was listed ({entries:?}); put right");
+        crate::win32::set_installed_version(crate::help::VERSION);
     }
 }
 

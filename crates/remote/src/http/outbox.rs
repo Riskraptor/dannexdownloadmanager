@@ -37,9 +37,19 @@ pub(crate) fn tell_outbox(inner: &Inner, to: Option<&str>) {
     }
 }
 
+/// The files offered are looked at when due, before a device is told of them: those gone are
+/// left out (on a thread of its own: a drive can take seconds, and the server answers others).
+pub(super) async fn look_at_offers(inner: &std::sync::Arc<Inner>) {
+    if inner.offers_due() {
+        let inner = inner.clone();
+        let _ = tokio::task::spawn_blocking(move || inner.look_at_offers()).await;
+    }
+}
+
 pub(super) async fn list(s: S, Paired(device): Paired) -> Response {
     // The phone app: it takes its files here, not from its list's `sent` too.
     s.inner.sent.lock().unwrap().takes_outbox(&device);
+    look_at_offers(&s.inner).await;
     json(outbox_json(&s.inner, &device))
 }
 

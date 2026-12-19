@@ -20,7 +20,10 @@ impl FileInfo {
         self.follow_route(ctx);
         // The "Download through" line (#44) takes a row of its own while an account takes the
         // address: the window grows by it.
-        let dy = if self.through.is_some() { 26.0 } else { 0.0 };
+        let account = if self.through.is_some() { 26.0 } else { 0.0 };
+        // So do the internet connections, once there are several to choose from.
+        let several = networks::shown();
+        let dy = account + if several { networks::NETWORKS_ROW } else { 0.0 };
         // This window's id: several are open at once, and what is kept for one (the folder
         // chooser's answer) is never another's.
         let wid = self.window_id();
@@ -36,8 +39,10 @@ impl FileInfo {
                 let p = ui.painter().clone();
                 // The labels' column: right-aligned at 88, or after the widest label in a longer
                 // language; the boxes start 8 px after it and keep their right edges.
-                let lx = ["URL", "Category", "Save As", "Description", "Server"]
+                let labels = ["URL", "Category", "Save As", "Description", "Server"];
+                let lx = labels
                     .iter()
+                    .chain(several.then_some(&"Networks"))
                     .map(|l| 12.0 + winui::text_width(&p, crate::i18n::t(l)).ceil())
                     .fold(88.0_f32, f32::max);
                 let fx = lx + 8.0;
@@ -224,6 +229,10 @@ impl FileInfo {
                         self.direct = !on;
                         self.look_again(ui.ctx());
                     }
+                }
+
+                if several {
+                    self.networks_row(ui, o, lx, fx, 186.0 + account);
                 }
 
                 // Where the server is (#140), as the look saw it: "..." while it looks; blank when

@@ -134,7 +134,7 @@ fn a_magnet_that_ran_out_of_time_says_why() {
 /// computer or the local network, is refused.
 #[test]
 fn typed_tracker_addresses() {
-    let mut d = AddTrackers::new(1, "x");
+    let mut d = Trackers::new(1, "x", Vec::new(), false);
     d.text =
         " http://t.example/announce \n\nudp://t.example:1337\nhttp://t.example/announce".into();
     assert_eq!(
@@ -147,11 +147,29 @@ fn typed_tracker_addresses() {
         "not a url",
         "http://192.168.1.1/a",
         "http://localhost/a",
-        " ",
     ] {
         d.text = bad.into();
         assert!(d.addresses().is_err(), "{bad:?}");
     }
+}
+
+/// Trackers: the torrent's own stay whatever they are, all of them can go, but not a private
+/// torrent's (nobody would be found without one).
+#[test]
+fn a_torrents_own_trackers() {
+    let had = vec![
+        "http://192.168.1.1/a".to_owned(),
+        "http://t.example/a".to_owned(),
+    ];
+    let mut d = Trackers::new(1, "x", had.clone(), false);
+    assert_eq!(d.addresses().unwrap(), had, "nothing changed");
+    d.text = "http://192.168.1.1/a\nhttp://10.0.0.1/a".into();
+    assert!(d.addresses().is_err(), "a new one on the local network");
+    d.text = " ".into();
+    assert_eq!(d.addresses().unwrap(), Vec::<String>::new());
+    let mut d = Trackers::new(1, "x", had, true);
+    d.text = " ".into();
+    assert!(d.addresses().is_err());
 }
 
 /// Torrent settings' share ratio box: a comma or a point, kept in hundredths.
@@ -166,7 +184,7 @@ fn typed_share_ratios() {
     assert_eq!(ratio_hundredths("1.2.3"), None);
 }
 
-fn meta(paths: &[(&str, u64)]) -> Meta {
+pub(super) fn meta(paths: &[(&str, u64)]) -> Meta {
     Meta {
         name: "Set".into(),
         info_hash: "0".repeat(40),
@@ -238,10 +256,10 @@ fn folders_first_with_sizes_and_mixed_state() {
     let disc1 = t.iter().position(|n| n.name == "disc 1").unwrap();
     assert_eq!(t[disc1].size, 13);
     let mut chosen = vec![true; 4];
-    assert_eq!(tri_state(&t[0], &chosen), Tri::All);
+    assert_eq!(tri_state(&t[0], &chosen, None), Tri::All);
     chosen[3] = false; // c.txt
-    assert_eq!(tri_state(&t[disc1], &chosen), Tri::Some);
-    assert_eq!(tri_state(&t[0], &chosen), Tri::Some);
+    assert_eq!(tri_state(&t[disc1], &chosen, None), Tri::Some);
+    assert_eq!(tri_state(&t[0], &chosen, None), Tri::Some);
     // A closed folder hides what is inside.
     let mut open = open;
     open[disc1] = false;
@@ -497,4 +515,67 @@ fn the_torrent_files_switch_is_the_file_types_list() {
     s.auto_types = mdm_ipc::capture::with_type(&s.auto_types, "TORRENT", false);
     assert!(!TorrentSettings::new(&s).catch);
     assert!(!s.clipboard_type("film.torrent"));
+}
+
+/// The owner's report: Watch now opened the player and the download's window over it. Whatever
+/// the dialog was set to, what Watch now adds starts at once, in order, in no queue, and with no
+/// window of its own.
+#[test]
+fn watch_now_opens_the_player_alone() {
+    let add = TorrentAdd {
+        meta: meta(&[("Film.mkv", 700 << 20)]),
+        dir: PathBuf::from("D:/Downloads/Torrents"),
+        files: Some(vec![0]),
+        category: Category::Torrents,
+        start_now: false,
+        from_magnet: true,
+        in_order: false,
+        queue: Some(2),
+        quiet: false,
+        name: None,
+    }
+    .into_watched(PathBuf::from("D:/Downloads/Torrents/.ddm-watch/aa"));
+    assert!(add.quiet && add.start_now && add.in_order);
+    assert_eq!(add.queue, None);
+    assert_eq!(
+        add.dir,
+        PathBuf::from("D:/Downloads/Torrents/.ddm-watch/aa")
+    );
+    assert_eq!(add.files, Some(vec![0]));
+}
+
+/// What is typed in its box: a magnet link, a .torrent on the web (with the browser's headers
+/// when it is the address they came for, else without them) or a file.
+#[test]
+fn what_a_torrent_is_asked_for_by() {
+    let hash = "0123456789abcdef0123456789abcdef01234567";
+    let magnet = Sought::of(&format!("  magnet:?xt=urn:btih:{hash} "), None);
+    assert!(magnet.is_magnet());
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert("referer", "https://films.test/".parse().unwrap());
+    let remote = crate::torrents::Remote {
+        url: "https://films.test/a.torrent".parse().unwrap(),
+        parts: crate::app::RequestParts {
+            headers,
+            opts: crate::settings::own_net(),
+        },
+    };
+    for (text, its_own) in [
+        ("https://films.test/a.torrent", true),
+        ("https://films.test/b.torrent", false),
+    ] {
+        match Sought::of(text, Some(&remote)) {
+            Sought::Web(r) => {
+                assert_eq!(r.url.as_str(), text);
+                assert_eq!(r.parts.headers.contains_key("referer"), its_own, "{text}");
+            }
+            _ => panic!("{text} is on the web"),
+        }
+    }
+    for text in ["\"C:\\Films\\a.torrent\"", "C:\\Films\\a.torrent"] {
+        match Sought::of(text, None) {
+            Sought::File(p) => assert_eq!(p, PathBuf::from("C:\\Films\\a.torrent")),
+            _ => panic!("{text} is a file"),
+        }
+    }
 }

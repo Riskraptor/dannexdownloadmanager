@@ -38,7 +38,7 @@ mkdir -p "$stage"
 tree="$stage/tree"
 mkdir -p "$tree/usr/bin" "$tree/usr/share/applications" \
   "$tree/usr/share/icons/hicolor/256x256/apps" "$tree/usr/share/dannexdownloadmanager" \
-  "$tree/usr/share/doc/dannexdownloadmanager"
+  "$tree/usr/share/doc/dannexdownloadmanager" "$tree/usr/share/metainfo"
 for p in "${programs[@]}"; do install -m 755 "$bin/$p" "$tree/usr/bin/$p"; done
 # Crash reports: the release's symbols from the programs' debug info (the -symbols zip), then the
 # programs without it or their symbol table (#25; the build id that matches them to the symbols,
@@ -72,8 +72,17 @@ Exec=dannexdownloadmanager %U
 Icon=dannexdownloadmanager
 Terminal=false
 Categories=Network;FileTransfer;
+StartupWMClass=dannexdownloadmanager
 MimeType=x-scheme-handler/magnet;application/x-bittorrent;x-scheme-handler/ed2k;
 EOF
+# The software centres' page of it (GNOME Software, KDE Discover). Their own checker looks it over
+# where it is installed; what it says stops nothing.
+metainfo="$tree/usr/share/metainfo/io.github.riskraptor.dannexdownloadmanager.metainfo.xml"
+sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%F)/" \
+  "$root/tools/installer/metainfo.xml" > "$metainfo"
+if command -v appstreamcli > /dev/null; then
+  appstreamcli validate --no-net "$metainfo" || echo "warning: appstreamcli finds fault with $metainfo" >&2
+fi
 # The Dannex Player in "Open with" (crates/app/src/unix/shell.rs PLAYER_MIME; DDM's Tasks menu
 # makes it the default with xdg-mime when the person asks).
 cat > "$tree/usr/share/applications/dannex-player.desktop" <<EOF
@@ -163,6 +172,7 @@ cp -a "$system/." %{buildroot}/
 /usr/share/applications/dannexdownloadmanager.desktop
 /usr/share/applications/dannex-player.desktop
 /usr/share/icons/hicolor/256x256/apps/dannexdownloadmanager.png
+/usr/share/metainfo/io.github.riskraptor.dannexdownloadmanager.metainfo.xml
 /usr/share/dannexdownloadmanager
 /usr/share/doc/dannexdownloadmanager
 $(cd "$system" && find . -mindepth 1 -type d | sed 's|^\.||' | grep -Ev '^/(etc|etc/opt|usr|usr/lib|usr/lib64)$' | sort | sed 's|^|%dir |')

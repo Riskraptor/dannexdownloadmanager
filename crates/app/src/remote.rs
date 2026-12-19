@@ -57,7 +57,9 @@ pub fn own_relay(typed: &str) -> Option<url::Url> {
 }
 
 /// Reach from anywhere as `settings` say: on or off, iroh's public relays or the user's own
-/// (`remote_relay`). `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
+/// (`remote_relay`). Off while a network adapter is chosen: iroh opens its own connections (the
+/// relays', its names' look-ups, the holes in the routers) and can't be held to one adapter, and
+/// nothing may go around it. `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
 /// relay but one of the test's own on this computer, nothing published, so nothing reaches the
 /// network.
 pub fn reach(settings: &Settings) -> mdm_remote::reach::Settings {
@@ -80,7 +82,7 @@ pub fn reach(settings: &Settings) -> mdm_remote::reach::Settings {
         config.lookup = false;
     }
     mdm_remote::reach::Settings {
-        on: settings.remote_anywhere,
+        on: settings.remote_anywhere && settings.net_adapter.trim().is_empty(),
         config,
     }
 }
@@ -434,14 +436,37 @@ pub fn qr_text(text: &str) -> String {
 /// A torrent's files being looked up: filled in on the runtime when they are known.
 pub type Slot = Arc<Mutex<Option<Result<mdm_torrent::Meta, String>>>>;
 
-/// A torrent a paired device sent: its files looked up on the runtime, then added as Add
-/// torrent would with everything chosen.
+/// A torrent to add without its window (a paired device's, the watched folder's, one of several
+/// given the same answer): its files looked up on the runtime, then added as Add torrent would
+/// with everything chosen.
 pub struct Lookup {
     pub slot: Slot,
+    pub from_magnet: bool,
+    pub how: How,
+}
+
+/// How a torrent is added without its window.
+#[derive(Default)]
+pub struct How {
     pub category: Option<Category>,
     /// The queue it waits in (by index), or None to start now.
     pub queue: Option<usize>,
-    pub from_magnet: bool,
+    /// What Add torrent opens with when it can't be added without it; None: it isn't added then.
+    pub ask: Option<Waiting>,
+    /// The answer Add torrent was given for another: this one's too.
+    pub like: Option<Like>,
+}
+
+/// A torrent waiting for Add torrent: a magnet link, an address or a .torrent's path, and how an
+/// address is asked for.
+pub type Waiting = (String, Option<crate::torrents::Remote>);
+
+/// Add torrent's answer, for the other torrents that waited for it.
+#[derive(Clone)]
+pub struct Like {
+    pub dir: std::path::PathBuf,
+    pub start_now: bool,
+    pub in_order: bool,
 }
 
 #[cfg(test)]
@@ -505,6 +530,23 @@ mod tests {
         assert!(ar.rtl);
         assert_eq!(page_texts("en-US").texts["Pair"], "Pair");
         assert!(de.texts.contains_key("unit:{n} MB"));
+    }
+
+    /// Reach from anywhere can't be held to a network adapter: it stays off while one is chosen,
+    /// connected or not, and the choice comes back with **Any**.
+    #[test]
+    fn reach_from_anywhere_is_off_while_an_adapter_is_chosen() {
+        let on = |adapter: &str, anywhere: bool| {
+            reach(&Settings {
+                net_adapter: adapter.into(),
+                remote_anywhere: anywhere,
+                ..Settings::default()
+            })
+            .on
+        };
+        assert!(on("", true) && on("  ", true));
+        assert!(!on("Lab adapter", true));
+        assert!(!on("", false) && !on("Lab adapter", false));
     }
 
     /// Options → Remote → Files and reach → Relay server: a relay's address is the one reach

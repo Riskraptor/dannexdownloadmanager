@@ -11,6 +11,7 @@
 //! `shell`, `power`…), as `win32`'s are; the rest of the app calls them as `unix::…`, through the
 //! re-exports here. Only this module tree may use `unsafe`, allowed item by item.
 
+mod adapters;
 mod browser_host;
 mod browsers;
 mod ed2k_assoc;
@@ -20,6 +21,9 @@ mod keychain;
 mod look;
 mod memory;
 mod netcost;
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+mod open_events;
 mod own_windows;
 mod player;
 mod power;
@@ -29,12 +33,15 @@ mod startup;
 mod system;
 #[cfg(target_os = "linux")]
 mod theme_settings;
+// macOS asks Launch Services instead (`open_events`).
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 mod torrent_assoc;
 mod tray;
 mod wifi;
 #[cfg(target_os = "linux")]
 mod window_system;
 
+pub use self::adapters::*;
 pub use self::browser_host::*;
 pub use self::browsers::*;
 pub use self::ed2k_assoc::*;
@@ -44,6 +51,8 @@ pub use self::keychain::*;
 pub use self::look::*;
 pub use self::memory::*;
 pub use self::netcost::*;
+#[cfg(target_os = "macos")]
+pub use self::open_events::receive_opened;
 pub use self::own_windows::*;
 pub use self::player::*;
 pub use self::power::*;

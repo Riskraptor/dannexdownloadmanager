@@ -8,6 +8,7 @@
 //! sending (how far), delivered (every byte went), saved on the phone (it said so), each
 //! cancellable per phone. A folder is sent as a folder: each of its files with the folder it is in.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -79,6 +80,34 @@ pub struct SendView {
     pub at: u64,
 }
 
+/// A file to offer, looked at: its name on the phone, its size, the folder it is in. Made
+/// before the offers are locked: the window reads them at every frame, and a sleeping or a
+/// network drive can take seconds to answer.
+#[derive(Clone, Debug)]
+pub struct Looked {
+    path: PathBuf,
+    name: String,
+    size: u64,
+    folder: Option<String>,
+}
+
+impl Looked {
+    /// Look at the file at `path`, named `name` on the phone, in `folder` of a folder sent as a
+    /// folder.
+    pub fn at(path: &Path, name: &str, folder: Option<&str>) -> std::io::Result<Looked> {
+        let meta = std::fs::metadata(path)?;
+        if !meta.is_file() {
+            return Err(std::io::Error::other("not a file"));
+        }
+        Ok(Looked {
+            path: path.to_owned(),
+            name: clean_name(name),
+            size: meta.len(),
+            folder: folder.map(str::to_owned),
+        })
+    }
+}
+
 /// What a paired device is shown of an offer.
 #[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct Shown {
@@ -97,7 +126,7 @@ pub struct Sent {
     moved: std::collections::HashMap<(String, String), (u64, std::time::Instant)>,
     /// The devices that take their outbox (DDM's phone app), this run: their list doesn't show
     /// the files offered too ([`Sent::shown_to`]).
-    apps: std::collections::HashSet<String>,
+    apps: HashSet<String>,
 }
 
 fn now() -> u64 {
@@ -123,7 +152,8 @@ fn same(a: &str, b: &str) -> bool {
 }
 
 impl Sent {
-    /// The offers kept in `file` (none when it can't be read), those still fresh.
+    /// The offers kept in `file` (none when it can't be read), those still fresh. Whether their
+    /// files are still there is asked later, beside whoever waits ([`Sent::gone`]).
     pub fn load(file: Option<PathBuf>) -> Sent {
         let offers = file
             .as_deref()
@@ -136,7 +166,7 @@ impl Sent {
             moved: Default::default(),
             apps: Default::default(),
         };
-        s.prune();
+        s.expire();
         s
     }
 
@@ -148,55 +178,64 @@ impl Sent {
         }
     }
 
-    fn prune(&mut self) {
+    /// The offers that ran out leave, and the oldest past the most kept. No look at the disk
+    /// here: the window waits for the offers.
+    fn expire(&mut self) {
         let oldest = now().saturating_sub(KEPT.as_secs());
+        self.offers.retain(|o| o.at >= oldest);
+        let over = self.offers.len().saturating_sub(MAX_OFFERS);
+        self.offers.drain(..over);
+    }
+
+    /// The files on offer, to look at with the offers unlocked ([`Sent::gone`]).
+    pub fn files(&self) -> HashSet<PathBuf> {
         self.offers
-            .retain(|o| o.at >= oldest && (o.link.is_some() || o.path.is_file()));
-        while self.offers.len() > MAX_OFFERS {
-            self.offers.remove(0);
-        }
+            .iter()
+            .filter(|o| o.link.is_none())
+            .map(|o| o.path.clone())
+            .collect()
     }
 
-    /// Offer the file at `path` (named `name` on the phone) to every paired device: its id.
-    pub fn add(&mut self, path: &Path, name: &str) -> std::io::Result<String> {
-        self.add_to(path, name, None)
+    /// These files are no longer there (deleted, moved): no longer offered. Whether any was.
+    pub fn gone(&mut self, files: &HashSet<PathBuf>) -> bool {
+        let before = self.offers.len();
+        self.offers
+            .retain(|o| o.link.is_some() || !files.contains(&o.path));
+        self.offers.len() != before
     }
 
-    /// Offer the file at `path` to device `to` (None: every paired device): its id.
-    pub fn add_to(&mut self, path: &Path, name: &str, to: Option<&str>) -> std::io::Result<String> {
-        self.add_in(path, name, to, None)
-    }
-
-    /// Offer the file at `path`, in `folder` of a folder sent as a folder, to device `to`.
-    pub fn add_in(
-        &mut self,
-        path: &Path,
-        name: &str,
-        to: Option<&str>,
-        folder: Option<&str>,
-    ) -> std::io::Result<String> {
-        let meta = std::fs::metadata(path)?;
-        if !meta.is_file() {
-            return Err(std::io::Error::other("not a file"));
-        }
-        let id = random_hex(8);
-        self.offers.push(Offer {
-            id: id.clone(),
-            key: random_hex(16),
-            path: path.to_owned(),
-            name: clean_name(name),
-            size: meta.len(),
-            at: now(),
-            done: Vec::new(),
-            to: to.map(str::to_owned),
-            link: None,
-            delivered: Vec::new(),
-            dropped: Vec::new(),
-            folder: folder.map(str::to_owned),
-        });
-        self.prune();
+    /// Offer `files` to device `to` (None: every paired device), written down once: their ids,
+    /// in order.
+    pub fn add_many(&mut self, files: Vec<Looked>, to: Option<&str>) -> Vec<String> {
+        let ids = files
+            .into_iter()
+            .map(|f| {
+                let id = random_hex(8);
+                self.offers.push(Offer {
+                    id: id.clone(),
+                    key: random_hex(16),
+                    path: f.path,
+                    name: f.name,
+                    size: f.size,
+                    at: now(),
+                    done: Vec::new(),
+                    to: to.map(str::to_owned),
+                    link: None,
+                    delivered: Vec::new(),
+                    dropped: Vec::new(),
+                    folder: f.folder,
+                });
+                id
+            })
+            .collect();
+        self.expire();
         self.save();
-        Ok(id)
+        ids
+    }
+
+    /// Offer one file to device `to` (None: every paired device): its id.
+    pub fn add(&mut self, file: Looked, to: Option<&str>) -> String {
+        self.add_many(vec![file], to).pop().unwrap_or_default()
     }
 
     /// Send link `url` (named `name`) to device `to` (None: every one), for it to download.
@@ -216,7 +255,7 @@ impl Sent {
             dropped: Vec::new(),
             folder: None,
         });
-        self.prune();
+        self.expire();
         self.save();
         id
     }
@@ -234,7 +273,7 @@ impl Sent {
 
     /// What device `device` has to take, newest first (`GET /api/outbox`).
     pub fn outbox(&mut self, device: &str) -> Vec<mdm_ipc::phone::OutboxItem> {
-        self.prune();
+        self.expire();
         self.for_device(device)
             .rev()
             .map(|o| mdm_ipc::phone::OutboxItem {
@@ -251,7 +290,7 @@ impl Sent {
 
     /// The file of offer `id` for device `device` (its path and name), while it has it to take.
     pub fn file_for(&mut self, id: &str, device: &str) -> Option<(PathBuf, String)> {
-        self.prune();
+        self.expire();
         self.for_device(device)
             .find(|o| o.id == id && o.link.is_none())
             .map(|o| (o.path.clone(), o.name.clone()))
@@ -313,7 +352,7 @@ impl Sent {
 
     /// Each send to each of `devices` (ids) it is for, newest first, and how it is going.
     pub fn sends(&mut self, devices: &[String]) -> Vec<SendView> {
-        self.prune();
+        self.expire();
         let mut out = Vec::new();
         for o in self.offers.iter().rev() {
             for d in devices.iter().filter(|d| {
@@ -358,7 +397,7 @@ impl Sent {
         if self.apps.contains(device) {
             return Vec::new();
         }
-        self.prune();
+        self.expire();
         // The page saves files; links are the phone app's.
         self.for_device(device)
             .rev()
@@ -384,7 +423,7 @@ impl Sent {
 
     /// The file offer `id` with key `key` holds (its path and name), while offered.
     pub fn get(&mut self, id: &str, key: &str) -> Option<(PathBuf, String)> {
-        self.prune();
+        self.expire();
         self.offers
             .iter()
             .find(|o| o.id == id && o.link.is_none() && same(&o.key, key))
@@ -554,6 +593,26 @@ mod tests {
         assert_eq!(range(Some("bytes=x-1"), 100), None);
     }
 
+    fn look(file: &Path, name: &str, folder: Option<&str>) -> Looked {
+        Looked::at(file, name, folder).unwrap()
+    }
+
+    /// Past the most offered at once the oldest leave, a whole folder at a time too.
+    #[test]
+    fn the_oldest_offers_leave_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a.jpg");
+        std::fs::write(&file, b"x").unwrap();
+        let mut s = Sent::load(None);
+        let first = s.add(look(&file, "first.jpg", None), None);
+        let many = vec![look(&file, "a.jpg", Some("Trip")); MAX_OFFERS];
+        let ids = s.add_many(many, Some("p"));
+        assert_eq!(ids.len(), MAX_OFFERS);
+        assert_eq!(s.all().len(), MAX_OFFERS);
+        assert!(s.all().iter().all(|o| o.id != first));
+        assert_eq!(s.outbox("p")[0].id, ids[MAX_OFFERS - 1], "newest first");
+    }
+
     #[test]
     fn offers_are_kept_per_device_and_keyed() {
         let dir = tempfile::tempdir().unwrap();
@@ -561,7 +620,7 @@ mod tests {
         std::fs::write(&file, b"0123456789").unwrap();
         let store = dir.path().join("sent.json");
         let mut s = Sent::load(Some(store.clone()));
-        let id = s.add(&file, "../../song\u{7}.mp3").unwrap();
+        let id = s.add(look(&file, "../../song\u{7}.mp3", None), None);
         let shown = s.shown_to("phone");
         assert_eq!(shown.len(), 1);
         assert_eq!(
@@ -583,6 +642,10 @@ mod tests {
         assert_eq!(again.shown_to("tablet").len(), 1);
         // The file gone: no longer offered.
         std::fs::remove_file(&file).unwrap();
+        assert!(Looked::at(&file, "song.mp3", None).is_err());
+        assert_eq!(again.files(), [file.clone()].into());
+        assert!(again.gone(&again.files()));
+        assert!(!again.gone(&[file].into()), "once");
         assert!(again.shown_to("tablet").is_empty());
         assert!(again.get(&id, &key).is_none());
     }
@@ -595,7 +658,7 @@ mod tests {
         let file = dir.path().join("a.jpg");
         std::fs::write(&file, b"0123456789").unwrap();
         let mut s = Sent::load(Some(dir.path().join("sent.json")));
-        let id = s.add_in(&file, "a.jpg", None, Some("Photos/2024")).unwrap();
+        let id = s.add(look(&file, "a.jpg", Some("Photos/2024")), None);
         let both = ["p".to_owned(), "t".to_owned()];
         let going = |s: &mut Sent, d: &str| {
             s.sends(&both)
@@ -623,7 +686,7 @@ mod tests {
         s.again(&id);
         assert_eq!(going(&mut s, "t"), Some(Going::Waiting));
         // One phone's own send, cancelled: gone.
-        let one = s.add_to(&file, "a.jpg", Some("p")).unwrap();
+        let one = s.add(look(&file, "a.jpg", None), Some("p"));
         s.cancel(&one, "p");
         assert!(s.all().iter().all(|o| o.id != one));
     }
@@ -634,7 +697,7 @@ mod tests {
         let file = dir.path().join("clip.mp4");
         std::fs::write(&file, b"0123456789").unwrap();
         let mut s = Sent::load(None);
-        let id = s.add_to(&file, "clip.mp4", Some("phone")).unwrap();
+        let id = s.add(look(&file, "clip.mp4", None), Some("phone"));
         // One send, in both lists under one id: the page's list and the app's outbox.
         assert_eq!(s.shown_to("phone")[0].id, id);
         assert_eq!(s.outbox("phone")[0].id, id);
@@ -643,7 +706,7 @@ mod tests {
         assert!(s.shown_to("phone").is_empty());
         assert_eq!(s.outbox("phone").len(), 1);
         // Another device (a browser's page) still sees what is sent to every device in its list.
-        s.add(&file, "clip.mp4").unwrap();
+        s.add(look(&file, "clip.mp4", None), None);
         assert_eq!(s.shown_to("browser").len(), 1);
     }
 

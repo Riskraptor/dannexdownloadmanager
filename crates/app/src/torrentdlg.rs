@@ -25,8 +25,13 @@ use crate::torrents::Host;
 use crate::winui::{self, ButtonKind, fill_l as fill, r, text};
 
 mod body;
+mod film;
+mod find;
 mod lookup;
+mod more;
+mod naming;
 mod quick;
+mod quiet;
 mod settings;
 mod space;
 #[cfg(test)]
@@ -34,9 +39,14 @@ mod tests;
 mod trackers;
 mod tree;
 
+pub(crate) use body::pick_torrents;
+pub(crate) use find::HOW as HOW_TO_FIND;
+pub use lookup::Sought;
+pub use more::MoreSettings;
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
-pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step};
-pub use trackers::AddTrackers;
+pub use quiet::Quiet;
+pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step, ratio_hundredths};
+pub use trackers::Trackers;
 use tree::Node;
 
 /// How long a magnet may take to get its file list from peers.
@@ -46,7 +56,7 @@ const ROW: f32 = 17.0;
 
 /// The window's client size, and where its rows are (English px from its origin).
 pub(super) const W: f32 = 780.0;
-pub(super) const H: f32 = 546.0;
+pub(super) const H: f32 = 572.0;
 /// The right margin's x: everything ends there.
 pub(super) const RIGHT: f32 = W - 11.0;
 pub(super) const LIST_Y: f32 = 58.0;
@@ -57,10 +67,12 @@ pub(super) const PATH_Y: f32 = LIST_Y + LIST_H + 15.0;
 pub(super) const PICK_Y: f32 = PATH_Y + 21.0;
 /// Save to's box.
 pub(super) const SAVE_Y: f32 = PICK_Y + 33.0;
-/// "Files go to", under it.
-pub(super) const GOES_Y: f32 = SAVE_Y + 41.0;
-/// The bottom row's buttons.
-pub(super) const BOTTOM_Y: f32 = H - 32.0;
+/// Name's box, under it.
+pub(super) const NAME_Y: f32 = SAVE_Y + 26.0;
+/// "Files go to", under that.
+pub(super) const GOES_Y: f32 = NAME_Y + 41.0;
+/// The height of "Do the same for the others", there while torrents wait for the window.
+pub(super) const OTHERS_H: f32 = 22.0;
 
 /// A look-up's outcome: the torrent, or what to say and whether a magnet's peers ran out of
 /// time (its last counts then stay on show, with what may be wrong).
@@ -89,6 +101,23 @@ pub struct TorrentAdd {
     pub queue: Option<usize>,
     /// No progress window when it starts (sent from a paired device).
     pub quiet: bool,
+    /// The name chosen for its folder (`meta.name` has it), or for its one file, when it isn't
+    /// the torrent's own.
+    pub name: Option<String>,
+}
+
+impl TorrentAdd {
+    /// As Watch now adds it: into its temporary folder `folder`, started at once and in order,
+    /// in no queue, and with no progress window (the player opens for it and says how the
+    /// download goes; the row in the list opens that window).
+    pub fn into_watched(mut self, folder: PathBuf) -> TorrentAdd {
+        self.dir = folder;
+        self.start_now = true;
+        self.in_order = true;
+        self.queue = None;
+        self.quiet = true;
+        self
+    }
 }
 
 pub struct TorrentDialog {
@@ -99,6 +128,10 @@ pub struct TorrentDialog {
     category_dirs: Vec<(String, String)>,
     /// The torrents the list already has (and the session must keep).
     known: HashSet<String>,
+    /// Watch now was asked of a torrent that is in the list already: its hash (the app plays it).
+    here: Option<String>,
+    /// The series it is, once found: its rows say their episodes' names.
+    series: Option<crate::films::Series>,
     host: Host,
     lookup: Option<Slot>,
     /// The look-up running (Stop ends it).
@@ -121,6 +154,8 @@ pub struct TorrentDialog {
     /// The file tree (built when the list arrives) and which folders are open.
     tree: Vec<Node>,
     open: Vec<bool>,
+    /// What is looked for in it.
+    find: find::Find,
     error: Option<String>,
     from_magnet: bool,
     focused: bool,
@@ -141,6 +176,28 @@ pub struct TorrentDialog {
     /// Watch now chosen before it opened (a torrent search result's Watch now): pressed by
     /// itself once the files are there and one plays.
     watch_ready: bool,
+    /// Only the film's best copy is ticked (`quiet`).
+    one_copy: bool,
+    /// Names left unticked when the files come (`Settings::torrent_skip`).
+    skip: String,
+    /// The name its files are saved under.
+    name: naming::Name,
+    /// How many torrents wait for the window, whether they are added as this one is, and the
+    /// .torrent files chosen together with it (the app takes them).
+    others: usize,
+    same: bool,
+    more_files: Vec<String>,
+    /// Trackers a torrent of the list lacked and this one named: its hash, and them.
+    more_trackers: Option<(String, Vec<String>)>,
+    /// What the torrent is, beside its files: its film's picture and story (`film`).
+    card: Option<crate::films::Card>,
+}
+
+/// The files of a torrent added without its window: all but the ones the names of
+/// `Settings::torrent_skip` leave out (None: every one).
+pub fn chosen_but(skip: &str, files: &[mdm_torrent::FileEntry]) -> Option<Vec<usize>> {
+    let out = mdm_torrent::find::left_out(skip, files).filter(|o| !o.is_empty())?;
+    Some((0..files.len()).filter(|i| !out.contains(i)).collect())
 }
 
 /// The category of a torrent: its largest file's.

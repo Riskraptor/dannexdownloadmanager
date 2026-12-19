@@ -187,7 +187,9 @@ $("remote-open").addEventListener("click", () => {
 $("remote-pair").addEventListener("click", async () => {
   const said = $("remote-said");
   said.hidden = true;
-  const r = await ask({ type: "remote-pair", url: $("remote-url").value, code: $("remote-code").value });
+  const asked = () => ask({ type: "remote-pair", url: $("remote-url").value, code: $("remote-code").value });
+  const r = await atWork($("remote-pair"), asked);
+  if (!r) return;
   if (r.ok) {
     $("remote-form").hidden = true;
     $("remote-code").value = "";

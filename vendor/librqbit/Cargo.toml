@@ -1,10 +1,8 @@
-# librqbit 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it: the fork
-# DDM used until 2.4.3 (github.com/anefzaoui/rqbit at 694291b: per-torrent rate limits, magnet
-# lookup progress, bind_ip, configure_http_client, DHT bootstrap, pieces queued again after a
-# paused hash check) and the changes DDM makes for streaming and peers (CHANGES.md). The root
-# Cargo.toml patches crates.io with this copy; the other librqbit crates still come from that
-# fork's commit. Its web UI and examples are left out; one of its test torrents is kept for its
-# tests.
+# librqbit 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it: the fork at
+# github.com/anefzaoui/rqbit, commit 088b5c9, and the changes DDM makes for streaming and peers
+# (CHANGES.md says what each adds). The root Cargo.toml patches crates.io with this copy and its
+# sister crates beside it (vendor/librqbit-*). Its web UI and examples are left out; some of its
+# test torrents are kept for its tests.
 
 [package]
 name = "librqbit"
@@ -109,11 +107,13 @@ librqbit-utp = { version = "0.7", features = ["export-metrics"] }
 axum-extra = { version = "0.12", features = ["query"] }
 librqbit-dualstack-sockets = { version = "0.7", features = ["axum"] }
 socket2 = { version = "0.6" }
-nix = { version = "0.30", features = ["uio"] }
+nix = { version = "0.30", features = ["uio", "resource"] }
+# MSE/PE (protocol encryption): its Diffie-Hellman exchange.
+num-bigint = { version = "0.4" }
 thiserror = { version = "2" }
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32", "Win32_System", "Win32_System_IO", "Win32_System_Ioctl"] }
+windows = { version = "0.62", features = ["Win32", "Win32_Storage", "Win32_Storage_FileSystem", "Win32_System", "Win32_System_IO", "Win32_System_Ioctl"] }
 
 [build-dependencies]
 anyhow = { version = "1" }

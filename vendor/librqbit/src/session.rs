@@ -5,10 +5,10 @@ use std::{
     net::SocketAddr,
     path::{Component, Path, PathBuf},
     sync::{
-        Arc,
+        Arc, Weak,
         atomic::{AtomicUsize, Ordering},
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use crate::{
@@ -70,7 +70,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::Notify;
 use tokio_util::sync::{CancellationToken, DropGuard};
 use tracing::{Instrument, debug, debug_span, error, info, trace, warn};
-use tracker_comms::{TrackerComms, UdpTrackerClient};
+use tracker_comms::{TrackerComms, UdpTrackerAddrFilter, UdpTrackerClient};
 
 pub const SUPPORTED_SCHEMES: [&str; 3] = ["http:", "https:", "magnet:"];
 
@@ -117,7 +117,9 @@ pub struct Session {
     listen_addr: Option<SocketAddr>,
     dht: Option<Dht>,
     pub(crate) connector: Arc<StreamConnector>,
-    reqwest_client: reqwest::Client,
+    pub(crate) reqwest_client: reqwest::Client,
+    /// The web seeds' client: as `reqwest_client`, with redirects judged by `web_seed_filter`.
+    pub(crate) web_seed_client: reqwest::Client,
     udp_tracker_client: UdpTrackerClient,
     disable_trackers: bool,
 
@@ -140,6 +142,8 @@ pub struct Session {
 
     pub blocklist: IpRanges,
     pub allowlist: Option<IpRanges>,
+    peer_filter: Option<PeerFilter>,
+    web_seed_filter: Option<WebSeedFilter>,
 
     // Monitoring / tracing / logging
     pub(crate) stats: Arc<SessionStats>,
@@ -151,7 +155,19 @@ pub struct Session {
     pub ipv4_only: bool,
     pub peer_limit: Option<usize>,
     client_name_and_version: String,
+
+    // Bumped by `network_changed`: the trackers (and the magnet lookups) watch it.
+    network: tokio::sync::watch::Sender<u64>,
+    // When `network_changed` last acted.
+    last_network_change: parking_lot::Mutex<Option<Instant>>,
 }
+
+/// `Session::network_changed` acts at most once in this long. Wi-Fi roaming between access
+/// points or a DHCP renewal can change the address twice in a few seconds; each change would
+/// dial every dead peer of every torrent again. A peer whose dial failed after a change waits
+/// 10-20 s (its fresh backoff) for its next try anyway, so a second change this soon adds
+/// nothing.
+pub const NETWORK_CHANGE_MIN_GAP: Duration = Duration::from_secs(15);
 
 /// A 40 character hex string is a v1 info hash. Checking the length alone
 /// also matches URLs that happen to be 40 characters long, such as
@@ -288,6 +304,11 @@ pub struct AddTorrentOptions {
     /// pieces first). Changeable later with `ManagedTorrent::set_piece_order`.
     #[serde(default)]
     pub piece_order: Option<crate::PieceOrder>,
+
+    /// Each file's priority by its id, a larger one downloaded first (None, or a file past
+    /// its end: 0). Changeable later with `ManagedTorrent::set_file_priorities`.
+    #[serde(default)]
+    pub file_priorities: Option<Vec<u8>>,
 
     /// Initial peers to start of with.
     pub initial_peers: Option<Vec<SocketAddr>>,
@@ -437,6 +458,13 @@ impl Default for DhtSessionConfig {
 pub type ConfigureHttpClient =
     Arc<dyn Fn(reqwest::ClientBuilder) -> reqwest::ClientBuilder + Send + Sync>;
 
+/// Whether a peer's address that someone else named may be used (see
+/// [`SessionOptions::peer_filter`]).
+pub type PeerFilter = Arc<dyn Fn(SocketAddr) -> bool + Send + Sync>;
+
+/// Whether a web seed's address may be used ([`SessionOptions::web_seed_filter`]).
+pub type WebSeedFilter = Arc<dyn Fn(&url::Url) -> bool + Send + Sync>;
+
 pub struct SessionOptions {
     /// DHT configuration. Set to None to disable DHT entirely.
     /// Defaults to DHT enabled with persistence.
@@ -511,15 +539,61 @@ pub struct SessionOptions {
     /// Force IPv4 only.
     pub ipv4_only: bool,
 
+    /// Asked about every web seed (BEP 19: a torrent's `url-list`, a magnet's `ws=`) before
+    /// it is used. The pieces are fetched with the session's HTTP client
+    /// (`configure_http_client`) and checked against their hashes like any peer's. For a
+    /// client that must not be made to fetch from the network it sits in. None: every HTTP(S)
+    /// address is used.
+    pub web_seed_filter: Option<WebSeedFilter>,
+
+    /// Protocol encryption (MSE/PE) for peer connections over TCP and uTP, both ways; see
+    /// [`crate::EncryptionPolicy`]. Changed while the session runs with
+    /// [`Session::set_encryption`]. Default: plain connections only.
+    pub encryption: crate::EncryptionPolicy,
+
     /// Override the client name and version used in User-Agent headers and
     /// peer extended handshakes. Defaults to "rqbit X.Y.Z".
     pub client_name_and_version: Option<String>,
 
     /// Applied to every HTTP client the session builds (the trackers' and the blocklist's, and
-    /// the UPnP port forwarder's), after the session's own settings (proxy, bound address, user
-    /// agent): a client's own TLS configuration, for example. A system without CA certificates
-    /// can't build reqwest's default one, and the session would not start.
+    /// the UPnP port forwarder's unless `configure_upnp_http_client` is set), after the
+    /// session's own settings (proxy, bound address, user agent): a client's own TLS
+    /// configuration, for example. A system without CA certificates can't build reqwest's
+    /// default one, and the session would not start.
     pub configure_http_client: Option<ConfigureHttpClient>,
+
+    /// The UPnP port forwarder's own HTTP client (the router's description and its port
+    /// mappings), built from reqwest's default builder: the router is on the local network,
+    /// where the trackers' client may be kept from going. The forwarder only asks the device
+    /// that answered its search, at that device's address. None: `configure_http_client`.
+    pub configure_upnp_http_client: Option<ConfigureHttpClient>,
+
+    /// Asked about every peer address someone else names, before it is used: the trackers',
+    /// the DHT's, other peers' (PEX), and the one an incoming peer says it listens on (the
+    /// address its extended handshake names, else the one it connected from, with the port
+    /// it gives). An address it refuses is neither connected to nor passed on to other peers.
+    /// For a client that must not be made to connect into the network it sits in, or to a
+    /// server's port. None: every address is used.
+    ///
+    /// Not asked: `initial_peers` and the peers added through the HTTP API (the client's
+    /// own), and local service discovery's (whoever can send to its UDP port, the local
+    /// network). Incoming connections are accepted as before. It is called on the runtime's
+    /// threads, again each time an address is named: it must answer at once.
+    pub peer_filter: Option<PeerFilter>,
+
+    /// Asked about every address a UDP tracker is to be sent to: each address its name
+    /// resolves to (only the allowed ones are used), or the address the tracker's URL gives.
+    /// One it refuses is sent nothing. HTTP trackers' addresses are the HTTP client's to check
+    /// (`configure_http_client`: a DNS resolver, a redirect policy). None: every address.
+    pub udp_tracker_filter: Option<UdpTrackerAddrFilter>,
+
+    /// No watcher for the network coming back. By default the session looks every 2 seconds
+    /// for a new local address (Wi-Fi reconnected, another network, a VPN), a wake from
+    /// sleep, and its DHT answering again after an outage, and then calls
+    /// [`Session::network_changed`]: without it, a torrent whose peers all died with the
+    /// network waits out their reconnect backoff (up to an hour) after it is back. Off for a
+    /// client that calls `network_changed` itself from the system's own signal.
+    pub disable_network_watch: bool,
 }
 
 impl Default for SessionOptions {
@@ -549,19 +623,31 @@ impl Default for SessionOptions {
             disable_upload: false,
             disable_local_service_discovery: false,
             ipv4_only: false,
+            encryption: Default::default(),
+            web_seed_filter: None,
             client_name_and_version: None,
             configure_http_client: None,
+            peer_filter: None,
+            udp_tracker_filter: None,
+            configure_upnp_http_client: None,
+            disable_network_watch: false,
         }
     }
 }
 
-fn torrent_file_from_info_bytes(info_bytes: &[u8], trackers: &[url::Url]) -> anyhow::Result<Bytes> {
+fn torrent_file_from_info_bytes(
+    info_bytes: &[u8],
+    trackers: &[url::Url],
+    web_seeds: &[url::Url],
+) -> anyhow::Result<Bytes> {
     #[derive(Serialize)]
     struct Tmp<'a> {
         announce: &'a str,
         #[serde(rename = "announce-list")]
         announce_list: &'a [&'a [url::Url]],
         info: bencode::raw_value::RawValue<&'a [u8]>,
+        #[serde(rename = "url-list", skip_serializing_if = "<[_]>::is_empty")]
+        url_list: &'a [url::Url],
     }
 
     let mut w = Vec::new();
@@ -569,6 +655,7 @@ fn torrent_file_from_info_bytes(info_bytes: &[u8], trackers: &[url::Url]) -> any
         info: bencode::raw_value::RawValue(info_bytes),
         announce: trackers.first().map(|s| s.as_str()).unwrap_or(""),
         announce_list: &[trackers],
+        url_list: web_seeds,
     };
     bencode_serialize_to_writer(&v, &mut w)?;
     Ok(w.into())
@@ -581,13 +668,60 @@ pub(crate) struct CheckedIncomingConnection {
     pub writer: BoxAsyncWrite,
     pub read_buf: ReadBuf,
     pub handshake: Handshake,
+    /// RC4-encrypted (MSE/PE).
+    pub encrypted: bool,
 }
 
 struct InternalAddResult {
     info_hash: Id20,
     metadata: Option<TorrentMetadata>,
     trackers: Vec<url::Url>,
+    web_seeds: Vec<url::Url>,
     name: Option<String>,
+}
+
+/// The web seeds' addresses (BEP 19) a torrent or magnet names, those that are HTTP(S).
+fn parse_web_seeds<'a>(urls: impl IntoIterator<Item = &'a str>) -> Vec<url::Url> {
+    urls.into_iter()
+        .filter_map(|u| url::Url::parse(u).ok())
+        .filter(|u| matches!(u.scheme(), "http" | "https"))
+        .unique()
+        .collect()
+}
+
+/// The most web seeds a torrent uses (each one is a connection to its server).
+pub(crate) const MAX_WEB_SEEDS: usize = 8;
+
+/// Of a torrent's web seeds, those `allowed`, one per host, at most [`MAX_WEB_SEEDS`].
+fn usable_web_seeds(urls: Vec<url::Url>, allowed: impl Fn(&url::Url) -> bool) -> Vec<url::Url> {
+    urls.into_iter()
+        .filter(|u| allowed(u))
+        .unique_by(|u| u.host_str().map(str::to_ascii_lowercase))
+        .take(MAX_WEB_SEEDS)
+        .collect()
+}
+
+/// The most redirects a web seed's request follows.
+const WEB_SEED_REDIRECTS: usize = 5;
+
+/// The web seeds' rule for redirects: a few, each to an HTTP(S) address the filter allows.
+fn web_seed_redirects(filter: Option<WebSeedFilter>) -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(move |attempt| {
+        if attempt.previous().len() >= WEB_SEED_REDIRECTS {
+            return attempt.error("too many redirects");
+        }
+        let url = attempt.url();
+        let allowed = matches!(url.scheme(), "http" | "https")
+            && filter.as_ref().is_none_or(|allowed| allowed(url));
+        if allowed {
+            attempt.follow()
+        } else {
+            let to = url.to_string();
+            attempt.error(format!(
+                "a redirect to {to}, which isn't allowed for web seeds"
+            ))
+        }
+    })
 }
 
 impl Session {
@@ -788,7 +922,9 @@ impl Session {
                 None => b,
             };
 
-            let reqwest_client = {
+            // `redirect`: the web seeds' client's own rule for redirects, after the session's
+            // configuration (`configure_http_client`).
+            let build_http_client = |redirect: Option<reqwest::redirect::Policy>| {
                 let mut builder = if let Some(proxy_url) = proxy_url {
                     let proxy = reqwest::Proxy::all(proxy_url)
                         .context("error creating socks5 proxy for HTTP")?;
@@ -818,10 +954,17 @@ impl Session {
                     builder = builder.local_address(ip);
                 }
 
-                configure_http(builder.user_agent(&client_name_and_version))
-                    .build()
-                    .context("error building HTTP(S) client")?
+                let mut builder = configure_http(builder.user_agent(&client_name_and_version));
+                if let Some(redirect) = redirect {
+                    builder = builder.redirect(redirect);
+                }
+                builder.build().context("error building HTTP(S) client")
             };
+            let reqwest_client = build_http_client(None)?;
+            // Web seeds: each address a redirect leads to is judged as the web seed's own was
+            // (`web_seed_filter`), so a torrent can't send the session elsewhere through one.
+            let web_seed_client =
+                build_http_client(Some(web_seed_redirects(opts.web_seed_filter.clone())))?;
 
             let stream_connector = Arc::new(
                 StreamConnector::new(StreamConnectorArgs {
@@ -835,6 +978,7 @@ impl Session {
                 .await
                 .context("error creating stream connector")?,
             );
+            stream_connector.set_encryption(opts.encryption);
 
             let blocklist = if let Some(blocklist_url) = opts.blocklist_url {
                 info!(url = blocklist_url, "loading p2p blocklist");
@@ -858,10 +1002,14 @@ impl Session {
                 None
             };
 
-            let udp_tracker_client =
-                UdpTrackerClient::new(token.clone(), bind_device.as_ref(), udp_tracker_bind_ip)
-                    .await
-                    .context("error creating UDP tracker client")?;
+            let udp_tracker_client = UdpTrackerClient::new_with_filter(
+                token.clone(),
+                bind_device.as_ref(),
+                udp_tracker_bind_ip,
+                opts.udp_tracker_filter,
+            )
+            .await
+            .context("error creating UDP tracker client")?;
 
             let lsd = {
                 if opts.disable_local_service_discovery {
@@ -894,6 +1042,7 @@ impl Session {
                 listen_addr: listen_result.as_ref().map(|l| l.addr),
                 default_storage_factory: opts.default_storage_factory,
                 reqwest_client,
+                web_seed_client,
                 connector: stream_connector,
                 root_span: opts.root_span,
                 stats: Arc::new(SessionStats::new()),
@@ -906,6 +1055,8 @@ impl Session {
                 trackers: opts.trackers,
                 disable_trackers: opts.disable_trackers,
                 peer_limit: opts.peer_limit,
+                peer_filter: opts.peer_filter,
+                web_seed_filter: opts.web_seed_filter,
                 client_name_and_version,
 
                 #[cfg(feature = "disable-upload")]
@@ -913,6 +1064,8 @@ impl Session {
                 blocklist,
                 allowlist,
                 lsd,
+                network: tokio::sync::watch::Sender::new(0),
+                last_network_change: parking_lot::Mutex::new(None),
             });
 
             if let Some(mut listen) = listen_result {
@@ -951,7 +1104,10 @@ impl Session {
                 {
                     info!(port = announce_port, "starting UPnP port forwarder");
                     let bind_device = bind_device.clone();
-                    let client = configure_http(reqwest::Client::builder()).build();
+                    let client = match &opts.configure_upnp_http_client {
+                        Some(configure) => configure(reqwest::Client::builder()).build(),
+                        None => configure_http(reqwest::Client::builder()).build(),
+                    };
                     session.spawn(
                         debug_span!(parent: session.rs(), "upnp_forward", port = announce_port),
                         "upnp_forward",
@@ -998,51 +1154,95 @@ impl Session {
 
             session.start_speed_estimator_updater();
 
+            if !opts.disable_network_watch {
+                session.spawn(
+                    debug_span!(parent: session.rs(), "network_watch"),
+                    "network_watch",
+                    crate::net_watch::watch(Arc::downgrade(&session), opts.bind_ip),
+                );
+            }
+
             Ok(session)
         }
         .boxed()
     }
 
+    /// Read the handshake of an incoming connection and find the torrent it is for.
+    ///
+    /// Only holds a [`Weak`] reference to the session while waiting on the peer: a
+    /// connection that stays silent must not keep a dropped session (and all its
+    /// tasks) alive until the handshake times out.
     async fn check_incoming_connection(
-        self: Arc<Self>,
+        session: Weak<Self>,
         addr: SocketAddr,
         kind: ConnectionKind,
-        mut reader: BoxAsyncReadVectored,
+        reader: BoxAsyncReadVectored,
         writer: BoxAsyncWrite,
     ) -> anyhow::Result<(Arc<TorrentStateLive>, CheckedIncomingConnection)> {
-        let rwtimeout = self
-            .peer_opts
-            .read_write_timeout
-            .unwrap_or_else(|| Duration::from_secs(10));
+        let (rwtimeout, our_peer_id, policy) = {
+            let session = session.upgrade().context("session is dead")?;
+            let rwtimeout = session
+                .peer_opts
+                .read_write_timeout
+                .unwrap_or_else(|| Duration::from_secs(10));
 
-        let incoming_ip = addr.ip();
-        if self.blocklist.has(incoming_ip) {
-            self.stats
-                .counters
-                .blocked_incoming
-                .fetch_add(1, Ordering::Relaxed);
-            bail!("Incoming ip {incoming_ip} is in blocklist");
-        }
-        if self.allowlist.as_ref().is_some_and(|l| !l.has(incoming_ip)) {
-            self.stats
-                .counters
-                .blocked_incoming
-                .fetch_add(1, Ordering::Relaxed);
-            bail!("Incoming ip {incoming_ip} is not in allowlist");
-        }
+            let incoming_ip = addr.ip();
+            if session.blocklist.has(incoming_ip) {
+                session
+                    .stats
+                    .counters
+                    .blocked_incoming
+                    .fetch_add(1, Ordering::Relaxed);
+                bail!("Incoming ip {incoming_ip} is in blocklist");
+            }
+            if session
+                .allowlist
+                .as_ref()
+                .is_some_and(|l| !l.has(incoming_ip))
+            {
+                session
+                    .stats
+                    .counters
+                    .blocked_incoming
+                    .fetch_add(1, Ordering::Relaxed);
+                bail!("Incoming ip {incoming_ip} is not in allowlist");
+            }
+            (rwtimeout, session.peer_id, session.connector.encryption())
+        };
 
-        let mut read_buf = ReadBuf::new();
-        let h = read_buf
-            .read_handshake(&mut reader, rwtimeout)
-            .await
-            .context("error reading handshake")?;
+        // From this computer itself, a plain connection never goes over a network: it is let in
+        // even when encryption is required (DDM's own web seeds connect so).
+        let from_here = session
+            .upgrade()
+            .context("session is dead")?
+            .is_this_computer(addr.ip());
+        let policy = match policy {
+            crate::EncryptionPolicy::Require if from_here => crate::EncryptionPolicy::Prefer,
+            policy => policy,
+        };
+
+        // The whole of it (encryption included) within one read/write timeout: a connection
+        // holds one of the listener's few handshake slots meanwhile.
+        let (reader, writer, encrypted_for, h, read_buf) = tokio::time::timeout(
+            rwtimeout,
+            Self::read_incoming_handshake(session.clone(), reader, writer, policy, rwtimeout),
+        )
+        .await
+        .context("timeout reading handshake")??;
         trace!("received handshake from {addr}: {:?}", h);
 
-        if h.peer_id == self.peer_id {
+        if h.peer_id == our_peer_id {
             bail!("seems like we are connecting to ourselves, ignoring");
         }
+        if let Some((info_hash, _)) = encrypted_for
+            && info_hash != h.info_hash
+        {
+            bail!("the handshake names another torrent than the encrypted one");
+        }
 
-        let (id, torrent) = self
+        let (id, torrent) = session
+            .upgrade()
+            .context("session is dead")?
             .db
             .read()
             .torrents
@@ -1065,8 +1265,70 @@ impl Session {
                 kind,
                 handshake: h,
                 read_buf,
+                encrypted: encrypted_for.is_some_and(|(_, encrypted)| encrypted),
             },
         ))
+    }
+
+    /// An incoming connection's handshake: plain, or after protocol encryption (MSE/PE), told
+    /// apart by the first bytes.
+    async fn read_incoming_handshake(
+        session: Weak<Self>,
+        mut reader: BoxAsyncReadVectored,
+        writer: BoxAsyncWrite,
+        policy: crate::EncryptionPolicy,
+        rwtimeout: Duration,
+    ) -> anyhow::Result<(
+        BoxAsyncReadVectored,
+        BoxAsyncWrite,
+        Option<(Id20, bool)>,
+        Handshake,
+        ReadBuf,
+    )> {
+        use tokio::io::AsyncReadExt;
+        let mut first = [0u8; 20];
+        tokio::time::timeout(rwtimeout, reader.read_exact(&mut first))
+            .await
+            .context("timeout reading handshake")?
+            .context("error reading handshake")?;
+        let (mut reader, writer, encrypted_for) = if &first == crate::mse::PLAIN_HANDSHAKE_START {
+            if policy == crate::EncryptionPolicy::Require {
+                bail!("a plain connection, refused: encryption is required");
+            }
+            let reader: BoxAsyncReadVectored =
+                Box::new(crate::mse::PrefixedReader::new(first.to_vec(), reader));
+            (reader, writer, None)
+        } else {
+            if policy == crate::EncryptionPolicy::Disabled {
+                bail!("not a BitTorrent handshake (encrypted connections are off)");
+            }
+            let known: Vec<([u8; 20], Id20)> = session
+                .upgrade()
+                .context("session is dead")?
+                .db
+                .read()
+                .torrents
+                .values()
+                .map(|t| (crate::mse::req2_of(&t.info_hash()), t.info_hash()))
+                .collect();
+            let (n, info_hash) = crate::mse::respond(
+                first,
+                reader,
+                writer,
+                |r| known.iter().find(|(h, _)| h == r).map(|(_, ih)| *ih),
+                policy == crate::EncryptionPolicy::Require,
+                rwtimeout,
+            )
+            .await?;
+            (n.reader, n.writer, Some((info_hash, n.encrypted)))
+        };
+
+        let mut read_buf = ReadBuf::new();
+        let h = read_buf
+            .read_handshake(&mut reader, rwtimeout)
+            .await
+            .context("error reading handshake")?;
+        Ok((reader, writer, encrypted_for, h, read_buf))
     }
 
     async fn task_listener<A: Accept>(
@@ -1074,20 +1336,31 @@ impl Session {
         l: A,
         max_pending_incoming_handshake_checks: usize,
     ) -> anyhow::Result<()> {
+        // Pending checks only hold a weak reference to the session (see
+        // check_incoming_connection), so neither they nor this task keep it alive.
         let mut futs = FuturesUnordered::new();
         let session = Arc::downgrade(&self);
         drop(self);
 
+        // After an accept error, stop accepting for a while, but keep driving the
+        // pending checks meanwhile.
+        let mut accept_paused_until: Option<tokio::time::Instant> = None;
+
         loop {
+            let paused_until = accept_paused_until;
+            let can_accept =
+                paused_until.is_none() && futs.len() < max_pending_incoming_handshake_checks;
             tokio::select! {
-                r = l.accept(), if futs.len() < max_pending_incoming_handshake_checks => {
+                r = l.accept(), if can_accept => {
                     match r {
                         Ok((addr, (read, write))) => {
                             trace!("accepted connection from {addr}");
-                            let session = session.upgrade().context("session is dead")?;
-                            let span = debug_span!(parent: session.rs(), "incoming", addr=%addr);
+                            let span = {
+                                let session = session.upgrade().context("session is dead")?;
+                                debug_span!(parent: session.rs(), "incoming", addr=%addr)
+                            };
                             futs.push(
-                                session.check_incoming_connection(addr, A::KIND, Box::new(read), Box::new(write))
+                                Self::check_incoming_connection(session.clone(), addr, A::KIND, Box::new(read), Box::new(write))
                                     .map_err(|e| {
                                         debug!("error checking incoming connection: {e:#}");
                                         e
@@ -1099,10 +1372,13 @@ impl Session {
                             warn!("error accepting: {e:#}");
                             // Whatever is the reason, ensure we are not stuck trying to
                             // accept indefinitely.
-                            tokio::time::sleep(Duration::from_secs(10)).await;
-                            continue
+                            accept_paused_until =
+                                Some(tokio::time::Instant::now() + Duration::from_secs(10));
                         }
                     }
+                },
+                _ = tokio::time::sleep_until(paused_until.unwrap_or_else(tokio::time::Instant::now)), if paused_until.is_some() => {
+                    accept_paused_until = None;
                 },
                 Some(Ok((live, checked))) = futs.next(), if !futs.is_empty() => {
                     let (addr, kind) = (checked.addr, checked.kind);
@@ -1128,8 +1404,37 @@ impl Session {
         pf.run_forever().await
     }
 
+    /// Protocol encryption (MSE/PE) for the peer connections made and accepted from now on.
+    pub fn set_encryption(&self, policy: crate::EncryptionPolicy) {
+        self.connector.set_encryption(policy);
+    }
+
+    pub fn encryption(&self) -> crate::EncryptionPolicy {
+        self.connector.encryption()
+    }
+
     pub fn get_dht(&self) -> Option<&Dht> {
         self.dht.as_ref()
+    }
+
+    /// Whether a web seed's address may be used ([`SessionOptions::web_seed_filter`]).
+    pub(crate) fn web_seed_allowed(&self, url: &url::Url) -> bool {
+        self.web_seed_filter
+            .as_ref()
+            .is_none_or(|allowed| allowed(url))
+    }
+
+    /// The web seeds a torrent will use: those allowed, one per host, at most
+    /// [`MAX_WEB_SEEDS`], in the torrent's order.
+    fn usable_web_seeds(&self, urls: Vec<url::Url>) -> Vec<url::Url> {
+        usable_web_seeds(urls, |u| self.web_seed_allowed(u))
+    }
+
+    /// Whether an address someone else named may be used ([`SessionOptions::peer_filter`]).
+    pub(crate) fn peer_allowed(&self, addr: SocketAddr) -> bool {
+        self.peer_filter
+            .as_ref()
+            .is_none_or(|allowed| allowed(addr))
     }
 
     fn merge_peer_opts(&self, other: Option<PeerConnectionOptions>) -> PeerConnectionOptions {
@@ -1185,6 +1490,51 @@ impl Session {
         tokio::time::sleep(Duration::from_secs(1)).await;
     }
 
+    /// The network came back or changed: a new local address (Wi-Fi reconnected, another
+    /// network, a VPN switched), a wake from sleep, or answers again after an outage. Peers
+    /// known from before are in their reconnect backoff (up to an hour after a few failed
+    /// tries) and a torrent that had peers would wait that long. Now every torrent that wants
+    /// data dials its dead peers again, once, each with its backoff started afresh; every
+    /// tracker is asked again (not sooner than its `min interval` after its last answer); and
+    /// every DHT lookup asks its nodes again.
+    ///
+    /// The session's own watcher calls it (`SessionOptions::disable_network_watch`); a client
+    /// that hears of a change from the system may call it too. A call within
+    /// [`NETWORK_CHANGE_MIN_GAP`] of the last one that acted does nothing. Returns whether it
+    /// acted.
+    pub fn network_changed(&self) -> bool {
+        {
+            let mut last = self.last_network_change.lock();
+            let now = Instant::now();
+            if last.is_some_and(|t| now.duration_since(t) < NETWORK_CHANGE_MIN_GAP) {
+                debug!("network changed again too soon, nothing done");
+                return false;
+            }
+            *last = Some(now);
+        }
+        self.network.send_modify(|n| *n = n.wrapping_add(1));
+        if let Some(dht) = &self.dht {
+            dht.requery_now();
+        }
+        let torrents = self
+            .db
+            .read()
+            .torrents
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let peers: usize = torrents
+            .iter()
+            .filter_map(|t| t.live())
+            .map(|live| live.reconnect_dead_peers())
+            .sum();
+        info!(
+            dead_peers_dialed = peers,
+            "network changed: dialing dead peers again, asking trackers and the DHT again"
+        );
+        true
+    }
+
     /// Run a callback given the currently managed torrents.
     pub fn with_torrents<R>(
         &self,
@@ -1225,6 +1575,7 @@ impl Session {
                             .into_iter()
                             .filter_map(|t| url::Url::parse(&t).ok())
                             .collect(),
+                        web_seeds: parse_web_seeds(magnet.web_seeds.iter().map(String::as_str)),
                         metadata: None,
                         name: magnet.name,
                     }
@@ -1265,6 +1616,9 @@ impl Session {
 
                     InternalAddResult {
                         info_hash: torrent.meta.info_hash,
+                        web_seeds: parse_web_seeds(
+                            torrent.meta.url_list.iter().map(String::as_str),
+                        ),
                         metadata: Some(TorrentMetadata::new(
                             torrent.meta.info.data.validate()?,
                             torrent.torrent_bytes,
@@ -1337,6 +1691,7 @@ impl Session {
             info_hash,
             metadata,
             trackers,
+            web_seeds,
             name,
         } = add_res;
 
@@ -1374,6 +1729,7 @@ impl Session {
                             info_hash,
                             peer_rx,
                             &trackers,
+                            &web_seeds,
                             opts.peer_opts,
                             opts.metadata_progress.clone(),
                         )
@@ -1446,13 +1802,19 @@ impl Session {
         let (managed_torrent, metadata) = {
             let mut g = self.db.write();
             if let Some((id, handle)) = g.torrents.iter().find_map(|(eid, t)| {
-                if t.info_hash() == info_hash || *eid == id {
+                if t.info_hash() == info_hash {
                     Some((*eid, t.clone()))
                 } else {
                     None
                 }
             }) {
                 return Ok(AddTorrentResponse::AlreadyManaged(id, handle));
+            }
+            if let Some(existing) = g.torrents.get(&id) {
+                bail!(
+                    "torrent id {id} is already used by a different torrent {:?}",
+                    existing.info_hash()
+                );
             }
 
             let span = debug_span!(parent: self.rs(), "torrent", id);
@@ -1462,10 +1824,15 @@ impl Session {
                 ratelimits: Arc::new(crate::limits::Limits::new(opts.ratelimits)),
                 piece_order: parking_lot::RwLock::new(opts.piece_order.unwrap_or_default()),
                 piece_order_seed: rand::random(),
+                file_priorities: parking_lot::RwLock::new(crate::torrent_state::FileLevels::new(
+                    opts.file_priorities.unwrap_or_default(),
+                )),
                 id,
                 span,
                 info_hash,
                 trackers: trackers.into_iter().collect(),
+                swarm_counts: Default::default(),
+                web_seeds: self.usable_web_seeds(web_seeds),
                 spawner: self.spawner.clone(),
                 peer_id: self.peer_id,
                 storage_factory,
@@ -1670,6 +2037,17 @@ impl Session {
                     None => s,
                 })
             };
+        // The peers others name, only the ones the session's filter lets through: counted
+        // after it, so a lookup counts the peers it can ask.
+        let filtered = |stream: Option<BoxStream<'static, SocketAddr>>| {
+            let filter = self.peer_filter.clone();
+            stream.map(|s| match filter {
+                Some(allowed) => s
+                    .filter(move |addr| std::future::ready(allowed(*addr)))
+                    .boxed(),
+                None => s,
+            })
+        };
         let dht_rx = if is_private {
             None
         } else {
@@ -1678,7 +2056,7 @@ impl Session {
                     .boxed()
             })
         };
-        let dht_rx = counted(dht_rx, |p| &p.from_dht);
+        let dht_rx = counted(filtered(dht_rx), |p| &p.from_dht);
 
         let lsd_rx = if is_private {
             None
@@ -1717,8 +2095,9 @@ impl Session {
             self.announce_port().unwrap_or(4240),
             self.reqwest_client.clone(),
             self.udp_tracker_client.clone(),
+            Some(self.network.subscribe()),
         );
-        let tracker_rx = counted(tracker_rx, |p| &p.from_trackers);
+        let tracker_rx = counted(filtered(tracker_rx), |p| &p.from_trackers);
 
         let initial_peers_rx = if initial_peers.is_empty() {
             None
@@ -1773,14 +2152,44 @@ impl Session {
         self.announce_port
     }
 
+    /// Whether `ip` is this computer's: loopback, or the address the session listens on.
+    fn is_this_computer(&self, ip: std::net::IpAddr) -> bool {
+        let ip = ip.to_canonical();
+        ip.is_loopback()
+            || self
+                .listen_addr
+                .is_some_and(|l| l.ip().to_canonical() == ip)
+    }
+
+    /// Whether the blocklist and the allowlist let `ip` be connected to.
+    pub(crate) fn ip_permitted(&self, ip: std::net::IpAddr) -> bool {
+        ip_permitted(&self.blocklist, self.allowlist.as_ref(), ip)
+    }
+
     async fn resolve_magnet(
         self: &Arc<Self>,
         info_hash: Id20,
         peer_rx: PeerStream,
         trackers: &[url::Url],
+        web_seeds: &[url::Url],
         peer_opts: Option<PeerConnectionOptions>,
         progress: Option<Arc<MetadataProgress>>,
     ) -> anyhow::Result<ResolveMagnetResult> {
+        // The peers asked for the metadata are held to the blocklist and allowlist, as the
+        // torrent's own connections are.
+        let session = Arc::downgrade(self);
+        let peer_rx = permitted_peers(peer_rx, move |ip| {
+            session.upgrade().is_some_and(|s| {
+                let permitted = s.ip_permitted(ip);
+                if !permitted {
+                    s.stats
+                        .counters
+                        .blocked_outgoing
+                        .fetch_add(1, Ordering::Relaxed);
+                }
+                permitted
+            })
+        });
         match read_metainfo_from_peer_receiver(
             self.peer_id,
             info_hash,
@@ -1790,6 +2199,7 @@ impl Session {
             self.connector.clone(),
             self.client_name_and_version.clone(),
             progress,
+            Some(self.network.subscribe()),
         )
         .await
         {
@@ -1804,7 +2214,7 @@ impl Session {
                 Ok(ResolveMagnetResult {
                     metadata: TorrentMetadata::new(
                         info,
-                        torrent_file_from_info_bytes(info_bytes.as_ref(), trackers)?,
+                        torrent_file_from_info_bytes(info_bytes.as_ref(), trackers, web_seeds)?,
                         info_bytes.0,
                     )?,
                     peer_rx: rx,
@@ -1945,6 +2355,40 @@ impl tracker_comms::TorrentStatsProvider for PeerRxTorrentInfo {
             },
         }
     }
+
+    fn on_swarm_counts(&self, tracker: &url::Url, seeders: Option<u32>, leechers: Option<u32>) {
+        let mt = self.session.with_torrents(|torrents| {
+            for (_, mt) in torrents {
+                if mt.info_hash() == self.info_hash {
+                    return Some(mt.clone());
+                }
+            }
+            None
+        });
+        if let Some(mt) = mt {
+            mt.shared.swarm_counts.lock().insert(
+                tracker.clone(),
+                (
+                    crate::torrent_state::TrackerSwarm { seeders, leechers },
+                    std::time::Instant::now(),
+                ),
+            );
+        }
+    }
+}
+
+/// Whether `blocklist` and `allowlist` (None: any address) let `ip` be connected to.
+fn ip_permitted(blocklist: &IpRanges, allowlist: Option<&IpRanges>, ip: std::net::IpAddr) -> bool {
+    !blocklist.has(ip) && allowlist.is_none_or(|l| l.has(ip))
+}
+
+/// The peers of `rx` whose address `permitted` lets through.
+fn permitted_peers(
+    rx: PeerStream,
+    permitted: impl Fn(std::net::IpAddr) -> bool + Send + 'static,
+) -> PeerStream {
+    rx.filter(move |addr| std::future::ready(permitted(addr.ip())))
+        .boxed()
 }
 
 #[cfg(test)]
@@ -1954,6 +2398,38 @@ mod tests {
     use librqbit_core::torrent_metainfo::{TorrentMetaV1, torrent_from_bytes};
 
     use super::{is_bare_info_hash, torrent_file_from_info_bytes};
+
+    #[tokio::test]
+    async fn a_magnets_lookup_asks_only_the_peers_the_lists_permit() {
+        use futures::StreamExt;
+        use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+        use crate::ip_ranges::IpRanges;
+
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        let v4 = |a: &str, b: &str| a.parse::<Ipv4Addr>().unwrap()..b.parse::<Ipv4Addr>().unwrap();
+        let blocklist = IpRanges::new([v4("203.0.113.0", "203.0.113.255")], []);
+        let allowlist = IpRanges::new([v4("198.51.100.0", "203.0.113.255")], []);
+        assert!(super::ip_permitted(&blocklist, None, ip("198.51.100.4")));
+        assert!(!super::ip_permitted(&blocklist, None, ip("203.0.113.7")));
+        assert!(!super::ip_permitted(
+            &IpRanges::default(),
+            Some(&allowlist),
+            ip("192.0.2.1")
+        ));
+
+        let peers: Vec<SocketAddr> = ["198.51.100.4:6881", "203.0.113.7:6881", "192.0.2.1:6881"]
+            .iter()
+            .map(|s| s.parse().unwrap())
+            .collect();
+        let asked: Vec<SocketAddr> =
+            super::permitted_peers(futures::stream::iter(peers.clone()).boxed(), move |ip| {
+                super::ip_permitted(&blocklist, None, ip)
+            })
+            .collect()
+            .await;
+        assert_eq!(asked, [peers[0], peers[2]]);
+    }
 
     #[test]
     fn test_is_bare_info_hash() {
@@ -1987,10 +2463,47 @@ mod tests {
         let parsed_trackers = get_trackers(&parsed);
 
         let generated_torrent =
-            torrent_file_from_info_bytes(parsed.info.raw_bytes.as_ref(), &parsed_trackers).unwrap();
+            torrent_file_from_info_bytes(parsed.info.raw_bytes.as_ref(), &parsed_trackers, &[])
+                .unwrap();
         let generated_parsed = torrent_from_bytes(generated_torrent.as_ref()).unwrap();
         assert_eq!(parsed.info_hash, generated_parsed.info_hash);
         assert_eq!(parsed.info, generated_parsed.info);
         assert_eq!(parsed_trackers, get_trackers(&generated_parsed));
+    }
+}
+
+#[cfg(test)]
+mod web_seed_list_tests {
+    use super::{MAX_WEB_SEEDS, usable_web_seeds};
+
+    fn urls(list: &[String]) -> Vec<url::Url> {
+        list.iter().map(|u| url::Url::parse(u).unwrap()).collect()
+    }
+
+    #[test]
+    fn a_torrent_uses_one_web_seed_per_host_and_a_few_at_most() {
+        // 300 addresses on one server, then 20 servers.
+        let mut list: Vec<String> = (0..300)
+            .map(|i| format!("http://files.example/{i}/"))
+            .collect();
+        list.extend((0..20).map(|i| format!("https://mirror{i}.example/pack/")));
+        let used = usable_web_seeds(urls(&list), |_| true);
+        assert_eq!(used.len(), MAX_WEB_SEEDS);
+        assert_eq!(used[0].as_str(), "http://files.example/0/");
+        assert_eq!(used[1].as_str(), "https://mirror0.example/pack/");
+        let hosts: std::collections::HashSet<_> = used.iter().map(|u| u.host_str()).collect();
+        assert_eq!(hosts.len(), used.len());
+    }
+
+    #[test]
+    fn web_seeds_refused_by_the_filter_are_left_out_first() {
+        let list = [
+            "http://127.0.0.1/a".to_owned(),
+            "http://FILES.example/a".to_owned(),
+            "http://files.example:8080/b".to_owned(),
+        ];
+        let used = usable_web_seeds(urls(&list), |u| u.host_str() != Some("127.0.0.1"));
+        assert_eq!(used.len(), 1);
+        assert_eq!(used[0].as_str(), "http://files.example/a");
     }
 }

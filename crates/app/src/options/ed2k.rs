@@ -325,7 +325,7 @@ impl OptionsDialog {
             // i18n: Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
             "Take incoming connections (high ID)",
             true,
-            Some(394.0),
+            Some(o.x + 394.0),
         )
         .on_hover_text(crate::i18n::t(
             // i18n: Options → eD2k: the tooltip of "Take incoming connections"
@@ -373,7 +373,7 @@ impl OptionsDialog {
             // i18n: Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
             "Open eD2k links with Dannex Download Manager",
             true,
-            Some(394.0),
+            Some(o.x + 394.0),
         );
         let slot = self.ed2k.holder.get_or_insert_with(read_holder);
         let now = slot.lock().unwrap().clone();
@@ -384,10 +384,9 @@ impl OptionsDialog {
                     .request_repaint_after(std::time::Duration::from_millis(200));
                 return;
             }
-            // The system can't say, nor be asked (macOS: DDM's window library doesn't pass a
-            // link handed to the app on yet).
+            // The system can't say, nor be asked.
             Some(None) => {
-                // i18n: Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+                // i18n: Options → eD2k: DDM can't be made what opens eD2k links on this system yet
                 crate::i18n::t("Not possible on this system yet.").to_owned()
             }
             Some(Some(h)) => {

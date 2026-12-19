@@ -1,5 +1,5 @@
 //! The window under its title bar: the tab page shown, the speed graph's band under it, the
-//! bar, the button row (details, Download with the browser, Play while downloading or Keep it,
+//! bar, the button row (details, Download with the browser, Play while downloading or Save,
 //! Pause or Resume, Cancel) and the details (a torrent's tabs, or each connection's part).
 
 use super::*;
@@ -22,10 +22,17 @@ impl Progress {
             ui.ctx()
                 .request_repaint_after(wait + std::time::Duration::from_millis(15));
         }
+        if self.tab == Tab::Networks && !self.has_networks() {
+            self.tab = Tab::Status;
+        }
         let hide = self.tabs(ui, o);
         let hide_tab = match self.tab {
             Tab::Status => {
                 self.status_page(ui, o, item, snap, frac);
+                false
+            }
+            Tab::Networks => {
+                self.networks_page(ui, o);
                 false
             }
             Tab::Limiter => self.limiter_page(ui, o, item),
@@ -43,7 +50,8 @@ impl Progress {
         // The speed graph (beyond IDM) in its band under the tab page; the rest under it.
         let band = o + vec2(0.0, self.status_drop());
         let runs = item.status == Status::Downloading;
-        crate::speedgraph::progress_band(ui, &p, band, self.speed.as_ref(), runs, self.id);
+        let by_net = self.nets.as_ref().map(layers).unwrap_or_default();
+        crate::speedgraph::progress_band(ui, &p, band, self.speed.as_ref(), &by_net, runs, self.id);
         let lower = band + vec2(0.0, GRAPH_BAND);
 
         // The progress bar: IDM's green on the shared, themed track.
@@ -68,28 +76,23 @@ impl Progress {
         let with_browser = crate::handback::offered(item);
         // A download whose link expired: Refresh download address, right on the error.
         let refresh = !with_browser && crate::refresh::offered(item);
-        // A running torrent with a video or sound file: the Dannex Player, as the list's
-        // right-click menu has it, in the same place. One watched without saving (Watch now)
-        // plays already: Keep it there instead.
-        let keep = !with_browser
-            && item
-                .torrent
-                .as_ref()
-                .is_some_and(|spec| crate::app::player::watch::unsaved(&spec.hash));
-        let playable = !with_browser
-            && !keep
-            && item.status == Status::Downloading
-            && if item.remote.is_some() {
-                // Through a debrid service (#44): from the service's link, or the disk.
-                crate::app::player::remote_playable(item)
-            } else {
-                item.torrent
-                    .as_ref()
-                    .zip(self.host.as_ref())
-                    .is_some_and(|(spec, host)| {
-                        crate::app::player::torrent_playable(host, &spec.hash)
-                    })
-            };
+        // A running torrent with a video or sound file, or such a file from the web: the Dannex
+        // Player, as the list's right-click menu has it, in the same place. One watched without saving (Watch now)
+        // plays already: Save there instead.
+        let keep = !with_browser && item.only_watched();
+        let playable =
+            !with_browser
+                && !keep
+                && item.status == Status::Downloading
+                && if item.remote.is_some() {
+                    // Through a debrid service (#44): from the service's link, or the disk.
+                    crate::app::player::remote_playable(item)
+                } else {
+                    crate::app::player::web_playable(item)
+                        || item.torrent.as_ref().zip(self.host.as_ref()).is_some_and(
+                            |(spec, host)| crate::app::player::torrent_playable(host, &spec.hash),
+                        )
+                };
         let mut row = vec![
             (
                 winui::widest_label(&p, &["<< Hide details", "Show details >>"]),
@@ -106,7 +109,7 @@ impl Progress {
         } else if playable {
             row.insert(1, ("Play while downloading", 176.0, 127.0));
         } else if keep {
-            row.insert(1, ("Keep it", 176.0, 127.0));
+            row.insert(1, ("Save", 176.0, 127.0));
         }
         let mut placed = winui::button_row(&p, &row, 8.0, 30.0, 200.0);
         let browser_at = with_browser.then(|| placed.remove(1));
@@ -174,8 +177,8 @@ impl Progress {
             && winui::button(
                 ui,
                 r(lower, at.0, 206.0, at.1, 22.0),
-                // i18n: button of the progress window of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder (the same words as the right-click item)
-                "Keep it",
+                // i18n: button of the progress window of a torrent watched without saving (Watch now): keep it as a normal download in its folder (the same words as the right-click item)
+                "Save",
                 ButtonKind::Normal,
                 false,
                 None,
@@ -236,8 +239,9 @@ impl Progress {
                 crate::i18n::t("Each connection's part of the file"),
                 winui::TEXT(),
             );
-            segment_bar(&p, lower, item, drawn.1);
-            connections(ui, &p, lower, snap);
+            segment_bar(&p, lower, item, drawn.1, self.nets.as_ref());
+            let nets = self.nets.as_ref().filter(|n| !n.of.is_empty());
+            connections(ui, &p, lower, snap, nets);
         }
         action
     }

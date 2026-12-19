@@ -1,0 +1,41 @@
+# librqbit-tracker-comms 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it:
+# vendor/librqbit/CHANGES.md says where it comes from and what DDM changed.
+
+[package]
+name = "librqbit-tracker-comms"
+version = "9.1.0"
+edition = "2024"
+description = "Common interface around various sha1 implementations used in rqbit torrent client."
+license = "Apache-2.0"
+documentation = "https://docs.rs/librqbit-tracker-comms"
+repository = "https://github.com/ikatson/rqbit"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+tokio = { version = "1" }
+anyhow = { version = "1" }
+futures = { version = "0.3" }
+async-stream = { version = "0.3" }
+buffers = { package = "librqbit-buffers", version = "9.1.0" }
+librqbit-core = { version = "9.1.0", default-features = false }
+byteorder = { version = "1" }
+serde = { version = "1" }
+serde_derive = { version = "1" }
+urlencoding = { version = "2" }
+rand = { version = "0.10" }
+tracing = { version = "0.1" }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+bencode = { package = "librqbit-bencode", version = "9.1.0", default-features = false }
+url = { version = "2", default-features = false }
+parking_lot = { version = "0.12" }
+tokio-util = { version = "0.7" }
+librqbit-dualstack-sockets = { version = "0.7" }
+backon = { version = "1.5" }
+itertools = { version = "0.15" }
+serde_with = { version = "3" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "net", "io-util", "time"] }

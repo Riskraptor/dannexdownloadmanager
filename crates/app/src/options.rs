@@ -27,6 +27,7 @@ mod file_types;
 mod general;
 mod lan;
 mod logins;
+mod networks;
 mod phones;
 mod proxy;
 mod regional;
@@ -48,6 +49,7 @@ use self::downloads::*;
 use self::ed2k::*;
 use self::general::*;
 use self::logins::*;
+use self::networks::*;
 use self::proxy::*;
 use self::remote::*;
 use self::safety::*;
@@ -121,8 +123,6 @@ pub struct OptionsDialog {
     phone_folder_for: Option<String>,
     phone_send_to: Option<String>,
     phone_folder_problem: Option<(String, String)>,
-    /// Test browser integration → Set it up's runs seen finished (crate::extension).
-    set_up_seen: u64,
     /// Sites Logins → Cookies for video sites (#229): the browser in the list (an index into
     /// `mdm_tools::proc::cookie_browsers`), kept while Off is chosen.
     cookie_browser: usize,
@@ -182,7 +182,11 @@ impl OptionsDialog {
     /// `options:account`: screenshots, #192).
     pub fn with_window(mut self, name: &str) -> Self {
         match name {
-            "test" => self.sub = Some(Sub::Test(crate::extension::checks(&self.s))),
+            "test" => {
+                self.sub = Some(Sub::Test(Box::new(crate::extension::TestWindow::new(
+                    &self.s,
+                ))))
+            }
             "account" => self.sub = Some(Sub::Account(AccountEdit::default())),
             "keys" => self.sub = Some(Sub::Keys(KeysEdit::from(&self.s))),
             "menu" => self.sub = Some(Sub::Menu(menu_shown(&self.s))),
@@ -199,6 +203,7 @@ impl OptionsDialog {
             "socks" => self.sub = Some(Sub::Socks(SocksEdit::from(&self.s))),
             "virus" => self.sub = Some(Sub::Virus(VirusEdit::from(&self.s))),
             "dns" => self.sub = Some(Sub::Dns(DnsEdit::from(&self.s))),
+            "networks" => self.sub = Some(Sub::Networks(Box::new(NetsEdit::from(&self.s)))),
             "login" => self.sub = Some(Sub::Login(Box::default())),
             // Sites Logins → New → Cookies, a site and a pasted header given.
             "logincookies" => {
@@ -247,7 +252,6 @@ impl OptionsDialog {
             account_rows: Default::default(),
             sound_rows: Default::default(),
             sub: None,
-            set_up_seen: 0,
             cat_edit: None,
             restore_ask: None,
             learned,

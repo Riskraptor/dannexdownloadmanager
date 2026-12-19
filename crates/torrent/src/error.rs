@@ -20,6 +20,9 @@ pub enum TorrentError {
     V2Only,
     #[error("this torrent is not in the list")]
     Unknown,
+    /// The session was stopped while it was asked (the network adapter changed, DDM quits).
+    #[error("the torrent engine was stopped")]
+    Stopped,
     #[error("{0}")]
     Engine(String),
 }

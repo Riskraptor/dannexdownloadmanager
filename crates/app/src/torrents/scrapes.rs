@@ -7,6 +7,10 @@ use super::*;
 /// How long a torrent's scrapes are shown before its trackers are asked again.
 pub const SCRAPE_EVERY: std::time::Duration = std::time::Duration::from_secs(5 * 60);
 
+/// How long a finished torrent's count of the others sharing it is believed (`Host::others`):
+/// about as often as trackers want to be asked.
+const OTHERS_EVERY: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+
 /// The most torrents whose scrapes are kept (the progress windows open at once, at most).
 const KEPT: usize = 32;
 
@@ -56,6 +60,59 @@ impl Host {
     }
 }
 
+/// How many others share a torrent, as its trackers last said.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Others {
+    at: Option<std::time::Instant>,
+    busy: bool,
+    seeds: Option<u32>,
+}
+
+impl Host {
+    /// How many others have the whole of finished `hash`, which this session shares: what its
+    /// trackers said at most [`OTHERS_EVERY`] ago (the one that knows most of them, less this
+    /// computer). None until one answered. Asked in the background, one torrent at a time;
+    /// never waits.
+    pub fn others(&self, rt: &tokio::runtime::Handle, hash: &str) -> Option<u32> {
+        let mut all = self.others.lock().unwrap();
+        let now = all.get(hash).copied().unwrap_or_default();
+        let stale = now.at.is_none_or(|t| t.elapsed() >= OTHERS_EVERY);
+        if !stale || all.values().any(|o| o.busy) {
+            return now.seeds;
+        }
+        let Some(t) = self.get() else {
+            return now.seeds;
+        };
+        all.entry(hash.to_owned()).or_default().busy = true;
+        let (cache, key) = (self.others.clone(), hash.to_owned());
+        rt.spawn(async move {
+            let said = t.scrape(&key).await;
+            let others = Others {
+                at: Some(std::time::Instant::now()),
+                busy: false,
+                // No answer this time: what was known stays.
+                seeds: others_of(&said).or(now.seeds),
+            };
+            cache.lock().unwrap().insert(key, others);
+        });
+        now.seeds
+    }
+
+    /// `hash`'s count is asked for again (it was started by hand).
+    pub fn forget_others(&self, hash: &str) {
+        self.others.lock().unwrap().remove(hash);
+    }
+}
+
+/// The seeds of the tracker that knows most, without this computer (it tells them it has it all).
+fn others_of(said: &[(String, mdm_torrent::Scrape)]) -> Option<u32> {
+    let seeds = said.iter().filter_map(|(_, s)| match s {
+        mdm_torrent::Scrape::Counts(c) => Some(c.seeds),
+        _ => None,
+    });
+    seeds.max().map(|n| n.saturating_sub(1))
+}
+
 /// What a tracker said, in a few words for its row: its numbers, or why there are none.
 pub fn scrape_status(s: &mdm_torrent::Scrape) -> String {
     use mdm_torrent::Scrape as S;
@@ -74,5 +131,31 @@ pub fn scrape_status(s: &mdm_torrent::Scrape) -> String {
             crate::i18n::t("Not working: {reason}"),
             &[("reason", &crate::i18n::ltr(why))],
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_others_sharing_are_the_most_a_tracker_knows_less_this_computer() {
+        let counts = |seeds| {
+            mdm_torrent::Scrape::Counts(mdm_torrent::Counts {
+                seeds,
+                peers: 40,
+                downloaded: 9,
+            })
+        };
+        let said = |all: Vec<mdm_torrent::Scrape>| {
+            let all: Vec<_> = all.into_iter().map(|s| ("t".to_owned(), s)).collect();
+            others_of(&all)
+        };
+        assert_eq!(said(vec![counts(3), counts(12), counts(7)]), Some(11));
+        assert_eq!(said(vec![counts(0)]), Some(0));
+        // None that answers says nothing: it goes on being shared.
+        let silent = mdm_torrent::Scrape::Failed(String::new());
+        assert_eq!(said(vec![silent, mdm_torrent::Scrape::NotListed]), None);
+        assert_eq!(said(Vec::new()), None);
     }
 }

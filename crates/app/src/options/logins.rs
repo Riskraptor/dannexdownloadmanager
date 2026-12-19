@@ -145,7 +145,7 @@ impl OptionsDialog {
             // i18n: Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
             "From browser:",
             true,
-            Some(194.0),
+            Some(o.x + 194.0),
         )
         .on_hover_text(tip);
         let choose = |s: &mut Settings, i: usize| s.video_cookies = browsers[i].to_owned();

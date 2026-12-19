@@ -293,14 +293,28 @@ impl OptionsDialog {
             self.sub = Some(Sub::Dns(DnsEdit::from(&self.s)));
         }
         winui::etched_h(&p, o.x + 21.0, o.y + 436.0, 381.0);
-        winui::checkbox_light(
+        winui::checkbox_light_until(
             ui,
             o + vec2(21.0, 442.0),
             &mut self.s.multi_source,
             // i18n: Options → Connection: checkbox: downloads also take parts from other servers (mirrors) that have the same file, once proven to be the same file
             "Use other servers with the same file",
             true,
+            Some(o.x + 246.0),
         );
+        // Several internet connections at once (beyond IDM, #12): their own window.
+        if winui::button_light(
+            ui,
+            r(o, 250.0, 439.0, 152.0, 21.0),
+            // i18n: Options → Connection: button that opens the list of the computer's internet connections (Wi-Fi, a cable, a phone) and which of them downloads use together
+            "Internet connections...",
+            ButtonKind::Normal,
+            false,
+        )
+        .clicked()
+        {
+            self.sub = Some(Sub::Networks(Box::new(NetsEdit::from(&self.s))));
+        }
         self.metered_row(ui, o);
     }
 
@@ -598,15 +612,13 @@ pub(super) fn dns_dialog(ui: &mut Ui, o: Pos2, e: &mut DnsEdit) -> Outcome<()> {
         } else {
             crate::theme::colors().error_strong
         };
-        let (rect, cut) = winui::label_into(
-            &p,
-            o.x + 95.0,
-            o.y + 247.0,
-            &line,
-            color,
-            o.x + 386.0,
-            o.x + 95.0,
-        );
+        let asking = e.test.as_ref().is_some_and(|t| t.lock().unwrap().is_none());
+        let x = if asking && choice.is_ok() {
+            crate::loading::before_line(ui, &p, o.x + 95.0, o.y + 247.0)
+        } else {
+            o.x + 95.0
+        };
+        let (rect, cut) = winui::label_into(&p, x, o.y + 247.0, &line, color, o.x + 386.0, x);
         if cut {
             winui::full_on_hover(ui, rect, "dns-test", &line);
         }

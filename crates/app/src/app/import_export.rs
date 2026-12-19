@@ -346,8 +346,20 @@ impl App {
     /// The system dialogs opened from the main window, answered (winui::start_pick): their
     /// work goes on.
     pub(super) fn poll_picks(&mut self, ctx: &egui::Context) {
-        if let Some(f) = winui::picked(ctx, "app-torrent-file") {
-            self.open_torrent_dialog(Some(f.display().to_string()), ctx);
+        if let Some(files) = winui::picked_for(ctx, "app-torrent-file") {
+            self.open_torrent_files_chosen(files, ctx);
+        }
+        // Where a .torrent's copy couldn't be written (`save_torrent_file`).
+        if let Some(to) = winui::picked(ctx, "app-torrent-save") {
+            self.notice = Some((
+                // i18n: the title of a message: a torrent's .torrent file could not be saved
+                crate::i18n::mark("Save .torrent file"),
+                crate::i18n::fmt(
+                    // i18n: {path} = where the person chose to save it
+                    crate::i18n::t("It could not be saved as {path}."),
+                    &[("path", &crate::i18n::ltr(&to.display().to_string()))],
+                ),
+            ));
         }
         if let Some(f) = winui::picked(ctx, "app-metalink-file") {
             self.read_metalink_file(f);

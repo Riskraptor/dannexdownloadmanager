@@ -11,10 +11,19 @@ use crate::parts::Ranges;
 /// How often the state is saved while bytes come.
 const SAVE_EVERY: Duration = Duration::from_secs(10);
 
-pub(super) async fn run(client: Client, inner: Arc<Inner>, dl: Arc<Dl>) {
+pub(super) async fn run(
+    client: Client,
+    inner: Arc<Inner>,
+    dl: Arc<Dl>,
+    first: Box<dyn FnOnce() + Send>,
+) {
     let opened = {
         let dl = dl.clone();
-        tokio::task::spawn_blocking(move || open(&dl)).await
+        tokio::task::spawn_blocking(move || {
+            first();
+            open(&dl)
+        })
+        .await
     };
     if let Err(e) = opened.map_err(std::io::Error::other).and_then(|r| r) {
         fail(
@@ -36,18 +45,11 @@ pub(super) async fn run(client: Client, inner: Arc<Inner>, dl: Arc<Dl>) {
     }
     for source in dl.link.sources.clone() {
         let dl = dl.clone();
+        let cfg = inner.cfg();
         inner.rt.spawn(async move {
-            let found = tokio::net::lookup_host((source.host.as_str(), source.port))
+            let found: Vec<Found> = crate::server::resolve(&source, &cfg)
                 .await
-                .map(|addrs| {
-                    addrs
-                        .filter_map(|a| match a {
-                            std::net::SocketAddr::V4(v4) => Some(Found::Direct(v4)),
-                            std::net::SocketAddr::V6(_) => None,
-                        })
-                        .take(1)
-                        .collect::<Vec<_>>()
-                })
+                .map(|v4| vec![Found::Direct(v4)])
                 .unwrap_or_default();
             dl.add_found(&found, "the link");
         });
@@ -276,7 +278,7 @@ pub(super) fn save(dl: &Dl) {
 /// The download failed: said, and it ends.
 pub(super) fn fail(dl: &Dl, failure: Failure, text: String) {
     let mut st = dl.st.lock().unwrap();
-    tracing::warn!("ed2k: {}: {text}", dl.link.name);
+    tracing::warn!("ed2k: {:?}: {text}", dl.link.name);
     push_event(&mut st.events, text.clone());
     st.error = Some(text);
     st.failure = Some(failure);

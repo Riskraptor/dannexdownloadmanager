@@ -198,12 +198,13 @@ impl Removing {
 
 /// One download's Delete with its files, handed from the window's thread to beside it
 /// (`App::remove_download`, `App::delete_beside`, #743): its files ([`replacement`]: a video's
-/// yt-dlp leftovers and pieces folders too), its finished file when it was finished (a failure to
-/// remove that one is said), its name for that message, and the folder DDM made for it, removed
-/// once empty ([`Prune`]).
+/// yt-dlp leftovers and pieces folders too), its finished files when it was finished (a failure
+/// to remove one is said), its own folder when it saved several (removed once empty), its name
+/// for that message, and the folder DDM made for it, removed once empty ([`Prune`]).
 pub(super) struct Deleting {
     pub(super) removal: Removal,
-    pub(super) finished: Option<PathBuf>,
+    pub(super) finished: Vec<PathBuf>,
+    pub(super) own: Option<Prune>,
     pub(super) name: String,
     pub(super) prune: Option<Prune>,
 }
@@ -287,20 +288,47 @@ impl App {
         if self.item(id).is_some_and(|i| i.live.is_none()) {
             self.release_link(id);
             self.take_made();
-            if let Some(spec) = self.item(id).and_then(|i| i.torrent.clone()) {
-                self.torrent_host.forget(&self.rt, &spec.hash, files);
+            let row = self.items.iter().find(|i| i.id == id);
+            if let Some((i, spec)) = row.and_then(|i| Some((i, i.torrent.as_ref()?))) {
+                let delete = files.then(|| {
+                    let (name, prune) = (i.file_name.clone(), self.prune_for(i));
+                    let ctx = self.ui_ctx.clone();
+                    Box::new(move |left: Vec<(PathBuf, std::io::Error)>| {
+                        if let Some((_, e)) = left.first() {
+                            tell_left(&name, left.len(), e);
+                        }
+                        if let Some(prune) = &prune {
+                            prune.run();
+                        }
+                        ctx.request_repaint();
+                    }) as Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>
+                });
+                self.torrent_host.forget(&self.rt, spec, delete);
             } else if files
-                && let Some(i) = self.items.iter().find(|i| i.id == id)
-                // A gallery's folder stays (it may hold other files; #58).
-                && i.gallery.is_none()
-                && let Some(removal) = replacement(&self.items, id, true)
+                && let Some(i) = row
+                && let Some(mut removal) = replacement(&self.items, id, true)
             {
+                let own = own_files(i);
+                if let Some(own) = &own {
+                    removal.files.retain(|f| *f != i.dest);
+                    removal.files.extend(with_parts(i, own));
+                }
                 // The file itself: one that can't go (open in a player) is said, not skipped
                 // silently (`delete_files`); the row still leaves the list. A video's leftovers
                 // (yt-dlp's, the engine's pieces folders) go with it.
                 deleting = Some(Deleting {
                     removal,
-                    finished: (i.status == Status::Complete).then(|| i.dest.clone()),
+                    // A folder there before it stays, though empty now.
+                    own: (own.is_some() && !i.preexisting_folder).then(|| Prune {
+                        folder: i.dest.clone(),
+                        made: i.dest.clone(),
+                        keep: self.kept_folders(),
+                    }),
+                    finished: match own {
+                        Some(files) => files,
+                        None if i.status == Status::Complete => vec![i.dest.clone()],
+                        None => Vec::new(),
+                    },
                     name: i.file_name.clone(),
                     prune: self.prune_for(i),
                 });
@@ -336,7 +364,13 @@ impl App {
         crate::launch::blocking(&self.rt, move || {
             for (d, done) in deleting.into_iter().zip(done) {
                 let files = d.removal.files();
-                delete_files(&files, d.finished.as_deref(), &d.name);
+                delete_files(&files, &d.finished, &d.name);
+                // The folder it saved its files in, and those inside it.
+                if let Some(own) = &d.own {
+                    for dir in files.iter().filter_map(|f| f.parent()) {
+                        prune_made(dir, &own.made, &own.keep);
+                    }
+                }
                 if let Some(prune) = &d.prune {
                     prune.run();
                 }
@@ -572,9 +606,9 @@ pub(super) fn files_of(dest: &std::path::Path, complete: bool) -> Vec<PathBuf> {
 }
 
 /// Delete with its files, beside the window (#743): `files` removed ([`Removal::files`]); the
-/// `finished` one that can't go (open in a player) is said, not skipped silently (`file_name`,
+/// `finished` ones that can't go (open in a player) are said, not skipped silently (`file_name`,
 /// the row's name); one that isn't there, or a part file that can't go, is left as it is.
-pub(super) fn delete_files(files: &[PathBuf], finished: Option<&std::path::Path>, file_name: &str) {
+pub(super) fn delete_files(files: &[PathBuf], finished: &[PathBuf], file_name: &str) {
     // A part file kept where an earlier temporary directory was (Options → Save to): its state
     // says where.
     for f in files
@@ -589,25 +623,66 @@ pub(super) fn delete_files(files: &[PathBuf], finished: Option<&std::path::Path>
             mdm_engine::naming::tidy_folder_of(&part);
         }
     }
+    let mut left: Option<(usize, std::io::Error)> = None;
     for f in files {
         match remove_path(f) {
-            Err(e) if finished == Some(f.as_path()) && e.kind() != std::io::ErrorKind::NotFound => {
-                dialogs::tell(
-                    crate::i18n::mark("Delete"),
-                    crate::i18n::fmt(
-                        crate::i18n::t("{file} could not be deleted from the disk: {error}"),
-                        &[
-                            ("file", &crate::i18n::isolate(file_name)),
-                            ("error", &e.to_string()),
-                        ],
-                    ),
-                );
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound && finished.contains(f) => {
+                left.get_or_insert((0, e)).0 += 1;
             }
             _ => {}
         }
         // DDM's hidden `.ddm` folder goes with its last file.
         mdm_engine::naming::tidy_folder_of(f);
     }
+    if let Some((n, e)) = left {
+        tell_left(file_name, n, &e);
+    }
+}
+
+/// Says that `n` files of the download `name` couldn't be deleted, and why (the first's reason).
+fn tell_left(name: &str, n: usize, e: &std::io::Error) {
+    let text = if n > 1 {
+        crate::i18n::tn(
+            n as u64,
+            // i18n: Delete with its files, for a torrent or a gallery: some of its files stay on the disk (open in a player, perhaps); {file} the download's name, {error} the reason
+            "{n} file of {file} could not be deleted from the disk: {error}",
+            "{n} files of {file} could not be deleted from the disk: {error}",
+        )
+    } else {
+        crate::i18n::t("{file} could not be deleted from the disk: {error}").to_owned()
+    };
+    dialogs::tell(
+        crate::i18n::mark("Delete"),
+        crate::i18n::fmt(
+            &text,
+            &[
+                ("n", &crate::i18n::integer(n as u64)),
+                ("file", &crate::i18n::isolate(name)),
+                ("error", &e.to_string()),
+            ],
+        ),
+    );
+}
+
+/// The files a gallery, or a torrent of several through a debrid account, saved in its folder
+/// (`Item::dest`, which other downloads may share): those go with it, never the folder whole.
+pub(super) fn own_files(item: &Item) -> Option<Vec<PathBuf>> {
+    if item.gallery.is_none() && item.remote.is_none() {
+        return None;
+    }
+    let files = item.written_files.clone().unwrap_or_default();
+    // One file through the account is the row's own.
+    (item.gallery.is_some() || files.iter().any(|f| *f != item.dest)).then_some(files)
+}
+
+/// What goes with `item`'s own files ([`own_files`]): they, and while it isn't finished the parts
+/// of those it was at, wherever DDM keeps them.
+pub(super) fn with_parts(item: &Item, own: &[PathBuf]) -> Vec<PathBuf> {
+    let mut files = own.to_vec();
+    if item.status != Status::Complete {
+        files.extend(own.iter().flat_map(|f| files_of(f, false)));
+    }
+    files
 }
 
 /// What replacing download `id` takes from the disk, found without it (#743: [`Removal`]); None

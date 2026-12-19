@@ -37,6 +37,8 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
                    the same headers (a mirror whose first answers pass for the file)
     die_after=SIZE the server dies once it has sent SIZE bytes of files in all: answers under
                    way are cut, later ones get 503 (a mirror that dies mid-way: a server of its own)
+    (--client 127.0.0.2:line=2M&gone_after=5M[&cut=1][&FAULTS]: one client address of its own: a
+                   line its answers share, dead after so many bytes, and its own faults)
     require_cookie=NAME=VALUE|NAME   403 unless the Cookie header has it
     require_referer=PREFIX           403 unless the Referer starts with PREFIX (%-encode ? & =)
     refuse_agent=TEXT                403 when the User-Agent contains TEXT
@@ -75,6 +77,13 @@ GET /rss/shows.xml?upto=N&atom=1&torrent=URL   "Open Show" S01E01..N (default 3)
                    "Other Show" 1x01..N: magnet links of made-up hashes, or every article URL
                    (a .torrent to download); atom=1: an Atom feed
 GET /rss/dir.xml   the .torrent files in --rss-dir, newest first, linked to /rss/files/NAME
+
+FILMS  a made-up film service, asked as The Movie Database is (any bearer token); never the real
+       one. MDM_FILMS_AT=http://127.0.0.1:PORT/ has the app ask it
+GET /3/search/{multi|movie|tv}?query=WORDS   open and public-domain films, and the series "Open
+                   Show"; the word "slow" takes 3 s, "refused" is refused
+GET /3/trending/all/week, /3/movie/now_playing..., /3/{movie|tv}/ID, /3/tv/ID/season/N
+GET /t/p/SIZE/poster101.png, wide101.png   their pictures, drawn here
 
 MIRRORS  as MirrorBrain and mirrorbits redirect; never real ones
 GET|HEAD /mirrorbrain/{size}/{name}?seed=N&to=URL&to=URL...&pick=K&digest=0&meta4=1&links=0

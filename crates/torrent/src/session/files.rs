@@ -26,6 +26,21 @@ impl Torrents {
         let torrent = known.as_deref().unwrap_or(torrent);
         let torrent =
             trackers::filter_torrent(torrent, self.proxied).unwrap_or_else(|| torrent.to_vec());
+        // One that finished and left the session comes back with the pieces it had (`kept`).
+        let map = self.session_dir.join(format!("{wanted}.bitv"));
+        let (dir, bytes, at) = (
+            self.parking.dir(&wanted),
+            torrent.clone(),
+            folder.to_owned(),
+        );
+        let _ = tokio::task::spawn_blocking(move || {
+            if map.exists() {
+                kept::forget(&dir);
+            } else if let Some(bits) = kept::take(&dir, &bytes, &at) {
+                let _ = std::fs::write(&map, bits);
+            }
+        })
+        .await;
         // Its storage opens only these files (`parking`).
         self.parking.want(&wanted, files.clone(), folder.to_owned());
         let opts = AddTorrentOptions {
@@ -204,6 +219,7 @@ impl Torrents {
         let (files, paused) = (files.unwrap_or_else(|| h.only_files()), h.is_paused());
         let limits = self.torrent_limits(hash);
         let order = h.piece_order();
+        let first = self.first(hash).unwrap_or_default();
         drop(h);
         let map = self
             .session_dir
@@ -236,20 +252,45 @@ impl Torrents {
             let _ = self.set_torrent_limits(hash, down, up);
         }
         let _ = self.set_order(hash, order);
+        let _ = self.set_first(hash, &first);
         Ok(())
     }
 
-    /// Take it out of the session; the files stay unless `delete_files` (what was kept of its
-    /// unticked files then goes too, `parking`).
-    pub async fn remove(&self, hash: &str, delete_files: bool) -> Result<(), TorrentError> {
-        let res = self
-            .session
-            .delete(id(hash)?, delete_files)
-            .await
-            .map_err(engine);
-        if delete_files {
-            let _ = std::fs::remove_dir_all(self.parking.dir(hash));
+    /// The pieces kept of a torrent that isn't in the session are not to be believed (Recheck):
+    /// added again, all of it is read and checked.
+    pub fn forget_pieces(&self, hash: &str) {
+        kept::forget(&self.parking.dir(hash));
+    }
+
+    /// The pieces of a finished torrent kept as it leaves the session (`kept`).
+    async fn keep_pieces(&self, hash: &str) {
+        let Some(h) = id(hash).ok().and_then(|i| self.session.get(i)) else {
+            return;
+        };
+        let st = h.stats();
+        if matches!(st.state, TorrentStatsState::Initializing { .. }) || !st.finished {
+            return;
         }
+        let Ok(torrent) = h.with_metadata(|m| m.torrent_bytes.to_vec()) else {
+            return;
+        };
+        let folder = h.output_folder().to_owned();
+        let (map, dir) = (self.piece_map_now(hash), self.parking.dir(hash));
+        let Some(map) = map else {
+            return;
+        };
+        let kept =
+            tokio::task::spawn_blocking(move || kept::keep(&dir, &torrent, &folder, &map)).await;
+        if let Ok(Err(e)) = kept {
+            tracing::warn!("torrents: a finished torrent's pieces couldn't be kept: {e}");
+        }
+    }
+
+    /// Take it out of the session; its files stay ([`crate::delete_files`] deletes them). A
+    /// finished one's pieces are kept for when it is added again (`kept`).
+    pub async fn remove(&self, hash: &str) -> Result<(), TorrentError> {
+        self.keep_pieces(hash).await;
+        let res = self.session.delete(id(hash)?, false).await.map_err(engine);
         self.refresh(hash);
         res
     }
@@ -265,6 +306,7 @@ impl Torrents {
         let (files, paused) = (h.only_files(), h.is_paused());
         let limits = self.torrent_limits(hash);
         let order = h.piece_order();
+        let first = self.first(hash).unwrap_or_default();
         drop(h);
         let piece_map = self.piece_map_now(hash);
         self.session.delete(tid, false).await.map_err(engine)?;
@@ -273,6 +315,7 @@ impl Torrents {
             paused,
             limits,
             order,
+            first,
             piece_map,
         }))
     }
@@ -288,7 +331,13 @@ impl Torrents {
         detached: Option<DetachedTorrent>,
     ) -> Result<(), TorrentError> {
         let (files, paused, limits, order, piece_map) = match detached {
-            Some(d) => (d.files, d.paused, d.limits, Some(d.order), d.piece_map),
+            Some(d) => (
+                d.files,
+                d.paused,
+                d.limits,
+                Some((d.order, d.first)),
+                d.piece_map,
+            ),
             None => (fallback_files, false, None, None, None),
         };
         if let Some(bits) = piece_map {
@@ -301,8 +350,9 @@ impl Torrents {
         if let Some((down, up)) = limits {
             let _ = self.set_torrent_limits(hash, down, up);
         }
-        if let Some(order) = order {
+        if let Some((order, first)) = order {
             let _ = self.set_order(hash, order);
+            let _ = self.set_first(hash, &first);
         }
         Ok(())
     }

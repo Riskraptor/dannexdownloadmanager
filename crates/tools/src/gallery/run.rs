@@ -293,7 +293,8 @@ impl Run {
                 }
             }
             if self.stopped() {
-                fetch.stop();
+                let stopped = fetch.stop();
+                self.shared.lock().unwrap().known.extend(stopped);
                 return None;
             }
             fetch.start_more(&mut queue, self);

@@ -5,9 +5,11 @@
 //! (`mdm_engine::naming`): beside a download's file, in its folder's hidden `.ddm` (which goes
 //! once empty), in DDM's own temporary folder and in Options' temporary folder (there named after
 //! their file and a hash of its path). Found and removed beside the window (#743): at start (old
-//! ones only) and on the user's command (Downloads → Clean Up Temporary Files). Nothing else is
-//! ever touched: never the user's files, never a browser's or yt-dlp's `.part` file, never inside
-//! a folder other than a pieces folder.
+//! ones only) and on the user's command (Downloads → Clean Up Temporary Files). With them go the
+//! hidden files a save that was cut short leaves beside what it saved (the list, a setting, a
+//! download's state: each is written beside its file, then put in its place), there and in DDM's
+//! data folder. Nothing else is ever touched: never the user's files, never a browser's or
+//! yt-dlp's `.part` file, never inside a folder other than a pieces folder or DDM's own.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -22,12 +24,13 @@ pub struct Owner {
 
 /// Where to look and what is owned: the download folders (each looked into, and its hidden
 /// `.ddm`, not below), Options' temporary folder and DDM's own (their files are named after
-/// their file and a hash of its path), every download in the list, and how old a leftover must be
-/// (one being made now is no leftover).
+/// their file and a hash of its path), the data folder (saves cut short only), every download in
+/// the list, and how old a leftover must be (one being made now is no leftover).
 pub struct Plan {
     pub folders: Vec<PathBuf>,
     pub temp: Option<PathBuf>,
     pub own: Option<PathBuf>,
+    pub data: Option<PathBuf>,
     pub owners: Vec<Owner>,
     pub older_than: Duration,
 }
@@ -55,6 +58,52 @@ const DIR_ENDINGS: [&str; 2] = [".ddm.pieces", ".mdm.pieces"];
 fn ddm_stem(name: &str, dir: bool) -> Option<&str> {
     let endings: &[&str] = if dir { &DIR_ENDINGS } else { &FILE_ENDINGS };
     endings.iter().find_map(|e| name.strip_suffix(e))
+}
+
+/// The name of the file a save cut short was writing, if `name` is such a save's (craft-atomic's
+/// `.<name>.<program>-<n>.craft_tmp`, the name cut at 64 letters).
+fn cut_short(name: &str) -> Option<&str> {
+    let (of, by) = name
+        .strip_prefix('.')?
+        .strip_suffix(".craft_tmp")?
+        .rsplit_once('.')?;
+    let (program, n) = by.split_once('-')?;
+    let number = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    (number(program) && number(n)).then_some(of)
+}
+
+/// How far below the data folder a save may have been, and how many entries are looked at: its
+/// torrents' and tools' folders can hold many.
+const DATA_DEPTH: usize = 3;
+const DATA_ENTRIES: usize = 50_000;
+
+/// The saves cut short in `dir`, DDM's own, and below.
+fn cut_short_in(dir: &Path, found: &mut Vec<(PathBuf, std::fs::Metadata)>) {
+    let mut left = DATA_ENTRIES;
+    let mut folders = vec![(dir.to_path_buf(), 0)];
+    while let Some((folder, depth)) = folders.pop() {
+        let Ok(entries) = std::fs::read_dir(&folder) else {
+            continue;
+        };
+        for e in entries.flatten() {
+            let Some(n) = left.checked_sub(1) else {
+                return;
+            };
+            left = n;
+            // `file_type` is the entry's own: a link is neither a folder nor a file.
+            let Ok(kind) = e.file_type() else {
+                continue;
+            };
+            if kind.is_dir() && depth < DATA_DEPTH {
+                folders.push((e.path(), depth + 1));
+            } else if kind.is_file()
+                && cut_short(&e.file_name().to_string_lossy()).is_some()
+                && let Ok(meta) = e.metadata()
+            {
+                found.push((e.path(), meta));
+            }
+        }
+    }
 }
 
 /// A folder to look into, and how its DDM files are told to be a download's.
@@ -116,6 +165,11 @@ pub fn find(plan: &Plan) -> Vec<(PathBuf, u64)> {
                 continue;
             }
             let name = e.file_name().to_string_lossy().to_lowercase();
+            // A download's state, its save cut short: a save of another program's stays.
+            if meta.is_file() && cut_short(&name).is_some_and(|of| ddm_stem(of, false).is_some()) {
+                candidates.push((e.path(), meta));
+                continue;
+            }
             let Some(stem) = ddm_stem(&name, meta.is_dir()) else {
                 continue;
             };
@@ -141,10 +195,14 @@ pub fn find(plan: &Plan) -> Vec<(PathBuf, u64)> {
             candidates.push((path, meta));
         }
     }
+    if let Some(data) = &plan.data {
+        cut_short_in(data, &mut candidates);
+    }
     let now = SystemTime::now();
+    let mut counted = HashSet::new();
     candidates
         .into_iter()
-        .filter(|(p, _)| !owned.contains(&key(p)))
+        .filter(|(p, _)| !owned.contains(&key(p)) && counted.insert(key(p)))
         .filter(|(_, meta)| {
             meta.modified()
                 .ok()
@@ -255,6 +313,7 @@ mod tests {
             folders: vec![d.to_owned(), d.to_owned()],
             temp: Some(temp.clone()),
             own: None,
+            data: None,
             owners: vec![
                 Owner {
                     dest: d.join("paused.zip"),
@@ -343,6 +402,7 @@ mod tests {
             folders: vec![d.clone()],
             temp: None,
             own: Some(own.clone()),
+            data: None,
             owners: owners(all),
             older_than: Duration::ZERO,
         };
@@ -380,10 +440,55 @@ mod tests {
             folders: vec![d.to_owned()],
             temp: Some(temp),
             own: None,
+            data: None,
             owners: vec![Owner { dest, video: false }],
             older_than: Duration::ZERO,
         };
         assert_eq!(sweep(&plan).count, 0);
         assert!(part.exists());
+    }
+
+    /// What a save that was cut short leaves: gone from DDM's data folder and from beside a
+    /// download, also a listed one's; another program's, and everything else, stays.
+    #[test]
+    fn saves_cut_short_are_cleared_away() {
+        let dir = tempfile::tempdir().unwrap();
+        let (d, data) = (dir.path().join("dl"), dir.path().join("data"));
+        let left = [
+            data.join(".downloads.json.4711-12.craft_tmp"),
+            data.join("player").join(".positions.json.4711-3.craft_tmp"),
+            d.join(".film.mkv.ddm.json.99-0.craft_tmp"),
+        ];
+        let stays = [
+            data.join("downloads.json"),
+            data.join("downloads.json.bak"),
+            data.join(".notes.craft_tmp"),
+            data.join(".a.b-c.craft_tmp"),
+            d.join(".drawing.svg.99-0.craft_tmp"),
+            d.join("film.mkv.ddm.json"),
+        ];
+        for f in left.iter().chain(&stays) {
+            touch(f, 4);
+        }
+        let plan = |older_than| Plan {
+            folders: vec![d.clone()],
+            temp: None,
+            own: Some(data.join("temp")),
+            data: Some(data.clone()),
+            owners: vec![Owner {
+                dest: d.join("film.mkv"),
+                video: false,
+            }],
+            older_than,
+        };
+        // One being written now.
+        assert!(find(&plan(Duration::from_secs(60))).is_empty());
+        let swept = sweep(&plan(Duration::ZERO));
+        assert_eq!((swept.count, swept.bytes, swept.failed), (3, 12, 0));
+        assert!(left.iter().all(|f| !f.exists()));
+        assert!(stays.iter().all(|f| f.exists()));
+        // The name the saves have today.
+        let name = craft_atomic::temp_name("downloads.json");
+        assert_eq!(cut_short(&name), Some("downloads.json"), "{name}");
     }
 }

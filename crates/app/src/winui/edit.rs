@@ -459,6 +459,10 @@ pub(super) fn readonly_with_icon(
         true,
         None,
     );
+    // Nothing in it to read yet: what it is for.
+    if value.is_empty() {
+        name_from_caption(&resp);
+    }
     // Focused as every text box shows it: the accent along its bottom.
     if resp.has_focus() {
         focus_bottom(&p, rc);

@@ -153,8 +153,7 @@ pub fn torrent_playable(host: &crate::torrents::Host, hash: &str) -> bool {
             known.insert(hash.to_owned(), None);
             let hash = hash.to_owned();
             crate::launch::spawn("player-files", move || {
-                let playable = crate::torrents::torrent_file(&hash)
-                    .and_then(|f| std::fs::read(f).ok())
+                let playable = crate::torrents::read_torrent(&hash)
                     .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
                     .is_none_or(|files| {
                         files.iter().any(|f| !f.padding && media::playable(&f.path))
@@ -170,15 +169,34 @@ pub fn torrent_playable(host: &crate::torrents::Host, hash: &str) -> bool {
 }
 
 /// Whether download `item` can play: a torrent with a video or sound file
-/// ([`torrent_playable`], [`remote_playable`]), or a finished video or sound file.
+/// ([`torrent_playable`], [`remote_playable`]), or a video or sound file, finished or still
+/// downloading ([`web_playable`]).
 pub fn item_playable(host: &crate::torrents::Host, item: &crate::model::Item) -> bool {
     if item.remote.is_some() && item.status != crate::model::Status::Complete {
         return remote_playable(item);
     }
     match &item.torrent {
         Some(spec) => item.remote.is_none() && torrent_playable(host, &spec.hash),
-        None => item.status == crate::model::Status::Complete && media::playable(&item.dest),
+        None => {
+            (item.status == crate::model::Status::Complete && media::playable(&item.dest))
+                || web_playable(item)
+        }
     }
+}
+
+/// Whether `item` is an ordinary download of a video or sound file, not finished, that can play
+/// while it downloads ([`web`]): one whose size is known. A site's video made of several streams
+/// (its helper's own job) plays once it is put together.
+pub fn web_playable(item: &crate::model::Item) -> bool {
+    item.status != crate::model::Status::Complete
+        && item.torrent.is_none()
+        && item.remote.is_none()
+        && item.video.is_none()
+        && item.gallery.is_none()
+        && item.ed2k.is_none()
+        && item.size.is_some_and(|s| s > 0)
+        && !item.size_approx
+        && media::playable(&item.dest)
 }
 
 /// Whether a torrent through a debrid service (#44), not finished, has a video or sound file:
@@ -312,14 +330,22 @@ pub(super) fn playlist(
     (entries, subs)
 }
 
-/// Which of `subs` the player shows: the first in the language it prefers most (the interface's,
-/// then English: [`args::subtitle_languages`]); none when none is in one of them (the player's
-/// own choice among its embedded subtitles stands).
-pub(super) fn preferred_sub(subs: &[SubTrack], lang: &str) -> Option<usize> {
-    let prefs = args::subtitle_languages(lang);
+/// Which of `subs` the player shows: the first in the language it prefers most (the one the
+/// person `chose` for this show before, the interface's, then English:
+/// [`args::subtitles_first`]); none when none is in one of them (the player's own choice among
+/// its embedded subtitles stands), or they were turned off.
+pub(super) fn preferred_sub(
+    subs: &[SubTrack],
+    chose: &memory::Tracks,
+    lang: &str,
+) -> Option<usize> {
+    if chose.subs == memory::NO_SUBS {
+        return None;
+    }
+    let prefs = args::subtitles_first(chose, lang);
     prefs
         .split(',')
-        .find_map(|p| subs.iter().position(|s| !s.lang.is_empty() && s.lang == p))
+        .find_map(|p| subs.iter().position(|s| args::same_language(&s.lang, p)))
 }
 
 #[cfg(test)]
@@ -427,11 +453,23 @@ mod tests {
             lang: lang.into(),
         };
         let subs = [s("fr"), s(""), s("en"), s("de")];
-        assert_eq!(preferred_sub(&subs, "de"), Some(3));
-        assert_eq!(preferred_sub(&subs, "pt-br"), Some(2), "English then");
-        assert_eq!(preferred_sub(&subs, "en"), Some(2));
-        assert_eq!(preferred_sub(&[s("fr")], "ja"), None);
-        assert_eq!(preferred_sub(&[], "en"), None);
+        let none = memory::Tracks::default();
+        assert_eq!(preferred_sub(&subs, &none, "de"), Some(3));
+        assert_eq!(
+            preferred_sub(&subs, &none, "pt-br"),
+            Some(2),
+            "English then"
+        );
+        assert_eq!(preferred_sub(&subs, &none, "en"), Some(2));
+        assert_eq!(preferred_sub(&[s("fr")], &none, "ja"), None);
+        assert_eq!(preferred_sub(&[], &none, "en"), None);
+        // Chosen for this show before: first, whichever code its file used.
+        let chose = |subs: &str| memory::Tracks {
+            subs: subs.to_owned(),
+            ..memory::Tracks::default()
+        };
+        assert_eq!(preferred_sub(&subs, &chose("eng"), "de"), Some(2));
+        assert_eq!(preferred_sub(&subs, &chose(memory::NO_SUBS), "de"), None);
     }
 
     /// The playlist given to the player: addresses on the server for a torrent, paths for files,
@@ -451,7 +489,7 @@ mod tests {
             start: 0,
             torrent: None,
             remote: None,
-            watch: false,
+            watch: None,
         };
         let (p, subs) = playlist(&plan, None, &m);
         assert_eq!(subs, [Vec::new(), Vec::new()]);

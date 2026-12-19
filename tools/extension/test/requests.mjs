@@ -113,15 +113,24 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
   const values = rule.addRules[0].condition.responseHeaders[0].values;
   assert.ok(values.includes("application/pdf*") && values.includes("audio/mpeg*"));
   assert.ok(!values.some((v) => v.startsWith("video/mp4")), "MP4 not listed");
-  // Options' excluded sites keep opening in the browser: *. with its subdomains, a plain host
-  // by itself (an allow rule).
-  const ex = fakeApi({ firefox: false, types: "PDF", rules: { excludedSites: "*.docs.test files.test:8080" } });
+  // Options' excluded sites keep opening in the browser, with their subdomains, and so do the
+  // files their pages lead to on another server; one with a `*` inside is an allow rule.
+  const ex = fakeApi({ firefox: false, types: "PDF", rules: { excludedSites: "*.docs.test files.test:8080 www.Dot.test. cdn*.wild.test" } });
   load(ex.api, false);
   await settle();
   const added = ex.calls.filter((c) => c[0] === "dnr").pop()[1].addRules;
-  assert.deepEqual(added[0].condition.excludedRequestDomains, ["docs.test"]);
-  assert.equal(added[1].action.type, "allow");
-  assert.equal(added[1].condition.regexFilter, "^[a-z]+://files\\.test(:[0-9]+)?/", "the host alone, any port");
+  assert.deepEqual(added[0].condition.excludedRequestDomains, ["docs.test", "files.test", "www.dot.test"]);
+  assert.deepEqual(added[0].condition.excludedInitiatorDomains, ["docs.test", "files.test", "www.dot.test"]);
+  const wild = added.slice(1).map((r) => r.condition.regexFilter).find((f) => f.includes("wild"));
+  assert.ok(added.slice(1).every((r) => r.action.type === "allow"));
+  for (const [url, left] of [
+    ["https://cdn7.wild.test/a.pdf", true],
+    ["https://eu.cdn7.wild.test:8443/a.pdf", true],
+    ["https://wild.test/a.pdf", false],
+    ["https://x.test/cdn7.wild.test/a.pdf", false],
+  ]) {
+    assert.equal(new RegExp(wild, "i").test(url), left, url);
+  }
   // Options' excluded addresses too, as addressMatches reads them (left to the browser, a PDF there
   // was saved instead of shown).
   const addr = fakeApi({ firefox: false, types: "PDF", rules: { excludedAddresses: ["example.test/private/*", "https://a.test/x.pdf"] } });
@@ -131,7 +140,8 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
     .filter((c) => c[0] === "dnr")
     .pop()[1]
     .addRules.filter((r) => r.action.type === "allow")
-    .map((r) => r.condition.regexFilter);
+    .map((r) => r.condition.regexFilter)
+    .filter((f) => !f.includes("apps-viewer"));
   assert.deepEqual(allowed, ["^[a-z][a-z0-9+.-]*://example\\.test/private/.*$", "^https://a\\.test/x\\.pdf$"]);
   for (const [url, re] of [
     ["https://example.test/private/doc.pdf", allowed[0]],

@@ -95,7 +95,14 @@ pub fn bar(ui: &mut Ui, rc: Rect, st: &mut ViewState, counts: &[usize; 6]) {
 
 /// The way back: a rounded chip with a chevron at English `x` (moved past it); true when
 /// clicked.
-fn chip(ui: &mut Ui, p: &egui::Painter, x: &mut f32, y: f32, label: &str, salt: &str) -> bool {
+pub(crate) fn chip(
+    ui: &mut Ui,
+    p: &egui::Painter,
+    x: &mut f32,
+    y: f32,
+    label: &str,
+    salt: &str,
+) -> bool {
     let c = crate::theme::colors();
     let font = winui::tahoma();
     let lead = 14.0;

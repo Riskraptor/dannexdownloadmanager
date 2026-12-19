@@ -121,7 +121,7 @@ impl Progress {
         let key = egui::Id::unique(("progress-pos", self.id));
         let title_now = title.clone();
         // Hidden until dialogs::keep_theme has given it its theme.
-        let mut builder = crate::quiet(ViewportBuilder::default())
+        let mut builder = crate::quiet(crate::window_builder())
             .with_visible(false)
             .with_title(title)
             .with_inner_size(shown)
@@ -278,7 +278,21 @@ impl Progress {
             a => a,
         };
         let action = match action {
+            Action::None => self
+                .pending_share
+                .take()
+                .map_or(Action::None, Action::Share),
+            a => a,
+        };
+        let action = match action {
             Action::None => self.pending_choose.take().unwrap_or(Action::None),
+            a => a,
+        };
+        let action = match action {
+            Action::None => match self.pending_net.take() {
+                Some((net, on)) => Action::Network(net, on),
+                None => Action::None,
+            },
             a => a,
         };
         let action = match action {

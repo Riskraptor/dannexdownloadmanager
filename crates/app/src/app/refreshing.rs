@@ -139,7 +139,7 @@ impl App {
             .then(|| (item.context.private, wait.browser.clone()));
         let known = wait.known();
         tracing::info!(
-            "refresh: {}: looking for a new address ({})",
+            "refresh: {:?}: looking for a new address ({})",
             wait.file,
             page.as_deref()
                 .and_then(|p| url::Url::parse(p).ok())
@@ -400,7 +400,7 @@ impl App {
             let item = self.items.iter().find(|i| i.id == id);
             let again = item.is_some_and(|i| i.url == url);
             tracing::info!(
-                "refresh: {}: {} ({} bytes)",
+                "refresh: {:?}: {} ({} bytes)",
                 wait.file,
                 if again {
                     "its own link again, with the browser's cookies for it now"
@@ -447,7 +447,7 @@ impl App {
             });
             let file = item.file_name.clone();
             tracing::info!(
-                "refresh: {file}: nothing found by itself; waiting for a new address{}",
+                "refresh: {file:?}: nothing found by itself; waiting for a new address{}",
                 if opened { " (its page opened)" } else { "" }
             );
         }
@@ -630,7 +630,7 @@ impl App {
             )
         });
         tracing::info!(
-            "refresh: {}: new address taken from {from} ({host}){}",
+            "refresh: {:?}: new address taken from {from} ({host}){}",
             item.file_name,
             if again { ", from the start" } else { "" }
         );
@@ -651,7 +651,7 @@ impl App {
             return;
         };
         if w.open() {
-            tracing::info!("refresh: {}: no longer waiting (cancelled)", w.file);
+            tracing::info!("refresh: {:?}: no longer waiting (cancelled)", w.file);
             if let Some(item) = self.item(id) {
                 // i18n: event log entry: the person cancelled Refresh download address's wait for a new link
                 item.note(crate::i18n::t("No longer waiting for a new address"));

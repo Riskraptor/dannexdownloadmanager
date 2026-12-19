@@ -5,13 +5,13 @@ pub mod stats;
 mod streaming;
 pub mod utils;
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::Weak;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::Context;
 use anyhow::bail;
@@ -40,6 +40,7 @@ use tracing::warn;
 use crate::Session;
 use crate::chunk_tracker::ChunkTracker;
 use crate::file_info::FileInfo;
+use crate::file_ops::InitialCheckPaused;
 use crate::limits::LimitsConfig;
 use crate::session::TorrentId;
 use crate::spawn_utils::BlockingSpawner;
@@ -184,6 +185,8 @@ pub struct ManagedTorrentShared {
     pub info_hash: Id20,
     pub(crate) spawner: BlockingSpawner,
     pub trackers: HashSet<url::Url>,
+    /// Web seeds (BEP 19) the session allowed ([`crate::SessionOptions::web_seed_filter`]).
+    pub web_seeds: Vec<url::Url>,
     pub peer_id: Id20,
     pub span: tracing::Span,
     pub(crate) options: ManagedTorrentOptions,
@@ -204,6 +207,80 @@ pub struct ManagedTorrentShared {
     /// (`ManagedTorrent::set_piece_order`), and a seed of its own for rarest-first's ties.
     pub(crate) piece_order: parking_lot::RwLock<crate::PieceOrder>,
     pub(crate) piece_order_seed: u64,
+
+    /// Each file's priority, changeable while it runs (`ManagedTorrent::set_file_priorities`).
+    pub(crate) file_priorities: parking_lot::RwLock<FileLevels>,
+
+    /// Each tracker's last word on the swarm and when it came (`ManagedTorrent::tracker_swarm`).
+    pub(crate) swarm_counts: parking_lot::Mutex<HashMap<url::Url, (TrackerSwarm, Instant)>>,
+}
+
+/// How long a tracker's counts are believed: a few of its announce intervals.
+const SWARM_COUNTS_AGE: Duration = Duration::from_secs(3 * 60 * 60);
+
+/// The counts of recent ones (`now` minus [`SWARM_COUNTS_AGE`]), each the middle of what the
+/// trackers said (the lower of the two middles of an even number): one tracker giving wrong
+/// numbers doesn't decide it alone, unless it is the only one.
+fn middle_counts(counts: &[(TrackerSwarm, Instant)], now: Instant) -> Option<TrackerSwarm> {
+    let recent: Vec<&TrackerSwarm> = counts
+        .iter()
+        .filter(|(_, at)| now.saturating_duration_since(*at) < SWARM_COUNTS_AGE)
+        .map(|(c, _)| c)
+        .collect();
+    if recent.is_empty() {
+        return None;
+    }
+    let middle = |f: fn(&TrackerSwarm) -> Option<u32>| {
+        let mut v: Vec<u32> = recent.iter().filter_map(|c| f(c)).collect();
+        v.sort_unstable();
+        v.get(v.len().saturating_sub(1) / 2).copied()
+    };
+    Some(TrackerSwarm {
+        seeders: middle(|c| c.seeders),
+        leechers: middle(|c| c.leechers),
+    })
+}
+
+/// What trackers said of a torrent's swarm: peers with the whole torrent (seeders) and
+/// without it yet (leechers), None where no tracker gave the count.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub struct TrackerSwarm {
+    pub seeders: Option<u32>,
+    pub leechers: Option<u32>,
+}
+
+/// Each file's priority by its id (a larger one is downloaded first; a file without one has 0),
+/// and how many times they were set, for a running torrent to see a change.
+#[derive(Default)]
+pub(crate) struct FileLevels {
+    pub(crate) changes: u64,
+    pub(crate) levels: Vec<u8>,
+}
+
+impl FileLevels {
+    pub(crate) fn new(levels: Vec<u8>) -> Self {
+        Self { changes: 0, levels }
+    }
+
+    /// The files' ids, each with its priority, in the order they are downloaded: a higher
+    /// priority first, then by name (many torrents list their files in no order).
+    pub(crate) fn order(
+        &self,
+        file_infos: &crate::type_aliases::FileInfos,
+    ) -> crate::type_aliases::FilePriorities {
+        let mut order: crate::type_aliases::FilePriorities = (0..file_infos.len())
+            .map(|id| (id, self.levels.get(id).copied().unwrap_or(0)))
+            .collect();
+        order.sort_by(|(a, la), (b, lb)| {
+            lb.cmp(la).then_with(|| {
+                file_infos[*a]
+                    .relative_filename
+                    .as_path()
+                    .cmp(file_infos[*b].relative_filename.as_path())
+            })
+        });
+        order
+    }
 }
 
 impl ManagedTorrentShared {
@@ -239,6 +316,15 @@ impl ManagedTorrent {
 
     pub fn shared(&self) -> &ManagedTorrentShared {
         &self.shared
+    }
+
+    /// The swarm as its trackers recently described it: of each count, the middle of what the
+    /// trackers that answered in the last hours gave (the counts include this client once a
+    /// tracker has heard from it). None: no tracker answered lately.
+    pub fn tracker_swarm(&self) -> Option<TrackerSwarm> {
+        let counts: Vec<(TrackerSwarm, Instant)> =
+            self.shared.swarm_counts.lock().values().copied().collect();
+        middle_counts(&counts, Instant::now())
     }
 
     /// The resolved on-disk folder this torrent's files are written under.
@@ -279,6 +365,21 @@ impl ManagedTorrent {
     /// each peer is asked for follows it.
     pub fn set_piece_order(&self, order: crate::PieceOrder) {
         *self.shared.piece_order.write() = order;
+    }
+
+    /// Each file's priority, by its id (a file past its end has 0).
+    pub fn file_priorities(&self) -> Vec<u8> {
+        self.shared.file_priorities.read().levels.clone()
+    }
+
+    /// Set each file's priority, by its id, while it runs or not: a file's pieces are asked
+    /// for before those of any file with a lower one (each peer is asked for the highest it
+    /// has), files of the same priority in the torrent's piece order. A file past the end of
+    /// `levels` has 0. Which files are downloaded at all is `only_files`'.
+    pub fn set_file_priorities(&self, levels: Vec<u8>) {
+        let mut g = self.shared.file_priorities.write();
+        g.levels = levels;
+        g.changes += 1;
     }
 
     pub fn only_files(&self) -> Option<Vec<usize>> {
@@ -389,6 +490,11 @@ impl ManagedTorrent {
                     let init = init.clone();
                     init.clear_pause_request();
                     if !init.try_start_check() {
+                        // The running check started without this stream (e.g. a paused add
+                        // or a recheck of a paused torrent): keep it for when it goes live.
+                        if let Some(peer_rx) = peer_rx {
+                            init.stash_peer_rx(peer_rx);
+                        }
                         return Ok(());
                     }
 
@@ -409,6 +515,17 @@ impl ManagedTorrent {
                                 .context("bug: concurrent init semaphore was closed")?;
 
                             let check_result = init.check().await;
+                            // A check stopped half-way by a pause keeps its storage for when it
+                            // starts again; meanwhile its files are closed, as a paused torrent's
+                            // are (TorrentStorage::close_files). Before the check counts as
+                            // ended: a start meanwhile finds it busy, and the restart below
+                            // picks it up.
+                            if check_result.is_err()
+                                && init.is_pause_requested()
+                                && let Err(e) = init.files.close_files()
+                            {
+                                warn!(?e, "error closing the files of a paused check");
+                            }
                             init.finish_check();
 
                             match check_result {
@@ -424,6 +541,12 @@ impl ManagedTorrent {
 
                                     g.state = ManagedTorrentState::Paused(paused);
                                     t.state_change_notify.notify_waiters();
+                                    // A pause requested after the last piece was checked
+                                    // never aborted the check: honor it here instead of going
+                                    // live behind the caller's back. `g.paused` is the latest
+                                    // intent (pause() sets it, start()/unpause clears it).
+                                    let start_paused = g.paused;
+                                    let peer_rx = peer_rx.or_else(|| init.take_peer_rx());
                                     _start(&t, peer_rx, start_paused, session, Some(g), token)
                                 }
                                 Err(err) => {
@@ -431,6 +554,29 @@ impl ManagedTorrent {
                                         debug!("initial check paused");
                                         t.state_change_notify.notify_waiters();
                                         return Ok(());
+                                    }
+
+                                    if err.downcast_ref::<InitialCheckPaused>().is_some() {
+                                        // The check bailed on a pause that an unpause cleared
+                                        // while this check was still running (that start()
+                                        // found the check busy and returned). Restart the check
+                                        // instead of turning a resume into an error.
+                                        debug!("initial check paused, then resumed; restarting it");
+                                        let g = t.locked.write();
+                                        if !matches!(g.state, ManagedTorrentState::Initializing(_))
+                                        {
+                                            return Ok(());
+                                        }
+                                        let start_paused = g.paused;
+                                        let peer_rx = peer_rx.or_else(|| init.take_peer_rx());
+                                        return _start(
+                                            &t,
+                                            peer_rx,
+                                            start_paused,
+                                            session,
+                                            Some(g),
+                                            token,
+                                        );
                                     }
 
                                     let result = anyhow::anyhow!("{:?}", err);
@@ -443,8 +589,13 @@ impl ManagedTorrent {
                     );
                     Ok(())
                 }
-                ManagedTorrentState::Paused(_) => {
+                ManagedTorrentState::Paused(paused) => {
                     if start_paused {
+                        // It rests paused (added paused, or its check ended with a pause
+                        // asked for): its files are closed until it starts.
+                        if let Err(e) = paused.files.close_files() {
+                            warn!(?e, "error closing the files of a paused torrent");
+                        }
                         return Ok(());
                     }
                     let paused = g.state.take().assert_paused();
@@ -750,4 +901,39 @@ fn spawn_peer_adder(live: &Arc<TorrentStateLive>, mut peer_rx: PeerStream) {
             }
         },
     );
+}
+
+#[cfg(test)]
+mod swarm_count_tests {
+    use super::{Duration, Instant, SWARM_COUNTS_AGE, TrackerSwarm, middle_counts};
+
+    fn said(seeders: u32, at: Instant) -> (TrackerSwarm, Instant) {
+        (
+            TrackerSwarm {
+                seeders: Some(seeders),
+                leechers: None,
+            },
+            at,
+        )
+    }
+
+    #[test]
+    fn one_tracker_with_a_huge_count_does_not_decide() {
+        let now = Instant::now();
+        let counts = [said(3, now), said(u32::MAX, now), said(4, now)];
+        assert_eq!(middle_counts(&counts, now).unwrap().seeders, Some(4));
+        // Two: the lower one.
+        let counts = [said(3, now), said(u32::MAX, now)];
+        assert_eq!(middle_counts(&counts, now).unwrap().seeders, Some(3));
+        assert_eq!(middle_counts(&counts, now).unwrap().leechers, None);
+    }
+
+    #[test]
+    fn old_counts_are_forgotten() {
+        let then = Instant::now();
+        let now = then + SWARM_COUNTS_AGE + Duration::from_secs(1);
+        assert_eq!(middle_counts(&[said(50, then)], now), None);
+        let counts = [said(50, then), said(2, now)];
+        assert_eq!(middle_counts(&counts, now).unwrap().seeders, Some(2));
+    }
 }

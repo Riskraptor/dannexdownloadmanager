@@ -6,6 +6,8 @@
 
 use std::path::Path;
 
+use super::memory::{NO_SUBS, Tracks};
+
 /// The window's name, before the file's.
 pub const PLAYER_NAME: &str = "Dannex Player";
 
@@ -46,6 +48,10 @@ pub struct Opts<'a> {
     pub volume: Option<f64>,
     /// The interface's language ("de", "pt-br"): subtitles in it first, then English.
     pub lang: &'a str,
+    /// The sound and the subtitles the person chose for this show or film before.
+    pub tracks: &'a Tracks,
+    /// What they set in the player's menus ([`super::memory::Memory::settings_line`]).
+    pub settings: &'a str,
     /// The player's version (major, minor): options newer than it are left out.
     pub version: (u32, u32),
     /// It plays DDM's stream of a torrent still downloading: a cache that reads ahead, and no
@@ -108,6 +114,21 @@ fn three_letter(code: &str) -> &'static [&'static str] {
     }
 }
 
+/// Whether `a` and `b` are codes of one language ("en", "eng", "en-US").
+pub fn same_language(a: &str, b: &str) -> bool {
+    let first = |c: &str| {
+        c.split(['-', '_'])
+            .next()
+            .unwrap_or_default()
+            .to_ascii_lowercase()
+    };
+    let (a, b) = (first(a), first(b));
+    !a.is_empty()
+        && (a == b
+            || three_letter(&a).contains(&b.as_str())
+            || three_letter(&b).contains(&a.as_str()))
+}
+
 /// The subtitle languages in the order the player prefers them: the interface's (its ISO 639-1
 /// code and its ISO 639-2 ones), then English.
 pub fn subtitle_languages(lang: &str) -> String {
@@ -138,6 +159,21 @@ pub fn subtitle_languages(lang: &str) -> String {
     list.join(",")
 }
 
+/// The subtitle languages in the order they are preferred: the one the person chose for this show
+/// before, then [`subtitle_languages`].
+pub fn subtitles_first(chosen: &Tracks, lang: &str) -> String {
+    let usual = subtitle_languages(lang);
+    let own = chosen.subs.as_str();
+    if own.is_empty() || own == NO_SUBS {
+        return usual;
+    }
+    let rest = usual.split(',').filter(|l| *l != own);
+    std::iter::once(own)
+        .chain(rest)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
 /// The options before the playlist.
 fn options(opts: &Opts<'_>) -> Vec<String> {
     let at_least = |major: u32, minor: u32| opts.version >= (major, minor);
@@ -152,6 +188,9 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         "--save-position-on-quit=no".into(),
         // Never hand DDM's addresses to a video site's tool.
         "--ytdl=no".into(),
+        // A file plays itself alone: one that names others (an address, another drive's file) has
+        // them opened by nobody, whoever made it.
+        "--access-references=no".into(),
         "--idle=no".into(),
         "--keep-open=no".into(),
         // DDM's own controls (`memory::CONTROLS`), not the player's stock ones.
@@ -163,13 +202,25 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         "--osd-duration=2500".into(),
         "--autofit-larger=85%x85%".into(),
         "--cursor-autohide=1000".into(),
-        format!("--slang={}", subtitle_languages(opts.lang)),
+        format!("--slang={}", subtitles_first(opts.tracks, opts.lang)),
         // Subtitles beside a file on the disk ("Movie.en.srt", a "Subs" folder).
         "--sub-auto=fuzzy".into(),
         "--sub-file-paths=Subs:subs:Subtitles:subtitles".into(),
         "--msg-level=all=warn".into(),
         "--msg-color=no".into(),
     ];
+    if !opts.tracks.sound.is_empty() {
+        a.push(format!("--alang={}", opts.tracks.sound));
+    }
+    if opts.tracks.subs == NO_SUBS {
+        a.push("--sid=no".into());
+    }
+    if !opts.settings.is_empty() {
+        a.push(format!(
+            "--script-opts-append=ddm-settings={}",
+            opts.settings
+        ));
+    }
     // The controls' words in the interface's language, one option each (a word may hold a
     // comma, which a list of options would split).
     for (key, words) in control_words() {
@@ -250,8 +301,8 @@ fn control_words() -> Vec<(&'static str, String)> {
         ("tip_unmute", t("Sound on")),
         // i18n: the Dannex Player's controls, a button's name on hover: chooses the subtitles (or none)
         ("tip_subs", t("Subtitles")),
-        // i18n: the Dannex Player's controls, a button's name on hover: chooses one of the video's sound tracks (another language, commentary)
-        ("tip_audio", t("Sound track")),
+        // i18n: the Dannex Player's controls, a button's name on hover and its menu's title: the video's sound tracks (another language, commentary), louder, the night's sound
+        ("tip_audio", t("Sound")),
         // i18n: the Dannex Player's controls, a button's name on hover: the list of the files it plays (a series' episodes, an album's tracks)
         ("tip_list", t("Playlist")),
         // i18n: the Dannex Player's controls, a button's name on hover: keeps the player's window above the other windows
@@ -302,6 +353,119 @@ fn control_words() -> Vec<(&'static str, String)> {
         ("word_on", t("On")),
         // i18n: the Dannex Player, a song's view: by whom, when the file doesn't say ("Unknown artist")
         ("word_unknown_artist", t("Unknown artist")),
+        // i18n: the Dannex Player, under the turning sign of a wait: a film or a song begins, its first pieces are coming
+        ("wait_start", t("Starting")),
+        // i18n: the Dannex Player, under the turning sign of a wait: it goes to another place in the film; {time} is that place ("42:10")
+        ("wait_seek", t("Going to {time}")),
+        // i18n: the Dannex Player, under the turning sign of a wait: another sound track was chosen and is being loaded
+        ("wait_audio", t("Changing the sound")),
+        // i18n: the Dannex Player, under the turning sign of a wait: other subtitles were chosen and are being loaded
+        ("wait_subs", t("Changing the subtitles")),
+        // i18n: the Dannex Player, under the turning sign of a wait: the film caught up with its download and waits for more of it
+        ("wait_stall", t("Loading more")),
+        // i18n: the Dannex Player's controls, a button's name on hover and its menu's title: saves a film watched without saving (Watch now)
+        ("tip_save", t("Save")),
+        // i18n: the Dannex Player, a button and a menu row: saves a film watched without saving (Watch now) in the usual folder
+        ("word_save", t("Save")),
+        // i18n: the Dannex Player, a button and a menu row: saves a film watched without saving (Watch now) in a folder the person picks
+        ("word_save_in", t("Save to another folder...")),
+        // i18n: the Dannex Player, a mark beside the title: this film is only watched (Watch now); it isn't kept on the computer
+        ("word_unsaved", t("Not saved")),
+        // i18n: the Dannex Player, said for a moment under "Not saved" as a film starts (Watch now)
+        (
+            "word_save_hint",
+            t("It goes when you close the player, unless you save it"),
+        ),
+        // i18n: the Dannex Player, the question once a film watched without saving (Watch now) has ended; under it: "It goes when you close the player"; its buttons: Save, Save to another folder..., Delete
+        ("word_save_ask", t("Save it?")),
+        // i18n: the Dannex Player, under the question "Save it?" once a film watched without saving (Watch now) has ended
+        ("word_save_why", t("It goes when you close the player")),
+        // i18n: the Dannex Player, a button under the question "Save it?": closes the player, and the film watched goes
+        ("word_delete", t("Delete")),
+        // i18n: the Dannex Player, a button over the picture: goes past the opening titles
+        ("word_skip_intro", t("Skip intro")),
+        // i18n: the Dannex Player, a button over the picture: goes past the summary of earlier episodes
+        ("word_skip_recap", t("Skip recap")),
+        // i18n: the Dannex Player, a button over the picture: goes past the closing credits, to the scene after them
+        ("word_skip_credits", t("Skip credits")),
+        // i18n: the Dannex Player, over the next file's name near a film's end: it plays by itself in {n} seconds ("s" for seconds)
+        ("word_next_in", t("Next in {n} s")),
+        // i18n: the Dannex Player, a button under the next file's name: plays it now
+        ("word_play_now", t("Play now")),
+        // i18n: the Dannex Player, a button under the next file's name: closes this card, the film goes on to its end
+        ("word_hide", t("Hide")),
+        // i18n: the Dannex Player's Subtitles menu: how large the subtitles are ("100%" and − + beside it)
+        ("word_sub_size", t("Size")),
+        // i18n: the Dannex Player's Subtitles menu: shows the subtitles later or earlier ("+0.3 s" and − + beside it)
+        ("word_sub_delay", t("Subtitle delay")),
+        // i18n: the Dannex Player's Subtitles menu: the subtitles' look; the current one follows after a colon (White, Yellow, On a dark band)
+        ("word_sub_look", t("Look")),
+        // i18n: the Dannex Player's Subtitles menu, a look: white letters
+        ("word_look_plain", t("White")),
+        // i18n: the Dannex Player's Subtitles menu, a look: yellow letters
+        ("word_look_yellow", t("Yellow")),
+        // i18n: the Dannex Player's Subtitles menu, a look: white letters on a dark band
+        ("word_look_box", t("On a dark band")),
+        // i18n: the Dannex Player's Sound menu: makes a quiet film's sound louder; "Off" or "+6 dB" follows after a colon
+        ("word_louder", t("Louder")),
+        // i18n: the Dannex Player's Sound menu: quiet words louder and loud scenes quieter, for the evening (ticked while on)
+        ("word_night", t("Night sound")),
+        // i18n: the Dannex Player's Sound menu: plays the sound later or earlier ("+0.3 s" and − + beside it)
+        ("word_sound_delay", t("Sound delay")),
+        // i18n: the Dannex Player's Settings menu: plays a part of the film again and again; the first click marks where it starts
+        ("word_part", t("Repeat a part")),
+        // i18n: the Dannex Player's Settings menu, after Repeat a part: the part to repeat ends here
+        ("word_part_to", t("Repeat until here")),
+        // i18n: the Dannex Player's Settings menu, while a part repeats: no more
+        ("word_part_stop", t("Stop repeating the part")),
+        // i18n: the Dannex Player's Settings menu: the picture fills the window, its edges cut instead of black bars (ticked while on)
+        ("word_fill", t("Fill the screen")),
+        // i18n: the Dannex Player's Settings menu: a small window in the screen's corner, above the others (ticked while on)
+        ("word_mini", t("Small window")),
+        // i18n: the Dannex Player's Settings menu, and the title of the list of its keyboard keys
+        ("word_keys", t("Keys")),
+        // i18n: the Dannex Player's Settings menu, and the title of what is known of the film playing (its picture's size, its sound)
+        ("word_details", t("Details")),
+        // i18n: the Dannex Player's Details: the picture's size and format follow
+        ("word_picture", t("Picture")),
+        // i18n: the Dannex Player's Details: the sound's format follows
+        ("word_sound", t("Sound")),
+        // i18n: the Dannex Player's Details: how much data the picture takes a second ("5.2 Mbit/s" follows)
+        ("word_picture_rate", t("Data rate")),
+        // i18n: the Dannex Player's Details: what decodes the picture ("The graphics card" or "The processor" follows)
+        ("word_decoded", t("Decoded by")),
+        // i18n: the Dannex Player's Details, after "Decoded by"
+        ("word_by_card", t("The graphics card")),
+        // i18n: the Dannex Player's Details, after "Decoded by"
+        ("word_by_cpu", t("The processor")),
+        // i18n: the Dannex Player's Details: how many pictures of the film couldn't be shown in time (a number follows)
+        ("word_lost", t("Frames lost")),
+        // i18n: the Dannex Player's Details: how many seconds of the film are read before they play ("42 s" follows)
+        ("word_ahead", t("Read ahead")),
+        // i18n: the Dannex Player's list of keys: what Space does
+        ("key_pause", t("Play or pause")),
+        // i18n: the Dannex Player's list of keys: what the left and right arrows do ("s" for seconds)
+        ("key_seek", t("Back or forward 5 s")),
+        // i18n: the Dannex Player's list of keys: what Shift and the arrows do ("s" for seconds)
+        ("key_seek_fine", t("Back or forward 1 s")),
+        // i18n: the Dannex Player's list of keys: moves the paused film by a single picture
+        ("key_frame", t("One picture on or back")),
+        // i18n: the Dannex Player's list of keys: what the up and down arrows change
+        ("key_volume", t("Volume")),
+        // i18n: the Dannex Player's list of keys: back to the film's own speed
+        ("key_speed_normal", t("Normal speed")),
+        // i18n: the Dannex Player's list of keys: N and Shift+N
+        ("key_files", t("Next or previous file")),
+        // Not words: whether the system asks for less motion (the sign of a wait stands then).
+        (
+            "still",
+            if crate::loading::reduced() {
+                "yes"
+            } else {
+                "no"
+            }
+            .to_owned(),
+        ),
     ]
 }
 
@@ -401,12 +565,20 @@ pub fn build(entries: &[Entry], opts: &Opts<'_>) -> (Vec<String>, Vec<usize>) {
 mod tests {
     use super::*;
 
+    static NONE: Tracks = Tracks {
+        sound: String::new(),
+        subs: String::new(),
+        at: 0,
+    };
+
     fn opts(dir: &Path) -> Opts<'_> {
         Opts {
             config_dir: dir,
             ipc: r"\\.\pipe\ddm-player-test",
             volume: Some(72.4),
             lang: "de",
+            tracks: &NONE,
+            settings: "",
             version: (0, 42),
             streaming: true,
             window: Window::Normal,
@@ -432,6 +604,38 @@ mod tests {
         assert_eq!(subtitle_languages("en"), "en,eng");
         assert_eq!(subtitle_languages("kok"), "kok,en,eng");
         assert_eq!(subtitle_languages(""), "en,eng");
+    }
+
+    #[test]
+    fn what_was_chosen_for_this_show_comes_first() {
+        let chosen = Tracks {
+            sound: "jpn".into(),
+            subs: "fre".into(),
+            at: 5,
+        };
+        let mut o = opts(Path::new("C:/c"));
+        o.tracks = &chosen;
+        o.settings = "gain=6;night=yes";
+        let a = options(&o);
+        for want in [
+            "--alang=jpn",
+            "--slang=fre,de,ger,deu,en,eng",
+            "--script-opts-append=ddm-settings=gain=6;night=yes",
+        ] {
+            assert!(a.iter().any(|x| x == want), "{want}: {a:?}");
+        }
+        assert!(!a.iter().any(|x| x == "--sid=no"));
+        let off = Tracks {
+            subs: NO_SUBS.into(),
+            ..Tracks::default()
+        };
+        o.tracks = &off;
+        let a = options(&o);
+        assert!(a.iter().any(|x| x == "--sid=no"), "{a:?}");
+        assert!(a.iter().any(|x| x == "--slang=de,ger,deu,en,eng"));
+        // The same language, whichever code a file uses.
+        assert!(same_language("eng", "en") && same_language("en-US", "eng"));
+        assert!(!same_language("", "") && !same_language("ger", "gre"));
     }
 
     /// A stream of a torrent: DDM's settings folder and pipe, the branded title, the cache for a
@@ -464,6 +668,7 @@ mod tests {
             "--title=${?media-title:Dannex Player — ${media-title}}${!media-title:Dannex Player}"
         ));
         assert!(has("--ytdl=no"));
+        assert!(has("--access-references=no"));
         // DDM's own controls, their words given one by one; the player's stock ones off.
         assert!(has("--osc=no"));
         assert!(has("--script-opts-append=ddm-tip_play=Play"));

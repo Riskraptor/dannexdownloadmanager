@@ -3,7 +3,6 @@
 //! once in place.
 
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use mdm_ed2k::{PeerState, Phase, View};
@@ -24,26 +23,24 @@ pub struct Run {
 }
 
 impl Run {
-    /// Start (or resume, from its part file) `link` into `dest`, at most `limit` bytes/s for
-    /// this download, and within the limit every download shares (`global`).
+    /// Start (or resume, from its part file) `link` into `dest`, within `opts`' limits. `clearing`:
+    /// an earlier run's files being removed (Redownload); its own thread waits for them.
     pub fn start(
         client: &mdm_ed2k::Client,
         rt: &tokio::runtime::Handle,
         link: mdm_ed2k::FileLink,
         dest: PathBuf,
         url: url::Url,
-        limit: Option<u64>,
-        global: Arc<mdm_engine::limiter::Limiter>,
+        opts: mdm_ed2k::Options,
+        clearing: Option<std::sync::mpsc::Receiver<()>>,
     ) -> Run {
         let _guard = rt.enter();
-        let dl = client.download(
-            link,
-            dest,
-            mdm_ed2k::Options {
-                limit,
-                global: Some(global),
-            },
-        );
+        let dl = client.download_after(link, dest, opts, move || {
+            if let Some(gone) = clearing {
+                // Sent once they are gone (or the remover went away).
+                let _ = gone.recv();
+            }
+        });
         Run {
             dl,
             url,

@@ -13,6 +13,7 @@ pub mod limiter;
 pub mod metalink;
 pub mod naming;
 pub mod net;
+pub mod networks;
 pub mod pac;
 pub mod planner;
 pub mod server;
@@ -27,9 +28,9 @@ pub mod verify;
 
 pub use dns::{Dns, DnsChoice, DnsError};
 pub use download::{
-    Begin, Destination, Download, Error, Event, FileHook, KeptAnswer, NetKind, Options, Outcome,
-    ProbeInfo, Proxy, Request, Snapshot, fetch, hop_client, http_client, probe, probe_kept,
-    supported,
+    Begin, Destination, Download, Error, Event, FileHook, KeptAnswer, NetKind, NetworkState,
+    NetworkView, Networks, Options, Outcome, ProbeInfo, Proxy, Request, Snapshot, fetch,
+    hop_client, http_client, probe, probe_kept, supported,
 };
 pub use net::{NetError, Route};
 pub use server::Server;

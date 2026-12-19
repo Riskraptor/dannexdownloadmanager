@@ -9,6 +9,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use mdm_engine::Route;
+use mdm_engine::net::{tcp_connect, tcp_listen};
 use tokio::net::TcpStream;
 use tokio::net::tcp::OwnedReadHalf;
 use tokio::sync::mpsc;
@@ -21,21 +23,15 @@ use crate::wire::{Packet, read_packet};
 mod conn;
 pub(crate) mod msg;
 
-/// A TCP connection to `addr`, leaving from `bind` when given, within `wait`.
+/// A TCP connection to `addr` through `route`, within `wait`; refused when the adapter chosen
+/// can't reach it.
 pub(crate) async fn connect(
     addr: SocketAddr,
-    bind: Option<IpAddr>,
+    route: &Route,
     wait: Duration,
 ) -> io::Result<TcpStream> {
     let go = async {
-        let socket = match addr {
-            SocketAddr::V4(_) => tokio::net::TcpSocket::new_v4()?,
-            SocketAddr::V6(_) => tokio::net::TcpSocket::new_v6()?,
-        };
-        if let Some(ip) = bind.filter(|ip| ip.is_ipv4() == addr.is_ipv4()) {
-            socket.bind(SocketAddr::new(ip, 0))?;
-        }
-        let stream = socket.connect(addr).await?;
+        let stream = tcp_connect(route, addr).await?;
         stream.set_nodelay(true)?;
         Ok(stream)
     };
@@ -65,7 +61,7 @@ pub(crate) fn reader(mut rd: OwnedReadHalf) -> mpsc::Receiver<io::Result<Packet>
 /// any), until the client ends.
 pub(crate) async fn listen(inner: Arc<Inner>) {
     let cfg = inner.cfg();
-    let ip = cfg.bind.unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+    let ip = cfg.listen_on.unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
     let mut listener = None;
     // Port 0 in the settings: any free one.
     let tries: Vec<u16> = if cfg.port == 0 {
@@ -78,7 +74,7 @@ pub(crate) async fn listen(inner: Arc<Inner>) {
             .collect()
     };
     for port in tries {
-        if let Ok(l) = tokio::net::TcpListener::bind(SocketAddr::new(ip, port)).await {
+        if let Ok(l) = tcp_listen(&cfg.route, SocketAddr::new(ip, port)).await {
             listener = Some(l);
             break;
         }
@@ -114,7 +110,7 @@ pub(crate) async fn listen(inner: Arc<Inner>) {
 pub(crate) fn call(inner: Arc<Inner>, addr: SocketAddr) {
     tokio::spawn(async move {
         let cfg = inner.cfg();
-        match connect(addr, cfg.bind, cfg.timings.connect).await {
+        match connect(addr, &cfg.route, cfg.timings.connect).await {
             Ok(stream) => {
                 let id = inner.next_id();
                 conn::outgoing(inner, stream, addr, id, None).await;
@@ -127,12 +123,12 @@ pub(crate) fn call(inner: Arc<Inner>, addr: SocketAddr) {
 /// One of a download's sources, connected and asked for the file.
 pub(crate) async fn to_source(inner: Arc<Inner>, dl: Arc<Dl>, key: Key, addr: SocketAddrV4) {
     let t = inner.timings();
-    let bind = inner.cfg().bind;
+    let route = inner.cfg().route;
     let id = inner.next_id();
     let at = SocketAddr::V4(addr);
     dl.peer_start(id, at, PeerState::Connecting);
     let connected = tokio::select! {
-        c = connect(at, bind, t.connect) => c,
+        c = connect(at, &route, t.connect) => c,
         () = dl.stop.cancelled() => Err(io::Error::other("stopped")),
     };
     match connected {

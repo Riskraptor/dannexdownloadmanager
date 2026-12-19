@@ -204,6 +204,66 @@ async fn a_lookup_that_runs_out_of_time_says_what_it_found() {
     t.stop().await;
 }
 
+/// A peer on this computer that the DHT names is left alone: like a tracker there, it would let a
+/// torrent make DDM connect into the network it sits in. A test's session (`offline`), given the
+/// same peer by the same node, does connect to it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_peer_on_this_computer_that_the_dht_names_is_not_asked() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let tmp = tempfile::tempdir().unwrap();
+    let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .await
+        .unwrap();
+    let peer = listener.local_addr().unwrap();
+    let (named, came) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+    let counted = came.clone();
+    tokio::spawn(async move {
+        let mut held = Vec::new();
+        while let Ok((s, _)) = listener.accept().await {
+            counted.fetch_add(1, Ordering::SeqCst);
+            held.push(s);
+        }
+    });
+    let node = dht_node_counting(peer, Vec::new(), named.clone()).await;
+    let magnet = Source::Magnet(format!("magnet:?xt=urn:btih:{}", "cd".repeat(20)));
+    let with = |cfg: Config| Config {
+        dht: true,
+        dht_bootstrap: Some(vec![node.to_string()]),
+        ..cfg
+    };
+
+    let test = Torrents::start(with(offline(&tmp.path().join("s1"))))
+        .await
+        .unwrap();
+    let _ = test.metadata(&magnet, Duration::from_secs(5), None).await;
+    test.stop().await;
+    assert!(came.load(Ordering::SeqCst) > 0, "a test's session asks it");
+
+    // As the app's, held to this computer's own address so that nothing leaves it.
+    let app = Torrents::start(with(Config {
+        upnp: false,
+        lsd: false,
+        bind: Some(Bind::Address(Ipv4Addr::LOCALHOST.into())),
+        ..Config::new(tmp.path().join("s2"))
+    }))
+    .await
+    .unwrap();
+    let (before, asked) = (came.load(Ordering::SeqCst), named.load(Ordering::SeqCst));
+    let lookup = Lookup::default();
+    let got = app
+        .metadata(&magnet, Duration::from_secs(5), Some(&lookup))
+        .await;
+    let s = lookup.status();
+    assert!(got.is_err());
+    assert!(
+        named.load(Ordering::SeqCst) > asked,
+        "the node named the peer to the app's session too: {s:?}"
+    );
+    assert_eq!(came.load(Ordering::SeqCst), before, "it was asked: {s:?}");
+    assert_eq!(s.peers, 0, "{s:?}");
+    app.stop().await;
+}
+
 #[tokio::test]
 async fn junk_is_not_a_torrent() {
     let tmp = tempfile::tempdir().unwrap();

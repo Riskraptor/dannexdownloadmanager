@@ -41,10 +41,26 @@ the mouse's back button go back.
 A video played to its end, or closed in its last moments (its credits), counts as watched: it
 gets a small tick and leaves Continue watching.
 
+A film opened with **Watch now** and not saved isn't in the Library: it is under **Continue
+watching** on the [Movies](movies.md) page until you save it.
+
 Right-click a video for **Play from the start**, **Mark as watched** or **Mark as unwatched**,
 **Remove from Continue watching** and **Open folder**. Right-click the Library node itself for
 your Continue watching from anywhere in DDM; **See all** after Continue watching's row shows it
 whole.
+
+## Play while downloading {#play-while-downloading}
+
+A video or a song needn't be finished: click **Play while downloading** in its progress window, or
+right-click it in the list and choose it, the menu's first item. A download that waits starts. DDM
+brings the part you watch first, wherever you go in it, and the rest of the file after it; close
+the player and the download goes on as usual.
+
+- A site that sends a file only from its start can't be hurried: go ahead in the video and the
+  player waits until the download gets there, and says so.
+- A download whose size the site doesn't say, and a site's video that DDM puts together from
+  several streams, play once they are done.
+- Torrents play this way too: see [Torrents](torrents.md#play-while-downloading).
 
 ## The Dannex Player for every video
 

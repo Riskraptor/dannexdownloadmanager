@@ -33,7 +33,7 @@ fn the_tip_lists_each_running_download() {
         rate,
     };
     assert_eq!(
-        tip_text("Dannex Download Manager", &[]),
+        tip_text("Dannex Download Manager", &[], 0),
         "Dannex Download Manager",
         "nothing runs: the name alone"
     );
@@ -43,6 +43,7 @@ fn the_tip_lists_each_running_download() {
             row("movie.mkv", Some(0.45), 1_363_149.0),
             row("stream", None, 512_000.0),
         ],
+        0,
     );
     assert_eq!(
         tip,
@@ -57,7 +58,7 @@ fn the_tip_lists_each_running_download() {
             )
         })
         .collect();
-    let tip = tip_text("Dannex Download Manager", &many);
+    let tip = tip_text("Dannex Download Manager", &many, 0);
     assert!(tip.encode_utf16().count() <= TIP_MAX, "{tip}");
     assert!(tip.contains('…') && tip.ends_with("more"), "{tip}");
     assert!(tip.lines().count() >= 4, "{tip}");

@@ -37,7 +37,7 @@ impl App {
             // Done while it was waited for: a single file plays from the disk.
             if status == Status::Complete {
                 if one_file {
-                    self.play_picked(id, picked, false);
+                    self.play_picked(id, picked);
                 }
                 return true;
             }
@@ -114,7 +114,7 @@ impl App {
                 files: std::sync::Arc::new(RemoteFiles(job)),
                 names,
             }),
-            watch: false,
+            watch: None,
         };
         player::play(plan, &self.ui_ctx);
         true

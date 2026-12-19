@@ -28,6 +28,16 @@ type StreamId = usize;
 // 32 mb lookahead by default.
 const PER_STREAM_BUF_DEFAULT: u64 = 32 * 1024 * 1024;
 
+/// The most of it (DDM).
+const PER_STREAM_BUF_MOST: u64 = 512 * 1024 * 1024;
+
+/// How far ahead of its place a stream's pieces are asked for (DDM): a fortieth of its file, so
+/// minutes of a film whatever its picture's size (32 MiB are three seconds of a 4K one; past
+/// them, what the peers could still send went to the file's start, where nobody watches).
+fn window(file_len: u64) -> u64 {
+    (file_len / 40).clamp(PER_STREAM_BUF_DEFAULT, PER_STREAM_BUF_MOST)
+}
+
 /// The end of a streamed file asked for right after its first piece (DDM): where an MP4 whose
 /// index wasn't moved to the front keeps it, and an MKV its cues, both of which a player reads as
 /// it opens the file, before its first frame. Asked for only once the stream needs it, it cost
@@ -53,7 +63,7 @@ impl StreamState {
         let dpl = lengths.default_piece_length() as u64;
         let file_end = self.file_abs_offset + self.file_len;
         let start = self.file_abs_offset + self.position;
-        let end = (start + PER_STREAM_BUF_DEFAULT).min(file_end);
+        let end = (start + window(self.file_len)).min(file_end);
         let start_id: u32 = (start / dpl).try_into().unwrap();
         let end_id: u32 = end.div_ceil(dpl).try_into().unwrap();
         let tail_start = file_end.saturating_sub(TAIL).max(end);
@@ -495,6 +505,19 @@ mod tests {
         // A small file: the window holds all of it, in order.
         let q = queued(&stream(0, 3 * MIB, 0), &lengths);
         assert_eq!(q, vec![0, 1, 2]);
+    }
+
+    /// A large film has minutes of it asked for, within bounds (DDM).
+    #[test]
+    fn a_large_film_has_a_longer_window() {
+        assert_eq!(window(700 * MIB), 32 * MIB);
+        // Two hours of 4K: 60 GiB, 8.5 MiB a second.
+        assert_eq!(window(60 * 1024 * MIB), 512 * MIB);
+        let len = 4000 * MIB;
+        let lengths = Lengths::new(len, 4 * MIB as u32).unwrap();
+        let q = queued(&stream(0, len, 2000 * MIB), &lengths);
+        assert_eq!(&q[..3], &[500, 999, 501]);
+        assert_eq!(*q.last().unwrap(), 524);
     }
 
     /// The stream a read waits on comes first, whichever order the streams were opened in (DDM).

@@ -42,12 +42,14 @@ pub struct Source {
 
 impl Source {
     /// Download `item`'s source, when it is finished and may hold something to play (a file
-    /// that plays, a torrent, a folder); None otherwise.
+    /// that plays, a torrent, a folder); None otherwise. One only watched (Watch now) isn't the
+    /// person's to keep yet: the Movies page has it, the Library once it is saved.
     pub fn of(item: &crate::model::Item) -> Option<Source> {
         if item.status != crate::model::Status::Complete
             || !item.listed()
             || item.missing
             || item.gallery.is_some()
+            || item.only_watched()
         {
             return None;
         }
@@ -109,8 +111,7 @@ pub struct RealDisk;
 
 impl Disk for RealDisk {
     fn torrent_files(&self, hash: &str) -> Option<Vec<FileEntry>> {
-        let bytes = std::fs::read(crate::torrents::torrent_file(hash)?).ok()?;
-        mdm_torrent::files_from_bytes(&bytes).ok()
+        mdm_torrent::files_from_bytes(&crate::torrents::read_torrent(hash)?).ok()
     }
 
     fn is_file(&self, path: &Path) -> bool {

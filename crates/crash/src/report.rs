@@ -2,9 +2,10 @@
 //! crashed or froze, what DDM was doing, the system, then every other thread and the modules.
 //! English on purpose: it is read by whoever fixes the bug, whatever language DDM speaks.
 //!
-//! Nothing personal on purpose: the home folder shows as `~`, and DDM's state is counts only (no
-//! addresses or file names). A panic's message and the log can hold text the user typed; the
-//! report window shows all of it before anything is sent.
+//! Nothing personal on purpose: the home folder shows as `~`, DDM's state is counts only (no
+//! addresses or file names), and the log's lines come without theirs (`private`). A panic's
+//! message can hold text the user typed; the report window shows all of it before anything is
+//! sent.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -239,8 +240,9 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
     // What DDM was doing.
     if !input.log_tail.is_empty() {
         let _ = writeln!(s, "{LOG_TITLE}");
+        let _ = writeln!(s, "(names, addresses and folders left out)");
         for l in &input.log_tail {
-            let _ = writeln!(s, "{l}");
+            let _ = writeln!(s, "{}", crate::private::line(l));
         }
         let _ = writeln!(s);
     }

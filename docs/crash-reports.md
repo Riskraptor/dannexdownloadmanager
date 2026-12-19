@@ -24,12 +24,12 @@ The other buttons copy the report, open its folder, or start DDM again.
 
 - **What happened:** the error and the place in DDM's code where it happened.
 - **The stack:** the place in DDM's code where it crashed or froze, and what every other part of it was doing.
-- **DDM's recent log:** for example "command AddUrl" or "window opened: add-url".
+- **DDM's recent log:** for example "command AddUrl" or "window opened: add-url". Names, addresses and folders are left out of it and show as `…`.
 - **The system:** DDM's version and how you installed it, your operating system and its version, the processor, the language and theme, and how many downloads and queues you have. These are counts only.
 
 It does **not** contain:
 
-- your download addresses or file names;
+- your download addresses, file names or video titles;
 - your user name, which shows as `~` in folder paths.
 
 If an error message quotes something you typed, that text is in the report, so read it before sending.

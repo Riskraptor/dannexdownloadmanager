@@ -44,6 +44,12 @@ impl Settings {
             &|| "Dannex Download Manager: VirusTotal API key".to_owned(),
             &self.vt_key,
         );
+        disk.films.key = kept(
+            "films".into(),
+            // A product's name: not translated.
+            &|| "Dannex Download Manager: The Movie Database key".to_owned(),
+            &self.films.key,
+        );
         for (a, d) in self.debrid_accounts.iter().zip(&mut disk.debrid_accounts) {
             d.secret = kept(
                 format!("debrid/{}", a.id),

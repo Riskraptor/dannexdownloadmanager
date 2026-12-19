@@ -1,5 +1,4 @@
 use std::{
-    fs::OpenOptions,
     io::IoSlice,
     path::{Path, PathBuf},
 };
@@ -14,10 +13,42 @@ use crate::{
 
 use crate::storage::{StorageFactory, TorrentStorage};
 
-use super::opened_file::OpenedFile;
+use super::{open_files::OpenFiles, opened_file::OpenedFile};
 
+/// Whether an open failed because another process holds the file.
+///
+/// Windows refuses an open whose access conflicts with the sharing mode an
+/// existing handle was created with. Asking for write access on a file another
+/// application opened with `FILE_SHARE_READ` is exactly that conflict.
+///
+/// `ERROR_SHARING_VIOLATION` (32) and `ERROR_LOCK_VIOLATION` (33) are the two
+/// this can surface as. Nothing equivalent happens on Unix, where an open
+/// handle does not restrict other opens, so the check is compiled out.
+#[cfg(windows)]
+pub(super) fn is_sharing_violation(e: &std::io::Error) -> bool {
+    matches!(e.raw_os_error(), Some(32) | Some(33))
+}
+
+#[cfg(not(windows))]
+pub(super) fn is_sharing_violation(_: &std::io::Error) -> bool {
+    false
+}
+
+/// Files are made on their first write and opened on use, within a budget of open handles
+/// ([`open_files::global`](super::open_files::global) unless [`Self::with_open_files`]).
 #[derive(Default, Clone, Copy)]
-pub struct FilesystemStorageFactory {}
+pub struct FilesystemStorageFactory {
+    open_files: Option<&'static OpenFiles>,
+}
+
+impl FilesystemStorageFactory {
+    /// Handles counted in `budget` instead of the process's.
+    pub fn with_open_files(budget: &'static OpenFiles) -> Self {
+        Self {
+            open_files: Some(budget),
+        }
+    }
+}
 
 impl StorageFactory for FilesystemStorageFactory {
     type Storage = FilesystemStorage;
@@ -30,6 +61,7 @@ impl StorageFactory for FilesystemStorageFactory {
         Ok(FilesystemStorage {
             output_folder: shared.options.output_folder.clone(),
             opened_files: Default::default(),
+            open_files: self.open_files.unwrap_or_else(super::open_files::global),
         })
     }
 
@@ -41,10 +73,10 @@ impl StorageFactory for FilesystemStorageFactory {
 pub struct FilesystemStorage {
     pub(crate) output_folder: PathBuf,
     pub(crate) opened_files: Vec<OpenedFile>,
+    open_files: &'static OpenFiles,
 }
 
 impl FilesystemStorage {
-    #[allow(dead_code)]
     pub(crate) fn take_fs(&self) -> anyhow::Result<Self> {
         Ok(Self {
             opened_files: self
@@ -53,6 +85,7 @@ impl FilesystemStorage {
                 .map(|f| f.take_clone())
                 .collect::<anyhow::Result<Vec<_>>>()?,
             output_folder: self.output_folder.clone(),
+            open_files: self.open_files,
         })
     }
 }
@@ -62,16 +95,16 @@ impl TorrentStorage for FilesystemStorage {
         self.opened_files
             .get(file_id)
             .context("no such file")?
-            .lock_read()?
+            .for_read()?
             .pread_exact(offset, buf)
     }
 
     fn pwrite_all(&self, file_id: usize, offset: u64, buf: &[u8]) -> anyhow::Result<()> {
-        let of = self.opened_files.get(file_id).context("no such file")?;
-        #[cfg(windows)]
-        return of.try_mark_sparse()?.pwrite_all(offset, buf);
-        #[cfg(not(windows))]
-        return of.lock_read()?.pwrite_all(offset, buf);
+        self.opened_files
+            .get(file_id)
+            .context("no such file")?
+            .for_write()?
+            .pwrite_all(offset, buf)
     }
 
     fn pwrite_all_vectored(
@@ -80,33 +113,51 @@ impl TorrentStorage for FilesystemStorage {
         offset: u64,
         bufs: [IoSlice<'_>; 2],
     ) -> anyhow::Result<usize> {
-        let of = self.opened_files.get(file_id).context("no such file")?;
-        #[cfg(windows)]
-        return of.try_mark_sparse()?.pwrite_all_vectored(offset, bufs);
-        #[cfg(not(windows))]
-        return of.lock_read()?.pwrite_all_vectored(offset, bufs);
+        self.opened_files
+            .get(file_id)
+            .context("no such file")?
+            .for_write()?
+            .pwrite_all_vectored(offset, bufs)
     }
 
     fn remove_file(&self, _file_id: usize, filename: &Path) -> anyhow::Result<()> {
-        Ok(std::fs::remove_file(self.output_folder.join(filename))?)
+        match std::fs::remove_file(self.output_folder.join(filename)) {
+            // Never made: nothing was written to it.
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            r => Ok(r?),
+        }
     }
 
+    /// A file not made yet gets this length when it is (its first write); see
+    /// [`OpenedFile::ensure_len`].
     fn ensure_file_length(&self, file_id: usize, len: u64) -> anyhow::Result<()> {
-        let f = &self.opened_files.get(file_id).context("no such file")?;
-        #[cfg(windows)]
-        f.try_mark_sparse()?;
-        Ok(f.lock_read()?.set_len(len)?)
+        self.opened_files
+            .get(file_id)
+            .context("no such file")?
+            .ensure_len(len)
     }
 
     fn take(&self) -> anyhow::Result<Box<dyn TorrentStorage>> {
-        Ok(Box::new(Self {
-            opened_files: self
-                .opened_files
-                .iter()
-                .map(|f| f.take_clone())
-                .collect::<anyhow::Result<Vec<_>>>()?,
-            output_folder: self.output_folder.clone(),
-        }))
+        Ok(Box::new(self.take_fs()?))
+    }
+
+    /// Every file is written to disk and closed; each opens again by its path on its next read
+    /// or write, never made again (see `OpenedFile`). Every file is closed even when one fails.
+    fn close_files(&self) -> anyhow::Result<()> {
+        let mut first_error = None;
+        for file in &self.opened_files {
+            if let Err(e) = file.close() {
+                first_error.get_or_insert(e);
+            }
+        }
+        first_error.map_or(Ok(()), Err)
+    }
+
+    fn on_file_completed(&self, file_id: usize) -> anyhow::Result<()> {
+        self.opened_files
+            .get(file_id)
+            .context("no such file")?
+            .mark_finished()
     }
 
     fn remove_directory_if_empty(&self, path: &Path) -> anyhow::Result<()> {
@@ -122,6 +173,9 @@ impl TorrentStorage for FilesystemStorage {
         }
     }
 
+    /// Nothing is made nor opened here: each file is made by its first write and opened when it
+    /// is read or written (see [`OpenedFile`]). With `allow_overwrite` off, a file already
+    /// there is still refused now.
     fn init(
         &mut self,
         shared: &ManagedTorrentShared,
@@ -134,33 +188,22 @@ impl TorrentStorage for FilesystemStorage {
             full_path.push(relative_path);
 
             if file_details.attrs.padding {
-                files.push(OpenedFile::new_dummy());
+                files.push(OpenedFile::new_dummy(self.open_files));
                 continue;
             };
-            std::fs::create_dir_all(full_path.parent().context("bug: no parent")?)?;
-            let f = if shared.options.allow_overwrite {
-                OpenOptions::new()
-                    .create(true)
-                    .truncate(false)
-                    .read(true)
-                    .write(true)
-                    .open(&full_path)
-                    .with_context(|| format!("error opening {full_path:?} in read/write mode"))?
-            } else {
-                // create_new does not seem to work with read(true), so calling this twice.
-                OpenOptions::new()
-                    .create_new(true)
-                    .write(true)
-                    .open(&full_path)
-                    .with_context(|| {
-                        format!(
-                            "error creating a new file (because allow_overwrite = false) {:?}",
-                            full_path
-                        )
-                    })?;
-                OpenOptions::new().read(true).write(true).open(&full_path)?
-            };
-            files.push(OpenedFile::new(full_path.clone(), f));
+            let exists = full_path.symlink_metadata().is_ok();
+            if exists && !shared.options.allow_overwrite {
+                anyhow::bail!(
+                    "error creating a new file (because allow_overwrite = false) {full_path:?}: \
+                     it exists"
+                );
+            }
+            files.push(OpenedFile::lazy(
+                full_path,
+                exists,
+                !shared.options.allow_overwrite,
+                self.open_files,
+            ));
         }
 
         self.opened_files = files;

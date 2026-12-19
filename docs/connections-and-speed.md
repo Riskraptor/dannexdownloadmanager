@@ -21,7 +21,7 @@ The **Download status** tab shows:
 **Show details >>** (open by default) adds the connection view:
 
 - A bar of the whole file, showing where each connection started and how far it has got (**Each connection's part of the file**).
-- A table with one row per connection: its number, how much it has downloaded, and what it is doing right now.
+- A table with one row per connection: its number, how much it has downloaded, its speed, and what it is doing right now. Over [several internet connections](#several-internet-connections-at-once), the network it goes over too.
 
 The buttons:
 
@@ -105,6 +105,42 @@ A download resumes where it stopped: after you stop it, after the connection dro
 - If **Can resume** is **No**, the server can't send a file in parts. DDM then downloads it over one connection, and a download that stops has to start over.
 
 [Resume a broken download](guide-resume-broken-download.md) covers expired links too.
+
+## Several internet connections at once
+
+A computer can have more than one way to the internet: Wi-Fi and a cable from two providers, or a phone sharing its mobile data. DDM can download one file over all of them together. Each brings its own parts of the file, and the speeds add up when the server has more to give than one connection can carry.
+
+It is off until you turn it on:
+
+1. Choose **Options → Connection → Internet connections...**.
+2. Tick **Download over several internet connections at once**. The list shows every connection of this computer: its name, its address, whether it is the main one, and whether it is ready.
+3. Tick the ones downloads may use. Wi-Fi and cable are ticked by themselves. A phone, mobile data, a VPN, a virtual adapter and any connection marked **metered** stay off until you tick them, because their data may cost money.
+
+Each connection also has, when selected:
+
+- **Limit its speed to** so many KBytes/sec, for everything DDM downloads over it in this way.
+- **Use at most** so many MB **a day**, **a week** or **a month** (from the day your plan starts). When it is used up, downloads go on over the others, and that one rests until the next period.
+- **Name** and **Colour**, as the progress window shows them.
+
+While a download runs:
+
+- The progress window says how much faster they are together, such as **1.8x with 2 networks**, or that they are no faster than one of them.
+- Its **Networks** tab has a row for each: what it is doing, its speed and its share of the file. Untick one to take it off this download; its parts go to the others. Tick it to bring it back.
+- The bar of the file and the speed graph show each connection in its colour.
+- **Download File Info** lists them with a tick for each, for this download only.
+- **Downloads → Statistics** shows what each brought this month.
+
+If one connection drops, the others take over its parts and the download goes on. DDM tries the lost one again every few seconds and uses it as soon as it answers. A slow connection is never dropped for being slow.
+
+What to expect:
+
+- **Two connections through the same router share one line.** Wi-Fi and a cable to the same router are no faster together; the window says so when it sees it.
+- **Some servers are the limit themselves.** When one connection already gets all a server gives, others add nothing. A server that counts connections per address gives each network its own count, so there several networks help most.
+- **Windows often leaves Wi-Fi when a cable is in.** Join it again by hand from the taskbar. If a policy of your organisation switches it off, the window says so.
+- **The choice of a [network adapter](#through-your-vpn-only-the-network-adapter-and-its-kill-switch) always wins**, and so does a VPN that carries this computer's internet: while either is on, downloads stay inside it and use one connection.
+- A link that works for one address only, or a site that lets only browsers through, downloads over one network.
+- While a download uses several networks, it doesn't also use other servers with the same file.
+- Torrents, video pages, image galleries and DDM's own downloads use the main connection.
 
 ## Through your VPN only: the network adapter and its kill switch
 

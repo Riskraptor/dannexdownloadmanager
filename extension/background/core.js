@@ -28,6 +28,18 @@ const COPIES = [STORE_COPY, UNPACKED_COPY];
 const SAFARI = !ext.downloads;
 // Firefox has no pause before the file name (onDeterminingFilename): its own paths below.
 const FIREFOX = !SAFARI && !ext.downloads.onDeterminingFilename;
+// The Chromium this runs on, its major version: the client hints' "Chromium" brand (Edge, Brave and
+// the others name it beside their own), else the User-Agent's; 0 when neither says.
+const CHROMIUM = (() => {
+  const nav = globalThis.navigator || {};
+  const hinted = (nav.userAgentData?.brands || []).find((b) => b.brand === "Chromium");
+  const named = /\bChrom(?:e|ium)\/(\d+)/.exec(nav.userAgent || "");
+  return Number.parseInt((hinted && hinted.version) || (named && named[1]) || "0", 10) || 0;
+})();
+// A rule that goes by an answer's headers (declarativeNetRequest) counts from Chromium 128 on.
+// 123 to 127 take such a rule and leave its condition out: meant for PDFs, it made a download of
+// every page opened. So an older browser gets none, and opens those files itself.
+const HEADER_RULES = !SAFARI && !FIREFOX && CHROMIUM >= 128;
 // Brave and Opera say who they are only in the client hints, Firefox's forks (Zen, LibreWolf,
 // Floorp, Waterfox) only in runtime.getBrowserInfo, which only Firefox's family has. Both go to
 // the host as `brands` (Options lists them by name; crates/ipc capture::browser_named).

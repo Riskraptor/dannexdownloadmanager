@@ -147,6 +147,11 @@ pub(super) async fn run_resume(
     // (it must still be the same file), else keep the stored one.
     let as_get = AsGet::default();
     let seen = shared.seen.get_or_init(Default::default).clone();
+    // Over several networks (`nets`): the first requests go over the first that answers.
+    let nets = match saved.browser_like {
+        true => None,
+        false => nets::begin(&mut opts, &saved.url, false, &shared, &cancel).await?,
+    };
     let client = client(&opts, &saved.url, &as_get, &seen)?;
     // Only the browser-like connection got past the site's bot check (#668): it goes on with
     // it, on one connection, at the address it had (DDM's own connection would be refused).
@@ -271,23 +276,23 @@ pub(super) async fn run_resume(
     // What other servers sent before: the end's checks look at it again.
     sources.note_earlier(&saved.foreign);
     let ctx = Arc::new(Ctx {
-        validators: Mutex::new({
+        validators: Arc::new(Mutex::new({
             let mut v = saved.validators.clone();
             if opts.ignore_mtime {
                 v.last_modified = None;
             }
             v
-        }),
+        })),
         // A POST's ranges may never have been tried (it came on one connection): one
         // connection asks first, the others follow its 206.
         wait_for_ranges: post.is_some() && ftp.is_none(),
-        target: Mutex::new(Target {
+        target: Arc::new(Mutex::new(Target {
             client: client.clone(),
             url: url.clone(),
             headers: headers.clone(),
             post,
             generation: 0,
-        }),
+        })),
         sources,
         origin,
         refreshed: Default::default(),
@@ -297,7 +302,7 @@ pub(super) async fn run_resume(
         shared: shared.clone(),
         cancel: cancel.child_token(),
         // Ranges worked before: a 200 now is a changed file or a range-less edge.
-        ranges: AtomicU8::new(RANGES_YES),
+        ranges: Arc::new(AtomicU8::new(RANGES_YES)),
         advertised: true,
         range_answered: Default::default(),
         as_get,
@@ -307,6 +312,8 @@ pub(super) async fn run_resume(
         lanes: Arc::new(lanes),
         ttfb: Duration::ZERO,
         state_file: state_file.clone(),
+        nets,
+        net: None,
     });
     let stamp = ctx
         .opts

@@ -171,6 +171,10 @@
     "message": "Its site is on Dannex Download Manager's list of sites to leave alone (Options → File types).",
     "description": "why a download stayed with the browser: its web site is on the app's list of sites not to take downloads from"
   },
+  "declined_page_site": {
+    "message": "It came from a page on Dannex Download Manager's list of sites to leave alone (Options → File types).",
+    "description": "why a download stayed with the browser: the file is on another server, but the page with its link is on the app's list of web sites not to take downloads from"
+  },
   "declined_address": {
     "message": "Its address is on Dannex Download Manager's list of addresses to leave alone (Options → File types).",
     "description": "why a download stayed with the browser: its address matches the app's list of addresses not to take"
@@ -850,5 +854,76 @@
   "toolbar_drm": {
     "message": "This page's video or sound is copy-protected (DRM): it can't be downloaded.",
     "description": "the extension's toolbar button's tooltip for a few seconds after Download video from this page (its right-click menu) when the tab plays copy-protected media (as paid streaming and music services do), which no tool can download; nothing was sent"
+  },
+  "links_title": {
+    "message": "Links for $host$",
+    "description": "a page of the extension's: a web page's links, to tick those the paired DDM on another computer downloads; $host$ is that DDM's address",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Tick what Dannex Download Manager there should download. Your sign-ins stay in this browser: a link that needs one may not work there.",
+    "description": "above the list of a page's links for the DDM on another computer"
+  },
+  "links_search": {
+    "message": "Search these links",
+    "description": "the box that narrows the list of links"
+  },
+  "links_all": {
+    "message": "All links shown",
+    "description": "a checkbox that ticks every link the list shows"
+  },
+  "links_download": {
+    "message": "Download",
+    "description": "the button: the ticked links are added on the other DDM and started"
+  },
+  "links_count": {
+    "message": "Ticked: $n$ of $total$.",
+    "description": "under the list of links: how many are ticked",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Adding $n$ of $total$…",
+    "description": "while the ticked links are added on the other DDM",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Added there: $n$.",
+    "description": "how many links the other DDM took",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Not added: $n$. They are still ticked: try again.",
+    "description": "how many links the other DDM didn't take",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "These links are no longer here. Go back to their page and choose Download all links again.",
+    "description": "the page of links was opened again after the browser forgot them"
   }
 }

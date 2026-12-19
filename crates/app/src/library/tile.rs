@@ -97,7 +97,7 @@ pub fn picture(ui: &Ui, p: &Painter, rc: Rect, look: &Look) {
 
 /// How far along: a thin bar across the picture's foot, inset from its corners. A media
 /// timeline: left to right in every language, as players draw theirs.
-fn progress_bar(p: &Painter, rc: Rect, f: f32) {
+pub fn progress_bar(p: &Painter, rc: Rect, f: f32) {
     let inset = 8.0;
     let h = 4.0;
     let track = Rect::from_min_max(

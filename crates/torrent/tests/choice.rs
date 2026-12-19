@@ -230,8 +230,15 @@ async fn only_the_ticked_files_reach_the_folder() {
     assert!(!out.join(e1).exists() && !out.join(nfo).exists());
 
     // Removed with its files: what was kept aside goes too.
-    leecher.remove(&hash, true).await.unwrap();
+    leecher.remove(&hash).await.unwrap();
+    let left = mdm_torrent::delete_files(&state, &pack.torrent, &out, Some(&[ix(e2)])).unwrap();
+    assert!(left.is_empty(), "{left:?}");
+    mdm_torrent::discard_parts(&state, &hash);
     assert!(!parts.exists(), "the kept parts are gone with it");
+    assert!(
+        !out.exists(),
+        "episode 3, unticked once it was there, went too"
+    );
     leecher.stop().await;
     pack.seeder.stop().await;
 }

@@ -277,7 +277,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   // stay once the pointer left.
   assert.ok(/const focusHere = \(\) => \{\s*const a = shadow\.activeElement;\s*return ctx\.lastInput === "key" &&/.test(source), "focusHere: the keyboard only");
   assert.ok(/if \(back && lastInput === "key"\) go\.focus\(\);\s*else if \(back\) shadow\.activeElement\.blur\(\);/.test(fn("closeMenu")), "closeMenu: back to the button for the keyboard only");
-  assert.ok(/if \(e\.isTrusted\) lastInput = "pointer";/.test(source) && /if \(e\.isTrusted\) lastInput = "key";/.test(source), "what was used last: the person's own input");
+  assert.ok(/if \(e\.isTrusted\) lastInput = "pointer";/.test(source) && /if \(!e\.isTrusted\) return;\s*lastInput = "key";/.test(source), "what was used last: the person's own input");
   // Its texts: English's, kept as the fallback too.
   const english = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
   for (const key of ["video_looking", "video_open_mdm", "video_no_choices", "video_playlist", "video_no_ytdlp", "video_too_long", "video_busy", "video_queued", "video_failed_lookup", "video_pick_waiting", "video_pick_gone"]) {
@@ -599,7 +599,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.ok(/addEventListener\("playing", \(e\) => e\.isTrusted && autoShow\(e\.target\)/.test(source), "the button over a video that starts playing");
   assert.ok(/if \(video && video !== v && pill\.classList\.contains\("shown"\) && autoplayed !== video\) return;/.test(fn("autoShow")), "the pointer's own video keeps it");
   assert.ok(/!eligible\(v\) \|\| !inView\(v\)/.test(fn("autoShow")), "by Options' rules, in view");
-  assert.ok(/const auto = autoplayed === video && !video\.paused && inView\(video\);/.test(fn("tick")) && /\.pill\.shown\.resting \{ opacity: \.5; \}/.test(source), "faded while it plays in view");
+  assert.ok(/const auto = autoplayed === video && !video\.paused && !document\.fullscreenElement && inView\(video\);/.test(fn("tick")) && /\.pill\.shown\.resting \{ opacity: \.5; \}/.test(source), "faded while it plays in view");
   // Nothing in its words says where a row came from or how it was found (the owner's rule).
   const english = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
   const BEHIND = /as played|from the page|\bstreams?\b|manifest|variant|\bdirect(ly)?\b|sniff|candidate/i;

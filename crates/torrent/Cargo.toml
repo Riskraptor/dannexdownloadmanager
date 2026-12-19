@@ -12,6 +12,9 @@ publish.workspace = true
 # 9.1.0 and later: upstream's robustness fixes for what peers send (the workspace patches in
 # vendor/librqbit, with DDM's changes to streaming and peers).
 librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls"] }
+# A port tried for TCP and UDP as librqbit binds them, before the session does (session/ports.rs).
+librqbit-dualstack-sockets = "0.7"
+socket2.workspace = true
 # librqbit's storage interface returns its errors (parking.rs).
 anyhow.workspace = true
 # The TLS setup of the session's HTTP clients (trackers, UPnP), DDM's own: a system without CA

@@ -331,12 +331,11 @@ impl SiteGrabDlg {
                 Phase::Sizing { done, total } if total > 0 => Some(done as f32 / total as f32),
                 _ => None,
             };
-            winui::progress_bar(
-                &p,
-                r(o, 14.0, 92.0, W - 28.0, 4.0),
-                fraction,
-                ui.input(|i| i.time),
-            );
+            let bar = r(o, 14.0, 92.0, W - 28.0, 4.0);
+            match fraction {
+                Some(_) => winui::progress_bar(&p, bar, fraction, 0.0),
+                None => crate::loading::busy_bar(ui, &p, bar),
+            }
         }
         let counts = [
             // i18n: Site grabber: how many pages it has read; {n} is a number

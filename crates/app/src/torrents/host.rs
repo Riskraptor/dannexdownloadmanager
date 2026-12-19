@@ -7,31 +7,19 @@ use super::*;
 /// How the torrent session is held to the network adapter as it is (#35, #143): None without
 /// one chosen; else why torrents can't start (it isn't connected).
 pub fn route_bind(route: &mdm_engine::Route) -> Result<Option<mdm_torrent::Bind>, String> {
-    let down = |label: &str| {
+    mdm_torrent::Bind::through(route).map_err(|_| {
         crate::i18n::fmt(
             // i18n: an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
             crate::i18n::t("the network adapter {adapter} is not connected"),
-            &[("adapter", label)],
+            &[("adapter", route.label().unwrap_or_default())],
         )
-    };
-    match route {
-        mdm_engine::Route::Any => Ok(None),
-        mdm_engine::Route::Down { label } => Err(down(label)),
-        // Windows: its address (strong host model, see mdm_engine::net); IPv4 when it has one.
-        #[cfg(windows)]
-        mdm_engine::Route::Bound(b) => {
-            b.v4.map(std::net::IpAddr::V4)
-                .or(b.v6.map(std::net::IpAddr::V6))
-                .map(|ip| Some(mdm_torrent::Bind::Address(ip)))
-                .ok_or_else(|| down(&b.label))
-        }
-        // Linux and macOS: its device.
-        #[cfg(not(windows))]
-        mdm_engine::Route::Bound(b) => Ok(Some(mdm_torrent::Bind::Device {
-            name: b.name.clone(),
-            v4_only: b.v6.is_none(),
-        })),
-    }
+    })
+}
+
+/// The settings the next torrent session starts with, as Torrent settings say (None: they ask for
+/// a proxy there isn't, `Settings::torrent_config`, or DDM has no folder for its data).
+pub fn wanted_config(settings: &crate::settings::Settings) -> Option<Config> {
+    settings.torrent_config(state_dir()?)
 }
 
 /// The most torrents whose met peers wait for their first start (`Host::met_peers`).
@@ -45,7 +33,11 @@ pub struct Host {
     /// The settings the next session starts with (None: they can't be met, see
     /// Settings::torrent_config) and those of the one running.
     pub(super) wanted: Arc<Mutex<Option<Config>>>,
-    pub(super) running: Arc<Mutex<Option<Config>>>,
+    pub(super) running: Arc<Mutex<Option<Running>>>,
+    /// How connections leave this computer now (`own_route`; a test's own).
+    pub(super) route: Arc<dyn Fn() -> mdm_engine::Route + Send + Sync>,
+    /// DDM is closing (`shutdown`): no session starts any more.
+    pub(super) closed: Arc<std::sync::atomic::AtomicBool>,
     /// The global cap (D-012), bytes/s: every torrent together stays under it (`set_cap`).
     pub(super) cap: Arc<Mutex<Option<u64>>>,
     /// Torrent settings' upload limit for all torrents together, bytes/s (`set_upload`).
@@ -67,7 +59,12 @@ pub struct Host {
     pub(super) choosing: Arc<Mutex<std::collections::HashMap<String, Option<Choice>>>>,
     /// What each torrent's trackers said when last asked (`scrapes`), by info hash.
     pub(super) scrapes: Arc<Mutex<std::collections::HashMap<String, super::Scraped>>>,
+    /// How many others share each finished torrent (`others`), by info hash.
+    pub(super) others: Arc<Mutex<std::collections::HashMap<String, super::scrapes::Others>>>,
 }
+
+/// How the session running was started: its settings, and the network adapter it is held to.
+pub(super) type Running = (Config, mdm_engine::Route);
 
 /// A Files tab choice waiting (`Host::choose`): the torrent as the list has it, its files, and
 /// whether it is held paused.
@@ -82,6 +79,10 @@ pub enum Act {
     Reannounce,
     /// Trackers to add, by address (kept in its .torrent, `torrent_file`).
     AddTrackers(Vec<String>),
+    /// Its trackers from now on, all of them (the Trackers window).
+    SetTrackers(Vec<String>),
+    /// Share it, finished (`Torrents::share`): only when its files are all there.
+    Share,
     /// The files to download from now on (indexes into the torrent's list); `pause`: it isn't
     /// running in the list (stopped, or finished and shared), so it is held paused, not left to
     /// fetch the files out of sight.
@@ -101,17 +102,27 @@ pub enum Done {
     /// The check started (the app notes what it found once it ends).
     Rechecking,
     Reannounced,
-    /// How many trackers were new.
-    TrackersAdded(usize),
+    /// How many trackers it has now that it hadn't, and the other way round.
+    Trackers {
+        added: usize,
+        removed: usize,
+    },
     Chosen,
+    Shared,
+    /// Not shared: files of it are gone or changed.
+    NotWhole,
 }
 
 impl Host {
-    pub fn new() -> Self {
+    /// `wanted`: the settings the first session starts with ([`wanted_config`]), known from the
+    /// start: the magnet link that opened DDM starts one at once.
+    pub fn new(wanted: Option<Config>) -> Self {
         Host {
             cell: Arc::new(tokio::sync::Mutex::new(None)),
-            wanted: Arc::new(Mutex::new(state_dir().map(Config::new))),
+            wanted: Arc::new(Mutex::new(wanted)),
             running: Arc::new(Mutex::new(None)),
+            route: Arc::new(crate::settings::own_route),
+            closed: Default::default(),
             cap: Arc::new(Mutex::new(None)),
             upload: Arc::new(Mutex::new(None)),
             cache: Default::default(),
@@ -120,6 +131,7 @@ impl Host {
             met: Default::default(),
             choosing: Default::default(),
             scrapes: Default::default(),
+            others: Default::default(),
         }
     }
 
@@ -235,9 +247,7 @@ impl Host {
         };
         if !t.has(hash) {
             if pause {
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let bytes = super::kept::kept_torrent(hash)?;
                 t.add(&bytes, &spec.folder, Some(files), Vec::new(), true)
                     .await
                     .map_err(err)?;
@@ -249,7 +259,7 @@ impl Host {
             .map_err(err)?;
         if pause {
             if t.stats(hash).is_ok_and(|s| s.phase == Phase::Finished) {
-                t.remove(hash, false).await.map_err(err)?;
+                t.remove(hash).await.map_err(err)?;
             } else {
                 t.pause(hash).await.map_err(err)?;
             }
@@ -267,37 +277,24 @@ impl Host {
         let hash = spec.hash.as_str();
         match act {
             Act::AddTrackers(more) => {
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
-                let with = mdm_torrent::trackers::add(&bytes, &more)
-                    .ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
-                let added = mdm_torrent::trackers::listed(&with).len()
-                    - mdm_torrent::trackers::listed(&bytes).len();
-                if with != bytes {
-                    save_torrent(hash, &with).map_err(|e| e.to_string())?;
-                    // The running session's copy too, with the files the list has chosen; a
-                    // session isn't started for it (the next one adds it from the file).
-                    if let Some(t) = self.get().filter(|t| t.has(hash)) {
-                        t.readd_with(hash, &with, false, spec.files.clone())
-                            .await
-                            .map_err(err)?;
-                    }
-                }
-                Ok(Done::TrackersAdded(added))
+                self.retrack(hash, spec, |b| mdm_torrent::trackers::add(b, &more))
+                    .await
+            }
+            Act::SetTrackers(all) => {
+                self.retrack(hash, spec, |b| mdm_torrent::trackers::set(b, &all))
+                    .await
             }
             Act::Recheck => {
                 let t = self.session(known).await?;
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let bytes = super::kept::kept_torrent(hash)?;
                 if t.has(hash) {
                     // The files the list has chosen, whatever the session had.
                     t.readd_with(hash, &bytes, true, spec.files.clone())
                         .await
                         .map_err(err)?;
                 } else {
-                    // Not in the session: added paused, which checks what is there.
+                    // Not in the session: added paused, which checks what is there, all of it.
+                    t.forget_pieces(hash);
                     t.add(&bytes, &spec.folder, spec.files.clone(), Vec::new(), true)
                         .await
                         .map_err(err)?;
@@ -310,8 +307,47 @@ impl Host {
                 }
                 Ok(Done::Reannounced)
             }
+            Act::Share => {
+                let t = self.session(known).await?;
+                let bytes = super::kept::kept_torrent(hash)?;
+                let on = t
+                    .share(&bytes, &spec.folder, spec.files.clone())
+                    .await
+                    .map_err(err)?;
+                Ok(if on { Done::Shared } else { Done::NotWhole })
+            }
             Act::Choose { files, pause } => self.choose_now(known, spec, files, pause).await,
         }
+    }
+
+    /// The .torrent kept for it changed by `change` (its trackers), and the running session's
+    /// copy with it, with the files the list has chosen; a session isn't started for it (the
+    /// next one adds it from the file).
+    async fn retrack(
+        &self,
+        hash: &str,
+        spec: &TorrentSpec,
+        change: impl FnOnce(&[u8]) -> Option<Vec<u8>>,
+    ) -> Result<Done, String> {
+        let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
+        let bytes = super::kept::kept_torrent(hash)?;
+        let with = change(&bytes).ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
+        let (had, has) = (
+            mdm_torrent::trackers::listed(&bytes),
+            mdm_torrent::trackers::listed(&with),
+        );
+        if with != bytes {
+            super::kept::save_torrent(hash, &with).map_err(|e| e.to_string())?;
+            if let Some(t) = self.get().filter(|t| t.has(hash)) {
+                t.readd_with(hash, &with, false, spec.files.clone())
+                    .await
+                    .map_err(err)?;
+            }
+        }
+        Ok(Done::Trackers {
+            added: has.iter().filter(|t| !had.contains(t)).count(),
+            removed: had.iter().filter(|t| !has.contains(t)).count(),
+        })
     }
 
     /// Whether an action is busy with this torrent.
@@ -401,13 +437,7 @@ impl Host {
                 && let Some(t) = &session
                 && let Some(folder) = reattach_at
             {
-                let bytes = match torrent_file(&spec.hash) {
-                    None => Err(crate::i18n::t("no data folder").to_owned()),
-                    Some(file) => std::fs::read(&file).map_err(|_| {
-                        crate::i18n::t("the .torrent file kept for it is gone").to_owned()
-                    }),
-                };
-                match bytes {
+                match super::kept::kept_torrent(&spec.hash) {
                     Ok(bytes) => {
                         if let Err(e) = t
                             .attach(&spec.hash, &bytes, folder, spec.files.clone(), detached)
@@ -460,8 +490,16 @@ impl Host {
         }
     }
 
-    /// The settings for the next session (Torrent settings changed, or at start).
+    /// The settings for the next session (Torrent settings changed, or at start). Encryption
+    /// holds at once in the one running, for the connections made from now on: it needn't start
+    /// again for it.
     pub fn set_config(&self, cfg: Option<Config>) {
+        if let (Some(cfg), Some(t)) = (&cfg, self.get()) {
+            t.set_encryption(cfg.encryption);
+            if let Some((running, _)) = self.running.lock().unwrap().as_mut() {
+                running.encryption = cfg.encryption;
+            }
+        }
         *self.wanted.lock().unwrap() = cfg;
     }
 
@@ -472,7 +510,9 @@ impl Host {
 
     /// Whether the running session was started with other settings than those wanted now.
     pub fn settings_changed(&self) -> bool {
-        self.get().is_some() && *self.running.lock().unwrap() != *self.wanted.lock().unwrap()
+        self.get().is_some()
+            && self.running.lock().unwrap().as_ref().map(|(cfg, _)| cfg)
+                != self.wanted.lock().unwrap().as_ref()
     }
 
     /// The session, started if needed. `known`: the torrents the list has (the rest of what
@@ -482,30 +522,12 @@ impl Host {
         if let Some(t) = cell.as_ref() {
             return Ok(t.clone());
         }
-        // i18n: an error: the app has no folder for its torrent data
-        state_dir().ok_or(crate::i18n::t("no data folder for torrents"))?;
-        // Held to the adapter as it is now, not as it was when the settings were last read.
-        let bind = route_bind(&crate::settings::own_route())?;
-        let mut cfg = self.wanted.lock().unwrap().clone().ok_or_else(|| {
-            // i18n: an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
-            crate::i18n::t(
-                "Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy",
-            )
-            .to_owned()
-        })?;
-        cfg.bind = bind;
-        let t = Torrents::start(cfg.clone()).await.map_err(|e| {
-            crate::i18n::fmt(
-                // i18n: an error, with the reason
-                crate::i18n::t("torrents could not start: {error}"),
-                &[("error", &e.to_string())],
-            )
-        })?;
+        let (t, running) = self.start_held().await?;
         for hash in t.hashes() {
             if known.contains(&hash) {
                 let _ = t.pause(&hash).await;
             } else {
-                let _ = t.remove(&hash, false).await;
+                let _ = t.remove(&hash).await;
             }
         }
         t.set_download_limit(*self.cap.lock().unwrap());
@@ -513,28 +535,129 @@ impl Host {
         t.set_cache(self.cache.load(std::sync::atomic::Ordering::Relaxed));
         let t = Arc::new(t);
         *cell = Some(t.clone());
-        *self.running.lock().unwrap() = Some(cfg);
+        *self.running.lock().unwrap() = Some(running);
         Ok(t)
+    }
+
+    /// A new session, held to the network adapter as it is once it runs. The adapter can change
+    /// while one starts (a VPN that comes up or goes down): its sockets were bound as things were
+    /// before, so it is stopped, unused, and another one started.
+    async fn start_held(&self) -> Result<(Torrents, Running), String> {
+        loop {
+            let route = (self.route)();
+            let bind = route_bind(&route)?;
+            if self.closed.load(std::sync::atomic::Ordering::Relaxed) {
+                return Err(crate::errors::torrent(&mdm_torrent::TorrentError::Stopped));
+            }
+            let mut cfg = self.wanted.lock().unwrap().clone().ok_or_else(|| {
+                if state_dir().is_none() {
+                    // i18n: an error: the app has no folder for its torrent data
+                    return crate::i18n::t("no data folder for torrents").to_owned();
+                }
+                // i18n: an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
+                crate::i18n::t(
+                    "Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy",
+                )
+                .to_owned()
+            })?;
+            cfg.bind = bind;
+            let started = Torrents::start(cfg.clone()).await;
+            if (self.route)() != route {
+                tracing::info!("torrents: the network adapter changed meanwhile: starting again");
+                if let Ok(t) = started {
+                    t.stop().await;
+                }
+                continue;
+            }
+            let t = started.map_err(|e| {
+                crate::i18n::fmt(
+                    // i18n: an error, with the reason
+                    crate::i18n::t("torrents could not start: {error}"),
+                    &[("error", &e.to_string())],
+                )
+            })?;
+            return Ok((t, (cfg, route)));
+        }
+    }
+
+    /// A torrent's file list (`Torrents::metadata`), from the session, started if needed. A
+    /// session stopped meanwhile (the network adapter changed) ends the look-up with it: asked
+    /// again of the next one. The error says whether it only took too long (no peer answered).
+    pub async fn metadata(
+        &self,
+        known: HashSet<String>,
+        src: &mdm_torrent::Source,
+        wait: std::time::Duration,
+        lookup: Option<&mdm_torrent::Lookup>,
+    ) -> Result<mdm_torrent::Meta, (String, bool)> {
+        use mdm_torrent::TorrentError as E;
+        loop {
+            let t = self.session(known.clone()).await.map_err(|e| (e, false))?;
+            match t.metadata(src, wait, lookup).await {
+                Err(E::Stopped) if !self.closed.load(std::sync::atomic::Ordering::Relaxed) => {
+                    // The stopped session is taken out of the cell before it is stopped: the
+                    // next turn never finds it again.
+                }
+                Err(e) => {
+                    let late = matches!(e, E::MetadataTimeout);
+                    return Err((crate::errors::torrent(&e), late));
+                }
+                Ok(meta) => return Ok(meta),
+            }
+        }
+    }
+
+    /// The session taken out (the next one starts anew); None when none runs, or one is starting.
+    fn take(&self) -> Option<Arc<Torrents>> {
+        let t = self.cell.try_lock().ok()?.take()?;
+        *self.running.lock().unwrap() = None;
+        Some(t)
     }
 
     /// Stop the session now, whatever it is doing (the network adapter changed, #35: its sockets
     /// were bound to the one before, or to none). The next one starts as things are then.
     pub fn stop_now(&self, rt: &tokio::runtime::Handle) {
-        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+        if let Ok(mut cell) = self.cell.try_lock() {
+            let t = cell.take();
+            *self.running.lock().unwrap() = None;
+            drop(cell);
+            if let Some(t) = t {
+                rt.spawn(async move { t.stop().await });
+            }
             return;
-        };
-        *self.running.lock().unwrap() = None;
-        rt.spawn(async move { t.stop().await });
+        }
+        // One is starting: waited for, and stopped unless it started on the adapter as it is now
+        // (`start_held` looks once more as it ends).
+        let host = self.clone();
+        rt.spawn(async move {
+            let mut cell = host.cell.lock().await;
+            let held = host
+                .running
+                .lock()
+                .unwrap()
+                .as_ref()
+                .map(|(_, r)| r.clone());
+            if held.is_none_or(|r| r == (host.route)()) {
+                return;
+            }
+            let t = cell.take();
+            *host.running.lock().unwrap() = None;
+            drop(cell);
+            if let Some(t) = t {
+                t.stop().await;
+            }
+        });
     }
 
     /// Stop the session as DDM exits, waiting for it (5 s at most): each torrent's pieces are
     /// saved for the next start (`Torrents::stop`). Ending the process without it lost what came
     /// since librqbit's last write of them (up to 16 MiB a torrent, fetched again).
     pub fn shutdown(&self, rt: &tokio::runtime::Handle) {
-        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+        self.closed
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        let Some(t) = self.take() else {
             return;
         };
-        *self.running.lock().unwrap() = None;
         let rt = rt.clone();
         // On a thread of its own: blocking on the runtime from inside it (a headless run) isn't
         // allowed.
@@ -557,54 +680,42 @@ impl Host {
         if !idle || !(stop_idle || self.settings_changed()) {
             return;
         }
-        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
-            return;
-        };
-        *self.running.lock().unwrap() = None;
-        rt.spawn(async move { t.stop().await });
+        if let Some(t) = self.take() {
+            rt.spawn(async move { t.stop().await });
+        }
     }
 
-    /// Keep sharing (true) or stop sharing (false) finished torrents: `hashes` are the list's
-    /// complete ones. Sharing starts the session if needed.
-    pub fn set_sharing(
-        &self,
-        rt: &tokio::runtime::Handle,
-        known: HashSet<String>,
-        hashes: Vec<String>,
-        on: bool,
-    ) {
-        if hashes.is_empty() || (!on && self.get().is_none()) {
+    /// Stop sharing these finished torrents: out of the session, their files stay.
+    pub fn stop_sharing(&self, rt: &tokio::runtime::Handle, hashes: Vec<String>) {
+        let Some(t) = self.get().filter(|_| !hashes.is_empty()) else {
             return;
-        }
-        let host = self.clone();
+        };
         rt.spawn(async move {
-            let Ok(t) = host.session(known).await else {
-                return;
-            };
             for h in hashes {
-                let _ = if on {
-                    t.resume(&h).await
-                } else {
-                    t.remove(&h, false).await
-                };
+                let _ = t.remove(&h).await;
             }
         });
     }
 
-    /// Forget a torrent the list no longer has; its files stay unless `files` (and the session
-    /// runs: it knows which files are the torrent's). What was kept of its unticked files goes.
-    pub fn forget(&self, rt: &tokio::runtime::Handle, hash: &str, files: bool) {
-        if let Some(t) = self.get() {
-            let hash = hash.to_owned();
-            rt.spawn(async move {
-                let _ = t.remove(&hash, files).await;
-            });
-        }
-        if let Some(f) = torrent_file(hash) {
-            let _ = std::fs::remove_file(f);
-        }
-        if let Some(dir) = state_dir() {
-            mdm_torrent::discard_parts(&dir, hash);
-        }
+    /// Forget a torrent the list no longer has, with what was kept of it. Its files stay, or are
+    /// deleted too when `delete` is there, which is told beside the window which of them couldn't
+    /// be. In the session or not: a finished one has left it, and it may not run.
+    pub fn forget(
+        &self,
+        rt: &tokio::runtime::Handle,
+        spec: &TorrentSpec,
+        delete: Option<super::kept::Undeleted>,
+    ) {
+        super::kept::leaving(&spec.hash);
+        let (host, spec) = (self.clone(), spec.clone());
+        rt.spawn(async move {
+            // One that is starting now is waited for: it may have it.
+            let t = host.cell.lock().await.clone();
+            if let Some(t) = t {
+                let _ = t.remove(&spec.hash).await;
+            }
+            let _ =
+                crate::launch::blocking_here(move || super::kept::forget_copy(&spec, delete)).await;
+        });
     }
 }

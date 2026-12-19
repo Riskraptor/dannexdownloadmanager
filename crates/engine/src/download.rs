@@ -41,6 +41,7 @@ mod events;
 mod handle;
 mod options;
 mod probing;
+mod reading;
 // How it runs: its clients, the planner's segments and their connections, the first request,
 // its sources (the main address, mirrors, other servers with the same file: `multi`), resuming,
 // the finished file's checks and repairs.
@@ -49,10 +50,13 @@ mod connections;
 mod first;
 mod mirrors;
 mod multi;
+mod nets;
+mod pace;
 mod pages;
 mod partial;
 mod plan;
 mod playlist;
+mod race;
 mod repair;
 mod resume;
 #[cfg(test)]
@@ -65,6 +69,7 @@ pub use self::events::*;
 pub use self::handle::*;
 pub use self::options::*;
 pub use self::probing::*;
+pub use self::reading::*;
 
 // What the parts share among themselves (each takes it, and this module's imports, with
 // `use super::*`).
@@ -72,9 +77,12 @@ use self::connections::*;
 use self::first::*;
 use self::mirrors::*;
 use self::multi::*;
+use self::nets::{Net, Nets};
+use self::pace::*;
 use self::pages::*;
 use self::partial::*;
 use self::plan::*;
+use self::race::race;
 use self::repair::*;
 use self::resume::*;
 use self::transfer::*;
