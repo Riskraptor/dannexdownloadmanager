@@ -118,7 +118,9 @@ For those, a new speed limit starts the download again with it, from where it wa
 
 ## Subtitles
 
-When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.
+When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of the automatic ones, those in the language spoken, in your preferred languages, in English and in your interface language are listed.
+
+On YouTube the automatic captions come in more than a hundred other languages too, translated by YouTube from the language spoken: *Croatian (auto-translated from French)*. They are listed after the real ones; **More languages...** at the end of the list shows them all, with a search box that finds a language by its own name or by its name in yours.
 
 ![The Subtitles list of the video window, with Put them into the video](images/help/video-subtitles.webp)
 *Tick the subtitles you want; tick Put them into the video to keep them inside the file.*
@@ -127,7 +129,9 @@ When the video has subtitles, the **Subtitles** list offers them: the uploader's
 - **Put them into the video** puts them inside the file instead, as tracks you switch on in the player. It needs the joining and converting helper, and an MP4 or MKV video.
 - A sound-only choice (**Audio only**, MP3, Opus, FLAC) has no subtitles.
 
-Each video starts with no subtitles chosen: you choose them for the videos you want them for, and the others aren't slowed down asking for them.
+**Languages ticked for you.** Choose the languages you always want in **Options → Regional → Subtitles with videos**: they are ticked for every video that has them, every playlist and every subscription, and you can change them in the window each time. Until you choose some, a video starts with no subtitles ticked, so that nothing slows down to ask for them.
+
+**Translated subtitles a site refuses.** YouTube refuses its translations to programs much of the time. DDM asks for them one at a time and not one right after another, however many videos download at once, and again a little later when they are refused. If they still don't come, the captions in the language spoken are saved in their place, and DDM says so. To get a translation that keeps being refused, turn the captions on in YouTube's own player for a moment (any language), then click the **Download video** button: DDM then asks for the translation the way the player asked for its captions.
 
 A site may also refuse subtitles when it's asked too often. The video is saved all the same. DDM asks for the subtitles once more after 20 seconds, and if they still don't come, the **Download complete** window and the download's log say which ones are missing and why. Try them again later. When subtitles meant to go inside the video only come on that second try, they're saved beside it instead.
 
@@ -162,22 +166,34 @@ From the command line, `video-get URL` records a live broadcast from now, `--liv
 
 ## Playlists and channels
 
-Paste the address of a playlist (`youtube.com/playlist?list=…`) or a channel's videos (`youtube.com/@name/videos`) and click **Look up**. Instead of one video's qualities, the window lists the list's videos, each with its length.
+A whole playlist or channel comes down at once, in one quality and with the subtitles you choose, each playlist in its own folder. Step by step: [Download a whole playlist or channel](guide-whole-playlist.md).
+
+Paste the address of a playlist (`youtube.com/playlist?list=…`) or a channel (`youtube.com/@name`) and click **Look up**, or come from the browser: the button over a video played from a playlist has **Whole playlist (6)** beside **This video**, and a playlist's own page has **Download this playlist (6 videos)** ([Browser integration](browser-integration.md#whole-playlists-and-channels)). Instead of one video's qualities, the window lists the list's videos, each with its length.
 
 ![The video window listing a playlist's videos, each with its length and a box to tick, and one quality for all](images/help/video-playlist.webp)
 *A playlist: every video ticked, one quality for all.*
 
 - A playlist is listed whole, as its videos come in: the line above the list says how far it is ("Listing the videos: 1,200 of 6,000"). **Stop listing** keeps the ones listed so far, and **List the rest** carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and **List the rest** tries again from there.
-- A channel is listed 50 videos at a time, newest first. **Load more** lists the next 50.
-- Every video starts ticked. Untick the ones you don't want, or use **Select all** and **Select none**. Private and deleted videos are greyed out and can't be ticked.
+- **A channel** (`@name`, its Videos, Shorts, Live, Playlists or Podcasts page) lists its playlists, each with how many videos it has, and above them **All its videos**, **All its Shorts** and **All its live streams**, those it has. Tick one or several. **Choose videos...** lists the channel's videos one by one instead, to pick from them.
+- A channel's videos opened that way are listed 50 at a time, newest first. **Load more** lists the next 50.
+- Every video of a playlist starts ticked. Untick the ones you don't want, or use **Select all** and **Select none**. Private and deleted videos are greyed out and can't be ticked. The ones you downloaded before, whose files are still there, say **Downloaded already** and start unticked.
 - **Quality** applies to every video: **Best quality**, **Up to** a height (each video at that height, or the nearest below it), **Audio only, original**, **Audio only MP3**, **Audio only OPUS** or **Audio only FLAC**. Without the joining and converting helper, only the qualities that come with their sound are offered, and no MP3, Opus or FLAC.
-- The videos go into a folder named after the list, inside **Save to**, each under its own title.
+- **Subtitles** are chosen for every video at once, by language: several if you like, the uploader's or, with **Automatic ones where there are no others** ticked, the site's own where the uploader gave none. Each video takes what it has in those languages, beside the file or, with **Put them into the video**, inside it. A video that has none in a language is downloaded all the same, and counted.
+- The videos go into a folder named after the list, inside **Save to**, each under its own title; a channel's playlists each into their own folder inside the channel's.
+- **Number the files by their place in the list** (on for playlists; DDM remembers your choice) names them `01 - First video`, `02 - Second video`, so that they sort and play in order. All of a channel's videos have no fixed places, so they aren't numbered.
+- **Keep it up to date** also subscribes to the playlist, the playlists or the channel: new videos are downloaded as they are published, in the same folder, quality and subtitles (**Tasks → Subscriptions**).
 
-**Download Now** adds each video as its own download and starts the main queue, which runs as many at once as you set in the [Scheduler](queues-and-scheduler.md) (**Run N downloads at once**). **Later** adds them without starting. Adding more than 500 at once asks first.
+**Download Now** adds each video as its own download and starts the main queue, which runs as many at once as you set in the [Scheduler](queues-and-scheduler.md) (**Run N downloads at once**). **Later** adds them without starting. Adding more than 500 at once, or a list whose size the site doesn't say, asks first.
+
+A channel's playlists are listed one after another while their videos already download. A small window says how far that is; hide it, and **Tasks → Adding the videos...** shows it again, with **Stop**. It goes on after DDM is closed and started again, from where it was. When the site stops answering, DDM tries again after half a minute, then later and later, and says so if a playlist couldn't be listed to its end.
+
+Downloading the same list again adds only what you don't have: videos downloaded before whose files are still there, and videos already in the list of downloads, are skipped.
+
+Once the last video is in, DDM says what is missing, if anything is: *Subtitles missing for 2 of 6 videos: Croatian*, or how many videos couldn't be downloaded.
 
 DDM lists at most 20,000 videos of one list.
 
-A page address that points at one video inside a playlist or a mix (for example `watch?v=…&list=…`) downloads that one video, never the whole list.
+A page address that points at one video inside a playlist (for example `watch?v=…&list=…`) shows that one video, and above its qualities **This video is in the playlist ... (6 videos)** with **Download the whole playlist**. A mix, which YouTube makes up as you watch and which has no end, is never offered whole.
 
 A post on a social site (Facebook, Instagram, X, TikTok, Reddit...) may hold several photos and videos at once: its address opens **Download a post**, which lists them all ([Posts](posts.md)). A post with one video comes back here.
 

@@ -129,6 +129,7 @@ Point at the button: its tooltip says which of these it is, and what a click doe
 Right-click the button for:
 
 - **Download video from this page**: the video the tab plays, in DDM's **Download video** window, as the button over a player sends it. When the page's video or sound is copy-protected (DRM), nothing is sent, and the button shows an amber **!** for a few seconds; point at it to read why.
+  On a playlist's own page this reads **Download this playlist**, on a channel's **Download this channel**: DDM opens with the whole list.
 - **Download all links from this page**: every link of the tab, in DDM's Link grabber, as the page's right-click **Download all links** sends them. A page with no links shows a **–** on the button for a moment.
 - **Don't take downloads from this site**: adds the current site to DDM's excluded sites. A green **✓** shows on the button for a moment.
 - **Help**: the status page: **Dannex Download Manager is installed** with its on/off switch (the same as the click), or what is wrong; and what else is worth knowing (the browser limiting the extension's site access, private windows, an update, the last download the browser kept and why). Its version is small at the bottom, beside **Help** and **Support DDM** (the maintainer's GitHub Sponsors page).
@@ -288,6 +289,12 @@ It stays out of the way: it shows while you point at a video (or the player has 
 
 ![The Download panels settings: the button on or off, and the sites it never shows on](images/help/download-panels.webp)
 *Options → General → Edit...: what the button shows over, from what length, where, and the sites it never shows on.*
+
+### Whole playlists and channels
+
+A video you play from a YouTube playlist has the button in two halves: **This video**, and **Whole playlist (6)** with the playlist's length. The second opens DDM's window with every video of the playlist, to choose one quality and the subtitles for all ([Playlists and channels](video.md#playlists-and-channels)). On the playlist's own page, where there is no player to point at, a button of its own stands in the page's corner: **Download this playlist (6 videos)**. Its **X** takes it away until you open the page again.
+
+A link to a playlist or a channel, right-clicked for **Download with DDM**, opens the same window.
 
 The button follows the rest of the integration: it doesn't show when **Take downloads from web browsers** is off or the browser is unticked.
 
