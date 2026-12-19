@@ -209,6 +209,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   clicks landed above their button.
 - Fixed: with such a theme the main window's title bar was higher than the other windows' and its
   buttons hung below the window's top, and the window was a little taller at every start.
+- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
 - Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
 - Fixed: a video's **Address** in File Properties and Download complete was its page's. It is now
   where the file came from, and the page has a line of its own.

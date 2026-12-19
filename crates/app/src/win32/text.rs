@@ -20,6 +20,24 @@ mod classic_text {
     /// How much the smooth look thins its edges: 1.0 keeps DirectWrite's coverage as it is.
     const SMOOTH_COVERAGE_GAMMA: f32 = 1.8;
 
+    /// A letter narrower than this share of the text's size, by the font's own width, is a
+    /// narrow one: i, l, ı, ł, !, but not I, j or t.
+    const NARROW: f32 = 0.35;
+
+    /// The whole pixels a letter takes in the classic look: those the font's hinting gives it
+    /// (`hinted`), as Windows' classic controls do, except a narrow letter left a pixel or more
+    /// short of the font's own width (`own`), which gets that. Tahoma gives i, l and ı two pixels
+    /// at 14 and 15 px instead of 3.2 and 3.4: one of ink and one of room, so "ill" and the
+    /// Turkish "lı" ran together. Those are DDM's 11 px text at 125 %; Windows' own dialogs take
+    /// 13 px there, where they have three.
+    pub(super) fn classic_width(hinted: f32, own: f32, em: f32) -> f32 {
+        if own < em * NARROW && own - hinted >= 1.0 {
+            own.round()
+        } else {
+            hinted
+        }
+    }
+
     pub struct Glyphs {
         factory: IDWriteFactory2,
         dir: PathBuf,
@@ -95,6 +113,7 @@ mod classic_text {
             };
             let mut id = 0u16;
             let mut metrics = DWRITE_GLYPH_METRICS::default();
+            let mut own = DWRITE_GLYPH_METRICS::default();
             let mut font = DWRITE_FONT_METRICS::default();
             // SAFETY: each pointer is to one element, the count given.
             unsafe {
@@ -102,10 +121,8 @@ mod classic_text {
                 if id == 0 {
                     return None;
                 }
-                if smooth {
-                    face.GetDesignGlyphMetrics(&id, 1, &mut metrics, false)
-                        .ok()?;
-                } else {
+                face.GetDesignGlyphMetrics(&id, 1, &mut own, false).ok()?;
+                if !smooth {
                     face.GetGdiCompatibleGlyphMetrics(
                         em,
                         1.0,
@@ -120,12 +137,21 @@ mod classic_text {
                 }
                 face.GetMetrics(&mut font);
             }
-            let advance = metrics.advanceWidth as f32 * em / f32::from(font.designUnitsPerEm);
+            let px = |m: &DWRITE_GLYPH_METRICS| {
+                m.advanceWidth as f32 * em / f32::from(font.designUnitsPerEm)
+            };
             // Smooth: the font's own width, as egui lays a line out by it (and places each letter
-            // at a quarter pixel). Classic: the whole pixels GDI's hinting gives.
-            let advance_px = if smooth { advance } else { advance.round() };
+            // at a quarter pixel). Classic: the whole pixels GDI's hinting gives, and `more` for
+            // the letters it makes too narrow, before them: their ink starts where they do.
+            let (advance_px, more) = if smooth {
+                (px(&own), 0.0)
+            } else {
+                let hinted = px(&metrics).round();
+                let width = classic_width(hinted, px(&own), em);
+                (width, width - hinted)
+            };
             let origin = if smooth { req.subpixel_offset_px } else { 0.0 };
-            let bitmap = self
+            let mut bitmap = self
                 .draw(face, id, em, smooth, origin)
                 .unwrap_or(GlyphBitmap {
                     // A space: egui still wants a bitmap to carry the advance.
@@ -133,6 +159,7 @@ mod classic_text {
                     offset_px: egui::vec2(0.0, 0.0),
                     is_color: false,
                 });
+            bitmap.offset_px.x += more;
             Some(RasterizedGlyph { bitmap, advance_px })
         }
 
@@ -331,6 +358,57 @@ mod classic_text_tests {
                 }
             }
         }
+    }
+
+    /// Two narrow letters side by side keep two pixels between their stems at 125 % (11 and 12 px
+    /// text), as at 13 px: they had one, and "ill" and "lı" ran together. At 100 % nothing moves.
+    #[test]
+    fn narrow_letters_stand_apart_at_125_percent() {
+        let mut g = glyphs();
+        let tahoma = FontFamily::Name("tahoma".into());
+        // The columns with ink worth seeing, from the letter's origin: the first, and one past
+        // the last.
+        let ink = |glyph: &egui::epaint::text::RasterizedGlyph| {
+            let image = &glyph.bitmap.image;
+            let width = image.size[0];
+            let dark = |x: &usize| {
+                image
+                    .pixels
+                    .iter()
+                    .skip(*x)
+                    .step_by(width)
+                    .any(|p| p.a() > 99)
+            };
+            let first = (0..width).find(dark).unwrap();
+            let last = (0..width).rfind(dark).unwrap() + 1;
+            let from = glyph.bitmap.offset_px.x;
+            (from + first as f32, from + last as f32)
+        };
+        for size in [13.75, 15.0] {
+            for ch in ["i", "l", "\u{131}", "\u{456}"] {
+                let glyph = g.glyph(&req(ch, &tahoma, size), false, false).unwrap();
+                assert_eq!(glyph.advance_px, 3.0, "{ch} at {size}");
+                let (left, right) = ink(&glyph);
+                assert!(
+                    left + 3.0 - right >= 2.0,
+                    "{ch} at {size}: {left} to {right}"
+                );
+                assert!(
+                    left >= 1.0 && right <= 3.0,
+                    "{ch} at {size}: {left} to {right}"
+                );
+            }
+        }
+        for (ch, size, px) in [("i", 11.0, 2.0), ("l", 12.0, 2.0), ("n", 13.75, 8.0)] {
+            let glyph = g.glyph(&req(ch, &tahoma, size), false, false).unwrap();
+            assert_eq!(glyph.advance_px, px, "{ch} at {size}");
+        }
+        // Tahoma Bold at 125 %, Tahoma's I there, and its wide letters at 13 px as hinted.
+        let width = super::classic_text::classic_width;
+        assert_eq!(width(3.0, 4.22, 14.0), 4.0);
+        assert_eq!(width(4.0, 5.22, 14.0), 4.0);
+        assert_eq!(width(8.0, 9.46, 13.0), 8.0);
+        assert_eq!(width(3.0, 2.91, 12.0), 3.0);
     }
 
     /// The smooth look keeps the font's own width and draws more levels of grey than the
