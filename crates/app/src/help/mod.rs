@@ -316,8 +316,14 @@ mod tests {
     /// a crate or in the browser extension.
     fn linked_docs() -> Vec<String> {
         let mut docs = vec![mdm_ipc::extension::GUIDE_DOC.to_owned()];
-        // The sections Options' Test browser integration opens (extension::checks' reasons).
-        for why in ["options", "not-installed"] {
+        // The sections Options' Test browser integration opens (its checks' and its rows').
+        for why in [
+            "options",
+            "not-installed",
+            "blocked",
+            "extension-behind",
+            "two-copies",
+        ] {
             docs.push(mdm_ipc::extension::help_doc(why));
         }
         let calls = regex::Regex::new(r#"(?:open_page|HelpPage)\(\s*"([^"]+)""#).unwrap();

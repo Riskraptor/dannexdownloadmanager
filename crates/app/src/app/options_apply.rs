@@ -26,6 +26,10 @@ impl App {
             #[cfg(unix)]
             crate::unix::set_run_at_startup(new.launch_on_startup);
         }
+        // Test browser integration → Let Chrome and Edge offer the extension by themselves.
+        if new.extension_offers != self.settings.extension_offers {
+            crate::extension::offer(new.extension_offers);
+        }
         // Options → eD2k → Open eD2k links with DDM: ticked, the person asks DDM to open them
         // (Windows' Default apps where another app was chosen there); unticked, what points at
         // DDM goes. Off the window's thread: the system's settings are written.

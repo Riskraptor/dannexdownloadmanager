@@ -35,7 +35,7 @@ pub fn register_browsers() {
 /// it up, on a thread of its own: extension::set_up). Every failure is logged and kept for Test
 /// browser integration ([`register_error`]).
 pub fn register_browsers_now(limit: std::time::Duration) {
-    let result = host_program().and_then(|host| run_register(&host, limit));
+    let result = host_program().and_then(|host| run_helper(&host, "--register", limit));
     match &result {
         Ok(said) => tracing::info!("browser integration set up: {said}"),
         Err(e) => tracing::warn!("browser integration not set up: {e}"),
@@ -119,11 +119,48 @@ fn runs(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
 }
 
-/// The helper's `--register`: what it says it did, or why it failed.
-fn run_register(host: &Path, limit: std::time::Duration) -> Result<String, String> {
+/// Whose choice it is that the browsers offer the extension by themselves: everyone's where a
+/// package (or an administrator) wrote the offer, this person's where a browser here reads one in
+/// the home folder, else nobody's. A package's helper writes none in the home folder (the package
+/// manager couldn't take it away with the package, #266).
+pub fn extension_offers() -> crate::extension::Offers {
+    use crate::extension::Offers;
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+    let config = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| home.join(".config"));
+    let dirs = |everyone| {
+        mdm_ipc::browsers::external_dirs(&home, &config, cfg!(target_os = "macos"), everyone)
+    };
+    let file = format!("{}.json", mdm_ipc::extension::STORE_ID);
+    let packaged = cfg!(target_os = "linux")
+        && std::env::current_exe().is_ok_and(|exe| exe.starts_with("/usr"));
+    if dirs(true).iter().any(|(d, _)| d.join(&file).is_file()) {
+        Offers::Everyone
+    } else if packaged || dirs(false).is_empty() {
+        Offers::None
+    } else {
+        Offers::Mine
+    }
+}
+
+/// Runs the helper's `--offer` or `--no-offer`; true when it did it.
+pub fn offer_extension(arg: &str, limit: std::time::Duration) -> bool {
+    match host_program().and_then(|host| run_helper(&host, arg, limit)) {
+        Ok(_) => true,
+        Err(e) => {
+            tracing::warn!("{e}");
+            false
+        }
+    }
+}
+
+/// The helper run with `arg` (`--register`): what it says it did, or why it failed.
+fn run_helper(host: &Path, arg: &str, limit: std::time::Duration) -> Result<String, String> {
     use std::io::Read;
     let mut child = Command::new(host)
-        .arg("--register")
+        .arg(arg)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -142,11 +179,8 @@ fn run_register(host: &Path, limit: std::time::Duration) -> Result<String, Strin
     let said = said.split_whitespace().collect::<Vec<_>>().join(" ");
     match status {
         Some(s) if s.success() => Ok(said),
-        Some(s) => Err(format!("{} --register: {s}: {said}", host.display())),
-        None => Err(format!(
-            "{} --register: no answer in {limit:?}",
-            host.display()
-        )),
+        Some(s) => Err(format!("{} {arg}: {s}: {said}", host.display())),
+        None => Err(format!("{} {arg}: no answer in {limit:?}", host.display())),
     }
 }
 

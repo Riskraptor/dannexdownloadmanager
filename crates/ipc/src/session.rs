@@ -58,6 +58,10 @@ pub struct Open {
     pub browser: String,
     /// Which copy of the extension (`extension::copy_of`).
     pub copy: String,
+    /// The extension's version (`extension::clean_version`), and the browser's program, when the
+    /// host knows them (hosts since 2.5).
+    pub version: String,
+    pub program: String,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -87,7 +91,7 @@ fn read_line(r: &mut impl BufRead, max: usize) -> Option<String> {
 
 /// One open line, as the app holds it.
 struct Line {
-    browser: String,
+    open: Open,
     out: Mutex<TcpStream>,
     /// The app's asks waiting for the browser's answer.
     asks: Mutex<HashMap<u64, SyncSender<Map<String, Value>>>>,
@@ -114,6 +118,12 @@ impl Hub {
     /// How many lines are open.
     pub fn lines(&self) -> usize {
         self.count.load(Ordering::Relaxed)
+    }
+
+    /// The browsers on a line now, as each opened it: those connected at this moment (Test browser
+    /// integration).
+    pub fn browsers(&self) -> Vec<Open> {
+        lock(&self.lines).iter().map(|l| l.open.clone()).collect()
     }
 
     fn add(&self, line: Arc<Line>) {
@@ -177,7 +187,7 @@ impl Hub {
         wait: Duration,
     ) -> Option<BrowserCookies> {
         let mut lines = lock(&self.lines).clone();
-        lines.sort_by_key(|l| browser.is_none_or(|b| l.browser != b));
+        lines.sort_by_key(|l| browser.is_none_or(|b| l.open.browser != b));
         let deadline = Instant::now() + wait;
         for line in lines {
             let id = self.asks.fetch_add(1, Ordering::Relaxed) + 1;
@@ -299,7 +309,7 @@ fn serve_line(conn: TcpStream, open: Open, served: &Served) {
     let _ = out.set_write_timeout(Some(WRITE_WAIT));
     let _ = conn.set_read_timeout(None);
     let line = Arc::new(Line {
-        browser: open.browser,
+        open,
         out: Mutex::new(out),
         asks: Mutex::default(),
     });

@@ -19,13 +19,25 @@ pub(super) const REGISTRY_KEYS: [&str; 4] = [
 #[cfg(windows)]
 pub(super) const FIREFOX_KEY: &str = r"Software\Mozilla\NativeMessagingHosts";
 
-/// Chrome's external extensions: an entry naming the store's extension makes Chrome offer it at
-/// its next start ("New extension added"), the user turning it on there. HKLM's is read from the
-/// 32-bit view on 64-bit Windows, hence /reg:32 (HKCU has one view). Helium reads it too, but
-/// asks Google's address without the browser's version, and Google answers "no update": nothing
-/// is offered there (#685), the app's window opens the store's page in Helium instead.
+/// Where a browser looks for the extensions a program offers: an entry naming the store's
+/// extension and its update service makes it offer that extension at its next start, the person
+/// turning it on there (nothing is installed without them), and taking the entry away takes the
+/// extension it brought away too. HKLM's is read from the 32-bit view on 64-bit Windows, hence
+/// /reg:32 (HKCU has one view). Only the browsers whose maker documents this way:
+///
+/// - Chrome (developer.chrome.com, "Alternative extension installation methods"). Brave and
+///   other Chromium browsers read Chrome's key too. So does Helium, but it asks Google's address
+///   without the browser's version, and Google answers "no update": nothing is offered there
+///   (#685), the app's window opens the store's page in Helium instead.
+/// - Edge (learn.microsoft.com, "Alternative ways to distribute an extension"), which takes the
+///   Chrome Web Store's address there for an extension that isn't in its own store.
+///
+/// Opera documents none: the app's window opens the store's page in it.
 #[cfg(windows)]
-pub(super) const CHROME_EXTERNAL_KEY: &str = r"Software\Google\Chrome\Extensions";
+pub(super) const OFFER_KEYS: [&str; 2] = [
+    r"Software\Google\Chrome\Extensions",
+    r"Software\Microsoft\Edge\Extensions",
+];
 
 /// Linux: where the .deb and .rpm install this program, which their manifests name.
 #[cfg(target_os = "linux")]
@@ -85,6 +97,7 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
     portable_refused()?;
     let root = if all_users { "HKLM" } else { "HKCU" };
     let host = host_name();
+    let first = !reg_there(&format!(r"{root}\{}\{host}", REGISTRY_KEYS[0]), None);
     let path = exe_dir()?.join(format!("{host}.json"));
     write_json(&path, &chromium_manifest(&this_program()?))?;
     for key in REGISTRY_KEYS {
@@ -111,22 +124,9 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
         &ff_path.display().to_string(),
         "/f",
     ])?;
-    // Chrome offers the store's extension once its listing is public (never before: Chrome
-    // would ask the store for one it doesn't show yet). Not for a test's host: the offer is
-    // the user's.
-    if let Some(id) = listed_store_id().filter(|_| host == HOST_NAME) {
-        reg(&[
-            "add",
-            &format!(r"{root}\{CHROME_EXTERNAL_KEY}\{id}"),
-            "/v",
-            "update_url",
-            "/t",
-            "REG_SZ",
-            "/d",
-            mdm_ipc::extension::STORE_UPDATE_URL,
-            "/f",
-            "/reg:32",
-        ])?;
+    // Not for a test's host: the offer is the user's.
+    if host == HOST_NAME {
+        offer(all_users, wants_offer(all_users, first))?;
     }
     println!(
         "registered {host} for Chrome, Edge, Brave, Helium and the other Chromium browsers \
@@ -145,17 +145,62 @@ pub(super) fn unregister(all_users: bool) -> Result<(), String> {
         let _ = reg(&["delete", &format!(r"{root}\{key}\{host}"), "/f"]);
     }
     if host == HOST_NAME {
-        let _ = reg(&[
-            "delete",
-            &format!(r"{root}\{CHROME_EXTERNAL_KEY}\{STORE_ID}"),
-            "/f",
-            "/reg:32",
-        ]);
+        let _ = offer(all_users, false);
     }
     let _ = std::fs::remove_file(exe_dir()?.join(format!("{host}.json")));
     let _ = std::fs::remove_file(exe_dir()?.join(format!("{host}.firefox.json")));
     println!("unregistered {host}");
     Ok(())
+}
+
+/// Whether registering also offers the extension to the browsers. For one user: as Test browser
+/// integration has it (`extension_offers`). For everyone: a first setup offers it, and an update
+/// only where the offer still stands, so that one an administrator took away stays away (the
+/// setup may run as another user, whose settings say nothing about this one's).
+#[cfg(windows)]
+fn wants_offer(all_users: bool, first: bool) -> bool {
+    if !all_users {
+        return mdm_ipc::capture::CaptureRules::load().extension_offers;
+    }
+    let chrome = format!(r"HKLM\{}\{STORE_ID}", OFFER_KEYS[0]);
+    first || reg_there(&chrome, Some("/reg:32"))
+}
+
+/// The store's extension offered to the browsers that take such offers ([`OFFER_KEYS`]), or the
+/// offers taken away (`on` false). Offered once its listing is public, never before: the browser
+/// would ask the store for one it doesn't show yet.
+#[cfg(windows)]
+pub(super) fn offer(all_users: bool, on: bool) -> Result<(), String> {
+    let root = if all_users { "HKLM" } else { "HKCU" };
+    for key in OFFER_KEYS {
+        let key = |id: &str| format!(r"{root}\{key}\{id}");
+        match listed_store_id().filter(|_| on) {
+            Some(id) => reg(&[
+                "add",
+                &key(id),
+                "/v",
+                "update_url",
+                "/t",
+                "REG_SZ",
+                "/d",
+                mdm_ipc::extension::STORE_UPDATE_URL,
+                "/f",
+                "/reg:32",
+            ])?,
+            None if reg_there(&key(STORE_ID), Some("/reg:32")) => {
+                reg(&["delete", &key(STORE_ID), "/f", "/reg:32"])?;
+            }
+            None => {}
+        }
+    }
+    Ok(())
+}
+
+/// Whether `key` is there (in the registry view `view` names).
+#[cfg(windows)]
+fn reg_there(key: &str, view: Option<&str>) -> bool {
+    let args: Vec<&str> = ["query", key].into_iter().chain(view).collect();
+    reg(&args).is_ok()
 }
 
 #[cfg(windows)]
@@ -272,21 +317,32 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
     if !failed.is_empty() {
         return Err(failed.join("; "));
     }
+    let on = all_users || mdm_ipc::capture::CaptureRules::load().extension_offers;
+    offer(all_users, on)
+}
+
+/// The store's extension offered to the browsers that take such offers ([`external_dirs`]), or
+/// the offers taken away (`on` false).
+#[cfg(not(windows))]
+pub(super) fn offer(all_users: bool, on: bool) -> Result<(), String> {
     // Linux, the .deb's or .rpm's helper for one user: no offer in the home folder, which the
     // package manager couldn't take away with the package (#266); the app's window offers it.
     #[cfg(target_os = "linux")]
-    let offer = all_users || program != std::path::Path::new(PACKAGED_HOST);
-    #[cfg(not(target_os = "linux"))]
-    let offer = true;
-    if let Some(id) = listed_store_id().filter(|_| offer) {
-        for (dir, update_url) in external_dirs(all_users) {
-            std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-            write_json(
-                &dir.join(format!("{id}.json")),
-                &serde_json::json!({ "external_update_url": update_url }),
-            )?;
-            println!("offered the extension in {}", dir.display());
-        }
+    if on && !all_users && this_program()? == std::path::Path::new(PACKAGED_HOST) {
+        return Ok(());
+    }
+    let id = listed_store_id().filter(|_| on);
+    for (dir, update_url) in external_dirs(all_users) {
+        let Some(id) = id else {
+            let _ = std::fs::remove_file(dir.join(format!("{STORE_ID}.json")));
+            continue;
+        };
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        write_json(
+            &dir.join(format!("{id}.json")),
+            &serde_json::json!({ "external_update_url": update_url }),
+        )?;
+        println!("offered the extension in {}", dir.display());
     }
     Ok(())
 }
@@ -296,9 +352,7 @@ pub(super) fn unregister(all_users: bool) -> Result<(), String> {
     for (dir, _) in host_dirs(all_users, None) {
         let _ = std::fs::remove_file(dir.join(format!("{HOST_NAME}.json")));
     }
-    for (dir, _) in external_dirs(all_users) {
-        let _ = std::fs::remove_file(dir.join(format!("{STORE_ID}.json")));
-    }
+    let _ = offer(all_users, false);
     println!("unregistered {HOST_NAME}");
     Ok(())
 }

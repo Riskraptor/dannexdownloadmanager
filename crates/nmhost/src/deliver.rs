@@ -198,6 +198,11 @@ pub(super) fn handed_line(waited_ms: u128, rules_ms: u128, total_ms: u128) -> St
 /// ([`copy_of`]: Test browser integration in the app names it): one at a time and answered in
 /// turn when the browser starts a host for each, or all on an open port (port.rs).
 pub(super) fn serve(copy: &str) -> io::Result<()> {
+    // Which program the browser is takes a look at the processes running: done while its first
+    // message is on its way, so that nothing waits for it (#3).
+    let _ = std::thread::Builder::new()
+        .name("ddm-host-caller".into())
+        .spawn(caller_program);
     let mut stdin = io::stdin().lock();
     let out: port::Out = std::sync::Arc::new(std::sync::Mutex::new(io::stdout()));
     let mut open: Option<std::sync::Arc<port::Port>> = None;
@@ -242,7 +247,12 @@ fn serve_one(mut m: Message, copy: &str, read: std::time::Instant) -> Reply {
     let rules_ms = read.elapsed().as_millis();
     m.named = custom_browser(&rules);
     // This browser has the extension: the app stops offering it (extension.rs).
-    mdm_ipc::extension::mark_seen(browser(&m), m.v.as_deref().unwrap_or_default(), copy);
+    mdm_ipc::extension::mark_seen(
+        browser(&m),
+        m.v.as_deref().unwrap_or_default(),
+        copy,
+        caller_program(),
+    );
     let hands = hands_over(&m);
     let reply = answer(m, &rules);
     // The host's part of the time from a click to the download (#3), for DDM's log: never the

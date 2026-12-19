@@ -275,13 +275,24 @@ fn open_in_browser(url: &str, browser: Option<&str>, why: &str) {
     }
 }
 
-/// The row a browser has among the browsers installed (`mdm_ipc::browsers::BROWSERS`' names),
-/// from its name in Options. Brave calls itself "Brave Browser" there.
-fn installed_name(browser: &str) -> &str {
-    match browser {
+/// Which of the browsers installed (`names`) the one named `browser` in Options is: the one of
+/// that name ("Brave" calls itself "Brave Browser" there), else a channel or a sister of it that
+/// goes by the same name (Edge Beta, Opera GX). One that only says it is Chrome is none: it may
+/// be any of them.
+fn installed_as<'a>(names: &[&'a str], browser: &str) -> Option<&'a str> {
+    let exact = match browser {
         "Brave Browser" => "Brave",
         other => other,
-    }
+    };
+    let sister = |n: &&&str| {
+        mdm_ipc::browsers::reported_name(n) == browser
+            && (browser != "Google Chrome" || n.starts_with("Google Chrome"))
+    };
+    names
+        .iter()
+        .find(|n| **n == exact)
+        .or_else(|| names.iter().find(sister))
+        .copied()
 }
 
 /// The program of the browser named `browser` (Options' names), if it is installed: Windows'
@@ -301,12 +312,16 @@ fn program_for(browser: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
         .find(|p| cfg!(target_os = "macos") && p.exists());
     }
-    let name = installed_name(browser);
     #[cfg(windows)]
     let found = crate::win32::browsers();
     #[cfg(unix)]
     let found = crate::unix::browsers();
-    found.into_iter().find(|(n, _)| n == name).map(|(_, p)| p)
+    let names: Vec<&str> = found.iter().map(|(n, _)| n.as_str()).collect();
+    let name = installed_as(&names, browser)?;
+    found
+        .iter()
+        .find(|(n, _)| n == name)
+        .map(|(_, p)| p.clone())
 }
 
 #[cfg(test)]
@@ -504,7 +519,17 @@ mod tests {
         assert_eq!(Ask::of(&item).browser.as_deref(), Some("Microsoft Edge"));
         item.context.from_browser = None;
         assert_eq!(Ask::of(&item).browser, None);
-        assert_eq!(installed_name("Brave Browser"), "Brave");
-        assert_eq!(installed_name("Mozilla Firefox"), "Mozilla Firefox");
+        let here = ["Vivaldi", "Opera GX", "Brave", "Microsoft Edge Beta"];
+        assert_eq!(installed_as(&here, "Brave Browser"), Some("Brave"));
+        // A channel or a sister goes by its family's name.
+        assert_eq!(installed_as(&here, "Opera"), Some("Opera GX"));
+        assert_eq!(
+            installed_as(&here, "Microsoft Edge"),
+            Some("Microsoft Edge Beta")
+        );
+        assert_eq!(installed_as(&["Opera GX", "Opera"], "Opera"), Some("Opera"));
+        // Vivaldi says it is Chrome, as others do: not taken for it.
+        assert_eq!(installed_as(&here, "Google Chrome"), None);
+        assert_eq!(installed_as(&here, "Mozilla Firefox"), None);
     }
 }

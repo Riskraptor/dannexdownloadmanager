@@ -62,6 +62,8 @@ impl Default for Settings {
             language_asked: false,
             helpers_asked: false,
             extension_never_ask: false,
+            extension_offers: true,
+            extension_browsers: Vec::new(),
             clipboard_autostart: true,
             minimize_to_tray: false,
             minimize_default_off: true,

@@ -35,7 +35,9 @@ to → Another DDM**) to send them there.
 
 ### Chrome, Edge, Brave, Opera and Vivaldi
 
-Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih): **Add to Chrome** installs it, and the browser keeps it up to date. DDM's **Add Dannex Download Manager to your browser** window opens that page in each browser it finds (**Add the extension** beside the browser). In Edge, first click **Allow extensions from other stores**; there the button is **Get**. Chrome may also offer it by itself at its next start (**New extension added**): turn it on there.
+Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih): **Add to Chrome** installs it, and the browser keeps it up to date. DDM's **Add Dannex Download Manager to your browser** window opens that page in each browser it finds (**Add the extension** beside the browser). In Edge, first click **Allow extensions from other stores**; there the button is **Get**. Chrome and Edge may also offer it by themselves at their next start (**New extension added**): turn it on there. Nothing is added without your yes. To stop those offers, untick **Options → General → Test browser integration... → Let Chrome and Edge offer the extension by themselves**; a browser that added the extension from such an offer then takes it away again, while one you added from the store yourself stays. Uninstalling DDM takes the offers away too.
+
+A browser you install later is offered the extension once, at DDM's next start, unless you chose **Don't ask again**.
 
 If you can't use the store (a browser your workplace manages, or one with its store turned off), load the extension by hand. Its files are in the `extension` folder where DDM is installed: `%LOCALAPPDATA%\Programs\Dannex Download Manager\extension` if you installed it for yourself, or `Program Files\Dannex Download Manager\extension` if you installed it for everyone. Every release also has them as their own download, `...-extension-chromium.zip` (unzip it first).
 
@@ -337,7 +339,7 @@ You don't need to start DDM first. When the browser hands over a download and DD
 If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red **!**: a click on it opens the extension's status page, which says what to do. See [The browser and DDM aren't connected](browser-help.md), or run **Options → General → Test browser integration...**.
 
 ![Options, General with Test browser integration...](images/help/test-integration.webp)
-*Test browser integration... says whether the browser reaches DDM.*
+*Test browser integration... says which browsers have the extension, and which are connected now.*
 
 ## Next steps
 

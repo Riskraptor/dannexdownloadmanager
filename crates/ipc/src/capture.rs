@@ -96,6 +96,10 @@ pub struct CaptureRules {
     /// Options → General → Customize DDM menu items...: the right-click items the browsers
     /// don't show (`MENU_ITEMS` names). The ones it lists are off; an item added later shows.
     pub browser_menu_hidden: Vec<String>,
+    /// Test browser integration → Let browsers offer the extension: registering with the
+    /// browsers also has those that take such offers (Chrome, Edge …) ask the person about the
+    /// store's extension at their next start (crates/nmhost).
+    pub extension_offers: bool,
 }
 
 impl Default for CaptureRules {
@@ -121,6 +125,7 @@ impl Default for CaptureRules {
             key_force: DEFAULT_KEY_FORCE.into(),
             key_take: String::new(),
             browser_menu_hidden: Vec::new(),
+            extension_offers: true,
         }
     }
 }

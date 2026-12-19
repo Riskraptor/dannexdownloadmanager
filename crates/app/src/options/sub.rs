@@ -17,8 +17,8 @@ pub(super) enum Sub {
     /// General → Customize DDM menu items... → Edit...: the browsers' right-click items shown
     /// (`mdm_ipc::capture::MENU_ITEMS`' order).
     Menu([bool; 5]),
-    /// General → Test browser integration...: the checks, as found when it opened.
-    Test(Vec<crate::extension::Check>),
+    /// General → Test browser integration...: the checks and the browsers' rows.
+    Test(Box<crate::extension::TestWindow>),
     /// File types → "Don't start downloading automatically from the following addresses" →
     /// Edit list...: one address pattern per line.
     Addresses(String),
@@ -417,120 +417,13 @@ impl OptionsDialog {
                     Outcome::Closed => {}
                 }
             }
-            Sub::Test(mut checks) => {
-                let h = 120.0 + checks.len() as f32 * 22.0;
-                let mut set_up = false;
-                let mut offer = false;
-                let out = window(
-                    ctx,
-                    "opt-test",
-                    // i18n: window title: Options → General → Test browser integration
-                    "Test browser integration",
-                    [440.0, h],
-                    false,
-                    LIGHT_BG(),
-                    |ui, o| {
-                        let p = ui.painter().clone();
-                        for (k, c) in checks.iter().enumerate() {
-                            let y = o.y + 22.0 + k as f32 * 22.0;
-                            let (mark, color) = if c.ok {
-                                ("\u{2714}", winui::SUCCESS())
-                            } else {
-                                ("\u{2716}", winui::ERROR())
-                            };
-                            winui::text_in_window(ui, &p, o.x + 14.0, y, mark, color);
-                            winui::text_in_window(ui, &p, o.x + 34.0, y, &c.text, LIGHT_TEXT());
-                        }
-                        let first = checks.iter().find(|c| !c.ok);
-                        let y = h - 46.0;
-                        // As wide as their labels in this language (#192), short of Close.
-                        let [fix_at, set_up_at] = winui::button_row_from_left(
-                            &p,
-                            &[("How to fix it", 14.0, 110.0), ("Set it up", 132.0, 110.0)],
-                            8.0,
-                            440.0 - 14.0 - 73.0 - 8.0,
-                            200.0,
-                        )[..] else {
-                            unreachable!("two buttons")
-                        };
-                        if let Some(c) = first {
-                            if let Some(why) = c.why
-                                && winui::button_light(
-                                    ui,
-                                    r(o, fix_at.0, y, fix_at.1, 25.0),
-                                    // i18n: button in Test browser integration: open the help page's section for the problem
-                                    "How to fix it",
-                                    ButtonKind::Normal,
-                                    false,
-                                )
-                                .clicked()
-                            {
-                                crate::help::open_page(&mdm_ipc::extension::help_doc(why));
-                            }
-                            if c.why == Some("not-installed")
-                                && mdm_ipc::portable_dir().is_none()
-                                && winui::button_light(
-                                    ui,
-                                    r(o, set_up_at.0, y, set_up_at.1, 25.0),
-                                    // i18n: button in Test browser integration: register DDM's helper with the browsers
-                                    "Set it up",
-                                    ButtonKind::Normal,
-                                    false,
-                                )
-                                .clicked()
-                            {
-                                set_up = true;
-                            }
-                            // No extension yet: the window that adds it, which each start offers
-                            // until its "Don't ask again" (this is the way back to it).
-                            if c.offer {
-                                let (x, w) = winui::button_row_from_left(
-                                    &p,
-                                    &[("Add to your browser...", 14.0, 160.0)],
-                                    8.0,
-                                    440.0 - 14.0 - 73.0 - 8.0,
-                                    280.0,
-                                )[0];
-                                if winui::button_light(
-                                    ui,
-                                    r(o, x, y, w, 25.0),
-                                    // i18n: button in Test browser integration when no browser's extension has connected: opens the window that adds DDM's extension to the browsers installed
-                                    "Add to your browser...",
-                                    ButtonKind::Normal,
-                                    false,
-                                )
-                                .clicked()
-                                {
-                                    offer = true;
-                                }
-                            }
-                        }
-                        let close = winui::button_light(
-                            ui,
-                            r(o, 440.0 - 14.0 - 73.0, y, 73.0, 25.0),
-                            "Close",
-                            ButtonKind::Default,
-                            false,
-                        );
-                        if close.clicked() || winui::enter_pressed(ui) || winui::escape_pressed(ui)
-                        {
-                            Outcome::<()>::Closed
-                        } else {
-                            Outcome::Open
-                        }
-                    },
-                );
-                // Set it up runs on a thread of its own; the checks are read again once it's done.
-                if set_up {
-                    crate::extension::set_up(ctx);
-                }
+            Sub::Test(mut w) => {
+                let mut asked = crate::extension::Asked::default();
+                let out = w.show(ctx, &mut self.s, &mut asked);
                 // The app opens the extension's window (`offer_extension`).
-                self.offer_extension |= offer;
-                if crate::extension::set_up_finished(&mut self.set_up_seen) {
-                    checks = crate::extension::checks(&self.s);
-                }
+                self.offer_extension |= asked.offer;
                 if matches!(out, Outcome::Open) {
-                    self.sub = Some(Sub::Test(checks));
+                    self.sub = Some(Sub::Test(w));
                 }
             }
         }

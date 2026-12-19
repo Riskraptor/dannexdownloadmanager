@@ -326,6 +326,7 @@ impl Link {
     /// The host ends, the extension told why (`app-exit`: the app quit; `idle`: no app and
     /// nothing asked), after what it is answering now (a moment at most).
     fn leave(&self, why: &str) -> ! {
+        port::seen_until_now();
         let start = Instant::now();
         while self.working.load(Ordering::SeqCst) > 0 && start.elapsed() < LEAVE_WAIT {
             std::thread::sleep(Duration::from_millis(10));

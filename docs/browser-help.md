@@ -4,7 +4,20 @@
 
 When the browser can't hand a download to DDM, it keeps the download itself, so nothing is lost. The extension's toolbar button then turns grey with a red **!**. Click it: the extension's status page opens, says in a sentence or two what's wrong and the one thing to do, and turns into **Dannex Download Manager is installed** by itself once DDM answers (it asks again every two seconds while it is open). Its **Help** link brings you to the matching section below. You can open it any time: right-click the toolbar button → **Help**.
 
-To check DDM's side, open **Options → General** in DDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy, that the browsers can find DDM, and which browsers' extension has connected (and which copy: the Chrome Web Store's, or the one loaded from DDM's folder); **How to fix it** opens the section for the first that fails.
+To check DDM's side, open **Options → General** in DDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy and that the browsers can find DDM; **How to fix it** opens the section for the first that fails. Under that it lists the browsers on this computer, each as it is now:
+
+| It says | It means | Its button |
+|---|---|---|
+| **Connected now** | The browser is open and its extension is on the line to DDM | None |
+| **Added, last connected ...** | The extension is there; the browser is closed, or hasn't needed DDM since | None |
+| **Added, not connected yet** | The extension is there and has never reached DDM: open the browser once | None |
+| **Waiting for your answer in this browser** | The browser asks whether to turn the extension on | **Turn it on** |
+| **Turned off in this browser** | You, or the browser, switched it off there | **Turn it on** opens its page, which has the switch |
+| **Turned off by the browser itself** | [More](#blocked) | **What to do** |
+| **Off, because this browser's developer mode is off**, **Not running: its folder is gone** | The extension was loaded from a folder, and the browser doesn't run it | **Get it from the store** |
+| **Not added** | The extension isn't in this browser. Where it was turned down or removed, the browser won't offer it again by itself | **Add the extension** opens its page there |
+
+Under the browser's name are the extension's version and where it came from: the Chrome Web Store, Firefox's add-ons, or the folder it was loaded from, and in how many of the browser's profiles it is. A copy you remove from a browser leaves the list. DDM reads this from the browsers' own lists of extensions on your computer, only for its own extension, and sends it nowhere. A portable browser is listed once its extension has reached DDM, while its program is there.
 
 ## What the toolbar button shows {#toolbar}
 
@@ -90,6 +103,14 @@ DDM's helper serves only its own extension. The browser says this copy isn't one
 Downloads still work, but some of the extension's features need a newer DDM. Update it with **Help → Check for updates...** in DDM.
 
 If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.
+
+## The browser turned the extension off {#blocked}
+
+Chrome, Edge and the others can turn an extension off by themselves. Open the browser's extensions page (`chrome://extensions`, `edge://extensions` or `brave://extensions`) and look at **Dannex Download Manager**: the browser writes the reason there.
+
+- **Managed by your organization:** your workplace or school decides which extensions run. Ask whoever looks after the computer; DDM works without the extension meanwhile (**Add URL**, or copy a link).
+- **May have been corrupted:** click **Repair** beside it.
+- **Anything else:** remove it there, then add it again from [its page](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih).
 
 ## DDM is newer than the extension {#extension-behind}
 

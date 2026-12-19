@@ -121,6 +121,13 @@ pub struct Settings {
     /// The browser extension is offered at each start until a browser has it, unless "Don't ask
     /// again" was pressed (extension.rs).
     pub extension_never_ask: bool,
+    /// Test browser integration: Chrome and Edge offer the extension by themselves, at their next
+    /// start (crates/nmhost writes the offer where their makers document it; the person accepts
+    /// it there). On by default, as before 2.5, when Chrome alone did.
+    pub extension_offers: bool,
+    /// The browsers installed when DDM last looked (a start): one that is new since, without the
+    /// extension, is offered it once. Empty until the first look, which offers nothing.
+    pub extension_browsers: Vec<String>,
     /// General: offer to download (Download File Info) links of the listed file types copied
     /// to the clipboard. On by default: without the browser extension, copying a link is the
     /// quickest way in.

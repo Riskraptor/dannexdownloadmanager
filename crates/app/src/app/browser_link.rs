@@ -36,6 +36,7 @@ pub(super) fn capture_rules(s: &Settings) -> CaptureRules {
         key_force: s.key_force.clone(),
         key_take: s.key_take.clone(),
         browser_menu_hidden: s.browser_menu_hidden.clone(),
+        extension_offers: s.extension_offers,
     }
     .upgraded()
 }
@@ -91,6 +92,7 @@ mod tests {
             key_force: "ctrl+shift".into(),
             key_take: "alt".into(),
             browser_menu_hidden: vec!["media".into()],
+            extension_offers: false,
             ..Default::default()
         };
         #[derive(serde::Deserialize)]
