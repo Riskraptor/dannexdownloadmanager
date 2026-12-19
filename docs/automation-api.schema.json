@@ -814,6 +814,13 @@
             "null"
           ]
         },
+        "handover": {
+          "description": "This hand-over's own id (any text up to 64 characters, new for each): a command sent\nagain with it, its answer lost on the way, is answered `ok` and not taken twice. Without\none, a command is taken as often as it comes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "headers": {
           "description": "From the browser: what its own request for the file or the stream carried besides\n(a site's token header, an `Authorization`, the page's `Origin`), as it sent them, for\nDDM's requests to that address's site to carry too ([`BrowserHeader::kept`]: never the\nbrowser's own, which DDM sets itself). In memory only: never written to the list, nor\nlogged. An older extension sends none.",
           "items": {
@@ -1102,6 +1109,13 @@
         "video_title": {
           "default": null,
           "description": "The title of the page the button was clicked on: a video the look-up knows only by its\naddress is named by it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "web_page": {
+          "description": "From the browser: the page whose link, form or script started the download, as its tab\nshowed it (the Referer is often cut to the site). Kept as the download's page, where a\nnew address is looked for (Refresh download address); sent to no server as such. An older\nextension, or a private window, sends none.",
           "type": [
             "string",
             "null"

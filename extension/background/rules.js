@@ -139,17 +139,20 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1) : "";
 }
 
-// The site an excluded one names, its subdomains with it: without its scheme, port, path, first `*.`
-// and last dot, lower case. `*.` with nothing after it names none (not every one).
-function sitePattern(p) {
-  return p.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].replace(/:\d*$/, "").replace(/^\*\./, "").replace(/\.+$/, "");
+// An excluded site as it is compared: without its scheme, port, path, last dot and the `*.` of its
+// subdomains, lower case. Stars and dots alone (`*.`, left from a name half typed) name no site,
+// never every one: "".
+function siteBase(raw) {
+  const p = raw.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].replace(/:\d*$/, "").replace(/\.+$/, "");
+  const base = p.startsWith("*.") ? p.slice(2) : p;
+  return /[\p{L}\p{N}]/u.test(base) ? base : "";
 }
 
 // As the app matches them (mdm_ipc::capture::site_listed): `example.com` and `*.example.com` are
 // both the site and its subdomains, any other `*` any run of characters; an address pattern's
 // `*` too.
 function siteListed(host, pattern) {
-  const base = sitePattern(pattern);
+  const base = siteBase(pattern);
   if (!base) return false;
   // Each of the host's own names from the whole one up: www.example.com, example.com, com.
   const names = host.replace(/\.+$/, "").split(".");

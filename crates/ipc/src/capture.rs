@@ -587,31 +587,26 @@ pub fn browser_of(user_agent: &str) -> &'static str {
 
 /// The host of an http(s) address, lower case.
 pub fn host_of(url: &str) -> String {
-    // `example.com.` is the same host, written out in full.
-    host_in(url).trim_end_matches('.').to_ascii_lowercase()
-}
-
-/// The host in `url` as it is written.
-fn host_in(url: &str) -> &str {
     let rest = url.split_once("://").map_or(url, |(_, r)| r);
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
-    if host.starts_with('[') {
+    let host = if host.starts_with('[') {
         host.split(']').next().map_or(host, |h| &h[1..])
     } else {
         host.split(':').next().unwrap_or(host)
-    }
+    };
+    // `example.com.` is the same host, written out in full.
+    host.trim_end_matches('.').to_ascii_lowercase()
 }
 
 /// Is `host` on the site `pattern` names, in a list of sites left alone? The site itself or any
 /// of its subdomains, written `example.com` or `*.example.com`; any other `*` is any run of
-/// characters (`cdn*.example.com`). A scheme, a port, a path or a last dot don't count; `*.` with
-/// nothing after it names no site (not every one). The extension reads the list the same
-/// (background/rules.js, `siteListed`).
+/// characters (`cdn*.example.com`). A scheme, a port, a path or a last dot don't count. Stars and
+/// dots alone (`*.`, left from a name half typed) name no site, never every one. The extension
+/// reads the list the same (background/rules.js, `siteListed`).
 pub fn site_listed(host: &str, pattern: &str) -> bool {
-    let pattern = host_in(pattern.trim()).to_ascii_lowercase();
+    let pattern = host_of(pattern.trim());
     let base = pattern.strip_prefix("*.").unwrap_or(&pattern);
-    let base = base.trim_end_matches('.');
     let under = |h: &str| {
         if base.contains('*') {
             wildcard(base, h)
@@ -620,7 +615,8 @@ pub fn site_listed(host: &str, pattern: &str) -> bool {
         }
     };
     // Each of the host's own names from the whole one up: www.example.com, example.com, com.
-    !base.is_empty() && (under(host) || host.match_indices('.').any(|(i, _)| under(&host[i + 1..])))
+    base.contains(char::is_alphanumeric)
+        && (under(host) || host.match_indices('.').any(|(i, _)| under(&host[i + 1..])))
 }
 
 /// `host` is `pattern` (case-insensitive) or, for `*.example.com`, one of its subdomains.

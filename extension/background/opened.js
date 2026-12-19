@@ -47,7 +47,8 @@ function excludedHosts() {
   const domains = [];
   const wild = [];
   for (const raw of ((rules && rules.excludedSites) || "").split(/\s+/)) {
-    const base = sitePattern(raw);
+    const base = siteBase(raw);
+    if (!base) continue;
     if (base.includes("*")) {
       wild.push(base);
       continue;

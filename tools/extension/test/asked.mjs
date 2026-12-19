@@ -170,7 +170,7 @@ async function offered(listeners, item) {
 // however the browser says where they come from; the status page hears which rule it was.
 {
   const tabs = { 4: { id: 4, url: "https://www.left.test/files" } };
-  const { api, calls, listeners } = fakeApi({ firefox: false, tabs, rules: { excludedSites: "left.test other.test. cdn*.wild.test" } });
+  const { api, calls, listeners } = fakeApi({ firefox: false, tabs, rules: { excludedSites: "left.test other.test. *. * cdn*.wild.test" } });
   load(api, false);
   const url = "https://files.cdn.test/a.zip";
   await offered(listeners, { url, referrer: "https://www.left.test/" });
