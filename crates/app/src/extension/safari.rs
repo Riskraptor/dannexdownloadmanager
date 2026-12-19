@@ -6,8 +6,30 @@ use crate::winui::{self, ButtonKind, r};
 
 use super::{BANNER, W};
 
-/// Is Safari on this computer (macOS)? Its extension is in the app.
+/// The macOS the extension in the app is made for (tools/installer/build-macos.sh): an older one's
+/// Safari never lists it.
+const LEAST_MACOS: u32 = 14;
+
+/// Whether the system `os` ("macOS 13.7.1", `unix::os_version`) can have the extension; one that
+/// doesn't say its version is taken for a newer one.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn takes_the_extension(os: &str) -> bool {
+    os.strip_prefix("macOS ")
+        .and_then(|v| v.split('.').next())
+        .and_then(|v| v.trim().parse::<u32>().ok())
+        .is_none_or(|v| v >= LEAST_MACOS)
+}
+
+/// Is Safari on this computer (macOS), with the extension in the app made for it? Asks the
+/// system once: off the window's thread.
 pub(super) fn safari_here() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        static NEW_ENOUGH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if !NEW_ENOUGH.get_or_init(|| takes_the_extension(&crate::unix::os_version())) {
+            return false;
+        }
+    }
     cfg!(target_os = "macos")
         && [
             "/Applications/Safari.app",
@@ -155,5 +177,20 @@ mod tests {
                 "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15"
             ) == SAFARI
         );
+    }
+
+    #[test]
+    fn an_older_macos_is_not_offered_safaris() {
+        for (os, takes) in [
+            ("macOS 13.7.1", false),
+            ("macOS 11.0", false),
+            ("macOS 14.0", true),
+            ("macOS 26", true),
+            ("macOS", true),
+        ] {
+            assert_eq!(takes_the_extension(os), takes, "{os}");
+        }
+        let script = include_str!("../../../../tools/installer/build-macos.sh");
+        assert!(script.contains(&format!("-apple-macos{LEAST_MACOS}.0\"")));
     }
 }

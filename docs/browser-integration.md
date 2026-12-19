@@ -55,7 +55,7 @@ DDM's setup registers the helper where Helium looks for it, on Windows, Linux an
 
 ### Safari (macOS)
 
-The Mac app carries the Safari extension: there is nothing to download. Safari 17 or later and macOS 14 or later are needed.
+The Mac app carries the Safari extension: there is nothing to download. Safari 17 or later and macOS 14 or later are needed; on an older macOS, DDM doesn't list Safari.
 
 1. Drag DDM to Applications and start it once. DDM's **Add Dannex Download Manager to your browser** window lists Safari: **How to Add** shows the steps below.
 2. In Safari open **Settings → Extensions** and tick **Dannex Download Manager**. Click **Always Allow on Every Website**: the extension needs to read the site to pass your sign-in on.
