@@ -447,6 +447,24 @@ class Tests(unittest.TestCase):
         self.assertIn('New-Zip "DannexDownloadManager-$version-x64" $false $true', build)
         self.assertTrue((ROOT / "crates/app/assets/icons/app/mdm-256.png").is_file())
 
+    def test_the_software_centres_page(self):
+        """Linux: the software centres' file reads, is installed under its own name by every
+        package, and leads to the desktop entry they install."""
+        page = ET.parse(ROOT / "tools/installer/metainfo.xml").getroot()
+        script = (ROOT / "tools/installer/build-linux.sh").read_text("utf-8")
+        app_id = page.findtext("id")
+        installed = f"usr/share/metainfo/{app_id}.metainfo.xml"
+        self.assertIn(f'metainfo="$tree/{installed}"', script)
+        self.assertIn(f"\n/{installed}\n", script)  # the .rpm's list of files
+        entry = page.findtext("launchable")
+        self.assertIn(f'cat > "$tree/usr/share/applications/{entry}"', script)
+        release = page.find("releases/release")
+        self.assertEqual((release.get("version"), release.get("date")), ("@VERSION@", "@DATE@"))
+        self.assertLessEqual(len(page.findtext("summary")), 60)
+        for image in page.iter("image"):
+            screen = image.text.removeprefix("https://dannex.kavangi.co.ke/")
+            self.assertTrue((ROOT / "website" / screen).is_file(), image.text)
+
     def test_no_helper_is_named(self):
         for name, text in self.made.items():
             for helper in ("yt-dlp", "gallery-dl", "ffmpeg", "mpv"):
