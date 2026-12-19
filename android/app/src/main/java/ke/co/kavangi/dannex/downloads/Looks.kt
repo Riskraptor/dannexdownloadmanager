@@ -5,7 +5,9 @@ import ke.co.kavangi.dannex.naming.Naming
 import ke.co.kavangi.dannex.naming.Types
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -48,6 +50,7 @@ data class Look(
 class Looks(http: OkHttpClient, private val userAgent: String) {
     private val client = http.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
     private val known = ConcurrentHashMap<String, Look>()
+    private val asking = ConcurrentHashMap<String, Mutex>()
     private val turn = Semaphore(AT_ONCE)
 
     /** What is known of [url] without asking anyone. */
@@ -60,8 +63,9 @@ class Looks(http: OkHttpClient, private val userAgent: String) {
     suspend fun look(url: String): Look {
         val before = first(url)
         if (before.state != Look.State.LOOKING) return before
-        return turn.withPermit {
-            known[url] ?: runInterruptible(Dispatchers.IO) { ask(url, before.name) }.also { known[url] = it }
+        // Who asks for the same address meanwhile waits for that answer, and holds no turn while waiting.
+        return asking.getOrPut(url) { Mutex() }.withLock {
+            known[url] ?: turn.withPermit { runInterruptible(Dispatchers.IO) { ask(url, before.name) } }.also { known[url] = it }
         }
     }
 

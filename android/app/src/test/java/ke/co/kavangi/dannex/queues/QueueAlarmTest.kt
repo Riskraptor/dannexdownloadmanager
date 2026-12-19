@@ -82,7 +82,7 @@ class QueueAlarmTest {
     }
 
     @Test
-    @Config(sdk = [30])
+    @Config(sdk = [29])
     fun before_android_12_nobody_has_to_allow_it() {
         assertTrue(QueueAlarm.exactAllowed(app))
         QueueAlarm.set(app, now + hour, now)

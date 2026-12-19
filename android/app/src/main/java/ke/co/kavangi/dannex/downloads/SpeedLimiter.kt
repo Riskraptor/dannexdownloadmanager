@@ -10,7 +10,7 @@ import kotlinx.coroutines.sync.withLock
  * average is the limit. Waiting suspends (no thread is held). A queue's limit lies within the
  * whole app's ([outer]): its bytes wait for both.
  */
-class SpeedLimiter(private val now: () -> Long = System::nanoTime, private val outer: SpeedLimiter? = null) {
+class SpeedLimiter(private val outer: SpeedLimiter? = null, private val now: () -> Long = System::nanoTime) {
     @Volatile
     private var bytesPerSecond = 0L
     private var tokens = 0.0

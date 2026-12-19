@@ -31,7 +31,7 @@ class ListRulesTest {
         assertEquals(2, c[Filter.DONE])
         assertEquals(1, c[Filter.TORRENTS])
         assertEquals(1, c[Filter.VIDEOS])
-        assertEquals("a paper and an archive", 2, c[Filter.DOCUMENTS])
+        assertEquals("a paper and two archives, the disk image among them", 3, c[Filter.DOCUMENTS])
         // Unfinished and finished are everything there is.
         assertEquals(c[Filter.ALL], c[Filter.UNFINISHED]!! + c[Filter.DONE]!!)
     }
