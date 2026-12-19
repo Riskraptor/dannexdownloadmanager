@@ -89,9 +89,13 @@ pub fn export(s: &Settings, password: Option<&str>) -> Option<String> {
             continue;
         }
         let shown = open_part(n.key, v);
-        // An address with a login: whole in the locked part, without it in the open one.
+        // An address with a login: whole in the locked part, without it in the open one, which
+        // says nothing of a setting it would have to show as empty.
         if shown != *v && n.key != "after" {
             secret.insert(n.key.to_owned(), v.clone());
+            if empty(&shown) {
+                continue;
+            }
             bare.push(Value::from(n.key));
         }
         open.insert(n.key.to_owned(), shown);

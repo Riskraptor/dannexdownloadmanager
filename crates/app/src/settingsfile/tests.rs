@@ -303,6 +303,69 @@ fn a_file_without_logins_changes_no_address_that_has_one() {
     assert_eq!(with(&other, &all), other);
 }
 
+/// The setting of the trackers as the open part of a file says it.
+fn open_trackers(text: &str) -> Value {
+    address::without_logins("torrent_trackers", &text.into())
+}
+
+#[test]
+fn public_trackers_are_told_from_private_ones() {
+    let public =
+        "udp://a.example:80\r\nhttp://b.example/Announce.php\r\n\r\nhttp://c.example/bt/scrape/";
+    assert_eq!(open_trackers(public), Value::from(public));
+    for private in [
+        "https://t.example/announce/0f1e2d3c4b5a",
+        "https://t.example/0f1e2d3c4b5a/announce",
+        "https://t.example/tracker.php/secretword/announce",
+        "https://t.example/announce?passkey=0f1e2d3c4b5a",
+        "https://t.example/announce?0f1e2d3c4b5a",
+        "https://ann:0f1e2d3c4b5a@t.example/announce",
+    ] {
+        let both = format!("udp://a.example:80\n{private}\nhttp://b.example/announce\n");
+        assert_eq!(
+            open_trackers(&both),
+            Value::from("udp://a.example:80\nhttp://b.example/announce"),
+            "{private}"
+        );
+        assert_eq!(open_trackers(private), Value::from(""), "{private}");
+    }
+}
+
+/// A private tracker's key is a part of the way to it: such a tracker is in the locked part only,
+/// the public ones beside it in both.
+#[test]
+fn a_private_tracker_is_locked_whole() {
+    const OPEN: &str = "udp://open.example:1337/announce";
+    const PRIVATE: &str = "https://t.example/0f1e2d3c4b5a/announce";
+    const MINE: &str = "https://mine.example/announce/a1b2c3";
+    let with_trackers = |text: String| Settings {
+        torrent_trackers: text,
+        ..Settings::default()
+    };
+    // What a computer with the trackers `here` has once everything in `file` is taken.
+    let taken = |here: &str, file: &File| {
+        let here = with_trackers(here.to_owned());
+        let mut all = changes(&here, file);
+        all.iter_mut().for_each(|c| c.taken = true);
+        with(&here, &all).torrent_trackers
+    };
+    let there = with_trackers(format!("{OPEN}\n{PRIVATE}\n"));
+    let text = export(&there, Some("correct horse")).unwrap();
+    assert!(!text.contains("t.example") && text.contains(OPEN), "{text}");
+    let file = read(&text).unwrap();
+    // The open part changes nothing on the computer it came from, and the private tracker of
+    // another one stays there.
+    assert!(changes(&there, &file).is_empty());
+    assert_eq!(taken("", &file), OPEN);
+    assert_eq!(taken(MINE, &file), format!("{OPEN}\n{MINE}"));
+    let file = file.open("correct horse").unwrap();
+    assert_eq!(taken("", &file), there.torrent_trackers);
+    // Nothing but private ones: the open part doesn't say there are none.
+    let only = export(&with_trackers(PRIVATE.to_owned()), None).unwrap();
+    assert!(!only.contains("t.example"), "{only}");
+    assert_eq!(taken(OPEN, &read(&only).unwrap()), OPEN);
+}
+
 #[test]
 fn a_folder_of_another_computer_waits() {
     assert!(place_here("Videos"));

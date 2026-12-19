@@ -232,7 +232,7 @@ Each **Don't show this again** (or **Don't ask again**) can be undone:
 
 **Tasks → Export → DDM settings...** saves DDM's settings to a file; **Tasks → Import → DDM settings...** reads one.
 
-- The file holds no passwords, sign-ins or keys unless you tick **With my passwords, sign-ins and keys**. They are then locked with a password you choose (at least eight characters), and nobody can open them without it, DDM included. An address with a login in it (a blocklist's, a proxy's) is saved without the login, and whole in the locked part. Your downloads aren't in the file.
+- The file holds no passwords, sign-ins or keys unless you tick **With my passwords, sign-ins and keys**. They are then locked with a password you choose (at least eight characters), and nobody can open them without it, DDM included. An address with a login in it (a blocklist's, a proxy's) is saved without the login, and whole in the locked part; a private tracker's address is in the locked part only. Your downloads aren't in the file.
 - Nothing changes before you say so: DDM lists each setting that differs, as it is here and as it is in the file, and you tick the ones to take.
 - A setting that lets other devices or programs in, changes the way to the internet or runs a program is listed but not ticked, and so are folders this computer doesn't have and addresses whose login isn't in the file.
 - The window's place, the lists and what DDM learned about this computer stay out of the file.

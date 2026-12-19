@@ -1,5 +1,6 @@
 //! An address as anyone may read it: without the name, password or key it carries, before its
-//! host (`http://me:secret@host`) or among its parameters (`?list=x&username=me&pin=1234`).
+//! host (`http://me:secret@host`) or among its parameters (`?list=x&username=me&pin=1234`). A
+//! private tracker's isn't there at all: its key is a part of the way (`/announce/<key>`).
 
 use serde_json::Value;
 
@@ -13,6 +14,27 @@ pub(super) const ADDRESSES: [&str; 8] = [
     "ed2k_server_met",
     "dns_doh_url",
     "excluded_addresses",
+];
+
+/// The one of them that holds trackers.
+const TRACKERS: &str = "torrent_trackers";
+
+/// What the way to a tracker anyone may ask is made of, in small letters. Any other part may be
+/// the key of the person it was given to, however it looks: better a public tracker left out of
+/// the open part than a key in it.
+const WAYS: [&str; 12] = [
+    "announce",
+    "announce.php",
+    "scrape",
+    "scrape.php",
+    "ann",
+    "tracker",
+    "tracker.php",
+    "trackers",
+    "torrent",
+    "torrents",
+    "bt",
+    "public",
 ];
 
 /// The parameters that hold a login or a key, in small letters without `-` and `_` (`api_key`
@@ -50,6 +72,7 @@ const ENDS: [char; 3] = ['&', ';', '?'];
 pub(super) fn without_logins(key: &str, v: &Value) -> Value {
     match v {
         _ if !ADDRESSES.contains(&key) => v.clone(),
+        Value::String(s) if key == TRACKERS => Value::String(public_trackers(s)),
         Value::String(s) => Value::String(bare(s)),
         Value::Array(list) => Value::Array(list.iter().map(|v| without_logins(key, v)).collect()),
         v => v.clone(),
@@ -70,8 +93,54 @@ pub(super) fn with_logins_here(key: &str, have: &Value, said: &Value) -> Value {
             };
             Value::Array(theirs.iter().map(here).collect())
         }
+        (Value::String(mine), Value::String(theirs)) if key == TRACKERS => {
+            Value::String(with_trackers_here(mine, theirs))
+        }
         _ if without_logins(key, have) == *said => have.clone(),
         _ => said.clone(),
+    }
+}
+
+/// Whether tracker `address` holds more than where to ask: a login before its host, a parameter,
+/// or a part of its way that may be a key.
+fn private_tracker(address: &str) -> bool {
+    let place = address.split_once("://").map_or(address, |(_, rest)| rest);
+    let (host, way) = place.split_at(place.find(['/', '?', '#']).unwrap_or(place.len()));
+    let known = |part: &str| WAYS.contains(&part.to_ascii_lowercase().as_str());
+    host.contains('@')
+        || way.contains(['?', '#'])
+        || way.split('/').any(|part| !part.is_empty() && !known(part))
+}
+
+/// `text`, trackers one a line, without the private ones: one without its key leads nowhere.
+fn public_trackers(text: &str) -> String {
+    if !text.split_whitespace().any(private_tracker) {
+        return text.to_owned();
+    }
+    let public: Vec<&str> = text
+        .split_whitespace()
+        .filter(|a| !private_tracker(a))
+        .collect();
+    public.join("\n")
+}
+
+/// The trackers `theirs` (the file's), and this computer's private ones among `mine`: the file
+/// may have left its own out, and says nothing about these.
+fn with_trackers_here(mine: &str, theirs: &str) -> String {
+    let here: Vec<&str> = mine.split_whitespace().collect();
+    let mut all: Vec<&str> = theirs.split_whitespace().collect();
+    let said = all.len();
+    for a in &here {
+        if private_tracker(a) && !all.contains(a) {
+            all.push(a);
+        }
+    }
+    if all.len() == here.len() && all.iter().all(|a| here.contains(a)) {
+        mine.to_owned()
+    } else if all.len() == said {
+        theirs.to_owned()
+    } else {
+        all.join("\n")
     }
 }
 
