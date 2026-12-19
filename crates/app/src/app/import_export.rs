@@ -628,8 +628,9 @@ pub(super) fn read_list(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let read = std::fs::read(path)
-        .map(|bytes| crate::transfer::import(&String::from_utf8_lossy(&bytes)))
-        .map_err(|e| e.to_string());
+    let read = std::fs::File::open(path)
+        .map_err(|e| e.to_string())
+        .and_then(crate::transfer::read_text)
+        .map(|text| crate::transfer::import(&text));
     (file, read)
 }

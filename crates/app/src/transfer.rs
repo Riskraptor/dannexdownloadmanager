@@ -64,6 +64,47 @@ pub fn export_ef2(items: &[Item]) -> String {
     out
 }
 
+/// The largest file Import reads: a list of addresses is never near it.
+const LARGEST: u64 = 64 * 1024 * 1024;
+/// What is looked at first, to tell a text from anything else.
+const HEAD: usize = 64 * 1024;
+
+/// The text of a list file, or why it isn't read, for the person. A file picked by mistake (a
+/// video, a disk image) filled the memory: one that is no text is left at its beginning, and no
+/// more than [`LARGEST`] is read of any. Text as UTF-8, or as UTF-16 with its mark, which is what
+/// Windows PowerShell's `>` writes.
+pub fn read_text(mut file: impl std::io::Read) -> Result<String, String> {
+    let mut bytes = Vec::new();
+    let read = |file: &mut dyn std::io::Read, most: u64, bytes: &mut Vec<u8>| {
+        let mut part = std::io::Read::take(file, most);
+        std::io::Read::read_to_end(&mut part, bytes).map_err(|e| e.to_string())
+    };
+    read(&mut file, HEAD as u64, &mut bytes)?;
+    let wide: Option<fn([u8; 2]) -> u16> = match bytes.as_slice() {
+        [0xff, 0xfe, ..] => Some(u16::from_le_bytes),
+        [0xfe, 0xff, ..] => Some(u16::from_be_bytes),
+        _ => None,
+    };
+    if wide.is_none() && bytes.contains(&0) {
+        // i18n: after "The file could not be read: " (Tasks → Import): the file chosen is no list of addresses (a video, a program…)
+        return Err(crate::i18n::t("it isn't a text file").to_owned());
+    }
+    read(&mut file, LARGEST + 1 - HEAD as u64, &mut bytes)?;
+    if bytes.len() as u64 > LARGEST {
+        // i18n: after "The file could not be read: " (Tasks → Import): the file chosen is larger than any list of addresses
+        return Err(crate::i18n::t("it is too large for a list of addresses").to_owned());
+    }
+    Ok(match wide {
+        Some(unit) => {
+            let units = bytes[2..].as_chunks::<2>().0.iter().map(|&b| unit(b));
+            char::decode_utf16(units)
+                .map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER))
+                .collect()
+        }
+        None => String::from_utf8_lossy(&bytes).into_owned(),
+    })
+}
+
 /// The downloads in a file: `.ef2` blocks when it has them, else every http(s) and ftp(s)
 /// address in the text (each once, in order).
 pub fn import(text: &str) -> Vec<Imported> {
@@ -145,6 +186,46 @@ fn addresses(text: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A list written by Windows PowerShell (`>`: UTF-16 with its mark) reads as any other.
+    #[test]
+    fn a_list_in_utf16_is_read() {
+        let text = "https://files.test/a.zip\r\nhttps://files.test/\u{e9}t\u{e9}.zip\r\n";
+        let le = [0xff, 0xfe]
+            .into_iter()
+            .chain(text.encode_utf16().flat_map(u16::to_le_bytes))
+            .collect::<Vec<u8>>();
+        let be = [0xfe, 0xff]
+            .into_iter()
+            .chain(text.encode_utf16().flat_map(u16::to_be_bytes))
+            .collect::<Vec<u8>>();
+        for bytes in [le.as_slice(), be.as_slice(), text.as_bytes()] {
+            let read = read_text(bytes).unwrap();
+            assert_eq!(read, text);
+            assert_eq!(import(&read).len(), 2);
+        }
+    }
+
+    /// A video or a disk image picked by mistake is left at its beginning, and a text without an
+    /// end at 64 MB: either filled the memory.
+    #[test]
+    fn a_huge_file_is_not_read_whole() {
+        /// Gives `byte` for ever, and counts what was taken.
+        struct Endless(u8, u64);
+        impl std::io::Read for Endless {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                buf.fill(self.0);
+                self.1 += buf.len() as u64;
+                Ok(buf.len())
+            }
+        }
+        let mut film = Endless(0, 0);
+        assert!(read_text(&mut film).is_err());
+        assert!(film.1 <= HEAD as u64, "{}", film.1);
+        let mut text = Endless(b'a', 0);
+        assert!(read_text(&mut text).is_err());
+        assert!(text.1 <= LARGEST + 1, "{}", text.1);
+    }
 
     #[test]
     fn idm_export_files_round_trip() {
