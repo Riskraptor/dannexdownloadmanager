@@ -819,6 +819,27 @@ fn a_live_broadcast_and_where_its_recording_begins() {
     assert!(!d.live_start);
 }
 
+/// With the sound alone, the song's cover is asked for and the answer handed on; a film says
+/// nothing of it.
+#[test]
+fn a_songs_cover_is_chosen_with_it() {
+    let covers = |d: &VideoDialog| match d.added() {
+        Some(VideoOut::One(add)) => add.covers,
+        _ => panic!("a video is added"),
+    };
+    let mut d = looked_up(true);
+    let mp3 = |c: &Choice| c.ext == "mp3";
+    let song = d.video.as_ref().unwrap().1.iter().position(mp3).unwrap();
+    let (_, film) = rows(&d);
+    choose(&mut d, film);
+    assert_eq!(covers(&d), None);
+    choose(&mut d, song);
+    assert_eq!(covers(&d), Some(true));
+    let mut d = d.with_covers(false);
+    choose(&mut d, song);
+    assert_eq!(covers(&d), Some(false));
+}
+
 /// The part's mark replaces the last one before the extension, and only that.
 #[test]
 fn the_parts_mark_in_a_name() {

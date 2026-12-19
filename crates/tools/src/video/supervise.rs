@@ -67,6 +67,8 @@ pub(super) struct Plan {
     /// Whether the download is a live broadcast's recording: what earlier runs recorded is then
     /// kept with it.
     pub(super) recording: Option<Arc<Recording>>,
+    /// What finishes its file.
+    pub(super) after: After,
 }
 
 impl Plan {
@@ -221,6 +223,7 @@ impl Plan {
             subs,
             expected,
             recording: None,
+            after: After::default(),
         })
     }
 }
@@ -291,6 +294,7 @@ pub(super) fn supervise(
     preloaded: Option<Preloaded>,
     engine: Option<&ByEngine>,
     recording: Option<&Arc<Recording>>,
+    after: &After,
 ) {
     // The first run only: a run after it looks the page up afresh (links expire).
     let mut preloaded = preloaded;
@@ -301,6 +305,7 @@ pub(super) fn supervise(
     let mut cut_off = 0u32;
     let mut reroute = true;
     let mut cookies = Cookies::default();
+    let mut extras = Extras::default();
     let mut last = String::from("yt-dlp stopped");
     for _ in 0..5 {
         let page = preloaded.take();
@@ -319,6 +324,8 @@ pub(super) fn supervise(
             engine,
             recording,
             &mut cookies,
+            &mut extras,
+            after,
         ) {
             Attempt::Stopped => return,
             Attempt::Done(f, problems, quality) => {
@@ -328,9 +335,8 @@ pub(super) fn supervise(
                 }
                 // Named for what it holds (#569): HLS pieces joined without ffmpeg.
                 let f = named_for_content(f);
-                if let Some(e) = engine {
-                    with_index(&f, e.ffmpeg.as_deref(), &e.stop);
-                }
+                progress.lock().unwrap().finishing = true;
+                give(&f, &extras, after);
                 if relaxed_to.is_some()
                     && let Some(q) = quality
                 {
@@ -630,6 +636,8 @@ pub(super) fn attempt(
     engine: Option<&ByEngine>,
     recording: Option<&Arc<Recording>>,
     cookies: &mut Cookies,
+    extras: &mut Extras,
+    after: &After,
 ) -> Attempt {
     let failed = |error: String, rerouted: bool| Attempt::Failed { error, rerouted };
     let t = Instant::now();
@@ -657,6 +665,7 @@ pub(super) fn attempt(
     if let Some(rec) = recording {
         rec.page(&info);
     }
+    *extras = Extras::of(&info, after.section);
     tracing::info!(
         "start time: video: page at hand in {} ms ({})",
         t.elapsed().as_millis(),
@@ -710,9 +719,7 @@ pub(super) fn attempt(
                 by_engine = true;
                 // The streams are in place: what is left is joining them.
                 progress.lock().unwrap().finishing = true;
-                if let Some(done) =
-                    finished(&chosen, &plan, ours, e.ffmpeg.as_deref(), &e.stop, progress)
-                {
+                if let Some(done) = finished(&chosen, &plan, ours, extras, after, progress) {
                     return without(done, missing, progress);
                 }
             }
@@ -897,6 +904,7 @@ pub(super) fn run_job(
             preloaded,
             by_engine.as_ref(),
             plan.recording.as_ref(),
+            &plan.after,
         )
     });
     if std::panic::catch_unwind(supervised).is_err() {

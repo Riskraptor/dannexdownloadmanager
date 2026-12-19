@@ -79,9 +79,11 @@ impl App {
         // Subtitles are asked for each video (#68): the preferred languages (Options) are ticked
         // at first, none without them, so a choice made once never slows every video after it.
         .with_subs(crate::sublangs::preferred(&self.settings.preferred_subs))
+        .with_covers(self.settings.song_covers)
         .with_lists(crate::playlistdlg::Start {
             subs: crate::sublangs::preferred(&self.settings.preferred_subs),
             numbers: self.settings.list_numbers,
+            covers: self.settings.song_covers,
             downloaded: self.downloaded_videos(),
         })
         .with_music_folder(music)

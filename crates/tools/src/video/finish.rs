@@ -104,11 +104,13 @@ pub(super) fn temp_of(output: &Path) -> PathBuf {
 
 /// Join `chosen`'s picture and sound (in `plan`'s files) into `plan.output` as yt-dlp's merger
 /// does: each stream copied as it is, the picture's first video track and the sound's first
-/// audio track, the MP4's index at its start; the streams' files go once it is made.
+/// audio track, the MP4's index at its start; the streams' files go once it is made. The page's
+/// `chapters` go in with them.
 fn merge(
     ffmpeg: &Path,
     chosen: &Value,
     plan: &crate::streams::Plan,
+    chapters: Option<&Path>,
     stop: &AtomicBool,
 ) -> Result<(), Result<String, ()>> {
     let fs = chosen
@@ -122,6 +124,9 @@ fn merge(
     for s in &plan.streams {
         cmd.arg("-i").arg(&s.path);
     }
+    if let Some(c) = chapters {
+        cmd.args(["-f", "ffmetadata", "-i"]).arg(c);
+    }
     cmd.args(["-c", "copy"]);
     for (i, f) in fs.iter().enumerate() {
         if text(f, "acodec") != Some("none") {
@@ -130,6 +135,10 @@ fn merge(
         if text(f, "vcodec") != Some("none") {
             cmd.args(["-map", &format!("{i}:v:0")]);
         }
+    }
+    if chapters.is_some() {
+        let n = plan.streams.len().to_string();
+        cmd.args(["-map_metadata", "0", "-map_chapters", &n]);
     }
     cmd.args(["-movflags", "+faststart"]).arg(&temp);
     match crate::proc::output_until(cmd, "ffmpeg", Duration::from_secs(3600), Some(stop)) {
@@ -153,15 +162,16 @@ fn merge(
     Ok(())
 }
 
-/// The run's file made by DDM ([`plain`]), the engine's streams in place: Some(the attempt's
+/// The run's file made by DDM ([`plain`]), what its page gives it (`extras`) as far as it goes in
+/// along the way, the engine's streams in place: Some(the attempt's
 /// end), or None when yt-dlp's run is to make it (it can't be made plainly, or DDM's join
 /// failed: yt-dlp's run tries it again its own way and says why if it fails too).
 pub(super) fn finished(
     chosen: &Value,
     plan: &crate::streams::Plan,
     ours: &[String],
-    ffmpeg: Option<&Path>,
-    stop: &AtomicBool,
+    extras: &mut Extras,
+    after: &After,
     progress: &Mutex<Progress>,
 ) -> Option<Attempt> {
     let t = Instant::now();
@@ -169,9 +179,15 @@ pub(super) fn finished(
         // (Its index, if it has none, is given with every finished file's: supervise.rs.)
         Plain::One(f) => Some(Attempt::Done(f, Vec::new(), Some(quality(chosen)))),
         Plain::Merge => {
-            let ffmpeg = ffmpeg?;
-            match merge(ffmpeg, chosen, plan, stop) {
+            let ffmpeg = after.ffmpeg.as_deref()?;
+            let chapters = extras.chapters_file();
+            let chapters = chapters.as_ref().map(|c| c.0.as_path());
+            match merge(ffmpeg, chosen, plan, chapters, &after.stop) {
                 Ok(()) => {
+                    // In it already: no second pass for them.
+                    if chapters.is_some() {
+                        extras.chapters.clear();
+                    }
                     tracing::info!(
                         "start time: video: picture and sound joined by DDM in {} ms",
                         t.elapsed().as_millis()

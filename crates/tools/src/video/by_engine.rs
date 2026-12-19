@@ -15,10 +15,6 @@ pub(crate) struct ByEngine {
     pub(super) convert: Option<String>,
     /// When the download was asked for: the log's "start time:" lines count from it.
     pub(super) born: Instant,
-    /// ffmpeg, which joins a picture and its sound (`finish`).
-    pub(super) ffmpeg: Option<PathBuf>,
-    /// The download's Stop: a join under way ends with it.
-    pub(super) stop: Arc<AtomicBool>,
 }
 
 /// How the engine's part of a run ended.
@@ -151,10 +147,10 @@ impl ByEngine {
                 let mut p = progress.lock().unwrap();
                 p.helper = None;
                 // Kept with the download: a later run goes on with these streams.
-                p.saved = Some(crate::direct::Saved::of_plan(
-                    &plan,
-                    self.convert.as_deref(),
-                ));
+                p.saved = Some(crate::direct::Saved {
+                    extras: Extras::of(info, None),
+                    ..crate::direct::Saved::of_plan(&plan, self.convert.as_deref())
+                });
                 if let Some(total) = plan.total() {
                     p.total = Some(total);
                     p.exact = Some(plan.streams.iter().all(|s| s.exact));

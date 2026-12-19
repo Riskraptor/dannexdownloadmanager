@@ -168,6 +168,13 @@ pub(crate) async fn watch(RawQuery(q): RawQuery) -> Response {
         .into_response()
 }
 
+/// `GET /lists/cover.png`: a video's picture, eight pixels square, all blue.
+pub(crate) async fn cover() -> Response {
+    const PICTURE: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x08\0\0\0\x08\x08\x02\0\0\0\x4bm)\xdc\
+        \0\0\0\x11IDATx\xdac\xd0\xca\xdf\x8a\x151\x0c-\t\0}\xe8S\x81\xebh\x18\xe5\0\0\0\0IEND\xaeB`\x82";
+    ([(header::CONTENT_TYPE, "image/png")], PICTURE).into_response()
+}
+
 /// `GET /lists/captions.vtt` and `/lists/captions.srt`.
 pub(crate) async fn captions(uri: Uri, RawQuery(q): RawQuery) -> Response {
     let q = query(q);

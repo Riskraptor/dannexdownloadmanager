@@ -69,6 +69,7 @@ fn a_lists_videos_keep_their_places() {
     assert_eq!(places, [2, 3, 5, 6]);
     assert_eq!(a.numbers, Some(6));
     assert_eq!(a.numbers_chosen, Some(true));
+    assert_eq!(a.covers, None, "films have none");
     assert!(a.lists.is_empty());
 }
 

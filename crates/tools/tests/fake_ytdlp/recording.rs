@@ -51,6 +51,13 @@ pub(super) fn fake_ffmpeg() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// The fake ffmpeg in folder `dir`.
+pub(super) fn fake_ffmpeg_in(me: &Path, dir: &Path) -> PathBuf {
+    let ffmpeg = dir.join(format!("ffmpeg{}", std::env::consts::EXE_SUFFIX));
+    std::fs::copy(me, &ffmpeg).expect("copy the fake");
+    ffmpeg
+}
+
 struct Broadcast {
     exe: PathBuf,
     ffmpeg: PathBuf,
@@ -61,13 +68,9 @@ struct Broadcast {
 impl Broadcast {
     fn new(me: &Path) -> Broadcast {
         let tools = tempfile::tempdir().unwrap();
-        let ffmpeg = tools
-            .path()
-            .join(format!("ffmpeg{}", std::env::consts::EXE_SUFFIX));
-        std::fs::copy(me, &ffmpeg).expect("copy the fake");
         Broadcast {
             exe: fake_in(me, tools.path()),
-            ffmpeg,
+            ffmpeg: fake_ffmpeg_in(me, tools.path()),
             out: tempfile::tempdir().unwrap(),
             _tools: tools,
         }
@@ -118,7 +121,7 @@ impl Broadcast {
     }
 }
 
-fn ended(job: &VideoJob) -> Progress {
+pub(super) fn ended(job: &VideoJob) -> Progress {
     let end = Instant::now() + Duration::from_secs(60);
     loop {
         let p = job.progress();

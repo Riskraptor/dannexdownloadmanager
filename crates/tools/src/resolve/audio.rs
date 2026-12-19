@@ -82,6 +82,19 @@ pub fn sound_only(selector: &str, ext: &str) -> bool {
     selector == "ba" || audio_conversion(selector).is_some() || audio_container(ext)
 }
 
+/// A choice whose file can hold a cover, the video's picture (MP3, M4A, Opus, FLAC).
+pub fn holds_cover(c: &Choice) -> bool {
+    is_audio(c) && cover_in(&c.ext)
+}
+
+/// A song's file type that holds a cover.
+pub fn cover_in(ext: &str) -> bool {
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "mp3" | "m4a" | "opus" | "flac"
+    )
+}
+
 /// A choice whose file can hold subtitles put into it (yt-dlp's `--embed-subs` with SRT).
 pub fn holds_subtitles(c: &Choice) -> bool {
     matches!(

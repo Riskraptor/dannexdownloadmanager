@@ -215,6 +215,7 @@ GET /lists/channel?playlists=K&videos=N   a feed of K playlists (3), each of N v
 GET /lists/playlist?id=P&videos=N   a feed of its videos, in order
 GET /lists/watch?v=P-I   a video's page: /media/clip.mp4 with French captions and their
     translations into hr and en
+GET /lists/cover.png   a video's picture (8 by 8, blue)
 GET /lists/captions.vtt?v=P-I&lang=fr[&tlang=hr][&fmt=srt]   the captions; a translation is refused
     (429) the first refuse=R times (1, or always), player=1: always but to pot=lab-player
     (refuse=, player= and subs=srt, captions as SubRip, on any of the pages are handed on to

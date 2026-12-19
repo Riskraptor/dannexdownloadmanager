@@ -244,6 +244,7 @@ fn a_joined_ts_is_put_in_an_mp4() {
             }],
             finish: Finish::Remux,
             manifest: None,
+            extras: Default::default(),
         };
         let done = finish(&saved, Some(&ff), &AtomicBool::new(false))
             .unwrap_or_else(|e| panic!("{codec}: {e:?}"));
@@ -281,6 +282,7 @@ fn a_joined_ts_is_put_in_an_mp4() {
         }],
         finish: Finish::Remux,
         manifest: None,
+        extras: Default::default(),
     };
     let kept = finish(&saved, None, &AtomicBool::new(false)).unwrap();
     assert_eq!(kept, dir.path().join("Alone.ts"));
@@ -331,6 +333,7 @@ fn a_joined_fmp4_gets_its_index() {
             }],
             finish: Finish::One,
             manifest: None,
+            extras: Default::default(),
         };
         let program = with.then_some(ff.as_path());
         let done = finish(&saved, program, &AtomicBool::new(false)).unwrap();

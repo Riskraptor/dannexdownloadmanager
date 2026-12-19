@@ -54,28 +54,37 @@ pub(crate) fn with_index(file: &Path, ffmpeg: Option<&Path>, stop: &AtomicBool) 
         return;
     };
     let t = Instant::now();
-    let temp = temp_of(file);
-    let mut cmd = std::process::Command::new(ffmpeg);
-    cmd.stdin(std::process::Stdio::null());
-    cmd.args(["-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i"])
+    let mut cmd = ffmpeg_on(ffmpeg);
+    cmd.arg("-i")
         .arg(file)
         // Every picture, sound and subtitle of it (timed data has no place in an MP4).
         .args(["-map", "0", "-dn", "-ignore_unknown", "-c", "copy"])
-        .args(["-movflags", "+faststart", "-f", "mp4"])
-        .arg(&temp);
+        .args(["-movflags", "+faststart", "-f", "mp4"]);
+    match rewritten(file, cmd, stop) {
+        Ok(()) => tracing::info!("video: given its index in {} ms", t.elapsed().as_millis()),
+        Err(why) => tracing::warn!("video: kept without an index: {why}"),
+    }
+}
+
+/// `file` written once more by `cmd` (ffmpeg, all but the name it writes to), the copy taking its
+/// place once it is whole. Why not, else: `file` is then as it was.
+pub(super) fn rewritten(
+    file: &Path,
+    mut cmd: std::process::Command,
+    stop: &AtomicBool,
+) -> Result<(), String> {
+    let temp = temp_of(file);
+    cmd.arg(&temp);
     let made = match proc::output_until(cmd, "ffmpeg", Duration::from_secs(3600), Some(stop)) {
         Ok(_) if holds_all(&temp, file) => std::fs::rename(&temp, file)
             .map_err(|e| format!("it couldn't take the file's place: {e}")),
         Ok(_) => Err("it came out shorter".to_owned()),
         Err(e) => Err(e.to_string()),
     };
-    match made {
-        Ok(()) => tracing::info!("video: given its index in {} ms", t.elapsed().as_millis()),
-        Err(why) => {
-            let _ = std::fs::remove_file(&temp);
-            tracing::warn!("video: kept without an index: {why}");
-        }
+    if made.is_err() {
+        let _ = std::fs::remove_file(&temp);
     }
+    made
 }
 
 /// Whether `made` can hold all of `file`: copied as it is, only the fragments' own words go, a

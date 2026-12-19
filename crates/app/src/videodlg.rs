@@ -44,6 +44,9 @@ pub struct VideoAdd {
     /// The Subtitles choice to remember for the next video (settings.video_subs); none when
     /// the page had no subtitles to choose from (the last real choice stays).
     pub remember: Option<Subs>,
+    /// "The video's picture as the song's cover" as left, remembered for every song; none when
+    /// it wasn't offered.
+    pub covers: Option<bool>,
     /// The browser's quality menu's look-up the choice was made from, for the download's first
     /// run (videolookup.rs); none from this window, whose download looks the page up itself.
     pub preloaded: Option<Preloaded>,
@@ -123,6 +126,8 @@ pub struct VideoDialog {
     open_subs: bool,
     /// Put the subtitles into the video rather than beside it.
     embed: bool,
+    /// With the sound alone: the song gets the video's picture as its cover.
+    covers: bool,
     /// The subtitles ticked at first in each video looked up: the preferred languages.
     pref: Subs,
     /// "More languages..." of the Subtitles list: every language the site translates this

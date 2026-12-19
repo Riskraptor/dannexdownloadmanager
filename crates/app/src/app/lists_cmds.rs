@@ -115,6 +115,9 @@ impl App {
             self.settings.list_numbers = numbers;
             self.dirty = true;
         }
+        if let Some(covers) = add.covers {
+            self.keep_song_covers(covers);
+        }
         if add.follow {
             self.follow_lists(&add);
         }

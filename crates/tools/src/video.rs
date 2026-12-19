@@ -28,6 +28,7 @@ use crate::servers;
 mod by_engine;
 mod choice;
 mod direct_run;
+mod extras;
 mod failure;
 mod files;
 mod finish;
@@ -44,8 +45,10 @@ mod take;
 mod watch;
 
 pub use self::direct_run::DirectStart;
+pub use self::extras::{Extras, covers};
 pub use self::failure::*;
 pub use self::files::*;
+use self::indexed::rewritten;
 pub(crate) use self::indexed::with_index;
 pub use self::lookup::*;
 pub use self::subtitles::*;
@@ -56,6 +59,7 @@ pub use self::take::*;
 use self::by_engine::*;
 use self::choice::*;
 use self::direct_run::kept_first;
+use self::extras::*;
 use self::finish::*;
 use self::meter::*;
 use self::record::*;
@@ -182,6 +186,7 @@ impl VideoJob {
         proc::safe(url)?;
         let preloaded = preloaded.filter(|p| p.selector == selector);
         let (theirs, cookies) = browser.args(url)?;
+        let own = engine.clone();
         // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams).
         let engine = engine.filter(|_| take.is_whole());
         let mut plan = Plan::new(
@@ -199,6 +204,12 @@ impl VideoJob {
         let job = VideoJob::running(cookies.is_none(), engine.as_ref(), take, ffmpeg);
         job.recording.set_place(dir, stem);
         plan.recording = Some(job.recording.clone());
+        plan.after = After {
+            ffmpeg: ffmpeg.map(Path::to_owned),
+            engine: own,
+            stop: job.stop.clone(),
+            section: take.section,
+        };
         let (exe, url) = (exe.to_owned(), url.to_owned());
         let convert = crate::resolve::audio_conversion(selector).map(|_| selector.to_owned());
         let by_engine = engine.map(|engine| ByEngine {
@@ -206,8 +217,6 @@ impl VideoJob {
             choose: plan.choose.clone(),
             pick: plan.pick.clone(),
             born,
-            ffmpeg: ffmpeg.map(Path::to_owned),
-            stop: job.stop.clone(),
             current: job.current.clone(),
             convert,
         });
@@ -286,6 +295,7 @@ impl VideoJob {
         let preloaded = preloaded.filter(|p| p.selector == selector);
         // The browser's cookie file is written on the job's own thread too (#743).
         let prepared = browser.prepare(url)?;
+        let own = engine.clone();
         // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams).
         let engine = engine.filter(|_| take.is_whole());
         let job = VideoJob::running(!prepared.has_cookies(), engine.as_ref(), take, ffmpeg);
@@ -349,13 +359,17 @@ impl VideoJob {
                 }
             };
             plan.recording = Some(recording);
+            plan.after = After {
+                ffmpeg: ffmpeg.clone(),
+                engine: own,
+                stop: stop.clone(),
+                section: take.section,
+            };
             let by_engine = engine.map(|engine| ByEngine {
                 engine,
                 choose: plan.choose.clone(),
                 pick: plan.pick.clone(),
                 born,
-                ffmpeg: ffmpeg.clone(),
-                stop: stop.clone(),
                 current,
                 convert,
             });
@@ -370,10 +384,9 @@ impl VideoJob {
                     &url,
                     &theirs,
                     &plan.choose,
-                    ffmpeg.as_deref(),
                     b,
                     &progress,
-                    &stop,
+                    &plan.after,
                 )
             {
                 return;

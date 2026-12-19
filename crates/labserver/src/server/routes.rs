@@ -65,6 +65,7 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         .route("/lists/watch", get(crate::lists::watch))
         .route("/lists/captions.vtt", get(crate::lists::captions))
         .route("/lists/captions.srt", get(crate::lists::captions))
+        .route("/lists/cover.png", get(crate::lists::cover))
         // A file host's download page with a fresh signed link (Refresh download address).
         .route("/fresh", get(fresh))
         .route_layer(axum::middleware::from_fn_with_state(

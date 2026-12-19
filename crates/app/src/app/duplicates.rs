@@ -180,6 +180,9 @@ impl App {
             self.settings.video_subs = subs;
             self.dirty = true;
         }
+        if let Some(covers) = add.covers {
+            self.keep_song_covers(covers);
+        }
         let (page, selector) = (add.page.clone(), add.selector.clone());
         let step = self.duplicate_of(|i| same_video(i, &page, &selector));
         match video_route(step, add) {
@@ -190,6 +193,15 @@ impl App {
             VideoRoute::Dropped => {}
         }
         step
+    }
+
+    /// Songs saved from videos get a cover from now on, or don't, as last chosen.
+    pub(super) fn keep_song_covers(&mut self, covers: bool) {
+        if self.settings.song_covers != covers {
+            self.settings.song_covers = covers;
+            self.dirty = true;
+            crate::settings::share_song_covers(&self.settings);
+        }
     }
 
     /// The user's answer to "Duplicate download link".

@@ -473,6 +473,7 @@ impl App {
                 crate::sublangs::preferred(&self.settings.preferred_subs)
             },
             remember: None,
+            covers: None,
             preloaded: None,
             direct: None,
             take: Default::default(),

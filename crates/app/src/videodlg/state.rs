@@ -56,6 +56,7 @@ impl VideoDialog {
             sub_picks: Vec::new(),
             open_subs: false,
             embed: false,
+            covers: true,
             pref: Subs::default(),
             more_subs: None,
             translated: Vec::new(),
@@ -73,6 +74,12 @@ impl VideoDialog {
             mark: None,
             live_start: false,
         }
+    }
+
+    /// Songs get the video's picture as their cover, or don't, as last time.
+    pub fn with_covers(mut self, on: bool) -> Self {
+        self.covers = on;
+        self
     }
 
     /// What a playlist's list opens with: the subtitles preferred, its files numbered or not,
@@ -570,6 +577,7 @@ impl VideoDialog {
             context: self.context(),
             subs: subs_for_choice(c, &chosen),
             remember: (!self.subs.is_empty()).then_some(chosen),
+            covers: mdm_tools::resolve::holds_cover(c).then_some(self.covers),
             // The menu's look-up, for the page and quality it was made for.
             preloaded: self
                 .preloaded

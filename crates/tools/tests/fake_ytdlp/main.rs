@@ -23,6 +23,7 @@ use std::time::{Duration, Instant};
 use mdm_tools::video::{State, SubReason, Subs, VideoJob};
 
 mod engine;
+mod extras;
 mod fake;
 mod harness;
 mod job;
@@ -34,6 +35,7 @@ mod subtitles;
 mod take;
 
 use self::engine::*;
+use self::extras::*;
 use self::fake::*;
 use self::harness::*;
 use self::job::*;
@@ -68,6 +70,7 @@ fn main() -> ExitCode {
         start_checks(&me);
         take_checks(&me);
         recording_checks(&me);
+        extras_checks(&me);
         println!("fake_ytdlp: ok");
         return ExitCode::SUCCESS;
     }

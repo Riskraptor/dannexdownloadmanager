@@ -262,10 +262,9 @@ pub(super) fn kept_first(
     url: &str,
     browser: &[String],
     choose: &[String],
-    ffmpeg: Option<&Path>,
     by_engine: &ByEngine,
     progress: &Mutex<Progress>,
-    stop: &AtomicBool,
+    after: &After,
 ) -> bool {
     if !saved.begun() || !saved.in_pieces() || !same_place(&saved.output, dest) {
         return false;
@@ -301,11 +300,14 @@ pub(super) fn kept_first(
         &by_engine.engine,
         &by_engine.current,
         &relink,
-        ffmpeg,
+        after.ffmpeg.as_deref(),
         &Reporter(progress),
         &|| progress.lock().unwrap().finishing = true,
-        stop,
+        &after.stop,
     );
+    if let Ran::Done(f) = &ran {
+        give(f, &saved.extras, after);
+    }
     match ran {
         Ran::Failed(e)
             if !matches!(

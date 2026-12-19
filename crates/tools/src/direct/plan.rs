@@ -83,6 +83,9 @@ pub struct Saved {
     /// The manifest DDM read the streams from: read again when their addresses die.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub manifest: Option<Url>,
+    /// What its page gives the finished file (its chapters, a song's cover).
+    #[serde(default, skip_serializing_if = "crate::video::Extras::is_empty")]
+    pub extras: crate::video::Extras,
 }
 
 impl Saved {
@@ -171,6 +174,7 @@ impl Saved {
                 _ => Finish::Merge,
             },
             manifest: None,
+            extras: Default::default(),
         }
     }
 }
@@ -237,6 +241,7 @@ impl Read {
             streams,
             finish: picked.finish,
             manifest: Some(self.manifest.clone()),
+            extras: Default::default(),
         })
     }
 
