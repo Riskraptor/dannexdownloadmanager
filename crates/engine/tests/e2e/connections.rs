@@ -387,6 +387,27 @@ async fn a_stalled_connection_reconnects_instead_of_waiting_out_the_read_timeout
     assert!(took < std::time::Duration::from_secs(20), "{took:?}");
 }
 
+/// The download's last connection goes quiet a few KB before its end, the other one done: the
+/// rest is asked for again in seconds, not after the read timeout (12 s).
+#[tokio::test]
+async fn the_end_never_waits_out_a_connection_gone_quiet() {
+    let s = server("rate=1M&stall_every=2&stall_after=1000K").await;
+    let opts = Options {
+        min_split: 1 << 20,
+        ..fast_opts()
+    };
+    let (log, size) = fetch(&s, "/gen/2M/end.bin?seed=42", 42, opts).await;
+    assert_eq!(size, 2 << 20);
+    let quiet: Vec<_> = log
+        .iter()
+        .filter(|e| e.bytes_sent == 1000 << 10 && e.outcome == "aborted")
+        .map(|e| e.t_end_ms - e.t_start_ms)
+        .collect();
+    assert!(!quiet.is_empty(), "the fault was there: {log:#?}");
+    // A second of data, six of silence.
+    assert!(quiet.iter().all(|ms| *ms < 11_500), "{quiet:?}");
+}
+
 #[tokio::test]
 async fn a_small_file_from_a_server_slow_to_answer_stays_on_one_connection() {
     // Every answer takes 500 ms to come (TikTok's CDN takes 1.3 s): 1 MiB arrives on the first

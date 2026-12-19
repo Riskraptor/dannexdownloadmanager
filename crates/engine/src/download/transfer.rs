@@ -650,10 +650,10 @@ pub(super) async fn receive(
                             flush(ctx, id, &mut pos, &mut buf).await?;
                             return Err(silent_error());
                         }
-                        if stalled(ctx, silent, got_then) {
+                        if stalled(ctx, id, silent, got_then, pos + buf.len() > from) {
                             flush(ctx, id, &mut pos, &mut buf).await?;
                             ctx.shared.event(format!(
-                                "Connection {}: no data for {:.1} s while the others receive; \
+                                "Connection {}: no data for {:.1} s while the others went on; \
                                  reconnecting",
                                 id + 1,
                                 silent.as_secs_f64()

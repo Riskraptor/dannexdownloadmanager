@@ -364,9 +364,17 @@ pub(super) fn limited(ctx: &Ctx) -> bool {
 /// then; they may have finished since, and this one holds the end). Then the path or the
 /// server's slot this connection got is stuck, not the line: a new connection asks for the rest
 /// of its part at once instead of after `Options::read_timeout`. When every connection went
-/// silent together (the line, the server) none reconnects, and the read timeout decides. Never
+/// silent together (the line, the server) none reconnects, and the read timeout decides. Where
+/// the others are done and nothing more can tell ([`last_one`]), twice that silence does, once
+/// this answer `brought` something (a server that never answers is the read timeout's). Never
 /// under a speed limit, which holds connections back on purpose, nor while the disk does.
-pub(super) fn stalled(ctx: &Ctx, silent: Duration, got_then: u64) -> bool {
+pub(super) fn stalled(
+    ctx: &Ctx,
+    id: WorkerId,
+    silent: Duration,
+    got_then: u64,
+    brought: bool,
+) -> bool {
     if !ctx.opts.shed_slow || limited(ctx) || ctx.disk_behind() {
         return false;
     }
@@ -376,7 +384,21 @@ pub(super) fn stalled(ctx: &Ctx, silent: Duration, got_then: u64) -> bool {
         ms => STALL_AFTER.max(Duration::from_millis(ms.saturating_mul(4))),
     };
     let others_got = ctx.got().load(Ordering::Relaxed).saturating_sub(got_then);
-    silent >= wait && others_got >= OTHERS_GOT
+    if others_got >= OTHERS_GOT {
+        return silent >= wait;
+    }
+    brought
+        && silent >= wait * 2
+        && ctx.ranges.load(Ordering::SeqCst) == RANGES_YES
+        && last_one(&ctx.shared.view.lock().unwrap().connections, id)
+}
+
+/// Connection `id` has the end of the download: every other one finished its work.
+fn last_one(connections: &[ConnView], id: WorkerId) -> bool {
+    connections.len() > 1
+        && connections
+            .iter()
+            .all(|c| c.id == id || matches!(c.status, ConnStatus::Finished))
 }
 
 /// Whether connection `id` (next byte `at`), which goes as `look` says, should reconnect: far
@@ -463,6 +485,29 @@ mod tests {
             last = p.look(at, got).speed;
         }
         assert_eq!(last, MB);
+    }
+
+    /// Row l.512: the last connection, gone quiet with the others done; not the only one, nor
+    /// while another still works or waits to try again.
+    #[test]
+    fn the_last_connection_is_told_from_the_only_one() {
+        let conn = |id, status| ConnView {
+            id,
+            downloaded: 0,
+            status,
+            speed: 0,
+        };
+        let mine = || conn(0, ConnStatus::Receiving);
+        assert!(!last_one(&[mine()], 0));
+        assert!(last_one(&[mine(), conn(1, ConnStatus::Finished)], 0));
+        for busy in [
+            ConnStatus::Receiving,
+            ConnStatus::Connecting,
+            ConnStatus::Retrying(Error::ShortBody),
+        ] {
+            let all = [mine(), conn(1, ConnStatus::Finished), conn(2, busy)];
+            assert!(!last_one(&all, 0));
+        }
     }
 
     /// Row l.485: the only connection is never compared with itself at its best.
