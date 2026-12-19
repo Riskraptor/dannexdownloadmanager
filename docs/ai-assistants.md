@@ -16,7 +16,7 @@ The assistant starts the server itself; you only tell the assistant where it is,
 | Tool | What it does |
 |---|---|
 | `list_downloads` | Lists your downloads, newest first: file, address, folder, status, size, how much is done, speed. It can list only one status (Queued, Downloading, Stopped, Complete, Error) or only names and addresses that contain some text. |
-| `add_download` | Adds an http, https, ftp or ftps address and starts it, or only queues it. It can say which folder and file name to use. A magnet link opens **Add torrent** in DDM, for you to choose the files. |
+| `add_download` | Adds an http, https, ftp or ftps address and starts it, or only queues it. It can say which file name to use, and which folder: one of your download folders (**Options → Save to**) or a folder inside one. Any other folder isn't used, and the download goes where DDM saves that kind of file. A magnet link opens **Add torrent** in DDM, for you to choose the files. |
 | `pause_downloads` | Pauses running downloads. |
 | `resume_downloads` | Starts or resumes stopped, queued or failed downloads. |
 | `remove_downloads` | Removes downloads from the list and keeps their files, or deletes the files too when asked. A running download must be paused first. |
