@@ -9,6 +9,7 @@ use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 
 use super::{
     DnsChoice, DnsError, DnsResolver, ask, build, local_name, race, reachable, reachable_first,
+    system,
 };
 use crate::family::Family;
 use crate::net::Route;
@@ -57,12 +58,7 @@ impl Chosen {
                 link.look_up(&self.choice, host, port, &self.extra_roots, &self.route)
                     .await?
             }
-            None if self.choice.is_system() || local_name(host) => {
-                tokio::net::lookup_host((host, port))
-                    .await?
-                    .map(|a| a.ip())
-                    .collect()
-            }
+            None if self.choice.is_system() || local_name(host) => system(host, port).await?,
             None => {
                 let resolver = self
                     .resolver

@@ -2,6 +2,8 @@
 //! another try and after how long.
 
 use super::*;
+use crate::dns::DnsError;
+use crate::tls::fault::CertFault;
 
 /// Cloneable (the network and disk errors it wraps are shared), so a snapshot can carry the
 /// failure itself for an interface to word in its own language (`Snapshot::failure`).
@@ -105,6 +107,12 @@ pub enum Error {
     /// the server with (a minimal Linux without `ca-certificates`, #264).
     #[error("{}", crate::tls::NO_ROOTS)]
     NoCertificates,
+    /// The address of the server's name couldn't be found.
+    #[error(transparent)]
+    Name(DnsError),
+    /// `host`'s certificate was refused, for this: the next try would be too.
+    #[error("{}", .fault.describe(.host))]
+    Certificate { host: String, fault: CertFault },
 }
 
 /// What failed on the network (`Error::Net`).
@@ -125,7 +133,7 @@ impl Error {
     pub fn network_lost(&self) -> bool {
         match self {
             Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
-            Error::ShortBody => true,
+            Error::ShortBody | Error::Name(_) => true,
             Error::Net { kind, .. } => *kind != NetKind::Tls,
             _ => false,
         }
@@ -194,7 +202,7 @@ impl Error {
             Error::Throttled(..) => true,
             Error::Status(s) => down(*s),
             Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
-            Error::ShortBody => true,
+            Error::ShortBody | Error::Name(_) => true,
             // Too many sessions; no data connection; transfer aborted; file busy; local error.
             Error::FtpReply { code, .. } => matches!(code, 421 | 425 | 426 | 450 | 451),
             Error::Net { kind, .. } => *kind != NetKind::Tls,
@@ -269,7 +277,8 @@ impl From<reqwest::Error> for Error {
         if crate::tls::is_no_roots(&e) {
             return Error::NoCertificates;
         }
-        Error::Http(Arc::new(e))
+        let host = e.url().and_then(|u| u.host_str()).unwrap_or_default();
+        crate::tls::fault::known(&e, host).unwrap_or_else(|| Error::Http(Arc::new(e)))
     }
 }
 
@@ -297,19 +306,21 @@ pub(super) fn retry_wait(opts: &Options, failures: u32, e: &Error) -> Option<Dur
     }
 }
 
-/// A network error in words a user can act on, with its deepest cause ("connection refused",
-/// "dns error: …") but not the address, which the dialog already shows.
+/// A network error in words a user can act on, with the server's name (a redirect may have led to
+/// another than the address shows) and its deepest cause ("connection refused"), but not the whole
+/// address, which the dialog already shows.
 pub(super) fn describe_http(e: &reqwest::Error) -> String {
+    let server = e.url().and_then(|u| u.host_str()).unwrap_or("the server");
     let what = if e.is_timeout() {
-        "the server did not answer in time"
+        format!("{server} did not answer in time")
     } else if e.is_connect() {
-        "cannot connect to the server"
+        format!("cannot connect to {server}")
     } else if e.is_body() || e.is_decode() {
-        "the connection was lost while receiving data"
+        format!("the connection to {server} was lost while receiving data")
     } else if e.is_redirect() {
-        "too many redirects"
+        "too many redirects".to_owned()
     } else {
-        "network error"
+        "network error".to_owned()
     };
     let mut cause = None;
     let mut source = std::error::Error::source(e);
@@ -319,7 +330,7 @@ pub(super) fn describe_http(e: &reqwest::Error) -> String {
     }
     match cause.map(|c| strip_os_error_code(&c)) {
         Some(c) if !c.is_empty() && !c.contains("://") => format!("{what} ({c})"),
-        _ => what.to_owned(),
+        _ => what,
     }
 }
 

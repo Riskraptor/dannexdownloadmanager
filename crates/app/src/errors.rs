@@ -3,7 +3,7 @@
 //! event log. Every engine error is named here, so a new one can't reach the list untranslated.
 //! Data inside a message (status codes, paths, sizes) goes in as isolates (crate::i18n::fmt).
 
-use mdm_engine::{Error, NetKind, Refusal};
+use mdm_engine::{CertFault, DnsError, Error, NetKind, Refusal};
 
 use crate::i18n::{fmt, ltr, t};
 
@@ -115,6 +115,8 @@ pub fn describe(e: &Error) -> String {
             // i18n: a download's error on a computer (a minimal Linux) without the certificates that secure connections check servers with; "ca-certificates" is the package's name, left as is
             t("this computer has no certificates to check the server with: install the ca-certificates package, then try again").to_owned()
         }
+        Error::Name(e) => name(e),
+        Error::Certificate { host, fault } => certificate(host, fault),
         Error::Net { kind, cause } => {
             let what = match kind {
                 NetKind::Connect => t("cannot connect to the server"),
@@ -376,19 +378,95 @@ pub fn tools(e: &mdm_tools::Error) -> String {
     }
 }
 
-/// A network error in words a user can act on, with Windows' own description of the cause
-/// (Windows words it in its display language) but not the address, which the window shows.
+/// The address of a server's name couldn't be found.
+fn name(e: &DnsError) -> String {
+    let not_found = |host: &str, why: &str| {
+        // i18n: why a download failed: the DNS gave no address for the server's name; {server} its name (files.example.com)
+        let what = fmt(
+            t("the address of {server} could not be found"),
+            &[("server", &ltr(host))],
+        );
+        if why.is_empty() {
+            return what;
+        }
+        fmt(
+            t("{problem} ({cause})"),
+            &[("problem", &what), ("cause", why)],
+        )
+    };
+    match e {
+        DnsError::NoSuchName { dns, host } => fmt(
+            // i18n: why a download failed: the DNS chosen in Options says that the server's name isn't a name; {dns} the DNS's name ("Cloudflare (DNS over HTTPS)"), {server} the server's (files.example.com)
+            t("{dns} says {server} doesn't exist"),
+            &[("dns", dns), ("server", &ltr(host))],
+        ),
+        DnsError::Unreachable { dns, host, why } => {
+            not_found(host, &format!("{dns}: {}", ltr(&os_text(why))))
+        }
+        DnsError::Setup { dns, why } => format!("{dns}: {}", ltr(why)),
+        DnsError::System { host, why } => not_found(host, &os_text(why)),
+        DnsError::Adapter(e) => adapter(e),
+    }
+}
+
+/// What is wrong with the certificate of `host`.
+fn certificate(host: &str, fault: &CertFault) -> String {
+    let text = match fault {
+        // i18n: why a download failed: the secure connection's certificate; {server} = the server's name (files.example.com)
+        CertFault::Expired => {
+            t("{server}'s certificate is out of date, or this computer's clock is wrong")
+        }
+        // i18n: why a download failed: the certificate names another site than the one asked (a wrong address, or something in between answered); {server} = the server's name
+        CertFault::OtherName => t("{server} showed another site's certificate"),
+        // i18n: why a download failed: nobody this computer trusts vouches for the server's certificate; {server} = the server's name
+        CertFault::UnknownIssuer => {
+            t("{server}'s certificate comes from an issuer this computer doesn't know")
+        }
+        // i18n: why a download failed: whoever gave the server its certificate declared it invalid since; {server} = the server's name
+        CertFault::Revoked => t("{server}'s certificate was taken back by its issuer"),
+        // i18n: why a download failed; {server} = the server's name, {cause} the technical reason, in English or in the system's words
+        CertFault::Other(why) => {
+            return fmt(
+                t("{server}'s certificate can't be trusted ({cause})"),
+                &[("server", &ltr(host)), ("cause", &ltr(&os_text(why)))],
+            );
+        }
+    };
+    fmt(text, &[("server", &ltr(host))])
+}
+
+/// A network error in words a user can act on, with the server's name (a redirect may have led to
+/// another than the window's address) and Windows' own description of the cause (Windows words it
+/// in its display language).
 fn http(e: &reqwest::Error) -> String {
+    let server = e.url().and_then(|u| u.host_str()).map(ltr);
+    // With the server's name when the failure has it.
+    let of = |named: &'static str, plain: &'static str| match &server {
+        Some(s) => fmt(named, &[("server", s)]),
+        None => plain.to_owned(),
+    };
     let what = if e.is_timeout() {
-        t("the server did not answer in time")
+        of(
+            // i18n: why a download failed; {server} = the server's name (files.example.com)
+            t("{server} did not answer in time"),
+            t("the server did not answer in time"),
+        )
     } else if e.is_connect() {
-        t("cannot connect to the server")
+        of(
+            // i18n: why a download failed; {server} = the server's name (files.example.com)
+            t("cannot connect to {server}"),
+            t("cannot connect to the server"),
+        )
     } else if e.is_body() || e.is_decode() {
-        t("the connection was lost while receiving data")
+        of(
+            // i18n: why a download failed; {server} = the server's name (files.example.com)
+            t("the connection to {server} was lost while receiving data"),
+            t("the connection was lost while receiving data"),
+        )
     } else if e.is_redirect() {
-        t("too many redirects")
+        t("too many redirects").to_owned()
     } else {
-        t("network error")
+        t("network error").to_owned()
     };
     let mut cause = None;
     let mut source = std::error::Error::source(e);
@@ -399,9 +477,9 @@ fn http(e: &reqwest::Error) -> String {
     match cause.map(|c| os_text(&c)) {
         Some(c) if !c.is_empty() && !c.contains("://") => fmt(
             t("{problem} ({cause})"),
-            &[("problem", what), ("cause", &c)],
+            &[("problem", &what), ("cause", &c)],
         ),
-        _ => what.to_owned(),
+        _ => what,
     }
 }
 
@@ -423,6 +501,45 @@ fn os_text(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The server and what is wrong with its certificate are named; a name without an address
+    /// isn't a server that "did not answer".
+    #[test]
+    fn a_servers_fault_is_named_with_the_server() {
+        let host = || "files.example.com".to_owned();
+        let of = |fault| {
+            describe(&Error::Certificate {
+                host: host(),
+                fault,
+            })
+        };
+        for (fault, word) in [
+            (CertFault::Expired, "out of date"),
+            (CertFault::OtherName, "another site's"),
+            (CertFault::UnknownIssuer, "doesn't know"),
+            (CertFault::Revoked, "taken back"),
+            (CertFault::Other("a reason".into()), "a reason"),
+        ] {
+            let said = of(fault);
+            assert!(
+                said.contains("files.example.com") && said.contains(word),
+                "{said}"
+            );
+        }
+        let late = describe(&Error::Name(DnsError::System {
+            host: host(),
+            why: String::new(),
+        }));
+        assert!(
+            late.contains("files.example.com") && late.contains("could not be found"),
+            "{late}"
+        );
+        let none = describe(&Error::Name(DnsError::NoSuchName {
+            dns: "Cloudflare".into(),
+            host: host(),
+        }));
+        assert!(none.contains("Cloudflare") && none.contains("doesn't exist"));
+    }
 
     /// A video's failures in plain words, never a helper's (#owner: "yt-dlp failed: [generic]…
     /// HTTP Error 404" in the list): each kind says what to do, the page's status where it has one.

@@ -298,7 +298,10 @@ pub(super) fn hung_up(e: &Error) -> bool {
 /// (busy): a form may be sent again. After any other failure it may have done already what the
 /// form asks for (an export made, an order placed).
 fn never_taken(e: &Error) -> bool {
-    matches!(e, Error::Throttled(..)) || matches!(e, Error::Http(h) if h.is_connect())
+    matches!(
+        e,
+        Error::Throttled(..) | Error::Name(_) | Error::Certificate { .. }
+    ) || matches!(e, Error::Http(h) if h.is_connect())
 }
 
 /// A plain 403, which a browser's User-Agent may have brought on (#372). A site's bot check

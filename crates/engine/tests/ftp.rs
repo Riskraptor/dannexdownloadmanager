@@ -404,8 +404,8 @@ async fn an_untrusted_certificate_is_refused() {
     assert!(
         matches!(
             err,
-            Error::Net {
-                kind: mdm_engine::NetKind::Tls,
+            Error::Certificate {
+                fault: mdm_engine::CertFault::UnknownIssuer,
                 ..
             }
         ),

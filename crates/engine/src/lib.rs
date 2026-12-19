@@ -36,4 +36,5 @@ pub use download::{
 pub use net::{NetError, Route};
 pub use server::Server;
 pub use sites::Refusal;
+pub use tls::fault::CertFault;
 pub use unlock::{ServiceFault, Unlocked, Unlocker};

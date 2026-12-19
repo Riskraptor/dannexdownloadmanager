@@ -12,13 +12,15 @@ publish.workspace = true
 default = ["browser-connection"]
 # The browser-like connection for sites whose bot check refuses DDM's own (#668,
 # src/browserlike.rs). Without it a bot check's refusal stands (the browser takes the download).
-browser-connection = ["dep:wreq", "dep:wreq-util", "dep:rustls-native-certs", "dep:webpki-root-certs"]
+browser-connection = ["dep:wreq", "dep:wreq-util", "dep:rustls-native-certs"]
 
 [dependencies]
 wreq = { workspace = true, optional = true }
 wreq-util = { workspace = true, optional = true }
 rustls-native-certs = { workspace = true, optional = true }
-webpki-root-certs = { workspace = true, optional = true }
+# The issuers a Windows that doesn't know today's is helped with (src/tls.rs), and the browser-like
+# connection's.
+webpki-root-certs.workspace = true
 bytes.workspace = true
 craft-atomic.workspace = true
 serde_json.workspace = true
@@ -68,6 +70,8 @@ rustls-platform-verifier.workspace = true
 tokio-rustls.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+# The certificates distrusted on this computer (src/tls.rs; already in the tree).
+schannel = "0.1.30"
 # Sparse part files (src/sparse.rs, D-008 amendment) and the free-space probe (src/disk.rs).
 windows-sys.workspace = true
 

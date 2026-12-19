@@ -147,9 +147,21 @@ pub enum DnsError {
     /// The choice itself is wrong (an address that isn't one).
     #[error("{dns}: {why}")]
     Setup { dns: String, why: String },
+    /// The system's DNS has no address for it; `why`: its words, none when it didn't answer in
+    /// time.
+    #[error("the address of {host} could not be found{}", in_brackets(.why))]
+    System { host: String, why: String },
     /// The chosen network adapter is down, or can't reach any address found (#35).
     #[error(transparent)]
     Adapter(#[from] crate::net::NetError),
+}
+
+fn in_brackets(why: &str) -> String {
+    if why.is_empty() {
+        String::new()
+    } else {
+        format!(" ({why})")
+    }
 }
 
 /// How a preset is asked.
@@ -301,6 +313,12 @@ fn local_name(host: &str) -> bool {
             .any(|tld| host == *tld || host.ends_with(&format!(".{tld}")))
 }
 
+/// How long a name may take to be found: less than half the time a connection has to open
+/// (`Options::connect_timeout`, 30 s), so that one that can't be is told as that, not as a server
+/// that "did not answer in time", also when the system's DNS is asked after the chosen one.
+/// Windows gives up by itself after about 12 s when none of its DNS servers answers.
+const ANSWER: Duration = Duration::from_secs(13);
+
 /// How long one server gets to answer, and how many tries.
 const DNS_TIMEOUT: Duration = Duration::from_secs(4);
 
@@ -422,7 +440,7 @@ async fn build(
         }
         return Err(setup("no server given".into()));
     }
-    let tls = crate::ftp::client_config(extra_roots).map_err(|e| setup(e.to_string()))?;
+    let tls = crate::tls::config(&[], extra_roots).map_err(|e| setup(e.to_string()))?;
     let mut builder = DnsResolver::builder_with_config(
         ResolverConfig::from_name_servers(servers),
         Through {
@@ -449,7 +467,20 @@ async fn ask(
     host: &str,
     port: u16,
 ) -> Result<Vec<IpAddr>, DnsError> {
-    match resolver.lookup_ip(host).await {
+    let unreachable = |why: String| DnsError::Unreachable {
+        dns: choice.label.clone(),
+        host: host.to_owned(),
+        why,
+    };
+    let asked = tokio::time::timeout(ANSWER, resolver.lookup_ip(host));
+    let Ok(answer) = asked.await else {
+        return if choice.fallback {
+            system(host, port).await
+        } else {
+            Err(unreachable("no answer in time".into()))
+        };
+    };
+    match answer {
         Ok(found) => {
             let ips: Vec<IpAddr> = found.iter().collect();
             if ips.is_empty() {
@@ -465,29 +496,22 @@ async fn ask(
             dns: choice.label.clone(),
             host: host.to_owned(),
         }),
-        Err(_) if choice.fallback => {
-            system(host, port)
-                .await
-                .map_err(|why| DnsError::Unreachable {
-                    dns: choice.label.clone(),
-                    host: host.to_owned(),
-                    why,
-                })
-        }
-        Err(e) => Err(DnsError::Unreachable {
-            dns: choice.label.clone(),
-            host: host.to_owned(),
-            why: e.to_string(),
-        }),
+        Err(_) if choice.fallback => system(host, port).await,
+        Err(e) => Err(unreachable(e.to_string())),
     }
 }
 
-async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, String> {
-    Ok(tokio::net::lookup_host((host, port))
-        .await
-        .map_err(|e| e.to_string())?
-        .map(|a| a.ip())
-        .collect())
+/// The system's addresses for `host`.
+async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, DnsError> {
+    let failed = |why: String| DnsError::System {
+        host: host.to_owned(),
+        why,
+    };
+    match tokio::time::timeout(ANSWER, tokio::net::lookup_host((host, port))).await {
+        Ok(Ok(found)) => Ok(found.map(|a| a.ip()).collect()),
+        Ok(Err(e)) => Err(failed(crate::download::strip_os_error_code(&e.to_string()))),
+        Err(_) => Err(failed(String::new())),
+    }
 }
 
 /// The resolver for a reqwest client outside the engine (release lists, the update check), so it
@@ -516,13 +540,7 @@ pub async fn lookup(
         .into());
     }
     let found = if choice.is_system() || local_name(host) {
-        system(host, port)
-            .await
-            .map_err(|why| DnsError::Unreachable {
-                dns: "the system's DNS".into(),
-                host: host.to_owned(),
-                why,
-            })?
+        system(host, port).await?
     } else {
         let resolver = build(choice, extra_roots, route).await?;
         ask(&resolver, choice, host, port).await?
@@ -545,15 +563,7 @@ pub(crate) async fn through(
     extra_roots: &[Vec<u8>],
     route: &Route,
 ) -> (Result<Vec<IpAddr>, DnsError>, bool) {
-    let by_system = async || {
-        system(host, port)
-            .await
-            .map_err(|why| DnsError::Unreachable {
-                dns: "the system's DNS".into(),
-                host: host.to_owned(),
-                why,
-            })
-    };
+    let by_system = async || system(host, port).await;
     if local_name(host) {
         return (by_system().await, false);
     }
@@ -610,13 +620,7 @@ pub async fn test(
     };
     let started = Instant::now();
     let ips = if strict.is_system() {
-        system(host, 443)
-            .await
-            .map_err(|why| DnsError::Unreachable {
-                dns: "the system's DNS".into(),
-                host: host.to_owned(),
-                why,
-            })?
+        system(host, 443).await?
     } else {
         let resolver = build(&strict, extra_roots, route).await?;
         ask(&resolver, &strict, host, 443).await?

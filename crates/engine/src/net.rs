@@ -245,7 +245,15 @@ pub fn bind_client(
     route: &Route,
     to_this_computer: bool,
 ) -> Result<reqwest::ClientBuilder, NetError> {
-    let builder = crate::tls::configure(builder);
+    hold(crate::tls::configure(builder), route, to_this_computer)
+}
+
+/// [`bind_client`] for a client with its own check of servers.
+pub(crate) fn hold(
+    builder: reqwest::ClientBuilder,
+    route: &Route,
+    to_this_computer: bool,
+) -> Result<reqwest::ClientBuilder, NetError> {
     match route {
         Route::Any => Ok(builder),
         Route::Down { label } => Err(NetError::Down {
