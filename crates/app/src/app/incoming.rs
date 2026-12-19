@@ -367,10 +367,8 @@ impl App {
             if cmd.url.is_some() || cmd.torrent_file.is_some() {
                 return self.remote_add(cmd.clone());
             }
-            // Files a paired device sends (crates/remote uploads.rs): where, and done.
-            if let Some(ask) = &cmd.upload {
-                return self.upload_place(ask);
-            }
+            // A file a paired device sent came whole (crates/remote uploads.rs; where it goes was
+            // answered beside the window, `place_upload`).
             if let Some(done) = &cmd.upload_done {
                 return self.upload_landed(done);
             }

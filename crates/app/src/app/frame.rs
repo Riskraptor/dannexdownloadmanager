@@ -329,6 +329,17 @@ impl App {
             match inc.reply {
                 // Torrent search's questions are answered by the search, off this thread.
                 Some(reply) if inc.cmd.asks_search() => self.answer_search(&inc.cmd, reply),
+                // Where a phone's file goes: the disk is asked, beside the window.
+                Some(reply)
+                    if inc.cmd.remote
+                        && !inc.cmd.aria2
+                        && inc.cmd.upload.is_some()
+                        && self.settings.remote_on =>
+                {
+                    if let Some(ask) = &inc.cmd.upload {
+                        self.place_upload(ask, reply);
+                    }
+                }
                 Some(reply) => {
                     opens |= inc.cmd.video_pick.is_some();
                     let _ = reply.send(self.answer(&inc.cmd));
