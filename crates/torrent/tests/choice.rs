@@ -244,8 +244,8 @@ async fn only_the_ticked_files_reach_the_folder() {
 }
 
 /// Every file ticked, then most unticked before anything came (the Files tab of a paused
-/// torrent, while it still checks): the files DDM made leave the folder, and only the one
-/// still ticked downloads.
+/// torrent, while it still checks): none of theirs is in the folder, and only the one still
+/// ticked downloads.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn files_unticked_before_anything_came_leave_the_folder() {
     let pack = pack().await;
@@ -273,7 +273,10 @@ async fn files_unticked_before_anything_came_leave_the_folder() {
         assert!(!out.join(name).exists(), "{name} left the folder");
     }
     assert!(!out.join("Sample").exists());
-    assert!(out.join("Season 1/Show.S01E02.mkv").exists());
+    assert!(
+        !out.join("Season 1/Show.S01E02.mkv").exists(),
+        "the ticked one is made when something of it comes"
+    );
 
     leecher.resume(&hash).await.unwrap();
     wait(&leecher, &hash, "episode 2", |s| s.phase == Phase::Finished).await;

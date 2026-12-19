@@ -86,6 +86,49 @@ mod glyph_tests {
             assert!(fonts.has_glyphs(&id, text), "no font for {text}");
         }
     }
+
+    /// Names in rarer scripts drawn with Windows' own fonts. The fonts are part of every Windows
+    /// 10 and 11; one a person took out is passed over.
+    #[cfg(windows)]
+    #[test]
+    fn names_in_rarer_scripts_get_a_font_on_windows() {
+        use egui::epaint::text::{Fonts, TextOptions};
+        use egui::{FontFamily, FontId};
+        let mut fonts = Fonts::new(TextOptions::default(), egui::FontDefinitions::default())
+            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+        let id = FontId::new(13.0, FontFamily::Proportional);
+        for (script, text) in [
+            ("Thaana", "\u{078B}\u{07A8}\u{0788}\u{07AC}\u{0780}\u{07A8}"),
+            ("N'Ko", "\u{07D2}\u{07DE}\u{07CF}"),
+            ("Tifinagh", "\u{2D5C}\u{2D30}\u{2D4E}\u{2D30}"),
+            ("Vai", "\u{A559}\u{A524}"),
+            (
+                "Canadian syllabics",
+                "\u{1403}\u{14C4}\u{1483}\u{144E}\u{1450}\u{1466}",
+            ),
+            ("Yi", "\u{A188}\u{A320}"),
+            ("Mongolian", "\u{182E}\u{1823}\u{1829}"),
+            ("Tai Le", "\u{1956}\u{196D}"),
+            ("New Tai Lue", "\u{1985}\u{19B8}"),
+            ("Phags-pa", "\u{A84F}\u{A861}"),
+            ("Javanese", "\u{A997}\u{A9AE}"),
+            ("Buginese", "\u{1A05}\u{1A14}"),
+            ("Meetei Mayek", "\u{ABC3}\u{ABE4}"),
+            ("Syriac", "\u{0723}\u{0718}\u{072A}"),
+        ] {
+            let c = text.chars().next().unwrap();
+            let font = super::fallback_entry(super::FALLBACK_FONTS, c).expect(script);
+            let dir = super::font_dir();
+            if !font
+                .files
+                .iter()
+                .any(|f| super::font_path(&dir, f).is_file())
+            {
+                continue;
+            }
+            assert!(fonts.has_glyphs(&id, text), "no font for {script}");
+        }
+    }
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
     use unicode_segmentation::UnicodeSegmentation;

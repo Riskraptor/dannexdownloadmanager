@@ -34,7 +34,7 @@ pub use self::test_window::{Asked, TestWindow};
 
 use self::found::Watch;
 use self::safari::SafariSteps;
-use self::setup::{Registration, set_up};
+use self::setup::set_up;
 use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r};
 

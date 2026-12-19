@@ -578,7 +578,7 @@ fn a_repeated_tracker_key_counts_once() {
         out,
         with(format!(
             "8:announce{}13:announce-listll{}{}el{}ee",
-            s(&more[0]),
+            s(public),
             s(public),
             s(local),
             s(&more[0])

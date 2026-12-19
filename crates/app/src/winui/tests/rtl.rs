@@ -233,11 +233,12 @@ fn a_caption_apart_is_clicked_where_it_is_seen_in_rtl() {
                 events,
                 ..Default::default()
             };
-            let _ = ctx.run_ui(input, |ui| {
+            let mut out = ctx.run_ui(input, |ui| {
                 let _s = mirrored();
                 let caption = r(pos2(100.0, 50.0), 10.0, 0.0, 150.0, 20.0);
                 caption_click(ui, caption, "apart", &mut on, true);
             });
+            out.textures_delta.clear();
         }
         on
     };

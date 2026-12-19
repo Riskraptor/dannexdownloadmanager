@@ -474,6 +474,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     written["watch_after"] = json!("saved");
     written["nets_own"] = json!([{ "id": "lan-1", "called": "Office", "limit_on": true }]);
     written["extension_browsers"] = json!(["Google Chrome"]);
+    written["torrent_encryption"] = json!("require");
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();
     for (key, value) in default.as_object().unwrap() {

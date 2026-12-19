@@ -384,11 +384,13 @@ pub fn dialog_owned_by_main() -> bool {
 /// Our window titled `title` kept above every program's windows (`on_top`, as IDM keeps its
 /// questions and Download complete), or not: topmost on, or off and put just under the window in
 /// front (turned off alone, Windows would place it above every
-/// window that isn't topmost: above the program the person just went to). False while it isn't
-/// found (ask again later).
+/// window that isn't topmost: above the program the person just went to). A window in front that
+/// is itself topmost is above it already; put under that one, ours would become topmost again.
+/// False while it isn't found (ask again later).
 pub fn keep_above_ddm(title: &str, on_top: bool) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GetForegroundWindow, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOOWNERZORDER, SWP_NOSIZE,
+        WS_EX_TOPMOST,
     };
     let Some(hwnd) = find_own_window(title) else {
         return false;
@@ -405,7 +407,8 @@ pub fn keep_above_ddm(title: &str, on_top: bool) -> bool {
             if !front.is_null() {
                 GetWindowThreadProcessId(front, &mut pid);
             }
-            if !front.is_null() && front != hwnd && pid != GetCurrentProcessId() {
+            let theirs = !front.is_null() && front != hwnd && pid != GetCurrentProcessId();
+            if theirs && GetWindowLongPtrW(front, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST == 0 {
                 SetWindowPos(hwnd, front, 0, 0, 0, 0, flags);
             }
         }
@@ -788,7 +791,7 @@ mod main_window_tests {
     /// the search by title still answers.
     #[test]
     fn the_known_window_wins_over_its_namesake() {
-        let class: Vec<u16> = "mdm-main-window-test ".encode_utf16().collect();
+        let class: Vec<u16> = "mdm-main-window-test\0".encode_utf16().collect();
         let name = format!("mdm main window test {}", std::process::id());
         let title: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
         // SAFETY: a class registered with the system's own procedure, and hidden windows of it

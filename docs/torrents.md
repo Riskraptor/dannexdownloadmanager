@@ -11,8 +11,11 @@ DDM downloads BitTorrent files from magnet links and `.torrent` files. Torrents 
 3. DDM reads the torrent and shows its files as a folder tree. A `.torrent` file is read at once. A magnet link first has to get the file list from other peers, usually within seconds (or from torrent cache websites, when you turn that on in [Torrent settings](#torrent-settings)). While it waits, **Add torrent** shows how many peers it found, from the trackers, the DHT or your local network, and how many answered. After 30 seconds without the file list, it says what may be in the way: a link with no trackers while the DHT is off, a firewall, a VPN or a network that blocks BitTorrent, or peers that answer but don't have the file list themselves. After 3 minutes it stops and keeps showing what it found, with what to try; **Look up** asks again.
 4. Untick the folders or files you don't want. **Type** says what each file is: a series' season and episode, a sample or an extra, subtitles and their language. A series' episodes are listed in order. **Select all** and **Select none** help with big torrents, and **Quick select** picks in one click: the videos only, the videos with their subtitles, one season, everything but the samples and extras, or the opposite of what is ticked. **Selected** shows how many files and how much data you picked, and how much space is free on the drive they go to.
 5. Check **Save to**. **Files go to** shows the exact folder. Torrents have their own category, so by default this is `Downloads\Torrents`. If what you ticked doesn't fit on that drive, or a file is larger than a FAT32 drive takes (4 GB), the line above says so in red and **Download Now** waits until it fits: **Later** still adds the torrent, for once you've made room.
-6. To watch a video while it downloads, tick **Download in order** (see [Download in order](#download-in-order)).
-7. Click **Download Now**, or **Later** to add it to the list without starting.
+6. To save it under another name, change **Name**: the folder of a torrent of several files, or the file of a torrent of one. The line under it shows where the files will go.
+7. To watch a video while it downloads, tick **Download in order** (see [Download in order](#download-in-order)).
+8. Click **Download Now**, or **Later** to add it to the list without starting.
+
+Adding several torrents at once? **Do the same for ... more torrents**, at the bottom, gives them all this one's folder and starts or leaves them as you do with this one, without asking again for each.
 
 <!-- steps -->
 
@@ -48,7 +51,7 @@ A torrent of thousands of files opens in a moment: DDM builds its tree once and 
 
 Double-click the torrent in the list to open its progress window. Besides the usual status, a torrent's window has five tabs:
 
-- **Files** — each file, its size and how much of it is done. Files you unticked show **Skipped**. A long path is cut in its middle and shows whole when you point at it; **Torrent → Files...** in the list's right-click menu opens a wider window of them. Tick or untick a file's box to change what is downloaded, even while the torrent runs, or use **Quick select** at the end of the tabs, as in **Add torrent**. At least one file stays ticked. A file you untick before any of its own data came leaves the folder; one partly or fully downloaded stays. If you untick everything still missing, the torrent finishes. If a finished torrent that isn't running gets a file back, it waits as stopped until you resume it, so nothing downloads unseen.
+- **Files** — each file, its size and how much of it is done. Files you unticked show **Skipped**. A long path is cut in its middle and shows whole when you point at it; **Torrent → Files...** in the list's right-click menu opens a wider window of them, with a box that finds files by name (**Ctrl+F**). Tick or untick a file's box to change what is downloaded, even while the torrent runs, or use **Quick select** at the end of the tabs, as in **Add torrent**. Right-click a file and choose **Download first** to get it before the others; a mark beside its name shows it. **Download** puts it back in its turn, **Don't download** leaves it out. At least one file stays ticked. A file you untick before any of its own data came leaves the folder; one partly or fully downloaded stays. If you untick everything still missing, the torrent finishes. If a finished torrent that isn't running gets a file back, it waits as stopped until you resume it, so nothing downloads unseen.
 - **Peers** — the computers you are downloading from and sharing with, the busiest first: each one's country (its flag; point at it for the name), address, program and how it is connected when that isn't plain TCP (**uTP**, or through your proxy), how fast data comes from it and goes to it, and how much you received from it and sent to it.
 - **Trackers** — the torrent's trackers, and what each one says of the swarm: **Status** (working, or why not), **Seeds** (peers that have the whole torrent), **Peers** (peers still downloading it) and **Done** (downloads it saw finish). DDM asks them when you open the tab, then at most every 5 minutes, as trackers ask programs to. With no trackers, peers come from the DHT and other peers.
 - **Pieces** — a map of the torrent's pieces: there, partly there, or missing.
@@ -87,17 +90,24 @@ torrent: those few may not finish from the Archive, the rest do.
 
 The **Speed Limiter** tab of a torrent's window has, besides its download limit, **Limit uploading** to a speed of your choice. That limit is kept with the torrent: it applies again whenever the torrent runs or shares. A torrent can't be held under 16 KBytes/sec either way.
 
+Under it, choose what this torrent does once it has finished, whatever Torrent settings say for the rest: **Share as Torrent settings say**, **Don't share once finished**, **Share until I stop it**, **Share up to this ratio** or **Share for these minutes**.
+
+### When nobody is sharing it
+
+A torrent that has received nothing for 3 minutes gives its place in the queue to the next download. It goes on looking for peers beside the queue, and takes a place again as soon as something comes. **Torrent settings → More...** can also give it more trackers to ask.
+
 ## Torrent commands
 
 Right-click a torrent in the list and open **Torrent**:
 
 - **Recheck files** — reads every piece of the torrent's files and checks it, for example after you moved files in or a disk had errors. A running torrent goes on afterwards and fetches what is missing. A stopped one stays stopped. Its event log says how much was found: a finished torrent with a damaged piece becomes stopped, and resuming it fetches the piece again.
 - **Reannounce** — asks the torrent's trackers for peers again now, instead of waiting for their next round. It works while the torrent runs or is shared.
-- **Add trackers...** — adds trackers, one address a line (`http`, `https` or `udp`). They are kept with the torrent, after the ones it has, and the **Trackers** tab shows them. A tracker on your computer or your local network is refused: DDM never contacts those ([why](torrent-security.md)).
+- **Trackers...** — the torrent's trackers, one address a line (`http`, `https` or `udp`): add some, change them, or take some out. They are kept with the torrent, and the **Trackers** tab shows them. A tracker on your computer or your local network is refused: DDM never contacts those ([why](torrent-security.md)).
 - **Download in order** — downloads the torrent's files from their start (see below). Click it again to go back to the rarest pieces first.
 - **First and last pieces first** — with **Download in order**, each file's first and last pieces come before the rest. It's on by default.
 - **Files...** — the torrent's files in a window of their own, wider than the **Files** tab, to tick and untick them.
 - **Copy magnet link** — copies a magnet link for the torrent, with its trackers.
+- **Save .torrent file...** — saves the torrent's `.torrent` file where you choose, to keep it or open it on another computer. It works for a torrent added from a magnet link too.
 
 Each command's outcome goes into the torrent's event log; hover its **Status** cell in the list to read it.
 
@@ -214,7 +224,7 @@ What DDM's torrent engine (librqbit 9.1, in a fork DDM keeps) does, and what DDM
 | Local peer discovery (BEP 14) | Yes (Torrent settings), except for private torrents. |
 | uTP (BEP 29) | Yes, besides TCP on the same port (Torrent settings). |
 | Fast extension (BEP 6) | No: the engine doesn't speak it. Peers fall back to the base protocol. |
-| Encryption (MSE/PE) | No: the engine doesn't speak it. Peers that insist on it can't connect; most accept plain connections. |
+| Encryption (MSE/PE) | Yes: used with every peer that can, plain with the others. **Torrent settings → More...** makes it a must, or turns it off. |
 | HTTP and UDP trackers (BEP 3, BEP 15), several tiers (BEP 12) | Yes, every tier at once. |
 | Scrape (BEP 48, and UDP's) | Yes: the **Trackers** tab's numbers (DDM asks; the engine doesn't). |
 | Web seeds (BEP 19) | Yes, from a `.torrent` or a magnet link (DDM serves them to the engine as a peer). BEP 17 (`httpseeds`): no. |
@@ -225,7 +235,7 @@ What DDM's torrent engine (librqbit 9.1, in a fork DDM keeps) does, and what DDM
 | IP blocklists | Yes: P2P and eMule lists, from an address, fetched again every 7 days. |
 | In order, first and last pieces first | Yes (**Download in order**, **First and last pieces first**). |
 | Super-seeding | No: the engine can't. |
-| File priorities | Each file downloaded or skipped (no high and low). |
+| File priorities | Each file downloaded first, in its turn, or not at all. |
 | Limits per torrent | Download and upload. |
 
 ### How DDM compares
@@ -236,13 +246,14 @@ As each program's own documentation describes it:
 |---|---|---|---|
 | Magnet links, DHT, PEX, local discovery, uTP | Yes | Yes | Yes |
 | A magnet link's peers, web seeds and selected files | Yes | — | Yes |
-| Encryption (MSE/PE), fast extension | No | Yes | Yes |
+| Encryption (MSE/PE) | Yes | Yes | Yes |
+| Fast extension | No | Yes | Yes |
 | Scrape numbers per tracker | Yes | Yes | Yes |
 | Web seeds | Yes | Yes | Yes |
 | BitTorrent v2-only torrents | No (hybrids yes) | No | Yes |
 | UPnP / NAT-PMP | Yes / No | Yes / Yes | Yes / Yes |
 | Super-seeding | No | Yes | Yes |
-| File priorities | Download or skip | Four levels | Four levels |
+| File priorities | First, normal or skip | Four levels | Four levels |
 | Watch while it downloads | Yes, in the Dannex Player | Paid versions | In order only, with another player |
 | Seasons, samples, subtitles told apart; Quick select | Yes | No | No |
 | Free space checked before it starts | Yes | Yes | Yes |

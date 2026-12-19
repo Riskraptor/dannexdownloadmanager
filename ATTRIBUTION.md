@@ -34,6 +34,12 @@ The README's block icons (`docs/images/icons/`: arrow, globe, gift, magnet) were
 with OpenAI's GPT-5 Image Mini by `tools/readme/icons.py`, given the original project's app icon
 (the globe above) as the style to follow.
 
+## Code from the project DDM grew from
+
+DDM's code started from Mister Download Manager (Copyright Ahmed Nefzaoui, GPL-3.0-or-later).
+Adapted since from its later versions, under the same licence:
+`crates/app/src/unix/open_events.rs`.
+
 ## Archive extraction
 
 The libraries Link grabber's archive extraction is built on (all compatible with DDM's GPL-3.0):
