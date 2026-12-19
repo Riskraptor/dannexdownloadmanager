@@ -82,6 +82,7 @@ See [Browser integration](browser-integration.md).
   - **User-Agent** — how DDM names itself there, the browser's downloads included.
   - **Proxy** — none, the system's, or one of its own (`http://`, `https://`, `socks4://` or `socks5://`, with `user:password@` before the server when it asks for a login). It wins over the browser's and over **Proxy / Socks**.
   - **Headers** — sent with each request to that site, one on a line (`X-Api-Key: …`). No other server gets them, not even when the site redirects there, and a download that began over HTTPS never sends them without it. On disk they are encrypted, as your passwords are.
+  - **Take its certificate** — only there when you allowed the server's own certificate (see [A server with its own certificate](connections-and-speed.md#a-server-with-its-own-certificate)); untick it to have DDM refuse it again.
 
   Rows marked **(auto)** are limits DDM learned by itself from servers that refused more connections. They can't be edited and fade away by themselves. The **Exceptions** of earlier versions are in this list.
 - **Internet connections...** — one download over several internet connections at once: Wi-Fi, a cable, a phone. Off by default. For each connection: whether downloads use it, its speed limit, its data limit a day, a week or a month, its name and colour. See [Several internet connections at once](connections-and-speed.md#several-internet-connections-at-once).

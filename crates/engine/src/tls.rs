@@ -18,8 +18,12 @@ use rustls::crypto::{CryptoProvider, verify_tls12_signature, verify_tls13_signat
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme};
 
+pub mod allowed;
 pub(crate) mod fault;
 pub mod shown;
+
+use self::allowed::Allowing;
+pub(crate) use self::allowed::Trust;
 
 /// Why a secure connection failed on a system without certificates: the error its handshake
 /// gives, in English (the command line and the event log); the interfaces word it themselves.
@@ -38,7 +42,7 @@ pub(crate) fn provider() -> Arc<CryptoProvider> {
 /// `net::bind_client`; the torrent session's (trackers, UPnP) through librqbit's
 /// `SessionOptions::configure_http_client` (mdm-torrent).
 pub fn configure(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
-    match web_config(&[], &[]) {
+    match web_config(Trust::default()) {
         Ok(tls) => builder.tls_backend_preconfigured(tls),
         // Only a provider without today's protocol versions: reqwest's own words for it.
         Err(_) => builder,
@@ -46,42 +50,45 @@ pub fn configure(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
 }
 
 /// [`config`] for the web: HTTP/2 offered, as browsers do.
-pub(crate) fn web_config(
-    only: &[Vec<u8>],
-    extra: &[Vec<u8>],
-) -> Result<ClientConfig, rustls::Error> {
-    let mut tls = config(only, extra)?;
+pub(crate) fn web_config(trust: Trust<'_>) -> Result<ClientConfig, rustls::Error> {
+    let mut tls = config(trust)?;
     tls.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
     Ok(tls)
 }
 
-/// DDM's own TLS client configuration: servers checked as the system does, `extra` certificates
-/// also trusted (the tests' own CA), or `only` these when there are any (a paired device's). One
-/// for each client: what it keeps of its servers to connect faster again stays its own.
-pub(crate) fn config(only: &[Vec<u8>], extra: &[Vec<u8>]) -> Result<ClientConfig, rustls::Error> {
-    if only.is_empty() {
-        return config_with(if extra.is_empty() {
+/// DDM's own TLS client configuration: servers checked as the system does, and as `trust` says
+/// beside it. One for each client: what it keeps of its servers to connect faster again stays
+/// its own.
+pub(crate) fn config(trust: Trust<'_>) -> Result<ClientConfig, rustls::Error> {
+    if trust.only.is_empty() {
+        let checker = if trust.extra.is_empty() {
             Checker::system()
         } else {
-            Arc::new(Checker::trusting(extra))
-        });
+            Arc::new(Checker::trusting(trust.extra))
+        };
+        if trust.allowed.is_empty() {
+            return config_with(checker);
+        }
+        return config_with(Arc::new(Allowing {
+            checker,
+            allowed: trust.allowed.to_vec(),
+        }));
     }
     let mut roots = RootCertStore::empty();
-    roots.add_parsable_certificates(only.iter().map(|der| CertificateDer::from(der.clone())));
+    let only = trust.only.iter();
+    roots.add_parsable_certificates(only.map(|der| CertificateDer::from(der.clone())));
     Ok(ClientConfig::builder_with_provider(provider())
         .with_safe_default_protocol_versions()?
         .with_root_certificates(roots)
         .with_no_client_auth())
 }
 
-fn config_with(checker: Arc<Checker>) -> Result<ClientConfig, rustls::Error> {
-    Ok(
-        ClientConfig::builder_with_provider(checker.provider.clone())
-            .with_safe_default_protocol_versions()?
-            .dangerous()
-            .with_custom_certificate_verifier(checker)
-            .with_no_client_auth(),
-    )
+fn config_with(checker: System) -> Result<ClientConfig, rustls::Error> {
+    Ok(ClientConfig::builder_with_provider(provider())
+        .with_safe_default_protocol_versions()?
+        .dangerous()
+        .with_custom_certificate_verifier(checker)
+        .with_no_client_auth())
 }
 
 /// Whether `e` (or one of its causes) is a secure connection refused for want of certificates.

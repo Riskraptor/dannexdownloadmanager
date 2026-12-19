@@ -1,6 +1,6 @@
 //! Options → Connection → the sites with settings of their own: the list's rows, and the window
-//! of one site (New, Edit): its server, number of connections, User-Agent, headers and proxy
-//! (`settings::Site`).
+//! of one site (New, Edit): its server, number of connections, User-Agent, headers and proxy,
+//! and the certificate allowed for it (`settings::Site`).
 
 use super::*;
 use crate::settings::{Site, SiteProxy};
@@ -13,6 +13,8 @@ pub(super) struct SiteEdit {
     /// "Connections" is ticked, and its number as typed.
     own_number: bool,
     number: String,
+    /// Its allowed certificate stays so.
+    certificate: bool,
 }
 
 impl SiteEdit {
@@ -25,6 +27,7 @@ impl SiteEdit {
             row,
             own_number: site.connections > 0,
             number: number.to_string(),
+            certificate: !site.certificate.is_empty(),
             site,
         }
     }
@@ -77,6 +80,9 @@ impl SiteEdit {
         if self.site.proxy != SiteProxy::Own {
             self.site.proxy_address.clear();
         }
+        if !self.certificate {
+            self.site.certificate.clear();
+        }
         let same = |o: &Site| o.site.trim().eq_ignore_ascii_case(&self.site.site);
         let row = self.row.filter(|i| *i < s.sites.len());
         match row.or_else(|| s.sites.iter().position(same)) {
@@ -95,8 +101,19 @@ pub(crate) fn not_a_header(line: usize) -> String {
     )
 }
 
-/// The window's size.
-pub(super) const SITE_SIZE: [f32; 2] = [430.0, 318.0];
+impl SiteEdit {
+    /// The window's size: a line more for a site with a certificate allowed.
+    pub(super) fn size(&self) -> [f32; 2] {
+        [430.0, 318.0 + self.certificate_line()]
+    }
+
+    fn certificate_line(&self) -> f32 {
+        match self.site.certificate.is_empty() {
+            true => 0.0,
+            false => 24.0,
+        }
+    }
+}
 
 /// The choices of `SiteProxy`, in its order.
 const PROXIES: [&str; 4] = [
@@ -188,6 +205,21 @@ pub(super) fn site_dialog(ui: &mut Ui, o: Pos2, e: &mut SiteEdit, limit: u32) ->
         "opt-site-headers",
         true,
     );
+    let below = e.certificate_line();
+    if below > 0.0 {
+        let label = crate::i18n::fmt(
+            // i18n: Options → Connection → a site's own settings: checkbox; unticked, DDM no longer takes the certificate the user allowed for this server; {fingerprint} the certificate's SHA-256, cut short (3A:0F:92:…)
+            crate::i18n::t("Take its certificate {fingerprint}"),
+            &[(
+                "fingerprint",
+                &crate::i18n::ltr(&short(&e.site.certificate)),
+            )],
+        );
+        let at = o + vec2(14.0, 252.0);
+        let shown = winui::checkbox_light(ui, at, &mut e.certificate, &label, true);
+        shown.on_hover_text(crate::i18n::ltr(&e.site.certificate));
+    }
+    let o = o + vec2(0.0, below);
     let check = e.check(limit);
     let (said, ink) = match &check {
         Err(Some(why)) => (why.clone(), crate::theme::colors().error_strong),
@@ -208,6 +240,14 @@ pub(super) fn site_dialog(ui: &mut Ui, o: Pos2, e: &mut SiteEdit, limit: u32) ->
         "opt-site-said",
     );
     ok_cancel(ui, o, 261.0, 283.0, check.is_ok())
+}
+
+/// The beginning of a fingerprint, which tells it from another.
+fn short(fingerprint: &str) -> String {
+    match fingerprint.get(..23) {
+        Some(start) => format!("{start}:…"),
+        None => fingerprint.to_owned(),
+    }
 }
 
 #[cfg(test)]
@@ -250,6 +290,14 @@ mod tests {
         assert!(matches!(e.check(32), Err(Some(_))));
         e.site.proxy_address = "socks5://127.0.0.1:1080".into();
         assert_eq!(e.check(32), Ok(()));
+        e.save(&mut s);
+        assert_eq!(s.sites[0].summary(), "headers, proxy");
+        // An allowed certificate stays until its box is unticked.
+        s.sites[0].certificate = mdm_engine::tls::shown::written(&[171; 32]);
+        let mut e = SiteEdit::new(Some(0), s.sites[0].clone(), 8);
+        assert_eq!(short(&e.site.certificate), "AB:AB:AB:AB:AB:AB:AB:AB:…");
+        assert_eq!(e.size()[1], 342.0);
+        e.certificate = false;
         e.save(&mut s);
         assert_eq!(s.sites[0].summary(), "headers, proxy");
     }

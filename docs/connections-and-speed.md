@@ -106,10 +106,21 @@ For a download that can't reach its server, the same menu item (and the link in 
 - **The network**: a Wi-Fi that wants a sign-in first, a router without internet, a VPN that lets nothing back.
 - **Your proxy**: it doesn't answer, it asks for a login, or it reaches nothing.
 - **The DNS server**: it finds no names while the internet is there, or says this server doesn't exist.
-- **The certificate**: this computer's clock is wrong, an antivirus or a company's network looks into secure connections (DDM names who signed the certificate), or the server's own is out of date, another site's, or from an unknown issuer.
+- **The certificate**: this computer's clock is wrong, an antivirus or a company's network looks into secure connections (DDM names who signed the certificate), or the server's own is out of date, another site's, or from an unknown issuer (see [below](#a-server-with-its-own-certificate)).
 - **The server**: everything else works, and it refuses or doesn't answer.
 
 What it asks, and only when you open this window: the download's server (a connection, and the headers of its front page, never the file), the small test page your system itself uses to see whether there is internet (`www.msftconnecttest.com` on Windows, `captive.apple.com` on macOS, `nmcheck.gnome.org` on Linux), and only if neither opens, a connection to the public DNS servers offered in Options, with nothing sent. When a certificate comes from an unknown issuer, `github.com`'s is looked at beside it, to see whether the same one signs every site. Nothing is changed by itself, and DDM can't tell the name of the antivirus or firewall that stops it.
+
+### A server with its own certificate
+
+A storage box at home, or a company's server, often has a certificate it made itself: nobody your computer knows vouches for it, and DDM refuses it as browsers do. When the server is yours, or its owner told you the certificate's fingerprint, you can allow it:
+
+1. Right-click the failed download and choose **Why doesn't it connect?**, then **Look at the certificate...**
+2. Compare the **SHA-256** fingerprint with the one you know, and click **Allow it**. The download goes on.
+
+DDM then takes that very certificate, from that server and no other. When the server shows another one, DDM refuses it and says in red that it isn't the one you allowed. A certificate its issuer took back, or one marked as untrusted on your computer, can't be allowed, and there is no switch that turns the checks off. To forget an allowed certificate, open **Options → Connection**, select the site, click **Edit** and untick **Take its certificate**.
+
+This is for files over HTTPS that DDM downloads itself. Videos, galleries and torrents' trackers keep to your system's certificates, and a certificate behind a proxy can't be looked at.
 
 ## Resuming
 

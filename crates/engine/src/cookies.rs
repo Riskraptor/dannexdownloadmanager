@@ -313,14 +313,19 @@ pub struct SiteHeaders {
 
 impl SiteHeaders {
     fn applies(&self, url: &Url) -> bool {
-        let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
-            return false;
-        };
-        let site = self.site.trim().to_ascii_lowercase();
-        match site.strip_prefix("*.") {
-            Some(base) => host == base || host.ends_with(&format!(".{base}")),
-            None => host == site,
-        }
+        url.host_str().is_some_and(|h| site_takes(&self.site, h))
+    }
+}
+
+/// Whether `site` as a person wrote it (a server, or `*.example.com` for that one and every one
+/// under it) takes `host`.
+pub(crate) fn site_takes(site: &str, host: &str) -> bool {
+    // An IPv6 address is in brackets in an address, not elsewhere.
+    let plain = |s: &str| s.trim().trim_matches(['[', ']']).to_ascii_lowercase();
+    let (site, host) = (plain(site), plain(host));
+    match site.strip_prefix("*.") {
+        Some(base) => host == base || host.ends_with(&format!(".{base}")),
+        None => host == site,
     }
 }
 

@@ -1,5 +1,6 @@
 //! Options → Connection → Sites: what downloads from one site are asked with, instead of what
-//! Options says for all of them: the number of connections, the User-Agent, headers, the proxy.
+//! Options says for all of them: the number of connections, the User-Agent, headers, the proxy,
+//! and the certificate allowed for it.
 //! They grew out of Connection's Exceptions (a number of connections for a server), which a list
 //! from before brings along (`Settings::exceptions_into_sites`).
 
@@ -25,6 +26,9 @@ pub struct Site {
     /// (`http://user:password@proxy.example.com:3128`, `socks5h://127.0.0.1:1080`).
     #[serde(with = "sealed")]
     pub proxy_address: String,
+    /// The certificate allowed for it, by its SHA-256 ("3A:0F:…"): one nobody this computer
+    /// knows vouches for (its download's "Why doesn't it connect?").
+    pub certificate: String,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -124,6 +128,10 @@ impl Site {
             // i18n: Options → Connection → the sites with settings of their own: what one sets, in a list with commas: a proxy of its own, or none
             all.push(t("proxy").to_owned());
         }
+        if !self.certificate.is_empty() {
+            // i18n: Options → Connection → the sites with settings of their own: what one sets, in a list with commas: its server's certificate, allowed by the user
+            all.push(t("certificate").to_owned());
+        }
         all.join(", ")
     }
 }
@@ -179,6 +187,20 @@ impl Settings {
         }
         let jar = cookies.map_or_else(Jar::default, |j| (*j).clone());
         Some(Arc::new(jar.with_headers(own, url.scheme() == "https")))
+    }
+
+    /// The certificates allowed for sites. All of them, as a download may be led to any.
+    pub(super) fn allowed_certificates(&self) -> Vec<mdm_engine::tls::allowed::Allowed> {
+        let print = mdm_engine::tls::shown::fingerprint_of;
+        let sites = self.sites.iter();
+        sites
+            .filter_map(|s| {
+                Some(mdm_engine::tls::allowed::Allowed {
+                    site: s.site.clone(),
+                    fingerprint: print(&s.certificate)?,
+                })
+            })
+            .collect()
     }
 
     /// `host`'s own settings to change, its line added when it has none.
@@ -257,6 +279,30 @@ mod tests {
         let o = s.download_options(&url("https://other.test/a.zip"), &context);
         assert_eq!((o.max_connections, o.user_agent.as_str()), (8, "Browser/1"));
         assert!(matches!(o.proxy, mdm_engine::Proxy::Manual { .. }));
+    }
+
+    #[test]
+    fn allowed_certificates_go_with_every_download() {
+        let print = mdm_engine::tls::shown::written(&[7; 32]);
+        let mut s = with(vec![Site {
+            site: "nas.test".into(),
+            certificate: "07".into(),
+            ..Site::default()
+        }]);
+        let allowed = |s: &Settings| {
+            let o = s.download_options(&url("https://other.test/a"), &Default::default());
+            o.allowed
+        };
+        assert!(allowed(&s).is_empty(), "no fingerprint");
+        s.site_mut("nas.test").certificate = print;
+        let all = allowed(&s);
+        assert_eq!(all.len(), 1);
+        assert_eq!(
+            (all[0].site.as_str(), all[0].fingerprint),
+            ("nas.test", [7; 32])
+        );
+        assert_eq!(s.sites[0].summary(), "certificate");
+        assert!(!s.sites[0].plain());
     }
 
     #[test]

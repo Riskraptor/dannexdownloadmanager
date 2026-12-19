@@ -351,7 +351,7 @@ pub(super) fn client_with(
     // An IP address in the URL never reaches the resolver, which drops what the chosen adapter
     // can't reach (#35): check it here.
     net::check_url(route, url)?;
-    let tls = crate::tls::web_config(&opts.trust_only, &opts.extra_roots);
+    let tls = crate::tls::web_config(crate::tls::Trust::of(opts));
     let tls = tls.map_err(|e| Error::Net {
         kind: NetKind::Tls,
         cause: e.to_string(),

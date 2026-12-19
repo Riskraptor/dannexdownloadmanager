@@ -145,6 +145,8 @@ pub struct Network {
     pub asks: std::collections::VecDeque<u64>,
     pub ask: Option<CapAsk>,
     pub notice: Option<CapNotice>,
+    /// A server's certificate, to allow or not.
+    pub certificate: Option<connect::certificate::CertAsk>,
     /// The cap last told reached, and on which day (told once a cycle).
     pub told: Option<(Cap, chrono::NaiveDate)>,
 }

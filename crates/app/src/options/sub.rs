@@ -87,7 +87,7 @@ impl OptionsDialog {
                     "opt-site",
                     // i18n: window title: the settings one web site's downloads have of their own (connections, User-Agent, proxy, headers)
                     "A site's own settings",
-                    SITE_SIZE,
+                    e.size(),
                     false,
                     LIGHT_BG(),
                     |ui, o| site_dialog(ui, o, &mut e, limit),

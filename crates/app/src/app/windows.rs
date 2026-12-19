@@ -555,7 +555,8 @@ impl App {
                     }
                 }
             }
-            // The network's windows (app/why_slow.rs): why-slow, cap-ask, wait-ask, cap-notice.
+            // The network's windows (app/why_slow.rs): why-slow, cert-ask, cap-ask, wait-ask,
+            // cap-notice.
             _ => self.show_network(window, tab),
         }
     }

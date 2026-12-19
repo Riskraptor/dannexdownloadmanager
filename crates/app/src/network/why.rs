@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use egui::vec2;
 
+use super::connect::certificate::CertAsk;
 use super::connect::{self, Cause, look, words};
 use super::diagnose::{Facts, Finding, Fix, Sample, SystemPage, diagnose};
 use super::sample::{Found, READS, Running};
@@ -60,6 +61,7 @@ pub struct WhyWindow {
     disk: Vec<(Instant, Duration, usize)>,
     /// The look for what keeps it from connecting, in the measuring's place.
     look: Option<look::Running>,
+    seen: Option<connect::Seen>,
     /// The findings, once measured.
     found: Option<Vec<(Told, Option<Fix>)>>,
     facts: Facts,
@@ -77,6 +79,7 @@ impl WhyWindow {
             bytes: Vec::new(),
             disk: Vec::new(),
             look: None,
+            seen: None,
             found: None,
             facts: Facts::default(),
         }
@@ -90,8 +93,15 @@ impl WhyWindow {
         }
     }
 
+    /// The certificate its server showed, to ask the person about (`Fix::Certificate`).
+    pub fn certificate(&self) -> Option<CertAsk> {
+        let seen = self.seen.as_ref()?;
+        let (fault, shown) = (seen.fault.clone()?, seen.certificate.clone()?);
+        Some(CertAsk::new(self.id, seen.host.clone(), fault, shown))
+    }
+
     /// What the look found, once it ended.
-    fn looked(&mut self) {
+    pub fn looked(&mut self) {
         let Some(look) = self.look.as_ref().filter(|_| self.found.is_none()) else {
             return;
         };
@@ -99,6 +109,7 @@ impl WhyWindow {
             tracing::info!("why it doesn't connect: {seen:?}");
             let told = connect::causes(&seen).into_iter();
             self.found = Some(told.map(|(c, fix)| (Told::Shut(c), fix)).collect());
+            self.seen = Some(seen);
         }
     }
 
@@ -592,6 +603,8 @@ pub fn fix_label(f: Fix) -> String {
         Fix::ConnectionSettings => t("Connection settings..."),
         // i18n: button in "Why doesn't it connect?": opens the network's own sign-in page (a hotel's Wi-Fi) in the browser
         Fix::SignIn => t("Open the sign-in page"),
+        // i18n: button in "Why doesn't it connect?": shows the server's certificate, to allow it or not
+        Fix::Certificate => t("Look at the certificate..."),
         Fix::System(page) => match page {
             // i18n: button in "Why doesn't it connect?": opens the system's network settings
             SystemPage::Network => t("Network settings..."),

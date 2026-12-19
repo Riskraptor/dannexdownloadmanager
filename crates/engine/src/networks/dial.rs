@@ -66,7 +66,7 @@ impl Dialer {
             kind: NetKind::Tls,
             cause: why.to_string(),
         };
-        let config = crate::tls::web_config(&opts.trust_only, &opts.extra_roots).map_err(tls)?;
+        let config = crate::tls::web_config(crate::tls::Trust::of(opts)).map_err(tls)?;
         Ok(Arc::new(Dialer {
             board,
             link,

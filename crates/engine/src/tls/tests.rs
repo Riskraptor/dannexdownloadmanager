@@ -222,3 +222,50 @@ fn an_issuer_installed_since_is_found() {
     asked(&c, &leaf, "files.test").unwrap();
     assert_eq!(READ.load(Ordering::Relaxed), 2);
 }
+
+/// The certificate `lab` shows.
+async fn certificate_of(lab: &LabServer) -> shown::Shown {
+    let stream = tokio::net::TcpStream::connect(lab.addr()).await.unwrap();
+    let wait = Duration::from_secs(5);
+    shown::shown(stream, "localhost", wait).await.unwrap()
+}
+
+/// A certificate allowed for a site is taken from that site alone, and no other one there.
+#[tokio::test]
+async fn a_certificate_is_allowed_for_its_site_alone() {
+    let cfg = || Config {
+        tls: true,
+        ..Config::default()
+    };
+    let lab = LabServer::start(cfg()).await.unwrap();
+    let its = certificate_of(&lab).await;
+    assert!(!its.issuer.is_empty() && its.until.is_some(), "{its:?}");
+    let asked = async |lab: &LabServer, checker: Option<Checker>, site: &str| {
+        let allowed = vec![allowed::Allowed {
+            site: site.into(),
+            fingerprint: its.fingerprint,
+        }];
+        let tls = match checker {
+            Some(checker) => config_with(Arc::new(Allowing {
+                checker: Arc::new(checker),
+                allowed,
+            })),
+            None => config(Trust {
+                allowed: &allowed,
+                ..Trust::default()
+            }),
+        };
+        let client = reqwest::Client::builder().tls_backend_preconfigured(tls.unwrap());
+        let client = client.build().unwrap();
+        client.get(lab.url("/gen/1K")).send().await.is_ok()
+    };
+    assert!(asked(&lab, None, "localhost").await);
+    assert!(asked(&lab, None, "*.LocalHost").await);
+    assert!(!asked(&lab, None, "files.test").await, "another site's");
+    let other = LabServer::start(cfg()).await.unwrap();
+    assert!(!asked(&other, None, "localhost").await, "it changed");
+    // Its issuer took it back: nobody's word helps.
+    let says = |e: C| Checker::reading(Box::new(move || Ok(Arc::new(Says(Some(e.clone()))))));
+    assert!(asked(&lab, Some(says(C::Expired)), "localhost").await);
+    assert!(!asked(&lab, Some(says(C::Revoked)), "localhost").await);
+}

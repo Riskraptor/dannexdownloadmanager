@@ -117,6 +117,9 @@ pub struct Options {
     /// some: another DDM's own authority, for the connections to that DDM alone (they carry its
     /// pair's token, which no other certificate may get).
     pub trust_only: Vec<Vec<u8>>,
+    /// Certificates the person allowed for a site, whatever the system says of them. Not for the
+    /// browser-like connection, which checks its servers itself.
+    pub allowed: Vec<crate::tls::allowed::Allowed>,
     /// Send every request as POST with this body, the Content-Type coming from the headers (a
     /// browser form's download). Redirects go as in browsers: 301, 302 and 303 turn it into a
     /// GET without the body (and without its Content-Type), 307 and 308 keep both. A POST may
@@ -291,6 +294,7 @@ impl Default for Options {
             ftp_passive: true,
             extra_roots: Vec::new(),
             trust_only: Vec::new(),
+            allowed: Vec::new(),
             post: None,
             on_file_created: None,
             expected_type: None,

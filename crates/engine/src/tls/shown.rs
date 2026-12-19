@@ -123,8 +123,25 @@ pub fn read(der: &[u8]) -> Option<Shown> {
         issuer: name(issuer),
         owner: name(owner),
         until: value(after).and_then(|(tag, v, _)| date(tag, v)),
-        fingerprint: Sha256::digest(der).into(),
+        fingerprint: fingerprint(der),
     })
+}
+
+/// The SHA-256 of a certificate.
+pub(super) fn fingerprint(der: &[u8]) -> [u8; 32] {
+    Sha256::digest(der).into()
+}
+
+/// A fingerprint as browsers write it: `3A:0F:…`.
+pub fn written(fingerprint: &[u8; 32]) -> String {
+    let pairs: Vec<String> = fingerprint.iter().map(|b| format!("{b:02X}")).collect();
+    pairs.join(":")
+}
+
+/// A fingerprint read back, with or without its colons.
+pub fn fingerprint_of(text: &str) -> Option<[u8; 32]> {
+    let plain: String = text.chars().filter(|c| !matches!(c, ':' | ' ')).collect();
+    hex::decode(plain).ok()?.try_into().ok()
 }
 
 /// The DER value `bytes` begin with: its tag, its content, and what follows it.
@@ -277,6 +294,23 @@ mod tests {
         for n in 0..whole.len() {
             assert_eq!(read(&whole[..n]), None, "{n}");
         }
+    }
+
+    #[test]
+    fn a_fingerprint_is_read_back_as_written() {
+        let print: [u8; 32] = std::array::from_fn(|i| i as u8 * 8);
+        let text = written(&print);
+        assert!(
+            text.starts_with("00:08:10:18") && text.len() == 95,
+            "{text}"
+        );
+        assert_eq!(fingerprint_of(&text), Some(print));
+        assert_eq!(
+            fingerprint_of(&text.to_lowercase().replace(':', "")),
+            Some(print)
+        );
+        assert_eq!(fingerprint_of(&text[..80]), None);
+        assert_eq!(fingerprint_of(""), None);
     }
 
     #[test]

@@ -27,6 +27,7 @@ impl Settings {
                 .site_proxy(url)
                 .unwrap_or_else(|| self.proxy_for(context)),
             dns: self.dns(),
+            allowed: self.allowed_certificates(),
             ignore_mtime: self.ignore_mtime,
             server_time: self.set_creation_date,
             ftp_passive: self.ftp_passive,

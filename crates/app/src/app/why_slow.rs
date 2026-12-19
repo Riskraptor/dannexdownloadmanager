@@ -271,6 +271,7 @@ impl App {
                 net::WhyAction::None => self.net.why = Some(why),
                 net::WhyAction::Close => {}
                 net::WhyAction::Again => self.open_why(why.id),
+                net::WhyAction::Fix(net::Fix::Certificate) => self.ask_certificate(&why),
                 net::WhyAction::Fix(fix) => {
                     let id = why.id;
                     self.apply_fix(id, fix, ctx);
@@ -285,6 +286,19 @@ impl App {
                         self.open_why(id);
                     }
                 }
+            }
+        }
+        if let Some(ask) = &mut self.net.certificate {
+            match ask.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Done(true) => {
+                    let (id, print) = (ask.id, ask.fingerprint());
+                    self.settings.site_mut(&ask.host).certificate = print;
+                    self.net.certificate = None;
+                    self.dirty = true;
+                    self.run(Cmd::Resume, Some(id), ctx);
+                }
+                Outcome::Done(false) | Outcome::Closed => self.net.certificate = None,
             }
         }
         if let Some(ask) = &mut self.net.ask {
@@ -303,6 +317,16 @@ impl App {
         {
             self.net.notice = None;
         }
+    }
+
+    /// Show the certificate that keeps `why`'s download from its server, to allow it or not.
+    fn ask_certificate(&mut self, why: &net::WhyWindow) {
+        self.net.certificate = why.certificate().map(|mut ask| {
+            let its = self.settings.sites.iter();
+            let mut its = its.filter(|s| s.site.trim().eq_ignore_ascii_case(&ask.host));
+            ask.changed = its.any(|s| !s.certificate.is_empty());
+            ask
+        });
     }
 
     /// "Why is it slow?"'s fix for download `id`.
@@ -345,6 +369,8 @@ impl App {
             net::Fix::DnsSettings => self.options_at(CONNECTION_PAGE, "dns", ctx),
             net::Fix::ProxySettings => self.options_at(PROXY_PAGE, "", ctx),
             net::Fix::ConnectionSettings => self.options_at(CONNECTION_PAGE, "", ctx),
+            // Asked in a window of its own (`ask_certificate`).
+            net::Fix::Certificate => {}
             net::Fix::SignIn => crate::launch::open(net::connect::look::sign_in_page()),
             net::Fix::System(page) => crate::launch::open_system_page(page),
             net::Fix::TryAgain => self.run(Cmd::Resume, Some(id), ctx),
@@ -362,7 +388,8 @@ impl App {
     }
 
     /// `/show` for the network's windows: `why-slow` (the last download's), `why-slow:<case>`
-    /// with a sample of measured findings (screenshots), `cap-ask`, `wait-ask`, `cap-notice`.
+    /// with a sample of measured findings (screenshots), `cert-ask`, `cap-ask`, `wait-ask`,
+    /// `cap-notice`.
     pub(super) fn show_network(&mut self, window: &str, tab: &str) {
         match window {
             "why-slow" => {
@@ -377,6 +404,17 @@ impl App {
                 } else {
                     let w = net::WhyWindow::new(id, name, 0.0, None);
                     self.net.why = Some(w.with_findings(sample_facts(tab)));
+                }
+            }
+            "cert-ask" => {
+                if let (Some(i), Some(seen)) = (self.items.last(), sample_seen("certificate")) {
+                    let name = i.file_name.clone();
+                    let mut why = net::WhyWindow::with_seen(i.id, name, seen);
+                    why.looked();
+                    self.ask_certificate(&why);
+                    if let Some(ask) = &mut self.net.certificate {
+                        ask.changed = tab == "changed";
+                    }
                 }
             }
             "cap-ask" => {
@@ -421,6 +459,14 @@ fn sample_seen(case: &str) -> Option<net::connect::Seen> {
         ..Seen::default()
     };
     let silent = Some(Reach::Silent);
+    let certificate = |by: &str| {
+        Some(mdm_engine::tls::shown::Shown {
+            issuer: by.into(),
+            owner: "files.example.com".into(),
+            until: Some(std::time::UNIX_EPOCH + Duration::from_secs(1_830_297_599)),
+            fingerprint: std::array::from_fn(|i| (i as u8).wrapping_mul(37).wrapping_add(11)),
+        })
+    };
     Some(match case {
         "sign-in" => Seen {
             page: Page::SignIn,
@@ -446,8 +492,13 @@ fn sample_seen(case: &str) -> Option<net::connect::Seen> {
         },
         "opened" => Seen {
             fault: Some(mdm_engine::CertFault::UnknownIssuer),
-            issuer: Some("Example Antivirus Web Shield Root".into()),
+            certificate: certificate("Example Antivirus Web Shield Root"),
             same_issuer: true,
+            ..seen
+        },
+        "certificate" => Seen {
+            fault: Some(mdm_engine::CertFault::UnknownIssuer),
+            certificate: certificate("files.example.com"),
             ..seen
         },
         _ => return None,

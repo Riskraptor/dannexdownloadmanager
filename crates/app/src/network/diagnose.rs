@@ -162,6 +162,8 @@ pub enum Fix {
     ConnectionSettings,
     /// Open the page a network's sign-in shows on, in the browser.
     SignIn,
+    /// Show the server's certificate, to allow it or not.
+    Certificate,
     /// Open the system's own settings.
     System(SystemPage),
     /// Start the download again.

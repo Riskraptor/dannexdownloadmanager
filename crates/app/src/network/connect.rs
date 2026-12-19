@@ -5,11 +5,13 @@
 //!
 //! Pure: `look` gathers, the tests feed situations, `words` says it.
 
+pub mod certificate;
 pub mod look;
 pub mod words;
 
 use std::io;
 
+use mdm_engine::tls::shown::Shown;
 use mdm_engine::{CertFault, DnsError, Error};
 use url::Url;
 
@@ -122,9 +124,9 @@ pub struct Seen {
     pub name: Name,
     /// The server itself; None: not asked (its name wasn't found).
     pub server: Option<Reach>,
-    /// What is wrong with its certificate, and who signed it.
+    /// What is wrong with its certificate, and the certificate; None: it couldn't be looked at.
     pub fault: Option<CertFault>,
-    pub issuer: Option<String>,
+    pub certificate: Option<Shown>,
     /// Another, unrelated site shows a certificate signed by the same.
     pub same_issuer: bool,
     /// How far this computer's clock is ahead (minus: behind), in seconds.
@@ -149,7 +151,7 @@ impl Default for Seen {
             name: Name::Found,
             server: Some(Reach::Answers),
             fault: None,
-            issuer: None,
+            certificate: None,
             same_issuer: false,
             clock: None,
             rule: false,
@@ -270,13 +272,19 @@ pub fn causes(s: &Seen) -> Vec<(Cause, Option<Fix>)> {
     }
     if let Some(fault) = &s.fault {
         let off = s.clock.filter(|c| c.abs() > CLOCK_OFF);
-        let opened = s.issuer.clone().filter(|_| s.same_issuer);
+        let signed_by = s.certificate.as_ref().map(|c| c.issuer.clone());
+        let opened = signed_by.filter(|by| s.same_issuer && !by.is_empty());
+        // One its issuer took back is nobody's to allow.
+        let allow = s.certificate.is_some() && *fault != CertFault::Revoked;
         return vec![match (fault, off, opened) {
             (CertFault::Expired, Some(off), _) => {
                 (Cause::Clock(off), Some(Fix::System(SystemPage::Clock)))
             }
             (CertFault::UnknownIssuer, _, Some(by)) => (Cause::Opened(by), None),
-            _ => (Cause::Certificate(s.host.clone(), fault.clone()), None),
+            _ => {
+                let cause = Cause::Certificate(s.host.clone(), fault.clone());
+                (cause, allow.then_some(Fix::Certificate))
+            }
         }];
     }
     if through || s.server.is_none() {
@@ -475,10 +483,22 @@ mod tests {
         assert_eq!(main(late), clock);
         let signed = Seen {
             fault: Some(CertFault::UnknownIssuer),
-            issuer: Some("Office Filter CA".into()),
+            certificate: Some(Shown {
+                issuer: "Office Filter CA".into(),
+                owner: HOST.into(),
+                until: None,
+                fingerprint: [1; 32],
+            }),
             ..seen()
         };
-        assert!(matches!(main(signed.clone()).0, Cause::Certificate(..)));
+        let (cause, fix) = main(signed.clone());
+        assert!(matches!(cause, Cause::Certificate(..)));
+        assert_eq!(fix, Some(Fix::Certificate));
+        let revoked = Seen {
+            fault: Some(CertFault::Revoked),
+            ..signed.clone()
+        };
+        assert_eq!(main(revoked).1, None);
         let opened = Seen {
             same_issuer: true,
             ..signed

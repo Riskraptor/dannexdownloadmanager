@@ -191,7 +191,7 @@ async fn look(url: &Url, opts: &Options, known: &Known) -> Seen {
         name: server.name,
         server: server.reach,
         fault: server.fault,
-        issuer: server.issuer,
+        certificate: server.certificate,
         same_issuer: server.same_issuer,
         clock: page.clock,
         rule: here.rule,
@@ -297,7 +297,7 @@ struct Server {
     name: Name,
     reach: Option<Reach>,
     fault: Option<CertFault>,
-    issuer: Option<String>,
+    certificate: Option<Shown>,
     same_issuer: bool,
 }
 
@@ -336,12 +336,12 @@ async fn server(url: &Url, opts: &Options, proxied: bool, known: &Known) -> Serv
         Err(Error::Http(e)) => out.reach = Some(reach_of(&*e)),
         Err(_) => out.reach = Some(Reach::Silent),
     }
-    if out.fault == Some(CertFault::UnknownIssuer) && !proxied {
-        let mine = certificate(opts, host, port).await;
+    if out.fault.is_some() && !proxied {
+        out.certificate = certificate(opts, host, port).await;
+    }
+    if let (Some(CertFault::UnknownIssuer), Some(its)) = (&out.fault, &out.certificate) {
         let other = certificate(opts, known.other.0, known.other.1).await;
-        let by = |c: &Option<Shown>| c.as_ref().map(|c| c.issuer.clone());
-        out.same_issuer = by(&mine) == by(&other);
-        out.issuer = by(&mine).filter(|i| !i.is_empty());
+        out.same_issuer = other.is_some_and(|o| o.issuer == its.issuer);
     }
     out
 }
@@ -547,12 +547,23 @@ mod tests {
         let mut asks = known(answers(OPEN).await);
         let alone = look(&url, &Options::default(), &asks).await;
         assert_eq!(alone.fault, Some(CertFault::UnknownIssuer), "{alone:?}");
-        assert!(alone.issuer.is_some() && !alone.same_issuer, "{alone:?}");
+        assert!(
+            alone.certificate.is_some() && !alone.same_issuer,
+            "{alone:?}"
+        );
         // Another site shows one by the same.
         asks.other = ("localhost", lab.addr().port());
         let opened = look(&url, &Options::default(), &asks).await;
         assert!(opened.same_issuer, "{opened:?}");
-        // The issuer known, all is well.
+        // Allowed by the person, or its issuer known: all is well.
+        let allowed = Options {
+            allowed: vec![mdm_engine::tls::allowed::Allowed {
+                site: "localhost".into(),
+                fingerprint: alone.certificate.unwrap().fingerprint,
+            }],
+            ..Options::default()
+        };
+        assert_eq!(look(&url, &allowed, &asks).await.fault, None);
         let opts = Options {
             extra_roots: lab.ca_der().into_iter().collect(),
             ..Options::default()

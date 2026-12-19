@@ -131,7 +131,7 @@ impl Site {
         let raw = raw.rsplit_once(";type=").map_or(raw, |(p, _)| p);
         let tls = match security {
             Security::Plain => None,
-            _ => Some(connector(&opts.extra_roots)?),
+            _ => Some(connector(opts)?),
         };
         Ok(Site {
             host,
@@ -502,9 +502,13 @@ impl Transfer {
     }
 }
 
-/// The check of FTPS servers (`crate::tls`), with `extra` certificates also trusted.
-fn connector(extra: &[Vec<u8>]) -> Result<tokio_rustls::TlsConnector, Error> {
-    let config = crate::tls::config(&[], extra).map_err(|e| net(NetKind::Tls, &e.to_string()))?;
+/// The check of FTPS servers (`crate::tls`).
+fn connector(opts: &Options) -> Result<tokio_rustls::TlsConnector, Error> {
+    let trust = crate::tls::Trust {
+        only: &[],
+        ..crate::tls::Trust::of(opts)
+    };
+    let config = crate::tls::config(trust).map_err(|e| net(NetKind::Tls, &e.to_string()))?;
     Ok(tokio_rustls::TlsConnector::from(Arc::new(config)))
 }
 
