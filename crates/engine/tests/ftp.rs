@@ -426,3 +426,59 @@ async fn probe_tells_size_and_name() {
     assert_eq!(info.size, Some(300 << 10));
     assert_eq!(info.file_name, "name.iso");
 }
+
+/// A folder's address lists the files in it and in the folders inside it, by either of the two
+/// lists servers give; each one's address downloads it.
+#[tokio::test]
+async fn a_whole_folder_is_listed() {
+    let tree = [
+        ("pub/read me.txt", 12),
+        ("pub/iso/one.iso", 70_000),
+        ("pub/iso/50% #2/two.iso", 5),
+        ("other/not here.txt", 3),
+    ];
+    for mlsd in [false, true] {
+        let s = server(FtpConfig {
+            tree: tree.map(|(path, n)| (path.to_owned(), n)).to_vec(),
+            mlsd,
+            ..FtpConfig::default()
+        })
+        .await;
+        let url = s.url("/pub/").parse().unwrap();
+        let none = HeaderMap::new();
+        let found = mdm_engine::ftp::list_folder(&url, &none, &opts(&s), 100);
+        let found = found.await.unwrap();
+        assert!(!found.cut);
+        let files: Vec<_> = (found.files.iter())
+            .map(|f| (f.folders.join("/"), f.name.as_str(), f.size))
+            .collect();
+        let want = [
+            (String::new(), "read me.txt", Some(12)),
+            ("iso".to_owned(), "one.iso", Some(70_000)),
+            ("iso/50% #2".to_owned(), "two.iso", Some(5)),
+        ];
+        assert_eq!(files, want, "MLSD {mlsd}");
+        for file in &found.files {
+            let dir = tempfile::tempdir().unwrap();
+            let req = request(file.url.to_string(), HeaderMap::new(), dir.path());
+            let out = Download::start(req, opts(&s)).wait().await.unwrap();
+            assert_eq!(Some(out.size), file.size);
+            assert_eq!(out.path.file_name().unwrap(), file.name.as_str());
+            check(&out.path, 0);
+        }
+        // No more than asked for, and said so.
+        let few = mdm_engine::ftp::list_folder(&url, &none, &opts(&s), 2).await;
+        let few = few.unwrap();
+        assert_eq!((few.files.len(), few.cut), (2, true));
+        // Written without its slash it is the same folder; a file or nothing there is none.
+        let url = s.url("/pub").parse().unwrap();
+        let same = mdm_engine::ftp::list_folder(&url, &none, &opts(&s), 100).await;
+        assert_eq!(same.unwrap(), found);
+        let url = s.url("/nowhere/").parse().unwrap();
+        let gone = mdm_engine::ftp::list_folder(&url, &none, &opts(&s), 100).await;
+        assert!(
+            matches!(gone, Err(Error::FtpReply { code: 550, .. })),
+            "{gone:?}"
+        );
+    }
+}

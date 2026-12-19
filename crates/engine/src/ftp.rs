@@ -27,7 +27,7 @@ use reqwest::header::{AUTHORIZATION, HeaderMap};
 use suppaftp::tokio::{
     AsyncRustlsConnector, AsyncRustlsFtpStream, AsyncRustlsStream, TransferStream,
 };
-use suppaftp::types::FileType;
+use suppaftp::types::{Features, FileType};
 use suppaftp::{FtpError, Mode, Status};
 use tokio::io::AsyncReadExt;
 use url::{Host, Url};
@@ -35,6 +35,10 @@ use url::{Host, Url};
 use crate::dns::DnsError;
 use crate::download::{Error, NetKind, Options};
 use crate::tls::fault::CertFault;
+
+mod folder;
+
+pub use folder::{Listed, Listing, list_folder, names_folder};
 
 type Session = AsyncRustlsFtpStream;
 
@@ -332,26 +336,22 @@ impl Site {
         s
     }
 
-    /// What the server says about the file, on `s`.
-    async fn facts(&self, s: &mut Session) -> Result<Facts, Error> {
-        let lost = |e| failure(e, NetKind::Lost);
-        // Not every server has FEAT; without it, nothing is assumed.
+    /// What the server on `s` says it can do, taken up where it changes how it is asked. Not
+    /// every server has `FEAT`; without it, nothing is assumed.
+    async fn features(&self, s: &mut Session) -> Features {
         let features = s.feat().await.unwrap_or_default();
-        let has = |name: &str, value: Option<&str>| {
-            features.iter().any(|(k, v)| {
-                k.eq_ignore_ascii_case(name)
-                    && value.is_none_or(|want| {
-                        v.as_deref().is_some_and(|v| {
-                            v.split_whitespace().any(|w| w.eq_ignore_ascii_case(want))
-                        })
-                    })
-            })
-        };
-        if has("EPSV", None) && self.passive {
+        if has(&features, "EPSV", None) && self.passive {
             self.epsv.store(true, Ordering::Relaxed);
             s.set_mode(Mode::ExtendedPassive);
         }
-        let rest = has("REST", Some("STREAM"));
+        features
+    }
+
+    /// What the server says about the file, on `s`.
+    async fn facts(&self, s: &mut Session) -> Result<Facts, Error> {
+        let lost = |e| failure(e, NetKind::Lost);
+        let features = self.features(s).await;
+        let rest = has(&features, "REST", Some("STREAM"));
         let size = match s.size(&self.path).await {
             Ok(n) => Some(n as u64),
             // A missing file is said now, not after a RETR.
@@ -437,6 +437,17 @@ impl Site {
             pool.push((s, Instant::now()));
         }
     }
+}
+
+/// Whether `features` lists `name` (with `value` among what it says of it).
+fn has(features: &Features, name: &str, value: Option<&str>) -> bool {
+    features.iter().any(|(k, v)| {
+        k.eq_ignore_ascii_case(name)
+            && value.is_none_or(|want| {
+                v.as_deref()
+                    .is_some_and(|v| v.split_whitespace().any(|w| w.eq_ignore_ascii_case(want)))
+            })
+    })
 }
 
 /// `REST from` (when not 0) and `RETR path`.
