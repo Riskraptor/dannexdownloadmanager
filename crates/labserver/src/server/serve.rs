@@ -51,7 +51,11 @@ pub(crate) async fn serve(
     let spent = budget
         .as_ref()
         .is_some_and(|(served, limit)| served.load(Ordering::SeqCst) >= *limit);
-    if used_up || spent || q.expires.is_some_and(|t| unix_ms() > t) {
+    if used_up
+        || spent
+        || q.expires.is_some_and(|t| unix_ms() > t)
+        || q.opens.is_some_and(|t| unix_ms() < t)
+    {
         shared.record(entry, 403, "expired");
         return (StatusCode::FORBIDDEN, "link expired\n").into_response();
     }

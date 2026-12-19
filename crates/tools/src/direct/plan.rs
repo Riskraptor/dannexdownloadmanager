@@ -117,6 +117,7 @@ impl Saved {
                     url: s.url.clone(),
                     headers: s.headers.clone(),
                     browser: s.browser.clone(),
+                    available_at: None,
                     kind: match s.kind {
                         SavedKind::Hls => crate::streams::Kind::Hls {
                             extra: s.extra.clone(),

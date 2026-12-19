@@ -181,6 +181,9 @@ pub(super) fn fetch_pieces(
             let f = relink(&id).map_err(Unlisted::Failed)?;
             let s = stream_of(&f)
                 .ok_or_else(|| Unlisted::Failed(format!("no address for format {id}")))?;
+            if let Some(wait) = left(s.available_at) {
+                std::thread::sleep(wait);
+            }
             handle.block_on(list_pieces(&s, &opts, false))
         }
     };

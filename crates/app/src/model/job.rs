@@ -295,6 +295,7 @@ mod tests {
             finishing: false,
             failure: None,
             saved: None,
+            waits: None,
         }
     }
 

@@ -56,6 +56,10 @@ impl crate::streams::Report for Reporter<'_> {
         note(self.0, text);
     }
 
+    fn waits(&self, until: Option<u64>) {
+        self.0.lock().unwrap().waits = until;
+    }
+
     fn stopped(&self) -> bool {
         self.0.lock().unwrap().state == State::Stopped
     }
@@ -89,6 +93,10 @@ impl crate::streams::Report for FirstBytes<'_> {
 
     fn note(&self, text: String) {
         self.inner.note(text);
+    }
+
+    fn waits(&self, until: Option<u64>) {
+        self.inner.waits(until);
     }
 
     fn stopped(&self) -> bool {

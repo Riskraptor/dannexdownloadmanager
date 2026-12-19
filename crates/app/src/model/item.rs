@@ -439,6 +439,17 @@ impl Item {
         }
     }
 
+    /// How long the site has this running video wait before it gives it out (none: not at all).
+    pub fn video_waits_for(&self) -> Option<std::time::Duration> {
+        match &self.live {
+            Some(Live {
+                dl: Job::Video { job, .. },
+                ..
+            }) => job.waits_for(),
+            _ => None,
+        }
+    }
+
     /// A live broadcast this download records: for how long so far (none for any other, and
     /// once it is being kept).
     pub fn recording_for(&self) -> Option<std::time::Duration> {

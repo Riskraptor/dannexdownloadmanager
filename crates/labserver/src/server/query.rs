@@ -16,6 +16,8 @@ pub(super) struct FileQuery {
     pub(super) seed: u64,
     /// A signed link's end, unix ms.
     pub(super) expires: Option<u64>,
+    /// When it begins to be good, unix ms.
+    pub(super) opens: Option<u64>,
     /// The requests a signed link serves (`link` tells the links apart).
     pub(super) uses: Option<u64>,
     /// The bytes a signed link serves in all, over every request for it (`link` tells the links
@@ -105,6 +107,7 @@ pub(super) fn split_query(q: &str) -> Result<FileQuery, String> {
     let mut out = FileQuery {
         seed: 0,
         expires: None,
+        opens: None,
         uses: None,
         budget: None,
         cd: None,
@@ -126,6 +129,7 @@ pub(super) fn split_query(q: &str) -> Result<FileQuery, String> {
     for (k, v) in pairs {
         match k.as_str() {
             "seed" => out.seed = v.parse().map_err(|_| format!("invalid seed `{v}`\n"))?,
+            "opens" => out.opens = Some(v.parse().map_err(|_| format!("invalid opens `{v}`\n"))?),
             "expires" => {
                 out.expires = Some(v.parse().map_err(|_| format!("invalid expires `{v}`\n"))?)
             }

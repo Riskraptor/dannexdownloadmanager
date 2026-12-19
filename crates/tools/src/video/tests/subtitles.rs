@@ -237,6 +237,7 @@ fn running() -> Progress {
         finishing: false,
         failure: None,
         saved: None,
+        waits: None,
     }
 }
 

@@ -197,6 +197,7 @@ fn stream(f: &Value, path: PathBuf) -> Result<Stream, Helper> {
         url,
         headers: headers_of(f),
         browser: None,
+        available_at: number(f, "available_at"),
         kind,
     })
 }

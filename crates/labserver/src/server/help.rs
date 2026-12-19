@@ -17,6 +17,7 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
     digest=sha256  Digest: SHA-256=... of the whole file (RFC 3230)
     describedby=URL  Link: <URL>; rel=describedby; type="application/metalink4+xml"
     expires=UNIXMS 403 after that time (what /redirect?ttl_ms= adds)
+    opens=UNIXMS   403 before that time (a link a site gives out ahead of time)
     uses=N         403 once this path and query has served N requests (what /redirect?uses= adds,
                    with a link= of its own)
     budget=SIZE    a signed link that expires once this path and query has served SIZE bytes in

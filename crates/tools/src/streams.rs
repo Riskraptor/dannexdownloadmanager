@@ -39,11 +39,13 @@ mod in_pieces;
 mod link;
 #[cfg(test)]
 mod tests;
+mod wait;
 
 pub use self::download::*;
 pub use self::engine::*;
 pub use self::formats::*;
 pub use self::link::*;
+pub use self::wait::left;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::in_pieces::*;
@@ -104,6 +106,9 @@ pub struct Stream {
     /// The browser that played it (a stream DDM read from a page): its cookies for each host
     /// the stream's requests go to (its keys' server's as much as its pieces').
     pub browser: Option<crate::pieces::Browser>,
+    /// When the site gives it out (seconds since 1970): asked for earlier, it is refused
+    /// (`wait`).
+    pub available_at: Option<u64>,
     pub kind: Kind,
 }
 

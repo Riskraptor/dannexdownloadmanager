@@ -33,6 +33,15 @@ impl Progress {
             }
             // An eD2k download looking for sources or in other clients' queues (crate::ed2k).
             Status::Downloading if let Some(said) = crate::ed2k::item_status(item) => said,
+            // The site's own wait before a video (its address is refused earlier).
+            Status::Downloading if let Some(wait) = item.video_waits_for() => crate::i18n::fmt(
+                // i18n: a video's status: its site gives it out only some seconds from now; {time} counts down (0:07)
+                crate::i18n::t("The site starts it in {time}"),
+                &[(
+                    "time",
+                    &mdm_tools::video::clock(wait.as_secs_f32().ceil() as u64),
+                )],
+            ),
             Status::Downloading => {
                 // A video (yt-dlp) has no engine connections, nor a gallery while gallery-dl
                 // downloads its files itself: data arriving is the sign.

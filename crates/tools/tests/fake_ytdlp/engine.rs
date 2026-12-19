@@ -191,6 +191,44 @@ pub(super) fn engine_checks(me: &Path) {
         "{log:?}"
     );
 
+    // Addresses good only in three seconds, as the page says (`available_at`): waited for, the
+    // seconds left said meanwhile, and not one request refused.
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let opens = 3 + std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let soon = page(
+        &format!("/gen/3M/v.mp4?seed=1&opens={opens}000"),
+        &format!("/gen/1M/a.m4a?seed=2&opens={opens}000"),
+        "https",
+    )
+    .replace(
+        r#""protocol":"#,
+        &format!(r#""available_at": {opens}, "protocol":"#),
+    );
+    std::fs::write(tools.path().join("page.json"), soon).unwrap();
+    lab.clear_log();
+    let job = start(tools.path(), out.path(), 2);
+    let mut waited = Duration::ZERO;
+    while job.progress().state == State::Running && job.progress().downloaded == 0 {
+        waited = waited.max(job.waits_for().unwrap_or_default());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let (p, _) = wait(&job);
+    let log = log_of(&p);
+    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+    assert!(waited > Duration::ZERO && job.waits_for().is_none());
+    assert!(
+        std::fs::read(out.path().join("Talk.mp4")).unwrap() == expected(),
+        "whole once the site gives it out"
+    );
+    rt.block_on(lab.settled());
+    assert!(
+        lab.log().iter().all(|e| e.status < 400),
+        "asked too early: {log:?}"
+    );
+
     // A protocol the engine doesn't speak: yt-dlp downloads the choice itself, and says why.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     std::fs::write(

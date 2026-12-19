@@ -166,6 +166,10 @@ impl crate::streams::Report for Watched<'_> {
         self.inner.note(text);
     }
 
+    fn waits(&self, until: Option<u64>) {
+        self.inner.waits(until);
+    }
+
     fn stopped(&self) -> bool {
         self.shared.halt.load(Ordering::Acquire) || self.inner.stopped()
     }

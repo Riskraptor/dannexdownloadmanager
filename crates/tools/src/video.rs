@@ -102,6 +102,8 @@ pub struct Progress {
     /// Its streams as this run takes them (`crate::direct::Saved`): the app keeps them with the
     /// download, and a later run goes on with them (`VideoJob::begin_saved`).
     pub saved: Option<crate::direct::Saved>,
+    /// The site gives its stream out only from this moment on (seconds since 1970), waited for.
+    pub waits: Option<u64>,
 }
 
 pub struct VideoJob {
@@ -445,6 +447,7 @@ impl VideoJob {
             finishing: false,
             failure: None,
             saved: None,
+            waits: None,
         }));
         VideoJob {
             child: Arc::new(Mutex::new(None)),
@@ -483,6 +486,12 @@ impl VideoJob {
         let for_ = self.recording.on().then(|| self.recording.running_for())?;
         let p = self.progress.lock().unwrap();
         for_.filter(|_| p.state == State::Running && !p.finishing)
+    }
+
+    /// How long the site still has it wait before it gives the stream out.
+    pub fn waits_for(&self) -> Option<Duration> {
+        let p = self.progress.lock().unwrap();
+        crate::streams::left(p.waits).filter(|_| p.state == State::Running)
     }
 
     /// Its streams as this run takes them ([`Progress::saved`]), for the download to keep.

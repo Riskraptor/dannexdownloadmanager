@@ -123,6 +123,9 @@ pub fn fetch(
         if let Some(dir) = s.path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
+        if !wait::until(s.available_at, &plan.label(i), report) {
+            return Fetched::Stopped;
+        }
         if matches!(s.kind, Kind::Hls { .. } | Kind::Dash(_)) {
             match fetch_pieces(plan, i, &mut known, engine, relink, current, report) {
                 Fetched::Done => continue,
@@ -253,6 +256,9 @@ pub fn fetch(
             ));
             match relink(&s.format_id).map(|f| stream_of(&f)) {
                 Ok(Some(fresh)) => {
+                    if !wait::until(fresh.available_at, &plan.label(i), report) {
+                        return Fetched::Stopped;
+                    }
                     stream.url = fresh.url;
                     stream.headers = fresh.headers;
                     tried = stream
