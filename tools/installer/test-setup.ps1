@@ -34,8 +34,11 @@
 #                   saved list, it quits before its files are replaced, no Restart Manager, exit 0
 #   upgrade-new     the same over a running DDM of this build (its exit event; same version: a
 #                   repair)
-#   relaunch        Update now's way: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /relaunch=1 while
-#                   DDM quits by itself: installed, DDM started again with /updated, list kept
+#   relaunch        Update now's way: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /relaunch=1, with
+#                   the copy's folder and install mode, while DDM quits by itself: installed, DDM
+#                   started again with /updated, list kept
+#   downgrade       (-OldBin) the older setup over this build: the older programs and version, the
+#                   list kept; then this build's again over it
 #   wizard          interactive, DDM running, every choice: "Closing applications..." then no
 #                   Restart Manager page; the helpers step runs with --player and gets what is
 #                   missing (online: yt-dlp when -Tools has only ffmpeg); Finished without the
@@ -52,6 +55,8 @@
 #                   over it keeps them; the uninstall removes them
 #   pictures        (-Shots) each wizard page in each of -Langs, light and dark: a first install,
 #                   the same setup over a running DDM, and (light) the uninstaller's questions
+# Each installs into a folder with spaces and accents in its name, and Windows' list of installed
+# apps must name the version just installed.
 # After all: the installed DDM's processes, files and registry values are as they were.
 param(
   [Parameter(Mandatory)][string]$Bin,
@@ -136,7 +141,7 @@ $cargo = Get-Content (Join-Path $root "Cargo.toml") -Raw
 $Version = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
 
 # ---- The test build's names (mdm.iss, #ifdef TestBuild) ------------------------------------------
-$App = Join-Path $Work "app"
+$App = Join-Path $Work "app é ñ 1"
 $Data = Join-Path $Work "data"
 $Programs = Join-Path $Work "programs"
 $Desktop = Join-Path $Work "desktop"
@@ -551,7 +556,9 @@ function Stop-TestDDM {
   foreach ($p in Get-TestProcs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 
-function Check-Installed([string]$from) {
+function Check-Installed([string]$from, [string]$wanted = $script:Version) {
+  $listed = Get-Value $Uninstall "DisplayVersion"
+  Check ($listed -eq $wanted) "Installed apps names version $wanted ($listed)"
   foreach ($f in "dannexdownloadmanager.exe", "dannexdownloadmanager-nmhost.exe", "dannexdownloadmanager-cli.exe", "dannexdownloadmanager-mcp.exe") {
     $a = Join-Path $App $f; $b = Join-Path $from $f
     Check ((Test-Path $a) -and ((Get-FileHash $a).Hash -eq (Get-FileHash $b).Hash)) "$f is the one from $from"
@@ -678,18 +685,39 @@ $scenarios["relaunch"] = {
   $p = Start-TestDDM
   $url = Add-TestDownload "before-update.zip"
   # Update now: DDM starts the setup, then quits (update/apply Install::Installer).
-  $a = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/relaunch=1", "/LOG=`"$(Join-Path $Logs 'relaunch.log')`"")
+  $a = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/relaunch=1", "/CURRENTUSER", "/DIR=`"$App`"", "/LOG=`"$(Join-Path $Logs 'relaunch.log')`"")
   $setup = Start-Process $NewSetup -ArgumentList $a -PassThru
   Start-Process $Exe -ArgumentList "/exit" | Out-Null
   $setup.WaitForExit(300000) | Out-Null
   Check ($setup.ExitCode -eq 0) "the update's setup exit code 0 ($($setup.ExitCode))"
   Check-ClosedFirst "relaunch.log" $false
+  Check-Installed $Bin
   $again = Wait-Until { @(Get-TestProcs | Where-Object { $_.CommandLine -match "/updated" }).Count -gt 0 } 30
   Check $again "DDM started again with /updated"
   Check (Wait-Until { Test-Path (Join-Path $Data "ipc.json") } 30) "and listens"
   Check (Test-ListHas $url) "the list kept"
   Stop-TestDDM
   Check (Invoke-SilentUninstall "relaunch-uninstall.log") "silent uninstall finished"
+}
+
+$scenarios["downgrade"] = {
+  if (-not $OldSetup) { Log "    (skipped: no -OldBin)"; return }
+  Initialize-Data
+  $code = Invoke-Silent $NewSetup "torrents" "downgrade-install.log"
+  Check ($code -eq 0) "installed ($code)"
+  $p = Start-TestDDM
+  $url = Add-TestDownload "before-downgrade.zip"
+  $code = Invoke-Silent $OldSetup "torrents" "downgrade.log"
+  Check ($code -eq 0) "the older setup's exit code 0 ($code)"
+  Check-ClosedFirst "downgrade.log"
+  Check-Installed $OldBin $OldVersion
+  $p = Start-TestDDM
+  Stop-TestDDM
+  Check (Test-ListHas $url) "the older DDM reads and keeps the list"
+  $code = Invoke-Silent $NewSetup "torrents" "downgrade-back.log"
+  Check ($code -eq 0) "this build's again ($code)"
+  Check-Installed $Bin
+  Check (Invoke-SilentUninstall "downgrade-uninstall.log") "silent uninstall finished"
 }
 
 $scenarios["wizard"] = {

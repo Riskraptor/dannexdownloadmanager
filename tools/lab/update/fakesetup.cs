@@ -1,7 +1,9 @@
 // A stand-in for DDM's setup in Update now's end-to-end tests (upd-win.ps1 compiles it with the
 // .NET Framework's csc.exe): never a real setup, and never run outside a test copy's folder. It
 // keeps the setup's side of the contract (tools/installer/mdm.iss) as DDM uses it:
-//   - run as `setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /relaunch=1`;
+//   - run as `setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /relaunch=1 /CURRENTUSER
+//     /DIR="<the copy that updates>"` (or /ALLUSERS), and only so: told another folder, or none,
+//     it refuses;
 //   - waits until the running copy's files can be replaced (the real setup asks DDM to quit and
 //     uses the Restart Manager), then puts the new files in;
 //   - with /relaunch=1 starts `dannexdownloadmanager.exe /updated` once installed;
@@ -28,6 +30,12 @@ class FakeSetup
             File.AppendAllText(log, DateTime.Now.ToString("HH:mm:ss.fff") + " " + s + "\r\n");
     }
 
+    static bool SameFolder(string a, string b)
+    {
+        return string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'),
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     static int Main(string[] args)
     {
         log = Environment.GetEnvironmentVariable("MDM_FAKE_SETUP_LOG");
@@ -43,6 +51,13 @@ class FakeSetup
         if (Array.IndexOf(args, "/VERYSILENT") < 0)
         {
             Note("not run silently");
+            return 1;
+        }
+        string dir = Array.Find(args, a => a.StartsWith("/DIR="));
+        bool mode = Array.IndexOf(args, "/CURRENTUSER") >= 0 || Array.IndexOf(args, "/ALLUSERS") >= 0;
+        if (!mode || dir == null || !SameFolder(dir.Substring(5), to))
+        {
+            Note("not told which copy to update");
             return 1;
         }
         int exit = int.Parse(exitText);

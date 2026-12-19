@@ -143,7 +143,9 @@ When there is one, the window shows its notes, its date and the size of its down
 
 While it works, the window shows its steps (**Download**, **Check**, **Install**, **Restart**) and the download's progress, speed and time left. A download the network cuts off is tried again by itself and goes on from where it stopped. Downloads running at that moment pause for the update and continue once DDM has restarted.
 
-**Cancel** stops the update until the new version starts going in place; from then on it can't stop, and closing the window doesn't stop it either: it finishes and DDM restarts. If something goes wrong (no connection, not enough room on the disk, a file another program keeps open), the window says what happened and what to do, with **Try again** and **Download page**. DDM puts the new files in all at once or not at all: when one can't go in, the ones already replaced are put back, so DDM is never left half updated.
+**Cancel** stops the update until the new version starts going in place; from then on it can't stop, and closing the window doesn't stop it either: it finishes and DDM restarts. If something goes wrong (no connection, not enough room on the disk, a file another program keeps open), the window says what happened and what to do, with **Try again** and **Download page**. DDM puts the new files in all at once or not at all: when one can't go in, the ones already replaced are put back, so DDM is never left half updated. Cut off halfway (the computer lost power), it stays the version you had: the portable or plain zip and the .tar.gz are put back at the next start, and the setup puts the program itself in last, so running the update again finishes it.
+
+On Windows the update goes to the copy that asked for it, also when DDM is installed twice (once for you, once for everyone), and **Settings → Apps** shows the version that runs.
 
 DDM installs an update only when the release's list of checksums is signed by DDM's release key and the file matches it; anything else is refused, and **Download** opens the [Releases](https://github.com/Riskraptor/dannexdownloadmanager/releases) page instead.
 

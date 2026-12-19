@@ -5,13 +5,18 @@
 //! of a [`Job`] whose every wait has a bound and whose end the window says in plain words
 //! ([`Failure`]). Cancel stops it until the new files start going in ([`Phase::cancellable`]);
 //! from there it finishes, or puts every old file back. DDM closes for it and the new copy
-//! takes over ([`restart`]).
+//! takes over ([`restart`]). An update the power going cut off half-way is put back at the next
+//! start ([`cut`]).
 
 mod apply;
+mod cut;
+mod installed;
 mod job;
 mod rate;
 mod restart;
 
+#[cfg(windows)]
+pub use installed::Entry;
 pub use job::Job;
 pub use rate::Rate;
 pub use restart::*;
