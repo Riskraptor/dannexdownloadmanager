@@ -416,11 +416,11 @@ impl App {
         let any_resumable = chosen.iter().any(|i| i.can_start());
         let any_idle = chosen.iter().any(|i| i.live.is_none());
         let all_done = any && chosen.iter().all(|i| i.status == Status::Complete);
-        let queue_of = |q: &Queue| chosen.iter().all(|i| q.items.contains(&i.id)) && any;
-        let in_queue = self
-            .queues
-            .iter()
-            .any(|q| chosen.iter().any(|i| q.items.contains(&i.id)));
+        // How many of them each queue holds (the list gone through once, not once for each).
+        let ids: std::collections::HashSet<u64> = chosen.iter().map(|i| i.id).collect();
+        let held = |q: &Queue| q.items.iter().filter(|id| ids.contains(*id)).count();
+        let queue_of = |q: &Queue| any && held(q) == ids.len();
+        let in_queue = self.queues.iter().any(|q| held(q) > 0);
         // The other queues they can go to; finished files only to synchronization queues.
         let targets: Vec<MenuEntry<Cmd>> = self
             .queues
