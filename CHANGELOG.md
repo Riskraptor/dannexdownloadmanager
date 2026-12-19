@@ -215,6 +215,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   and a list with no room under its box opens above it instead of over it.
 - Fixed: in Download File Info, **Category** stood above the line of its box, and in a download's
   window the caption of the connections' bar was beside its middle.
+- Fixed: a screen reader called the drop-down after **When done, turn off the computer** by the next
+  line's name.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
   own animation, as other windows do, and **Minimize to the notification area** works from the
   theme's own title bar too.

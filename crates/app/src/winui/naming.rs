@@ -101,10 +101,11 @@ fn nearest(list: &VecDeque<Caption>, control: Rect, just_now: bool) -> Option<(f
 
 /// How far caption `b` is from control `c` it may name (both in English): None when it is
 /// neither at its side nor above it. `last`: painted just before it, so it may be further off,
-/// and goes before another one above it.
+/// and goes before another one above it. At its side is on its row: the next row's text may reach
+/// a pixel or two into the box.
 fn beside_or_above(b: Rect, c: Rect, last: bool) -> Option<f32> {
     let gap = c.left() - b.right();
-    if gap >= -4.0 && b.bottom() > c.top() && b.top() < c.bottom() {
+    if gap >= -4.0 && (c.top()..=c.bottom()).contains(&b.center().y) {
         return (last || gap < 120.0).then_some(gap.clamp(0.0, ABOVE - 1.0));
     }
     let under = c.top() - b.bottom();
@@ -163,6 +164,18 @@ mod tests {
             note_caption(p, "From", at(14.0, 356.0, 28.0, 13.0));
         });
         assert_eq!(names, [Some("From".into()), Some("Subtitles".into())]);
+    }
+
+    /// The Scheduler's "When done, turn off the computer" and its drop-down, with the next row's
+    /// check box painted between them, which the drop-down was called after.
+    #[test]
+    fn the_next_row_s_caption_names_nothing_on_this_one() {
+        let names = named(|p, names| {
+            note_caption(p, "When done, turn off", at(289.0, 453.0, 172.0, 14.0));
+            note_caption(p, "Don't wait", at(306.0, 471.0, 192.0, 14.0));
+            names.push(caption_for(p.ctx(), at(552.0, 452.0, 118.0, 21.0)));
+        });
+        assert_eq!(names, [Some("When done, turn off".into())]);
     }
 
     #[test]
