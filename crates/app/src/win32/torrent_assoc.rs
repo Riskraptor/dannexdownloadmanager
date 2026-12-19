@@ -249,7 +249,7 @@ pub fn offer_torrents() -> crate::assoc::Offered {
     notify();
     if ask {
         // Windows 11 opens DDM's entry; Windows 10 the Default apps page.
-        let _ = open::that_detached(format!(
+        crate::launch::open(format!(
             "ms-settings:defaultapps?registeredAppUser={}",
             REGISTERED_NAME.replace(' ', "%20")
         ));
@@ -288,7 +288,7 @@ pub fn release_torrents() {
     let h = torrent_holders();
     if h.torrent.ours || h.magnet.ours {
         tracing::info!("torrent associations off: still DDM's, Default apps opened");
-        let _ = open::that_detached("ms-settings:defaultapps");
+        crate::launch::open("ms-settings:defaultapps");
     }
 }
 

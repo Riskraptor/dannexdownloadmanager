@@ -164,8 +164,8 @@ pub struct Item {
     /// The web page the download came from (File Properties' "The web page from which this file
     /// was obtained"): the browser's page for its download, the page a site grabber project
     /// found the link on. Set once as it is added, never edited (the Referer box changes what
-    /// is sent, not where it came from). None for a link added by hand. A video's and a
-    /// gallery's page is their own address ([`Item::web_page`]).
+    /// is sent, not where it came from). None for a link added by hand, and for a video or a
+    /// gallery, whose page is their own address ([`Item::web_page`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<String>,
     /// What the Download complete window says besides (a video's subtitles the site refused,
@@ -384,12 +384,46 @@ impl Item {
         }
     }
 
+    /// Whether its address is the web page of a video or a gallery, where DDM finds what to
+    /// download; not a stream's that DDM reads itself (`VideoSpec::direct`), unless Refresh
+    /// download address gave it the page it plays on.
+    fn at_its_page(&self) -> bool {
+        let here = self.url.as_str();
+        self.gallery.is_some()
+            || self.video.as_ref().is_some_and(|v| {
+                v.direct
+                    .as_deref()
+                    .is_none_or(|d| d != here && !crate::videolookup::stream_address(here))
+            })
+    }
+
+    /// Where its file comes from, as DDM's windows show it ("Address"): a video's stream, as its
+    /// last run found it on its page (the page until one has; its sound's own stream isn't
+    /// named), an eD2k file's whole link (its address can't hold one), else its address.
+    pub fn file_address(&self) -> String {
+        if let Some(e) = &self.ed2k {
+            return e.link.clone();
+        }
+        self.video
+            .as_ref()
+            .filter(|_| self.at_its_page())
+            .and_then(|v| {
+                // The manifest the streams were read from, when there is one: DASH's are pieces.
+                let from = v
+                    .saved
+                    .as_ref()
+                    .and_then(|s| s.manifest.as_ref().or(s.streams.first().map(|s| &s.url)));
+                from.map(Url::to_string).or_else(|| v.direct.clone())
+            })
+            .unwrap_or_else(|| self.url.to_string())
+    }
+
     /// The web page this download came from (File Properties): a video's or a gallery's own
     /// page (its address, the page yt-dlp or gallery-dl reads); else the page it was added from
     /// ([`Item::page`]), or for a list saved before that was kept, the Referer it was sent with.
     /// None for a link added by hand (or a torrent or an eD2k file, which come from no page).
     pub fn web_page(&self) -> Option<String> {
-        if self.video.is_some() || self.gallery.is_some() {
+        if self.at_its_page() {
             return Some(self.url.to_string());
         }
         if self.torrent.is_some() || self.remote.is_some() || self.ed2k.is_some() {

@@ -139,7 +139,9 @@ pub fn report_problem() {
                 format!("{REPO}/issues/new?template=bug.yml"),
                 |url, (k, v)| format!("{url}&{k}={}", enc(v)),
             );
-            let _ = open::that_detached(url);
+            if let Err(e) = crate::launch::open_now(url) {
+                tracing::warn!("report a problem: the form: {e}");
+            }
         });
 }
 

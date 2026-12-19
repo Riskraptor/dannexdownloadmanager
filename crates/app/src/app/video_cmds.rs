@@ -179,10 +179,13 @@ impl App {
                 take: add.take,
                 ..Default::default()
             });
-            item.direct_read = add.direct.map(|r| (r, Instant::now()));
             // Its page is its own address (`Item::web_page`): the browser's Referer is the page
-            // that led to it (a search), not where the video is.
-            item.page = None;
+            // that led to it (a search), not where the video is. A stream's is the page it
+            // plays on.
+            if add.direct.is_none() {
+                item.page = None;
+            }
+            item.direct_read = add.direct.map(|r| (r, Instant::now()));
             // The quality menu's look-up goes with this new download only, started now and while
             // fresh: one queued for later, or added on a duplicate question answered late,
             // starts with a look-up of its own (the links will have expired).

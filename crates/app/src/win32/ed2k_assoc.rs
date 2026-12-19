@@ -93,7 +93,7 @@ pub fn offer_ed2k() -> crate::assoc::Offered {
     }
     notify();
     if chosen.is_some() {
-        let _ = open::that_detached(format!(
+        crate::launch::open(format!(
             "ms-settings:defaultapps?registeredAppUser={}",
             REGISTERED_NAME.replace(' ', "%20")
         ));

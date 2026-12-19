@@ -465,6 +465,32 @@ fn caption_button(
     clicked
 }
 
+/// Minimize or Maximize pressed in the title bar we draw on window `hwnd`, the one `ctx` is drawing.
+/// On Windows by the system's own command: winit's minimizes it without Windows' animation, and
+/// past "Minimize to the notification area" (`win32::minimize`).
+pub fn resize_command(ctx: &egui::Context, button: CaptionButton, hwnd: Option<isize>) {
+    #[cfg(windows)]
+    if let Some(hwnd) = hwnd {
+        match button {
+            CaptionButton::Minimize => crate::win32::minimize(hwnd),
+            CaptionButton::Maximize => crate::win32::toggle_maximized(hwnd),
+            _ => {}
+        }
+        return;
+    }
+    let _ = hwnd;
+    match button {
+        CaptionButton::Minimize => {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        }
+        CaptionButton::Maximize => {
+            let max = ctx.input(|i| i.viewport().maximized) == Some(true);
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
+        }
+        _ => {}
+    }
+}
+
 /// What a drawn title bar did: the button pressed, and where its buttons and its icon are (in
 /// points), for the window's hit test (win32::set_caption_hits).
 pub struct TitleBar {

@@ -720,8 +720,13 @@ fn app() -> eframe::Result {
         ..Default::default()
     };
     let result = renderer::run("dannexdownloadmanager", &plan, options, move |cc| {
+        // Elsewhere the window manager keeps windows on the screens there are.
         #[cfg(windows)]
-        win32::set_main_window(cc);
+        {
+            win32::set_main_window(cc);
+            win32::watch_screens();
+            win32::watch_look(&cc.egui_ctx);
+        }
         // Still hidden: it shows there, maximized on that monitor when it was left so.
         #[cfg(windows)]
         if let Spot::Pixel(at) = spot {

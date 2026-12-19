@@ -73,7 +73,7 @@ fn move_to(hwnd: HWND, [x, y]: [i32; 2]) {
 
 /// Where a window at `rect` goes to be whole inside `area` (both left, top, right, bottom), its
 /// top left corner first; none when it is inside already.
-fn kept_in(rect: [i32; 4], area: [i32; 4]) -> Option<[i32; 2]> {
+pub(super) fn kept_in(rect: [i32; 4], area: [i32; 4]) -> Option<[i32; 2]> {
     let fit = |from: i32, to: i32, lo: i32, hi: i32| from.min(hi - (to - from)).max(lo);
     let at = [
         fit(rect[0], rect[2], area[0], area[2]),

@@ -48,6 +48,10 @@ Adapted since from its later versions (up to 0.6.0), under the same licence, all
 | Progress on the dock's icon and on the windows' taskbar buttons | `unix/dock.rs`, `win32.rs` |
 | The key that shows or hides DDM | `hotkey.rs`, `unix/hotkey.rs`, `win32/hotkey.rs` |
 | The small window of the running downloads | `smallwin.rs`, `smallwin/` |
+| Windows' own animation for a window whose title bar DDM draws | `win32/animate.rs` |
+| A drop-down's list in line with its box | `chrome/popup/list.rs` |
+| Following a file dragged out of DDM and moved | `win32/moved_files.rs` |
+| Windows' mode, accent and contrast colours read beside the window | `win32/look.rs` |
 | Rows dragged in lists, several links selected in Link grabber, windows moved between screens, window frames on Windows 10 | `app/`, `list/`, `grabview/`, `win32/` |
 
 ## Archive extraction
