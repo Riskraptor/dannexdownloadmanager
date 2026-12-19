@@ -72,7 +72,13 @@ impl Planner {
                 let mine = pace.setup.as_secs_f64() + s.unclaimed() as f64 / pace.speed as f64;
                 *left >= 2.0 * (SLACK.as_secs_f64() + mine)
             })
-            .max_by(|(a, x), (b, y)| x.total_cmp(y).then(a.unclaimed().cmp(&b.unclaimed())))?;
+            .max_by(|(a, x), (b, y)| {
+                // The one a player waits for before any other.
+                self.after_play(b.reserved)
+                    .cmp(&self.after_play(a.reserved))
+                    .then(x.total_cmp(y))
+                    .then(a.unclaimed().cmp(&b.unclaimed()))
+            })?;
         let race = Race {
             start: seg.start,
             from: seg.reserved,
@@ -82,25 +88,33 @@ impl Planner {
         Some(race)
     }
 
-    /// Whether `race`'s part still has bytes its holder hasn't received.
-    pub fn race_on(&self, race: &Race) -> bool {
-        self.raced(race).is_some()
+    /// Whether worker `w` should go on with `race`: its part still has bytes its holder hasn't
+    /// received, and no player waits for something else (`play_from`).
+    pub fn race_on(&self, w: WorkerId, race: &Race) -> bool {
+        self.raced(w, race).is_some()
     }
 
-    fn raced(&self, race: &Race) -> Option<usize> {
-        self.segs
-            .iter()
-            .position(|s| s.start == race.start && s.unclaimed() > 0 && s.reserved < race.to)
+    /// The segment `race`'s part is in now. It may have been cut since (a player's order), or
+    /// given back and taken by another connection.
+    fn raced(&self, w: WorkerId, race: &Race) -> Option<usize> {
+        if self.racing.get(&w) != Some(&race.start) {
+            return None;
+        }
+        self.segs.iter().position(|s| {
+            s.start == race.start && s.unclaimed() > 0 && s.reserved < race.to && race.from < s.end
+        })
     }
 
     /// Worker `w` has all of `race`'s part: what its holder hasn't received yet is `w`'s now,
     /// from the returned position on; to be claimed at once, under the same lock (a part nothing
     /// was claimed of can be taken over). None: the holder was first.
     pub fn race_won(&mut self, w: WorkerId, race: &Race) -> Option<u64> {
-        let i = self.raced(race)?;
+        let i = self.raced(w, race)?;
         self.release(w);
-        // Releasing `w` never moves the others' segments.
-        let (at, end) = (self.segs[i].reserved, self.segs[i].end);
+        // Releasing `w` never moves the others' segments. Bytes a holder that failed had only
+        // claimed are before what was fetched: they stay with the segment.
+        let end = self.segs[i].end;
+        let at = self.segs[i].reserved.max(race.from);
         let to = end.min(race.to);
         let mut mine = fresh(at, to, Some(w));
         // It has its bytes: no free connection may take it over.
@@ -194,6 +208,79 @@ mod tests {
         assert!(Planner::resume(1 << 20, 4096, &p.save()).is_ok());
     }
 
+    /// The holder fails with bytes it had claimed and never wrote, from before what is fetched:
+    /// the winner takes what it has, those stay open.
+    #[test]
+    fn what_a_failed_holder_never_wrote_is_not_the_winners() {
+        let mut p = held(100_000);
+        let r = p.race(1, pace(5_000_000), |_| true).unwrap();
+        p.release(0);
+        assert!(p.race_on(1, &r));
+        assert_eq!(p.race_won(1, &r), Some(256 << 10));
+        assert_eq!(p.claim(1, 256 << 10, 768 << 10), Claim::Granted(768 << 10));
+        p.commit(1, 1 << 20);
+        let a = p.assign(2, None).unwrap();
+        assert_eq!((a.from, a.to), (0, 256 << 10));
+        assert!(Planner::resume(1 << 20, 4096, &p.save()).is_ok());
+    }
+
+    /// The file is played meanwhile, and the player's order cuts the raced part: the winner takes
+    /// what is left of it, and the cut off part stays with the connection that has it.
+    #[test]
+    fn a_player_can_cut_a_raced_part() {
+        let mut p = held(100_000);
+        let r = p.race(1, pace(5_000_000), |_| true).unwrap();
+        // The player waits at 600 KiB: another connection goes there.
+        p.set_play_part(512 << 10);
+        p.play_from(Some(600 << 10), false);
+        let a = p.assign(2, None).unwrap();
+        assert_eq!((a.from, a.to), (600 << 10, 1 << 20));
+        assert!(p.race_on(1, &r));
+        assert_eq!(p.race_won(1, &r), Some(256 << 10));
+        let n = 344 << 10;
+        assert_eq!(p.claim(1, 256 << 10, 768 << 10), Claim::Granted(n));
+        p.commit(0, 256 << 10);
+        p.commit(1, 600 << 10);
+        assert_eq!(p.claim(2, a.from, 424 << 10), Claim::Granted(424 << 10));
+        p.commit(2, 1 << 20);
+        assert!(p.is_complete());
+        assert_eq!(p.downloaded(), 1 << 20);
+    }
+
+    /// The player jumps: a connection that fetches a part a second time goes there at once, before
+    /// any that holds a part of its own.
+    #[test]
+    fn a_racing_connection_leaves_for_the_player_first() {
+        let mut p = held(100_000);
+        let r = p.race(1, pace(5_000_000), |_| true).unwrap();
+        p.play_from(Some(800 << 10), true);
+        assert!(!p.race_on(1, &r));
+        assert_eq!(p.race_won(1, &r), None, "nor does it take anything");
+        assert!(!p.leaves(0), "its holder goes on");
+        assert_eq!(p.assign(1, None).unwrap().from, 800 << 10);
+    }
+
+    /// Two slow parts, and a player waits for the one that would be done sooner.
+    #[test]
+    fn the_part_a_player_waits_for_is_raced_first() {
+        let mut p = Planner::new(4 << 20, 4096);
+        p.assign(0, None);
+        p.assign(2, None);
+        for s in &mut p.segs {
+            s.given_at = ago(5);
+        }
+        assert_eq!(p.claim(0, 0, 1 << 20), Claim::Granted(1 << 20));
+        assert_eq!(p.claim(2, 2 << 20, 4096), Claim::Granted(4096));
+        p.set_speed(0, 100_000);
+        p.set_speed(2, 100_000);
+        let mut idle = p.clone();
+        let first = idle.race(1, pace(5_000_000), |_| true).unwrap();
+        assert_eq!(first.start, 2 << 20);
+        p.play_from(Some(1 << 20), false);
+        let first = p.race(1, pace(5_000_000), |_| true).unwrap();
+        assert_eq!(first.start, 0);
+    }
+
     /// The holder wins, or never received a byte: nothing is left to take, or all of it is.
     #[test]
     fn the_holder_can_win_and_a_silent_one_loses_it_all() {
@@ -201,7 +288,7 @@ mod tests {
         let r = p.race(1, pace(5_000_000), |_| true).unwrap();
         p.claim(0, 256 << 10, 768 << 10);
         p.commit(0, 1 << 20);
-        assert!(!p.race_on(&r));
+        assert!(!p.race_on(1, &r));
         assert_eq!(p.race_won(1, &r), None);
 
         let mut p = Planner::new(1 << 20, 4096);

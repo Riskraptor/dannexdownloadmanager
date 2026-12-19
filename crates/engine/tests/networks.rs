@@ -315,6 +315,35 @@ async fn a_slow_network_is_not_left_out() {
     assert!(s.sent_to(ip(3)) > 256 << 10);
 }
 
+/// A film played while it comes over a fast fibre and a slow phone: the phone brings parts it has
+/// in a moment, so what the player reads next is never long in coming.
+#[tokio::test]
+async fn a_slow_network_keeps_no_player_waiting() {
+    let s = server("").await;
+    line(&s, 2, "line=8M");
+    line(&s, 3, "line=128K");
+    let (_board, choice) = both();
+    let d = start(&s, &format!("/gen/64M/p.bin?seed={SEED}"), opts(&choice));
+    let reading = d.dl.reading();
+    let began = Instant::now();
+    // Where the player has come to, since when it waits there, and its longest wait.
+    let (mut at, mut since, mut longest) = (0, Instant::now(), Duration::ZERO);
+    while at < 64 << 20 {
+        assert!(began.elapsed() < Duration::from_secs(60), "{at}");
+        let to = reading.there_from(at);
+        if to > at {
+            longest = longest.max(since.elapsed());
+            (at, since) = (to, Instant::now());
+        } else {
+            reading.play_from(Some(at));
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+    d.whole(64 << 20).await;
+    assert!(longest < Duration::from_millis(4500), "{longest:?}");
+    assert!(s.sent_to(ip(3)) > 256 << 10, "the phone helped");
+}
+
 /// The last part sits on a network that went silent: the other fetches it too instead of
 /// waiting for it to be given up, and the file is right.
 #[tokio::test]
