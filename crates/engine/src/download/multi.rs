@@ -317,34 +317,25 @@ pub(super) fn another_server(ctx: &Ctx, id: WorkerId, picked: &Picked, e: &Error
     false
 }
 
-/// Connection `id`'s pace on `src` (`speed` after `on_net`, `received` bytes): the planner splits
-/// by it and the server's figures follow it. With several servers, one far slower than the
+/// Connection `id`'s pace on `src`, as `look` says: the planner splits by it and the server's figures follow it. With several servers, one far slower than the
 /// others is left out, and a connection a better server has room for moves there (both
 /// `SlowConnection`: its part goes on from where it is, on the other server). Never under a
 /// speed limit, which slows every connection on purpose.
-pub(super) fn paced(
-    ctx: &Ctx,
-    id: WorkerId,
-    src: &Source,
-    speed: u64,
-    received: u64,
-    on_net: Duration,
-) -> Option<Error> {
+pub(super) fn paced(ctx: &Ctx, id: WorkerId, src: &Source, look: &Look) -> Option<Error> {
     if ctx.net.is_some() || limited(ctx) {
         return None;
     }
-    let measured = on_net >= MEASURE_AFTER;
+    let speed = look.speed;
+    let measured = look.sound && look.over >= MEASURE_AFTER;
     if measured {
         ctx.shared.with_planner(|p| p.set_speed(id, speed));
         src.measure(speed);
-        if received >= 256 * 1024 {
-            src.best.fetch_max(speed, Ordering::Relaxed);
-        }
     }
-    if !ctx.sources.is_multi() {
+    // What a connection does while the disk holds it up says nothing of its server.
+    if !ctx.sources.is_multi() || ctx.disk_behind() {
         return None;
     }
-    if measured && !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
+    if measured && !src.is_main() && look.over >= SHED_GRACE && ctx.sources.too_slow(src.index) {
         ctx.sources
             .drop_source(src.index, "much slower than the others", &ctx.shared);
         return Some(Error::SlowConnection);

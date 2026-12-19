@@ -67,9 +67,9 @@ pub(super) async fn race(ctx: &Ctx, id: WorkerId) -> Result<bool, Error> {
     ));
     ctx.brought(id, at, n);
     let skip = (at - raced.from) as usize;
-    let mut buf = data[skip..skip + n as usize].to_vec();
+    let mut buf = Waiting::new(&ctx.shared);
+    buf.push(&data[skip..skip + n as usize]);
     drop(data);
-    ctx.shared.held.fetch_add(n, Ordering::Relaxed);
     let mut pos = at;
     flush(ctx, id, &mut pos, &mut buf).await?;
     ctx.shared.with_planner(|p| p.release(id));

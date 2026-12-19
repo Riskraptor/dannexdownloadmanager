@@ -126,7 +126,6 @@ pub(in crate::download) struct Net {
     binding: Arc<Binding>,
     way: Way,
     /// As `Shared`'s of the same names, for this network alone.
-    best_speed: std::sync::atomic::AtomicU64,
     range_ttfb: std::sync::atomic::AtomicU64,
     pub(super) got: std::sync::atomic::AtomicU64,
     /// What one of its connections receives (a running average), bytes/s; 0 unknown.
@@ -160,7 +159,6 @@ impl Net {
             link,
             binding,
             way,
-            best_speed: Default::default(),
             range_ttfb: u64::MAX.into(),
             got: Default::default(),
             each: Default::default(),
@@ -300,14 +298,6 @@ impl Ctx {
         }
     }
 
-    /// `Shared::best_speed`, or its network's.
-    pub(in crate::download) fn best_speed(&self) -> &std::sync::atomic::AtomicU64 {
-        match &self.net {
-            None => &self.shared.best_speed,
-            Some(net) => &net.best_speed,
-        }
-    }
-
     /// `Shared::range_ttfb`, or its network's.
     pub(in crate::download) fn range_ttfb(&self) -> &std::sync::atomic::AtomicU64 {
         match &self.net {
@@ -363,11 +353,12 @@ impl Ctx {
             .count() as u32
     }
 
-    /// Connection `id` receives at `speed` after `on_net`: over several networks the planner
-    /// splits by it, and its network's connections are expected to do as much.
-    pub(in crate::download) fn going_at(&self, id: WorkerId, speed: u64, on_net: Duration) {
+    /// Connection `id` receives as `look` says: over several networks the planner splits by it,
+    /// and its network's connections are expected to do as much.
+    pub(in crate::download) fn going_at(&self, id: WorkerId, look: &Look) {
         let Some(net) = &self.net else { return };
-        if on_net < MEASURE_AFTER || speed == 0 {
+        let speed = look.speed;
+        if look.over < MEASURE_AFTER || !look.sound || speed == 0 {
             return;
         }
         self.shared.with_planner(|p| p.set_speed(id, speed));
@@ -400,10 +391,15 @@ impl Ctx {
         }
     }
 
-    /// A write kept the connection waiting for `waited`: over several networks, which can
-    /// together outrun a disk, the supervisor opens fewer connections for a while.
+    /// A write kept the connection waiting for `waited`: no connection is judged for a moment
+    /// (`Ctx::disk_behind`); over several networks, which can together outrun a disk, the
+    /// supervisor opens fewer connections for a while.
     pub(in crate::download) fn disk_took(&self, waited: Duration) {
-        if waited < SLOW_DISK || self.shared.flushing.load(Ordering::Acquire) {
+        if waited < SLOW_DISK {
+            return;
+        }
+        *self.shared.disk_late.lock().unwrap() = Some(std::time::Instant::now());
+        if self.shared.flushing.load(Ordering::Acquire) {
             return;
         }
         if let Some(nets) = self.nets.as_ref().filter(|_| self.net.is_some()) {
@@ -412,6 +408,3 @@ impl Ctx {
         }
     }
 }
-
-/// A write this late says the disk can't keep up with the networks.
-const SLOW_DISK: Duration = Duration::from_millis(500);

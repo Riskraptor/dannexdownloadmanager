@@ -14,8 +14,10 @@ use super::*;
 /// the transfer took (`forced_gap`), at most `SYNC_GAP_MAX`: at most a tenth of the time goes
 /// to flushing, and on a fast disk (a flush of a few milliseconds) nothing changes. What it
 /// gives up: after a power cut or a crash the bytes since the last flush are downloaded again,
-/// so on a slow disk up to `SYNC_GAP_MAX` of them (at 1 Gbit/s about 7 GB) instead of about 2 s
-/// of them. The saved positions still never claim bytes that weren't flushed.
+/// so on a slow disk up to `SYNC_GAP_MAX` of them instead of about 2 s of them. The saved
+/// positions still never claim bytes that weren't flushed. Where a flush takes as long as its
+/// bytes need, waiting only makes the next one longer (past the first GB a hard disk stood still
+/// for most of a minute): there it comes once about a second's work waits (`DiskPace`).
 pub(super) const SYNC_BYTES_MAX: u64 = 64 << 20;
 
 pub(super) const SYNC_BYTES_MIN: u64 = 1 << 20;
@@ -29,13 +31,20 @@ pub(super) struct Synced {
     pub(super) at: std::time::Instant,
     pub(super) bytes: u64,
     pub(super) took: Duration,
+    /// What its flushes so far say of the disk.
+    pub(super) disk: DiskPace,
 }
 
 impl Synced {
     /// Is a flush due with `bytes` on disk now, `elapsed` since the last one ended?
     pub(super) fn due(&self, bytes: u64, size: u64, elapsed: Duration) -> bool {
-        elapsed >= flush_gap(self.took)
-            && (bytes >= self.bytes.saturating_add(sync_bytes(size)) || elapsed >= SYNC_EVERY)
+        let more = bytes >= self.bytes.saturating_add(sync_bytes(size)) || elapsed >= SYNC_EVERY;
+        self.behind(bytes) || elapsed >= flush_gap(self.took) && more
+    }
+
+    /// With `bytes` written, as much waits for the disk as should.
+    pub(super) fn behind(&self, bytes: u64) -> bool {
+        bytes.saturating_sub(self.bytes) >= self.disk.most_waiting()
     }
 }
 
@@ -525,11 +534,9 @@ pub(super) async fn save_state(
     }
     if segments == saved.segments && !meta_changed && path.exists() {
         // Nothing new since the last write.
-        *synced = Synced {
-            at: std::time::Instant::now(),
-            bytes,
-            took: Duration::ZERO,
-        };
+        synced.at = std::time::Instant::now();
+        synced.bytes = bytes;
+        synced.took = Duration::ZERO;
         return Ok(());
     }
     let mut s = saved.clone();
@@ -556,11 +563,17 @@ pub(super) async fn save_state(
     .expect("state writer panicked");
     ctx.shared.flushing.store(false, Ordering::Release);
     *saved = done?;
-    *synced = Synced {
-        at: std::time::Instant::now(),
-        bytes,
-        took: forced_gap(force, began.elapsed()),
-    };
+    let took = began.elapsed();
+    if !force {
+        synced
+            .disk
+            .flushed(bytes.saturating_sub(synced.bytes), took);
+    } else if bytes == 0 {
+        synced.disk.started(took);
+    }
+    synced.at = std::time::Instant::now();
+    synced.bytes = bytes;
+    synced.took = forced_gap(force, took);
     Ok(())
 }
 

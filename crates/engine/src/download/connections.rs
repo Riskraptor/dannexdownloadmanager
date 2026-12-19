@@ -243,8 +243,9 @@ pub(super) async fn segmented(
     let path = ctx.state_file.clone();
     let mut synced = Synced {
         at: std::time::Instant::now(),
-        bytes: 0,
+        bytes: ctx.shared.with_planner(|p| p.downloaded()),
         took: Duration::ZERO,
+        disk: DiskPace::default(),
     };
     save_state(&ctx, &mut saved, &path, &mut synced, true).await?;
     // Offered to the other DDMs on the home network while its connections run (LAN Boost).
@@ -257,14 +258,22 @@ pub(super) async fn segmented(
         // stale state file next to a finished or already resumed download (#106).
         let stop = CancellationToken::new();
         let saver = async {
+            let mut tick = tokio::time::Instant::now() + interval;
             loop {
                 tokio::select! {
-                    () = tokio::time::sleep(interval) => {}
+                    () = tokio::time::sleep(interval.min(LOOK_AT_DISK)) => {}
                     () = stop.cancelled() => return None,
+                }
+                // Sooner than the next save when much waits for the disk: a fast line brings a
+                // hard disk seconds of work between two saves.
+                let written = ctx.shared.with_planner(|p| p.downloaded());
+                if tokio::time::Instant::now() < tick && !synced.behind(written) {
+                    continue;
                 }
                 if let Err(e) = save_state(&ctx, &mut saved, &path, &mut synced, false).await {
                     return Some(e);
                 }
+                tick = tokio::time::Instant::now() + interval;
             }
         };
         let supervisor = supervise(ctx.clone(), first);
@@ -300,6 +309,9 @@ pub(super) async fn segmented(
     }
     result
 }
+
+/// How often the bytes waiting for the disk are looked at between two saves.
+const LOOK_AT_DISK: Duration = Duration::from_millis(250);
 
 /// The connections running, each answering with its number.
 pub(super) type Workers = JoinSet<(WorkerId, Result<(), Error>)>;
@@ -411,9 +423,12 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     // they would cut it into slivers and fetch some twice (benchmark 2026-10-30: 256 KiB took
     // 13-19 requests; IDM, which ramps up in waves, took 4). Later splits still go down to
     // `min_split` as connections free up.
-    let size = ctx.shared.with_planner(|p| p.size());
-    let by_size = u32::try_from(size.div_ceil(INITIAL_PIECE)).unwrap_or(u32::MAX);
-    let by_size = by_size.max(1);
+    let (size, left, parts) = ctx
+        .shared
+        .with_planner(|p| (p.size(), p.size() - p.downloaded(), p.parts_left()));
+    // A resume counts what is left, and a connection for each part of it.
+    let by_size = u32::try_from(left.div_ceil(INITIAL_PIECE).max(parts as u64));
+    let by_size = by_size.unwrap_or(u32::MAX).max(1);
     let mut max = max.min(by_size).max(1);
     // With other servers in, as many as they and the main one allow together.
     let wanted_now = |ctx: &Ctx| ctx.sources.workers(wanted).min(by_size).max(1);
@@ -438,6 +453,11 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
         (false, Some(_)) => 1,
         (false, None) => max,
     };
+    // Opened together, they share what is left equally, each asking for its own part alone.
+    if ramp.is_none() {
+        ctx.shared
+            .with_planner(|p| p.share(max as usize, 0, INITIAL_PIECE));
+    }
     while next_id < first_count {
         spawn_worker(&mut set, &ctx, next_id, None);
         next_id += 1;
@@ -463,10 +483,15 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 let Some(want) = ramp.as_mut().and_then(|r| r.look(&ctx, max)) else {
                     continue; // it looks again
                 };
-                ramp = None;
+                let pace = ramp.take().map_or(0.0, |r| r.pace);
                 let more = want.saturating_sub(set.len() as u32);
                 if more > 0 {
                     ctx.shared.event(format!("Opening {more} more connection(s)"));
+                    // Equal shares of what is left, the first connection's larger by what it
+                    // receives while the others' requests wait.
+                    let head = (pace * ctx.ttfb.as_secs_f64()) as u64;
+                    ctx.shared
+                        .with_planner(|p| p.share(want as usize, head, INITIAL_PIECE));
                 }
                 for _ in 0..more {
                     spawn_worker(&mut set, &ctx, next_id, None);
@@ -571,6 +596,8 @@ pub(super) struct Ramp {
     every: Duration,
     /// It said one connection is enough (told once).
     told: bool,
+    /// The first connection's pace when the others were decided on, bytes/s; 0 unknown.
+    pub(super) pace: f64,
 }
 
 /// The looks a `Ramp` keeps, the first and the latest (it looks every 25-200 ms while one
@@ -585,6 +612,7 @@ impl Ramp {
             seen: Vec::new(),
             every: look / 2,
             told: false,
+            pace: 0.0,
         }
     }
 
@@ -616,6 +644,7 @@ impl Ramp {
         self.seen.push((now, got));
         let want = ramp(max, ctx.size - got, received, over, ctx.ttfb);
         if want > 1 {
+            self.pace = received as f64 / over.as_secs_f64().max(1e-3);
             return Some(want);
         }
         if !self.told {

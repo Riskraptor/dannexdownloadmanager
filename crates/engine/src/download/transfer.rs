@@ -10,14 +10,8 @@ pub(super) const BATCH: usize = 256 * 1024;
 /// pause keeps what arrived.
 pub(super) const FLUSH_EVERY: Duration = Duration::from_secs(1);
 
-/// While the resume save flushes the part file to the disk (`Shared::flushing`), the connections
-/// keep what they receive in memory, at most this much for the whole download, instead of
-/// waiting on the disk (#361): on NTFS a file's writes wait for its flush, whatever their
-/// handle (measured: 8 connections' writes held for each whole flush, 3-10 s on a slow disk).
-pub(super) const FLUSH_HOLD_MAX: usize = 256 << 20;
-
 /// Shedding a slow connection (`Options::shed_slow`): after `SHED_GRACE` on a response, a
-/// connection under 1/`SHED_RATIO` of the best speed one connection reached, with more than
+/// connection under 1/`SHED_RATIO` of what those beside it get (`should_shed`), with more than
 /// `SHED_LEFT` of work left at its own pace, reconnects. A slow TCP path (or a slow server
 /// slot) rarely survives a new request, and otherwise every free connection can end up stuck
 /// on one (measured: 14 s instead of ~2 s for 32 MiB when every third request was slow).
@@ -87,7 +81,6 @@ pub(super) async fn worker(
         if ctx.cancel.is_cancelled() {
             return Err(Error::Cancelled);
         }
-        let floor = split_floor(&ctx);
         // The server this part comes from (`Sources::pick`): the main address for the first
         // answer; with several, whichever brings the most. None: every one is full.
         let Some(picked) = ctx.sources.pick(id, first.is_some()) else {
@@ -97,7 +90,7 @@ pub(super) async fn worker(
         // Its part: inside what the server holds when it holds only parts of the file
         // (another DDM still downloading it, `take_work`).
         let at = after.take();
-        let (picked, a) = match take_work(&ctx, id, picked, at, floor) {
+        let (picked, a) = match take_work(&ctx, id, picked, at) {
             Work::Go(picked, a) => (picked, a),
             Work::Wait => {
                 after = at;
@@ -535,17 +528,14 @@ pub(super) async fn receive(
         .map_or(if whole { ctx.size } else { to }, |n| from - verify + n);
     // Written and committed up to `pos`; `buf` holds claimed bytes not yet written.
     let mut pos = from;
-    let mut buf = Vec::with_capacity(BATCH);
+    let mut buf = Waiting::new(&ctx.shared);
     let mut flushed_at = std::time::Instant::now();
-    let started = std::time::Instant::now();
-    // Time spent waiting for the disk (`flush`): a connection isn't slow for that (#361), it
-    // wasn't reading the network then.
-    let mut on_disk = Duration::ZERO;
-    let mut received = 0u64;
-    let mut checked = started;
+    // The first answer may have waited to be read while the download's window was open.
+    let mut meter = Meter::new(whole);
+    let _among_the_others = Receiving(ctx, id);
     // When this connection last got a byte (or came back from the disk): a stall's clock; and
     // what the whole download had received then (`Shared::got`).
-    let mut heard = started;
+    let mut heard = flushed_at;
     let mut got_then = ctx.got().load(Ordering::Relaxed);
     let watchdog = tokio::time::sleep(STALL_TICK);
     tokio::pin!(watchdog);
@@ -556,10 +546,7 @@ pub(super) async fn receive(
             loop {
                 tokio::select! {
                     _ = ctx.cancel.cancelled() => {
-                        // Paused or stopped: keep what arrived (it is claimed, so it is ours to
-                        // write).
-                        flush(ctx, id, &mut pos, &mut buf).await?;
-                        return Err(Error::Cancelled);
+                        return stopped(ctx, id, pos, buf).await;
                     }
                     n = &mut chunk => break n,
                     () = &mut watchdog => {
@@ -634,13 +621,12 @@ pub(super) async fn receive(
                 };
                 tokio::select! {
                     _ = ctx.cancel.cancelled() => {
-                        // Not claimed yet: this chunk isn't ours to keep; what is, is written.
-                        flush(ctx, id, &mut pos, &mut buf).await?;
-                        return Err(Error::Cancelled);
+                        // Not claimed yet: this chunk isn't ours to keep.
+                        return stopped(ctx, id, pos, buf).await;
                     }
                     _ = paid => {}
                 }
-                let at = pos + buf.len() as u64;
+                let at = pos + buf.len();
                 // At its segment's end the answer takes over the segments after it that nothing
                 // has arrived for yet, as far as it runs (`runs_to`), rather than dropping bytes
                 // it is already receiving for a request not yet answered: one the server may
@@ -678,28 +664,25 @@ pub(super) async fn receive(
                 if n < want {
                     refund(want - n);
                 }
-                if received == 0 && n > 0 {
+                if meter.fresh() && n > 0 {
                     // This connection's first data: tell the host's learned cap how many are
                     // receiving now.
                     ctx.first_bytes();
+                    note_first(ctx, id, src);
                 }
                 ctx.brought(id, at, n);
-                buf.extend_from_slice(&chunk[..n as usize]);
-                ctx.shared.held.fetch_add(n, Ordering::Relaxed);
-                received += n;
-                if checked.elapsed() >= Duration::from_millis(500) {
-                    checked = std::time::Instant::now();
-                    let on_net = started.elapsed().saturating_sub(on_disk);
-                    let speed = (received as f64 / on_net.as_secs_f64()) as u64;
-                    ctx.shared.conn(id, |c| c.speed = speed);
-                    note_best(ctx, received, on_net);
-                    ctx.going_at(id, speed, on_net);
+                buf.push(&chunk[..n as usize]);
+                meter.got(n);
+                if let Some(look) = meter.due() {
+                    ctx.shared.conn(id, |c| c.speed = look.speed);
+                    note_pace(ctx, id, src, &look);
+                    ctx.going_at(id, &look);
                     // Several servers: this one's pace, and whether it is too slow to keep.
-                    if let Some(stop) = paced(ctx, id, src, speed, received, on_net) {
+                    if let Some(stop) = paced(ctx, id, src, &look) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         return Err(stop);
                     }
-                    if should_shed(ctx, id, src, speed, on_net, pos + buf.len() as u64) {
+                    if should_shed(ctx, id, src, &look, pos + buf.len()) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         ctx.shared.event(format!(
                             "Connection {}: {}",
@@ -709,11 +692,13 @@ pub(super) async fn receive(
                         return Err(Error::SlowConnection);
                     }
                 }
-                if !full && buf.len() < hold_cap(ctx) && ctx.shared.flushing.load(Ordering::Acquire)
+                if !full
+                    && ctx.shared.flushing.load(Ordering::Acquire)
+                    && buf.may_grow(ctx.most_connections())
                 {
                     continue; // the disk is busy flushing: this waits in memory (#361)
                 }
-                if buf.len() < BATCH && !full && flushed_at.elapsed() < FLUSH_EVERY {
+                if buf.len() < BATCH as u64 && !full && flushed_at.elapsed() < FLUSH_EVERY {
                     continue;
                 }
                 (false, None)
@@ -724,7 +709,7 @@ pub(super) async fn receive(
         let waiting = std::time::Instant::now();
         let flushed = flush(ctx, id, &mut pos, &mut buf).await?;
         flushed_at = std::time::Instant::now();
-        on_disk += flushed_at - waiting;
+        meter.waited(flushed_at - waiting);
         ctx.shared
             .disk_wait
             .fetch_add((flushed_at - waiting).as_nanos() as u64, Ordering::Relaxed);
@@ -736,7 +721,9 @@ pub(super) async fn receive(
         ctx.disk_took(flushed_at - waiting);
         match flushed {
             Some(end) => {
-                note_best(ctx, received, started.elapsed().saturating_sub(on_disk));
+                if let Some(speed) = meter.ended() {
+                    note_ended(ctx, src, speed);
+                }
                 // A segment another connection shortened leaves an HTTP body far from its end
                 // (dropped); an FTP session is kept either way.
                 if err.is_none() && (pos >= to || matches!(body, Body::Ftp(_))) {
@@ -759,33 +746,54 @@ pub(super) async fn receive(
     }
 }
 
+/// Connection `id` was told to stop (a pause, the download's end): what it holds is written
+/// when that is little and the disk keeps up; else it is thrown away and asked for again, and
+/// the saved state doesn't have it. A pause that first waited until a slow disk had taken all of
+/// it was answered half a minute later.
+async fn stopped(
+    ctx: &Ctx,
+    id: WorkerId,
+    mut pos: u64,
+    mut buf: Waiting,
+) -> Result<Received, Error> {
+    if buf.len() <= BATCH as u64 && !ctx.disk_behind() {
+        flush(ctx, id, &mut pos, &mut buf).await?;
+    }
+    Err(Error::Cancelled)
+}
+
 /// Write the claimed bytes in `buf` at `pos` and commit them. `Some(end)` when the segment is
-/// now complete.
+/// now complete. Told to stop meanwhile, it leaves the rest of them unwritten.
 pub(super) async fn flush(
     ctx: &Ctx,
     id: WorkerId,
     pos: &mut u64,
-    buf: &mut Vec<u8>,
+    buf: &mut Waiting,
 ) -> Result<Option<u64>, Error> {
-    let data = std::mem::replace(buf, Vec::with_capacity(BATCH));
-    let n = data.len() as u64;
-    if n > 0 {
+    let mut data = std::mem::replace(buf, Waiting::new(&ctx.shared));
+    let all = data.len();
+    let mut n = 0;
+    if all > 0 {
         let file = ctx.file.clone();
-        let at = *pos;
+        let (at, stop) = (*pos, ctx.cancel.clone());
         let slow = ctx.opts.slow_flush.clone();
-        let written = tokio::task::spawn_blocking(move || {
+        let (written, data) = tokio::task::spawn_blocking(move || {
             let _waits_for_flush = slow.as_ref().map(|s| s.gate.read().unwrap());
-            write_all_at(&file, at, &data)
+            (data.write(&file, at, &stop), data)
         })
         .await
         .expect("writer panicked");
-        ctx.shared.held.fetch_sub(n, Ordering::Relaxed);
-        written?;
+        drop(data); // no longer held: `commit` counts it
+        n = written?;
         ctx.sources.note_written(id, at, n);
     }
     *pos += n;
     ctx.shared.conn(id, |c| c.downloaded += n);
-    Ok(ctx.shared.with_planner(|p| p.commit(id, *pos)))
+    let end = ctx.shared.with_planner(|p| p.commit(id, *pos));
+    if n < all {
+        return Err(Error::Cancelled);
+    }
+    Ok(end)
 }
 
 /// Servers without range support: one connection, written in order, under the download's own

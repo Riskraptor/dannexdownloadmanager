@@ -173,8 +173,10 @@ impl Download {
             seen: Default::default(),
             planner: Mutex::new(None),
             limiter: Limiter::new(None),
-            best_speed: Default::default(),
+            began: std::time::Instant::now(),
+            side: Default::default(),
             flushing: Default::default(),
+            disk_late: Default::default(),
             held: Default::default(),
             got: Default::default(),
             range_ttfb: std::sync::atomic::AtomicU64::new(u64::MAX),
@@ -236,12 +238,16 @@ pub(super) struct Shared {
     pub(super) seen: std::sync::OnceLock<Arc<crate::server::ServerSeen>>,
     pub(super) planner: Mutex<Option<Planner>>,
     pub(super) limiter: Limiter,
-    /// The best speed one connection of this download sustained (≥ 1 s), bytes/s: what a good
-    /// connection to this server does, the yardstick for shedding.
-    pub(super) best_speed: std::sync::atomic::AtomicU64,
+    /// When this run of the download began.
+    pub(super) began: std::time::Instant,
+    /// What its connections go at, side by side: the yardstick for shedding and for how small a
+    /// split may be.
+    pub(super) side: Mutex<Side>,
     /// The resume save is flushing the part file to the disk right now (`save_state`): the
-    /// connections hold what they receive (`hold_cap`).
+    /// connections hold what they receive (`Waiting`).
     pub(super) flushing: std::sync::atomic::AtomicBool,
+    /// When a write last kept a connection waiting (`SLOW_DISK`, `Ctx::disk_behind`).
+    pub(super) disk_late: Mutex<Option<std::time::Instant>>,
     /// Bytes received and claimed but not yet written, in the connections' buffers: shown as
     /// downloaded (they are), but never saved as such.
     pub(super) held: std::sync::atomic::AtomicU64,

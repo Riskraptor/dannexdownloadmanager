@@ -92,6 +92,90 @@ fn ramp_up_always_halves_the_largest() {
     assert_eq!(starts, vec![0, 8, 16, 24, 32, 40, 48, 56]);
 }
 
+/// Row l.511: connections that start together get equal parts, however many they are, each
+/// asking for its own alone. In halves, six got two parts of 16 MB and four of 8 MB, and the
+/// first five asked for parts cut short a moment later.
+#[test]
+fn connections_that_start_together_share_equally() {
+    let mut p = Planner::new(60 * MB, 12 * 1024);
+    p.assign(0, None).unwrap();
+    p.share(6, 0, 64 * 1024);
+    check_invariants(&p);
+    let mut asked: Vec<Assignment> = (1..6).map(|w| p.assign(w, None).unwrap()).collect();
+    check_invariants(&p);
+    asked.sort_by_key(|a| a.from);
+    let parts: Vec<(u64, u64)> = asked.iter().map(|a| (a.from / MB, a.to / MB)).collect();
+    assert_eq!(
+        parts,
+        vec![(10, 20), (20, 30), (30, 40), (40, 50), (50, 60)]
+    );
+    for a in &asked {
+        assert!(
+            p.segments().iter().any(|s| s.end == a.to),
+            "{a:?} cut short"
+        );
+    }
+    assert_eq!(p.segments()[0].end, 10 * MB);
+}
+
+/// After a resume the largest parts left are shared, whatever the old cuts were; what is done
+/// stays so.
+#[test]
+fn a_resume_shares_what_is_left() {
+    let seg = |start, cursor, end| SavedSegment {
+        start: start * MB,
+        cursor: cursor * MB,
+        end: end * MB,
+    };
+    let saved = [seg(0, 32, 32), seg(32, 60, 64), seg(64, 70, 100)];
+    let mut p = Planner::resume(100 * MB, 12 * 1024, &saved).unwrap();
+    assert_eq!(p.parts_left(), 2);
+    p.share(4, 0, 64 * 1024);
+    check_invariants(&p);
+    let left: Vec<u64> = p
+        .segments()
+        .iter()
+        .map(|s| (s.end - s.cursor) / MB)
+        .collect();
+    assert_eq!(left, vec![0, 4, 10, 10, 10]);
+    assert_eq!(p.downloaded(), 66 * MB);
+    // A part too small for two shares stays whole.
+    let mut p = Planner::new(100 * 1024, 12 * 1024);
+    p.share(8, 0, 64 * 1024);
+    assert_eq!(p.segments().len(), 1);
+}
+
+/// The connection already receiving keeps what it gets while the others' requests wait.
+#[test]
+fn a_share_leaves_the_first_connection_its_start() {
+    let mut p = Planner::new(50 * MB, 12 * 1024);
+    p.assign(0, None).unwrap();
+    assert_eq!(p.claim(0, 0, MB), Claim::Granted(MB));
+    p.commit(0, MB);
+    p.share(4, 9 * MB, 64 * 1024);
+    check_invariants(&p);
+    let ends: Vec<u64> = p.segments().iter().map(|s| s.end / MB).collect();
+    assert_eq!(ends, vec![20, 30, 40, 50]);
+}
+
+/// A server that takes two connections: the second starts in the middle of what the first is on
+/// its way to, so the first one's answer, which runs to the end of the file, goes on into the
+/// parts after its own instead of being dropped and asked for again.
+#[test]
+fn the_second_connection_starts_ahead_of_the_first() {
+    let mut p = Planner::new(80 * MB, 12 * 1024);
+    p.assign(0, None).unwrap();
+    p.share(8, 0, 64 * 1024);
+    assert_eq!(p.assign(1, None).unwrap().from, 40 * MB);
+    assert_eq!(p.claim(0, 0, 10 * MB), Claim::Granted(10 * MB));
+    assert!(p.absorb_next(0, 80 * MB));
+    assert_eq!(p.segments()[0].end, 20 * MB);
+    // Nobody before them: in order.
+    let mut p = Planner::new(80 * MB, 12 * 1024);
+    p.share(8, 0, 64 * 1024);
+    assert_eq!(p.assign(0, None).unwrap().from, 0);
+}
+
 #[test]
 fn finished_worker_takes_over_next_segment_not_yet_receiving() {
     let mut p = Planner::new(10 * MB, MB);
@@ -513,6 +597,8 @@ enum Op {
     Claim(u32, u64),
     Commit(u32),
     Release(u32),
+    /// What is left shared out: into how many, the first one's start, the least of a share.
+    Share(usize, u64, u64),
     /// A worker whose server holds only `[from, from + len)` (`assign_within`), paced.
     Within(u32, u64, u64, u64),
     /// A worker on a whole-file server while another holds `[a, a + n)` and fetches
@@ -528,6 +614,7 @@ fn op() -> impl Strategy<Value = Op> {
         (0..8u32, 1..5000u64).prop_map(|(w, n)| Op::Claim(w, n)),
         (0..8u32).prop_map(Op::Commit),
         (0..8u32).prop_map(Op::Release),
+        (1..10usize, 0..5000u64, 1..6000u64).prop_map(|(n, h, l)| Op::Share(n, h, l)),
         (0..8u32, 0..60_000u64, 1..30_000u64, 0..100_000u64)
             .prop_map(|(w, a, n, v)| Op::Within(w, a, n, v)),
         (
@@ -643,6 +730,7 @@ impl World {
                 }
             }
             Op::Commit(w) => self.commit(w),
+            Op::Share(n, head, least) => self.p.share(n, head, least),
             Op::Release(w) => {
                 // A failed write: the claimed bytes never reached disk.
                 if let Some((pos, n)) = self.w[w as usize].pending.take() {

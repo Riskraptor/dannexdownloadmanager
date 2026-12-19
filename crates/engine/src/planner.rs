@@ -10,6 +10,9 @@
 //!    bytes a connection gets while a new request waits for its answer; a smaller half would
 //!    arrive sooner on the connection that has it, [`Planner::set_split_floor`]).
 //!
+//! Connections that start together don't go through 3. one after the other: what is left is cut
+//! into as many equal parts first ([`Planner::share`]).
+//!
 //! Workers must [`claim`](Planner::claim) bytes before writing them and
 //! [`commit`](Planner::commit) after. Splits are measured from the claimed position, so a
 //! split can never cut into bytes that are being written.
@@ -35,6 +38,23 @@ mod within;
 pub use race::Race;
 
 pub type WorkerId = u32;
+
+/// One part of what is left, to be cut into shares (`Planner::share`).
+struct Part {
+    /// Its place among the segments.
+    at: usize,
+    /// What its connection has a start of.
+    head: u64,
+    /// The rest, and how many shares it makes.
+    rest: u64,
+    shares: u64,
+}
+
+impl Part {
+    fn share(&self) -> u64 {
+        self.rest / self.shares
+    }
+}
 
 /// Split points are rounded down to this boundary when possible.
 const ALIGN: u64 = 4096;
@@ -255,6 +275,73 @@ impl Planner {
             .count()
     }
 
+    /// The parts with bytes still to fetch.
+    pub fn parts_left(&self) -> usize {
+        self.segs.iter().filter(|s| s.unclaimed() > 0).count()
+    }
+
+    /// Cuts what is left into `n` parts about as large as each other, none smaller than `least`,
+    /// for `n` connections that start together (a download's start, a resume): free ones are
+    /// given them one by one (`assign`). Cut in halves as each connection came, every one but
+    /// the last asked the server for up to half the file, only to be cut short and its
+    /// connection thrown away, and six connections got parts twice as large as each other.
+    /// `head`: what a connection already receiving gets while the others' requests wait, its
+    /// own besides.
+    pub fn share(&mut self, n: usize, head: u64, least: u64) {
+        let least = least.max(self.min_split);
+        let mut parts: Vec<Part> = self
+            .segs
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.unclaimed() > 0)
+            .map(|(at, s)| {
+                let head = if s.receiving {
+                    head.min(s.unclaimed())
+                } else {
+                    0
+                };
+                Part {
+                    at,
+                    head,
+                    rest: s.unclaimed() - head,
+                    shares: 1,
+                }
+            })
+            .collect();
+        for _ in parts.len()..n {
+            let Some(largest) = parts.iter_mut().max_by_key(|p| p.share()) else {
+                return;
+            };
+            if largest.rest / (largest.shares + 1) < least {
+                break;
+            }
+            largest.shares += 1;
+        }
+        // From the last one on: the places before it stay as they are.
+        for p in parts.iter().rev().filter(|p| p.shares > 1) {
+            let s = &mut self.segs[p.at];
+            let (from, end) = (s.reserved + p.head, s.end);
+            let mut cuts = (1..p.shares).map(|i| {
+                let cut = from + (p.rest as u128 * i as u128 / p.shares as u128) as u64;
+                if least >= ALIGN {
+                    cut - cut % ALIGN
+                } else {
+                    cut
+                }
+            });
+            let first = cuts.next().expect("two shares or more");
+            s.end = first;
+            let starts: Vec<u64> = std::iter::once(first).chain(cuts).collect();
+            let ends = starts[1..].iter().copied().chain([end]);
+            let new: Vec<Segment> = starts
+                .iter()
+                .zip(ends)
+                .map(|(start, end)| fresh(*start, end, None))
+                .collect();
+            self.segs.splice(p.at + 1..p.at + 1, new);
+        }
+    }
+
     /// Next work for free worker `w`. `after` is the end of the segment it just finished, if any.
     /// `None` means there is nothing worth splitting: the worker should stop.
     pub fn assign(&mut self, w: WorkerId, after: Option<u64>) -> Option<Assignment> {
@@ -284,13 +371,7 @@ impl Planner {
         }
 
         // 1. An unassigned, unfinished segment — prefer the one continuing where `w` stopped.
-        let open = |s: &Segment| s.worker.is_none() && s.unclaimed() > 0;
-        let pick = self
-            .segs
-            .iter()
-            .position(|s| open(s) && Some(s.start) == after)
-            .or_else(|| self.segs.iter().position(open));
-        if let Some(i) = pick {
+        if let Some(i) = self.next_open(after) {
             return Some(self.give(i, w, None));
         }
 
@@ -335,6 +416,33 @@ impl Planner {
             written: 0,
             preempted: None,
         })
+    }
+
+    /// The unassigned segment a free connection takes: the one that starts where it stopped
+    /// (`after`), else from the longest row of them. Its first, or the middle one when another
+    /// connection is on its way to the first: that one's answer may run on into it
+    /// (`absorb_next`), and a server that takes only a few connections then loses none of them.
+    fn next_open(&self, after: Option<u64>) -> Option<usize> {
+        let open = |s: &Segment| s.worker.is_none() && s.unclaimed() > 0;
+        if let Some(i) = self
+            .segs
+            .iter()
+            .position(|s| open(s) && Some(s.start) == after)
+        {
+            return Some(i);
+        }
+        let mut longest: Option<(usize, usize)> = None;
+        let mut i = 0;
+        while i < self.segs.len() {
+            let row = self.segs[i..].iter().take_while(|s| open(s)).count();
+            if row > longest.map_or(0, |(_, n)| n) {
+                longest = Some((i, row));
+            }
+            i += row + 1;
+        }
+        let (first, row) = longest?;
+        let reached = first > 0 && self.segs[first - 1].worker.is_some();
+        Some(first + if reached { row / 2 } else { 0 })
     }
 
     /// Step 3 of `assign_paced`: the segment that would finish last (its unclaimed bytes at its

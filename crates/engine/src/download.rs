@@ -48,6 +48,7 @@ mod reading;
 mod clients;
 mod connections;
 mod first;
+mod held;
 mod mirrors;
 mod multi;
 mod nets;
@@ -75,6 +76,7 @@ pub use self::reading::*;
 // `use super::*`).
 use self::connections::*;
 use self::first::*;
+use self::held::*;
 use self::mirrors::*;
 use self::multi::*;
 use self::nets::{Net, Nets};

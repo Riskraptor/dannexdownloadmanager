@@ -55,7 +55,6 @@ pub(super) struct Source {
     /// `speed` comes from this download's transfers, not only a probe.
     pub(super) measured: AtomicBool,
     /// The best one of its connections sustained (shedding a slow connection to it).
-    pub(super) best: std::sync::atomic::AtomicU64,
     /// Its quickest answer, ms (u64::MAX unknown).
     pub(super) setup_ms: std::sync::atomic::AtomicU64,
     pub(super) strikes: std::sync::atomic::AtomicU32,
@@ -87,7 +86,6 @@ impl Source {
             cap: cap.into(),
             speed: Default::default(),
             measured: AtomicBool::new(false),
-            best: Default::default(),
             setup_ms: u64::MAX.into(),
             strikes: Default::default(),
             have: None,
