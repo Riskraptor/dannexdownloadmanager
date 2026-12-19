@@ -39,7 +39,8 @@ top. The playlist button (or **F8**) opens the list of every episode, track or f
 play one, move it, take it off, or add more. **Speed**, **Subtitles** and **Sound track** open
 menus of their own, and the seek bar shows what has come, a torrent's pieces as they arrive.
 
-It plays any video or music on your computer too: **Tasks → Play a file in Dannex Player...**,
+[The Dannex Player](/features/player.html) also plays a video while it downloads. It plays any
+video or music on your computer too: **Tasks → Play a file in Dannex Player...**,
 or make it the player that opens your files (Windows asks you to confirm it in **Default apps**;
 on Linux DDM does it at once).
 

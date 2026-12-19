@@ -55,7 +55,7 @@ NAME = "Dannex Download Manager"
 # `since` is this version or later. A published release at or past it hides them at once (the
 # release rebuilds the site); an <!--@new X--> mark then reads "New in version X" until the next
 # minor version.
-UPCOMING = "2.0.0"
+UPCOMING = "2.5.0"
 CARGO_VERSION = re.search(r'(?m)^version\s*=\s*"([^"]+)"', (ROOT / "Cargo.toml").read_text("utf-8")).group(1)
 
 

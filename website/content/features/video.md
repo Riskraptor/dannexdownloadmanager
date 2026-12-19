@@ -49,6 +49,21 @@ Sites change often, and a newer video helper usually fixes a video that stopped 
 looks for a newer one once a session; [the help](video.md#if-a-video-wont-download) shows how to get the
 newest one at once.
 
+## A whole channel, subtitles included
+
+<!--@coming 2.5.0-->
+
+Point at a video played from a playlist and the button over it is in two halves: **This video** and
+**Whole playlist**. A channel shows its playlists with how many videos each has; tick one or
+several. Each goes into a folder of its own, its files numbered in the playlist's order.
+
+Choose the subtitle languages once and every video gets the ones it has, the uploader's or the
+site's automatic ones, translated ones too. At the end DDM names what is missing, such as
+*Subtitles missing for 2 of 6 videos: Croatian*.
+
+Videos you have already are skipped, and **Keep it up to date** downloads new ones as they are
+published. [The tutorial](guide-whole-playlist.md) shows it step by step.
+
 ## Playlists, subtitles and MP3
 
 <!--@coming 0.5-->
@@ -58,10 +73,9 @@ newest one at once.
 
 - **Playlists and channels**: paste a playlist's or a channel's address and the window lists its
   videos, all ticked. One quality applies to all of them, and they go into a folder named after
-  the list. A channel is listed 50 videos at a time, with **Load more**.
+  the list.
 - **Subtitles**: tick as many languages as you want, the uploader's and the site's automatic
-  captions together, never the site's machine translations. They are saved beside the video, or
-  put inside an MP4 or MKV file.
+  captions together. They are saved beside the video, or put inside an MP4 or MKV file.
 - **The sound alone**: **Audio only MP3** at its best variable bitrate or at 320, 256, 192 or
   128 kbps, **Audio only OPUS**, and **Audio only FLAC**, with an honest note that FLAC can't
   add quality the site's sound doesn't have.
