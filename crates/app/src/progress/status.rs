@@ -43,7 +43,9 @@ impl Progress {
                 }) || ((item.video.is_some()
                     || item.torrent.is_some()
                     || item.gallery.is_some())
-                    && item.rate() > 0.0);
+                    && item.rate() > 0.0)
+                    // A live broadcast's bytes reach the disk some seconds at a time.
+                    || item.recording_for().is_some();
                 // A video before its streams: its page read and its formats chosen, no
                 // connection of its own yet (`mdm_tools::video`).
                 let preparing = item.video.is_some()

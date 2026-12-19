@@ -171,6 +171,14 @@ pub(super) fn fake_ytdlp() -> ExitCode {
             {
                 println!("{UPLOADERS_PAGE}")
             }
+            // On the air, whatever the download was started as.
+            Err(_)
+                if args
+                    .last()
+                    .is_some_and(|u| u == "https://video.example/on-air") =>
+            {
+                println!("{}", PAGE.replacen('{', r#"{"is_live": true, "#, 1))
+            }
             Err(_) => println!("{PAGE}"),
         }
         return ExitCode::SUCCESS;
@@ -224,15 +232,34 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     println!("MDMP 1024 4096 NA 1000 18");
     println!("MDMQ 18 640x360");
     // A live broadcast recorded as ffmpeg records one for yt-dlp: a transport stream growing in
-    // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test.
-    if mode == "live" {
+    // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test; begun
+    // anew by each run, over what was there. `live-drops`: the connection is lost after
+    // a while; `live-ends`: the broadcast ends then; `live-over`: it has ended already.
+    if let Some(how) = mode.strip_prefix("live") {
         use std::io::Write;
+        if how == "-over" {
+            eprintln!("ERROR: [video] talk: This live event has ended.");
+            return ExitCode::FAILURE;
+        }
         let part = template.replace("%(ext)s", "mp4.part").replace("%%", "%");
         let mut packet = [0u8; 188];
         packet[0] = 0x47;
+        // Whose recording it is.
+        packet[4] = tried as u8 + 1;
+        let _ = std::fs::File::create(&part);
         let end = Instant::now() + Duration::from_secs(60);
         let mut written = 0u64;
         while Instant::now() < end {
+            if !how.is_empty() && written >= 20 * 188 * 16 {
+                if how == "-ends" {
+                    let file = part.trim_end_matches(".part");
+                    std::fs::rename(&part, file).unwrap();
+                    println!("MDMF {file}");
+                    return ExitCode::SUCCESS;
+                }
+                eprintln!("ERROR: unable to download video data: Connection reset by peer");
+                return ExitCode::FAILURE;
+            }
             if let Ok(mut f) = std::fs::OpenOptions::new()
                 .create(true)
                 .append(true)

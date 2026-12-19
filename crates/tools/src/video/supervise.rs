@@ -64,6 +64,9 @@ pub(super) struct Plan {
     pub(super) pick: Pick,
     pub(super) subs: SubsAsked,
     pub(super) expected: Option<u64>,
+    /// Whether the download is a live broadcast's recording: what earlier runs recorded is then
+    /// kept with it.
+    pub(super) recording: Option<Arc<Recording>>,
 }
 
 impl Plan {
@@ -217,6 +220,7 @@ impl Plan {
             pick,
             subs,
             expected,
+            recording: None,
         })
     }
 }
@@ -284,6 +288,7 @@ pub(super) fn supervise(
     subs: &SubsAsked,
     preloaded: Option<Preloaded>,
     engine: Option<&ByEngine>,
+    recording: Option<&Arc<Recording>>,
 ) {
     // The first run only: a run after it looks the page up afresh (links expire).
     let mut preloaded = preloaded;
@@ -308,10 +313,14 @@ pub(super) fn supervise(
             reroute,
             page.as_ref(),
             engine,
+            recording,
         ) {
             Attempt::Stopped => return,
             Attempt::Done(f, problems, quality) => {
                 end(child);
+                if let Some(rec) = recording.filter(|r| r.on()) {
+                    return ended(rec, f, problems, progress);
+                }
                 // Named for what it holds (#569): HLS pieces joined without ffmpeg.
                 let f = named_for_content(f);
                 if relaxed_to.is_some()
@@ -386,7 +395,26 @@ pub(super) fn supervise(
         }
     }
     end(child);
+    // The broadcast is over: what was recorded of it is the download, not a failure.
+    if let Some(rec) = recording.filter(|r| r.on() && recorded::broadcast_over(&last)) {
+        {
+            let mut p = progress.lock().unwrap();
+            if p.state == State::Stopped {
+                return;
+            }
+            p.finishing = true;
+        }
+        if let Ok(kept) = rec.keep(None) {
+            note(progress, format!("The broadcast is over: {last}"));
+            let mut p = progress.lock().unwrap();
+            if p.state != State::Stopped {
+                record::done(&mut p, kept);
+            }
+            return;
+        }
+    }
     let mut p = progress.lock().unwrap();
+    p.finishing = false;
     if p.state != State::Stopped {
         p.speed = 0.0;
         p.failure = Some(failure_of(&last));
@@ -394,6 +422,24 @@ pub(super) fn supervise(
         p.events
             .push((std::time::SystemTime::now(), format!("Failed: {last}")));
         p.state = State::Failed(last);
+    }
+}
+
+/// A recording whose broadcast ended by itself, saved by yt-dlp as `file`: checked, and joined
+/// with what earlier runs recorded.
+fn ended(rec: &Recording, file: PathBuf, problems: Vec<SubProblem>, progress: &Mutex<Progress>) {
+    progress.lock().unwrap().finishing = true;
+    let kept = rec.keep(Some(file.clone())).unwrap_or_else(|e| {
+        note(progress, e);
+        recorded::Kept {
+            file,
+            ..Default::default()
+        }
+    });
+    let mut p = progress.lock().unwrap();
+    if p.state != State::Stopped {
+        p.sub_problems = problems;
+        record::done(&mut p, kept);
     }
 }
 
@@ -521,6 +567,7 @@ pub(super) fn attempt(
     reroute: bool,
     preloaded: Option<&Preloaded>,
     engine: Option<&ByEngine>,
+    recording: Option<&Arc<Recording>>,
 ) -> Attempt {
     let failed = |error: String, rerouted: bool| Attempt::Failed { error, rerouted };
     let t = Instant::now();
@@ -544,6 +591,9 @@ pub(super) fn attempt(
         }
         Err(e) => return failed(e, false),
     };
+    if let Some(rec) = recording {
+        rec.page(&info);
+    }
     tracing::info!(
         "start time: video: page at hand in {} ms ({})",
         t.elapsed().as_millis(),
@@ -606,6 +656,9 @@ pub(super) fn attempt(
                         why.english()
                     ),
                 );
+                if let Some(rec) = recording.filter(|_| why == crate::streams::Helper::Live) {
+                    rec.turn_on();
+                }
                 progress.lock().unwrap().helper = Some(why);
             }
             Engined::Stopped => return Attempt::Stopped,
@@ -641,6 +694,13 @@ pub(super) fn attempt(
     };
     // Held while the run fetches them, not for as long as a whole video takes.
     let turn = turn.filter(|_| by_engine);
+    // Before each run: it would record over what an earlier one left.
+    if let Some(rec) = recording.filter(|r| r.on()) {
+        ours = match rec.begin_run(ours) {
+            Ok(ours) => ours,
+            Err(e) => return failed(e, false),
+        };
+    }
     let ours = ours.as_slice();
     let t = Instant::now();
     let ran = match run(exe, ours, &file, progress, child, meter) {
@@ -768,6 +828,7 @@ pub(super) fn run_job(
             &plan.subs,
             preloaded,
             by_engine.as_ref(),
+            plan.recording.as_ref(),
         )
     });
     if std::panic::catch_unwind(supervised).is_err() {

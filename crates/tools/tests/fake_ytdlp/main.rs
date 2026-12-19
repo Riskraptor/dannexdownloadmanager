@@ -3,8 +3,9 @@
 //! 'en': HTTP Error 429: Too Many Requests`. Without `--ignore-errors` the fake fails the whole
 //! run, as yt-dlp does; with it, it warns and saves the video.
 //!
-//! One program, three roles (no test harness, `harness = false`):
+//! One program, four roles (no test harness, `harness = false`):
 //! - run as `fake-ytdlp[.exe]` (a copy of itself): it is yt-dlp;
+//! - run as `ffmpeg[.exe]` (another): it is ffmpeg, for a recording's file (recording.rs);
 //! - run with `MDM_SUBS_RETRY_SECS` set (the retry's pause, shortened): it runs the checks;
 //! - run plainly (`cargo test`): it runs itself again with that variable, the way to set it
 //!   without touching its own environment.
@@ -27,6 +28,7 @@ mod harness;
 mod job;
 mod list;
 mod pieces;
+mod recording;
 mod start;
 mod subtitles;
 mod take;
@@ -37,6 +39,7 @@ use self::harness::*;
 use self::job::*;
 use self::list::*;
 use self::pieces::*;
+use self::recording::*;
 use self::start::*;
 use self::subtitles::*;
 use self::take::*;
@@ -46,6 +49,9 @@ fn main() -> ExitCode {
     let name = me.file_stem().map(|s| s.to_string_lossy().into_owned());
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
+    }
+    if name.as_deref() == Some("ffmpeg") {
+        return fake_ffmpeg();
     }
     if listed("fake_ytdlp") {
         return ExitCode::SUCCESS;
@@ -61,6 +67,7 @@ fn main() -> ExitCode {
         engine_checks(&me);
         start_checks(&me);
         take_checks(&me);
+        recording_checks(&me);
         println!("fake_ytdlp: ok");
         return ExitCode::SUCCESS;
     }

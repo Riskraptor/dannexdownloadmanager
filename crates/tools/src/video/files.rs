@@ -19,7 +19,8 @@ pub(super) const SUBTITLES: [&str; 10] = [
 /// `<ext>.part-Frag<N>[.part]`, each also for one stream of a merged choice as `f<id>.<ext>…`,
 /// that stream once whole, `f<id>.<ext>`, and a merge's `temp.<ext>`; DDM's engine's part file
 /// and resume state for such a stream, `f<id>.<ext>.ddm.part` and `.ddm.json`, #769, also under
-/// their former names, `.mdm.part` and `.mdm.json`); with `outputs`, also the finished file
+/// their former names, `.mdm.part` and `.mdm.json`; and an earlier run's of a live recording,
+/// `recording<N>.` before one of these); with `outputs`, also the finished file
 /// (`<ext>`) and its subtitles (`<language>.<srt|vtt…>`). Nothing else: another download's files
 /// (DDM's own `.ddm.part`), a file merely named alike.
 pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
@@ -47,6 +48,12 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
         s.strip_prefix("part-frag")
             .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
     };
+    // What an earlier run of a live recording left, put aside (recorded.rs).
+    if let Some((first, tail)) = rest.split_once('.')
+        && recorded::session(first).is_some()
+    {
+        return yt_dlp_leftover(tail, false);
+    }
     let parts: Vec<&str> = rest.split('.').collect();
     // An unfinished file: `<ext>` then `part`, `ytdl`, `part-frag<N>` or `part-frag<N>.part`.
     let unfinished = |p: &[&str]| match p {
@@ -57,6 +64,8 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
     };
     let working = match parts.as_slice() {
         ["temp", ext] => media(ext),
+        // A recording's file being made (recorded.rs), its DDM closed meanwhile.
+        [made, "mp4" | "txt"] if made.starts_with("ddm-recording") => true,
         [f, ext] if format(f) => media(ext),
         [f, ext, "ddm" | "mdm", "part" | "json"] if format(f) => media(ext),
         [f, tail @ ..] if format(f) => unfinished(tail),
@@ -199,6 +208,16 @@ pub(super) fn content_ext(head: &[u8]) -> Option<&'static str> {
     None
 }
 
+/// What the file `f` holds ([`content_ext`]).
+pub(super) fn content_of(f: &Path) -> Option<&'static str> {
+    use std::io::Read;
+    let mut head = Vec::with_capacity(8192);
+    std::fs::File::open(f)
+        .and_then(|file| file.take(8192).read_to_end(&mut head))
+        .ok()?;
+    content_ext(&head)
+}
+
 /// `f`, renamed for what it holds when its MP4 name is wrong ([`content_ext`]); as it was
 /// otherwise, or when the rename fails (the file is kept).
 pub(super) fn named_for_content(f: PathBuf) -> PathBuf {
@@ -208,12 +227,7 @@ pub(super) fn named_for_content(f: PathBuf) -> PathBuf {
     if !matches!(named.as_deref(), Some("mp4" | "m4a")) {
         return f;
     }
-    let mut head = Vec::with_capacity(8192);
-    let read = std::fs::File::open(&f).and_then(|file| {
-        use std::io::Read;
-        file.take(8192).read_to_end(&mut head)
-    });
-    let Some(ext) = read.ok().and_then(|_| content_ext(&head)) else {
+    let Some(ext) = content_of(&f) else {
         return f;
     };
     let stem = f
