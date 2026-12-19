@@ -172,7 +172,63 @@ pub(super) fn start_detached(app: &std::path::Path) -> io::Result<std::process::
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
+    #[cfg(target_os = "linux")]
+    for (name, value) in without_the_browsers(&std::env::vars_os().collect(), caller_program()) {
+        match value {
+            Some(v) => cmd.env(name, v),
+            None => cmd.env_remove(name),
+        };
+    }
     cmd.spawn()
+}
+
+/// What to change in the environment `vars` a browser (`browser`, its program) started this host
+/// with, so that the app gets the person's, not the browser's: a new value for a variable, or None
+/// to take it away. The app and every program it starts (the player, a file opened) otherwise
+/// load the browser's own libraries, which are often older than what they need, and a DDM started
+/// from a browser's AppImage took that file for its own.
+#[cfg(any(target_os = "linux", test))]
+pub(super) fn without_the_browsers(
+    vars: &Vec<(std::ffi::OsString, std::ffi::OsString)>,
+    browser: Option<&std::path::Path>,
+) -> Vec<(std::ffi::OsString, Option<std::ffi::OsString>)> {
+    /// An AppImage says these of itself: this host is never part of one.
+    const OF_AN_APPIMAGE: [&str; 4] = ["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
+    /// Loaded into every program started.
+    const LOADED: [&str; 2] = ["LD_PRELOAD", "LD_AUDIT"];
+    let folder = |p: &std::path::Path| p.has_root() && p.parent().is_some();
+    let mount = vars
+        .iter()
+        .find(|(n, _)| n == "APPDIR")
+        .map(|(_, v)| PathBuf::from(v))
+        .filter(|m| folder(m));
+    let own = browser
+        .and_then(std::path::Path::parent)
+        .filter(|f| folder(f));
+    let mut changed = Vec::new();
+    for (name, value) in vars {
+        if OF_AN_APPIMAGE.iter().chain(&LOADED).any(|n| name == n) {
+            changed.push((name.clone(), None));
+            continue;
+        }
+        // A list of folders (LD_LIBRARY_PATH, GTK_PATH, QT_PLUGIN_PATH...): the browser's go.
+        let Some(list) = value.to_str() else {
+            continue;
+        };
+        let browsers = |entry: &str| {
+            let entry = std::path::Path::new(entry);
+            mount.as_ref().is_some_and(|m| entry.starts_with(m))
+                || (name == "LD_LIBRARY_PATH" && own.is_some_and(|f| entry.starts_with(f)))
+        };
+        let kept: Vec<&str> = list.split(':').filter(|e| !browsers(e)).collect();
+        if kept.len() < list.split(':').count() {
+            // An empty entry is the folder a program runs in: never left alone in the list.
+            let kept = kept.join(":");
+            let kept = kept.trim_matches(':');
+            changed.push((name.clone(), (!kept.is_empty()).then(|| kept.into())));
+        }
+    }
+    changed
 }
 
 pub(super) fn exe_dir() -> Result<PathBuf, String> {
