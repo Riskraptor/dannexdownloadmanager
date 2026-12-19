@@ -9,7 +9,7 @@ use super::*;
 pub(super) struct Get {
     /// The address to download (http, https or ftp), or an eD2k file's link
     /// ("ed2k://|file|<name>|<size>|<hash>|/").
-    url: String,
+    pub(super) url: String,
     /// Folder to save into (name from the server), or a file path ending in a name.
     #[arg(short, long, default_value = ".")]
     output: PathBuf,
