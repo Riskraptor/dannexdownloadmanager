@@ -18,6 +18,8 @@ const MORE: [&str; 8] = [
     "--download-sections",
     "--live-from-start",
 ];
+/// Only of a choice that is one file already: yt-dlp's run puts it in another container.
+const ANOTHER: &str = "--remux-video";
 
 fn text<'a>(f: &'a Value, key: &str) -> Option<&'a str> {
     f.get(key).and_then(Value::as_str)
@@ -72,8 +74,11 @@ pub(super) fn plain(chosen: &Value, plan: &crate::streams::Plan, ours: &[String]
             let plain_file = matches!(text(chosen, "protocol"), Some("http" | "https"))
                 && !(text(chosen, "ext") == Some("m4a")
                     && text(chosen, "container") == Some("m4a_dash"));
-            (plain_file && s.path == plan.output && s.path.is_file())
-                .then(|| Plain::One(s.path.clone()))
+            (plain_file
+                && !ours.iter().any(|a| a == ANOTHER)
+                && s.path == plan.output
+                && s.path.is_file())
+            .then(|| Plain::One(s.path.clone()))
         }
         Some(fs) => {
             // yt-dlp's merger adds `aac_adtstoasc` for an HLS sound: its run does that one.
@@ -250,6 +255,9 @@ mod tests {
         for more in ["--sub-langs", "-x", "--embed-subs"] {
             assert!(plain(&c, &plan, &[more.to_owned()]).is_none(), "{more}");
         }
+        // An MKV is joined as an MP4 is.
+        let mkv = [ANOTHER.to_owned(), "mkv".to_owned()];
+        assert!(matches!(plain(&c, &plan, &mkv), Some(Plain::Merge)));
         // An HLS sound: yt-dlp's merger fixes its ADTS frames.
         let mut hls = c.clone();
         hls["requested_formats"][1]["protocol"] = "m3u8_native".into();
@@ -270,6 +278,8 @@ mod tests {
         });
         let plan = plan_of(dir.path(), &one);
         assert!(matches!(plain(&one, &plan, &[]), Some(Plain::One(f)) if f == plan.output));
+        // To be an MKV: the helper's run puts it in one.
+        assert!(plain(&one, &plan, &[ANOTHER.to_owned(), "mkv".to_owned()]).is_none());
         // YouTube's DASH M4A sound: yt-dlp rewrites its container.
         let m4a = serde_json::json!({
             "format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2",

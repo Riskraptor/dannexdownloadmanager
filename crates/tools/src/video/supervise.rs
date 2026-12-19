@@ -96,9 +96,13 @@ impl Plan {
             });
         }
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
-        // A stream kept in the MPEG-TS its site sends.
-        let sent = selector.strip_prefix(crate::resolve::AS_SENT);
-        let selector = sent.unwrap_or(selector);
+        // A stream kept in the MPEG-TS its site sends, or put in an MKV.
+        let (selector, file) = crate::resolve::file_of(selector);
+        let sent = file == Some(crate::resolve::File::Sent);
+        let holder = match file {
+            Some(crate::resolve::File::Mkv) => "mkv",
+            _ => "mp4",
+        };
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
         let format = if convert.is_some() { "ba/b" } else { selector };
@@ -176,9 +180,13 @@ impl Plan {
                 "--ffmpeg-location".into(),
                 dir.to_string_lossy().into_owned(),
                 "--merge-output-format".into(),
-                "mp4".into(),
+                holder.into(),
             ];
             ours.extend(merge.clone());
+            // One file that carries both is put in it too, nothing encoded again.
+            if holder == "mkv" {
+                ours.extend(["--remux-video".into(), holder.into()]);
+            }
             choose.extend(merge);
             retry_base.extend([
                 "--ffmpeg-location".into(),
@@ -209,8 +217,8 @@ impl Plan {
         // (`--fixup force`; by default only what it downloaded itself), as after its own
         // download: a DASH M4A sound, HLS pieces' MPEG-TS in an MP4.
         // Not a stream wanted as it is sent: it is named for what it holds then.
-        if sent.is_some() || engine {
-            let fix = if sent.is_some() { "never" } else { "force" };
+        if sent || engine {
+            let fix = if sent { "never" } else { "force" };
             ours.extend(["--fixup".into(), fix.into()]);
         }
         let pick = Pick {

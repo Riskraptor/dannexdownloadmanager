@@ -177,7 +177,19 @@ pub(super) fn take_checks(me: &Path) {
     let format = after(&args, "-f").unwrap();
     assert!(!format.contains("ts:"), "{format}");
     assert_eq!(after(&args, "--fixup").as_deref(), Some("never"));
+    let args = asked("mkv:b[height=720]", &Take::default());
+    assert!(!after(&args, "-f").unwrap().contains("mkv"), "{args:?}");
+    assert_eq!(
+        after(&args, "--merge-output-format").as_deref(),
+        Some("mkv")
+    );
+    assert_eq!(after(&args, "--remux-video").as_deref(), Some("mkv"));
     let args = asked("b[height=720]", &Take::default());
+    assert_eq!(
+        after(&args, "--merge-output-format").as_deref(),
+        Some("mp4")
+    );
+    assert_eq!(after(&args, "--remux-video"), None);
     assert_eq!(after(&args, "--fixup"), None);
     assert!(!args.iter().any(|a| a == "--audio-multistreams"));
 

@@ -367,6 +367,13 @@ pub(crate) fn choice_label(label: &str) -> String {
             &[("type", &crate::i18n::ltr(kind.trim()))],
         );
     }
+    if let Some(kind) = label.strip_prefix(mdm_tools::resolve::PICTURE_ONLY) {
+        return crate::i18n::fmt(
+            // i18n: a choice in the Download video window's list of qualities: the picture alone; {type} is "1080p MP4"
+            crate::i18n::t("{type}, without sound"),
+            &[("type", &crate::i18n::ltr(kind.trim()))],
+        );
+    }
     match label.strip_prefix(mdm_tools::resolve::AUDIO_ONLY) {
         Some(kind) => crate::i18n::fmt(
             // i18n: a choice in the Download video window: only the sound; {type} is MP3, M4A…

@@ -7,12 +7,37 @@ use super::*;
 
 /// The label of [`compatible`]'s choice starts with this (the app translates it).
 pub const COMPATIBLE: &str = "Most compatible";
+/// The label of the picture without its sound starts with this (the app translates it).
+pub const PICTURE_ONLY: &str = "Without sound";
 /// Before a selector: the stream kept as its site sends it, in MPEG-TS, not put in an MP4.
-pub const AS_SENT: &str = "ts:";
+const AS_SENT: &str = "ts:";
+/// Before a selector: the file made an MKV, which holds any codec, sounds and subtitles as they
+/// are.
+const IN_MKV: &str = "mkv:";
 /// The tallest picture the players [`compatible`] is for show.
 const COMPATIBLE_HEIGHT: u32 = 1080;
 /// Frames a second above which a video is said to be fast ("60fps").
 const FAST: f64 = 31.0;
+
+/// The file a choice makes besides the usual MP4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum File {
+    /// The MPEG-TS its site sends.
+    Sent,
+    Mkv,
+}
+
+/// A choice's selector as the formats are asked for, and the file it is to make when that isn't
+/// the usual one.
+pub fn file_of(selector: &str) -> (&str, Option<File>) {
+    if let Some(s) = selector.strip_prefix(AS_SENT) {
+        (s, Some(File::Sent))
+    } else if let Some(s) = selector.strip_prefix(IN_MKV) {
+        (s, Some(File::Mkv))
+    } else {
+        (selector, None)
+    }
+}
 
 /// What a picture is coded as, as people know it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -154,8 +179,9 @@ pub fn compatible(v: &Video, merge: bool) -> Option<Choice> {
 }
 
 /// Every kind of picture the page offers, the largest first and at each size the site's best
-/// first: its codec, HDR and frame rate said ("1080p 60fps HDR AV1 MP4") and asked for. Empty when
-/// [`choices`] leaves none of them out.
+/// first: its codec, HDR and frame rate said ("1080p 60fps HDR AV1 MP4") and asked for. After them
+/// the largest in an MKV and, where the sound comes apart, without it. Empty when [`choices`]
+/// leaves none of them out.
 pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
     let usable = |f: &Format| f.video && (merge || f.audio) && f.height.is_some();
     let mut heights: Vec<u32> = v
@@ -174,8 +200,9 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
         .find(|f| sound(f) && stereo(f))
         .or_else(|| v.formats.iter().rev().find(|f| sound(f)));
     let mut out = Vec::new();
-    let mut left_out = false;
-    for h in heights {
+    // An MKV is for what goes into the file beside the picture.
+    let mut left_out = merge && (sounds(v).len() > 1 || !v.subtitles.is_empty());
+    for &h in &heights {
         let here: Vec<&Format> = v
             .formats
             .iter()
@@ -224,7 +251,34 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
             });
         }
     }
-    if left_out { out } else { Vec::new() }
+    if !left_out {
+        return Vec::new();
+    }
+    let Some(&h) = heights.first() else {
+        return out;
+    };
+    let best = picked(&v.formats, |f| usable(f) && f.height == Some(h));
+    if merge {
+        let mut mkv = of_height(h, "", "", &format!("{h}p{}", rate(best)), best, audio, true);
+        mkv.label = mkv.label.replacen("MP4", "MKV", 1);
+        mkv.selector.insert_str(0, IN_MKV);
+        mkv.ext = "mkv".into();
+        out.push(mkv);
+    }
+    if let Some(alone) = picked(&v.formats, |f| f.video && !f.audio && f.height == Some(h)) {
+        out.push(Choice {
+            label: format!(
+                "{PICTURE_ONLY} {h}p{} {}",
+                rate(Some(alone)),
+                alone.ext.to_uppercase()
+            ),
+            selector: format!("bv[height={h}]"),
+            ext: alone.ext.clone(),
+            size: alone.size,
+            approx: !alone.exact,
+        });
+    }
+    out
 }
 
 /// What the window's list offers: [`choices`], with [`compatible`] after the sizes.
@@ -400,7 +454,7 @@ mod tests {
             .into_iter()
             .map(|c| {
                 assert_eq!(c.key(), None, "{}", c.label);
-                let ids = taken(PAGE, &c.selector);
+                let ids = taken(PAGE, file_of(&c.selector).0);
                 (c.label, ids)
             })
             .collect();
@@ -415,6 +469,8 @@ mod tests {
                 row("1080p VP9 MP4", "248+251"),
                 row("1080p H.264 MP4", "137+251"),
                 row("360p H.264 MP4", "134+251"),
+                row("2160p 60fps MKV", "701+251"),
+                row("Without sound 2160p 60fps MP4", "701"),
             ]
         );
         // Frame rates of one codec told apart.
@@ -437,13 +493,24 @@ mod tests {
         let labels: Vec<&str> = rows.iter().map(|c| c.label.as_str()).collect();
         assert_eq!(
             labels,
-            ["720p H.264 MP4", "720p TS", "480p H.264 MP4", "480p TS"]
+            [
+                "720p H.264 MP4",
+                "720p TS",
+                "480p H.264 MP4",
+                "480p TS",
+                "720p MKV"
+            ]
         );
         let ts = &rows[1];
         assert_eq!(ts.ext, "ts");
         assert_eq!(ts.key(), None);
-        let asked = ts.selector.strip_prefix(AS_SENT).unwrap();
+        let (asked, file) = file_of(&ts.selector);
+        assert_eq!(file, Some(File::Sent));
         assert_eq!(taken(site, asked).as_deref(), Some("hls-720"));
+        assert_eq!(
+            (rows[4].ext.as_str(), file_of(&rows[4].selector).1),
+            ("mkv", Some(File::Mkv))
+        );
         // Without the joining helper every stream is kept as it is anyway.
         assert!(more(&page(site), false).is_empty());
     }
