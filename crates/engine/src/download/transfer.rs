@@ -565,6 +565,16 @@ pub(super) async fn receive(
                     () = &mut watchdog => {
                         watchdog.as_mut().reset(tokio::time::Instant::now() + STALL_TICK);
                         let silent = heard.elapsed();
+                        // What arrived is written though nothing follows: a silent server's last
+                        // bytes would otherwise wait here and keep the file from being whole, its
+                        // part's rest fetched by another connection meanwhile (`race`).
+                        if silent >= STALL_TICK
+                            && !buf.is_empty()
+                            && !ctx.shared.flushing.load(Ordering::Acquire)
+                            && let Some(end) = flush(ctx, id, &mut pos, &mut buf).await?
+                        {
+                            return Ok(Received::Complete(end));
+                        }
                         // The read timeout, the waits for the disk left out (`Lanes`).
                         if silent >= ctx.opts.read_timeout && ctx.timed_here() {
                             flush(ctx, id, &mut pos, &mut buf).await?;
