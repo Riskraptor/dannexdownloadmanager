@@ -15,25 +15,55 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// Tell the user `text` under the window title `title` (English, marked; the text translated).
-pub fn tell(title: &'static str, text: String) {
+/// The list [`tell`] fills, for as long as `f` runs.
+fn with_told<R>(f: impl FnOnce(&mut Vec<(&'static str, String)>) -> R) -> R {
     #[cfg(not(test))]
-    TOLD.lock().unwrap().push((title, text));
+    {
+        f(&mut TOLD.lock().unwrap())
+    }
     #[cfg(test)]
-    TOLD.with_borrow_mut(|told| told.push((title, text)));
+    {
+        TOLD.with_borrow_mut(f)
+    }
 }
 
-/// What [`tell`] was given since the last call (the app shows it).
-pub fn told() -> Vec<(&'static str, String)> {
-    #[cfg(not(test))]
-    {
-        std::mem::take(&mut *TOLD.lock().unwrap())
-    }
-    #[cfg(test)]
-    {
-        TOLD.take()
-    }
+/// Tell the user `text` under the window title `title` (English, marked; the text translated).
+pub fn tell(title: &'static str, text: String) {
+    with_told(|waiting| waiting.push((title, text)));
 }
+
+/// All that [`tell`] was given and no one was told yet.
+pub fn told() -> Vec<(&'static str, String)> {
+    with_told(std::mem::take)
+}
+
+/// The next message for the app's box, the oldest first: those waiting under the same title come
+/// with it, each said once, past [`TOLD_TOGETHER`] their number only (a selection of files none
+/// of which can be opened is one box, not one after another).
+pub fn next_told() -> Option<(&'static str, String)> {
+    with_told(|waiting| {
+        let title = waiting.first()?.0;
+        let mut texts: Vec<String> = Vec::new();
+        waiting.retain_mut(|(t, text)| {
+            if *t != title {
+                return true;
+            }
+            if !texts.contains(text) {
+                texts.push(std::mem::take(text));
+            }
+            false
+        });
+        let more = texts.len().saturating_sub(TOLD_TOGETHER);
+        texts.truncate(TOLD_TOGETHER);
+        if more > 0 {
+            texts.push(crate::i18n::tn(more as u64, "+{n} more", "+{n} more"));
+        }
+        Some((title, texts.join("\n\n")))
+    })
+}
+
+/// The most messages of one title in one box.
+const TOLD_TOGETHER: usize = 5;
 
 /// Open a downloaded file with its program, or say why not (moved or deleted since, no
 /// program for it): on a thread of its own, as the file may be on a drive slow to answer

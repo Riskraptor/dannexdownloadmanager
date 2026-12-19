@@ -145,6 +145,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: on a busy Linux computer, opening a window could end DDM, and a font it can't draw with
   could keep it from starting.
 - Fixed: a slow disk or a browser that didn't answer could hold DDM's window.
+- Fixed: when two things failed at the same moment, DDM told you only one of them.
 - Fixed: the log stayed empty after the disk refused it once. It now says why a download failed,
   without addresses or names.
 - Fixed: freezes are reported again, and a computer waking from sleep isn't taken for one.

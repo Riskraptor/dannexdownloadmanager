@@ -812,3 +812,26 @@ fn every_download_file_info_has_a_window_id_of_its_own() {
         assert_eq!(file_info_slot(other), None, "{other}");
     }
 }
+
+/// What failed at the same moment is told one box after another, the oldest first; messages under
+/// one title share a box, each said once, the ones past its room as a number.
+#[test]
+fn every_message_told_is_shown() {
+    assert_eq!(next_told(), None);
+    tell("Open", "a is gone".into());
+    tell("Delete", "b is in use".into());
+    tell("Open", "a is gone".into());
+    tell("Open", "c is gone".into());
+    let said = |title: &'static str, text: &str| Some((title, text.to_owned()));
+    assert_eq!(next_told(), said("Open", "a is gone\n\nc is gone"));
+    assert_eq!(next_told(), said("Delete", "b is in use"));
+    assert_eq!(next_told(), None);
+    for i in 0..TOLD_TOGETHER + 3 {
+        tell("Open", format!("{i}"));
+    }
+    assert_eq!(
+        next_told(),
+        said("Open", "0\n\n1\n\n2\n\n3\n\n4\n\n+3 more")
+    );
+    assert_eq!(next_told(), None);
+}

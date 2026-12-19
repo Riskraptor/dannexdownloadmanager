@@ -411,9 +411,14 @@ impl App {
         self.poll_remote_torrents();
         self.subs_tick(ctx);
         self.lists_tick(ctx);
-        // What failed in any window, told here (dialogs::tell).
-        if let Some((title, text)) = dialogs::told().pop() {
-            self.notice = Some((title, text));
+        // What failed in any window, told here (dialogs::tell): one box after another, none lost.
+        // A server says it where it says the rest (headless.rs), not in the log: it names files.
+        if self.headless {
+            for (title, text) in dialogs::told() {
+                eprintln!("{title}: {text}");
+            }
+        } else if self.notice.is_none() {
+            self.notice = dialogs::next_told();
         }
         self.network_tick(ctx);
         self.apply_global_limit();

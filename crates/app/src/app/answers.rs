@@ -57,6 +57,8 @@ impl App {
             && !matches!(dialogs::message(ctx, "notice", title, text), Outcome::Open)
         {
             self.notice = None;
+            // The next one waiting (dialogs::next_told).
+            ctx.request_repaint();
         }
         self.list_trouble_answer(ctx);
         self.cant_save_answer(ctx);
