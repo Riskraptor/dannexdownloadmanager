@@ -113,10 +113,21 @@ A download's first request (`get`) follows redirects and the pages that lead on 
 themselves (a waiting page's refresh). Sites whose links aren't the file's address have a module
 in `sites/` (Google Drive: `sites/gdrive.rs`): it turns the link into the file's address, reads
 the site's own pages (a confirmation form, an error page) and names its refusals
-(`Error::Refused`), with pure functions tested without a network. A site whose page asks for the
+(`Error::Refused`), with pure functions tested without a network. The answer is looked at before
+it counts as the file: a page or a few words of the site's under a name whose files are never text
+are an error (`pages.rs`), and what the server compressed on the way is undone as it is written
+(`coded.rs`). A file that comes without a length, without ranges or compressed is one connection's
+(`single.rs`), which asks the server afterwards whether it came whole; what stays unsure is the
+finished download's `Doubt`. A refusal (401, 403) is asked once more over the other of IPv4 and IPv6
+(`family.rs`). How many connections a server takes is counted over all downloads (`hosts.rs`), and
+one it turns away waits its turn (`download/turns.rs`). A site whose page asks for the
 file's address when its button is pressed (WeTransfer: `sites/wetransfer.rs`) is asked the same way,
 as a service account is (`Unlocker`), at the start and when that address stops working. The lab server plays such a
 site on its real host names for the end-to-end tests (`labserver/src/drive.rs`).
+
+Certificates are checked by the system's own list (`tls.rs`, `tls/`). A person can allow a site
+the one certificate it has (`tls/allowed.rs`, `Options::allowed`, from "Why doesn't it connect?"):
+by its fingerprint, for that site alone, the server still proving that it holds the key.
 
 FTP and FTPS (`ftp.rs`) go through the same planner, workers and state: a segment is `REST` +
 `RETR` on a control session instead of a ranged `GET`, `SIZE` and `MDTM` stand in for the
@@ -220,7 +231,7 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/chrome.rs` (the main window's chrome) | `icons`, `menu_bar`, `popup` (popup menus: `labels`, `keys`, `window` (a menu's own window, its size and place), `level` (one level drawn and answered)), `toolbar`, `categories`, `tests` |
 | `crates/app/src/progress.rs` (a download's progress window) | `window` (the window itself: its viewport, title bar and frame, what its ×, Minimize and Escape do), `body` (under the title bar: the tab page, the bar, the buttons, the details), `tabs` (the tab strip, the tabs hidden and shown again), `glide` (the bar's glide), `status`, `rename` (the deferred rename's state), `limits` (Speed Limiter, on completion), `torrent` (a torrent's tabs), `table` (their tables, rows made only when shown; the Torrent files window's too), `connections`, `tests` |
 | `crates/app/src/options.rs` (Options) | one module per page (`general`, `file_types`, `save_to`, `downloads`, `connection`, `proxy`, `logins`, `accounts`, `sounds`, `regional`, `archives`, `remote`, `ed2k`), `sub` (the windows over it), `controls` (the pages' own controls) |
-| `crates/app/src/network.rs` (the connection: metered, Leave room for other apps, the data plan, Why is it slow?) | `metered` (the system's connection cost, watched), `probe` (a TCP handshake twice a second to the download's server, else the gateway or DNS server: the round trip and its queueing delay), `backoff` (the delay-based controller of DDM's total speed), `plan` and `usage` (cheap hours, caps, `network.json`), `gate` (which downloads wait, and why), `diagnose` and `sample` (the findings from the engine's measurements, the quick sample connection), `why` and `asks` (their windows), `tests`; the main window's side is `app/network.rs` and `app/why_slow.rs` |
+| `crates/app/src/network.rs` (the connection: metered, Leave room for other apps, the data plan, Why is it slow?) | `metered` (the system's connection cost, watched), `probe` (a TCP handshake twice a second to the download's server, else the gateway or DNS server: the round trip and its queueing delay), `backoff` (the delay-based controller of DDM's total speed), `plan` and `usage` (cheap hours, caps, `network.json`), `gate` (which downloads wait, and why), `diagnose` and `sample` (the findings from the engine's measurements, the quick sample connection), `why` and `asks` (their windows), `connect` (Why doesn't it connect?: `look` asks, `words` says, `certificate` allows a server's own certificate), `tests`; the main window's side is `app/network.rs` and `app/why_slow.rs` |
 | `crates/app/src/networks.rs` (several internet connections at once) | `adapter` (one adapter as the system lists it: its kind, its stable id, whether it can be used), `watch` (the list read again at each change, the self-test, `MDM_TEST_NETWORKS`' made-up ones on 127.0.0.2 to .4), `saved` (the settings), `plan` (pure: what is used, what isn't and why, the warnings, the colours), `shown` (for the progress window), `words`, `alone` (the command line's `--networks`), `tests`; the adapters are read in `win32/adapters.rs` and `unix/adapters.rs`, the app's side is `app/networks.rs`, its windows `options/networks.rs`, `progress/networks.rs` and `dialogs/file_info/networks.rs` |
 | `crates/app/src/scheduler.rs` (the Scheduler) | `schedule` (a queue's Schedule tab), `files` (Files in the queue), `limits` (Download limits), `plan` (Data plan), `naming` (New queue), `pickers` (the time and date pickers, the calendar), `tests` |
 | `crates/app/src/dialogs.rs` (the small dialogs) | `viewport` (each dialog's window), `add_url`, `file_info` (`place`: Save As's place on the disk; `lookups`: the probe, a Metalink; `dialog`: the window drawn), `complete`, `speed`, `turn_off`, `confirm`, `files`, `folders`, `tests` |

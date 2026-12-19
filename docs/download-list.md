@@ -30,7 +30,7 @@ want them.
 | **File Name** | The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or DDM's where the system has none. |
 | **Q** | A queue icon when the download is in a queue. |
 | **Size** | The file's size, when the server told it. |
-| **Status** | How far it is, or **Complete**, **Error** and so on; **Waiting for a new address** while [Refresh download address](guide-resume-broken-download.md#when-the-link-has-expired) waits for the new link to its file. |
+| **Status** | How far it is, or **Complete**, **Error** and so on; **Complete, size not confirmed** or **Complete, checksum differs** when DDM has a doubt about the file ([what they mean](connections-and-speed.md#is-it-the-file-and-all-of-it)); **Waiting for a new address** while [Refresh download address](guide-resume-broken-download.md#when-the-link-has-expired) waits for the new link to its file. |
 | **Time left** | While it downloads. |
 | **Transfer rate** | The current speed. |
 | **Upload speed** | A torrent: what it sends to peers, while it runs. |

@@ -69,6 +69,15 @@ When several downloads finish together (a playlist, files you started at once), 
 
 Tick **Don't show this again** to stop seeing it. It can be turned back on in **Options → Downloads → Show the Download complete window**.
 
+## Is it the file, and all of it?
+
+Servers sometimes send something else under a file's name, or only a part of it. DDM looks:
+
+- **A web page or a message in the file's place** ("this link has expired"), for a film, an archive, a program or another kind of file that is never text, is an error that shows the site's own words. It is not saved as the file.
+- **A file the server compressed on the way** is saved unpacked, as it is on the server, also when the server does so without being asked. An archive that is itself compressed (`backup.tar.gz`) stays as it is.
+- **No size.** When a server doesn't say how long a file is, a connection cut half-way looks like the file's end. DDM asks the server afterwards; when it can't confirm the size, the download says **Complete, size not confirmed**.
+- **The checksum the server sends.** When a server sends one with the file and it isn't the file's, the download says **Complete, checksum differs**, and the file is kept: servers often get it wrong. A checksum you give yourself ([**Verify checksum**](download-list.md#opening-a-download)), or one from a list DDM read, is stricter: the download fails when the file doesn't match.
+
 ## How DDM uses connections
 
 DDM splits a file into parts and downloads them over several connections at once:
@@ -79,6 +88,8 @@ DDM splits a file into parts and downloads them over several connections at once
 - A download's connections share the file equally when it starts or is resumed. When a connection finishes its part, it takes over a share of the part that would be ready last, as much as both can finish together at the speed each one has, so no connection sits idle and a slow one doesn't hold the file up. Near the end, a part so small that it would arrive sooner on the connection that has it than on a new request is left to that connection.
 - A connection that is far slower than the others beside it is dropped and opened again. When that doesn't make it faster, DDM leaves it alone for a while; the only connection is never dropped for being slow. One that stops receiving for a few seconds while the others go on is opened again too, instead of waiting for the server.
 - Some servers allow only a few connections, and answer the others with *429 Too Many Requests* or *503 Service Unavailable*. DDM notices this and stops asking that server for more. What it has learned shows in **Options → Connection**, in the list of sites, marked **(auto)**. Now and then it tries one more: a server that was only busy for a while gets every connection back, one at a time.
+- A limit DDM has learned, or the number you set for a site, counts the connections of every download from that site together: the second of two downloads from a server that allows four gets what the first leaves. A download a server turns away because others have all its connections waits its turn, instead of failing.
+- A site that refuses a download over IPv6 is asked once more over IPv4, and the other way round: some links work only for the kind of address your browser had. What worked is remembered for the site.
 - Connections that gave up during a network break (a Wi-Fi hiccup, a server restarting) are opened again a few seconds later, so the rest of the download never stays on fewer connections. A break teaches DDM no limit: only a server that answers "too many" or turns a connection away does.
 - You can change the number for one download while it runs: the **Speed Limiter** tab of its progress window, **Connections to the server**. More connections open beside those it has; with fewer, the slowest end and the others take over their parts. Nothing is downloaded again, and the number is kept for that download when it is stopped and resumed. Clear the box to go back to what Options says.
 - You can set a number for a site yourself, and its own User-Agent, proxy and headers: [**Options → Connection → New**](options.md#connection).

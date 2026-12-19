@@ -85,7 +85,7 @@ With `--json` (before or after the command), every command prints JSON instead o
 
 | Command | Prints |
 |---|---|
-| `get`, `resume` | `{"event": "through", "service"}` first when the download goes through a debrid account, then a `{"event": "progress", "downloaded", "size", "speed", "connections", "segments"}` line every half second, then `{"event": "done", "path", "size", "seconds"}`, or `{"event": "paused", "state"}` after `Ctrl+C` (`state` is the file `resume` takes). |
+| `get`, `resume` | `{"event": "through", "service"}` first when the download goes through a debrid account, then a `{"event": "progress", "downloaded", "size", "speed", "connections", "segments"}` line every half second, then `{"event": "done", "path", "size", "seconds", "doubt"}` (`doubt`: `null`; `"size"` when the server never said how long the file is, so a part of it may be missing; `"checksum"` when the checksum the server sent isn't the file's), or `{"event": "paused", "state"}` after `Ctrl+C` (`state` is the file `resume` takes). |
 | `video-get` | `{"event": "progress", "downloaded", "size", "speed"}` lines, then `{"event": "done", "path", "subtitles", "subtitle_problems"}`: the subtitle files saved beside it, and the languages the site refused (`{"code", "name", "reason", "beside"}`; `beside`: they came on a second try, beside the video instead of in it). |
 | `torrent-get` | `{"event": "progress", "phase", "downloaded", "size", "speed", "peers", "peers_seen"}` lines, then `{"event": "done", "path", "size"}`, or `{"event": "stopped", "downloaded", "seconds"}` with `--seconds`. |
 | `video-info` | `{"title", "choices": [{"label", "format", "size"}], "subtitles": [{"code", "name", "automatic"}]}`; a choice's `format` is what `video-get -f` takes, a subtitle's `code` what `--subs` takes. |
@@ -100,7 +100,7 @@ Sizes are in bytes (`null` while unknown), speeds in bytes per second. A failure
 dannexdownloadmanager-cli --json get https://example.com/big.iso -o D:\Downloads
 {"event":"progress","downloaded":4194304,"size":1073741824,"speed":52428800,"connections":8,"segments":8}
 …
-{"event":"done","path":"D:\\Downloads\\big.iso","size":1073741824,"seconds":20.4}
+{"event":"done","path":"D:\\Downloads\\big.iso","size":1073741824,"seconds":20.4,"doubt":null}
 ```
 
 ## The automation API
