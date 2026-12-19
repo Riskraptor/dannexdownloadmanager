@@ -220,7 +220,7 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
         /** Transfers of [kind] that wait are woken by [by] with the app closed ([Upkeep.wakes]). */
         @Synchronized
-        fun wakeFor(context: Context, kind: String, by: Set<Upkeep.Wake>) {
+        internal fun wakeFor(context: Context, kind: String, by: Set<Upkeep.Wake>) {
             wakes[kind] = by
             val wanted = wakes.values.flatten().toSet()
             if (wanted == awaited) return

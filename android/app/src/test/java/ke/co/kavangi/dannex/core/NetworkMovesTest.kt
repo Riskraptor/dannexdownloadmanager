@@ -22,7 +22,7 @@ import org.robolectric.shadows.ShadowNetworkCapabilities
 
 /** What the phone's network is to downloads, and what happens to connections when it changes. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [23, 34], application = android.app.Application::class)
+@Config(sdk = [24, 34], application = android.app.Application::class)
 class NetworkMovesTest {
     private fun caps(transport: Int, vararg has: Int): NetworkCapabilities = ShadowNetworkCapabilities.newInstance().also { c ->
         shadowOf(c).addTransportType(transport)
