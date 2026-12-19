@@ -4,7 +4,8 @@
 //! Generations: `downloads.json.bak` is the list before the last save; `.1.bak` and `.2.bak`
 //! are older, rotated at most every `GENERATION_EVERY`. Loading (`read.rs`) takes the newest
 //! that reads. A damaged list is kept as `.damaged-<unix time>.bak`, and a list that exists but can't
-//! be read is never overwritten.
+//! be read is never overwritten. A copy a day is kept too, in
+//! `list-copies\` (`copies.rs`).
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -19,8 +20,10 @@ use crate::model::{Item, Status};
 use crate::queue::Queue;
 use crate::settings::Settings;
 
+mod copies;
 mod read;
 
+pub use self::copies::{Earlier, downloads_of, earlier};
 pub use self::read::{Found, Interrupted, Trouble, going_on, look_up, looked_at, looks};
 use self::read::{Left, Unread, lefts, load_from, parse_bytes};
 
@@ -245,6 +248,7 @@ fn keep_generations(p: &Path) {
             return;
         }
     }
+    copies::keep_today(p, chrono::Local::now().date_naive());
     // `.1.bak` has the time its list was saved.
     let g1 = generation_path(p, 1);
     if older_than(&g1, GENERATION_EVERY) {

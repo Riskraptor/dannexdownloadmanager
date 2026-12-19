@@ -138,6 +138,8 @@ impl App {
                             true,
                             false,
                         ),
+                        // i18n: Tasks → Import: brings downloads back from a copy of the download list DDM kept on an earlier day
+                        I("&Earlier copy of the list...", Cmd::ListCopies, true, false),
                     ],
                 ),
                 Sep,

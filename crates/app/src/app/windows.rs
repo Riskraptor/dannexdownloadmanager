@@ -31,6 +31,8 @@ impl App {
             "crash-test" => crate::crash::test(tab),
             "batch" => self.run(Cmd::Batch(false), None, ctx),
             "find" => self.run(Cmd::Find, None, ctx),
+            // Tasks → Import → Earlier copy of the list... (screenshots).
+            "list-copies" => self.run(Cmd::ListCopies, None, ctx),
             // View → Choose columns.
             "columns" => self.run(Cmd::CustomizeColumns, None, ctx),
             // View → Toolbar → Customize... (screenshots).

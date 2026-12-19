@@ -349,6 +349,7 @@ pub struct App {
     pub(super) interrupted: Option<store::Interrupted>,
     /// What the start says about the list it read.
     pub(super) list_trouble: Option<dialogs::ListTrouble>,
+    pub(super) list_copies: Option<dialogs::ListCopies>,
     /// Torrents' folders looked at beside the window (#743): a paired device's before it is
     /// added, one through the debrid account for files already there (`poll_torrent_checks`).
     pub(super) torrent_checks: Vec<std::sync::mpsc::Receiver<TorrentChecked>>,
@@ -878,6 +879,7 @@ impl App {
             sweep_at_start,
             interrupted: Some(loaded.interrupted),
             list_trouble: loaded.trouble.map(dialogs::ListTrouble::new),
+            list_copies: None,
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),

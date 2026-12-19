@@ -98,6 +98,65 @@ impl App {
         self.dirty = true;
         self.items.len() - before
     }
+
+    /// Tasks → Import → Earlier copy of the list...
+    pub(super) fn open_list_copies(&mut self, ctx: &egui::Context) {
+        if self.list_copies.is_some() {
+            dialogs::raise(ctx, dialogs::dialog_viewport(dialogs::LIST_COPIES));
+            return;
+        }
+        self.list_copies = Some(dialogs::ListCopies::new(self.settings.list_copies));
+        self.ask_beside(|| Beside::ListCopies(store::earlier()));
+    }
+
+    pub(super) fn list_copies_answer(&mut self, ctx: &egui::Context) {
+        let Some(d) = &mut self.list_copies else {
+            return;
+        };
+        match d.show(ctx) {
+            Outcome::Open => {}
+            Outcome::Closed => self.list_copies = None,
+            Outcome::Done(dialogs::CopyAsk::Keep(on)) => {
+                self.settings.list_copies = on;
+                self.dirty = true;
+            }
+            Outcome::Done(dialogs::CopyAsk::Delete(file)) => {
+                crate::launch::spawn("list copy", move || {
+                    if let Err(e) = std::fs::remove_file(&file) {
+                        tracing::warn!("a copy of the list can't be deleted: {e}");
+                    }
+                });
+            }
+            Outcome::Done(dialogs::CopyAsk::BringBack(file)) => {
+                d.reading = true;
+                self.ask_beside(move || Beside::BroughtBack(store::downloads_of(&file)));
+            }
+        }
+    }
+
+    /// The chosen copy's downloads were read: those missing from the list come back.
+    pub(super) fn brought_back(&mut self, items: Option<Vec<Item>>) {
+        self.list_copies = None;
+        // i18n: title of the message after Tasks → Import → Earlier copy of the list... (the window's own title)
+        let title = crate::i18n::mark("Earlier copy of the list");
+        let text = match items {
+            // i18n: Earlier copy of the list: the chosen copy can't be read
+            None => crate::i18n::t("That copy can't be read. Choose another one.").to_owned(),
+            Some(items) => match self.bring_back(items) {
+                // i18n: Earlier copy of the list: there was nothing to bring back
+                0 => {
+                    crate::i18n::t("Every download of that copy is in the list already.").to_owned()
+                }
+                // i18n: Earlier copy of the list: {n} downloads were added to the list
+                n => crate::i18n::tn(
+                    n as u64,
+                    "{n} download is back in the list.",
+                    "{n} downloads are back in the list.",
+                ),
+            },
+        };
+        self.notice = Some((title, text));
+    }
 }
 
 pub(super) fn take_progress(items: &mut [Item], found: Vec<store::Found>) {

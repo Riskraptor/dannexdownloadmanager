@@ -424,6 +424,8 @@ pub struct Settings {
     pub builtin_categories: Vec<crate::model::BuiltinEdit>,
     /// Tasks → Show drop target: shown, and where (screen, logical points).
     pub drop_target: bool,
+    /// A copy of the download list is kept each day (`store::copies`).
+    pub list_copies: bool,
     pub drop_target_pos: Option<(i32, i32)>,
     /// Its size from its right-click menu: 0 small, 1 medium (as before), 2 large.
     pub drop_target_size: u8,

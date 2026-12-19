@@ -103,6 +103,8 @@ pub(super) enum Cmd {
     ToggleBoldNames,
     /// View → Choose columns...: the columns' window.
     CustomizeColumns,
+    /// Tasks → Import → Earlier copy of the list...
+    ListCopies,
     /// View → Language: a catalog's code, or follow Windows (`None`).
     Language(Option<&'static str>),
     /// View → Language...: the language picker.
@@ -546,6 +548,7 @@ impl App {
                 self.settings.list_bold_names = !self.settings.list_bold_names;
                 self.dirty = true;
             }
+            Cmd::ListCopies => self.open_list_copies(ctx),
             Cmd::CustomizeColumns => {
                 if self.columns_dlg.is_none() {
                     self.columns_dlg = Some(crate::columnsdlg::CustomizeColumns::new(&self.list));

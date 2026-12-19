@@ -194,6 +194,7 @@ impl Default for Settings {
             custom_categories: Vec::new(),
             builtin_categories: Vec::new(),
             drop_target: false,
+            list_copies: true,
             drop_target_pos: None,
             drop_target_size: 1,
             toolbar_small: false,
