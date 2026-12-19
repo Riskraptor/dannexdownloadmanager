@@ -13,9 +13,11 @@ mod fallback;
 mod fonts;
 #[cfg(test)]
 mod tests;
+mod usable;
 
 use self::fallback::*;
 pub use self::fonts::*;
+pub use self::usable::read_font;
 
 static DARK: AtomicBool = AtomicBool::new(true);
 

@@ -33,7 +33,7 @@ impl OptionsDialog {
             // Keep the folder typed for the category being left.
             self.commit_cat_dir(downloads);
             self.category = i;
-            self.cat_dir = display_dir(&self.s.category_dir(cats[i], downloads));
+            self.cat_dir = display_dir(&self.s.own_category_dir(cats[i], downloads));
         }
         // New / Edit... (D-021): a category of the user's; a built-in one's folder. One width for
         // both, as wide as the longer label in this language (#192), into the room after the
@@ -70,7 +70,7 @@ impl OptionsDialog {
         {
             self.commit_cat_dir(downloads);
             let cat = cats[self.category];
-            let folder = self.s.category_dir(cat, downloads);
+            let folder = self.s.own_category_dir(cat, downloads);
             self.cat_edit = Some(crate::categories::CategoryDialog::edit(cat, &folder));
         }
         let cat = cats[self.category];
@@ -87,14 +87,45 @@ impl OptionsDialog {
         // Browse as wide as its label in this language (#192); the box ends 7 px before it.
         let (browse_x, browse_w) =
             winui::buttons_to_right(&p, 392.0, 0.0, &[("Browse", 73.0)], 160.0)[0];
-        winui::edit_light_on(
+        let typing = winui::edit_light_on(
             ui,
             r(o, 31.0, 239.0, browse_x - 7.0 - 31.0, 23.0),
             &mut self.cat_dir,
-            true,
+            // One folder for every download: only General's counts.
+            !self.s.one_folder || cat == Category::General,
             false,
             LIGHT_PAGE(),
-        );
+        )
+        .has_focus();
+        // The folder tried beside the window, once it is no longer being typed.
+        let folder = crate::dialogs::resolve_path(&self.cat_dir);
+        if !typing && folder.is_absolute() {
+            let locked = self.locked.get(
+                &folder,
+                std::time::Duration::from_secs(5),
+                std::time::Duration::ZERO,
+                Some(ui.ctx()),
+                |folder| {
+                    let tried = mdm_engine::disk::takes_files(folder);
+                    tried.err().map(|e| crate::errors::io(&e))
+                },
+            );
+            if let Some(Some(why)) = locked {
+                let why =
+                    crate::regional::list(&[crate::i18n::t("DDM can't save in this folder"), &why]);
+                let from = o.x + 30.0 + winui::text_width(&p, &dir_line).ceil() + 8.0;
+                winui::fit(
+                    ui,
+                    &p,
+                    from,
+                    o.y + 230.0,
+                    &why,
+                    winui::ERROR(),
+                    o.x + 392.0,
+                    "options-folder-locked",
+                );
+            }
+        }
         if winui::button_light(
             ui,
             r(o, browse_x, 240.0, browse_w, 21.0),
@@ -136,8 +167,16 @@ impl OptionsDialog {
             "Give files the server's date",
             true,
         );
+        winui::checkbox_light(
+            ui,
+            o + vec2(33.0, 326.0),
+            &mut self.s.one_folder,
+            // i18n: Options → Save to: checkbox; no folder per category: every download goes to the folder of the category General
+            "Save every download in General's folder, whatever its category",
+            true,
+        );
         // i18n: Options → Save to: group box: the folder where unfinished downloads keep their part files
-        group(ui, o, 16.0, 334.0, 392.0, 118.0, "Temporary folder");
+        group(ui, o, 16.0, 354.0, 392.0, 104.0, "Temporary folder");
         // Where downloads keep their part files until they are complete (naming::set_temp_dir);
         // empty, DDM's own temporary folder, or a hidden .ddm beside files on another drive
         // (mdm_engine::naming's notes: no copying at the end, the default).
@@ -145,7 +184,7 @@ impl OptionsDialog {
             winui::buttons_to_right(&p, 390.0, 0.0, &[("Browse", 73.0)], 160.0)[0];
         winui::edit_light_on(
             ui,
-            r(o, 30.0, 349.0, browse_x - 6.0 - 30.0, 23.0),
+            r(o, 30.0, 368.0, browse_x - 6.0 - 30.0, 23.0),
             &mut self.s.temp_dir,
             true,
             false,
@@ -153,7 +192,7 @@ impl OptionsDialog {
         );
         if winui::button_light(
             ui,
-            r(o, browse_x, 350.0, browse_w, 21.0),
+            r(o, browse_x, 369.0, browse_w, 21.0),
             // i18n: verb: choose a folder
             "Browse",
             ButtonKind::Normal,
@@ -191,7 +230,7 @@ impl OptionsDialog {
         winui::paragraph(
             &p,
             o.x + 30.0,
-            o.y + 387.0,
+            o.y + 404.0,
             note,
             LIGHT_TEXT(),
             o.x + 390.0,
@@ -213,7 +252,7 @@ impl OptionsDialog {
         // to once finished, in a window of its own.
         if winui::button_light(
             ui,
-            r(o, row[1].0, 460.0, row[1].1, 21.0),
+            r(o, row[1].0, 465.0, row[1].1, 21.0),
             // i18n: Options → Save to: button opening the window choosing, per category, what a finished download is converted to (MP3, MP4 for phones…) and sent to (the phone, OneDrive…)
             "Convert and send...",
             ButtonKind::Normal,
@@ -225,7 +264,7 @@ impl OptionsDialog {
         }
         if winui::button_light(
             ui,
-            r(o, restore_x, 460.0, restore_w, 21.0),
+            r(o, restore_x, 465.0, restore_w, 21.0),
             "Restore the built-in categories",
             ButtonKind::Normal,
             false,

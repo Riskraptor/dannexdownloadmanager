@@ -37,7 +37,7 @@ pub mod fake;
 mod tests;
 
 pub use client::{Client, Config, Timings};
-pub use download::{Download, Options, saved_progress};
+pub use download::{Download, Options, move_unfinished, saved_progress};
 pub use hash::Md4Hash;
 pub use link::{FileLink, Link, LinkError, ServerAddr};
 pub use servermet::{ServerInfo, parse_server_met};

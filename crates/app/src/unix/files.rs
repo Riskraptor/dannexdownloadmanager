@@ -4,8 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// Move `files` to the Trash (an archive and its volumes after extracting, #37), with the
-/// system's own tool: `gio trash` (GLib's, on most Linux desktops) or `trash-put`; on macOS
+/// Move `files` to the Trash (`crate::trash`), with the system's own tool: `gio trash` (GLib's, on most Linux desktops) or `trash-put`; on macOS
 /// `trash` (macOS 14 and later), else the Finder. False when none could: the files are kept.
 pub fn to_trash(files: &[PathBuf]) -> bool {
     if files.is_empty() {
@@ -42,6 +41,40 @@ pub fn to_trash(files: &[PathBuf]) -> bool {
     }
     run(Command::new("gio").arg("trash").arg("--").args(files))
         || run(Command::new("trash-put").arg("--").args(files))
+}
+
+/// Whether `path` is on a volume of this computer, whose Trash takes its files; a network one
+/// deletes them for good. From the kernel's table of mounted volumes and the path alone, so a
+/// network volume that doesn't answer isn't asked. True when the system doesn't say: the Trash is
+/// then tried, and a file it turns down stays.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub fn local_volume(path: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(path) = std::path::absolute(path) else {
+        return true;
+    };
+    // SAFETY: a null buffer asks only how many volumes there are.
+    let count = unsafe { libc::getfsstat(std::ptr::null_mut(), 0, libc::MNT_NOWAIT) };
+    // Room for a few mounted meanwhile.
+    let room = usize::try_from(count).unwrap_or_default() + 8;
+    // SAFETY: plain C structs, for which all zeros are valid values.
+    let mut table: Vec<libc::statfs> = vec![unsafe { std::mem::zeroed() }; room];
+    let bytes = (room * std::mem::size_of::<libc::statfs>()) as libc::c_int;
+    // SAFETY: `table` is `bytes` long; the call fills at most that.
+    let filled = unsafe { libc::getfsstat(table.as_mut_ptr(), bytes, libc::MNT_NOWAIT) };
+    table
+        .iter()
+        .take(usize::try_from(filled).unwrap_or_default())
+        .filter_map(|v| {
+            // SAFETY: the kernel's NUL-terminated mount point, within the struct.
+            let on = unsafe { std::ffi::CStr::from_ptr(v.f_mntonname.as_ptr()) };
+            let on = Path::new(std::ffi::OsStr::from_bytes(on.to_bytes()));
+            path.starts_with(on)
+                .then_some((on.components().count(), v.f_flags))
+        })
+        .max_by_key(|(depth, _)| *depth)
+        .is_none_or(|(_, flags)| flags & libc::MNT_LOCAL as u32 != 0)
 }
 
 /// The counterpart of win32's Mark-of-the-Web on a file being downloaded from `url`: macOS'

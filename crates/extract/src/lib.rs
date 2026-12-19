@@ -14,6 +14,7 @@
 mod external;
 pub mod safe;
 mod single;
+mod supervise;
 mod tar_fmt;
 pub mod volumes;
 mod zip_fmt;
@@ -195,7 +196,7 @@ pub fn base_name(archive: &Path) -> String {
     if let Some(v) = volume_key(&name) {
         return v.base;
     }
-    let lower = name.to_lowercase();
+    let lower = name.to_ascii_lowercase();
     for ext in [
         ".tar.gz", ".tar.xz", ".tgz", ".txz", ".zip", ".7z", ".rar", ".tar", ".gz", ".xz",
     ] {

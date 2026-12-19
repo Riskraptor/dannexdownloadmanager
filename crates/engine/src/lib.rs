@@ -16,6 +16,7 @@ pub mod net;
 pub mod networks;
 pub mod pac;
 pub mod planner;
+pub mod relocate;
 pub mod server;
 pub mod sharing;
 pub mod sites;

@@ -6,13 +6,15 @@
 //! Direct3D had before it became Windows' default.
 //!
 //! The windows always open: when the chosen way can't start (no driver for it, a virtual
-//! machine, Remote Desktop), the other is tried, and the reason is logged. A start with the
-//! system's API that ends before its first frame (a crash or a kill inside the driver) is
-//! remembered, and so is one whose first frame doesn't come within [`FIRST_FRAME_WITHIN`] (DDM
-//! starts again, with OpenGL): the next starts draw with OpenGL until that API is chosen again,
-//! and View → Draw with says why. A graphics card lost while DDM runs (a driver update or reset)
-//! starts DDM again; a second loss soon after counts as the API failing. The same code does all
-//! of this on every system: only [`GPU`] and the backend in `gpu::options` differ.
+//! machine, Remote Desktop), the other is tried, and the reason is logged. Every way is watched
+//! the same (`Plan::watches`): a start that ends before its first frame (a crash or a kill inside
+//! the driver) is remembered, and so is one whose first frame doesn't come within
+//! [`FIRST_FRAME_WITHIN`] (DDM starts again), one lost twice, and one in whose driver DDM froze or
+//! crashed (failure.rs). The next starts pass that way over, the last way left being the API on a
+//! software renderer, until it is tried again after a while or a driver update, or is chosen
+//! again; View → Draw with says why. A graphics card lost while DDM runs (a driver update or
+//! reset) starts DDM again (lost.rs). The same code does all of this on every system: only [`GPU`]
+//! and the backend in `gpu::options` differ.
 //!
 //! Testing overrides, in this order: `/renderer <name>` on the command line, then
 //! `MDM_RENDERER=<name>`. Names: `opengl` (`gl`); `direct3d` (`d3d`) on Windows, `vulkan` (`vk`)
@@ -29,12 +31,15 @@ use serde::{Deserialize, Serialize};
 
 mod failure;
 mod first_frame;
+mod hooks;
+mod lost;
 mod plan;
 #[cfg(test)]
 mod tests;
 
 pub use self::failure::*;
 pub use self::first_frame::*;
+pub use self::lost::*;
 pub use self::plan::*;
 
 /// A choice of View → Draw with, as saved in the settings.
@@ -101,10 +106,9 @@ pub fn chosen(setting: Option<Api>) -> Api {
         .unwrap_or(DEFAULT)
 }
 
-/// How long a watched start with the system's API may take to its first frame before DDM starts
-/// again with OpenGL (a driver stuck in its first present, a window that never shows). Generous:
-/// a slow computer just after it starts (#57) can take seconds.
-#[cfg(gpu)]
+/// How long a watched start may take to its first frame before DDM starts again with the next way
+/// (a driver stuck in its first present, a window that never shows). Generous: a slow computer
+/// just after it starts (#57) can take seconds.
 const FIRST_FRAME_WITHIN: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// Which graphics adapters a start with the system's API may use.
@@ -129,10 +133,24 @@ pub fn active() -> Option<Api> {
     ACTIVE.get().copied()
 }
 
-/// Why a start with the system's API failed, from eframe's error: no adapter or surface for it
-/// (no driver, `VK_ICD_FILENAMES` pointing at nothing, only a software renderer when a card was
-/// wanted), or something else.
-fn why_failed(e: &eframe::Error) -> Why {
+/// The system's API draws without a graphics card (WARP, lavapipe).
+static SOFTWARE: AtomicBool = AtomicBool::new(false);
+
+#[cfg(gpu)]
+pub fn software() -> bool {
+    SOFTWARE.load(Ordering::Relaxed)
+}
+
+/// Why a start failed, from eframe's error: no adapter, surface or pixel format for it (no driver,
+/// `VK_ICD_FILENAMES` pointing at nothing, only a software renderer when a card was wanted), or
+/// something else. None when it wasn't that way's doing (no display to open a window on).
+fn why_failed(e: &eframe::Error) -> Option<Why> {
+    if let eframe::Error::Winit(_) | eframe::Error::WinitEventLoop(_) = e {
+        return None;
+    }
+    if let eframe::Error::NoGlutinConfigs(..) = e {
+        return Some(Why::NoAdapter);
+    }
     #[cfg(gpu)]
     {
         use eframe::egui_wgpu::WgpuError;
@@ -142,11 +160,33 @@ fn why_failed(e: &eframe::Error) -> Why {
             | WgpuError::CreateSurfaceError(_),
         ) = e
         {
-            return Why::NoAdapter;
+            return Some(Why::NoAdapter);
         }
     }
-    let _ = e;
-    Why::Other
+    Some(Why::Other)
+}
+
+/// An OpenGL older than DDM's windows need, as it says (the cards of 2008 and before): it starts,
+/// and draws garbage. Windows only: there the system's API has a software renderer behind it on
+/// every computer; elsewhere an old card's Mesa draws what its version lacks itself.
+fn too_old(gl: &eframe::glow::Context) -> Option<String> {
+    use eframe::glow::HasContext as _;
+    let v = gl.version();
+    let mut version = (v.major, v.minor);
+    // MDM_TEST_GL_VERSION=2.1 (off-screen test copies): what OpenGL says it is.
+    if crate::offscreen()
+        && let Ok(t) = std::env::var("MDM_TEST_GL_VERSION")
+        && let Some((major, minor)) = t.split_once('.')
+        && let (Ok(major), Ok(minor)) = (major.parse(), minor.parse())
+    {
+        version = (major, minor);
+    }
+    (cfg!(windows) && !v.is_embedded && version < (3, 0)).then(|| {
+        format!(
+            "OpenGL {}.{} is older than DDM's windows need (3.0)",
+            version.0, version.1
+        )
+    })
 }
 
 /// Run eframe's window with each way of the plan until one starts. `options` makes the window's
@@ -159,25 +199,15 @@ pub fn run<A: eframe::App + 'static>(
     creator: impl FnOnce(&eframe::CreationContext<'_>) -> A,
 ) -> eframe::Result {
     let creator = std::rc::Rc::new(std::cell::RefCell::new(Some(creator)));
+    RESTARTS.store(plan.restarts, Ordering::Relaxed);
     let mut result = Ok(());
     let mut instead: Option<String> = None;
     for (n, &attempt) in plan.attempts.iter().enumerate() {
-        if n == 0
-            && plan.watched
-            && let Some(f) = file(STARTING)
-        {
-            let _ = std::fs::write(f, "");
-        }
+        let watched = plan.watches(attempt);
         // A watched start must show its first frame in time, or DDM starts again.
-        #[cfg(gpu)]
-        if n == 0 && plan.watched {
-            if let Ok(mut c) = CLOCK.lock() {
-                *c = Some(FirstFrameClock::started(std::time::Instant::now()));
-            }
-            gpu::watch_first_frame();
+        if watched {
+            watch(attempt);
         }
-        #[cfg(gpu)]
-        gpu::TRYING.store(attempt != Attempt::OpenGl, Ordering::Relaxed);
         let mut opts = options();
         configure(&mut opts, attempt);
         tracing::info!("drawing with {}", attempt.name());
@@ -185,12 +215,22 @@ pub fn run<A: eframe::App + 'static>(
         // Why this way: the plan's reason for its first, the last one's failure for another.
         let why_not = match &instead {
             Some(w) => w.clone(),
-            None => plan.because.words(GPU.map_or("", |g| g.name())),
+            None => plan.because.words(),
         };
+        // Drawn with all the same when nothing else is left.
+        let last = n + 1 == plan.attempts.len();
+        let old = std::rc::Rc::new(std::cell::Cell::new(false));
+        let is_old = old.clone();
         result = eframe::run_native(
             name,
             opts,
             Box::new(move |cc| {
+                if let Some(gl) = cc.gl.as_ref().filter(|_| !last)
+                    && let Some(why) = too_old(gl)
+                {
+                    is_old.set(true);
+                    return Err(why.into());
+                }
                 let make = make.borrow_mut().take().ok_or("the app was already made")?;
                 started(cc, attempt, why_not);
                 // Making the app is DDM's own work, not the API's: off the first frame's clock.
@@ -207,16 +247,23 @@ pub fn run<A: eframe::App + 'static>(
         if creator.borrow().is_none() {
             break;
         }
+        watch_over();
         let why = format!("{} didn't start: {e}", attempt.name());
         tracing::warn!("{why}");
-        if attempt != Attempt::OpenGl {
-            let reason = why_failed(e);
-            set_failed(Some(reason));
-            if n == 0 && plan.watched {
-                remember_failure(reason, &format!("{e}"));
-                if let Some(f) = file(STARTING) {
-                    let _ = std::fs::remove_file(f);
-                }
+        let reason = if old.get() {
+            Some(Why::TooOld)
+        } else {
+            why_failed(e)
+        };
+        // A software renderer's is no failure of the card's.
+        if let Some(reason) = reason
+            && attempt != Attempt::Gpu(Adapters::Software)
+        {
+            let details = e.to_string();
+            if watched {
+                remember(attempt.api(), reason, &details);
+            } else {
+                note(attempt.api(), reason, &details);
             }
         }
         instead = Some(why);
@@ -226,6 +273,7 @@ pub fn run<A: eframe::App + 'static>(
 
 /// The window's options for one way of drawing.
 fn configure(opts: &mut eframe::NativeOptions, attempt: Attempt) {
+    opts.viewport_hooks = Some(std::sync::Arc::new(hooks::Hooks));
     match attempt {
         Attempt::OpenGl => {
             opts.renderer = eframe::Renderer::Glow;
@@ -281,16 +329,13 @@ fn started(cc: &eframe::CreationContext<'_>, attempt: Attempt, why: String) {
     // Errors are logged, not panics, and a lost graphics card starts DDM again.
     #[cfg(gpu)]
     if let Some(rs) = &cc.wgpu_render_state {
-        gpu::watch_device(&rs.device);
+        gpu::watch_device(rs);
     }
+    SOFTWARE.store(
+        attempt != Attempt::OpenGl && detail.ends_with("[software]"),
+        Ordering::Relaxed,
+    );
     let _ = ACTIVE.set(attempt.api());
-}
-
-/// `/show renderer-lost` (off-screen test copies): the system's API's device lost on purpose
-/// (DDM starts again).
-#[cfg(gpu)]
-pub fn test_device_lost() {
-    gpu::lose_device();
 }
 
 /// eframe's wgpu set up for the system's API only: Direct3D 12, Vulkan or Metal.

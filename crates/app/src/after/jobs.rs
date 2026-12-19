@@ -353,7 +353,7 @@ impl Jobs {
                 // The original to the Recycle Bin here, not on the window's thread (the
                 // Trash's program may ask first, #222).
                 if !keep {
-                    super::to_trash(&job.input);
+                    crate::trash::all_to_bin(std::slice::from_ref(&job.input));
                 }
             }
             let made = res.map(|d| Made {

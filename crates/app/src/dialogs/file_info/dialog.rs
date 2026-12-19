@@ -163,7 +163,7 @@ impl FileInfo {
                 let caption = crate::i18n::fmt(
                     // i18n: Download File Info: checkbox; the folder in Save As becomes this category's folder from now on; {category} = the category's name (Video, Music...)
                     crate::i18n::t("Always save {category} files to this folder"),
-                    &[("category", &self.category.shown())],
+                    &[("category", &self.category.saved_as().shown())],
                 );
                 let gap_end = o.x + fx + 26.0 + winui::text_width(&p, &caption) + 5.0;
                 winui::group_box(
@@ -399,6 +399,7 @@ impl FileInfo {
                 if let Some(reason) = reason {
                     winui::copyable(ui, at, (&wid, "error"), &reason, true);
                 }
+                self.room(ui, o, &wid);
                 // Preview, under the size, for a ZIP archive: its files listed before it downloads
                 // (read from its end by range). Other files have none: a part file is written by
                 // many connections at once and isn't one a player can open.

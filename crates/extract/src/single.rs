@@ -12,7 +12,7 @@ pub fn extract(archive: &Path, format: Format, w: &mut Writer) -> Result<(), Err
         .file_name()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let lower = name.to_lowercase();
+    let lower = name.to_ascii_lowercase();
     let inner = [".gz", ".xz"]
         .iter()
         .find(|e| lower.ends_with(*e) && lower.len() > e.len())

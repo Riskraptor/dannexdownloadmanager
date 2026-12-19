@@ -305,6 +305,8 @@ pub struct App {
     pub(super) save_failed: Option<String>,
     /// Finished files being moved (Move/Rename, Properties → Move): where to, and the answer.
     pub(super) moving: Vec<(u64, PathBuf, MoveDone)>,
+    /// Those of them started meanwhile, and whether their window shows: they start once there.
+    pub(super) start_moved: HashMap<u64, bool>,
     /// Finished torrents whose deferred rename is running asynchronously through `torrent_host`:
     /// where from, whether a folder, and the answer to come.
     #[allow(clippy::type_complexity)]
@@ -345,6 +347,11 @@ pub struct App {
     /// The start's sweep is yet to run: only when the list was read whole (`store::Loaded`),
     /// so a list lost or restored from an older copy never takes its downloads' files with it.
     pub(super) sweep_at_start: bool,
+    /// What ran when DDM last ended, until the first tick (`after_load`).
+    pub(super) interrupted: Option<store::Interrupted>,
+    /// What the start says about the list it read.
+    pub(super) list_trouble: Option<dialogs::ListTrouble>,
+    pub(super) list_copies: Option<dialogs::ListCopies>,
     /// Torrents' folders looked at beside the window (#743): a paired device's before it is
     /// added, one through the debrid account for files already there (`poll_torrent_checks`).
     pub(super) torrent_checks: Vec<std::sync::mpsc::Receiver<TorrentChecked>>,
@@ -412,6 +419,11 @@ pub struct App {
     pub(super) confirm_delete: Option<dialogs::ConfirmDelete>,
     /// Queue right-click → Delete, asking first: the queue and the question.
     pub(super) confirm_queue_delete: Option<(usize, dialogs::Confirm)>,
+    /// Downloads → Delete All Missing...: which, and the question.
+    pub(super) confirm_missing: Option<(Vec<u64>, dialogs::Confirm)>,
+    /// The category whose folder takes no files, and the question about it (None: answered, the
+    /// folder is being chosen).
+    pub(super) cant_save: Option<(Category, Option<dialogs::Confirm>)>,
     /// Redownload, asking first: the download and the question.
     pub(super) confirm_redownload: Option<(u64, dialogs::Confirm)>,
     /// A duplicate address asking what to do: the download already there, what was being added.
@@ -860,6 +872,7 @@ impl App {
             notice: None,
             save_failed: None,
             moving: Vec::new(),
+            start_moved: HashMap::new(),
             renaming_torrents: Vec::new(),
             deferred_torrent_queue,
             renaming: Vec::new(),
@@ -872,6 +885,9 @@ impl App {
             locating: Vec::new(),
             leftovers: None,
             sweep_at_start,
+            interrupted: Some(loaded.interrupted),
+            list_trouble: loaded.trouble.map(dialogs::ListTrouble::new),
+            list_copies: None,
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),
@@ -905,6 +921,8 @@ impl App {
             headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
+            confirm_missing: None,
+            cant_save: None,
             confirm_redownload: None,
             duplicate: None,
             duplicates_waiting: Default::default(),

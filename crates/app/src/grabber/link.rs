@@ -256,6 +256,14 @@ pub struct Link {
 }
 
 impl Link {
+    /// The category kept to the site it was found on, if one takes it.
+    pub(super) fn sited(&self) -> Option<crate::model::Category> {
+        let from = [self.found.referer.as_deref(), Some(self.found.url.as_str())];
+        crate::model::Category::of_site(&self.name, &from)
+    }
+}
+
+impl Link {
     pub(super) fn new(found: Imported, url: Url, site: usize, known: bool) -> Link {
         let video = super::videos::key(&url);
         let name = match &video {

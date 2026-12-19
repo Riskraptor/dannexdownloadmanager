@@ -24,7 +24,7 @@ pub mod logs;
 pub mod memory;
 mod modules;
 pub mod monitor;
-mod private;
+pub mod private;
 pub mod protocol;
 pub mod report;
 pub mod symbols;

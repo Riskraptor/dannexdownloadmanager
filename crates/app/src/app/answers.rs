@@ -19,6 +19,10 @@ impl App {
         self.help_dialogs(ctx);
         self.safety_dialogs(ctx);
         self.missing_dialogs(ctx);
+        // What the others bring to the drive, for the windows that add a download.
+        if !self.file_infos.is_empty() || self.torrent_dlg.is_some() {
+            crate::space::note(&self.items);
+        }
         // The window that gets the Dannex Player when it is missing as something plays.
         player::dialogs(ctx, &self.rt);
         self.duplicate_answer(ctx);
@@ -54,6 +58,9 @@ impl App {
         {
             self.notice = None;
         }
+        self.list_trouble_answer(ctx);
+        self.cant_save_answer(ctx);
+        self.list_copies_answer(ctx);
         self.torrents_at_start();
         self.torrent_settings_answer(ctx);
         self.movies_settings_answer(ctx);

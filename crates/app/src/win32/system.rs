@@ -358,6 +358,30 @@ pub fn windows_version() -> String {
     format!("{product}{release} (build {build})")
 }
 
+/// This computer's graphics drivers' versions, as Windows lists its display adapters
+/// ("31.0.101.5186, 32.0.15.6094"), without asking the drivers themselves: a way of drawing that
+/// failed is tried again when they change (renderer/failure.rs).
+pub fn graphics_drivers() -> String {
+    use windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE;
+    // Windows' own class of display adapters; a numbered key in it for each.
+    const ADAPTERS: &str =
+        r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+    let mut versions: Vec<String> = super::registry::reg_subkeys(HKEY_LOCAL_MACHINE, ADAPTERS)
+        .into_iter()
+        .filter(|k| k.bytes().all(|b| b.is_ascii_digit()))
+        .filter_map(|k| {
+            reg_string_in(
+                HKEY_LOCAL_MACHINE,
+                &format!(r"{ADAPTERS}\{k}"),
+                "DriverVersion",
+            )
+        })
+        .collect();
+    versions.sort();
+    versions.dedup();
+    versions.join(", ")
+}
+
 /// The whole computer's processor time so far, (idle, total), in 100 ns units (GetSystemTimes:
 /// the kernel's time includes the idle time). Two readings give how busy the computer was
 /// between them (renderer's first-frame watch: a machine too busy to draw is not a broken

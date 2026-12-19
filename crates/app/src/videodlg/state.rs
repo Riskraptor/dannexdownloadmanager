@@ -28,6 +28,7 @@ impl VideoDialog {
     pub(super) fn blank(folder: PathBuf) -> Self {
         let folder = folder.display().to_string();
         VideoDialog {
+            sited: None,
             page: String::new(),
             context: Default::default(),
             from_browser: String::new(),
@@ -609,11 +610,20 @@ impl VideoDialog {
     /// The category the download is listed under (#611), and whose folder "Change folder for
     /// this category on last selected" keeps: Music for a sound-only choice, else Video.
     pub fn category(&self) -> Category {
+        if let Some(sited) = self.sited {
+            return sited;
+        }
         if self.music_dir.is_some() && self.sound_only() == Some(true) {
             Category::Music
         } else {
             Category::Video
         }
+    }
+
+    /// The category kept to the site of the page it opened for, if there is one.
+    pub fn in_category(mut self, sited: Option<Category>) -> Self {
+        self.sited = sited;
+        self
     }
 
     /// Save to goes to the Music category's folder when the choice turns sound-only, back to

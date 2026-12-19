@@ -63,44 +63,46 @@ pub fn run_bounded(cmd: &mut Command, limit: Duration, stop: &dyn Fn() -> bool) 
 mod tests {
     use super::*;
 
+    /// A program that runs for half a minute, in no console of this one's: a Ctrl+C there (a run
+    /// of the tests ended, another test's program) ended it too, before the wait did.
+    fn slow() -> Command {
+        if cfg!(windows) {
+            let mut s = Command::new("ping");
+            s.args(["-n", "30", "127.0.0.1"]);
+            #[cfg(windows)]
+            std::os::windows::process::CommandExt::creation_flags(&mut s, 0x0800_0000); // CREATE_NO_WINDOW
+            s
+        } else {
+            let mut s = Command::new("sleep");
+            s.arg("30");
+            s
+        }
+    }
+
     /// Every program the update runs has a bound, and Cancel ends it.
     #[test]
     fn a_program_that_runs_on_is_ended() {
-        let (quick, slow): (Command, Command) = if cfg!(windows) {
+        let mut quick = if cfg!(windows) {
             let mut q = Command::new("cmd");
             q.args(["/c", "echo oops 1>&2 & exit 3"]);
-            let mut s = Command::new("ping");
-            s.args(["-n", "30", "127.0.0.1"]);
-            (q, s)
+            q
         } else {
             let mut q = Command::new("sh");
             q.args(["-c", "echo oops >&2; exit 3"]);
-            let mut s = Command::new("sleep");
-            s.arg("30");
-            (q, s)
+            q
         };
-        let (mut quick, mut slow) = (quick, slow);
         match run_bounded(&mut quick, Duration::from_secs(20), &|| false) {
             Ran::Exited(Some(3), err) => assert!(err.contains("oops"), "{err:?}"),
             other => panic!("{other:?}"),
         }
         let t = Instant::now();
         assert_eq!(
-            run_bounded(&mut slow, Duration::from_millis(300), &|| false),
+            run_bounded(&mut slow(), Duration::from_millis(300), &|| false),
             Ran::TimedOut
         );
         assert!(t.elapsed() < Duration::from_secs(10));
-        let mut slow = if cfg!(windows) {
-            let mut s = Command::new("ping");
-            s.args(["-n", "30", "127.0.0.1"]);
-            s
-        } else {
-            let mut s = Command::new("sleep");
-            s.arg("30");
-            s
-        };
         assert_eq!(
-            run_bounded(&mut slow, Duration::from_secs(20), &|| true),
+            run_bounded(&mut slow(), Duration::from_secs(20), &|| true),
             Ran::Stopped
         );
         assert!(matches!(

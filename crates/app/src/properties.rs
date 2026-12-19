@@ -274,9 +274,9 @@ impl Properties {
             r(o, col, 140.0 + dy, 383.0 - col, 23.0),
             &dest.display().to_string(),
         );
-        // A finished file is moved (Move); one that hasn't started gets a new folder (Browse...),
-        // as IDM's File Properties has it.
-        let movable = !running && (complete || item.downloaded == 0);
+        // A finished file is moved (Move); one that isn't gets a new folder (Browse...), as IDM's
+        // File Properties has it, what came in of it going along.
+        let movable = !running && (complete || item.downloaded == 0 || item.data_can_move());
         let pick = winui::button_light(
             ui,
             r(o, 393.0, 141.0 + dy, 73.0, 21.0),
@@ -302,7 +302,9 @@ impl Properties {
                 crate::i18n::mark("Pause the download first")
             } else {
                 // i18n: tooltip of the greyed Move button in File Properties
-                crate::i18n::mark("Only a finished download, or one not started yet, can be moved")
+                crate::i18n::mark(
+                    "A partly downloaded video, gallery or torrent can be moved once it is finished",
+                )
             },
         )
         .clicked();

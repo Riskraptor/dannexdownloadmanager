@@ -3,13 +3,31 @@
 use super::*;
 
 impl Settings {
-    /// Options → Save to: the category's folder (its own choice, else `Downloads\<Category>`).
+    /// The folder the category's downloads are saved to: its own, or General's with one folder
+    /// for every download (Options → Save to).
     pub fn category_dir(
         &self,
         cat: crate::model::Category,
         downloads: &std::path::Path,
     ) -> std::path::PathBuf {
-        crate::model::category_folder(cat, downloads, &self.category_dirs)
+        self.own_category_dir(self.saved_as(cat), downloads)
+    }
+
+    /// Options → Save to: the category's own folder (its own choice, else
+    /// `Downloads\<Category>`).
+    pub fn own_category_dir(
+        &self,
+        cat: crate::model::Category,
+        downloads: &std::path::Path,
+    ) -> std::path::PathBuf {
+        crate::model::own_folder(cat, downloads, &self.category_dirs)
+    }
+
+    fn saved_as(&self, cat: crate::model::Category) -> crate::model::Category {
+        match self.one_folder {
+            true => crate::model::Category::General,
+            false => cat,
+        }
     }
 
     /// Set (or forget, with `None`) the category's own folder.
@@ -42,7 +60,7 @@ impl Settings {
         if dir.as_os_str().is_empty() || dir == self.category_dir(cat, downloads) {
             return false;
         }
-        self.set_category_dir(cat, Some(dir.display().to_string()));
+        self.set_category_dir(self.saved_as(cat), Some(dir.display().to_string()));
         true
     }
 
@@ -51,5 +69,6 @@ impl Settings {
     pub fn publish_categories(&self) {
         crate::model::set_custom(&self.custom_categories);
         crate::model::set_builtin(&self.builtin_categories);
+        crate::model::set_one_folder(self.one_folder);
     }
 }

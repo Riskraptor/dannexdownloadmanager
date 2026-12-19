@@ -54,14 +54,42 @@ fn parse(name: &str) -> Option<Attempt> {
     (api.is_some() && api == GPU).then_some(Attempt::Gpu(adapters))
 }
 
-/// The ways to try, in order, and whether the first is the user's choice of the system's API
-/// (whose start is watched: see [`run`]).
+/// The ways to try, in order (see [`run`]).
 #[derive(Debug, PartialEq, Eq)]
 pub struct Plan {
     pub attempts: Vec<Attempt>,
+    /// Its starts are watched ([`Plan::watches`]): not with a testing override.
     pub watched: bool,
+    /// DDM starts again when the graphics card is lost.
+    pub restarts: bool,
+    /// The ways known to fail here.
+    pub failed: Failed,
     /// Why the first way is the one tried first, for the log and the crash reports.
     pub because: Because,
+}
+
+impl Plan {
+    /// The same for the crash monitor's report window: it only draws, and what happens to it says
+    /// nothing of DDM's own start.
+    pub fn for_the_report(self) -> Plan {
+        Plan {
+            watched: false,
+            restarts: false,
+            ..self
+        }
+    }
+
+    /// Is a start with this way watched, and its failure remembered? Not one known to fail that is
+    /// tried as the last way left, nor the software renderer: DDM would start again and again.
+    pub(super) fn watches(&self, attempt: Attempt) -> bool {
+        self.watched
+            && GPU.is_some()
+            && match attempt {
+                Attempt::OpenGl => !self.failed.opengl,
+                Attempt::Gpu(Adapters::Hardware | Adapters::Any) => !self.failed.gpu,
+                Attempt::Gpu(Adapters::Software | Adapters::Nothing) => false,
+            }
+    }
 }
 
 /// Why a plan's first way is tried first (#280: a report drawn with OpenGL where Direct3D is the
@@ -74,35 +102,35 @@ pub enum Because {
     Default,
     /// `/renderer` or `MDM_RENDERER`.
     Override,
-    /// The system's API is the choice, but it failed here before: OpenGL until it is chosen
-    /// again.
-    FailedBefore,
+    /// This way is the choice (or the default), but it failed here before: passed over for a while
+    /// (failure.rs).
+    FailedBefore(Api),
 }
 
 impl Because {
-    /// Its words after "Drawing with: …" (`api`: the system's API's name).
-    pub(super) fn words(self, api: &str) -> String {
+    /// Its words after "Drawing with: …".
+    pub(super) fn words(self) -> String {
         match self {
             Because::Chosen => "chosen in View → Draw with".into(),
             Because::Default => "the default here".into(),
             Because::Override => "the testing override (/renderer, MDM_RENDERER)".into(),
-            Because::FailedBefore => format!(
-                "{api} failed here before: {}",
-                FAILED_DETAILS
-                    .lock()
-                    .ok()
-                    .and_then(|d| d.clone())
-                    .unwrap_or_default()
-            ),
+            Because::FailedBefore(api) => {
+                format!("{} failed here before: {}", api.name(), details(api))
+            }
         }
     }
 }
 
-/// What to try: the override if any, else the setting (or [`DEFAULT`]) unless the system's API
-/// failed here before; then the other way. A graphics card's API falls back to OpenGL, then to
-/// the API on a software renderer (Remote Desktop, a virtual machine: no card's driver, and
-/// Windows' own OpenGL 1.1 can't draw DDM). Only OpenGL where wgpu isn't built.
-pub fn plan(setting: Option<Api>, overridden: Option<&str>, failed_before: bool) -> Plan {
+/// What to try: the override if any, else the setting (or [`DEFAULT`]) unless it failed here
+/// before; then the other way, and last the system's API on a software renderer (Remote Desktop, a
+/// virtual machine: no card's driver, and Windows' own OpenGL 1.1 can't draw DDM). With both known
+/// to fail here the software renderer comes first; they stay behind it, so that the windows open
+/// wherever anything draws. Only OpenGL where wgpu isn't built.
+pub fn plan(setting: Option<Api>, overridden: Option<&str>, failed: Failed) -> Plan {
+    const CARD: Attempt = Attempt::Gpu(Adapters::Hardware);
+    const SOFTWARE: Attempt = Attempt::Gpu(Adapters::Software);
+    const ANY: Attempt = Attempt::Gpu(Adapters::Any);
+    const GL: Attempt = Attempt::OpenGl;
     let forced = overridden.and_then(|o| {
         let a = parse(o);
         if a.is_none() {
@@ -114,38 +142,36 @@ pub fn plan(setting: Option<Api>, overridden: Option<&str>, failed_before: bool)
         }
         a
     });
-    let wants_gpu = Some(chosen(setting)) == GPU;
-    let (first, because) = match forced {
-        Some(a) => (a, Because::Override),
-        None if wants_gpu && failed_before => (Attempt::OpenGl, Because::FailedBefore),
+    let choice = chosen(setting);
+    let (attempts, because) = match forced {
+        Some(GL) => (vec![GL, ANY], Because::Override),
+        Some(a) => (vec![a, GL], Because::Override),
         None => (
-            if wants_gpu {
-                Attempt::Gpu(Adapters::Hardware)
-            } else {
-                Attempt::OpenGl
+            match (Some(choice) == GPU, failed.gpu, failed.opengl) {
+                (true, false, false) => vec![CARD, GL, SOFTWARE],
+                (_, false, true) => vec![CARD, SOFTWARE, GL],
+                (false, false, false) => vec![GL, ANY],
+                (_, true, false) => vec![GL, SOFTWARE, CARD],
+                (_, true, true) => vec![SOFTWARE, GL, CARD],
             },
+            if GPU.is_some() && failed.has(choice) {
+                Because::FailedBefore(choice)
             // Only this system's own choices count as chosen (chosen()).
-            if setting.is_some_and(|s| s == chosen(setting)) {
+            } else if setting == Some(choice) {
                 Because::Chosen
             } else {
                 Because::Default
             },
         ),
     };
-    let then: &[Attempt] = match first {
-        Attempt::OpenGl => &[Attempt::Gpu(Adapters::Any)],
-        Attempt::Gpu(Adapters::Hardware) if forced.is_none() => {
-            &[Attempt::OpenGl, Attempt::Gpu(Adapters::Software)]
-        }
-        Attempt::Gpu(_) => &[Attempt::OpenGl],
-    };
-    let attempts: Vec<Attempt> = std::iter::once(first)
-        .chain(then.iter().copied())
-        .filter(|a| GPU.is_some() || *a == Attempt::OpenGl)
-        .collect();
     Plan {
-        watched: forced.is_none() && attempts.first() == Some(&Attempt::Gpu(Adapters::Hardware)),
-        attempts,
+        attempts: attempts
+            .into_iter()
+            .filter(|a| GPU.is_some() || *a == GL)
+            .collect(),
+        watched: forced.is_none(),
+        restarts: true,
+        failed,
         because,
     }
 }

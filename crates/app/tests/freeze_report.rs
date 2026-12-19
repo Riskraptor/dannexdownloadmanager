@@ -304,6 +304,30 @@ fn abort_with(low_memory: bool) {
     }
 }
 
+/// A computer that has just started takes seconds to bring up the crash monitor: DDM's window is
+/// there before it. The window waited up to 5 s for it, and then went without reports.
+#[test]
+#[ignore = "opens the app's windows (off-screen): needs OpenGL or Direct3D; run with --ignored"]
+fn the_window_does_not_wait_for_the_crash_monitor() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = dir.path();
+    let mut app = start_with(data, &[("MDM_TEST_MONITOR_WAITS", "7000")]);
+    let text = log(data);
+    if let Some(pid) = monitor_pid(data) {
+        end(pid);
+    }
+    let _ = app.kill();
+    let _ = app.wait();
+    let at = |what: &str| {
+        text.find(what)
+            .unwrap_or_else(|| panic!("no {what}:\n{text}"))
+    };
+    assert!(
+        at("window opened: main") < at("crash reports on"),
+        "the window waited for the monitor:\n{text}"
+    );
+}
+
 #[test]
 #[ignore = "opens the app's windows (off-screen): needs OpenGL or Direct3D; run with --ignored"]
 fn a_command_that_deadlocks_is_reported() {

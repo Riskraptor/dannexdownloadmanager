@@ -49,7 +49,7 @@ impl Drop for App {
         self.grab_exit();
         // What the saver has in hand first, then the last state, written here and now.
         self.saver.flush();
-        let _ = store::save(
+        let _ = store::save_closing(
             self.next_id,
             &self.items,
             &self.list.layout(),
@@ -97,7 +97,8 @@ impl App {
                 .clone()
                 .unwrap_or_else(|| mdm_engine::naming::file_name(None, &url));
             let name = mdm_engine::naming::sanitize(&name);
-            let category = Category::of(&name);
+            let from = [context.referer.as_deref(), Some(url.as_str())];
+            let category = Category::of_download(&name, &from);
             let dir = self.settings.category_dir(category, &self.downloads);
             let dest = mdm_engine::naming::destination(&dir, &name);
             let size = context.size;

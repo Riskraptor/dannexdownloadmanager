@@ -57,7 +57,7 @@ impl App {
                     // the remote control listens as before Pair a device... moved it.
                     self.settings.publish_categories();
                     if let Some(r) = &self.remote {
-                        r.apply(crate::remote::config(&self.settings));
+                        crate::remote::listen(r, crate::remote::config(&self.settings));
                     }
                     self.options = None;
                 }

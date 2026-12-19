@@ -20,9 +20,33 @@ pub fn start(
     if let Some(t) = test_mdns() {
         remote.set_mdns(t);
     }
-    remote.set_reach(reach(settings));
-    remote.apply(config(settings));
+    apply(&remote, settings);
     Some(remote)
+}
+
+/// The changes to what listens on the network, remote control's and LAN Boost's (which answers on
+/// its listener), one after the other beside the window: the system is asked for its adapters and
+/// the certificate read from the disk, which can take seconds.
+pub static LISTENERS: crate::launch::Line = crate::launch::Line::new("listeners", 1);
+
+/// Listen, and be reached from anywhere, as `settings` say; the window is woken to show it.
+pub fn apply(remote: &mdm_remote::Remote, settings: &Settings) {
+    let (remote, reach) = (remote.clone(), reach(settings));
+    let config = config(settings);
+    LISTENERS.add(move || {
+        remote.set_reach(reach);
+        remote.apply(config);
+        remote.wake();
+    });
+}
+
+/// [`apply`] with a listener alone changed (a draft's, in Options).
+pub fn listen(remote: &mdm_remote::Remote, config: mdm_remote::Config) {
+    let remote = remote.clone();
+    LISTENERS.add(move || {
+        remote.apply(config);
+        remote.wake();
+    });
 }
 
 /// The aria2-compatible endpoint for `settings` (Options → Remote → aria2 programs...), started

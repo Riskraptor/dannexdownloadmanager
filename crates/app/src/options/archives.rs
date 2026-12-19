@@ -13,7 +13,7 @@ impl OptionsDialog {
         header(ui, o, Icon::PageArchives, title);
         let s = &mut self.s;
         // i18n: Options → Archives: group box title
-        group(ui, o, 16.0, 92.0, 392.0, 196.0, "Archives");
+        group(ui, o, 16.0, 92.0, 392.0, 220.0, "Archives");
         winui::checkbox_light(
             ui,
             o + vec2(30.0, 110.0),
@@ -35,10 +35,18 @@ impl OptionsDialog {
             },
             true,
         );
+        winui::checkbox_light(
+            ui,
+            o + vec2(30.0, 158.0),
+            &mut s.archive_passwords_keep,
+            // i18n: Options → Archives check box: the passwords typed for locked archives are kept and tried on the next ones; unticked, the ones kept are forgotten
+            "Keep the passwords that open archives, and try them first",
+            true,
+        );
         text(
             &p,
             o.x + 30.0,
-            o.y + 174.0,
+            o.y + 198.0,
             // i18n: Options → Archives: a label before the list of where extracted files go
             crate::i18n::t("What an archive holds goes:"),
             LIGHT_TEXT(),
@@ -53,7 +61,7 @@ impl OptionsDialog {
         ];
         if let Some(i) = winui::combo_light(
             ui,
-            r(o, 30.0, 181.0, 364.0, 21.0),
+            r(o, 30.0, 205.0, 364.0, 21.0),
             &INTO,
             s.extract_subfolder.min(2) as usize,
             true,
@@ -64,7 +72,7 @@ impl OptionsDialog {
         winui::paragraph(
             &p,
             o.x + 30.0,
-            o.y + 226.0,
+            o.y + 250.0,
             crate::i18n::t(
                 "ZIP, 7Z, RAR, TAR, GZ and XZ; a split archive (.part1.rar, .7z.001) once\nevery volume is in. A file there already is kept: the new one is numbered.",
             ),
@@ -102,7 +110,7 @@ impl OptionsDialog {
                 ui,
                 &p,
                 o.x + 30.0,
-                o.y + 272.0 - up + 13.0 * k as f32,
+                o.y + 296.0 - up + 13.0 * k as f32,
                 line,
                 ink,
                 o.x + 400.0,
@@ -110,10 +118,10 @@ impl OptionsDialog {
             );
         }
         // i18n: Options → Archives: group box title
-        group(ui, o, 16.0, 300.0, 392.0, 72.0, "Link grabber");
+        group(ui, o, 16.0, 324.0, 392.0, 72.0, "Link grabber");
         winui::checkbox_light(
             ui,
-            o + vec2(30.0, 318.0),
+            o + vec2(30.0, 342.0),
             &mut s.grabber_check,
             // i18n: Options → Archives → Link grabber check box (as the browser's Download all links hands them over: each is looked up)
             "Look links up when they arrive (name, size, online)",
@@ -121,7 +129,7 @@ impl OptionsDialog {
         );
         winui::checkbox_light(
             ui,
-            o + vec2(30.0, 342.0),
+            o + vec2(30.0, 366.0),
             &mut s.grabber_hide_pages,
             "Hide web pages",
             true,
@@ -133,11 +141,11 @@ impl OptionsDialog {
             && let Some(look) = crate::app::player::found(Some(ui.ctx()))
         {
             // i18n: Options → Archives: group box title: DDM's own video and sound player
-            group(ui, o, 16.0, 380.0, 392.0, 46.0, "Dannex Player");
+            group(ui, o, 16.0, 404.0, 392.0, 46.0, "Dannex Player");
             let mut on = self.player_wanted.unwrap_or(look.wanted);
             if winui::checkbox_light(
                 ui,
-                o + vec2(30.0, 398.0),
+                o + vec2(30.0, 422.0),
                 &mut on,
                 // i18n: Options → Archives → Dannex Player: checkbox; DDM installs its player by itself and keeps it up to date
                 "Install and keep up to date",

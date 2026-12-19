@@ -28,8 +28,11 @@ impl App {
         let mut ids = Vec::new();
         for url in added.urls {
             let name = mdm_engine::naming::file_name(None, &url);
-            let category = Category::of(&name);
-            let dir = self.settings.category_dir(category, &self.downloads);
+            let category = Category::of_download(&name, &[Some(url.as_str())]);
+            let dir = added
+                .folder
+                .clone()
+                .unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &name);
             let id = self.push_item(
@@ -628,8 +631,9 @@ pub(super) fn read_list(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let read = std::fs::read(path)
-        .map(|bytes| crate::transfer::import(&String::from_utf8_lossy(&bytes)))
-        .map_err(|e| e.to_string());
+    let read = std::fs::File::open(path)
+        .map_err(|e| e.to_string())
+        .and_then(crate::transfer::read_text)
+        .map(|text| crate::transfer::import(&text));
     (file, read)
 }

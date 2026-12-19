@@ -31,6 +31,8 @@ impl App {
             "crash-test" => crate::crash::test(tab),
             "batch" => self.run(Cmd::Batch(false), None, ctx),
             "find" => self.run(Cmd::Find, None, ctx),
+            // Tasks → Import → Earlier copy of the list... (screenshots).
+            "list-copies" => self.run(Cmd::ListCopies, None, ctx),
             // View → Choose columns.
             "columns" => self.run(Cmd::CustomizeColumns, None, ctx),
             // View → Toolbar → Customize... (screenshots).
@@ -129,8 +131,8 @@ impl App {
                     ctx.set_zoom_factor(z);
                 }
             }
-            // The system's graphics API's device lost on purpose (Direct3D, Vulkan, Metal); DDM
-            // starts again (renderer.rs).
+            // The graphics card lost on purpose, or OpenGL drawing no more; DDM starts again
+            // (renderer/lost.rs).
             #[cfg(gpu)]
             "renderer-lost" if crate::offscreen() => crate::renderer::test_device_lost(),
             "torrent-settings" => self.run(Cmd::TorrentSettings, None, ctx),

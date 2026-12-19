@@ -67,23 +67,36 @@ impl Settings {
             .clamp(1, self.connection_limit())
     }
 
-    /// The Sites Logins entry for `url`: its site/path is a prefix of the address (without the
-    /// scheme); `*.` matches subdomains.
+    /// The Sites Logins entry for `url`: its site is the address's (`*.` matches subdomains) and
+    /// its path, when it has one, is the folder the address is in or above it, by whole names
+    /// (`site/private` isn't `site/private-other`). The entry closest to the address wins. One
+    /// saved as `https://…` goes over encrypted connections only.
     pub fn site_login(&self, url: &url::Url) -> Option<(String, String)> {
+        fn names(path: &str) -> Vec<&str> {
+            path.split('/').filter(|n| !n.is_empty()).collect()
+        }
         let host = url.host_str()?.to_ascii_lowercase();
-        let path = url.path();
-        self.site_logins
-            .iter()
-            .find(|(site, _, _)| {
-                let site = site.trim();
-                let site = site.split_once("://").map_or(site, |(_, rest)| rest);
-                let (site_host, site_path) = site.split_once('/').unwrap_or((site, ""));
-                host_matches(&host, site_host)
-                    && path
-                        .trim_start_matches('/')
-                        .starts_with(site_path.trim_start_matches('/'))
-            })
-            .map(|(_, user, pass)| (user.clone(), pass.clone()))
+        let path = names(url.path());
+        // How close an entry's site is to the address: None when it isn't for it.
+        let close = |site: &str| {
+            let site = site.trim();
+            let (scheme, site) = site.split_once("://").unwrap_or(("", site));
+            if scheme.eq_ignore_ascii_case("https") && !matches!(url.scheme(), "https" | "ftps") {
+                return None;
+            }
+            let (site_host, folder) = site.split_once('/').unwrap_or((site, ""));
+            let folder = names(folder);
+            (host_matches(&host, site_host) && path.starts_with(&folder))
+                .then(|| (folder.len(), site_host.trim_start_matches("*.").len()))
+        };
+        let mut best: Option<((usize, usize), &String, &String)> = None;
+        for (site, user, pass) in &self.site_logins {
+            let Some(close) = close(site) else { continue };
+            if best.is_none_or(|(than, ..)| close > than) {
+                best = Some((close, user, pass));
+            }
+        }
+        best.map(|(_, user, pass)| (user.clone(), pass.clone()))
     }
 
     /// The per-download limit new downloads start with, bytes/s.
@@ -96,6 +109,22 @@ impl Settings {
     /// (`mdm_ipc::capture::clipboard_type`).
     pub fn clipboard_type(&self, name: &str) -> bool {
         mdm_ipc::capture::clipboard_type(&self.auto_types, name)
+    }
+
+    /// The passwords kept for locked archives, the last one that opened one first.
+    pub fn archive_passwords(&self) -> impl Iterator<Item = &str> {
+        self.archive_passwords.lines()
+    }
+
+    /// Keep `password`, which opened an archive: tried first from now on, with the last ones.
+    pub fn keep_archive_password(&mut self, password: &str) {
+        const MOST: usize = 30;
+        if password.is_empty() || password.contains('\n') {
+            return;
+        }
+        let others = self.archive_passwords().filter(|p| *p != password);
+        let all: Vec<&str> = std::iter::once(password).chain(others).take(MOST).collect();
+        self.archive_passwords = all.join("\n");
     }
 
     /// Options → Archives' folder choice, for mdm-extract.

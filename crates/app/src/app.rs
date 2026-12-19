@@ -33,6 +33,7 @@ pub(crate) mod player;
 mod sitegrab;
 
 // The window's state, what runs at every frame, and what it does as it closes.
+mod at_start;
 mod closing;
 mod frame;
 mod state;

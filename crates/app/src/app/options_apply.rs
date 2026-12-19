@@ -17,6 +17,9 @@ impl App {
         // Convert and send's choices aren't Options': kept as they are now (crate::after).
         new.after = std::mem::take(&mut self.settings.after);
         new.publish_categories();
+        if !new.archive_passwords_keep {
+            new.archive_passwords.clear();
+        }
         // Portable mode writes nothing outside its folder (the option is off there).
         if new.launch_on_startup != self.settings.launch_on_startup
             && mdm_ipc::portable_dir().is_none()
@@ -54,15 +57,14 @@ impl App {
         crate::regional::set(&self.settings.regional);
         // Options → Remote: listening started, stopped or moved.
         if let Some(r) = &self.remote {
-            r.set_reach(crate::remote::reach(&self.settings));
-            r.apply(crate::remote::config(&self.settings));
+            crate::remote::apply(r, &self.settings);
         }
         // aria2 programs: started, stopped or moved.
         self.aria2
             .apply(crate::remote::aria2_config(&self.settings));
         // LAN Boost: on, off, or found another way (the listener moved).
         if let Some(l) = &self.lan {
-            l.apply(crate::lan::config(&self.settings));
+            crate::lan::apply(l, &self.settings);
         }
         if self.settings.proxy_mode == 2 {
             crate::pacfetch::refresh(&self.settings.proxy_script, &self.rt);

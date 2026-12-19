@@ -4,6 +4,7 @@ use super::*;
 
 mod arrange_tests;
 mod at_login_tests;
+mod at_start_tests;
 mod beside_window_tests;
 mod debrid_hosts_tests;
 mod deferred_rename_guard_tests;

@@ -59,6 +59,7 @@ mod playlist;
 mod race;
 mod repair;
 mod resume;
+mod room;
 #[cfg(test)]
 mod tests;
 mod transfer;

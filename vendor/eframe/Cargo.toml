@@ -1,0 +1,101 @@
+# eframe 0.37.0 (emilk/egui, MIT OR Apache-2.0) as Dannex Download Manager uses it: the fork DDM
+# builds egui from (github.com/Riskraptor/egui at 0904bd1) with the changes in CHANGES.md. The root
+# Cargo.toml patches crates.io with this copy; egui's other crates still come from that commit.
+# Its web part, examples and the features DDM doesn't use are left out.
+
+[package]
+name = "eframe"
+version = "0.37.0"
+authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
+edition = "2024"
+rust-version = "1.95"
+description = "egui framework - write GUI apps that compiles to web and/or natively"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/emilk/egui/tree/main/crates/eframe"
+readme = "README.md"
+autoexamples = false
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[features]
+accesskit = ["egui-winit/accesskit"]
+android-game-activity = ["egui-winit/android-game-activity"]
+android-native-activity = ["egui-winit/android-native-activity"]
+default_fonts = ["egui/default_fonts"]
+experimental = ["egui/experimental"]
+glow = ["dep:egui_glow", "dep:glow", "dep:glutin-winit", "dep:glutin"]
+persistence = ["egui-winit/serde", "egui/persistence", "ron", "serde"]
+wayland = [
+    "egui-winit/wayland",
+    "egui-wgpu?/wayland",
+    "egui_glow?/wayland",
+    "glutin?/wayland",
+    "glutin-winit?/wayland",
+]
+wgpu = ["wgpu_no_default_features", "egui-wgpu/default"]
+wgpu_no_default_features = ["dep:egui-wgpu", "dep:pollster"]
+x11 = [
+    "egui-winit/x11",
+    "egui-wgpu?/x11",
+    "egui_glow?/x11",
+    "glutin?/x11",
+    "glutin?/glx",
+    "glutin-winit?/x11",
+    "glutin-winit?/glx",
+]
+links = ["egui-winit/links"]
+clipboard = ["egui-winit/clipboard", "egui-winit/clipboard-image"]
+
+[dependencies]
+egui = { version = "0.37.0", default-features = false, features = ["bytemuck"] }
+ahash = { version = "0.8.12", default-features = false, features = ["no-rng", "std"] }
+document-features = "0.2.12"
+log = { version = "0.4.34", features = ["std"] }
+parking_lot = "0.12.5"
+profiling = { version = "1.0", default-features = false }
+raw-window-handle = "0.6.2"
+static_assertions = "1.1"
+web-time = "1.1"
+egui_glow = { version = "0.37.0", default-features = false, optional = true }
+glow = { version = "0.17.0", optional = true }
+ron = { version = "0.12.2", features = ["integer128"], optional = true }
+serde = { version = "1.0", features = ["derive"], optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+egui-winit = { version = "0.37.0", default-features = false }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+egui-wgpu = { version = "0.37.0", default-features = false, features = ["winit", "capture"], optional = true }
+pollster = { version = "1.0", optional = true }
+glutin = { version = "0.32.3", default-features = false, features = ["egl", "wgl"], optional = true }
+glutin-winit = { version = "0.5.0", default-features = false, features = ["egl", "wgl"], optional = true }
+
+[target.'cfg(any(target_os = "macos"))'.dependencies]
+objc2 = "0.6.4"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSData", "NSString"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "NSApplication",
+    "NSBitmapImageRep",
+    "NSButton",
+    "NSControl",
+    "NSGraphics",
+    "NSImage",
+    "NSImageRep",
+    "NSMenu",
+    "NSMenuItem",
+    "NSResponder",
+    "NSView",
+    "NSWindow",
+] }
+
+[target.'cfg(any(target_os = "windows"))'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

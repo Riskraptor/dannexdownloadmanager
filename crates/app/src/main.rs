@@ -92,6 +92,7 @@ mod secrets;
 mod selection;
 mod settings;
 mod sitegrabdlg;
+mod space;
 mod speedgraph;
 mod starttime;
 mod stats;
@@ -110,6 +111,7 @@ mod torrentdlg;
 mod torrentfiles;
 mod torrents;
 mod transfer;
+mod trash;
 mod tray;
 #[cfg(unix)]
 mod unix;
@@ -520,6 +522,7 @@ fn app() -> eframe::Result {
     // Started with the session (#226), or for a download handed over: in the notification area,
     // not in front; only the download's own window opens.
     let start = start_mode(cmd.as_ref().is_some_and(starts_hidden), can_hide());
+    let at_login = cmd.as_ref().is_some_and(|c| c.startup);
     if cmd
         .as_ref()
         .is_some_and(|c| !c.play.is_empty() && c.url.is_none() && !c.startup)
@@ -593,7 +596,8 @@ fn app() -> eframe::Result {
     store::use_own_temp_dir();
     // The list and settings, read before the window opens: it comes back where it was left.
     let before_load = renderer::started_ms();
-    let loaded = store::load();
+    let mut loaded = store::load();
+    loaded.interrupted.restarted = after_update;
     let loaded_at = renderer::started_ms();
     // View → Interface size (#262), or MDM_ZOOM=2 (everything drawn twice as large: sharp 2×
     // screenshots, the windows' sizing at high display scaling). The window is made before the
@@ -628,6 +632,7 @@ fn app() -> eframe::Result {
                 loaded.settings.language.as_deref().unwrap_or("system"),
                 loaded.settings.dark_mode_support,
             ),
+            at_login,
         );
     }
     // Linux: the libraries the window loads when it opens (#265). Without them it can't open
@@ -684,7 +689,7 @@ fn app() -> eframe::Result {
     let plan = renderer::plan(
         loaded.settings.renderer,
         renderer::overridden(&args).as_deref(),
-        renderer::failed_before().is_some(),
+        renderer::failed_before(),
     );
     let options = || eframe::NativeOptions {
         viewport: viewport.clone(),
