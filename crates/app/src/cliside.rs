@@ -2,7 +2,8 @@
 //! from the same settings file when a download asks: the debrid accounts of Options → Accounts
 //! (#44, `debrid::cli_unlocker`), and the way the app's own downloads go, built by the same code
 //! as theirs (`Settings::download_options`): Options → Proxy / Socks (a configuration script
-//! fetched first), Connection → DNS, the network adapter and Downloads → User-Agent.
+//! fetched first), Connection → DNS and Internet connections, the network adapter and Downloads →
+//! User-Agent.
 
 use crate::settings::Settings;
 
@@ -24,8 +25,15 @@ impl mdm_cli::FromApp for CliSide {
     ) -> mdm_cli::Pending<'a, Option<mdm_engine::Options>> {
         Box::pin(async move {
             let settings = crate::store::settings_only()?;
-            Some(options_for(&settings, url).await)
+            let mut opts = options_for(&settings, url).await;
+            opts.networks = crate::networks::choice_alone(&settings, None).unwrap_or(None);
+            Some(opts)
         })
+    }
+
+    fn networks(&self, names: &[String]) -> Result<Option<mdm_engine::networks::Choice>, String> {
+        let settings = crate::store::settings_only().unwrap_or_default();
+        crate::networks::choice_alone(&settings, Some(names))
     }
 }
 

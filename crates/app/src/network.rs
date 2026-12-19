@@ -45,6 +45,7 @@ pub use self::probe::{Delays, Prober};
 pub use self::sample::Running as SampleRunning;
 pub(crate) use self::sample::{offset as sample_offset, start as start_sample};
 pub use self::usage::Store;
+pub(crate) use self::usage::key as day_key;
 pub use self::why::{WhyAction, WhyWindow};
 
 #[cfg(test)]

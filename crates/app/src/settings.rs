@@ -468,6 +468,9 @@ pub struct Settings {
     /// plan (crate::network). Flattened: each of its settings is a key of its own (`net_*`).
     #[serde(flatten)]
     pub network: crate::network::NetSettings,
+    /// Several internet connections at once (beyond IDM, GitHub #12; crate::networks), `nets_*`.
+    #[serde(flatten)]
+    pub several: crate::networks::Several,
     /// Torrent search (beyond IDM, crate::search): the crawl (off), its share of the
     /// connection, the index's room, whether adult results show. Flattened: `search_*` keys.
     #[serde(flatten)]

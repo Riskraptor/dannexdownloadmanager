@@ -3,10 +3,10 @@
 //!
 //! Its parts: the window itself (`window`), what it shows under its title bar (`body`), the tab
 //! strip (`tabs`), the Download status tab (`status`) and its deferred rename (`rename`), the
-//! Speed Limiter and When done tabs (`limits`), the bar's glide (`glide`), a torrent's details
+//! Speed Limiter and When done tabs (`limits`), the Networks tab (`networks`), the bar's glide (`glide`), a torrent's details
 //! (`torrent`) and the connections (`connections`).
 
-use egui::{Color32, Pos2, Ui, ViewportBuilder, ViewportId, vec2};
+use egui::{Color32, Pos2, Ui, ViewportBuilder, ViewportId, pos2, vec2};
 use mdm_engine::Snapshot;
 use mdm_engine::download::ConnStatus;
 
@@ -22,6 +22,7 @@ mod body;
 mod connections;
 mod glide;
 mod limits;
+mod networks;
 mod rename;
 mod status;
 mod table;
@@ -33,6 +34,7 @@ pub use self::glide::*;
 
 // What the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::connections::*;
+use self::networks::*;
 use self::status::*;
 use self::table::*;
 use self::tabs::*;
@@ -168,6 +170,12 @@ pub struct Progress {
     /// This download's speed second by second, for its speed graph (set by the app each frame;
     /// none before it has run in this session).
     pub speed: Option<crate::speedgraph::History>,
+    /// The internet connections it goes over at once, or may (set by the app each frame; None:
+    /// the usual way, over one).
+    pub nets: Option<crate::networks::Shown>,
+    net_rows: winui::RowList,
+    /// A network ticked or unticked in the Networks tab, to report (`Action::Network`).
+    pending_net: Option<(String, bool)>,
     /// When done, used when "Show download complete dialog" is off.
     hang_up: bool,
     exit: bool,
@@ -224,6 +232,8 @@ pub enum Action {
         all: bool,
         size: u64,
     },
+    /// Download over this network (its id) too, or no longer.
+    Network(String, bool),
     /// Set or clear the deferred rename (`Item::rename_on_complete`).
     Rename(Option<String>),
     /// Close the dialog, keep downloading.
@@ -261,6 +271,9 @@ impl Progress {
             minimize_to_tray: false,
             main_shown: true,
             speed: None,
+            nets: None,
+            net_rows: winui::RowList::default(),
+            pending_net: None,
             hang_up: false,
             exit: false,
             turn_off_on: false,

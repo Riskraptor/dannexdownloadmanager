@@ -88,6 +88,7 @@ mod import_export;
 mod incoming;
 mod lan_boost;
 mod network;
+mod networks;
 mod options_apply;
 // Dannex for Android's card (its QR code) in the main window's corner.
 mod phone_card;

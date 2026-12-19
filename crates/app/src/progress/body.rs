@@ -22,10 +22,17 @@ impl Progress {
             ui.ctx()
                 .request_repaint_after(wait + std::time::Duration::from_millis(15));
         }
+        if self.tab == Tab::Networks && !self.has_networks() {
+            self.tab = Tab::Status;
+        }
         let hide = self.tabs(ui, o);
         let hide_tab = match self.tab {
             Tab::Status => {
                 self.status_page(ui, o, item, snap, frac);
+                false
+            }
+            Tab::Networks => {
+                self.networks_page(ui, o);
                 false
             }
             Tab::Limiter => self.limiter_page(ui, o, item),
@@ -43,7 +50,8 @@ impl Progress {
         // The speed graph (beyond IDM) in its band under the tab page; the rest under it.
         let band = o + vec2(0.0, self.status_drop());
         let runs = item.status == Status::Downloading;
-        crate::speedgraph::progress_band(ui, &p, band, self.speed.as_ref(), runs, self.id);
+        let by_net = self.nets.as_ref().map(layers).unwrap_or_default();
+        crate::speedgraph::progress_band(ui, &p, band, self.speed.as_ref(), &by_net, runs, self.id);
         let lower = band + vec2(0.0, GRAPH_BAND);
 
         // The progress bar: IDM's green on the shared, themed track.
@@ -236,8 +244,9 @@ impl Progress {
                 crate::i18n::t("Each connection's part of the file"),
                 winui::TEXT(),
             );
-            segment_bar(&p, lower, item, drawn.1);
-            connections(ui, &p, lower, snap);
+            segment_bar(&p, lower, item, drawn.1, self.nets.as_ref());
+            let nets = self.nets.as_ref().filter(|n| !n.of.is_empty());
+            connections(ui, &p, lower, snap, nets);
         }
         action
     }

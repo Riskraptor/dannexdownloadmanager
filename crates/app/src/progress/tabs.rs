@@ -4,10 +4,12 @@
 
 use super::*;
 
-/// The top tabs: Download status, Speed Limiter, When done.
+/// The top tabs: Download status, Networks (a download over several internet connections),
+/// Speed Limiter, When done.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Tab {
     Status,
+    Networks,
     Limiter,
     Completion,
 }
@@ -23,12 +25,13 @@ pub(super) enum TTab {
 }
 
 impl Progress {
-    /// Open on a tab by its English name in lower case: a top tab ("status", "limit", "done") or
+    /// Open on a tab by its English name in lower case: a top tab ("status", "networks", "limit", "done") or
     /// a torrent's details tab ("peers"; /show progress:peers, for the docs' screenshots and the
     /// fit audit); any other name leaves it as it is. A top tab hidden with "Hide tab" comes back.
     pub fn show_tab(&mut self, name: &str) {
         let top = match name {
             "status" => Some(Tab::Status),
+            "networks" => Some(Tab::Networks),
             "limit" => Some(Tab::Limiter),
             "done" => Some(Tab::Completion),
             _ => None,
@@ -71,6 +74,8 @@ impl Progress {
         let tabs: Vec<(Tab, &str)> = [
             // i18n: tab title: how the download is going
             (Tab::Status, crate::i18n::mark("Download status")),
+            // i18n: tab title: the internet connections (Wi-Fi, a cable, a phone) a download goes over
+            (Tab::Networks, crate::i18n::mark("Networks")),
             // i18n: tab title: the tool that limits the download speed
             (Tab::Limiter, crate::i18n::mark("Speed Limiter")),
             // i18n: tab title: what happens when the download finishes
@@ -78,6 +83,7 @@ impl Progress {
         ]
         .into_iter()
         .filter(|t| !self.hidden_tabs.contains(&t.0))
+        .filter(|t| t.0 != Tab::Networks || self.has_networks())
         .collect();
         let p = ui.painter().clone();
         let english: Vec<&str> = tabs.iter().map(|t| t.1).collect();

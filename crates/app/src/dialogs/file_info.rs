@@ -5,6 +5,7 @@ use super::*;
 
 mod dialog;
 mod lookups;
+mod networks;
 mod place;
 mod preview;
 #[cfg(test)]
@@ -92,6 +93,9 @@ pub struct FileInfo {
     /// "Download through …" unticked: downloaded directly instead (`Item::direct`). Unticked
     /// from the start when the browser had already started the download.
     pub direct: bool,
+    /// The internet connections chosen for it (`networks.rs`, kept as `Item::networks`); None:
+    /// those ticked in Options.
+    pub networks: Option<Vec<String>>,
     /// Whether Save As names a folder, looked at off the window's thread: it is asked every
     /// frame, and a folder on a network share that doesn't answer would freeze the window.
     pub(super) dest_dir: crate::launch::Asked<PathBuf, bool>,
@@ -249,6 +253,7 @@ impl FileInfo {
             route,
             through,
             direct,
+            networks: None,
             opened: std::time::Instant::now(),
             preview: None,
             slot: 0,

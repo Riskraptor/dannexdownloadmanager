@@ -39,6 +39,7 @@ impl App {
             }
         }
         self.settings = new;
+        self.nets.stale();
         // The eD2k client running takes the servers and the upload limit at once (the port and
         // incoming connections, its next start).
         self.ed2k_host.apply(&self.settings);

@@ -171,6 +171,14 @@ impl Job {
         }
     }
 
+    /// The internet connections a file goes over at once, when it does (crate::networks).
+    pub fn networks(&self) -> Option<mdm_engine::Networks> {
+        match self {
+            Job::File(d) => d.networks(),
+            _ => None,
+        }
+    }
+
     pub fn speed_limit(&self) -> Option<u64> {
         match self {
             Job::File(d) => d.speed_limit(),

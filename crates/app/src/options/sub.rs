@@ -24,6 +24,8 @@ pub(super) enum Sub {
     Addresses(String),
     /// Connection → DNS → Settings...: how the DNS is asked, its servers, a test.
     Dns(DnsEdit),
+    /// Connection → Internet connections...: which networks downloads use together, as edited.
+    Networks(Box<NetsEdit>),
     /// Accounts → Add...: the service, a pasted token, and the sign-in running (#44).
     Account(AccountEdit),
     /// Remote → Pair a device...: the code shown, until a device pairs or it is closed.
@@ -177,6 +179,24 @@ impl OptionsDialog {
                 );
                 match out {
                     Outcome::Open => self.sub = Some(Sub::Dns(e)),
+                    Outcome::Done(()) => e.save(&mut self.s),
+                    Outcome::Closed => {}
+                }
+            }
+            Sub::Networks(mut e) => {
+                let adapter = self.s.net_adapter.clone();
+                let out = window(
+                    ctx,
+                    "opt-networks",
+                    // i18n: window title: the computer's internet connections (Wi-Fi, a cable, a phone) and which of them downloads use together
+                    "Internet connections",
+                    NETS_SIZE,
+                    false,
+                    LIGHT_BG(),
+                    |ui, o| networks_dialog(ui, o, &mut e, &adapter),
+                );
+                match out {
+                    Outcome::Open => self.sub = Some(Sub::Networks(e)),
                     Outcome::Done(()) => e.save(&mut self.s),
                     Outcome::Closed => {}
                 }

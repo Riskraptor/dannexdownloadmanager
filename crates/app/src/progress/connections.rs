@@ -9,8 +9,15 @@ use super::*;
 pub(super) const CONN_NUMBER_LEFT: f32 = 20.0;
 
 /// The custom-drawn segment bar (spec "Segment bar"): 13-row gradients, red start columns;
-/// `segments`: each one's start and bytes done, as drawn ([`Glide`]).
-pub(super) fn segment_bar(p: &egui::Painter, o: Pos2, item: &Item, segments: &[(u64, f64)]) {
+/// `segments`: each one's start and bytes done, as drawn ([`Glide`]); `nets`: who brought what,
+/// in their colours.
+pub(super) fn segment_bar(
+    p: &egui::Painter,
+    o: Pos2,
+    item: &Item,
+    segments: &[(u64, f64)],
+    nets: Option<&crate::networks::Shown>,
+) {
     let (x0, y0) = (o.x + 17.0, o.y + 249.0);
     let border = crate::theme::colors().segment_border;
     fill(p, x0, y0, x0 + 512.0, y0, border);
@@ -51,6 +58,12 @@ pub(super) fn segment_bar(p: &egui::Painter, o: Pos2, item: &Item, segments: &[(
         if n > 1.0 {
             run(sx + 1.0, (sx + n - 1.0).min(ix + 510.0), 1);
         }
+    }
+    if let Some(nets) = nets {
+        tint_segments(p, ix, y0 + 1.0, total, nets);
+    }
+    for &(start, _) in segments {
+        let sx = ix + col(start as f64);
         run(sx, sx, 2);
     }
 }
@@ -130,8 +143,17 @@ pub(super) fn conn_number(p: &egui::Painter, ox: f32, right: f32, baseline: f32,
     .1
 }
 
-/// The connections table (spec "Connections table"): N. · Downloaded · Info.
-pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<&Snapshot>) {
+/// The connections table (spec "Connections table"): N. · Downloaded · Info; over several
+/// networks (`nets`, beyond IDM) N. · Downloaded · Network · Speed · Info.
+pub(super) fn connections(
+    ui: &mut Ui,
+    p: &egui::Painter,
+    o: Pos2,
+    snap: Option<&Snapshot>,
+    nets: Option<&crate::networks::Shown>,
+) {
+    // Where Info starts: after the two columns several networks add.
+    let info_x = if nets.is_some() { 355.0 } else { 155.0 };
     let outer = r(o, 17.0, 273.0, 513.0, 128.0);
     winui::solid(p, outer, winui::FIELD_EDGE());
     fill(
@@ -151,7 +173,11 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
         o.y + 298.0,
         winui::LIST_HEADER(),
     );
-    for x in [48.0, 148.0, 498.0] {
+    let lines: &[f32] = match nets {
+        Some(_) => &[48.0, 148.0, 258.0, 348.0, 498.0],
+        None => &[48.0, 148.0, 498.0],
+    };
+    for &x in lines {
         fill(
             p,
             o.x + x,
@@ -181,7 +207,13 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
     head(55.0, 146.0, crate::i18n::t("Downloaded"));
     // i18n: column title: what the connection is doing
     let info_title = crate::i18n::t("Info");
-    head(155.0, 496.0, info_title);
+    head(info_x, 496.0, info_title);
+    if nets.is_some() {
+        // i18n: column title: the internet connection (Wi-Fi, a cable, a phone) this connection goes over
+        head(155.0, 256.0, crate::i18n::t("Network"));
+        // i18n: column title: how fast this connection receives now
+        head(265.0, 346.0, crate::i18n::t("Speed"));
+    }
     // Several servers (`mdm_engine::sources`): how many, at the header's end, and each
     // connection's server in its row.
     let live = snap
@@ -194,7 +226,7 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
             "From {n} server",
             "From {n} servers",
         );
-        let after_title = o.x + 155.0 + winui::text_width(p, info_title) + 12.0;
+        let after_title = o.x + info_x + winui::text_width(p, info_title) + 12.0;
         winui::text_right_within(
             p,
             o.x + 494.0,
@@ -260,10 +292,24 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
             ),
             (status, _) => status_info(status),
         };
+        if let Some(net) = nets.and_then(|n| n.network(c.id)) {
+            let dot = r(pos2(o.x, top), 155.0, 5.0, 8.0, 8.0);
+            let colour = crate::networks::colour(net.colour, crate::theme::dark());
+            clip.rect_filled(dot, 2.0, colour);
+            let (x, ink) = (o.x + 168.0, winui::TEXT());
+            let (rect, cut) = winui::text_fit(&clip, x, top + 12.0, &net.name, ink, o.x + 256.0);
+            if cut {
+                winui::full_on_hover(ui, rect.intersect(body), ("conn-net", c.id), &net.name);
+            }
+            if c.speed > 0 {
+                let speed = model::rate_short(c.speed as f64);
+                winui::text_fit(&clip, o.x + 266.0, top + 12.0, &speed, ink, o.x + 346.0);
+            }
+        }
         // The Info column ends at the scrollbar.
         let (rect, cut) = winui::text_fit(
             &clip,
-            o.x + 155.0,
+            o.x + info_x,
             top + 12.0,
             &info,
             winui::TEXT(),

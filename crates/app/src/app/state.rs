@@ -352,6 +352,8 @@ pub struct App {
     /// The network side (beyond IDM): metered connections, the data plan, "Leave room for other
     /// apps", "Why is it slow?" (app/network.rs).
     pub(super) net: crate::network::Network,
+    /// Several internet connections at once (beyond IDM, #12; app/networks.rs).
+    pub(super) nets: super::networks::Nets,
     /// "Show warning before stopping downloads": the notice, while open.
     pub(super) limit_notice: Option<dialogs::LimitNotice>,
     /// The notification-area icon (created on the first frame), the window hidden in it, and
@@ -845,6 +847,7 @@ impl App {
             host_limits: Default::default(),
             quota: Default::default(),
             net: Default::default(),
+            nets: Default::default(),
             limit_notice: None,
             clip_seen: None,
             clip_asked: None,
