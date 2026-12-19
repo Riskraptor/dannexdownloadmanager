@@ -28,7 +28,7 @@ const SERVER: [u64; 5] = [30, 60, 120, 300, 600];
 /// It is given up on after this many in a row: about a day.
 const SERVER_TRIES: u32 = 147;
 /// Those of about its first hour.
-const SERVER_HOUR: u32 = 8;
+const SERVER_HOUR: u32 = 9;
 /// The longest wait a server may ask for itself (`Retry-After`).
 const MOST_SAID: Duration = Duration::from_secs(3600);
 
