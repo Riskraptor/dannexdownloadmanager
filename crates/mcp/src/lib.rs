@@ -5,24 +5,39 @@
 
 use std::sync::Arc;
 
-use mdm_ipc::Command;
 use mdm_ipc::api::{API_OFF as API_OFF_CODE, DownloadInfo, ErrorAnswer, ListAnswer, STATUSES};
+use mdm_ipc::{Command, SendError};
 use rmcp::handler::server::{router::tool::ToolRouter, wrapper::Parameters};
 use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-/// How a tool reaches the app: [`mdm_ipc::request`] in the program, a stand-in in tests.
-pub type Ask = Arc<dyn Fn(&Command) -> Result<String, String> + Send + Sync>;
+/// How a tool reaches the app: [`app`] in the program, a stand-in in tests.
+pub type Ask = Arc<dyn Fn(&Command) -> Result<String, SendError> + Send + Sync>;
+
+/// The running app: a question's answer, or `ok` once it has the command (sent again for a while
+/// when the app is too busy to say so; it takes it once).
+pub fn app(cmd: &Command) -> Result<String, SendError> {
+    if cmd.wants_reply() {
+        mdm_ipc::request_checked(cmd)
+    } else {
+        mdm_ipc::send(cmd).map(|()| "ok".into())
+    }
+}
 
 /// Downloads listed when the assistant doesn't say how many.
 const DEFAULT_LIMIT: usize = 100;
 
 const NOT_RUNNING: &str = "Dannex Download Manager isn't running. Ask the user to start it, then \
                            try again.";
+const BUSY: &str = "Dannex Download Manager is running but too busy to answer, or a dialog is open in \
+                    it. It may still do what was asked: look at list_downloads before asking again.";
 const API_OFF: &str = "Dannex Download Manager's automation API is off. Ask the user to turn it \
                        on once: in the app, Options → Remote → Automation API, or with \
                        `dannexdownloadmanager-cli api on` (it stays on). Then try again.";
+
+const TOO_OLD: &str = "The Dannex Download Manager that is running is too old for this. Ask the user to \
+                       update it.";
 
 const INSTRUCTIONS: &str = "Controls Dannex Download Manager, the download manager running on \
     this computer. list_downloads shows its downloads with their ids; pause_downloads, \
@@ -95,16 +110,30 @@ impl Server {
         explain(answer)
     }
 
+    /// Gives the app a command: only its clear `ok` is a yes.
+    async fn tell(&self, cmd: Command) -> Result<(), String> {
+        match self.call(cmd).await?.as_str() {
+            "ok" => Ok(()),
+            other => Err(format!("Dannex Download Manager didn't do it: {other}")),
+        }
+    }
+
     async fn act(&self, action: &str, ids: Vec<u64>) -> Result<String, String> {
         if ids.is_empty() {
             return Err("No download ids given (list_downloads shows them).".into());
         }
-        self.call(Command {
-            action: Some(action.into()),
-            ids,
-            ..Default::default()
-        })
-        .await
+        let said = self
+            .call(Command {
+                action: Some(action.into()),
+                ids,
+                ..Default::default()
+            })
+            .await?;
+        // An older app says `ok` to a question it doesn't know, having done nothing.
+        if said == "ok" {
+            return Err(TOO_OLD.into());
+        }
+        Ok(said)
     }
 }
 
@@ -152,7 +181,7 @@ impl Server {
         let later = args.later;
         let cmd = add(args);
         let folder = cmd.dir.clone();
-        self.call(cmd).await?;
+        self.tell(cmd).await?;
         let mut said = if later {
             format!("Added {url} to the main queue (not started). list_downloads shows it.")
         } else {
@@ -231,7 +260,7 @@ impl Server {
         )
     )]
     async fn start_queue(&self) -> Result<String, String> {
-        self.call(Command {
+        self.tell(Command {
             start_queue: true,
             ..Default::default()
         })
@@ -270,40 +299,42 @@ fn add(args: AddArgs) -> Command {
     }
 }
 
-/// The app's answer read: a channel failure, a timeout, a refusal or an `{"error"}` become the
-/// tool's error.
-fn explain(answer: Result<String, String>) -> Result<String, String> {
-    let answer = answer.map_err(|e| format!("{NOT_RUNNING} ({e})"))?;
-    match answer.as_str() {
-        "timeout" => {
-            return Err(
-                "Dannex Download Manager didn't answer in time (a dialog may be open \
-                        in it); try again."
-                    .into(),
-            );
-        }
+/// The app's answer read: `ok` or JSON. A channel failure, silence, a timeout, a refusal or an
+/// `{"error"}` become the tool's error.
+fn explain(answer: Result<String, SendError>) -> Result<String, String> {
+    let answer = match answer {
+        Ok(a) | Err(SendError::Refused(a)) => a,
+        Err(SendError::NotRunning(e)) => return Err(format!("{NOT_RUNNING} ({e})")),
+        Err(SendError::NoAnswer(_)) => return Err(BUSY.into()),
+    };
+    let refused = match answer.trim() {
+        "ok" => return Ok("ok".into()),
+        "" | "busy" | "timeout" => BUSY,
         "denied" => {
-            return Err(
-                "Dannex Download Manager refused the request: its channel file \
-                        (ipc.json) is from another start. Ask the user to restart the app."
-                    .into(),
-            );
+            "Dannex Download Manager refused the request: its channel file (ipc.json) is from \
+             another start. Ask the user to restart the app."
         }
-        "gone" => {
-            return Err(
-                "Dannex Download Manager is closing; try again once it has started.".into(),
-            );
+        "gone" => "Dannex Download Manager is closing; try again once it has started.",
+        "too-large" => {
+            "The request is too long for Dannex Download Manager: a shorter address, or fewer ids \
+             at once."
         }
-        _ => {}
-    }
-    if let Ok(e) = serde_json::from_str::<ErrorAnswer>(&answer) {
-        return Err(if e.code.as_deref() == Some(API_OFF_CODE) {
-            API_OFF.into()
-        } else {
-            format!("Dannex Download Manager: {}", e.error)
-        });
-    }
-    Ok(answer)
+        json if json.starts_with(['{', '[']) => {
+            let Ok(e) = serde_json::from_str::<ErrorAnswer>(json) else {
+                return Ok(json.to_owned());
+            };
+            return Err(match e.code.as_deref() {
+                Some(API_OFF_CODE) => API_OFF.into(),
+                _ => format!("Dannex Download Manager: {}", e.error),
+            });
+        }
+        other => {
+            return Err(format!(
+                "Dannex Download Manager refused the request: {other}"
+            ));
+        }
+    };
+    Err(refused.into())
 }
 
 /// What the app adds (`mdm_engine::supported`, and magnet links for Add torrent).
@@ -418,31 +449,47 @@ mod tests {
 
     #[test]
     fn explains_what_went_wrong() {
-        assert!(
-            explain(Err("refused".into()))
-                .unwrap_err()
-                .starts_with(NOT_RUNNING)
-        );
-        assert!(
-            explain(Ok("timeout".into()))
-                .unwrap_err()
-                .contains("in time")
-        );
-        assert!(
-            explain(Ok("denied".into()))
-                .unwrap_err()
-                .contains("restart")
-        );
-        assert!(explain(Ok("gone".into())).unwrap_err().contains("closing"));
+        let wrong = |said: &str| explain(Ok(said.into())).unwrap_err();
+        let not = explain(Err(SendError::NotRunning("no port".into()))).unwrap_err();
+        assert!(not.starts_with(NOT_RUNNING));
+        // Busy isn't gone: starting it wouldn't help.
+        for busy in ["timeout", "busy", ""] {
+            assert_eq!(wrong(busy), BUSY);
+        }
+        let late = explain(Err(SendError::NoAnswer("timed out".into())));
+        assert_eq!(late.unwrap_err(), BUSY);
+        assert!(wrong("denied").contains("restart"));
+        assert!(wrong("gone").contains("closing"));
+        assert!(wrong("too-large").contains("too long"));
+        let refused = explain(Err(SendError::Refused("too-large".into())));
+        assert!(refused.unwrap_err().contains("too long"));
+        assert!(wrong("not-here").contains("not-here"));
         let off = r#"{"error":"the automation API is off","code":"api-off"}"#;
-        assert_eq!(explain(Ok(off.into())).unwrap_err(), API_OFF);
-        let other = r#"{"error":"unknown action \"x\""}"#;
-        assert!(
-            explain(Ok(other.into()))
-                .unwrap_err()
-                .contains("unknown action")
-        );
+        assert_eq!(wrong(off), API_OFF);
+        assert!(wrong(r#"{"error":"unknown action \"x\""}"#).contains("unknown action"));
         assert_eq!(explain(Ok("ok".into())).unwrap(), "ok");
+        assert_eq!(explain(Ok(LIST.into())).unwrap(), LIST);
+    }
+
+    /// Only a clear yes is told as done.
+    #[tokio::test]
+    async fn a_refused_download_isnt_told_as_added() {
+        let add = async |said: &'static str| {
+            let server = Server::new(Arc::new(move |_| Ok(said.into())));
+            let args = AddArgs {
+                url: "https://example.com/a.zip".into(),
+                folder: None,
+                file_name: None,
+                later: false,
+            };
+            server.add_download(Parameters(args)).await
+        };
+        assert!(add("ok").await.unwrap().starts_with("Added"));
+        for no in ["", "too-large", "gone", "busy", "timeout", "{}"] {
+            assert!(add(no).await.is_err(), "{no:?}");
+        }
+        let old = Server::new(Arc::new(|_| Ok("ok".into())));
+        assert_eq!(old.act("pause", vec![1]).await.unwrap_err(), TOO_OLD);
     }
 
     #[test]
