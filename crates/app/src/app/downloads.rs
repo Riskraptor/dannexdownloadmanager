@@ -563,8 +563,11 @@ impl App {
         else {
             return;
         };
-        // The browser's proxy needs its VPN extension's own login (#42): said, never bypassed.
-        if let Some(why) = self.settings.browser_proxy_refused(&context) {
+        // The browser's proxy needs its VPN extension's own login (#42): said, never bypassed
+        // (but for a site the person gave a proxy of its own).
+        if self.settings.site_proxy(&url).is_none()
+            && let Some(why) = self.settings.browser_proxy_refused(&context)
+        {
             if let Some(item) = self.item(id) {
                 item.status = Status::Error;
                 item.error = Some(why);

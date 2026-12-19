@@ -361,12 +361,13 @@ fn connection_exceptions_and_proxy() {
         conn_exceptions: vec![("ftp.slow.org".into(), 1)],
         ..Settings::default()
     };
+    s.exceptions_into_sites();
     let url = |u: &str| url::Url::parse(u).unwrap();
     assert_eq!(s.connections_for(&url("ftp://ftp.slow.org/a")), 1);
     assert_eq!(s.connections_for(&url("https://fast.org/a")), 8);
     // Beyond 32 only once allowed (issue #12), and never beyond 128.
     s.max_connections = 100;
-    s.conn_exceptions.push(("big.org".into(), 500));
+    s.site_mut("big.org").connections = 500;
     assert_eq!(s.connections_for(&url("https://fast.org/a")), 32);
     assert_eq!(s.connections_for(&url("https://big.org/a")), 32);
     s.many_connections = true;
@@ -471,6 +472,8 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     });
     // Apart: one more entry above passes the macro's recursion limit.
     written["preferred_subs"] = json!({ "langs": ["hr"], "automatic": true, "wanted": true });
+    written["sites"] = json!([{ "site": "example.com", "connections": 4, "user_agent": "Own/1.0",
+        "headers": "", "proxy": "None", "proxy_address": "" }]);
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
     written["films_ask"] = json!("always");
     written["watch_after"] = json!("saved");

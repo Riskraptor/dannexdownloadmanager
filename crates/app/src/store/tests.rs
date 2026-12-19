@@ -440,6 +440,7 @@ fn every_setting_survives_the_list_file() {
             let back = load_from(&p, empty()).settings;
             let mut want = s.clone();
             want.list_known_browsers();
+            want.exceptions_into_sites();
             assert!(back == want, "{key} didn't come back from the list file");
         }
     });

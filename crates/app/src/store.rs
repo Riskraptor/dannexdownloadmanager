@@ -121,6 +121,7 @@ pub fn settings_only() -> Option<Settings> {
         serde_json::from_slice::<Only>(json).ok().map(|mut o| {
             // As the app reads them (`load_from`), where it matters away from its window.
             o.settings.keep_the_system_proxy();
+            o.settings.exceptions_into_sites();
             o.settings
         })
     };
@@ -209,6 +210,7 @@ fn load_from(p: &Path, empty: Loaded) -> Loaded {
             let mut settings = f.settings;
             settings.list_known_browsers();
             settings.keep_the_system_proxy();
+            settings.exceptions_into_sites();
             // Minimize to the notification area went off by default (1.0): a list saved before
             // has it on as that version's default, not by choice. Off once; from then on it is
             // the user's.

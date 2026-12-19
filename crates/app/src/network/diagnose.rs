@@ -64,7 +64,7 @@ pub struct Facts {
     pub rate: f64,
     pub total: f64,
     pub conns: Vec<Conn>,
-    /// The connections it may open (Options → Connection, an exception for its server), and the
+    /// The connections it may open (Options → Connection, its site's own), and the
     /// most the settings allow anyone.
     pub max_conns: u32,
     pub ceiling: u32,
@@ -150,7 +150,7 @@ pub enum Fix {
     AllLimitSettings,
     /// Untick "Leave room for other apps".
     TakeAllSpeed,
-    /// Let it open this many connections to its server (an exception for the server).
+    /// Let it open this many connections to its server (its site's own number).
     Connections(u32),
     /// Add trackers to the torrent (more peers).
     AddTrackers,

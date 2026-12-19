@@ -19,6 +19,7 @@ mod proxy;
 pub(crate) mod sealed;
 mod sealed_logins;
 mod site_cookies;
+mod sites;
 #[cfg(test)]
 pub(crate) mod tests;
 mod torrents;
@@ -31,6 +32,7 @@ pub use self::history::*;
 use self::migrate::automatic_agent;
 pub use self::own_net::*;
 pub use self::site_cookies::*;
+pub use self::sites::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -241,7 +243,11 @@ pub struct Settings {
     /// DDM reads as its default again.
     #[serde(deserialize_with = "automatic_agent")]
     pub user_agent: String,
-    /// Connection: per-server connection limits (server, number).
+    /// Connection: the sites with settings of their own (settings/sites.rs).
+    pub sites: Vec<Site>,
+    /// Connection's Exceptions of a list from before those (server, number): read, and moved
+    /// into them as the list loads (`exceptions_into_sites`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub conn_exceptions: Vec<(String, u32)>,
     /// Proxy / Socks: 0 none (straight to the server), 1 system, 2 automatic script, 3 manual.
     pub proxy_mode: u8,

@@ -76,7 +76,14 @@ See [Browser integration](browser-integration.md).
 
 - **Each download uses up to** — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.
 - **Allow more than 32 connections** — raises the most to 128, for the number above and for the exceptions. Most servers allow far fewer from one address; DDM notices and asks those for fewer. Turned off again, any higher number comes back to 32.
-- **Exceptions** — a different number for some servers. **New** adds one (the server's name and the number of connections); **Edit** and **Delete** change or remove the selected one. Rows marked **(auto)** are limits DDM learned by itself from servers that refused more connections. They can't be edited and fade away by themselves.
+- **Sites with settings of their own** — what downloads from one site are asked with, instead of what Options says for all of them. **New** adds a site, **Edit** and **Delete** change or remove the selected one. What you leave empty stays as for every other site:
+  - **Server** — its name (`example.com`), or `*.example.com` for that one and every server under it.
+  - **Connections** — how many connections its downloads use.
+  - **User-Agent** — how DDM names itself there, the browser's downloads included.
+  - **Proxy** — none, the system's, or one of its own (`http://`, `https://`, `socks4://` or `socks5://`, with `user:password@` before the server when it asks for a login). It wins over the browser's and over **Proxy / Socks**.
+  - **Headers** — sent with each request to that site, one on a line (`X-Api-Key: …`). No other server gets them, not even when the site redirects there, and a download that began over HTTPS never sends them without it. On disk they are encrypted, as your passwords are.
+
+  Rows marked **(auto)** are limits DDM learned by itself from servers that refused more connections. They can't be edited and fade away by themselves. The **Exceptions** of earlier versions are in this list.
 - **Internet connections...** — one download over several internet connections at once: Wi-Fi, a cable, a phone. Off by default. For each connection: whether downloads use it, its speed limit, its data limit a day, a week or a month, its name and colour. See [Several internet connections at once](connections-and-speed.md#several-internet-connections-at-once).
 - **Download limits** — at most a set amount in any few hours. The same setting is in the Scheduler; see [Queues and the Scheduler](queues-and-scheduler.md#download-limits).
 - **DNS** — which DNS turns the servers' names into addresses for DDM's downloads, its own downloads (helpers, updates) and FTP. **The system's DNS** is the default (on Windows 11 it can already be encrypted, in Windows' own network settings). Or pick **Cloudflare**, **Google**, **Quad9**, **AdGuard** or **NextDNS**, or **Another DNS...** to type your own; **Settings...** chooses how it's asked:

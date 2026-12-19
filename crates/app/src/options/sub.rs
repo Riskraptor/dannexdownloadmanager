@@ -7,8 +7,8 @@ use super::*;
 pub(super) enum Sub {
     /// Sites Logins → New / Edit: the login as edited (`logins::edit`).
     Login(Box<LoginEdit>),
-    /// Connection → New / Edit exception: (row, server, number).
-    Exception(Option<usize>, String, String),
+    /// Connection → the sites' New / Edit: one site's own settings, as edited.
+    Site(Box<SiteEdit>),
     /// General → Download panels → Edit...: the button over videos, as edited.
     Panels(Box<PanelsEdit>),
     /// General → Keys...: the keys a click is held with, and "Also take files the browser
@@ -80,72 +80,21 @@ impl OptionsDialog {
                     self.sub = Some(Sub::Login(Box::new(e)));
                 }
             }
-            Sub::Exception(row, mut server, mut number) => {
+            Sub::Site(mut e) => {
                 let limit = self.s.connection_limit();
-                let title = if row.is_some() {
-                    crate::i18n::mark("Edit exception")
-                } else {
-                    crate::i18n::mark("New exception")
-                };
                 let out = window(
                     ctx,
-                    "opt-exception",
-                    title,
-                    [300.0, 118.0],
+                    "opt-site",
+                    // i18n: window title: the settings one web site's downloads have of their own (connections, User-Agent, proxy, headers)
+                    "A site's own settings",
+                    SITE_SIZE,
                     false,
                     LIGHT_BG(),
-                    |ui, o| {
-                        let p = ui.painter().clone();
-                        // i18n: noun: label before a server name
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 26.0,
-                            crate::i18n::t("Server:"),
-                            LIGHT_TEXT(),
-                        );
-                        winui::edit_light(
-                            ui,
-                            r(o, 78.0, 12.0, 210.0, 23.0),
-                            &mut server,
-                            true,
-                            false,
-                        );
-                        // i18n: label before the number of connections allowed
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 57.0,
-                            crate::i18n::t("Connections:"),
-                            LIGHT_TEXT(),
-                        );
-                        winui::spin_box(
-                            ui,
-                            r(o, 78.0, 43.0, 60.0, 23.0),
-                            &mut number,
-                            1,
-                            u64::from(limit),
-                            true,
-                            "opt-exception-number",
-                        );
-                        let in_range = number
-                            .parse::<u32>()
-                            .is_ok_and(|n| (1..=limit).contains(&n));
-                        ok_cancel(ui, o, 136.0, 85.0, !server.trim().is_empty() && in_range)
-                    },
+                    |ui, o| site_dialog(ui, o, &mut e, limit),
                 );
                 match out {
-                    Outcome::Open => self.sub = Some(Sub::Exception(row, server, number)),
-                    Outcome::Done(()) => {
-                        let entry = (
-                            server.trim().to_owned(),
-                            number.parse().unwrap_or(1).clamp(1, limit),
-                        );
-                        match row {
-                            Some(i) => self.s.conn_exceptions[i] = entry,
-                            None => self.s.conn_exceptions.push(entry),
-                        }
-                    }
+                    Outcome::Open => self.sub = Some(Sub::Site(e)),
+                    Outcome::Done(()) => e.save(&mut self.s),
                     Outcome::Closed => {}
                 }
             }

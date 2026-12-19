@@ -51,6 +51,9 @@ pub(crate) struct Browser {
     /// redirects may only lead back here.
     #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
     stay_here: bool,
+    /// What the person gives sites (cookies, headers): a redirect's next server gets its own.
+    #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
+    jar: Option<std::sync::Arc<crate::cookies::Jar>>,
 }
 
 /// An answer's body coming in through the browser-like connection.
@@ -102,6 +105,7 @@ impl Browser {
                 agent,
                 route: opts.route.clone(),
                 stay_here,
+                jar: opts.cookies.clone(),
             })
         }
         #[cfg(not(feature = "browser-connection"))]
@@ -505,6 +509,9 @@ mod imp {
                     next.host_str() == url.host_str() || crate::sites::same_party(&url, &next);
                 if same_site && !(url.scheme() == "https" && next.scheme() != "https") {
                     add_cookies(&mut headers, &cookies);
+                }
+                if let Some(jar) = b.jar.as_deref().filter(|j| j.changes(&url, &next)) {
+                    jar.attach(&mut headers, &next);
                 }
                 url = next;
                 continue;

@@ -303,25 +303,70 @@ pub fn netscape(cookies: &[Cookie]) -> String {
     text
 }
 
-/// The person's cookies, every site's: each request gets those that apply to its address.
+/// The headers a person gives one site's requests (Options → Connection → Sites).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SiteHeaders {
+    /// The site's server, or `*.example.com` for that one and every one under it.
+    pub site: String,
+    pub headers: HeaderMap,
+}
+
+impl SiteHeaders {
+    fn applies(&self, url: &Url) -> bool {
+        let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
+            return false;
+        };
+        let site = self.site.trim().to_ascii_lowercase();
+        match site.strip_prefix("*.") {
+            Some(base) => host == base || host.ends_with(&format!(".{base}")),
+            None => host == site,
+        }
+    }
+}
+
+/// What a person gives sites for their downloads: cookies, every site's, and headers of their
+/// own. Each request gets those that apply to its address, and no other server gets them.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Jar {
     cookies: Vec<Cookie>,
+    headers: Vec<SiteHeaders>,
+    /// The headers go over HTTPS only: the download's own address is a secure one, and they may
+    /// hold a key to the site.
+    secure: bool,
 }
 
 impl std::fmt::Debug for Jar {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Jar({} cookies)", self.cookies.len())
+        // Their values never: they reach the log.
+        let (cookies, sites) = (self.cookies.len(), self.headers.len());
+        write!(f, "Jar({cookies} cookies, headers of {sites} sites)")
     }
 }
 
 impl Jar {
     pub fn new(cookies: Vec<Cookie>) -> Jar {
-        Jar { cookies }
+        Jar {
+            cookies,
+            ..Jar::default()
+        }
+    }
+
+    /// With the sites' own `headers`, sent over HTTPS only when `secure`.
+    pub fn with_headers(mut self, headers: Vec<SiteHeaders>, secure: bool) -> Jar {
+        self.headers = headers;
+        self.secure = secure;
+        self
+    }
+
+    /// The sites' own headers for `url`.
+    fn own(&self, url: &Url) -> impl Iterator<Item = &HeaderMap> {
+        let may = !self.secure || url.scheme() == "https";
+        let own = self.headers.iter().filter(move |_| may);
+        own.filter(move |s| s.applies(url)).map(|s| &s.headers)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.cookies.is_empty()
+        self.cookies.is_empty() && self.headers.is_empty()
     }
 
     pub fn len(&self) -> usize {
@@ -348,7 +393,16 @@ impl Jar {
     /// Whether a request for `url` would carry any of them.
     pub fn has_for(&self, url: &Url) -> bool {
         let now = now();
-        self.cookies.iter().any(|c| c.applies(url, now))
+        self.cookies.iter().any(|c| c.applies(url, now)) || self.own(url).next().is_some()
+    }
+
+    /// Whether a redirect from `from` to `to` needs its headers made anew: some of these apply to
+    /// the new server, or headers given to the old one must not reach it.
+    pub fn changes(&self, from: &Url, to: &Url) -> bool {
+        let moved = from.host_str() != to.host_str();
+        (moved && self.has_for(to))
+            || (self.own(from).next().is_some()
+                && (moved || (self.secure && to.scheme() != "https")))
     }
 
     /// The Cookie header for `url` (None: no cookie of these applies).
@@ -362,9 +416,24 @@ impl Jar {
         })
     }
 
+    /// `url`'s cookies and own headers put into `headers`; those given to another site taken out.
+    pub fn attach(&self, headers: &mut HeaderMap, url: &Url) {
+        for (name, value) in self.headers.iter().flat_map(|s| &s.headers) {
+            if headers.get(name) == Some(value) {
+                headers.remove(name);
+            }
+        }
+        for own in self.own(url) {
+            for (name, value) in own {
+                headers.insert(name.clone(), value.clone());
+            }
+        }
+        self.attach_cookies(headers, url);
+    }
+
     /// The cookies for `url` added to `headers`' Cookie header. The ones it has already (the
     /// browser's, handed over with the download a moment ago) win over the same names here.
-    pub fn attach(&self, headers: &mut HeaderMap, url: &Url) {
+    fn attach_cookies(&self, headers: &mut HeaderMap, url: &Url) {
         let mine = self.for_url(url);
         if mine.is_empty() {
             return;

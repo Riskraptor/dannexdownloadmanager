@@ -110,6 +110,7 @@ impl Default for Settings {
             ignore_mtime: false,
             duplicate_action: 0,
             user_agent: String::new(),
+            sites: Vec::new(),
             conn_exceptions: Vec::new(),
             retry_failed: None,
             proxy_from_browser: true,

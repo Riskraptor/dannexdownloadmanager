@@ -15,13 +15,17 @@ impl Settings {
         url: &url::Url,
         context: &mdm_ipc::Command,
     ) -> mdm_engine::Options {
-        // The browser's own User-Agent when it handed the download over, else the one set in
-        // Options, else the automatic one (the default browser's, #668).
+        // The one the person gave its site, else the browser's own User-Agent when it handed the
+        // download over, else the one set in Options, else the automatic one (the default
+        // browser's, #668).
         let own = self.own_user_agent();
-        let given = context.user_agent.as_deref().or(own);
+        let sites = self.site_agent(url);
+        let given = sites.or(context.user_agent.as_deref()).or(own);
         mdm_engine::Options {
             max_connections: self.connections_for(url),
-            proxy: self.proxy_for(context),
+            proxy: self
+                .site_proxy(url)
+                .unwrap_or_else(|| self.proxy_for(context)),
             dns: self.dns(),
             ignore_mtime: self.ignore_mtime,
             server_time: self.set_creation_date,
@@ -30,14 +34,16 @@ impl Settings {
             multi_source: self.multi_source,
             user_agent: given.map_or_else(mdm_engine::agent::automatic, str::to_owned),
             automatic_agent: given.is_none(),
-            // The browser's cookies for the sites its link goes through, and Sites Logins by
-            // cookies: each request gets those of its address (after the browser's header).
-            cookies: self.download_cookies(&context.cookie_jar),
+            // The browser's cookies for the sites its link goes through, Sites Logins by cookies and
+            // the sites' own headers: each request gets those of its address (after the browser's
+            // own header).
+            cookies: self.jar_for(url, &context.cookie_jar),
             // A browser's User-Agent (handed over, or the automatic one) may be refused on this
             // connection (#372): the one set in Options, else DDM's former one (Internet
             // Explorer 11's, which such bot checks let through), is tried once then. One the
             // user set is the user's choice: no other.
             agent_fallback: match (context.user_agent.is_some(), own) {
+                _ if sites.is_some() => None,
                 (true, Some(own)) => Some(own.to_owned()),
                 (_, None) => Some(mdm_engine::agent::IE11_USER_AGENT.to_owned()),
                 (false, Some(_)) => None,
@@ -56,14 +62,11 @@ impl Settings {
         }
     }
 
-    /// Connections for a download from `url`: a server exception (Options → Connection), else
-    /// the default; never more than `connection_limit` (a hand-edited file can hold anything).
+    /// Connections for a download from `url`: its site's own (Options → Connection), else the
+    /// default; never more than `connection_limit` (a hand-edited file can hold anything).
     pub fn connections_for(&self, url: &url::Url) -> u32 {
-        let host = url.host_str().unwrap_or("").to_ascii_lowercase();
-        self.conn_exceptions
-            .iter()
-            .find(|(server, _)| host_matches(&host, server))
-            .map_or(self.max_connections, |(_, n)| *n)
+        self.site_connections(url)
+            .unwrap_or(self.max_connections)
             .clamp(1, self.connection_limit())
     }
 

@@ -303,9 +303,7 @@ impl App {
                 else {
                     return;
                 };
-                let ex = &mut self.settings.conn_exceptions;
-                ex.retain(|(s, _)| !s.eq_ignore_ascii_case(&host));
-                ex.push((host, n));
+                self.settings.site_mut(&host).connections = n;
                 self.dirty = true;
                 // Its connections are chosen as it starts: stopped and started again (it goes
                 // on from where it is).

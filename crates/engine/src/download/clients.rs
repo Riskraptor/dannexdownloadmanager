@@ -180,10 +180,11 @@ pub(super) fn get_policy(jar: Option<Arc<crate::cookies::Jar>>) -> reqwest::redi
     })
 }
 
-/// A redirect from `from` to another host that the person's own cookies (`jar`) apply to: left
-/// by the client's policy (`get_policy`) and followed by `get`, which sends them there.
+/// A redirect from `from` to another host that the person's own cookies and headers (`jar`)
+/// apply to, or that must not get the old one's: left by the client's policy (`get_policy`) and
+/// followed by `get`, which sends each server its own.
 pub(super) fn jar_hop(jar: Option<&crate::cookies::Jar>, from: &Url, to: &Url) -> bool {
-    from.host_str() != to.host_str() && jar.is_some_and(|j| j.has_for(to))
+    jar.is_some_and(|j| j.changes(from, to))
 }
 
 /// The body a POST download sends to an address reached with or without a redirect to a GET
