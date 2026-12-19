@@ -53,10 +53,46 @@ impl Asked {
 }
 
 impl FirstAsk<'_> {
+    /// The first request at `url` (`as_either`); refused, asked once more over the other of IPv4
+    /// and IPv6 when the server has both. `opts` goes on with what worked.
+    pub(super) async fn at(
+        &self,
+        opts: &mut Options,
+        url: &Url,
+        headers: &HeaderMap,
+    ) -> Result<FirstAnswer, Error> {
+        if opts.family.is_none() {
+            opts.family = url.host_str().and_then(crate::family::for_host);
+        }
+        let as_given = opts.clone();
+        let refused = self.as_either(opts, url, headers).await?;
+        let Err(e) = &refused.1 else {
+            return Ok(refused);
+        };
+        let Some(family) = other_family(&as_given, self.seen, e, self.cancel).await? else {
+            return Ok(refused);
+        };
+        self.shared
+            .event(format!("The server refused: {e}; asking it over {family}"));
+        let mut over = Options {
+            family: Some(family),
+            ..as_given
+        };
+        match self.as_either(&mut over, url, headers).await? {
+            (_, Err(Error::Cancelled), _) => Err(Error::Cancelled),
+            (_, Err(_), _) => Ok(refused),
+            answered => {
+                remember_family(family, url, self.seen);
+                *opts = over;
+                Ok(answered)
+            }
+        }
+    }
+
     /// `first_get` at `url` with its client; asked once more as DDM when the browser's
     /// User-Agent is refused (#372) or hung up on (`hung_up`); `opts` then goes on with that
     /// agent, the third value says which.
-    pub(super) async fn at(
+    async fn as_either(
         &self,
         opts: &mut Options,
         url: &Url,
@@ -114,6 +150,7 @@ impl FirstAsk<'_> {
                     opts.post.as_ref(),
                     opts.site_agent(),
                     self.expects.no_page,
+                    self.seen,
                     cancel,
                 )
             })
@@ -134,10 +171,48 @@ impl FirstAsk<'_> {
                 playlist::Looks::File => {}
             }
         }
-        self.seen.answered(&resp);
         let mut head = Head::of(&resp);
         let (body, _) = look(&mut head, Body::Http(resp), self.expects, cancel).await?;
         Ok((head, body, headers, took))
+    }
+}
+
+/// The other of IPv4 and IPv6 for a request refused with `e`, when the server that refused it (the
+/// last in `seen`) has an address there that answers: some links are signed for the address that
+/// loaded their page, and some hosts block whole networks of one kind (`crate::family`). None for a
+/// download already over a family of its own, and behind a proxy, which chooses for itself.
+pub(super) async fn other_family(
+    opts: &Options,
+    seen: &crate::server::ServerSeen,
+    e: &Error,
+    cancel: &CancellationToken,
+) -> Result<Option<crate::family::Family>, Error> {
+    let refused = matches!(e, Error::Status(s) if matches!(s.as_u16(), 401 | 403));
+    if !refused || opts.family.is_some() || opts.post.is_some() {
+        return Ok(None);
+    }
+    let Some((host, port, ip)) = seen.asked_at() else {
+        return Ok(None);
+    };
+    let than = crate::family::Family::of(ip);
+    let resolver = dns::Resolver::of(opts, port, &opts.route);
+    cancellable(cancel, async {
+        Ok(resolver.other_family(&host, than).await)
+    })
+    .await
+}
+
+/// `family` worked: for the site of `url`, and for the server its redirects led to.
+pub(super) fn remember_family(
+    family: crate::family::Family,
+    url: &Url,
+    seen: &crate::server::ServerSeen,
+) {
+    if let Some(host) = url.host_str() {
+        crate::family::remember(host, family);
+    }
+    if let Some((host, ..)) = seen.asked_at() {
+        crate::family::remember(&host, family);
     }
 }
 
@@ -150,12 +225,18 @@ pub(super) const PAGE_PEEK: usize = 256 << 10;
 /// The longest wait a page asks for before it leads on that is kept.
 pub(super) const PAGE_WAIT: Duration = Duration::from_secs(10);
 
-/// A refusal of the address asked for that the browser's own download got past (#630): 401
-/// and 403 (a token bound to the browser's session), 404 and 410 (a one-time link the browser
-/// already spent, which some servers then forget, others call gone), 412 (FileHippo's answer
-/// to whatever isn't a browser). A site's bot check stays the site's call (#376).
+/// A refusal of the address asked for that the browser's own download got past (#630), so that
+/// where it ended is worth asking: whatever the server says to a one-time link the browser already
+/// spent or to a token bound to the browser's session (401, 403, 404, 410, 412, but as well 400,
+/// 405, 409, 429 or 500: sites differ), the site's bot check, which the browser passed on its way,
+/// and a page or a message in the file's place.
 pub(super) fn link_refused(e: &Error) -> bool {
-    matches!(e, Error::Status(s) if matches!(s.as_u16(), 401 | 403 | 404 | 410 | 412))
+    match e {
+        Error::Status(s) => s.is_client_error() || s.as_u16() == 500,
+        Error::Throttled(s, _) => s.as_u16() == 429,
+        Error::BotCheck | Error::GotWebPage | Error::GotMessage(_) => true,
+        _ => false,
+    }
 }
 
 /// The server closed the connection (or reset it) after the request went, before any answer:
@@ -255,7 +336,7 @@ pub(super) async fn browser_first(
     };
     let (head, body, headers, took) = asked;
     shared.event(format!(
-        "{host}: the browser-like connection got through; downloading on it, one connection"
+        "{host}: the browser-like connection got through; downloading the way a browser does"
     ));
     Ok((b, head, body, headers, took))
 }
@@ -271,7 +352,9 @@ pub(super) async fn browser_ask(
 ) -> Result<(Arc<crate::browserlike::Browser>, Answer), Error> {
     let b = Arc::new(crate::browserlike::Browser::new(opts, url, headers)?);
     let asked = std::time::Instant::now();
-    let (mut head, body, headers) = b.get(url.clone(), headers.clone(), false, cancel).await?;
+    let (mut head, body, headers) = b
+        .get(0, url.clone(), headers.clone(), false, cancel)
+        .await?;
     let took = asked.elapsed();
     crate::browserlike::check_first(&head, expects.no_page)?;
     let (body, _) = look(&mut head, body, expects, cancel).await?;
@@ -308,6 +391,7 @@ pub(super) async fn get(
     post: Option<&Bytes>,
     site_agent: bool,
     expects: bool,
+    seen: &crate::server::ServerSeen,
     cancel: &CancellationToken,
 ) -> Result<(Response, HeaderMap, Duration), Error> {
     let (mut url, mut headers) = (url, headers);
@@ -338,6 +422,8 @@ pub(super) async fn get(
         let asked = std::time::Instant::now();
         let resp = cancellable(cancel, async { Ok(req.send().await?) }).await?;
         let took = asked.elapsed();
+        // Who refuses matters too (`other_family`).
+        seen.answered(&resp);
         let from = resp.url().clone();
         // A redirect between a site's own hosts, which the client leaves (`get_policy`): followed
         // here, the user's credentials and the cookies it sets going on.

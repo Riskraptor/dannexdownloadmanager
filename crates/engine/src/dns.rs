@@ -35,10 +35,14 @@ use hickory_resolver::net::runtime::iocompat::AsyncIoTokioAsStd;
 use hickory_resolver::net::runtime::{
     RuntimeProvider, TokioHandle, TokioRuntimeProvider, TokioTime,
 };
-use reqwest::dns::{Addrs, Name, Resolve, Resolving};
+use reqwest::dns::Resolve;
 use tokio::task::JoinSet;
 
 use crate::net::Route;
+
+mod resolver;
+
+pub(crate) use self::resolver::Resolver;
 
 /// hickory's resolver, its connections opened through the chosen adapter.
 type DnsResolver = hickory_resolver::Resolver<Through>;
@@ -489,7 +493,7 @@ async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, String> {
 /// The resolver for a reqwest client outside the engine (release lists, the update check), so it
 /// follows `choice` and `route` as downloads do (see `net::client_builder`).
 pub fn client_resolver(choice: &DnsChoice, route: &Route) -> Arc<dyn Resolve> {
-    Arc::new(Resolver::new(&[], 443, choice, &[], route, None))
+    Arc::new(Resolver::new(&[], 443, choice, &[], route))
 }
 
 /// `host`'s addresses as `choice` finds them, those `route` can reach (FTP, and anything outside
@@ -626,108 +630,6 @@ const STAGGER: Duration = Duration::from_millis(250);
 const RACE_BUDGET: Duration = Duration::from_secs(3);
 /// How long a winner is preferred without racing again.
 const REMEMBER: Duration = Duration::from_secs(300);
-
-pub(crate) struct Resolver {
-    /// Fixed addresses for host names, like hosts-file entries (`Options::hosts`).
-    hosts: HashMap<String, Vec<IpAddr>>,
-    /// The port the race connects to: the download's (redirects usually keep the scheme).
-    port: u16,
-    /// The chosen DNS, and its resolver once the first lookup made it (shared by the client's
-    /// connections, so its cache serves all of them).
-    dns: Arc<Chosen>,
-}
-
-struct Chosen {
-    choice: DnsChoice,
-    extra_roots: Vec<Vec<u8>>,
-    /// The network adapter connections go through (#35): the DNS is asked through it, the race
-    /// connects through it, and only addresses it can reach are handed on.
-    route: Route,
-    /// The network the download's first request goes over, of several (`crate::networks`): names
-    /// are asked as its other connections ask them.
-    link: Option<Arc<crate::networks::Link>>,
-    resolver: tokio::sync::OnceCell<Result<DnsResolver, DnsError>>,
-}
-
-impl Resolver {
-    pub(crate) fn new(
-        hosts: &[(String, Vec<IpAddr>)],
-        port: u16,
-        dns: &DnsChoice,
-        extra_roots: &[Vec<u8>],
-        route: &Route,
-        link: Option<&Arc<crate::networks::Link>>,
-    ) -> Self {
-        Resolver {
-            hosts: hosts
-                .iter()
-                .map(|(h, ips)| (h.to_ascii_lowercase(), ips.clone()))
-                .collect(),
-            port,
-            dns: Arc::new(Chosen {
-                choice: dns.clone(),
-                extra_roots: extra_roots.to_vec(),
-                route: route.clone(),
-                link: link.cloned(),
-                resolver: tokio::sync::OnceCell::new(),
-            }),
-        }
-    }
-}
-
-impl Resolve for Resolver {
-    fn resolve(&self, name: Name) -> Resolving {
-        let host = name.as_str().to_ascii_lowercase();
-        let fixed = self.hosts.get(&host).cloned();
-        let port = self.port;
-        let dns = self.dns.clone();
-        Box::pin(async move {
-            // Its time is left out of the connection's (#140, `server::dns_spent`).
-            let started = std::time::Instant::now();
-            let found: Result<Addrs, Box<dyn std::error::Error + Send + Sync>> = async {
-                if let Route::Down { label } = &dns.route {
-                    return Err(Box::new(DnsError::from(crate::net::NetError::Down {
-                        label: label.clone(),
-                    }))
-                        as Box<dyn std::error::Error + Send + Sync>);
-                }
-                let ips: Vec<IpAddr> = match fixed {
-                    Some(ips) => ips,
-                    None if let Some(link) = &dns.link => {
-                        link.look_up(&dns.choice, &host, port, &dns.extra_roots, &dns.route)
-                            .await?
-                    }
-                    None if dns.choice.is_system() || local_name(&host) => {
-                        tokio::net::lookup_host((host.as_str(), port))
-                            .await?
-                            .map(|a| a.ip())
-                            .collect()
-                    }
-                    None => {
-                        let resolver = dns
-                            .resolver
-                            .get_or_init(|| build(&dns.choice, &dns.extra_roots, &dns.route))
-                            .await
-                            .as_ref()
-                            .map_err(|e| {
-                                Box::new(e.clone()) as Box<dyn std::error::Error + Send + Sync>
-                            })?;
-                        ask(resolver, &dns.choice, &host, port).await?
-                    }
-                };
-                // An address of the family the adapter lacks would be connected unbound (#35).
-                let ips = reachable(ips, &dns.route)?;
-                let ips = reachable_first(&host, ips, port, &dns.route).await;
-                // Port 0: reqwest then uses the URL's port (a non-zero port here would win).
-                let addrs: Addrs = Box::new(ips.into_iter().map(|ip| SocketAddr::new(ip, 0)));
-                Ok(addrs)
-            }
-            .await;
-            crate::server::dns_spent(started.elapsed());
-            found
-        })
-    }
-}
 
 /// The address of each host that answered first, by the route it was asked through: what one
 /// network reaches best (or at all) says nothing about another.

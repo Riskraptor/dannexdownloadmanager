@@ -6,6 +6,7 @@ pub mod cookies;
 pub mod disk;
 pub mod dns;
 pub mod download;
+pub mod family;
 pub mod ftp;
 pub mod hosts;
 mod html;

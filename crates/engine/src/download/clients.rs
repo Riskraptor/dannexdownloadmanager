@@ -295,14 +295,7 @@ pub(super) fn client(
 /// chosen in Options (over HTTPS, over TLS) is set up and asked once for all its connections.
 pub(super) fn resolver_for(opts: &Options, url: &Url) -> Arc<dns::Resolver> {
     let port = url.port_or_known_default().unwrap_or(443);
-    Arc::new(dns::Resolver::new(
-        &opts.hosts,
-        port,
-        &opts.dns,
-        &opts.extra_roots,
-        &opts.route,
-        opts.link.as_ref(),
-    ))
+    Arc::new(dns::Resolver::of(opts, port, &opts.route))
 }
 
 /// The lanes of a download whose ranges come from `url` (`Lanes`): clients made as `first` (the

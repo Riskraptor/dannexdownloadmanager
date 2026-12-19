@@ -225,6 +225,8 @@ pub(super) async fn worker(
                 let refused_again =
                     e.refused() && (e.link_dead() || (refused_last && received == at_last_failure));
                 refused_last = e.refused() && !e.link_dead();
+                // A site that checks for browsers (#668) is taken at its first word.
+                let turned_away = ctx.browser.is_some() && (e.refused() || e.link_dead());
                 // An extra connection refused while others work: the host's connection limit.
                 // Once learned (twice seen), this connection retires instead of retrying — if the
                 // others fill the cap. Below it the server most likely still counts a connection
@@ -233,8 +235,11 @@ pub(super) async fn worker(
                 // Only while others are receiving data (`HostLimits::refused`): with none, the
                 // whole server or the network is gone (#4: a server restarting refused every
                 // connection, and taught a cap of 1 the download then resumed with).
-                if refused_again && others && receiving > 0 {
+                if (refused_again || turned_away) && others && receiving > 0 {
                     let host = ctx.target().url.host_str().unwrap_or("").to_owned();
+                    if turned_away {
+                        ctx.host_limits().refused(&host, receiving as u32);
+                    }
                     if let Some(cap) = ctx.host_limits().refused(&host, receiving as u32)
                         && working as u32 >= cap
                     {
@@ -521,7 +526,7 @@ pub(super) async fn ask(
             headers.insert(header::IF_RANGE, v.clone());
         }
         let (head, body, _) = b
-            .get(target.url.clone(), headers, true, &ctx.cancel)
+            .get(id, target.url.clone(), headers, true, &ctx.cancel)
             .await?;
         return Ok((head, body));
     }

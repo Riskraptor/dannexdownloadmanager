@@ -258,6 +258,7 @@ impl Ctx {
     /// Connection `id`'s next request opens a new connection (`Lanes::renew`).
     pub(in crate::download) fn renew(&self, id: WorkerId) {
         match self.net.as_ref().map(|n| &n.way) {
+            None if let Some(b) = &self.browser => b.renew(id),
             None => self.lanes.renew(id),
             Some(Way::Straight(_, held)) => {
                 held.lock().unwrap().remove(&id);

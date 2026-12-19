@@ -103,6 +103,8 @@ pub(super) async fn run_resume(
     // The headers given for the address the user gave (a search for other servers walks its
     // redirects again with them).
     let headers_given = headers.clone();
+    // The site refused the other of IPv4 and IPv6.
+    opts.family = opts.family.or(saved.family);
     if saved.asked_as_own && opts.agent_fallback.is_some() {
         Asked::Own.apply(&mut opts);
     } else if saved.asked_as_mdm {
@@ -163,7 +165,7 @@ pub(super) async fn run_resume(
     };
     let client = client(&opts, &saved.url, &as_get, &seen)?;
     // Only the browser-like connection got past the site's bot check (#668): it goes on with
-    // it, on one connection, at the address it had (DDM's own connection would be refused).
+    // it, at the address it had (DDM's own connection would be refused).
     let browser = match saved.browser_like && crate::browserlike::AVAILABLE {
         true => Some(Arc::new(crate::browserlike::Browser::new(
             &opts,
@@ -173,7 +175,6 @@ pub(super) async fn run_resume(
         false => None,
     };
     if browser.is_some() {
-        opts.max_connections = 1;
         shared.event("Going on the way a browser connects, as the site's bot check asked");
     }
     // Through a service account (#44), the service is asked for today's link even when the
@@ -297,8 +298,8 @@ pub(super) async fn run_resume(
         })),
         comparing: Default::default(),
         // A POST's ranges may never have been tried (it came on one connection): one
-        // connection asks first, the others follow its 206.
-        wait_for_ranges: post.is_some() && ftp.is_none(),
+        // connection asks first, the others follow its 206. So at a site that checks for browsers.
+        wait_for_ranges: (post.is_some() || browser.is_some()) && ftp.is_none(),
         target: Arc::new(Mutex::new(Target {
             client: client.clone(),
             url: url.clone(),
@@ -437,6 +438,7 @@ pub(super) async fn whole_again(
         ctx.opts.site_agent(),
         // A web page in the file's place is refused, as a range answer's would be.
         !ctx.web_page_ok,
+        shared.seen.get_or_init(Default::default),
         cancel,
     )
     .await?;

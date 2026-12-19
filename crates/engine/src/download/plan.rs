@@ -77,6 +77,10 @@ pub(super) async fn run_fresh(
     let mut first_at = req.url.clone();
     // The browser-like connection the download goes on with, when only it got through (#668).
     let mut browser: Option<Arc<crate::browserlike::Browser>> = None;
+    // The site took this download's link over one of IPv4 and IPv6 only (the look at it found).
+    if opts.family.is_none() {
+        opts.family = req.url.host_str().and_then(crate::family::for_host);
+    }
     let (as_get, client0, (mut head, body), headers, ttfb) = match kept {
         Some(k) => {
             shared.event(
@@ -211,9 +215,8 @@ pub(super) async fn run_fresh(
             }
         }
     };
-    // One connection, as a browser downloads: the site let this one through.
+    // The site let this way in through: its other connections go the same way, on this network.
     if browser.is_some() {
-        opts.max_connections = 1;
         nets = None;
     }
     // The service's own cap on connections to its link (Real-Debrid's "chunks").
@@ -275,7 +278,9 @@ pub(super) async fn run_fresh(
     // server has answered a range (206): `Accept-Ranges` alone isn't proof, and a form may do
     // something each time it is posted (an export, an order).
     let post = post_for(&opts, as_get.contains(&final_url), &mut headers);
-    let wait_for_ranges = (post.is_some() || !advertised) && ranges != RANGES_YES;
+    // A site that checks for browsers is asked for one part first, not for all of them at once.
+    let wait_for_ranges =
+        (post.is_some() || browser.is_some() || !advertised) && ranges != RANGES_YES;
     let h = &head.headers;
     // The expected hash: the user's, else what a full (200) answer announces for its content.
     // (Of the compressed bytes when it comes compressed: no use for the file.)
@@ -331,6 +336,7 @@ pub(super) async fn run_fresh(
         saved.final_get = opts.post.is_some() && post.is_none();
         saved.asked_as_mdm = asked_as == Asked::Fallback;
         saved.asked_as_own = asked_as == Asked::Own;
+        saved.family = opts.family;
         saved.browser_like = browser.is_some();
         // The servers its ranges come from: the main address, a verified Metalink's mirrors
         // (other servers found with the same file join as they are proven, `multi::search`).
@@ -461,6 +467,7 @@ pub(super) async fn run_fresh(
                             post.as_ref(),
                             agent,
                             expects.no_page,
+                            shared.seen.get_or_init(Default::default),
                             cancel,
                         )
                         .await?;

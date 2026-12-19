@@ -60,6 +60,10 @@ pub struct Options {
     /// Options → Proxy / Socks → Network adapter (#35): the adapter every connection goes
     /// through, or none at all.
     pub route: crate::net::Route,
+    /// Over IPv4 or IPv6 only, where the server has both: what a site took that refused the other
+    /// (`crate::family`). Set by the engine.
+    #[doc(hidden)]
+    pub family: Option<crate::family::Family>,
     /// Several internet connections at once (#12, `crate::networks`): the networks this download
     /// may spread its connections over, each opening as many as `max_connections`. None: the one
     /// way out of `route`. Left aside when a network adapter is chosen (`route`: nothing may go
@@ -238,6 +242,7 @@ impl Default for Options {
             hosts: Vec::new(),
             dns: Default::default(),
             route: Default::default(),
+            family: None,
             networks: None,
             link: None,
             unlocker: None,

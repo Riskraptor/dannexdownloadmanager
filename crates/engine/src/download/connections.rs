@@ -458,6 +458,8 @@ impl Refill {
 fn refill_target(ctx: &Ctx, wanted: u32, step: u32) -> u32 {
     let host = ctx.target().url.host_str().unwrap_or("").to_owned();
     match ctx.host_limits().cap(&host) {
+        // A site that checks for browsers isn't tried again and again for more.
+        Some(cap) if ctx.browser.is_some() => cap.min(wanted),
         Some(cap) if cap < wanted => (cap + step).min(wanted),
         _ => wanted,
     }
@@ -515,7 +517,8 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     // all of them at once, each answered with the whole file until it is dropped (Cloudflare's
     // speed test, 2026-11-27: 7 such answers competed with the first one at the start).
     let mut held = ctx.wait_for_ranges;
-    let first_wave = if ctx.target().post.is_some() { 1 } else { 2 };
+    let alone = ctx.target().post.is_some() || (ctx.browser.is_some() && next_id == 0);
+    let first_wave = if alone { 1 } else { 2 };
     // A small file: the first connection alone until its pace is known (`ramp`). Not with
     // several servers (a Metalink's): each is tried from the start (and one that fails is
     // left out, `Sources::drop_source`) whatever the file's size.

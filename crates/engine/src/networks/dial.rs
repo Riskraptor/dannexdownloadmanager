@@ -43,6 +43,7 @@ pub(crate) struct Dialer {
     link: Arc<Link>,
     hosts: HashMap<String, Vec<IpAddr>>,
     dns: DnsChoice,
+    family: Option<crate::family::Family>,
     extra_roots: Vec<Vec<u8>>,
     tls: Arc<rustls::ClientConfig>,
     connect_timeout: Duration,
@@ -87,6 +88,7 @@ impl Dialer {
                 .map(|(h, ips)| (h.to_ascii_lowercase(), ips.clone()))
                 .collect(),
             dns: opts.dns.clone(),
+            family: opts.family,
             extra_roots: opts.extra_roots.clone(),
             tls: Arc::new(config),
             connect_timeout: opts.connect_timeout,
@@ -127,6 +129,10 @@ impl Dialer {
         };
         let first = ips.first().copied();
         let kept: Vec<IpAddr> = ips.into_iter().filter(|ip| b.reaches(*ip)).collect();
+        let kept = match self.family {
+            Some(f) => f.among(kept),
+            None => kept,
+        };
         match first {
             Some(ip) if kept.is_empty() => Err(lost(
                 NetError::Family {

@@ -59,12 +59,15 @@ pub struct ResumeState {
     /// browser's User-Agent without answering. A resume asks the same way.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub asked_as_own: bool,
+    /// The site gave the file over IPv4 or IPv6 only (`crate::family`): a resume asks it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub family: Option<crate::family::Family>,
     /// A POST download (`Options::post`, its body not stored) whose redirects turned it into
     /// a GET (301, 302, 303): `final_url` is asked with GET.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub final_get: bool,
     /// Only the browser-like connection got past the site's bot check (#668): a resume goes on
-    /// through it, on one connection.
+    /// through it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub browser_like: bool,
     /// Where the part file is when it isn't beside the file (Options → Save to → Temporary
@@ -94,6 +97,7 @@ impl ResumeState {
             servers_checksum: false,
             asked_as_mdm: false,
             asked_as_own: false,
+            family: None,
             final_get: false,
             browser_like: false,
             part: None,

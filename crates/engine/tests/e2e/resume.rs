@@ -362,7 +362,9 @@ fn another_version(state: &std::path::Path, bytes: bool) {
 async fn a_resume_goes_on_from_another_copy_of_the_file() {
     let s = server("rate=1M").await;
     let (_dir, state) = paused(&s, "/gen/8M/copy.bin?seed=9").await;
-    let had = mdm_engine::state::ResumeState::load(&state).unwrap().downloaded();
+    let had = mdm_engine::state::ResumeState::load(&state)
+        .unwrap()
+        .downloaded();
     another_version(&state, false);
     s.clear_log();
     let out = Download::resume(state, Default::default(), fast_opts())
@@ -372,9 +374,20 @@ async fn a_resume_goes_on_from_another_copy_of_the_file() {
         .expect("the same bytes are the same file");
     let mut want = vec![0; 8 << 20];
     content::fill(9, 0, &mut want);
-    assert!(std::fs::read(&out.path).unwrap() == want, "content mismatch");
-    let sent: u64 = s.log().iter().filter(|e| e.status == 206).map(|e| e.bytes_sent).sum();
-    assert!(sent < (8 << 20) - had + (1 << 20), "not from the start: {sent}");
+    assert!(
+        std::fs::read(&out.path).unwrap() == want,
+        "content mismatch"
+    );
+    let sent: u64 = s
+        .log()
+        .iter()
+        .filter(|e| e.status == 206)
+        .map(|e| e.bytes_sent)
+        .sum();
+    assert!(
+        sent < (8 << 20) - had + (1 << 20),
+        "not from the start: {sent}"
+    );
 }
 
 /// Pause, then drop the saved validator (a server without ETag/Last-Modified): the resume can

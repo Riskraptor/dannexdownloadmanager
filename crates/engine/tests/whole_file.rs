@@ -2,131 +2,13 @@
 //! compressed for the way, a server's wrong checksum, a site's words in the file's place, a form
 //! answered with a page. Against a small server that answers byte for byte what a test gives it.
 
+mod raw_server;
+
 use std::io::Write;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
-use mdm_engine::download::State;
-use mdm_engine::{Destination, Doubt, Download, Error, Options, Request};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
-/// A request as the server got it: its first line and header lines, in lower case.
-struct Asked(String);
-
-impl Asked {
-    /// The start of the range it asks for.
-    fn from(&self) -> Option<u64> {
-        let (_, range) = self.0.split_once("range: bytes=")?;
-        range.split('-').next()?.parse().ok()
-    }
-
-    fn is_post(&self) -> bool {
-        self.0.starts_with("post ")
-    }
-}
-
-struct Server {
-    base: String,
-    asked: Arc<Mutex<Vec<Asked>>>,
-}
-
-impl Server {
-    /// Answers each request with the bytes `answer` makes of it, then closes the connection.
-    async fn start(answer: impl Fn(&Asked) -> Vec<u8> + Send + Sync + 'static) -> Server {
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let base = format!("http://{}", listener.local_addr().unwrap());
-        let asked = Arc::new(Mutex::new(Vec::new()));
-        let (log, answer) = (asked.clone(), Arc::new(answer));
-        tokio::spawn(async move {
-            while let Ok((mut sock, _)) = listener.accept().await {
-                let (log, answer) = (log.clone(), answer.clone());
-                tokio::spawn(async move {
-                    let mut got = Vec::new();
-                    let mut buf = [0; 4096];
-                    // Its head, and the form's body after it (short: it comes with the head, or
-                    // right behind it).
-                    while !got.windows(4).any(|w| w == b"\r\n\r\n") {
-                        match sock.read(&mut buf).await {
-                            Ok(n) if n > 0 => got.extend_from_slice(&buf[..n]),
-                            _ => return,
-                        }
-                    }
-                    let one = Asked(String::from_utf8_lossy(&got).to_lowercase());
-                    if one.is_post() {
-                        let _ =
-                            tokio::time::timeout(Duration::from_millis(50), sock.read(&mut buf))
-                                .await;
-                    }
-                    let bytes = answer(&one);
-                    log.lock().unwrap().push(one);
-                    let _ = sock.write_all(&bytes).await;
-                    let _ = sock.shutdown().await;
-                });
-            }
-        });
-        Server { base, asked }
-    }
-
-    fn count(&self) -> usize {
-        self.asked.lock().unwrap().len()
-    }
-}
-
-fn answer(head: &str, body: &[u8]) -> Vec<u8> {
-    let mut all = format!("HTTP/1.1 {head}\r\nConnection: close\r\n\r\n").into_bytes();
-    all.extend_from_slice(body);
-    all
-}
-
-struct Got {
-    out: Result<Vec<u8>, Error>,
-    doubt: Option<Doubt>,
-    events: Vec<String>,
-}
-
-impl Got {
-    fn file(&self) -> &[u8] {
-        match &self.out {
-            Ok(b) => b,
-            Err(e) => panic!("{e}; {:?}", self.events),
-        }
-    }
-}
-
-async fn get(url: String, opts: Options) -> Got {
-    let dir = tempfile::tempdir().unwrap();
-    let req = Request {
-        url: url.parse().unwrap(),
-        headers: Default::default(),
-        dest: Destination::Dir(dir.path().to_owned()),
-    };
-    let opts = Options {
-        retry_delay: Duration::from_millis(20),
-        ..opts
-    };
-    let d = Download::start(req, opts);
-    while !matches!(d.snapshot().state, State::Done | State::Failed) {
-        tokio::time::sleep(Duration::from_millis(5)).await;
-    }
-    let events = d.snapshot().events.into_iter().map(|e| e.text).collect();
-    let doubt = d.doubt();
-    let out = d.wait().await.map(|o| std::fs::read(o.path).unwrap());
-    // A failed download leaves no file that looks finished.
-    if out.is_err() {
-        let left: Vec<_> = std::fs::read_dir(dir.path())
-            .unwrap()
-            .map(|e| e.unwrap().file_name())
-            .filter(|n| n == "film.mp4" || n == "file.zip")
-            .collect();
-        assert!(left.is_empty(), "{left:?}");
-    }
-    Got { out, doubt, events }
-}
-
-/// Bytes that are no text.
-fn data(len: usize) -> Vec<u8> {
-    (0..len).map(|i| ((i * 7919) >> 3) as u8).collect()
-}
+use mdm_engine::{Doubt, Error, Options};
+use raw_server::*;
 
 /// A file sent without its length ends when the connection does, which a connection cut half-way
 /// does too: the server is asked for the byte after the last one.
