@@ -115,7 +115,7 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
   assert.ok(!values.some((v) => v.startsWith("video/mp4")), "MP4 not listed");
   // Options' excluded sites keep opening in the browser, with their subdomains, and so do the
   // files their pages lead to on another server; one with a `*` inside is an allow rule.
-  const ex = fakeApi({ firefox: false, types: "PDF", rules: { excludedSites: "*.docs.test files.test:8080 www.Dot.test. cdn*.wild.test" } });
+  const ex = fakeApi({ firefox: false, types: "PDF", rules: { excludedSites: "*.docs.test files.test:8080 *. www.Dot.test. * cdn*.wild.test" } });
   load(ex.api, false);
   await settle();
   const added = ex.calls.filter((c) => c[0] === "dnr").pop()[1].addRules;

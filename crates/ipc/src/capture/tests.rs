@@ -291,6 +291,8 @@ fn a_listed_site_takes_its_subdomains() {
         ("example.org", "example.*", true),
         ("example.com", "", false),
         ("example.com", "*.", false),
+        ("example.com", "*", false),
+        ("example.com", "*.*", false),
     ] {
         assert_eq!(site_listed(host, pattern), listed, "{host} on {pattern:?}");
     }

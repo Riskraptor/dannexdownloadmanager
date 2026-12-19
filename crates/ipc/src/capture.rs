@@ -601,8 +601,9 @@ pub fn host_of(url: &str) -> String {
 
 /// Is `host` on the site `pattern` names, in a list of sites left alone? The site itself or any
 /// of its subdomains, written `example.com` or `*.example.com`; any other `*` is any run of
-/// characters (`cdn*.example.com`). A scheme, a port, a path or a last dot don't count. The
-/// extension reads the list the same (background/rules.js, `siteListed`).
+/// characters (`cdn*.example.com`). A scheme, a port, a path or a last dot don't count. Stars and
+/// dots alone (`*.`, left from a name half typed) name no site, never every one. The extension
+/// reads the list the same (background/rules.js, `siteListed`).
 pub fn site_listed(host: &str, pattern: &str) -> bool {
     let pattern = host_of(pattern.trim());
     let base = pattern.strip_prefix("*.").unwrap_or(&pattern);
@@ -614,7 +615,8 @@ pub fn site_listed(host: &str, pattern: &str) -> bool {
         }
     };
     // Each of the host's own names from the whole one up: www.example.com, example.com, com.
-    !base.is_empty() && (under(host) || host.match_indices('.').any(|(i, _)| under(&host[i + 1..])))
+    base.contains(char::is_alphanumeric)
+        && (under(host) || host.match_indices('.').any(|(i, _)| under(&host[i + 1..])))
 }
 
 /// `host` is `pattern` (case-insensitive) or, for `*.example.com`, one of its subdomains.
