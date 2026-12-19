@@ -15,6 +15,7 @@
 // or closes.
 const media = new Map(); // tab id -> {page, items: [{url, kind, frameId, mime, size}], maybe}
 const MEDIA_MAX = 60;
+const FRAMES_MAX = 4 * MEDIA_MAX;
 const MEDIA_TABS = 50;
 const URL_MAX = 8192;
 // A player's own fetch of a whole file is listed from this size (smaller ones are pieces).
@@ -173,16 +174,7 @@ function noteMedia(d, found) {
   });
   // A stream or a player's file seen first: the frame's button may show at once (streamSeen).
   if (typeof d.tabId === "number" && !found.drm && (isStream(found) || !found.ranged)) streamSeen(d.tabId, d.frameId || 0);
-  // Over the cap: the oldest go, but each frame's first stream stays (the button sends it).
-  while (tab.items.length > MEDIA_MAX) {
-    const firsts = new Set();
-    const i = tab.items.findIndex((it) => {
-      if (!isStream(it) || firsts.has(it.frameId)) return true;
-      firsts.add(it.frameId);
-      return false;
-    });
-    tab.items.splice(Math.max(i, 0), 1);
-  }
+  tab.items = capped(tab.items);
   // The tab seen last goes last; the least recent ones go past MEDIA_TABS.
   media.delete(d.tabId);
   media.set(d.tabId, tab);
@@ -191,6 +183,16 @@ function noteMedia(d, found) {
     media.delete(id);
   }
   keepMedia();
+}
+
+// `items` within the cap: the oldest go, but each frame's first stream stays (its button sends it).
+// A page with more frames that play than the cap has as many as it needs, up to FRAMES_MAX.
+function capped(items) {
+  const firsts = new Set();
+  const first = items.map((it) => isStream(it) && !firsts.has(it.frameId) && Boolean(firsts.add(it.frameId)));
+  let over = items.length - MEDIA_MAX;
+  const kept = items.filter((_, i) => first[i] || over-- <= 0);
+  return kept.slice(-FRAMES_MAX);
 }
 
 // A response that may be a manifest (#171), noted apart: the newest MAYBE_MAX of the tab. A
@@ -442,7 +444,7 @@ const mediaBack = session
           const now = media.get(id);
           const fresh = ((now && now.items) || []).filter((s) => !kept.items.some((o) => o.url === s.url));
           const maybe = [...(kept.maybe || []), ...((now && now.maybe) || [])].filter((m, i, all) => all.findIndex((o) => o.url === m.url) === i);
-          media.set(id, { ...kept, page: (now && now.page) || kept.page, items: [...kept.items, ...fresh].slice(-MEDIA_MAX), maybe: maybe.slice(-MAYBE_MAX) });
+          media.set(id, { ...kept, page: (now && now.page) || kept.page, items: capped([...kept.items, ...fresh]), maybe: maybe.slice(-MAYBE_MAX) });
         }
       })
       .catch(() => {})
