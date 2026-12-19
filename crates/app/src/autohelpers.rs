@@ -37,6 +37,8 @@ use std::time::{Duration, Instant};
 use mdm_tools::chosen::Helper;
 use mdm_tools::update::Progress;
 
+pub mod scripts;
+
 /// The first wait after a failure; each one after doubles it, up to [`WAIT_AT_MOST`].
 const FIRST_WAIT: Duration = Duration::from_secs(15);
 const WAIT_AT_MOST: Duration = Duration::from_secs(10 * 60);
@@ -135,6 +137,7 @@ fn set(change: impl FnOnce(&mut Shared)) {
 /// At every pass of the app's clock: when the helpers as last found (`videodlg::found_tools`,
 /// read beside the window) miss one, the background starts getting it, unless it already is.
 pub fn tick(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
+    scripts::remember(rt);
     let Some((Some(dir), ytdlp, ffmpeg)) = crate::videodlg::found_tools(None) else {
         return;
     };
@@ -308,14 +311,22 @@ pub fn gets_ytdlp() -> bool {
 /// The status strip's note while a helper downloads in the background: "Getting ready...", and
 /// how far it is; never its name. None otherwise: waiting for the network, and the end, are quiet.
 pub fn note(ctx: &egui::Context) -> Option<String> {
-    let (_, fraction) = downloading()?;
+    let fraction = match downloading() {
+        Some((_, f)) => f,
+        None => scripts::downloading()?,
+    };
     ctx.request_repaint_after(Duration::from_millis(500));
+    Some(getting_ready(fraction))
+}
+
+/// "Getting ready...", and how far it is, when that is known.
+pub fn getting_ready(fraction: Option<f32>) -> String {
     // i18n: Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
     let msg = crate::i18n::t("Getting ready...");
-    Some(match fraction {
+    match fraction {
         Some(f) => format!("{msg} {}", crate::i18n::percent(f64::from(f), 0)),
         None => msg.to_owned(),
-    })
+    }
 }
 
 /// A video's log line when it waits for yt-dlp (app.rs `start_video`): in general words.

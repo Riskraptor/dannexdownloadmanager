@@ -3,6 +3,7 @@
 //! Later; a playlist's list.
 
 use super::*;
+use crate::autohelpers::getting_ready;
 
 /// A choice's row while the page is looked up: the file's icon, the format, the size.
 const VIDEO_BONES: [crate::loading::Col; 3] = [
@@ -142,14 +143,6 @@ impl VideoDialog {
                     "The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).",
                 )
             });
-        let getting_ready = |fraction: Option<f32>| {
-            // i18n: Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
-            let msg = crate::i18n::t("Getting ready...");
-            match fraction {
-                Some(f) => format!("{msg} {}", crate::i18n::percent(f64::from(f), 0)),
-                None => msg.to_owned(),
-            }
-        };
         // Try again, as wide as its label in this language, and the status line up to 9 px
         // before it (to the window's edge without one).
         let again_at = waiting.map(|_| {
@@ -189,13 +182,12 @@ impl VideoDialog {
             );
         } else if self.lookup.is_some() {
             // The choices' rows stand in the list meanwhile (below): no ring here as well.
-            text(
-                &p,
-                o.x + 11.0,
-                line_y,
-                crate::i18n::t("Looking the page up..."),
-                winui::TEXT(),
-            );
+            let msg = match crate::autohelpers::scripts::downloading() {
+                // The page needs a part DDM gets first (`autohelpers::scripts`).
+                Some(fraction) => getting_ready(fraction),
+                None => crate::i18n::t("Looking the page up...").to_owned(),
+            };
+            text(&p, o.x + 11.0, line_y, &msg, winui::TEXT());
         } else if self.list.is_some() {
             // The list draws its own (PlaylistView::middle).
         } else if let Some(msg) = &merge_note {

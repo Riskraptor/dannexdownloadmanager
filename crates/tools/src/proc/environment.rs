@@ -129,22 +129,41 @@ pub(super) fn with_usable_path(cmd: &mut Command) {
     }
 }
 
-/// `--js-runtimes` for this computer's Node.js or Bun, looked for once in the PATH folders a
-/// helper gets ([`usable_dirs`]): a node.exe behind a junction is named by its real folder.
-pub(super) fn js_runtime_args() -> &'static [String] {
-    static ARGS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
-    ARGS.get_or_init(|| {
+/// Whether this computer has a JavaScript runtime of its own, and `--js-runtimes` for its
+/// Node.js or Bun, looked for once in the PATH folders a helper gets ([`usable_dirs`]): a
+/// node.exe behind a junction is named by its real folder.
+fn of_this_computer() -> &'static (bool, Vec<String>) {
+    static FOUND: std::sync::OnceLock<(bool, Vec<String>)> = std::sync::OnceLock::new();
+    FOUND.get_or_init(|| {
         let dirs: Vec<PathBuf> = std::env::var_os("PATH")
             .map(|p| usable_dirs(&p))
             .unwrap_or_default();
         let home = std::env::var_os("HOME").map(PathBuf::from);
-        js_runtime(&dirs, home.as_deref())
-            .map(|(name, path)| {
-                vec![
-                    "--js-runtimes".to_owned(),
-                    format!("{name}:{}", path.display()),
-                ]
-            })
-            .unwrap_or_default()
+        match js_runtime(&dirs, home.as_deref()) {
+            Some((name, path)) => (true, js_runtime_is(name, &path)),
+            None => (program_in(&dirs, "deno").is_some(), Vec::new()),
+        }
     })
+}
+
+fn js_runtime_is(name: &str, path: &Path) -> Vec<String> {
+    vec![
+        "--js-runtimes".to_owned(),
+        format!("{name}:{}", path.display()),
+    ]
+}
+
+/// Whether this computer has a JavaScript runtime of its own.
+pub(crate) fn has_js_runtime() -> bool {
+    of_this_computer().0
+}
+
+/// What yt-dlp is told of it; of DDM's own ([`crate::scripts`]) where there is none.
+pub(super) fn js_runtime_args() -> Vec<String> {
+    match of_this_computer() {
+        (true, args) => args.clone(),
+        (false, _) => crate::scripts::own_program()
+            .map(|p| js_runtime_is("deno", &p))
+            .unwrap_or_default(),
+    }
 }

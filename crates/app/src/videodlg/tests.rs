@@ -856,6 +856,23 @@ fn only_sabr_offered_is_said_plainly() {
     assert_eq!(sabr_lookup_error(other, Some(&facts(true))), None);
 }
 
+/// A look-up that found no picture is made again once what reads the page's scripts is there;
+/// one that did, a broadcast, a playlist and any other failure aren't.
+#[test]
+fn a_look_up_without_a_picture_is_made_again() {
+    let none = |e: &str| super::words::no_format(e);
+    assert!(none(
+        "ERROR: [youtube] aqz-KE-bpKQ: Requested format is not available"
+    ));
+    assert!(none("WARNING: Only images are available for download."));
+    assert!(!none("ERROR: [youtube] aqz-KE-bpKQ: Video unavailable"));
+    assert!(!none("ERROR: unable to download webpage: HTTP Error 404"));
+    // Only the sites whose pages need it.
+    assert!(!crate::autohelpers::scripts::missing_for(
+        "https://video.example/watch?v=1"
+    ));
+}
+
 /// The stream read beside yt-dlp's look-up: the first HLS or DASH stream the page's own data
 /// named, never a file (the menu lists those at once).
 #[test]

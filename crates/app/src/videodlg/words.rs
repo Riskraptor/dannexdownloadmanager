@@ -17,6 +17,34 @@ pub fn browser_label(name: &str) -> &'static str {
     }
 }
 
+/// Whether yt-dlp's `e` says the page gave it no video it could download.
+pub(super) fn no_format(e: &str) -> bool {
+    let lower = e.to_ascii_lowercase();
+    mdm_tools::servers::format_unavailable(e)
+        || lower.contains("no video formats found")
+        || lower.contains("only images are available")
+        || lower.contains("forcing sabr")
+}
+
+/// A YouTube look-up that found no video because nothing here reads its page's scripts
+/// (`mdm_tools::scripts`): DDM is getting what does, or why it couldn't (`failed`).
+fn scripts_error(failed: Option<String>) -> String {
+    match failed {
+        Some(why) => crate::i18n::fmt(
+            // i18n: the Download video window, the browser's quality menu and a video's download: YouTube's videos need a small program DDM downloads once ("part"), and that download failed; {reason} = why, a sentence
+            crate::i18n::t(
+                "YouTube's videos need one more part of DDM, which couldn't be downloaded. {reason}",
+            ),
+            &[("reason", why.as_str())],
+        ),
+        // i18n: the Download video window, the browser's quality menu and a video's download: YouTube's videos need a small program DDM downloads once ("part"); it has begun by itself
+        None => crate::i18n::t(
+            "YouTube's videos need one more part of DDM, which is being downloaded now. Try again in a minute.",
+        )
+        .to_owned(),
+    }
+}
+
 /// A YouTube look-up's failure `e` said plainly when the watch page found the video offered
 /// only through YouTube's own streaming protocol (SABR, `YouTubeFacts::sabr`) and yt-dlp found
 /// no format it could download: what it is, not a general "couldn't read". None for any other
@@ -28,12 +56,7 @@ pub(crate) fn sabr_lookup_error(
     if !youtube.is_some_and(|y| y.sabr) {
         return None;
     }
-    let lower = e.to_ascii_lowercase();
-    let no_format = mdm_tools::servers::format_unavailable(e)
-        || lower.contains("no video formats found")
-        || lower.contains("only images are available")
-        || lower.contains("forcing sabr");
-    if !no_format {
+    if !no_format(e) {
         return None;
     }
     tracing::info!("video: YouTube offers it only through SABR, and yt-dlp found no format: {e}");
@@ -56,6 +79,11 @@ pub(crate) fn plain_lookup_error(
     store: Option<&mdm_tools::proc::BrowserCookies>,
     page: &str,
 ) -> String {
+    if no_format(e) && crate::autohelpers::scripts::missing_for(page) {
+        tracing::info!("video: nothing here reads the page's scripts: {e}");
+        crate::autohelpers::scripts::later();
+        return scripts_error(crate::autohelpers::scripts::failed());
+    }
     let said = lookup_error_at(e, sent, store, page);
     if said != e {
         return said;

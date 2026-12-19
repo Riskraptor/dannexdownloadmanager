@@ -97,10 +97,20 @@ pub(crate) fn look_up_kept(
     rt: &tokio::runtime::Handle,
     stop: Option<&std::sync::atomic::AtomicBool>,
 ) -> (Result<Looked, String>, Option<mdm_tools::proc::LookedUp>) {
+    let stopped = || stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst));
     let mut found = mdm_tools::resolve::look_up_kept_until(exe, page, browser, stop);
+    // YouTube gives its videos' addresses with a script, which nothing on this computer reads:
+    // the part that does is got, and a look-up that found no video without it is made again. The
+    // browser's menu, asked ahead (`stop`), doesn't wait for it.
+    if !stopped() && crate::autohelpers::scripts::missing_for(page) {
+        if stop.is_none() && no_video(&found) && crate::autohelpers::scripts::get(rt) {
+            found = mdm_tools::resolve::look_up_kept_until(exe, page, browser, stop);
+        } else {
+            crate::autohelpers::scripts::later();
+        }
+    }
     // yt-dlp may be too old for the site now (YouTube changes every few weeks): updated, or the
     // session's update taken, and the page looked up once more with the newer one.
-    let stopped = || stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst));
     if let Err(e) = &found
         && !stopped()
         && tools_outdated(&e.to_string())
@@ -120,6 +130,17 @@ pub(crate) fn look_up_kept(
         v.set_size(size);
     }
     (res, kept)
+}
+
+/// Whether a look-up found no picture to download: none at all, or the sound alone.
+fn no_video(
+    found: &Result<(Looked, mdm_tools::proc::LookedUp), mdm_tools::proc::ProcError>,
+) -> bool {
+    match found {
+        Ok((Looked::Video(v), _)) => !v.live && !v.formats.iter().any(|f| f.video),
+        Ok((Looked::List(_), _)) => false,
+        Err(e) => super::words::no_format(&e.to_string()),
+    }
 }
 
 /// The stream at `page`, read by DDM itself when it is one (an address that names an HLS

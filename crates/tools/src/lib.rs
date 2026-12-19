@@ -21,6 +21,7 @@ pub mod post;
 pub mod proc;
 pub mod relay;
 pub mod resolve;
+pub mod scripts;
 pub mod servers;
 pub mod shipped;
 pub mod streams;

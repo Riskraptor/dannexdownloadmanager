@@ -33,6 +33,7 @@ pub use self::browser::*;
 pub use self::child::*;
 pub use self::command::*;
 pub use self::cookies::*;
+pub(crate) use self::environment::has_js_runtime;
 pub use self::lookup::*;
 pub use self::network::*;
 pub use self::place::absolute;
