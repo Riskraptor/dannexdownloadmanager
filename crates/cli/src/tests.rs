@@ -123,6 +123,17 @@ impl FromApp for Fake {
             })
         })
     }
+
+    fn networks(&self, names: &[String]) -> Result<Option<mdm_engine::networks::Choice>, String> {
+        if self.broken {
+            return Err("this computer has one internet connection now".into());
+        }
+        let board = mdm_engine::networks::Board::new();
+        Ok(Some(mdm_engine::networks::Choice::new(
+            board,
+            Some(names.to_vec()),
+        )))
+    }
 }
 
 /// `get` and `resume` start from the app's Options (its proxy, DNS and User-Agent), the command
@@ -172,6 +183,27 @@ fn dns_and_adapter_are_the_apps_unless_given() {
         panic!("get --dns system");
     };
     assert_eq!(dns, Some(mdm_engine::DnsChoice::default()));
+}
+
+/// `--networks` takes names separated by commas, or none (those ticked in Options); one adapter
+/// and several networks can't both be asked for.
+#[test]
+fn several_networks_by_name() {
+    let parse = |a: &[&str]| {
+        let all = [NAME, "get", "http://files.test/a.zip"];
+        match Cli::try_parse_from(all.iter().chain(a).copied()).map(|c| c.cmd) {
+            Ok(Cmd::Get(get)) => Some(get.networks),
+            _ => None,
+        }
+    };
+    assert_eq!(parse(&[]), Some(None), "as Options say");
+    let names = |n: &[&str]| Some(Some(n.iter().map(|s| s.to_string()).collect::<Vec<_>>()));
+    assert_eq!(
+        parse(&["--networks", "Wi-Fi,Ethernet 2"]),
+        names(&["Wi-Fi", "Ethernet 2"])
+    );
+    assert!(parse(&["--networks"]).flatten().is_some());
+    assert_eq!(parse(&["--networks", "Wi-Fi", "--adapter", "wg0"]), None);
 }
 
 #[tokio::test]

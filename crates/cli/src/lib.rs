@@ -173,6 +173,11 @@ pub trait FromApp: Send + Sync {
     /// configuration script fetched first), Connection → DNS, the network adapter and Downloads
     /// → User-Agent, from the app's settings file. None: no settings to read.
     fn options<'a>(&'a self, url: &'a url::Url) -> Pending<'a, Option<Options>>;
+
+    /// The internet connections `names` (their names, kinds or addresses; none: those ticked
+    /// in Options → Connection → Internet connections), for one download over all of them.
+    /// `Err`: why not, in plain words.
+    fn networks(&self, names: &[String]) -> Result<Option<mdm_engine::networks::Choice>, String>;
 }
 
 /// One JSON line on stdout (`--json`).
