@@ -134,6 +134,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Long languages fit.** In German and other languages with long words, check boxes, buttons and
   notes in Options, Customize toolbar, Choose columns and Keyboard shortcuts are no longer cut off.
 - **An empty RSS or Subscriptions window says what to do** in the list itself.
+- **Screen readers name every box by its own label,** also where a window draws the label after it
+  (Download video's From and Subtitles).
+- **Right to left,** a site's English error message reads in its own direction.
+- **Delete asks in plain words,** and names a download that isn't complete yet.
 - **The extension's pages show when they wait:** Pair and Check for updates turn a small ring until
   the answer comes, and a switch isn't shown off before its setting is known.
 
