@@ -5,7 +5,7 @@
 //! downloaded several at once (as many as Options → Connection gives a file) over the engine's
 //! connections (proxy, network adapter, DNS), under the speed limits, each kept on disk once whole
 //! so that a stop goes on from the pieces there, AES-128 pieces decrypted with the playlist's key,
-//! and joined in order into the stream's file: what hlsnative would have written.
+//! and joined in order into the stream's file as they come: what hlsnative would have written.
 //!
 //! It never gives up on a stream for a blip:
 //! - a piece that fails for a network reason (no connection, a connection dropped or gone quiet,

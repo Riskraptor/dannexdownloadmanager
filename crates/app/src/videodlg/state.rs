@@ -277,7 +277,7 @@ impl VideoDialog {
         }
         // A stream DDM read: its own choices (a TS stream named as one).
         let choices = match &self.direct {
-            Some(r) => r.choices(merge),
+            Some(r) => r.window_choices(merge),
             None => mdm_tools::resolve::window_choices(&v, merge),
         };
         self.more = match &self.direct {

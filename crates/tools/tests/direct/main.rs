@@ -8,6 +8,7 @@
 //! `MDM_TEST_FFMPEG` (an ffmpeg program) adds the checks that join a picture and its sound.
 
 mod harness;
+mod joined;
 mod servers;
 
 use harness::*;
@@ -386,6 +387,7 @@ fn the_network_down_too_long_is_said_so() {
         reread: None,
         source: None,
         patience: Duration::from_secs(2),
+        batch: mdm_tools::pieces::BATCH,
     }));
     let end = Instant::now() + Duration::from_secs(20);
     while shared.downloaded() == 0 {

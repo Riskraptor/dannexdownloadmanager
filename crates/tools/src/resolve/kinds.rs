@@ -7,6 +7,8 @@ use super::*;
 
 /// The label of [`compatible`]'s choice starts with this (the app translates it).
 pub const COMPATIBLE: &str = "Most compatible";
+/// Before a selector: the stream kept as its site sends it, in MPEG-TS, not put in an MP4.
+pub const AS_SENT: &str = "ts:";
 /// The tallest picture the players [`compatible`] is for show.
 const COMPATIBLE_HEIGHT: u32 = 1080;
 /// Frames a second above which a video is said to be fast ("60fps").
@@ -209,6 +211,18 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
             out.push(of_height(h, &filters, "", &label, best, audio, merge));
         }
         left_out |= seen.len() > 1;
+        // A stream in pieces whose sound is in it: the MPEG-TS it comes as, beside the MP4.
+        let stream = |x: &Format| usable(x) && x.height == Some(h) && x.hls && x.audio;
+        if merge && let Some(best) = picked(&v.formats, stream) {
+            left_out = true;
+            out.push(Choice {
+                label: format!("{h}p{} TS", rate(Some(best))),
+                selector: format!("{AS_SENT}b[height={h}][protocol^=m3u8]"),
+                ext: "ts".into(),
+                size: best.size,
+                approx: !best.exact,
+            });
+        }
     }
     if left_out { out } else { Vec::new() }
 }
@@ -410,6 +424,28 @@ mod tests {
         let rows = more(&page(rates), false);
         let ids: Vec<_> = rows.iter().map(|c| taken(rates, &c.selector)).collect();
         assert_eq!(ids, [Some("b".to_owned()), Some("a".to_owned())]);
+    }
+
+    /// A site that sends a stream in pieces: the MP4 made of it, and the TS it is.
+    #[test]
+    fn a_stream_can_be_kept_as_it_is_sent() {
+        let site = r#"{"title": "A talk", "formats": [
+            {"format_id": "hls-480", "ext": "mp4", "height": 480, "protocol": "m3u8_native", "vcodec": "avc1", "acodec": "mp4a"},
+            {"format_id": "hls-720", "ext": "mp4", "height": 720, "protocol": "m3u8_native", "vcodec": "avc1", "acodec": "mp4a"},
+            {"format_id": "720", "ext": "mp4", "height": 720, "protocol": "https", "vcodec": "avc1", "acodec": "mp4a"}]}"#;
+        let rows = more(&page(site), true);
+        let labels: Vec<&str> = rows.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            ["720p H.264 MP4", "720p TS", "480p H.264 MP4", "480p TS"]
+        );
+        let ts = &rows[1];
+        assert_eq!(ts.ext, "ts");
+        assert_eq!(ts.key(), None);
+        let asked = ts.selector.strip_prefix(AS_SENT).unwrap();
+        assert_eq!(taken(site, asked).as_deref(), Some("hls-720"));
+        // Without the joining helper every stream is kept as it is anyway.
+        assert!(more(&page(site), false).is_empty());
     }
 
     const DUBBED: &str = r#"{"title": "A talk", "formats": [

@@ -285,6 +285,7 @@ pub(super) fn fetch_pieces(
             reread,
             source: matches!(s.kind, Kind::Hls { .. }).then(|| s.url.clone()),
             patience: patience(),
+            batch: crate::pieces::BATCH,
         }));
     let mut cancelled = false;
     while !task.is_finished() {

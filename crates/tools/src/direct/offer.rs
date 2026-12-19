@@ -107,6 +107,25 @@ impl Read {
         out
     }
 
+    /// What the window's list offers: [`Read::choices`], and beside each quality that comes as
+    /// MPEG-TS the same pieces in an MP4 (the browser's menu has one row for a quality).
+    pub fn window_choices(&self, merge: bool) -> Vec<Choice> {
+        let mut out = Vec::new();
+        for c in self.choices(merge) {
+            let quality = c.key().is_some_and(|k| k.starts_with('v'));
+            let mp4 = (merge && quality && c.ext == "ts").then(|| Choice {
+                label: c.label.replacen("TS", "MP4", 1),
+                selector: format!("{AS_MP4}{}", c.selector),
+                ext: "mp4".into(),
+                size: c.size,
+                approx: c.size.is_some(),
+            });
+            out.push(c);
+            out.extend(mp4);
+        }
+        out
+    }
+
     /// Whether choice `selector` takes two streams, which ffmpeg joins.
     pub fn joins(&self, selector: &str) -> bool {
         self.pick(selector)

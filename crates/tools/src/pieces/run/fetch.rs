@@ -356,5 +356,6 @@ pub(super) async fn fetch_piece(
     run.shared.whole.fetch_add(1, Ordering::Relaxed);
     // Whole: nothing more to come of it (a server that gave no length says so now).
     run.shared.each.lock().unwrap()[i] = (got, Some(got));
+    run.have.lock().unwrap()[i] = Some(size);
     Ok(())
 }

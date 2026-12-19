@@ -299,6 +299,28 @@ fn a_single_ts_stream_is_offered_as_ts_and_as_mp4() {
             .all(|c| !c.selector.starts_with(AS_MP4))
     );
     assert!(read.pick(&format!("{AS_MP4}nothing")).is_none());
+    // In the window each of them has an MP4 beside it.
+    let videos = |merge: bool| -> Vec<(String, Option<Finish>)> {
+        two.window_choices(merge)
+            .iter()
+            .filter(|c| c.ext == "ts" || c.ext == "mp4")
+            .map(|c| (c.label.clone(), two.pick(&c.selector).map(|p| p.finish)))
+            .collect()
+    };
+    let row = |label: &str, finish| (label.to_owned(), Some(finish));
+    assert_eq!(
+        videos(true),
+        [
+            row("720p TS", Finish::One),
+            row("720p MP4", Finish::Remux),
+            row("360p TS", Finish::One),
+            row("360p MP4", Finish::Remux),
+        ]
+    );
+    assert_eq!(
+        videos(false),
+        [row("720p TS", Finish::One), row("360p TS", Finish::One)]
+    );
 }
 
 #[test]

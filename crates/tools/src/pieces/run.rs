@@ -1,14 +1,17 @@
 //! The pieces downloaded: several connections taking pieces from one queue, a failed piece going
 //! back into it to be tried again later, the list asked for again when its addresses die, the
-//! pieces joined in order at the end.
+//! pieces joined in order as they come (`joined`).
 
 use super::*;
 
 mod fetch;
+mod joined;
 mod missing;
 mod relist;
 
 use self::fetch::fetch_piece;
+pub use self::joined::BATCH;
+use self::joined::Joined;
 use self::missing::{Gone, gone};
 use self::relist::{dead, key_relisted, relist};
 
@@ -40,6 +43,8 @@ pub struct Job {
     pub source: Option<Url>,
     /// How long the network may stay down ([`PATIENCE`]; tests take less).
     pub patience: Duration,
+    /// How much of it is put into the stream's file at once ([`BATCH`]; tests take less).
+    pub batch: u64,
 }
 
 /// Why a piece didn't come.
@@ -126,6 +131,11 @@ struct Run {
     /// When a byte last came, from any piece (the network's patience counts from it).
     last_byte: Mutex<Instant>,
     dir: PathBuf,
+    /// How long each piece that is whole on the disk is (one left out isn't among them).
+    have: Mutex<Vec<Option<u64>>>,
+    /// The stream's file as far as it is written, and how much goes into it at once.
+    joined: tokio::sync::Mutex<Joined>,
+    batch: u64,
     limiter: Arc<Limiter>,
     global: Option<Arc<Limiter>>,
     cancel: CancellationToken,
@@ -224,7 +234,7 @@ impl Run {
         while !down && q.next < n {
             let i = q.next;
             q.next += 1;
-            if !piece_file(&self.dir, i).exists() {
+            if self.have.lock().unwrap()[i].is_none() {
                 return Take::Piece(i);
             }
         }
@@ -268,7 +278,7 @@ impl Run {
 /// Download `job`'s pieces into its folder (a piece already whole there is kept; the list kept
 /// there, and its keys, are taken instead of `job.pieces`), as many at once as the engine gives a
 /// file, with the job's headers, under its limiter (the download's own limit) and the engine's
-/// (the limit for all downloads, retries); then join them in order into the stream's file.
+/// (the limit for all downloads, retries), and join them in order into the stream's file.
 pub async fn download(job: Job) -> Ended {
     let Job {
         pieces,
@@ -284,6 +294,7 @@ pub async fn download(job: Job) -> Ended {
         reread,
         source,
         patience,
+        batch,
     } = job;
     let mut dir = folder(&path);
     let old = legacy_folder(&path);
@@ -314,18 +325,19 @@ pub async fn download(job: Job) -> Ended {
         Err(e) => return Ended::Failed(e.to_string()),
     };
     let n = pieces.len();
-    // The pieces already whole (an earlier run's).
-    {
-        let mut each = shared.each.lock().unwrap();
-        *each = vec![(0, None); n];
-        for (i, slot) in each.iter_mut().enumerate() {
-            if let Ok(m) = std::fs::metadata(piece_file(&dir, i)) {
-                *slot = (m.len(), Some(m.len()));
-                shared.downloaded.fetch_add(m.len(), Ordering::Relaxed);
-                shared.whole_bytes.fetch_add(m.len(), Ordering::Relaxed);
-                shared.whole.fetch_add(1, Ordering::Relaxed);
-            }
-        }
+    // The pieces already whole (an earlier run's): in the stream's file, or still by themselves.
+    let joined = Joined::in_folder(&dir, n);
+    let have: Vec<Option<u64>> = (0..n)
+        .map(|i| {
+            let alone = || std::fs::metadata(piece_file(&dir, i)).ok().map(|m| m.len());
+            joined.lengths().get(i).copied().or_else(alone)
+        })
+        .collect();
+    *shared.each.lock().unwrap() = have.iter().map(|l| (l.unwrap_or(0), *l)).collect();
+    for len in have.iter().flatten() {
+        shared.downloaded.fetch_add(*len, Ordering::Relaxed);
+        shared.whole_bytes.fetch_add(*len, Ordering::Relaxed);
+        shared.whole.fetch_add(1, Ordering::Relaxed);
     }
     let had = shared.whole.load(Ordering::Relaxed);
     if had > 0 {
@@ -369,6 +381,9 @@ pub async fn download(job: Job) -> Ended {
         noted: AtomicU64::new(u64::MAX),
         last_byte: Mutex::new(Instant::now()),
         dir: dir.clone(),
+        have: Mutex::new(have),
+        joined: tokio::sync::Mutex::new(joined),
+        batch,
         limiter,
         global: opts.global.clone(),
         like_browser: Default::default(),
@@ -433,51 +448,22 @@ pub async fn download(job: Job) -> Ended {
         }
         q.gone.left_out()
     };
-    let joined = tokio::task::spawn_blocking(move || join(&dir, n, &left_out, &path)).await;
-    match joined {
+    let joined = std::mem::take(&mut *run.joined.lock().await);
+    let ended =
+        tokio::task::spawn_blocking(move || joined.finish(&dir, n, &left_out, &path, batch)).await;
+    match ended {
         Ok(Ok(size)) => Ended::Done(size),
         Ok(Err(e)) => Ended::Failed(format!("Cannot join the pieces: {e}")),
         Err(_) => Ended::Failed("Cannot join the pieces".into()),
     }
 }
 
-/// The pieces in `dir` (`n` of them, but those `left_out`) one after another into `path` (through
-/// its part file), then the folder removed. The file's size.
-fn join(
-    dir: &Path,
-    n: usize,
-    left_out: &std::collections::BTreeSet<usize>,
-    path: &Path,
-) -> std::io::Result<u64> {
-    use std::io::Write;
-    // Beside the pieces (DDM's temporary folder, or where they are), then put in place: a rename,
-    // or a checked copy onto another drive.
-    let part = dir.with_extension("part");
-    let mut out = std::io::BufWriter::new(std::fs::File::create(&part)?);
-    let mut size = 0;
-    for i in (0..n).filter(|i| !left_out.contains(i)) {
-        let mut f = std::fs::File::open(piece_file(dir, i))?;
-        size += std::io::copy(&mut f, &mut out)?;
-    }
-    out.flush()?;
-    out.into_inner()
-        .map_err(std::io::IntoInnerError::into_error)?
-        .sync_all()?;
-    if let Err(e) = mdm_engine::naming::place_file(&part, path, &|| false, &|_, _| {}) {
-        let _ = std::fs::remove_file(&part);
-        return Err(e);
-    }
-    let _ = std::fs::remove_dir_all(dir);
-    mdm_engine::naming::tidy_folder_of(dir);
-    Ok(size)
-}
-
-/// The wait before a piece's `failures`th try again: `retry_delay` doubling, at most [`MAX_WAIT`].
 /// How often one piece may break off while the network works (bytes came within the last
 /// minute) before the stream is given up: about half an hour of tries at the longest waits. An
 /// outage brings no bytes, and is waited for as long as PATIENCE says.
 const PIECE_BREAKS: u32 = 50;
 
+/// The wait before a piece's `failures`th try again: `retry_delay` doubling, at most [`MAX_WAIT`].
 fn backoff(run: &Run, failures: u32) -> Duration {
     (run.retry_delay * 2u32.saturating_pow(failures.saturating_sub(1).min(10))).min(MAX_WAIT)
 }
@@ -516,9 +502,12 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
             Ok(()) => {
                 // A piece came whole: the network is there (an empty one says so too).
                 run.arrived();
-                let mut q = run.queue.lock().unwrap();
-                q.network.remove(&i);
-                q.server.remove(&i);
+                {
+                    let mut q = run.queue.lock().unwrap();
+                    q.network.remove(&i);
+                    q.server.remove(&i);
+                }
+                joined::go_on(&run).await;
             }
             Err(PieceError::Stopped) => return Err(PieceError::Stopped),
             Err(PieceError::Final(e)) => return Err(PieceError::Final(e)),

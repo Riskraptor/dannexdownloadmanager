@@ -96,6 +96,9 @@ impl Plan {
             });
         }
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
+        // A stream kept in the MPEG-TS its site sends.
+        let sent = selector.strip_prefix(crate::resolve::AS_SENT);
+        let selector = sent.unwrap_or(selector);
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
         let format = if convert.is_some() { "ba/b" } else { selector };
@@ -205,8 +208,10 @@ impl Plan {
         // The engine's streams are there before yt-dlp's run: it fixes them up all the same
         // (`--fixup force`; by default only what it downloaded itself), as after its own
         // download: a DASH M4A sound, HLS pieces' MPEG-TS in an MP4.
-        if engine {
-            ours.extend(["--fixup".into(), "force".into()]);
+        // Not a stream wanted as it is sent: it is named for what it holds then.
+        if sent.is_some() || engine {
+            let fix = if sent.is_some() { "never" } else { "force" };
+            ours.extend(["--fixup".into(), fix.into()]);
         }
         let pick = Pick {
             selector: selector_of(&choose).unwrap_or_default().to_owned(),

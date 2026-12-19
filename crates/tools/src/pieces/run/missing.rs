@@ -91,6 +91,7 @@ impl Gone {
 pub(super) async fn gone(run: &Run, i: usize, e: &str) -> Result<bool, PieceError> {
     let other = {
         let pieces = run.pieces.lock().unwrap();
+        let have = run.have.lock().unwrap();
         // An init section says no length, where the others do.
         let init = pieces[i].ms.is_none() && pieces.iter().any(|p| p.ms.is_some());
         if i == 0 || init {
@@ -99,7 +100,7 @@ pub(super) async fn gone(run: &Run, i: usize, e: &str) -> Result<bool, PieceErro
         (i.saturating_sub(NEAR)..i)
             .rev()
             .chain(i + 1..pieces.len().min(i + NEAR))
-            .find(|&k| piece_file(&run.dir, k).exists())
+            .find(|&k| have[k].is_some_and(|len| len > 0))
             .map(|k| pieces[k].clone())
     };
     // None came yet: the first one says whether the stream is there at all, this one waits.
