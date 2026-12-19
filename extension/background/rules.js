@@ -139,17 +139,17 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1) : "";
 }
 
-// An excluded site as it is compared: without its scheme, port, path and last dot, lower case.
+// The site an excluded one names, its subdomains with it: without its scheme, port, path, first `*.`
+// and last dot, lower case. `*.` with nothing after it names none (not every one).
 function sitePattern(p) {
-  return p.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].replace(/:\d*$/, "").replace(/\.+$/, "");
+  return p.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].replace(/:\d*$/, "").replace(/^\*\./, "").replace(/\.+$/, "");
 }
 
 // As the app matches them (mdm_ipc::capture::site_listed): `example.com` and `*.example.com` are
 // both the site and its subdomains, any other `*` any run of characters; an address pattern's
 // `*` too.
 function siteListed(host, pattern) {
-  const p = sitePattern(pattern);
-  const base = p.startsWith("*.") ? p.slice(2) : p;
+  const base = sitePattern(pattern);
   if (!base) return false;
   // Each of the host's own names from the whole one up: www.example.com, example.com, com.
   const names = host.replace(/\.+$/, "").split(".");
