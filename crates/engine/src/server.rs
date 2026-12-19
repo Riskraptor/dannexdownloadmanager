@@ -54,8 +54,14 @@ impl ServerSeen {
     pub fn get(&self) -> Option<Server> {
         let s = self.inner.lock().unwrap();
         let mut server = s.server.clone();
-        server.rtt = s.quickest.map(|d| d / if s.tls { 2 } else { 1 });
-        (server.ip.is_some() || server.rtt.is_some()).then_some(server)
+        // What a connection's opening held (TLS or not) is known from the answer.
+        let answered = s.last.is_some();
+        server.rtt = s
+            .quickest
+            .filter(|_| answered)
+            .map(|d| d / if s.tls { 2 } else { 1 });
+        let known = server.ip.is_some() || server.rtt.is_some() || server.dns.is_some();
+        known.then_some(server)
     }
 
     pub(crate) fn set_proxied(&self, proxied: bool) {
@@ -239,6 +245,9 @@ mod tests {
         seen.connected_in(Duration::from_millis(80));
         seen.connected_in(Duration::from_millis(60));
         seen.connected_in(Duration::from_millis(90));
+        // Before the answer nothing tells TLS's round trip from the connection's.
+        assert_eq!(seen.get(), None);
+        seen.inner.lock().unwrap().last = Some("http://a.test/".parse().unwrap());
         assert_eq!(seen.get().unwrap().rtt, Some(Duration::from_millis(60)));
         seen.inner.lock().unwrap().tls = true;
         assert_eq!(seen.get().unwrap().rtt, Some(Duration::from_millis(30)));
@@ -249,7 +258,7 @@ mod tests {
     fn the_slowest_name_lookup_is_kept() {
         let seen = ServerSeen::default();
         seen.connected_in(Duration::from_millis(40));
-        assert_eq!(seen.get().unwrap().dns, None);
+        assert_eq!(seen.get(), None);
         seen.looked_up_in(Duration::from_millis(1800));
         seen.looked_up_in(Duration::from_millis(3));
         assert_eq!(seen.get().unwrap().dns, Some(Duration::from_millis(1800)));
