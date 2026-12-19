@@ -5625,6 +5625,7 @@ name = "mdm-search"
 version = "2.4.5"
 dependencies = [
  "hex",
+ "mdm-engine",
  "mdm-torrent",
  "rand 0.9.5",
  "rusqlite",

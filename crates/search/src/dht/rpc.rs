@@ -40,6 +40,8 @@ type Serving = (Arc<Server>, Arc<Mutex<Table>>);
 
 pub struct Rpc {
     sock: UdpSocket,
+    /// The network the socket is held to; the peers are asked through it too.
+    route: Route,
     me: Id,
     pending: Mutex<HashMap<[u8; 2], Pending>>,
     next_tid: AtomicU16,
@@ -61,28 +63,32 @@ enum Got {
 }
 
 impl Rpc {
+    /// A new node on `addr`, through `route` only.
     pub async fn bind(
         addr: SocketAddr,
+        route: &Route,
         counters: Arc<Counters>,
         budget: Arc<Budget>,
         local: bool,
         stop: CancellationToken,
     ) -> std::io::Result<Arc<Rpc>> {
-        Rpc::bind_as(addr, Id::random(), counters, budget, local, stop).await
+        Rpc::bind_as(addr, route, Id::random(), counters, budget, local, stop).await
     }
 
     /// [`Rpc::bind`] with this node id (the one kept from the last run).
     pub async fn bind_as(
         addr: SocketAddr,
+        route: &Route,
         me: Id,
         counters: Arc<Counters>,
         budget: Arc<Budget>,
         local: bool,
         stop: CancellationToken,
     ) -> std::io::Result<Arc<Rpc>> {
-        let sock = UdpSocket::bind(addr).await?;
+        let sock = mdm_engine::net::udp_bind(route, addr).await?;
         let rpc = Arc::new(Rpc {
             sock,
+            route: route.clone(),
             me,
             pending: Mutex::new(HashMap::new()),
             next_tid: AtomicU16::new(rand::random()),
@@ -102,6 +108,15 @@ impl Rpc {
 
     pub fn local(&self) -> bool {
         self.local
+    }
+
+    pub fn route(&self) -> &Route {
+        &self.route
+    }
+
+    /// Ends when this node is stopped: what was being asked for it ends with it.
+    pub async fn stopped(&self) {
+        self.stop.cancelled().await;
     }
 
     /// Our node id.

@@ -11,6 +11,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use mdm_engine::Route;
 use mdm_search::dht::{self, Dht, Rpc, Table};
 use mdm_search::{Budget, Counters, Crawler, Filters, Index, Order, Settings, Want};
 use tokio_util::sync::CancellationToken;
@@ -105,6 +106,7 @@ async fn main() {
     let budget = Arc::new(Budget::new(rate));
     let rpc = Rpc::bind(
         SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
+        &Route::Any,
         counters.clone(),
         budget.clone(),
         false,

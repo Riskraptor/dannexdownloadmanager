@@ -209,6 +209,7 @@ impl App {
         if !self.settings.net_adapter.trim().is_empty() {
             self.grab_adapter_changed();
         }
+        self.search.network_changed();
         // The eD2k client would stay a minute more on the adapter before.
         self.ed2k_host.shutdown();
         // The torrent session's sockets were bound as things were.

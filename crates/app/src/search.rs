@@ -244,6 +244,13 @@ impl Search {
         }
     }
 
+    /// DDM's connections go another way from now on: the DHT follows at once.
+    pub fn network_changed(&self) {
+        if let Some(svc) = &self.service {
+            svc.network_changed();
+        }
+    }
+
     /// The lane open to the phones' searches while torrent search is on with its service
     /// started (closed, the window answers them, its refusals too).
     pub fn open_lane(&self, s: &SearchSettings, remote_on: bool, api_on: bool) {

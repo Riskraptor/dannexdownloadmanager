@@ -25,6 +25,9 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
+mod sockets;
+pub use sockets::{tcp_listen, udp_bind};
+
 /// How DDM's connections leave this computer.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Route {
