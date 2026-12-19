@@ -161,9 +161,9 @@ size and the rest, the name kept (fixed).
 
 ## Left as they are, on purpose
 
-- **No proxy** with **Use the browser's proxy** ticked (both defaults) gives the system's proxy
-  to every download, not only the browser's (`Settings::proxy`, tested). It is how DDM always
-  worked behind a company's proxy; changing it would cut those people off. The help
-  (`docs/options.md`) said only "No proxy — connect directly"; it now says this.
+- **No proxy** used to give the system's proxy to every download while **Use the browser's
+  proxy** was ticked (both defaults). Since 2.5 it is a direct connection, **Use system
+  settings** is the default, and a list from before is carried over to it once
+  (`Settings::keep_the_system_proxy`), so nobody behind a company's proxy is cut off.
 - Torrent settings' network choices apply to the next torrent session (when none runs), as their
   window says.

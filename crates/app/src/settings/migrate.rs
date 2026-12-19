@@ -1,5 +1,5 @@
 //! Settings an older DDM saved, read as this one means them: a list of browsers from before
-//! one was known, the former default User-Agent.
+//! one was known, the former default User-Agent, "No proxy" from when it meant the system's.
 
 use super::*;
 
@@ -11,6 +11,18 @@ impl Settings {
             if !self.browsers.iter().any(|(n, _)| n == b) {
                 self.browsers.push((b.to_owned(), true));
             }
+        }
+    }
+
+    /// "No proxy" in a list saved before it meant a direct connection: while the browser's proxy
+    /// was to be used (the default) those downloads followed the system's proxy, so the choice
+    /// becomes "Use system settings", what it did. Once; from then on "No proxy" is the user's.
+    pub fn keep_the_system_proxy(&mut self) {
+        if !self.no_proxy_direct {
+            if self.proxy_mode == 0 && self.proxy_from_browser {
+                self.proxy_mode = 1;
+            }
+            self.no_proxy_direct = true;
         }
     }
 

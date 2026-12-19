@@ -366,6 +366,39 @@ fn minimize_to_tray_goes_off_once_for_lists_from_before() {
     assert!(load_from(&p, empty()).settings.minimize_to_tray);
 }
 
+/// "No proxy" followed the system's proxy while the browser's was to be used: a list from then
+/// keeps what it did ("Use system settings"), once. Where it did connect directly it stays, and
+/// so does every other choice; a "No proxy" chosen since is the person's.
+#[test]
+fn no_proxy_from_before_keeps_following_the_system() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let mut load = |settings: &str| {
+        std::fs::write(
+            &p,
+            format!(r#"{{"next_id":1,"items":[],"settings":{settings}}}"#),
+        )
+        .unwrap();
+        load_from(&p, empty()).settings
+    };
+    for (saved, mode) in [
+        (r#"{"proxy_mode":0,"proxy_from_browser":true}"#, 1),
+        (r#"{"proxy_mode":0,"proxy_from_browser":false}"#, 0),
+        (r#"{"proxy_mode":1,"proxy_from_browser":true}"#, 1),
+        (r#"{"proxy_mode":3,"proxy_from_browser":true}"#, 3),
+    ] {
+        let s = load(saved);
+        assert_eq!((s.proxy_mode, s.no_proxy_direct), (mode, true), "{saved}");
+    }
+    let mut s = Settings::default();
+    s.proxy_mode = 0;
+    let layout = crate::list::ListState::default().layout();
+    save_to(&p, 1, &[], &layout, &s, &[]).unwrap();
+    let back = load_from(&p, empty()).settings;
+    assert_eq!(back.proxy_mode, 0);
+    assert_eq!(back.proxy(), mdm_engine::Proxy::None);
+}
+
 #[test]
 fn an_unreadable_list_is_never_saved_over() {
     let dir = tempfile::tempdir().unwrap();
@@ -400,7 +433,7 @@ fn every_setting_survives_the_list_file() {
     let layout = crate::list::ListState::default().layout();
     crate::secrets::with_vault(&memory_vault(), || {
         for (key, s) in crate::settings::tests::each_setting_changed() {
-            if key == "minimize_default_off" {
+            if key == "minimize_default_off" || key == "no_proxy_direct" {
                 continue;
             }
             save_to(&p, 1, &[], &layout, &s, &[]).unwrap();

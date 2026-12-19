@@ -379,10 +379,11 @@ fn connection_exceptions_and_proxy() {
     assert_eq!(old.video_cookies(), None);
     assert_eq!(Settings::default().video_cookies(), None);
     assert_eq!(old.connections_for(&url("https://fast.org/a")), 32);
-    // IDM's default: no proxy, but "use the browser's proxy" ticked — the browser's is
-    // Windows' (none set there: direct).
+    // By default the system's proxy, as browsers (none set there: direct). "No proxy" is
+    // direct, also while downloads from the browser go through the browser's.
     assert_eq!(s.proxy(), mdm_engine::Proxy::System);
-    s.proxy_from_browser = false;
+    s.proxy_mode = 0;
+    assert!(s.proxy_from_browser);
     assert_eq!(s.proxy(), mdm_engine::Proxy::None);
     s.proxy_mode = 3;
     s.proxy_host = "10.0.0.1".into();

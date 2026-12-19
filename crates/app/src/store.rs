@@ -118,9 +118,11 @@ pub fn settings_only() -> Option<Settings> {
     let read = |p: &Path| {
         let bytes = std::fs::read(p).ok()?;
         let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
-        serde_json::from_slice::<Only>(json)
-            .ok()
-            .map(|o| o.settings)
+        serde_json::from_slice::<Only>(json).ok().map(|mut o| {
+            // As the app reads them (`load_from`), where it matters away from its window.
+            o.settings.keep_the_system_proxy();
+            o.settings
+        })
     };
     read(&p).or_else(|| {
         [
@@ -206,6 +208,7 @@ fn load_from(p: &Path, empty: Loaded) -> Loaded {
             }
             let mut settings = f.settings;
             settings.list_known_browsers();
+            settings.keep_the_system_proxy();
             // Minimize to the notification area went off by default (1.0): a list saved before
             // has it on as that version's default, not by choice. Off once; from then on it is
             // the user's.

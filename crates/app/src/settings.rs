@@ -240,9 +240,14 @@ pub struct Settings {
     pub user_agent: String,
     /// Connection: per-server connection limits (server, number).
     pub conn_exceptions: Vec<(String, u32)>,
-    /// Proxy / Socks: 0 none, 1 system, 2 automatic script, 3 manual.
-    pub proxy_from_browser: bool,
+    /// Proxy / Socks: 0 none (straight to the server), 1 system, 2 automatic script, 3 manual.
     pub proxy_mode: u8,
+    /// The settings were saved once "No proxy" meant a direct connection. In a list from before
+    /// (false here) it meant the system's proxy while `proxy_from_browser` was on: it becomes
+    /// "Use system settings" once, as the list loads (`keep_the_system_proxy`).
+    #[serde(default)]
+    pub no_proxy_direct: bool,
+    pub proxy_from_browser: bool,
     pub proxy_script: String,
     pub proxy_host: String,
     pub proxy_port: String,
