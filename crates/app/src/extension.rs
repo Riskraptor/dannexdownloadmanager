@@ -45,7 +45,8 @@ const ROWS: &str = "extension-rows";
 const SAFARI: &str = "Apple Safari";
 
 /// Whether to offer the extension at this start: browser integration on and registered (not a
-/// portable copy, which registers nothing), no browser's extension seen yet, not refused.
+/// portable copy, nor one in a passing folder, which register nothing), no browser's extension
+/// seen yet, not refused.
 pub fn worth_asking(settings: &crate::settings::Settings) -> bool {
     may_ask(settings) && !mdm_ipc::extension::seen()
 }
@@ -55,6 +56,7 @@ pub fn may_ask(settings: &crate::settings::Settings) -> bool {
     !settings.extension_never_ask
         && settings.advanced_integration
         && mdm_ipc::portable_dir().is_none()
+        && mdm_ipc::place::passing().is_none()
 }
 
 pub struct Extension {
@@ -160,7 +162,18 @@ impl Extension {
         // Where it stands, then the answer. Not set up at all (the setup's box unticked): no
         // extension could reach the app, so that comes first, with the fix.
         let y = h - 80.0;
-        if !self.registered {
+        if let Some(passing) = mdm_ipc::place::passing() {
+            // Set it up would point the browsers at a folder about to go.
+            winui::paragraph(
+                &p,
+                o.x + 18.0,
+                o.y + y,
+                setup::move_first(passing),
+                winui::ERROR(),
+                o.x + W - 18.0,
+                14.0,
+            );
+        } else if !self.registered {
             // As wide as its label in this language (#192); the paragraph ends 10 px before it.
             let (fix_x, fix_w) =
                 winui::buttons_to_right(&p, W - 18.0, 8.0, &[("Set it up", 110.0)], 180.0)[0];

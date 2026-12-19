@@ -584,7 +584,10 @@ impl App {
             if settings.launch_on_startup && mdm_ipc::portable_dir().is_none() {
                 crate::unix::update_run_at_startup();
             }
-            if mdm_ipc::portable_dir().is_none() && !crate::offscreen() {
+            if mdm_ipc::portable_dir().is_none()
+                && mdm_ipc::place::passing().is_none()
+                && !crate::offscreen()
+            {
                 crate::unix::register_browsers();
             }
         }

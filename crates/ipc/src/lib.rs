@@ -14,6 +14,7 @@ pub mod extension;
 pub mod held;
 pub mod page;
 pub mod phone;
+pub mod place;
 mod sent;
 pub mod session;
 

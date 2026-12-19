@@ -28,6 +28,22 @@ pub fn registration() -> Registration {
     return crate::unix::host_registration();
 }
 
+/// What to do first when DDM runs from a folder that won't last: the browsers can't be pointed at
+/// it (`mdm_ipc::place`).
+pub(super) fn move_first(passing: mdm_ipc::place::Passing) -> &'static str {
+    use mdm_ipc::place::Passing;
+    match passing {
+        Passing::Temporary => crate::i18n::t(
+            // i18n: in the windows that connect DDM with the browsers: DDM was opened inside its zip file, so it runs from a temporary folder that will be deleted
+            "DDM runs from a temporary folder. Unpack its zip to a folder of its own first, and start it there.",
+        ),
+        Passing::DiskImage => crate::i18n::t(
+            // i18n: in the windows that connect DDM with the browsers, on a Mac: DDM was opened from its disk image or from Downloads; Applications is the Mac's folder of programs
+            "DDM isn't in Applications yet. Drag it there first, and start it from there.",
+        ),
+    }
+}
+
 /// Is browser integration registered on this computer, ready for the browsers?
 pub fn registered() -> bool {
     registration() == Registration::Ready

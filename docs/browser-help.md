@@ -62,10 +62,11 @@ The browser can't find the small helper program it talks to. It is registered wh
 2. Already installed? Open DDM, then **Options → General → Test browser integration**, and click **Set it up** if it offers to.
 3. The portable copy can't be connected: it writes nothing outside its own folder. Use the installed copy for browser integration. See [Portable mode](portable.md).
 4. On Linux and macOS, DDM sets browser integration up itself each time it starts: start DDM once. **Test browser integration** says what went wrong if it couldn't, such as **The helper program the browsers start is missing**: **Set it up** puts it back.
-5. Restart the browser after setting it up.
-6. **Zen, Helium, Brave Origin or another browser built on Firefox or Chromium, as your only browser on Linux or macOS?** Older versions of DDM set browser integration up only for the browsers they knew; the current one also knows Brave Origin and the Beta, Dev and Nightly versions of Brave, Chrome and Edge. Update DDM and start it once.
-7. **The AppImage on Linux:** the AppImage's files are gone once it quits, so DDM keeps a copy of its helper program in its data folder (`~/.local/share/dannexdownloadmanager/browser-host`) and points the browsers there. Start DDM once after moving or renaming the AppImage, or after an AppImage manager (Gear Lever, AppImageLauncher and the like) moved it, so the helper knows where to start it from.
-8. **Zen on Windows:** Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program ([zen-browser/desktop#15432](https://github.com/zen-browser/desktop/issues/15432)), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.
+5. **DDM runs from a temporary folder** (you opened it inside its zip), or on a Mac **DDM isn't in Applications yet** (you opened it from its disk image or from Downloads): that folder goes away, so DDM doesn't point the browsers at it. Unpack the zip to a folder of its own, or drag DDM to Applications, and start it from there.
+6. Restart the browser after setting it up.
+7. **Zen, Helium, Brave Origin or another browser built on Firefox or Chromium, as your only browser on Linux or macOS?** Older versions of DDM set browser integration up only for the browsers they knew; the current one also knows Brave Origin and the Beta, Dev and Nightly versions of Brave, Chrome and Edge. Update DDM and start it once.
+8. **The AppImage on Linux:** the AppImage's files are gone once it quits, so DDM keeps a copy of its helper program in its data folder (`~/.local/share/dannexdownloadmanager/browser-host`) and points the browsers there. Start DDM once after moving or renaming the AppImage, or after an AppImage manager (Gear Lever, AppImageLauncher and the like) moved it, so the helper knows where to start it from.
+9. **Zen on Windows:** Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program ([zen-browser/desktop#15432](https://github.com/zen-browser/desktop/issues/15432)), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.
 
 ## DDM didn't start in time {#not-running}
 

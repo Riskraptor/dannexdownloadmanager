@@ -90,11 +90,30 @@ pub(super) fn portable_refused() -> Result<(), String> {
     Ok(())
 }
 
+/// A copy that runs from a folder that won't last (opened inside its zip, or from the Mac's disk
+/// image) is never the one the browsers start: they would find nothing there later, not even the
+/// installed DDM they knew before. A test's own host may run from anywhere.
+pub(super) fn passing_refused() -> Result<(), String> {
+    use mdm_ipc::place::Passing;
+    match mdm_ipc::place::passing().filter(|_| host_name() == HOST_NAME) {
+        None => Ok(()),
+        Some(Passing::Temporary) => Err(
+            "this copy runs from a temporary folder, which will be deleted: unpack it to a \
+             folder of its own first"
+                .into(),
+        ),
+        Some(Passing::DiskImage) => {
+            Err("this copy isn't in Applications yet: move it there first".into())
+        }
+    }
+}
+
 /// Windows: the manifests beside this exe, and the registry entries naming them, per user
 /// (HKCU) or for everyone (HKLM).
 #[cfg(windows)]
 pub(super) fn register(all_users: bool) -> Result<(), String> {
     portable_refused()?;
+    passing_refused()?;
     let root = if all_users { "HKLM" } else { "HKCU" };
     let host = host_name();
     let first = !reg_there(&format!(r"{root}\{}\{host}", REGISTRY_KEYS[0]), None);
@@ -268,6 +287,7 @@ pub(super) fn mount_refused() -> Result<(), String> {
 #[cfg(not(windows))]
 pub(super) fn register(all_users: bool) -> Result<(), String> {
     portable_refused()?;
+    passing_refused()?;
     mount_refused()?;
     let program = this_program()?;
     let (chromium, firefox) = (chromium_manifest(&program), firefox_manifest(&program));

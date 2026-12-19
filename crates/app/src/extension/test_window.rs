@@ -44,6 +44,15 @@ fn checks(settings: &Settings) -> Vec<Check> {
             "not-installed",
         ),
     ];
+    // Nothing to set up yet: the browsers would be pointed at a folder about to go.
+    if let Some(passing) = mdm_ipc::place::passing() {
+        out.push(Check {
+            ok: false,
+            text: setup::move_first(passing).to_owned(),
+            why: Some("not-installed"),
+        });
+        return out;
+    }
     let registration = registration();
     out.push(match &registration {
         Registration::Ready | Registration::Missing => check(
@@ -240,7 +249,8 @@ impl TestWindow {
         // i18n: button in Test browser integration: opens the window that adds DDM's extension to the browsers installed
         let add = crate::i18n::mark("Add to your browser...");
         let can_set_up = failing.is_some_and(|c| c.why == Some("not-installed"))
-            && mdm_ipc::portable_dir().is_none();
+            && mdm_ipc::portable_dir().is_none()
+            && mdm_ipc::place::passing().is_none();
         let row: Vec<(&str, f32, f32)> = match failing {
             Some(_) if can_set_up => vec![(fix, 14.0, 110.0), (set, 132.0, 110.0)],
             Some(_) => vec![(fix, 14.0, 110.0)],
