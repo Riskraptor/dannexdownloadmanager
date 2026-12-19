@@ -528,6 +528,10 @@ impl App {
         ));
         crate::theme::select(&first_theme, ctx);
         crate::theme::apply(ctx);
+        // Whether the connection is metered, asked beside the window from here on: the first
+        // frame waits for the answer.
+        let net = crate::network::Network::default();
+        net.watch.begin();
         // The zoom main.rs started at (View → Interface size, #262).
         let zoom = crate::scale::startup(loaded.settings.interface_size);
         let sweep_at_start = loaded.whole && !loaded.items.is_empty();
@@ -850,7 +854,7 @@ impl App {
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),
             host_limits: Default::default(),
             quota: Default::default(),
-            net: Default::default(),
+            net,
             limit_notice: None,
             clip_seen: None,
             clip_asked: None,

@@ -90,12 +90,10 @@ impl App {
                 from,
                 to,
                 target,
-                keep_original,
+                trashed,
+                size,
             } => {
                 let name = file_name_of(&to);
-                // Moved to the Recycle Bin on the conversion's thread (jobs.rs).
-                let trashed = !keep_original && !from.exists();
-                let size = std::fs::metadata(&to).map(|m| m.len()).ok();
                 let Some(item) = self.item(id) else { return };
                 item.note(crate::i18n::fmt(
                     // i18n: a download's log: its file was converted; {target} what to ("MP3 · 320 kbps", "MP4 for phones"), {file} the new file's name

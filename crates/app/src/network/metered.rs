@@ -4,7 +4,7 @@
 //! macOS has no such question DDM can ask yet: it says so where the setting is.
 
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How often the system is asked (a few milliseconds each time).
 const EVERY: Duration = Duration::from_secs(5);
@@ -69,35 +69,57 @@ pub fn ask() -> Known {
 /// The watch: started at the first look, then asking every few seconds.
 #[derive(Clone, Default)]
 pub struct Watch {
-    shared: Arc<(Mutex<(Known, bool)>, std::sync::Condvar)>,
+    shared: Shared,
 }
+
+/// The cost as last seen, and when the watch started.
+type Shared = Arc<(Mutex<(Known, Option<Instant>)>, std::sync::Condvar)>;
+
+/// The longest the first look waits for the system's first answer, from the watch's start.
+const FIRST: Duration = Duration::from_millis(500);
 
 impl Watch {
     /// The cost as last seen (the watch started if it isn't). The first look waits for the
     /// system's first answer a moment (a download started at once, a queue at DDM's start, must
     /// not slip through on a metered line): the question is asked on the watch's own thread,
-    /// never on the window's (COM there is the window's).
+    /// never on the window's (COM there is the window's). DDM starts the watch first of all
+    /// ([`Self::begin`]), so that the answer is there by the first look.
     pub fn now(&self) -> Known {
+        self.begin();
         let (lock, cv) = &*self.shared;
-        let mut s = lock.lock().unwrap();
-        if !s.1 {
-            s.1 = true;
-            let shared = self.shared.clone();
-            let started = std::thread::Builder::new()
-                .name("netcost".into())
-                .spawn(move || watch(shared));
-            if started.is_ok() {
-                s = cv
-                    .wait_timeout_while(s, Duration::from_millis(500), |s| s.0 == Known::Unknown)
-                    .map(|(s, _)| s)
-                    .unwrap_or_else(|e| e.into_inner().0);
-            }
+        let s = lock.lock().unwrap();
+        let left = match (s.0, s.1) {
+            (Known::Unknown, Some(began)) => FIRST.saturating_sub(began.elapsed()),
+            _ => Duration::ZERO,
+        };
+        if left.is_zero() {
+            return s.0;
         }
-        s.0
+        cv.wait_timeout_while(s, left, |s| s.0 == Known::Unknown)
+            .map(|(s, _)| s.0)
+            .unwrap_or_else(|e| e.into_inner().0.0)
+    }
+
+    /// Start the watch, if it isn't: its first answer comes on its own thread.
+    pub fn begin(&self) {
+        let mut s = self.shared.0.lock().unwrap();
+        if s.1.is_some() {
+            return;
+        }
+        let shared = self.shared.clone();
+        let started = std::thread::Builder::new()
+            .name("netcost".into())
+            .spawn(move || watch(shared));
+        // No thread for it (the system out of memory): not known, and not waited for.
+        let now = Instant::now();
+        s.1 = Some(match started {
+            Ok(_) => now,
+            Err(_) => now.checked_sub(FIRST).unwrap_or(now),
+        });
     }
 }
 
-fn watch(shared: Arc<(Mutex<(Known, bool)>, std::sync::Condvar)>) {
+fn watch(shared: Shared) {
     // A change counts once it is seen twice in a row (a connection switching over).
     let mut pending: Option<Known> = None;
     loop {

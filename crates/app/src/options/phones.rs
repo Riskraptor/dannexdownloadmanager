@@ -23,7 +23,9 @@ impl OptionsDialog {
         ctx.request_repaint_after(std::time::Duration::from_millis(500));
         let remote = self.remote.clone();
         // A folder picked (for every phone, or one phone's own).
-        if let Some(dir) = winui::picked(ctx, "opt-phone-files") {
+        if let Some((dir, problem)) =
+            winui::picked_for::<(std::path::PathBuf, Option<String>)>(ctx, "opt-phone-files")
+        {
             let dir = dir.to_string_lossy().into_owned();
             match self.phone_folder_for.take() {
                 Some(device) => {
@@ -31,16 +33,10 @@ impl OptionsDialog {
                 }
                 None => self.s.phone_files = dir.clone(),
             }
-            self.phone_folder_problem =
-                crate::app::phone_folder_writable(std::path::Path::new(&dir))
-                    .err()
-                    .map(|e| (dir, e));
+            self.phone_folder_problem = problem.map(|e| (dir, e));
         }
-        if let Some(file) = winui::picked(ctx, "opt-phone-send")
-            && let (Some(r), Some(d)) = (&remote, self.phone_send_to.clone())
-            && let Err(e) = r.offer_to(&file, &d)
-        {
-            self.phone_folder_problem = Some((file.to_string_lossy().into_owned(), e));
+        if let Some(problem) = winui::picked_for::<(String, String)>(ctx, "opt-phone-send") {
+            self.phone_folder_problem = Some(problem);
         }
         let out = window(
             ctx,
@@ -339,8 +335,13 @@ impl OptionsDialog {
                     )
                     .clicked()
                     {
-                        winui::start_pick(ctx, "opt-phone-send", || {
-                            rfd::FileDialog::new().pick_file()
+                        let (remote, to) = (remote.clone(), self.phone_send_to.clone());
+                        winui::start_pick_for(ctx, "opt-phone-send", move || {
+                            let file = rfd::FileDialog::new().pick_file()?;
+                            // Offered here: the file is looked at on this thread. Only why it
+                            // wasn't is left to say.
+                            let why = remote?.offer_to(&file, &to?).err()?;
+                            Some((file.to_string_lossy().into_owned(), why))
                         });
                     }
                 }
@@ -405,8 +406,11 @@ impl OptionsDialog {
     /// The system's folder picker, for every phone's files or one phone's (`device`).
     fn pick_phone_folder(&mut self, ctx: &egui::Context, device: Option<String>) {
         self.phone_folder_for = device;
-        winui::start_pick(ctx, "opt-phone-files", || {
-            rfd::FileDialog::new().pick_folder()
+        winui::start_pick_for(ctx, "opt-phone-files", || {
+            let dir = rfd::FileDialog::new().pick_folder()?;
+            // Tried here: its drive may sleep, or be a network's.
+            let problem = crate::app::phone_folder_writable(&dir).err();
+            Some((dir, problem))
         });
     }
 }

@@ -26,7 +26,10 @@ impl App {
         let from = item.dest.clone();
         let to = target.clone();
         item.note(crate::i18n::t("Moving the file..."));
-        crate::launch::spawn("move-file", move || {
+        // A selection's files a few at a time: a copy to another drive is the drive's work, and
+        // a thousand copies at once would only slow it.
+        static MOVES: crate::launch::Line = crate::launch::Line::new("move-file", 2);
+        MOVES.add(move || {
             let _ = tx.send(move_file(&from, &to));
         });
         self.moving.push((id, target, rx));
