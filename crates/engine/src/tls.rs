@@ -213,8 +213,17 @@ impl Checker {
             WebPkiServerVerifier::builder_with_provider(roots.into(), self.provider.clone())
                 .build()
                 .ok()?;
-        Some(asked(&*checker)).filter(|said| !unknown_issuer(said))
+        Some(asked(&*checker)).filter(|said| !unknown_issuer(said) && !only_its_name(said))
     }
+}
+
+/// Signed by another than the one listed under its issuer's name: as unknown as any.
+fn only_its_name(said: &Said) -> bool {
+    use rustls::{CertificateError, Error};
+    matches!(
+        said,
+        Err(Error::InvalidCertificate(CertificateError::BadSignature))
+    )
 }
 
 /// The issuer isn't known, and nothing else was found wrong.

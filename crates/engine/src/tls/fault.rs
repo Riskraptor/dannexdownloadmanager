@@ -79,12 +79,15 @@ pub(crate) fn known(e: &(dyn StdError + 'static), host: &str) -> Option<Error> {
     };
     let mut next = Some(e);
     while let Some(e) = next {
-        // What an `io::Error` carries isn't among its sources.
-        let carried = e.downcast_ref::<io::Error>().and_then(io::Error::get_ref);
-        if let Some(known) = of(e).or_else(|| of(carried?)) {
+        if let Some(known) = of(e) {
             return Some(known);
         }
-        next = e.source();
+        // What an `io::Error` carries (another one, often) isn't among its sources.
+        let carried = e.downcast_ref::<io::Error>().and_then(io::Error::get_ref);
+        next = match carried {
+            Some(inside) => Some(inside),
+            None => e.source(),
+        };
     }
     None
 }

@@ -306,11 +306,13 @@ async fn a_strangers_file_is_not_taken_for_the_torrents() {
 #[tokio::test]
 async fn a_torrent_ready_without_files_is_waited_for_and_never_removed_empty() {
     for service in ServiceKind::ALL {
-        let (lab, d) = setup(service).await;
+        let (_lab, d) = setup(service).await;
         let dir = tempfile::tempdir().unwrap();
         let (_t, s) = run(&d, "e0e01", dir.path()).await;
         assert_eq!(s.state, State::Done, "{service:?}: {:?}", s.error);
         assert!(dir.path().join("Lab Show").join("video.mkv").is_file());
+        // (Anew, with a minute's requests of its own.)
+        let (lab, d) = setup(service).await;
         let empty = tempfile::tempdir().unwrap();
         let (t, s) = run(&d, "e0ff1", empty.path()).await;
         assert_eq!(s.state, State::Failed, "{service:?}");
