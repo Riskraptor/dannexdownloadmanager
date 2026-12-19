@@ -64,7 +64,7 @@ See [Browser integration](browser-integration.md).
 - **Show Download File Info first** — show **Download File Info** for each new download. With it off, downloads start at once, or only join the queue if you tick **Otherwise, add them to the queue without starting**.
 - **Show the Download complete window** — show **Download complete** when a file finishes. A download's progress window has the same box for that file alone (**When done**): ticked or unticked there, it counts for that file whatever this one says. **Don't show this again** in **Download complete** unticks this one. Tick it here to have the box back.
 - **Start fetching while Download File Info is open** — on by default, so the download is already under way while you choose a folder.
-- **Keep the computer awake while downloading** — off by default. On, the computer doesn't go to sleep by itself while something downloads or a file is being worked on; the screen may go off. A download nothing has come in for five minutes, and a torrent that only shares, don't keep it awake.
+- **Keep the computer awake while downloading** — on by default: the computer doesn't go to sleep by itself while something downloads or a file is being worked on; the screen may go off. A download nothing has come in for five minutes, and a torrent that only shares, don't keep it awake.
 - **Ask for the queue on Download Later** — ask which queue; off puts it in the **Main download queue**.
 - **Ask for the queue after a batch download** — the same for batch downloads.
 - **Resume even if the file's date on the server changed** — for servers that report a new date for the same file each time. Without it, such a server makes every resume start over.
