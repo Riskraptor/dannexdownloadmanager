@@ -106,9 +106,7 @@ pub(super) async fn prove(
             }
         }
         let file = ctx.file.clone();
-        let ours = tokio::task::spawn_blocking(move || read_at(&file, from, wanted))
-            .await
-            .expect("reader panicked")?;
+        let ours = beside(move || read_at(&file, from, wanted)).await??;
         if ours[..] != theirs[..wanted] {
             return Err(Error::FileChanged);
         }

@@ -128,18 +128,15 @@ pub(super) async fn single_stream(
         let pos = match unpack.take() {
             None => {
                 let f = file.clone();
-                tokio::task::spawn_blocking(move || write_all_at(&f, at, &chunk))
-                    .await
-                    .expect("writer panicked")?;
+                beside(move || write_all_at(&f, at, &chunk)).await??;
                 received
             }
             Some(mut u) => {
-                let (u, done) = tokio::task::spawn_blocking(move || {
+                let (u, done) = beside(move || {
                     let done = u.push(&chunk);
                     (u, done)
                 })
-                .await
-                .expect("writer panicked");
+                .await?;
                 done.map_err(|_| written.why(cancel))?;
                 unpack = Some(u);
                 written.at.load(Ordering::Relaxed)
@@ -182,9 +179,8 @@ pub(super) async fn single_stream(
     let size = match unpack {
         None => received,
         Some(u) => {
-            tokio::task::spawn_blocking(move || u.end())
-                .await
-                .expect("writer panicked")
+            beside(move || u.end())
+                .await?
                 .map_err(|_| written.why(cancel))?;
             written.at.load(Ordering::Relaxed)
         }

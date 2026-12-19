@@ -408,7 +408,7 @@ async fn the_new_link_is_found_on_the_page_by_itself() {
             1,
             "said once: {events:?}"
         );
-        assert!(log(&data).contains("refresh: lab.bin: new address taken from its page"));
+        assert!(log(&data).contains("refresh: \"lab.bin\": new address taken from its page"));
     })
     .await;
 }

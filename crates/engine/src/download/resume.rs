@@ -545,9 +545,7 @@ pub(super) async fn save_state(
             saved.final_url = final_url;
             saved.final_get = final_get;
             let s = saved.clone();
-            tokio::task::spawn_blocking(move || s.write(&path))
-                .await
-                .expect("state writer panicked")?;
+            beside(move || s.write(&path)).await??;
         }
         return Ok(());
     }
@@ -571,17 +569,16 @@ pub(super) async fn save_state(
     };
     ctx.shared.flushing.store(true, Ordering::Release);
     let began = std::time::Instant::now();
-    let done = tokio::task::spawn_blocking(move || {
+    let done = beside(move || {
         if let Some(slow) = slow {
             let _writes_wait = slow.gate.write().unwrap();
             std::thread::sleep(slow.takes);
         }
         s.save(&path, segments, &file).map(|()| s)
     })
-    .await
-    .expect("state writer panicked");
+    .await;
     ctx.shared.flushing.store(false, Ordering::Release);
-    *saved = done?;
+    *saved = done??;
     let took = began.elapsed();
     if !force {
         synced

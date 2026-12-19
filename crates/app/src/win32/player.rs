@@ -201,8 +201,15 @@ mod tests {
     fn empty_message(pipe: &tokio::net::windows::named_pipe::NamedPipeServer) {
         use std::os::windows::io::AsRawHandle;
         use windows_sys::Win32::System::IO::{GetOverlappedResult, OVERLAPPED};
+        use windows_sys::Win32::System::Threading::CreateEventW;
         let mut at = OVERLAPPED::default();
         let mut written = 0;
+        // SAFETY: an event of its own, closed below.
+        let done = unsafe { CreateEventW(std::ptr::null(), 1, 0, std::ptr::null()) };
+        assert!(!done.is_null());
+        // The event's lowest bit keeps the write's end from tokio's completion port, which would
+        // take `at` for a write of its own.
+        at.hEvent = done.map_addr(|a| a | 1);
         // SAFETY: the pipe's handle and what the calls write to live until the write is done
         // (waited for here).
         unsafe {
@@ -215,6 +222,7 @@ mod tests {
                 &mut at,
             );
             assert_ne!(GetOverlappedResult(h, &at, &mut written, 1), 0);
+            windows_sys::Win32::Foundation::CloseHandle(done);
         }
     }
 }

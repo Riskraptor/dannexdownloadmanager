@@ -29,9 +29,7 @@ pub(super) async fn verify_part(
     let _slot = SLOTS.acquire().await.map_err(|_| Error::Cancelled)?;
     let part = part.to_owned();
     let algo = hash.algo;
-    let ok = tokio::task::spawn_blocking(move || crate::verify::matches(&part, &hash))
-        .await
-        .expect("verifier panicked")?;
+    let ok = beside(move || crate::verify::matches(&part, &hash)).await??;
     if ok {
         shared.event(format!("Checksum verified ({})", algo.name()));
         Ok(())
@@ -121,9 +119,7 @@ pub(super) async fn verify_and_repair(
         shared.set_state(State::Verifying);
         let bad = {
             let (part, p) = (part.to_owned(), pieces.clone());
-            tokio::task::spawn_blocking(move || crate::verify::bad_pieces(&part, &p, size))
-                .await
-                .expect("verifier panicked")?
+            beside(move || crate::verify::bad_pieces(&part, &p, size)).await??
         };
         let algo = pieces.algo.name();
         if bad.is_empty() {

@@ -689,9 +689,7 @@ pub(super) async fn receive(
                 if verify > 0 {
                     let k = verify.min(chunk.len() as u64);
                     let (file, at) = (ctx.file.clone(), from - verify);
-                    let disk = tokio::task::spawn_blocking(move || read_at(&file, at, k as usize))
-                        .await
-                        .expect("reader panicked")?;
+                    let disk = beside(move || read_at(&file, at, k as usize)).await??;
                     if disk[..] != chunk[..k as usize] {
                         return Err(Error::FileChanged);
                     }
@@ -884,12 +882,11 @@ pub(super) async fn flush(
         let file = ctx.file.clone();
         let (at, stop) = (*pos, ctx.cancel.clone());
         let slow = ctx.opts.slow_flush.clone();
-        let (written, data) = tokio::task::spawn_blocking(move || {
+        let (written, data) = beside(move || {
             let _waits_for_flush = slow.as_ref().map(|s| s.gate.read().unwrap());
             (data.write(&file, at, &stop), data)
         })
-        .await
-        .expect("writer panicked");
+        .await?;
         drop(data); // no longer held: `commit` counts it
         n = written?;
         ctx.sources.note_written(id, at, n);
