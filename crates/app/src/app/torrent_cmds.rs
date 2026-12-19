@@ -869,7 +869,7 @@ impl App {
                 } => {
                     if there {
                         tracing::warn!(
-                            "remote control: {}: its files are already in {}",
+                            "remote control: {:?}: its files are already in {}",
                             add.meta.name,
                             add.dir.display()
                         );

@@ -250,7 +250,7 @@ impl Dl {
                         &mut st.events,
                         format!("Part {n}'s hash was wrong: it downloads again"),
                     );
-                    tracing::info!("ed2k: part {n} of {} failed its hash", me.link.name);
+                    tracing::info!("ed2k: part {n} of {:?} failed its hash", me.link.name);
                 }
                 // Not readable now (closed for the end, stopped): checked again later.
                 _ => st.parts.checking(p, false),

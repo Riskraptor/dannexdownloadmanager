@@ -173,7 +173,7 @@ impl App {
         let meta = match res {
             Ok(m) => m,
             Err(e) => {
-                tracing::warn!("rss: rule {:?}: {title}: {e}", r.name);
+                tracing::warn!("rss: rule {:?}: {title:?}: {e}", r.name);
                 self.rss.note(
                     now,
                     crate::i18n::fmt(
@@ -262,7 +262,7 @@ impl App {
         let dir = add.dir.clone();
         if taken.there {
             tracing::warn!(
-                "rss: rule {:?}: {title}: its files are already in {}",
+                "rss: rule {:?}: {title:?}: its files are already in {}",
                 rule,
                 dir.display()
             );

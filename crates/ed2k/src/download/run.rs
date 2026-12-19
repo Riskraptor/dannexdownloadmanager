@@ -278,7 +278,7 @@ pub(super) fn save(dl: &Dl) {
 /// The download failed: said, and it ends.
 pub(super) fn fail(dl: &Dl, failure: Failure, text: String) {
     let mut st = dl.st.lock().unwrap();
-    tracing::warn!("ed2k: {}: {text}", dl.link.name);
+    tracing::warn!("ed2k: {:?}: {text}", dl.link.name);
     push_event(&mut st.events, text.clone());
     st.error = Some(text);
     st.failure = Some(failure);

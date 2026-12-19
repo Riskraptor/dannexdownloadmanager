@@ -66,7 +66,7 @@ pub(super) async fn finish(dl: &Arc<Dl>) -> End {
     if file_hash.matches(&want) {
         let hex = dl.link.hash_hex();
         tracing::info!(
-            "ed2k: {}: the file's eD2k hash matches the link ({hex})",
+            "ed2k: {:?}: the file's eD2k hash matches the link ({hex})",
             dl.link.name
         );
         dl.event(format!("The file's eD2k hash matches the link ({hex})"));

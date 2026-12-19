@@ -341,7 +341,7 @@ async fn session(
         .as_ref()
         .map(|v| v.name.clone())
         .unwrap_or_default();
-    tracing::info!("ed2k: logged in to {name} ({addr}), low id: {low}");
+    tracing::info!("ed2k: logged in to {name:?} ({addr}), low id: {low}");
     inner.tell_all(&format!(
         "Logged in to the server {name} ({addr}), {}",
         if low {
