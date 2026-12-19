@@ -1,9 +1,9 @@
 //! Proxy auto-config (Options → Proxy / Socks → "Use automatic configuration script"): the
 //! script's `FindProxyForURL(url, host)` decides the proxy for each address. It runs in a small
 //! JavaScript engine (QuickJS), with the helper functions PAC scripts expect written here (our
-//! own, from the PAC definition) and DNS answered by the system. Answers are kept per script and
-//! host. The script comes from the network: it gets the language only (no files, no modules),
-//! limited memory and a limited time.
+//! own, from the PAC definition) and DNS answered by the system. The script comes from the
+//! network: it gets the language only (no files, no modules), limited memory and a limited time,
+//! and of a secure address only the server, as in browsers (`shown`).
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -29,25 +29,46 @@ pub enum Route {
 pub fn routes(script: &Arc<str>, url: &Url) -> Result<Vec<Route>, String> {
     use std::hash::{Hash, Hasher};
     let host = url.host_str().unwrap_or("").to_ascii_lowercase();
-    // Kept per script (its text's hash) and host.
+    let shown = shown(url);
+    // Kept per script (its text's hash) and what it was given.
     let mut h = std::collections::hash_map::DefaultHasher::new();
     script.hash(&mut h);
-    let key = (h.finish(), host.clone());
-    if let Some(r) = CACHE.lock().unwrap().as_ref().and_then(|c| c.get(&key)) {
+    let key = (h.finish(), shown.clone());
+    if let Some((r, at)) = CACHE.lock().unwrap().as_ref().and_then(|c| c.get(&key))
+        && at.elapsed() < KEPT_FOR
+    {
         return Ok(r.clone());
     }
-    let answer = run(script, url.as_str(), &host)?;
+    let answer = run(script, &shown, &host)?;
     let r = parse(&answer);
-    CACHE
-        .lock()
-        .unwrap()
-        .get_or_insert_with(HashMap::new)
-        .insert(key, r.clone());
+    let mut cache = CACHE.lock().unwrap();
+    let cache = cache.get_or_insert_with(HashMap::new);
+    if cache.len() >= KEPT_MOST {
+        cache.clear();
+    }
+    cache.insert(key, (r.clone(), Instant::now()));
     Ok(r)
 }
 
-type Answers = HashMap<(u64, String), Vec<Route>>;
+/// `url` as the script is given it: never its login or fragment, and of a secure address only
+/// the server (`https://host:port/`). The rest is nobody's on the way, the script's neither.
+fn shown(url: &Url) -> String {
+    let mut shown = url.clone();
+    let _ = shown.set_username("");
+    let _ = shown.set_password(None);
+    shown.set_fragment(None);
+    if url.scheme() != "http" {
+        shown.set_path("/");
+        shown.set_query(None);
+    }
+    shown.into()
+}
+
+type Answers = HashMap<(u64, String), (Vec<Route>, Instant)>;
 static CACHE: Mutex<Option<Answers>> = Mutex::new(None);
+/// An answer may go by the time of day or by this computer's address: asked again after this.
+const KEPT_FOR: Duration = Duration::from_secs(60);
+const KEPT_MOST: usize = 1000;
 
 /// `FindProxyForURL`'s answer: `PROXY a:8080; SOCKS b:1080; DIRECT` → routes, unknown kinds
 /// skipped. An empty answer means direct.
@@ -237,18 +258,15 @@ function dateRange() {
     var n = parseInt(x, 10);
     return n > 31 ? { k: 'y', v: n } : { k: 'd', v: n };
   });
-  if (parts.length === 1) return cur[parts[0].k] === parts[0].v;
-  // The kinds given decide what is compared; each end is today with those parts set.
-  var kinds = {};
-  parts.forEach(function (p) { kinds[p.k] = true; });
-  var key = function (x) { return (kinds.y ? x.y : 0) * 10000 + (kinds.m ? x.m : 0) * 100 + (kinds.d ? x.d : 0); };
-  var end = function (ps) {
-    var x = { y: cur.y, m: cur.m, d: cur.d };
-    ps.forEach(function (p) { x[p.k] = p.v; });
-    return x;
-  };
-  var half = parts.length / 2;
-  return __mdmIn(key(cur), key(end(parts.slice(0, half))), key(end(parts.slice(half))));
+  // Each kind once: that date (24, 'DEC'). Each kind twice: from the first to the second.
+  var given = { y: [], m: [], d: [] };
+  parts.forEach(function (p) { given[p.k].push(p.v); });
+  var kinds = ['y', 'm', 'd'].filter(function (k) { return given[k].length > 0; });
+  var times = kinds.length > 0 ? given[kinds[0]].length : 0;
+  if (times < 1 || times > 2 || kinds.some(function (k) { return given[k].length !== times; })) return false;
+  var key = function (of) { return kinds.reduce(function (sum, k) { return sum * 100 + of(k); }, 0); };
+  return __mdmIn(key(function (k) { return cur[k]; }), key(function (k) { return given[k][0]; }),
+                 key(function (k) { return given[k][times - 1]; }));
 }
 function alert() {}
 "#;
@@ -291,7 +309,7 @@ mod tests {
             vec![Route::Direct]
         );
         assert_eq!(
-            route(script, "https://mirror.example.org/downloads/os.iso"),
+            route(script, "http://mirror.example.org/downloads/os.iso"),
             vec![Route::Proxy("http://iso.proxy:3128".into())]
         );
         assert_eq!(
@@ -328,6 +346,63 @@ mod tests {
         ));
         assert!(check("weekdayRange('SUN', 'SAT') && timeRange(0, 23)"));
         assert!(check("dateRange('JAN', 'DEC')"));
+    }
+
+    /// The examples of the functions' own definition, each on a day it holds and one it doesn't.
+    #[test]
+    fn date_ranges_are_read_as_defined() {
+        let on = |day: &str, expr: &str| {
+            let script = format!(
+                "var Real = Date; Date = function () {{ return new Real('{day}T12:00:00'); }};
+                 function FindProxyForURL(u, h) {{ return ({expr}) ? 'DIRECT' : 'PROXY no:1'; }}"
+            );
+            route(&script, "http://x.test/") == vec![Route::Direct]
+        };
+        for (expr, holds, not) in [
+            ("dateRange(1)", "2026-07-01", "2026-07-02"),
+            ("dateRange(1, 15)", "2026-07-15", "2026-07-16"),
+            ("dateRange(24, 'DEC')", "2026-12-24", "2026-12-25"),
+            ("dateRange(24, 'DEC')", "2027-12-24", "2026-11-24"),
+            ("dateRange(24, 'DEC', 1995)", "1995-12-24", "1996-12-24"),
+            ("dateRange('JAN', 'MAR')", "2026-03-31", "2026-04-01"),
+            ("dateRange(1, 'JUN', 15, 'AUG')", "2026-08-15", "2026-08-16"),
+            (
+                "dateRange(1, 'JUN', 1995, 15, 'AUG', 1995)",
+                "1995-06-01",
+                "1996-06-01",
+            ),
+            (
+                "dateRange('OCT', 1995, 'MAR', 1996)",
+                "1996-01-20",
+                "1996-04-01",
+            ),
+            ("dateRange(1995)", "1995-05-05", "1996-05-05"),
+            ("dateRange(1995, 1997)", "1997-12-31", "1998-01-01"),
+            ("dateRange('NOV', 'FEB')", "2026-01-05", "2026-03-05"),
+        ] {
+            assert!(on(holds, expr), "{expr} on {holds}");
+            assert!(!on(not, expr), "{expr} on {not}");
+        }
+        assert!(!on("2026-07-01", "dateRange(1, 'JUL', 2)"));
+    }
+
+    /// Of a secure address the script gets the server only; another path of a plain one is
+    /// asked about for itself.
+    #[test]
+    fn a_secure_address_stays_private() {
+        let script = "function FindProxyForURL(u, h) { return 'PROXY ' + encodeURIComponent(u); }";
+        let given = |url: &str| match &route(script, url)[..] {
+            [Route::Proxy(p)] => p.trim_start_matches("http://").to_owned(),
+            other => panic!("{other:?}"),
+        };
+        let secure = "https%3A%2F%2Fa.test%3A8443%2F";
+        assert_eq!(given("https://me:pw@a.test:8443/private?key=1#x"), secure);
+        let plain = "http%3A%2F%2Fa.test%2F";
+        assert_eq!(
+            given("http://me:pw@a.test/one?x=1#y"),
+            format!("{plain}one%3Fx%3D1")
+        );
+        assert_eq!(given("http://a.test/two"), format!("{plain}two"));
     }
 
     #[test]
