@@ -5,7 +5,7 @@
 mod raw_server;
 
 use std::io::Write;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
 use mdm_engine::{Doubt, Error, Options};
 use raw_server::*;

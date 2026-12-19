@@ -147,6 +147,7 @@ async fn an_http2_download_opens_a_connection_per_lane() {
 /// server isn't asked over and over for the same one.
 #[tokio::test]
 async fn a_certificate_nobody_vouches_for_is_told_at_once() {
+    use mdm_engine::download::State;
     use mdm_engine::{CertFault, Destination, Download, Error, Request};
     use mdm_labserver::{Config, LabServer};
 
@@ -166,6 +167,10 @@ async fn a_certificate_nobody_vouches_for_is_told_at_once() {
         },
         Options::default(),
     );
+    while !matches!(dl.snapshot().state, State::Failed | State::Done) {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let tried = dl.snapshot().events;
     let e = dl.wait().await.unwrap_err();
     let Error::Certificate { host, fault } = &e else {
         panic!("{e:?}");
@@ -173,7 +178,6 @@ async fn a_certificate_nobody_vouches_for_is_told_at_once() {
     assert_eq!(Some(host.as_str()), url.host_str());
     assert_eq!(*fault, CertFault::UnknownIssuer, "{e}");
     assert!(!e.network_lost(), "nothing to wait for");
-    let tried = dl.snapshot().events;
     assert!(
         !tried.iter().any(|t| t.text.contains("retrying")),
         "{tried:?}"

@@ -106,6 +106,8 @@ async fn a_server_without_ranges_keeps_its_one_connection() {
     dl.set_connections(8);
     dl.set_connections(1);
     let log = whole(&s, dl, 74, 4 << 20).await;
-    let whole_answers = log.iter().filter(|e| e.status == 200 && e.bytes >= 4 << 20);
+    let whole_answers = log
+        .iter()
+        .filter(|e| e.status == 200 && e.bytes_sent >= 4 << 20);
     assert_eq!(whole_answers.count(), 1);
 }
