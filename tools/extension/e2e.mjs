@@ -17,8 +17,9 @@
 // it, #578), link (a .zip link, throttled and not), ask (Firefox set to ask what to
 // do with each new type, as Waterfox is: caught before its dialog, #208), cookie (cookies and referrer
 // forwarded), names (Content-Disposition), redirect, refresh (Refresh download address: a link that expires,
-// then the one clicked on the host's download page takes the waiting download's place), leadon (a page going to the file by script, #374), form (POST, 303), alt (Alt+click leaves it
-// to the browser), keys (Options → General → Keys...: Ctrl+Alt+click sends any link to DDM, keys
+// then the one clicked on the host's download page takes the waiting download's place), leadon (a page going to the file by script, #374), form (POST, 303, and a plain
+// link to where a form led), excluded (a listed site's files stay in the browser, from another
+// server too), alt (Alt+click leaves it to the browser), keys (Options → General → Keys...: Ctrl+Alt+click sends any link to DDM, keys
 // changed in Options apply at the next click), menus (Customize DDM menu items: the browser's
 // right-click menu follows Options), opened (a PDF or MP3 the browser would show or play), spot (the video button
 // clear of the page's controls, #421), feeds (a video in a feed sends its post, its own file, or
