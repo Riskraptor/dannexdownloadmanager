@@ -1,5 +1,6 @@
 //! "Why is it slow?" in the main window (`crate::network`): its window opened from the
 //! right-click menu or a progress window, the facts it is given, its quick sample, its fixes;
+//! its other half for a download that doesn't connect ("Why doesn't it connect?");
 //! and the network's other menu items and commands.
 
 use super::*;
@@ -21,11 +22,18 @@ impl App {
         use MenuEntry::Item as I;
         let one = (chosen.len() == 1).then(|| chosen[0]);
         let waiting = chosen.iter().any(|i| self.net.holds.contains_key(&i.id));
-        // i18n: right-click menu of a download: opens the window that says what holds it back
+        let unconnected = one.is_some_and(Item::unconnected);
         let mut out = vec![I(
-            "Why is it slow?",
+            if unconnected {
+                // i18n: right-click menu of a download: opens the window that says what keeps it from its server
+                "Why doesn't it connect?"
+            } else {
+                // i18n: right-click menu of a download: opens the window that says what holds it back
+                "Why is it slow?"
+            },
             Cmd::Net(NetCmd::WhySlow),
-            one.is_some_and(|i| i.live.is_some() || self.net.holds.contains_key(&i.id)),
+            unconnected
+                || one.is_some_and(|i| i.live.is_some() || self.net.holds.contains_key(&i.id)),
             false,
         )];
         if waiting {
@@ -87,16 +95,38 @@ impl App {
 
     // ---- "Why is it slow?" ------------------------------------------------------------------
 
-    /// Open "Why is it slow?" for download `id`, its quick sample started when one can be.
+    /// Open "Why is it slow?" for download `id`, its quick sample started when one can be; "Why
+    /// doesn't it connect?" for one that doesn't, its look started.
     pub(super) fn open_why(&mut self, id: u64) {
         let Some(item) = self.items.iter().find(|i| i.id == id) else {
             return;
         };
         let name = item.file_name.clone();
         let before = item.rate();
-        let sample = self.start_why_sample(id);
-        self.net.why = Some(net::WhyWindow::new(id, name, before, sample));
+        self.net.why = Some(if item.unconnected() && !self.net.holds.contains_key(&id) {
+            net::WhyWindow::unconnected(id, name, self.start_why_look(item))
+        } else {
+            let sample = self.start_why_sample(id);
+            net::WhyWindow::new(id, name, before, sample)
+        });
         dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("why-slow"));
+    }
+
+    /// The look for what keeps `item` from its server, asked as the download asks.
+    fn start_why_look(&self, item: &Item) -> net::connect::look::Running {
+        let snap = item.snap.as_ref();
+        let retrying = snap.and_then(|s| {
+            s.connections.iter().find_map(|c| match &c.status {
+                mdm_engine::download::ConnStatus::Retrying(e)
+                | mdm_engine::download::ConnStatus::Failed(e) => Some(e),
+                _ => None,
+            })
+        });
+        let failure = snap.and_then(|s| s.failure.as_ref()).or(retrying);
+        let url = net::connect::failed_at(&item.url, failure);
+        let (login, direct) = (item.login.as_ref(), item.direct);
+        let parts = self.request_parts(&item.url, login, &item.context, direct);
+        net::connect::look::start(&self.rt, url, parts.opts)
     }
 
     /// The quick sample for a file download whose server sends parts, from a part no
@@ -245,12 +275,12 @@ impl App {
                     let id = why.id;
                     self.apply_fix(id, fix, ctx);
                     // Asked again after the fix, to show what it changed.
-                    if !matches!(
+                    if matches!(
                         fix,
-                        net::Fix::AllLimitSettings
-                            | net::Fix::AddTrackers
-                            | net::Fix::DnsSettings
-                            | net::Fix::ProxySettings
+                        net::Fix::DownloadAnyway
+                            | net::Fix::LimiterOff
+                            | net::Fix::TakeAllSpeed
+                            | net::Fix::Connections(_)
                     ) {
                         self.open_why(id);
                     }
@@ -314,6 +344,10 @@ impl App {
             // Options at its page, with the window that holds the setting.
             net::Fix::DnsSettings => self.options_at(CONNECTION_PAGE, "dns", ctx),
             net::Fix::ProxySettings => self.options_at(PROXY_PAGE, "", ctx),
+            net::Fix::ConnectionSettings => self.options_at(CONNECTION_PAGE, "", ctx),
+            net::Fix::SignIn => crate::launch::open(net::connect::look::sign_in_page()),
+            net::Fix::System(page) => crate::launch::open_system_page(page),
+            net::Fix::TryAgain => self.run(Cmd::Resume, Some(id), ctx),
         }
     }
 
@@ -338,6 +372,8 @@ impl App {
                 };
                 if tab.is_empty() {
                     self.open_why(id);
+                } else if let Some(seen) = sample_seen(tab) {
+                    self.net.why = Some(net::WhyWindow::with_seen(id, name, seen));
                 } else {
                     let w = net::WhyWindow::new(id, name, 0.0, None);
                     self.net.why = Some(w.with_findings(sample_facts(tab)));
@@ -375,6 +411,47 @@ impl App {
             _ => {}
         }
     }
+}
+
+/// What was seen of downloads that don't connect, for `/show why-slow:<case>`.
+fn sample_seen(case: &str) -> Option<net::connect::Seen> {
+    use net::connect::{Page, Reach, Seen};
+    let seen = Seen {
+        host: "files.example.com".into(),
+        ..Seen::default()
+    };
+    let silent = Some(Reach::Silent);
+    Some(match case {
+        "sign-in" => Seen {
+            page: Page::SignIn,
+            server: silent,
+            ..seen
+        },
+        "firewall" => Seen {
+            page: Page::Closed(Reach::Forbidden),
+            server: Some(Reach::Forbidden),
+            rule: true,
+            ..seen
+        },
+        "proxy" => Seen {
+            page: Page::Closed(Reach::Silent),
+            proxy: Some(("10.0.0.1:3128".into(), Reach::Silent)),
+            server: silent,
+            ..seen
+        },
+        "server" => Seen {
+            server: silent,
+            vpn: Some("Home VPN".into()),
+            ..seen
+        },
+        "opened" => Seen {
+            fault: Some(mdm_engine::CertFault::UnknownIssuer),
+            issuer: Some("Example Antivirus Web Shield Root".into()),
+            same_issuer: true,
+            ..seen
+        },
+        _ => return None,
+    })
 }
 
 /// Measured situations for `/show why-slow:<case>` (the screenshots): the facts as the lab

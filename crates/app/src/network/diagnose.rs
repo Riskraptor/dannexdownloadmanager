@@ -158,6 +158,34 @@ pub enum Fix {
     DnsSettings,
     /// Open Options → Proxy / Socks.
     ProxySettings,
+    /// Open Options → Connection.
+    ConnectionSettings,
+    /// Open the page a network's sign-in shows on, in the browser.
+    SignIn,
+    /// Open the system's own settings.
+    System(SystemPage),
+    /// Start the download again.
+    TryAgain,
+}
+
+/// A page of the system's settings that DDM sends people to; what is changed there is theirs to
+/// decide.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SystemPage {
+    Network,
+    Clock,
+    /// The firewall's rules.
+    Firewall,
+}
+
+impl Fix {
+    /// Whether it can be done on this system.
+    pub fn here(self) -> bool {
+        match self {
+            Fix::System(page) => crate::launch::has_system_page(page),
+            _ => true,
+        }
+    }
 }
 
 /// A look-up slower than this holds connections up noticeably (one usually takes tens of

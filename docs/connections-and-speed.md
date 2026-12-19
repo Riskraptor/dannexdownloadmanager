@@ -98,6 +98,19 @@ Right-click a running download and choose **Why is it slow?** (also in its progr
 - **A proxy**: everything goes through your proxy, which may be what holds the speed. **Proxy settings...** opens them.
 - **Your disk**, when the connections spend a quarter of their time or more waiting for it; **few peers** for a torrent; connections that keep dropping.
 
+## Why doesn't it connect?
+
+For a download that can't reach its server, the same menu item (and the link in its progress window) reads **Why doesn't it connect?** DDM asks a few places once, at most a few seconds each, and names the cause, with a button that opens the right settings where there is one:
+
+- **This computer**: no network, the network adapter chosen in Options is off, an outbound rule of Windows' firewall against DDM, or another program (an antivirus, a firewall) that stops DDM while the system itself gets through.
+- **The network**: a Wi-Fi that wants a sign-in first, a router without internet, a VPN that lets nothing back.
+- **Your proxy**: it doesn't answer, it asks for a login, or it reaches nothing.
+- **The DNS server**: it finds no names while the internet is there, or says this server doesn't exist.
+- **The certificate**: this computer's clock is wrong, an antivirus or a company's network looks into secure connections (DDM names who signed the certificate), or the server's own is out of date, another site's, or from an unknown issuer.
+- **The server**: everything else works, and it refuses or doesn't answer.
+
+What it asks, and only when you open this window: the download's server (a connection, and the headers of its front page, never the file), the small test page your system itself uses to see whether there is internet (`www.msftconnecttest.com` on Windows, `captive.apple.com` on macOS, `nmcheck.gnome.org` on Linux), and only if neither opens, a connection to the public DNS servers offered in Options, with nothing sent. When a certificate comes from an unknown issuer, `github.com`'s is looked at beside it, to see whether the same one signs every site. Nothing is changed by itself, and DDM can't tell the name of the antivirus or firewall that stops it.
+
 ## Resuming
 
 A download resumes where it stopped: after you stop it, after the connection drops, or after Windows or DDM crashes. DDM saves how far each part has got as it goes.

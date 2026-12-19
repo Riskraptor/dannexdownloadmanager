@@ -389,3 +389,18 @@ mod install_language_tests {
         );
     }
 }
+
+/// The address of a page of Windows' settings (`crate::launch::open_system_page`).
+pub fn system_page(page: crate::network::SystemPage) -> Option<std::ffi::OsString> {
+    use crate::network::SystemPage;
+    Some(match page {
+        SystemPage::Network => "ms-settings:network-status".into(),
+        SystemPage::Clock => "ms-settings:dateandtime".into(),
+        // The console with the outgoing rules: Settings and the Security app show none of them.
+        SystemPage::Firewall => {
+            let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+            let console = std::path::Path::new(&root).join(r"System32\wf.msc");
+            console.into_os_string()
+        }
+    })
+}

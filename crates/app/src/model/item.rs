@@ -532,6 +532,29 @@ impl Item {
             && self.remote.is_none()
     }
 
+    /// It doesn't get through to its server: it failed on that, or its connections try again and
+    /// none receives. After a restart what a failed one failed on isn't known: it may have.
+    pub fn unconnected(&self) -> bool {
+        use mdm_engine::download::ConnStatus as C;
+        let concerns = crate::network::connect::concerns;
+        if !self.is_engine_file() {
+            return false;
+        }
+        match (&self.snap, self.status) {
+            (None, Status::Error) => true,
+            (Some(s), Status::Error) => s.failure.as_ref().is_none_or(concerns),
+            (Some(s), Status::Downloading) => {
+                let of = |c: &C| match c {
+                    C::Retrying(e) | C::Failed(e) => concerns(e),
+                    _ => false,
+                };
+                let mut all = s.connections.iter().map(|c| &c.status);
+                !all.clone().any(|c| matches!(c, C::Receiving)) && all.any(of)
+            }
+            _ => false,
+        }
+    }
+
     pub fn rate(&self) -> f64 {
         if self.finishing() {
             return 0.0;

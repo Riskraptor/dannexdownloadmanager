@@ -10,6 +10,12 @@ use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
+use crate::network::SystemPage;
+#[cfg(unix)]
+use crate::unix as os;
+#[cfg(windows)]
+use crate::win32 as os;
+
 mod blocking;
 mod line;
 mod spawner;
@@ -50,6 +56,17 @@ pub fn open(target: impl AsRef<OsStr>) {
     spawn("launch", move || {
         let _ = open::that_detached(&target);
     });
+}
+
+/// Open a page of the system's own settings.
+pub fn open_system_page(page: SystemPage) {
+    if let Some(at) = os::system_page(page) {
+        open(at);
+    }
+}
+
+pub fn has_system_page(page: SystemPage) -> bool {
+    os::system_page(page).is_some()
 }
 
 /// Run `job` on a thread of its own named `name`, and return at once: for what a window hands

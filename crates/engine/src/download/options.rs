@@ -320,6 +320,12 @@ impl Options {
         self.automatic_agent || self.user_agent == crate::agent::IE11_USER_AGENT
     }
 
+    /// The proxy a download of `url` goes through; None: straight to its server. A proxy script
+    /// is run for it: not for a thread that draws.
+    pub fn proxy_for(&self, url: &Url) -> Option<String> {
+        super::nets::proxy_of(self, url)
+    }
+
     /// The connections this download may open: `max_connections` in
     /// `1..=MAX_CONNECTIONS_UNLOCKED` (a hand-edited setting can hold anything).
     pub fn connections(&self) -> u32 {

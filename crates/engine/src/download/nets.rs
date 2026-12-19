@@ -29,7 +29,7 @@ mod room;
 #[cfg(test)]
 mod tests;
 
-pub(super) use self::begin::begin;
+pub(super) use self::begin::{begin, proxy_of};
 use self::gain::Gain;
 use self::lane::{Doing, Lane, Said, judge};
 pub(super) use self::net::{Net, Nets};

@@ -19,6 +19,7 @@ use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme};
 
 pub(crate) mod fault;
+pub mod shown;
 
 /// Why a secure connection failed on a system without certificates: the error its handshake
 /// gives, in English (the command line and the event log); the interfaces word it themselves.

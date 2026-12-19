@@ -410,7 +410,7 @@ fn name(e: &DnsError) -> String {
 }
 
 /// What is wrong with the certificate of `host`.
-fn certificate(host: &str, fault: &CertFault) -> String {
+pub fn certificate(host: &str, fault: &CertFault) -> String {
     let text = match fault {
         // i18n: why a download failed: the secure connection's certificate; {server} = the server's name (files.example.com)
         CertFault::Expired => {

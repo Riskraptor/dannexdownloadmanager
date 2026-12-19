@@ -9,6 +9,7 @@
 //!   downloaded by day and site (`network.json`).
 //! - `gate`: which downloads wait, and why.
 //! - `diagnose` and `sample`: "Why is it slow?", from the engine's measurements.
+//! - `connect`: its other half for a download that receives nothing, "Why doesn't it connect?".
 //! - `why` and `asks`: their windows.
 //!
 //! The app's side (holding and releasing downloads, the probe's targets, the limit) is
@@ -17,6 +18,7 @@
 
 mod asks;
 mod backoff;
+pub mod connect;
 mod diagnose;
 mod gate;
 mod metered;
@@ -34,7 +36,7 @@ use serde::{Deserialize, Serialize};
 
 pub use self::asks::{CapAsk, CapNotice};
 pub use self::backoff::{Controller, Input, TARGET_ACTIVE, TARGET_AWAY, Yielding, lower};
-pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm, Wifi};
+pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm, SystemPage, Wifi};
 pub use self::gate::{Item as GateItem, Now as GateNow, Reason, hold};
 pub use self::metered::{CAN_TELL, Known, Watch};
 // A connection's cost, read where DDM can tell it (Windows, Linux: win32/netcost, unix/netcost).

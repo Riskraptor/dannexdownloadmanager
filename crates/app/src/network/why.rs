@@ -1,12 +1,14 @@
 //! The "Why is it slow?" window: a few seconds' measuring (the quick sample, the disk's share),
 //! then the main finding in a line, a sentence on it, the fix as one button where there is one,
-//! the other findings under it, and what was measured, small.
+//! the other findings under it, and what was measured, small. For a download that doesn't
+//! connect it looks for the cause of that instead (`connect`), under its own title.
 
 use std::time::{Duration, Instant};
 
 use egui::vec2;
 
-use super::diagnose::{Facts, Finding, Fix, Sample, diagnose};
+use super::connect::{self, Cause, look, words};
+use super::diagnose::{Facts, Finding, Fix, Sample, SystemPage, diagnose};
 use super::sample::{Found, READS, Running};
 use crate::dialogs::{Outcome, grow_extra, grow_px, window};
 use crate::winui::{self, ButtonKind, r};
@@ -24,6 +26,28 @@ pub enum WhyAction {
     Fix(Fix),
 }
 
+/// What was found: of a slow download, or of one that doesn't connect.
+enum Told {
+    Slow(Finding),
+    Shut(Cause),
+}
+
+impl Told {
+    fn title(&self) -> String {
+        match self {
+            Told::Slow(f) => title(*f),
+            Told::Shut(c) => words::title(c),
+        }
+    }
+
+    fn sentence(&self, facts: &Facts) -> String {
+        match self {
+            Told::Slow(f) => sentence(*f, facts),
+            Told::Shut(c) => words::sentence(c),
+        }
+    }
+}
+
 pub struct WhyWindow {
     pub id: u64,
     name: String,
@@ -34,8 +58,10 @@ pub struct WhyWindow {
     bytes: Vec<(Instant, u64)>,
     /// Its connections' disk wait over time since.
     disk: Vec<(Instant, Duration, usize)>,
+    /// The look for what keeps it from connecting, in the measuring's place.
+    look: Option<look::Running>,
     /// The findings, once measured.
-    found: Option<Vec<(Finding, Option<Fix>)>>,
+    found: Option<Vec<(Told, Option<Fix>)>>,
     facts: Facts,
 }
 
@@ -50,8 +76,29 @@ impl WhyWindow {
             before,
             bytes: Vec::new(),
             disk: Vec::new(),
+            look: None,
             found: None,
             facts: Facts::default(),
+        }
+    }
+
+    /// For download `id` (`name`), which doesn't connect: `look` says why once it ends.
+    pub fn unconnected(id: u64, name: String, look: look::Running) -> Self {
+        WhyWindow {
+            look: Some(look),
+            ..WhyWindow::new(id, name, 0.0, None)
+        }
+    }
+
+    /// What the look found, once it ended.
+    fn looked(&mut self) {
+        let Some(look) = self.look.as_ref().filter(|_| self.found.is_none()) else {
+            return;
+        };
+        if let Some(seen) = look.seen.lock().unwrap().take() {
+            tracing::info!("why it doesn't connect: {seen:?}");
+            let told = connect::causes(&seen).into_iter();
+            self.found = Some(told.map(|(c, fix)| (Told::Shut(c), fix)).collect());
         }
     }
 
@@ -63,7 +110,7 @@ impl WhyWindow {
         if let Some((d, n)) = disk {
             self.disk.push((now, d, n));
         }
-        if self.found.is_some() {
+        if self.found.is_some() || self.look.is_some() {
             return;
         }
         self.facts = facts;
@@ -79,7 +126,7 @@ impl WhyWindow {
         let mut facts = self.facts.clone();
         facts.disk_share = self.disk_share();
         facts.sample = found.flatten().and_then(|f| self.sample_of(f));
-        self.found = Some(diagnose(&facts));
+        self.found = Some(slow(&facts));
         self.facts = facts;
     }
 
@@ -120,12 +167,18 @@ impl WhyWindow {
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> WhyAction {
+        self.looked();
         let extra = grow_extra(ctx, KEY);
+        let heading = match self.look {
+            // i18n: the window that says what keeps a download from its server (right-click → Why doesn't it connect?)
+            Some(_) => "Why doesn't it connect?",
+            // i18n: the window that says what holds a download back (right-click → Why is it slow?)
+            None => "Why is it slow?",
+        };
         let out = window(
             ctx,
             KEY,
-            // i18n: the window that says what holds a download back (right-click → Why is it slow?)
-            "Why is it slow?",
+            heading,
             [W, 178.0 + extra],
             false,
             winui::LIGHT_BG(),
@@ -149,35 +202,40 @@ impl WhyWindow {
                 let mut fix_shown = None;
                 match &self.found {
                     None => {
+                        let (doing, takes) = match self.look {
+                            // i18n: "Why doesn't it connect?" while DDM asks the server, the proxy and the system's test page (a few seconds)
+                            Some(_) => (crate::i18n::t("Looking for the cause..."), look::WAIT * 2),
+                            // i18n: "Why is it slow?" while it measures (a few seconds)
+                            None => (crate::i18n::t("Measuring..."), READS),
+                        };
                         winui::text_font(
                             &p,
                             winui::tahoma_title(),
                             o.x + 16.0,
                             o.y + 54.0,
-                            // i18n: "Why is it slow?" while it measures (a few seconds)
-                            crate::i18n::t("Measuring..."),
+                            doing,
                             ink,
                         );
-                        let f = (self.opened.elapsed().as_secs_f32() / READS.as_secs_f32())
+                        let f = (self.opened.elapsed().as_secs_f32() / takes.as_secs_f32())
                             .clamp(0.0, 1.0);
                         winui::meter(&p, r(o, 16.0, 72.0, W - 32.0, 10.0), f);
                         ui.ctx().request_repaint_after(Duration::from_millis(100));
                     }
                     Some(found) => {
-                        let (main, fix) = found[0];
+                        let (main, fix) = &found[0];
                         winui::text_font(
                             &p,
                             winui::tahoma_title(),
                             o.x + 16.0,
                             o.y + 54.0,
-                            &title(main),
+                            &main.title(),
                             ink,
                         );
                         let lines = winui::paragraph(
                             &p,
                             o.x + 16.0,
                             o.y + 76.0,
-                            &sentence(main, &self.facts),
+                            &main.sentence(&self.facts),
                             ink,
                             o.x + W - 16.0,
                             14.0,
@@ -192,7 +250,7 @@ impl WhyWindow {
                                 &crate::i18n::fmt(
                                     // i18n: "Why is it slow?": another finding under the main one; {finding} is its title
                                     crate::i18n::t("Also: {finding}"),
-                                    &[("finding", &title(*other))],
+                                    &[("finding", &other.title())],
                                 ),
                                 ink,
                                 o.x + W - 16.0,
@@ -200,7 +258,10 @@ impl WhyWindow {
                             );
                             y += 16.0;
                         }
-                        let measured = evidence(&self.facts);
+                        let measured = match &self.look {
+                            Some(look) => words::evidence(&look.asked),
+                            None => evidence(&self.facts),
+                        };
                         if !measured.is_empty() {
                             winui::fit(
                                 ui,
@@ -215,7 +276,7 @@ impl WhyWindow {
                             y += 16.0;
                         }
                         bottom = y;
-                        fix_shown = fix;
+                        fix_shown = fix.filter(|f| f.here());
                     }
                 }
                 // The buttons sit at 145 in a window of 178: the text ends 12 px above them.
@@ -289,10 +350,23 @@ impl WhyWindow {
 
     /// Shown with these findings at once (the screenshots' `/show why-slow:<case>`).
     pub fn with_findings(mut self, facts: Facts) -> Self {
-        self.found = Some(diagnose(&facts));
+        self.found = Some(slow(&facts));
         self.facts = facts;
         self
     }
+
+    /// Shown with what `seen` says, at once (`/show why-slow:<case>`).
+    pub fn with_seen(id: u64, name: String, seen: connect::Seen) -> Self {
+        let asked = look::asked(&seen.host);
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Some(seen)));
+        Self::unconnected(id, name, look::Running { seen, asked })
+    }
+}
+
+/// What holds it back, as the window tells it.
+fn slow(facts: &Facts) -> Vec<(Told, Option<Fix>)> {
+    let found = diagnose(facts).into_iter();
+    found.map(|(f, fix)| (Told::Slow(f), fix)).collect()
 }
 
 fn speed(bps: u64) -> String {
@@ -514,6 +588,20 @@ pub fn fix_label(f: Fix) -> String {
         Fix::DnsSettings => t("DNS settings..."),
         // i18n: button in "Why is it slow?": opens Options → Proxy / Socks
         Fix::ProxySettings => t("Proxy settings..."),
+        // i18n: button in "Why doesn't it connect?": opens Options → Connection
+        Fix::ConnectionSettings => t("Connection settings..."),
+        // i18n: button in "Why doesn't it connect?": opens the network's own sign-in page (a hotel's Wi-Fi) in the browser
+        Fix::SignIn => t("Open the sign-in page"),
+        Fix::System(page) => match page {
+            // i18n: button in "Why doesn't it connect?": opens the system's network settings
+            SystemPage::Network => t("Network settings..."),
+            // i18n: button in "Why doesn't it connect?": opens the system's date and time settings
+            SystemPage::Clock => t("Set the clock..."),
+            // i18n: button in "Why doesn't it connect?": opens Windows Defender Firewall's rules
+            SystemPage::Firewall => t("Firewall rules..."),
+        },
+        // i18n: button in "Why doesn't it connect?": start the failed download again
+        Fix::TryAgain => t("Try again"),
     }
 }
 

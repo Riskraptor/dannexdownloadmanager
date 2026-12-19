@@ -179,8 +179,28 @@ impl Progress {
                 winui::TEXT()
             };
             fit(ui, label, vx, base, &value, vc);
-            // After the speed while it downloads: what holds it back (crate::network).
-            if label == "Transfer rate" && item.status == Status::Downloading && !value.is_empty() {
+            // In the speed's place when it gets none: what keeps it from its server.
+            if label == "Transfer rate" && item.unconnected() {
+                let x = match value.as_str() {
+                    "" => vx,
+                    v => vx + winui::text_width(p, v).ceil() + 14.0,
+                };
+                if winui::link(
+                    ui,
+                    p,
+                    o.x + x,
+                    o.y + base,
+                    // i18n: progress window: link of a download that can't reach its server; opens the window that says why
+                    "Why doesn't it connect?",
+                    &format!("why-slow-{}", item.id),
+                ) {
+                    crate::network::ask_why(item.id);
+                }
+            } else if label == "Transfer rate"
+                && item.status == Status::Downloading
+                && !value.is_empty()
+            {
+                // After the speed while it downloads: what holds it back (crate::network).
                 let mut x = vx + winui::text_width(p, &value).ceil() + 14.0;
                 // Over several networks: what together makes of it.
                 if let Some((n, times)) = self.nets.as_ref().and_then(|n| n.gain()) {
