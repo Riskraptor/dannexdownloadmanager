@@ -526,6 +526,62 @@ pub async fn lookup(
     reachable(found, route)
 }
 
+/// How long a network's own DNS servers get before the system's are asked instead.
+const OWN_DNS_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// `host`'s addresses for a connection over one of several networks (`crate::networks`), of
+/// either IP family: a DNS chosen in Options is asked through that network; with the system's,
+/// the network's own servers (`own`), so that each provider names its nearest CDN servers, else
+/// the system's. And whether `own` failed to answer.
+pub(crate) async fn through(
+    choice: &DnsChoice,
+    own: &[SocketAddr],
+    host: &str,
+    port: u16,
+    extra_roots: &[Vec<u8>],
+    route: &Route,
+) -> (Result<Vec<IpAddr>, DnsError>, bool) {
+    let by_system = async || {
+        system(host, port)
+            .await
+            .map_err(|why| DnsError::Unreachable {
+                dns: "the system's DNS".into(),
+                host: host.to_owned(),
+                why,
+            })
+    };
+    if local_name(host) {
+        return (by_system().await, false);
+    }
+    if !choice.is_system() {
+        let found = match build(choice, extra_roots, route).await {
+            Ok(resolver) => ask(&resolver, choice, host, port).await,
+            Err(e) => Err(e),
+        };
+        return (found, false);
+    }
+    if own.is_empty() {
+        return (by_system().await, false);
+    }
+    let plain = DnsChoice {
+        dns: Dns::Plain(own.to_vec()),
+        fallback: false,
+        label: route.label().unwrap_or_default().to_owned(),
+    };
+    let asked = tokio::time::timeout(OWN_DNS_TIMEOUT, async {
+        let resolver = build(&plain, extra_roots, route).await?;
+        ask(&resolver, &plain, host, port).await
+    })
+    .await;
+    match asked {
+        Ok(Ok(ips)) => (Ok(ips), false),
+        // Names only another network's DNS knows (a work network's): the system's word.
+        Ok(Err(DnsError::NoSuchName { .. })) => (by_system().await, false),
+        // Many home routers answer DNS over UDP only, which DDM never uses (`build`).
+        _ => (by_system().await, true),
+    }
+}
+
 /// `ips` without those `route` can't reach; an error when none is left.
 fn reachable(ips: Vec<IpAddr>, route: &Route) -> Result<Vec<IpAddr>, DnsError> {
     let first = ips.first().copied();
@@ -664,8 +720,12 @@ impl Resolve for Resolver {
     }
 }
 
-fn winners() -> &'static Mutex<HashMap<String, (IpAddr, Instant)>> {
-    static WINNERS: OnceLock<Mutex<HashMap<String, (IpAddr, Instant)>>> = OnceLock::new();
+/// The address of each host that answered first, by the route it was asked through: what one
+/// network reaches best (or at all) says nothing about another.
+type Winners = HashMap<(Route, String), (IpAddr, Instant)>;
+
+fn winners() -> &'static Mutex<Winners> {
+    static WINNERS: OnceLock<Mutex<Winners>> = OnceLock::new();
     WINNERS.get_or_init(Default::default)
 }
 
@@ -679,10 +739,11 @@ async fn reachable_first(
     if ips.len() < 2 {
         return ips;
     }
+    let key = (route.clone(), host.to_owned());
     let remembered = winners()
         .lock()
         .unwrap()
-        .get(host)
+        .get(&key)
         .filter(|(_, at)| at.elapsed() < REMEMBER)
         .map(|(ip, _)| *ip);
     let first = match remembered.and_then(|ip| ips.iter().position(|x| *x == ip)) {
@@ -693,7 +754,7 @@ async fn reachable_first(
         winners()
             .lock()
             .unwrap()
-            .insert(host.to_owned(), (ips[i], Instant::now()));
+            .insert(key, (ips[i], Instant::now()));
         let ip = ips.remove(i);
         ips.insert(0, ip);
     }

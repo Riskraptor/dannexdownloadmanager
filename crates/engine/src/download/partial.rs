@@ -33,7 +33,7 @@ pub(super) fn take_work(
 ) -> Work {
     // A connection opened for a DDM next door that would be one too many on the internet's
     // servers ends here (the download's own connections go on).
-    if !picked.src.peer && ctx.sources.internet_active() > ctx.opts.connections() {
+    if !picked.src.peer && ctx.sources.internet_active() > ctx.most_connections() {
         return Work::Done;
     }
     // While servers that hold parts of the file are in, the others leave them what they have
@@ -46,10 +46,11 @@ pub(super) fn take_work(
     let avoided = !theirs.is_empty() || !coming.is_empty();
 
     let assign = |p: &Picked| {
-        let pace = if ctx.sources.is_multi() {
-            p.src.pace(ctx.ttfb)
-        } else {
-            None
+        let pace = match &ctx.net {
+            // Over several networks: what this one brings, beside the others'.
+            Some(net) => net.pace(ctx.ttfb),
+            None if ctx.sources.is_multi() => p.src.pace(ctx.ttfb),
+            None => None,
         };
         let held = p.src.holds();
         let a = ctx.shared.with_planner(|pl| {

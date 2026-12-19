@@ -109,6 +109,10 @@ pub(super) async fn worker(
                 continue;
             }
             Work::Done => {
+                // Over several networks: the last parts of a slow one, fetched too (`race`).
+                if race(&ctx, id).await? {
+                    continue;
+                }
                 ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
                 return Ok(());
             }
@@ -191,12 +195,27 @@ pub(super) async fn worker(
                 // Shed: reconnect at once for the rest of the segment (not a failure), on a new
                 // connection (`Lanes::renew`: over HTTP/2 the lane's would carry the next request).
                 if matches!(e, Error::SlowConnection) {
-                    ctx.lanes.renew(id);
+                    ctx.renew(id);
                     continue;
                 }
                 // A mirror left out (`Ctx::drop_mirror` said why): the next source, at once.
                 if matches!(e, Error::MirrorDropped) {
                     continue;
+                }
+                // Over several networks, what a failure says (of the server, of this network) and
+                // when it is tried again is their supervisor's to judge (`nets::supervise`).
+                if ctx.net.is_some() {
+                    if e.link_dead()
+                        && !matches!(e, Error::LinkExpired)
+                        && failures < ctx.opts.max_retries
+                        && ctx.refresh_target(target.generation).await
+                    {
+                        failures += 1;
+                        continue;
+                    }
+                    ctx.shared
+                        .conn(id, |c| c.status = ConnStatus::Retrying(e.clone()));
+                    return Err(e);
                 }
                 let (working, receiving) = ctx
                     .shared
@@ -391,8 +410,11 @@ pub(super) async fn request(
             Err(e) => Err(e),
         };
     }
-    // The main address on this connection's own client (`Lanes`).
-    let client = ctx.lanes.client(id);
+    // The main address on this connection's own client (`Lanes`, or its network's: `Ctx::send`).
+    let client = match &ctx.net {
+        None => ctx.lanes.client(id),
+        Some(_) => ctx.lanes.single.clone(),
+    };
     let if_range = ctx
         .validators
         .lock()
@@ -429,15 +451,14 @@ pub(super) async fn request(
             // A lane's client has no read timeout (`Lanes`): the answer gets as long as one would.
             let wait = ctx.opts.read_timeout;
             let resp = cancellable(&ctx.cancel, async {
-                match tokio::time::timeout(wait, req.send()).await {
-                    Ok(sent) => Ok(sent?),
+                match tokio::time::timeout(wait, ctx.send(id, req)).await {
+                    Ok(sent) => sent,
                     Err(_) => Err(silent_error()),
                 }
             })
             .await?;
             if resp.status() == StatusCode::PARTIAL_CONTENT {
-                ctx.shared
-                    .range_ttfb
+                ctx.range_ttfb()
                     .fetch_min(asked.elapsed().as_millis() as u64, Ordering::Relaxed);
             }
             (Head::of(&resp), Body::Http(resp))
@@ -525,7 +546,7 @@ pub(super) async fn receive(
     // When this connection last got a byte (or came back from the disk): a stall's clock; and
     // what the whole download had received then (`Shared::got`).
     let mut heard = started;
-    let mut got_then = ctx.shared.got.load(Ordering::Relaxed);
+    let mut got_then = ctx.got().load(Ordering::Relaxed);
     let watchdog = tokio::time::sleep(STALL_TICK);
     tokio::pin!(watchdog);
     loop {
@@ -545,7 +566,7 @@ pub(super) async fn receive(
                         watchdog.as_mut().reset(tokio::time::Instant::now() + STALL_TICK);
                         let silent = heard.elapsed();
                         // The read timeout, the waits for the disk left out (`Lanes`).
-                        if silent >= ctx.opts.read_timeout && ctx.lanes.timed_here() {
+                        if silent >= ctx.opts.read_timeout && ctx.timed_here() {
                             flush(ctx, id, &mut pos, &mut buf).await?;
                             return Err(silent_error());
                         }
@@ -565,11 +586,7 @@ pub(super) async fn receive(
         };
         if let Ok(Some(chunk)) = &next {
             heard = std::time::Instant::now();
-            got_then = ctx
-                .shared
-                .got
-                .fetch_add(chunk.len() as u64, Ordering::Relaxed)
-                + chunk.len() as u64;
+            got_then = ctx.got_more(chunk.len() as u64);
         }
         let (ended, err) = match next {
             Ok(Some(mut chunk)) => {
@@ -654,10 +671,9 @@ pub(super) async fn receive(
                 if received == 0 && n > 0 {
                     // This connection's first data: tell the host's learned cap how many are
                     // receiving now.
-                    let now = ctx.shared.with_planner(|p| p.receiving_workers()) as u32;
-                    ctx.host_limits()
-                        .working(ctx.target().url.host_str().unwrap_or(""), now);
+                    ctx.first_bytes();
                 }
+                ctx.brought(id, at, n);
                 buf.extend_from_slice(&chunk[..n as usize]);
                 ctx.shared.held.fetch_add(n, Ordering::Relaxed);
                 received += n;
@@ -667,6 +683,7 @@ pub(super) async fn receive(
                     let speed = (received as f64 / on_net.as_secs_f64()) as u64;
                     ctx.shared.conn(id, |c| c.speed = speed);
                     note_best(ctx, received, on_net);
+                    ctx.going_at(id, speed, on_net);
                     // Several servers: this one's pace, and whether it is too slow to keep.
                     if let Some(stop) = paced(ctx, id, src, speed, received, on_net) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
@@ -704,8 +721,9 @@ pub(super) async fn receive(
         // Waiting for the disk isn't silence on the network.
         if flushed_at > heard {
             heard = flushed_at;
-            got_then = ctx.shared.got.load(Ordering::Relaxed);
+            got_then = ctx.got().load(Ordering::Relaxed);
         }
+        ctx.disk_took(flushed_at - waiting);
         match flushed {
             Some(end) => {
                 note_best(ctx, received, started.elapsed().saturating_sub(on_disk));
@@ -729,106 +747,6 @@ pub(super) async fn receive(
             None => {}
         }
     }
-}
-
-/// How much a connection may hold in memory while the part file is flushed (`FLUSH_HOLD_MAX`,
-/// shared by the connections this download may open).
-pub(super) fn hold_cap(ctx: &Ctx) -> usize {
-    FLUSH_HOLD_MAX / ctx.opts.connections().max(1) as usize
-}
-
-/// Remember the speed of a response that carried enough (256 KiB) to say what this server can
-/// do over one connection (`on_net`: the time it took, waits for the disk not counted).
-pub(super) fn note_best(ctx: &Ctx, received: u64, on_net: Duration) {
-    let secs = on_net.as_secs_f64();
-    if received >= 256 * 1024 && secs > 0.0 {
-        ctx.shared
-            .best_speed
-            .fetch_max((received as f64 / secs) as u64, Ordering::Relaxed);
-    }
-}
-
-/// The smallest half a split may leave now (`Planner::set_split_floor`): what one connection
-/// receives (the best speed one sustained) while a range request waits for its answer (the
-/// quickest one seen). A smaller half would arrive sooner where it is: splitting it only costs
-/// the server a request and, over HTTP/1.1, the shortened connection. 0 until both are known
-/// (the start, FTP).
-pub(super) fn split_floor(ctx: &Ctx) -> u64 {
-    let ttfb = ctx.shared.range_ttfb.load(Ordering::Relaxed);
-    let best = ctx.shared.best_speed.load(Ordering::Relaxed);
-    if ttfb == u64::MAX {
-        return 0;
-    }
-    best.saturating_mul(ttfb) / 1000
-}
-
-/// A connection that heard nothing for `Options::read_timeout` (its waits for the disk left
-/// out): as reqwest words its own timeout.
-pub(super) fn silent_error() -> Error {
-    Error::Net {
-        kind: NetKind::Timeout,
-        cause: String::new(),
-    }
-}
-
-/// A speed limit makes this download's connections slow on purpose: the limiter, not the
-/// connection, holds them back.
-pub(super) fn limited(ctx: &Ctx) -> bool {
-    ctx.shared.limiter.get().is_some() || ctx.opts.shared_limits().any(|l| l.get().is_some())
-}
-
-/// Whether a connection silent for `silent` is stalled: nothing for `STALL_AFTER` (or four of
-/// the quickest range answer's time, when longer: a slow server's own pace) while the download's
-/// other connections got `OTHERS_GOT` bytes since its last (`got_then`: the download's total
-/// then; they may have finished since, and this one holds the end). Then the path or the
-/// server's slot this connection got is stuck, not the line: a new connection asks for the rest
-/// of its part at once instead of after `Options::read_timeout`. When every connection went
-/// silent together (the line, the server) none reconnects, and the read timeout decides. Never
-/// under a speed limit, which holds connections back on purpose.
-pub(super) fn stalled(ctx: &Ctx, silent: Duration, got_then: u64) -> bool {
-    if !ctx.opts.shed_slow || limited(ctx) {
-        return false;
-    }
-    let ttfb = ctx.shared.range_ttfb.load(Ordering::Relaxed);
-    let wait = match ttfb {
-        u64::MAX => STALL_AFTER,
-        ms => STALL_AFTER.max(Duration::from_millis(ms.saturating_mul(4))),
-    };
-    let others_got = ctx
-        .shared
-        .got
-        .load(Ordering::Relaxed)
-        .saturating_sub(got_then);
-    silent >= wait && others_got >= OTHERS_GOT
-}
-
-/// Whether connection `id` (at `speed` for `elapsed` on this response, next byte `at`) should
-/// reconnect: far slower than the best a connection of this download sustained (comparing
-/// with the others fails once they are all stuck on slow paths), with a lot left at its pace.
-/// Never while a speed limit makes connections slow on purpose, nor under `request_cap`: each
-/// request ends soon by itself, and the server's pace varies from one to the next (YouTube's,
-/// #769: reconnecting cost more than it won).
-/// With several servers, the best of its own server's connections: one server slower than
-/// another isn't a slow path (`paced` sees to slow servers).
-pub(super) fn should_shed(
-    ctx: &Ctx,
-    id: WorkerId,
-    src: &Source,
-    speed: u64,
-    elapsed: Duration,
-    at: u64,
-) -> bool {
-    if !ctx.opts.shed_slow || limited(ctx) || ctx.opts.cap().is_some() || elapsed < SHED_GRACE {
-        return false;
-    }
-    let best = if ctx.sources.is_multi() {
-        src.best.load(Ordering::Relaxed)
-    } else {
-        ctx.shared.best_speed.load(Ordering::Relaxed)
-    };
-    let left = ctx.shared.with_planner(|p| p.room(id, at)).unwrap_or(0);
-    speed.saturating_mul(SHED_RATIO) < best
-        && left as f64 / speed.max(1) as f64 > SHED_LEFT.as_secs_f64()
 }
 
 /// Write the claimed bytes in `buf` at `pos` and commit them. `Some(end)` when the segment is

@@ -46,6 +46,8 @@ pub(super) async fn run_fresh(
     shared.limiter.set(opts.speed_limit);
     let (shared, cancel) = (&shared, &cancel);
     shared.conn(0, |_| {});
+    // Over several networks (`nets`): the first request goes over the first that answers.
+    let mut nets = nets::begin(&mut opts, &req.url, kept.is_some(), shared, cancel).await?;
     // Probe on connection 0: a plain GET (or the form's POST) whose body becomes the segment
     // starting at 0; or the look's answer kept for it (#28), not asked for again.
     // A web page where the download expects another kind of file is an error (#533): the look's
@@ -207,6 +209,7 @@ pub(super) async fn run_fresh(
     // One connection, as a browser downloads: the site let this one through.
     if browser.is_some() {
         opts.max_connections = 1;
+        nets = None;
     }
     // The service's own cap on connections to its link (Real-Debrid's "chunks").
     if let Some(cap) = unlocked
@@ -215,6 +218,9 @@ pub(super) async fn run_fresh(
         .filter(|c| *c >= 1)
     {
         opts.max_connections = opts.max_connections.min(cap);
+        if let Some(nets) = &nets {
+            nets.at_most(cap);
+        }
     }
     let preempt_after = (ttfb * PREEMPT_TTFB).max(PREEMPT_MIN);
     let size = match head.status {
@@ -329,14 +335,14 @@ pub(super) async fn run_fresh(
             browser.is_some(),
         );
         let ctx = Arc::new(Ctx {
-            validators: Mutex::new(validators),
-            target: Mutex::new(Target {
+            validators: Arc::new(Mutex::new(validators)),
+            target: Arc::new(Mutex::new(Target {
                 client: client0.clone(),
                 url: final_url.clone(),
                 headers: headers.clone(),
                 post: post.clone(),
                 generation: 0,
-            }),
+            })),
             sources,
             // Asked again through DDM's own connection, which the site's bot check refuses: a
             // browser-like download keeps the address it has (#668).
@@ -350,7 +356,7 @@ pub(super) async fn run_fresh(
             // A child token: the supervisor stops its own connections without cancelling the
             // download (which may still fall back to one connection).
             cancel: cancel.child_token(),
-            ranges: AtomicU8::new(ranges),
+            ranges: Arc::new(AtomicU8::new(ranges)),
             advertised,
             wait_for_ranges,
             range_answered: Default::default(),
@@ -361,6 +367,8 @@ pub(super) async fn run_fresh(
             lanes: Arc::new(lanes),
             ttfb,
             state_file: state_file.clone(),
+            nets: nets.clone(),
+            net: None,
         });
         // Other servers with the same file, looked for beside it (never delaying it).
         let server_name = name_for(&head.headers, &final_url, unlocked.as_ref());
@@ -624,8 +632,10 @@ pub(super) async fn run_fresh_ftp(
     shared: Arc<Shared>,
     cancel: CancellationToken,
 ) -> Result<Outcome, Error> {
+    let mut opts = opts;
     shared.limiter.set(opts.speed_limit);
     let (shared, cancel) = (&shared, &cancel);
+    let nets = nets::begin(&mut opts, &req.url, false, shared, cancel).await?;
     let site = Arc::new(crate::ftp::Site::new(&req.url, &req.headers, &opts)?);
     // Connection 0 asks about the file and receives it from byte 0 (the probe).
     shared.conn(0, |_| {});
@@ -676,14 +686,14 @@ pub(super) async fn run_fresh_ftp(
         // uniform shape with an HTTP target.
         let unused = client(&opts, &req.url, &AsGet::default(), &Default::default())?;
         let ctx = Arc::new(Ctx {
-            validators: Mutex::new(validators),
-            target: Mutex::new(Target {
+            validators: Arc::new(Mutex::new(validators)),
+            target: Arc::new(Mutex::new(Target {
                 client: unused.clone(),
                 url,
                 headers: HeaderMap::new(),
                 post: None,
                 generation: 0,
-            }),
+            })),
             sources: Sources::new(place_of(&req.url)),
             origin: None,
             refreshed: Default::default(),
@@ -692,7 +702,7 @@ pub(super) async fn run_fresh_ftp(
             opts: opts.clone(),
             shared: shared.clone(),
             cancel: cancel.child_token(),
-            ranges: AtomicU8::new(ranges),
+            ranges: Arc::new(AtomicU8::new(ranges)),
             // FTP's REST is asked for, not advertised.
             advertised: true,
             wait_for_ranges: false,
@@ -704,6 +714,8 @@ pub(super) async fn run_fresh_ftp(
             lanes: Arc::new(Lanes::single(unused)),
             ttfb,
             state_file: state_file.clone(),
+            nets: nets.clone(),
+            net: None,
         });
         match segmented(ctx.clone(), saved.clone(), Some(first)).await {
             Ok(()) => {

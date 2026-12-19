@@ -26,7 +26,10 @@
 
 use serde::{Deserialize, Serialize};
 
+mod race;
 mod within;
+
+pub use race::Race;
 
 pub type WorkerId = u32;
 
@@ -109,6 +112,8 @@ pub struct Planner {
     segs: Vec<Segment>,
     /// Each connection's pace on its segment, bytes/s (`set_speed`, `assign_paced`).
     speeds: std::collections::HashMap<WorkerId, u64>,
+    /// Connections racing another for its part, and that part's start (`race`).
+    racing: std::collections::HashMap<WorkerId, u64>,
 }
 
 impl Planner {
@@ -126,6 +131,7 @@ impl Planner {
             floor: 0,
             segs,
             speeds: Default::default(),
+            racing: Default::default(),
         }
     }
 
@@ -184,6 +190,7 @@ impl Planner {
             floor: 0,
             segs,
             speeds: Default::default(),
+            racing: Default::default(),
         })
     }
 

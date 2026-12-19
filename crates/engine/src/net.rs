@@ -11,7 +11,10 @@
 //!   adapter. hyper (under reqwest) binds one address only, so a client bound to an IPv4 address
 //!   must never be handed an IPv6 one (it would bind `[::]` and take the normal route): the
 //!   resolver keeps only the bound family, and IP literals in addresses, proxies and redirects are
-//!   checked ([`Binding::allows`]).
+//!   checked ([`Binding::allows`]). The sockets DDM opens itself (DNS, FTP, every connection of a
+//!   download over several networks, `crate::networks`) are also held to the adapter by its
+//!   index (`IP_UNICAST_IF`, [`set_interface_pin`]): an adapter set to the weak host model keeps
+//!   them too.
 //! - **Linux** binds the device (`SO_BINDTODEVICE`, allowed without privileges since Linux 5.7).
 //!   An address alone would not be enough there: Linux routes by destination (weak host model), so
 //!   a packet with the VPN's address could still leave through the Ethernet adapter.
@@ -120,6 +123,17 @@ impl Binding {
         self.v4.map(IpAddr::V4).or(self.v6.map(IpAddr::V6))
     }
 
+    /// Whether a socket DDM opens itself ([`tcp_connect_on`]) can reach `dst` through this
+    /// adapter: it has an address of `dst`'s family. Both families count on every system, as each
+    /// such socket binds the address of its own.
+    pub(crate) fn reaches(&self, dst: IpAddr) -> bool {
+        self.exempt(dst)
+            || match dst {
+                IpAddr::V4(_) => self.v4.is_some(),
+                IpAddr::V6(_) => self.v6.is_some(),
+            }
+    }
+
     /// Bind `socket` (not yet connected) so that it can only reach `dst` through this adapter.
     fn pin(&self, socket: &socket2::Socket, dst: SocketAddr) -> std::io::Result<()> {
         // Windows: the strong host model makes the source address enough.
@@ -130,6 +144,13 @@ impl Binding {
                 SocketAddr::V6(_) => self.v6.map(IpAddr::V6),
             }
             .ok_or_else(|| std::io::Error::other("no address of that family"))?;
+            if let Some(hold) = PIN.get()
+                && !self.loopback_too
+                && self.index != 0
+            {
+                let raw = std::os::windows::io::AsRawSocket::as_raw_socket(socket);
+                hold(raw, dst.is_ipv6(), self.index)?;
+            }
             socket.bind(&SocketAddr::new(local, 0).into())
         }
         // Linux: the device itself (an address alone would not hold, see the module's notes).
@@ -293,10 +314,21 @@ pub async fn tcp_connect(
 ) -> std::io::Result<tokio::net::TcpStream> {
     let refused = |e: NetError| std::io::Error::new(std::io::ErrorKind::NetworkUnreachable, e);
     route.check(addr.ip()).map_err(refused)?;
-    let b = match route {
-        Route::Bound(b) if !b.exempt(addr.ip()) => b,
-        _ => return tokio::net::TcpStream::connect(addr).await,
-    };
+    match route {
+        Route::Bound(b) => tcp_connect_on(b, addr).await,
+        _ => tokio::net::TcpStream::connect(addr).await,
+    }
+}
+
+/// A TCP connection to `addr` through the adapter `b`, whichever IP family `addr` is (a
+/// connection to this computer isn't bound).
+pub(crate) async fn tcp_connect_on(
+    b: &Binding,
+    addr: SocketAddr,
+) -> std::io::Result<tokio::net::TcpStream> {
+    if b.exempt(addr.ip()) {
+        return tokio::net::TcpStream::connect(addr).await;
+    }
     let socket = socket2::Socket::new(
         socket2::Domain::for_address(addr),
         socket2::Type::STREAM,
@@ -328,6 +360,30 @@ pub fn tcp_connect_blocking(
     }
     socket.connect_timeout(&addr.into(), timeout)?;
     Ok(socket.into())
+}
+
+/// Whether the system really holds a connection to the adapter `b`, asked without sending
+/// anything: a datagram socket is bound as every connection is, "connected" to an address on
+/// the internet (documentation's own, RFC 5737), and the address it would leave from read back.
+/// False: several networks would all be one.
+pub fn holds(b: &Binding) -> bool {
+    let far: SocketAddr = match b.v4 {
+        Some(_) => ([192, 0, 2, 1], 443).into(),
+        None => (Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1), 443).into(),
+    };
+    let asked = || -> std::io::Result<SocketAddr> {
+        let udp = Some(socket2::Protocol::UDP);
+        let socket =
+            socket2::Socket::new(socket2::Domain::for_address(far), socket2::Type::DGRAM, udp)?;
+        b.pin(&socket, far)?;
+        socket.connect(&far.into())?;
+        let from = socket.local_addr()?.as_socket();
+        from.ok_or_else(|| std::io::Error::other("no address"))
+    };
+    asked().is_ok_and(|from| match from.ip() {
+        IpAddr::V4(ip) => Some(ip) == b.v4,
+        IpAddr::V6(ip) => Some(ip) == b.v6,
+    })
 }
 
 /// An adapter of this computer, as [`adapters`] lists it.
@@ -446,6 +502,19 @@ pub fn is_this_computer(host: &str) -> bool {
     let host = host.trim_matches(['[', ']']);
     host.eq_ignore_ascii_case("localhost")
         || host.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
+}
+
+/// Holds a socket not yet connected to the interface with this index, for IPv6 when true:
+/// Windows' `IP_UNICAST_IF` / `IPV6_UNICAST_IF`, installed by the app (its win32.rs).
+#[cfg(windows)]
+type Pin = fn(std::os::windows::io::RawSocket, bool, u32) -> std::io::Result<()>;
+#[cfg(windows)]
+static PIN: OnceLock<Pin> = OnceLock::new();
+
+/// Install the system's way to hold a socket to an interface by its index (see the module).
+#[cfg(windows)]
+pub fn set_interface_pin(f: Pin) {
+    let _ = PIN.set(f);
 }
 
 /// The system's answer to "which of my addresses would a connection to `dst` leave from",
