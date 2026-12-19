@@ -186,6 +186,7 @@ impl Download {
             disk_wait: Default::default(),
             networks: Default::default(),
             doubt: Default::default(),
+            enough: CancellationToken::new(),
         });
         let task = tokio::spawn(f(shared.clone(), cancel.clone()));
         Download {
@@ -201,6 +202,14 @@ impl Download {
 
     pub fn cancel(&self) {
         self.cancel.cancel();
+    }
+
+    /// End a file whose length isn't known (a radio station's stream goes on for ever) where it
+    /// is: what has come is the file. Nothing for a file whose length is known.
+    pub fn keep_what_came(&self) {
+        if self.shared.view.lock().unwrap().size.is_none() {
+            self.shared.enough.cancel();
+        }
     }
 
     /// Change this download's speed limit (bytes/s, None = unlimited) while it runs.
@@ -287,6 +296,8 @@ pub(super) struct Shared {
     pub(super) networks: Mutex<Option<Networks>>,
     /// What can't be vouched for in the finished file (`Download::doubt`).
     pub(super) doubt: Mutex<Option<Doubt>>,
+    /// The person has enough of a file without an end (`Download::keep_what_came`).
+    pub(super) enough: CancellationToken,
 }
 
 impl Shared {

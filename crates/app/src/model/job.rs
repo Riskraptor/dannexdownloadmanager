@@ -178,6 +178,13 @@ impl Job {
         }
     }
 
+    /// End a file that comes without its length where it is, and keep it.
+    pub fn keep_what_came(&self) {
+        if let Job::File(d) = self {
+            d.keep_what_came();
+        }
+    }
+
     /// How many connections a file may open changes while it downloads; the others have ways of
     /// their own.
     pub fn set_connections(&self, n: u32) {

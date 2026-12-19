@@ -179,6 +179,22 @@ impl Progress {
                 winui::TEXT()
             };
             fit(ui, label, vx, base, &value, vc);
+            // Stopped, such a file would start again from its beginning: it can be kept instead.
+            if label == "Can resume" && item.has_no_end() {
+                let x = vx + winui::text_width(p, &value).ceil() + 14.0;
+                if winui::link(
+                    ui,
+                    p,
+                    o.x + x,
+                    o.y + base,
+                    // i18n: progress window: link while a file of unknown length downloads (a radio station's stream, for instance); ends the download and keeps what has come as the finished file
+                    "Stop and keep what has come",
+                    &format!("keep-{}", item.id),
+                ) && let Some(live) = &item.live
+                {
+                    live.dl.keep_what_came();
+                }
+            }
             // In the speed's place when it gets none: what keeps it from its server.
             if label == "Transfer rate" && item.unconnected() {
                 let x = match value.as_str() {

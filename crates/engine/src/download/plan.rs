@@ -485,7 +485,8 @@ pub(super) async fn run_fresh(
         single_stream(body, coding, &file, shared, &opts, cancel).await?
     };
     // On one connection (no ranges): a bad piece can only be told, not fetched again.
-    let (size, pieces) = (came.size, opts.pieces.as_ref());
+    let (size, pieces) = (came.size, opts.pieces.as_ref().filter(|_| !came.kept));
+    let checksum = checksum.filter(|_| !came.kept);
     // The person's checksum, or the pieces', proves the file whole; else the server is asked.
     let unsure = came.unsure && opts.checksum.is_none() && pieces.is_none() && {
         let target = (&confirm.0, &confirm.1, post.as_ref());
@@ -799,8 +800,9 @@ pub(super) async fn run_fresh_ftp(
         single_stream(first, None, &file, shared, &opts, cancel).await?
     };
     let size = came.size;
-    let checksum = Expected::of(opts.checksum.as_ref(), || None);
-    let (checksum, pieces) = (checksum.as_ref(), opts.pieces.as_ref());
+    let checksum = Expected::of(opts.checksum.as_ref(), || None).filter(|_| !came.kept);
+    let pieces = opts.pieces.as_ref().filter(|_| !came.kept);
+    let checksum = checksum.as_ref();
     verify_and_repair(shared, &part, size, checksum, pieces, None).await?;
     finish(
         shared,

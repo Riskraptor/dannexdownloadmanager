@@ -62,6 +62,49 @@ async fn a_file_without_a_length_is_whole_or_an_error() {
     assert_eq!((got.doubt, s.count()), (None, 1));
 }
 
+/// A radio station's stream has no end: ended by the person, what came is the file.
+#[tokio::test]
+async fn a_stream_without_an_end_is_kept_as_far_as_it_came() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/station.mp3", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        while let Ok((mut to, _)) = listener.accept().await {
+            let _ = to.read(&mut [0; 4096]).await;
+            let head = "HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\n\r\n";
+            let mut sent = to.write_all(head.as_bytes()).await;
+            while sent.is_ok() {
+                sent = to.write_all(&[7; 1000]).await;
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
+        }
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let req = mdm_engine::Request {
+        url: url.parse().unwrap(),
+        headers: Default::default(),
+        dest: mdm_engine::Destination::Dir(dir.path().to_owned()),
+    };
+    let dl = mdm_engine::Download::start(req, Options::default());
+    let came = async {
+        while dl.snapshot().downloaded < 10_000 {
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+    };
+    let wait = std::time::Duration::from_secs(20);
+    tokio::time::timeout(wait, came).await.unwrap();
+    dl.keep_what_came();
+    let out = tokio::time::timeout(wait, dl.wait()).await.unwrap();
+    let out = out.unwrap();
+    assert!(out.size >= 10_000, "{}", out.size);
+    assert_eq!(out.path, dir.path().join("station.mp3"));
+    let file = std::fs::read(&out.path).unwrap();
+    assert_eq!(file.len() as u64, out.size);
+    assert!(file.iter().all(|b| *b == 7));
+    let left: Vec<_> = std::fs::read_dir(dir.path()).unwrap().collect();
+    assert_eq!(left.len(), 1, "{left:?}");
+}
+
 fn sha256(data: &[u8]) -> String {
     use sha2::Digest;
     hex::encode(sha2::Sha256::digest(data))

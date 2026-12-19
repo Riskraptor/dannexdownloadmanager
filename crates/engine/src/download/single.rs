@@ -15,6 +15,8 @@ pub(super) struct Came {
     /// Nothing said whether they are all of it: the server gave no length and just closed the
     /// connection (`confirm_end`).
     pub(super) unsure: bool,
+    /// The person ended it there: it is no whole file to check.
+    pub(super) kept: bool,
 }
 
 /// How far a file being uncompressed is written, and why it couldn't be.
@@ -97,9 +99,16 @@ pub(super) async fn single_stream(
         Unpack::new(c, part)
     });
     let mut received = 0u64;
+    let mut kept = false;
     loop {
         let next = tokio::select! {
+            // Looked at first: a quick stream always has more.
+            biased;
             _ = cancel.cancelled() => return Err(Error::Cancelled),
+            _ = shared.enough.cancelled(), if received > 0 => {
+                kept = true;
+                break;
+            }
             n = body.chunk() => n,
         };
         let Some(chunk) = next? else { break };
@@ -142,6 +151,22 @@ pub(super) async fn single_stream(
             c.downloaded = pos;
         }
     }
+    if kept {
+        // What was compressed on its way has its last bytes still in the unpacking: not kept.
+        let size = match unpack {
+            None => received,
+            Some(_) => written.at.load(Ordering::Relaxed),
+        };
+        shared.event(format!(
+            "Ended as you asked: what had come is kept ({})",
+            disk::human(size)
+        ));
+        return Ok(Came {
+            size,
+            unsure: false,
+            kept,
+        });
+    }
     if expected.is_some_and(|e| e != received) {
         return Err(Error::ShortBody);
     }
@@ -175,6 +200,7 @@ pub(super) async fn single_stream(
     Ok(Came {
         size,
         unsure: !tells_its_end,
+        kept,
     })
 }
 

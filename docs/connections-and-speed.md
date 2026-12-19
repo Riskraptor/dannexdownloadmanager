@@ -130,6 +130,7 @@ A download resumes where it stopped: after you stop it, after the connection dro
 - To continue a stopped download, select it and click **Resume** on the toolbar (or **File → Download Now**).
 - Before continuing, DDM checks that the file on the server is still the same. If it changed, the download stops with **the file changed on the server**. Use **Redownload** to start again from the beginning.
 - If **Can resume** is **No**, the server can't send a file in parts. DDM then downloads it over one connection, and a download that stops has to start over.
+- A file whose length the server doesn't say may have no end at all, as a radio station's stream. **Stop and keep what has come**, beside **Can resume** in the progress window, ends it there and keeps it as the finished file.
 
 [Resume a broken download](guide-resume-broken-download.md) covers expired links too.
 

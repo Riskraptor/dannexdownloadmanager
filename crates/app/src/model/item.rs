@@ -469,6 +469,13 @@ impl Item {
         }
     }
 
+    /// It downloads a file whose end isn't known (the server gave no length; a radio station's
+    /// has none): what has come can be kept as the file.
+    pub fn has_no_end(&self) -> bool {
+        let file = matches!(&self.live, Some(l) if matches!(l.dl, Job::File(_)));
+        file && self.status == Status::Downloading && self.size.is_none() && self.downloaded > 0
+    }
+
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and
     /// those gallery-dl downloads itself.
     pub fn gallery_files(&self) -> Option<mdm_tools::gallery::Files> {
