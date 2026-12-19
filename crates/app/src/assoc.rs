@@ -1,6 +1,6 @@
 //! Who opens .torrent files and magnet links, and DDM made the one when the person asks (Torrent
 //! settings, D-018: off by default). Each system's own way (`win32::torrent_assoc`: Windows'
-//! Default apps; `unix::torrent_assoc`: the desktop's MIME defaults; macOS: not yet). Another
+//! Default apps; `unix::torrent_assoc`: the desktop's MIME defaults, macOS' Launch Services). Another
 //! client that holds them is named in Torrent settings and keeps them: DDM never takes them back
 //! unasked, at its start or ever. eD2k links are the same, from Options → eD2k (`*_ed2k`;
 //! `win32::ed2k_assoc`, `unix::ed2k_assoc`).
@@ -31,11 +31,11 @@ pub enum Offered {
     Settings,
     /// Nothing was written (a test copy, or the system refused).
     NotWritten,
-    /// Not possible on this system (macOS).
+    /// Not possible on this system.
     Unsupported,
 }
 
-/// Who opens them now (None: this system can't say, macOS). Reads the system's settings: off
+/// Who opens them now (None: this system can't say). Reads the system's settings: off
 /// the window's thread (Linux asks `xdg-mime`).
 pub fn holders() -> Option<Holders> {
     #[cfg(windows)]
@@ -72,7 +72,7 @@ pub fn follow() {
     crate::unix::follow_torrents();
 }
 
-/// Who opens eD2k links now (None: this system can't say, macOS). Off the window's thread.
+/// Who opens eD2k links now (None: this system can't say). Off the window's thread.
 pub fn ed2k_holder() -> Option<Holder> {
     #[cfg(windows)]
     return Some(crate::win32::ed2k_holder());

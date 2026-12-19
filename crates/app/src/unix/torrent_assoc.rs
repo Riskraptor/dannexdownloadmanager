@@ -2,9 +2,8 @@
 //! DDM made what opens them when the person asks. Linux: the desktop's MIME defaults (xdg-mime),
 //! for the desktop entry the packages install, or one written in the home folder for the
 //! AppImage and the tar.gz; the person's ask (Torrent settings) is all it takes there. Nothing is
-//! taken back unasked: at each start only DDM's own desktop entry follows its program. macOS
-//! hands a link or a file to an app as an Apple event, which DDM's window library doesn't pass
-//! on yet: not offered there, and Torrent settings says so.
+//! taken back unasked: at each start only DDM's own desktop entry follows its program. macOS:
+//! Launch Services' defaults for the app (`open_events`, which receives what it opens).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -108,15 +107,16 @@ pub(super) fn holder(mime: &str) -> crate::assoc::Holder {
     crate::assoc::Holder { ours: false, name }
 }
 
-/// Who opens .torrent files and magnet links now; None on macOS (not offered there).
+/// Who opens .torrent files and magnet links now.
 pub fn torrent_holders() -> Option<crate::assoc::Holders> {
-    if cfg!(target_os = "macos") {
-        return None;
-    }
-    Some(crate::assoc::Holders {
+    #[cfg(target_os = "macos")]
+    let now = super::open_events::mac_torrent_holders();
+    #[cfg(not(target_os = "macos"))]
+    let now = crate::assoc::Holders {
         torrent: holder(TORRENT_MIME),
         magnet: holder(MAGNET_MIME),
-    })
+    };
+    Some(now)
 }
 
 /// DDM's own desktop entry in the home folder (the AppImage's and the tar.gz's), when the
@@ -147,9 +147,18 @@ pub fn offer_torrents() -> crate::assoc::Offered {
         tracing::info!("torrent associations: off-screen, not written");
         return crate::assoc::Offered::NotWritten;
     }
-    if cfg!(target_os = "macos") {
-        return crate::assoc::Offered::Unsupported;
+    #[cfg(target_os = "macos")]
+    {
+        super::open_events::mac_offer_torrents()
     }
+    #[cfg(not(target_os = "macos"))]
+    {
+        offer_mimes(&[MAGNET_MIME, TORRENT_MIME])
+    }
+}
+
+/// DDM's desktop entry made the desktop's default for `mimes`.
+pub(super) fn offer_mimes(mimes: &[&str]) -> crate::assoc::Offered {
     let Ok(exe) = std::env::current_exe() else {
         return crate::assoc::Offered::NotWritten;
     };
@@ -157,7 +166,8 @@ pub fn offer_torrents() -> crate::assoc::Offered {
         return crate::assoc::Offered::NotWritten;
     }
     let done = Command::new("xdg-mime")
-        .args(["default", DESKTOP_ENTRY, MAGNET_MIME, TORRENT_MIME])
+        .args(["default", DESKTOP_ENTRY])
+        .args(mimes)
         .status()
         .is_ok_and(|s| s.success());
     if done {
@@ -198,7 +208,8 @@ pub(super) fn without_ddm_for(text: &str, mimes: &[&str]) -> String {
 }
 
 /// Stop DDM being what opens them: its lines leave the person's `mimeapps.list`, and the desktop
-/// chooses as it would without it.
+/// chooses as it would without it. macOS has no such choice to take back: another app becomes
+/// the default when the person picks it (Finder's Get Info, Open with).
 pub fn release_torrents() {
     release_mimes(&[TORRENT_MIME, MAGNET_MIME]);
 }

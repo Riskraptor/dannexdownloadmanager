@@ -552,6 +552,10 @@ fn app() -> eframe::Result {
     });
     // The remote control (#141) sends its commands down the same channel.
     let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
+    // A .torrent opened in Finder, a magnet link clicked: macOS tells the app, not its command
+    // line.
+    #[cfg(target_os = "macos")]
+    unix::receive_opened(sink.clone());
     // A browser's download handed back to it (#376) is answered on the channel's own thread.
     let _ = mdm_ipc::serve_gated(tx, move || wake(), Some(handback::gate()));
     steps.push(("channel", renderer::started_ms()));

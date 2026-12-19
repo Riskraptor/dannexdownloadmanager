@@ -1,19 +1,17 @@
 //! eD2k links on Linux and macOS (opt-in from Options → eD2k), as magnet links are
 //! (`torrent_assoc`): who opens them now, and DDM made what opens them when the person asks
-//! (Linux: the desktop's MIME default for DDM's desktop entry, which lists the type). macOS hands
-//! a link to an app as an Apple event, which DDM's window library doesn't pass on yet: not
-//! offered there, and Options → eD2k says so.
+//! (Linux: the desktop's MIME default for DDM's desktop entry, which lists the type; macOS:
+//! Launch Services' default for the scheme, `open_events`).
 
-use std::process::Command;
+use super::torrent_assoc::{ED2K_MIME, release_mimes};
 
-use super::torrent_assoc::{DESKTOP_ENTRY, ED2K_MIME, holder, home_entry, release_mimes};
-
-/// Who opens eD2k links now; None on macOS (not offered there).
+/// Who opens eD2k links now.
 pub fn ed2k_holder() -> Option<crate::assoc::Holder> {
-    if cfg!(target_os = "macos") {
-        return None;
-    }
-    Some(holder(ED2K_MIME))
+    #[cfg(target_os = "macos")]
+    let now = super::open_events::mac_ed2k_holder();
+    #[cfg(not(target_os = "macos"))]
+    let now = super::torrent_assoc::holder(ED2K_MIME);
+    Some(now)
 }
 
 /// Make DDM what opens eD2k links, as the person asked.
@@ -22,23 +20,13 @@ pub fn offer_ed2k() -> crate::assoc::Offered {
         tracing::info!("ed2k association: off-screen, not written");
         return crate::assoc::Offered::NotWritten;
     }
-    if cfg!(target_os = "macos") {
-        return crate::assoc::Offered::Unsupported;
+    #[cfg(target_os = "macos")]
+    {
+        super::open_events::mac_offer_ed2k()
     }
-    let Ok(exe) = std::env::current_exe() else {
-        return crate::assoc::Offered::NotWritten;
-    };
-    if !home_entry(&exe) {
-        return crate::assoc::Offered::NotWritten;
-    }
-    let done = Command::new("xdg-mime")
-        .args(["default", DESKTOP_ENTRY, ED2K_MIME])
-        .status()
-        .is_ok_and(|s| s.success());
-    if done {
-        crate::assoc::Offered::Done
-    } else {
-        crate::assoc::Offered::NotWritten
+    #[cfg(not(target_os = "macos"))]
+    {
+        super::torrent_assoc::offer_mimes(&[ED2K_MIME])
     }
 }
 

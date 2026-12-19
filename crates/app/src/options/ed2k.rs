@@ -384,10 +384,9 @@ impl OptionsDialog {
                     .request_repaint_after(std::time::Duration::from_millis(200));
                 return;
             }
-            // The system can't say, nor be asked (macOS: DDM's window library doesn't pass a
-            // link handed to the app on yet).
+            // The system can't say, nor be asked.
             Some(None) => {
-                // i18n: Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+                // i18n: Options → eD2k: DDM can't be made what opens eD2k links on this system yet
                 crate::i18n::t("Not possible on this system yet.").to_owned()
             }
             Some(Some(h)) => {

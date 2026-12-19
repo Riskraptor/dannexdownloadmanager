@@ -20,6 +20,9 @@ mod keychain;
 mod look;
 mod memory;
 mod netcost;
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+mod open_events;
 mod own_windows;
 mod player;
 mod power;
@@ -29,6 +32,8 @@ mod startup;
 mod system;
 #[cfg(target_os = "linux")]
 mod theme_settings;
+// macOS asks Launch Services instead (`open_events`).
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 mod torrent_assoc;
 mod tray;
 mod wifi;
@@ -44,6 +49,8 @@ pub use self::keychain::*;
 pub use self::look::*;
 pub use self::memory::*;
 pub use self::netcost::*;
+#[cfg(target_os = "macos")]
+pub use self::open_events::receive_opened;
 pub use self::own_windows::*;
 pub use self::player::*;
 pub use self::power::*;
