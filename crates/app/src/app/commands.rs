@@ -202,6 +202,7 @@ pub(super) enum Cmd {
     VerifyChecksum,
     /// Right-click → Extract (beyond IDM, #37): a finished archive, into its folder.
     Extract,
+    StopExtract,
     /// Right-click → Convert to, Send to (beyond IDM, after_cmds.rs).
     After(crate::after::Act),
     /// Tasks → Link grabber… (#37): the window, empty (links pasted in) or as it is.
@@ -585,6 +586,10 @@ impl App {
                         self.extracts.offer(i, &self.items, &self.settings, true);
                     }
                 }
+            }
+            Cmd::StopExtract => {
+                let ids = self.targets(target);
+                self.extracts.forget(&ids);
             }
             Cmd::VerifyChecksum => {
                 if let Some(id) = target

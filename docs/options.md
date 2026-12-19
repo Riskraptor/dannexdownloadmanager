@@ -169,6 +169,7 @@ Archives (zip, 7z, rar, tar, gz, xz), and [Link grabber](link-grabber.md).
 
 - **Extract archives when their download completes** (off by default) — every archive downloaded, as soon as it (or a split archive's last volume) is in. A split archive in Link grabber has its own **Extract when done**.
 - **Then move the archives to the Recycle Bin** (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's **Delete archives after extracting**.
+- **Keep the passwords that open archives, and try them first** (on by default) — the password of a locked archive, once it opened one, is kept and tried on the next locked archive before DDM asks. They are kept as the sign-ins' passwords are ([Sites Logins](#sites-logins)), the last 30; untick to forget them. One archive's password can be left out with the box in the window that asks for it.
 - **What an archive holds goes** — into a folder named after it when it holds several things (the default), always into such a folder, or straight into the archive's folder.
 - Whether **7-Zip** was found: 7z and RAR archives need it.
 - **Look links up when they arrive (name, size, online)** — Link grabber asks each server about its file (on by default).

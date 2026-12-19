@@ -522,8 +522,13 @@ impl App {
         }
         entries.extend([
             I("Verify checksum...", Cmd::VerifyChecksum, sel, false),
-            // i18n: verb: unpack the downloaded archive (zip, 7z, rar) into its folder
-            I("Extract", Cmd::Extract, extractable, false),
+            if it.is_some_and(|i| self.extracts.under_way(i.id)) {
+                // i18n: right-click menu of a downloaded archive while it is being unpacked (or waits for its turn): stop that; nothing of it stays in the folder
+                I("Stop extracting", Cmd::StopExtract, true, false)
+            } else {
+                // i18n: verb: unpack the downloaded archive (zip, 7z, rar) into its folder
+                I("Extract", Cmd::Extract, extractable, false)
+            },
             Sep,
             // i18n: verb: removes the download from the list
             I("Remove", Cmd::Remove, any_idle, false),
@@ -558,7 +563,7 @@ impl App {
         // Convert to and Send to (after_cmds.rs), after Extract.
         if let Some(at) = entries
             .iter()
-            .position(|e| matches!(e, I(_, Cmd::Extract, _, _)))
+            .position(|e| matches!(e, I(_, Cmd::Extract | Cmd::StopExtract, _, _)))
         {
             entries.splice(at + 1..at + 1, self.after_entries(&chosen));
         }

@@ -6,10 +6,11 @@
 //! downloaded from the archive's site, as the archive is. Afterwards the archive goes to the
 //! Recycle Bin (the Trash) only when its package or Options says so.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use mdm_extract::{Error, Report, volume_key};
 
@@ -28,6 +29,10 @@ struct Job {
     /// Every volume's file (what goes to the Recycle Bin afterwards).
     files: Vec<PathBuf>,
     password: Option<String>,
+    /// The passwords that opened other archives, tried when it needs one.
+    kept: Vec<String>,
+    /// The password that opens it is kept for other archives.
+    keep: bool,
     delete: bool,
     /// Right-click → Extract (said again, a missing 7-Zip, each time).
     by_hand: bool,
@@ -37,10 +42,18 @@ struct Job {
     referer: Option<String>,
 }
 
-/// An archive's outcome, from its thread: the report, and with "delete the archive" whether it
-/// went to the Trash (moved there on that thread too: `gio trash`, `trash`, the Finder, which
-/// may ask first, are programs the window's thread doesn't wait for, #222).
-type Slot = Arc<Mutex<Option<(Result<Report, Error>, Option<bool>)>>>;
+/// An archive's outcome, from its thread.
+struct Done {
+    result: Result<Report, Error>,
+    /// The password that opened it.
+    password: Option<String>,
+    /// With "delete the archive", whether it went to the Trash (moved there on that thread too:
+    /// `gio trash`, `trash`, the Finder, which may ask first, are programs the window's thread
+    /// doesn't wait for, #222).
+    trashed: Option<bool>,
+}
+
+type Slot = Arc<Mutex<Option<Done>>>;
 
 struct Running {
     job: Job,
@@ -52,9 +65,8 @@ struct Running {
 pub struct Extracts {
     queue: VecDeque<Job>,
     running: Option<Running>,
-    /// First volumes queued, running or extracted this session: a set is extracted once (a
-    /// failure lets it be tried again, by another volume arriving or by Extract).
-    seen: HashSet<PathBuf>,
+    /// The password that opened the last archive, to be kept ([`Extracts::opened_with`]).
+    opened: Option<String>,
     /// An archive that needs its password (or another one): asked in a small window.
     pub ask: Option<PasswordDialog>,
     /// A 7z or RAR archive and no 7-Zip: said in a small window (once a session when it was
@@ -114,8 +126,9 @@ impl Extracts {
         }
     }
 
-    /// Right-click → Extract (or a download finishing): queue `item`'s archive. Extract
-    /// (`by_hand`) tries again an archive already extracted.
+    /// Right-click → Extract (or a download finishing): queue `item`'s archive, unless it waits
+    /// for its turn or is being extracted. One extracted before is extracted again: another file
+    /// of its name came.
     pub fn offer(&mut self, item: &Item, items: &[Item], settings: &Settings, by_hand: bool) {
         if item.status != Status::Complete
             || item.torrent.is_some()
@@ -139,10 +152,7 @@ impl Extracts {
                 .running
                 .as_ref()
                 .is_some_and(|r| r.job.archive == archive);
-        if by_hand && !waiting {
-            self.seen.remove(&archive);
-        }
-        if !self.seen.insert(archive.clone()) {
+        if waiting {
             return;
         }
         let pkg = item.package.as_ref();
@@ -151,6 +161,8 @@ impl Extracts {
             files: set.iter().map(|(_, i)| i.dest.clone()).collect(),
             archive,
             password: pkg.and_then(|p| p.password.clone()),
+            kept: settings.archive_passwords().map(str::to_owned).collect(),
+            keep: settings.archive_passwords_keep,
             delete: pkg.map_or(settings.extract_delete, |p| p.delete_after),
             by_hand,
             subfolder: settings.extract_into(),
@@ -166,8 +178,13 @@ impl Extracts {
             .is_some_and(|r| r.job.ids.contains(&id))
     }
 
-    /// Stop extracting the archive of any of `ids` (they are being deleted), and forget the
-    /// ones queued.
+    /// Is download `id`'s archive being extracted, or waiting for its turn?
+    pub fn under_way(&self, id: u64) -> bool {
+        self.extracting(id) || self.queue.iter().any(|j| j.ids.contains(&id))
+    }
+
+    /// Stop extracting the archive of any of `ids` (right-click → Stop extracting, or they are
+    /// being deleted), and forget the ones queued.
     pub fn forget(&mut self, ids: &[u64]) {
         if let Some(r) = &self.running
             && r.job.ids.iter().any(|i| ids.contains(i))
@@ -176,6 +193,11 @@ impl Extracts {
         }
         self.queue
             .retain(|j| !j.ids.iter().any(|i| ids.contains(i)));
+    }
+
+    /// The password that opened an archive since this was last asked, when it is to be kept.
+    pub fn opened_with(&mut self) -> Option<String> {
+        self.opened.take()
     }
 
     /// Closing: the archive being extracted stops (its staging folder goes).
@@ -194,10 +216,10 @@ impl Extracts {
             .running
             .as_ref()
             .and_then(|r| r.result.lock().unwrap().take());
-        if let Some((result, trashed)) = done
+        if let Some(done) = done
             && let Some(run) = self.running.take()
         {
-            self.finish(run.job, result, trashed, items);
+            self.finish(run.job, done, items);
             changed = true;
         }
         if self.running.is_none()
@@ -212,13 +234,15 @@ impl Extracts {
         changed
     }
 
-    fn finish(
-        &mut self,
-        job: Job,
-        result: Result<Report, Error>,
-        trashed: Option<bool>,
-        items: &mut [Item],
-    ) {
+    fn finish(&mut self, job: Job, done: Done, items: &mut [Item]) {
+        let Done {
+            result,
+            password,
+            trashed,
+        } = done;
+        if result.is_ok() && job.keep {
+            self.opened = password;
+        }
         let name = job
             .archive
             .file_name()
@@ -232,7 +256,6 @@ impl Extracts {
         let report = match result {
             Ok(r) => r,
             Err(e @ (Error::NeedsPassword | Error::WrongPassword)) => {
-                self.seen.remove(&job.archive);
                 note(items, failed(&name, &e));
                 // Asked once at a time; a second archive waiting for its password is told in its
                 // log, to try again with Extract.
@@ -242,7 +265,6 @@ impl Extracts {
                 return;
             }
             Err(e) => {
-                self.seen.remove(&job.archive);
                 note(items, failed(&name, &e));
                 if matches!(e, Error::NoTool) && (job.by_hand || !self.told_7zip) {
                     self.told_7zip = true;
@@ -322,7 +344,9 @@ impl Extracts {
         if let Some(pw) = password {
             let mut job = ask.job;
             job.password = Some(pw);
-            if self.seen.insert(job.archive.clone()) {
+            // Tried before it was asked.
+            job.kept.clear();
+            if !self.queue.iter().any(|j| j.archive == job.archive) {
                 self.queue.push_front(job);
             }
         }
@@ -401,8 +425,10 @@ fn start(job: Job, ctx: &egui::Context) -> Running {
     let spawned = std::thread::Builder::new()
         .name("extract".into())
         .spawn(move || {
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&j, &stop)))
-                .unwrap_or_else(|_| Err(Error::Damaged("the decoder failed".into())));
+            let (r, password) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                first_to_open(&j, |password| run(&j, password, &stop))
+            }))
+            .unwrap_or_else(|_| (Err(Error::Damaged("the decoder failed".into())), None));
             // Extracted whole: the archive (and its volumes) to the Trash, when asked. One that
             // had entries left out is kept: it is the only place they are.
             let whole = r.as_ref().is_ok_and(|r| r.skipped.is_empty());
@@ -411,11 +437,19 @@ fn start(job: Job, ctx: &egui::Context) -> Running {
                     j.files.iter().filter(|f| f.exists()).cloned().collect();
                 crate::trash::all_to_bin(&present)
             });
-            *slot.lock().unwrap() = Some((r, trashed));
+            *slot.lock().unwrap() = Some(Done {
+                result: r,
+                password,
+                trashed,
+            });
             ctx.request_repaint();
         });
     if let Err(e) = spawned {
-        *result.lock().unwrap() = Some((Err(Error::Io(e)), None));
+        *result.lock().unwrap() = Some(Done {
+            result: Err(Error::Io(e)),
+            password: None,
+            trashed: None,
+        });
     }
     Running {
         job,
@@ -424,7 +458,37 @@ fn start(job: Job, ctx: &egui::Context) -> Running {
     }
 }
 
-fn run(job: &Job, cancel: &AtomicBool) -> Result<Report, Error> {
+/// How long the passwords kept from other archives are tried on one: some formats tell a wrong
+/// one only once everything was unpacked with it.
+const TRY_KEPT: Duration = Duration::from_secs(120);
+
+/// Extract `job`'s archive (`extract`, given a password) with its own password (or none), then, if
+/// that doesn't open it, with the ones kept: the outcome, and the password that opened it.
+fn first_to_open(
+    job: &Job,
+    extract: impl Fn(Option<&str>) -> Result<Report, Error>,
+) -> (Result<Report, Error>, Option<String>) {
+    let locked =
+        |r: &Result<Report, Error>| matches!(r, Err(Error::NeedsPassword | Error::WrongPassword));
+    let first = extract(job.password.as_deref());
+    if !locked(&first) {
+        return (first, job.password.clone());
+    }
+    let since = Instant::now();
+    for pw in &job.kept {
+        if since.elapsed() > TRY_KEPT {
+            break;
+        }
+        let r = extract(Some(pw));
+        // A wrong one may also read as damage.
+        if r.is_ok() || matches!(r, Err(Error::Cancelled)) {
+            return (r, Some(pw.clone()));
+        }
+    }
+    (first, None)
+}
+
+fn run(job: &Job, password: Option<&str>, cancel: &AtomicBool) -> Result<Report, Error> {
     let dest = job
         .archive
         .parent()
@@ -448,7 +512,7 @@ fn run(job: &Job, cancel: &AtomicBool) -> Result<Report, Error> {
     let mut policy = mdm_extract::Policy {
         dest,
         subfolder: job.subfolder,
-        password: job.password.clone(),
+        password: password.map(str::to_owned),
         limits,
         tool: seven_zip(),
         on_file: &mut on_file,
@@ -562,7 +626,7 @@ impl PasswordDialog {
             ctx,
             "archive-password",
             "Archive password",
-            [380.0, 112.0],
+            [380.0, 136.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -608,6 +672,14 @@ impl PasswordDialog {
                     edit.request_focus();
                     self.focused = true;
                 }
+                winui::checkbox_light(
+                    ui,
+                    o + egui::vec2(11.0, 64.0),
+                    &mut self.job.keep,
+                    // i18n: Archive password: check box; the password typed is kept, and tried first on the next locked archives
+                    "Keep it, and try it on other archives",
+                    true,
+                );
                 let has = !self.password.is_empty();
                 // As wide as their labels in this language (#192).
                 let [ok_at, skip_at] = winui::buttons_to_right(
@@ -621,7 +693,7 @@ impl PasswordDialog {
                 };
                 let ok = winui::button_light(
                     ui,
-                    r(o, ok_at.0, 80.0, ok_at.1, 21.0),
+                    r(o, ok_at.0, 104.0, ok_at.1, 21.0),
                     // i18n: button: extract the archive with the password typed
                     "Extract",
                     if has {
@@ -634,7 +706,7 @@ impl PasswordDialog {
                 .clicked();
                 let skip = winui::button_light(
                     ui,
-                    r(o, skip_at.0, 80.0, skip_at.1, 21.0),
+                    r(o, skip_at.0, 104.0, skip_at.1, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,
@@ -718,7 +790,7 @@ mod tests {
         assert_eq!(job.ids, [1, 2, 3]);
         assert_eq!(job.archive, PathBuf::from("dl").join("m.part1.rar"));
         assert_eq!(job.files.len(), 3);
-        // Once only, whichever volume finishes last.
+        // Once only while it waits, whichever volume finishes last.
         q.finished(3, &items, &s);
         assert_eq!(q.queue.len(), 1);
         // A gap (volume 2 of another set missing) waits.
@@ -757,5 +829,55 @@ mod tests {
         q.offer(&items[0], &items, &off, true);
         assert_eq!(q.queue.len(), 2);
         assert!(!q.queue[0].delete, "Options' default keeps the archive");
+    }
+
+    /// An archive extracted is extracted again when another file of its name comes: the second
+    /// download of `a.zip` was left packed, the first one remembered for as long as DDM ran.
+    #[test]
+    fn another_archive_of_the_same_name_is_extracted_too() {
+        let s = Settings {
+            extract_auto: true,
+            ..Default::default()
+        };
+        let mut items = vec![item(1, "a.zip", Status::Complete, None)];
+        let mut q = Extracts::default();
+        q.finished(1, &items, &s);
+        let job = q.queue.pop_front().unwrap();
+        let done = Done {
+            result: Ok(Report::default()),
+            password: None,
+            trashed: None,
+        };
+        q.finish(job, done, &mut items);
+        q.finished(1, &items, &s);
+        assert_eq!(q.queue.len(), 1);
+    }
+
+    /// A locked archive is tried with the passwords that opened others, and only when none opens
+    /// it is its own asked for.
+    #[test]
+    fn a_password_kept_opens_the_next_archive() {
+        let mut s = Settings::default();
+        s.keep_archive_password("second");
+        s.keep_archive_password("other");
+        s.keep_archive_password("other");
+        assert!(s.archive_passwords().eq(["other", "second"]));
+        let items = [item(1, "a.zip", Status::Complete, None)];
+        let mut q = Extracts::default();
+        q.offer(&items[0], &items, &s, true);
+        let job = q.queue.pop_front().unwrap();
+        let locked = |password: &'static str| {
+            move |tried: Option<&str>| match tried {
+                Some(t) if t == password => Ok(Report::default()),
+                Some(_) => Err(Error::WrongPassword),
+                None => Err(Error::NeedsPassword),
+            }
+        };
+        let (r, with) = first_to_open(&job, locked("second"));
+        assert!(r.is_ok(), "{r:?}");
+        assert_eq!(with.as_deref(), Some("second"));
+        let (r, with) = first_to_open(&job, locked("first"));
+        assert!(matches!(r, Err(Error::NeedsPassword)), "asked for: {r:?}");
+        assert_eq!(with, None);
     }
 }

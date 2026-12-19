@@ -17,6 +17,9 @@ impl App {
         // Convert and send's choices aren't Options': kept as they are now (crate::after).
         new.after = std::mem::take(&mut self.settings.after);
         new.publish_categories();
+        if !new.archive_passwords_keep {
+            new.archive_passwords.clear();
+        }
         // Portable mode writes nothing outside its folder (the option is off there).
         if new.launch_on_startup != self.settings.launch_on_startup
             && mdm_ipc::portable_dir().is_none()

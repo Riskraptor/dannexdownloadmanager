@@ -111,6 +111,22 @@ impl Settings {
         mdm_ipc::capture::clipboard_type(&self.auto_types, name)
     }
 
+    /// The passwords kept for locked archives, the last one that opened one first.
+    pub fn archive_passwords(&self) -> impl Iterator<Item = &str> {
+        self.archive_passwords.lines()
+    }
+
+    /// Keep `password`, which opened an archive: tried first from now on, with the last ones.
+    pub fn keep_archive_password(&mut self, password: &str) {
+        const MOST: usize = 30;
+        if password.is_empty() || password.contains('\n') {
+            return;
+        }
+        let others = self.archive_passwords().filter(|p| *p != password);
+        let all: Vec<&str> = std::iter::once(password).chain(others).take(MOST).collect();
+        self.archive_passwords = all.join("\n");
+    }
+
     /// Options → Archives' folder choice, for mdm-extract.
     pub fn extract_into(&self) -> mdm_extract::Subfolder {
         match self.extract_subfolder {

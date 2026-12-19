@@ -173,6 +173,9 @@ impl App {
         if self.extracts.poll(&mut self.items, ctx) {
             self.dirty = true;
         }
+        if let Some(password) = self.extracts.opened_with() {
+            self.settings.keep_archive_password(&password);
+        }
         self.after_poll(ctx);
         self.tick_queues();
         // A download started early behind a Download File Info stays quiet until that window's
