@@ -221,6 +221,8 @@ pub fn is_format_char(c: char) -> bool {
 /// Longest file name we create, in the units the system counts ([`units`]): NTFS allows 255, and
 /// the part file adds ".ddm.part" (9) and a duplicate may add " (NNN)" (6). The extension is kept.
 const MAX_NAME: usize = 230;
+/// The longest name the system takes at all.
+const SYSTEM_NAME: usize = 255;
 
 /// Longest full path we create, in UTF-16 units. On Windows: `MAX_PATH` (260) without the
 /// terminating NUL, so Explorer and other programs can still open the file.
@@ -252,9 +254,11 @@ fn utf16_len(s: &std::ffi::OsStr) -> usize {
     s.to_string_lossy().encode_utf16().count()
 }
 
-/// Whether `dest` and the part and state files beside it stay within the path limit.
+/// Whether `dest` and the part and state files beside it stay within the limits on a path and
+/// on a name.
 pub fn path_fits(dest: &Path) -> bool {
-    utf16_len(dest.as_os_str()) + SIDECAR <= MAX_PATH_LEN
+    let name = dest.file_name().unwrap_or_default().to_string_lossy();
+    utf16_len(dest.as_os_str()) + SIDECAR <= MAX_PATH_LEN && units(&name) + SIDECAR <= SYSTEM_NAME
 }
 
 /// `name`, shortened (keeping the extension) so that `dir/name`, its part and state files and a
@@ -270,7 +274,7 @@ pub fn fit_name(dir: &Path, name: &str) -> Option<String> {
 fn fit_video(dir: &Path, name: &str) -> String {
     let used = utf16_len(dir.as_os_str()) + 1 + PIECE + DUPLICATE;
     match MAX_PATH_LEN.checked_sub(used).filter(|r| *r >= MIN_NAME) {
-        Some(room) => clamp_to(name, room.min(255 - PIECE - DUPLICATE)),
+        Some(room) => clamp_to(name, room.min(SYSTEM_NAME - PIECE - DUPLICATE)),
         None => fitted(dir, name),
     }
 }
@@ -643,6 +647,8 @@ mod tests {
         assert_eq!(dest.parent(), Some(dir.as_path()));
         let named = destination(&dir, &format!("{}.zip", "x".repeat(300)));
         assert!(path_fits(&named) && named.extension().is_some_and(|e| e == "zip"));
+        // A name the system takes no file of, in however short a folder.
+        assert!(!path_fits(&Path::new("/").join("x".repeat(247))));
     }
 
     #[cfg(windows)]

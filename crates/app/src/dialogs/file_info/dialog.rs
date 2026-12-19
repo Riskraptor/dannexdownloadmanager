@@ -100,6 +100,10 @@ impl FileInfo {
                 if save.changed() {
                     self.edited = true;
                 }
+                let fault = place::fault(&self.dest());
+                if fault.is_some() {
+                    winui::error_frame(&p, save_rc);
+                }
                 // The arrow: the folders saved to before.
                 if winui::combo_arrow(ui, save_rc, "save-as", self.folders_open).clicked()
                     || winui::combo_keys(ui, &save)
@@ -301,7 +305,7 @@ impl FileInfo {
                     // i18n: why Start Download is greyed in Download File Info
                     Some(crate::i18n::mark("Type the file's name in Save As").to_owned())
                 } else {
-                    None
+                    fault.map(str::to_owned)
                 };
                 let (later_kind, start_kind) = if blocked.is_some() {
                     (ButtonKind::Disabled, ButtonKind::Disabled)
