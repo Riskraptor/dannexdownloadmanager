@@ -214,6 +214,14 @@ impl Item {
         match ended {
             Some(status) => {
                 self.status = status;
+                if status == Status::Error {
+                    tracing::warn!(
+                        "download {} failed ({}): {}",
+                        self.id,
+                        self.url.host_str().unwrap_or("no server"),
+                        mdm_crash::private::line(s.error.as_deref().unwrap_or("no reason given"))
+                    );
+                }
                 // In the interface language; the engine's English when it gave no failure.
                 self.error = s
                     .failure

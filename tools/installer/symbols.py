@@ -78,6 +78,9 @@ def main():
         if len(first) != 5 or first[0] != "MODULE":
             sys.exit(f"{path}: no MODULE line from dump_syms")
         debug_id, debug_file = first[3], first[4]
+        # macOS: a report names the program, not the bundle its symbols came in.
+        if debug_file.endswith(".dSYM"):
+            debug_file = debug_file[:-5]
         name = debug_file[:-4] if debug_file.lower().endswith(".pdb") else debug_file
         dest = os.path.join(store, debug_file, debug_id)
         os.makedirs(dest, exist_ok=True)
