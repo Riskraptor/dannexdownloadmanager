@@ -91,6 +91,7 @@ impl Default for Settings {
             regional: crate::regional::Regional::default(),
             category_dirs: Vec::new(),
             change_folder_on_last: true,
+            one_folder: false,
             url_history: Vec::new(),
             folder_history: Vec::new(),
             set_creation_date: false,

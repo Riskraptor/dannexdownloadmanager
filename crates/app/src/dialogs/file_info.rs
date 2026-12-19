@@ -182,7 +182,8 @@ impl FileInfo {
         let named = given_name.is_some() && from_browser.is_none();
         let name = given_name.unwrap_or_else(|| mdm_engine::naming::file_name(None, &new.url));
         let (given_dir, given_category) = given_place(&context);
-        let category = given_category.unwrap_or_else(|| Category::of(&name));
+        let from = [context.referer.as_deref(), Some(new.url.as_str())];
+        let category = given_category.unwrap_or_else(|| Category::of_download(&name, &from));
         let folder = given_dir
             .clone()
             .unwrap_or_else(|| crate::model::category_folder(category, &downloads, &dirs));
@@ -359,7 +360,10 @@ impl FileInfo {
     /// a new address guessed): the ones the command line gave (`given_place`), else the name's
     /// category and its folder.
     pub(super) fn place_of(&self, name: &str) -> (Category, PathBuf) {
-        let category = self.given_category.unwrap_or_else(|| Category::of(name));
+        let from = [self.context.referer.as_deref(), Some(self.url.as_str())];
+        let category = self
+            .given_category
+            .unwrap_or_else(|| Category::of_download(name, &from));
         let folder = self.given_dir.clone().unwrap_or_else(|| {
             crate::model::category_folder(category, &self.downloads, &self.dirs)
         });

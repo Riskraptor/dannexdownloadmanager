@@ -276,7 +276,8 @@ impl App {
             // The folder (`/p`) and the automation API's `category` (by its key) and `queue`
             // (by name), when given: as Download File Info takes them.
             let (given_dir, given_category) = dialogs::given_place(&cmd);
-            let category = given_category.unwrap_or_else(|| Category::of(&name));
+            let from = [cmd.referer.as_deref(), Some(url.as_str())];
+            let category = given_category.unwrap_or_else(|| Category::of_download(&name, &from));
             let queue = cmd
                 .queue
                 .as_deref()
@@ -682,7 +683,8 @@ impl App {
         let name = given_name.unwrap_or_else(|| {
             mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
         });
-        let category = category.unwrap_or_else(|| Category::of(&name));
+        let from = [cmd.referer.as_deref(), Some(url.as_str())];
+        let category = category.unwrap_or_else(|| Category::of_download(&name, &from));
         let dir =
             given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
         // Its folder isn't looked at here (#743): `number_beside`.

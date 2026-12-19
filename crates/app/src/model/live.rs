@@ -191,7 +191,8 @@ impl Item {
                 // The guess's category was the address's: the real name's now (the file stays
                 // in the folder it was started in).
                 if guessed {
-                    self.category = Category::of(&self.file_name);
+                    let from = [self.context.referer.as_deref(), Some(self.url.as_str())];
+                    self.category = Category::of_download(&self.file_name, &from);
                 }
             }
         }

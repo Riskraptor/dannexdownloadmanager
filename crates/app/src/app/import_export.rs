@@ -28,8 +28,11 @@ impl App {
         let mut ids = Vec::new();
         for url in added.urls {
             let name = mdm_engine::naming::file_name(None, &url);
-            let category = Category::of(&name);
-            let dir = self.settings.category_dir(category, &self.downloads);
+            let category = Category::of_download(&name, &[Some(url.as_str())]);
+            let dir = added
+                .folder
+                .clone()
+                .unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &name);
             let id = self.push_item(

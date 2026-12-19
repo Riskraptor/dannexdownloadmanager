@@ -442,15 +442,15 @@ impl App {
         let mut keep = vec![downloads.clone()];
         keep.push(
             self.settings
-                .category_dir(model::Category::General, downloads),
+                .own_category_dir(model::Category::General, downloads),
         );
         for cat in model::Category::BUILT_IN {
-            keep.push(self.settings.category_dir(cat, downloads));
+            keep.push(self.settings.own_category_dir(cat, downloads));
         }
         for c in &self.settings.custom_categories {
             keep.push(
                 self.settings
-                    .category_dir(model::Category::Custom(c.id), downloads),
+                    .own_category_dir(model::Category::Custom(c.id), downloads),
             );
         }
         keep.extend(

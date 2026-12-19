@@ -492,13 +492,13 @@ pub(super) fn is_protected_or_shared_folder_with(
     if paths_refer_to_same_dir(folder, downloads)
         || paths_refer_to_same_dir(
             folder,
-            &settings.category_dir(model::Category::General, downloads),
+            &settings.own_category_dir(model::Category::General, downloads),
         )
     {
         return true;
     }
     for cat in model::Category::BUILT_IN {
-        if paths_refer_to_same_dir(folder, &settings.category_dir(cat, downloads)) {
+        if paths_refer_to_same_dir(folder, &settings.own_category_dir(cat, downloads)) {
             return true;
         }
     }
@@ -510,7 +510,7 @@ pub(super) fn is_protected_or_shared_folder_with(
     for c in &settings.custom_categories {
         if paths_refer_to_same_dir(
             folder,
-            &settings.category_dir(model::Category::Custom(c.id), downloads),
+            &settings.own_category_dir(model::Category::Custom(c.id), downloads),
         ) {
             return true;
         }

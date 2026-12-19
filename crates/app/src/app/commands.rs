@@ -838,7 +838,7 @@ impl App {
                 }
             }
             Cmd::CategoryProps(c) => {
-                let folder = self.settings.category_dir(c, &self.downloads);
+                let folder = self.settings.own_category_dir(c, &self.downloads);
                 self.category_dlg = Some(crate::categories::CategoryDialog::edit(c, &folder));
             }
             // The user's categories and the built-in ones by file type (#93); not General nor

@@ -240,7 +240,7 @@ impl OptionsDialog {
         OptionsDialog {
             from: s.clone(),
             browser_rows: Default::default(),
-            cat_dir: display_dir(&s.category_dir(Category::General, downloads)),
+            cat_dir: display_dir(&s.own_category_dir(Category::General, downloads)),
             locked: Default::default(),
             conns: s.max_connections.clamp(1, s.connection_limit()).to_string(),
             mb: s.limits_mb.to_string(),
@@ -383,7 +383,7 @@ impl OptionsDialog {
                     if let Some(i) = Category::all().iter().position(|c| *c == cat) {
                         self.category = i;
                     }
-                    self.cat_dir = display_dir(&self.s.category_dir(cat, downloads));
+                    self.cat_dir = display_dir(&self.s.own_category_dir(cat, downloads));
                 }
             }
         }
@@ -398,7 +398,7 @@ impl OptionsDialog {
                     let cats = Category::all();
                     self.category = self.category.min(cats.len() - 1);
                     self.cat_dir =
-                        display_dir(&self.s.category_dir(cats[self.category], downloads));
+                        display_dir(&self.s.own_category_dir(cats[self.category], downloads));
                 }
             }
         }

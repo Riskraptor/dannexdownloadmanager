@@ -163,7 +163,7 @@ impl FileInfo {
                 let caption = crate::i18n::fmt(
                     // i18n: Download File Info: checkbox; the folder in Save As becomes this category's folder from now on; {category} = the category's name (Video, Music...)
                     crate::i18n::t("Always save {category} files to this folder"),
-                    &[("category", &self.category.shown())],
+                    &[("category", &self.category.saved_as().shown())],
                 );
                 let gap_end = o.x + fx + 26.0 + winui::text_width(&p, &caption) + 5.0;
                 winui::group_box(
