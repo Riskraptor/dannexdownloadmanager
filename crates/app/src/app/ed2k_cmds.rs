@@ -149,7 +149,7 @@ impl App {
             (None, _) => return fail(item, crate::i18n::t("its eD2k link isn't valid").into()),
             (_, Err(why)) => return fail(item, why),
         };
-        let client = host.client(&rt, || cfg);
+        let client = host.client(&rt, cfg);
         // Its own remembered limit first, as a file download's.
         let limit = item.own_limit.or(limit);
         item.replaces = None;

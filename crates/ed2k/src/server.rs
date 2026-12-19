@@ -5,14 +5,15 @@
 
 use std::collections::HashMap;
 use std::io;
-use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
+use mdm_engine::dns;
 use tokio::sync::mpsc;
 
-use crate::client::{Inner, ToServer};
+use crate::client::{Config, Inner, ToServer};
 use crate::link::ServerAddr;
 use crate::opcodes::*;
 use crate::tags::{self, Tag};
@@ -264,14 +265,17 @@ async fn idle(inner: &Inner, rx: &mut mpsc::UnboundedReceiver<ToServer>, wait: D
     }
 }
 
-async fn resolve(server: &ServerAddr) -> io::Result<SocketAddrV4> {
-    let addrs = tokio::net::lookup_host((server.host.as_str(), server.port)).await?;
-    addrs
-        .filter_map(|a| match a {
-            SocketAddr::V4(v4) => Some(v4),
-            SocketAddr::V6(_) => None,
+/// A server's (or a link's own source's) IPv4 address, its name looked up as the settings say:
+/// the DNS chosen, through the network adapter chosen.
+pub(crate) async fn resolve(server: &ServerAddr, cfg: &Config) -> io::Result<SocketAddrV4> {
+    let found = dns::lookup(&cfg.dns, &server.host, server.port, &[], &cfg.route).await;
+    found
+        .map_err(io::Error::other)?
+        .into_iter()
+        .find_map(|ip| match ip {
+            IpAddr::V4(v4) => Some(SocketAddrV4::new(v4, server.port)),
+            IpAddr::V6(_) => None,
         })
-        .next()
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no IPv4 address"))
 }
 
@@ -284,7 +288,7 @@ async fn session(
 ) -> io::Result<()> {
     let cfg = inner.cfg();
     let t = cfg.timings.clone();
-    let addr = tokio::time::timeout(t.connect, resolve(server))
+    let addr = tokio::time::timeout(t.connect, resolve(server, &cfg))
         .await
         .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "its name didn't resolve"))??;
     *inner.server.lock().unwrap() = Some(ServerView {
@@ -295,7 +299,7 @@ async fn session(
         users: 0,
         files: 0,
     });
-    let stream = peer::connect(SocketAddr::V4(addr), cfg.bind, t.connect).await?;
+    let stream = peer::connect(SocketAddr::V4(addr), &cfg.route, t.connect).await?;
     let (rd, mut wr) = stream.into_split();
     let mut packets = peer::reader(rd);
     let port = inner.port.load(Ordering::Relaxed);

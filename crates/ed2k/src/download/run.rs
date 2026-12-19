@@ -36,18 +36,11 @@ pub(super) async fn run(client: Client, inner: Arc<Inner>, dl: Arc<Dl>) {
     }
     for source in dl.link.sources.clone() {
         let dl = dl.clone();
+        let cfg = inner.cfg();
         inner.rt.spawn(async move {
-            let found = tokio::net::lookup_host((source.host.as_str(), source.port))
+            let found: Vec<Found> = crate::server::resolve(&source, &cfg)
                 .await
-                .map(|addrs| {
-                    addrs
-                        .filter_map(|a| match a {
-                            std::net::SocketAddr::V4(v4) => Some(Found::Direct(v4)),
-                            std::net::SocketAddr::V6(_) => None,
-                        })
-                        .take(1)
-                        .collect::<Vec<_>>()
-                })
+                .map(|v4| vec![Found::Direct(v4)])
                 .unwrap_or_default();
             dl.add_found(&found, "the link");
         });
