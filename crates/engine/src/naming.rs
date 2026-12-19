@@ -123,12 +123,16 @@ fn decode_extended(v: &str) -> Option<String> {
     }
 }
 
-/// A plain `filename` as given, or its percent-encoded UTF-8 decoded when that is what it
-/// holds (non-ASCII once decoded: `100%25.txt` stays as it is).
+/// A plain `filename` as given, or decoded when it is percent-encoded UTF-8 (`My%20Report.pdf`),
+/// as Chrome and Firefox do: every `%` in it begins an escape (`50% off.zip` stays as it is).
 fn decode_plain(v: &str) -> String {
+    let escapes = v.split('%').skip(1).all(|after| {
+        let hex = after.as_bytes().get(..2);
+        hex.is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit))
+    });
     if v.contains('%')
+        && escapes
         && let Ok(decoded) = percent_decode_str(v).decode_utf8()
-        && !decoded.is_ascii()
     {
         return decoded.into_owned();
     }
@@ -150,15 +154,18 @@ pub fn sanitize(name: &str) -> String {
             }
         })
         .collect();
-    let cleaned = clamp(cleaned.trim().trim_end_matches(['.', ' ']));
-    if cleaned.is_empty() {
+    usable(clamp(cleaned.trim().trim_end_matches(['.', ' '])))
+}
+
+/// `name` as a file can be called: never empty, never one of Windows' devices.
+fn usable(name: String) -> String {
+    if name.is_empty() {
         return "download".to_owned();
     }
-    if is_windows_reserved(&cleaned) {
-        format!("_{cleaned}")
-    } else {
-        cleaned
+    if is_windows_reserved(&name) {
+        return format!("_{name}");
     }
+    name
 }
 
 /// Whether `name` (with or without an extension) names one of Windows' reserved DOS devices
@@ -211,8 +218,8 @@ pub fn is_format_char(c: char) -> bool {
     )
 }
 
-/// Longest file name we create, in UTF-16 units: NTFS allows 255, and the part file adds
-/// ".ddm.part" (9) and a duplicate may add " (NNN)" (6). The extension is kept.
+/// Longest file name we create, in the units the system counts ([`units`]): NTFS allows 255, and
+/// the part file adds ".ddm.part" (9) and a duplicate may add " (NNN)" (6). The extension is kept.
 const MAX_NAME: usize = 230;
 
 /// Longest full path we create, in UTF-16 units. On Windows: `MAX_PATH` (260) without the
@@ -225,8 +232,21 @@ const MAX_PATH_LEN: usize = 4095;
 const SIDECAR: usize = 9;
 /// What a duplicate's number adds: " (NNN)".
 const DUPLICATE: usize = 6;
+/// What a video's pieces add to its name while they come, in place of its extension: the format,
+/// the piece's number (".fhls-audio-english-160k.webm.part-Frag10000.part").
+const PIECE: usize = 48;
 /// Shortest name worth making when a deep folder leaves little room.
 const MIN_NAME: usize = 20;
+
+/// How long `s` is as the system's limit on a name counts it: bytes on Linux and Android, UTF-16
+/// units on Windows and macOS.
+fn units(s: &str) -> usize {
+    if cfg!(any(target_os = "linux", target_os = "android")) {
+        s.len()
+    } else {
+        s.encode_utf16().count()
+    }
+}
 
 fn utf16_len(s: &std::ffi::OsStr) -> usize {
     s.to_string_lossy().encode_utf16().count()
@@ -242,6 +262,17 @@ pub fn path_fits(dest: &Path) -> bool {
 pub fn fit_name(dir: &Path, name: &str) -> Option<String> {
     let room = MAX_PATH_LEN.checked_sub(utf16_len(dir.as_os_str()) + 1 + SIDECAR + DUPLICATE)?;
     (room >= MIN_NAME).then(|| clamp_to(name, room.min(MAX_NAME)))
+}
+
+/// [`fit_name`] for a video, with room for what its pieces add to the name while they come
+/// ([`PIECE`]): "No such file or directory" otherwise, at 0 %. A folder that leaves no such room
+/// keeps the name as [`fit_name`] gives it.
+fn fit_video(dir: &Path, name: &str) -> String {
+    let used = utf16_len(dir.as_os_str()) + 1 + PIECE + DUPLICATE;
+    match MAX_PATH_LEN.checked_sub(used).filter(|r| *r >= MIN_NAME) {
+        Some(room) => clamp_to(name, room.min(255 - PIECE - DUPLICATE)),
+        None => fitted(dir, name),
+    }
 }
 
 /// Where a new download named `name` goes in `dir`: the name shortened to fit the path limit
@@ -295,7 +326,7 @@ pub fn stem_destination_among(
     there: &[String],
     in_use: impl Fn(&str) -> bool,
 ) -> PathBuf {
-    let name = fitted(dir, name);
+    let name = fit_video(dir, name);
     let (stem, ext) = match name.rfind('.') {
         Some(i) if i > 0 => (&name[..i], &name[i..]),
         _ => (name.as_str(), ""),
@@ -353,7 +384,7 @@ impl Stems {
 
     /// Where `name` goes: its stem, else numbered on (` (1)`, ` (2)`…).
     pub fn pick(&mut self, name: &str) -> PathBuf {
-        let name = fit_name(&self.dir, name).unwrap_or_else(|| name.to_owned());
+        let name = fit_video(&self.dir, name);
         let (stem, ext) = match name.rfind('.') {
             Some(i) if i > 0 => (&name[..i], &name[i..]),
             _ => (name.as_str(), ""),
@@ -374,44 +405,43 @@ fn clamp(name: &str) -> String {
     clamp_to(name, MAX_NAME)
 }
 
+/// Where `name`'s extension begins (its dot), if it has one.
+fn extension_at(name: &str) -> Option<usize> {
+    let i = name.rfind('.')?;
+    let ext = &name[i..];
+    ((2..=16).contains(&units(ext)) && !ext.contains(' ')).then_some(i)
+}
+
+/// `name` in at most `max` ([`units`]), cut at the end of a word where one ends near enough, its
+/// extension kept; what shortening leaves is still a file's name ([`usable`]).
 fn clamp_to(name: &str, max: usize) -> String {
     let name = name.trim_end_matches(['.', ' ']);
-    let len = |s: &str| s.encode_utf16().count();
-    if len(name) <= max {
+    if units(name) <= max {
         return name.to_owned();
     }
-    let (stem, ext) = match name.rfind('.') {
-        Some(i)
-            if i > 0
-                && len(&name[i..]) > 1
-                && len(&name[i..]) <= 16
-                && !name[i + 1..].contains(' ') =>
-        {
-            (&name[..i], &name[i..])
-        }
-        _ => (name, ""),
-    };
-    let mut out = String::new();
-    for ch in stem.chars() {
-        if len(&out) + ch.len_utf16() + len(ext) > max {
+    let (stem, ext) = name.split_at(extension_at(name).filter(|i| *i > 0).unwrap_or(name.len()));
+    let room = max.saturating_sub(units(ext));
+    let mut end = 0;
+    for (i, c) in stem.char_indices() {
+        let next = i + c.len_utf8();
+        if units(&stem[..next]) > room {
             break;
         }
-        out.push(ch);
+        end = next;
     }
-    let trimmed = out.trim_end_matches(['.', ' ']);
-    if trimmed.is_empty() {
-        let mut plain = String::new();
-        for ch in name.chars() {
-            if len(&plain) + ch.len_utf16() > max {
-                break;
-            }
-            plain.push(ch);
-        }
-        return plain.trim_end_matches(['.', ' ']).to_owned();
+    let mut cut = &stem[..end];
+    // Within a word: back to its beginning, unless that loses a fifth of the name.
+    if !stem[end..].starts_with(' ')
+        && let Some(word) = cut.rfind(' ')
+        && units(&cut[word..]) * 5 <= room
+    {
+        cut = &cut[..word];
     }
-    format!("{trimmed}{ext}")
-        .trim_end_matches(['.', ' '])
-        .to_owned()
+    let kept = match cut.trim_end_matches(['.', ' ', ',', '-', '_']) {
+        "" => format!("download{ext}"),
+        stem => format!("{stem}{ext}"),
+    };
+    usable(kept.trim_end_matches(['.', ' ']).to_owned())
 }
 
 /// `dest` with `suffix` added to its whole name (`a.zip` + `.ddm.part`: `a.zip.ddm.part`).
@@ -631,6 +661,51 @@ mod tests {
         assert!(s.ends_with(".mp4"));
     }
 
+    /// A long title is cut where a word ends; one without spaces anywhere.
+    #[test]
+    fn a_long_title_is_cut_at_a_word() {
+        let title = format!("{}.mp4", "A walk through Lisbon at night ".repeat(12));
+        let s = sanitize(&title);
+        let stem = s.strip_suffix(".mp4").unwrap();
+        assert!(units(&s) <= MAX_NAME && units(&s) > MAX_NAME - 20, "{s}");
+        assert!(title.starts_with(&format!("{stem} ")), "{s}");
+        assert_eq!(units(&sanitize(&"x".repeat(400))), MAX_NAME);
+        // In the system's own units: 255 bytes on Linux, whatever the script.
+        let name = sanitize(&format!("{}.mkv", "\u{6620}\u{753b}".repeat(200)));
+        assert!(units(&name) <= MAX_NAME && name.ends_with(".mkv"));
+    }
+
+    /// Shortening can leave nothing, or a device's name: never a file's name.
+    #[test]
+    fn a_shortened_name_is_still_one() {
+        let dir = Path::new("/d");
+        let long = |start: &str| format!("{start}{}x.txt", ". ".repeat(200));
+        assert_eq!(fit_name(dir, &long("con")).unwrap(), "_con.txt");
+        assert_eq!(fit_name(dir, &long("")).unwrap(), "download.txt");
+        assert_eq!(sanitize(&long("nul")), "_nul.txt");
+        assert_eq!(sanitize(" . "), "download");
+        assert_eq!(sanitize(".gitignore"), ".gitignore");
+    }
+
+    /// A video's pieces are named after it, with more added than DDM's own files get.
+    #[test]
+    fn a_videos_name_leaves_room_for_its_pieces() {
+        let dir = PathBuf::from(r"C:\Users\someone\Downloads\Video");
+        let title = format!("{}.mp4", "Full concert, remastered ".repeat(20));
+        let picked = [
+            stem_destination_among(&dir, &title, &[], |_| false),
+            Stems::among(&dir, &[], []).pick(&title),
+        ];
+        for dest in picked {
+            let piece = dest.with_extension("fhls-audio-english-160k.webm.part-Frag10000.part");
+            assert!(utf16_len(piece.as_os_str()) <= MAX_PATH_LEN, "{piece:?}");
+            assert!(units(&piece.file_name().unwrap().to_string_lossy()) <= 255);
+            assert_eq!(dest.extension().unwrap(), "mp4");
+        }
+        let short = stem_destination_among(&dir, "Clip.mp4", &[], |_| false);
+        assert_eq!(short, dir.join("Clip.mp4"));
+    }
+
     #[test]
     fn fit_name_never_leaves_trailing_space_or_dot() {
         let dir = Path::new("/tmp/downloads");
@@ -742,12 +817,20 @@ mod tests {
         );
         assert_eq!(n("attachment; filename=  spaced.txt  ; x=1"), "spaced.txt");
         assert_eq!(n("filename=no-type.pdf"), "no-type.pdf");
-        // Percent-encoded UTF-8 in the plain name (Chromium decodes it); ASCII stays as sent.
+        // Percent-encoded UTF-8 in the plain name, as Chrome and Firefox decode it; not a name
+        // with another "%" in it, nor one that isn't UTF-8 once decoded.
         assert_eq!(
             n("attachment; filename=\"%E6%97%A5%E6%9C%AC.txt\""),
             "日本.txt"
         );
-        assert_eq!(n("attachment; filename=\"100%25.txt\""), "100%25.txt");
+        assert_eq!(
+            n("attachment; filename=\"My%20Report%20%281%29.pdf\""),
+            "My Report (1).pdf"
+        );
+        assert_eq!(n("attachment; filename=\"100%25.txt\""), "100%.txt");
+        for as_sent in ["50% off.zip", "100%.txt", "20%de.txt", "a%2.txt"] {
+            assert_eq!(n(&format!("attachment; filename=\"{as_sent}\"")), as_sent);
+        }
         // Raw UTF-8 in the header (the download reads its bytes as UTF-8).
         assert_eq!(n("attachment; filename=\"été.mp3\""), "été.mp3");
         // Nothing usable: the URL's name.
