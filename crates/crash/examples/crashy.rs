@@ -1,7 +1,8 @@
-//! The end-to-end test's program (tests/e2e.rs): `crashy <freeze|panic|crash> <data dir>` starts
-//! its monitor (itself with `--crash-monitor`), attaches the crash handler as DDM does, and then
-//! freezes its main thread, panics, or crashes. The monitor writes the dump and the report
-//! (`<data>/crashes/*.txt`) and exits when this process is gone.
+//! The end-to-end test's program (tests/e2e.rs): `crashy <freeze|sampled|panic|crash> <data dir>`
+//! starts its monitor (itself with `--crash-monitor`), attaches the crash handler as DDM does, and
+//! then freezes its main thread (sampled: with two samples first, as DDM's watchdog takes them),
+//! panics, or crashes. The monitor writes the dump and the report (`<data>/crashes/*.txt`) and
+//! exits when this process is gone.
 //!
 //! Test code: it may use `unsafe` (the crash handler, a null write, the thread id), DDM's own code
 //! keeps that in win32.rs / unix.rs.
@@ -14,7 +15,7 @@ use std::time::Duration;
 use mdm_crash::client::Reporter;
 use mdm_crash::crash_handler::{CrashEventResult, CrashHandler, make_crash_event};
 use mdm_crash::monitor::{self, Event};
-use mdm_crash::protocol::{Freeze, Panic, Session};
+use mdm_crash::protocol::{Freeze, Panic, Sample, Session};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -41,8 +42,9 @@ fn main() {
     #[cfg(target_os = "linux")]
     handler.set_ptracer(reporter.monitor_pid());
 
+    let sampled = mode == "sampled";
     match mode.as_str() {
-        "freeze" => {
+        "freeze" | "sampled" => {
             let lock = Arc::new(Mutex::new(()));
             let ui = os_thread_id();
             let (l, h, rep) = (lock.clone(), handler.clone(), reporter.clone());
@@ -53,6 +55,12 @@ fn main() {
                     let _held = l.lock().unwrap();
                     tx.send(()).unwrap();
                     std::thread::sleep(Duration::from_millis(500));
+                    for seconds in [4, 6].into_iter().filter(|_| sampled) {
+                        rep.sample(&Sample { seconds });
+                        simulate(&h);
+                        // The monitor has the time to see who is still there.
+                        std::thread::sleep(Duration::from_millis(300));
+                    }
                     rep.freeze(&Freeze {
                         ui_thread: ui,
                         main: true,

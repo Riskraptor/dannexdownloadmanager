@@ -82,6 +82,17 @@ fn a_freeze_reports_the_frozen_function() {
     );
 }
 
+/// The snapshots taken while a frame runs long leave the monitor there for the freeze it becomes:
+/// it took DDM for gone after the first one, and no freeze was reported any more.
+#[test]
+fn a_freeze_sampled_before_is_reported_too() {
+    let r = report("sampled");
+    assert!(
+        r.contains("Signature: freeze in crashy::crashy_frozen_here"),
+        "{r}"
+    );
+}
+
 #[test]
 fn a_panic_reports_its_message_and_function() {
     let r = report("panic");
