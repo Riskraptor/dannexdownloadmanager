@@ -69,6 +69,7 @@ function createMenus(anew = true) {
           }
           // Safari has no menu on its toolbar button: refused there, quietly (its options page
           // has the same).
+          videoItem = "toolbar_video";
           for (const [name, key] of TOOLBAR_MENUS) {
             if (!toolbar.includes(name)) continue;
             try {
@@ -195,8 +196,16 @@ function pageLinks(selectedOnly) {
   const ok = (h) => /^(https?|ftps?|ftpes):/i.test(h);
   // textContent, not innerText: no layout for a page of thousands of links.
   const words = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  // A video's picture says its length ("12:34"), not its name: its title is in an attribute, or
+  // in another link's words.
+  const clock = /(?:^|\s)(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\s|$)/;
   const textOf = (a) => {
     const own = words(a.textContent);
+    if (clock.test(own)) {
+      const named = a.querySelector("[title]");
+      const title = words(a.title || (named && named.title));
+      if (title) return title;
+    }
     if (own) return own;
     const img = a.querySelector("img[alt], img[title]");
     return words((img && (img.alt || img.title)) || a.title || a.getAttribute("aria-label"));
@@ -216,9 +225,9 @@ function pageLinks(selectedOnly) {
       seen.set(a.href, links.length);
       links.push(a.href);
       texts.push(textOf(a));
-    } else if (!texts[at]) {
+    } else if (!texts[at] || clock.test(texts[at])) {
       // A picture's link first, its words further on: the words.
-      texts[at] = textOf(a);
+      texts[at] = textOf(a) || texts[at];
     }
   }
   for (const m of document.querySelectorAll("video[src], audio[src], source[src]")) {

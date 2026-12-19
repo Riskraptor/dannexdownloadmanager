@@ -45,6 +45,11 @@
     video_length_ms: "$1 min $2 sec",
     video_length_s: "$1 sec",
     video_whole_list: "Whole playlist…",
+    video_this: "This video",
+    video_whole: "Whole playlist",
+    video_whole_count: "Whole playlist ($1)",
+    video_list_page: "Download this playlist",
+    video_list_page_count: "Download this playlist ($1 videos)",
     video_all: "Download all $1 videos",
     video_all_sent: "$1 videos sent to DDM",
     video_joins: "joined",
@@ -55,9 +60,9 @@
   function dark(k) {
     return `
 .pill${k} { background: linear-gradient(#3b4351, #2c323c 48%, #232932 52%, #2b313b); color: #e9eef5; border-color: rgba(255, 255, 255, .2); box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
-.pill${k} .more, .pill${k} .close { border-inline-start-color: rgba(255, 255, 255, .14); }
-.pill${k} .go:hover, .pill${k} .more:hover { background: linear-gradient(rgba(74, 116, 168, .6), rgba(52, 92, 142, .6)); }
-.pill${k} .go:active, .pill${k} .more:active { background: rgba(62, 104, 156, .75); }
+.pill${k} .more, .pill${k} .whole, .pill${k} .close { border-inline-start-color: rgba(255, 255, 255, .14); }
+.pill${k} .go:hover, .pill${k} .more:hover, .pill${k} .whole:hover { background: linear-gradient(rgba(74, 116, 168, .6), rgba(52, 92, 142, .6)); }
+.pill${k} .go:active, .pill${k} .more:active, .pill${k} .whole:active { background: rgba(62, 104, 156, .75); }
 .pill${k} .close:hover { background: rgba(168, 54, 54, .55); color: #ffd9d9; }
 .pill${k} .close:active { background: rgba(190, 64, 64, .7); }
 .pill${k} .more svg { color: #b9c8d9; }
@@ -111,9 +116,15 @@ button {
 .go { padding-block: 0; padding-inline: 8px 12px; border-start-start-radius: 8px; border-end-start-radius: 8px; cursor: grab; }
 .more { padding: 0 9px; border-inline-start: 1px solid rgba(23, 50, 77, .18); }
 .close { padding: 0 8px; border-inline-start: 1px solid rgba(23, 50, 77, .18); border-start-end-radius: 8px; border-end-end-radius: 8px; }
-.go:hover, .more:hover { background: linear-gradient(rgba(214, 232, 255, .9), rgba(182, 212, 250, .9)); }
+/* "Whole playlist (6)" beside the button's own words, on a video played from a playlist; not
+   while the button says how a click went. */
+.whole { padding: 0 11px; border-inline-start: 1px solid rgba(23, 50, 77, .18); }
+.pill .whole[hidden], .pill.compact .whole, .pill.ok .whole, .pill.err .whole { display: none; }
+.go:hover, .more:hover, .whole:hover { background: linear-gradient(rgba(214, 232, 255, .9), rgba(182, 212, 250, .9)); }
 .close:hover { background: linear-gradient(rgba(255, 226, 226, .95), rgba(246, 196, 196, .95)); color: #9b1c1c; }
-.go:active, .more:active { background: rgba(160, 196, 242, .9); }
+.go:active, .more:active, .whole:active { background: rgba(160, 196, 242, .9); }
+/* The one on a playlist's own page (video/whole.js): a click only, never dragged. */
+.pill.page .go { cursor: pointer; }
 .close:active { background: rgba(240, 170, 170, .95); }
 .close svg { width: 10px; height: 10px; color: inherit; }
 button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
@@ -166,11 +177,13 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
 .pill.small { height: 28px; font-size: 12px; border-radius: 8px; }
 .pill.small .go img { width: 18px; height: 18px; }
 .pill.small .more { padding: 0 7px; }
+.pill.small .whole { padding: 0 9px; }
 .pill.small .close { padding: 0 6px; }
 .pill.large { height: 42px; font-size: 15px; border-radius: 11px; }
 .pill.large .go { padding-inline: 10px 14px; }
 .pill.large .go img { width: 28px; height: 28px; }
 .pill.large .more { padding: 0 12px; }
+.pill.large .whole { padding: 0 14px; }
 .pill.large .more svg { width: 14px; height: 14px; }
 .pill.large .close { padding: 0 10px; }
 .pill.large .close svg { width: 12px; height: 12px; }
@@ -185,6 +198,7 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
     <img alt="" draggable="false">
     <span class="label"></span>
   </button>
+  <button class="whole" type="button" hidden></button>
   <button class="more" type="button" aria-haspopup="menu" aria-expanded="false">
     <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>

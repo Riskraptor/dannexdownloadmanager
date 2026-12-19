@@ -37,11 +37,15 @@ Some rows carry a mark after the name, and come unticked:
 ## Finding and ticking links
 
 - **Search links** (**Ctrl+F**) shows the links whose name, text or address contain what you type. **Esc** empties it.
-- The buttons under it show one kind of file: **Video**, **Audio**, **Archives**, **Documents**, **Programs**, **Images** or **Other**, those the links have, each with how many there are (**All** shows them all). **Alt+1** to **Alt+8** do the same from the keyboard.
+- The buttons under it show one kind of file: **Video**, **Audio**, **Archives**, **Documents**, **Programs**, **Images**, **Other** or **Videos** (videos' own pages, see below), those the links have, each with how many there are (**All** shows them all). **Alt+1** to **Alt+9** do the same from the keyboard.
 - **Tick all** (**Ctrl+A**), **Tick none** (**Ctrl+Shift+A**) and **Invert** (**Ctrl+I**) act on the links shown: choose **Images**, then **Tick none**, to leave out every picture.
 - **Space** ticks or unticks the selected row, **Delete** takes it out of the window, **Ctrl+C** copies its address, and typing a name's first letters goes to it.
 
 **Hide web pages** (on by default) leaves out links to pages (`.html`, `.php`, an address without a file's name): they are neither shown nor downloaded. A link that turns out to lead to a file (a `download.php?id=7` the server names `Fonts.zip`) shows as soon as DDM knows.
+
+**Videos** are links to a video's page on YouTube, Vimeo, Dailymotion and the like, each with the video's title. They show even with **Hide web pages** on. The ticked ones are never saved as web pages: **Download now** opens the [list window](video.md#playlists-and-channels) with them, to choose one quality and the subtitles for all, and the other links are added as usual.
+
+When nothing is left to show, the window says why: the links lead to web pages, or none match the search. If the page they came from is itself a playlist or a channel, it offers **List the whole playlist** or **List the whole channel**; **Show the web pages** turns **Hide web pages** off.
 
 **Group by site** puts the links under a row for each site they are on, which ticks, opens and closes like a split archive's.
 

@@ -156,7 +156,7 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
     textContent: text,
     title: "",
     getAttribute: () => null,
-    querySelector: () => img || null,
+    querySelector: (sel) => (sel === "[title]" ? (img && img.title ? img : null) : img || null),
   });
   const document = {
     querySelectorAll: (sel) =>
@@ -167,6 +167,11 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
             a("https://x/2.zip", "", { alt: "Poster", title: "" }),
             a("https://x/3.zip", ""),
             a("https://x/3.zip", "Third"),
+            // A video's picture says its length: its title is the other link's, or an attribute's.
+            a("https://x/watch?v=1", "12:34\n 12:34 Now playing"),
+            a("https://x/watch?v=1", "A walk on the Moon"),
+            a("https://x/watch?v=2", "1:02:03", { alt: "", title: "The whole landing" }),
+            a("https://x/watch?v=3", "0:59"),
           ]
         : [],
   };
@@ -176,14 +181,14 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
   await listeners.menu({ menuItemId: "mdm-all", pageUrl: "https://x/" }, { id: 1, incognito: false });
   await settle();
   const m = natives(calls).pop();
-  assert.deepEqual(m.links, ["https://x/1.zip", "https://x/2.zip", "https://x/3.zip"]);
-  assert.deepEqual(m.texts, ["First file", "Poster", "Third"]);
+  assert.deepEqual(m.links, ["https://x/1.zip", "https://x/2.zip", "https://x/3.zip", "https://x/watch?v=1", "https://x/watch?v=2", "https://x/watch?v=3"]);
+  assert.deepEqual(m.texts, ["First file", "Poster", "Third", "A walk on the Moon", "The whole landing", "0:59"]);
   assert.equal(m.referrer, "https://x/", "the tab's page: the links' referrer");
   // Opened in a frame: its links are the frame's, and so is their referrer.
   await listeners.menu({ menuItemId: "mdm-all", pageUrl: "https://x/", frameId: 3, frameUrl: "https://frame.test/list" }, { id: 1, incognito: false });
   await settle();
   const framed = natives(calls).pop();
-  assert.deepEqual([framed.links.length, framed.referrer], [3, "https://frame.test/list"], "a frame's links: the frame as their referrer");
+  assert.deepEqual([framed.links.length, framed.referrer], [6, "https://frame.test/list"], "a frame's links: the frame as their referrer");
   ok("download all links: each link's text goes with it, the page they came from as their referrer");
 }
 

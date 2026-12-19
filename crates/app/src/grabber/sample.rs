@@ -148,6 +148,56 @@ impl Grabber {
         self.changed();
     }
 
+    /// `/show grabber:videos`: a channel's page on a video site, its videos by their titles.
+    pub fn sample_videos(&mut self) {
+        let titles = [
+            "Segmented downloads, explained",
+            "Resuming a broken download",
+            "Torrents and magnet links",
+            "Queues and the scheduler",
+            "Video pages and subtitles",
+            "Everything new this spring",
+        ];
+        let videos = titles
+            .iter()
+            .enumerate()
+            .map(|(i, t)| (format!("https://www.youtube.com/watch?v=sample0000{i}"), *t));
+        self.sample_page(videos.chain([
+            (
+                "https://www.youtube.com/@sample/playlists".into(),
+                "Playlists",
+            ),
+            ("https://example.com/slides.pdf".into(), "The slides (PDF)"),
+        ]));
+    }
+
+    /// `/show grabber:pages`: a channel's page with no video's link in it.
+    pub fn sample_pages(&mut self) {
+        self.sample_page(
+            [
+                ("https://www.youtube.com/@sample/playlists", "Playlists"),
+                ("https://www.youtube.com/@sample/community", "Posts"),
+                ("https://example.com/about", "About"),
+            ]
+            .map(|(u, t)| (u.to_owned(), t))
+            .into_iter(),
+        );
+    }
+
+    fn sample_page(&mut self, links: impl Iterator<Item = (String, &'static str)>) {
+        self.look_up = false;
+        let found = links
+            .map(|(url, text)| Imported {
+                url,
+                referer: Some("https://www.youtube.com/@sample/videos".to_owned()),
+                text: text.to_owned(),
+                ..Default::default()
+            })
+            .collect();
+        let from = crate::i18n::t("Links from the browser").to_owned();
+        self.add(found, from, |_| false);
+    }
+
     /// `/show grabber-many:<n>`: a page's `n` links of every kind, as looked up.
     pub fn many(&mut self, n: usize) {
         const KINDS: [(&str, &str, u64); 8] = [

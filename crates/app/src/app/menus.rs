@@ -309,6 +309,18 @@ impl App {
                 self.draw_with_menu(),
             );
         }
+        // Only while a channel's lists are read: its window brought back.
+        if self.lists_under_way()
+            && let Some(at) = menu
+                .iter()
+                .position(|e| matches!(e, I(_, Cmd::Subscriptions, ..)))
+        {
+            // i18n: Tasks menu, only while a channel's playlists are being listed and added: the window that shows how far that is
+            menu.insert(
+                at + 1,
+                I("Adding the &videos...", Cmd::AddingLists, true, false),
+            );
+        }
         menu
     }
 

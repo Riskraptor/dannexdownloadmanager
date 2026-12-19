@@ -59,6 +59,17 @@ const TRANSLATED_PAGE: &str = r#"{"title": "Talk", "language": "ru", "formats": 
       "ru-orig": [{"name": "Russian (Original)", "ext": "srt",
                "url": "https://www.youtube.com/api/timedtext?v=t&kind=asr&lang=ru&fmt=srt"}]}}"#;
 
+/// The page of `https://video.example/uploaders`: German of Austria the uploader wrote, and what
+/// the site heard.
+const UPLOADERS_PAGE: &str = r#"{"title": "Talk", "language": "ru", "formats": [
+    {"format_id": "18", "ext": "mp4", "height": 360, "vcodec": "avc1", "acodec": "mp4a"}],
+    "subtitles": {
+      "de-AT": [{"name": "German (Austria)", "ext": "srt",
+                 "url": "https://captions.example/timedtext?v=u&lang=de-AT"}]},
+    "automatic_captions": {
+      "ru": [{"name": "Russian", "ext": "srt",
+              "url": "https://captions.example/timedtext?v=u&kind=asr&lang=ru"}]}}"#;
+
 pub(super) fn fake_ytdlp() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("--linger") {
@@ -85,12 +96,31 @@ pub(super) fn fake_ytdlp() -> ExitCode {
             .cloned()
     };
     let has = |flag: &str| args.iter().any(|a| a == flag);
+    // The extension's `lists` case (tools/extension/e2e/cases/lists.mjs) gives a copy of this to
+    // the app as its video helper: its version, and that case's sample playlist.
+    if has("--version") {
+        println!("2026.01.01");
+        return ExitCode::SUCCESS;
+    }
+    if args
+        .last()
+        .is_some_and(|u| u == "https://www.youtube.com/playlist?list=PLsampleSAMPLEsample0001")
+    {
+        return fake_list("playlist/6", has("-J"), after("--playlist-items"));
+    }
     // #69: `https://list.example/playlist/<n>` (its size said) or `.../channel/<n>` (not).
     if let Some(list) = args
         .last()
         .and_then(|u| u.strip_prefix("https://list.example/"))
     {
         return fake_list(list, has("-J"), after("--playlist-items"));
+    }
+    // A channel: its own page says its lists of videos, its page of playlists lists those.
+    if let Some(tab) = args
+        .last()
+        .and_then(|u| u.strip_prefix("https://www.youtube.com/@ddm-fake"))
+    {
+        return fake_channel(tab);
     }
     // #352: yt-dlp's answer when the cookies leave it nothing to offer.
     if args
@@ -133,6 +163,13 @@ pub(super) fn fake_ytdlp() -> ExitCode {
                     .is_some_and(|u| u == "https://video.example/translated") =>
             {
                 println!("{TRANSLATED_PAGE}")
+            }
+            Err(_)
+                if args
+                    .last()
+                    .is_some_and(|u| u == "https://video.example/uploaders") =>
+            {
+                println!("{UPLOADERS_PAGE}")
             }
             Err(_) => println!("{PAGE}"),
         }
@@ -356,6 +393,38 @@ fn choice(info: &serde_json::Value, selector: &str, template: &str) -> serde_jso
 /// A list of `n` videos as yt-dlp lists them: `-J` (flat, one entry) says what it is; flat
 /// `-j` prints the entries in `--playlist-items`' range, a line each, a little at a time (as
 /// YouTube's pages of 100 come). Every 7th is private.
+fn fake_channel(tab: &str) -> ExitCode {
+    let entry = |url: &str, title: &str| {
+        format!(r#"{{"_type": "url", "ie_key": "YoutubeTab", "url": "{url}", "title": "{title}"}}"#)
+    };
+    match tab {
+        "" => {
+            let page = "https://www.youtube.com/@ddm-fake";
+            let tabs = [
+                entry(&format!("{page}/videos"), "Videos"),
+                entry(&format!("{page}/shorts"), "Shorts"),
+            ];
+            println!(
+                r#"{{"_type": "playlist", "title": "A fake channel", "channel": "A fake channel", "channel_id": "UC0123456789abcdefghijkl", "playlist_count": 2, "webpage_url": "{page}", "entries": [{}]}}"#,
+                tabs.join(", ")
+            );
+        }
+        "/playlists" => {
+            for (n, title) in [(6, "The first course"), (40, "The second course")] {
+                println!(
+                    "{}",
+                    entry(&format!("https://list.example/playlist/{n}"), title)
+                );
+            }
+        }
+        _ => {
+            eprintln!("ERROR: [youtube:tab] @ddm-fake: This channel does not have a {tab} tab");
+            return ExitCode::FAILURE;
+        }
+    }
+    ExitCode::SUCCESS
+}
+
 fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
     let (kind, n) = list.split_once('/').unwrap_or((list, "0"));
     // `?fail=<i>`: the site stops answering at entry i (on a listing from the start only: listed

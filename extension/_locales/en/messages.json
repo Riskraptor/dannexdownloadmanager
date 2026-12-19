@@ -231,6 +231,38 @@
     "message": "Whole playlist…",
     "description": "a command of the menu of qualities under the download button over a YouTube video played from a playlist, above Open in DDM…: opens the app's Download video window for the whole playlist (its videos chosen there, saved into one folder); short"
   },
+  "video_this": {
+    "message": "This video",
+    "description": "the download button over a YouTube video played from a playlist, its first half: downloads the video playing; \"Whole playlist (6)\" is its other half; short"
+  },
+  "video_whole": {
+    "message": "Whole playlist",
+    "description": "the download button over a YouTube video played from a playlist, its other half (\"This video\" is the first): opens the app's window for every video of the playlist; short"
+  },
+  "video_whole_count": {
+    "message": "Whole playlist ($count$)",
+    "description": "as \"Whole playlist\", with how many videos the playlist has (two or more); short",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Download this playlist",
+    "description": "the download button on a playlist's own page on YouTube (no video plays there): opens the app's window for every video of the playlist; verb; short"
+  },
+  "video_list_page_count": {
+    "message": "Download this playlist ($count$ videos)",
+    "description": "as \"Download this playlist\", with how many videos the playlist has (two or more); short",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
   "video_all": {
     "message": "Download all $count$ videos",
     "description": "a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short",
@@ -798,6 +830,14 @@
   "toolbar_video": {
     "message": "Download video from this page",
     "description": "item of the extension's toolbar button's right-click menu: sends the video the current tab plays to Dannex Download Manager's Download video window"
+  },
+  "toolbar_playlist": {
+    "message": "Download this playlist",
+    "description": "item of the extension's toolbar button's right-click menu, in the place of \"Download video from this page\" while the tab shows a playlist's own page: opens Dannex Download Manager's window for every video of the playlist"
+  },
+  "toolbar_channel": {
+    "message": "Download this channel",
+    "description": "item of the extension's toolbar button's right-click menu, in the place of \"Download video from this page\" while the tab shows a channel of a video site: opens Dannex Download Manager's window for the channel's videos and playlists, to choose from"
   },
   "toolbar_all": {
     "message": "Download all links from this page",

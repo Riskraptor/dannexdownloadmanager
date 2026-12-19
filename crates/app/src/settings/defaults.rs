@@ -196,6 +196,8 @@ impl Default for Settings {
             tray_speed: true,
             taskbar_progress: true,
             video_subs: Default::default(),
+            preferred_subs: Default::default(),
+            list_numbers: true,
             video_cookies: String::new(),
             video_cookies_profile: String::new(),
             extract_auto: false,

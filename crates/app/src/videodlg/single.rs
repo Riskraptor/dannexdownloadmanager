@@ -160,17 +160,19 @@ impl VideoDialog {
             (true, true) => ButtonKind::Default,
             (true, false) => ButtonKind::Normal,
         };
-        let [later_at, start_at, cancel_at] = winui::buttons_to_right(
+        let row = roomy(
             &p,
-            489.0,
-            8.0,
-            &[
+            [
                 ("Download Later", 109.0),
                 ("Start Download", 109.0),
                 ("Cancel", 73.0),
             ],
             200.0,
-        )[..] else {
+            478.0,
+        );
+        let [later_at, start_at, cancel_at] =
+            winui::buttons_to_right(&p, 489.0, 8.0, &row, 200.0)[..]
+        else {
             unreachable!("three buttons")
         };
         let y = SINGLE_HEIGHT - 32.0;
@@ -226,7 +228,14 @@ impl VideoDialog {
             .cloned();
         let audio = choice.as_ref().is_some_and(mdm_tools::resolve::is_audio);
         let on = !self.subs.is_empty() && !audio;
-        let items = sub_items(&self.subs, self.video.is_some());
+        let mut items = sub_items(&self.subs, self.video.is_some());
+        // The rest of the languages the site translates them into: a window of their own.
+        let more = (self.translated.iter())
+            .any(|t| !self.subs.iter().any(|s| s.code == t.code))
+            .then(|| {
+                items.push(crate::i18n::mark("More languages...").to_owned());
+                items.len() - 1
+            });
         let shown: Vec<&str> = items.iter().map(String::as_str).collect();
         if std::mem::take(&mut self.open_subs) {
             winui::open_combo_checks(ui, "video-subs");
@@ -235,7 +244,7 @@ impl VideoDialog {
         let checked: Vec<bool> = (0..shown.len())
             .map(|i| picks.contains(&i) || (picks.is_empty() && i == 0))
             .collect();
-        if let Some(i) = winui::combo_checks(
+        let clicked = winui::combo_checks(
             ui,
             r(o, bx, 315.0, 200.0, 21.0),
             &shown,
@@ -243,7 +252,11 @@ impl VideoDialog {
             &sub_face(&shown, picks),
             on,
             "video-subs",
-        ) {
+        );
+        if clicked.is_some() && clicked == more {
+            winui::close_combo_checks(ui, "video-subs");
+            self.open_languages();
+        } else if let Some(i) = clicked {
             self.sub_picks = toggled(&self.sub_picks, i, all_offered(&self.subs));
         }
         let chosen = on && !self.sub_picks.is_empty();
@@ -279,6 +292,111 @@ impl VideoDialog {
     }
 }
 
+impl VideoDialog {
+    /// "More languages..." opened: every language the site translates this video's subtitles
+    /// into, those ticked already first.
+    pub(super) fn open_languages(&mut self) {
+        let chosen = self.chosen_subs();
+        let rows = self
+            .translated
+            .iter()
+            .map(|t| {
+                crate::sublangs::LangRow::new(
+                    t.code.clone(),
+                    t.name.clone(),
+                    translated_from(t),
+                    chosen.langs.contains(&t.code),
+                )
+            })
+            .collect();
+        self.more_subs = Some(crate::sublangs::LangList::new(rows));
+    }
+
+    /// That window, while it is open (its own, beside this one): the languages ticked in it are
+    /// the translations wanted, in the Subtitles list from then on.
+    pub(super) fn more_languages(&mut self, ctx: &egui::Context) {
+        let Some(w) = &mut self.more_subs else { return };
+        match w.show(ctx) {
+            Outcome::Open => {}
+            Outcome::Closed => self.more_subs = None,
+            Outcome::Done(codes) => {
+                self.more_subs = None;
+                self.take_languages(&codes);
+            }
+        }
+    }
+
+    /// The translations `codes` ticked, and no others of them; the rest of the list as it was.
+    pub(super) fn take_languages(&mut self, codes: &[String]) {
+        for t in &self.translated {
+            if codes.contains(&t.code) && !self.subs.iter().any(|s| s.code == t.code) {
+                self.subs.push(t.clone());
+            }
+        }
+        let first = 1 + usize::from(all_offered(&self.subs));
+        let theirs = |i: usize| self.subs.get(i - first).is_some_and(|s| s.translated);
+        // "All the uploader's" stands alone.
+        self.sub_picks
+            .retain(|p| *p >= first && !theirs(*p) || *p < first && codes.is_empty());
+        for (i, s) in self.subs.iter().enumerate() {
+            if s.translated && codes.contains(&s.code) {
+                self.sub_picks.push(i + first);
+            }
+        }
+        self.sub_picks.sort_unstable();
+        self.sub_picks.dedup();
+    }
+}
+
+/// What a translation is made from, after its language: "auto-translated from French".
+fn translated_from(s: &SubChoice) -> String {
+    match &s.from {
+        Some(original) => crate::i18n::fmt(
+            // i18n: after a subtitle language's name in a list: the site's machine translation; {original} = the language it is made from
+            crate::i18n::t("auto-translated from {original}"),
+            &[("original", original)],
+        ),
+        // i18n: after a subtitle language's name in a list: the site's machine translation
+        None => crate::i18n::t("auto-translated").to_owned(),
+    }
+}
+
+/// The entries of the Subtitles list ticked at first, for the preferred languages `pref`: each
+/// in what this video has for it (`mdm_tools::resolve::sub_for`), added to `subs` when the list
+/// hasn't it. Nothing preferred: none.
+pub(super) fn first_picks(v: &Video, subs: &mut Vec<SubChoice>, pref: &Subs) -> Vec<usize> {
+    if !pref.wanted {
+        return picks_for(subs, pref);
+    }
+    let automatic: &[_] = if pref.automatic { &v.automatic } else { &[] };
+    let mut found: Vec<usize> = Vec::new();
+    for lang in &pref.langs {
+        let Some(c) =
+            mdm_tools::resolve::sub_for(lang, &v.subtitles, automatic, v.language.as_deref())
+        else {
+            continue;
+        };
+        let at = match subs
+            .iter()
+            .position(|s| s.code == c.code && s.automatic == c.automatic)
+        {
+            Some(i) => i,
+            None => {
+                subs.push(c);
+                subs.len() - 1
+            }
+        };
+        if !found.contains(&at) {
+            found.push(at);
+        }
+    }
+    // After the list is whole: whether it has "All the uploader's" moves every place.
+    let first = 1 + usize::from(all_offered(subs));
+    let mut picks: Vec<usize> = found.into_iter().map(|i| i + first).collect();
+    picks.sort_unstable();
+    picks
+}
+
 /// "All the uploader's" is offered when they gave two languages or more.
 pub(super) fn all_offered(subs: &[SubChoice]) -> bool {
     subs.iter().filter(|s| !s.automatic).count() >= 2
@@ -301,9 +419,9 @@ pub(super) fn sub_items(subs: &[SubChoice], looked_up: bool) -> Vec<String> {
     for s in subs {
         out.push(if s.translated {
             crate::i18n::fmt(
-                // i18n: in the Subtitles list of Download video: {language} = a language's name; the site's machine translation of the automatic subtitles into it (YouTube may refuse it; the original ones are then saved instead)
-                crate::i18n::t("{language}, automatic translation"),
-                &[("language", &s.name)],
+                // i18n: in the Subtitles list of Download video: {language} = a language's name; {how} = "auto-translated from French" (YouTube may refuse it; the original ones are then saved instead)
+                crate::i18n::t("{language} ({how})"),
+                &[("language", &s.name), ("how", &translated_from(s))],
             )
         } else if s.automatic {
             crate::i18n::fmt(
@@ -425,6 +543,7 @@ pub(super) fn subs_at(subs: &[SubChoice], picks: &[usize], embed: bool) -> Subs 
         automatic,
         with_uploaders: automatic && chosen.iter().any(|c| !c.automatic),
         embed,
+        ..Default::default()
     }
 }
 

@@ -123,8 +123,18 @@ pub struct VideoDialog {
     open_subs: bool,
     /// Put the subtitles into the video rather than beside it.
     embed: bool,
-    /// The last video's choice (settings.video_subs), applied to each video looked up.
+    /// The subtitles ticked at first in each video looked up: the preferred languages.
     pref: Subs,
+    /// "More languages..." of the Subtitles list: every language the site translates this
+    /// video's subtitles into.
+    more_subs: Option<crate::sublangs::LangList>,
+    /// Those languages (found once: a hundred and more).
+    translated: Vec<SubChoice>,
+    /// What a playlist's or a channel's list opens with.
+    lists: crate::playlistdlg::Start,
+    /// The playlist the video's address says it is played from, when it is one to download
+    /// whole (whole.rs).
+    whole: Option<whole::Whole>,
     /// The clipboard's page address, read off the window's thread (#661).
     clip: crate::clipboard::Prefill,
     /// The browser's quality menu's look-up, opened for its choice ([`Self::for_pick`]).
@@ -196,12 +206,15 @@ fn tools() -> Tools {
 }
 
 mod body;
+mod buttons;
 mod lookup;
 mod part;
 mod single;
 mod state;
+mod whole;
 mod words;
 
+pub(crate) use self::buttons::roomy;
 pub(crate) use self::lookup::*;
 pub(crate) use self::part::*;
 pub(crate) use self::single::*;

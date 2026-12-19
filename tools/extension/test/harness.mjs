@@ -213,6 +213,7 @@ export function fakeApi({
       onCreated: event("tabCreated"),
       onRemoved: event("tabRemoved"),
       onUpdated: event("tabUpdated"),
+      onActivated: event("tabActivated"),
       get: async (id) => tabs[id] || { id, url: "about:blank", status: "complete" },
       remove: async (id) => calls.push(["closeTab", id]),
       query: async () => [],
@@ -288,6 +289,10 @@ export function fakeApi({
     contextMenus: {
       create: (item, done) => {
         calls.push(["menu-item", item]);
+        if (done) done();
+      },
+      update: (id, changes, done) => {
+        calls.push(["menu-update", id, changes]);
         if (done) done();
       },
       removeAll: (done) => {

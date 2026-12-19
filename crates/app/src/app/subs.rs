@@ -395,6 +395,23 @@ impl App {
         }
     }
 
+    /// The subtitles a video of a subscription with `opts` is asked for: its own, else the
+    /// preferred languages, else the ones last chosen in Download video.
+    fn subs_subtitles(&self, opts: &subs::Opts) -> mdm_tools::video::Subs {
+        if !opts.subtitles || opts.format.sound_only() {
+            return Default::default();
+        }
+        if let Some(own) = &opts.subs {
+            return own.clone();
+        }
+        let preferred = crate::sublangs::preferred(&self.settings.preferred_subs);
+        if preferred.none() {
+            self.settings.video_subs.clone()
+        } else {
+            preferred
+        }
+    }
+
     /// The settings window's OK: a new subscription, checked at once; or one's settings
     /// changed (a new address checked at once, its archive kept).
     fn subs_edited(&mut self, done: subs::Edited) {
@@ -433,12 +450,17 @@ impl App {
                 id
             }
         };
-        self.subs.dirty = true;
-        self.subs.forced.insert(id);
-        self.subs.last_round = None;
+        self.subs_check_now(id);
         if let Some(w) = &mut self.subs.window {
             w.select(&self.subs.store, id);
         }
+    }
+
+    /// Subscription `id` is new: checked at once.
+    pub(super) fn subs_check_now(&mut self, id: u64) {
+        self.subs.dirty = true;
+        self.subs.forced.insert(id);
+        self.subs.last_round = None;
     }
 
     /// `/show subscriptions:…` (screenshots, tests): `sample` fills made-up subscriptions,

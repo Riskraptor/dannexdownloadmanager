@@ -35,6 +35,8 @@ pub struct Entry {
     pub duration: Option<f64>,
     /// Private, deleted or otherwise not downloadable, by what the site lists.
     pub unavailable: bool,
+    /// A list itself (a channel's playlist among its playlists), not a video.
+    pub list: bool,
 }
 
 /// Where a listing is.
@@ -55,6 +57,9 @@ pub struct Progress {
 
 #[derive(Deserialize)]
 struct RawEntry {
+    #[serde(rename = "_type")]
+    kind: Option<String>,
+    ie_key: Option<String>,
     id: Option<String>,
     url: Option<String>,
     webpage_url: Option<String>,
@@ -98,6 +103,10 @@ fn parse_line(line: &[u8], fallback_index: u64) -> Option<(Entry, Option<u64>, O
             raw.availability.as_deref(),
             Some("private" | "premium_only" | "subscriber_only" | "needs_auth")
         );
+    let list = raw.kind.as_deref() == Some("playlist")
+        || raw
+            .ie_key
+            .is_some_and(|k| k.eq_ignore_ascii_case("YoutubeTab"));
     Some((
         Entry {
             index: raw.playlist_index.unwrap_or(fallback_index),
@@ -105,6 +114,7 @@ fn parse_line(line: &[u8], fallback_index: u64) -> Option<(Entry, Option<u64>, O
             title,
             duration: raw.duration.filter(|d| d.is_finite() && *d >= 0.0),
             unavailable,
+            list,
         },
         raw.playlist_count,
         raw.playlist_title,
@@ -261,6 +271,67 @@ impl Drop for Listing {
     }
 }
 
+/// How many lists one window counts at most ([`Counts`]): each is a question to the site.
+pub const MAX_COUNTED: usize = 200;
+
+/// A list's place among those asked about, and how many videos it has (None: the site didn't
+/// say).
+pub type Count = (usize, Option<u64>);
+
+/// How many videos each of several lists has: a channel's page of playlists names them without
+/// a count. Asked one after another, beside the window, until it is dropped.
+pub struct Counts {
+    found: Arc<Mutex<Vec<Count>>>,
+    stop: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl Counts {
+    /// Count `lists` (each a number of the caller's and its page), the first [`MAX_COUNTED`];
+    /// `came` is called after each.
+    pub fn start(
+        exe: &Path,
+        browser: &proc::FromBrowser,
+        lists: Vec<(usize, String)>,
+        came: impl Fn() + Send + 'static,
+    ) -> Counts {
+        let counts = Counts {
+            found: Arc::default(),
+            stop: Arc::default(),
+        };
+        let (found, stop) = (counts.found.clone(), counts.stop.clone());
+        let (exe, browser) = (exe.to_owned(), browser.clone());
+        std::thread::spawn(move || {
+            for (n, page) in lists.into_iter().take(MAX_COUNTED) {
+                let total =
+                    match crate::resolve::look_up_kept_until(&exe, &page, &browser, Some(&stop)) {
+                        Ok((crate::resolve::Looked::List(l), _)) => l.total,
+                        Ok(_) | Err(_) => None,
+                    };
+                if stop.load(std::sync::atomic::Ordering::SeqCst) {
+                    return;
+                }
+                found
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .push((n, total));
+                came();
+            }
+        });
+        counts
+    }
+
+    /// The counts that came since the last call.
+    pub fn take(&self) -> Vec<Count> {
+        std::mem::take(&mut *self.found.lock().unwrap_or_else(|e| e.into_inner()))
+    }
+}
+
+impl Drop for Counts {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
 /// Read yt-dlp's lines into `shared` until it ends, the list is capped, or it's stopped.
 fn read(stdout: impl Read, shared: &Mutex<Shared>, from: u64) {
     let mut reader = BufReader::new(stdout);
@@ -324,7 +395,11 @@ mod tests {
         assert_eq!(e.url, "https://www.youtube.com/watch?v=Zezt6EsG9WE");
         assert_eq!(e.title, "NASA Moon Base");
         assert_eq!(e.duration, Some(558.0));
-        assert!(!e.unavailable);
+        assert!(!e.unavailable && !e.list);
+        // A channel's playlist among its playlists: a list, named without its size.
+        let playlist = r#"{"_type": "url", "ie_key": "YoutubeTab", "id": "PLa", "url": "https://www.youtube.com/playlist?list=PLa", "title": "Open movies"}"#;
+        let (l, _, _) = parse_line(playlist.as_bytes(), 2).unwrap();
+        assert!(l.list && l.index == 2 && l.title == "Open movies");
         assert_eq!(
             (total, title.as_deref()),
             (Some(3912), Some("NASA - Videos"))

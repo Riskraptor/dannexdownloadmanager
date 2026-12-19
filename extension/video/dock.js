@@ -350,7 +350,9 @@
       if (locked) tellDrm();
       pill.classList.toggle("drm", locked);
       const text = locked ? t("video_protected") : isAudio(v) ? t("video_download_audio") : idleLabel;
-      label.textContent = text;
+      // Played from a playlist: "This video", the whole playlist beside it (video/whole.js).
+      const whole = ctx.offerWhole(locked || isAudio(v) ? null : v);
+      label.textContent = whole ? t("video_this") : text;
       go.title = locked ? protectedText(v) : `${text} — ${t("video_drag")}`;
       go.setAttribute("aria-label", locked ? protectedText(v) : text);
     }

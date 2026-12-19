@@ -310,6 +310,18 @@ const streamsOf = (body, media, page, answer = "") => plain(find.streamsIn(find.
   await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", at: { x: 1, y: 1 } }, { ...yt, url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", tab: { id: 7, url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
   const other = natives(calls).filter((x) => x.video).at(-1).youtube;
   assert.ok(!other || !other.tokens.some((t) => t.context === "player"), "the player request's token is its video's alone");
+  // Its captions, as its player asked for them: this video's alone, the whole request (a
+  // translation is asked for at the same address).
+  assert.equal(m.youtube.captions, undefined, "another video's captions are not this one's");
+  const captions = "https://www.youtube.com/api/timedtext?v=aqz-KE-bpKQ&signature=A1&lang=en&fmt=json3&pot=MnSubs&c=WEB";
+  req(captions, { method: "GET" });
+  await ask(listeners, { type: "video", url: WATCH, at: { x: 1, y: 1 } }, yt);
+  const own = natives(calls).filter((x) => x.video).at(-1).youtube;
+  assert.equal(own.captions, captions);
+  assert.ok(own.tokens.some((t) => t.context === "subs" && t.token === "MnSubs"));
+  req(`${captions}&x=${"y".repeat(9000)}`, { method: "GET" });
+  await ask(listeners, { type: "video", url: WATCH, at: { x: 1, y: 1 } }, yt);
+  assert.equal(natives(calls).filter((x) => x.video).at(-1).youtube.captions, undefined, "one too long to be real: not sent");
   ok("YouTube: what its watch page knows and its requests carry go with the look-up of that video, in memory only");
 }
 

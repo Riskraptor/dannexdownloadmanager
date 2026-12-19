@@ -180,6 +180,8 @@ pub(super) enum Cmd {
     RssFeeds(bool),
     /// Tasks → Subscriptions… (subscriptions.rs).
     Subscriptions,
+    /// Tasks → Adding the videos… (lists.rs), while a channel's lists are read.
+    AddingLists,
     /// Tasks → Play a file in the Dannex Player: one chosen, played with its folder.
     PlayFile,
     /// Tasks → Send to phone...: Options → Remote → Files and reach (a file or what was sent).
@@ -682,6 +684,7 @@ impl App {
                 }
             }
             Cmd::Subscriptions => self.subs_open(None),
+            Cmd::AddingLists => self.show_lists_window(),
             Cmd::SendToPhone => {
                 self.run(Cmd::Options, None, ctx);
                 self.options = self.options.take().map(|o| o.with_phones());

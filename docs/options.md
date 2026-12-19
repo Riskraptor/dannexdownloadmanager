@@ -147,10 +147,16 @@ Play a sound for **Download complete**, **Download failed**, **A queue starts** 
 ![Options on its Regional page: the system's way of writing dates and times, or your own](images/help/options-regional.webp)
 *Regional: dates and times as the system writes them, or your own way.*
 
-How dates and times are written in the list of downloads, the Scheduler and Statistics.
+How dates and times are written in the list of downloads, the Scheduler and Statistics, and the languages you want subtitles in.
 
 - **As the language and the system's region write them** (the default) — the way DDM's language writes them (German `19. November 2026`, `23:00:00`), or Windows' region settings (Settings → Time & language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.
 - **My own way** — choose the **date order** (day, month, year; month, day, year; or year, month, day), a **12- or 24-hour clock**, and the **first day of the week** in the Scheduler's calendar. **Example** shows the result.
+
+**Subtitles with videos** — the languages ticked already in the **Subtitles** list of every video, playlist and subscription. You can change them there each time.
+
+- **Preferred languages** (none by default) — tick as many as you want; **More languages...** has them all, with a search box. A video gets those it has.
+- **Automatic ones where there are no others**, in the same list — where the uploader gave no subtitles in a language, take the site's own, made from speech or translated.
+- **Put them into the video** — inside the file, as tracks you switch on in the player, instead of beside it.
 
 ## Archives
 

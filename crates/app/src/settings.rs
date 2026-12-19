@@ -442,6 +442,12 @@ pub struct Settings {
     /// Download video from a page: the subtitles last chosen (#68), offered again for the
     /// next video when it has that language (none at first).
     pub video_subs: mdm_tools::video::Subs,
+    /// Options → Regional → Preferred subtitle languages: ticked already for every video, whole
+    /// playlist and subscription (`crate::sublangs`); none at first. The automatic ones are
+    /// taken where the uploader gave none, unless unticked.
+    pub preferred_subs: mdm_tools::video::Subs,
+    /// Download video, a whole playlist: its files numbered by their place in it (on).
+    pub list_numbers: bool,
     /// Options → Sites Logins → Cookies for video sites (#229): the browser whose cookies
     /// yt-dlp reads on this computer when the extension passed none (yt-dlp's name: `firefox`,
     /// `chrome`...; empty: off, the default), and its profile (a name or a folder; empty: the

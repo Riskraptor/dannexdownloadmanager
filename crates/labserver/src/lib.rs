@@ -10,6 +10,7 @@ pub mod ed2k;
 pub mod faults;
 mod feeds;
 pub mod ftp;
+pub mod lists;
 mod media;
 mod metalinks;
 mod mirrors;

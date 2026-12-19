@@ -25,7 +25,7 @@ The video appears in the list and downloads like any other file.
 
 ## Good to know
 
-- A link to one video inside a playlist or a mix downloads just that video, not the whole list.
+- A link to one video inside a playlist downloads just that video; **Download the whole playlist** above the qualities gets the rest ([Download a whole playlist or channel](guide-whole-playlist.md)).
 - Videos protected with DRM (most paid streaming services) can't be downloaded.
 - Downloading may be against some sites' terms; that is up to you to check.
 
@@ -33,6 +33,7 @@ If the video won't download, see [Video downloads](video.md#if-a-video-wont-down
 
 ## Next steps
 
+- [Download a whole playlist or channel →](guide-whole-playlist.md)
 - [Video downloads in detail →](video.md)
 - [Find a download in a long list →](guide-find-in-long-list.md)
 - [Back to the docs index →](README.md)

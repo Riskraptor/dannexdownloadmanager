@@ -350,7 +350,7 @@ fn kinds_filter_search_and_tick() {
             Kind::Other
         ]
     );
-    assert_eq!(g.kind_counts(), [1; 7]);
+    assert_eq!(g.kind_counts(), [1, 1, 1, 1, 1, 1, 1, 0]);
     g.set_filter(Some(Kind::Video));
     assert_eq!(g.rows(), [Row::Link(0)]);
     g.tick_shown(false);
@@ -609,4 +609,107 @@ fn thousands_of_links_are_taken_at_once() {
     println!("5000 links: taken in {took:?}, rows made in {made:?}, kept in {kept:?}");
     assert_eq!(rows, again);
     assert!(rows >= 5000, "{rows}");
+}
+
+/// A page of videos: its links lead to the videos' pages, which were hidden as web pages (the
+/// list stayed empty), and downloaded as HTML when shown. They are videos, by their titles, one
+/// row each whichever of its links came first, and go to Download video.
+#[test]
+fn a_page_of_videos_lists_its_videos() {
+    let page = Some("https://www.youtube.com/@NASA/videos");
+    let said = |url: &str, text: &str| Imported {
+        text: text.into(),
+        ..link(url, page)
+    };
+    let mut g = grabber();
+    g.add(
+        vec![
+            said("https://www.youtube.com/", "Home"),
+            // Its picture's link says only its length, its title's link the rest.
+            said(
+                "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+                "12:34 Now playing",
+            ),
+            said(
+                "https://www.youtube.com/watch?v=aaaaaaaaaaa&pp=x",
+                "The Moon, again",
+            ),
+            said("https://www.youtube.com/shorts/bbbbbbbbbbb", "Part 2.001"),
+            said("https://www.youtube.com/watch?v=ccccccccccc", "1:02:03"),
+            said("https://www.youtube.com/watch?v=ddddddddddd", "Downloaded"),
+            said("https://www.youtube.com/@NASA/playlists", "Playlists"),
+            said("https://files.example/pictures.zip", "Pictures"),
+        ],
+        String::new(),
+        |u| u.as_str().contains("ddddddddddd"),
+    );
+    assert!(g.hide_pages);
+    assert_eq!(
+        shown_names(&mut g),
+        [
+            "The Moon, again",
+            "Part 2.001",
+            "ccccccccccc",
+            "Downloaded",
+            "pictures.zip"
+        ]
+    );
+    assert_eq!(g.kind_counts(), [0, 0, 1, 0, 0, 0, 0, 4]);
+    assert_eq!(g.hidden(), 2);
+    // Nothing is asked of the site here: only the file is looked up.
+    let asked: Vec<usize> = g.next_checks().into_iter().map(|(i, ..)| i).collect();
+    assert!(asked.iter().all(|i| !g.links[*i].video()), "{asked:?}");
+    let p = g.picked();
+    assert_eq!(p.links.len(), 1, "the archive, as a file");
+    let videos: Vec<(&str, &str)> = (p.videos.videos.iter())
+        .map(|(u, t)| (u.as_str(), t.as_str()))
+        .collect();
+    assert_eq!(
+        videos,
+        [
+            (
+                "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+                "The Moon, again"
+            ),
+            ("https://www.youtube.com/shorts/bbbbbbbbbbb", "Part 2.001"),
+            ("https://www.youtube.com/watch?v=ccccccccccc", "ccccccccccc"),
+        ]
+    );
+    assert_eq!(p.videos.found.referer.as_deref(), page);
+}
+
+/// A page that is a playlist's or a channel's itself is offered whole, whatever of it the page
+/// shows; a video played from a playlist offers the playlist.
+#[test]
+fn a_list_is_offered_whole() {
+    let list = "https://www.youtube.com/playlist?list=PL6n9fhu94yhUbctIoxoVTrklN3LMwTCmd";
+    let played =
+        "https://www.youtube.com/watch?v=aaaaaaaaaaa&list=PL6n9fhu94yhUbctIoxoVTrklN3LMwTCmd";
+    for (page, channel, asked) in [
+        (list, Some(false), list),
+        (played, Some(false), list),
+        (
+            "https://www.youtube.com/@NASA/playlists",
+            Some(true),
+            "https://www.youtube.com/@NASA/playlists",
+        ),
+        ("https://www.youtube.com/watch?v=aaaaaaaaaaa", None, ""),
+        ("https://forum.example/topic", None, ""),
+    ] {
+        let mut g = grabber();
+        g.add(
+            vec![link("https://www.youtube.com/about/", Some(page))],
+            String::new(),
+            |_| false,
+        );
+        assert_eq!(g.list_page(), channel, "{page}");
+        assert!(g.take_list_asked().is_none());
+        g.ask_list();
+        let got = g.take_list_asked();
+        assert_eq!(
+            got.as_ref().map(|(f, _)| f.url.as_str()),
+            channel.map(|_| asked)
+        );
+        assert!(got.is_none_or(|(f, idle)| idle && f.referer.as_deref() == Some(page)));
+    }
 }
