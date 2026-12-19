@@ -106,7 +106,7 @@ impl Run {
 
     /// gallery-dl just started: held where Stop finds it, its output for the caller. None when
     /// Stop came meanwhile (it is ended).
-    fn hold(&self, mut spawned: Spawned) -> Option<std::process::ChildStdout> {
+    fn hold(&self, mut spawned: Spawned) -> Option<impl std::io::Read + Send + use<>> {
         let stdout = spawned.child.stdout.take().expect("piped");
         let mut slot = self.child.lock().unwrap();
         if self.stopped() {
@@ -114,7 +114,7 @@ impl Run {
             return None;
         }
         *slot = Some(spawned);
-        Some(stdout)
+        Some(proc::reading(stdout, proc::has_ended(&self.child)))
     }
 
     /// gallery-dl's end: its exit code and what it said. None when Stop ended it. Polled with

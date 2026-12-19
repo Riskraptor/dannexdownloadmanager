@@ -123,7 +123,8 @@ impl PlaylistGet {
             .filter(|e| !e.unavailable)
             .collect();
         // A folder named after the list, as the window makes it.
-        let folder = output.join(mdm_engine::naming::sanitize(
+        // (Whole: the helpers run in a folder of DDM's.)
+        let folder = mdm_tools::proc::absolute(&output).join(mdm_engine::naming::sanitize(
             p.title.as_deref().unwrap_or("playlist"),
         ));
         std::fs::create_dir_all(&folder)?;

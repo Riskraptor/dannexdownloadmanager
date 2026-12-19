@@ -249,7 +249,7 @@ fn a_helper_is_given_the_proxy_of_the_settings() {
     let youtube = url::Url::parse("https://www.youtube.com/watch?v=x").unwrap();
     assert_eq!(
         proxy_given(&Proxy::None, Some(&youtube)),
-        ProxyGiven::Nothing
+        ProxyGiven::Direct
     );
     assert_eq!(
         proxy_given(&manual(None, true, true), Some(&youtube)),
@@ -257,7 +257,7 @@ fn a_helper_is_given_the_proxy_of_the_settings() {
     );
     assert_eq!(
         proxy_given(&manual(None, true, false), Some(&youtube)),
-        ProxyGiven::Nothing,
+        ProxyGiven::Direct,
         "https unticked: this https page isn't covered"
     );
     // A login: in the environment, encoded, never an argument.
@@ -280,7 +280,7 @@ fn a_helper_is_given_the_proxy_of_the_settings() {
             &pac("function FindProxyForURL(u,h){return 'DIRECT';}"),
             Some(&youtube)
         ),
-        ProxyGiven::Nothing
+        ProxyGiven::Direct
     );
 }
 
@@ -313,8 +313,94 @@ fn yt_dlp_runs_through_the_settings_proxy() {
         Some("http://me:secret@127.0.0.1:10808/")
     );
     set_proxy(Proxy::None);
-    let none = args_of(&ytdlp(exe, &[], &["-J".into()], url).unwrap());
-    assert!(!none.iter().any(|a| a == "--proxy"));
+    // No proxy: said so, as the helper would take the system's by itself.
+    let direct = ytdlp(exe, &[], &["-J".into()], url).unwrap();
+    let args = args_of(&direct);
+    let at = args.iter().position(|a| a == "--proxy").expect("--proxy");
+    assert_eq!(args[at + 1], "");
+    let var = |name: &str| {
+        direct
+            .get_envs()
+            .find(|(k, _)| *k == name)
+            .map(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
+    };
+    assert_eq!(var("NO_PROXY"), Some(Some("*".to_owned())));
+    if !cfg!(windows) {
+        assert_eq!(var("HTTPS_PROXY"), Some(None), "taken away");
+    }
+    // Working from a looked-up page, a configuration script is asked about that page: it used
+    // to be asked about none, and the video went straight to its site.
+    let dir = tempfile::tempdir().unwrap();
+    let info = dir.path().join("page.json");
+    std::fs::write(
+        &info,
+        r#"{"id": "x", "webpage_url": "https://www.youtube.com/watch?v=x"}"#,
+    )
+    .unwrap();
+    set_proxy(Proxy::Pac {
+        script: std::sync::Arc::from(
+            "function FindProxyForURL(u, h) {
+                return h == 'www.youtube.com' ? 'PROXY 10.0.0.1:3128' : 'DIRECT';
+            }",
+        ),
+    });
+    let args = args_of(&ytdlp_info(exe, &[], &[], &info).unwrap());
+    let at = args.iter().position(|a| a == "--proxy").expect("--proxy");
+    assert_eq!(args[at + 1], "http://10.0.0.1:3128");
+    set_proxy(Proxy::System);
+}
+
+/// A look-up gives a silent site 10 seconds, unless it was told how long.
+#[test]
+fn a_silent_site_is_not_waited_for_long() {
+    let own = ["--socket-timeout", "60"].map(String::from);
+    assert_eq!(answering(&own), own);
+    assert_eq!(
+        answering(&["-J".to_owned()]),
+        ["-J", "--socket-timeout", "10"]
+    );
+}
+
+/// What a helper started keeps its output open: what the helper said is had all the same, two
+/// seconds after it ended, and its child ends.
+#[test]
+fn an_output_held_open_is_not_waited_for() {
+    let mut cmd = if cfg!(windows) {
+        let mut cmd = Command::new("cmd");
+        cmd.args(["/C", "echo said& start /B ping -n 30 127.0.0.1"]);
+        cmd
+    } else {
+        let mut cmd = Command::new("/bin/sh");
+        cmd.args(["-c", "echo said; sleep 30 &"]);
+        cmd
+    };
+    cmd.stdin(Stdio::null());
+    let begun = Instant::now();
+    let out = output(cmd, "holder", Duration::from_secs(25)).unwrap();
+    assert!(String::from_utf8_lossy(&out).starts_with("said"));
+    assert!(begun.elapsed() < Duration::from_secs(20), "waited for it");
+}
+
+/// Only folders that name one place are looked through for programs: an empty or relative entry
+/// means whatever folder a program happens to run in.
+#[test]
+fn a_relative_path_entry_is_left_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = std::env::join_paths([
+        PathBuf::from("."),
+        PathBuf::new(),
+        PathBuf::from("src"),
+        dir.path().to_owned(),
+    ])
+    .unwrap();
+    let dirs = usable_dirs(&path);
+    assert_eq!(dirs[0], without_links(dir.path()));
+    assert!(dirs.iter().all(|d| d.is_absolute()), "{dirs:?}");
+}
+
+/// `dir` as a helper is given it (Windows: the folder a junction leads to).
+fn without_links(dir: &Path) -> PathBuf {
+    usable_dirs(dir.as_os_str()).remove(0)
 }
 
 #[test]

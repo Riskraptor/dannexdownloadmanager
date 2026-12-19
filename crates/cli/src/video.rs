@@ -131,6 +131,8 @@ impl VideoGet {
             exact_cut,
             live_from_start,
         } = self;
+        // Whole: the helpers run in a folder of DDM's.
+        let output = mdm_tools::proc::absolute(&output);
         // The part's times, checked before anything is looked up.
         let section = match section.as_deref() {
             Some(range) => mdm_tools::video::parse_range(range)

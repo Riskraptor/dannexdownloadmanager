@@ -157,6 +157,13 @@ pub fn system_proxy() -> Option<(String, String)> {
     Some((host.to_owned(), port.to_owned()))
 }
 
+/// Windows' own proxy configuration script (Settings → Network → Proxy → Use setup script):
+/// its address, when there is one.
+pub fn proxy_script() -> Option<String> {
+    const KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
+    reg_string(KEY, "AutoConfigURL")
+}
+
 /// The names of the subkeys of `key` under `root`.
 pub(super) fn reg_subkeys(
     root: windows_sys::Win32::System::Registry::HKEY,

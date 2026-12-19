@@ -27,7 +27,8 @@ pub fn find_7zip() -> Option<PathBuf> {
         &["7zz", "7z", "7za"]
     };
     if let Some(path) = std::env::var_os("PATH") {
-        for dir in std::env::split_paths(&path) {
+        // (An empty or relative entry names no fixed place.)
+        for dir in std::env::split_paths(&path).filter(|d| d.is_absolute()) {
             for n in names {
                 candidates.push(dir.join(n));
             }
@@ -42,17 +43,22 @@ pub fn extract(
     w: &mut Writer,
     password: Option<&str>,
 ) -> Result<(), Error> {
-    let mut cmd = Command::new(tool);
-    cmd.arg("x")
+    // It runs in the folder it unpacks into, which it can write: DDM's own working folder may be
+    // its program's or the system's. The paths given to it are whole ones then.
+    let whole = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_owned());
+    let into = whole(w.root());
+    let mut cmd = Command::new(whole(tool));
+    cmd.current_dir(&into)
+        .arg("x")
         .arg("-y")
         .arg("-bso0")
         .arg("-bsp0")
         // An empty password when none is given: 7-Zip then fails at once on an encrypted
         // archive instead of asking on a console nobody sees.
         .arg(format!("-p{}", password.unwrap_or("")))
-        .arg(format!("-o{}", w.root().display()))
+        .arg(format!("-o{}", into.display()))
         .arg("--")
-        .arg(archive)
+        .arg(whole(archive))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());

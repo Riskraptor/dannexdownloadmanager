@@ -1,6 +1,7 @@
-//! Supervised helper processes (yt-dlp, gallery-dl): every child is in one Windows Job Object
-//! that kills it when we exit (even on a crash), runs without a console window, gets its
-//! arguments in fixed layers (the user's extras, ours, then the fixed ones and `--` before the
+//! Supervised helper processes (yt-dlp, gallery-dl): every child ends with all it started when it
+//! is stopped and when DDM ends, even on a crash (a Windows Job Object; a process group of its
+//! own elsewhere, `group`), runs without a console window in a folder it can write (`place`),
+//! gets its arguments in fixed layers (the user's extras, ours, then the fixed ones and `--` before the
 //! URL) with CR / LF / NUL refused, keeps only a short stderr tail for messages, and goes through
 //! the chosen network adapter (#35, `crate::relay`).
 
@@ -17,8 +18,13 @@ mod child;
 mod command;
 mod cookies;
 mod environment;
+#[cfg(unix)]
+mod group;
 mod lookup;
 mod network;
+mod place;
+mod reading;
+mod roots;
 #[cfg(test)]
 mod tests;
 mod youtube;
@@ -29,6 +35,8 @@ pub use self::command::*;
 pub use self::cookies::*;
 pub use self::lookup::*;
 pub use self::network::*;
+pub use self::place::absolute;
+pub use self::reading::*;
 pub use self::youtube::*;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).

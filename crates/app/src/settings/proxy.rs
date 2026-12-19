@@ -30,9 +30,9 @@ impl Settings {
     pub fn proxy(&self) -> mdm_engine::Proxy {
         use mdm_engine::Proxy;
         match self.proxy_mode {
-            1 => Proxy::System,
+            1 => crate::pacfetch::system(),
             2 => crate::pacfetch::script(&self.proxy_script)
-                .map_or(Proxy::System, |script| Proxy::Pac { script }),
+                .map_or_else(crate::pacfetch::system, |script| Proxy::Pac { script }),
             3 if !self.proxy_host.trim().is_empty() => {
                 let host = self.proxy_host.trim();
                 let url = if host.contains("://") {
@@ -54,7 +54,7 @@ impl Settings {
             }
             // "Use proxy/socks from a browser's request": browsers use Windows' proxy settings,
             // so with no proxy of our own so do we (none set there: direct, as before).
-            _ if self.proxy_from_browser => Proxy::System,
+            _ if self.proxy_from_browser => crate::pacfetch::system(),
             _ => Proxy::None,
         }
     }

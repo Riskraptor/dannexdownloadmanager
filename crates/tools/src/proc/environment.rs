@@ -39,7 +39,7 @@ pub(super) fn js_runtime(dirs: &[PathBuf], home: Option<&Path>) -> Option<(&'sta
 /// through the PATH folders, and one Windows refused to open ("[WinError 448] The path cannot be
 /// traversed because it contains an untrusted mount point": a junction Redirection Guard
 /// doesn't trust) ended the look-up. A folder DDM can't open (gone, refused, not a folder) is
-/// left out; one reached through a junction or link is given as the folder it leads to, so the
+/// left out, and so is a relative one; one reached through a junction or link is given as the folder it leads to, so the
 /// helper crosses no mount point on its way, even when Windows holds the helper to stricter
 /// rules than DDM. Every other folder stays as it was written.
 ///
@@ -63,13 +63,13 @@ pub(super) fn usable_dirs(path: &std::ffi::OsStr) -> Vec<PathBuf> {
 }
 
 fn usable_dir(dir: &Path) -> Option<PathBuf> {
-    if !std::fs::metadata(dir).ok()?.is_dir() {
+    // An empty or relative entry names no fixed place, only whatever folder a program runs in.
+    if !dir.is_absolute() || !std::fs::metadata(dir).ok()?.is_dir() {
         return None;
     }
     // Only Windows refuses mount points (Redirection Guard); elsewhere a link is just followed.
     #[cfg(windows)]
-    if dir.is_absolute()
-        && dir.ancestors().any(reparse_point)
+    if dir.ancestors().any(reparse_point)
         && let Ok(real) = std::fs::canonicalize(dir)
     {
         return Some(without_verbatim(real));

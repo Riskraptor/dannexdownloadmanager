@@ -80,6 +80,9 @@ pub async fn options_for(settings: &Settings, url: &url::Url) -> mdm_engine::Opt
     if settings.proxy_mode == 2 {
         crate::pacfetch::fetch_now(&settings.proxy_script).await;
     }
+    if settings.proxy_mode != 3 {
+        crate::pacfetch::fetch_system_now().await;
+    }
     mdm_engine::Options {
         route,
         ..settings.download_options(url, &mdm_ipc::Command::default())

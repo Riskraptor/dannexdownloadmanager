@@ -171,7 +171,7 @@ impl Listing {
             std::thread::spawn(move || {
                 let started = prepared.write().and_then(|(theirs, cookies)| {
                     args.extend(theirs);
-                    let cmd = proc::ytdlp(&exe, &[], &args, &url)?;
+                    let cmd = proc::ytdlp(&exe, &[], &proc::answering(&args), &url)?;
                     Ok((proc::spawn(cmd, "yt-dlp")?, cookies))
                 });
                 let (mut spawned, _cookies) = match started {
@@ -199,7 +199,11 @@ impl Listing {
                     }
                     *slot = Some(spawned);
                 }
-                read(stdout, &shared, from);
+                read(
+                    proc::reading(stdout, proc::has_ended(&child)),
+                    &shared,
+                    from,
+                );
                 // yt-dlp's end: its own failure (a wrong address, a site that stopped answering).
                 let capped = shared
                     .lock()
@@ -380,7 +384,7 @@ fn read(stdout: impl Read, shared: &Mutex<Shared>, from: u64) {
         let Some((entry, total, title)) = parse_line(&buf, next_index) else {
             continue;
         };
-        next_index = entry.index + 1;
+        next_index = entry.index.saturating_add(1);
         let mut sh = shared.lock().unwrap();
         if sh.progress.done {
             return;

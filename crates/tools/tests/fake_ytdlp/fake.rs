@@ -259,6 +259,14 @@ pub(super) fn fake_ytdlp() -> ExitCode {
         eprintln!("ERROR: unable to download video data: HTTP Error 500");
         return ExitCode::FAILURE;
     }
+    // It ends well, but something it started keeps its output open.
+    if mode == "holds" {
+        let me = std::env::current_exe().unwrap();
+        let _ = Command::new(me)
+            .args(["--linger", &dir.join("linger.log").to_string_lossy()])
+            .stdin(std::process::Stdio::null())
+            .spawn();
+    }
     // #79: lines that aren't UTF-8, before and as the final path (a legacy code page).
     if mode == "odd-lines" {
         out_bytes(b"\xff\xfe [download] Destination: \xde\xfd.mp4\n");

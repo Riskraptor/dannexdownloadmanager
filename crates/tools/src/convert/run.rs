@@ -33,7 +33,10 @@ pub(super) fn run(
     let duration = media.duration.filter(|d| *d > 0.0);
     let done = Arc::new(Mutex::new(0.0f32));
     let seen = done.clone();
+    let ended = Arc::new(AtomicBool::new(false));
+    let over = ended.clone();
     let reader = std::thread::spawn(move || {
+        let out = crate::proc::reading(out, || over.load(Ordering::SeqCst));
         for line in BufReader::new(out).lines().map_while(Result::ok) {
             let micros = line
                 .strip_prefix("out_time_us=")
@@ -54,11 +57,13 @@ pub(super) fn run(
         if stop.load(Ordering::Relaxed) {
             child.kill();
             let _ = child.child.wait();
+            ended.store(true, Ordering::SeqCst);
             let _ = reader.join();
             return Err(ConvertError::Stopped);
         }
         match child.child.try_wait() {
             Ok(Some(status)) => {
+                ended.store(true, Ordering::SeqCst);
                 let _ = reader.join();
                 if status.success() {
                     progress(1.0);
@@ -86,6 +91,7 @@ pub(super) fn run(
             // Ten minutes without a frame: stuck (a broken file, a card that hung).
             child.kill();
             let _ = child.child.wait();
+            ended.store(true, Ordering::SeqCst);
             let _ = reader.join();
             return Err(ConvertError::Failed(
                 "the conversion stopped making progress".into(),

@@ -4,7 +4,7 @@
 
 use super::*;
 
-pub(super) type Child = Arc<Mutex<Option<proc::Spawned>>>;
+pub(super) type Child = proc::Kept;
 
 /// How one run of yt-dlp ended.
 pub(super) enum Attempt {
@@ -430,7 +430,8 @@ pub(super) fn run(
     // Every line to the end, read as bytes (#79): a line that isn't UTF-8 (a title in a legacy
     // code page) used to end the reading there, while yt-dlp went on; it is read leniently now,
     // and the saved file is also found by its name (`attempt`).
-    let mut reader = BufReader::new(stdout);
+    // (No longer than the helper runs: what it started may keep its output open.)
+    let mut reader = BufReader::new(proc::reading(stdout, proc::has_ended(child)));
     let mut buf = Vec::new();
     loop {
         buf.clear();

@@ -1,4 +1,5 @@
-//! A helper started supervised: in a job of its own (#61), without a window, its stderr's tail kept
+//! A helper started supervised: in a job or a process group of its own (#61), in a folder of DDM's
+//! (`place`), without a window, its stderr's tail kept
 //! for the message, run to its end within a time or until it is no longer needed.
 
 use super::*;
@@ -34,12 +35,24 @@ pub struct Spawned {
 }
 
 impl Spawned {
-    /// End the helper and everything it started (Windows: its job; elsewhere yt-dlp runs as one
-    /// process, its ffmpeg ending with it).
+    /// End the helper and everything it started: its job, or its process group. A helper dropped
+    /// ends the same way.
     pub fn kill(&mut self) {
+        #[cfg(unix)]
+        self.end_group();
         let _ = self.child.kill();
         #[cfg(windows)]
         drop(self.job.take());
+    }
+
+    /// Its process group ended, unless all of it ended already (its first process, and whatever
+    /// held its stderr): the group's number may be another's by then.
+    #[cfg(unix)]
+    fn end_group(&mut self) {
+        let closed = self.stderr_done.load(std::sync::atomic::Ordering::Acquire);
+        if !(closed && matches!(self.child.try_wait(), Ok(Some(_)))) {
+            group::end(self.child.id());
+        }
     }
 
     /// The last stderr lines, for an error message.
@@ -89,6 +102,16 @@ impl Spawned {
     }
 }
 
+#[cfg(unix)]
+impl Drop for Spawned {
+    fn drop(&mut self) {
+        self.kill();
+        // Its first process, so that none is left behind as a name without a program.
+        let _ = self.child.try_wait();
+        group::over(self.child.id());
+    }
+}
+
 /// A failure's `message` with what yt-dlp said earlier about the browser's cookies, when that
 /// isn't the message itself (#229): Chrome's cookies it couldn't decrypt are only a warning,
 /// and the site's "sign in" that follows is the error; "failed to load cookies" comes after the
@@ -113,8 +136,8 @@ pub(super) fn with_cookie_trouble(
     }
 }
 
-/// Start `cmd` supervised: no window, in the job, stdout piped for the caller, stderr kept as a
-/// tail, with a PATH it can walk ([`with_usable_path`], #508).
+/// Start `cmd` supervised: no window, in the job or group, stdout piped for the caller, stderr kept
+/// as a tail, with a PATH it can walk ([`with_usable_path`], #508), in the helpers' folder.
 pub fn spawn(cmd: Command, name: &str) -> Result<Spawned, ProcError> {
     spawn_with(cmd, name, None)
 }
@@ -127,6 +150,9 @@ pub fn spawn_with(
     input: Option<String>,
 ) -> Result<Spawned, ProcError> {
     with_usable_path(&mut cmd);
+    place::in_its_folder(&mut cmd);
+    #[cfg(unix)]
+    group::lead(&mut cmd);
     cmd.stdin(if input.is_some() {
         Stdio::piped()
     } else {
@@ -143,6 +169,8 @@ pub fn spawn_with(
     let mut child = cmd
         .spawn()
         .map_err(|e| ProcError::Start(name.to_owned(), e))?;
+    #[cfg(unix)]
+    group::started(child.id());
     #[cfg(windows)]
     let job = new_job().filter(|job| {
         use std::os::windows::io::AsRawHandle;
@@ -213,40 +241,57 @@ pub fn output_with(
     stop: Option<&AtomicBool>,
     input: Option<String>,
 ) -> Result<Vec<u8>, ProcError> {
-    if stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst)) {
-        return Err(ProcError::Stopped(name.to_owned()));
+    match output_kept(cmd, name, timeout, stop, input) {
+        (stdout, None) => Ok(stdout),
+        (_, Some(e)) => Err(e),
     }
-    let mut s = spawn_with(cmd, name, input)?;
-    let mut out = s.child.stdout.take().expect("piped");
-    let reader = std::thread::spawn(move || {
-        let mut buf = Vec::new();
-        let _ = out.read_to_end(&mut buf);
-        buf
-    });
+}
+
+/// [`output_with`], with what it printed before it failed too.
+pub fn output_kept(
+    cmd: Command,
+    name: &str,
+    timeout: Duration,
+    stop: Option<&AtomicBool>,
+    input: Option<String>,
+) -> (Vec<u8>, Option<ProcError>) {
+    use std::sync::atomic::Ordering::SeqCst;
+    let none = |e: ProcError| (Vec::new(), Some(e));
+    let stopped = || stop.is_some_and(|s| s.load(SeqCst));
+    if stopped() {
+        return none(ProcError::Stopped(name.to_owned()));
+    }
+    let mut s = match spawn_with(cmd, name, input) {
+        Ok(s) => s,
+        Err(e) => return none(e),
+    };
+    let out = s.child.stdout.take().expect("piped");
+    let ended = Arc::new(AtomicBool::new(false));
+    let reader = {
+        let ended = ended.clone();
+        std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            let _ = reading(out, || ended.load(SeqCst)).read_to_end(&mut buf);
+            buf
+        })
+    };
     let deadline = Instant::now() + timeout;
-    loop {
+    let given_up = loop {
         match s.child.try_wait() {
             Ok(Some(status)) => {
+                ended.store(true, SeqCst);
                 let stdout = reader.join().unwrap_or_default();
-                return if status.success() {
-                    Ok(stdout)
-                } else {
-                    // `failure` waits for the stderr reader's last lines.
-                    Err(s.failure())
-                };
+                // (`failure` waits for the stderr reader's last lines.)
+                return (stdout, (!status.success()).then(|| s.failure()));
             }
-            Ok(None) if Instant::now() >= deadline => {
-                s.kill();
-                let _ = s.child.wait();
-                return Err(ProcError::Timeout(name.to_owned()));
-            }
-            Ok(None) if stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst)) => {
-                s.kill();
-                let _ = s.child.wait();
-                return Err(ProcError::Stopped(name.to_owned()));
-            }
+            Ok(None) if Instant::now() >= deadline => break ProcError::Timeout(name.to_owned()),
+            Ok(None) if stopped() => break ProcError::Stopped(name.to_owned()),
             Ok(None) => std::thread::sleep(Duration::from_millis(50)),
-            Err(e) => return Err(ProcError::Start(name.to_owned(), e)),
+            Err(e) => break ProcError::Start(name.to_owned(), e),
         }
-    }
+    };
+    s.kill();
+    let _ = s.child.wait();
+    ended.store(true, SeqCst);
+    none(given_up)
 }

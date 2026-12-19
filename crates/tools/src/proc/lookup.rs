@@ -24,6 +24,19 @@ pub fn look_up(
     look_up_until(exe, ours, url, timeout, None)
 }
 
+/// How long a site may stay silent while a page or a list is read, in seconds: yt-dlp waits
+/// twice as long by itself, for each of its tries.
+const SILENCE: &str = "10";
+
+/// `ours` with [`SILENCE`], unless the person's own say how long.
+pub fn answering(ours: &[String]) -> Vec<String> {
+    let mut args = ours.to_vec();
+    if !args.iter().any(|a| a == "--socket-timeout") {
+        args.extend(["--socket-timeout".into(), SILENCE.into()]);
+    }
+    args
+}
+
 /// [`look_up`], ended as soon as `stop` is set (the browser's quality menu asked ahead for a
 /// video the person then left): yt-dlp is stopped and [`ProcError::Stopped`] said.
 pub fn look_up_until(
@@ -49,6 +62,7 @@ pub fn look_up_with(
     youtube: Option<&mdm_ipc::page::YouTubeFacts>,
 ) -> Result<LookedUp, ProcError> {
     let youtube = youtube_facts_for(youtube, url);
+    let ours = &answering(ours);
     if let Some(config) = youtube.and_then(session_config) {
         let bare = reading_input(&without_cookies(ours));
         match output_with(

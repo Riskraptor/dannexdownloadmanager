@@ -20,6 +20,7 @@ pub fn gallery_dl(
 ) -> Result<Command, ProcError> {
     let mut cmd = Command::new(&tool.exe);
     let route = through_adapter(&mut cmd, Helper::GalleryDl, Some(url))?;
+    roots::give(&mut cmd);
     cmd.env("PYTHONIOENCODING", "utf-8");
     // Each line as it is printed: `--print`'s lines (the files' list, #769) are written without
     // a flush, so through a pipe they would come in blocks of several kilobytes, a small
@@ -65,6 +66,28 @@ fn ytdlp_command(exe: &Path) -> Command {
     cmd
 }
 
+/// The fixed arguments of every yt-dlp run; with the system's certificates ([`roots`]) read
+/// instead of its own list.
+fn fixed(cmd: &mut Command) {
+    cmd.args(["--ignore-config", "--no-exec", "--no-update"]);
+    if roots::give(cmd) {
+        cmd.args(["--compat-options", "no-certifi"]);
+    }
+    cmd.args(js_runtime_args());
+    cmd.args(UTF8);
+}
+
+/// The address of the page looked up into `info` (`webpage_url`), for a proxy that depends on it.
+fn page_of(info: &Path) -> Option<String> {
+    #[derive(serde::Deserialize)]
+    struct Page {
+        webpage_url: Option<String>,
+    }
+    let file = std::fs::File::open(info).ok()?;
+    let page: Page = serde_json::from_reader(BufReader::new(file)).ok()?;
+    page.webpage_url
+}
+
 /// The user's extras and ours, then the chosen browser's cookies when the run has none
 /// ([`browser_cookie_args`]). Reading them, yt-dlp's warnings stay on (a look-up's
 /// `--no-warnings` is dropped): the one saying the browser's cookies couldn't be decrypted is
@@ -108,9 +131,7 @@ pub fn ytdlp(
     let mut cmd = ytdlp_command(exe);
     let route = through_adapter(&mut cmd, Helper::YtDlp, Some(url))?;
     layers(&mut cmd, user, ours)?;
-    cmd.args(["--ignore-config", "--no-exec", "--no-update"]);
-    cmd.args(js_runtime_args());
-    cmd.args(UTF8);
+    fixed(&mut cmd);
     cmd.args(route);
     if let Some(n) = item {
         cmd.args(["--playlist-items".to_owned(), n.to_string()]);
@@ -129,11 +150,10 @@ pub fn ytdlp_info(
     info: &Path,
 ) -> Result<Command, ProcError> {
     let mut cmd = ytdlp_command(exe);
-    let route = through_adapter(&mut cmd, Helper::YtDlp, None)?;
+    let page = proxy_by_address().then(|| page_of(info)).flatten();
+    let route = through_adapter(&mut cmd, Helper::YtDlp, page.as_deref())?;
     layers(&mut cmd, user, ours)?;
-    cmd.args(["--ignore-config", "--no-exec", "--no-update"]);
-    cmd.args(js_runtime_args());
-    cmd.args(UTF8);
+    fixed(&mut cmd);
     cmd.args(route);
     cmd.arg("--load-info-json");
     cmd.arg(info);

@@ -28,6 +28,8 @@ mdm-engine.workspace = true
 mdm-extract.workspace = true
 mdm-ipc.workspace = true
 reqwest.workspace = true
+# The certificates the helpers check servers with (src/proc/roots.rs): the system's and Mozilla's.
+rustls-native-certs.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -37,6 +39,7 @@ tokio-util.workspace = true
 # DDM's log: each step's time from a pick to its first bytes ("start time:").
 tracing.workspace = true
 url.workspace = true
+webpki-root-certs.workspace = true
 percent-encoding.workspace = true
 # DDM's own reading of a DASH manifest (src/direct/dash.rs).
 roxmltree.workspace = true
@@ -79,3 +82,7 @@ workspace = true
 
 [target."cfg(windows)".dependencies]
 win32job = "2.0.3"
+
+# A helper and all it started ended together (src/proc/group.rs).
+[target."cfg(unix)".dependencies]
+rustix = { version = "1.1.6", features = ["process"] }

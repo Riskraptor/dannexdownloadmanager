@@ -5667,6 +5667,8 @@ version = "2.4.5"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
+ "brotli-decompressor 6.2.0",
+ "bytes",
  "chardetng",
  "craft-atomic",
  "encoding_rs",
@@ -5680,6 +5682,8 @@ dependencies = [
  "percent-encoding",
  "reqwest 0.13.5",
  "roxmltree",
+ "rustix 1.1.6",
+ "rustls-native-certs",
  "serde",
  "serde_json",
  "sha2",
@@ -5690,6 +5694,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "url",
+ "webpki-root-certs",
  "win32job",
  "zip",
 ]
