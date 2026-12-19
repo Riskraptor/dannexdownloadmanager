@@ -17,6 +17,7 @@ mod select;
 mod subtitles;
 #[cfg(test)]
 mod tests;
+mod types;
 
 pub use self::audio::*;
 pub use self::info::*;
@@ -24,6 +25,7 @@ pub use self::lookup::*;
 pub use self::offer::*;
 pub use self::select::*;
 pub use self::subtitles::*;
+pub(crate) use self::types::mend;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Video {

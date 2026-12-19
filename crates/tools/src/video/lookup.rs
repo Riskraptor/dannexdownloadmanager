@@ -227,6 +227,13 @@ pub(super) fn offered(
         .any(|c| c.selector == selector && c.label == label)
         .then(|| serde_json::from_slice(json).ok())
         .flatten()
+        .map(typed)
+}
+
+/// A looked-up page whose formats have their files' types (`resolve::mend`).
+fn typed(mut page: serde_json::Value) -> serde_json::Value {
+    crate::resolve::mend(&mut page);
+    page
 }
 
 /// A private file for the looked-up page (its links are signed; removed when the run ends).
@@ -303,7 +310,7 @@ pub(super) fn look_up(
     } else {
         info
     };
-    Ok((info, out.without_cookies))
+    Ok((typed(info), out.without_cookies))
 }
 
 /// The page as the quality menu's look-up read it (`preloaded`), once yt-dlp has answered there

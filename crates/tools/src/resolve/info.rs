@@ -4,22 +4,52 @@
 use super::*;
 use crate::lists::Tab;
 
-#[derive(Deserialize)]
+/// A page as yt-dlp gives it. A site's reader may give any field an odd value (`direct: null`, a
+/// number where a word belongs): that field is unknown then, the rest of the page stands.
+#[derive(Deserialize, Default)]
+#[serde(default)]
 struct RawVideo {
+    #[serde(deserialize_with = "lenient")]
     title: Option<String>,
+    #[serde(deserialize_with = "lenient")]
     duration: Option<f64>,
-    #[serde(default)]
+    #[serde(deserialize_with = "each")]
     formats: Vec<RawFormat>,
-    #[serde(default)]
+    #[serde(deserialize_with = "lenient")]
     subtitles: Option<std::collections::BTreeMap<String, Vec<RawSub>>>,
-    #[serde(default)]
+    #[serde(deserialize_with = "lenient")]
     automatic_captions: Option<std::collections::BTreeMap<String, Vec<RawSub>>>,
+    #[serde(deserialize_with = "lenient")]
     language: Option<String>,
-    #[serde(default)]
-    direct: bool,
+    #[serde(deserialize_with = "lenient")]
+    direct: Option<bool>,
+    #[serde(deserialize_with = "lenient")]
     extractor_key: Option<String>,
+    #[serde(deserialize_with = "lenient")]
     is_live: Option<bool>,
+    #[serde(deserialize_with = "lenient")]
     live_status: Option<String>,
+}
+
+/// A field's value when it is what it should be; nothing known otherwise.
+fn lenient<'de, D, T>(d: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(v).ok())
+}
+
+/// A list's entries that are what they should be.
+fn each<'de, D, T>(d: D) -> Result<Vec<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let all: Option<Vec<serde_json::Value>> = lenient(d)?;
+    let read = |v| serde_json::from_value(v).ok();
+    Ok(all.into_iter().flatten().filter_map(read).collect())
 }
 
 /// The size of `duration` seconds at `tbr` kbit/s (kbit/s × 125 = bytes/s), as yt-dlp's
@@ -31,18 +61,28 @@ pub(crate) fn estimate(duration: f64, tbr: f64) -> u64 {
 #[derive(Deserialize)]
 struct RawFormat {
     format_id: String,
+    #[serde(default, deserialize_with = "lenient")]
     ext: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     height: Option<u32>,
+    #[serde(default, deserialize_with = "lenient")]
     fps: Option<f64>,
+    #[serde(default, deserialize_with = "lenient")]
     vcodec: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     acodec: Option<String>,
     #[serde(default, deserialize_with = "size")]
     filesize: Option<u64>,
     #[serde(default, deserialize_with = "size")]
     filesize_approx: Option<u64>,
+    #[serde(default, deserialize_with = "lenient")]
     tbr: Option<f64>,
+    #[serde(default, deserialize_with = "lenient")]
     protocol: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     audio_channels: Option<u32>,
+    #[serde(default, deserialize_with = "lenient")]
+    url: Option<String>,
 }
 
 /// A size as yt-dlp gives it: a count of bytes, or nothing known. Wikimedia Commons' transcodes
@@ -55,7 +95,8 @@ fn size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64>, D::Error>
         v.as_u64()
             .or_else(|| v.as_f64().filter(|f| *f > 0.0).map(|f| f as u64))
     })
-    .filter(|n| *n > 0))
+    // No file is that large: a site's odd number, which would break the sums made with it.
+    .filter(|n| (1..=1 << 53).contains(n)))
 }
 
 /// Whether `title` is only the last part of `page`'s address, which is what yt-dlp calls a video
@@ -74,7 +115,13 @@ pub fn named_after_address(title: &str, page: &str) -> bool {
 
 /// Parse `yt-dlp -J` output.
 pub fn parse(json: &[u8]) -> Option<Video> {
-    let raw: RawVideo = serde_json::from_slice(json).ok()?;
+    let mut raw: RawVideo = serde_json::from_slice(json).ok()?;
+    // The address of a video's own file: the page is its one format.
+    if raw.formats.is_empty() {
+        let own = serde_json::from_slice::<RawFormat>(json).ok();
+        raw.formats.extend(own.filter(|f| f.url.is_some()));
+    }
+    let direct = raw.direct == Some(true);
     // yt-dlp: "none" means the stream isn't there; a missing codec is just unknown (plain
     // files on generic sites carry both).
     let has = |c: &Option<String>| c.as_deref() != Some("none");
@@ -84,7 +131,7 @@ pub fn parse(json: &[u8]) -> Option<Video> {
     // its exact size (`needs_size`, #320).
     let duration = raw
         .duration
-        .filter(|d| d.is_finite() && *d > 0.0 && !raw.direct);
+        .filter(|d| d.is_finite() && *d > 0.0 && !direct);
     let estimate = |tbr: Option<f64>| {
         let tbr = tbr.filter(|t| t.is_finite() && *t > 0.0)?;
         Some(estimate(duration?, tbr))
@@ -100,8 +147,12 @@ pub fn parse(json: &[u8]) -> Option<Video> {
             .map(|f| Format {
                 video: has(&f.vcodec),
                 audio: has(&f.acodec),
+                ext: super::types::media_ext(
+                    f.ext.unwrap_or_default(),
+                    &f.format_id,
+                    has(&f.vcodec),
+                ),
                 id: f.format_id,
-                ext: f.ext.unwrap_or_default(),
                 height: f.height,
                 fps: f.fps,
                 size: f.filesize.or(f.filesize_approx).or_else(|| estimate(f.tbr)),
@@ -114,7 +165,7 @@ pub fn parse(json: &[u8]) -> Option<Video> {
         subtitles: tracks(raw.subtitles),
         automatic: tracks(raw.automatic_captions),
         language: raw.language,
-        direct: raw.direct,
+        direct,
         generic: raw
             .extractor_key
             .as_deref()
@@ -148,12 +199,19 @@ pub enum Looked {
 struct RawKind {
     #[serde(rename = "_type")]
     kind: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     title: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     playlist_count: Option<u64>,
+    #[serde(default, deserialize_with = "lenient")]
     channel: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     uploader: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     channel_id: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     webpage_url: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     entries: Option<Vec<Option<RawList>>>,
 }
 

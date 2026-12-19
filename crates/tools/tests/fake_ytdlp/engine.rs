@@ -41,12 +41,12 @@ pub(super) fn engine_checks(me: &Path) {
         v.extend(a);
         v
     };
-    let start = |tools: &Path, out: &Path, connections: u32| {
+    let start_as = |tools: &Path, out: &Path, selector: &str, connections: u32| {
         let exe = fake_in(me, tools);
         VideoJob::start(
             &exe,
             "https://video.example/talk",
-            "bv*+ba/b",
+            selector,
             out,
             "Talk",
             None,
@@ -58,6 +58,9 @@ pub(super) fn engine_checks(me: &Path) {
         )
         .expect("started")
     };
+    let start =
+        |tools: &Path, out: &Path, connections: u32| start_as(tools, out, "bv*+ba/b", connections);
+    let start_with = |tools: &Path, out: &Path, selector: &str| start_as(tools, out, selector, 2);
     let wait = |job: &VideoJob| {
         let end = Instant::now() + Duration::from_secs(120);
         let mut most_connections = 0;
@@ -272,6 +275,31 @@ pub(super) fn engine_checks(me: &Path) {
         lab.log().iter().all(|e| e.status < 400),
         "asked too early: {log:?}"
     );
+
+    // A file whose address is a program on the server: saved as the video it is, not as "php".
+    for (ext, formats) in [("unknown_video", "[]"), ("php", "null")] {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let file = format!(
+            r#"{{"id": "talk", "title": "Talk", "ext": "{ext}", "format_id": "0", "direct": true,
+                "protocol": "http", "url": "{}", "formats": {formats}}}"#,
+            lab.url("/gen/1M/play.php?seed=2")
+        );
+        std::fs::write(tools.path().join("page.json"), file).unwrap();
+        let job = start_with(tools.path(), out.path(), "0");
+        let (p, _) = wait(&job);
+        assert_eq!(
+            p.state,
+            State::Done(out.path().join("Talk.mp4")),
+            "{ext}: {:?}",
+            log_of(&p)
+        );
+        assert_eq!(
+            std::fs::metadata(out.path().join("Talk.mp4"))
+                .unwrap()
+                .len(),
+            A
+        );
+    }
 
     // A protocol the engine doesn't speak: yt-dlp downloads the choice itself, and says why.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());

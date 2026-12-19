@@ -28,6 +28,39 @@ fn a_negative_size_is_no_size() {
     assert_eq!(v.formats[1].size, Some(2964839055));
 }
 
+/// A field with an odd value is unknown, and the rest of the page is read all the same.
+#[test]
+fn one_odd_value_never_loses_the_page() {
+    let page = br#"{"title": "Clip", "direct": null, "duration": "long", "language": 7,
+            "subtitles": [], "is_live": "no", "formats": [
+            {"format_id": "1", "ext": "mp4", "height": "tall", "fps": null, "tbr": {}},
+            {"ext": "mp4"}, 5,
+            {"format_id": "2", "ext": "mp4", "height": 720, "filesize": 1e300}]}"#;
+    let v = parse(page).expect("a video");
+    assert!(!v.direct && !v.live && v.duration.is_none());
+    let ids: Vec<&str> = v.formats.iter().map(|f| f.id.as_str()).collect();
+    assert_eq!(ids, ["1", "2"]);
+    assert_eq!((v.formats[1].height, v.formats[1].size), (Some(720), None));
+}
+
+/// The address of a video's own file: that one file is offered, also when the address is a
+/// program's on the server.
+#[test]
+fn a_files_own_address_is_offered() {
+    let page = br#"{"title": "Clip", "direct": true, "ext": "unknown_video", "format_id": "0",
+            "url": "https://a.test/play.php?id=1", "filesize": 5000, "formats": []}"#;
+    let v = parse(page).expect("a video");
+    let c = choices(&v, false);
+    assert_eq!(c.len(), 1);
+    assert_eq!(
+        (c[0].label.as_str(), c[0].selector.as_str(), c[0].size),
+        ("MP4", "0", Some(5000))
+    );
+    // A page with nothing to download has no format of its own.
+    let none = br#"{"title": "Clip", "ext": "mp4", "format_id": "0", "formats": []}"#;
+    assert!(parse(none).expect("a page").formats.is_empty());
+}
+
 #[test]
 fn a_streams_variants_by_bitrate() {
     let fmt = |id: &str, tbr: f64| Format {

@@ -184,7 +184,8 @@ pub(super) fn saved_by_name(ours: &[String]) -> Option<PathBuf> {
 /// What a saved file holds when its name says otherwise: an HLS stream's pieces joined as they
 /// came, which only ffmpeg makes into the MP4 they're named for (#569). YouTube's HLS sound is
 /// raw AAC (ADTS frames, each piece led by an ID3 tag with its time): `aac`, which players open.
-/// A video's pieces are an MPEG transport stream: `ts`. A real MP4 (ffmpeg was there, or the
+/// A video's pieces are an MPEG transport stream: `ts`. So does a file whose address is a program
+/// on the server, which says no type (`resolve::mend`). A real MP4 (ffmpeg was there, or the
 /// format came as a file) is none of these.
 pub(super) fn content_ext(head: &[u8]) -> Option<&'static str> {
     // ID3v2 tags first: a 10-byte header, then the tag's size in 7-bit bytes.
@@ -204,6 +205,21 @@ pub(super) fn content_ext(head: &[u8]) -> Option<&'static str> {
     // A transport stream: a sync byte every 188 bytes.
     if at == 0 && head.len() > 376 && [0, 188, 376].iter().all(|&i| head[i] == 0x47) {
         return Some("ts");
+    }
+    // A file named MP4 because its address didn't say what it is (`play.php?id=7`).
+    if rest.starts_with(&[0x1a, 0x45, 0xdf, 0xa3]) {
+        let webm = rest.iter().take(64).copied().collect::<Vec<u8>>();
+        let webm = webm.windows(4).any(|w| w == b"webm");
+        return Some(if webm { "webm" } else { "mkv" });
+    }
+    if rest.starts_with(b"FLV\x01") {
+        return Some("flv");
+    }
+    if rest.starts_with(b"OggS") {
+        return Some("ogg");
+    }
+    if rest.starts_with(b"RIFF") && rest.get(8..12) == Some(b"AVI ") {
+        return Some("avi");
     }
     None
 }
