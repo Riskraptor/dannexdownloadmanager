@@ -373,7 +373,7 @@ fn minimize_to_tray_goes_off_once_for_lists_from_before() {
 fn no_proxy_from_before_keeps_following_the_system() {
     let dir = tempfile::tempdir().unwrap();
     let p = dir.path().join("downloads.json");
-    let mut load = |settings: &str| {
+    let load = |settings: &str| {
         std::fs::write(
             &p,
             format!(r#"{{"next_id":1,"items":[],"settings":{settings}}}"#),

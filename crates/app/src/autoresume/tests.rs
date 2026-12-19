@@ -138,7 +138,7 @@ fn as_many_tries_as_the_person_chose() {
     let t = Instant::now();
     assert_eq!(a.failed(1, 0, Why::Network, Some(0), t), None);
     let later = t + Duration::from_secs(3600);
-    let mut tries = |a: &mut AutoResume, bytes: u64, why: Why| {
+    let tries = |a: &mut AutoResume, bytes: u64, why: Why| {
         let r = a.failed(2, bytes, why, Some(3), t);
         a.due(later);
         r.is_some()

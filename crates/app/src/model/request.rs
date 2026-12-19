@@ -20,10 +20,6 @@ pub struct OwnRequest {
 }
 
 impl OwnRequest {
-    pub fn plain(&self) -> bool {
-        self.user_agent.is_empty() && self.headers.is_empty()
-    }
-
     /// Nothing of it is written with the list.
     pub fn unsaved(&self) -> bool {
         self.user_agent.is_empty()

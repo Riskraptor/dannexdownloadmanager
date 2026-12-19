@@ -125,7 +125,7 @@ async fn a_page_is_read_from_its_server() {
         super::super::read_page(url(&at), headers, opts.clone(), Imported::default())
     };
     let found = read(lab.url("/fresh?file=/gen/1M/lab.bin&budget=2M")).await;
-    let found = found.unwrap();
+    let found = found.unwrap().links;
     assert_eq!(found.len(), 1);
     assert!(
         found[0].url.contains("/gen/1M/lab.bin?budget="),

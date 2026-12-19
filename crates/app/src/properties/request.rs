@@ -219,7 +219,7 @@ mod tests {
         c.apply(&mut it);
         assert_eq!(it.context.cookies.as_deref(), Some("a=2"));
         assert_eq!(it.context.user_agent.as_deref(), Some("Browser/1"));
-        assert!(it.request.plain());
+        assert_eq!(it.request, OwnRequest::default());
         // A User-Agent of its own, headers and other addresses.
         let mut e = Edit::from(&it);
         e.user_agent = "Own/1".into();

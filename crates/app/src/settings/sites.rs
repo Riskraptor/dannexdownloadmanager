@@ -84,16 +84,6 @@ pub fn read_headers(text: &str) -> Result<HeaderMap, usize> {
 }
 
 impl Site {
-    /// Nothing of its own is set.
-    pub fn plain(&self) -> bool {
-        let site = self.site.clone();
-        *self
-            == Site {
-                site,
-                ..Site::default()
-            }
-    }
-
     /// The proxy its downloads go through; None: as Options → Proxy / Socks says.
     pub fn proxy(&self) -> Option<mdm_engine::Proxy> {
         match self.proxy {
@@ -302,7 +292,6 @@ mod tests {
             ("nas.test", [7; 32])
         );
         assert_eq!(s.sites[0].summary(), "certificate");
-        assert!(!s.sites[0].plain());
     }
 
     #[test]
