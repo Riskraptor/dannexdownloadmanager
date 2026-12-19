@@ -215,6 +215,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place when the monitor does. Windows still in reach don't move.
 - Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
 - Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
+- Fixed on Windows: DDM's window no longer stops while Windows takes its time to say whether it is
+  in light or dark mode, and a new mode, accent or contrast theme shows at once, also when DDM is
+  opened from the notification area.
 - Fixed: a video's **Address** in File Properties and Download complete was its page's. It is now
   where the file came from, and the page has a line of its own.
 - Fixed: a window could open out of sight on a second screen with another scale, the main window

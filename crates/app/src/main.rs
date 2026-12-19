@@ -725,6 +725,7 @@ fn app() -> eframe::Result {
         {
             win32::set_main_window(cc);
             win32::watch_screens();
+            win32::watch_look(&cc.egui_ctx);
         }
         // Still hidden: it shows there, maximized on that monitor when it was left so.
         #[cfg(windows)]

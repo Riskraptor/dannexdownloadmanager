@@ -158,8 +158,8 @@ pub(super) fn picture(look: Look) -> Result<tray_icon::Icon, String> {
 pub(super) fn place(ctx: &egui::Context) -> (u32, bool) {
     #[cfg(windows)]
     {
-        let _ = ctx;
-        (crate::win32::tray_icon_px(), !crate::win32::taskbar_light())
+        let dark_bar = !crate::win32::system_look(ctx).taskbar_light;
+        (crate::win32::tray_icon_px(), dark_bar)
     }
     #[cfg(target_os = "linux")]
     {

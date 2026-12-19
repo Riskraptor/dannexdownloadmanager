@@ -54,7 +54,7 @@ pub fn accent_palette_bytes(b: &[u8; 32]) -> [[u8; 3]; 7] {
     out
 }
 
-/// What the system says now (a few registry reads, or what the portal's thread last heard).
+/// What the system says now (what the threads beside the window last read or heard).
 /// For tests and screenshots, `MDM_NATIVE_ACCENT=#rrggbb` stands for the system's accent and
 /// `MDM_NATIVE_CONTRAST=1` for its high contrast, so no system setting is touched.
 pub fn system(ctx: &egui::Context) -> System {
@@ -74,15 +74,15 @@ pub fn system(ctx: &egui::Context) -> System {
 fn system_says(ctx: &egui::Context) -> System {
     #[cfg(windows)]
     {
-        let _ = ctx;
+        let look = crate::win32::system_look(ctx);
         let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
         System {
-            accent: crate::win32::accent_palette().map(|p| Accent {
+            accent: look.accent.map(|p| Accent {
                 base: rgb(p[3]),
                 light: [rgb(p[2]), rgb(p[1]), rgb(p[0])],
                 dark: [rgb(p[4]), rgb(p[5]), rgb(p[6])],
             }),
-            high_contrast: crate::win32::high_contrast_colors(),
+            high_contrast: look.contrast,
             more_contrast: false,
         }
     }
