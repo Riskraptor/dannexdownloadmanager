@@ -19,13 +19,17 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
 ) {
     let size = match list {
         Some(list) => {
-            let [widest, rows] = content(ctx, entries, hint);
+            let [widest, rows] = content(ctx, list::width, entries, hint);
             list.size(widest, rows)
         }
         None => menu_size(ctx, entries, hint),
     };
     // Where the texts start, and how far in the highlight is.
     let (text, inset) = list.map_or((38.0, MENU_INSET), |l| (l.text(), LIST_INSET));
+    let font = || match list {
+        Some(_) => list::font(),
+        None => winui::segoe(),
+    };
     let kb_key = sub_key.with("kb");
     let kb: Option<usize> = ctx
         .data(|d| d.get_temp::<(Option<usize>, Option<usize>)>(kb_key))
@@ -263,7 +267,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
                 }
                 _ => {}
             }
-            let drawn = text_font(&painter, winui::segoe(), o.x + text, y + 14.0, &t, color);
+            let drawn = text_font(&painter, font(), o.x + text, y + 14.0, &t, color);
             // The shortcut at the trailing edge, in the menu's quieter ink.
             if let Some(k) = keys {
                 winui::text_right(
@@ -278,7 +282,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
             if let Some(m) = mn
                 && cues(ctx)
             {
-                let (x0, x1) = winui::char_span(&painter, &winui::segoe(), &t, m, drawn);
+                let (x0, x1) = winui::char_span(&painter, &font(), &t, m, drawn);
                 fill(&painter, x0, y + 16.0, x1, y + 16.0, color);
             }
             // The check box column: x 12..21 from the leading edge, 5..14 in a list, under its
@@ -288,17 +292,11 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
                 if rtl { x + w - 33.0 + back } else { x - back }
             };
             if checked && list.is_some() && matches!(e, MenuEntry::Radio(..)) {
-                // A list's choice: a bar before its text, as Windows 11's lists mark theirs.
+                // A list's choice: a bar at its edge, as Windows 11's lists mark theirs, clear of
+                // the text.
                 let bar = if enabled { winui::accent() } else { glyph };
                 let (top, bottom) = (y + 5.0, y + SLOT - 6.0);
-                winui::fill_l(
-                    &painter,
-                    o.x + LIST_INSET,
-                    top,
-                    o.x + LIST_INSET + 1.0,
-                    bottom,
-                    bar,
-                );
+                winui::fill_l(&painter, o.x + 1.0, top, o.x + 2.0, bottom, bar);
             } else if checked && matches!(e, MenuEntry::Radio(..)) {
                 // Measured 4×4 bullet at rel x 15..18, slot rows 9..12 (ink over #2c).
                 const BULLET: [[u8; 4]; 4] = [

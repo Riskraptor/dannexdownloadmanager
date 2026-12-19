@@ -162,6 +162,7 @@ impl AddUrl {
                         "add-url-history",
                         addr_rc,
                         &self.history,
+                        None,
                         crate::i18n::t("No addresses yet"),
                         &mut self.list_open,
                     )

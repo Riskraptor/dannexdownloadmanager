@@ -1,5 +1,5 @@
-//! A drop-down's list: a popup whose rows line up with the box it drops from. A menu's check column
-//! put its texts 33 px beside the box's own.
+//! A drop-down's list: a popup whose rows line up with the box it drops from, in the box's font. A
+//! menu's check column put its texts 33 px beside the box's own.
 
 use super::*;
 
@@ -18,6 +18,16 @@ const LEAD: f32 = 5.0;
 const TICK: f32 = 16.0;
 /// The room after the longest text: a box's chevron has as much.
 const TRAIL: f32 = 22.0;
+
+/// The font of the boxes that have one.
+pub(super) fn font() -> egui::FontId {
+    winui::tahoma()
+}
+
+/// How wide a row's text is in it.
+pub(super) fn width(p: &egui::Painter, label: &str) -> f32 {
+    text_width_font(p, font(), label).ceil()
+}
 
 impl DropList {
     /// Where its rows' texts start, in from its leading edge.

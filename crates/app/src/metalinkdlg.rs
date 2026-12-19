@@ -556,6 +556,7 @@ impl MetalinkDialog {
                 "metalink-category-list",
                 cat_rect,
                 &labels,
+                all.iter().position(|c| *c == self.category),
                 "",
                 &mut self.category_open,
             ) && let Some(c) = all.get(i)

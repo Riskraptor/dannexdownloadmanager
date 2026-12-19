@@ -172,6 +172,7 @@ impl FileInfo {
                         "save-as-history",
                         save_rc,
                         &shown,
+                        None,
                         crate::i18n::t("No folders yet"),
                         &mut self.folders_open,
                     ) {
@@ -484,6 +485,7 @@ impl FileInfo {
                         "file-info-category",
                         cat_rect,
                         &labels,
+                        all.iter().position(|c| *c == self.category),
                         "",
                         &mut self.category_open,
                     ) && let Some(c) = all.get(i)

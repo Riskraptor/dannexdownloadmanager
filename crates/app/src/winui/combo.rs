@@ -130,15 +130,17 @@ pub fn combo_keys(ui: &mut Ui, edit: &Response) -> bool {
         })
 }
 
-/// An editable combo's drop list under `anchor`: `items` newest first, or `empty` greyed when
-/// there are none. A window of its own, as the menus are (`chrome::popup`), so a list longer
-/// than the dialog is never cut off, and the arrow keys, Enter and Escape work in it. Returns the
-/// index picked; `open` turns false on a pick, on Escape or on a click anywhere else.
+/// A drop list under `anchor`, an editable combo's: `items` newest first, or `empty` greyed when
+/// there are none; in a list of choices the `chosen` one is marked. A window of its own, as the
+/// menus are (`chrome::popup`), so a list longer than the dialog is never cut off, and the arrow
+/// keys, Enter and Escape work in it. Returns the index picked; `open` turns false on a pick, on
+/// Escape or on a click anywhere else.
 pub fn drop_list(
     ui: &mut Ui,
     id: &str,
     anchor: Rect,
     items: &[String],
+    chosen: Option<usize>,
     empty: &str,
     open: &mut bool,
 ) -> Option<usize> {
@@ -164,7 +166,10 @@ pub fn drop_list(
             .iter()
             .take(crate::settings::HISTORY)
             .enumerate()
-            .map(|(i, t)| MenuEntry::Item(shown(t), i, true, false))
+            .map(|(i, t)| match chosen {
+                Some(c) => MenuEntry::Radio(shown(t), i, true, i == c),
+                None => MenuEntry::Item(shown(t), i, true, false),
+            })
             .collect()
     };
     let menu = crate::chrome::popup_list(ui.ctx(), &format!("drop-{id}"), anchor, false, &entries);
