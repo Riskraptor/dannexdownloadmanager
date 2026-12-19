@@ -551,9 +551,10 @@ impl ReportWindow {
                 true,
             ),
             None => {
+                let x = crate::loading::before_line(ui, &p, o.x + 24.0, o.y + 226.0);
                 winui::text(
                     &p,
-                    o.x + 24.0,
+                    x,
                     o.y + 226.0,
                     // i18n: crash report window: shown while the crash dump is being read
                     crate::i18n::t("Reading the crash data…"),

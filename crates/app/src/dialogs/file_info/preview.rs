@@ -284,10 +284,15 @@ impl Preview {
             // i18n: Preview of a ZIP: its list couldn't be read (the reason is shown below)
             Some(Err(_)) => crate::i18n::t("No list of files").to_owned(),
         };
+        let x = if self.got.is_none() {
+            crate::loading::before_line(ui, &p, o.x + 54.0, o.y + 38.0)
+        } else {
+            o.x + 54.0
+        };
         winui::fit(
             ui,
             &p,
-            o.x + 54.0,
+            x,
             o.y + 38.0,
             &summary,
             winui::MUTED(),
@@ -303,11 +308,11 @@ impl Preview {
             other => {
                 winui::solid(&p, list, winui::FIELD_EDGE());
                 p.rect_filled(list.shrink(1.0), 0.0, winui::FIELD());
-                let (text, ink) = match other {
-                    Some(Err(e)) => (e.clone(), winui::ERROR()),
-                    _ => (summary.clone(), winui::MUTED()),
-                };
-                winui::paragraph(&p, o.x + 24.0, o.y + 76.0, &text, ink, o.x + 516.0, 15.0);
+                // While it is read, the line above says so, with its ring.
+                if let Some(Err(e)) = other {
+                    let ink = winui::ERROR();
+                    winui::paragraph(&p, o.x + 24.0, o.y + 76.0, e, ink, o.x + 516.0, 15.0);
+                }
             }
         }
         // i18n: verb: closes this window

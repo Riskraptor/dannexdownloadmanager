@@ -598,15 +598,13 @@ pub(super) fn dns_dialog(ui: &mut Ui, o: Pos2, e: &mut DnsEdit) -> Outcome<()> {
         } else {
             crate::theme::colors().error_strong
         };
-        let (rect, cut) = winui::label_into(
-            &p,
-            o.x + 95.0,
-            o.y + 247.0,
-            &line,
-            color,
-            o.x + 386.0,
-            o.x + 95.0,
-        );
+        let asking = e.test.as_ref().is_some_and(|t| t.lock().unwrap().is_none());
+        let x = if asking && choice.is_ok() {
+            crate::loading::before_line(ui, &p, o.x + 95.0, o.y + 247.0)
+        } else {
+            o.x + 95.0
+        };
+        let (rect, cut) = winui::label_into(&p, x, o.y + 247.0, &line, color, o.x + 386.0, x);
         if cut {
             winui::full_on_hover(ui, rect, "dns-test", &line);
         }
