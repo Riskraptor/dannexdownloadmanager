@@ -53,7 +53,7 @@ pub fn source_address(dst: std::net::IpAddr) -> Option<std::net::IpAddr> {
 
 /// Windows' "Choose your app mode": true when apps should be dark (`AppsUseLightTheme` = 0).
 /// Missing value (older Windows): light.
-pub fn apps_use_dark() -> bool {
+pub(super) fn apps_use_dark() -> bool {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
     let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
         .encode_utf16()
@@ -79,7 +79,7 @@ pub fn apps_use_dark() -> bool {
 /// Windows' "Choose your default Windows mode": true when the taskbar (and the notification area
 /// with it) is light (`SystemUsesLightTheme` = 1), which can differ from the apps' mode. Missing
 /// value (Windows 10 before 1903, whose taskbar is always dark): dark.
-pub fn taskbar_light() -> bool {
+pub(super) fn taskbar_light() -> bool {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
     let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
         .encode_utf16()
@@ -105,7 +105,7 @@ pub fn taskbar_light() -> bool {
 /// Windows' accent colour and its shades, from the personalisation settings (`AccentPalette`:
 /// 8 colours of 4 bytes, R G B and an unused byte, lightest first: Light3, Light2, Light1, the
 /// accent, Dark1, Dark2, Dark3, and one more). None when Windows has none (older versions).
-pub fn accent_palette() -> Option<[[u8; 3]; 7]> {
+pub(super) fn accent_palette() -> Option<[[u8; 3]; 7]> {
     use windows_sys::Win32::System::Registry::{
         HKEY_CURRENT_USER, RRF_RT_REG_BINARY, RegGetValueW,
     };
@@ -133,7 +133,7 @@ pub fn accent_palette() -> Option<[[u8; 3]; 7]> {
 /// Windows' high-contrast colours while high contrast is on (Settings → Accessibility →
 /// Contrast themes): background, text, selection, selection's text, links, greyed text. None
 /// while it is off.
-pub fn high_contrast_colors() -> Option<[egui::Color32; 6]> {
+pub(super) fn high_contrast_colors() -> Option<[egui::Color32; 6]> {
     use windows_sys::Win32::Graphics::Gdi::{
         COLOR_GRAYTEXT, COLOR_HIGHLIGHT, COLOR_HIGHLIGHTTEXT, COLOR_HOTLIGHT, COLOR_WINDOW,
         COLOR_WINDOWTEXT, GetSysColor,
@@ -356,6 +356,30 @@ pub fn windows_version() -> String {
         .map(|v| format!(" {v}"))
         .unwrap_or_default();
     format!("{product}{release} (build {build})")
+}
+
+/// This computer's graphics drivers' versions, as Windows lists its display adapters
+/// ("31.0.101.5186, 32.0.15.6094"), without asking the drivers themselves: a way of drawing that
+/// failed is tried again when they change (renderer/failure.rs).
+pub fn graphics_drivers() -> String {
+    use windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE;
+    // Windows' own class of display adapters; a numbered key in it for each.
+    const ADAPTERS: &str =
+        r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+    let mut versions: Vec<String> = super::registry::reg_subkeys(HKEY_LOCAL_MACHINE, ADAPTERS)
+        .into_iter()
+        .filter(|k| k.bytes().all(|b| b.is_ascii_digit()))
+        .filter_map(|k| {
+            reg_string_in(
+                HKEY_LOCAL_MACHINE,
+                &format!(r"{ADAPTERS}\{k}"),
+                "DriverVersion",
+            )
+        })
+        .collect();
+    versions.sort();
+    versions.dedup();
+    versions.join(", ")
 }
 
 /// The whole computer's processor time so far, (idle, total), in 100 ns units (GetSystemTimes:

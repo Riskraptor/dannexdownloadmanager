@@ -450,19 +450,19 @@ fn the_drive_says_whether_the_files_fit() {
         file_system: fs.into(),
     };
     assert_eq!(
-        fit_on(&vol(100 << 30, "NTFS"), 10 << 30, 5 << 30),
+        fit_on(&vol(100 << 30, "NTFS"), 10 << 30, 5 << 30, 0),
         Fit::Fits(100 << 30)
     );
-    let Fit::Refused(why) = fit_on(&vol(1 << 30, "NTFS"), 10 << 30, 5 << 30) else {
+    let Fit::Refused(why) = fit_on(&vol(1 << 30, "NTFS"), 10 << 30, 5 << 30, 0) else {
         panic!("doesn't fit")
     };
     assert!(why.contains("not enough disk space"), "{why}");
-    let Fit::Refused(why) = fit_on(&vol(100 << 30, "FAT32"), 10 << 30, 5 << 30) else {
+    let Fit::Refused(why) = fit_on(&vol(100 << 30, "FAT32"), 10 << 30, 5 << 30, 0) else {
         panic!("a 5 GB file on FAT32")
     };
     assert!(why.contains("FAT32"), "{why}");
     assert_eq!(
-        fit_on(&vol(100 << 30, "exFAT"), 10 << 30, 5 << 30),
+        fit_on(&vol(100 << 30, "exFAT"), 10 << 30, 5 << 30, 0),
         Fit::Fits(100 << 30)
     );
 }

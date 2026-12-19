@@ -135,8 +135,14 @@ impl App {
                 o.x + w / 2.0 + 8.0,
                 self.speeds.total(),
             );
-        } else if let Some(note) = crate::autohelpers::note(ui.ctx()) {
-            // The video helpers DDM gets by itself: coming, then ready for a moment. In the
+        } else if let Some(note) = self
+            .desk
+            .magnets
+            .note()
+            .or_else(|| crate::autohelpers::note(ui.ctx()))
+        {
+            // Link grabber's torrents on their way into the list; else the video helpers DDM
+            // gets by itself: coming, then ready for a moment. In the
             // strip's right half, clear of the counts.
             let note = winui::ellipsize(p, &winui::tahoma(), &note, w / 2.0 - 18.0);
             winui::text_right(p, o.x + w - 10.0, baseline, &note, winui::MUTED());
@@ -167,10 +173,12 @@ impl App {
             ],
         );
         let over = self.nets.bringing();
-        Some(match over > 1 {
+        let said = match over > 1 {
             true => crate::networks::over_text(&said, over),
             false => said,
-        })
+        };
+        let (all, each) = self.settings.limits();
+        Some(model::with_limit(said, all, each))
     }
 
     pub(super) fn open_popup(&mut self, kind: Popup, at: Pos2) {
@@ -188,7 +196,7 @@ impl App {
             let want =
                 crate::theme::current().controls.caption != crate::palette::CaptionLook::System;
             if self.drawn_frame != Some(want)
-                && let Some(h) = crate::win32::drawn_frame(crate::MAIN_TITLE, want)
+                && let Some(h) = crate::win32::kept_frame(crate::MAIN_TITLE, want)
             {
                 self.drawn_frame = Some(want);
                 self.main_hwnd = Some(h);
@@ -209,8 +217,6 @@ impl App {
             ];
             let bar = caption::title_bar(ui, rect, crate::MAIN_TITLE, &buttons);
             if let Some(h) = self.main_hwnd {
-                // The sizing frame above the bar (Windows 11, #208) in the bar's colour.
-                crate::win32::caption_colour(h, [bar.top.r(), bar.top.g(), bar.top.b()]);
                 let ppp = ui.ctx().pixels_per_point();
                 let px = |r: egui::Rect| {
                     let (a, b) = ((r.min - full.min) * ppp, (r.max - full.min) * ppp);
@@ -234,14 +240,8 @@ impl App {
             let ctx = ui.ctx();
             match bar.pressed {
                 Some(CaptionButton::Close) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-                Some(CaptionButton::Minimize) => {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true))
-                }
-                Some(CaptionButton::Maximize) => {
-                    let max = ctx.input(|i| i.viewport().maximized) == Some(true);
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
-                }
-                _ => {}
+                Some(b) => caption::resize_command(ctx, b, self.main_hwnd),
+                None => {}
             }
             egui::Rect::from_min_max(egui::pos2(full.min.x, full.min.y + CAPTION_H), full.max)
         }
@@ -283,28 +283,40 @@ impl App {
         let typing = ctx
             .memory(|m| m.focused())
             .is_some_and(|id| egui::TextEdit::load_state(&ctx, id).is_some());
-        if self.open_menu.is_none() && self.popup.is_none() && !typing {
+        // Looked at in every pass, so that it knows what was pressed with it; macOS has no Alt keys.
+        let alt = ctx.input(|i| self.alt.look(&i.events, i.focused));
+        let alt = (!cfg!(target_os = "macos"))
+            .then_some(alt)
+            .unwrap_or_default();
+        if self.open_menu.is_some() && alt.alone {
+            // Alt again closes the menu it opened.
+            self.open_menu = chrome::menubar_next(
+                self.open_menu,
+                MenuBarEvent::Dismissed {
+                    press_on_title: false,
+                },
+            );
+        } else if self.open_menu.is_none() && self.popup.is_none() && !typing {
             let labels: Vec<String> = chrome::menus(ui.painter())
                 .iter()
                 .map(|(l, ..)| chrome::menu_letter(l))
                 .collect();
-            let (alt, other, f10, ctrl_f2, letter) = ctx.input(|i| {
+            let (f10, ctrl_f2, letter) = ctx.input(|i| {
                 let mut letter = None;
-                let mut other = false;
                 for e in &i.events {
                     match e {
+                        egui::Event::Key {
+                            key: egui::Key::AltLeft | egui::Key::AltRight,
+                            ..
+                        } => {}
                         egui::Event::Key {
                             key,
                             pressed: true,
                             modifiers,
                             ..
-                        } => {
-                            other = true;
-                            if modifiers.alt && !modifiers.ctrl && !modifiers.command {
-                                letter = Some(key.name().to_lowercase());
-                            }
+                        } if modifiers.alt && !modifiers.ctrl && !modifiers.command => {
+                            letter = Some(key.name().to_lowercase());
                         }
-                        egui::Event::PointerButton { pressed: true, .. } => other = true,
                         // A letter of another script (Cyrillic, Arabic...) typed with Alt.
                         egui::Event::Text(t) if i.modifiers.alt && !i.modifiers.ctrl => {
                             letter = Some(t.to_lowercase());
@@ -313,8 +325,6 @@ impl App {
                     }
                 }
                 (
-                    i.modifiers.alt,
-                    other,
                     i.key_pressed(egui::Key::F10) && i.modifiers.is_none(),
                     i.key_pressed(egui::Key::F2) && i.modifiers.ctrl,
                     letter,
@@ -326,25 +336,17 @@ impl App {
                     open = Some(0);
                 }
             } else {
-                if alt && !self.alt_down {
-                    self.alt_alone = true;
+                if alt.pressed {
                     // The keyboard is in use: access letters show (light mode too).
                     crate::chrome::show_cues(&ctx);
                 }
-                if alt && other {
-                    self.alt_alone = false;
-                }
-                if !alt && self.alt_down && self.alt_alone {
-                    open = Some(0);
-                }
-                if f10 {
+                if alt.alone || f10 {
                     open = Some(0);
                 }
                 if let Some(l) = letter {
                     open = labels.iter().position(|m| *m == l).or(open);
                 }
             }
-            self.alt_down = alt;
             if let Some(i) = open {
                 // The key that opened the menu is spent: the menu, drawn in this same pass, took
                 // it as one of its own items' letters too (Alt+D opened Downloads and chose its
@@ -357,13 +359,9 @@ impl App {
                         )
                     })
                 });
-                self.alt_alone = false;
                 self.open_menu = chrome::menubar_next(self.open_menu, MenuBarEvent::Open(i));
                 chrome::start_keyboard(&ctx, &format!("menu-{i}"));
             }
-        } else {
-            self.alt_down = false;
-            self.alt_alone = false;
         }
 
         // Menu bar and its popups: which menu is open is chrome::menubar_next's to say.
@@ -469,7 +467,12 @@ impl App {
         };
         let pane_top = chrome::pane_top(look);
         let tb: Vec<(Icon, &str, bool)> = buttons.iter().map(|(i, l, e, _)| (*i, *l, *e)).collect();
-        match chrome::toolbar(ui, o, w, look, &tb) {
+        let keyable: Vec<(bool, bool)> = tb
+            .iter()
+            .map(|(icon, _, enabled)| (*enabled, chrome::has_arrow(*icon)))
+            .collect();
+        let keyed = self.pane_keys(&ctx, &keyable);
+        match chrome::toolbar(ui, o, w, look, &tb, keyed) {
             Some(ToolbarEvent::Click(k)) => chosen = Some((buttons[k].3, None)),
             Some(ToolbarEvent::Drop(k, at)) => match buttons[k].0 {
                 Icon::AddTorrent => self.open_popup(Popup::TorrentDrop, at),
@@ -511,25 +514,13 @@ impl App {
             if sr.drag_stopped() {
                 self.dirty = true;
             }
-            // The tree's keys while it has them (Tab, or F6 as in Explorer, moves between it and
-            // the list): Up / Down through the nodes, Left / Right close and open a branch (on
-            // a shut or childless node Left goes to its parent, on an open one Right to its
-            // first child, as a Windows tree view), Home / End.
+            // The tree's keys while it has them (`pane_keys`): Up / Down through the nodes, Left /
+            // Right close and open a branch (on a shut or childless node Left goes to its
+            // parent, on an open one Right to its first child, as a Windows tree view), Home /
+            // End.
             let free = self.popup.is_none()
                 && self.open_menu.is_none()
                 && ctx.memory(|m| m.focused().is_none());
-            if free
-                && ctx.input_mut(|i| {
-                    i.consume_key(egui::Modifiers::NONE, egui::Key::Tab)
-                        || i.consume_key(egui::Modifiers::SHIFT, egui::Key::Tab)
-                        || i.consume_key(egui::Modifiers::NONE, egui::Key::F6)
-                        || i.consume_key(egui::Modifiers::SHIFT, egui::Key::F6)
-                })
-            {
-                self.tree_keys = !self.tree_keys;
-                self.list.set_keys(!self.tree_keys);
-                crate::chrome::show_cues(&ctx);
-            }
             let mut tree_event = None;
             if free && self.tree_keys {
                 let at = rows
@@ -578,7 +569,13 @@ impl App {
                     };
                 }
             }
-            if let Some(ev) = chrome::categories(
+            // Downloads dragged from the list: the rows that take them.
+            let takes = self.drop_rows(&rows);
+            let mut drop = chrome::TreeDrop {
+                takes: &takes,
+                over: None,
+            };
+            let event = chrome::categories(
                 ui,
                 &mut self.icons,
                 o,
@@ -587,9 +584,11 @@ impl App {
                 right,
                 &tree,
                 self.tree_keys && free,
-            )
-            .or(tree_event)
-            {
+                &mut drop,
+            );
+            let over = drop.over;
+            self.drag_over_tree(&ctx, &rows, over);
+            if let Some(ev) = event.or(tree_event) {
                 // A click in the tree gives it the keys.
                 self.tree_keys = true;
                 self.list.set_keys(false);
@@ -860,7 +859,7 @@ impl App {
         // MDM_FRAME_STATS: what this pass costs and why it came (framestats.rs).
         let stats = crate::framestats::begin();
         // A lost graphics device is noticed before this frame paints (renderer.rs).
-        crate::renderer::frame_begin();
+        crate::renderer::frame_begin(ui.ctx());
         // Off-screen test runs: no window of ours may become the foreground one (win32.rs). Linux
         // and macOS need no such pass: their off-screen windows open inactive (main.rs `quiet`)
         // and nothing raises them then (dialogs::raise).
@@ -879,11 +878,13 @@ impl App {
         // before, which runs minimized too.
         self.poll_picks(&ctx);
         self.drop_target(&ctx);
+        self.small_window(&ctx);
         self.main_drops(&ctx);
         self.remember_layout(&ctx);
         // Light or dark: IDM follows Windows' app mode (checked every 2 s) unless View → Dark
-        // Mode support is off. Switches live (IDM asks to restart). On Linux the desktop's own
-        // change wakes a frame, and the check runs in it rather than at its next 2 s (#156).
+        // Mode support is off. Switches live (IDM asks to restart). On Windows and Linux the
+        // desktop's own change wakes a frame, and the check runs in it rather than at its next
+        // 2 s (#156); what it says is read beside the window.
         let desktop_changed = crate::theme::system_changed();
         if desktop_changed
             || self
@@ -958,6 +959,6 @@ impl App {
         crate::framestats::pass_done(&ctx, stats);
         crate::instant::pass_end();
         crate::crash::frame_end();
-        crate::renderer::frame_done(&ctx);
+        crate::renderer::frame_done();
     }
 }

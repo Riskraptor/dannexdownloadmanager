@@ -12,15 +12,54 @@ use crate::analyze::Frame;
 /// (ntdll.dll, KERNELBASE.dll) and the graphics runtimes between it and DDM (D3D12Core.dll,
 /// dxgi.dll, opengl32.dll, the Vulkan loader) don't change that.
 pub fn on_top<'a>(frames: &'a [Frame], main: Option<&str>) -> Option<&'a str> {
-    let own = |f: &Frame| match main {
+    above_the_program(frames, main).find(|m| is_driver(m))
+}
+
+/// As [`on_top`], the system's own graphics counted too (a stack may end in them, with the driver
+/// waiting on a thread of its own): what DDM draws with is what held it. For choosing how the next
+/// start draws, not for the report's words: those modules name no driver.
+pub fn graphics_on_top<'a>(frames: &'a [Frame], main: Option<&str>) -> Option<&'a str> {
+    on_top(frames, main).or_else(|| above_the_program(frames, main).find(|m| is_graphics(m)))
+}
+
+/// The modules above the first of the program's own frames.
+fn above_the_program<'a>(frames: &'a [Frame], main: Option<&str>) -> impl Iterator<Item = &'a str> {
+    let own = move |f: &Frame| match main {
         Some(m) => f.module.as_deref() == Some(m),
         None => f.function.as_deref().is_some_and(|n| n.contains("::")),
     };
     frames
         .iter()
-        .take_while(|f| !own(f))
+        .take_while(move |f| !own(f))
         .filter_map(|f| f.module.as_deref())
-        .find(|m| is_driver(m))
+}
+
+/// A module's file name, whichever separator its path has, in small letters.
+fn file_name(module: &str) -> String {
+    module
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(module)
+        .to_ascii_lowercase()
+}
+
+/// A module of the system's graphics, between a program and the card's driver: Direct3D 12 and
+/// OpenGL on Windows, the OpenGL and Vulkan loaders on Linux, Metal and OpenGL on macOS.
+fn is_graphics(module: &str) -> bool {
+    let name = file_name(module);
+    [
+        "d3d12.dll",
+        "d3d12core.dll",
+        "dxgi.dll",
+        "opengl32.dll",
+        "metal",
+        "gldriver",
+        "opengl",
+    ]
+    .contains(&name.as_str())
+        || ["libgl.so", "libglx", "libegl", "libvulkan.so"]
+            .iter()
+            .any(|s| name.starts_with(s))
 }
 
 /// A module of a graphics card's driver, the part that runs in the program: Direct3D, OpenGL,
@@ -28,12 +67,7 @@ pub fn on_top<'a>(frames: &'a [Frame], main: Option<&str>) -> Option<&'a str> {
 /// (WARP, llvmpipe, lavapipe) are not drivers here: they run on the processor like the rest of
 /// DDM.
 pub fn is_driver(module: &str) -> bool {
-    // The file's name only, whichever separator the path has.
-    let name = module
-        .rsplit(['/', '\\'])
-        .next()
-        .unwrap_or(module)
-        .to_ascii_lowercase();
+    let name = file_name(module);
     const STARTS: &[&str] = &[
         // NVIDIA, Windows: Direct3D 10-12, Direct3D 9, OpenGL and Vulkan, their shader compiler.
         "nvwgf2um",
@@ -138,6 +172,37 @@ mod tests {
         assert_eq!(on_top(&ours, Some(exe)), None);
         // No driver at all: a lock of the system's.
         assert_eq!(on_top(&frames[..2], Some(exe)), None);
+    }
+
+    /// A freeze whose stack ends in Windows' own graphics: no driver to name in the report, but
+    /// what DDM drew with held it, and its next start draws another way.
+    #[test]
+    fn the_systems_graphics_hold_ddm_too() {
+        let exe = "dannexdownloadmanager.exe";
+        for (module, held) in [
+            ("dxgi.dll", true),
+            ("D3D12Core.dll", true),
+            ("opengl32.dll", true),
+            ("libvulkan.so.1", true),
+            ("libGLX_mesa.so.0", true),
+            ("Metal", true),
+            ("win32u.dll", false),
+        ] {
+            let frames = [
+                at("ntdll.dll", None),
+                at(module, None),
+                at(exe, Some("eframe::native::run")),
+            ];
+            assert_eq!(on_top(&frames, Some(exe)), None, "{module}");
+            assert_eq!(
+                graphics_on_top(&frames, Some(exe)),
+                held.then_some(module),
+                "{module}"
+            );
+        }
+        // Below DDM's own code they mean nothing: a window message they passed on.
+        let ours = [at(exe, None), at("dxgi.dll", None)];
+        assert_eq!(graphics_on_top(&ours, Some(exe)), None);
     }
 
     #[test]

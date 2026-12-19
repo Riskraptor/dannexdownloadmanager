@@ -4,7 +4,7 @@ import path from "node:path";
 import { work, WIN, sleep, until } from "./base.mjs";
 import { downloads, ipc, mdmList } from "./app.mjs";
 import { appWindows, videoAddress, VIDEO_WINDOW, fileInfoReady, appPid } from "./windows.mjs";
-import { rect, hover, mainPart } from "./button.mjs";
+import { rect, hover, clickMain } from "./button.mjs";
 import { PILL_LABEL } from "./feeds.mjs";
 
 // Pages anyone can open without an account. `find`: a link on `url` to follow first (a site whose
@@ -50,7 +50,7 @@ export const SITES = [
   { name: "linkedin", url: "https://www.linkedin.com/feed/" },
   { name: "videojs", url: "https://videojs.com/advanced/" },
   { name: "jwplayer", url: "https://www.jwplayer.com/developers/web-player-demos/" },
-  { name: "dw-news", url: "https://www.dw.com/en/live-tv/channel-english" },
+  { name: "dw-news", url: "https://www.dw.com/en/live-tv/channel-english", play: [".video-player .bg-poster", ".bg-poster"] },
   { name: "nhk-world", url: "https://www3.nhk.or.jp/nhkworld/en/live/" },
   { name: "npr-podcast", url: "https://www.npr.org/podcasts/510289/planet-money", play: ['[class*="audio-module-listen"]', 'button[aria-label^="Play" i]', ".audio-module-controls-play", 'button[data-metrics-action*="play" i]'], audio: true },
   { name: "somafm-radio", url: "https://somafm.com/player/#/now-playing/groovesalad", play: ['button[aria-label*="Play" i]', ".play-button", 'button[title*="Play" i]'], audio: true },
@@ -88,7 +88,11 @@ const SITE_PLAY = (selectors) => `(async () => {
   walk(document, 0);
   const every = (sel) => roots.flatMap((root) => [...root.querySelectorAll(sel)]);
   for (const sel of ${JSON.stringify(selectors)}) for (const e of every(sel)) if (shown(e)) return at(e);
+  // A button that says it in words ("Écouter", "Listen live").
+  for (const e of every("button, [role=button]")) if (shown(e) && /^(play|listen|listen live|watch live|écouter|abspielen|jetzt hören|reproducir|escuchar)$/i.test((e.textContent || "").trim())) return at(e);
   const all = every("video, audio");
+  // A video its page keeps tiny until its poster is clicked (DW's is 1 px wide): its player's box.
+  for (const m of all) if (m.paused && m.localName === "video" && m.getBoundingClientRect().width < 50) { let box = m.parentElement; while (box && box.getBoundingClientRect().width < 200) box = box.parentElement; if (box && box !== document.body && box !== document.documentElement && box.getBoundingClientRect().height >= 100) return at(box); }
   for (const m of all) if (m.paused && (m.currentSrc || m.src || m.querySelector("source"))) { try { m.scrollIntoView({ block: "center", behavior: "instant" }); m.muted = false; await m.play(); return "played"; } catch {} }
   const generic = 'button[aria-label^="Play" i], [role="button"][aria-label^="Play" i], button[title^="Play" i], .vjs-big-play-button, .jw-icon-display, .ytp-large-play-button, .ytmusic-player-bar #play-pause-button';
   for (const e of every(generic)) if (shown(e)) return at(e);
@@ -143,7 +147,7 @@ export async function oneSite(s, site, r) {
   // (Its title, or the page's first words: Vimeo's keeps its own title over "Verify to continue".)
   const blocked = async () =>
     /^(just a moment|attention required|verify you are human|access denied)/i.test(String(await s.evaluate("document.title").catch(() => "")).trim()) ||
-    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
+    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure|enter the characters seen in the image)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
   // A windowed browser (E2E_HEADED) often passes such a check by itself in a few seconds, as a
   // person's does (its address carries __cf_chl meanwhile): waited for, nothing clicked here.
   // One that asks for a tick ("Verify you are human") waits for the person at the screen:
@@ -214,6 +218,8 @@ export async function oneSite(s, site, r) {
   if (clock && clock.button) r.playToButtonMs = Math.round(clock.button - (clock.playing || clock.t0));
   if (clock) r.notes.push(`play() ${clock.plays}x (${clock.loose} out of the document)${await s.evaluate("navigator.mediaSession && navigator.mediaSession.metadata ? `, session: ${navigator.mediaSession.metadata.title}` : \"\"").catch(() => "")}`);
   if (!b) {
+    // A play button that is a plain link to the file (a podcast's): DDM takes the click itself.
+    if (WIN && fileInfoReady(appPid()) !== null) r.notes.push("the click itself went to DDM (Download File Info)");
     r.notes.push("no button");
     return;
   }
@@ -231,7 +237,7 @@ export async function oneSite(s, site, r) {
   // The click: the menu's first rows, then DDM's own.
   const before = new Set((await mdmList()).map((d) => d.id));
   const pid = appPid();
-  await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+  await clickMain(s, b);
   const clicked = Date.now();
   let first = 0;
   let last = null;

@@ -113,7 +113,7 @@ impl App {
                     user_agent: cmd.user_agent.clone(),
                     private: cmd.private,
                     text: text.trim().to_owned(),
-                    inside: None,
+                    ..Default::default()
                 })
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
@@ -265,7 +265,7 @@ impl App {
         ) {
             return;
         }
-        if !self.duplicate_gate(&url, || Pending::Command(Box::new(cmd.clone()))) {
+        if !self.duplicate_gate(&url, Some(&cmd), || Pending::Command(Box::new(cmd.clone()))) {
             return;
         }
         // Options → Downloads → "Show start download dialog" off: start (or only queue) at once.
@@ -286,7 +286,8 @@ impl App {
             // The folder (`/p`) and the automation API's `category` (by its key) and `queue`
             // (by name), when given: as Download File Info takes them.
             let (given_dir, given_category) = dialogs::given_place(&cmd);
-            let category = given_category.unwrap_or_else(|| Category::of(&name));
+            let from = [cmd.referer.as_deref(), Some(url.as_str())];
+            let category = given_category.unwrap_or_else(|| Category::of_download(&name, &from));
             let queue = cmd
                 .queue
                 .as_deref()
@@ -599,15 +600,19 @@ impl App {
             None => mdm_torrent::Source::magnet(text.trim()),
         };
         if let Some(source) = torrent {
+            // The device follows what comes of it by this id (`GET /api/share/{id}`).
+            let look = cmd.post_look.take();
             let how = crate::remote::How {
                 category,
                 queue,
+                look: look.clone(),
                 ..Default::default()
             };
             self.look_up_quietly(crate::torrentdlg::Sought::Here(source), how);
             return line(&AddAnswer {
                 id: None,
                 pending: true,
+                torrent: look,
             });
         }
         // A social site's post shared from the phone: every photo and video in it, its videos in
@@ -642,8 +647,8 @@ impl App {
             from,
         ) {
             return line(&AddAnswer {
-                id: None,
                 pending: true,
+                ..Default::default()
             });
         }
         // Already in the list: no one at the computer to ask, so Options' choice, with "ask"
@@ -667,7 +672,7 @@ impl App {
                 3 => {
                     return line(&AddAnswer {
                         id: Some(dup),
-                        pending: false,
+                        ..Default::default()
                     });
                 }
                 _ => {}
@@ -694,7 +699,8 @@ impl App {
         let name = given_name.unwrap_or_else(|| {
             mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
         });
-        let category = category.unwrap_or_else(|| Category::of(&name));
+        let from = [cmd.referer.as_deref(), Some(url.as_str())];
+        let category = category.unwrap_or_else(|| Category::of_download(&name, &from));
         let dir =
             given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
         // Its folder isn't looked at here (#743): `number_beside`.
@@ -718,7 +724,7 @@ impl App {
         self.dirty = true;
         line(&AddAnswer {
             id: Some(id),
-            pending: false,
+            ..Default::default()
         })
     }
 
@@ -794,7 +800,8 @@ impl App {
                 }
                 _ if running => Some("running: pause it first"),
                 _ => {
-                    deleting.extend(self.remove_download(id, action == "delete"));
+                    let fate = (action == "delete").then_some(crate::trash::Fate::BinElseGood);
+                    deleting.extend(self.remove_download(id, fate));
                     None
                 }
             };

@@ -21,7 +21,22 @@ fn startup_file() -> Option<PathBuf> {
 }
 
 pub fn run_at_startup() -> bool {
-    startup_file().is_some_and(|f| f.is_file())
+    startup_file()
+        .and_then(|f| std::fs::read_to_string(f).ok())
+        .is_some_and(|text| entry_starts(&text, cfg!(target_os = "macos"), Path::is_file))
+}
+
+/// Whether a startup entry starts something: the program it names is there (an AppImage moved or
+/// deleted since leaves an entry that leads nowhere), and the desktop's own list of such programs
+/// hasn't turned it off (`Hidden`, GNOME's `X-GNOME-Autostart-enabled`).
+fn entry_starts(text: &str, macos: bool, there: impl Fn(&Path) -> bool) -> bool {
+    let off = !macos
+        && text.lines().any(|l| {
+            let l: String = l.split_whitespace().collect();
+            l.eq_ignore_ascii_case("Hidden=true")
+                || l.eq_ignore_ascii_case("X-GNOME-Autostart-enabled=false")
+        });
+    !off && entry_program(text, macos).is_some_and(|p| there(Path::new(&p)))
 }
 
 /// The startup entry for the program `exe`: started with the session, DDM waits in the
@@ -131,7 +146,7 @@ pub fn update_run_at_startup() {
 
 #[cfg(test)]
 mod startup_tests {
-    use super::{entry_program, startup_entry, startup_outdated};
+    use super::{entry_program, entry_starts, startup_entry, startup_outdated};
     use std::path::Path;
 
     /// The entries versions before 0.5.0 wrote: the program alone.
@@ -169,6 +184,27 @@ mod startup_tests {
         assert!(plist.contains(
             "<array><string>/opt/mdm/dannexdownloadmanager</string><string>/startup</string></array>"
         ));
+    }
+
+    /// "Start with the system" was ticked though the program its entry names was gone.
+    #[test]
+    fn an_entry_that_leads_nowhere_is_off() {
+        let exe = "/home/ana/Apps/Dannex Download Manager.AppImage";
+        for macos in [false, true] {
+            let text = startup_entry(Path::new(exe), macos);
+            assert!(entry_starts(&text, macos, |p| p == Path::new(exe)));
+            assert!(!entry_starts(&text, macos, |_| false));
+            assert!(!entry_starts("", macos, |_| true));
+        }
+        // Turned off in the desktop's own settings.
+        let text = startup_entry(Path::new(exe), false);
+        assert!(!entry_starts(
+            &format!("{text}Hidden=true\n"),
+            false,
+            |_| true
+        ));
+        let off = text.replace("enabled=true", "enabled=false");
+        assert!(!entry_starts(&off, false, |_| true));
     }
 
     /// An entry of a version before 0.5.0 for this program is written again; another copy's is not.

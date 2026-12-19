@@ -2,9 +2,10 @@
 //! dumps. (Catching native crashes is the app's platform layer, win32.rs / unix.rs: it hands
 //! [`Reporter::dump`] to crash-handler.)
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::protocol::{AppState, Freeze, Panic, Sample, Session, kind};
@@ -12,14 +13,19 @@ use crate::protocol::{AppState, Freeze, Panic, Sample, Session, kind};
 /// The app's connection to its monitor.
 pub struct Reporter {
     client: minidumper::Client,
+    /// Where the monitor listens.
+    socket: PathBuf,
+    /// The dump asked for next is of an app that runs on ([`Reporter::dump`]).
+    runs_on: AtomicBool,
     monitor: Mutex<Option<Child>>,
     /// The last state sent (a change is sent, not every frame).
     last_state: Mutex<Option<AppState>>,
 }
 
 impl Reporter {
-    /// Start `exe --crash-monitor <socket> --data <dir>` and connect to it (up to 5 s for it to
-    /// listen). None when it can't start: DDM runs on without crash reports.
+    /// Start `exe --crash-monitor <socket> --data <dir>` and connect to it (up to 30 s for it to
+    /// listen: a computer just started can take many seconds to start a program). None when it
+    /// can't start: DDM runs on without crash reports. Waits: for a thread other than the window's.
     pub fn start(exe: &Path, data: &Path) -> Option<Reporter> {
         let socket = crate::monitor::socket_path(std::process::id());
         let mut cmd = Command::new(exe);
@@ -36,13 +42,13 @@ impl Reporter {
                 return None;
             }
         };
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + Duration::from_secs(30);
         let client = loop {
             match minidumper::Client::with_name(minidumper::SocketName::Path(&socket)) {
                 Ok(c) => break c,
                 Err(_) if Instant::now() < deadline => {
                     // A monitor that couldn't open its socket has already said why in its own
-                    // log and gone: don't make the app wait the whole five seconds for it.
+                    // log and gone: no more waiting for it.
                     if let Ok(Some(_)) = child.try_wait() {
                         tracing::warn!("crash monitor exited before it listened");
                         return None;
@@ -61,6 +67,8 @@ impl Reporter {
         tracing::info!("crash monitor {} listening", child.id());
         Some(Reporter {
             client,
+            socket,
+            runs_on: AtomicBool::new(false),
             monitor: Mutex::new(Some(child)),
             last_state: Mutex::new(None),
         })
@@ -96,6 +104,7 @@ impl Reporter {
     }
 
     pub fn panic(&self, p: &Panic) {
+        self.runs_on.store(false, Ordering::Release);
         self.send(kind::PANIC, p);
         // The messages are in before the dump request (on macOS they travel separately).
         let _ = self.client.ping();
@@ -104,6 +113,7 @@ impl Reporter {
     pub fn freeze(&self, f: &Freeze) {
         self.send(kind::FREEZE, f);
         let _ = self.client.ping();
+        self.runs_on.store(true, Ordering::Release);
     }
 
     /// A frame running long, not yet a freeze: the dump asked for next is set aside as its
@@ -111,6 +121,7 @@ impl Reporter {
     pub fn sample(&self, s: &Sample) {
         self.send(kind::SAMPLE, s);
         let _ = self.client.ping();
+        self.runs_on.store(true, Ordering::Release);
     }
 
     /// The frame sampled ended without becoming a freeze: its sample is dropped.
@@ -130,7 +141,20 @@ impl Reporter {
 
     /// Ask the monitor for a dump of this process, `context` being the thread that asks (from
     /// crash-handler). True when it was written.
+    ///
+    /// The monitor ends the connection a dump was asked over, and takes an app without one for
+    /// gone. One that runs on, a frozen one or one only sampled, asks over a connection of its own
+    /// (macOS keeps them all): after its first sample DDM had no monitor any more, and the freeze
+    /// that followed was never reported.
     pub fn dump(&self, context: &crash_handler::CrashContext) -> bool {
+        let apart = self.runs_on.swap(false, Ordering::AcqRel) && !cfg!(target_os = "macos");
+        if apart {
+            let socket = minidumper::SocketName::Path(&self.socket);
+            match minidumper::Client::with_name(socket) {
+                Ok(c) => return c.request_dump(context).is_ok(),
+                Err(e) => tracing::warn!("crash monitor: no second connection: {e}"),
+            }
+        }
         self.client.request_dump(context).is_ok()
     }
 }

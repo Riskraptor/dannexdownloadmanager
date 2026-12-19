@@ -235,7 +235,7 @@ export async function run() {
   } finally {
     if (test) testLeft = test.remove();
     else if (registered) spawnSync(nmhost, ["--unregister"]);
-    if (regBefore) regCheck = regRestore(regBefore, path.join(work, "registry", "after"), written);
+    if (regBefore) regCheck = regRestore(regBefore, path.join(work, "registry", "after"), written, !test);
     await stopApp().catch(() => {});
     await stopRemote().catch(() => {});
     for (const pid of ourPids()) killPid(pid);

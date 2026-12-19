@@ -21,6 +21,7 @@ use mdm_crash::monitor::{self, Event};
 use mdm_crash::protocol::{Kind, Notes};
 use mdm_crash::report::{self, Made};
 
+use crate::renderer::DriverStop;
 #[cfg(unix)]
 use crate::unix::ProcessWatch;
 #[cfg(windows)]
@@ -57,6 +58,14 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
             crate::lowmem::worse(crate::lowmem::now(Some(parent)), before)
         });
         let started = crate::launch::try_spawn("crash-serve", move || {
+            // Tests only: a monitor slow to start, as on a computer that has just started.
+            if crate::offscreen()
+                && let Some(ms) = std::env::var("MDM_TEST_MONITOR_WAITS")
+                    .ok()
+                    .and_then(|v| v.parse().ok())
+            {
+                std::thread::sleep(Duration::from_millis(ms));
+            }
             if let Err(e) = monitor::serve(&socket, &data, tx, memory) {
                 // The app can't connect: say so, rather than waiting beside it as a second
                 // process that can never report anything.
@@ -125,7 +134,8 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     // The window speaks DDM's language and follows its theme. The language first: the title
     // below is translated before the window exists, and Windows' caption is found by it
     // (`win32::caption_dark` in `update`).
-    let settings = crate::store::load().settings;
+    // Only looked at: the list and what is beside it are DDM's, which may still run (a freeze).
+    let settings = crate::store::settings_only().unwrap_or_default();
     crate::i18n::set_lang(settings.language.as_deref());
     // What it fetches (the release's symbols, the issue already filed) goes as the app's own
     // requests do: this process has shared nothing yet.
@@ -158,14 +168,13 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
         ..Default::default()
     };
     // What the app draws with (renderer.rs, MDM_RENDERER too), the other way when it can't
-    // start. OpenGL when the app's Direct3D failed or is still starting (this report may be about
-    // it); only the app's own start is watched.
-    let mut plan = crate::renderer::plan(
+    // start, or when the app's failed or is still starting (this report may be about it).
+    let plan = crate::renderer::plan(
         settings.renderer,
         crate::renderer::overridden(&[]).as_deref(),
         crate::renderer::suspect(),
-    );
-    plan.watched = false;
+    )
+    .for_the_report();
     let data = m.data.clone();
     crate::renderer::run("dannexdownloadmanager-crash", &plan, options, move |cc| {
         crate::scale::start(&cc.egui_ctx, zoom);
@@ -246,6 +255,9 @@ struct Shared {
     no_symbols: Option<String>,
     searching: bool,
     found: Option<Found>,
+    /// DDM froze inside the graphics driver: if it doesn't answer again by itself, its next
+    /// starts draw another way.
+    stop: Option<DriverStop>,
 }
 
 struct ReportWindow {
@@ -313,6 +325,8 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
             .map(|v| mdm_crash::symbols::store(&data, v));
         let stores: Vec<PathBuf> = store.iter().cloned().collect();
         let made = report::make(dump.as_deref(), kind, notes.clone(), &data, &stores);
+        let stop = driver_stop(&made);
+        set(&shared, &ctx, |s| s.stop = stop);
         let missing = made
             .analysis
             .as_ref()
@@ -378,6 +392,23 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
     });
 }
 
+/// DDM crashed or froze inside the driver of what it drew with: its next starts draw another way.
+/// Remembered at once after a crash, and after a second freeze within a month; the first freeze
+/// (given back) only when DDM doesn't answer again by itself.
+fn driver_stop(made: &Made) -> Option<DriverStop> {
+    if made.out_of_memory {
+        return None;
+    }
+    let drew = &made.notes.session.as_ref()?.renderer;
+    let crashed = made.kind == Kind::Crash;
+    let stop = DriverStop::of(drew, crashed, made.graphics.as_deref()?)?;
+    if crashed || stop.again() {
+        stop.remember();
+        return None;
+    }
+    Some(stop)
+}
+
 /// How long the search for the issue already filed may take.
 const SEARCH_TIME: Duration = Duration::from_secs(120);
 
@@ -402,6 +433,10 @@ fn set(shared: &Mutex<Shared>, ctx: &egui::Context, f: impl FnOnce(&mut Shared))
 }
 
 impl eframe::App for ReportWindow {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.driver_kept_it();
+    }
+
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         // The caption in the window's light or dark, as every DDM window's (Windows would draw
         // it in its own app mode).
@@ -432,6 +467,9 @@ impl eframe::App for ReportWindow {
                 self.recovered = true;
             }
         }
+        if !self.recovered && !self.app_alive() {
+            self.driver_kept_it();
+        }
         // DDM's state is checked now and then (a frozen one may recover or be ended).
         ui.ctx().request_repaint_after(Duration::from_secs(1));
         egui::CentralPanel::no_frame()
@@ -447,6 +485,16 @@ impl eframe::App for ReportWindow {
 }
 
 impl ReportWindow {
+    /// DDM was ended while it hung in the graphics driver, or is left so.
+    fn driver_kept_it(&self) {
+        let stop = self.shared.lock().ok().and_then(|mut s| s.stop.take());
+        if let Some(stop) = stop
+            && !self.recovered
+        {
+            stop.remember();
+        }
+    }
+
     fn heading(&self, alive: bool) -> &'static str {
         match self.job.kind {
             // i18n: crash report window heading: the window of DDM stopped answering, then answered again
@@ -756,6 +804,8 @@ impl ReportWindow {
         }
         if restart {
             if frozen {
+                // Before DDM starts again: it draws as this says.
+                self.driver_kept_it();
                 end(self.job.parent);
                 std::thread::sleep(Duration::from_millis(500));
             }

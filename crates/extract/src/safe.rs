@@ -3,7 +3,8 @@
 //!   would let `a.txt:Zone.Identifier` overwrite the file's mark), and each part is made a safe
 //!   file name; it can't leave the staging folder;
 //! - links, devices and pipes are left out, and nothing is written through a link;
-//! - limits on what is written (a bomb), the number of entries and the depth;
+//! - limits on what is read and written (a bomb), the number of entries and the depth, and some
+//!   of the drive is always left free;
 //! - written into an empty staging folder, then moved into place without overwriting anything.
 
 use std::fs;
@@ -60,7 +61,7 @@ pub fn rel_path(name: &str, depth: usize) -> Result<PathBuf, &'static str> {
         if part.contains(':') {
             return Err("drive or stream name");
         }
-        let safe = mdm_engine::naming::sanitize(part);
+        let safe = mdm_engine::naming::sanitize_whole(part);
         if safe.is_empty() {
             continue;
         }
@@ -98,12 +99,44 @@ fn through_link(root: &Path, path: &Path) -> bool {
     false
 }
 
+/// Whether something that isn't a folder stands where `path`, or a folder on the way to it from
+/// `root`, should be (an archive can hold `a` and `a/b` both as files).
+fn in_the_way(root: &Path, path: &Path) -> bool {
+    path.ancestors()
+        .take_while(|p| *p != root)
+        .any(|p| fs::symlink_metadata(p).is_ok_and(|m| !m.is_dir()))
+}
+
+/// An error about one name only (the disk doesn't take it): that entry is left out, the others
+/// go on. Any other (a full disk, a drive that is gone) ends the extraction.
+fn only_this_name(e: &io::Error) -> bool {
+    e.kind() == io::ErrorKind::InvalidFilename
+}
+
+/// How much is written between two looks at the drive's free space.
+const ROOM_EVERY: u64 = 64 << 20;
+
+/// An error when the drive `dir` is on has less than the engine keeps free ([`MARGIN`]): other
+/// downloads fill it meanwhile. A drive that doesn't say has room.
+///
+/// [`MARGIN`]: mdm_engine::disk::MARGIN
+pub(crate) fn room_left(dir: &Path) -> Result<(), Error> {
+    match mdm_engine::disk::volume_of(dir) {
+        Some(v) if v.free < mdm_engine::disk::MARGIN => {
+            Err(Error::Io(io::ErrorKind::StorageFull.into()))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// Writes entries into the staging folder, counting what is written against the limits.
 pub struct Writer<'a> {
     root: PathBuf,
     limits: Limits,
     cancel: Option<&'a AtomicBool>,
     written: u64,
+    /// What was written when the drive's free space was last looked at.
+    looked: u64,
     entries: u64,
     skipped: Vec<(String, &'static str)>,
 }
@@ -115,6 +148,7 @@ impl<'a> Writer<'a> {
             limits,
             cancel,
             written: 0,
+            looked: 0,
             entries: 0,
             skipped: Vec::new(),
         }
@@ -130,6 +164,19 @@ impl<'a> Writer<'a> {
 
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    pub fn limits(&self) -> Limits {
+        self.limits
+    }
+
+    pub fn cancel(&self) -> Option<&'a AtomicBool> {
+        self.cancel
+    }
+
+    /// Another program wrote `bytes` into the folder (for the report).
+    pub fn wrote(&mut self, bytes: u64) {
+        self.written = self.written.saturating_add(bytes);
     }
 
     fn cancelled(&self) -> bool {
@@ -168,8 +215,25 @@ impl<'a> Writer<'a> {
             self.skip(name, "through a link");
             return Ok(());
         }
-        fs::create_dir_all(&path)?;
+        self.make(name, &path)?;
         Ok(())
+    }
+
+    /// Make the folder `path` for the entry `name`; false when it can't be there (a file stands
+    /// in its place, the disk doesn't take the name): the entry is left out, the others go on.
+    fn make(&mut self, name: &str, path: &Path) -> Result<bool, Error> {
+        match fs::create_dir_all(path) {
+            Ok(()) => Ok(true),
+            Err(_) if in_the_way(&self.root, path) => {
+                self.skip(name, "a file is where its folder should be");
+                Ok(false)
+            }
+            Err(e) if only_this_name(&e) => {
+                self.skip(name, "a name the disk doesn't take");
+                Ok(false)
+            }
+            Err(e) => Err(e.into()),
+        }
     }
 
     /// A file entry: its bytes read from `data` (at most `size` and a little more when the
@@ -185,9 +249,9 @@ impl<'a> Writer<'a> {
         let rel = match rel_path(name, self.limits.depth) {
             Ok(r) => r,
             Err(why) => {
+                // Its bytes aren't read: a ZIP's next entry has its own place, and a tar's reader
+                // goes past them by itself, watched as all it reads (`tar_fmt`).
                 self.skip(name, why);
-                // Read past it: a stream format's next entry follows.
-                io::copy(data, &mut io::sink())?;
                 return Ok(());
             }
         };
@@ -195,19 +259,28 @@ impl<'a> Writer<'a> {
         if let Some(parent) = path.parent() {
             if through_link(&self.root, parent) {
                 self.skip(name, "through a link");
-                io::copy(data, &mut io::sink())?;
                 return Ok(());
             }
-            fs::create_dir_all(parent)?;
+            if !self.make(name, parent)? {
+                return Ok(());
+            }
         }
         // Two entries of one name (an archive can hold that): the second is numbered.
         if fs::symlink_metadata(&path).is_ok() {
             path = numbered(&path);
         }
-        let mut out = fs::OpenOptions::new()
+        let mut out = match fs::OpenOptions::new()
             .write(true)
             .create_new(true)
-            .open(&path)?;
+            .open(&path)
+        {
+            Ok(f) => f,
+            Err(e) if only_this_name(&e) => {
+                self.skip(name, "a name the disk doesn't take");
+                return Ok(());
+            }
+            Err(e) => return Err(e.into()),
+        };
         let entry_cap = size.map(|s| s.saturating_add(1 << 20));
         let mut buf = vec![0u8; 256 * 1024];
         let mut this = 0u64;
@@ -232,6 +305,10 @@ impl<'a> Writer<'a> {
             out.write_all(&buf[..n])?;
             if self.cancelled() {
                 return Err(Error::Cancelled);
+            }
+            if self.written - self.looked >= ROOM_EVERY {
+                self.looked = self.written;
+                room_left(&self.root)?;
             }
         }
         out.flush()?;
@@ -264,7 +341,8 @@ fn set_mode(path: &Path, mode: Option<u32>) {
 #[cfg(not(unix))]
 fn set_mode(_path: &Path, _mode: Option<u32>) {}
 
-/// `name (1).ext`, `name (2).ext`… the first free one beside `path`.
+/// `name (1).ext`, `name (2).ext`… the first free one beside `path`; a name as long as the disk
+/// takes loses the end of its stem for the number.
 pub fn numbered(path: &Path) -> PathBuf {
     let parent = path.parent().unwrap_or(Path::new(""));
     let file = path
@@ -275,8 +353,19 @@ pub fn numbered(path: &Path) -> PathBuf {
         Some(i) if i > 0 => (&file[..i], &file[i..]),
         _ => (file.as_str(), ""),
     };
+    let units = mdm_engine::naming::name_units;
     (1..)
-        .map(|n| parent.join(format!("{stem} ({n}){ext}")))
+        .map(|n| {
+            let end = format!(" ({n}){ext}");
+            let mut stem = stem;
+            while units(stem) + units(&end) > mdm_engine::naming::NAME_LIMIT {
+                let Some((at, _)) = stem.char_indices().next_back() else {
+                    break;
+                };
+                stem = &stem[..at];
+            }
+            parent.join(format!("{stem}{end}"))
+        })
         .find(|p| fs::symlink_metadata(p).is_err())
         .expect("a free name")
 }
@@ -397,39 +486,59 @@ fn mark_all(dir: &Path, on_file: &mut dyn FnMut(&Path)) -> io::Result<u64> {
     Ok(n)
 }
 
-/// An external tool's output in the staging folder, checked as our own entries are: anything
-/// that is a link, or not a plain file or folder, is removed before anything is moved into
-/// place, and so is a name that isn't safe. Returns what was left out.
+/// An external tool's output in the staging folder, checked as our own entries are, before
+/// anything is moved into place: a link, anything that isn't a plain file or folder, and what is
+/// deeper than `depth` folders is removed. A name that isn't safe is made safe, as the names of
+/// our own entries are ([`rel_path`]): the file itself stays, under that name. Returns what was
+/// left out.
 pub fn check_tree(root: &Path, depth: usize) -> io::Result<Vec<(String, &'static str)>> {
+    // The whole path: on Windows it is a verbatim one (`\\?\`), the only way to a name that ends
+    // in a dot or a space (a plain path drops that ending and names another file, or none).
+    let root = fs::canonicalize(root)?;
     let mut out = Vec::new();
-    let mut todo = vec![root.to_path_buf()];
-    while let Some(d) = todo.pop() {
-        for e in fs::read_dir(&d)? {
-            let e = e?;
-            let path = e.path();
-            let t = fs::symlink_metadata(&path)?.file_type();
-            let rel = path
-                .strip_prefix(root)
-                .map(|r| r.to_string_lossy().into_owned())
-                .unwrap_or_default();
+    let mut todo = vec![(root.clone(), 1)];
+    while let Some((dir, level)) = todo.pop() {
+        // All read before anything is renamed: a folder read while its names change can give one
+        // twice.
+        let inside = fs::read_dir(&dir)?.collect::<io::Result<Vec<_>>>()?;
+        for e in inside {
+            let mut path = e.path();
+            let t = e.file_type()?;
             let bad = if t.is_symlink() {
                 Some("link")
             } else if !t.is_dir() && !t.is_file() {
                 Some("not a file")
+            } else if level > depth {
+                Some("folders too deep")
             } else {
-                match rel_path(&rel, depth) {
-                    Ok(p)
-                        if p.to_string_lossy()
-                            == rel.replace('/', std::path::MAIN_SEPARATOR_STR) =>
-                    {
-                        None
+                let name = e.file_name();
+                let safe = mdm_engine::naming::sanitize_whole(&name.to_string_lossy());
+                if name.to_str() == Some(safe.as_str()) {
+                    None
+                } else {
+                    let mut to = dir.join(&safe);
+                    if fs::symlink_metadata(&to).is_ok() {
+                        to = numbered(&to);
                     }
-                    Ok(_) => Some("unsafe name"),
-                    Err(why) => Some(why),
+                    match fs::rename(&path, &to) {
+                        Ok(()) => {
+                            tracing::info!("extract: {name:?} is now {:?}", to.file_name());
+                            path = to;
+                            None
+                        }
+                        Err(e) => {
+                            tracing::warn!("extract: {name:?} can't be renamed: {e}");
+                            Some("unsafe name")
+                        }
+                    }
                 }
             };
             match bad {
                 Some(why) => {
+                    let rel = path
+                        .strip_prefix(&root)
+                        .map(|r| r.to_string_lossy().into_owned())
+                        .unwrap_or_default();
                     out.push((rel, why));
                     if t.is_dir() && !t.is_symlink() {
                         let _ = fs::remove_dir_all(&path);
@@ -437,7 +546,7 @@ pub fn check_tree(root: &Path, depth: usize) -> io::Result<Vec<(String, &'static
                         let _ = fs::remove_file(&path).or_else(|_| fs::remove_dir(&path));
                     }
                 }
-                None if t.is_dir() => todo.push(path),
+                None if t.is_dir() => todo.push((path, level + 1)),
                 None => {}
             }
         }

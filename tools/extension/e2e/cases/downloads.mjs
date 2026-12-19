@@ -5,8 +5,43 @@ import path from "node:path";
 import { PORT, LAB, PROXY_PORT, PROXY_HOST, proxyLog, sleep, until, Skip, idmRunning } from "../base.mjs";
 import { downloads, mdmList, arrived, requests, brief, clickLink, mdmRequests, sizeOf, keptNothing, ipc } from "../app.mjs";
 import { rect } from "../button.mjs";
-import { optionsReach, MENU_HAS } from "../options.mjs";
+import { optionsReach, panelSettings, MENU_HAS } from "../options.mjs";
 import { plainWhileProxied, folderExtension, firefoxVpnExtension, proxyInChromium } from "../proxy.mjs";
+
+// The `form` case's steps (DDM numbers a name already in its list, instead of asking).
+async function formCase(t) {
+  const name = `e2e-form-${t.name}.zip`;
+  await t.session.navigate(`${LAB}/formpage?size=1M&name=${encodeURIComponent(name)}`);
+  await t.session.evaluate("document.getElementById('submit-form').click()");
+  await arrived(name, 1 << 20);
+  const posts = await mdmRequests(`/form/1M/${name}`);
+  for (const e of posts) {
+    if (e.method !== "POST") throw new Error(`DDM didn't post the form again: ${brief(e)}`);
+    if (!/(^|&)token=abc(&|$)/.test(e.req_body_head || "")) throw new Error(`DDM's post without token=abc: ${e.req_body_head}`);
+    if (e.status >= 400) throw new Error(`DDM's post refused: ${brief(e)}`);
+  }
+  await keptNothing(t.dl);
+  // Posted, answered "303 See Other" with the file's address.
+  const other = `see-other-${name}`;
+  await t.session.navigate(`${LAB}/formpage?size=1M&name=${encodeURIComponent(name)}`);
+  await t.session.evaluate("document.getElementById('submit-see-other').click()");
+  await arrived(other, 1 << 20);
+  const seen = [...(await requests(`/form/1M/${other}`)), ...(await requests(`/gen/1M/${other}`))].sort((a, b) => a.req - b.req);
+  await keptNothing(t.dl);
+  // The address the form's answer led to, then clicked as a plain link: asked for as a link is,
+  // the form not sent again. (Counted in DDM's list: the browser may answer its own from its cache.)
+  const at = `/gen/1M/${other}`;
+  const forms = (await requests(`/form/1M/${other}`)).length;
+  const asked = (await requests(at)).length;
+  await clickLink(t, `${at}?seed=7`);
+  await arrived(other.replace(/\.zip$/, " (1).zip"), 1 << 20);
+  const plain = (await requests(at)).slice(asked);
+  if (!plain.length || plain.some((e) => e.method !== "GET")) throw new Error(`the plain link asked for with: ${plain.map(brief).join("; ") || "nothing"}`);
+  const again = (await requests(`/form/1M/${other}`)).slice(forms);
+  if (again.length) throw new Error(`a plain link sent the form again: ${again.map(brief).join("; ")}`);
+  await keptNothing(t.dl);
+  return `posted again with token=abc (${posts.length} request(s)); a plain link to where it led sent no form (${plain.map(brief).join(", ")}); 303: ${seen.map((e) => `${e.method} ${e.path.split("/")[1]} ${e.status}`).join(", ")}`;
+}
 
 export const DOWNLOAD_CASES = {
   // #578: a download another extension starts in a folder of its own, of a type DDM doesn't
@@ -317,25 +352,41 @@ export const DOWNLOAD_CASES = {
 
   // A form's download: DDM posts it again with the form's body; one answered 303 too.
   async form(t) {
-    const name = `e2e-form-${t.name}.zip`;
-    await t.session.navigate(`${LAB}/formpage?size=1M&name=${encodeURIComponent(name)}`);
-    await t.session.evaluate("document.getElementById('submit-form').click()");
-    await arrived(name, 1 << 20);
-    const posts = await mdmRequests(`/form/1M/${name}`);
-    for (const e of posts) {
-      if (e.method !== "POST") throw new Error(`DDM didn't post the form again: ${brief(e)}`);
-      if (!/(^|&)token=abc(&|$)/.test(e.req_body_head || "")) throw new Error(`DDM's post without token=abc: ${e.req_body_head}`);
-      if (e.status >= 400) throw new Error(`DDM's post refused: ${brief(e)}`);
+    const were = await panelSettings({ duplicate_action: 1 });
+    try {
+      return await formCase(t);
+    } finally {
+      await panelSettings(were);
     }
-    await keptNothing(t.dl);
-    // Posted, answered "303 See Other" with the file's address.
-    const other = `see-other-${name}`;
-    await t.session.navigate(`${LAB}/formpage?size=1M&name=${encodeURIComponent(name)}`);
-    await t.session.evaluate("document.getElementById('submit-see-other').click()");
-    await arrived(other, 1 << 20);
-    const seen = [...(await requests(`/form/1M/${other}`)), ...(await requests(`/gen/1M/${other}`))].sort((a, b) => a.req - b.req);
-    await keptNothing(t.dl);
-    return `posted again with token=abc (${posts.length} request(s)); 303: ${seen.map((e) => `${e.method} ${e.path.split("/")[1]} ${e.status}`).join(", ")}`;
+  },
+
+  // Options → File types → Leave downloads from these sites to the browser: a site listed there
+  // keeps its downloads in the browser also when its files come from another server (the page at
+  // localhost, the file at 127.0.0.1); the same file from another site's page goes to DDM.
+  async excluded(t) {
+    const s = t.session;
+    const click = async (host, file) => {
+      await s.navigate(`http://${host}:${PORT}/page?link=${encodeURIComponent(`${LAB}/gen/1M/${file}`)}`);
+      await s.evaluate("document.getElementById('link').click()");
+    };
+    const [left, taken] = [`e2e-left-${t.name}.zip`, `e2e-not-left-${t.name}.zip`];
+    const were = await panelSettings({ excluded_sites: "localhost" });
+    try {
+      await optionsReach(t, null, (st) => st.rules.excludedSites === "localhost");
+      await click("localhost", left);
+      await until(`${left} in the browser's folder`, 20000, () => fs.existsSync(path.join(t.dl, left)) && fs.statSync(path.join(t.dl, left)).size === 1 << 20);
+      await sleep(1500);
+      const item = (await mdmList()).find((d) => d.file === left);
+      if (item) throw new Error(`DDM got it too: ${item.status} ${item.path}`);
+      fs.rmSync(path.join(t.dl, left));
+      await click("127.0.0.1", taken);
+      await arrived(taken, 1 << 20);
+      await keptNothing(t.dl);
+    } finally {
+      await panelSettings(were);
+      await optionsReach(t, null, (st) => st.rules.excludedSites === were.excluded_sites);
+    }
+    return "the listed site's file from another server left to the browser; another page's taken";
   },
 
   // Alt+click: the browser keeps the download, DDM gets nothing.

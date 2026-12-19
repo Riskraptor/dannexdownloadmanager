@@ -14,6 +14,8 @@ pub(super) enum TorrentChecked {
         preexisting: bool,
         /// What Add torrent asks about instead when files are there already (`remote::How::ask`).
         ask: Option<Box<crate::remote::Waiting>>,
+        /// The id the device follows it by (`remote::How::look`).
+        look: Option<String>,
     },
     /// A torrent the person added (Add torrent), to add now: whether its folder holds others'
     /// files (`torrent_preexisting`).

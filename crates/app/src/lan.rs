@@ -15,8 +15,15 @@ pub fn start(
 ) -> Option<mdm_lan::Lan> {
     let dir = mdm_ipc::data_dir()?.join("lan");
     let lan = mdm_lan::Lan::new(rt.clone(), dir, remote?.clone(), key_store());
-    lan.apply(config(settings));
+    apply(&lan, settings);
     Some(lan)
+}
+
+/// LAN Boost on or off as `settings` say, after the listener's own changes
+/// ([`crate::remote::LISTENERS`]).
+pub fn apply(lan: &mdm_lan::Lan, settings: &Settings) {
+    let (lan, config) = (lan.clone(), config(settings));
+    crate::remote::LISTENERS.add(move || lan.apply(config));
 }
 
 /// The pairs' keys in the system's keychain, beside the app's sign-ins (crate::secrets): None

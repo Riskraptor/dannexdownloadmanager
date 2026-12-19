@@ -726,3 +726,49 @@ fn a_list_is_offered_whole() {
         assert!(got.is_none_or(|(f, idle)| idle && f.referer.as_deref() == Some(page)));
     }
 }
+
+/// A look-up that failed says its advice in the list, whole: the sentence, cut to the column, lost
+/// just that. The sentence is the tooltip. Every short answer is one of those the column is made
+/// wide enough for, and each of them is given by some failure.
+#[test]
+fn a_failure_says_its_advice() {
+    use mdm_engine::{Error, Refusal};
+    let failures = [
+        Error::BotCheck,
+        Error::Refused(Refusal::NeedsBrowser {
+            site: "gofile".into(),
+        }),
+        Error::LinkExpired,
+        Error::ChecksumMismatch("SHA-256"),
+        Error::NoRanges,
+        Error::Refused(Refusal::Drive {
+            message: "Too many people downloaded it.".into(),
+        }),
+    ];
+    let told: Vec<String> = failures
+        .iter()
+        .map(|e| {
+            let state = state_of(e);
+            let tip = state_tip(&state).expect("the sentence behind the advice");
+            assert_eq!(tip, crate::errors::describe(e));
+            state_text(&state)
+        })
+        .collect();
+    assert_eq!(told, super::link::ADVICE);
+    let wide: Vec<String> = short_texts().collect();
+    assert!(told.iter().all(|s| wide.contains(s)));
+
+    // One without advice is told as it is, cut where it must be, and whole on hover then.
+    let other = state_of(&Error::FileChanged);
+    assert_eq!(
+        state_text(&other),
+        crate::errors::describe(&Error::FileChanged)
+    );
+    assert!(state_tip(&other).is_none());
+    // What the window has words of its own for stays so.
+    assert_eq!(state_of(&Error::GotWebPage), LinkState::Page);
+    let status = |n| Error::Status(reqwest::StatusCode::from_u16(n).unwrap());
+    assert_eq!(state_of(&status(404)), LinkState::Offline(404));
+    assert_eq!(state_of(&status(403)), LinkState::NeedsLogin);
+    assert_eq!(state_of(&status(503)), LinkState::Busy);
+}

@@ -6,11 +6,13 @@ use super::*;
 mod keys;
 mod labels;
 mod level;
+mod list;
 mod window;
 
 pub use self::keys::*;
 pub use self::labels::*;
 pub(super) use self::level::*;
+pub use self::list::*;
 pub use self::window::*;
 
 // ---- popup menus ---------------------------------------------------------------------------
@@ -29,6 +31,12 @@ pub enum MenuEntry<C> {
 pub(super) const SLOT: f32 = 22.0;
 
 pub(super) const SEP: f32 = 9.0;
+
+/// How far in from a menu's edges its items' highlight is.
+pub(super) const MENU_INSET: f32 = 6.0;
+
+/// The same in a drop-down's list, whose texts start nearer its edge.
+pub(super) const LIST_INSET: f32 = 2.0;
 
 pub enum PopupResult<C> {
     Open,
@@ -124,7 +132,24 @@ pub fn popup<C: Clone>(
     entries: &[MenuEntry<C>],
     hint: &dyn Fn(&C) -> Option<&'static str>,
 ) -> PopupResult<C> {
+    popup_on(ctx, kind, id, pos, None, entries, hint)
+}
+
+/// [`popup`], or with `list` the list of a drop-down ([`popup_list`]).
+fn popup_on<C: Clone>(
+    ctx: &egui::Context,
+    kind: MenuKind,
+    id: &str,
+    pos: Pos2,
+    list: Option<DropList>,
+    entries: &[MenuEntry<C>],
+    hint: &dyn Fn(&C) -> Option<&'static str>,
+) -> PopupResult<C> {
     let sub_key = egui::Id::unique(("popup-sub", id));
+    // A list under a text box goes on taking what is typed in it; a menu has the keys alone.
+    if kind != MenuKind::List {
+        winui::menu_is_open(ctx);
+    }
     // The control that has the keys while the menu is open (a drop-down list, a text box): the
     // menu's windows never take them, so Escape reached its window, and egui let them go there
     // (Escape drops the focus). Escape closing the menu gives them back.
@@ -167,6 +192,10 @@ pub fn popup<C: Clone>(
         id,
         origin + pos.to_vec2(),
         None,
+        list.map(|l| DropList {
+            on: l.on.translate(origin.to_vec2()),
+            ..l
+        }),
         entries,
         sub_key,
         &mut result,

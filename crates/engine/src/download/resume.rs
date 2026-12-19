@@ -262,6 +262,21 @@ pub(super) async fn run_resume(
         v.size = Some(saved.size);
         v.resumable = Some(true);
     }
+    // What is still missing has to fit too, beside the downloads under way.
+    let _room = {
+        let on_disk = sparse::allocated(&part).unwrap_or(0);
+        let left = saved.size - saved.downloaded().max(on_disk).min(saved.size);
+        let room = room::take(
+            part.parent().unwrap_or(Path::new("")).to_owned(),
+            room::Need::Rest(left),
+            &shared,
+        )
+        .await?;
+        if let Some(room) = &room {
+            room.resumed(saved.size, &part);
+        }
+        room
+    };
     let file = Arc::new(file);
     let (dest, size) = (saved.dest.clone(), saved.size);
     let mut checksum = Expected::of(opts.checksum.as_ref(), || saved.checksum.clone());

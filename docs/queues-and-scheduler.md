@@ -16,6 +16,7 @@ You can add your own queues in the Scheduler, or with **Create new queue** in a 
 ### Put downloads in a queue
 
 - In **Download File Info**, click **Download Later** and pick the queue.
+- Or drag downloads from the list onto a queue in the categories pane.
 - Or select downloads in the list, right-click and choose **Add to queue**, then the queue. A download that is already in a queue shows **Move to queue** instead.
 - To take a download out of its queue, right-click it and choose **Delete from queue**. The download stays in the list.
 
@@ -29,6 +30,8 @@ The **Q** column shows which downloads are in a queue. Under **Queues** in the c
 - **Stop All** on the toolbar (or **Downloads → Stop All**, **Pause All**) stops every running queue along with the downloads, so no queue starts its next file. Started again, a queue goes on where it stopped.
 
 A running queue starts its downloads in list order, a few at a time (four by default). When one fails, it moves to the end of the queue and is tried again 30 seconds later. The queue stops when nothing is left to download.
+
+A download you stop yourself stays stopped, and the queue is done without it. If you stop the last one it still had, the queue stops too, without what you set for when it is done. Resume that download and the queue goes on. Started anew, by you or by its schedule, a queue takes up the downloads you stopped as well.
 
 ## The Scheduler window
 
@@ -102,8 +105,12 @@ sudo pmset repeat wakeorpoweron MTWRFSU 22:59:00
 - **End the dial-up connection when done** — for a dial-up connection, if you use one (Windows).
 - **Close Dannex Download Manager when done**.
 - **When done, turn off the computer** — choose **Shut down**, **Sleep** or **Hibernate**.
-  - DDM first shows a 30-second countdown. **Cancel** stops it; **Turn off now** goes ahead at once.
+  - DDM waits for everything else that is still going (other downloads, a file being joined or extracted), then shows a 30-second countdown. **Cancel** stops it; **Turn off now** goes ahead at once.
   - **Don't wait for programs that hold it up** closes programs that would otherwise hold the computer up (unsaved work in them is lost).
+
+### When all downloads are done
+
+For tonight only, without a queue: **Downloads → When all downloads are done** closes DDM, puts the computer to sleep, hibernates it or shuts it down once nothing is left to download. It shows the same countdown, works once, and is forgotten when DDM closes.
 
 ## Files in the queue
 
@@ -113,7 +120,7 @@ them as **Complete**; **Notify when downloads complete**, in the notification ar
 tells you quietly when they are done.
 
 - **Run [N] downloads at once** — how many of the queue's downloads run together. The rest wait their turn.
-- The list shows the queue's downloads in the order they will run. The arrow buttons under it move the selected download down or up; the cross takes it out of the queue.
+- The list shows the queue's downloads in the order they will run. Select one or several (**Ctrl+click**, **Shift+click**, **Ctrl+A**), then drag them to their place, or use the arrow buttons under the list or **Alt+Up** and **Alt+Down**. The cross takes them out of the queue. Make the window larger to see more of a long queue.
 
 ## Download limits
 

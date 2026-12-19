@@ -918,9 +918,20 @@
     // No Navigation API here: YouTube's own word and the history's.
   }
   // A video starting to play: the button over it, faded (autoShow); a sound with nothing to point
-  // at, on its bar (#audio); one playing already too.
-  addEventListener("playing", (e) => e.isTrusted && autoShow(e.target), { capture: true, passive: true });
-  for (const v of document.querySelectorAll("video, audio")) if (!v.paused) autoShow(v);
+  // at, on its bar (#audio); one playing already too. One that starts silent (a radio fading its
+  // next song in, a player begun muted) is looked at again as soon as it can be heard: the tab's
+  // own word (`heard`) doesn't come while the song before it still plays.
+  const silent = new WeakSet();
+  const started = (v) => {
+    if (v instanceof HTMLMediaElement && (v.muted || v.volume === 0)) silent.add(v);
+    autoShow(v);
+  };
+  addEventListener("playing", (e) => e.isTrusted && started(e.target), { capture: true, passive: true });
+  addEventListener("volumechange", (e) => {
+    const v = e.target;
+    if (e.isTrusted && silent.has(v) && hiddenSound(v) && silent.delete(v)) autoShow(v);
+  }, { capture: true, passive: true });
+  for (const v of document.querySelectorAll("video, audio")) if (!v.paused) started(v);
   // A playlist's own page: its button, with no player to point at (video/whole.js).
   ctx.wholeMoved();
   // The keyboard on the button: as the pointer reaching it.

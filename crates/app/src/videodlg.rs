@@ -82,6 +82,8 @@ pub struct VideoDialog {
     /// picked stays). No Music folder: the Music category was deleted, all goes as video.
     video_dir: String,
     music_dir: Option<String>,
+    /// The category kept to the page's site, if there is one: the video goes there.
+    sited: Option<Category>,
     /// Save to was last set for a sound-only choice.
     sound: bool,
     name: String,

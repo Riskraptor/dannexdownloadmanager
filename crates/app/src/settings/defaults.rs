@@ -41,6 +41,7 @@ impl Default for Settings {
             confirm_delete: true,
             categories_width: 143,
             window: None,
+            window_pixels: None,
             window_maximized: false,
             show_categories: true,
             branches: [true, false, false, false],
@@ -91,6 +92,7 @@ impl Default for Settings {
             regional: crate::regional::Regional::default(),
             category_dirs: Vec::new(),
             change_folder_on_last: true,
+            one_folder: false,
             url_history: Vec::new(),
             folder_history: Vec::new(),
             set_creation_date: false,
@@ -197,6 +199,7 @@ impl Default for Settings {
             custom_categories: Vec::new(),
             builtin_categories: Vec::new(),
             drop_target: false,
+            list_copies: true,
             drop_target_pos: None,
             drop_target_size: 1,
             toolbar_small: false,
@@ -215,6 +218,8 @@ impl Default for Settings {
             extract_auto: false,
             extract_delete: false,
             extract_subfolder: 0,
+            archive_passwords_keep: true,
+            archive_passwords: String::new(),
             grabber_check: true,
             grabber_hide_pages: true,
             density: Default::default(),
@@ -225,6 +230,7 @@ impl Default for Settings {
             search: Default::default(),
             films: Default::default(),
             watch: Default::default(),
+            desk: Default::default(),
         }
     }
 }

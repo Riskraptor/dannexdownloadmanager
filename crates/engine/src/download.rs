@@ -63,6 +63,7 @@ mod playlist;
 mod race;
 mod repair;
 mod resume;
+mod room;
 mod single;
 #[cfg(test)]
 mod tests;

@@ -5,7 +5,7 @@ computer where DDM is: paste a link or a magnet link, send a `.torrent` file, se
 its progress, and pause, start or remove downloads. Your phone opens a small page that DDM
 itself serves; nothing is installed on the phone, and no outside service is involved.
 
-On Android, [DDM for Android](https://dannex.kavangi.co.ke/android.html) does more: it downloads on
+On Android, [DDM for Android](phone-app.md) does more: it downloads on
 the phone too, and reaches your computer from anywhere, not only at home (see [From
 anywhere](#from-anywhere)). It pairs the same way, with the QR code below.
 
@@ -52,6 +52,8 @@ another. To keep the page one tap away, add it to the phone's home screen (the b
 - **Add**: a download's address or a magnet link, or a `.torrent` file from the phone. Pick a
   **Category** (or let the file's type pick it), and **When**: **Start now**, or wait in a queue.
   A torrent is added with all its files, once DDM has read them (a magnet link can take a moment).
+  If it isn't added after all (nobody shares it, or its files are on the computer already), the
+  phone says why.
 - **The list**: every download with its progress, speed and size, with **All**, **Unfinished**
   and **Finished**. **Pause** and **Start** each one; **×** removes it from the list, and with
   **Delete the file too**, deletes its file from the computer.
@@ -236,11 +238,11 @@ device got when it paired (`Authorization: Bearer …`):
 |---|---|
 | `POST /api/pair` `{"code", "name"}` | Pairs: `{"token", "id", "name", "computer"}` (`id` the device's own, `computer` this DDM's, as its mDNS records' `id`) |
 | `GET /api/list` | Every download with its progress, the queues, the categories, the free space |
-| `POST /api/add`, `POST /api/torrent` | Adds an address or a magnet link, or a `.torrent` file's bytes |
+| `POST /api/add`, `POST /api/torrent` | Adds an address or a magnet link, or a `.torrent` file's bytes: `{"id"}`, or `{"pending": true, "torrent"}` while DDM reads a torrent |
 | `POST /api/act`, `POST /api/queue` | Pauses, starts, removes downloads; starts and stops queues |
 | `GET /api/file/{id}` | A download's file (`id` as `/api/list` gives it), to play or save |
 | `POST /api/share` `{"title","text","url","quality","category","start"}` | What another app shared: DDM finds the link in it and adds it (`{"id"}`); a video's page or a post without `quality` answers `{"video": true}`; a post DDM looks up by itself answers `{"pending": true, "post": true, "look"}` |
-| `GET /api/share/{look}` | What DDM found in that post: a `PostLook` |
+| `GET /api/share/{look}` | What DDM found in that post, or what came of a torrent: a `PostLook` |
 | `POST /api/node` `{"node"}` | The device's iroh NodeId, for reach from anywhere: answered as `GET /api/reach` |
 | `GET /api/reach` | Where DDM is found now: `{"node","relay","addrs","home"}` (below) |
 | `POST /api/upload` `{"name","size","mime","folder","batch","batch_files","sha256"}` | Sends the computer a file: an `UploadStatus` (the last four optional) |
@@ -267,6 +269,13 @@ read posts) or `error`. A reason a program doesn't know reads as `error`. Only t
 shared the post sees its look-up, kept an hour; `404 no-such-look` means DDM doesn't know it (it
 was closed before it finished: nothing was added). `event: post` says the same `PostLook` once it
 ended. A DDM before 2.3 answers no `look`: the post was sent, and that is all it says.
+
+**Torrents from the phone.** DDM reads a torrent before it adds it, which can take a magnet link
+some minutes. `POST /api/add`, `/api/torrent` and `/api/share` answer its id as `torrent` (2.5),
+and `GET /api/share/{torrent}` and `event: post` say what came of it, as for a post: `found` once
+it is in the list (`title` its name, `started`), else the `reason`: `timeout` (nobody who shares it
+answered), `exists` (its files are in its folder already, and DDM writes over none of them) or
+`error` (it couldn't be read).
 
 **Files to the computer.** `POST /api/upload` with the file's name (a name only: no folder is
 ever taken from the phone) and size answers an `UploadStatus` (`id`, `have`: the parts it holds,
@@ -315,7 +324,7 @@ outbox` with the device's whole outbox (at once, and when it changes), `event: l
 list as `GET /api/list` gives it (when it changed, at most once a second), `event: upload` with
 an `UploadStatus` that became complete, `event: upload-answer` with an `UploadAnswer` (`{name,
 size, ok}`: the person answered whether to take a file), `event: post` with a `PostLook` that
-ended (a post the device shared, above), and `event: ping` every 15 s. Nothing
+ended (a post the device shared or a torrent it sent, above), and `event: ping` every 15 s. Nothing
 needs polling. While it is open the phone counts as here (Send to phone sends at once); once it
 closes, DDM says the phone is away since then.
 

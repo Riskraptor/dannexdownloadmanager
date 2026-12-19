@@ -69,8 +69,14 @@ impl App {
         page: Option<(&str, mdm_ipc::Command)>,
     ) -> crate::videodlg::VideoDialog {
         crate::videodlg::refresh_ytdlp(&self.rt);
-        let dir = self.settings.category_dir(Category::Video, &self.downloads);
-        let music = (!Category::Music.deleted())
+        // The page's site may have a category of its own: its sound-only choices go there too.
+        let sited = page
+            .as_ref()
+            .and_then(|(page, _)| Category::of_site("video.mp4", &[Some(*page)]));
+        let dir = self
+            .settings
+            .category_dir(sited.unwrap_or(Category::Video), &self.downloads);
+        let music = (sited.is_none() && !Category::Music.deleted())
             .then(|| self.settings.category_dir(Category::Music, &self.downloads));
         match page {
             Some((page, cmd)) => crate::videodlg::VideoDialog::for_page(dir, page, cmd),
@@ -85,6 +91,7 @@ impl App {
             downloaded: self.downloaded_videos(),
         })
         .with_music_folder(music)
+        .in_category(sited)
     }
 
     /// Download video from a page → Download Now / Later ([`video_goes`]), through the
@@ -172,10 +179,13 @@ impl App {
                 take: add.take,
                 ..Default::default()
             });
-            item.direct_read = add.direct.map(|r| (r, Instant::now()));
             // Its page is its own address (`Item::web_page`): the browser's Referer is the page
-            // that led to it (a search), not where the video is.
-            item.page = None;
+            // that led to it (a search), not where the video is. A stream's is the page it
+            // plays on.
+            if add.direct.is_none() {
+                item.page = None;
+            }
+            item.direct_read = add.direct.map(|r| (r, Instant::now()));
             // The quality menu's look-up goes with this new download only, started now and while
             // fresh: one queued for later, or added on a duplicate question answered late,
             // starts with a look-up of its own (the links will have expired).

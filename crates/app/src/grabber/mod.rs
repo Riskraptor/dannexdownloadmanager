@@ -39,7 +39,7 @@ use crate::dialogs::Outcome;
 use crate::model::Category;
 use crate::transfer::Imported;
 
-pub use link::{Kind, Link, LinkState, state_of, state_text};
+pub use link::{Kind, Link, LinkState, short_texts, state_of, state_text, state_tip};
 pub use pages::{is_folder, read_page};
 pub use shown::Counts;
 pub use videos::PickedVideos;
@@ -98,6 +98,10 @@ pub struct Picked {
     /// "Save all to"'s folder; None: each file to its category's folder.
     pub folder: Option<PathBuf>,
     pub links: Vec<PickedLink>,
+    /// The magnet links among them.
+    pub magnets: Vec<PickedLink>,
+    /// The queue they go to, by its name; none: the main one.
+    pub queue: Option<String>,
     /// The split archives the links name (`PickedLink::set`).
     pub sets: Vec<PickedSet>,
     /// The videos' pages among them, for Download video.
@@ -165,6 +169,12 @@ pub struct Grabber {
     /// through changes), a box with the keys, the search box to take the keys next frame.
     pub(crate) rows: crate::winui::RowList,
     pub(crate) selected_row: Option<Row>,
+    /// The rows chosen (Ctrl, Shift), followed through changes too.
+    pub(crate) picks: crate::winui::Picks,
+    pub(crate) picked_rows: Vec<Row>,
+    /// The queues the links can go to, by name, and the one they will.
+    pub queues: Vec<String>,
+    pub queue: usize,
     pub(crate) editing: bool,
     pub(crate) focus_search: bool,
     /// The list's row height (View → Density).
@@ -205,6 +215,10 @@ impl Grabber {
             disk_due: false,
             rows: Default::default(),
             selected_row: None,
+            picks: Default::default(),
+            picked_rows: Vec::new(),
+            queues: Vec::new(),
+            queue: 0,
             editing: false,
             focus_search: false,
             row_h: 22.0,
@@ -358,6 +372,31 @@ impl Grabber {
         self.changed();
     }
 
+    /// The boxes of several rows at once, as the one clicked goes: all ticked when it wasn't,
+    /// else all unticked.
+    pub fn tick_rows(&mut self, clicked: Row, rows: &[Row]) {
+        self.shown();
+        let to = match clicked {
+            Row::Link(i) => self.links.get(i).is_some_and(|l| !l.on),
+            row => {
+                let c = self.counts_now(row);
+                c.on < c.shown
+            }
+        };
+        let rows: HashSet<Row> = rows.iter().copied().chain([clicked]).collect();
+        for i in self.shown_links() {
+            let l = &mut self.links[i];
+            let under = rows.contains(&Row::Link(i))
+                || l.set.is_some_and(|k| rows.contains(&Row::Set(k)))
+                || (self.grouped && rows.contains(&Row::Site(l.site)));
+            if under {
+                l.on = to;
+                l.touched = true;
+            }
+        }
+        self.changed();
+    }
+
     /// A split archive's or a site's row: open (its links under it), or closed.
     pub fn row_open(&self, row: Row) -> bool {
         match row {
@@ -461,6 +500,7 @@ impl Grabber {
         self.shown();
         let mut out = Picked {
             folder: self.save_all_folder(),
+            queue: self.queues.get(self.queue).cloned(),
             ..Default::default()
         };
         let mut sets: Vec<Option<usize>> = vec![None; self.sets.len()];
@@ -485,14 +525,18 @@ impl Grabber {
                     out.sets.len() - 1
                 })
             });
-            out.links.push(PickedLink {
+            let picked = PickedLink {
                 found: l.found.clone(),
                 name: l.name.clone(),
                 named: l.named,
                 size: l.size,
                 category: self.category_of(i),
                 set,
-            });
+            };
+            match l.state {
+                LinkState::Torrent => out.magnets.push(picked),
+                _ => out.links.push(picked),
+            }
         }
         out
     }

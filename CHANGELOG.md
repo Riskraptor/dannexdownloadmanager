@@ -54,6 +54,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: a finished torrent wasn't shared again when you turned sharing back on, raised a limit, or
   when the network adapter changed.
 - Fixed: files you had deleted from a shared torrent were downloaded again at the next start.
+- Fixed: a torrent sent from DDM's page on the phone that couldn't be added simply never came. The
+  page says why now.
 - Fixed: a torrent's progress fell to 0 % for a moment while its files were checked or one more of
   them was ticked.
 - Fixed: OK in File Properties was refused for a torrent not finished yet, and the Torrent files
@@ -105,8 +107,160 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   out, downloads an AI assistant starts stay in your download folders, and aria2 programs on the
   network need a longer secret.
 
+### Files and folders
+
+- **Deleted files go to the Recycle Bin** (the Trash on macOS and Linux). Delete's question has a
+  box to delete them for good instead, and names the files that have no bin to go to. What came in
+  of an unfinished download is still deleted for good.
+- **A stopped download can be moved,** to another drive too: Move/Rename takes what it has so far
+  along, and it goes on there.
+- **Downloads > Delete All Missing...** takes finished downloads whose files are gone off the list.
+  It looks first and asks; files on a drive that isn't connected don't count.
+- **Free space is shown where you choose the folder,** less what running downloads still need, and
+  downloads running together are counted together, so they no longer fill the drive between them.
+- **A folder DDM can't save in is said at once:** in Download File Info, in Options > Save to, and
+  at DDM's start, with another folder to choose.
+- **Categories can take certain sites,** know more file types, and one folder can take every
+  download (Options > Save to). Batch download can save to a folder of its own.
+- **Archives' passwords are remembered** for the next ones (Options > Archives turns it off and
+  forgets them). An archive whose folder is there already is extracted beside it, and right-click >
+  Stop extracting ends one.
+- Fixed: archives are unpacked more safely, 7z and RAR ones too, and one odd name in an archive no
+  longer stops the rest.
+- Fixed: a file moved to another drive has its own name there only once it is whole.
+
+### Your list of downloads
+
+- **A copy of the list is kept each day.** Tasks > Import > Earlier copy of the list... shows them
+  by date and brings their downloads back.
+- **A list that can't be read is said at start,** with the copy used instead.
+- **Downloads that were running when DDM ended unexpectedly go on** at its next start.
+- **A list to import can be in Windows' Unicode format** (UTF-16).
+- Fixed: after a power cut, a download could begin again as "(1)".
+- Fixed: a switched-off network drive held DDM's start up for many seconds.
+
+### DDM keeps running
+
+- **When the graphics driver stops, DDM draws another way and goes on,** with your downloads,
+  instead of closing. It says so once, and tries a new driver again.
+- Fixed: DDM could stop answering for good when Explorer started again.
+- Fixed: on a busy Linux computer, opening a window could end DDM, and a font it can't draw with
+  could keep it from starting.
+- Fixed: a slow disk or a browser that didn't answer could hold DDM's window.
+- Fixed: when two things failed at the same moment, DDM told you only one of them.
+- Fixed: the log stayed empty after the disk refused it once. It now says why a download failed,
+  without addresses or names.
+- Fixed: freezes are reported again, and a computer waking from sleep isn't taken for one.
+- Fixed: a saved sign-in is used only for the folder it was saved for, and a secure DNS server is
+  found through the network adapter you chose.
+
+### The list and DDM's windows
+
+- **DDM's own windows wait while you watch a film, play or present.** Download complete and the like
+  no longer open over a full-screen program or a locked screen. What finished meanwhile shows in one
+  window afterwards, and **Later** puts it off for half an hour, an hour, eight hours or until DDM
+  starts again. Off in **Options > Downloads > How DDM's windows open**.
+- **A details pane beside the list** (**View > Details pane**): the selected download's picture,
+  state, size, speeds, folder and dates, with its file and folder a click away.
+- **New columns to tick:** **State** (a small picture), **Length** (how long a video or a song plays),
+  **Average speed** and **Saved to**. A finished download whose file is gone is drawn fainter.
+- **Drag downloads** onto a queue or a category, and on Windows out of DDM's window: the finished
+  ones' files are copied where you let go. Hold **Shift** and they are moved there instead, as from
+  **Download complete**'s handle too; the list then names their new place.
+- **A small window with the running downloads** (**View > Small window**) stays in sight while you do
+  something else, and a click on the tray icon can show the same list (**View > DDM tray icon**).
+- **A key of your choice shows or hides DDM from any program** (**View > DDM tray icon**).
+- **Take your settings along.** **Tasks > Export > DDM settings** saves them to a file, with your
+  passwords only if you ask, locked with one you choose. **Tasks > Import > DDM settings** lists what
+  would change and takes what you tick.
+- **When all downloads are done** (Downloads menu): close DDM, sleep, hibernate or shut down, once,
+  for tonight, after a countdown you can cancel.
+- **Windows open where you left them,** each kind at its own place and size, also between two
+  screens of different scales. Link grabber, the Scheduler and Download File Info can be made larger.
+- **Link grabber** selects several links with Ctrl and Shift, takes magnet links, and adds to the
+  queue you choose. When a look-up fails its column says in a word or two what to do, and the whole
+  sentence when you point at it.
+- **The Scheduler's files** can be selected several at a time and dragged to their place.
+- **A web page's address offers its files.** Download File Info says **Web page**, and **Files...**
+  lists what the page links to in Link grabber.
+- **Links from the clipboard:** copy several and Link grabber opens with them, or use **Tasks > Import
+  > From the clipboard**. **Export > To the clipboard** copies the addresses of the selected
+  downloads. A link DDM has already isn't asked about again. Link files (`.url`, `.webloc`) can be
+  dropped on DDM.
+- **Speeds in bits,** as internet plans name theirs: **Options > Regional > Show speeds in**. The speed
+  limit shows beside the speed under the list.
+- **Keep the computer awake while downloading** (Options > Downloads), and Statistics counts failed
+  tries and can be switched off.
+- **macOS and Linux:** the running downloads' progress on DDM's icon in the dock.
+- **Windows:** a download's own window shows its progress on its taskbar button too.
+- **The keyboard reaches the toolbar:** Tab goes from the list to the categories to the toolbar, where
+  the arrows move and Enter presses.
+- **A name typed in Save As that another file has is asked about:** replace it, or keep both. **...**
+  beside it opens the system's Save window, for the folder and the name together.
+- Fixed: **turn off, sleep or close "when done" no longer cuts off other downloads** still running,
+  and **Close DDM when done** closes it even when closing the window goes to the notification area.
+- Fixed: **Windows shutting down or restarting, and logging out on Linux and macOS, no longer lose
+  the list's last changes** and the downloads' last seconds. DDM saves and ends by itself.
+- Fixed: Enter on a check box in Options changed it and pressed OK at once, the other way round.
+- Fixed: Left and Right in Add URL's address and in Save As moved to the next button instead of along
+  the text; Alt alone opens the menu bar, and Alt+Tab no longer leaves a menu open.
+- Fixed: a letter that runs a menu's command was typed into the box under the menu too, and **Copy**
+  in a right-click menu copied nothing after Select all.
+- Fixed: on Windows 10 with a theme that draws its own title bar, a black band covered the window and
+  clicks landed above their button.
+- Fixed: with such a theme the main window's title bar was higher than the other windows' and its
+  buttons hung below the window's top, and the window was a little taller at every start.
+- A drop-down's list starts at its box, its choices right under the box's own text and as wide as
+  the box, in right-to-left languages too: they were 33 px beside it. A thin bar marks the choice,
+  and a list with no room under its box opens above it instead of over it.
+- Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
+  own animation, as other windows do, and **Minimize to the notification area** works from the
+  theme's own title bar too.
+- Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its
+  dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place
+  when the monitor does. Windows still in reach don't move.
+- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
+- Fixed: two of the Scheduler's check boxes and two of its lines were a pixel beside the others.
+- Fixed on Windows: with a style theme, a window opened from DDM's main window (About, Delete) had a
+  taskbar button of its own and could end up behind it, and as it closed the keyboard could go to
+  another program. It belongs to the main window now, as with the other themes.
+- Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
+- Fixed on Windows: DDM's window no longer stops while Windows takes its time to say whether it is
+  in light or dark mode, and a new mode, accent or contrast theme shows at once, also when DDM is
+  opened from the notification area.
+- Fixed: a video's **Address** in File Properties and Download complete was its page's. It is now
+  where the file came from, and the page has a line of its own.
+- Fixed: a window could open out of sight on a second screen with another scale, the main window
+  too: it opens on the screen it was left on.
+- Fixed: clicking a download link twice opened two windows for one file; two different files of one
+  address were taken for the same.
+- Fixed: the computer's clock set back started or stopped every queue; **Download Later** followed by
+  Cancel stopped the download; a queue's **Once on** date was forgotten when its start time was
+  unticked for a while.
+- Fixed: a queue with a download you had stopped never ended, so what you set for when it is done
+  never came. It is done without that download now; stopping its last one only stops the queue.
+- Fixed: menus stayed on the screen when DDM's window was hidden, and a quick Ctrl+click counted as a
+  plain one on a busy computer.
+- Fixed on Linux: DDM froze at start without a session bus, its window could vanish right after it
+  came back from the tray or come back smaller, and menus ran off the screen's edge.
+- Fixed on macOS: windows you asked for opened behind the browser, a click on the Dock icon didn't
+  bring DDM's window back, and Cmd+W closed nothing.
+- Fixed: a number box left empty, such as the download limit's, gets back the number it had; Batch
+  download keeps the zeros typed before a number (**001**).
+- Fixed on macOS: DDM stayed light after the system turned dark; Chinese could be drawn very bold.
+- Fixed on Linux and macOS: **Start with the system** was ticked though the program it started was
+  gone.
+- Fixed: in Arabic and other right-to-left languages an upload speed stood the wrong way round in the
+  list; in the Scheduler long column titles (German) ran over the next column.
+- `--version` and `--help` answer in the terminal instead of opening DDM.
+- Screen readers hear the progress window's figures, what the small buttons of Download File Info do,
+  and which tab of how many is open; a size just under a megabyte reads 1.00 MB, not 1024.00 KB.
+
 ### Windows and the browser extension
 
+- **Open is quicker, and works where a company blocks PowerShell.** A file, a folder or a web page
+  goes straight to its program. When you cancel Windows' security warning it isn't asked again.
+  With no mail program, Tell a friend's **Email** copies the message for you.
 - **Test browser integration tells the truth about every browser on the computer:** whether DDM's
   extension is connected, its version and where it came from, with one button for what to do next.
 - **DDM finds more browsers, and Edge can offer the extension by itself,** as Chrome does. A switch
@@ -117,6 +271,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
+- Fixed: a song picked under the download button on some music sites was saved under its server's
+  file name instead of its artist and title.
+- Fixed: on a slow connection, the download button's menu closed by itself over a song whose player
+  loaded it again.
+- Fixed: the download button was missing for a song that starts silent and fades in, as on internet
+  radio pages.
 - Fixed: a question of DDM's could stay above the program you went to, when that program's own
   window is kept on top.
 - Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and

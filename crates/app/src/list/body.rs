@@ -291,7 +291,14 @@ impl Body {
                         winui::SELECTED_INACTIVE(),
                     );
                 }
+                // A finished download whose file is gone is drawn fainter (readable still), but
+                // for its Status, which says so.
+                let mut faint = bp.clone();
+                if row.dimmed {
+                    faint.multiply_opacity(0.6);
+                }
                 for (c, x0, x1) in cols {
+                    let bp = if *c == 3 { bp } else { &faint };
                     // The file-type icon sits in the File Name column, wherever it is.
                     let tx = if *c == 0 {
                         icons.paint_in(ui, bp, row.icon.clone(), pos2(x0 + 4.0, top + icon_y));
@@ -308,6 +315,17 @@ impl Body {
                         );
                     }
                     let cell = Rect::from_min_max(pos2(*x0, top), pos2(*x1 - 1.0, top + row_h));
+                    if *c == STATE {
+                        let clip = bp.with_clip_rect(screen(cell.intersect(body)));
+                        let at = pos2(((x0 + x1) / 2.0).round(), top + (row_h / 2.0).floor());
+                        let ink = sel.then(winui::SELECTION_TEXT);
+                        mark::paint(&clip, at, row.status_group, row.dimmed, ink);
+                        let pointer = resp.hover_pos().map(english);
+                        if pointer.is_some_and(|h| cell.contains(h)) {
+                            cut_under_pointer = Some(row.cells[3].clone());
+                        }
+                        continue;
+                    }
                     if *c == SOURCE {
                         let cut = chip(
                             &bp.with_clip_rect(screen(cell.intersect(body))),
@@ -401,9 +419,9 @@ impl Body {
 pub(super) fn cell_text(col: usize, s: &str) -> String {
     match col {
         0 | 7 => crate::i18n::isolate(s),
-        // Dates, a peer count and a ratio read left to right.
-        // Dates, a rate, a peer count and a ratio read left to right.
-        6 | ADDED | UPLOAD | PEERS | RATIO => crate::i18n::ltr(s),
+        // Dates, a peer count, a ratio, a length and a folder read left to right. Sizes and
+        // speeds read as the interface does: their unit is a word of its language.
+        6 | ADDED | PEERS | RATIO | LENGTH | SAVED_TO => crate::i18n::ltr(s),
         _ => s.to_owned(),
     }
 }

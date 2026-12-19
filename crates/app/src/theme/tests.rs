@@ -1,7 +1,57 @@
 use super::*;
 
+/// A font file that can't be drawn with (a bitmap font a Linux system prefers, a copy that
+/// stopped halfway) is passed over for the next: given to egui, it ended DDM as it started.
+#[test]
+fn a_font_that_cannot_be_drawn_with_is_passed_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let defaults = egui::FontDefinitions::default();
+    let whole = defaults.font_data["Ubuntu-Light"].bytes().to_vec();
+    let file = |name: &str, bytes: &[u8]| {
+        let p = dir.path().join(name);
+        std::fs::write(&p, bytes).unwrap();
+        p
+    };
+    let bad = [
+        // A bitmap font (PCF), and the same one compressed.
+        file("a.pcf", b"\x01fcp\x08\0\0\0\x01\0\0\0"),
+        file("a.pcf.gz", b"\x1f\x8b\x08\0\0\0\0\0\0\x03"),
+        file("cut.ttf", &whole[..whole.len() / 2]),
+        file("empty.ttf", b""),
+    ];
+    for f in &bad {
+        assert_eq!(read_font(f), None, "{}", f.display());
+    }
+    // Coloured pictures and no outlines, as Linux' emoji font: its letters would be drawn as
+    // nothing. (The same font, its outlines' table under the pictures' name.)
+    let mut pictures = whole.clone();
+    let tables = usize::from(u16::from_be_bytes([whole[4], whole[5]]));
+    let mut records: Vec<[u8; 16]> = whole[12..12 + 16 * tables]
+        .chunks_exact(16)
+        .map(|r| r.try_into().unwrap())
+        .collect();
+    let outlines = records.iter_mut().find(|r| r[..4] == *b"glyf").unwrap();
+    outlines[..4].copy_from_slice(b"CBDT");
+    records.sort();
+    pictures[12..12 + 16 * tables].copy_from_slice(&records.concat());
+    assert_eq!(read_font(&file("pictures.ttf", &pictures)), None);
+    let good = file("whole.ttf", &whole);
+    let picked = bad.iter().chain([&good]).find_map(|f| read_font(f));
+    assert_eq!(picked.as_deref(), Some(&whole[..]));
+}
+
 mod mode_tests {
-    use super::wanted;
+    use super::{wanted, window_look};
+
+    /// macOS: a window with a look of its own hides the system's, which is read through it.
+    #[test]
+    fn a_window_that_tells_the_systems_look_is_given_none() {
+        for dark in [false, true] {
+            assert_eq!(window_look(dark, true), egui::SystemTheme::SystemDefault);
+        }
+        assert_eq!(window_look(true, false), egui::SystemTheme::Dark);
+        assert_eq!(window_look(false, false), egui::SystemTheme::Light);
+    }
 
     /// #60: Always dark wins whatever the system says; otherwise Dark Mode support follows it.
     #[test]
@@ -42,6 +92,42 @@ mod glyph_tests {
         }
     }
 
+    /// Emoji newer than egui's font and Segoe UI Symbol, in a file's name: boxes before. They
+    /// have outlines in Windows' emoji font, which is read for them and for nothing older.
+    #[cfg(windows)]
+    #[test]
+    fn newer_emoji_get_the_systems_font_when_one_is_drawn() {
+        use egui::epaint::text::{Fonts, TextOptions};
+        use egui::{FontFamily, FontId};
+        let mut defs = egui::FontDefinitions::default();
+        for (k, bytes) in super::symbol_fonts().into_iter().enumerate() {
+            let key = format!("symbols-{k}");
+            let font = std::sync::Arc::new(egui::FontData::from_owned(bytes));
+            defs.font_data.insert(key.clone(), font);
+            for list in defs.families.values_mut() {
+                list.push(key.clone());
+            }
+        }
+        let id = FontId::new(13.0, FontFamily::Proportional);
+        // Exploding head, smiling face with hearts, yarn, ringed planet: 2017 to 2019, in
+        // every Windows 10 and 11 there is now.
+        let newer = "\u{1F92F}\u{1F970}\u{1F9F6}\u{1FA90}";
+        // Grinning face, rocket, heart, scissors.
+        let older = "\u{1F600}\u{1F680}\u{2764}\u{2702}";
+        let mut without = Fonts::new(TextOptions::default(), defs.clone());
+        assert!(without.has_glyphs(&id, older), "no font is asked for these");
+        for c in newer.chars() {
+            assert!(!without.has_glyph(&id, c), "{c:?} was a box");
+        }
+        let mut fonts = Fonts::new(TextOptions::default(), defs)
+            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+        assert!(fonts.has_glyphs(&id, newer));
+        for c in newer.chars() {
+            let font = super::fallback_entry(super::FALLBACK_FONTS, c).unwrap();
+            assert_eq!(font.files, ["seguiemj.ttf"], "{c:?}");
+        }
+    }
+
     /// Names in the Arabic script (a Persian file name, #533), Hebrew and Armenian, under an
     /// English interface on macOS: its system font has none of them, so the fallback must name a
     /// font for every letter. Before, macOS's list started at Devanagari, and they were boxes.
@@ -70,6 +156,14 @@ mod glyph_tests {
                 );
             }
         }
+    }
+
+    /// Sinhala, which Arial Unicode hasn't got: named before it.
+    #[test]
+    fn macos_names_a_font_for_sinhala() {
+        let font = super::fallback_entry(super::MACOS_FALLBACK_FONTS, '\u{0DC3}')
+            .expect("a font for Sinhala");
+        assert!(font.files.iter().all(|f| f.contains("Sinhala")));
     }
 
     /// The same names drawn with macOS's own fonts: the fallback finds a file that is there and

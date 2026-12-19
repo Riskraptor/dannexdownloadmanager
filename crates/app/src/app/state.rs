@@ -79,6 +79,9 @@ pub struct App {
     pub(super) update_checked_this_run: Option<i64>,
     pub(super) progress: Vec<Progress>,
     pub(super) complete: Vec<Complete>,
+    /// DDM's windows around the person: waiting while a program fills the screen, the finished
+    /// downloads told together, and the list's extras (crate::desk, app/desk.rs).
+    pub(super) desk: crate::desk::Desk,
     /// Options → Downloads → Virus checking: the checks' answers, from beside the window
     /// (viruscheck.rs; `poll_virus_checks`).
     pub(super) virus: (
@@ -305,6 +308,8 @@ pub struct App {
     pub(super) save_failed: Option<String>,
     /// Finished files being moved (Move/Rename, Properties → Move): where to, and the answer.
     pub(super) moving: Vec<(u64, PathBuf, MoveDone)>,
+    /// Those of them started meanwhile, and whether their window shows: they start once there.
+    pub(super) start_moved: HashMap<u64, bool>,
     /// Finished torrents whose deferred rename is running asynchronously through `torrent_host`:
     /// where from, whether a folder, and the answer to come.
     #[allow(clippy::type_complexity)]
@@ -345,6 +350,11 @@ pub struct App {
     /// The start's sweep is yet to run: only when the list was read whole (`store::Loaded`),
     /// so a list lost or restored from an older copy never takes its downloads' files with it.
     pub(super) sweep_at_start: bool,
+    /// What ran when DDM last ended, until the first tick (`after_load`).
+    pub(super) interrupted: Option<store::Interrupted>,
+    /// What the start says about the list it read.
+    pub(super) list_trouble: Option<dialogs::ListTrouble>,
+    pub(super) list_copies: Option<dialogs::ListCopies>,
     /// Torrents' folders looked at beside the window (#743): a paired device's before it is
     /// added, one through the debrid account for files already there (`poll_torrent_checks`).
     pub(super) torrent_checks: Vec<std::sync::mpsc::Receiver<TorrentChecked>>,
@@ -356,10 +366,6 @@ pub struct App {
     pub(super) movies: crate::movies::Movies,
     /// Torrent search (crate::search, app/search_cmds.rs).
     pub(super) search: crate::search::Search,
-    /// A finished queue asked to turn the computer off: the countdown, cancellable.
-    pub(super) turn_off: Option<dialogs::TurnOffCountdown>,
-    /// A finished queue asked to exit.
-    pub(super) exit_requested: bool,
     /// The global speed cap shared by every download (Speed Limiter settings).
     pub(super) global: std::sync::Arc<mdm_engine::limiter::Limiter>,
     /// Connection caps learned per host, shared by every download.
@@ -412,6 +418,11 @@ pub struct App {
     pub(super) confirm_delete: Option<dialogs::ConfirmDelete>,
     /// Queue right-click → Delete, asking first: the queue and the question.
     pub(super) confirm_queue_delete: Option<(usize, dialogs::Confirm)>,
+    /// Downloads → Delete All Missing...: which, and the question.
+    pub(super) confirm_missing: Option<(Vec<u64>, dialogs::Confirm)>,
+    /// The category whose folder takes no files, and the question about it (None: answered, the
+    /// folder is being chosen).
+    pub(super) cant_save: Option<(Category, Option<dialogs::Confirm>)>,
     /// Redownload, asking first: the download and the question.
     pub(super) confirm_redownload: Option<(u64, dialogs::Confirm)>,
     /// A duplicate address asking what to do: the download already there, what was being added.
@@ -478,9 +489,8 @@ pub struct App {
     pub(super) icons: ShellIcons,
     /// Open top-level menu (index into `chrome::menus()`).
     pub(super) open_menu: Option<usize>,
-    /// Alt is down, and was pressed alone so far (releasing it opens the menu bar).
-    pub(super) alt_down: bool,
-    pub(super) alt_alone: bool,
+    /// Whether Alt is pressed alone (letting it go opens the menu bar).
+    pub(super) alt: crate::chrome::AltKey,
     /// The open context / drop-down menu, and its top-left.
     pub(super) popup: Option<(Popup, Pos2, u64)>,
     /// Counts menu opens: each open is a new menu window, even at the same place.
@@ -500,7 +510,7 @@ pub struct App {
     pub(super) stopped_by_hand: std::collections::HashSet<u64>,
     /// Seconds since local midnight at the last scheduler tick (`None` until the clock's first
     /// answer, #536).
-    pub(super) clock: Option<u32>,
+    pub(super) clock: Option<chrono::NaiveDateTime>,
     /// Scheduler → "Wake the computer to run this queue": the wake set with the system (#142).
     pub(super) wake: crate::wake::Waker,
     /// Commands from ipc.rs (command line, second launch, browser).
@@ -527,7 +537,7 @@ impl App {
 
     /// Asked to quit (File → Exit, `/exit`, the Scheduler's "Exit when done").
     pub fn wants_exit(&self) -> bool {
-        self.exiting || self.exit_requested
+        self.exiting
     }
 
     pub fn new(
@@ -755,6 +765,7 @@ impl App {
             kept_answers: Default::default(),
             progress: Vec::new(),
             complete: Vec::new(),
+            desk: crate::desk::Desk::new(&settings),
             virus: std::sync::mpsc::channel(),
             safety: Default::default(),
             finishing: Vec::new(),
@@ -862,6 +873,7 @@ impl App {
             notice: None,
             save_failed: None,
             moving: Vec::new(),
+            start_moved: HashMap::new(),
             renaming_torrents: Vec::new(),
             deferred_torrent_queue,
             renaming: Vec::new(),
@@ -874,13 +886,14 @@ impl App {
             locating: Vec::new(),
             leftovers: None,
             sweep_at_start,
+            interrupted: Some(loaded.interrupted),
+            list_trouble: loaded.trouble.map(dialogs::ListTrouble::new),
+            list_copies: None,
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),
             movies: Default::default(),
             search,
-            turn_off: None,
-            exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),
             host_limits: Default::default(),
             quota: Default::default(),
@@ -907,6 +920,8 @@ impl App {
             headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
+            confirm_missing: None,
+            cant_save: None,
             confirm_redownload: None,
             duplicate: None,
             duplicates_waiting: Default::default(),
@@ -939,8 +954,7 @@ impl App {
             list,
             icons: ShellIcons,
             open_menu: None,
-            alt_down: false,
-            alt_alone: false,
+            alt: Default::default(),
             popup: None,
             popup_serial: 0,
             last_layout: None,

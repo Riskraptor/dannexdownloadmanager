@@ -83,6 +83,7 @@ async function sendShared(item, opts) {
     const label = j && j.quality ? (QUALITIES.find(([k]) => k === j.quality) || [, ''])[1] : '';
     const note = label ? T(label) : (j && j.pending ? T('DDM is reading the torrent: it joins the list in a moment.') : '');
     showShared('sent', item, note, !!label && store.get(QUALITY) === j.quality);
+    if (j && j.torrent) followTorrent(j.torrent);
     refresh();
     return true;
   } catch (e) {

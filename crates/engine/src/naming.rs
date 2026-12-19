@@ -143,6 +143,28 @@ fn decode_plain(v: &str) -> String {
 /// characters are dropped: a right-to-left override shows `invoice\u{202E}fdp.exe` as
 /// "invoiceexe.pdf".
 pub fn sanitize(name: &str) -> String {
+    sanitize_within(name, clamp)
+}
+
+/// [`sanitize`] for a name nothing is added to (a file out of an archive): as long as the disk
+/// takes it, not cut to leave room for a part file's ending.
+pub fn sanitize_whole(name: &str) -> String {
+    sanitize_within(name, |s| clamp_by(s, NAME_LIMIT, name_units))
+}
+
+/// The longest file name the disks of this system take, in [`name_units`].
+pub const NAME_LIMIT: usize = 255;
+
+/// How long `name` is to the system's disks: in bytes on Linux, in UTF-16 units elsewhere.
+pub fn name_units(name: &str) -> usize {
+    if cfg!(target_os = "linux") {
+        name.len()
+    } else {
+        name.encode_utf16().count()
+    }
+}
+
+fn sanitize_within(name: &str, clamp: impl Fn(&str) -> String) -> String {
     let cleaned: String = name
         .chars()
         .filter(|c| !is_format_char(*c))
@@ -419,16 +441,21 @@ fn extension_at(name: &str) -> Option<usize> {
 /// `name` in at most `max` ([`units`]), cut at the end of a word where one ends near enough, its
 /// extension kept; what shortening leaves is still a file's name ([`usable`]).
 fn clamp_to(name: &str, max: usize) -> String {
+    clamp_by(name, max, |s| s.encode_utf16().count())
+}
+
+/// `name` cut to `max` as `len` counts, its extension kept.
+fn clamp_by(name: &str, max: usize, len: fn(&str) -> usize) -> String {
     let name = name.trim_end_matches(['.', ' ']);
-    if units(name) <= max {
+    if len(name) <= max {
         return name.to_owned();
     }
     let (stem, ext) = name.split_at(extension_at(name).filter(|i| *i > 0).unwrap_or(name.len()));
-    let room = max.saturating_sub(units(ext));
+    let room = max.saturating_sub(len(ext));
     let mut end = 0;
     for (i, c) in stem.char_indices() {
         let next = i + c.len_utf8();
-        if units(&stem[..next]) > room {
+        if len(&stem[..next]) > room {
             break;
         }
         end = next;
@@ -437,7 +464,7 @@ fn clamp_to(name: &str, max: usize) -> String {
     // Within a word: back to its beginning, unless that loses a fifth of the name.
     if !stem[end..].starts_with(' ')
         && let Some(word) = cut.rfind(' ')
-        && units(&cut[word..]) * 5 <= room
+        && len(&cut[word..]) * 5 <= room
     {
         cut = &cut[..word];
     }
@@ -445,6 +472,13 @@ fn clamp_to(name: &str, max: usize) -> String {
         "" => format!("download{ext}"),
         stem => format!("{stem}{ext}"),
     };
+    if len(&kept) > max {
+        // No room for an extension.
+        let fits = name.char_indices().map(|(i, _)| i).chain([name.len()]);
+        let end = fits.take_while(|i| len(&name[..*i]) <= max).last();
+        let cut = &name[..end.unwrap_or(0)];
+        return cut.trim_end_matches(['.', ' ']).to_owned();
+    }
     usable(kept.trim_end_matches(['.', ' ']).to_owned())
 }
 

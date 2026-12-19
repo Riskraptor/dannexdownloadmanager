@@ -43,8 +43,7 @@ fn slot_of(id: &str) -> usize {
 /// is seen as a new window rather than covering the last exactly (a few steps, then again from
 /// the first's place).
 fn cascade(id: &str) -> egui::Vec2 {
-    let step = file_info_slot(id).map_or(0, |n| if n == 0 { 0 } else { (n - 1) % 6 + 1 });
-    egui::vec2(26.0, 26.0) * step as f32
+    places::stacked(file_info_slot(id).unwrap_or(0))
 }
 
 /// How a dialog's window behaves towards the others.
@@ -63,6 +62,27 @@ pub(super) enum Kind {
     Notice {
         on_top: bool,
     },
+}
+
+/// How a dialog's size is decided.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Fit {
+    /// Its layout's, for good.
+    Fixed,
+    /// The person's, never under this; kept ([`places`]).
+    Sized([f32; 2]),
+    /// The person's in width alone (never under the layout's), kept; as high as its layout.
+    Wide,
+}
+
+impl Fit {
+    /// The smallest client of a window whose layout is `client`.
+    fn least(self, client: [f32; 2]) -> [f32; 2] {
+        match self {
+            Fit::Sized(min) => min,
+            Fit::Fixed | Fit::Wide => client,
+        }
+    }
 }
 
 /// The main window publishes its outer rect each frame so dialogs can centre on it, with the
@@ -84,33 +104,6 @@ pub(super) fn main_rect(ctx: &egui::Context) -> Option<egui::Rect> {
         (rc.min.to_vec2() * k).to_pos2(),
         (rc.max.to_vec2() * k).to_pos2(),
     ))
-}
-
-/// Where a dialog opens: centred over the main window (as IDM's are), inside the screen's work
-/// area (its title bar first, for one larger than the screen), decided once when the dialog
-/// first shows and kept until `forget_place` — so the user can still move it. Placed again when
-/// the interface size changes (#262): the place is in points, which that changes.
-pub fn place(ctx: &egui::Context, key: egui::Id, client: [f32; 2]) -> Option<Pos2> {
-    let zoom = ctx.zoom_factor();
-    if let Some((p, z)) = ctx.data(|d| d.get_temp::<(Pos2, f32)>(key))
-        && z == zoom
-    {
-        return Some(p);
-    }
-    let main = main_rect(ctx)?;
-    // A fixed-frame dialog's outer size is client + (6, 29) (spec "Conventions").
-    let outer = vec2(client[0] + 6.0, client[1] + 29.0);
-    let mut p = (main.center() - outer / 2.0).round();
-    if let Some(area) = crate::scale::work_area(ctx, main.center()) {
-        let whole = vec2(client[0], client[1]) + crate::scale::frame(ctx);
-        p = crate::scale::keep_inside(p, whole, area).round();
-    }
-    ctx.data_mut(|d| d.insert_temp(key, (p, zoom)));
-    Some(p)
-}
-
-pub fn forget_place(ctx: &egui::Context, key: egui::Id) {
-    ctx.data_mut(|d| d.remove::<(Pos2, f32)>(key));
 }
 
 /// A fixed-size window's client of `size` points as it can be shown on the screen around the
@@ -383,8 +376,38 @@ pub(super) fn dialog_window<T>(
     kind: Kind,
     mut body: impl FnMut(&mut Ui, Pos2) -> Outcome<T>,
 ) -> Outcome<T> {
+    framed_window(
+        ctx,
+        id,
+        title,
+        client,
+        minimize,
+        bg,
+        kind,
+        Fit::Fixed,
+        |ui, o, _| body(ui, o),
+    )
+}
+
+/// Every dialog's window: of one size, or of the size the person gives it (`fit`), which is kept
+/// ([`places`]). `body` gets the client's origin and the size to lay out.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn framed_window<T>(
+    ctx: &egui::Context,
+    id: &str,
+    title: &str,
+    client: [f32; 2],
+    minimize: bool,
+    bg: egui::Color32,
+    kind: Kind,
+    fit: Fit,
+    mut body: impl FnMut(&mut Ui, Pos2, egui::Vec2) -> Outcome<T>,
+) -> Outcome<T> {
     let modal = kind == Kind::Question;
     let key = egui::Id::unique(("dialog-pos", id));
+    let sized = fit != Fit::Fixed;
+    let least = fit.least(client);
+    let name = sized::kept_name(id, sized);
     // The title in the interface language: drawn so in our title bar, and given to the system
     // as its title bar reads it (`i18n::window_title`, right to left in an RTL interface). Win32
     // finds the window by that text, so it is used as is from here on.
@@ -402,9 +425,6 @@ pub(super) fn dialog_window<T>(
     } else {
         0.0
     };
-    let outer = [client[0], client[1] + caption_h];
-    // As large as the screen allows at the interface size (#262): the rest scrolls.
-    let shown = shown_size(ctx, outer);
     let vid = ViewportId::from_hash_of(id);
     // A new window: nothing kept about the last one applies to it (#440). Whether the main
     // window owns it is decided now, as it is asked for: by the program in front then (the
@@ -419,15 +439,35 @@ pub(super) fn dialog_window<T>(
         #[cfg(windows)]
         ctx.data_mut(|d| d.insert_temp(key.with("owned"), crate::win32::dialog_owned_by_main()));
     }
+    // One of the person's size opens at the size it was left at, kept while it is open (the
+    // window itself follows the pointer).
+    let client = match (fit, name) {
+        (Fit::Sized(min), Some(name)) => sized::opening_size(ctx, key, name, client, min),
+        (Fit::Wide, Some(name)) => {
+            let [width, _] = sized::opening_size(ctx, key, name, client, client);
+            [width, client[1]]
+        }
+        _ => client,
+    };
+    let outer = [client[0], client[1] + caption_h];
+    // As large as the screen allows at the interface size (#262): the rest scrolls.
+    let shown = shown_size(ctx, outer);
     // Hidden until `keep_theme` has given it its theme (see there).
     let mut builder = crate::window_builder()
         .with_visible(false)
         .with_title(title)
         .with_inner_size(shown)
         // The thin frame trims the sizing borders and keeps the size fixed.
-        .with_resizable(drawn)
+        .with_resizable(drawn || sized)
         .with_minimize_button(minimize)
-        .with_maximize_button(false);
+        .with_maximize_button(matches!(fit, Fit::Sized(_)));
+    if sized {
+        let least = shown_size(ctx, [least[0], least[1] + caption_h]);
+        builder = builder.with_min_inner_size(least);
+        if fit == Fit::Wide {
+            builder = builder.with_max_inner_size([WIDEST, least[1]]);
+        }
+    }
     // Every dialog carries the app icon: without one Windows draws its generic placeholder.
     builder = crate::quiet(builder.with_icon(crate::app_icon()));
     // As IDM's (measured from outside, 2026-12-04: its windows' styles and order): a question, a
@@ -456,7 +496,8 @@ pub(super) fn dialog_window<T>(
     if kind == Kind::Told && !asked_in_ddm(ctx, key) {
         builder = builder.with_active(false);
     }
-    if let Some(p) = place(ctx, key, shown).map(|p| p + cascade(id)) {
+    let at = place_as(ctx, key, shown, name.map(|n| (n, 0))).map(|p| p + cascade(id));
+    if let Some(p) = at {
         builder = builder.with_position(p);
     }
     crate::crash::window(id);
@@ -468,26 +509,31 @@ pub(super) fn dialog_window<T>(
             .frame(egui::Frame::new().fill(bg))
             .show(ui, |ui| {
                 let origin = ui.max_rect().min;
+                let width = if sized {
+                    ui.max_rect().width()
+                } else {
+                    shown[0]
+                };
                 // The window's width, laid out from the right in a right-to-left interface (the
                 // title bar; the layout under it has its own, scrolled with it).
-                let _surface = winui::Surface::enter(origin.x, origin.x + shown[0]);
+                let _surface = winui::Surface::enter(origin.x, origin.x + width);
                 // Our title bar's ×: like the window manager's, the window is painted in its
                 // closing pass too (#207), then closes.
                 let mut caption_close = false;
                 if drawn {
                     use crate::winui::caption::CaptionButton;
                     let mut buttons = vec![(CaptionButton::Close, true)];
+                    if matches!(fit, Fit::Sized(_)) {
+                        buttons.push((CaptionButton::Maximize, true));
+                    }
                     if minimize {
                         buttons.push((CaptionButton::Minimize, true));
                     }
                     let hwnd = ui.ctx().data(|d| d.get_temp::<isize>(key.with("hwnd")));
-                    match drawn_title(ui, origin, shown[0], caption, &buttons, hwnd) {
+                    match drawn_title(ui, origin, width, caption, &buttons, hwnd) {
                         Some(CaptionButton::Close) => caption_close = true,
-                        Some(CaptionButton::Minimize) => {
-                            ui.ctx()
-                                .send_viewport_cmd(egui::ViewportCommand::Minimized(true));
-                        }
-                        _ => {}
+                        Some(b) => crate::winui::caption::resize_command(ui.ctx(), b, hwnd),
+                        None => {}
                     }
                 }
                 // The layout under the title bar, scrolled when the window is smaller.
@@ -496,15 +542,25 @@ pub(super) fn dialog_window<T>(
                     ui.max_rect().max,
                 );
                 let mut rest = ui.new_child(egui::UiBuilder::new().max_rect(below));
-                let out = scroll(&mut rest, key, client, |ui, o| {
-                    let _surface = winui::Surface::enter(o.x, o.x + client[0]);
-                    body(ui, o)
+                let laid = match fit {
+                    Fit::Fixed => client,
+                    Fit::Sized(_) => [below.width().max(least[0]), below.height().max(least[1])],
+                    Fit::Wide => [below.width().max(least[0]), least[1]],
+                };
+                let out = scroll(&mut rest, key, laid, |ui, o| {
+                    let _surface = winui::Surface::enter(o.x, o.x + laid[0]);
+                    body(ui, o, vec2(laid[0], laid[1]))
                 });
+                if let Some(name) = name {
+                    sized::keep(ui.ctx(), key, name, sized.then(|| below.size()));
+                }
                 if caption_close { Outcome::Closed } else { out }
             })
             .inner;
         if close { Outcome::Closed } else { out }
     });
+    #[cfg(windows)]
+    places::settle(ctx, key, title, at);
     let rescaled = follow_scale(ctx, vid, key, shown);
     // Elsewhere follow_scale asked the window manager itself.
     #[cfg(not(windows))]
@@ -515,19 +571,30 @@ pub(super) fn dialog_window<T>(
     {
         let framed = key.with("framed");
         let scale = ctx.input_for(vid, |i| i.pixels_per_point);
+        let owned = ctx.data(|d| d.get_temp::<bool>(key.with("owned")).unwrap_or(false));
         // The size and whose title bar it is: either changing frames it again, as does a new
         // scale (the interface size, #262; another monitor's).
         let want = [shown[0], shown[1] + if drawn { 1e6 } else { 0.0 }];
-        if rescaled || ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
+        if sized {
+            // The system's own sizing frame, which the person resizes: never sized from here.
+            let want = [0.0, if drawn { 1e6 } else { 0.0 }];
+            if ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
+                if let Some(h) = crate::win32::sized_frame(title, drawn, owned) {
+                    ctx.data_mut(|d| {
+                        d.insert_temp(framed, want);
+                        d.insert_temp(key.with("hwnd"), h);
+                    });
+                }
+            }
+        } else if rescaled || ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
             if drawn {
-                if let Some(h) = crate::win32::thin_frame(title, shown, scale, None) {
+                if let Some(h) = crate::win32::thin_frame(title, shown, scale, None, owned) {
                     ctx.data_mut(|d| {
                         d.insert_temp(framed, want);
                         d.insert_temp(key.with("hwnd"), h);
                     });
                 }
             } else {
-                let owned = ctx.data(|d| d.get_temp::<bool>(key.with("owned")).unwrap_or(false));
                 let light = !crate::theme::dark_surface();
                 if crate::win32::dialog_frame(title, shown, light, scale, owned) {
                     ctx.data_mut(|d| d.insert_temp(framed, want));
@@ -552,8 +619,11 @@ pub(super) fn dialog_window<T>(
     // shows above every window without taking their keys; Windows still gives it the focus
     // itself when DDM may have it (the browser passed it on with its download).
     let focused = key.with("focus-sent");
-    let takes_focus =
-        (modal && asked_in_ddm(ctx, key)) || (cfg!(not(windows)) && file_info_slot(id).is_some());
+    // Outside Windows so does every window asked for in the browser.
+    let outside = cfg!(not(windows)) && super::outside::opened_outside(ctx, key);
+    let takes_focus = (modal && asked_in_ddm(ctx, key))
+        || (cfg!(not(windows)) && file_info_slot(id).is_some())
+        || (outside && kind == Kind::Plain);
     if takes_focus && matches!(out, Outcome::Open) && !crate::offscreen() {
         let shown = ctx.data(|d| d.get_temp::<bool>(key.with("shown")).unwrap_or(false));
         if shown && !ctx.data(|d| d.get_temp::<bool>(focused).unwrap_or(false)) {
@@ -589,6 +659,9 @@ pub(super) fn dialog_window<T>(
     }
     out
 }
+
+/// The widest a window of the person's width goes (more than any desktop has).
+const WIDEST: f32 = 8_000.0;
 
 /// How long Download File Info stays above every program as it opens (IDM's: about five seconds),
 /// for the person to see it come from the browser; then an ordinary window.
@@ -664,6 +737,8 @@ pub(super) fn forget_window(ctx: &egui::Context, vid: ViewportId, key: egui::Id)
         d.insert_temp(opened, n + 1);
         d.remove::<bool>(key.with("focus-sent"));
     });
+    sized::forget(ctx, key);
+    super::outside::forget(ctx, key);
     forget_place(ctx, key);
     #[cfg(windows)]
     ctx.data_mut(|d| {
@@ -693,6 +768,16 @@ pub fn drawn_title(
 ) -> Option<crate::winui::caption::CaptionButton> {
     use crate::winui::caption::CAPTION_H;
     let rect = egui::Rect::from_min_size(o, egui::vec2(width, CAPTION_H));
+    // A resizable window's Maximize is hit-tested as the system's: how it looks comes from there.
+    #[cfg(windows)]
+    let max_button = buttons
+        .iter()
+        .position(|(b, _)| *b == crate::winui::caption::CaptionButton::Maximize);
+    #[cfg(windows)]
+    if let (Some(h), Some(_)) = (hwnd, max_button) {
+        let m = crate::win32::max_button_state(h);
+        crate::winui::caption::frame_maximize(m.hot, m.pressed);
+    }
     let bar = crate::winui::caption::title_bar(ui, rect, title, buttons);
     #[cfg(windows)]
     if let Some(hwnd) = hwnd {
@@ -712,7 +797,7 @@ pub fn drawn_title(
                 strip_h: (CAPTION_H * ppp).round() as i32,
                 icon: px(bar.icon),
                 buttons: bar.buttons.iter().map(|r| px(*r)).collect(),
-                max_button: None,
+                max_button,
             },
         );
     }
@@ -727,7 +812,14 @@ pub fn drawn_title(
 /// paints nothing leaves a black window on screen until the window is destroyed (#207: one to
 /// several seconds on Linux).
 pub(crate) fn close_requested(ui: &Ui) -> bool {
-    ui.ctx().input(|i| i.viewport().close_requested())
+    closing_key(ui.ctx()) || ui.ctx().input(|i| i.viewport().close_requested())
+}
+
+/// macOS's key that closes the window in front (Cmd+W), as its red button does. winit tells it as
+/// any other key.
+pub(crate) fn closing_key(ctx: &egui::Context) -> bool {
+    cfg!(target_os = "macos")
+        && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::W))
 }
 
 /// Bring dialog `id` to the front with the keyboard focus once it shows (a window that opens by
@@ -839,8 +931,6 @@ pub fn message(ctx: &egui::Context, id: &str, title: &str, text: &str) -> Outcom
     )
 }
 
-/// Select the file in Explorer (Finder, the Linux file manager). A file that is gone: its
-/// folder, if that is still there.
 /// Bring an open window to the front (and back from the taskbar): asked for again, it came
 /// to nothing while it sat behind the main window.
 pub fn raise(ctx: &egui::Context, viewport: ViewportId) {

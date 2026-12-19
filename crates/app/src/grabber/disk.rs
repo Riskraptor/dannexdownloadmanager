@@ -46,7 +46,9 @@ impl Grabber {
         let l = &self.links[i];
         l.set
             .and_then(|s| self.sets.get(s))
-            .map_or_else(|| Category::of(&l.name), |s| s.category)
+            .map(|s| s.category)
+            .or_else(|| l.sited())
+            .unwrap_or_else(|| Category::of(&l.name))
     }
 
     /// "Save all to"'s folder, when it is on and has one.

@@ -127,6 +127,7 @@ pub fn tabs_light(
             true,
             Some(sel),
         );
+        expose_place(&resp, i, tabs.len());
         let resp = enter_is_not_a_click(ui, resp);
         if resp.clicked() && !sel {
             clicked = Some(i);

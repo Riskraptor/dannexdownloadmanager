@@ -31,6 +31,7 @@ dannexdownloadmanager.exe /d URL [/p folder] [/f name] [/a] [/n] [/s]
 | *a `.torrent` file or `magnet:` link* | Open it in **Add torrent** (what Windows passes when DDM opens torrents). |
 | *a Metalink file (`.metalink`, `.meta4`)* | Open it: its one file in **Download File Info**, or its files in **Add Metalink**. See [Metalinks](adding-downloads.md#metalinks). |
 | *an `ed2k://` link* | A file's opens in **Download File Info**, as `/d` with it does; a server's or a server list's adds its servers to **Options → eD2k** (what the system passes when DDM opens eD2k links). See [eD2k links](ed2k.md). |
+| `--version`, `--help` | Print DDM's version, or the commands of `dannexdownloadmanager-cli`, in the terminal, and end: no window. |
 | `--install-helpers` | Get the video helpers (the page reader, and on Windows the one that joins picture and sound) that are missing from DDM's data folder, checked as always, and close: no window, and nothing handed to a running DDM. It prints its progress, one line at a time (`get <helper> 1 2`, `progress 250`, `ready <helper> <version>`, `failed <helper> <why>`), and ends with exit code 0 once nothing is missing. The setup runs it after copying the files; DDM itself gets missing helpers in the background anyway. |
 
 Switches can start with `/` or `-`, in any case. If DDM is running, the command goes to it; if not, DDM starts and carries it out. For example:

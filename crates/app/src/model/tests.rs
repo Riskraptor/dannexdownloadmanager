@@ -311,6 +311,69 @@ mod page_tests {
         assert_eq!(odd.web_page(), None);
     }
 
+    /// A video's address in DDM's windows is its stream's once a run found it, its page beside
+    /// it; a stream DDM reads itself came from the page it plays on. Both were the page's, or
+    /// both the stream's.
+    #[test]
+    fn a_videos_address_is_its_streams_and_its_page_its_own() {
+        use mdm_tools::direct::{Finish, Saved, SavedKind, SavedStream};
+        const PAGE: &str = "https://video.test/watch/7";
+        const STREAM: &str = "https://media.test/7/720p.mp4?sig=1";
+        const MANIFEST: &str = "https://media.test/7/master.m3u8";
+        let shown = |i: &Item| (i.file_address(), i.web_page().unwrap_or_default());
+        let both = |a: &str, page: &str| (a.to_owned(), page.to_owned());
+        let video = |url: &str, direct: Option<&str>| {
+            let url = Url::parse(url).unwrap();
+            let mut i = Item::new(5, url, PathBuf::from("a.mp4"), Category::Video);
+            i.video = Some(VideoSpec {
+                direct: direct.map(str::to_owned),
+                ..Default::default()
+            });
+            i
+        };
+        let found = |manifest: Option<&str>| Saved {
+            output: "a.mp4".into(),
+            streams: vec![SavedStream {
+                format_id: "22".into(),
+                path: "a.f22.mp4".into(),
+                url: Url::parse(STREAM).unwrap(),
+                kind: SavedKind::File,
+                size: None,
+                exact: false,
+                extra: None,
+                extra_key: None,
+                headers: Vec::new(),
+                browser: None,
+            }],
+            finish: Finish::One,
+            manifest: manifest.map(|m| Url::parse(m).unwrap()),
+        };
+        let mut i = video(PAGE, None);
+        assert_eq!(shown(&i), both(PAGE, PAGE), "not looked up yet");
+        i.video.as_mut().unwrap().saved = Some(found(None));
+        assert_eq!(shown(&i), both(STREAM, PAGE));
+
+        // A stream DDM reads itself: the page is the one the browser said, or not known.
+        let mut i = video(MANIFEST, Some(MANIFEST));
+        i.video.as_mut().unwrap().saved = Some(found(Some(MANIFEST)));
+        assert_eq!(shown(&i), both(MANIFEST, ""));
+        i.page = Some(PAGE.into());
+        assert_eq!(shown(&i), both(MANIFEST, PAGE));
+        // Refresh download address gave it another stream, then the page it plays on.
+        let other = "https://media.test/8/master.m3u8";
+        i.url = Url::parse(other).unwrap();
+        assert_eq!(shown(&i), both(other, PAGE));
+        i.url = Url::parse(PAGE).unwrap();
+        assert_eq!(shown(&i), both(MANIFEST, PAGE));
+        i.video.as_mut().unwrap().saved = None;
+        assert_eq!(shown(&i), both(MANIFEST, PAGE));
+
+        assert_eq!(
+            file(Some(PAGE)).file_address(),
+            "https://files.test/setup.exe"
+        );
+    }
+
     /// The page its tab showed, not the Referer cut to the site: Refresh download address opens it.
     #[test]
     fn a_handed_over_download_keeps_the_page_it_was_on() {
@@ -376,7 +439,7 @@ mod finished_file_gone_tests {
     use super::*;
 
     #[test]
-    fn only_a_finished_file_gone_from_a_folder_that_is_there() {
+    fn only_a_finished_file_gone_from_a_drive_that_is_there() {
         let dir = std::env::temp_dir().join(format!("mdm-342-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let there = dir.join("there.bin");
@@ -385,12 +448,19 @@ mod finished_file_gone_tests {
         assert!(finished_file_gone(Status::Complete, &dir.join("gone.bin")));
         // Not finished: its file isn't expected yet.
         assert!(!finished_file_gone(Status::Queued, &dir.join("gone.bin")));
-        // Its folder is gone too: maybe a drive that is unplugged.
-        assert!(!finished_file_gone(
-            Status::Complete,
-            &dir.join("no").join("gone.bin")
-        ));
+        // Deleted with its folder (a season of a series).
+        let season = dir.join("Series").join("Season 1").join("gone.mkv");
+        assert!(finished_file_gone(Status::Complete, &season));
+        // An empty folder is what an unplugged drive leaves where it was mounted.
+        let mount = dir.join("drive");
+        std::fs::create_dir(&mount).unwrap();
+        let far = mount.join("Films").join("away.mkv");
+        assert!(!finished_file_gone(Status::Complete, &far));
         std::fs::remove_dir_all(&dir).unwrap();
+        // Only the top of its drive is left, or not even that: maybe another drive, or none.
+        let top = dir.ancestors().last().unwrap();
+        let other = top.join("no such folder of DDM's").join("away.mkv");
+        assert!(!finished_file_gone(Status::Complete, &other));
     }
 }
 

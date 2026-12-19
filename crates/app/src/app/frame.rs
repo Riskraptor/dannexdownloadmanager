@@ -4,6 +4,9 @@
 
 use super::*;
 
+/// How often the list is saved when nothing in it changed but how far its downloads are.
+const PROGRESS_EVERY: Duration = Duration::from_secs(5 * 60);
+
 impl eframe::App for App {
     /// What comes in from outside (a second launch, the browser's native host, the automation
     /// API) is handled here, which runs at every frame: `ui` doesn't run while the main window
@@ -30,12 +33,15 @@ impl eframe::App for App {
 impl App {
     /// Pull engine progress into the rows; open "Download complete" when one finishes.
     pub(super) fn poll(&mut self, ctx: &egui::Context) {
+        self.after_load();
         self.take_made();
         self.poll_missing();
+        self.lengths_tick();
         self.poll_leftovers();
         self.poll_virus_checks();
         self.lan_catalog();
         self.poll_moves();
+        self.poll_dragged_out();
         self.poll_numbering();
         self.poll_torrent_checks();
         // Torrents the debrid service was asked about (#44): through it, or to peers.
@@ -49,6 +55,8 @@ impl App {
         self.poll_video_adds();
         self.poll_playlist_adds();
         self.poll_beside(ctx);
+        self.poll_clipboard_links();
+        self.magnets_tick();
         self.poll_tools_wait();
         self.poll_gallery_adds();
         self.poll_post_looks();
@@ -78,7 +86,12 @@ impl App {
         let mut cut_short = Vec::new();
         let mut any_live = false;
         for i in &mut self.items {
-            if i.poll() {
+            let was = i.live.is_some().then(|| i.dest.clone());
+            let ended = i.poll();
+            // The name the server gave is the part file's: saved at once, so that a kill or a
+            // power cut doesn't leave a row that looks for another (it began again as "(1)").
+            self.dirty |= was.is_some_and(|was| was != i.dest);
+            if ended {
                 self.dirty = true;
                 match i.status {
                     Status::Complete => finished.push(i.id),
@@ -119,7 +132,9 @@ impl App {
         // Beyond IDM: the bytes these reads found, for the speed graphs and the statistics.
         let reads = crate::stats::take_reads(&mut self.items);
         self.speeds.tick(&reads);
-        self.stats.record(&self.items, &reads, &finished);
+        let on = self.settings.desk.statistics;
+        self.stats
+            .record(&self.items, &reads, (&finished, &failed), on);
         self.network_usage(&reads);
         let now = Instant::now();
         self.check_limits(now);
@@ -137,6 +152,7 @@ impl App {
             }
             self.schedule_auto_resume(id, now);
             self.refresh_by_itself(id);
+            self.tell_failed(id);
         }
         self.auto_resume_tick(now, ctx);
         for id in &finished {
@@ -165,6 +181,9 @@ impl App {
         if self.extracts.poll(&mut self.items, ctx) {
             self.dirty = true;
         }
+        if let Some(password) = self.extracts.opened_with() {
+            self.settings.keep_archive_password(&password);
+        }
         self.after_poll(ctx);
         self.tick_queues();
         // A download started early behind a Download File Info stays quiet until that window's
@@ -190,10 +209,11 @@ impl App {
         }
         if any_live {
             ctx.request_repaint_after(Duration::from_millis(250));
-            // The list's progress figures, every 30 s while something runs: after a crash the
-            // rows show about where each download was (torrents keep their own resume data,
-            // files their state file; this is only what the list shows).
-            if self.last_save.elapsed() > Duration::from_secs(30) {
+            // The list's progress figures now and then while something runs: after a crash the
+            // rows show about where each download was until their files are looked at (torrents
+            // keep their own resume data, files their state file; this is only what the list
+            // shows). What matters, a new row or a name, is saved as it changes.
+            if self.last_save.elapsed() > PROGRESS_EVERY {
                 self.dirty = true;
             }
         }
@@ -293,7 +313,8 @@ impl App {
             let v = i.viewport();
             (v.outer_rect, v.inner_rect, v.maximized, v.minimized)
         });
-        if minimized == Some(true) {
+        // Nor how a hidden window reads (X11: no longer maximized), or one on its way back.
+        if minimized == Some(true) || self.hidden || self.desk.back.settling(Instant::now()) {
             return;
         }
         if let Some(m) = maximized {
@@ -306,14 +327,11 @@ impl App {
         if self.maximized == Some(false)
             && let (Some(outer), Some(inner)) = (outer, inner)
         {
-            let rect = [
-                (outer.min.x * zoom).round() as i32,
-                (outer.min.y * zoom).round() as i32,
-                (inner.width() * zoom).round() as i32,
-                (inner.height() * zoom).round() as i32,
-            ];
-            if s.window != Some(rect) {
-                s.window = Some(rect);
+            let (window, pixels) =
+                dialogs::places::main_left(outer.min, inner.size(), zoom, ctx.pixels_per_point());
+            let kept = (Some(window), cfg!(windows).then_some(pixels));
+            if (s.window, s.window_pixels) != kept {
+                (s.window, s.window_pixels) = kept;
                 self.dirty = true;
             }
         }
@@ -359,6 +377,9 @@ impl App {
                 }
                 None => {
                     opens = true;
+                    if !inc.cmd.remote {
+                        crate::dialogs::asked_outside(ctx);
+                    }
                     crate::starttime::taken(&inc.cmd, inc.at);
                     crate::instant::command(&inc.cmd, inc.at);
                     self.handle_command(inc.cmd, ctx);
@@ -395,13 +416,19 @@ impl App {
         self.limit_restart_tick();
         self.debrid_tick();
         self.poll(ctx);
+        self.desk_tick(ctx);
         self.refresh_tick(ctx);
         self.poll_remote_torrents();
         self.subs_tick(ctx);
         self.lists_tick(ctx);
-        // What failed in any window, told here (dialogs::tell).
-        if let Some((title, text)) = dialogs::told().pop() {
-            self.notice = Some((title, text));
+        // What failed in any window, told here (dialogs::tell): one box after another, none lost.
+        // A server says it where it says the rest (headless.rs), not in the log: it names files.
+        if self.headless {
+            for (title, text) in dialogs::told() {
+                eprintln!("{title}: {text}");
+            }
+        } else if self.notice.is_none() {
+            self.notice = dialogs::next_told();
         }
         self.network_tick(ctx);
         self.apply_global_limit();
@@ -412,12 +439,16 @@ impl App {
             self.tray(ctx);
             // The taskbar button's green bar: everything running, as one; none when View → Tray
             // icon → Show progress on the taskbar button is off (a bar shown is taken away).
+            // On Linux and macOS, on DDM's icon in the dock (unix/dock.rs).
+            let progress = self
+                .overall_progress()
+                .filter(|_| self.settings.taskbar_progress);
             #[cfg(windows)]
-            crate::win32::taskbar_progress(
-                crate::MAIN_TITLE,
-                self.overall_progress()
-                    .filter(|_| self.settings.taskbar_progress),
-            );
+            if let Some(main) = crate::win32::find_own_window(crate::MAIN_TITLE) {
+                crate::win32::taskbar_progress(main as isize, progress);
+            }
+            #[cfg(not(windows))]
+            crate::unix::dock_progress(progress);
         }
         if self
             .ticked

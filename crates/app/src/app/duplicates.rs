@@ -161,12 +161,15 @@ impl App {
     /// goes on now. 0 asks (`pending` waits), 1 adds it with a numbered name, 2 replaces the
     /// download already there (`pending` waits for its files to go), 3 opens that one
     /// (finished) or resumes it; a finished one's file is looked for first (#342, #743).
+    ///
+    /// `given`: what the browser said of it ([`other_file`]).
     pub(super) fn duplicate_gate(
         &mut self,
         url: &url::Url,
+        given: Option<&ipc::Command>,
         pending: impl FnOnce() -> Pending,
     ) -> bool {
-        let step = self.duplicate_of(|i| i.url == *url);
+        let step = self.duplicate_of(|i| i.url == *url && !given.is_some_and(|g| other_file(i, g)));
         self.after_duplicate(step, pending)
     }
 
@@ -230,7 +233,7 @@ impl App {
         match pending {
             Pending::Command(cmd) => self.handle_command(*cmd, ctx),
             Pending::Url(new) => {
-                if self.duplicate_gate(&new.url, || {
+                if self.duplicate_gate(&new.url, None, || {
                     Pending::Url(dialogs::NewUrl {
                         url: new.url.clone(),
                         login: new.login.clone(),
@@ -371,4 +374,65 @@ pub(super) fn answered(dup: u64, there: bool, choice: usize, pending: Pending) -
         2 => Answer::Add(Some(dup), pending),
         _ => Answer::Add(None, pending),
     }
+}
+
+/// Whether what the browser handed over (`given`), from the address row `item` has, is another
+/// file: one address may give many (`download.php`, a form sent with other answers), and the
+/// browser says which by its name. Not when the address itself names the file, nor when the row's
+/// is as large: the same one, renamed.
+pub(super) fn other_file(item: &Item, given: &ipc::Command) -> bool {
+    if let (Some(a), Some(b)) = (&item.context.post, &given.post)
+        && a != b
+    {
+        return true;
+    }
+    let Some(name) = given.name.as_deref().map(mdm_engine::naming::sanitize) else {
+        return false;
+    };
+    if name.is_empty() || same_name(&mdm_engine::naming::file_name(None, &item.url), &name) {
+        return false;
+    }
+    let one_size = item.size.is_some_and(|s| s > 0 && given.size == Some(s));
+    !one_size && !same_name(&item.file_name, &name)
+}
+
+/// Whether two names are one file's: in any case, and but for the number one was given where the
+/// other was taken ("a (1).zip").
+fn same_name(a: &str, b: &str) -> bool {
+    let plain = |name: &str| {
+        let path = std::path::Path::new(name);
+        let part = |p: Option<&std::ffi::OsStr>| {
+            p.map(|p| p.to_string_lossy().to_lowercase())
+                .unwrap_or_default()
+        };
+        let stem = part(path.file_stem());
+        let numbered = stem.rsplit_once(" (").filter(|(_, n)| {
+            n.strip_suffix(')')
+                .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+        });
+        let stem = numbered.map_or(stem.clone(), |(name, _)| name.to_owned());
+        (stem, part(path.extension()))
+    };
+    plain(a) == plain(b)
+}
+
+/// Whether the file handed over (`url`, as `given`) is the one an open Download File Info (`open`
+/// for its address, `as_given`) asks about: a link clicked twice. The same address and form; or
+/// a new address made for each click (a token in it) for a file of the same site, name and size.
+pub(super) fn same_file(
+    (open, as_given): (&url::Url, &ipc::Command),
+    (url, given): (&url::Url, &ipc::Command),
+) -> bool {
+    if as_given.post != given.post {
+        return false;
+    }
+    let names = as_given.name.as_deref().zip(given.name.as_deref());
+    if open == url {
+        return names.is_none_or(|(a, b)| same_name(a, b));
+    }
+    let sizes = as_given.size.zip(given.size);
+    open.host_str().is_some()
+        && open.host_str() == url.host_str()
+        && names.is_some_and(|(a, b)| a == b)
+        && sizes.is_some_and(|(a, b)| a == b && a > 0)
 }

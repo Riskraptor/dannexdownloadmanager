@@ -20,6 +20,7 @@ use mdm_torrent::{CacheAsk, Lookup, LookupStatus, Meta, Source};
 
 use crate::dialogs::{Outcome, window};
 use crate::model::{Category, category_folder};
+use crate::space;
 use crate::torrents::Host;
 // `fill` takes English pixels (made where they are on screen), `text` an English pen.
 use crate::winui::{self, ButtonKind, fill_l as fill, r, text};
@@ -33,7 +34,6 @@ mod naming;
 mod quick;
 mod quiet;
 mod settings;
-mod space;
 #[cfg(test)]
 mod tests;
 mod trackers;

@@ -42,12 +42,13 @@ See [Browser integration](browser-integration.md).
 *Save to: each category's file types and folder.*
 
 - **Category** — choose a category to see and change its settings below.
-- **New** — make your own category. **Edit...** changes the selected one: its name, file types and folder. The built-in categories (Compressed, Documents, Music, Programs, Video) can be renamed, given other file types and deleted like your own; a renamed one keeps its folder. General and Torrents change only their folder.
+- **New** — make your own category. **Edit...** changes the selected one: its name, file types, sites and folder. **Only from** keeps a category to certain sites (`example.com`, with its subdomains): it takes the files that come from them, of its file types, or every file when it names no type, and nothing from any other site. A file comes from the page it was found on, whatever server sends it. The built-in categories (Compressed, Documents, Music, Programs, Video) can be renamed, given other file types and deleted like your own; a renamed one keeps its folder. General and Torrents change only their folder.
 - **Restore the built-in categories** — brings the built-in categories back as they came, after you renamed, retyped or deleted them.
 - **Convert and send...** — what each category's downloads are converted to (MP3, an MP4 for phones…) and sent to (your phone, OneDrive…) once they finish: [Convert and send](convert-and-send.md).
-- **File types that go in …** — the file types that go to this category.
+- **File types that go in …** — the file types that go to this category. A built-in category whose types you never changed gains the types a new version adds; one you edited stays as it is.
 - **Save … files to** — the category's folder. Type a path or click **Browse**.
 - **Remember the last folder chosen for …** — when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default. (It sets the first state of **Always save … files to this folder** in that window.)
+- **Save every download in General's folder, whatever its category** — one folder for all of them. The categories go on sorting the list, and each keeps its own folder for when you untick this. Off by default.
 - **Give files the server's date** — give finished files the date the server reports, not the date you downloaded them.
 
 - **Temporary folder** — empty (the default), unfinished downloads wait in DDM's own temporary folder (`temp` in DDM's data folder), as Internet Download Manager keeps them, so your folders show only finished files. When the file is done it is moved into its folder by renaming it, which is instant. A download to another drive (a second disk, a USB stick) waits in a hidden `.ddm` folder beside its file instead, so it is still a rename at the end and the file never needs its space twice on your system drive; the `.ddm` folder goes when its last download finishes. Type a folder or click **Browse** to keep the part files there until their downloads complete; on another drive than a download's folder, its file is then copied over, checked, and only then put in place under its name (a copy cut off by a full or unplugged drive leaves the part file whole, and the download finishes when you resume it). A download already under way when you change this goes on and finishes where it started. Video pages, galleries and torrents keep their own files where they always do.
@@ -57,10 +58,13 @@ See [Browser integration](browser-integration.md).
 ![Options on its Downloads page: Download File Info, Download complete and addresses already in the list](images/help/options-downloads.webp)
 *Downloads: which windows show, and what an address already in the list does.*
 
-- **How the progress window opens → Edit...** — how a download's progress window opens when you start or resume it: **Normally** (the default), **Minimized**, or **Hidden in the notification area** (minimized where there is no tray icon to bring it back from), and whether it shows its **Speed Limiter** and **When done** tabs. A queue's downloads always start with theirs hidden; **Show progress** in a download's right-click menu, or **Downloads in progress** in the tray icon's menu, opens one.
+- **How DDM's windows open → Edit...** — two things:
+  - How a download's progress window opens when you start or resume it: **Normally** (the default), **Minimized**, or **Hidden in the notification area** (minimized where there is no tray icon to bring it back from), and whether it shows its **Speed Limiter** and **When done** tabs. A queue's downloads always start with theirs hidden; **Show progress** in a download's right-click menu, or **Downloads in progress** in the tray icon's menu, opens one.
+  - **Wait while a program is full screen** (on by default) — windows DDM opens by itself, such as **Download complete**, wait while you watch a film or play full screen, give a presentation, or the computer is locked. Downloads go on. What finished meanwhile shows in [one window](download-list.md#several-downloads-finished-at-once) afterwards. Windows you ask for (a link you clicked in the browser) open at once, and so does the countdown before the computer turns off. On a Linux desktop with Wayland, DDM is only told about some full-screen programs (most games) and about the locked screen; on a Mac, a full-screen program has a space of its own, which nothing opens over.
 - **Show Download File Info first** — show **Download File Info** for each new download. With it off, downloads start at once, or only join the queue if you tick **Otherwise, add them to the queue without starting**.
 - **Show the Download complete window** — show **Download complete** when a file finishes. A download's progress window has the same box for that file alone (**When done**): ticked or unticked there, it counts for that file whatever this one says. **Don't show this again** in **Download complete** unticks this one. Tick it here to have the box back.
 - **Start fetching while Download File Info is open** — on by default, so the download is already under way while you choose a folder.
+- **Keep the computer awake while downloading** — on by default: the computer doesn't go to sleep by itself while something downloads or a file is being worked on; the screen may go off. A download nothing has come in for five minutes, and a torrent that only shares, don't keep it awake.
 - **Ask for the queue on Download Later** — ask which queue; off puts it in the **Main download queue**.
 - **Ask for the queue after a batch download** — the same for batch downloads.
 - **Resume even if the file's date on the server changed** — for servers that report a new date for the same file each time. Without it, such a server makes every resume start over.
@@ -91,7 +95,7 @@ See [Browser integration](browser-integration.md).
 - **DNS** — which DNS turns the servers' names into addresses for DDM's downloads, its own downloads (helpers, updates) and FTP. **The system's DNS** is the default (on Windows 11 it can already be encrypted, in Windows' own network settings). Or pick **Cloudflare**, **Google**, **Quad9**, **AdGuard** or **NextDNS**, or **Another DNS...** to type your own; **Settings...** chooses how it's asked:
   - **DNS over HTTPS** (the default) or **DNS over TLS**: encrypted, so nobody on the way sees or changes the names you look up.
   - **Plain DNS**: not encrypted. DDM asks it over TCP, never UDP, so it never needs a firewall exception.
-  - For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the `https://` address (HTTPS, with its IP addresses if you know them). NextDNS takes your configuration ID.
+  - For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the `https://` address (HTTPS, with its IP addresses if you know them: needed while a [network adapter](#proxy--socks) is chosen, as DDM then doesn't ask the system for the server's own name). NextDNS takes your configuration ID.
   - **If it can't be reached, use the system's DNS**: off by default, so a DNS that doesn't answer stops the download with a message naming it rather than quietly showing your lookups to the system's DNS. A name the DNS says doesn't exist never falls back (that would undo a filtering DNS).
   - **Test** asks it for github.com and shows how long it took.
 
@@ -129,7 +133,7 @@ In DDM 2.4 and earlier, **No proxy** followed the system's proxy while **Use the
 ![Options on its Sites Logins page: a list of sites with their user names](images/help/options-logins.webp)
 *Sites Logins: a user name and password per site.*
 
-User names and passwords for sites that ask for them. **New** adds a row: the site (with a path if the login is only for part of it), the user name and the password. **Edit** and **Remove** change or delete the selected row. DDM uses the login for every download from that site. A login typed in **Add URL** (**Log in to the server**) takes priority for that one download.
+User names and passwords for sites that ask for them. **New** adds a row: the site (with a path if the login is only for that folder and what is in it), the user name and the password. The entry closest to a download's address is used; one written with `https://` goes over encrypted connections only. **Edit** and **Remove** change or delete the selected row. DDM uses the login for every download from that site. A login typed in **Add URL** (**Log in to the server**) takes priority for that one download.
 
 The passwords (these, the proxy's and the debrid accounts') are kept in the system's keychain: Windows Credential Manager, the keyring on Linux (Secret Service: GNOME Keyring, KeePassXC and others) or the macOS keychain; DDM's settings keep only a reference. A locked keyring is never unlocked for DDM: without one, they stay in DDM's settings, sealed for your Windows account on Windows. **Options → Accounts** says where they are. A [portable copy](portable.md) keeps them in its own folder.
 
@@ -160,10 +164,12 @@ Play a sound for **Download complete**, **Download failed**, **A queue starts** 
 ![Options on its Regional page: the system's way of writing dates and times, or your own](images/help/options-regional.webp)
 *Regional: dates and times as the system writes them, or your own way.*
 
-How dates and times are written in the list of downloads, the Scheduler and Statistics, and the languages you want subtitles in.
+How dates, times and speeds are written in the list of downloads, the Scheduler and Statistics, and the languages you want subtitles in.
 
 - **As the language and the system's region write them** (the default) — the way DDM's language writes them (German `19. November 2026`, `23:00:00`), or Windows' region settings (Settings → Time & language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.
 - **My own way** — choose the **date order** (day, month, year; month, day, year; or year, month, day), a **12- or 24-hour clock**, and the **first day of the week** in the Scheduler's calendar. **Example** shows the result.
+
+**Show speeds in** — **Bytes (KB/sec, MB/sec)**, the default, or **Bits (kbit/s, Mbit/s)**, as internet plans name theirs: a 100 Mbit/s line then shows as 100 Mbit/s, not as 12 MB/sec. It changes every speed DDM shows; speed limits are still typed in KB/sec.
 
 **Subtitles with videos** — the languages ticked already in the **Subtitles** list of every video, playlist and subscription. You can change them there each time.
 
@@ -180,6 +186,7 @@ Archives (zip, 7z, rar, tar, gz, xz), and [Link grabber](link-grabber.md).
 
 - **Extract archives when their download completes** (off by default) — every archive downloaded, as soon as it (or a split archive's last volume) is in. A split archive in Link grabber has its own **Extract when done**.
 - **Then move the archives to the Recycle Bin** (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's **Delete archives after extracting**.
+- **Keep the passwords that open archives, and try them first** (on by default) — the password of a locked archive, once it opened one, is kept and tried on the next locked archive before DDM asks. They are kept as the sign-ins' passwords are ([Sites Logins](#sites-logins)), the last 30; untick to forget them. One archive's password can be left out with the box in the window that asks for it.
 - **What an archive holds goes** — into a folder named after it when it holds several things (the default), always into such a folder, or straight into the archive's folder.
 - Whether **7-Zip** was found: 7z and RAR archives need it.
 - **Look links up when they arrive (name, size, online)** — Link grabber asks each server about its file (on by default).
@@ -233,12 +240,22 @@ Each **Don't show this again** (or **Don't ask again**) can be undone:
 - The question before removing downloads — tick **Options → General → Confirm before deleting downloads**. While it is off, **Remove** does what you last answered: with or without the files.
 - The offer to add DDM to your browser — **Options → General → Test browser integration... → Add to your browser...** opens it again.
 
+## Take your settings to another computer
+
+**Tasks → Export → DDM settings...** saves DDM's settings to a file; **Tasks → Import → DDM settings...** reads one.
+
+- The file holds no passwords, sign-ins or keys unless you tick **With my passwords, sign-ins and keys**. They are then locked with a password you choose (at least eight characters), and nobody can open them without it, DDM included. An address with a login in it (a blocklist's, a proxy's) is saved without the login, and whole in the locked part; a private tracker's address is in the locked part only. Your downloads aren't in the file.
+- Nothing changes before you say so: DDM lists each setting that differs, as it is here and as it is in the file, and you tick the ones to take.
+- A setting that lets other devices or programs in, changes the way to the internet or runs a program is listed but not ticked, and so are folders this computer doesn't have and addresses whose login isn't in the file.
+- The window's place, the lists and what DDM learned about this computer stay out of the file.
+
 ## Elsewhere
 
 A few settings live outside this window:
 
 - **Downloads → Speed Limiter → Settings...** — speed limits. See [Connections and speed](connections-and-speed.md#speed-limiter).
 - **Tasks → Torrent settings...** — sharing and file associations. See [Torrents](torrents.md#torrent-settings).
+- **View → DDM tray icon** — the icon's look, **A click shows the running downloads**, and **Key that shows or hides DDM...**. See [The tray icon](getting-started.md#the-tray-icon).
 - **View → Follow the system's dark mode**, **Always dark**, **Theme**, **Draw with**, **Interface size** and **Language**. See [Getting started](getting-started.md#themes) and [Troubleshooting](troubleshooting.md).
 - **Help → Check for updates...** — **Check for updates at every start** is in that window.
 

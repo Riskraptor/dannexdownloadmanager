@@ -57,7 +57,7 @@ impl App {
                     // the remote control listens as before Pair a device... moved it.
                     self.settings.publish_categories();
                     if let Some(r) = &self.remote {
-                        r.apply(crate::remote::config(&self.settings));
+                        crate::remote::listen(r, crate::remote::config(&self.settings));
                     }
                     self.options = None;
                 }
@@ -92,7 +92,12 @@ impl App {
                 self.scheduler = Some(s);
             }
         }
-        crate::statsdlg::run(ctx, &mut self.statistics, &mut self.stats);
+        let mut on = self.settings.desk.statistics;
+        crate::statsdlg::run(ctx, &mut self.statistics, &mut self.stats, &mut on);
+        if on != self.settings.desk.statistics {
+            self.settings.desk.statistics = on;
+            self.dirty = true;
+        }
         if let Some(d) = &mut self.speed_settings {
             match d.show(ctx) {
                 Outcome::Open => {}

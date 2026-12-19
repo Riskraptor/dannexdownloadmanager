@@ -4,12 +4,14 @@ use super::*;
 
 mod arrange_tests;
 mod at_login_tests;
+mod at_start_tests;
 mod beside_window_tests;
 mod debrid_hosts_tests;
 mod deferred_rename_guard_tests;
 mod duplicate_tests;
 mod finished_window_tests;
 mod global_cap_tests;
+mod links_tests;
 mod made_folder_tests;
 mod mark_finished_tests;
 mod move_many_tests;

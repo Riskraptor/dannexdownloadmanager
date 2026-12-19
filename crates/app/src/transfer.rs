@@ -20,6 +20,8 @@ pub struct Imported {
     pub text: String,
     /// It is a file of a folder read whole (`mdm_sitegrab::folder`): what the folder says of it.
     pub inside: Option<InFolder>,
+    /// The file name the list gives it (an `.ef2` block's `filename:`), one plain name.
+    pub name: Option<String>,
 }
 
 /// What the list of a folder says of a file in it.
@@ -73,9 +75,9 @@ impl Imported {
 
 /// One address per line: the list's downloads (not one waiting for Download File Info's
 /// answer, `Item::listed`).
-pub fn export_text(items: &[Item]) -> String {
+pub fn export_text<'a>(items: impl IntoIterator<Item = &'a Item>) -> String {
     items
-        .iter()
+        .into_iter()
         .filter(|i| i.listed())
         .map(|i| format!("{}\r\n", i.url))
         .collect()
@@ -102,8 +104,49 @@ pub fn export_ef2(items: &[Item]) -> String {
     out
 }
 
+/// The largest file Import reads: a list of addresses is never near it.
+const LARGEST: u64 = 64 * 1024 * 1024;
+/// What is looked at first, to tell a text from anything else.
+const HEAD: usize = 64 * 1024;
+
+/// The text of a list file, or why it isn't read, for the person. A file picked by mistake (a
+/// video, a disk image) filled the memory: one that is no text is left at its beginning, and no
+/// more than [`LARGEST`] is read of any. Text as UTF-8, or as UTF-16 with its mark, which is what
+/// Windows PowerShell's `>` writes.
+pub fn read_text(mut file: impl std::io::Read) -> Result<String, String> {
+    let mut bytes = Vec::new();
+    let read = |file: &mut dyn std::io::Read, most: u64, bytes: &mut Vec<u8>| {
+        let mut part = std::io::Read::take(file, most);
+        std::io::Read::read_to_end(&mut part, bytes).map_err(|e| e.to_string())
+    };
+    read(&mut file, HEAD as u64, &mut bytes)?;
+    let wide: Option<fn([u8; 2]) -> u16> = match bytes.as_slice() {
+        [0xff, 0xfe, ..] => Some(u16::from_le_bytes),
+        [0xfe, 0xff, ..] => Some(u16::from_be_bytes),
+        _ => None,
+    };
+    if wide.is_none() && bytes.contains(&0) {
+        // i18n: after "The file could not be read: " (Tasks → Import): the file chosen is no list of addresses (a video, a program…)
+        return Err(crate::i18n::t("it isn't a text file").to_owned());
+    }
+    read(&mut file, LARGEST + 1 - HEAD as u64, &mut bytes)?;
+    if bytes.len() as u64 > LARGEST {
+        // i18n: after "The file could not be read: " (Tasks → Import): the file chosen is larger than any list of addresses
+        return Err(crate::i18n::t("it is too large for a list of addresses").to_owned());
+    }
+    Ok(match wide {
+        Some(unit) => {
+            let units = bytes[2..].as_chunks::<2>().0.iter().map(|&b| unit(b));
+            char::decode_utf16(units)
+                .map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER))
+                .collect()
+        }
+        None => String::from_utf8_lossy(&bytes).into_owned(),
+    })
+}
+
 /// The downloads in a file: `.ef2` blocks when it has them, else every http(s) and ftp(s)
-/// address in the text (each once, in order).
+/// address and magnet link in the text (each once, in order).
 pub fn import(text: &str) -> Vec<Imported> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let blocks = ef2_blocks(text);
@@ -142,6 +185,7 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
                         "referer" => d.referer = Some(v),
                         "cookie" => d.cookies = Some(v),
                         "user-agent" => d.user_agent = Some(v),
+                        "filename" => d.name = file_name(&v),
                         _ => {}
                     }
                 }
@@ -151,15 +195,49 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
     out
 }
 
+/// A list's `filename:` as one plain name: its last part when it is a path (any system's).
+fn file_name(given: &str) -> Option<String> {
+    let last = given.rsplit(['/', '\\']).next().unwrap_or_default();
+    // `D:name.zip`: a name in that drive's own folder.
+    let last = match last.as_bytes() {
+        [drive, b':', _, ..] if drive.is_ascii_alphabetic() => &last[2..],
+        _ => last,
+    };
+    let last = last.trim();
+    (!last.trim_matches(['.', ' ']).is_empty()).then(|| mdm_engine::naming::sanitize(last))
+}
+
 fn downloadable(url: &str) -> bool {
     url::Url::parse(url).is_ok_and(|u| mdm_engine::supported(&u))
 }
 
-/// Every http(s) and ftp(s) address in free text (a page saved as text, a list, a mail).
+/// Every http(s) and ftp(s) address and magnet link in free text (a page saved as text, a list,
+/// a mail).
 fn addresses(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut at = 0;
-    while let Some(rel) = text[at..].find("://") {
+    // The next magnet link, looked for again only once passed (a saved page has thousands of
+    // other links).
+    let mut magnet = find_magnet(text, 0);
+    loop {
+        if magnet.is_some_and(|m| m < at) {
+            magnet = find_magnet(text, at);
+        }
+        let next = text[at..].find("://");
+        let Some(rel) = next.filter(|r| magnet.is_none_or(|m| at + r < m)) else {
+            let Some(start) = magnet else { break };
+            let link = &text[start..];
+            let end = link
+                .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | '`'))
+                .unwrap_or(link.len());
+            let cand = link[..end].trim_end_matches(['.', ',', ';', ')', ']', '}']);
+            if cand.to_ascii_lowercase().contains("xt=urn:") {
+                // A web page's own `&amp;` between its parts.
+                out.push(cand.replace("&amp;", "&"));
+            }
+            at = start + end.max(1);
+            continue;
+        };
         let sep = at + rel;
         // The scheme: the letters right before "://".
         let start = text[..sep]
@@ -180,9 +258,91 @@ fn addresses(text: &str) -> Vec<String> {
     out
 }
 
+/// Where the next magnet link of `text` starts, from `at` on.
+fn find_magnet(text: &str, at: usize) -> Option<usize> {
+    const HEAD: &[u8] = b"magnet:?";
+    let found = text.as_bytes()[at..]
+        .windows(HEAD.len())
+        .position(|w| w.eq_ignore_ascii_case(HEAD))?;
+    Some(at + found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A list written by Windows PowerShell (`>`: UTF-16 with its mark) reads as any other.
+    #[test]
+    fn a_list_in_utf16_is_read() {
+        let text = "https://files.test/a.zip\r\nhttps://files.test/\u{e9}t\u{e9}.zip\r\n";
+        let le = [0xff, 0xfe]
+            .into_iter()
+            .chain(text.encode_utf16().flat_map(u16::to_le_bytes))
+            .collect::<Vec<u8>>();
+        let be = [0xfe, 0xff]
+            .into_iter()
+            .chain(text.encode_utf16().flat_map(u16::to_be_bytes))
+            .collect::<Vec<u8>>();
+        for bytes in [le.as_slice(), be.as_slice(), text.as_bytes()] {
+            let read = read_text(bytes).unwrap();
+            assert_eq!(read, text);
+            assert_eq!(import(&read).len(), 2);
+        }
+        assert_eq!(read_text(&b"a\xffb"[..]).unwrap(), "a\u{fffd}b");
+        assert_eq!(read_text(&b"\xff\xfe"[..]).unwrap(), "");
+    }
+
+    /// A video or a disk image picked by mistake is left at its beginning, and a text without an
+    /// end at 64 MB: either filled the memory.
+    #[test]
+    fn a_huge_file_is_not_read_whole() {
+        /// Gives `byte` for ever, and counts what was taken.
+        struct Endless(u8, u64);
+        impl std::io::Read for Endless {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                buf.fill(self.0);
+                self.1 += buf.len() as u64;
+                Ok(buf.len())
+            }
+        }
+        let mut film = Endless(0, 0);
+        assert!(read_text(&mut film).is_err());
+        assert!(film.1 <= HEAD as u64, "{}", film.1);
+        let mut text = Endless(b'a', 0);
+        assert!(read_text(&mut text).is_err());
+        assert!(text.1 <= LARGEST + 1, "{}", text.1);
+    }
+
+    #[test]
+    fn a_lists_names_are_plain_file_names() {
+        for (given, name) in [
+            ("01 - Title.mp4", Some("01 - Title.mp4")),
+            ("C:\\Users\\me\\..\\out\\a.zip", Some("a.zip")),
+            ("/home/me/b.zip", Some("b.zip")),
+            ("E:c.zip", Some("c.zip")),
+            ("folder/", None),
+            ("..", None),
+            ("", None),
+        ] {
+            assert_eq!(file_name(given).as_deref(), name, "{given}");
+        }
+    }
+
+    #[test]
+    fn magnet_links_are_found_among_the_rest() {
+        let text = "https://a.org/1.zip <a href=\"magnet:?xt=urn:btih:abc&amp;dn=A+film&amp;tr=udp://t.org:1\">x</a>\n\
+                    Magnet:?xt=urn:btih:def, magnet:?nothing https://a.org/2.zip";
+        let urls: Vec<String> = import(text).into_iter().map(|d| d.url).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://a.org/1.zip",
+                "magnet:?xt=urn:btih:abc&dn=A+film&tr=udp://t.org:1",
+                "Magnet:?xt=urn:btih:def",
+                "https://a.org/2.zip",
+            ]
+        );
+    }
 
     #[test]
     fn idm_export_files_round_trip() {

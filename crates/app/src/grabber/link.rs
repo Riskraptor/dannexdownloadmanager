@@ -22,9 +22,33 @@ pub enum LinkState {
     NeedsLogin,
     /// The server asked to wait (429, 503).
     Busy,
-    /// Anything else, in the interface language.
-    Failed(String),
+    /// A magnet link: its torrent's files are known once its peers are asked, when it is added.
+    Torrent,
+    /// Anything else: why, in the interface language, and where that ends in advice, the advice
+    /// in a few words (one of [`ADVICE`]).
+    Failed {
+        why: String,
+        short: Option<&'static str>,
+    },
 }
+
+/// What the list says of a failure whose sentence ends in advice (the sentence, cut to the column,
+/// lost just that; it is the tooltip): what [`state_of`] gives, and what the column is made wide
+/// enough for (`grabview`).
+pub const ADVICE: [&str; 6] = [
+    // i18n: Link grabber, in a link's Size column: what to do about a site that lets only browsers through: click its link with the Alt key held, which leaves the download to the browser; short
+    crate::i18n::mark("Alt+click the link"),
+    // i18n: Link grabber, in a link's Size column: what to do about a link to a site's page rather than a file; short
+    crate::i18n::mark("Open in browser"),
+    // i18n: Link grabber, in a link's Size column: what to do about a link that has expired: get a new one from its page; short
+    crate::i18n::mark("Refresh the address"),
+    // i18n: Link grabber, in a link's Size column: what to do about a file that arrived damaged; short
+    crate::i18n::mark("Download it again"),
+    // i18n: Link grabber, in a link's Size column: the server sends the file whole only; short
+    crate::i18n::mark("Can't resume"),
+    // i18n: Link grabber, in a link's Size column: what to do about a server that won't give the file now; short
+    crate::i18n::mark("Try again later"),
+];
 
 impl LinkState {
     /// Its place when the list is sorted by size: files first, then the rest.
@@ -33,11 +57,11 @@ impl LinkState {
             LinkState::Online => 0,
             LinkState::Checking => 1,
             LinkState::Unchecked => 2,
-            LinkState::Busy => 3,
+            LinkState::Busy | LinkState::Torrent => 3,
             LinkState::NeedsLogin => 4,
             LinkState::Page => 5,
             LinkState::Offline(_) => 6,
-            LinkState::Failed(_) => 7,
+            LinkState::Failed { .. } => 7,
         }
     }
 }
@@ -207,8 +231,29 @@ pub(super) fn address_key(u: &Url) -> String {
     u.into()
 }
 
-/// A host as the Site groups show it: lowercase, without "www.".
+/// The name a magnet link gives its torrent, else its hash; None for any other link.
+fn torrent_name(url: &Url) -> Option<String> {
+    if url.scheme() != "magnet" {
+        return None;
+    }
+    let part = |key: &str| {
+        let mut parts = url.query_pairs();
+        parts.find(|(k, v)| k == key && !v.trim().is_empty())
+    };
+    let name = match (part("dn"), part("xt")) {
+        (Some((_, name)), _) => name.into_owned(),
+        (None, Some((_, hash))) => hash.rsplit(':').next().unwrap_or_default().to_owned(),
+        (None, None) => String::new(),
+    };
+    Some(mdm_engine::naming::sanitize(&name))
+}
+
+/// A host as the Site groups show it: lowercase, without "www."; magnet links, which have none,
+/// together.
 pub(super) fn site_of(url: &Url) -> String {
+    if url.scheme() == "magnet" {
+        return crate::i18n::t("Torrents").to_owned();
+    }
     let host = url.host_str().unwrap_or_default().to_ascii_lowercase();
     host.strip_prefix("www.").unwrap_or(&host).to_owned()
 }
@@ -258,22 +303,40 @@ pub struct Link {
 }
 
 impl Link {
+    /// The category kept to the site it was found on, if one takes it.
+    pub(super) fn sited(&self) -> Option<crate::model::Category> {
+        let from = [self.found.referer.as_deref(), Some(self.found.url.as_str())];
+        crate::model::Category::of_site(&self.name, &from)
+    }
+}
+
+impl Link {
     pub(super) fn new(found: Imported, url: Url, site: usize, known: bool) -> Link {
         let inside = found.inside.as_ref();
         let video = super::videos::key(&url).filter(|_| inside.is_none());
-        let name = match (&video, inside) {
-            (Some(key), _) => super::videos::name(&found.text, key),
-            (None, Some(file)) => file.name.clone(),
-            (None, None) => {
-                mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
-            }
-        };
-        let named = inside.is_some_and(|f| f.named);
-        let size = inside.and_then(|f| f.size);
-        // What its folder's list says is all there is to know.
-        let state = match inside {
-            Some(f) if !f.ask => LinkState::Online,
+        let torrent = torrent_name(&url);
+        let state = match (&torrent, inside) {
+            (Some(_), _) => LinkState::Torrent,
+            // What its folder's list says is all there is to know.
+            (None, Some(f)) if !f.ask => LinkState::Online,
             _ => LinkState::Unchecked,
+        };
+        let size = inside.and_then(|f| f.size);
+        // The list it came from, or its folder's, may name its file.
+        let listed = match inside {
+            Some(f) => Some((f.name.clone(), f.named)),
+            None => found
+                .name
+                .clone()
+                .filter(|_| video.is_none())
+                .map(|n| (n, true)),
+        };
+        let named = torrent.is_none() && listed.as_ref().is_some_and(|(_, named)| *named);
+        let name = match &video {
+            Some(key) => super::videos::name(&found.text, key),
+            None => torrent.or(listed.map(|(name, _)| name)).unwrap_or_else(|| {
+                mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
+            }),
         };
         let mut link = Link {
             video,
@@ -338,6 +401,7 @@ impl Link {
             // A folder's list has files, whatever they are called.
             _ if self.found.inside.is_some() => false,
             LinkState::Online => self.page_named,
+            LinkState::Torrent => false,
             _ => !self.file_named,
         }
     }
@@ -354,7 +418,7 @@ impl Link {
             && self.dup_of.is_none()
             && self.on_disk != Some(true)
             && !self.page()
-            && !matches!(self.state, LinkState::Offline(_) | LinkState::Failed(_))
+            && !matches!(self.state, LinkState::Offline(_) | LinkState::Failed { .. })
     }
 
     /// Looked up first: links whose names say they are files.
@@ -388,7 +452,9 @@ impl Link {
         };
         self.file_named = file && file_like(&self.name);
         self.page_named = file && web_page(&self.name);
-        self.volume = mdm_extract::volume_key(&self.name).filter(|_| file);
+        // Nor is a torrent named after an archive a volume of it.
+        let volume = file && self.state != LinkState::Torrent;
+        self.volume = mdm_extract::volume_key(&self.name).filter(|_| volume);
         self.hay = format!(
             "{}\n{}\n{}",
             self.name.to_lowercase(),
@@ -405,8 +471,9 @@ impl Link {
                 self.state = LinkState::Online;
                 self.size = info.size;
                 self.landed = Some(address_key(&info.final_url));
-                // A folder's file keeps the name it has there.
-                let listed = self.found.inside.as_ref().is_some_and(|f| f.named);
+                // A name its list or its folder gave stays.
+                let listed = self.found.name.is_some()
+                    || self.found.inside.as_ref().is_some_and(|f| f.named);
                 let name = match listed {
                     true => self.name.clone(),
                     false => better_name(&self.name, &info),
@@ -443,21 +510,61 @@ pub fn state_text(s: &LinkState) -> String {
         LinkState::NeedsLogin => crate::i18n::t("Needs a login").to_owned(),
         // i18n: Link grabber, a link's status: the server asked to try later (429, 503)
         LinkState::Busy => crate::i18n::t("Busy, try later").to_owned(),
-        LinkState::Failed(why) => why.clone(),
+        LinkState::Torrent => crate::i18n::t("Torrent").to_owned(),
+        LinkState::Failed { why, short } => {
+            short.map_or_else(|| why.clone(), |s| crate::i18n::t(s).to_owned())
+        }
     }
+}
+
+/// The whole sentence behind what the row says of `s`, where that is only its advice.
+pub fn state_tip(s: &LinkState) -> Option<&str> {
+    match s {
+        LinkState::Failed {
+            why,
+            short: Some(_),
+        } => Some(why),
+        _ => None,
+    }
+}
+
+/// Everything short the Size column says of a link, in the interface language: it is wide enough
+/// for the longest.
+pub fn short_texts() -> impl Iterator<Item = String> {
+    let states = [
+        LinkState::Checking,
+        LinkState::Page,
+        LinkState::Offline(404),
+        LinkState::NeedsLogin,
+        LinkState::Busy,
+        LinkState::Torrent,
+    ];
+    let states = states.into_iter().map(|s| state_text(&s));
+    states.chain(ADVICE.iter().map(|s| crate::i18n::t(s).to_owned()))
 }
 
 /// A look-up's failure as a link's state.
 pub fn state_of(e: &mdm_engine::Error) -> LinkState {
-    match e {
-        mdm_engine::Error::GotWebPage | mdm_engine::Error::GotMessage(_) => LinkState::Page,
-        mdm_engine::Error::Status(s) => match s.as_u16() {
-            404 | 410 => LinkState::Offline(s.as_u16()),
-            401 | 403 => LinkState::NeedsLogin,
-            429 | 503 => LinkState::Busy,
-            _ => LinkState::Failed(crate::errors::describe(e)),
+    use mdm_engine::{Error as E, Refusal};
+    let short = match e {
+        E::GotWebPage | E::GotMessage(_) => return LinkState::Page,
+        E::Throttled(..) => return LinkState::Busy,
+        E::Status(s) => match s.as_u16() {
+            404 | 410 => return LinkState::Offline(s.as_u16()),
+            401 | 403 => return LinkState::NeedsLogin,
+            429 | 503 => return LinkState::Busy,
+            _ => None,
         },
-        mdm_engine::Error::Throttled(..) => LinkState::Busy,
-        _ => LinkState::Failed(crate::errors::describe(e)),
+        E::BotCheck => Some(0),
+        E::Refused(Refusal::NeedsBrowser { .. } | Refusal::SignIn) => Some(1),
+        E::LinkExpired => Some(2),
+        E::ChecksumMismatch(_) => Some(3),
+        E::NoRanges => Some(4),
+        E::Refused(Refusal::Drive { .. }) => Some(5),
+        _ => None,
+    };
+    LinkState::Failed {
+        why: crate::errors::describe(e),
+        short: short.map(|n: usize| ADVICE[n]),
     }
 }

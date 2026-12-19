@@ -28,6 +28,7 @@ pub use self::account::*;
 pub use self::defaults::*;
 pub(crate) use self::disk::fnv;
 pub use self::dns::*;
+pub(crate) use self::downloads::joined_archive_passwords;
 pub use self::history::*;
 use self::migrate::automatic_agent;
 pub use self::own_net::*;
@@ -73,6 +74,9 @@ pub struct Settings {
     /// The main window as last left: position and size (x, y, width, height, in points at 100 %
     /// interface size: the system's own logical pixels), and maximized.
     pub window: Option<[i32; 4]>,
+    /// Windows: that place in the screen's pixels, the one thing monitors of different scales
+    /// share (`dialogs::places::main_opens`).
+    pub window_pixels: Option<[i32; 2]>,
     pub window_maximized: bool,
     /// The Categories pane shown, its branches open (All, Unfinished, Finished, Queues),
     /// and the node last shown.
@@ -199,6 +203,9 @@ pub struct Settings {
     /// Save to: a folder per category (category label → folder); missing = the default.
     pub category_dirs: Vec<(String, String)>,
     pub change_folder_on_last: bool,
+    /// Every download is saved to General's folder, whatever its category.
+    #[serde(default)]
+    pub one_folder: bool,
     /// The addresses typed into Add URL and the folders downloads were saved to, newest first
     /// (the Address and Save As drop lists, as IDM's UrlHistory.txt).
     pub url_history: Vec<String>,
@@ -438,6 +445,8 @@ pub struct Settings {
     pub builtin_categories: Vec<crate::model::BuiltinEdit>,
     /// Tasks → Show drop target: shown, and where (screen, logical points).
     pub drop_target: bool,
+    /// A copy of the download list is kept each day (`store::copies`).
+    pub list_copies: bool,
     pub drop_target_pos: Option<(i32, i32)>,
     /// Its size from its right-click menu: 0 small, 1 medium (as before), 2 large.
     pub drop_target_size: u8,
@@ -492,6 +501,11 @@ pub struct Settings {
     /// Into a folder named after the archive: 0 when it holds several things at its top (smart),
     /// 1 always, 2 never.
     pub extract_subfolder: u8,
+    /// The passwords that opened archives are kept, and tried first on the next ones. On.
+    pub archive_passwords_keep: bool,
+    /// Them, the last one first, a line each: one secret, kept as the sign-ins are.
+    #[serde(with = "sealed")]
+    pub archive_passwords: String,
     /// Link grabber: look each link up (name, size, online) when it arrives, as IDM's "Download
     /// all links" does. On.
     pub grabber_check: bool,
@@ -526,4 +540,8 @@ pub struct Settings {
     /// player/cache.rs). Flattened: `watch_*` keys.
     #[serde(flatten)]
     pub watch: crate::app::player::cache::WatchSettings,
+    /// How DDM's windows behave around the person, and the list's pane (crate::desk); flattened,
+    /// so its keys stand with the others.
+    #[serde(flatten)]
+    pub desk: crate::desk::DeskSettings,
 }

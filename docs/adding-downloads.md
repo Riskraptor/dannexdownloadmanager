@@ -141,10 +141,12 @@ open at once; more wait their turn and open as you answer the others.
 
 - **URL** — the address.
 - **Category** — chosen from the file's type (Compressed, Documents, Music, Programs, Video or General). Each category has its own folder. **+** beside it makes a new category.
-- **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose a folder with **...**. A name or a folder too long for the system, or a character Windows takes in no name, is marked as you type, and **Start Download** says why it waits.
+- **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose the folder and the name in the system's Save window with **...**. A name you typed that another file has already is asked about: **Replace** puts the new file in its place once it is whole, **Keep both** gives the new one a number. A name or a folder too long for the system, or a character Windows takes in no name, is marked as you type, and **Start Download** says why it waits.
 - **Always save … files to this folder** — tick it to make the folder you typed the category's folder from now on.
+- Under the file's size: the free space on the drive it goes to. In red when the file won't fit there beside the downloads already on their way to that drive (**Won't fit**), or when DDM can't write in that folder (**Can't save here**); the mouse over it shows the whole reason.
 - **Description** — a note of your own. It shows in the list's **Description** column and Find can search it.
 - **Server** — where the server is: its country's flag and name, and how long a round trip to it takes. See [Where the server is](connections-and-speed.md#where-the-server-is). It stays blank when the browser handed the download over with its name and size, since DDM didn't need to ask the server.
+- **Files...** (under **Web page**, when the address is a page and not a file) — reads the page and lists the files it links to in [Link grabber](link-grabber.md), to tick the ones you want. Choose **Start Download** instead to save the page itself.
 - **Preview** (under the size, for a ZIP archive: also `.epub`, `.apk`, `.jar`, `.cbz` and other files that are ZIPs inside) — lists the files in the archive before it downloads: each one's folder, size and date, how many there are and how much they take unpacked. DDM reads only the archive's list from the end of the file, which takes a moment however large it is. A server that only sends whole files says so (a small archive is still read whole).
 
 ![Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons](images/help/download-file-info.webp)
@@ -170,14 +172,14 @@ More about queues in [Queues and the Scheduler](queues-and-scheduler.md).
 
 ## From the clipboard
 
-With **Options → General → Offer to download links copied to the clipboard** ticked (it is, unless you turned it off), when you copy a link to a file type in **Options → File types** (ZIP, EXE, MP4, PDF and many more), **Download File Info** opens with it filled in, ready for **Start Download**. A copied magnet link opens **Add torrent** (while `TORRENT` is in the list). Links to other pages are left alone. With **Options → Downloads → Show Download File Info first** off, the download starts at once instead. Only links copied while DDM runs are taken, never one that was already there.
+With **Options → General → Offer to download links copied to the clipboard** ticked (it is, unless you turned it off), when you copy a link to a file type in **Options → File types** (ZIP, EXE, MP4, PDF and many more), **Download File Info** opens with it filled in, ready for **Start Download**. A copied magnet link opens **Add torrent** (while `TORRENT` is in the list). Several links copied at once open together in Link grabber, and a link DDM has or had in its list isn't asked about again. Links to other pages are left alone. With **Options → Downloads → Show Download File Info first** off, the download starts at once instead. Only links copied while DDM runs are taken, never one that was already there.
 
 ## Drag and drop
 
 1. Choose **Tasks → Show drop target**. A small night-blue square with DDM's comet appears in the main window's lower-right corner and stays on top of other windows.
 2. Drag a link from your browser onto it: it lights up with an amber frame while something it can take is over it. Let go, and DDM adds the link as if you had used **Add URL**.
 
-You can also drop magnet links, `.torrent` files and Metalink files (`.metalink`, `.meta4`) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show DDM**, **Add new download**, **Stop All**, the **Speed Limiter** (on, off, its settings), its **Size** (small, medium or large), **Hide drop target** and **Exit**.
+You can also drop magnet links, `.torrent` files, Metalink files (`.metalink`, `.meta4`) and link files (`.url`, `.webloc`) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show DDM**, **Add new download**, **Stop All**, the **Speed Limiter** (on, off, its settings), its **Size** (small, medium or large), **Hide drop target** and **Exit**.
 
 ## Batch download: many numbered files
 
@@ -188,7 +190,8 @@ For files whose names differ only by a number or a letter, such as `photo001.jpg
 3. Under **Fill the * with**, choose **Numbers** or **Letters**, then **From** and **To**.
 4. For numbers, set **Digits** to the number of digits. With 3, the files are `photo001.jpg`, `photo002.jpg` and so on.
 5. If the server needs a login, tick **Log in to the server**.
-6. Check **First file**, **Second file** and **Last file**, then click **OK**.
+6. In **Save to**, choose a folder for all of them, or leave it empty: each file then goes to its category's folder.
+7. Check **First file**, **Second file** and **Last file**, then click **OK**.
 
 The downloads go to a queue. As with Download Later, DDM asks which queue unless you turn off **Options → Downloads → Ask for the queue after a batch download**.
 
@@ -208,9 +211,11 @@ To add every link in a text file:
 
 The downloads join the **Main download queue**, ready to start (**Start** starts it too). **Tasks → Import → From an IDM list (.ef2)** reads a list exported from IDM, with each download's referrer and cookies.
 
+**Tasks → Import → From the clipboard** lists the links in whatever text you copied.
+
 **Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**), or the address of a web page or a folder, whose links or files DDM then lists. See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
 
-To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import.
+To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import. **To the clipboard** copies the addresses instead. With several downloads selected, only theirs are exported.
 
 ## When the address is already in the list
 

@@ -38,6 +38,13 @@
         "pending": {
           "default": false,
           "type": "boolean"
+        },
+        "torrent": {
+          "description": "`pending`, a torrent a paired device sent (2.5): what comes of it is said under this id\n([`crate::phone::PostLook`], `GET /api/share/{id}`, `event: post`).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -561,7 +568,7 @@
       "type": "object"
     },
     "PostLook": {
-      "description": "What the computer found in a social site's post a device shared (`POST /api/share` answered\n`{\"pending\": true, \"post\": true, \"look\": \"<id>\"}`): `GET /api/share/{look}`, and\n`event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only\nthat the post was sent.",
+      "description": "What the computer found in a social site's post a device shared (`POST /api/share` answered\n`{\"pending\": true, \"post\": true, \"look\": \"<id>\"}`): `GET /api/share/{look}`, and\n`event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only\nthat the post was sent. The same is said of a torrent a device sent (2.5), under the id its\nanswer gives as `torrent` (`AddAnswer`): `found` once it is in the list, with its name.",
       "properties": {
         "items": {
           "default": 0,
@@ -571,7 +578,7 @@
           "type": "integer"
         },
         "look": {
-          "description": "Its id, as `POST /api/share` gave it.",
+          "description": "Its id, as the answer to what the device sent gave it.",
           "type": "string"
         },
         "more": {
@@ -642,13 +649,18 @@
           "type": "string"
         },
         {
+          "const": "exists",
+          "description": "`nothing`: a torrent whose files are in its folder already; DDM writes over none of them.",
+          "type": "string"
+        },
+        {
           "const": "refused",
           "description": "`failed`: the site turned DDM away for now (too many requests, or blocked).",
           "type": "string"
         },
         {
           "const": "timeout",
-          "description": "`failed`: the site took too long to answer.",
+          "description": "`failed`: the site took too long to answer; a magnet link: nobody who shares the torrent\nanswered.",
           "type": "string"
         },
         {
@@ -809,6 +821,13 @@
         "from_browser": {
           "default": null,
           "description": "From the browser: which one, by the names Options lists (`capture::browser_named`:\n\"Mozilla Firefox\", \"Brave Browser\"), so \"Download with the browser\" (#376) opens the same\none. An older native host sends none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handover": {
+          "description": "This hand-over's own id (any text up to 64 characters, new for each): a command sent\nagain with it, its answer lost on the way, is answered `ok` and not taken twice. Without\none, a command is taken as often as it comes.",
           "type": [
             "string",
             "null"
@@ -1102,6 +1121,13 @@
         "video_title": {
           "default": null,
           "description": "The title of the page the button was clicked on: a video the look-up knows only by its\naddress is named by it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "web_page": {
+          "description": "From the browser: the page whose link, form or script started the download, as its tab\nshowed it (the Referer is often cut to the site). Kept as the download's page, where a\nnew address is looked for (Refresh download address); sent to no server as such. An older\nextension, or a private window, sends none.",
           "type": [
             "string",
             "null"

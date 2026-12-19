@@ -1,9 +1,10 @@
 //! Downloads → Statistics... (beyond IDM): what came today, this week, this month and since
 //! counting began, the last 30 days' bars, the sites that sent the most and the kinds of files
-//! by their share; Reset forgets it all, once asked. The figures are `stats.rs`'s.
+//! by their share; Reset forgets it all, once asked, and a switch stops the counting. The figures
+//! are `stats.rs`'s.
 
 use chrono::NaiveDate;
-use egui::{Painter, Pos2, Ui};
+use egui::{Painter, Pos2, Ui, vec2};
 
 use crate::dialogs::Outcome;
 use crate::model::{self, Category};
@@ -12,7 +13,7 @@ use crate::stats::{self, Stats, Tally};
 use crate::winui::{self, ButtonKind, r};
 
 /// The window's client size.
-const SIZE: [f32; 2] = [560.0, 530.0];
+const SIZE: [f32; 2] = [560.0, 572.0];
 /// Days in the bar chart.
 const DAYS: usize = 30;
 /// Rows in each list (top sites, file types).
@@ -24,10 +25,16 @@ pub struct Statistics {
     confirm: Option<crate::dialogs::Confirm>,
 }
 
-/// Draws the window while it is open (`slot`); resets `rec` when Reset is asked and confirmed.
-pub fn run(ctx: &egui::Context, slot: &mut Option<Statistics>, rec: &mut stats::Recorder) {
+/// Draws the window while it is open (`slot`); resets `rec` when Reset is asked and confirmed;
+/// `on` is whether downloads are counted, its switch.
+pub fn run(
+    ctx: &egui::Context,
+    slot: &mut Option<Statistics>,
+    rec: &mut stats::Recorder,
+    on: &mut bool,
+) {
     let Some(w) = slot else { return };
-    let (open, reset) = w.show(ctx, rec.stats());
+    let (open, reset) = w.show(ctx, rec.stats(), on);
     if reset {
         rec.reset();
     }
@@ -38,7 +45,7 @@ pub fn run(ctx: &egui::Context, slot: &mut Option<Statistics>, rec: &mut stats::
 
 impl Statistics {
     /// (still open, reset confirmed).
-    fn show(&mut self, ctx: &egui::Context, s: &Stats) -> (bool, bool) {
+    fn show(&mut self, ctx: &egui::Context, s: &Stats, on: &mut bool) -> (bool, bool) {
         let today = crate::clock::now().date_naive();
         let mut ask = false;
         // Several internet connections: what each brought takes room under the lists.
@@ -53,11 +60,16 @@ impl Statistics {
             winui::LIGHT_BG(),
             |ui, o| {
                 summary(ui, o, s, today);
+                let o = o + vec2(0.0, 18.0);
                 days(ui, o, s, today);
                 sites(ui, o, s);
                 kinds(ui, o, s);
                 networks(ui, o, &nets);
-                footer(ui, o + egui::vec2(0.0, more), s, &mut ask)
+                let o = o + vec2(0.0, more);
+                // i18n: Statistics: a check box; unticked, nothing more is counted (what was counted stays until Reset)
+                let caption = crate::i18n::mark("Count my downloads");
+                winui::checkbox_light(ui, o + vec2(12.0, 496.0), on, caption, true);
+                footer(ui, o + vec2(0.0, 24.0), s, &mut ask)
             },
         );
         if ask && self.confirm.is_none() {
@@ -127,6 +139,11 @@ fn note_centred(p: &Painter, o: Pos2, x0: f32, x1: f32, baseline: f32, s: &str) 
 /// A row of the table at the top: its title, and what it shows of a period.
 type SummaryRow = (&'static str, fn(&Tally) -> String);
 
+/// No time counted, nothing ended: a dash, not a figure of nothing.
+fn dash() -> String {
+    "\u{2013}".to_owned()
+}
+
 /// The table at the top: what came today, this week, this month and in all, in bytes, files and
 /// average speed.
 fn summary(ui: &Ui, o: Pos2, s: &Stats, today: NaiveDate) {
@@ -148,7 +165,7 @@ fn summary(ui: &Ui, o: Pos2, s: &Stats, today: NaiveDate) {
         // i18n: Statistics, column title: everything since counting began
         crate::i18n::mark("All time"),
     ];
-    let rows: [SummaryRow; 3] = [
+    let rows: [SummaryRow; 4] = [
         // i18n: Statistics, row title: the bytes that came
         (crate::i18n::mark("Downloaded"), |t: &Tally| {
             model::size(t.bytes)
@@ -157,12 +174,16 @@ fn summary(ui: &Ui, o: Pos2, s: &Stats, today: NaiveDate) {
         (crate::i18n::mark("Files finished"), |t: &Tally| {
             crate::i18n::integer(t.files)
         }),
+        // i18n: Statistics, row title: how many times a download ended with an error, and their part of all that ended: "3 (2%)"
+        (crate::i18n::mark("Failed tries"), |t: &Tally| {
+            t.failing().map_or_else(dash, |part| {
+                let part = crate::i18n::percent(part, 0);
+                format!("{} ({part})", crate::i18n::integer(t.failed))
+            })
+        }),
         // i18n: Statistics, row title: the average speed while downloads were receiving data
         (crate::i18n::mark("Average speed"), |t: &Tally| {
-            // No time counted: a dash, not a speed of nothing.
-            t.speed()
-                .map(speedgraph::rate2)
-                .unwrap_or_else(|| "\u{2013}".to_owned())
+            t.speed().map_or_else(dash, speedgraph::rate2)
         }),
     ];
     let labels: Vec<&str> = rows.iter().map(|(l, _)| crate::i18n::t(l)).collect();

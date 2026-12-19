@@ -5,7 +5,7 @@ import path from "node:path";
 import { LAB, WIN, sleep, until, Skip } from "../base.mjs";
 import { data, downloads, mdmList, requests, clearLog } from "../app.mjs";
 import { NO_UIA, appWindows, fileInfoReady, appPid } from "../windows.mjs";
-import { rect, hover, mainPart } from "../button.mjs";
+import { rect, hover, clickMain } from "../button.mjs";
 
 // The test instance's log, from `from` (a length) on.
 const logFrom = (from = 0) => {
@@ -36,7 +36,7 @@ async function lockedSong(t, key) {
   const b = await hover(s, v);
   if (!b) throw new Error("no button over the tube's player");
   const before = new Set((await mdmList()).map((d) => d.id));
-  await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+  await clickMain(s, b);
   const m = await until("the stream's qualities in the menu", 30000, async () => {
     const p = await s.picks("row");
     if (p && !p.busy && !p.rows.length) throw new Error(`the menu shows no qualities: "${p.note}"`);
@@ -150,7 +150,7 @@ export const STREAM_CASES = {
     const b = await hover(s, v);
     if (!b) throw new Error("no button over the tube's player");
     const before = new Set((await mdmList()).map((d) => d.id));
-    await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+    await clickMain(s, b);
     const clicked = Date.now();
     const m = await until("the stream's qualities in the menu", 30000, async () => {
       const p = await s.picks("row");

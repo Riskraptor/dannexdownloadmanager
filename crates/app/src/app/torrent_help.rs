@@ -2,8 +2,24 @@
 //! watched folder's new .torrent files; and torrents added without a window, their files looked
 //! up beside it.
 
+use mdm_ipc::phone::{PostLook, PostReason, PostState};
+
 use super::torrent_cmds::{TorrentChecked, torrent_preexisting};
 use super::*;
+
+/// What the paired device that sent a torrent hears under the id `look`: it is in the list
+/// (`came`: whether it started, else it waits in a queue), or why it isn't.
+fn torrent_look(look: String, name: Option<&str>, came: Result<bool, PostReason>) -> PostLook {
+    PostLook {
+        look,
+        state: came.map_or_else(PostReason::state, |_| PostState::Found),
+        items: u32::from(came.is_ok()),
+        started: came.unwrap_or(false),
+        title: name.map(str::to_owned),
+        reason: came.err(),
+        ..Default::default()
+    }
+}
 
 impl App {
     /// A downloading torrent without a peer for a minute is given the person's own trackers and,
@@ -132,13 +148,26 @@ impl App {
                 Ok(source) => host.metadata(known, &source, wait, None).await,
                 Err(e) => Err((e, false)),
             };
-            *out.lock().unwrap() = Some(res.map_err(|(e, _)| e));
+            *out.lock().unwrap() = Some(res);
         });
         self.remote_torrents.push(crate::remote::Lookup {
             slot,
             from_magnet,
             how,
         });
+    }
+
+    /// Tells the paired device that sent a torrent what came of it ([`torrent_look`]); nobody
+    /// follows one without `look`.
+    fn tell_sender(
+        &self,
+        look: Option<String>,
+        name: Option<&str>,
+        came: Result<bool, PostReason>,
+    ) {
+        if let (Some(remote), Some(look)) = (&self.remote, look) {
+            remote.post_looked(torrent_look(look, name, came));
+        }
     }
 
     /// The torrents looked up without a window whose files are known now: added with every file
@@ -160,12 +189,19 @@ impl App {
                 queue,
                 ask,
                 like,
+                look,
             } = how;
             let meta = match res {
                 Ok(meta) => meta,
-                Err(e) => {
+                Err((e, late)) => {
                     tracing::warn!("a torrent could not be read: {e}");
                     self.torrent_waiting.extend(ask);
+                    let why = if late {
+                        PostReason::Timeout
+                    } else {
+                        PostReason::Error
+                    };
+                    self.tell_sender(look, None, Err(why));
                     continue;
                 }
             };
@@ -175,6 +211,8 @@ impl App {
                 if like.is_some() && !fresh.is_empty() {
                     self.torrent_act(id, crate::torrents::Act::AddTrackers(fresh));
                 }
+                let runs = self.item(id).is_some_and(|i| i.live.is_some());
+                self.tell_sender(look, Some(&meta.name), Ok(runs));
                 continue;
             }
             let category = category.unwrap_or_else(|| crate::torrentdlg::category_of(&meta));
@@ -210,6 +248,7 @@ impl App {
                     there,
                     preexisting,
                     ask: ask.map(Box::new),
+                    look,
                 }
             });
         }
@@ -251,7 +290,9 @@ impl App {
                     there,
                     preexisting,
                     ask,
+                    look,
                 } => {
+                    let name = Some(add.meta.name.as_str());
                     if there {
                         tracing::warn!(
                             "{:?}: its files are already in {}",
@@ -259,8 +300,10 @@ impl App {
                             add.dir.display()
                         );
                         self.torrent_waiting.extend(ask.map(|a| *a));
+                        self.tell_sender(look, name, Err(PostReason::Exists));
                         continue;
                     }
+                    self.tell_sender(look, name, Ok(add.start_now));
                     // Sent twice, or added another way meanwhile.
                     if self.torrent_hashes().contains(&add.meta.info_hash) {
                         continue;
@@ -346,5 +389,32 @@ impl App {
                 }
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The phone hears that its torrent is in the list, or why it isn't: nobody answered a magnet
+    /// link, its files are there already, it can't be read.
+    #[test]
+    fn what_a_phone_hears_of_its_torrent() {
+        let told = |came| torrent_look("ab12".into(), Some("Big Buck Bunny"), came);
+        let added = told(Ok(true));
+        assert_eq!((&*added.look, added.state), ("ab12", PostState::Found));
+        assert_eq!((added.items, added.started, added.reason), (1, true, None));
+        assert_eq!(added.title.as_deref(), Some("Big Buck Bunny"));
+        assert!(!added.more, "nothing more is said of it");
+        assert!(!told(Ok(false)).started, "it waits in a queue");
+        for (why, state) in [
+            (PostReason::Timeout, PostState::Failed),
+            (PostReason::Error, PostState::Failed),
+            (PostReason::Exists, PostState::Nothing),
+        ] {
+            let not = told(Err(why));
+            assert_eq!((not.state, not.reason), (state, Some(why)));
+            assert_eq!((not.items, not.started), (0, false));
+        }
     }
 }

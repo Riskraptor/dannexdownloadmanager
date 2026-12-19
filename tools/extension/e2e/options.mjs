@@ -11,14 +11,16 @@ export const PANEL_KEPT_MS = 5000 + 1500;
 
 // Options → General → Download panels, changed as its OK does: the settings saved in
 // downloads.json, which the host reads at each question. Changed with the app stopped, so its own
-// next save doesn't put them back.
+// next save doesn't put them back. Returns what they were.
 export async function panelSettings(change) {
   await stopApp();
   const file = path.join(data, "downloads.json");
   const saved = JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
+  const were = Object.fromEntries(Object.keys(change).map((k) => [k, saved.settings[k]]));
   Object.assign(saved.settings, change);
   fs.writeFileSync(file, JSON.stringify(saved));
   await startApp();
+  return were;
 }
 
 // #532: the button follows Options in a tab already open (no reload: YouTube never reloads),

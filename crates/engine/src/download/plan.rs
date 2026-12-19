@@ -311,7 +311,7 @@ pub(super) async fn run_fresh(
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     let (dest, _reservation, file, part, state_file) =
-        open_destination(&req.dest, size, &opts, || {
+        open_destination(&req.dest, size, &opts, shared, || {
             name_for(&head.headers, &final_url, unlocked.as_ref())
         })
         .await?;
@@ -520,13 +520,24 @@ pub(super) async fn run_fresh(
 /// process, and the part file is created (exclusively, for a chosen folder: another program
 /// may have taken the name meanwhile) at its full size, and shown to `opts.on_file_created`.
 /// With where its resume state goes (`naming::new_state_path`); a state of an earlier download
-/// of that name anywhere else is no longer its own and goes.
+/// of that name anywhere else is no longer its own and goes. The place is the download's while
+/// the second value is kept: its name, and its room on the drives.
 pub(super) async fn open_destination(
     dest: &Destination,
     size: Option<u64>,
     opts: &Options,
+    shared: &Arc<Shared>,
     name: impl FnOnce() -> String,
-) -> Result<(PathBuf, naming::Reservation, File, PathBuf, PathBuf), Error> {
+) -> Result<
+    (
+        PathBuf,
+        (naming::Reservation, Vec<room::Held>),
+        File,
+        PathBuf,
+        PathBuf,
+    ),
+    Error,
+> {
     // The folder must exist: we create it, but a removed drive or offline share can't be.
     let folder = match dest {
         Destination::File(p) | Destination::Free(p) => {
@@ -540,12 +551,12 @@ pub(super) async fn open_destination(
     {
         return Err(Error::PathTooLong(p.clone()));
     }
-    // Will it fit? Refuse now rather than fail half-way (a drive we can't identify is skipped).
+    // Will it fit, beside the downloads under way? Refuse now rather than fail half-way (a drive
+    // we can't identify is skipped).
+    let mut rooms = Vec::new();
     if let Some(size) = size {
         // Off the async threads, and bounded: a stale network drive can hang the volume probe.
-        if let Some(volume) = disk::probe(folder.clone()).await {
-            disk::check(&volume, size)?;
-        }
+        rooms.extend(room::take(folder.clone(), room::Need::File(size), shared).await?);
         // DDM's temporary folder, or the person's (Options → Save to): the part file's drive
         // too, when it is another folder (it holds the whole file until the end).
         let part = part_for(&folder.join("x"), opts);
@@ -554,8 +565,11 @@ pub(super) async fn open_destination(
         {
             naming::make_folder_of(&part)
                 .map_err(|_| Error::DestinationUnavailable(temp.to_owned()))?;
-            if let Some(volume) = disk::probe(temp.to_owned()).await {
-                disk::check(&volume, size)?;
+            // On the file's own drive it is the same room, not a second one.
+            let (a, b) = (folder.clone(), temp.to_owned());
+            let same = disk::bounded(move || disk::same_volume(&a, &b), disk::PROBE_TIMEOUT).await;
+            if same.flatten() != Some(true) {
+                rooms.extend(room::take(temp.to_owned(), room::Need::File(size), shared).await?);
             }
         }
     }
@@ -613,7 +627,11 @@ pub(super) async fn open_destination(
     {
         let _ = std::fs::remove_file(stale);
     }
-    Ok((dest, reservation, file, part, state))
+    // The last one taken is the part file's drive.
+    if let Some(room) = rooms.last() {
+        room.written_to(&part);
+    }
+    Ok((dest, (reservation, rooms), file, part, state))
 }
 
 /// Where a new download of `dest` writes its part file: beside it for DDM's own downloads
@@ -709,7 +727,10 @@ pub(super) async fn run_fresh_ftp(
     };
     let stamp = opts.server_time.then_some(facts.modified).flatten();
     let (dest, _reservation, file, part, state_file) =
-        open_destination(&req.dest, size, &opts, || naming::file_name(None, &req.url)).await?;
+        open_destination(&req.dest, size, &opts, shared, || {
+            naming::file_name(None, &req.url)
+        })
+        .await?;
     downloading(shared, &dest, size, ranges);
     let file = Arc::new(file);
     let first = Body::Ftp(first);

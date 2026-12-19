@@ -6,7 +6,7 @@
 
 Each running download has its own progress window. It opens when you start or resume the download. To open it again, right-click the download and choose **Show progress**, or choose it in **Downloads in progress** in the tray icon's menu. (With **On Double click → Open**, a double-click on an unfinished download opens it too.)
 
-A queue's downloads start with their windows hidden, so a queue never fills the screen: open one the same way. **Options → Downloads → How the progress window opens → Edit...** chooses how the window opens when you start a download yourself: **Normally**, **Minimized**, or **Hidden in the notification area**.
+A queue's downloads start with their windows hidden, so a queue never fills the screen: open one the same way. **Options → Downloads → How DDM's windows open → Edit...** chooses how the window opens when you start a download yourself: **Normally**, **Minimized**, or **Hidden in the notification area**.
 
 ![The progress window](images/progress.webp)
 
@@ -18,7 +18,7 @@ The **Download status** tab shows:
 - **Can resume** — **Yes** if the server lets DDM continue the download later, **No** if it doesn't.
 - **Server** — where the server is, and how near. See [Where the server is](#where-the-server-is).
 
-**Show details >>** (open by default) adds the connection view:
+**Show details >>** (open by default; the next window opens as you left the last one) adds the connection view:
 
 - A bar of the whole file, showing where each connection started and how far it has got (**Each connection's part of the file**).
 - A table with one row per connection: its number, how much it has downloaded, its speed, and what it is doing right now. Over [several internet connections](#several-internet-connections-at-once), the network it goes over too.
@@ -63,7 +63,7 @@ Two more tabs:
 
 ## When a download finishes
 
-**Download complete** shows the file's size, its address and where it was saved. Choose **Open**, **Open with...**, **Open folder** or **Close**. On Windows you can also drag the small box at the bottom right into Explorer, an email or a chat to drop the file there. The window shows above your other programs until you click it, without taking the keyboard from the one you're typing in.
+**Download complete** shows the file's size, its address and where it was saved. Choose **Open**, **Open with...**, **Open folder** or **Close**. On Windows you can also drag the small box at the bottom right into Explorer, an email or a chat to drop a copy of the file there, or with **Shift** held to move it. The window shows above your other programs until you click it, without taking the keyboard from the one you're typing in.
 
 When several downloads finish together (a playlist, files you started at once), their boxes come one at a time, in the same place, so they never cover the screen: the one shown says how many more are waiting, and **Close all** closes them together. Downloads a queue starts, and those of a grabber project, finish quietly, with no box, as IDM's queue downloads do.
 

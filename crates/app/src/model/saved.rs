@@ -53,6 +53,8 @@ impl Item {
             page,
             written_files,
             made_dir,
+            spent,
+            length_s,
             // Memory only.
             provisional: _,
             live: _,
@@ -118,6 +120,8 @@ impl Item {
             page: page.clone(),
             written_files: written_files.clone(),
             made_dir: made_dir.clone(),
+            spent: *spent,
+            length_s: *length_s,
             provisional: false,
             live: None,
             torrent_check: None,

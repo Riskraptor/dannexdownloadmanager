@@ -5,6 +5,7 @@
 
 use std::time::{Duration, Instant};
 
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use serde::{Deserialize, Serialize};
 
 /// IDM: "If the file that IDM cannot download is left alone in the queue, IDM will retry …
@@ -118,6 +119,13 @@ pub struct Queue {
     pub schedule: Schedule,
     #[serde(skip)]
     pub running: bool,
+    /// While it runs: the downloads it still had at its last look ([`look`]).
+    #[serde(skip)]
+    pub left: Vec<u64>,
+    /// It ended because the person stopped the last of them: starting one of its downloads again
+    /// starts it again.
+    #[serde(skip)]
+    pub cut_short: bool,
 }
 
 impl Queue {
@@ -130,7 +138,30 @@ impl Queue {
             sync,
             schedule: Schedule::default(),
             running: false,
+            left: Vec::new(),
+            cut_short: false,
         }
+    }
+
+    /// It runs from now on.
+    pub fn run(&mut self) {
+        self.running = true;
+        self.left.clear();
+        self.cut_short = false;
+    }
+
+    /// Stopped, for good until it is started anew.
+    pub fn halt(&mut self) {
+        self.running = false;
+        self.left.clear();
+        self.cut_short = false;
+    }
+
+    /// What isn't saved goes on as in `was`, this queue before it was edited.
+    pub fn runs_as(&mut self, was: Option<&Queue>) {
+        self.running = was.is_some_and(|q| q.running);
+        self.left = was.map(|q| q.left.clone()).unwrap_or_default();
+        self.cut_short = was.is_some_and(|q| q.cut_short);
     }
 }
 
@@ -139,8 +170,11 @@ impl Queue {
 pub enum Member {
     /// Not started, or stopped: can start now.
     Waiting,
-    /// Stopped by hand while the queue runs: left alone until started again (#341).
+    /// Waits for the network or for its new address, and goes on by itself then: left alone.
     Held,
+    /// Stopped by hand while the queue runs, or handed to the browser: left alone until started
+    /// again (#341). The queue is done without it.
+    Stopped,
     Running,
     /// A running torrent nobody sends anything for: it goes on beside the queue, without a place
     /// in it (`torrents::rest`).
@@ -173,7 +207,11 @@ pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<
                 q.schedule.retries.is_none_or(|max| tries < max)
                     && now.duration_since(at) >= RETRY_DELAY
             }
-            Member::Running | Member::Resting | Member::Complete | Member::Held => false,
+            Member::Running
+            | Member::Resting
+            | Member::Complete
+            | Member::Held
+            | Member::Stopped => false,
         };
         if ready {
             out.push(*id);
@@ -183,14 +221,51 @@ pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<
     out
 }
 
-/// True when the queue has nothing running and nothing it may still start (now or after a
-/// retry delay): processing is finished.
-pub fn finished(q: &Queue, member: impl Fn(u64) -> Member) -> bool {
-    q.items.iter().all(|id| match member(*id) {
-        Member::Complete => true,
+/// Whether queue `q` has nothing more to do with a download.
+fn over(q: &Queue, member: Member) -> bool {
+    match member {
+        Member::Complete | Member::Stopped => true,
         Member::Failed { tries, .. } => q.schedule.retries.is_some_and(|max| tries >= max),
         Member::Waiting | Member::Held | Member::Running | Member::Resting => false,
-    })
+    }
+}
+
+/// How a running queue stands ([`look`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stands {
+    GoesOn,
+    /// Nothing runs and nothing is left to start, now or after a retry's delay: what comes when
+    /// it is done comes now.
+    Done,
+    /// The same, because the person stopped (or deleted) what it still had: someone is at the
+    /// computer, and nothing comes after it.
+    CutShort,
+}
+
+/// A look at the running queue `q`, after what it may start was started; it no longer runs once it
+/// is over. `member`: None for a download that is gone from the list.
+pub fn look(q: &mut Queue, member: impl Fn(u64) -> Option<Member>) -> Stands {
+    let left: Vec<u64> = q
+        .items
+        .iter()
+        .copied()
+        .filter(|id| member(*id).is_some_and(|m| !over(q, m)))
+        .collect();
+    let had = std::mem::replace(&mut q.left, left);
+    if !q.left.is_empty() {
+        return Stands::GoesOn;
+    }
+    q.halt();
+    // One that ended by itself, downloaded or given up, is the end it was started for.
+    q.cut_short = !had.is_empty()
+        && had
+            .iter()
+            .all(|id| matches!(member(*id), None | Some(Member::Stopped)));
+    if q.cut_short {
+        Stands::CutShort
+    } else {
+        Stands::Done
+    }
 }
 
 /// A failed file goes to the end of the queue.
@@ -201,13 +276,27 @@ pub fn requeue_failed(q: &mut Queue, id: u64) {
     }
 }
 
-/// Did the clock pass `t` (h, m, s) between `prev` and `now` (seconds since midnight)?
-pub fn crossed(t: (u8, u8, u8), prev: u32, now: u32) -> bool {
-    let s = t.0 as u32 * 3600 + t.1 as u32 * 60 + t.2 as u32;
-    if prev <= now {
-        prev < s && s <= now
+/// The day on which the clock passed `t` (h, m, s) between `prev` (not counted) and `now`, if it
+/// did: today, or yesterday when midnight came in between. A clock that went back passed nothing:
+/// taken for midnight, it started and stopped every queue, each autumn when summer time ends.
+pub fn crossed(t: (u8, u8, u8), prev: NaiveDateTime, now: NaiveDateTime) -> Option<NaiveDate> {
+    let at = NaiveTime::from_hms_opt(t.0.into(), t.1.into(), t.2.into())?;
+    [Some(now.date()), now.date().pred_opt()]
+        .into_iter()
+        .flatten()
+        .find(|day| prev < day.and_time(at) && day.and_time(at) <= now)
+}
+
+/// From when the next look counts ([`crossed`]): the clock as it is, but for one that went back
+/// by an hour or less (the end of summer time, a correction): the times in that hour have been,
+/// and don't come twice. Further back is a clock put right, or a journey: its times come again.
+pub fn clock_from(prev: NaiveDateTime, now: NaiveDateTime) -> NaiveDateTime {
+    // The look itself comes up to some seconds after the change.
+    let hour = chrono::TimeDelta::seconds(3600);
+    if now < prev && prev - now <= hour {
+        prev
     } else {
-        s > prev || s <= now
+        now
     }
 }
 
@@ -238,12 +327,12 @@ mod tests {
         assert!(to_start(&q(1, &[1, 2, 3]), st, now).is_empty());
     }
 
-    /// #341: Stop in a running queue is left alone, and the queue isn't over because of it.
+    /// #341: Stop in a running queue is left alone.
     #[test]
     fn a_download_stopped_by_hand_is_not_started_again() {
         let st = |id| {
             if id == 1 {
-                Member::Held
+                Member::Stopped
             } else {
                 Member::Waiting
             }
@@ -251,7 +340,87 @@ mod tests {
         let now = Instant::now();
         assert_eq!(to_start(&q(2, &[1, 2]), st, now), vec![2]);
         assert!(to_start(&q(2, &[1]), st, now).is_empty());
-        assert!(!finished(&q(1, &[1]), st));
+    }
+
+    /// Looks at `q` one after the other, each with how its downloads stand then.
+    fn looks(q: &mut Queue, then: &[&[(u64, Member)]]) -> Vec<Stands> {
+        q.run();
+        then.iter()
+            .map(|all| look(q, |id| all.iter().find(|(i, _)| *i == id).map(|(_, m)| *m)))
+            .collect()
+    }
+
+    /// The queue is done without the download stopped by hand: it neither runs on for ever nor
+    /// keeps back what comes when it is done.
+    #[test]
+    fn a_queue_is_done_without_the_download_stopped_by_hand() {
+        use Member::{Complete, Running, Stopped, Waiting};
+        let mut queue = q(1, &[1, 2]);
+        let stands = looks(
+            &mut queue,
+            &[
+                &[(1, Running), (2, Waiting)],
+                &[(1, Stopped), (2, Running)],
+                &[(1, Stopped), (2, Complete)],
+            ],
+        );
+        assert_eq!(stands, [Stands::GoesOn, Stands::GoesOn, Stands::Done]);
+        assert!(!queue.running && !queue.cut_short);
+        // A finished download left the queue before the look: it ended by itself all the same.
+        let mut queue = q(1, &[1, 2]);
+        looks(&mut queue, &[&[(1, Stopped), (2, Running)]]);
+        queue.items = vec![1];
+        let stands = look(&mut queue, |id| {
+            Some(if id == 1 { Stopped } else { Complete })
+        });
+        assert_eq!(stands, Stands::Done);
+        // Given up after its tries too.
+        let failed = |tries| Member::Failed {
+            at: Instant::now(),
+            tries,
+        };
+        let mut queue = q(1, &[1]);
+        queue.schedule.retries = Some(2);
+        let stands = looks(&mut queue, &[&[(1, failed(1))], &[(1, failed(2))]]);
+        assert_eq!(stands, [Stands::GoesOn, Stands::Done]);
+        // Nothing in it at all.
+        assert_eq!(looks(&mut q(1, &[]), &[&[]]), [Stands::Done]);
+    }
+
+    /// The person stops the last one, or deletes it: nobody wants the computer turned off then.
+    #[test]
+    fn a_queue_whose_last_download_is_stopped_by_hand_is_cut_short() {
+        use Member::{Complete, Held, Running, Stopped};
+        let mut queue = q(2, &[1, 2, 3]);
+        let stands = looks(
+            &mut queue,
+            &[
+                &[(1, Complete), (2, Running), (3, Running)],
+                &[(1, Complete), (2, Running), (3, Stopped)],
+                &[(1, Complete), (2, Stopped), (3, Stopped)],
+            ],
+        );
+        assert_eq!(stands, [Stands::GoesOn, Stands::GoesOn, Stands::CutShort]);
+        assert!(!queue.running && queue.cut_short && queue.left.is_empty());
+        queue.run();
+        assert!(queue.running && !queue.cut_short);
+        let stands = looks(&mut q(1, &[1]), &[&[(1, Running)], &[]]);
+        assert_eq!(stands, [Stands::GoesOn, Stands::CutShort]);
+        // One waiting for the network, or for its new address, goes on by itself.
+        assert_eq!(looks(&mut q(1, &[1]), &[&[(1, Held)]]), [Stands::GoesOn]);
+    }
+
+    /// The Scheduler's changes don't stop what runs, nor make it forget what it had.
+    #[test]
+    fn an_edited_queue_runs_on() {
+        let mut was = q(1, &[1]);
+        looks(&mut was, &[&[(1, Member::Running)]]);
+        let mut edited = q(3, &[1]);
+        edited.cut_short = true;
+        edited.runs_as(Some(&was));
+        assert!(edited.running && !edited.cut_short && edited.left == [1]);
+        edited.runs_as(None);
+        assert!(!edited.running && edited.left.is_empty());
     }
 
     #[test]
@@ -266,11 +435,8 @@ mod tests {
         let mut limited = q(1, &[7]);
         limited.schedule.retries = Some(2);
         assert!(to_start(&limited, failed(2), t0 + RETRY_DELAY).is_empty());
-        assert!(finished(&limited, failed(2)));
-        assert!(
-            !finished(&q(1, &[7]), failed(9)),
-            "no limit: keeps retrying"
-        );
+        assert!(over(&limited, failed(2)(7)));
+        assert!(!over(&q(1, &[7]), failed(9)(7)), "no limit: keeps retrying");
     }
 
     #[test]
@@ -294,8 +460,51 @@ mod tests {
     #[test]
     fn schedule_time_crossing() {
         let eleven_pm = (23, 0, 0);
-        assert!(crossed(eleven_pm, 82_799, 82_800));
-        assert!(!crossed(eleven_pm, 82_800, 82_801));
-        assert!(crossed((0, 0, 5), 86_398, 6), "across midnight");
+        let day = |d| NaiveDate::from_ymd_opt(2026, 11, d).unwrap();
+        let at = |d, h, m, s| day(d).and_hms_opt(h, m, s).unwrap();
+        assert_eq!(
+            crossed(eleven_pm, at(6, 22, 59, 59), at(6, 23, 0, 0)),
+            Some(day(6))
+        );
+        assert_eq!(crossed(eleven_pm, at(6, 23, 0, 0), at(6, 23, 0, 1)), None);
+        // Across midnight, each on its own day.
+        let midnight = (at(6, 23, 59, 58), at(7, 0, 0, 6));
+        assert_eq!(crossed((0, 0, 5), midnight.0, midnight.1), Some(day(7)));
+        assert_eq!(crossed((23, 59, 59), midnight.0, midnight.1), Some(day(6)));
+        // The computer slept through it.
+        assert_eq!(
+            crossed(eleven_pm, at(6, 20, 0, 0), at(7, 8, 0, 0)),
+            Some(day(6))
+        );
+    }
+
+    /// The clock goes back: no queue starts or stops by it, and the hour that comes twice when
+    /// summer time ends counts once.
+    #[test]
+    fn a_clock_put_back_passes_nothing() {
+        let at = |h, m, s| {
+            NaiveDate::from_ymd_opt(2026, 10, 25)
+                .unwrap()
+                .and_hms_opt(h, m, s)
+                .unwrap()
+        };
+        // 02:59:59 is followed by 02:00:00.
+        let (before, after) = (at(2, 59, 59), at(2, 0, 1));
+        for t in [(23, 0, 0), (1, 0, 0), (2, 30, 0), (8, 0, 0)] {
+            assert_eq!(crossed(t, before, after), None, "{t:?}");
+        }
+        // Half past two came already: not again.
+        let from = clock_from(before, after);
+        assert_eq!(from, before);
+        assert_eq!(crossed((2, 30, 0), from, at(2, 30, 1)), None);
+        assert_eq!(
+            crossed((3, 0, 0), from, at(3, 0, 1)),
+            Some(before.date()),
+            "then the clock goes on"
+        );
+        // Put back by hours: its times come again.
+        let from = clock_from(at(20, 0, 0), at(9, 0, 0));
+        assert_eq!(from, at(9, 0, 0));
+        assert!(crossed((12, 0, 0), from, at(12, 0, 1)).is_some());
     }
 }

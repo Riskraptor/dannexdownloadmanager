@@ -7,8 +7,7 @@
 //! driver for such a drive (ntfs3) fills as well, and is told the same its way. Elsewhere
 //! (`ftruncate` already makes sparse files) this is a no-op.
 //!
-//! The engine's unsafe code: one `DeviceIoControl` call here (and, in its test, one
-//! `GetCompressedFileSizeW`), and the free-space probe's calls in `crate::disk`: two on Windows,
+//! The engine's unsafe code: one `DeviceIoControl` and one `GetCompressedFileSizeW` call here, and the free-space probe's calls in `crate::disk`: two on Windows,
 //! one on macOS (with its CoreFoundation key, and the release of what it returns).
 #![allow(unsafe_code)]
 
@@ -22,6 +21,12 @@ pub const MIN_SIZE: u64 = 5 << 20;
 /// download then works as before.
 pub fn set(file: &File, sparse: bool) -> bool {
     imp::set(file, sparse)
+}
+
+/// The bytes the file at `path` takes on its drive: of a sparse one only what was written. None
+/// when it can't be told.
+pub fn allocated(path: &std::path::Path) -> Option<u64> {
+    imp::allocated(path)
 }
 
 #[cfg(windows)]
@@ -50,6 +55,26 @@ mod imp {
             )
         };
         ok != 0
+    }
+
+    pub fn allocated(path: &std::path::Path) -> Option<u64> {
+        use std::os::windows::ffi::OsStrExt;
+
+        use windows_sys::Win32::Foundation::SetLastError;
+        use windows_sys::Win32::Storage::FileSystem::GetCompressedFileSizeW;
+        let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+        let mut high = 0u32;
+        // SAFETY: `wide` is a NUL-terminated UTF-16 path that outlives the call; `high` is a
+        // valid u32 for the size's upper half; the error code is this thread's own.
+        let low = unsafe {
+            SetLastError(0);
+            GetCompressedFileSizeW(wide.as_ptr(), &mut high)
+        };
+        // Also a valid low half: only the error code tells.
+        if low == u32::MAX && std::io::Error::last_os_error().raw_os_error() != Some(0) {
+            return None;
+        }
+        Some((u64::from(high) << 32) | u64::from(low))
     }
 }
 
@@ -84,6 +109,18 @@ mod imp {
     pub fn set(_: &std::fs::File, _: bool) -> bool {
         false
     }
+
+    #[cfg(unix)]
+    pub fn allocated(path: &std::path::Path) -> Option<u64> {
+        use std::os::unix::fs::MetadataExt;
+        // Blocks of 512 bytes, whatever the drive's own are.
+        std::fs::metadata(path).ok().map(|m| m.blocks() * 512)
+    }
+
+    #[cfg(not(unix))]
+    pub fn allocated(_: &std::path::Path) -> Option<u64> {
+        None
+    }
 }
 
 #[cfg(all(test, windows))]
@@ -99,21 +136,8 @@ mod tests {
         f.metadata().unwrap().file_attributes() & FILE_ATTRIBUTE_SPARSE_FILE != 0
     }
 
-    /// The bytes the file takes on the drive (for a sparse file, only its written ranges).
     fn on_drive(path: &std::path::Path) -> u64 {
-        use std::os::windows::ffi::OsStrExt;
-        use windows_sys::Win32::Storage::FileSystem::GetCompressedFileSizeW;
-        let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
-        let mut high = 0u32;
-        // SAFETY: `wide` is a NUL-terminated UTF-16 path that outlives the call; `high` is a
-        // valid u32 for the size's upper half.
-        let low = unsafe { GetCompressedFileSizeW(wide.as_ptr(), &mut high) };
-        if low == u32::MAX {
-            // Also a valid low half: only the error code tells.
-            let e = std::io::Error::last_os_error();
-            assert_eq!(e.raw_os_error(), Some(0), "GetCompressedFileSizeW: {e}");
-        }
-        (u64::from(high) << 32) | u64::from(low)
+        allocated(path).expect("a file there")
     }
 
     #[test]

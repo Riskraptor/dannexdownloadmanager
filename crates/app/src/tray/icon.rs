@@ -159,6 +159,8 @@ impl Tray {
         let downloads_label = mark("Downloads in progress");
         let downloads = Submenu::new(crate::i18n::t(downloads_label), false);
         menu.append(&downloads).ok();
+        // i18n: tray menu: shows or closes the small window with the running downloads
+        add(&menu, mark("Small window"), TrayCmd::SmallWindow);
         menu.append(&PredefinedMenuItem::separator()).ok();
         // i18n: tray menu: pauses every running download (as Stop all), queues too
         let pause_all = add(&menu, mark("Pause all downloads"), TrayCmd::PauseAll);
@@ -277,15 +279,25 @@ impl Tray {
         let wake = |tx: &Sender<TrayCmd>, ctx: &egui::Context| (tx.clone(), ctx.clone());
         let (icon_tx, icon_ctx) = wake(&tx, ctx);
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
-            if let TrayIconEvent::Click {
-                button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
-                ..
-            } = e
-            {
-                let _ = icon_tx.send(TrayCmd::Toggle);
-                icon_ctx.request_repaint();
-            }
+            let cmd = match e {
+                TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    position: at,
+                    ..
+                } => {
+                    // A desktop that doesn't say where gives the screen's corner.
+                    let known = at.x != 0.0 || at.y != 0.0;
+                    TrayCmd::Toggle(known.then_some((at.x as i32, at.y as i32)))
+                }
+                TrayIconEvent::DoubleClick {
+                    button: MouseButton::Left,
+                    ..
+                } => TrayCmd::Double,
+                _ => return,
+            };
+            let _ = icon_tx.send(cmd);
+            icon_ctx.request_repaint();
         }));
         let (menu_tx, menu_ctx) = wake(&tx, ctx);
         let download_ids: Arc<Mutex<Vec<(MenuId, u64)>>> = Arc::default();

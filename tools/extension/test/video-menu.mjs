@@ -596,7 +596,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.ok(/j\.title = typeof s\.title === "string"/.test(fn("offer")), "the app's title kept for it");
   assert.ok(/if \(s\.state !== "off"\) await j\.filesAsked;/.test(fn("firstAnswer")), "in a feed nothing names: the files alone");
   // A video starting to play.
-  assert.ok(/addEventListener\("playing", \(e\) => e\.isTrusted && autoShow\(e\.target\)/.test(source), "the button over a video that starts playing");
+  assert.ok(/addEventListener\("playing", \(e\) => e\.isTrusted && started\(e\.target\)/.test(source), "the button over a video that starts playing");
   assert.ok(/if \(video && video !== v && pill\.classList\.contains\("shown"\) && autoplayed !== video\) return;/.test(fn("autoShow")), "the pointer's own video keeps it");
   assert.ok(/!eligible\(v\) \|\| !inView\(v\)/.test(fn("autoShow")), "by Options' rules, in view");
   assert.ok(/const auto = autoplayed === video && !video\.paused && !document\.fullscreenElement && inView\(video\);/.test(fn("tick")) && /\.pill\.shown\.resting \{ opacity: \.5; \}/.test(source), "faded while it plays in view");

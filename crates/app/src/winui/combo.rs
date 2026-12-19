@@ -167,21 +167,7 @@ pub fn drop_list(
             .map(|(i, t)| MenuEntry::Item(shown(t), i, true, false))
             .collect()
     };
-    // Under the box's leading edge (its right one in a right-to-left interface, where menus
-    // open leftwards from their top-right).
-    let at = if rtl() {
-        anchor.right_bottom()
-    } else {
-        anchor.left_bottom()
-    };
-    let menu = crate::chrome::popup(
-        ui.ctx(),
-        crate::chrome::MenuKind::List,
-        &format!("drop-{id}"),
-        at,
-        &entries,
-        &|_| None,
-    );
+    let menu = crate::chrome::popup_list(ui.ctx(), &format!("drop-{id}"), anchor, false, &entries);
     match menu {
         PopupResult::Chosen(i) => {
             *open = false;
@@ -426,19 +412,7 @@ pub fn combo_light(
                 MenuEntry::Radio(menu_label(&shown), i, true, i == selected)
             })
             .collect();
-        let at = if rtl() {
-            rc.right_bottom()
-        } else {
-            rc.left_bottom()
-        };
-        match crate::chrome::popup(
-            ui.ctx(),
-            crate::chrome::MenuKind::List,
-            &popup_id,
-            at,
-            &entries,
-            &|_| None,
-        ) {
+        match crate::chrome::popup_list(ui.ctx(), &popup_id, rc, false, &entries) {
             PopupResult::Chosen(i) => {
                 open = false;
                 chosen = Some(i).filter(|i| *i != selected);
@@ -542,19 +516,7 @@ pub fn combo_checks(
                 MenuEntry::Item(menu_label(&shown), i, true, on)
             })
             .collect();
-        let at = if rtl() {
-            rc.right_bottom()
-        } else {
-            rc.left_bottom()
-        };
-        match crate::chrome::popup(
-            ui.ctx(),
-            crate::chrome::MenuKind::List,
-            &popup_id,
-            at,
-            &entries,
-            &|_| None,
-        ) {
+        match crate::chrome::popup_list(ui.ctx(), &popup_id, rc, true, &entries) {
             PopupResult::Chosen(i) => {
                 // Ticked or unticked, the list stays open on that item for the next.
                 clicked = Some(i);

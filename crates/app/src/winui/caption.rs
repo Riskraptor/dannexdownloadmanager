@@ -465,16 +465,38 @@ fn caption_button(
     clicked
 }
 
+/// Minimize or Maximize pressed in the title bar we draw on window `hwnd`, the one `ctx` is drawing.
+/// On Windows by the system's own command: winit's minimizes it without Windows' animation, and
+/// past "Minimize to the notification area" (`win32::minimize`).
+pub fn resize_command(ctx: &egui::Context, button: CaptionButton, hwnd: Option<isize>) {
+    #[cfg(windows)]
+    if let Some(hwnd) = hwnd {
+        match button {
+            CaptionButton::Minimize => crate::win32::minimize(hwnd),
+            CaptionButton::Maximize => crate::win32::toggle_maximized(hwnd),
+            _ => {}
+        }
+        return;
+    }
+    let _ = hwnd;
+    match button {
+        CaptionButton::Minimize => {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        }
+        CaptionButton::Maximize => {
+            let max = ctx.input(|i| i.viewport().maximized) == Some(true);
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
+        }
+        _ => {}
+    }
+}
+
 /// What a drawn title bar did: the button pressed, and where its buttons and its icon are (in
 /// points), for the window's hit test (win32::set_caption_hits).
 pub struct TitleBar {
     pub pressed: Option<CaptionButton>,
     pub buttons: Vec<Rect>,
     pub icon: Rect,
-    /// The colour along the bar's top edge (the sizing frame above the main window's bar
-    /// takes it: win32::caption_colour). Only Windows draws title bars (elsewhere unread).
-    #[cfg_attr(not(windows), allow(dead_code))]
-    pub top: Color32,
 }
 
 /// A title bar we draw ourselves (where the window's frame is ours: win32::thin_frame): the
@@ -497,17 +519,15 @@ pub fn title_bar(
     let p = ui.painter().clone();
     let st = style();
     let bar = bar_colour(active);
-    let top = match st.era {
+    match st.era {
         Some(era) => {
             let stops = eras::bar_stops(era, bar, crate::theme::colors().gloss);
             fill_shaded(&p, rect, 0.0, &stops);
-            stops.first().map_or(bar, |s| s.1)
         }
         None => {
             p.rect_filled(rect, 0.0, bar);
-            bar
         }
-    };
+    }
     let mut pressed = None;
     let mut rects = Vec::with_capacity(buttons.len());
     // This bar's own Close tooltip, if its window gave one (`close_tip`): for this bar only.
@@ -638,6 +658,5 @@ pub fn title_bar(
         pressed,
         buttons: rects,
         icon,
-        top,
     }
 }

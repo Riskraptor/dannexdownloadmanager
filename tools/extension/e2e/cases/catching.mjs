@@ -7,7 +7,7 @@ import path from "node:path";
 import { LAB, WIN, sleep, until, Skip } from "../base.mjs";
 import { data, downloads, mdmList, keptNothing } from "../app.mjs";
 import { NO_UIA, appWindows, fileInfoReady, appPid } from "../windows.mjs";
-import { rect, hover, mainPart } from "../button.mjs";
+import { rect, hover, clickMain } from "../button.mjs";
 import { optionsReach } from "../options.mjs";
 
 // The bytes of a tube piece (`PIECE_LEN`, crates/labserver/src/tube.rs).
@@ -29,7 +29,7 @@ const ddmAsked = async (p) => (await labLog()).filter((e) => e.path === p && !e.
 // The click on the button `b` (`x`: where its main part is), then its menu's rows: DDM's look-up
 // of what the extension handed over.
 async function rowsAfterClick(s, b, x) {
-  await s.mouse(x ?? (await mainPart(s, b)), (b.t + b.b) / 2, "click");
+  await clickMain(s, b, x);
   return until("the stream's qualities in the menu", 30000, async () => {
     const p = await s.picks("row");
     if (p && !p.busy && !p.rows.length) throw new Error(`the menu shows no qualities: "${p.note}"`);

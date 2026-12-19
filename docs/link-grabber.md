@@ -9,7 +9,8 @@
 ## Where links come from
 
 - **The browser.** Right-click a page for **Download all links with DDM**, or select part of it for **Download selected links with DDM**. The page's referrer and cookies go with each link, and so does the text the page shows for it (its words, or a picture's description), in the **Link text** column.
-- **Tasks → Import → From a text file** and **From an IDM list (.ef2)**. An `.ef2` file brings each download's referrer and cookies.
+- **Tasks → Import → From a text file**, **From an IDM list (.ef2)** and **From the clipboard**. An `.ef2` file brings each download's referrer and cookies, and the file name it gives a download.
+- **A web page's address** added to DDM: **Download File Info** says **Web page**, and its **Files...** button lists the files the page links to here.
 - Several links, or a `.txt` or `.ef2` list, dropped on the download list.
 - **Pasting.** Choose **Tasks → Link grabber...** and press **Ctrl+V**: every web address in the copied text is added.
 - **A page's address.** Paste the address of a web page, and DDM reads the page and lists its links, as the browser's **Download all links** does, with the text the page shows for each. It does so for up to 20 pages given together (pasted, dropped or from a list), when [links are looked up](#looking-links-up); the pages they link to are not read (for a whole site there is the [site grabber](site-grabber.md)). A page that makes its links with scripts shows few of them this way: send those from the browser.
@@ -24,6 +25,10 @@
   An address of one of these (but for an "Index of" page) typed in **Add URL**, or sent from the browser with **Download with DDM**, opens Link grabber too. What you download keeps its folders: `pub` becomes a folder in your General folder, or in the one **Save all to** names, with the same folders in it. A file with a checksum is checked when it is in. Up to 20,000 files are listed, from up to 1,000 folders on the web or 2,000 on FTP; when there is more, or a folder in it can't be opened, the window's title says **(a part of it)**.
 
 Links that come while the window is open join the ones already there. A link that is already in the window isn't added twice.
+
+Magnet links come too. DDM asks the torrent's peers what each one holds and adds it whole; those nobody answers for are told together at the end.
+
+The window can be made as large as you like, and opens next time as you left it.
 
 ## The list
 
@@ -52,7 +57,7 @@ Some rows carry a mark after the name, and come unticked:
   - A page's pictures without its icons: right-click the page → **Download all images with DDM**, click **Tick none**, type `>100 KB`, then click **Tick all**.
 - The buttons under it show one kind of file: **Video**, **Audio**, **Archives**, **Documents**, **Programs**, **Images**, **Other** or **Videos** (videos' own pages, see below), those the links have, each with how many there are (**All** shows them all). **Alt+1** to **Alt+9** do the same from the keyboard.
 - **Tick all** (**Ctrl+A**), **Tick none** (**Ctrl+Shift+A**) and **Invert** (**Ctrl+I**) act on the links shown: choose **Images**, then **Tick none**, to leave out every picture.
-- **Space** ticks or unticks the selected row, **Delete** takes it out of the window, **Ctrl+C** copies its address, and typing a name's first letters goes to it.
+- **Ctrl+click** and **Shift+click** select several rows. **Space** ticks or unticks the selected ones, **Delete** takes them out of the window, **Ctrl+C** copies their addresses, and typing a name's first letters goes to it.
 
 **Hide web pages** (on by default) leaves out links to pages (`.html`, `.php`, an address without a file's name): they are neither shown nor downloaded. A link that turns out to lead to a file (a `download.php?id=7` the server names `Fonts.zip`) shows as soon as DDM knows.
 
@@ -71,6 +76,7 @@ As links arrive, DDM asks each server about its file, as IDM's **Download all li
 - **Offline (404)**: the file isn't there. The link is unticked.
 - **Needs a login**: the server wants a user name and password, or the page's cookies.
 - **Busy, try later**: the server asked to wait.
+- When the look-up failed and something can be done about it, the column says what in short (**Open in browser**, **Download it again**, **Try again later**...). Point at it for the whole sentence.
 
 Turn the look-ups off in **Options → Archives → Look links up when they arrive**. Some file hosts count a look-up as a download.
 
@@ -82,8 +88,8 @@ Each file goes to its own category's folder (**Options → Save to**), as **Add 
 
 The line at the bottom says what would be added: how many links are ticked, of how many, and their size together (and how many have no size known yet).
 
-- **Download now** (**Enter**) adds the ticked links to the **Main download queue** and starts the queue. It downloads as many files at once as the queue allows.
-- **Add to queue** adds them to the **Main download queue** without starting them, as IDM's import does.
+- **Download now** (**Enter**) adds the ticked links to the queue chosen beside it (the **Main download queue** at first) and starts the queue. It downloads as many files at once as the queue allows.
+- **Add to queue** adds them to that queue without starting them, as IDM's import does.
 - **Cancel** (**Esc**) closes the window and adds nothing.
 
 Each download keeps its link text as its **Description**. The links come as one batch: no Download complete window opens as each of them finishes (with **Notify when downloads complete** on, one small notification says they are done; see [The tray icon](getting-started.md#the-tray-icon)).

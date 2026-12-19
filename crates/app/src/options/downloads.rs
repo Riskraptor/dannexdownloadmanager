@@ -81,6 +81,8 @@ pub(super) struct ProgressEdit {
     pub(super) view: crate::progress::ProgressView,
     pub(super) limiter: bool,
     pub(super) completion: bool,
+    /// The windows that open by themselves wait (crate::desk::hold).
+    pub(super) wait: bool,
 }
 
 impl ProgressEdit {
@@ -89,6 +91,7 @@ impl ProgressEdit {
             view: s.progress_view,
             limiter: s.progress_tab_limiter,
             completion: s.progress_tab_completion,
+            wait: s.desk.wait,
         }
     }
 
@@ -96,6 +99,7 @@ impl ProgressEdit {
         s.progress_view = self.view;
         s.progress_tab_limiter = self.limiter;
         s.progress_tab_completion = self.completion;
+        s.desk.wait = self.wait;
     }
 }
 
@@ -111,8 +115,8 @@ impl OptionsDialog {
             &p,
             o.x + edit_x - 13.0,
             o.y + 104.0,
-            // i18n: Options → Downloads: label before Edit...: how a download's progress window opens, and its tabs
-            crate::i18n::t("How the progress window opens"),
+            // i18n: Options → Downloads: label before Edit...: how a download's progress window opens, its tabs, and when DDM's windows wait
+            crate::i18n::t("How DDM's windows open"),
             LIGHT_TEXT(),
         );
         // How a download's progress window opens: shown, minimized or hidden (Sub::Progress).
@@ -181,9 +185,11 @@ impl OptionsDialog {
             }
         }
         winui::etched_h(&p, o.x + 21.0, o.y + 198.0 + 7.0 * two, 381.0);
+        // Five check boxes between the two rules, a little closer under a note of two lines.
+        let row = |k: u8| 209.0 + 4.0 * two + (21.0 - two) * f32::from(k);
         winui::checkbox_light_until(
             ui,
-            o + vec2(24.0, 212.0 + 4.0 * two),
+            o + vec2(24.0, row(0)),
             &mut s.start_immediately,
             // i18n: Options → Downloads: checkbox; the file starts coming in while Download File Info waits for an answer
             "Start fetching while Download File Info is open",
@@ -192,7 +198,7 @@ impl OptionsDialog {
         );
         winui::checkbox_light_until(
             ui,
-            o + vec2(24.0, 241.0),
+            o + vec2(24.0, row(1)),
             &mut s.queue_panel_later,
             // i18n: Options → Downloads: checkbox; Download Later asks which queue the download goes to
             "Ask for the queue on Download Later",
@@ -201,7 +207,7 @@ impl OptionsDialog {
         );
         winui::checkbox_light_until(
             ui,
-            o + vec2(24.0, 266.0),
+            o + vec2(24.0, row(2)),
             &mut s.queue_panel_batch,
             // i18n: Options → Downloads: checkbox; after Batch download (and lists of links), DDM asks which queue they go to
             "Ask for the queue after a batch download",
@@ -210,10 +216,19 @@ impl OptionsDialog {
         );
         winui::checkbox_light_until(
             ui,
-            o + vec2(24.0, 290.0),
+            o + vec2(24.0, row(3)),
             &mut s.ignore_mtime,
             // i18n: Options → Downloads: checkbox; a download resumes even though the server says its file's date changed
             "Resume even if the file's date on the server changed",
+            true,
+            until,
+        );
+        winui::checkbox_light_until(
+            ui,
+            o + vec2(24.0, row(4)),
+            &mut s.desk.stay_awake,
+            // i18n: Options → Downloads: checkbox; the computer doesn't go to sleep by itself while something downloads (its screen may go off)
+            "Keep the computer awake while downloading",
             true,
             until,
         );
@@ -548,5 +563,47 @@ pub(super) fn progress_dialog(ui: &mut Ui, o: Pos2, e: &mut ProgressEdit) -> Out
         true,
         Some(o.x + 366.0),
     );
-    ok_cancel(ui, o, 212.0, 248.0, true)
+    winui::etched_h(&p, o.x + 14.0, o.y + 246.0, 352.0);
+    winui::text_in_window(
+        ui,
+        &p,
+        o.x + 14.0,
+        o.y + 266.0,
+        // i18n: Options → Downloads → DDM's windows: over the check box for windows such as Download complete, which open without a click
+        crate::i18n::t("Windows that open by themselves, such as Download complete:"),
+        LIGHT_TEXT(),
+    );
+    winui::checkbox_light_until(
+        ui,
+        o + vec2(24.0, 276.0),
+        &mut e.wait,
+        // i18n: Options → Downloads → DDM's windows: checkbox; they open once the film, the game or the presentation is over
+        "Wait while a program is full screen",
+        true,
+        Some(o.x + 366.0),
+    );
+    // i18n: Options → Downloads → DDM's windows: the note under "Wait while a program is full screen"
+    let note = crate::i18n::t(
+        "Also during a presentation and while the computer is locked. What finished meanwhile shows in one window afterwards.",
+    );
+    // Wayland tells no program of another's windows (unix/busy.rs): said where it is so.
+    #[cfg(unix)]
+    let note = if crate::unix::busy_known() {
+        note
+    } else {
+        // i18n: Options → Downloads → DDM's windows: the note under "Wait while a program is full screen" on a desktop (Wayland) that doesn't say which programs are full screen
+        crate::i18n::t(
+            "This desktop tells DDM only of some full-screen programs (most games), and of a locked screen. What finished meanwhile shows in one window afterwards.",
+        )
+    };
+    winui::paragraph(
+        &p,
+        o.x + 43.0,
+        o.y + 309.0,
+        note,
+        winui::MUTED(),
+        o.x + 366.0,
+        14.0,
+    );
+    ok_cancel(ui, o, 212.0, 356.0, true)
 }

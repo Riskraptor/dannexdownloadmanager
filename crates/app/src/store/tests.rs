@@ -1,3 +1,4 @@
+use super::read::parse;
 use super::*;
 
 fn empty() -> Loaded {
@@ -9,6 +10,8 @@ fn empty() -> Loaded {
         queues: Vec::new(),
         unanswered: Vec::new(),
         whole: false,
+        interrupted: Interrupted::default(),
+        trouble: None,
     }
 }
 
@@ -174,11 +177,268 @@ fn a_damaged_list_falls_back_to_the_previous_generation() {
         back.next_id, 7,
         "the backup holds the generation before the last save"
     );
-    let kept = std::fs::read_dir(dir.path())
+    // The damaged file is kept aside, and the start says which copy is open.
+    let Some(Trouble::Damaged { kept, copy }) = back.trouble else {
+        panic!("no word of it");
+    };
+    assert_eq!(std::fs::read(&kept).unwrap(), b"{ not json");
+    assert!(copy.is_some());
+    // Saved since, nothing is left to say.
+    save_to(&p, 8, &[], &layout, &Settings::default(), &[]).unwrap();
+    assert!(load_from(&p, empty()).trouble.is_none());
+}
+
+/// No copy reads either: the start says so, and an empty list opens.
+#[test]
+fn a_damaged_list_without_copies_is_said_too() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    std::fs::write(&p, b"{ not json").unwrap();
+    let back = load_from(&p, empty());
+    assert!(back.items.is_empty() && !back.whole);
+    assert!(matches!(
+        back.trouble,
+        Some(Trouble::Damaged { copy: None, .. })
+    ));
+    // A first start has no list, which is no trouble.
+    let new = dir.path().join("new").join("downloads.json");
+    assert!(load_from(&new, empty()).trouble.is_none());
+}
+
+/// One download as a list has it, with the fields `more` beside.
+fn row(id: u64, dest: &Path, more: serde_json::Value) -> serde_json::Value {
+    let mut row = serde_json::json!({
+        "id": id, "url": format!("http://files.test/{id}.bin"),
+        "file_name": format!("{id}.bin"), "dest": dest, "size": 100,
+        "downloaded": 0, "status": "Queued", "category": "General", "description": "",
+        "last_try": null, "error": null, "resumable": null,
+    });
+    for (k, v) in more.as_object().unwrap() {
+        row[k] = v.clone();
+    }
+    row
+}
+
+/// Going back to an older DDM: one value it doesn't know (a download's new state, a setting's
+/// new choice) made the whole list unreadable, and it began an empty one. What it knows is used,
+/// and the rest is written back as it was, for the newer one.
+#[test]
+fn what_a_newer_version_wrote_is_carried_along() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let newer = row(
+        2,
+        &dir.path().join("2.bin"),
+        serde_json::json!({"status": "Orbiting"}),
+    );
+    let list = serde_json::json!({
+        "version": 2, "next_id": 1,
+        "settings": {"speed_limit_kb": 77, "sounds_on": ["a", "b"], "proxy_mode": "Moon",
+            "confirm_delete": {"how": "new"}, "not_known_at_all": 3},
+        "queues": [
+            {"name": "Main download queue", "files_at_once": 3, "items": [1, 2], "sync": false,
+                "schedule": "someday"},
+        ],
+        "items": [row(1, &dir.path().join("1.bin"), serde_json::json!({})), newer.clone()],
+    });
+    std::fs::write(&p, list.to_string()).unwrap();
+    let back = load_from(&p, empty());
+    assert_eq!(back.items.iter().map(|i| i.id).collect::<Vec<_>>(), [1]);
+    assert_eq!(back.settings.speed_limit_kb, 77);
+    assert_eq!(back.queues[0].files_at_once, 3);
+    assert!(back.next_id > 2, "the unread row keeps its number");
+    assert!(!back.whole, "its files are no leftovers");
+    assert!(matches!(
+        back.trouble,
+        Some(Trouble::Newer { downloads: 1 })
+    ));
+
+    // Saved by this DDM, a setting of another kind changed since.
+    let mut settings = back.settings.clone();
+    settings.speed_limit_kb = 78;
+    let layout = crate::list::ListState::default().layout();
+    save_to(
+        &p,
+        back.next_id,
+        &back.items,
+        &layout,
+        &settings,
+        &back.queues,
+    )
+    .unwrap();
+    let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    assert_eq!(saved["items"][1], newer);
+    assert_eq!(saved["settings"]["speed_limit_kb"], 78);
+    assert_eq!(saved["queues"][0]["schedule"], "someday");
+    // And what is read of it is what was read before, without saying so again.
+    let again = load_from(&p, empty());
+    assert!(again.trouble.is_none());
+    assert_eq!(again.items.len(), 1);
+    assert_eq!(again.settings.speed_limit_kb, 78);
+}
+
+/// A setting a newer DDM saved in a way this one can't read keeps its default here, and goes back
+/// as it was; changed here since, this one's counts.
+#[test]
+fn a_setting_that_cannot_be_read_is_kept_until_it_is_changed() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let list = serde_json::json!({
+        "version": 2, "next_id": 1, "items": [],
+        "settings": {"speed_limit_kb": "fast", "speed_limit_on": true},
+    });
+    std::fs::write(&p, list.to_string()).unwrap();
+    let back = load_from(&p, empty());
+    assert_eq!(
+        back.settings.speed_limit_kb,
+        Settings::default().speed_limit_kb
+    );
+    assert!(back.settings.speed_limit_on);
+    assert!(back.trouble.is_none(), "no download is missing");
+    let layout = crate::list::ListState::default().layout();
+    let saved = |settings: &Settings| -> serde_json::Value {
+        save_to(&p, 1, &[], &layout, settings, &[]).unwrap();
+        serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap()
+    };
+    assert_eq!(saved(&back.settings)["settings"]["speed_limit_kb"], "fast");
+    let mut changed = back.settings;
+    changed.speed_limit_kb += 5;
+    assert_eq!(
+        saved(&changed)["settings"]["speed_limit_kb"],
+        changed.speed_limit_kb
+    );
+}
+
+/// An older DDM put this DDM's list aside and began another: the start offers the downloads the
+/// new one lacks, once.
+#[test]
+fn downloads_of_a_list_put_aside_are_offered_back_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let one = row(
+        1,
+        &dir.path().join("1.bin"),
+        serde_json::json!({"status": "Downloading"}),
+    );
+    let two = row(2, &dir.path().join("2.bin"), serde_json::json!({}));
+    let list = |items: &[&serde_json::Value]| {
+        serde_json::json!({"version": 2, "next_id": 3, "items": items}).to_string()
+    };
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
-        .flatten()
-        .any(|e| e.file_name().to_string_lossy().contains(".corrupt-"));
-    assert!(kept, "damaged file kept aside");
+        .as_secs();
+    let aside = |age: u64| {
+        dir.path()
+            .join(format!("downloads.json.corrupt-{}.bak", now - age))
+    };
+    std::fs::write(aside(60), list(&[&one, &two])).unwrap();
+    std::fs::write(aside(200 * 24 * 3600), list(&[&one])).unwrap();
+    std::fs::write(aside(30), b"damaged").unwrap();
+    std::fs::write(&p, list(&[&two])).unwrap();
+    let back = load_from(&p, empty());
+    let Some(Trouble::Aside { file, items, .. }) = back.trouble else {
+        panic!("no word of it");
+    };
+    assert_eq!(file, aside(60));
+    assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), [1]);
+    assert_eq!(items[0].status, Status::Stopped);
+    // Answered (or left): never offered again, and nothing of it is deleted.
+    looked_at(&file);
+    assert!(load_from(&p, empty()).trouble.is_none());
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 4);
+}
+
+/// What ran when DDM ended goes on at the next start, unless the person closed DDM; after a few
+/// such ends in a row one of them may be the cause, and they stay stopped.
+#[test]
+fn what_ran_goes_on_after_an_end_nobody_asked_for() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let layout = crate::list::ListState::default().layout();
+    let url = url::Url::parse("https://example.org/a.zip").unwrap();
+    let item = |id: u64, status: Status| {
+        let dest = dir.path().join(format!("{id}.zip"));
+        let mut i = Item::new(id, url.clone(), dest, crate::model::Category::General);
+        i.status = status;
+        i
+    };
+    let items = [item(1, Status::Downloading), item(2, Status::Stopped)];
+    let mut queue = Queue::new("Main download queue", false);
+    queue.running = true;
+    let queues = [queue, Queue::new("Other", false)];
+    let settings = Settings::default();
+    let now = 1_900_000_000;
+
+    // A crash, a kill, a power cut: the last save was one like any other.
+    save_to(&p, 3, &items, &layout, &settings, &queues).unwrap();
+    let back = load_from(&p, empty());
+    assert!(back.items.iter().all(|i| i.status == Status::Stopped));
+    let was = back.interrupted;
+    assert_eq!((was.running.clone(), was.queues.len()), (vec![1], 1));
+    assert!(was.go_on(now));
+
+    // Closed by the person: they stay stopped. By DDM itself, for an update: they go on.
+    let mut closing = ListCopy::of(3, &items, &layout, &settings, &queues);
+    closing.closed = true;
+    write(&p, &closing.encode().unwrap()).unwrap();
+    let mut was = load_from(&p, empty()).interrupted;
+    assert!(!was.go_on(now));
+    was.restarted = true;
+    assert!(was.go_on(now));
+
+    // Three times within a quarter of an hour: no more, until it has passed.
+    lefts().lock().unwrap().insert(
+        p.clone(),
+        Left {
+            went_on: vec![now - 600, now - 400, now - 100],
+            ..Default::default()
+        },
+    );
+    save_to(&p, 3, &items, &layout, &settings, &queues).unwrap();
+    let was = load_from(&p, empty()).interrupted;
+    assert!(!was.go_on(now));
+    assert!(was.go_on(now + 3600));
+
+    // Nothing ran: nothing to go on with.
+    save_to(&p, 3, &items[1..], &layout, &settings, &queues[1..]).unwrap();
+    assert!(!load_from(&p, empty()).interrupted.go_on(now));
+}
+
+/// Programs against ransomware stopped DDM in the middle of a download: each save read the whole
+/// list and wrote it out again over its copy. The copy is the file that was there, under another
+/// name: not a byte of it is written. A list that didn't change isn't written at all.
+#[test]
+fn a_saved_list_is_kept_without_being_written_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let time = |p: &Path| std::fs::metadata(p).unwrap().modified().unwrap();
+    save_n(&p, 1);
+    // A time of its own, which only the very file keeps.
+    let long_ago = std::time::SystemTime::now() - Duration::from_secs(100 * 24 * 3600);
+    let mark = |p: &Path| {
+        let f = std::fs::File::options().write(true).open(p).unwrap();
+        f.set_modified(long_ago).unwrap();
+    };
+    mark(&p);
+    save_n(&p, 2);
+    assert_eq!(parse(&backup_path(&p)).unwrap().next_id, 1);
+    assert_eq!(time(&backup_path(&p)), time(&generation_path(&p, 1)));
+    let apart = time(&p).duration_since(time(&backup_path(&p))).unwrap();
+    assert!(apart > Duration::from_secs(99 * 24 * 3600), "{apart:?}");
+    // Unchanged: the file stays, and so does its copy.
+    let before = time(&p);
+    std::thread::sleep(Duration::from_millis(30));
+    save_n(&p, 2);
+    assert_eq!(time(&p), before);
+    assert_eq!(parse(&backup_path(&p)).unwrap().next_id, 1);
+    // No half-made name is left beside them.
+    let names = std::fs::read_dir(dir.path()).unwrap().flatten();
+    assert!(
+        names
+            .map(|e| e.file_name())
+            .all(|n| !n.to_string_lossy().ends_with(".new"))
+    );
 }
 
 /// #69: a playlist of thousands, one download each: the list is encoded (on the window's
@@ -323,8 +583,53 @@ fn a_resume_state_is_read_by_the_row_it_belongs_to() {
         .write(&state_path(&dest))
         .unwrap();
     let loaded = load_from(&p, empty());
-    assert_eq!(loaded.items[0].size, Some(777));
-    assert_eq!(loaded.items[1].size, Some(100));
+    // Reading the list doesn't go to the downloads' folders (one on a network drive that is off
+    // held DDM's window back for 20 s): the figures are the saved ones until they are looked up.
+    assert_eq!(loaded.items[0].size, Some(100));
+    let found: Vec<Found> = looks(&loaded.items)
+        .iter()
+        .flat_map(|l| look_up(l))
+        .collect();
+    assert_eq!(found, [(1, 0, Some(777))]);
+}
+
+/// The downloads of each drive (or server) are looked up apart, so that one that doesn't answer
+/// holds up only its own; finished ones and videos aren't looked up.
+#[test]
+fn unfinished_downloads_are_looked_up_drive_by_drive() {
+    #[cfg(windows)]
+    let dests = [
+        r"C:\a\1.bin",
+        r"D:\b\2.bin",
+        r"\\nas\films\3.bin",
+        r"C:\c\4.bin",
+    ];
+    #[cfg(not(windows))]
+    let dests = [
+        "/home/me/a/1.bin",
+        "/media/usb/b/2.bin",
+        "/mnt/nas/c/d/3.bin",
+        "/home/me/b/4.bin",
+    ];
+    let mut items: Vec<Item> = dests
+        .iter()
+        .enumerate()
+        .map(|(n, dest)| {
+            let url = url::Url::parse("http://files.test/a").unwrap();
+            Item::new(n as u64, url, dest.into(), crate::model::Category::General)
+        })
+        .collect();
+    let sizes = |items: &[Item]| {
+        let mut s: Vec<usize> = looks(items).iter().map(Vec::len).collect();
+        s.sort_unstable();
+        s
+    };
+    let apart = sizes(&items);
+    assert_eq!(apart.iter().sum::<usize>(), 4);
+    assert!(apart.len() >= 3, "{apart:?}");
+    items[1].status = Status::Complete;
+    items[2].video = Some(Default::default());
+    assert_eq!(sizes(&items).iter().sum::<usize>(), 2);
 }
 
 #[test]

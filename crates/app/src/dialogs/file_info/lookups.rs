@@ -116,6 +116,7 @@ impl FileInfo {
         self.through = self.route.through(&self.url);
         self.probe = start_probe(&self.rt, ctx, &self.url, &self.request);
         self.info = None;
+        self.page = None;
         // The old way's answer is closed.
         self.kept = None;
     }

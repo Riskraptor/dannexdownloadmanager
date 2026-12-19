@@ -46,24 +46,6 @@ fn category(sub: &subs::Sub, e: &subs::Entry) -> Category {
     }
 }
 
-/// Move `file` to the Recycle Bin (the Trash), or into `MDM_TEST_TRASH_DIR` when a test set it
-/// (as extracted archives go, extractq.rs). True when it is gone, or was already.
-fn to_trash(file: &std::path::Path) -> bool {
-    if !file.exists() {
-        return true;
-    }
-    if let Some(dir) = std::env::var_os("MDM_TEST_TRASH_DIR").filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        let name = file.file_name().unwrap_or_default();
-        return std::fs::create_dir_all(&dir).is_ok()
-            && std::fs::rename(file, dir.join(name)).is_ok();
-    }
-    #[cfg(windows)]
-    return crate::win32::to_recycle_bin(&[file.to_owned()]);
-    #[cfg(unix)]
-    return crate::unix::to_trash(&[file.to_owned()]);
-}
-
 impl App {
     /// The folder subscription `sub`'s items go to: its own, else the category's folder and a
     /// folder named after it.
@@ -352,7 +334,9 @@ impl App {
             let (tx, done) = std::sync::mpsc::channel();
             let ctx = self.ui_ctx.clone();
             crate::launch::blocking(&self.rt, move || {
-                let _ = tx.send(to_trash(&file));
+                // Gone already counts as gone.
+                let gone = !file.exists() || crate::trash::all_to_bin(std::slice::from_ref(&file));
+                let _ = tx.send(gone);
                 ctx.request_repaint();
             });
             self.subs.trashing.push(Trashing {

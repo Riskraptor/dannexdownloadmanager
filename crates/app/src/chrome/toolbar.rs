@@ -94,6 +94,11 @@ pub(super) fn drop_tip(icon: &Icon) -> &'static str {
     }
 }
 
+/// Whether button `icon` is a split one: an arrow beside it opens its menu.
+pub fn has_arrow(icon: Icon) -> bool {
+    matches!(icon, Icon::StartQueue | Icon::StopQueue | Icon::AddTorrent)
+}
+
 /// Client y where the panes (Categories, list) start, under the menu bar: below the etch and the
 /// toolbar band (70 with large buttons and their labels), in both modes.
 pub fn pane_top(look: ToolbarLook) -> f32 {
@@ -101,13 +106,14 @@ pub fn pane_top(look: ToolbarLook) -> f32 {
 }
 
 /// Paint the etch (y 20, 21) and the toolbar band under it (large buttons: y 22–89), `buttons`
-/// in the order given, as `look` says.
+/// in the order given, as `look` says; `keyed`: where the keys are in it.
 pub fn toolbar(
     ui: &mut Ui,
     o: Pos2,
     width: f32,
     look: ToolbarLook,
     buttons: &[(Icon, &str, bool)],
+    keyed: Keyed,
 ) -> Option<ToolbarEvent> {
     let p = ui.painter().clone();
     let top = o.y + MENU_H;
@@ -129,8 +135,7 @@ pub fn toolbar(
     p.rect_filled(band, 0.0, WINDOW_BG());
     let mut x = o.x;
     let mut event = None;
-    let is_dropdown =
-        |icon: &Icon| matches!(icon, Icon::StartQueue | Icon::StopQueue | Icon::AddTorrent);
+    let is_dropdown = |icon: &Icon| has_arrow(*icon);
     // A toolbar wider than the window (long translations): the longest labels give way first,
     // cut with "..." and whole on hover, so every button stays on screen. Without labels every
     // button has its least width.
@@ -178,11 +183,25 @@ pub fn toolbar(
         // (a drop-down) is two buttons of their own side by side, the command and the arrow that
         // opens its menu, each named for screen readers.
         let main_rc = winui::rect(Rect::from_min_size(pos2(x, band.top()), vec2(bw, band_h)));
-        let resp = ui.interact(main_rc, egui::Id::unique(("tb", i)), winui::pointer_only());
+        let part = |arrow| Part { button: i, arrow };
+        let here = keyed.part.filter(|p| p.button == i);
+        // The part the keys are on is a control like any other: a screen reader reads it, Enter
+        // and Space press it.
+        let sense = |arrow| {
+            if keyed.part == Some(part(arrow)) {
+                egui::Sense::click()
+            } else {
+                winui::pointer_only()
+            }
+        };
+        let resp = ui.interact(main_rc, part(false).id(), sense(false));
         // Named for screen readers; the name shows on hover where the label is cut, or not shown
         // (icons only).
         winui::expose(&resp, egui::Role::Button, full, *enabled, None);
         let resp = if cut || !look.labels {
+            if here.is_some() {
+                resp.show_tooltip_text(full);
+            }
             resp.on_hover_text(full)
         } else {
             resp
@@ -193,17 +212,14 @@ pub fn toolbar(
                 vec2(total - bw, band_h),
             ));
             let tip = crate::i18n::t(drop_tip(icon));
-            let r = ui.interact(
-                arrow_rc,
-                egui::Id::unique(("tb-drop", i)),
-                winui::pointer_only(),
-            );
+            let r = ui.interact(arrow_rc, part(true).id(), sense(true));
             // Its menu lists every queue (or the torrent commands): never greyed.
             winui::expose(&r, egui::Role::Button, tip, true, None);
             r.on_hover_text(tip)
         });
-        let on_arrow = arrow_resp.as_ref().is_some_and(egui::Response::hovered);
-        let hovered = (*enabled && resp.hovered()) || on_arrow;
+        let on_arrow = arrow_resp.as_ref().is_some_and(egui::Response::hovered)
+            || here.is_some_and(|p| p.arrow);
+        let hovered = (*enabled && resp.hovered()) || on_arrow || here.is_some();
         let h = look.hot_h();
         if hovered {
             // Hover (IDM 6.42, captured 2026-10-30): the button's own width, from the band's top,
@@ -332,7 +348,8 @@ pub fn toolbar(
         // No right-click menu: the toolbar's looks are in View → Toolbar.
         // The arrow is a button of its own (a split button): its menu lists every queue, so it
         // works while the main one's button is greyed.
-        if arrow_resp.as_ref().is_some_and(egui::Response::clicked) {
+        let dropped = dropdown && here.is_some() && keyed.open;
+        if dropped || arrow_resp.as_ref().is_some_and(egui::Response::clicked) {
             // The drop-down menu's top-left is the button's left edge under the lit button
             // (client y 85 with large buttons); in RTL its top-right at the button's right edge.
             event = Some(ToolbarEvent::Drop(i, pos2(winui::mx(x), top + h)));

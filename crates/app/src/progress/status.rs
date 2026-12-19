@@ -179,6 +179,12 @@ impl Progress {
                 winui::TEXT()
             };
             fit(ui, label, vx, base, &value, vc);
+            let caption = crate::i18n::t(label);
+            let row = winui::rect(egui::Rect::from_min_max(
+                pos2(o.x + 33.0, o.y + base - 12.0),
+                pos2(o.x + PAGE_TEXT_RIGHT, o.y + base + 3.0),
+            ));
+            winui::readable(ui, row, ("status", label), &format!("{caption}: {value}"));
             // Stopped, such a file would start again from its beginning: it can be kept instead.
             if label == "Can resume" && item.has_no_end() {
                 let x = vx + winui::text_width(p, &value).ceil() + 14.0;

@@ -363,7 +363,9 @@ async function videoTarget(m, page, sender) {
   // The post a video in a feed sits in (#689): the app looks that up. Nothing names it (`url`
   // null): the feed is never sent as its page, only the video's own plain file, if it has one.
   // Either way no stream the tab loaded goes with it (a feed's first stream may be another
-  // video's), nor the page's title (the feed's).
+  // video's), nor the page's title (the feed's). A song on a music site's bar, whose link is its
+  // own page, is one too: it has its own name all the same (`track`: what its player or its bar
+  // says it plays), never the page's it is heard on.
   const post = !youtube && Boolean(named) && named !== page;
   const feed = !youtube && m.url === null;
   // A whole playlist (video.js's "Whole playlist…"): the list alone, neither the stream
@@ -372,11 +374,13 @@ async function videoTarget(m, page, sender) {
   const src = await targetStream(m, page, sender, named);
   if (!named && !src) return null;
   const own = named || page;
+  const track = !list && typeof m.track === "string" ? m.track.replace(/\s+/g, " ").trim().slice(0, 300) : "";
   return {
     own,
     src,
+    track,
     // A player embedded from another site is named by the tab's page (videoTitle).
-    title: !post && !feed && !list ? await videoTitle(m, sender) : "",
+    title: !post && !feed && !list ? await videoTitle(m, sender) : track,
     referrer: tab.url && tab.url !== own ? tab.url : "",
     // The cookies of what yt-dlp is given (the app files them under its host), and of the page,
     // each under its own domain: the stream's own server may not be the page's, and its key may

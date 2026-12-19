@@ -21,9 +21,11 @@ mod debrid;
 mod defaultbrowser;
 mod deferred_rename;
 mod derive;
+mod desk;
 mod dialogs;
 mod droptarget;
 mod ed2k;
+mod ending;
 mod errors;
 mod extension;
 mod extractq;
@@ -40,6 +42,8 @@ mod handback;
 mod headless;
 mod help;
 mod helpers;
+mod hotkey;
+mod hotkeydlg;
 mod i18n;
 mod icons;
 mod instant;
@@ -48,7 +52,9 @@ mod langpick;
 mod launch;
 mod leftovers;
 mod library;
+mod linkfile;
 mod list;
+mod listpane;
 mod lists;
 mod loading;
 mod logo;
@@ -91,8 +97,12 @@ mod search;
 mod secrets;
 mod selection;
 mod settings;
+mod settingsdlg;
+mod settingsfile;
 mod sitegrabdlg;
 mod siterest;
+mod smallwin;
+mod space;
 mod speedgraph;
 mod starttime;
 mod stats;
@@ -111,6 +121,7 @@ mod torrentdlg;
 mod torrentfiles;
 mod torrents;
 mod transfer;
+mod trash;
 mod tray;
 #[cfg(unix)]
 mod unix;
@@ -171,7 +182,7 @@ pub fn offscreen() -> bool {
 /// open from scripts, and the clipboard belongs to the person at the computer (Add URL's
 /// address came from it, and was fetched). It may wait for the clipboard's owner for ever:
 /// never called on the window's thread, only by `clipboard`'s reader (#418, #661).
-pub fn clipboard_text() -> Option<String> {
+pub fn clipboard_text() -> clipboard::Found {
     // Nor in unit tests: the person's clipboard isn't theirs, and tests opening a window that
     // reads it (Download video's) on parallel threads corrupted the heap (Windows' clipboard,
     // opened from two threads at once).
@@ -181,16 +192,17 @@ pub fn clipboard_text() -> Option<String> {
                 &mut kept.borrow_mut(),
                 || arboard::Clipboard::new().ok(),
                 |c| match c.get_text() {
-                    Ok(text) => Ok(Some(text)),
-                    // Nothing, or no text, on it; or another program holding it a moment.
-                    Err(
-                        arboard::Error::ContentNotAvailable | arboard::Error::ClipboardOccupied,
-                    ) => Ok(None),
+                    Ok(text) => Ok(Some(Some(text))),
+                    // Nothing, or no text, on it.
+                    Err(arboard::Error::ContentNotAvailable) => Ok(Some(None)),
+                    // Another program holds it a moment.
+                    Err(arboard::Error::ClipboardOccupied) => Ok(None),
                     Err(_) => Err(()),
                 },
             )
         })
     })
+    .map_or(clipboard::Found::Unread, clipboard::Found::Holds)
 }
 
 thread_local! {
@@ -238,7 +250,7 @@ fn clipboard_lock() -> Option<egui_winit::clipboard::SystemClipboardLock> {
     lock
 }
 
-fn read_clipboard(off: bool, read: impl FnOnce() -> Option<String>) -> Option<String> {
+fn read_clipboard<T>(off: bool, read: impl FnOnce() -> Option<T>) -> Option<T> {
     if off {
         return None;
     }
@@ -521,6 +533,7 @@ fn app() -> eframe::Result {
     // Started with the session (#226), or for a download handed over: in the notification area,
     // not in front; only the download's own window opens.
     let start = start_mode(cmd.as_ref().is_some_and(starts_hidden), can_hide());
+    let at_login = cmd.as_ref().is_some_and(|c| c.startup);
     if cmd
         .as_ref()
         .is_some_and(|c| !c.play.is_empty() && c.url.is_none() && !c.startup)
@@ -557,8 +570,13 @@ fn app() -> eframe::Result {
             starttime::nudge();
         }
     });
+    #[cfg(unix)]
+    let wake_to_end = wake.clone();
     // The remote control (#141) sends its commands down the same channel.
     let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
+    // macOS: a click on DDM's icon in the Dock brings its window back.
+    #[cfg(target_os = "macos")]
+    unix::on_reopen(tx.clone(), wake.clone());
     // A .torrent opened in Finder, a magnet link clicked: macOS tells the app, not its command
     // line.
     #[cfg(target_os = "macos")]
@@ -584,6 +602,10 @@ fn app() -> eframe::Result {
     // Downloads run on a Tokio runtime; the UI thread only reads snapshots.
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let handle = rt.handle().clone();
+    // Logout and shutdown, told by signals: the window saves and ends (ending.rs). Windows tells
+    // the window itself.
+    #[cfg(unix)]
+    unix::on_session_end(&handle, move || ending::ask(&*wake_to_end));
     // Work its pool can't start a thread for later (the system out of memory) goes there.
     launch::keep_spare();
     // This thread draws the windows: the threads it asks for are started beside it from now on,
@@ -594,7 +616,8 @@ fn app() -> eframe::Result {
     store::use_own_temp_dir();
     // The list and settings, read before the window opens: it comes back where it was left.
     let before_load = renderer::started_ms();
-    let loaded = store::load();
+    let mut loaded = store::load();
+    loaded.interrupted.restarted = after_update;
     let loaded_at = renderer::started_ms();
     // View → Interface size (#262), or MDM_ZOOM=2 (everything drawn twice as large: sharp 2×
     // screenshots, the windows' sizing at high display scaling). The window is made before the
@@ -629,6 +652,7 @@ fn app() -> eframe::Result {
                 loaded.settings.language.as_deref().unwrap_or("system"),
                 loaded.settings.dark_mode_support,
             ),
+            at_login,
         );
     }
     // Linux: the libraries the window loads when it opens (#265). Without them it can't open
@@ -651,16 +675,18 @@ fn app() -> eframe::Result {
     // Secrets from before (sealed, or kept as they were) go to the system's keychain now; the
     // list is saved with their references once it holds them (secrets.rs, #44).
     let _ = loaded.settings.for_disk();
+    use dialogs::places::Spot;
     #[cfg(unix)]
     use unix::on_a_screen;
     #[cfg(windows)]
     use win32::on_a_screen;
-    let saved = loaded
-        .settings
-        .window
+    let (size, spot) = Some(&loaded.settings)
         .filter(|_| scale::test_zoom().is_none() && !offscreen())
-        .filter(|[x, y, w, h]| *w >= 600 && *h >= 300 && on_a_screen(x + 40, y + 10));
-    let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
+        .and_then(|s| {
+            let pixels = s.window_pixels.filter(|_| cfg!(windows));
+            dialogs::places::main_opens(s.window, pixels, on_a_screen)
+        })
+        .unwrap_or(([930.0 * z, 470.0 * z], Spot::Anywhere));
     let mut viewport = quiet(
         window_builder()
             .with_title(MAIN_TITLE)
@@ -669,8 +695,8 @@ fn app() -> eframe::Result {
             .with_maximized(loaded.settings.window_maximized && !offscreen())
             .with_icon(app_icon()),
     );
-    if let Some([x, y, ..]) = saved {
-        viewport = viewport.with_position([x as f32, y as f32]);
+    if let Spot::Point(at) = spot {
+        viewport = viewport.with_position(at);
     }
     if offscreen() {
         viewport = viewport.with_position(offscreen_at());
@@ -685,7 +711,7 @@ fn app() -> eframe::Result {
     let plan = renderer::plan(
         loaded.settings.renderer,
         renderer::overridden(&args).as_deref(),
-        renderer::failed_before().is_some(),
+        renderer::failed_before(),
     );
     let options = || eframe::NativeOptions {
         viewport: viewport.clone(),
@@ -695,13 +721,30 @@ fn app() -> eframe::Result {
         ..Default::default()
     };
     let result = renderer::run("dannexdownloadmanager", &plan, options, move |cc| {
+        // Elsewhere the window manager keeps windows on the screens there are.
         #[cfg(windows)]
-        win32::set_main_window(cc);
+        {
+            win32::set_main_window(cc);
+            win32::watch_screens();
+            win32::watch_look(&cc.egui_ctx);
+        }
+        // Still hidden: it shows there, maximized on that monitor when it was left so.
+        #[cfg(windows)]
+        if let Spot::Pixel(at) = spot {
+            win32::open_at(MAIN_TITLE, at, size);
+        }
         scale::start(&cc.egui_ctx, z);
         let _ = window.set(cc.egui_ctx.clone());
         clipboard::wake(&cc.egui_ctx);
         renderer::test_slow_start();
-        app::App::new(&cc.egui_ctx, handle, commands, sink, loaded, start)
+        ending::Shared::new(app::App::new(
+            &cc.egui_ctx,
+            handle,
+            commands,
+            sink,
+            loaded,
+            start,
+        ))
     });
     crash::clean_exit();
     result
@@ -842,14 +885,11 @@ mod tests {
         let mut asked = false;
         let got = super::read_clipboard(true, || {
             asked = true;
-            Some("https://meet.example/abc".into())
+            Some("https://meet.example/abc")
         });
         assert_eq!(got, None);
         assert!(!asked, "the clipboard isn't even opened");
-        assert_eq!(
-            super::read_clipboard(false, || Some("x".into())),
-            Some("x".into())
-        );
+        assert_eq!(super::read_clipboard(false, || Some("x")), Some("x"));
         assert_eq!(
             super::write_clipboard(true, "magnet:?xt=urn:btih:ab".into()),
             None
@@ -878,7 +918,7 @@ mod tests {
                             most.fetch_max(now, Ordering::SeqCst);
                             std::thread::sleep(std::time::Duration::from_millis(1));
                             inside.fetch_sub(1, Ordering::SeqCst);
-                            None
+                            None::<String>
                         });
                     }
                 })
@@ -904,7 +944,7 @@ mod tests {
                 std::thread::spawn(move || {
                     let mut reads = 0u32;
                     while std::time::Instant::now() < until {
-                        std::hint::black_box(super::clipboard_text().map(|t| t.len()));
+                        std::hint::black_box(super::clipboard_text());
                         reads += 1;
                     }
                     reads

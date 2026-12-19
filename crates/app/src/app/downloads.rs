@@ -124,7 +124,12 @@ impl App {
         self.set_direct(id, fi.direct);
         self.set_networks(id, fi.networks.as_ref());
         self.metalink_parts(id, fi);
-        self.number_at_start(id);
+        if !fi.replace {
+            self.number_at_start(id);
+        } else if let Some(item) = self.item(id) {
+            // Agreed to in the window: the file there goes once the new one is whole.
+            item.replaces = Some(item.dest.clone());
+        }
         self.selection.set(id);
         if matches!(start, Start::Now) {
             // Later: the answer is closed (its download starts some other time).
@@ -207,12 +212,17 @@ impl App {
         }
         let dest = fi.dest();
         let now = matches!(start, Start::Now);
+        let replace = fi.replace;
         let Some(item) = self.item(id) else { return };
         // In the list from now on, as a download added with this answer is.
         item.provisional = false;
         item.category = fi.category;
         item.description = fi.description.clone();
         let moved = item.dest != dest;
+        if moved && replace {
+            // Agreed to in the window: the file there goes once the new one is whole.
+            item.replaces = Some(dest.clone());
+        }
         self.selection.set(id);
         // Finished behind the dialog: its end goes on now (the sound, the statistics, its box,
         // its archive), as if it had just come; not a file about to be started over elsewhere.
@@ -246,8 +256,9 @@ impl App {
             } else {
                 self.open_started_progress(id);
             }
-        } else {
-            // Later: paused, its data kept for the queue to resume.
+        } else if !self.asks_queue() {
+            // Later: paused, its data kept for the queue to resume. With the question about its
+            // queue to come, only once that is answered: its Cancel stopped the download.
             self.stop(id);
         }
         if !now {
@@ -289,6 +300,7 @@ impl App {
                         }
                     });
                     self.complete.retain(|c| c.id != id);
+                    self.desk.forget(id);
                     self.delete(id);
                 }
                 Some((dest, start)) => {
@@ -305,8 +317,9 @@ impl App {
                     item.dest = dest;
                     item.downloaded = 0;
                     item.status = Status::Stopped;
-                    // Download File Info's place, given without waiting for the disk (#743).
-                    item.number_at_start = true;
+                    // Download File Info's place, given without waiting for the disk (#743);
+                    // none to look for when the file there is to be replaced.
+                    item.number_at_start = item.replaces.as_ref() != Some(&item.dest);
                     if start {
                         self.start(id, true);
                     }
@@ -314,6 +327,11 @@ impl App {
             }
             self.dirty = true;
         }
+    }
+
+    /// Whether the next Later is asked about (which queue) rather than sent to the main queue.
+    fn asks_queue(&self) -> bool {
+        self.settings.queue_panel_later && self.queue_pick.is_none()
     }
 
     /// Downloads added with Later (or by a batch): into the main queue, or the queue chosen in
@@ -482,7 +500,9 @@ impl App {
 
     /// Start or resume a download; `show` opens its progress dialog (IDM's default).
     pub(super) fn start(&mut self, id: u64, show: bool) {
-        self.stopped_by_hand.remove(&id);
+        if self.stopped_by_hand.remove(&id) {
+            self.queue_goes_on(id);
+        }
         // Started by the person (its window shows): no longer a queue's quiet download.
         if show {
             self.queue_started.remove(&id);
@@ -493,6 +513,9 @@ impl App {
         item.retry = None;
         // A finished gallery may start again: it fetches the files not there yet (#58).
         if item.live.is_some() || (item.status == Status::Complete && item.gallery.is_none()) {
+            return;
+        }
+        if self.waits_for_move(id, show) {
             return;
         }
         // The download limit is reached: it starts when the window has room again (a video or a
@@ -695,6 +718,7 @@ impl App {
             if self.queues[q].running {
                 self.stop_queue(q);
             }
+            self.queues[q].cut_short = false;
         }
         // The list's downloads: not one started early behind Download File Info (its answer
         // decides).
@@ -741,13 +765,7 @@ impl App {
         };
         self.selection.set(id);
         if i.status == Status::Complete {
-            let c = Complete::new(
-                id,
-                i.url.to_string(),
-                i.dest.clone(),
-                i.size.unwrap_or(i.downloaded),
-                i.notices.clone(),
-            );
+            let c = Complete::new(told(i));
             // Its box once: after the one shown, if one is (they show one at a time).
             if !self.complete.iter().any(|w| w.id == id) {
                 self.complete.push(c);
@@ -772,7 +790,7 @@ impl App {
     /// the new download completes, under the same name (`Item::replaces`), and stays as it was
     /// if the new one fails or is stopped.
     pub(super) fn redownload(&mut self, id: u64) {
-        if !self.can_redownload(id) {
+        if !self.can_redownload(id) || self.moving.iter().any(|(m, ..)| *m == id) {
             return;
         }
         let Some(item) = self.item(id) else { return };

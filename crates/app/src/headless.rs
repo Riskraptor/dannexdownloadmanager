@@ -245,6 +245,8 @@ fn tell(app: &mut crate::app::App) -> bool {
         return true;
     };
     match remote.status() {
+        // Beside this thread (`crate::remote::apply`): asked again at the next pass.
+        mdm_remote::Status::Starting => false,
         mdm_remote::Status::Off => {
             println!("The remote control is off (DDM_REMOTE=off).");
             true

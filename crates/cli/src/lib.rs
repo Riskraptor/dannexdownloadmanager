@@ -239,7 +239,8 @@ pub struct Launch {
 /// Was the app's program started for the command line? `args` are its own (`std::env::args_os`):
 /// [`FLAG`] first, or on Linux and macOS a program named [`NAME`] (a link to the app's program
 /// works as the launcher there; on Windows the app is a windowed program, which a console
-/// doesn't wait for, so it needs the launcher).
+/// doesn't wait for, so it needs the launcher). `--version` and `--help` are answered wherever
+/// they are asked: they opened the window.
 pub fn launched(args: Vec<OsString>) -> Option<Launch> {
     let mut args = args.into_iter();
     let program = args.next()?;
@@ -258,6 +259,12 @@ pub fn launched(args: Vec<OsString>) -> Option<Launch> {
             return Some(Launch {
                 launcher,
                 args: rest[1..].to_vec(),
+            });
+        }
+        if rest.len() == 1 && ["--version", "--help"].contains(&first) {
+            return Some(Launch {
+                launcher: None,
+                args: rest,
             });
         }
     }

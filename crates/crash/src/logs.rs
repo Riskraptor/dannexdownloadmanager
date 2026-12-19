@@ -11,7 +11,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// A log file grows to this, then rolls over.
 pub const MAX_BYTES: u64 = 2 * 1024 * 1024;
@@ -57,7 +57,12 @@ struct Inner {
     /// The open log file (another writer in a test).
     file: Option<Box<dyn Write + Send>>,
     size: u64,
+    /// When the file couldn't be opened last (the disk away, another program holding it): it is
+    /// tried again [`AGAIN_AFTER`] later, so that one refusal doesn't end the log.
+    refused: Option<Instant>,
 }
+
+const AGAIN_AFTER: Duration = Duration::from_secs(60);
 
 /// The app's log files under their former names (`mdm.log`, `mdm.1.log`…) take today's
 /// (`ddm.log`, `ddm.1.log`…), each only while its new name is free (the browser's host, a
@@ -87,6 +92,7 @@ impl Rolling {
             name,
             file: Some(Box::new(file)),
             size,
+            refused: None,
         })
     }
 
@@ -128,17 +134,30 @@ impl Inner {
             let _ = fs::rename(rolled(dir, name, n), rolled(dir, name, n + 1));
         }
         let _ = fs::rename(current(dir, name), rolled(dir, name, 1));
-        self.file = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(current(dir, name))
-            .ok()
-            .map(|f| Box::new(f) as Box<dyn Write + Send>);
+        self.open();
+        // Also when the full one couldn't be renamed: not rolled again at each line.
         self.size = 0;
     }
 
+    fn open(&mut self) {
+        let opened = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(current(&self.dir, self.name));
+        self.refused = opened.is_err().then(Instant::now);
+        self.size = opened
+            .as_ref()
+            .ok()
+            .and_then(|f| f.metadata().ok())
+            .map_or(0, |m| m.len());
+        self.file = opened.ok().map(|f| Box::new(f) as Box<dyn Write + Send>);
+    }
+
     fn append(&mut self, line: &[u8]) {
-        if self.size + line.len() as u64 > MAX_BYTES {
+        if self.refused.is_some_and(|at| at.elapsed() >= AGAIN_AFTER) {
+            self.open();
+        }
+        if self.file.is_some() && self.size + line.len() as u64 > MAX_BYTES {
             self.roll();
         }
         if let Some(f) = self.file.as_mut()
@@ -239,6 +258,29 @@ pub fn tail(data: &Path, n: usize) -> Vec<String> {
 mod tests {
     use super::*;
 
+    /// The disk refused the log's file once: lines are written again a minute later. The log
+    /// stayed empty until DDM was started again.
+    #[test]
+    fn it_is_written_again_after_a_refusal() {
+        let tmp = tempfile::tempdir().unwrap();
+        let at = current(tmp.path(), APP);
+        fs::create_dir(&at).unwrap();
+        let mut log = Inner {
+            dir: tmp.path().to_owned(),
+            name: APP,
+            file: None,
+            size: 0,
+            refused: None,
+        };
+        log.open();
+        fs::remove_dir(&at).unwrap();
+        log.append(b"not yet\n");
+        assert!(log.refused.is_some() && !at.exists());
+        log.refused = Instant::now().checked_sub(AGAIN_AFTER);
+        log.append(b"written\n");
+        assert_eq!(fs::read(&at).unwrap(), b"written\n");
+    }
+
     #[test]
     fn it_rolls_over_and_the_tail_spans_the_files() {
         let tmp = tempfile::tempdir().unwrap();
@@ -326,6 +368,7 @@ mod tests {
                 out: out.clone(),
             })),
             size: 0,
+            refused: None,
         })
         .unwrap();
 

@@ -11,7 +11,11 @@ use super::*;
 /// already cover Arabic, Hebrew, Armenian and Georgian.
 #[cfg(windows)]
 const SCRIPT_FONTS: &[(&str, &[&str], &[&str])] = &[
-    ("han-sc", &["msyh.ttc"], &["zh-hans"]),
+    (
+        "han-sc",
+        &["msyh.ttc", "Deng.ttf", "simsun.ttc"],
+        &["zh-hans"],
+    ),
     ("han-tc", &["msjh.ttc"], &["zh-hant"]),
     (
         "japanese",
@@ -114,15 +118,15 @@ const SYMBOL_FONTS: &[&str] = &["Apple Symbols.ttf", "ZapfDingbats.ttf"];
 const SYMBOL_PATTERN: &str = ":charset=2024 2192 21a9 21e7 2318 2325 2326 2714 2716";
 
 /// The symbol fonts' bytes, in fallback order ([`SYMBOL_FONTS`], [`SYMBOL_PATTERN`]).
-fn symbol_fonts() -> Vec<Vec<u8>> {
+pub(super) fn symbol_fonts() -> Vec<Vec<u8>> {
     #[cfg(any(windows, target_os = "macos"))]
     return SYMBOL_FONTS
         .iter()
-        .filter_map(|f| std::fs::read(font_dir().join(f)).ok())
+        .filter_map(|f| read_font(&font_dir().join(f)))
         .collect();
     #[cfg(not(any(windows, target_os = "macos")))]
-    return fc_match(SYMBOL_PATTERN)
-        .and_then(|f| std::fs::read(f).ok())
+    return fc_font(SYMBOL_PATTERN)
+        .map(|(_, bytes)| bytes)
         .into_iter()
         .collect();
 }
@@ -166,13 +170,13 @@ pub(super) fn font_path(dir: &std::path::Path, rel: &str) -> std::path::PathBuf 
 /// The interface font: Segoe UI as IDM has it on Windows, the system's own elsewhere.
 fn ui_font() -> Option<Vec<u8>> {
     #[cfg(windows)]
-    return std::fs::read(font_dir().join("segoeui.ttf")).ok();
+    return read_font(&font_dir().join("segoeui.ttf"));
     #[cfg(target_os = "macos")]
     return ["SFNS.ttf", "Helvetica.ttc"]
         .iter()
-        .find_map(|f| std::fs::read(font_dir().join(f)).ok());
+        .find_map(|f| read_font(&font_dir().join(f)));
     #[cfg(not(any(windows, target_os = "macos")))]
-    return fc_match("sans-serif").and_then(|f| std::fs::read(f).ok());
+    return fc_font("sans-serif").map(|(_, bytes)| bytes);
 }
 
 /// The script fonts for `code` (every language's with `all`): (key, bytes), in fallback order.
@@ -186,12 +190,10 @@ fn script_fonts(code: &str, all: bool) -> Vec<(String, Vec<u8>)> {
         SCRIPT_FONTS
             .iter()
             .filter(|(_, _, langs)| all || langs.contains(&code))
-            // The first file there is used (older systems name some differently); a .ttc's
-            // first face is the regular one.
+            // The first file there that can be drawn with is used (older systems name some
+            // differently).
             .filter_map(|(key, files, _)| {
-                let bytes = files
-                    .iter()
-                    .find_map(|f| std::fs::read(font_path(&dir, f)).ok())?;
+                let bytes = files.iter().find_map(|f| read_font(&font_path(&dir, f)))?;
                 Some(((*key).to_owned(), bytes))
             })
             .collect()
@@ -202,12 +204,12 @@ fn script_fonts(code: &str, all: bool) -> Vec<(String, Vec<u8>)> {
         SCRIPT_LANGS
             .iter()
             .filter(|(ours, _)| all || *ours == code)
-            .filter_map(|(_, fc)| fc_match(&format!(":lang={fc}")))
+            .map(|(_, fc)| format!(":lang={fc}"))
             // Several languages share a font (Devanagari, the CJK collection): loaded once.
-            .filter(|f| seen.insert(f.clone()))
-            .filter_map(|f| {
-                let bytes = std::fs::read(&f).ok()?;
-                Some((format!("fc:{}", f.display()), bytes))
+            .filter(|pattern| fc_match(pattern).is_some_and(|f| seen.insert(f)))
+            .filter_map(|pattern| {
+                let (file, bytes) = fc_font(&pattern)?;
+                Some((format!("fc:{}", file.display()), bytes))
             })
             .collect()
     }
@@ -219,6 +221,54 @@ fn fc_match(pattern: &str) -> Option<std::path::PathBuf> {
     fc_files().get(pattern).cloned()
 }
 
+/// The font for `pattern`, its file and bytes: fontconfig's pick, or the next best it knows when
+/// that one can't be drawn with ([`super::usable`]).
+#[cfg(not(any(windows, target_os = "macos")))]
+fn fc_font(pattern: &str) -> Option<(std::path::PathBuf, Vec<u8>)> {
+    let file = fc_match(pattern)?;
+    if let Some(bytes) = read_font(&file) {
+        return Some((file, bytes));
+    }
+    fc_next_best(pattern)
+}
+
+/// How many of fontconfig's answers are looked at for one that can be drawn with.
+#[cfg(not(any(windows, target_os = "macos")))]
+const NEXT_BEST: usize = 12;
+
+/// The first font that can be drawn with among fontconfig's answers for `pattern`, best first.
+#[cfg(not(any(windows, target_os = "macos")))]
+pub(super) fn fc_next_best(pattern: &str) -> Option<(std::path::PathBuf, Vec<u8>)> {
+    let out = fc_ask(pattern, true).output().ok()?;
+    let files = String::from_utf8_lossy(&out.stdout).into_owned();
+    files
+        .lines()
+        .filter(|f| !f.trim().is_empty())
+        .take(NEXT_BEST)
+        .find_map(|f| {
+            let file = std::path::PathBuf::from(f.trim());
+            let bytes = read_font(&file)?;
+            Some((file, bytes))
+        })
+}
+
+/// `fc-match` for `pattern`: its best answer, or every one, best first (`all`). Fonts that scale
+/// come before any other: a system can prefer a bitmap font for a language, or for everything.
+/// So do those in one colour: an emoji's best font is most often one of coloured pictures, which
+/// DDM can't draw.
+#[cfg(not(any(windows, target_os = "macos")))]
+pub(super) fn fc_ask(pattern: &str, all: bool) -> std::process::Command {
+    let mut ask = std::process::Command::new("fc-match");
+    if all {
+        ask.arg("-s");
+    }
+    ask.args(["-f", "%{file}\n"])
+        .arg(format!("{pattern}:scalable=true:color=false"))
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    ask
+}
+
 /// Every font file the windows may need, as fontconfig picks it: the interface font
 /// (`sans-serif`) and each script's (`:lang=…`). Each answer is an `fc-match` program; asked one
 /// after the other on the window's thread, the thirty of them held up DDM's first frame for 2 s
@@ -228,7 +278,7 @@ fn fc_match(pattern: &str) -> Option<std::path::PathBuf> {
 /// used from its next start.
 #[cfg(not(any(windows, target_os = "macos")))]
 fn fc_files() -> &'static std::collections::HashMap<String, std::path::PathBuf> {
-    use std::process::{Command, Stdio};
+    use std::process::Stdio;
     static FILES: std::sync::OnceLock<std::collections::HashMap<String, std::path::PathBuf>> =
         std::sync::OnceLock::new();
     FILES.get_or_init(|| {
@@ -237,11 +287,8 @@ fn fc_files() -> &'static std::collections::HashMap<String, std::path::PathBuf> 
             .map(str::to_owned)
             .chain(SCRIPT_LANGS.iter().map(|(_, fc)| format!(":lang={fc}")))
             .filter_map(|pattern| {
-                let child = Command::new("fc-match")
-                    .args(["-f", "%{file}", &pattern])
-                    .stdin(Stdio::null())
+                let child = fc_ask(&pattern, false)
                     .stdout(Stdio::piped())
-                    .stderr(Stdio::null())
                     .spawn()
                     .ok()?;
                 Some((pattern, child))
@@ -424,7 +471,10 @@ pub(super) fn fonts(
     let on_baseline = |bytes: Vec<u8>| {
         let mut tweak = egui::FontTweak::default();
         tweak.set_baseline_fallback(true);
-        std::sync::Arc::new(egui::FontData::from_owned(bytes).tweak(tweak))
+        let index = regular_face(&bytes);
+        let mut font = egui::FontData::from_owned(bytes).tweak(tweak);
+        font.index = index;
+        std::sync::Arc::new(font)
     };
     let mut fallbacks: Vec<String> = Vec::new();
     if let Some(bytes) = ui {

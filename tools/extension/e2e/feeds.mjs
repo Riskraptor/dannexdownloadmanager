@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { root, sleep, until } from "./base.mjs";
 import { appWindows, VIDEO_WINDOW, appPid } from "./windows.mjs";
-import { rect, mainPart, clickButton } from "./button.mjs";
+import { rect, clickMain, clickButton } from "./button.mjs";
 
 // The sample feeds (our own pages, reduced to what names a post on each site), served at their
 // sites' own addresses by the browser's protocol (nothing reaches those sites).
@@ -138,7 +138,7 @@ export async function feedVideos(t) {
         /^http:\/\/media\.example\.test\//.test(got) ? (files += 1) : (posts += 1);
       } else {
         appWindows(pid, VIDEO_WINDOW);
-        await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+        await clickMain(s, b);
         const said = await until(`${f}: video ${i + 1}'s answer on the button`, 10000, async () => {
           const l = await s.pill(PILL_LABEL);
           return l && l.err ? l.text : "";

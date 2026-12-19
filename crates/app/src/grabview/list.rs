@@ -1,6 +1,9 @@
-//! Link grabber's list: its column titles (each sorts by its column) and its rows, chosen from
-//! by keys and pointer: a row's box ticks it, Space too; a split archive's or a site's row opens
-//! and closes (its arrow, a double-click, Left / Right); Delete takes a row out.
+//! Link grabber's list: its column titles (each sorts by its column) and its rows, one or several
+//! chosen by keys and pointer (Ctrl and Shift as in Explorer): a chosen row's box ticks them all,
+//! Space too; Delete takes them out; a split archive's or a site's row opens and closes (its
+//! arrow, a double-click, Left / Right).
+
+use std::collections::HashSet;
 
 use egui::{Rect, Ui, pos2, vec2};
 
@@ -9,6 +12,8 @@ use crate::grabber::{Col, Grabber, Row};
 use crate::winui::{self, fill_l as fill, text};
 
 pub(super) const HEADER_H: f32 = 24.0;
+/// Between a cell's text and the column's edge, on both sides.
+pub(super) const CELL_PAD: f32 = 8.0;
 
 /// A column's place in the list (English x from the list's inner left), its title and whether
 /// its text ends at its right (sizes).
@@ -20,36 +25,52 @@ pub(super) struct Column {
     end: bool,
 }
 
-/// The columns, laid out for the list's inner width `w` (the address takes what is left).
-pub(super) fn columns(w: f32) -> [Column; 4] {
+/// The Size column's width for sizes, and the widest it gets for what it says of links without one.
+const SIZE_W: (f32, f32) = (108.0, 190.0);
+
+/// How wide the longest short answer of a look-up is ([`crate::grabber::short_texts`]).
+fn widest(p: &egui::Painter) -> f32 {
+    crate::grabber::short_texts()
+        .map(|s| winui::text_width(p, &s).ceil())
+        .fold(0.0, f32::max)
+}
+
+/// The columns, laid out for the list's inner width `w`: the sizes' is as wide as the longest
+/// short answer (`widest`) needs; the names, the texts and the addresses (what is left) share the
+/// rest.
+pub(super) fn columns(w: f32, widest: f32) -> [Column; 4] {
+    let name = (w * 0.392).round();
+    // A cell's margins, and a pixel for the text's last.
+    let size = name + (widest + 2.0 * CELL_PAD + 1.0).clamp(SIZE_W.0, SIZE_W.1);
+    let words = size + (w * 0.218).round();
     [
         Column {
             col: Col::Name,
             left: 0.0,
-            right: 360.0,
+            right: name,
             // i18n: column title: file name
             title: crate::i18n::mark("Name"),
             end: false,
         },
         Column {
             col: Col::Size,
-            left: 360.0,
-            right: 468.0,
+            left: name,
+            right: size,
             // i18n: column title: file size
             title: crate::i18n::mark("Size"),
             end: true,
         },
         Column {
             col: Col::Text,
-            left: 468.0,
-            right: 668.0,
+            left: size,
+            right: words,
             // i18n: Link grabber: column title: the words the page shows for the link (its text, a picture's description)
             title: crate::i18n::mark("Link text"),
             end: false,
         },
         Column {
             col: Col::Address,
-            left: 668.0,
+            left: words,
             right: w,
             // i18n: Link grabber: column title: the link's web address (URL)
             title: crate::i18n::mark("Address"),
@@ -75,23 +96,30 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
     if let Some(sel) = g.selected_row {
         g.rows.selected = rows.iter().position(|r| *r == sel);
     }
+    if !g.picked_rows.is_empty() {
+        let chosen: HashSet<Row> = g.picked_rows.iter().copied().collect();
+        let at = |(k, row): (usize, &Row)| chosen.contains(row).then_some(k);
+        g.picks.set(rows.iter().enumerate().filter_map(at));
+    }
     // i18n: what a screen reader calls Link grabber's list
     g.rows.name = crate::i18n::t("Links");
     let row_h = g.row_h;
-    let cols = columns(inner.width() - crate::scrollbar::THICK);
+    let cols = columns(inner.width() - crate::scrollbar::THICK, widest(&p));
     let arrows = rows.iter().any(|r| !matches!(r, Row::Link(_)));
     let mut acts = super::rows::Acts::default();
     let mut st = g.rows;
+    let mut picks = std::mem::take(&mut g.picks);
     // The painter reads the model as it is (the rows were made above), only for the rows it
     // draws.
     let model: &Grabber = g;
-    let ev = winui::row_list(
+    let ev = winui::row_list_many(
         ui,
         "grabber-list",
         winui::rect(body.expand(1.0)),
         rows.len(),
         row_h,
         &mut st,
+        (&mut picks, false),
         |ui, clip, k, row, look| {
             super::rows::paint(
                 model, &cols, arrows, ui, clip, rows[k], row, look, &mut acts,
@@ -99,14 +127,31 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
         },
     );
     g.rows = st;
+    g.picks = picks;
+    g.picked_rows = g
+        .picks
+        .rows()
+        .filter_map(|k| rows.get(k).copied())
+        .collect();
     if let Some(k) = ev.space.or(ev.double_clicked) {
         match rows[k] {
             Row::Site(_) | Row::Set(_) if ev.double_clicked == Some(k) => acts.flip = Some(rows[k]),
             row => acts.toggle = Some(row),
         }
     }
-    if let Some(k) = ev.delete {
-        g.remove(rows[k]);
+    if ev.delete.is_some() {
+        // The row under them is chosen next, the one over them at the list's end.
+        let after = g.picks.rows().last().map_or(0, |k| k + 1);
+        let next = if after < rows.len() {
+            Some(after)
+        } else {
+            (0..rows.len()).rev().find(|k| !g.picks.has(*k))
+        };
+        for row in std::mem::take(&mut g.picked_rows) {
+            g.remove(row);
+        }
+        g.rows.selected = next;
+        g.picked_rows = next.map(|k| rows[k]).into_iter().collect();
     }
     g.selected_row = g.rows.selected.and_then(|k| rows.get(k).copied());
     if ev.focused {
@@ -119,7 +164,14 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
         g.set_extract(k, on);
     }
     if let Some(row) = acts.toggle {
-        g.tick_row(row);
+        // The box of a row chosen with others ticks them all.
+        let chosen = std::mem::take(&mut g.picked_rows);
+        if chosen.len() > 1 && chosen.contains(&row) {
+            g.tick_rows(row, &chosen);
+        } else {
+            g.tick_row(row);
+        }
+        g.picked_rows = chosen;
     }
 }
 
@@ -177,7 +229,7 @@ fn header(g: &mut Grabber, ui: &mut Ui, head: Rect) {
         LIST_LINE(),
     );
     let lx = head.left();
-    let cols = columns(head.width() - crate::scrollbar::THICK);
+    let cols = columns(head.width() - crate::scrollbar::THICK, widest(&p));
     for (n, c) in cols.iter().enumerate() {
         let cell = Rect::from_min_max(
             pos2(lx + c.left, head.top()),
@@ -260,8 +312,15 @@ fn keys(g: &mut Grabber, ui: &Ui, rows: &[Row], acts: &mut super::rows::Acts) {
             }
         }
         let copy = ui.input_mut(|inp| inp.consume_key(egui::Modifiers::COMMAND, egui::Key::C));
-        if copy && let Row::Link(i) = row {
-            ui.ctx().copy_text(g.links[i].address().to_string());
+        if copy {
+            let address = |row: &Row| match row {
+                Row::Link(i) => Some(g.links[*i].address().to_string()),
+                _ => None,
+            };
+            let all: Vec<String> = g.picked_rows.iter().filter_map(address).collect();
+            if !all.is_empty() {
+                ui.ctx().copy_text(all.join("\n"));
+            }
         }
     }
     // Each row's name read only when something was typed (thousands of rows).
@@ -273,5 +332,52 @@ fn keys(g: &mut Grabber, ui: &Ui, rows: &[Row], acts: &mut super::rows::Acts) {
     };
     if g.rows.type_to(ui, "grabber-list", rows.len(), name) {
         g.selected_row = g.rows.selected.and_then(|k| rows.get(k).copied());
+        g.picked_rows = g.selected_row.into_iter().collect();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// At the window's first size the columns are where they always were, and wider or narrower
+    /// they still share the list without a gap.
+    #[test]
+    fn the_columns_share_the_list() {
+        let first = columns(918.0, 0.0);
+        assert!((first[0].right - 360.0).abs() <= 1.0);
+        assert!((first[2].right - 668.0).abs() <= 1.0);
+        for w in [760.0, 918.0, 1600.0] {
+            for widest in [0.0, 130.0, 900.0] {
+                let cols = columns(w, widest);
+                assert_eq!(cols[3].right, w);
+                for k in 1..4 {
+                    assert_eq!(cols[k].left, cols[k - 1].right);
+                    assert!(cols[k].right - cols[k].left >= 100.0, "{w} {widest}");
+                }
+            }
+        }
+    }
+
+    /// What the Size column says of a link without a size is never cut: it is as wide as its
+    /// longest short answer (`a_failure_says_its_advice` keeps those the ones it is given).
+    #[test]
+    fn the_size_column_holds_its_longest_answer() {
+        let ctx = egui::Context::default();
+        let mut fonts = egui::FontDefinitions::default();
+        winui::install_fonts(&mut fonts, None);
+        ctx.set_fonts(fonts);
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            let p = ui.painter();
+            let longest = widest(p);
+            let size = &columns(918.0, longest)[1];
+            let room = size.right - size.left - 2.0 * CELL_PAD;
+            for s in crate::grabber::short_texts() {
+                assert!(winui::text_width(p, &s) <= room, "{s}");
+            }
+            // Wider than for sizes alone: what is tested is there.
+            assert!(longest > SIZE_W.0 - 2.0 * CELL_PAD, "{longest}");
+        });
+        out.textures_delta.clear();
     }
 }

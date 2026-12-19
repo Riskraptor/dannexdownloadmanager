@@ -38,24 +38,42 @@ static CRASH_HANDLER: std::sync::OnceLock<mdm_crash::crash_handler::CrashHandler
 /// macOS) and have `reporter`'s monitor dump this process when one comes. On Linux only the
 /// monitor may read this process (ptrace).
 #[allow(unsafe_code)]
-pub fn attach_crash_handler(reporter: std::sync::Arc<mdm_crash::client::Reporter>) -> bool {
+pub fn attach_crash_handler() -> bool {
     use mdm_crash::crash_handler::{CrashEventResult, CrashHandler, make_crash_event};
-    #[cfg(target_os = "linux")]
-    let monitor = reporter.monitor_pid();
     // SAFETY: the closure runs in the signal / exception handler; it only sends the dump request
     // over the already-open socket.
-    let event = unsafe { make_crash_event(move |cc| CrashEventResult::Handled(reporter.dump(cc))) };
+    let event = unsafe { make_crash_event(|cc| CrashEventResult::Handled(crate::crash::dump(cc))) };
     match CrashHandler::attach(event) {
-        Ok(h) => {
-            #[cfg(target_os = "linux")]
-            h.set_ptracer(monitor);
-            CRASH_HANDLER.set(h).is_ok()
-        }
+        Ok(h) => CRASH_HANDLER.set(h).is_ok(),
         Err(e) => {
             tracing::warn!("crash handler not attached: {e}");
             false
         }
     }
+}
+
+/// Linux: the crash monitor, once it listens, is the one process that may read this one (ptrace).
+#[cfg(target_os = "linux")]
+pub fn let_monitor_read(monitor: Option<u32>) {
+    if let Some(h) = CRASH_HANDLER.get() {
+        h.set_ptracer(monitor);
+    }
+}
+
+/// macOS: the window's thread waits in the system's event loop. It does so between DDM's frames,
+/// and within one while the system runs a loop of its own there: an Open or Save panel (shown on
+/// that thread whichever asks for it), a menu, a window being dragged. A thread stuck in DDM's
+/// code never waits there.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub fn window_waits_for_events() -> bool {
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFRunLoopGetMain() -> *mut std::ffi::c_void;
+        fn CFRunLoopIsWaiting(run_loop: *mut std::ffi::c_void) -> u8;
+    }
+    // SAFETY: both may be called from any thread; the main run loop lives as long as the process.
+    unsafe { CFRunLoopIsWaiting(CFRunLoopGetMain()) != 0 }
 }
 
 /// Have the monitor dump this process now (a panic, a freeze): every thread, this one asking.

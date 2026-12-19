@@ -1,7 +1,8 @@
 //! A post shared from a phone, followed to what the computer found in it (127.0.0.1 only): the
 //! share's answer gives the look-up's id, `GET /api/share/{look}` says it is looking, then what
 //! the app found or why nothing, `event: post` tells it at once, and only the phone that shared
-//! it hears of it. A share the app takes as no post gives no id.
+//! it hears of it. A share the app takes as no post gives no id. A torrent is followed the same
+//! way, whichever way the phone sent it.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,9 +13,19 @@ mod common;
 use common::{client, paired, start_answering};
 
 /// The stand-in app: a post's address (facebook.com here) is looked up under the id it is given,
-/// as crates/app's `remote_post` answers; anything else as usual.
+/// as crates/app's `remote_post` answers; a torrent as its `remote_add` does; anything else as
+/// usual.
 fn app() -> common::Answers {
     Arc::new(|cmd: &mdm_ipc::Command| {
+        let magnet = cmd.url.as_deref().is_some_and(|u| u.starts_with("magnet:"));
+        if magnet || cmd.torrent_file.is_some() {
+            let answer = mdm_ipc::api::AddAnswer {
+                pending: true,
+                torrent: cmd.post_look.clone(),
+                ..Default::default()
+            };
+            return serde_json::to_string(&answer).ok();
+        }
         let url = cmd.url.as_deref()?;
         if !url.contains("facebook.com") {
             return None;
@@ -170,6 +181,54 @@ fn a_shared_post_says_what_was_found() {
             .await
             .unwrap();
         assert_eq!(l, found);
+    });
+}
+
+/// A torrent sent as an address, as a file or from another app: the phone that sent it hears what
+/// came of it, the others nothing.
+#[test]
+fn a_torrent_that_is_not_added_is_said_to_the_phone_that_sent_it() {
+    const MAGNET: &str = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567";
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let (remote, base, _seen, _dir) = start_answering(&rt, app());
+    rt.block_on(async {
+        let c = client();
+        let token = paired(&remote, &base, &c).await;
+        let other = paired(&remote, &base, &c).await;
+        let post = |path: &str| c.post(format!("{base}api/{path}")).bearer_auth(&token);
+        let sent = [
+            post("add").json(&serde_json::json!({ "url": MAGNET, "start": true })),
+            post("share").json(&serde_json::json!({ "text": MAGNET })),
+            post("torrent?start=true").body("d8:announce0:e"),
+        ];
+        for (request, why) in
+            sent.into_iter()
+                .zip([PostReason::Timeout, PostReason::Error, PostReason::Exists])
+        {
+            let r = request.send().await.unwrap();
+            assert_eq!(r.status(), 200);
+            let body: serde_json::Value = r.json().await.unwrap();
+            assert_eq!(body["pending"], true);
+            assert!(body.get("look").is_none(), "no post: {body}");
+            let id = body["torrent"].as_str().unwrap().to_owned();
+            let ask = |tok: &str| {
+                c.get(format!("{base}api/share/{id}"))
+                    .bearer_auth(tok.to_owned())
+                    .send()
+            };
+            let l: PostLook = ask(&token).await.unwrap().json().await.unwrap();
+            assert_eq!(l.state, PostState::Looking);
+            let not = PostLook {
+                look: id.clone(),
+                state: why.state(),
+                reason: Some(why),
+                ..Default::default()
+            };
+            remote.post_looked(not.clone());
+            let l: PostLook = ask(&token).await.unwrap().json().await.unwrap();
+            assert_eq!(l, not);
+            assert_eq!(ask(&other).await.unwrap().status(), 404);
+        }
     });
 }
 

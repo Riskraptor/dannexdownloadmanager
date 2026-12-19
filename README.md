@@ -59,40 +59,33 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Riskraptor/dannexdownloadmanager" alt="GPL-3.0 license"></a>
 </p>
 
-| 🚀 [Download](#download) | ✨ [New in 2.2](#new-in-22) | ⚡ [Why switch](#why-switch-from-idm) | 🧰 [Everything it does](#everything-it-does) | 🖼️ [Screenshots](#screenshots) | 📜 [Help](docs/README.md) |
+| 🚀 [Download](#download) | ✨ [New in 2.5](#new-in-25) | ⚡ [Why switch](#why-switch-from-idm) | 🧰 [Everything it does](#everything-it-does) | 🖼️ [Screenshots](#screenshots) | 📜 [Help](docs/README.md) |
 | --- | --- | --- | --- | --- | --- |
 
-## New in 2.2
+## New in 2.5
 
-DDM comes to your phone, and reaches your computer from anywhere.
-
-<table>
-  <tr>
-    <td width="50%" valign="top">📱 <b>DDM for Android</b><br>Downloads, torrents that play while they download, and Dannex Player on the phone, for every Android from 6. Share a link to DDM from any app. (<a href="https://dannex.kavangi.co.ke/android.html">Get it</a>)</td>
-    <td width="50%" valign="top">🌍 <b>Your computer, from anywhere</b><br>A paired phone reaches DDM at home or on mobile data, behind any router, with nothing to set up: add downloads, search torrents, play the computer's videos.</td>
-  </tr>
-  <tr>
-    <td valign="top">🔁 <b>Files both ways</b><br>The phone sends files to the computer, into the folder you pick, resumed after a drop. The computer sends files and links back, delivered when the phone returns.</td>
-    <td valign="top">🔗 <b>Refresh download address, as IDM and more</b><br>DDM looks for the new link on the download's page by itself. Else you click it there once, and the same download goes on.</td>
-  </tr>
-  <tr>
-    <td valign="top">🧲 <b>Torrent search</b><br>Torrents DDM finds on the BitTorrent network, searched on your computer as you type. <b>Add torrent</b> or <b>Watch now</b> in a click. Off until you turn it on.</td>
-    <td valign="top">🎞️ <b>Streams read by DDM itself</b><br>DDM reads a page player's stream (HLS, DASH) and downloads it itself, and a stream that drops goes on where it was.</td>
-  </tr>
-  <tr>
-    <td valign="top">📂 <b>A temporary folder of its own</b><br>Unfinished downloads wait in DDM's own folder, as in IDM: your folders show only finished files.</td>
-    <td valign="top">🧩 <b>One click on the extension</b><br>The toolbar button turns DDM off or on, like IDM's. The page's video and all its links are on its right-click menu.</td>
-  </tr>
-  <tr>
-    <td valign="top">▶️ <b>YouTube faster, a third of the size</b><br>A quality takes the video's own file over several connections, not YouTube's much larger HLS stream: an hour of 1080p is about 640 MB.</td>
-    <td valign="top">💬 <b>Several subtitles at once</b><br>Tick as many languages as you want in <b>Subtitles</b>, the uploader's and automatic ones together.</td>
-  </tr>
-</table>
+Films to look through, a phone app that needs no computer, and downloads over every connection you have.
 
 <table>
   <tr>
-    <td width="70%"><img src="docs/images/refresh-address.webp" alt="Two downloads whose links expired, each waiting for a new address, with Paste a link instead and Cancel"><br><sub><b>Refresh download address</b>: two expired links waiting for the new one, clicked in the browser or pasted.</sub></td>
-    <td width="30%"><img src="docs/images/android-share.webp" alt="DDM for Android's Download with DDM sheet over its Downloads tab"><br><sub><b>DDM for Android</b>: Share → DDM in any app.</sub></td>
+    <td width="50%" valign="top">🎬 <b>Movies</b><br>A page of films to look through. Those free to share play at once; every other one has its picture, story, cast and episodes. What you watched goes on where you stopped. (<a href="docs/movies.md">how</a>)</td>
+    <td width="50%" valign="top">📱 <b>A phone app that does it all</b><br>DDM for Android has a browser of its own with ads blocked and private tabs, finds the videos on a page, saves whole playlists, and runs queues on a timetable. (<a href="https://dannex.kavangi.co.ke/android.html">Get it</a>)</td>
+  </tr>
+  <tr>
+    <td valign="top">🛜 <b>Several connections at once</b><br>One download over Wi-Fi, a cable and a phone together, each with its own speed limit and data allowance. Off until you turn it on.</td>
+    <td valign="top">▶️ <b>Play while downloading</b><br>A video or a song plays from its progress window, and DDM brings the part you watch first. Skipping, and changing the sound or the subtitles, no longer stops the film.</td>
+  </tr>
+  <tr>
+    <td valign="top">📃 <b>Whole playlists and channels</b><br>Untick what you don't want, choose one quality and the subtitles, and each playlist lands in its own folder, in order. New videos can come by themselves.</td>
+    <td valign="top">🧲 <b>Torrents that tell what they are</b><br>The picture, year and story of a film beside its files, episodes by season, the main film already chosen, and saved searches that tell you of new ones.</td>
+  </tr>
+  <tr>
+    <td valign="top">♻️ <b>Deleted files go to the Recycle Bin</b><br>And a stopped download can be moved to another drive, a copy of your list is kept each day, and each drive's free space is shown before you fill it.</td>
+    <td valign="top">🧩 <b>Browser set-up that tells the truth</b><br>DDM lists every browser on the computer, says whether its extension is connected, and has one button for what to do next.</td>
+  </tr>
+  <tr>
+    <td valign="top">🎛️ <b>A better Dannex Player</b><br>Pictures along the bar, the next episode, a sleep timer, louder speech, a small window on top, and it says what it is waiting for.</td>
+    <td valign="top">🛟 <b>It keeps running</b><br>When the graphics driver stops, DDM draws another way and your downloads go on. After a power cut they go on by themselves.</td>
   </tr>
 </table>
 
@@ -287,6 +280,8 @@ right-to-left window.
   full speed, and a connection that goes quiet is replaced within seconds.
 - **Other servers help:** mirrors found from the server's headers, Metalinks and the big mirror
   networks, each proven to hold exactly the same file before it's used ([benchmark](docs/bench/multisource-2026-11-28.md)).
+- **Several internet connections at once:** one download over Wi-Fi, a cable and a phone together
+  ([how](docs/connections-and-speed.md#several-internet-connections-at-once)).
 - **LAN Boost:** your paired computers give each other what they already have, or are downloading,
   at home-network speed ([how](docs/lan-boost.md)).
 - **Resumes that hold** after a crash, a restart, a sleeping computer or a dropped connection.
@@ -294,8 +289,8 @@ right-to-left window.
 ### 🎬 Video, music and watching
 
 - **A Download video button** over videos on any page, YouTube included: every quality with its
-  size, the sound alone, MP3, playlists and subtitles.
-- **The Dannex Player** plays any download, and a torrent while it downloads; **Watch now** plays
+  size, the sound alone, MP3 and subtitles; whole playlists and channels, each in its own folder.
+- **The Dannex Player** plays any download while it downloads, torrents too; **Watch now** plays
   without keeping the file. **Library** keeps your place in every film and series.
 - **Movies:** films free to watch, played at once, and the picture and story of any other.
 - **Subscriptions** bring new episodes of channels, playlists and podcasts by themselves.
@@ -312,14 +307,15 @@ right-to-left window.
 - **Catches downloads** from Firefox, Chrome, Edge, Brave, Opera, Vivaldi and Helium, and gives
   them back to the browser when DDM isn't running.
 - **Link grabber** for a page's thousands of links, archives extracted when they're in.
-- **Your phone:** [DDM for Android](https://dannex.kavangi.co.ke/android.html) downloads on the
-  phone and reaches your computer from anywhere: add downloads, search torrents, send files both
-  ways, watch.
+- **Your phone:** [DDM for Android](https://dannex.kavangi.co.ke/android.html) has a browser, videos,
+  playlists, torrents and queues of its own, and reaches your computer from anywhere: add
+  downloads, send files both ways, watch ([how](docs/phone-app.md)).
 - **On a server:** run DDM without a window on a NAS (Docker, Unraid) ([how](docs/server.md)).
 - **Debrid accounts** (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental) for file-host links.
 
 ### 🛡️ Safe and private
 
+- **Deleted files go to the Recycle Bin,** and your list of downloads has a copy for each day.
 - **Safe by default:** the Mark of the Web on every file, SHA-256, VirusTotal with your own key, and
   a warning before a disguised program opens.
 - **Through your VPN only** if you want: every download held to one network adapter, with a kill

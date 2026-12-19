@@ -9,13 +9,17 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use crate::palette::{CLASSIC, Metrics, Palette, Theme};
 
+mod faces;
 mod fallback;
 mod fonts;
 #[cfg(test)]
 mod tests;
+mod usable;
 
+use self::faces::regular_face;
 use self::fallback::*;
 pub use self::fonts::*;
+pub use self::usable::read_font;
 
 static DARK: AtomicBool = AtomicBool::new(true);
 
@@ -222,9 +226,24 @@ pub fn apply_mode(ctx: &egui::Context) {
     );
 }
 
+/// DDM's look follows the system's (Dark Mode support on, Always dark off; [`update`]).
+static FOLLOWS: AtomicBool = AtomicBool::new(false);
+
 /// The winit window theme for a dark (true) or light caption.
 pub fn system_theme(dark: bool) -> egui::SystemTheme {
-    if dark {
+    window_look(
+        dark,
+        cfg!(target_os = "macos") && FOLLOWS.load(Ordering::Relaxed),
+    )
+}
+
+/// `asks_windows`: the system's look is read from what it gives DDM's own windows, as on macOS. One
+/// given a look of its own answers with that for ever, and DDM stayed light once the Mac turned
+/// dark: while DDM follows the system, its windows are given none.
+fn window_look(dark: bool, asks_windows: bool) -> egui::SystemTheme {
+    if asks_windows {
+        egui::SystemTheme::SystemDefault
+    } else if dark {
         egui::SystemTheme::Dark
     } else {
         egui::SystemTheme::Light
@@ -238,31 +257,34 @@ pub fn system_theme(dark: bool) -> egui::SystemTheme {
 /// report no preference.
 pub fn update(dark_mode_support: bool, always_dark: bool, ctx: &egui::Context) -> bool {
     #[cfg(windows)]
-    let system_dark = {
-        let _ = ctx;
-        crate::win32::apps_use_dark()
-    };
+    let system_dark = crate::win32::system_look(ctx).dark;
     #[cfg(target_os = "linux")]
     let system_dark = crate::unix::desktop_dark(ctx)
         .unwrap_or_else(|| ctx.system_theme() == Some(egui::Theme::Dark));
     #[cfg(not(any(windows, target_os = "linux")))]
     let system_dark = ctx.system_theme() == Some(egui::Theme::Dark);
     let want = wanted(dark_mode_support, always_dark, system_dark);
-    DARK.swap(want, Ordering::Relaxed) != want
+    let follows = dark_mode_support && !always_dark;
+    // Told to follow the system from now on: the windows' own look is taken back ([`window_look`]).
+    let told = FOLLOWS.swap(follows, Ordering::Relaxed) != follows;
+    DARK.swap(want, Ordering::Relaxed) != want || (told && cfg!(target_os = "macos"))
 }
 
 /// Did the desktop say its look changed since the last call? On Linux, the portal's and the theme
-/// settings' watchers count each change (`unix::desktop_generation`), and the app's theme check,
-/// otherwise every 2 s, then runs in the frame the change woke (#156). Elsewhere false: the check's
-/// 2 s are its only clock there.
+/// settings' watchers count each change (`unix::desktop_generation`), on Windows the thread that
+/// reads it does (`win32::look_changes`), and the app's theme check, otherwise every 2 s, then runs
+/// in the frame the change woke (#156). On macOS false: the check's 2 s are its only clock there.
 pub fn system_changed() -> bool {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(windows, target_os = "linux"))]
     {
         static SEEN: AtomicU64 = AtomicU64::new(0);
+        #[cfg(windows)]
+        let now = crate::win32::look_changes();
+        #[cfg(target_os = "linux")]
         let now = crate::unix::desktop_generation();
         SEEN.swap(now, Ordering::Relaxed) != now
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     false
 }
 

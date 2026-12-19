@@ -143,6 +143,19 @@ fn unchecked_options_are_off_but_keep_their_values_in_the_form() {
     f.apply_to(&mut out);
     assert_eq!(out.schedule.start_at, None);
     assert_eq!(out.files_at_once, 4);
+    // "Once on" a date, its start time unticked and ticked again: still that date, not every day.
+    f.start_at_on = true;
+    f.once = true;
+    f.date = NaiveDate::from_ymd_opt(2027, 1, 3).unwrap();
+    f.apply_to(&mut out);
+    let mut again = Form::of(&out);
+    again.start_at_on = false;
+    again.apply_to(&mut out);
+    assert_eq!(out.schedule.start_at, None);
+    let mut again = Form::of(&out);
+    again.start_at_on = true;
+    again.apply_to(&mut out);
+    assert_eq!(out.schedule.once, Some((2027, 1, 3)));
 }
 
 #[test]
@@ -156,4 +169,50 @@ fn months_clamp_their_last_day() {
         add_months(jan31, -2),
         NaiveDate::from_ymd_opt(2025, 11, 30).unwrap()
     );
+}
+
+/// Drawn: the Schedule tab's check boxes and the lines between them start in one column, and the
+/// lines are as long as each other. Two of each were a pixel to the right.
+#[test]
+fn the_schedule_tab_s_boxes_and_lines_share_a_column() {
+    fn rects(shape: &egui::Shape, found: &mut Vec<Rect>) {
+        match shape {
+            egui::Shape::Rect(r) => found.push(r.rect),
+            egui::Shape::Mesh(m) => found.push(m.calc_bounds()),
+            egui::Shape::Vec(all) => all.iter().for_each(|s| rects(s, found)),
+            _ => {}
+        }
+    }
+    let mut scheduler = Scheduler::new(&[Queue::new("Q", false)], &Settings::default());
+    let ctx = egui::Context::default();
+    let raw = egui::RawInput {
+        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(800.0, 600.0))),
+        ..Default::default()
+    };
+    let mut out = ctx.run_ui(raw, |ui| scheduler.schedule_page(ui, Pos2::ZERO, None));
+    out.textures_delta.clear();
+    let mut found = Vec::new();
+    for s in &out.shapes {
+        rects(&s.shape, &mut found);
+    }
+    // A line is two strips a pixel high, one a pixel shorter.
+    let lines: Vec<Rect> = found
+        .iter()
+        .copied()
+        .filter(|r| r.height() <= 1.0 && r.width() > 390.0)
+        .collect();
+    assert_eq!(lines.len(), 2 * 4, "{lines:?}");
+    let boxes: Vec<Rect> = found
+        .iter()
+        .copied()
+        .filter(|r| r.size() == vec2(13.0, 13.0) && (225.0..232.0).contains(&r.left()))
+        .collect();
+    assert!(boxes.len() >= 6, "{boxes:?}");
+    for r in lines.iter().chain(&boxes) {
+        assert_eq!(r.left(), 228.0, "{r:?}");
+    }
+    let ends = |upper: usize| lines.iter().skip(upper).step_by(2).map(Rect::right);
+    for ends in [ends(0).collect::<Vec<_>>(), ends(1).collect()] {
+        assert!(ends.iter().all(|x| *x == ends[0]), "{ends:?}");
+    }
 }

@@ -18,13 +18,6 @@ impl App {
                         self.stop_queue(q);
                     }
                 }
-                // Running state belongs to the app, not the draft.
-                let running: Vec<String> = self
-                    .queues
-                    .iter()
-                    .filter(|q| q.running)
-                    .map(|q| q.name.clone())
-                    .collect();
                 // The list showing a queue follows it to its new place (All Downloads when
                 // it is gone).
                 if let View::Queue(i) = self.view {
@@ -33,9 +26,10 @@ impl App {
                         .and_then(|n| queues.iter().position(|q| q.name == n))
                         .map_or(View::All, View::Queue);
                 }
-                self.queues = queues;
+                // Running state belongs to the app, not the draft.
+                let was = std::mem::replace(&mut self.queues, queues);
                 for q in &mut self.queues {
-                    q.running = running.contains(&q.name);
+                    q.runs_as(was.iter().find(|o| o.name == q.name));
                 }
                 self.settings.limits_on = limits.on;
                 self.settings.limits_mb = limits.mb;
@@ -58,14 +52,32 @@ impl App {
     }
 
     pub(super) fn start_queue(&mut self, q: usize) {
+        self.run_queue(q);
+        self.tick_queues();
+    }
+
+    /// Queue `q` is started anew, by hand or by its schedule: it takes up the downloads stopped by
+    /// hand too.
+    fn run_queue(&mut self, q: usize) {
         if !self.queues[q].running {
             self.sound(2);
         }
-        self.queues[q].running = true;
+        self.queues[q].run();
         for id in &self.queues[q].items {
             self.stopped_by_hand.remove(id);
         }
-        self.tick_queues();
+    }
+
+    /// Download `id`, stopped by hand, is started again: the queue that ended because of it goes
+    /// on, and so does what comes when it is done.
+    pub(super) fn queue_goes_on(&mut self, id: u64) {
+        for q in 0..self.queues.len() {
+            if self.queues[q].cut_short && self.queues[q].items.contains(&id) {
+                self.queues[q].run();
+                self.queues[q].left = vec![id];
+                self.sound(2);
+            }
+        }
     }
 
     pub(super) fn stop_queue(&mut self, q: usize) {
@@ -74,7 +86,7 @@ impl App {
         if self.queues[q].running {
             self.sound(3);
         }
-        self.queues[q].running = false;
+        self.queues[q].halt();
         for id in self.queues[q].items.clone() {
             self.stop(id);
             // One whose site rests waits for the queue, not for the rest's end.
@@ -96,8 +108,13 @@ impl App {
 
     pub(super) fn member_of(&self, i: &Item, now: Instant) -> Member {
         let id = i.id;
-        // Waiting for the network: left alone until it may go (the queue goes on with others).
-        if i.live.is_none() && self.net.holds.contains_key(&id) {
+        // Waiting for the network, or for its new address: left alone until it may go (the queue
+        // goes on with others).
+        if i.live.is_none()
+            && i.status != Status::Complete
+            && (self.net.holds.contains_key(&id)
+                || self.refreshing.waits.open().any(|w| w.id == id))
+        {
             return Member::Held;
         }
         // Its site refused a download with its bot check, and rests.
@@ -106,7 +123,9 @@ impl App {
         }
         match i.status {
             // Stopped by hand, or a failed one handed to the browser (#376): not retried.
-            Status::Stopped | Status::Error if self.stopped_by_hand.contains(&id) => Member::Held,
+            Status::Stopped | Status::Error if self.stopped_by_hand.contains(&id) => {
+                Member::Stopped
+            }
             Status::Queued | Status::Stopped => Member::Waiting,
             Status::Downloading if self.torrent_rest.resting(id) => Member::Resting,
             Status::Downloading => Member::Running,
@@ -121,30 +140,26 @@ impl App {
 
     /// Scheduler times, then start what running queues allow (notes/ENGINE.md §5).
     pub(super) fn tick_queues(&mut self) {
-        use chrono::{Datelike, Timelike};
+        use chrono::Datelike;
         // The local time with the offset the clock's thread keeps: asking Windows here held the
         // window for 8 s (#536). Until its first answer, schedules wait.
-        let local = crate::clock::now_known();
-        let now_s = local.map(|t| t.num_seconds_from_midnight());
-        let prev = std::mem::replace(&mut self.clock, now_s).or(now_s);
-        if let (Some(local), Some(now_s), Some(prev)) = (local, now_s, prev) {
-            let today = local.date_naive();
-            let weekday = today.weekday().num_days_from_sunday() as usize;
-            let date = (today.year(), today.month(), today.day());
+        if let Some(now) = crate::clock::now_known().map(|t| t.naive_local()) {
+            let prev = self.clock.unwrap_or(now);
+            self.clock = Some(queue::clock_from(prev, now));
             for q in 0..self.queues.len() {
                 let sch = self.queues[q].schedule.clone();
                 if let Some(t) = sch.start_at
-                    && sch.starts_on(date, weekday)
-                    && queue::crossed(t, prev, now_s)
+                    && let Some(day) = queue::crossed(t, prev, now)
+                    && sch.starts_on(
+                        (day.year(), day.month(), day.day()),
+                        day.weekday().num_days_from_sunday() as usize,
+                    )
+                    && !self.queues[q].running
                 {
-                    // "Queue processing started", as a start by hand plays it (`start_queue`).
-                    if !self.queues[q].running {
-                        self.sound(2);
-                    }
-                    self.queues[q].running = true;
+                    self.run_queue(q);
                 }
                 if let Some(t) = sch.stop_at
-                    && queue::crossed(t, prev, now_s)
+                    && queue::crossed(t, prev, now).is_some()
                 {
                     self.stop_queue(q);
                 }
@@ -172,21 +187,15 @@ impl App {
                 self.start(id, false);
             }
             let members = self.members(now);
-            if queue::finished(&self.queues[q], |id| member_in(&members, id)) {
-                self.queues[q].running = false;
-                self.queue_done(q);
+            match queue::look(&mut self.queues[q], |id| members.get(&id).copied()) {
+                queue::Stands::GoesOn => {}
+                queue::Stands::Done => self.queue_done(q),
+                queue::Stands::CutShort => self.sound(3),
             }
         }
-        // The next wake follows the schedules (set again when they change), and a queue that
-        // wakes the computer keeps it awake while it runs (#142).
+        // The next wake follows the schedules (set again when they change); what keeps the
+        // computer awake meanwhile is looked at with everything that runs (`when_done_tick`).
         self.wake.sync(&self.queues);
-        let waking = self
-            .queues
-            .iter()
-            .find(|q| q.running && q.schedule.wake)
-            .map(|q| q.name.clone());
-        self.wake
-            .keep_awake(waking.is_some(), waking.as_deref().unwrap_or_default());
     }
 
     /// Torrents nobody sends anything for leave their queue place, and take one again when bytes
@@ -283,24 +292,6 @@ impl App {
             crate::launch::open(path);
         }
         self.when_done(sch.when_done());
-    }
-
-    /// A queue's, or a download's (its progress window's When done), "when done":
-    /// hang up, turn the computer off (a countdown first), or exit.
-    pub(super) fn when_done(&mut self, w: crate::queue::WhenDone) {
-        // Ends dial-up (RAS) connections; nothing happens without one. Windows only: macOS and
-        // Linux have no dial-up command to call.
-        #[cfg(windows)]
-        if w.hang_up {
-            let _ = std::process::Command::new("rasdial")
-                .arg("/disconnect")
-                .spawn();
-        }
-        if let Some(mode) = w.turn_off {
-            self.turn_off = Some(dialogs::TurnOffCountdown::new(mode, w.force));
-        } else if w.exit {
-            self.exit_requested = true;
-        }
     }
 
     /// Delete a queue of the user's (not the two built-in ones); its downloads stay in the list.

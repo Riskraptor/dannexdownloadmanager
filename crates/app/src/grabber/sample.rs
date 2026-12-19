@@ -21,7 +21,7 @@ impl Grabber {
             Option<u64>,
             LinkState,
         );
-        let links: [Found; 14] = [
+        let links: [Found; 15] = [
             (
                 "https://dl.example.com/holiday.part1.rar",
                 "Holiday photos, part 1",
@@ -105,6 +105,13 @@ impl Grabber {
                 None,
                 None,
                 LinkState::Offline(404),
+            ),
+            (
+                "https://example.net/files/soundtrack.zip",
+                "Soundtrack",
+                None,
+                None,
+                super::state_of(&mdm_engine::Error::BotCheck),
             ),
             (
                 "https://example.com/files/release-notes.txt",

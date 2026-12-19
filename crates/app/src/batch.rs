@@ -15,6 +15,8 @@ pub struct Batch {
     auth: bool,
     login: String,
     password: String,
+    /// Where they all go (empty: each to its category's folder).
+    folder: String,
     focused: bool,
     /// The pattern's addresses (or why none), and the inputs they were made from.
     cached: Option<(PatternKey, Result<Vec<url::Url>, &'static str>)>,
@@ -25,9 +27,10 @@ pub struct Batch {
 /// What a pattern's addresses are made from: address, letters, from, to, size.
 type PatternKey = (String, bool, String, String, String);
 
-/// What OK adds: the addresses, and the login if one was given.
+/// What OK adds: the addresses, the folder chosen for them, and the login if one was given.
 pub struct Added {
     pub urls: Vec<url::Url>,
+    pub folder: Option<std::path::PathBuf>,
     pub login: Option<(String, String)>,
 }
 
@@ -44,6 +47,7 @@ impl Batch {
             auth: false,
             login: String::new(),
             password: String::new(),
+            folder: String::new(),
             focused: false,
             cached: None,
             clip: if from_clipboard {
@@ -161,7 +165,7 @@ impl Batch {
             ctx,
             "batch",
             "Batch download",
-            [474.0, 387.0],
+            [474.0, 421.0],
             false,
             LIGHT_BG(),
             |ui, o| self.body(ui, o, urls, why),
@@ -169,6 +173,9 @@ impl Batch {
         let out = match outcome {
             Outcome::Done(()) => Outcome::Done(Added {
                 urls: urls.to_vec(),
+                folder: Some(self.folder.trim())
+                    .filter(|f| !f.is_empty())
+                    .map(crate::dialogs::resolve_path),
                 login: self
                     .auth
                     .then(|| (self.login.clone(), self.password.clone())),
@@ -353,6 +360,8 @@ impl Batch {
         );
         winui::password_light(ui, r(o, 342.0, 221.0, 113.0, 23.0), &mut self.password, on);
 
+        self.save_to(ui, o);
+
         // Preview: first, second and last file.
         let name = |i: Option<&url::Url>| {
             i.map(|u| mdm_engine::naming::file_name(None, u))
@@ -360,22 +369,11 @@ impl Batch {
         };
         let rows = [
             // i18n: the first file name the pattern gives (its name follows)
-            (
-                crate::i18n::t("First file:"),
-                280.0,
-                268.0,
-                name(urls.first()),
-            ),
-            (
-                crate::i18n::t("Second file:"),
-                301.0,
-                289.0,
-                name(urls.get(1)),
-            ),
+            (crate::i18n::t("First file:"), 302.0, name(urls.first())),
+            (crate::i18n::t("Second file:"), 323.0, name(urls.get(1))),
             (
                 crate::i18n::t("Last file:"),
-                337.0,
-                323.0,
+                357.0,
                 if urls.len() > 1 {
                     name(urls.last())
                 } else {
@@ -383,7 +381,7 @@ impl Batch {
                 },
             ),
         ];
-        for (label, _, y, value) in rows {
+        for (label, y, value) in rows {
             let rc = r(o, 102.0, y, 362.0, 18.0);
             // The caption on the field's text line.
             let base = winui::baseline_in(o.y + y, 18.0);
@@ -392,18 +390,18 @@ impl Batch {
             // can be selected and copied, and screen readers read it.
             winui::readonly_file(ui, rc, &value, ("batch-preview", y as i32));
         }
-        text(&p, o.x + 23.0, o.y + 317.0, "...", LIGHT_TEXT());
+        text(&p, o.x + 23.0, o.y + 351.0, "...", LIGHT_TEXT());
         if urls.len() > 2 {
             // i18n: how many files the pattern gives in all
             let more = crate::i18n::tn(urls.len() as u64, "{n} file", "{n} files");
-            text(&p, o.x + 102.0, o.y + 317.0, &more, LIGHT_TEXT());
+            text(&p, o.x + 102.0, o.y + 351.0, &more, LIGHT_TEXT());
         }
 
         let valid = !urls.is_empty();
         // OK and Cancel end at the fields' right edge.
         let ok = winui::button_light(
             ui,
-            r(o, 309.0, 354.0, 73.0, 21.0),
+            r(o, 309.0, 388.0, 73.0, 21.0),
             "OK",
             if valid {
                 ButtonKind::Default
@@ -415,7 +413,7 @@ impl Batch {
         let ok = winui::why_disabled(ok, !valid, why.unwrap_or("")).clicked();
         let cancel = winui::button_light(
             ui,
-            r(o, 391.0, 354.0, 73.0, 21.0),
+            r(o, 391.0, 388.0, 73.0, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,
@@ -427,6 +425,59 @@ impl Batch {
             Outcome::Done(())
         } else {
             Outcome::Open
+        }
+    }
+
+    /// The folder all of them go to; empty, it says where they go then.
+    fn save_to(&mut self, ui: &mut Ui, o: Pos2) {
+        const PICK: &str = "batch-folder";
+        let p = ui.painter().clone();
+        winui::label_before(
+            ui,
+            &p,
+            o.x + 11.0,
+            o.y + 279.0,
+            crate::i18n::t("Save to"),
+            LIGHT_TEXT(),
+            o.x + 102.0,
+            o.x + 11.0,
+        );
+        let (browse_x, browse_w) =
+            winui::buttons_to_right(&p, 464.0, 8.0, &[("Browse...", 73.0)], 160.0)[0];
+        let rc = r(o, 102.0, 264.0, browse_x - 8.0 - 102.0, 23.0);
+        let edit = winui::edit_light(ui, rc, &mut self.folder, true, false);
+        if self.folder.is_empty() && !edit.has_focus() {
+            winui::text_fit(
+                &p,
+                rc.left() + 6.0,
+                o.y + 279.0,
+                // i18n: Batch download: in the empty "Save to" box: where the files go when no folder is chosen
+                crate::i18n::t("Each file's category's folder"),
+                winui::TEXT_DISABLED(),
+                rc.right() - 4.0,
+            );
+        }
+        if winui::button_light(
+            ui,
+            r(o, browse_x, 265.0, browse_w, 21.0),
+            "Browse...",
+            ButtonKind::Normal,
+            false,
+        )
+        .clicked()
+        {
+            let title = crate::i18n::t("Select a folder").to_owned();
+            let typed = crate::dialogs::resolve_path(&self.folder);
+            winui::start_pick(ui.ctx(), PICK, move || {
+                let mut pick = rfd::FileDialog::new().set_title(title);
+                if typed.is_dir() {
+                    pick = pick.set_directory(&typed);
+                }
+                pick.pick_folder()
+            });
+        }
+        if let Some(dir) = winui::picked(ui.ctx(), PICK) {
+            self.folder = dir.display().to_string();
         }
     }
 
@@ -448,7 +499,15 @@ impl Batch {
             (0, 999_999_999)
         };
         if !letters {
+            let width = typed_width(value);
             winui::spin_box(ui, rc, value, min, max, true, &id);
+            // The box writes "001" as 1 once it is left: its zeros go to the wildcard's size.
+            let width = width.max(typed_width(value));
+            if which != "size"
+                && let Some(width) = width
+            {
+                self.size = width.to_string();
+            }
             return;
         }
         let (_, step) = winui::spin_frame(ui, rc, true, &id, |ui, text| {
@@ -472,6 +531,12 @@ impl Batch {
     }
 }
 
+/// How many digits a number typed with zeros before it asks for ("001": 3), at most the wildcard
+/// size's ten; none for one without.
+fn typed_width(number: &str) -> Option<usize> {
+    (number.len() > 1 && number.starts_with('0')).then(|| number.len().min(10))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -481,6 +546,18 @@ mod tests {
             address: address.into(),
             ..Batch::new(false)
         }
+    }
+
+    /// "001" to "120": three digits, as typed. Only a zero before a number asks for it.
+    #[test]
+    fn zeros_typed_before_a_number_are_its_width() {
+        assert_eq!(typed_width("001"), Some(3));
+        assert_eq!(typed_width("01"), Some(2));
+        assert_eq!(typed_width("00"), Some(2));
+        for n in ["", "0", "1", "10", "120"] {
+            assert_eq!(typed_width(n), None, "{n:?}");
+        }
+        assert_eq!(typed_width("000000000000001"), Some(10));
     }
 
     /// #661: the clipboard's address comes a frame or more after the window opens: it fills

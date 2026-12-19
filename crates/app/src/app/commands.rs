@@ -27,7 +27,11 @@ pub(super) enum Cmd {
     RemoveWithFiles,
     Resume,
     StopAll,
+    /// Downloads → When all downloads are done: one of `when_done::CHOICES`.
+    WhenAllDone(usize),
     DeleteCompleted,
+    /// Downloads → Delete All Missing...: the finished ones whose files are gone, after asking.
+    DeleteMissing,
     /// Downloads → Clean Up Temporary Files: leftover part files no download owns (`leftovers`).
     CleanUpTemp,
     /// Start / stop a queue (index into `App::queues`).
@@ -43,6 +47,12 @@ pub(super) enum Cmd {
     Export {
         ef2: bool,
     },
+    /// Tasks → Export / Import → DDM settings (crate::settingsfile).
+    ExportSettings,
+    ImportSettings,
+    /// Tasks → Export / Import: the addresses to the clipboard, or from it.
+    ExportClipboard,
+    ImportClipboard,
     Import {
         ef2: bool,
     },
@@ -101,8 +111,11 @@ pub(super) enum Cmd {
     /// View → Font → a size for the download list's rows; Bold file names.
     ListFont(list::FontSize),
     ToggleBoldNames,
+    ToggleListPane,
     /// View → Choose columns...: the columns' window.
     CustomizeColumns,
+    /// Tasks → Import → Earlier copy of the list...
+    ListCopies,
     /// View → Language: a catalog's code, or follow Windows (`None`).
     Language(Option<&'static str>),
     /// View → Language...: the language picker.
@@ -121,9 +134,13 @@ pub(super) enum Cmd {
     ToggleTraySpeed,
     /// View → DDM tray icon (and the tray's menu) → Notify when downloads complete.
     ToggleNotify,
-    /// View → Tray icon → Show progress on the taskbar button (Windows only: ITaskbarList3).
-    #[cfg(windows)]
+    /// View → Tray icon → Show progress on the taskbar button, or on DDM's icon in the dock.
     ToggleTaskbarProgress,
+    /// View → Small window; and View → Tray icon → A click shows the running downloads.
+    ToggleSmallWindow,
+    ToggleTrayDownloads,
+    /// View → Tray icon → Key that shows or hides DDM...
+    ShowKey,
     Open,
     OpenWith,
     OpenFolder,
@@ -198,6 +215,7 @@ pub(super) enum Cmd {
     VerifyChecksum,
     /// Right-click → Extract (beyond IDM, #37): a finished archive, into its folder.
     Extract,
+    StopExtract,
     /// Right-click → Convert to, Send to (beyond IDM, after_cmds.rs).
     After(crate::after::Act),
     /// Tasks → Link grabber… (#37): the window, empty (links pasted in) or as it is.
@@ -270,10 +288,8 @@ impl App {
             .map(|i| i.dest.clone());
         match cmd {
             Cmd::AddUrl => self.add_url = Some(AddUrl::from_clipboard(&self.settings.url_history)),
-            Cmd::Exit => {
-                self.exiting = true;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            }
+            Cmd::Exit => self.quit(ctx),
+            Cmd::WhenAllDone(choice) => self.choose_when_done(choice),
             Cmd::Stop => {
                 for id in many {
                     if self.item(id).is_some_and(|i| i.can_stop()) {
@@ -292,6 +308,7 @@ impl App {
             }
             Cmd::StopAll => self.stop_all(),
             Cmd::DeleteCompleted => self.delete_completed(),
+            Cmd::DeleteMissing => self.look_for_missing(),
             Cmd::CleanUpTemp => self.sweep_leftovers(true),
             Cmd::StartQueue(q) => self.start_queue(q),
             Cmd::StopQueue(q) => self.stop_queue(q),
@@ -313,33 +330,8 @@ impl App {
                     self.show_progress(id);
                 }
             }
-            Cmd::AddToQueue(q) => {
-                // "Move to queue" for a download already in one: it leaves that queue.
-                let done: Vec<u64> = many
-                    .iter()
-                    .copied()
-                    .filter(|id| {
-                        self.items
-                            .iter()
-                            .any(|i| i.id == *id && i.status == Status::Complete)
-                    })
-                    .collect();
-                for id in many {
-                    // Finished files go only to synchronization queues.
-                    if done.contains(&id) && !self.queues[q].sync {
-                        continue;
-                    }
-                    for (k, other) in self.queues.iter_mut().enumerate() {
-                        if k != q {
-                            other.items.retain(|x| *x != id);
-                        }
-                    }
-                    if !self.queues[q].items.contains(&id) {
-                        self.queues[q].items.push(id);
-                    }
-                }
-                self.dirty = true;
-            }
+            // "Move to queue" for a download already in one: it leaves that queue.
+            Cmd::AddToQueue(q) => self.move_to_queue(&many, q),
             Cmd::RemoveFromQueue => {
                 for id in many {
                     for q in &mut self.queues {
@@ -477,9 +469,14 @@ impl App {
                 self.settings.notify_complete = !self.settings.notify_complete;
                 self.dirty = true;
             }
-            #[cfg(windows)]
             Cmd::ToggleTaskbarProgress => {
                 self.settings.taskbar_progress = !self.settings.taskbar_progress;
+                self.dirty = true;
+            }
+            Cmd::ToggleSmallWindow => self.toggle_small_window(),
+            Cmd::ShowKey => self.choose_show_key(ctx),
+            Cmd::ToggleTrayDownloads => {
+                self.settings.desk.tray_downloads = !self.settings.desk.tray_downloads;
                 self.dirty = true;
             }
             Cmd::Theme(id) => {
@@ -542,10 +539,12 @@ impl App {
                 self.settings.list_font = size;
                 self.dirty = true;
             }
+            Cmd::ToggleListPane => self.toggle_list_pane(),
             Cmd::ToggleBoldNames => {
                 self.settings.list_bold_names = !self.settings.list_bold_names;
                 self.dirty = true;
             }
+            Cmd::ListCopies => self.open_list_copies(ctx),
             Cmd::CustomizeColumns => {
                 if self.columns_dlg.is_none() {
                     self.columns_dlg = Some(crate::columnsdlg::CustomizeColumns::new(&self.list));
@@ -556,9 +555,7 @@ impl App {
             #[cfg(gpu)]
             Cmd::DrawWith(api) => {
                 // Chosen again after it failed here: its next start is tried.
-                if Some(api) == crate::renderer::GPU {
-                    crate::renderer::forget_failure();
-                }
+                crate::renderer::forget_failure(api);
                 tracing::info!("draw with {api:?} from the next start");
                 self.settings.renderer = Some(api);
                 self.dirty = true;
@@ -581,6 +578,10 @@ impl App {
                         self.extracts.offer(i, &self.items, &self.settings, true);
                     }
                 }
+            }
+            Cmd::StopExtract => {
+                let ids = self.targets(target);
+                self.extracts.forget(&ids);
             }
             Cmd::VerifyChecksum => {
                 if let Some(id) = target
@@ -785,9 +786,10 @@ impl App {
                         .pick_file()
                 });
             }
-            Cmd::Batch(clipboard) => {
+            Cmd::Batch(true) => self.ask_clipboard_links(ClipAsk::Batch),
+            Cmd::Batch(false) => {
                 if self.batch.is_none() {
-                    self.batch = Some(crate::batch::Batch::new(clipboard));
+                    self.batch = Some(crate::batch::Batch::new(false));
                 }
             }
             Cmd::Options => {
@@ -834,7 +836,7 @@ impl App {
                 }
             }
             Cmd::CategoryProps(c) => {
-                let folder = self.settings.category_dir(c, &self.downloads);
+                let folder = self.settings.own_category_dir(c, &self.downloads);
                 self.category_dlg = Some(crate::categories::CategoryDialog::edit(c, &folder));
             }
             // The user's categories and the built-in ones by file type (#93); not General nor
@@ -857,6 +859,10 @@ impl App {
             Cmd::ShowMain => self.show_window(ctx),
             Cmd::Export { ef2 } => self.export(ef2),
             Cmd::Import { ef2 } => self.import(ef2),
+            Cmd::ExportClipboard => self.export_to_clipboard(ctx),
+            Cmd::ImportClipboard => self.ask_clipboard_links(ClipAsk::Import),
+            Cmd::ExportSettings => self.export_settings(ctx),
+            Cmd::ImportSettings => self.import_settings(ctx),
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),

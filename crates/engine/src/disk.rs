@@ -50,11 +50,14 @@ pub fn volume_of(path: &Path) -> Option<Volume> {
 /// it really is on (through junctions and mounted folders). None when either can't be told (a
 /// removed drive, no folder of the path there).
 pub fn same_volume(a: &Path, b: &Path) -> Option<bool> {
-    let id = |p: &Path| {
-        let p = std::path::absolute(p).ok()?;
-        imp::volume_id(p.ancestors().find(|d| d.is_dir())?)
-    };
-    Some(id(a)? == id(b)?)
+    Some(volume_id(a)? == volume_id(b)?)
+}
+
+/// What tells the volume `path` is on, or will be once created, from the others; None when it
+/// can't be told.
+pub fn volume_id(path: &Path) -> Option<u64> {
+    let path = std::path::absolute(path).ok()?;
+    imp::volume_id(path.ancestors().find(|d| d.is_dir())?)
 }
 
 /// A name of its own for each try: several folders are tried at once.
@@ -114,7 +117,7 @@ pub async fn probe(path: PathBuf) -> Option<Volume> {
 }
 
 /// `f` on a blocking thread, given up (None) once it has run for `limit`.
-async fn bounded<T: Send + 'static>(
+pub(crate) async fn bounded<T: Send + 'static>(
     f: impl FnOnce() -> T + Send + 'static,
     limit: Duration,
 ) -> Option<T> {

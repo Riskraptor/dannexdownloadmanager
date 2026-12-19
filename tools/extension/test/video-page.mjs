@@ -289,6 +289,11 @@ function samplePage(html) {
   await message(listeners, { type: "video", url: null, src: "https://media.test/clip.mp4", title: "Home" }, at("https://social.test/home"));
   const file = videos(calls).at(-1);
   assert.deepEqual([file.src, file.url, file.title], ["https://media.test/clip.mp4", "https://social.test/home", ""]);
+  // A song on a music site's bar, its link its own page: its own name, never the page's title.
+  const song = "https://music.test/songs/12";
+  await message(listeners, { type: "video", url: song, src: "https://media.test/a1b2c3.mp3", title: "Lab Music - Home", track: "Bar Singer - Bar  Song" }, at("https://music.test/home"));
+  const sung = videos(calls).at(-1);
+  assert.deepEqual([sung.src, sung.url, sung.title], ["https://media.test/a1b2c3.mp3", song, "Bar Singer - Bar Song"]);
   // Another host of the same site is the site's (Facebook's short links, X's old name).
   await message(listeners, { type: "video", url: "https://fb.watch/sAmPlE7x/", src: "" }, at("https://web.facebook.com/"));
   assert.equal(videos(calls).at(-1).url, "https://fb.watch/sAmPlE7x/");

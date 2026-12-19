@@ -373,9 +373,9 @@ impl OptionsDialog {
                 let out = window(
                     ctx,
                     "opt-progress",
-                    // i18n: window title: how a download's progress window opens (Options → Downloads → The progress window → Edit...)
-                    "Progress window",
-                    [380.0, 280.0],
+                    // i18n: window title: how DDM's windows open (Options → Downloads → How DDM's windows open → Edit...)
+                    "DDM's windows",
+                    [380.0, 388.0],
                     false,
                     LIGHT_BG(),
                     |ui, o| progress_dialog(ui, o, &mut e),

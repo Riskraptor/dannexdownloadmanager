@@ -7,7 +7,8 @@
 //!
 //! A post looked up with no window is answered `{"pending": true, "post": true, "look": id}`
 //! at once; `GET /api/share/{look}` then says how its look-up stands (`PostLook`: what was
-//! found, or why nothing), and `event: post` says it once it ended (crate::looks).
+//! found, or why nothing), and `event: post` says it once it ended (crate::looks). A torrent
+//! shared or added (`{"pending": true, "torrent": id}`) is followed the same way.
 
 use axum::extract::Path;
 use axum::http::StatusCode;
@@ -55,11 +56,9 @@ pub(super) async fn share(
     if quality.as_deref().is_some_and(|q| !QUALITIES.contains(&q)) {
         return error(StatusCode::BAD_REQUEST, "bad-quality");
     }
-    // An id for what the app may find in it, if it is a post it looks up with no window: kept
-    // only when its answer says `look` with it.
-    let look = s.inner.looks.lock().unwrap().start(&device);
-    let answer = ask_app(
-        &s.inner,
+    ask_followed(
+        &s,
+        &device,
         mdm_ipc::Command {
             url: Some(url),
             category: b.category.filter(|c| !c.is_empty()),
@@ -68,11 +67,22 @@ pub(super) async fn share(
             video_quality: Some(quality.unwrap_or_default()),
             // What a video is named by (its app shares its title).
             video_title: Some(cut(&b.title).trim().to_owned()).filter(|t| !t.is_empty()),
-            post_look: Some(look.clone()),
             ..Default::default()
         },
     )
-    .await;
+    .await
+}
+
+/// Hand `cmd`, what `device` adds, to the app with an id for what it may have to look up with no
+/// window (a post, a torrent): kept only when its answer says it does, under that id.
+pub(super) async fn ask_followed(
+    s: &super::State,
+    device: &str,
+    mut cmd: mdm_ipc::Command,
+) -> Response {
+    let look = s.inner.looks.lock().unwrap().start(device);
+    cmd.post_look = Some(look.clone());
+    let answer = ask_app(&s.inner, cmd).await;
     if !answer.as_deref().is_some_and(|a| looked_up(a, &look)) {
         s.inner.looks.lock().unwrap().forget(&look);
     }
@@ -82,15 +92,17 @@ pub(super) async fn share(
     }
 }
 
-/// Whether the app's `answer` says it looks the post up under `look`.
+/// Whether the app's `answer` says it looks the post, or the torrent, up under `look`.
 fn looked_up(answer: &str, look: &str) -> bool {
-    serde_json::from_str::<serde_json::Value>(answer)
-        .ok()
-        .and_then(|v| v.get("look").and_then(|l| l.as_str()).map(|l| l == look))
-        .unwrap_or(false)
+    serde_json::from_str::<serde_json::Value>(answer).is_ok_and(|v| {
+        ["look", "torrent"]
+            .iter()
+            .any(|key| v.get(key).and_then(|l| l.as_str()) == Some(look))
+    })
 }
 
-/// `GET /api/share/{look}`: how the look-up of a post this device shared stands (`PostLook`).
+/// `GET /api/share/{look}`: how the look-up of a post or torrent this device sent stands
+/// (`PostLook`).
 /// `404 no-such-look`: none of its own by that id (DDM closed meanwhile: nothing was added).
 pub(super) async fn look(s: S, Paired(device): Paired, Path(id): Path<String>) -> Response {
     let found = s.inner.looks.lock().unwrap().get(&device, &id);
@@ -110,6 +122,7 @@ mod tests {
             r#"{"pending":true,"post":true,"look":"ab12"}"#,
             "ab12"
         ));
+        assert!(looked_up(r#"{"pending":true,"torrent":"ab12"}"#, "ab12"));
         assert!(!looked_up(r#"{"pending":true,"post":true}"#, "ab12"));
         assert!(!looked_up(r#"{"look":"other"}"#, "ab12"));
         assert!(!looked_up(r#"{"id":4}"#, "ab12"));

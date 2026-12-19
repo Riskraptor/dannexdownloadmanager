@@ -6,7 +6,7 @@ import path from "node:path";
 import { LAB, WIN, sleep, until } from "../base.mjs";
 import { downloads, ytdlp, mdmList } from "../app.mjs";
 import { appWindows, fileInfoReady, appPid } from "../windows.mjs";
-import { rect, hover, mainPart } from "../button.mjs";
+import { rect, hover, clickMain } from "../button.mjs";
 import { logFrom, labLog } from "./catching.mjs";
 
 // The feed's other post (crates/labserver/src/pagedata.rs OTHER_POST).
@@ -28,7 +28,7 @@ export const PAGEDATA_CASES = {
     const v = await rect(s, "#player");
     const b = await hover(s, v);
     if (!b) throw new Error("no button over the post's player");
-    await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+    await clickMain(s, b);
     const clicked = Date.now();
     let filesMs = 0;
     const m = await until("the menu's rows", 30000, async () => {

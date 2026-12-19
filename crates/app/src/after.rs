@@ -25,7 +25,6 @@ pub use jobs::Jobs;
 pub use rules::{Dest, Rules};
 
 use std::collections::HashMap;
-use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex};
 
 use mdm_tools::convert::Target;
@@ -60,25 +59,6 @@ pub fn publish(jobs: &Jobs) {
     if let Ok(mut s) = SHOWN.lock() {
         *s = shown;
     }
-}
-
-/// Tests only: files "moved to the Recycle Bin" go into this folder instead (as
-/// `extractq`'s), so a test never fills the real Recycle Bin or Trash.
-const TEST_TRASH: &str = "MDM_TEST_TRASH_DIR";
-
-/// Move `file` to the Recycle Bin (the Trash).
-pub fn to_trash(file: &std::path::Path) -> bool {
-    let files = [file.to_path_buf()];
-    if let Some(dir) = std::env::var_os(TEST_TRASH).filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        let name = file.file_name().unwrap_or_default();
-        return std::fs::create_dir_all(&dir).is_ok()
-            && std::fs::rename(file, dir.join(name)).is_ok();
-    }
-    #[cfg(windows)]
-    return crate::win32::to_recycle_bin(&files);
-    #[cfg(unix)]
-    return crate::unix::to_trash(&files);
 }
 
 /// The list's right-click commands (`Cmd::After`).

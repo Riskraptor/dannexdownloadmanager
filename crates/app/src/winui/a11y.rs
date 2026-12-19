@@ -3,10 +3,6 @@
 
 use super::*;
 
-/// What a control is for screen readers (Narrator, NVDA through AccessKit): its role, its name
-/// (the full translated label, "&" taken out), whether it can be used, and for a check box,
-/// radio button, tab or list row whether it is on. Our controls are painted by hand, so egui
-/// can't tell otherwise. Call right after the control's `interact`, before any tooltip.
 /// A line of text a window paints (a status, an error) made readable too: a screen reader and UI
 /// Automation find it as static text at `rc`, by `salt`, with `text` as it reads (no mnemonic).
 pub fn readable(ui: &Ui, rc: Rect, salt: impl std::hash::Hash + std::fmt::Debug, text: &str) {
@@ -15,6 +11,10 @@ pub fn readable(ui: &Ui, rc: Rect, salt: impl std::hash::Hash + std::fmt::Debug,
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &text));
 }
 
+/// What a control is for screen readers (Narrator, NVDA through AccessKit): its role, its name
+/// (the full translated label, "&" taken out), whether it can be used, and for a check box,
+/// radio button, tab or list row whether it is on. Our controls are painted by hand, so egui
+/// can't tell otherwise. Call right after the control's `interact`, before any tooltip.
 pub fn expose(resp: &Response, role: egui::Role, label: &str, enabled: bool, on: Option<bool>) {
     let name = label
         .replace("&&", "\u{1}")
@@ -24,6 +24,15 @@ pub fn expose(resp: &Response, role: egui::Role, label: &str, enabled: bool, on:
         let mut info = egui::WidgetInfo::labeled(role, enabled, &name);
         info.selected = on;
         info
+    });
+}
+
+/// Control `i` (from 0) of `n`, for screen readers: "tab 2 of 8".
+pub fn expose_place(resp: &Response, i: usize, n: usize) {
+    resp.ctx.accesskit_node_builder(resp.id, |node| {
+        // AccessKit counts from 0 (the platforms say i + 1).
+        node.set_position_in_set(i);
+        node.set_size_of_set(n);
     });
 }
 

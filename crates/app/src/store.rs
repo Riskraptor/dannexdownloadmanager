@@ -2,11 +2,12 @@
 //! Also holds the list's column layout (order, widths, visibility, sort).
 //!
 //! Generations: `downloads.json.bak` is the list before the last save; `.1.bak` and `.2.bak`
-//! are older, rotated at most every `GENERATION_EVERY` and only when the list changed. Loading
-//! takes the newest that parses. A damaged list is kept as `.corrupt-<unix time>.bak`, and a
-//! list that exists but can't be read is never overwritten.
+//! are older, rotated at most every `GENERATION_EVERY`. Loading (`read.rs`) takes the newest
+//! that reads. A damaged list is kept as `.damaged-<unix time>.bak`, and a list that exists but can't
+//! be read is never overwritten. A copy a day is kept too, in
+//! `list-copies\` (`copies.rs`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -18,6 +19,13 @@ use crate::list::Layout;
 use crate::model::{Item, Status};
 use crate::queue::Queue;
 use crate::settings::Settings;
+
+mod copies;
+mod read;
+
+pub use self::copies::{Earlier, downloads_of, earlier};
+pub use self::read::{Found, Interrupted, Trouble, going_on, look_up, looked_at, looks};
+use self::read::{Left, Unread, lefts, load_from, parse_bytes};
 
 #[derive(Deserialize, Default)]
 struct ListFile {
@@ -36,6 +44,22 @@ struct ListFile {
     /// ([`unanswered`]): never rows of the list; removed at the next start if DDM ended first.
     #[serde(default)]
     unanswered: Vec<PathBuf>,
+    /// The run that wrote it closed as it should: this was its last save ([`save_closing`]). Anything
+    /// still running in it was left so by the person; without it, DDM ended some other way.
+    #[serde(default)]
+    closed: bool,
+    /// The queues running then, by name.
+    #[serde(default)]
+    queues_running: Vec<String>,
+    /// When DDM last went on by itself after such an end ([`Interrupted`]).
+    #[serde(default)]
+    went_on: Vec<i64>,
+    /// How many downloads it couldn't read the DDM that wrote it said so of.
+    #[serde(default)]
+    unread_said: usize,
+    /// What of it this DDM can't read (a newer one's).
+    #[serde(skip)]
+    unread: Unread,
 }
 
 /// The list format written now.
@@ -52,6 +76,10 @@ pub struct Loaded {
     /// The list was read whole from its own file (not empty, nor an older generation in its
     /// place): what DDM's own files on disk can be told apart by (leftovers, `crate::leftovers`).
     pub whole: bool,
+    /// What was running when DDM last ended.
+    pub interrupted: Interrupted,
+    /// What the start has to say about the list it read.
+    pub trouble: Option<Trouble>,
 }
 
 /// The files of the downloads started early behind Download File Info, its answer not given yet
@@ -100,6 +128,8 @@ pub fn load() -> Loaded {
         queues: Vec::new(),
         unanswered: Vec::new(),
         whole: false,
+        interrupted: Interrupted::default(),
+        trouble: None,
     };
     let Some(p) = path() else { return empty };
     load_from(&p, empty)
@@ -145,109 +175,6 @@ fn blocked() -> &'static Mutex<HashSet<PathBuf>> {
     BLOCKED.get_or_init(Default::default)
 }
 
-fn load_from(p: &Path, empty: Loaded) -> Loaded {
-    let p = p.to_owned();
-    let mut whole = false;
-    let parsed = match std::fs::read(&p) {
-        Ok(bytes) => parse_bytes(&bytes).inspect(|_| whole = true).or_else(|| {
-            // Damaged: keep it aside (never overwrite an earlier one) and use a generation.
-            let stamp = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map_or(0, |d| d.as_secs());
-            let _ = std::fs::rename(&p, p.with_extension(format!("json.corrupt-{stamp}.bak")));
-            newest_generation(&p)
-        }),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => newest_generation(&p),
-        // There but unreadable: work from a generation, and don't save over the real list.
-        Err(_) => {
-            blocked().lock().unwrap().insert(p.clone());
-            newest_generation(&p)
-        }
-    };
-    match parsed {
-        Some(mut f) => {
-            for i in &mut f.items {
-                // Downloads that were running when the app closed are now stopped (resumable).
-                if i.status == Status::Downloading {
-                    i.status = Status::Stopped;
-                }
-                // Live progress isn't written to this file; the engine's resume state is the
-                // record of what is on disk. A video's download is yt-dlp's, which keeps no such
-                // state: not looked for (a playlist's thousands cost a second at start, #69).
-                if i.status != Status::Complete && i.video.is_none() {
-                    // Its files under a former name (`.mdm.part`, Dannex up to 0.6.5): they
-                    // take today's, so it resumes.
-                    mdm_engine::state::migrate_legacy(&i.dest);
-                }
-                // An eD2k file's state is mdm-ed2k's own (its parts and their hashes).
-                if let Some(link) = i.ed2k.as_ref().and_then(|e| e.file_link()) {
-                    if i.status != Status::Complete
-                        && let Some(done) = mdm_ed2k::saved_progress(&i.dest, &link)
-                    {
-                        i.downloaded = done;
-                        i.size = Some(link.size);
-                    }
-                    continue;
-                }
-                if i.status != Status::Complete
-                    && i.video.is_none()
-                    && let Some(state) = mdm_engine::state::find_state(&i.dest)
-                    && let Ok(st) = ResumeState::load(&state)
-                    // A state under this name for another address is another row's (#442).
-                    && st.url == i.url
-                {
-                    i.downloaded = st.downloaded();
-                    i.size = Some(st.size);
-                }
-            }
-            if f.version < 2 {
-                // Before version 2 nothing could set "files at the same time" (no Scheduler),
-                // so every 1 there is the old default: IDM's (and our) default is 4.
-                for q in f.queues.iter_mut().filter(|q| q.files_at_once == 1) {
-                    q.files_at_once = 4;
-                }
-            }
-            let mut settings = f.settings;
-            settings.list_known_browsers();
-            settings.keep_the_system_proxy();
-            settings.exceptions_into_sites();
-            // Minimize to the notification area went off by default (1.0): a list saved before
-            // has it on as that version's default, not by choice. Off once; from then on it is
-            // the user's.
-            if !settings.minimize_default_off {
-                settings.minimize_to_tray = false;
-                settings.minimize_default_off = true;
-            }
-            // An earlier version's default File types, untouched, become today's (#208); a list
-            // the user edited stays as it is.
-            if let Some(types) = mdm_ipc::capture::upgraded_types(&settings.auto_types) {
-                settings.auto_types = types.into();
-            }
-            Loaded {
-                next_id: f.next_id.max(1),
-                items: f.items,
-                columns: f.columns,
-                settings,
-                queues: f.queues,
-                unanswered: f.unanswered,
-                whole,
-            }
-        }
-        None => empty,
-    }
-}
-
-/// The list file at `p`, if it reads and parses.
-fn parse(p: &Path) -> Option<ListFile> {
-    parse_bytes(&std::fs::read(p).ok()?)
-}
-
-/// A UTF-8 byte-order mark is tolerated (editors and PowerShell add one).
-fn parse_bytes(bytes: &[u8]) -> Option<ListFile> {
-    let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
-    serde_json::from_slice::<ListFile>(json).ok()
-}
-
 /// The list before the last save.
 fn backup_path(p: &Path) -> PathBuf {
     p.with_extension("json.bak")
@@ -258,43 +185,114 @@ fn generation_path(p: &Path, n: u32) -> PathBuf {
     p.with_extension(format!("json.{n}.bak"))
 }
 
-fn newest_generation(p: &Path) -> Option<ListFile> {
-    [backup_path(p), generation_path(p, 1), generation_path(p, 2)]
-        .iter()
-        .find_map(|g| parse(g))
+/// A list's file as this process last read or wrote it, whole: told again by its size and time,
+/// without reading it.
+#[derive(Clone, Copy, PartialEq)]
+struct Known {
+    /// Of its bytes: a save that changes nothing isn't written.
+    hash: u64,
+    size: u64,
+    time: Option<std::time::SystemTime>,
 }
 
-/// Before a save: the current list becomes `.bak`, and every `GENERATION_EVERY` (when it
-/// changed) also `.1.bak`, the old `.1.bak` moving to `.2.bak`. Only a list that parses is kept:
-/// a damaged file never replaces a good generation.
+impl Known {
+    fn of(p: &Path, bytes: &[u8]) -> Option<Known> {
+        use std::hash::{Hash, Hasher};
+        let mut hash = std::hash::DefaultHasher::new();
+        bytes.hash(&mut hash);
+        let m = std::fs::metadata(p).ok()?;
+        Some(Known {
+            hash: hash.finish(),
+            size: m.len(),
+            time: m.modified().ok(),
+        })
+    }
+}
+
+fn known_lists() -> &'static Mutex<HashMap<PathBuf, Known>> {
+    static KNOWN: std::sync::OnceLock<Mutex<HashMap<PathBuf, Known>>> = std::sync::OnceLock::new();
+    KNOWN.get_or_init(Default::default)
+}
+
+/// The list at `p` holds `bytes`, a whole list.
+fn known_good(p: &Path, bytes: &[u8]) {
+    let known = Known::of(p, bytes);
+    let mut lists = known_lists().lock().unwrap();
+    match known {
+        Some(k) => lists.insert(p.to_owned(), k),
+        None => lists.remove(p),
+    };
+}
+
+/// The list at `p` is the file this process last read or wrote: nothing else changed it since.
+fn still_known(p: &Path) -> bool {
+    let known = known_lists().lock().unwrap().get(p).copied();
+    known.is_some_and(|k| {
+        std::fs::metadata(p).is_ok_and(|m| m.len() == k.size && m.modified().ok() == k.time)
+    })
+}
+
+/// Before a save: the current list becomes `.bak`, and every `GENERATION_EVERY` also `.1.bak`,
+/// the old `.1.bak` moving to `.2.bak`. Only a list that reads is kept: a damaged file never
+/// replaces a good generation.
+///
+/// Nothing is read or written for it: the copy is another name of the file that is there (a hard
+/// link), which the save then replaces with a new one. Reading the list back and writing it
+/// over, at each save of a running download, is what programs against ransomware look for: they
+/// stopped DDM in the middle of a download.
 fn keep_generations(p: &Path) {
-    let Ok(current) = std::fs::read(p) else {
-        return;
-    };
-    // Read as it is on the disk: its keychain references aren't opened (secrets.rs), which
-    // would ask the keychain on every save, and on the window's thread at the last one.
-    if crate::secrets::prepared(|| parse_bytes(&current)).is_none() {
-        return;
-    }
-    let _ = std::fs::write(backup_path(p), &current);
-    let (g1, g2) = (generation_path(p, 1), generation_path(p, 2));
-    let g1_age = std::fs::metadata(&g1)
-        .and_then(|m| m.modified())
-        .ok()
-        .and_then(|t| t.elapsed().ok());
-    let due = match g1_age {
-        None => true,
-        Some(age) => age >= GENERATION_EVERY && std::fs::read(&g1).ok().as_ref() != Some(&current),
-    };
-    if due {
-        if g1.exists() {
-            let _ = std::fs::rename(&g1, &g2);
+    if !still_known(p) {
+        let Ok(current) = std::fs::read(p) else {
+            return;
+        };
+        // Read as it is on the disk: its keychain references aren't opened (secrets.rs), which
+        // would ask the keychain, and on the window's thread at the last save.
+        if crate::secrets::prepared(|| parse_bytes(&current)).is_none() {
+            return;
         }
-        let _ = std::fs::write(&g1, &current);
+    }
+    copies::keep_today(p, chrono::Local::now().date_naive());
+    // `.1.bak` has the time its list was saved.
+    let g1 = generation_path(p, 1);
+    if older_than(&g1, GENERATION_EVERY) {
+        if g1.exists() {
+            let _ = std::fs::rename(&g1, generation_path(p, 2));
+        }
+        keep_as(p, &g1);
+    }
+    keep_as(p, &backup_path(p));
+}
+
+/// Whether the list at `copy` was saved at least `age` ago (a clock set back counts), or isn't
+/// there.
+fn older_than(copy: &Path, age: Duration) -> bool {
+    std::fs::metadata(copy)
+        .and_then(|m| m.modified())
+        .map_or(true, |t| t.elapsed().map_or(true, |e| e >= age))
+}
+
+/// How often a copy is written out on a drive without hard links (a memory stick's FAT).
+const COPY_EVERY: Duration = Duration::from_secs(2 * 60);
+
+/// Keep the file at `p` under the name `copy` too.
+fn keep_as(p: &Path, copy: &Path) {
+    let Some(name) = copy.file_name() else { return };
+    let mut making = name.to_os_string();
+    making.push(".new");
+    let making = copy.with_file_name(making);
+    let _ = std::fs::remove_file(&making);
+    if std::fs::hard_link(p, &making).is_ok() {
+        let _ = std::fs::rename(&making, copy);
+        // Still there when `copy` was this very file already.
+        let _ = std::fs::remove_file(&making);
+    } else if older_than(copy, COPY_EVERY) {
+        let _ = std::fs::copy(p, copy);
     }
 }
 
-pub fn save(
+/// The list as DDM closes, written here and now: it says that this run closed as it should
+/// (unless it closes for a panic).
+pub fn save_closing(
     next_id: u64,
     items: &[Item],
     columns: &Layout,
@@ -302,9 +300,13 @@ pub fn save(
     queues: &[Queue],
 ) -> std::io::Result<()> {
     let Some(p) = path() else { return Ok(()) };
-    save_to(&p, next_id, items, columns, settings, queues)
+    refused(&p)?;
+    let mut list = ListCopy::of(next_id, items, columns, settings, queues).beside(&p);
+    list.closed = !std::thread::panicking();
+    write(&p, &list.encode()?)
 }
 
+#[cfg(test)]
 fn save_to(
     p: &Path,
     next_id: u64,
@@ -314,7 +316,9 @@ fn save_to(
     queues: &[Queue],
 ) -> std::io::Result<()> {
     refused(p)?;
-    let json = ListCopy::of(next_id, items, columns, settings, queues).encode()?;
+    let json = ListCopy::of(next_id, items, columns, settings, queues)
+        .beside(p)
+        .encode()?;
     write(p, &json)
 }
 
@@ -340,6 +344,8 @@ pub struct ListCopy {
     settings: Settings,
     queues: Vec<Queue>,
     unanswered: Vec<PathBuf>,
+    closed: bool,
+    left: Left,
 }
 
 impl ListCopy {
@@ -363,37 +369,134 @@ impl ListCopy {
             settings: settings.for_disk(),
             queues: queues.to_vec(),
             unanswered: unanswered(items),
+            closed: false,
+            left: Left::default(),
         }
+    }
+
+    /// With what the list at `p` held beside what the app knows ([`Left`]).
+    fn beside(mut self, p: &Path) -> ListCopy {
+        self.left = lefts().lock().unwrap().get(p).cloned().unwrap_or_default();
+        self
     }
 
     /// The bytes written. The settings come before the items: the browser's native host reads
     /// only them, and stops there (`mdm_ipc::capture::CaptureRules::load`).
     fn encode(&self) -> std::io::Result<Vec<u8>> {
         #[derive(Serialize)]
-        struct ListRef<'a> {
+        struct ListRef<'a, S: Serialize, C: Serialize, Q: Serialize> {
             version: u32,
             next_id: u64,
-            settings: &'a Settings,
-            columns: &'a Layout,
-            queues: &'a [Queue],
+            settings: S,
+            columns: C,
+            queues: Q,
             #[serde(skip_serializing_if = "<[PathBuf]>::is_empty")]
             unanswered: &'a [PathBuf],
-            items: &'a [Item],
+            #[serde(skip_serializing_if = "std::ops::Not::not")]
+            closed: bool,
+            #[serde(skip_serializing_if = "<[&str]>::is_empty")]
+            queues_running: &'a [&'a str],
+            #[serde(skip_serializing_if = "<[i64]>::is_empty")]
+            went_on: &'a [i64],
+            #[serde(skip_serializing_if = "is_zero")]
+            unread_said: usize,
+            items: Rows<'a>,
+        }
+        fn is_zero(n: &usize) -> bool {
+            *n == 0
         }
         crate::instant::slow("the download list encoded");
+        let running: Vec<&str> = self
+            .queues
+            .iter()
+            .filter(|q| q.running)
+            .map(|q| q.name.as_str())
+            .collect();
+        let unread = &self.left.unread;
+        let rows = Rows {
+            items: &self.items,
+            unread: &unread.items,
+        };
+        macro_rules! encoded {
+            ($settings:expr, $columns:expr, $queues:expr) => {
+                serde_json::to_vec_pretty(&ListRef {
+                    version: VERSION,
+                    next_id: self.next_id,
+                    settings: $settings,
+                    columns: $columns,
+                    queues: $queues,
+                    unanswered: &self.unanswered,
+                    closed: self.closed,
+                    queues_running: &running,
+                    went_on: &self.left.went_on,
+                    unread_said: self.left.unread_said,
+                    items: rows,
+                })
+            };
+        }
         crate::secrets::prepared(|| {
-            serde_json::to_vec_pretty(&ListRef {
-                version: VERSION,
-                next_id: self.next_id,
-                settings: &self.settings,
-                columns: &self.columns,
-                queues: &self.queues,
-                unanswered: &self.unanswered,
-                items: &self.items,
-            })
+            if unread.is_empty() {
+                return encoded!(&self.settings, &self.columns, &self.queues);
+            }
+            let queues = self
+                .queues
+                .iter()
+                .map(|q| {
+                    let left = unread.queues.iter().find(|(name, _)| *name == q.name);
+                    let blank = Queue::new("", false);
+                    with_unread(q, &blank, left.map(|(_, l)| l))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let settings =
+                with_unread(&self.settings, &Settings::default(), Some(&unread.settings))?;
+            let columns = match &unread.columns {
+                Some(c) => c.clone(),
+                None => serde_json::to_value(&self.columns)?,
+            };
+            encoded!(settings, columns, queues)
         })
         .map_err(std::io::Error::other)
     }
+}
+
+/// The list's downloads, then those this DDM can't read, as they were.
+#[derive(Clone, Copy)]
+struct Rows<'a> {
+    items: &'a [Item],
+    unread: &'a [serde_json::Value],
+}
+
+impl Serialize for Rows<'_> {
+    fn serialize<S: serde::Serializer>(&self, to: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeSeq;
+        let mut seq = to.serialize_seq(Some(self.items.len() + self.unread.len()))?;
+        for i in self.items {
+            seq.serialize_element(i)?;
+        }
+        for v in self.unread {
+            seq.serialize_element(v)?;
+        }
+        seq.end()
+    }
+}
+
+/// `value` as it is saved, with the fields this DDM couldn't read (`left`) as they were, but for
+/// one set here since: it differs from `blank`, where those stood at their defaults.
+fn with_unread<T: Serialize>(
+    value: &T,
+    blank: &T,
+    left: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> serde_json::Result<serde_json::Value> {
+    let mut saved = serde_json::to_value(value)?;
+    let blank = serde_json::to_value(blank)?;
+    if let (Some(left), Some(fields)) = (left, saved.as_object_mut()) {
+        for (key, was) in left {
+            if fields.get(key) == blank.get(key) {
+                fields.insert(key.clone(), was.clone());
+            }
+        }
+    }
+    Ok(saved)
 }
 
 /// Write the encoded list: the earlier ones kept as generations, the new one atomically (and
@@ -402,9 +505,14 @@ fn write(p: &Path, json: &[u8]) -> std::io::Result<()> {
     if let Some(dir) = p.parent() {
         mdm_ipc::private_dir(dir)?;
     }
-    keep_generations(p);
-    // The list holds the saved logins: its owner's only (the folder too).
-    mdm_ipc::private_write(p, json)?;
+    // Nothing changed since the last save: nothing to write.
+    let now = Known::of(p, json);
+    if now.is_none() || known_lists().lock().unwrap().get(p).copied() != now {
+        keep_generations(p);
+        // The list holds the saved logins: its owner's only (the folder too).
+        mdm_ipc::private_write(p, json)?;
+        known_good(p, json);
+    }
     // On the disk now: keychain entries it no longer names can go.
     crate::secrets::vault().after_write();
     Ok(())
@@ -504,7 +612,7 @@ impl Saver {
         queues: &[Queue],
     ) -> std::io::Result<()> {
         refused(p)?;
-        let list = ListCopy::of(next_id, items, columns, settings, queues);
+        let list = ListCopy::of(next_id, items, columns, settings, queues).beside(p);
         self.hand(p.to_owned(), Job::List(Box::new(list)));
         Ok(())
     }

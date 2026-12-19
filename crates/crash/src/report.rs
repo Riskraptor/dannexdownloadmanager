@@ -396,6 +396,9 @@ pub struct Made {
     pub signature: String,
     /// It leads with the system out of memory ([`out_of_memory`]): the report window says so.
     pub out_of_memory: bool,
+    /// The module of the graphics driver, or of the system's graphics, that the thread which froze
+    /// or crashed was in ([`crate::driver::graphics_on_top`]): DDM's next start draws another way.
+    pub graphics: Option<String>,
     /// The `.txt` beside the dump (or alone, with no dump).
     pub path: std::path::PathBuf,
     pub dump: Option<std::path::PathBuf>,
@@ -438,6 +441,10 @@ pub fn make(
     let text = text(&input, home.as_deref());
     let signature = signature(kind, &input);
     let out_of_memory = out_of_memory(kind, &input);
+    let graphics = key_thread(kind, &input)
+        .filter(|_| matches!(kind, Kind::Freeze | Kind::Crash))
+        .and_then(|t| crate::driver::graphics_on_top(&t.frames, main_module(&input)))
+        .map(str::to_owned);
     let path = match dump {
         Some(d) => d.with_extension("txt"),
         None => {
@@ -453,6 +460,7 @@ pub fn make(
         text,
         signature,
         out_of_memory,
+        graphics,
         path,
         dump: shown,
         analysis,

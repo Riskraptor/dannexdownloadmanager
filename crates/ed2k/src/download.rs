@@ -546,6 +546,38 @@ pub fn saved_progress(dest: &Path, link: &FileLink) -> Option<u64> {
     saved.map(|s| s.done.iter().map(|(a, b)| b.saturating_sub(*a)).sum())
 }
 
+/// What came in of `link`'s file for `from` goes on as `to`, as `mdm_engine::relocate` moves the
+/// engine's own downloads. False: nothing of it is on the disk.
+pub fn move_unfinished(
+    from: &Path,
+    to: &Path,
+    link: &FileLink,
+    mark: Option<&mdm_engine::FileHook>,
+) -> Result<bool, mdm_engine::relocate::Stayed> {
+    use mdm_engine::naming;
+    use mdm_engine::relocate::{Moving, Stayed};
+    let _from = naming::reserve(from).ok_or(Stayed::Running)?;
+    let _to = naming::reserve(to).ok_or(Stayed::Taken)?;
+    let (_, old_state, Some(mut saved)) = places(from, &link.hash, link.size) else {
+        return Ok(false);
+    };
+    if mdm_engine::state::find_state(to).is_some() {
+        return Err(Stayed::Taken);
+    }
+    let moved = Moving::start(&saved.part, to, &saved.done, mark)?;
+    saved.part = moved.part().to_owned();
+    let new_state = naming::new_state_path(to);
+    let written = naming::make_folder_of(&new_state).and_then(|()| saved.write(&new_state));
+    if let Err(e) = written {
+        moved.back();
+        return Err(e.into());
+    }
+    let _ = std::fs::remove_file(&old_state);
+    naming::tidy_folder_of(&old_state);
+    moved.done();
+    Ok(true)
+}
+
 /// Where a download of `dest` keeps its part file and state: those of an earlier run of this
 /// file when there, else new ones in DDM's places.
 pub(crate) fn places(dest: &Path, hash: &Md4Hash, size: u64) -> (PathBuf, PathBuf, Option<Saved>) {

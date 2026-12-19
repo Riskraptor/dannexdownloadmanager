@@ -178,8 +178,8 @@ pub struct Item {
     /// The web page the download came from (File Properties' "The web page from which this file
     /// was obtained"): the browser's page for its download, the page a site grabber project
     /// found the link on. Set once as it is added, never edited (the Referer box changes what
-    /// is sent, not where it came from). None for a link added by hand. A video's and a
-    /// gallery's page is their own address ([`Item::web_page`]).
+    /// is sent, not where it came from). None for a link added by hand, and for a video or a
+    /// gallery, whose page is their own address ([`Item::web_page`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<String>,
     /// What the Download complete window says besides (a video's subtitles the site refused,
@@ -214,6 +214,14 @@ pub struct Item {
     /// graphs, beyond IDM: `stats::take_reads`); memory only.
     #[serde(skip)]
     pub arrived: u64,
+    /// Its time at work and what came in it, its runs added up (crate::desk::finish): how long it
+    /// took and its average speed, in the list's columns and in Download complete.
+    #[serde(default, skip_serializing_if = "crate::desk::finish::Spent::is_empty")]
+    pub spent: crate::desk::finish::Spent,
+    /// How long the finished file plays, in seconds, once the list's Length column asked
+    /// (app/lengths.rs).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub length_s: Option<u32>,
 }
 
 /// An item's request context as the list writes it: its Referer alone (`Item::context`), a
@@ -389,7 +397,43 @@ impl Item {
             made_dir: None,
             missing: false,
             arrived: 0,
+            spent: Default::default(),
+            length_s: None,
         }
+    }
+
+    /// Whether its address is the web page of a video or a gallery, where DDM finds what to
+    /// download; not a stream's that DDM reads itself (`VideoSpec::direct`), unless Refresh
+    /// download address gave it the page it plays on.
+    fn at_its_page(&self) -> bool {
+        let here = self.url.as_str();
+        self.gallery.is_some()
+            || self.video.as_ref().is_some_and(|v| {
+                v.direct
+                    .as_deref()
+                    .is_none_or(|d| d != here && !crate::videolookup::stream_address(here))
+            })
+    }
+
+    /// Where its file comes from, as DDM's windows show it ("Address"): a video's stream, as its
+    /// last run found it on its page (the page until one has; its sound's own stream isn't
+    /// named), an eD2k file's whole link (its address can't hold one), else its address.
+    pub fn file_address(&self) -> String {
+        if let Some(e) = &self.ed2k {
+            return e.link.clone();
+        }
+        self.video
+            .as_ref()
+            .filter(|_| self.at_its_page())
+            .and_then(|v| {
+                // The manifest the streams were read from, when there is one: DASH's are pieces.
+                let from = v
+                    .saved
+                    .as_ref()
+                    .and_then(|s| s.manifest.as_ref().or(s.streams.first().map(|s| &s.url)));
+                from.map(Url::to_string).or_else(|| v.direct.clone())
+            })
+            .unwrap_or_else(|| self.url.to_string())
     }
 
     /// The web page this download came from (File Properties): a video's or a gallery's own
@@ -397,7 +441,7 @@ impl Item {
     /// ([`Item::page`]), or for a list saved before that was kept, the Referer it was sent with.
     /// None for a link added by hand (or a torrent or an eD2k file, which come from no page).
     pub fn web_page(&self) -> Option<String> {
-        if self.video.is_some() || self.gallery.is_some() {
+        if self.at_its_page() {
             return Some(self.url.to_string());
         }
         if self.torrent.is_some() || self.remote.is_some() || self.ed2k.is_some() {
@@ -560,6 +604,17 @@ impl Item {
             }
             _ => false,
         }
+    }
+
+    /// Partly downloaded, its data can go along to another folder (`mdm_engine::relocate`): one
+    /// file the engine or the eD2k client fetches. A video's pieces and a gallery's files belong
+    /// to their helpers, a torrent's to its session.
+    pub fn data_can_move(&self) -> bool {
+        self.live.is_none()
+            && self.video.is_none()
+            && self.gallery.is_none()
+            && self.torrent.is_none()
+            && self.remote.is_none()
     }
 
     pub fn rate(&self) -> f64 {
@@ -766,8 +821,28 @@ pub fn parse_address(typed: &str) -> Result<url::Url, url::ParseError> {
     }
 }
 
-/// A finished download whose file was moved or deleted (#342). Not when its folder is gone too:
-/// that is more likely a drive that is unplugged, and the file may come back.
+/// A finished download whose file was moved or deleted (#342), alone or with its folder. Not when
+/// its drive may be unplugged, nor when the system can't say (no permission, a server out of
+/// reach): the file may come back.
 pub fn finished_file_gone(status: Status, dest: &std::path::Path) -> bool {
-    status == Status::Complete && !dest.exists() && dest.parent().is_some_and(|d| d.is_dir())
+    status == Status::Complete
+        && matches!(dest.try_exists(), Ok(false))
+        && dest
+            .parent()
+            .is_some_and(|folder| folder.is_dir() || deleted_with_its_drive_there(folder))
+}
+
+/// `folder` isn't there, and a folder it was in is: it was deleted. With nothing but the top of its
+/// drive left it may be another drive under the same letter; and where Linux and macOS mount
+/// drives, the folder goes with its drive, or is left empty.
+fn deleted_with_its_drive_there(folder: &std::path::Path) -> bool {
+    const MOUNTS: [&str; 4] = ["/media", "/run/media", "/mnt", "/Volumes"];
+    if cfg!(not(windows)) && MOUNTS.iter().any(|m| folder.starts_with(m)) {
+        return false;
+    }
+    folder
+        .ancestors()
+        .find(|a| a.is_dir())
+        .filter(|a| a.parent().is_some())
+        .is_some_and(|a| std::fs::read_dir(a).is_ok_and(|mut inside| inside.next().is_some()))
 }

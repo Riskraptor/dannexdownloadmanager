@@ -29,9 +29,6 @@ pub fn play_sound(file: &str) {
 /// space, quoted or not (2026-11-22, Windows 11: rundll32 ended at once, no OpenWith.exe).
 pub fn open_with(path: &std::path::Path) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::System::Com::{
-        COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize,
-    };
     use windows_sys::Win32::UI::Shell::{
         OAIF_ALLOW_REGISTRATION, OAIF_EXEC, OAIF_REGISTER_EXT, OPENASINFO, SHOpenWithDialog,
     };
@@ -44,25 +41,16 @@ pub fn open_with(path: &std::path::Path) -> Result<(), String> {
         // The "Always use this app" choice offered and kept, and the file opened with the app.
         oaifInFlags: OAIF_ALLOW_REGISTRATION | OAIF_REGISTER_EXT | OAIF_EXEC,
     };
-    // SAFETY: COM for this thread (the shell's chooser wants a single-threaded apartment), undone
-    // below when this call set it up; `info` and the NUL-terminated path it points to outlive the
-    // call, which returns once the chooser is closed. No owner window: one of DDM's windows would
-    // be disabled meanwhile from another thread.
-    let hr = unsafe {
-        let com = CoInitializeEx(
-            std::ptr::null(),
-            (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32,
-        );
-        let hr = SHOpenWithDialog(std::ptr::null_mut(), &info);
-        if com >= 0 {
-            CoUninitialize();
-        }
-        hr
-    };
+    // SAFETY: in an apartment, as the shell's chooser wants; `info` and the NUL-terminated path it
+    // points to outlive the call, which returns once the chooser is closed. No owner window: one
+    // of DDM's windows would be disabled meanwhile from another thread.
+    let hr = super::shell_open::in_apartment(|| unsafe {
+        SHOpenWithDialog(std::ptr::null_mut(), &info)
+    });
     if hr >= 0 || hr == CANCELLED {
         Ok(())
     } else {
-        Err(std::io::Error::from_raw_os_error(hr).to_string())
+        Err(crate::errors::io(&std::io::Error::from_raw_os_error(hr)))
     }
 }
 
@@ -115,37 +103,6 @@ pub fn program_description(program: &std::path::Path) -> Option<String> {
         let text = text.trim_end_matches('\0').trim();
         (!text.is_empty()).then(|| text.to_owned())
     })
-}
-
-/// Move `files` to the Recycle Bin, silently (no confirmation, no progress, no error box): an
-/// archive and its volumes after extracting (#37), restorable from there. False when the shell
-/// refused or stopped part way; the files left are kept.
-pub fn to_recycle_bin(files: &[std::path::PathBuf]) -> bool {
-    use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::UI::Shell::{
-        FO_DELETE, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, SHFILEOPSTRUCTW,
-        SHFileOperationW,
-    };
-    if files.is_empty() {
-        return true;
-    }
-    // Whole paths, each ended by a NUL, the list by another (the shell's own format).
-    let mut from: Vec<u16> = Vec::new();
-    for f in files {
-        let whole = std::path::absolute(f).unwrap_or_else(|_| f.clone());
-        from.extend(whole.as_os_str().encode_wide());
-        from.push(0);
-    }
-    from.push(0);
-    let mut op = SHFILEOPSTRUCTW {
-        wFunc: FO_DELETE,
-        pFrom: from.as_ptr(),
-        fFlags: (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT) as u16,
-        ..Default::default()
-    };
-    // SAFETY: `op` points at `from`, a double-NUL-ended list alive for the call; no window.
-    let r = unsafe { SHFileOperationW(&mut op) };
-    r == 0 && op.fAnyOperationsAborted == 0
 }
 
 /// Open `url` in the browser whose program is `program` (from `browsers`).

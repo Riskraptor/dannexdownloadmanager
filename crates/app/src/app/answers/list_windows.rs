@@ -10,13 +10,24 @@ impl App {
         if let Some((_, d)) = &mut self.queue_pick {
             match d.show(ctx) {
                 Outcome::Open => {}
-                // Cancel: the downloads stay in the list, in no queue.
+                // Cancel: the downloads stay in the list as they are, in no queue.
                 Outcome::Closed => self.queue_pick = None,
                 Outcome::Done((q, start)) => {
                     if let Some((ids, _)) = self.queue_pick.take()
                         && q < self.queues.len()
                     {
                         for id in ids {
+                            let Some(item) = self.items.iter().find(|i| i.id == id) else {
+                                continue;
+                            };
+                            // Finished while it was asked about: nothing left to wait for.
+                            if item.status == Status::Complete {
+                                continue;
+                            }
+                            // One that started behind Download File Info waits for the queue.
+                            if item.live.is_some() && !start {
+                                self.stop(id);
+                            }
                             if !self.queues[q].items.contains(&id) {
                                 self.queues[q].items.push(id);
                             }
@@ -97,6 +108,17 @@ impl App {
                 }
             }
         }
+        if let Some((ids, d)) = &mut self.confirm_missing {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.confirm_missing = None,
+                Outcome::Done(()) => {
+                    let ids = std::mem::take(ids);
+                    self.confirm_missing = None;
+                    self.remove_missing(ids);
+                }
+            }
+        }
         if let Some((q, d)) = &mut self.confirm_queue_delete {
             match d.show(ctx) {
                 Outcome::Open => {}
@@ -118,8 +140,9 @@ impl App {
                 Outcome::Closed => self.confirm_delete = None,
                 Outcome::Done((files, dont_show)) => {
                     let ids = std::mem::take(&mut d.ids);
+                    let fates = d.fates(files);
                     self.confirm_delete = None;
-                    self.remove_downloads(&ids, files);
+                    self.remove_downloads_as(&ids, fates);
                     if dont_show {
                         self.settings.confirm_delete = false;
                     }

@@ -143,18 +143,7 @@ impl App {
             return;
         }
         self.missing_due = Instant::now() + Duration::from_secs(12);
-        let look: Vec<(u64, PathBuf)> = self
-            .items
-            .iter()
-            .filter(|i| {
-                i.status == Status::Complete
-                    && i.live.is_none()
-                    && i.gallery.is_none()
-                    && i.torrent.is_none()
-                    && i.remote.is_none()
-            })
-            .map(|i| (i.id, i.dest.clone()))
-            .collect();
+        let look = self.finished_files();
         if look.is_empty() {
             return;
         }
@@ -175,6 +164,67 @@ impl App {
             }
         });
         self.missing_look = Some(rx);
+    }
+
+    /// The downloads whose one finished file can be looked for, and where it was saved.
+    fn finished_files(&self) -> Vec<(u64, PathBuf)> {
+        self.items
+            .iter()
+            .filter(|i| {
+                i.status == Status::Complete
+                    && i.live.is_none()
+                    && i.gallery.is_none()
+                    && i.torrent.is_none()
+                    && i.remote.is_none()
+            })
+            .map(|i| (i.id, i.dest.clone()))
+            .collect()
+    }
+
+    /// Downloads → Delete All Missing...: the files are looked for now (what the rows say is some
+    /// seconds old), then it is asked.
+    pub(super) fn look_for_missing(&mut self) {
+        let look = self.finished_files();
+        self.ask_beside(move || Beside::Missing(gone_of(look)));
+    }
+
+    pub(super) fn ask_about_missing(&mut self, ids: Vec<u64>) {
+        // i18n: title of the question of Downloads → Delete All Missing..., and of its message when no file is missing
+        let title = crate::i18n::mark("Delete All Missing");
+        for item in &mut self.items {
+            item.missing |= ids.contains(&item.id);
+        }
+        if ids.is_empty() {
+            dialogs::tell(
+                title,
+                // i18n: Downloads → Delete All Missing...: nothing to do
+                crate::i18n::t("No finished download's file is missing.").to_owned(),
+            );
+            return;
+        }
+        let n = ids.len() as u64;
+        // i18n: Downloads → Delete All Missing...: the question; the files were deleted or moved outside DDM
+        let text = crate::i18n::tn(
+            n,
+            "The file of {n} finished download is no longer where it was saved. Take the download off the list?",
+            "The files of {n} finished downloads are no longer where they were saved. Take these downloads off the list?",
+        );
+        let text = format!(
+            "{}\n{}",
+            crate::i18n::fmt(&text, &[("n", &crate::i18n::integer(n))]),
+            // i18n: Downloads → Delete All Missing...: under the question
+            crate::i18n::t("Files on a drive that isn't connected aren't counted."),
+        );
+        let question = dialogs::Confirm::new(title, text).no_first();
+        self.confirm_missing = Some((ids, question));
+    }
+
+    /// The answer was Yes: those still finished and still without their file leave the list (one
+    /// found or downloaded again while it was asked stays). Nothing on the disk is touched.
+    pub(super) fn remove_missing(&mut self, ids: Vec<u64>) {
+        let ids = still_missing(&self.items, ids);
+        self.remove_downloads(&ids, false);
+        self.dirty = true;
     }
 
     /// Look for leftover temporary files (`crate::leftovers`) beside the window and remove them:
@@ -348,6 +398,24 @@ impl App {
         item.missing = false;
         self.dirty = true;
     }
+}
+
+/// Those of `ids` whose rows still say their finished file is gone.
+pub(super) fn still_missing(items: &[Item], mut ids: Vec<u64>) -> Vec<u64> {
+    ids.retain(|id| {
+        items
+            .iter()
+            .any(|i| i.id == *id && i.missing && i.status == Status::Complete)
+    });
+    ids
+}
+
+/// Those of `look` whose file is gone while its folder is still there.
+pub(super) fn gone_of(look: Vec<(u64, PathBuf)>) -> Vec<u64> {
+    look.into_iter()
+        .filter(|(_, dest)| model::finished_file_gone(Status::Complete, dest))
+        .map(|(id, _)| id)
+        .collect()
 }
 
 /// Where each download added under `places` (id, place) would be on the disk now: its name, or

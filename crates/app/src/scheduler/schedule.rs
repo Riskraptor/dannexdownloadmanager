@@ -3,6 +3,11 @@
 
 use super::*;
 
+/// Where the tab's check boxes and lines start, and how long the lines are: one column, to the
+/// page's right edge.
+const LEFT: f32 = 228.0;
+const LINE_W: f32 = 399.0;
+
 impl Scheduler {
     pub(super) fn schedule_page(&mut self, ui: &mut Ui, o: Pos2, wake_error: Option<&str>) {
         let p = ui.painter().clone();
@@ -12,18 +17,18 @@ impl Scheduler {
         // The queue's kind, shown (not chosen here): a download queue lets finished files go, a
         // synchronization queue keeps them.
         // i18n: Scheduler: the kind of queue (read-only choice): each download leaves the queue once it is finished
-        winui::radio_light(ui, at(228.0, 51.0), !sync, "Download once", !sync);
+        winui::radio_light(ui, at(LEFT, 51.0), !sync, "Download once", !sync);
         // i18n: Scheduler: the kind of queue (read-only choice): finished downloads stay in the queue (the Synchronization queue)
         winui::radio_light(ui, at(429.0, 51.0), sync, "Keep finished files", sync);
-        winui::etched_h(&p, o.x + 228.0, o.y + 71.0, 399.0);
+        winui::etched_h(&p, o.x + LEFT, o.y + 71.0, LINE_W);
         winui::checkbox_light(
             ui,
-            at(228.0, 79.0),
+            at(LEFT, 79.0),
             &mut f.start_on_startup,
             "Start when Dannex Download Manager starts",
             true,
         );
-        winui::etched_h(&p, o.x + 228.0, o.y + 99.0, 399.0);
+        winui::etched_h(&p, o.x + LEFT, o.y + 99.0, LINE_W);
         // A box after a caption starts where IDM has it, or after a longer translated caption,
         // as far as the page allows (`last`: its rightmost start); the caption ends in "..."
         // before it when even that is not enough.
@@ -33,13 +38,13 @@ impl Scheduler {
         };
         // The start time, the stop time and the retries share one column: after the longest of
         // their captions in this language (IDM's x 382 at least).
-        let column = after(228.0, START_AT, 382.0, 627.0 - 89.0)
-            .max(after(229.0, STOP_AT, 382.0, 627.0 - 89.0))
-            .max(after(229.0, RETRIES, 382.0, 627.0 - 89.0));
+        let column = after(LEFT, START_AT, 382.0, 627.0 - 89.0)
+            .max(after(LEFT, STOP_AT, 382.0, 627.0 - 89.0))
+            .max(after(LEFT, RETRIES, 382.0, 627.0 - 89.0));
         let start_x = column;
         winui::checkbox_light_until(
             ui,
-            at(228.0, 114.0),
+            at(LEFT, 114.0),
             &mut f.start_at_on,
             START_AT,
             true,
@@ -152,11 +157,11 @@ impl Scheduler {
         }
         self.wake_row(ui, o, wake_error);
         let f = &mut self.forms[self.selected];
-        winui::etched_h(&p, o.x + 229.0, o.y + 227.0 + DY, 398.0);
+        winui::etched_h(&p, o.x + LEFT, o.y + 227.0 + DY, LINE_W);
         let stop_x = column;
         winui::checkbox_light_until(
             ui,
-            at(229.0, 243.0 + DY),
+            at(LEFT, 243.0 + DY),
             &mut f.stop_at_on,
             STOP_AT,
             true,
@@ -174,7 +179,7 @@ impl Scheduler {
         let retries_x = column;
         winui::checkbox_light_until(
             ui,
-            at(229.0, 267.0 + DY),
+            at(LEFT, 267.0 + DY),
             &mut f.retries_on,
             RETRIES,
             true,
@@ -189,10 +194,10 @@ impl Scheduler {
             f.retries_on,
             LIGHT_PAGE(),
         );
-        winui::etched_h(&p, o.x + 229.0, o.y + 290.0 + DY, 398.0);
+        winui::etched_h(&p, o.x + LEFT, o.y + 290.0 + DY, LINE_W);
         winui::checkbox_light(
             ui,
-            at(228.0, 300.0 + DY),
+            at(LEFT, 300.0 + DY),
             &mut f.open_on,
             // i18n: Scheduler: checkbox above a file's path: opened when the queue is done (a sound, a script, a program)
             "When done, open this file:",
@@ -200,7 +205,7 @@ impl Scheduler {
         );
         winui::edit_light_on(
             ui,
-            r(o, 228.0, 318.0 + DY, 356.0, 23.0),
+            r(o, LEFT, 318.0 + DY, 356.0, 23.0),
             &mut f.open_file,
             f.open_on,
             false,
@@ -231,7 +236,7 @@ impl Scheduler {
         // Dial-up is hung up through Windows' rasdial; macOS and Linux have no such command.
         let hang_up = winui::checkbox_light(
             ui,
-            at(228.0, 348.0 + DY),
+            at(LEFT, 348.0 + DY),
             &mut f.hang_up,
             crate::progress::HANG_UP,
             cfg!(windows),
@@ -239,20 +244,20 @@ impl Scheduler {
         winui::why_disabled(hang_up, !cfg!(windows), crate::progress::NO_DIAL_UP);
         winui::checkbox_light(
             ui,
-            at(228.0, 366.0 + DY),
+            at(LEFT, 366.0 + DY),
             &mut f.exit,
             crate::progress::EXIT_WHEN_DONE,
             true,
         );
         // The drop-down as wide as its choices in this language need (#192), widening to the
         // left (its right end kept), up to 8 px after the caption, which stays whole.
-        let caption_end = winui::checkbox_caption_end(&p, 228.0, crate::progress::TURN_OFF);
+        let caption_end = winui::checkbox_caption_end(&p, LEFT, crate::progress::TURN_OFF);
         let turn_off_w =
             winui::combo_fit_width(&p, &TurnOff::LABELS, 119.0, 627.0 - (caption_end + 8.0));
         let turn_off_x = 627.0 - turn_off_w;
         winui::checkbox_light_until(
             ui,
-            at(228.0, 384.0 + DY),
+            at(LEFT, 384.0 + DY),
             &mut f.turn_off_on,
             crate::progress::TURN_OFF,
             true,
@@ -291,7 +296,7 @@ impl Scheduler {
         // carried to a system that can).
         let mut shown = f.wake && can;
         let resp =
-            winui::checkbox_light(ui, o + vec2(228.0, 229.0), &mut shown, WAKE_LABEL, enabled);
+            winui::checkbox_light(ui, o + vec2(LEFT, 229.0), &mut shown, WAKE_LABEL, enabled);
         if enabled {
             f.wake = shown;
         }

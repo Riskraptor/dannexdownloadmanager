@@ -115,7 +115,7 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
   assert.ok(!values.some((v) => v.startsWith("video/mp4")), "MP4 not listed");
   // Options' excluded sites keep opening in the browser, with their subdomains, and so do the
   // files their pages lead to on another server; one with a `*` inside is an allow rule.
-  const ex = fakeApi({ firefox: false, types: "PDF", rules: { excludedSites: "*.docs.test files.test:8080 www.Dot.test. cdn*.wild.test" } });
+  const ex = fakeApi({ firefox: false, types: "PDF", rules: { excludedSites: "*.docs.test files.test:8080 *. www.Dot.test. * cdn*.wild.test" } });
   load(ex.api, false);
   await settle();
   const added = ex.calls.filter((c) => c[0] === "dnr").pop()[1].addRules;
@@ -123,6 +123,9 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
   assert.deepEqual(added[0].condition.excludedInitiatorDomains, ["docs.test", "files.test", "www.dot.test"]);
   const wild = added.slice(1).map((r) => r.condition.regexFilter).find((f) => f.includes("wild"));
   assert.ok(added.slice(1).every((r) => r.action.type === "allow"));
+  // `*.` and `*` alone name no site: `*.` left every one to the browser.
+  assert.equal(added.filter((r) => (r.condition.regexFilter || "").includes("wild")).length, 1);
+  assert.ok(!added.slice(1).some((r) => r.condition.regexFilter && new RegExp(r.condition.regexFilter, "i").test("https://other.test/a.pdf")));
   for (const [url, left] of [
     ["https://cdn7.wild.test/a.pdf", true],
     ["https://eu.cdn7.wild.test:8443/a.pdf", true],

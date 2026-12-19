@@ -20,9 +20,33 @@ pub fn start(
     if let Some(t) = test_mdns() {
         remote.set_mdns(t);
     }
-    remote.set_reach(reach(settings));
-    remote.apply(config(settings));
+    apply(&remote, settings);
     Some(remote)
+}
+
+/// The changes to what listens on the network, remote control's and LAN Boost's (which answers on
+/// its listener), one after the other beside the window: the system is asked for its adapters and
+/// the certificate read from the disk, which can take seconds.
+pub static LISTENERS: crate::launch::Line = crate::launch::Line::new("listeners", 1);
+
+/// Listen, and be reached from anywhere, as `settings` say; the window is woken to show it.
+pub fn apply(remote: &mdm_remote::Remote, settings: &Settings) {
+    let (remote, reach) = (remote.clone(), reach(settings));
+    let config = config(settings);
+    LISTENERS.add(move || {
+        remote.set_reach(reach);
+        remote.apply(config);
+        remote.wake();
+    });
+}
+
+/// [`apply`] with a listener alone changed (a draft's, in Options).
+pub fn listen(remote: &mdm_remote::Remote, config: mdm_remote::Config) {
+    let remote = remote.clone();
+    LISTENERS.add(move || {
+        remote.apply(config);
+        remote.wake();
+    });
 }
 
 /// The aria2-compatible endpoint for `settings` (Options → Remote → aria2 programs...), started
@@ -219,6 +243,14 @@ const PAGE: &[&str] = &[
     crate::i18n::mark("This file is too large to be a torrent."),
     // i18n: remote control page (on a phone): a magnet link or .torrent file was added; DDM reads the torrent's files first
     crate::i18n::mark("Added. DDM is reading the torrent: it joins the list in a moment."),
+    // i18n: remote control page (on a phone): a magnet link sent to DDM wasn't added: no other computer that shares the torrent answered in time
+    crate::i18n::mark(
+        "The torrent was not added: nobody who shares it answered. Try again later, or send its .torrent file.",
+    ),
+    // i18n: remote control page (on a phone): a torrent sent to DDM wasn't added: files of its names are in its folder on the computer, and DDM writes over none of them
+    crate::i18n::mark("The torrent was not added: its files are on the computer already."),
+    // i18n: remote control page (on a phone): a torrent sent to DDM wasn't added: its list of files couldn't be read
+    crate::i18n::mark("The torrent was not added: DDM could not read it."),
     // i18n: remote control page (on a phone): a download was added
     crate::i18n::mark("Added."),
     // i18n: remote control page (on a phone): the address typed isn't one DDM downloads (not http, https, ftp or magnet)
@@ -433,8 +465,9 @@ pub fn qr_text(text: &str) -> String {
     out
 }
 
-/// A torrent's files being looked up: filled in on the runtime when they are known.
-pub type Slot = Arc<Mutex<Option<Result<mdm_torrent::Meta, String>>>>;
+/// A torrent's files being looked up: filled in on the runtime when they are known; else why they
+/// aren't, and whether nobody answered in time.
+pub type Slot = Arc<Mutex<Option<Result<mdm_torrent::Meta, (String, bool)>>>>;
 
 /// A torrent to add without its window (a paired device's, the watched folder's, one of several
 /// given the same answer): its files looked up on the runtime, then added as Add torrent would
@@ -455,6 +488,8 @@ pub struct How {
     pub ask: Option<Waiting>,
     /// The answer Add torrent was given for another: this one's too.
     pub like: Option<Like>,
+    /// The id the paired device that sent it follows it by (`Command::post_look`).
+    pub look: Option<String>,
 }
 
 /// A torrent waiting for Add torrent: a magnet link, an address or a .torrent's path, and how an

@@ -88,7 +88,7 @@ impl Grabber {
         }
         let l = &self.links[i];
         let ftp = mdm_engine::ftp::is_ftp(&l.url);
-        if l.state == LinkState::Page || (ftp && matches!(l.state, LinkState::Failed(_))) {
+        if l.state == LinkState::Page || (ftp && matches!(l.state, LinkState::Failed { .. })) {
             self.pages.waiting.push_back(i);
         }
     }

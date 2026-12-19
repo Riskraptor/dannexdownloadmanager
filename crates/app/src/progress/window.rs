@@ -21,7 +21,13 @@ type Framed = ([f32; 2], u32, Option<String>);
 /// take a share of, only the name. The name keeps its own direction (an Arabic one doesn't pull
 /// the percentage after it).
 pub(super) fn window_title(frac: Option<f64>, name: &str) -> String {
-    let name = crate::i18n::isolate(name);
+    // Only where they change something: older systems draw the marks as boxes in a title bar.
+    let right_to_left = |c: char| matches!(u32::from(c), 0x590..=0x8FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF | 0x10800..=0x10FFF | 0x1E800..=0x1EFFF);
+    let name = if crate::i18n::rtl() || name.contains(right_to_left) {
+        crate::i18n::isolate(name)
+    } else {
+        name.to_owned()
+    };
     match frac {
         Some(f) => format!("{}% {name}", (f * 100.0).floor() as u32),
         None => name,
@@ -133,7 +139,11 @@ impl Progress {
             .with_resizable(cfg!(windows))
             .with_icon(crate::app_icon())
             .with_maximize_button(false);
-        if let Some(p) = crate::dialogs::place(ctx, key, [548.0, 412.0 + drop]) {
+        // Where the last one was left, those open at once a step apart each.
+        let step = crate::dialogs::places::step(ctx, "progress", key);
+        let kind = Some(("progress", step));
+        let at = crate::dialogs::place_as(ctx, key, [548.0, 412.0 + drop], kind);
+        if let Some(p) = at {
             builder = builder.with_position(p);
         }
         // Minimize hides it in the notification area when asked (and a tray can bring it back).
@@ -147,6 +157,7 @@ impl Progress {
         let action = ctx.show_viewport_immediate(vid, builder, |ui, _| {
             crate::instant::input_in(ui);
             let _ui = crate::framestats::span("progress ui");
+            crate::dialogs::keep_place(ui.ctx(), key, "progress", None);
             // Painted in the pass that closes it too (see dialogs::close_requested).
             let close = crate::dialogs::close_requested(ui);
             if !close && minimize_hides && ui.ctx().input(|i| i.viewport().minimized == Some(true))
@@ -186,9 +197,8 @@ impl Progress {
                         Some(CaptionButton::Close) => closing_action(item),
                         Some(CaptionButton::ToTray) => Action::Hide,
                         Some(CaptionButton::Minimize) if minimize_hides => Action::Hide,
-                        Some(CaptionButton::Minimize) => {
-                            ui.ctx()
-                                .send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        Some(b @ CaptionButton::Minimize) => {
+                            winui::caption::resize_command(ui.ctx(), b, hwnd);
                             action
                         }
                         _ => action,
@@ -208,6 +218,8 @@ impl Progress {
                 action
             }
         });
+        #[cfg(windows)]
+        crate::dialogs::places::settle(ctx, key, &title_now, at);
         // Elsewhere the window manager is asked for its size at a new interface size (#262).
         crate::dialogs::follow_scale(ctx, vid, key, shown);
         // The glide's frames: while the download runs, its figures move and the window can be
@@ -236,12 +248,17 @@ impl Progress {
                 .as_ref()
                 != Some(&want)
                 && let Some(h) =
-                    crate::win32::thin_frame(&title_now, shown, scale, want.2.as_deref())
+                    crate::win32::thin_frame(&title_now, shown, scale, want.2.as_deref(), false)
             {
                 ctx.data_mut(|d| {
                     d.insert_temp(key.with("framed"), want);
                     d.insert_temp(key.with("hwnd"), h);
                 });
+            }
+            // Its button on the taskbar fills as its bar does, while the download runs.
+            if let Some(h) = hwnd {
+                let running = self.on_taskbar && item.live.is_some();
+                crate::win32::taskbar_progress(h, frac.filter(|_| running));
             }
         }
         let closing = matches!(

@@ -199,14 +199,13 @@ impl App {
 
     /// View → Tray icon: the notification-area icon in full colour (3D style), as the flat mark
     /// in the taskbar's ink (Classic style), or not shown (Don't show: closing the window leaves
-    /// it in the taskbar or the Dock, `tray`); the download speed in its tooltip, and on Windows
-    /// the progress on the taskbar button.
+    /// it in the taskbar or the Dock, `tray`); the download speed in its tooltip, and the
+    /// progress on the taskbar button or on DDM's icon in the dock.
     pub(super) fn tray_menu(&self) -> MenuEntry<Cmd> {
         use crate::tray::TrayStyle;
         use MenuEntry::{Item as I, Radio, Sep, Sub};
         let s = &self.settings;
         let style = s.tray_icon.then_some(s.tray_style);
-        #[allow(unused_mut)]
         let mut items = vec![
             Radio(
                 // i18n: View → Tray icon: DDM's icon in the notification area in full colour, the default (a style's name)
@@ -230,6 +229,13 @@ impl App {
                 style.is_none(),
             ),
             Sep,
+            // i18n: View → Tray icon: a check item; a click on DDM's icon in the notification area shows a small window with the running downloads over it, instead of DDM's window
+            I(
+                "A &click shows the running downloads",
+                Cmd::ToggleTrayDownloads,
+                s.tray_icon,
+                s.desk.tray_downloads,
+            ),
             I(
                 // i18n: View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
                 "Show download s&peed in the tray tooltip",
@@ -246,16 +252,24 @@ impl App {
                 s.notify_complete,
             ),
         ];
-        // The taskbar button's green bar is Windows' (ITaskbarList3, win32.rs): macOS's Dock and
-        // Linux's docks have no common way to show a program's progress, so there is no item.
-        #[cfg(windows)]
+        // Windows' taskbar button; macOS's Dock and the Linux docks that show a program's
+        // progress (unix/dock.rs).
         items.push(I(
-            // i18n: View → Tray icon: a check item; every running download's progress as one bar on DDM's taskbar button (Windows)
-            "Show progress on the &taskbar button",
+            if cfg!(windows) {
+                // i18n: View → Tray icon: a check item; every running download's progress as one bar on DDM's taskbar button (Windows)
+                crate::i18n::menu_mark("Show progress on the &taskbar button")
+            } else {
+                // i18n: View → Tray icon: a check item; every running download's progress as one bar on DDM's icon in the dock (macOS, Linux)
+                crate::i18n::menu_mark("Show progress on DDM's icon in the &dock")
+            },
             Cmd::ToggleTaskbarProgress,
             true,
             s.taskbar_progress,
         ));
+        items.push(Sep);
+        // i18n: View → Tray icon: opens a window where the keys are pressed that show or hide DDM while any other program is in use
+        let key = crate::i18n::menu_mark("&Key that shows or hides DDM...");
+        items.push(I(key, Cmd::ShowKey, true, false));
         // i18n: View menu: submenu with the notification-area (tray) icon's settings
         Sub("DDM &tray icon", true, items)
     }
@@ -348,19 +362,30 @@ impl App {
         let gpu = renderer::GPU.unwrap_or(Api::OpenGl);
         let on = chosen == gpu;
         let draw = Cmd::DrawWith(gpu);
-        // Its choice, and the note when it failed here.
+        // Its choice, and the note when it failed here (`active`: what draws instead).
+        let opengl_draws = renderer::active() == Some(Api::OpenGl);
         let (choice, failed_note) = match gpu {
             Api::Direct3D => (
                 // i18n: View → Draw with: a graphics system's name (Microsoft's), usually kept as is
                 Radio("Direct3D", draw, true, on),
-                // i18n: View → Draw with: a greyed note; Direct3D failed on this computer, so OpenGL draws the windows
-                off("Direct3D didn't start here: OpenGL draws"),
+                if opengl_draws {
+                    // i18n: View → Draw with: a greyed note; Direct3D failed on this computer, so OpenGL draws the windows
+                    off("Direct3D didn't start here: OpenGL draws")
+                } else {
+                    // i18n: View → Draw with: a greyed note; Direct3D failed on this computer, so DDM draws its windows without the graphics card
+                    off("Direct3D didn't work here: the processor draws")
+                },
             ),
             Api::Vulkan => (
                 // i18n: View → Draw with: a graphics system's name (Khronos', used on Linux), usually kept as is
                 Radio("Vulkan", draw, true, on),
-                // i18n: View → Draw with: a greyed note; Vulkan failed on this computer, so OpenGL draws the windows
-                off("Vulkan didn't start here: OpenGL draws"),
+                if opengl_draws {
+                    // i18n: View → Draw with: a greyed note; Vulkan failed on this computer, so OpenGL draws the windows
+                    off("Vulkan didn't start here: OpenGL draws")
+                } else {
+                    // i18n: View → Draw with: a greyed note; Vulkan failed on this computer, so DDM draws its windows without the graphics card
+                    off("Vulkan didn't work here: the processor draws")
+                },
             ),
             _ => (
                 // i18n: View → Draw with: a graphics system's name (Apple's), usually kept as is
@@ -379,22 +404,34 @@ impl App {
             ),
             choice,
         ];
-        let failed = renderer::gpu_failed().filter(|_| on);
-        if renderer::active().is_some_and(|a| a != chosen) {
+        let failed = renderer::failed(chosen);
+        // What draws isn't the choice, or is it without the graphics card: the choice failed.
+        if renderer::active().is_some_and(|a| a != chosen) || renderer::software() {
             items.push(Sep);
             let last = match failed {
                 Some(why) => {
-                    items.push(failed_note);
+                    items.push(if on {
+                        failed_note
+                    } else {
+                        // i18n: View → Draw with: a greyed note; OpenGL failed on this computer, so DDM draws its windows in another way
+                        off("OpenGL didn't work here: another way draws")
+                    });
                     // Why, under it ("it": Direct3D, Vulkan or Metal).
                     match why {
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: no graphics card here has a driver for that graphics system ("it")
                         Why::NoAdapter => off("No graphics card here has a driver for it"),
-                        // i18n: View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
+                        // i18n: View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with another one
                         Why::NoFirstFrame => off("Its first frame didn't show in time"),
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
                         Why::EndedEarly => off("Its last start ended before its first frame"),
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: the graphics card stopped working twice (a driver update or reset)
                         Why::LostTwice => off("The graphics card was lost twice in 10 minutes"),
+                        // i18n: View → Draw with: a greyed note under "… didn't work here"; why: DDM's window froze inside the graphics card's driver
+                        Why::FrozeInDriver => off("DDM stopped answering in the card's driver"),
+                        // i18n: View → Draw with: a greyed note under "… didn't work here"; why: DDM crashed inside the graphics card's driver
+                        Why::CrashedInDriver => off("DDM closed in the card's driver"),
+                        // i18n: View → Draw with: a greyed note under "OpenGL didn't work here"; why: the graphics card's OpenGL is an old version that draws DDM's windows wrong
+                        Why::TooOld => off("This graphics card's OpenGL is too old"),
                         // i18n: View → Draw with: a greyed note under "… didn't start here"; why: another error, written in DDM's log
                         Why::Other => off("It couldn't start: the log says why"),
                     }
@@ -444,6 +481,9 @@ impl App {
         }
         if let Some(d) = &mut self.drop_target {
             d.rescale(ctx, ratio);
+        }
+        if let Some(small) = &mut self.desk.small {
+            small.rescale(ratio);
         }
         false
     }

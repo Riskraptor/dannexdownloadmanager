@@ -1,5 +1,5 @@
-//! Moving downloads: Move/Rename for one or several, a finished file moved on a thread of its own,
-//! and the free place a download takes in its new folder.
+//! Moving downloads: Move/Rename for one or several, a finished file or what came in of a paused
+//! one moved on a thread of its own, and the free place a download takes in its new folder.
 
 use super::*;
 
@@ -8,20 +8,25 @@ pub(super) type MoveDone = std::sync::mpsc::Receiver<Result<(), String>>;
 
 impl App {
     /// Move a download to `target` (its name too): a finished file moves on a thread of its
-    /// own (a copy to another drive takes a while), one not started just takes the new place.
-    /// A failure says why.
+    /// own (a copy to another drive takes a while), what came in of a paused one goes along the
+    /// same way, one not started just takes the new place. A failure says why.
     pub(super) fn start_move(&mut self, id: u64, target: PathBuf) {
         let Some(item) = self.item(id) else { return };
         if target == item.dest {
             return;
         }
-        if item.status != Status::Complete {
-            if item.downloaded == 0 {
-                take_place(item, target);
-                self.dirty = true;
-            }
+        let finished = item.status == Status::Complete;
+        if !finished && item.downloaded == 0 {
+            take_place(item, target);
+            self.dirty = true;
             return;
         }
+        if !can_move(item) {
+            return;
+        }
+        let ed2k = item.ed2k.as_ref().and_then(|e| e.file_link());
+        // A part file made anew on another drive carries the mark its download gave it.
+        let mark = mark_hook(&item.url, item.context.referer.as_deref());
         let (tx, rx) = std::sync::mpsc::channel();
         let from = item.dest.clone();
         let to = target.clone();
@@ -30,7 +35,11 @@ impl App {
         // a thousand copies at once would only slow it.
         static MOVES: crate::launch::Line = crate::launch::Line::new("move-file", 2);
         MOVES.add(move || {
-            let _ = tx.send(move_file(&from, &to));
+            let _ = tx.send(if finished {
+                move_file(&from, &to)
+            } else {
+                move_data(&from, &to, ed2k.as_ref(), &mark)
+            });
         });
         self.moving.push((id, target, rx));
     }
@@ -52,11 +61,7 @@ impl App {
                     if let Some(item) = self.item(id) {
                         take_place(item, target.clone());
                     }
-                    for c in &mut self.complete {
-                        if c.id == id {
-                            c.path = target.clone();
-                        }
-                    }
+                    self.finished_moved(id, &target);
                     self.dirty = true;
                 }
                 Err(e) => {
@@ -72,7 +77,20 @@ impl App {
                     ));
                 }
             }
+            // Started while its data was on the way.
+            if let Some(show) = self.start_moved.remove(&id) {
+                self.start(id, show);
+            }
         }
+    }
+
+    /// Whether download `id`, to be started, waits for its data to be in its new folder.
+    pub(super) fn waits_for_move(&mut self, id: u64, show: bool) -> bool {
+        let moving = self.moving.iter().any(|(m, ..)| *m == id);
+        if moving {
+            self.start_moved.insert(id, show);
+        }
+        moving
     }
 
     /// Move/Rename: a Save As box at the file's place; a finished file is moved there, one
@@ -171,15 +189,30 @@ impl App {
 }
 
 /// Move a file: a rename, else a copy and the original deleted (a copy whose original can't go,
-/// in use, is taken back: the file stays in one place). A copy cut short (the drive full or
-/// pulled out) is taken back too: never half a file at the new place (`to` is a free name,
-/// `place_in`).
+/// in use, is taken back: the file stays in one place). The copy is written under a name of its
+/// own (a part file's, which Clean Up Temporary Files knows) and takes `to`, a free name
+/// (`place_in`), once it is whole: one cut short (the drive full or pulled out, DDM ended) is
+/// never half a file under the download's name.
 pub(super) fn move_file(from: &std::path::Path, to: &std::path::Path) -> Result<(), String> {
     if std::fs::rename(from, to).is_ok() {
         return Ok(());
     }
-    if let Err(e) = std::fs::copy(from, to) {
-        let _ = std::fs::remove_file(to);
+    copy_over(from, to)
+}
+
+/// [`move_file`] to another drive.
+pub(super) fn copy_over(from: &std::path::Path, to: &std::path::Path) -> Result<(), String> {
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let part = to.with_file_name(format!(".move-{}-{n}.ddm.part", std::process::id()));
+    let copied = std::fs::copy(from, &part).and_then(|_| {
+        if to.exists() {
+            return Err(std::io::ErrorKind::AlreadyExists.into());
+        }
+        std::fs::rename(&part, to)
+    });
+    if let Err(e) = copied {
+        let _ = std::fs::remove_file(&part);
         return Err(e.to_string());
     }
     std::fs::remove_file(from).map_err(|e| {
@@ -188,9 +221,41 @@ pub(super) fn move_file(from: &std::path::Path, to: &std::path::Path) -> Result<
     })
 }
 
-/// Whether Move/Rename can take a download now: a finished file, or nothing of it come in yet.
+/// What came in of a paused download moved, or why it stays.
+fn move_data(
+    from: &std::path::Path,
+    to: &std::path::Path,
+    ed2k: Option<&mdm_ed2k::FileLink>,
+    mark: &mdm_engine::FileHook,
+) -> Result<(), String> {
+    use mdm_engine::relocate::{Stayed, unfinished};
+    let moved = match ed2k {
+        Some(link) => mdm_ed2k::move_unfinished(from, to, link, Some(mark)),
+        None => unfinished(from, to, Some(mark)),
+    };
+    moved.map(|_| ()).map_err(|e| match e {
+        Stayed::NoSpace { needed, free } => {
+            crate::errors::describe(&mdm_engine::Error::NoSpace { needed, free })
+        }
+        Stayed::Io(e) => crate::errors::describe(&mdm_engine::Error::Io(std::sync::Arc::new(e))),
+        e => e.to_string(),
+    })
+}
+
+/// Whether Move/Rename can take a download now: a finished file, nothing of it come in yet, or
+/// what came in can go along.
 pub(super) fn can_move(i: &Item) -> bool {
-    i.live.is_none() && (i.status == Status::Complete || i.downloaded == 0)
+    i.live.is_none() && (i.status == Status::Complete || i.downloaded == 0 || i.data_can_move())
+}
+
+/// What is said when a download whose file is being moved is deleted: the copy would be left
+/// without a row, or the row without its file.
+pub(super) fn still_moving_notice() -> (&'static str, String) {
+    (
+        crate::i18n::mark("Delete"),
+        crate::i18n::t("A file that is being moved can be deleted once it is in its new place.")
+            .to_owned(),
+    )
 }
 
 /// What is said when a download can't move, or stays while the others of a selection move.
@@ -198,7 +263,8 @@ pub(super) fn cant_move_notice() -> (&'static str, String) {
     (
         crate::i18n::mark("Move/Rename"),
         crate::i18n::t(
-            "Only a finished download, or one not started yet, can be moved. Stop it and finish it first.",
+            // i18n: Move/Rename on a download that can't be moved now
+            "A running download can be moved once it is stopped; a partly downloaded video, gallery or torrent once it is finished.",
         )
         .to_owned(),
     )

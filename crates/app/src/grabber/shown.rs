@@ -168,7 +168,9 @@ impl Grabber {
                 }
             };
             self.sets[s].name = base;
-            self.sets[s].category = set_category(links.iter().map(|i| &self.links[*i].name));
+            let sited = links.first().and_then(|i| self.links[*i].sited());
+            self.sets[s].category =
+                sited.unwrap_or_else(|| set_category(links.iter().map(|i| &self.links[*i].name)));
             for i in links {
                 self.links[i].set = Some(s);
             }

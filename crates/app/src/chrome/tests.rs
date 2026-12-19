@@ -293,6 +293,7 @@ fn the_pointer_on_another_item_closes_the_submenu_at_once() {
                 "t579",
                 pos2(100.0, 100.0),
                 None,
+                None,
                 &entries,
                 sub_key,
                 &mut result,
@@ -344,13 +345,13 @@ fn the_item_under_the_pointer() {
         MenuEntry::Item(c, 1, true, false),
     ];
     let o = pos2(0.0, 0.0);
-    assert_eq!(item_at(&entries, o, 200.0, pos2(50.0, 10.0)), Some(0));
+    assert_eq!(item_at(&entries, o, 200.0, 6.0, pos2(50.0, 10.0)), Some(0));
     // The separator: 25..34.
-    assert_eq!(item_at(&entries, o, 200.0, pos2(50.0, 29.0)), None);
-    assert_eq!(item_at(&entries, o, 200.0, pos2(50.0, 40.0)), Some(2));
-    assert_eq!(item_at(&entries, o, 200.0, pos2(50.0, 60.0)), Some(3));
+    assert_eq!(item_at(&entries, o, 200.0, 6.0, pos2(50.0, 29.0)), None);
+    assert_eq!(item_at(&entries, o, 200.0, 6.0, pos2(50.0, 40.0)), Some(2));
+    assert_eq!(item_at(&entries, o, 200.0, 6.0, pos2(50.0, 60.0)), Some(3));
     // The padding at the sides.
-    assert_eq!(item_at(&entries, o, 200.0, pos2(3.0, 40.0)), None);
+    assert_eq!(item_at(&entries, o, 200.0, 6.0, pos2(3.0, 40.0)), None);
 }
 
 /// With a menu open, the pointer moves it from title to title, as in Windows' menu bars

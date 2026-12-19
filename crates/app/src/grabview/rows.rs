@@ -5,7 +5,7 @@
 
 use egui::{Color32, Painter, Rect, Ui, pos2, vec2};
 
-use super::list::Column;
+use super::list::{CELL_PAD, Column};
 use super::{LIST_HEAD, WARNING};
 use crate::grabber::{Grabber, LinkState, Row};
 use crate::winui::{self, RowLook, text};
@@ -69,13 +69,13 @@ fn heights(rc: Rect) -> (f32, f32, f32) {
 /// The cell of column `c` in row `rc`: its text's left and right.
 fn cell(cols: &[Column; 4], rc: Rect, c: usize) -> (f32, f32) {
     (
-        rc.left() + cols[c].left + 8.0,
-        rc.left() + cols[c].right - 8.0,
+        rc.left() + cols[c].left + CELL_PAD,
+        rc.left() + cols[c].right - CELL_PAD,
     )
 }
 
-/// A size, or what looking the link up found, right-aligned in the Size column, whole on hover
-/// when cut.
+/// A size, or what looking the link up found, right-aligned in the Size column; on hover what
+/// stands behind it (`tip`), or all of it when cut.
 #[allow(clippy::too_many_arguments)]
 fn size_cell(
     ui: &Ui,
@@ -84,16 +84,17 @@ fn size_cell(
     rc: Rect,
     base: f32,
     s: &str,
+    tip: Option<&str>,
     ink: Color32,
     salt: (&str, usize),
 ) {
     let (left, right) = cell(cols, rc, 1);
     let (drawn, cut) = winui::text_right_within(clip, right, base, s, ink, left);
-    if cut {
+    if let Some(tip) = tip.or(cut.then_some(s)) {
         // `drawn` is on screen already.
         let id = ui.scope_id().with(salt);
         ui.interact(drawn, id, winui::pointer_only())
-            .on_hover_text(s);
+            .on_hover_text(tip);
     }
 }
 
@@ -174,13 +175,16 @@ fn link_row(
         (s, _) => (crate::grabber::state_text(s), state_ink(s)),
     };
     let ink = if look.selected { look.ink } else { ink };
-    size_cell(ui, clip, cols, rc, base, &size, ink, ("grabber-size", i));
+    let tip = crate::grabber::state_tip(&l.state);
+    let salt = ("grabber-size", i);
+    size_cell(ui, clip, cols, rc, base, &size, tip, ink, salt);
     let (a, b) = cell(cols, rc, 2);
     winui::fit(ui, clip, a, base, l.text(), muted, b, ("grabber-text", i));
     let (a, b) = cell(cols, rc, 3);
     let address = l.address().as_str();
     winui::fit_middle(ui, clip, a, base, address, muted, b, ("grabber-address", i));
-    look.name = [l.name.as_str(), &size, l.text()]
+    // A screen reader hears the whole sentence.
+    look.name = [l.name.as_str(), tip.unwrap_or(&size), l.text()]
         .into_iter()
         .chain(marks.iter().copied())
         .filter(|s| !s.is_empty())
@@ -192,10 +196,12 @@ fn link_row(
 /// or a wait in the warning colour, a link that leads nowhere in the error colour.
 fn state_ink(s: &LinkState) -> Color32 {
     match s {
-        LinkState::Unchecked | LinkState::Checking | LinkState::Page => winui::MUTED(),
+        LinkState::Unchecked | LinkState::Checking | LinkState::Page | LinkState::Torrent => {
+            winui::MUTED()
+        }
         LinkState::Online => winui::TEXT(),
         LinkState::NeedsLogin | LinkState::Busy => WARNING(),
-        LinkState::Offline(_) | LinkState::Failed(_) => winui::ERROR(),
+        LinkState::Offline(_) | LinkState::Failed { .. } => winui::ERROR(),
     }
 }
 
@@ -288,7 +294,7 @@ fn group_row(
     );
     if let Some(b) = counts.size.filter(|_| counts.shown > 0) {
         let size = crate::dialogs::dialog_size(b);
-        size_cell(ui, clip, cols, rc, base, &size, look.ink, salt);
+        size_cell(ui, clip, cols, rc, base, &size, None, look.ink, salt);
     }
     if let Row::Set(k) = row {
         let (a, b) = cell(cols, rc, 2);

@@ -25,6 +25,17 @@ pub(super) enum Beside {
     },
     /// Tasks → Export written, or why not.
     Exported(Result<(), String>),
+    /// What a magnet link of Link grabber's holds, to add: `there`, files of its names are in its
+    /// folder already; else whether the folder holds others' files.
+    Magnet {
+        add: Box<crate::torrentdlg::TorrentAdd>,
+        there: bool,
+        preexisting: bool,
+    },
+    /// How long finished files play (`App::lengths_tick`): each with the file read.
+    Lengths(Vec<(u64, PathBuf, Option<u32>)>),
+    /// Tasks → Import → DDM settings: the file read.
+    Settings(settings_file::SettingsRead),
     /// View → Theme → Export this theme written, or why not.
     ThemeExported(Result<(), String>),
     /// View → Theme's files looked at: the themes folder's time, whether pywal's colours are
@@ -44,6 +55,22 @@ pub(super) enum Beside {
     /// File Properties → another folder, or Move to folder for a selection: each download's
     /// free name there (`naming::destination`, `place_in`), to move it to.
     Moves(Vec<(u64, PathBuf)>),
+    /// Unfinished downloads' progress, read from their files on one drive (`App::after_load`).
+    Progress(Vec<store::Found>),
+    /// A folder downloads go to that takes no files, looked for at start, and why.
+    NoSaving(Option<(Category, PathBuf, String)>),
+    /// The copies there are of the list (`store::earlier`).
+    ListCopies(Vec<store::Earlier>),
+    /// The downloads of the copy chosen (None: it can't be read).
+    BroughtBack(Option<Vec<Item>>),
+    /// Delete's question about `ids` is open: the downloads among them whose finished files have
+    /// no bin to go to (`App::ask_delete`).
+    NoBin {
+        ids: Vec<u64>,
+        files: std::collections::HashSet<u64>,
+    },
+    /// The finished downloads whose files are gone, looked for by Delete All Missing....
+    Missing(Vec<u64>),
     /// A torrent's files read for its Torrent files window (None: its `.torrent` is gone).
     TorrentFiles(Option<Box<crate::torrentfiles::TorrentFiles>>),
     /// Files sent to a phone are in its outbox (`App::phone_send_now`): the phone's name, the
@@ -121,6 +148,13 @@ impl App {
                 },
                 Beside::Dropped(sorted) => self.dropped_sorted(*sorted, ctx),
                 Beside::Imported { file, read } => self.show_list(file, read),
+                Beside::Lengths(read) => self.lengths_read(read),
+                Beside::Magnet {
+                    add,
+                    there,
+                    preexisting,
+                } => self.magnet_checked(*add, there, preexisting),
+                Beside::Settings(read) => self.settings_read(read),
                 Beside::Exported(Ok(())) | Beside::ThemeExported(Ok(())) => {}
                 Beside::ThemeExported(Err(e)) => {
                     self.notice = Some((
@@ -160,6 +194,21 @@ impl App {
                         self.start_move(id, target);
                     }
                 }
+                Beside::Progress(found) => self.progress_found(found),
+                Beside::NoSaving(trouble) => self.no_saving(trouble),
+                Beside::ListCopies(copies) => {
+                    if let Some(d) = &mut self.list_copies {
+                        d.found(copies);
+                    }
+                }
+                Beside::BroughtBack(items) => self.brought_back(items),
+                Beside::NoBin { ids, files } => {
+                    // The question these were looked at for, still open.
+                    if let Some(d) = self.confirm_delete.as_mut().filter(|d| d.ids == ids) {
+                        d.no_bin = Some(files);
+                    }
+                }
+                Beside::Missing(ids) => self.ask_about_missing(ids),
                 Beside::TorrentFiles(read) => {
                     // Of a download still in the list.
                     if let Some(w) = read.filter(|w| self.items.iter().any(|i| i.id == w.id)) {

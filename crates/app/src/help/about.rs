@@ -141,7 +141,7 @@ impl About {
 // Keyboard shortcuts
 
 /// Every shortcut the main window answers (keep in step with `app.rs` and `list.rs`).
-const SHORTCUTS: [(&str, &str); 26] = [
+const SHORTCUTS: [(&str, &str); 27] = [
     ("Ctrl+N", "Add a download (Add URL)"),
     ("Ctrl+F", "Find a download"),
     ("F3", "Find the next match"),
@@ -179,7 +179,11 @@ const SHORTCUTS: [(&str, &str); 26] = [
     ("Shift+F10", "Open the selected download's menu"),
     (
         "Tab / F6",
-        "Move between the categories and the download list",
+        "Move between the download list, the categories and the toolbar",
+    ),
+    (
+        "Left / Right",
+        "In the toolbar: the button before or after, which Enter presses",
     ),
     (
         "Left / Right",
@@ -282,11 +286,42 @@ impl Shortcuts {
 pub struct TellFriend {
     /// What became of Copy or Email: the line under the message, and whether it is a failure.
     said: Option<(&'static str, bool)>,
+    /// Email pressed: whether a mail program took the message, asked beside the window.
+    mail: Option<std::sync::mpsc::Receiver<bool>>,
 }
 
 impl TellFriend {
     pub fn new() -> Self {
-        TellFriend { said: None }
+        TellFriend {
+            said: None,
+            mail: None,
+        }
+    }
+
+    /// Once the system said whether a mail program took `message`: with none it is copied instead
+    /// (`copy`: whether it was), and said so.
+    fn mail_answered(&mut self, message: &str, copy: impl FnOnce(&str) -> bool) {
+        use std::sync::mpsc::TryRecvError;
+        let opened = match self.mail.as_ref().map(|rx| rx.try_recv()) {
+            None | Some(Err(TryRecvError::Empty)) => return,
+            Some(Ok(opened)) => opened,
+            // No thread to ask on.
+            Some(Err(TryRecvError::Disconnected)) => false,
+        };
+        self.mail = None;
+        if opened {
+            return;
+        }
+        self.said = Some(if copy(message) {
+            (
+                // i18n: Tell a friend: Email found no mail program, so the message was copied
+                crate::i18n::mark("No mail app: the message is copied, paste it in your mail."),
+                false,
+            )
+        } else {
+            // i18n: Tell a friend: Email found no mail program
+            (crate::i18n::mark("No mail app opened."), true)
+        });
     }
 
     fn message() -> String {
@@ -300,6 +335,7 @@ impl TellFriend {
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
         let message = Self::message();
+        self.mail_answered(&message, crate::set_clipboard);
         // The message's box grows with a long translation, the window with it.
         let extra = crate::dialogs::grow_extra(ctx, "tell-a-friend");
         window(
@@ -412,26 +448,17 @@ impl TellFriend {
                             .replace('+', "%20")
                     };
                     let subject = crate::i18n::t("Dannex Download Manager");
-                    let opened = open::that_detached(format!(
-                        "mailto:?subject={}&body={}",
-                        enc(subject),
-                        enc(&message)
-                    ));
-                    // No mail program: the message is copied instead, and said so.
-                    if opened.is_err() {
-                        self.said = Some(if to_clipboard(&message) {
-                            // i18n: Tell a friend: Email found no mail program, so the message was copied
-                            (
-                                crate::i18n::mark(
-                                    "No mail app: the message is copied, paste it in your mail.",
-                                ),
-                                false,
-                            )
-                        } else {
-                            // i18n: Tell a friend: Email found no mail program
-                            (crate::i18n::mark("No mail app opened."), true)
-                        });
-                    }
+                    let page = format!("mailto:?subject={}&body={}", enc(subject), enc(&message));
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    self.mail = Some(rx);
+                    let ctx = ui.ctx().clone();
+                    crate::launch::spawn("email", move || {
+                        use crate::launch::NotOpened;
+                        let opened = crate::launch::open_now(page);
+                        // Cancelled, it isn't copied either: the person said no.
+                        let _ = tx.send(matches!(opened, Ok(()) | Err(NotOpened::Cancelled)));
+                        ctx.request_repaint();
+                    });
                 }
                 if close || winui::escape_pressed(ui) {
                     Outcome::Closed
@@ -440,5 +467,39 @@ impl TellFriend {
                 }
             },
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Email: a mail program that took the message says nothing more; with none the message is
+    /// copied, and said so; no answer yet, nothing changes.
+    #[test]
+    fn with_no_mail_program_the_message_is_copied() {
+        let mut t = TellFriend::new();
+        let mut answer = |opened: Option<bool>, copies: bool| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            t.mail = Some(rx);
+            t.said = None;
+            if let Some(opened) = opened {
+                tx.send(opened).unwrap();
+            }
+            let mut copied = None;
+            t.mail_answered("a message", |m| {
+                copied = Some(m.to_owned());
+                copies
+            });
+            (copied, t.said.map(|(_, failed)| failed), t.mail.is_some())
+        };
+        let message = Some("a message".to_owned());
+        assert_eq!(answer(Some(true), true), (None, None, false));
+        assert_eq!(
+            answer(Some(false), true),
+            (message.clone(), Some(false), false)
+        );
+        assert_eq!(answer(Some(false), false), (message, Some(true), false));
+        assert_eq!(answer(None, true), (None, None, true));
     }
 }

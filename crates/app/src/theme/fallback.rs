@@ -1,8 +1,10 @@
 //! The fonts for scripts outside the interface language (a file name in Bangla, a page title in
-//! Japanese), loaded the first time a character of theirs is drawn.
+//! Japanese) and for emoji, loaded the first time a character of theirs is drawn.
 
+#[cfg(not(any(windows, target_os = "macos")))]
+use super::{fc_ask, fc_next_best};
 #[cfg(any(windows, target_os = "macos"))]
-use super::{font_dir, font_path};
+use super::{font_dir, font_path, read_font};
 
 /// The fonts for scripts outside the interface language, loaded the first time a character
 /// needs one (#405): a file or video named in Bangla, Japanese, Thai... The interface language's
@@ -146,12 +148,34 @@ pub(super) const FALLBACK_FONTS: &[FallbackFont] = &[
             (0xFFE0, 0xFFEF),
             (0x20000, 0x3FFFF),
         ],
-        files: &["msyh.ttc", "msjh.ttc", "YuGothM.ttc", "msgothic.ttc"],
+        files: &[
+            "msyh.ttc",
+            "msjh.ttc",
+            "simsun.ttc",
+            "YuGothM.ttc",
+            "msgothic.ttc",
+        ],
+    },
+    // The emoji egui's fonts and Segoe UI Symbol haven't got, most of those since 2017: their
+    // outlines, in the text's own colour. Its 12 MB are read once, and only for one of these.
+    FallbackFont {
+        key: "emoji",
+        ranges: &[
+            (0x2600, 0x27BF),
+            (0x1F170, 0x1F251),
+            (0x1F300, 0x1F64F),
+            (0x1F680, 0x1F6FF),
+            (0x1F7E0, 0x1F7F0),
+            (0x1F90C, 0x1F9FF),
+            (0x1FA70, 0x1FAFF),
+        ],
+        files: &["seguiemj.ttf"],
     },
 ];
 
-/// macOS's fonts for the same scripts; Arial Unicode for what isn't listed. Compiled everywhere,
-/// so the tests check it on every system.
+/// macOS's fonts for the same scripts; Arial Unicode for what isn't listed. No emoji: its font has
+/// coloured pictures only, which DDM's text can't draw (and 190 MB of them), so those egui's own
+/// font hasn't got stay boxes there. Compiled everywhere, so the tests check it on every system.
 #[cfg(target_os = "macos")]
 const FALLBACK_FONTS: &[FallbackFont] = MACOS_FALLBACK_FONTS;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -205,6 +229,12 @@ pub(super) const MACOS_FALLBACK_FONTS: &[FallbackFont] = &[
         ranges: &[(0x1200, 0x139F), (0x2D80, 0x2DDF), (0xAB00, 0xAB2F)],
         files: &["Supplemental/Kefa.ttc", "Kefa.ttc"],
     },
+    // Arial Unicode has no Sinhala.
+    FallbackFont {
+        key: "sinhala",
+        ranges: &[(0x0D80, 0x0DFF)],
+        files: &["Supplemental/Sinhala Sangam MN.ttc"],
+    },
     // Armenian, Hebrew and the Arabic script (Persian, Urdu: #533) too: the system font (SF)
     // has none of them, and Windows' Segoe UI, which has them, isn't there. The same font an
     // Arabic or Persian interface loads ([`SCRIPT_FONTS`]).
@@ -247,24 +277,19 @@ fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
             font.files.iter().map(|f| font_path(&dir, f)).collect(),
         )
     };
+    // One question per Unicode block: a script's letters don't each need an fc-match.
     #[cfg(not(any(windows, target_os = "macos")))]
-    let (key, files): (String, Vec<std::path::PathBuf>) = {
-        // One question per Unicode block: a script's letters don't each need an fc-match.
-        let block = (c as u32) >> 8;
-        (
-            format!("fallback:{block:x}"),
-            fc_lookup(&format!(":charset={:x}", c as u32))
-                .into_iter()
-                .collect(),
-        )
-    };
+    let key = format!("fallback:{:x}", (c as u32) >> 8);
 
     let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
     let loaded = loaded.get_or_insert_with(HashMap::new);
     let font = loaded
         .entry(key.clone())
         .or_insert_with(|| {
-            let bytes = files.iter().find_map(|f| std::fs::read(f).ok())?;
+            #[cfg(any(windows, target_os = "macos"))]
+            let bytes = files.iter().find_map(|f| read_font(f))?;
+            #[cfg(not(any(windows, target_os = "macos")))]
+            let bytes = fc_lookup(&format!(":charset={:x}", c as u32))?;
             let mut tweak = egui::FontTweak::default();
             tweak.set_baseline_fallback(true);
             #[cfg(windows)]
@@ -277,22 +302,27 @@ fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
                     });
                 tweak.subpixel_binning = Some(false);
             }
-            Some(egui::FontData::from_owned(bytes).tweak(tweak))
+            let index = super::regular_face(&bytes);
+            let mut font = egui::FontData::from_owned(bytes).tweak(tweak);
+            font.index = index;
+            Some(font)
         })
         .clone()?;
     Some((key, font))
 }
 
-/// `fc-match` for one pattern, asked right now (Linux, a character no loaded font has).
+/// The font fontconfig names for one pattern, asked right now (Linux, a character no loaded font
+/// has): its best answer that can be drawn with.
 #[cfg(not(any(windows, target_os = "macos")))]
-fn fc_lookup(pattern: &str) -> Option<std::path::PathBuf> {
-    let out = std::process::Command::new("fc-match")
-        .args(["-f", "%{file}", pattern])
-        .output()
-        .ok()?;
+fn fc_lookup(pattern: &str) -> Option<Vec<u8>> {
+    let out = fc_ask(pattern, false).output().ok()?;
     let file = String::from_utf8(out.stdout).ok()?;
     let file = file.trim();
-    (out.status.success() && !file.is_empty()).then(|| file.into())
+    if !out.status.success() || file.is_empty() {
+        return None;
+    }
+    super::read_font(std::path::Path::new(file))
+        .or_else(|| fc_next_best(pattern).map(|(_, bytes)| bytes))
 }
 
 impl egui::FontProvider for ScriptFallback {
