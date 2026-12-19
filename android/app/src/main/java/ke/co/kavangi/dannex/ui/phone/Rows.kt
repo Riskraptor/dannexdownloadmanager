@@ -52,6 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.ui.ltr
+import ke.co.kavangi.dannex.downloads.Live
+import ke.co.kavangi.dannex.core.Units
 import ke.co.kavangi.dannex.core.Formats
 import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.naming.MediaKinds
@@ -108,7 +111,7 @@ fun downloadLine(e: Entry.Download, fmt: Formats, problem: (String?) -> String):
     val size = if (d.size > 0) d.size else live?.size ?: -1
     return when (d.state) {
         DownloadState.DONE -> fmt.size(d.size.coerceAtLeast(d.done)) to null
-        DownloadState.RUNNING -> {
+        DownloadState.RUNNING -> if (live?.step != null) stepText(live, fmt) to null else {
             val parts = mutableListOf<String>()
             if (size > 0) parts += fmt.percent(done, size)
             parts += if (size > 0) stringResource(R.string.done_of, fmt.size(done), fmt.size(size)) else fmt.size(done)
@@ -150,6 +153,8 @@ private fun downloadReading(e: Entry.Download, fmt: Formats, problem: (String?) 
     return when (d.state) {
         DownloadState.RUNNING -> if (live == null) {
             Reading(stringResource(R.string.status_connecting), null, null, null)
+        } else if (live.step != null) {
+            Reading(stepText(live, fmt), fmt.speed(live.speed).takeIf { live.step == Live.Step.RECORDING }, null, c.text)
         } else if (live.finishing) {
             // Moved to its folder (or numbered, or checked): a moment, said so.
             Reading(stringResource(R.string.status_finishing), null, null, null)
@@ -163,6 +168,14 @@ private fun downloadReading(e: Entry.Download, fmt: Formats, problem: (String?) 
         DownloadState.DONE -> Reading(fmt.size(d.size.coerceAtLeast(d.done)), stringResource(R.string.status_complete), null, c.good)
         else -> downloadLine(e, fmt, problem).let { (text, tint) -> Reading(text, null, tint, null) }
     }
+}
+
+/** What a video's download does when it isn't simply fetching: looked up, recorded, put together. */
+@Composable
+private fun stepText(live: Live, fmt: Formats): String = when (live.step) {
+    Live.Step.RECORDING -> stringResource(R.string.status_recording, ltr(Units.clock(live.recorded)), fmt.size(live.done))
+    Live.Step.JOINING -> stringResource(R.string.status_joining)
+    else -> stringResource(R.string.status_looking_up)
 }
 
 /** How a download's bar moves for its state. */

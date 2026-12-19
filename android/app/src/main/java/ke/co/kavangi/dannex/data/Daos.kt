@@ -49,6 +49,13 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE id = :id")
     suspend fun get(id: Long): DownloadEntity?
 
+    /** The pages videos were saved from (a playlist says which of its videos are here). */
+    @Query("SELECT DISTINCT page FROM downloads WHERE page IS NOT NULL")
+    suspend fun pages(): List<String>
+
+    @Query("SELECT id FROM downloads WHERE state != 'DONE'")
+    suspend fun unfinishedIds(): List<Long>
+
     @Query("SELECT * FROM downloads WHERE id = :id")
     fun observeOne(id: Long): Flow<DownloadEntity?>
 

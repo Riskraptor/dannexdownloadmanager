@@ -25,6 +25,15 @@ import ke.co.kavangi.dannex.remote.Outbox
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.remote.TokenVault
 import ke.co.kavangi.dannex.torrent.TorrentEngine
+import ke.co.kavangi.dannex.video.PhoneLooker
+import ke.co.kavangi.dannex.video.Plays
+import ke.co.kavangi.dannex.video.Remembered
+import ke.co.kavangi.dannex.video.ToolHome
+import ke.co.kavangi.dannex.video.ToolUpdates
+import ke.co.kavangi.dannex.video.Tools
+import ke.co.kavangi.dannex.video.VideoDesk
+import ke.co.kavangi.dannex.video.VideoTransfers
+import ke.co.kavangi.dannex.video.Works
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -119,7 +128,56 @@ class Graph(val context: Context) {
                 settings.loaded()
                 if (restarted.waits(settings.flow.value)) db.downloads().runnable().forEach { db.downloads().setState(it.id, DownloadState.PAUSED) }
             },
+            own = { videos },
         )
+    }
+
+    // ---- videos on the phone (video/) ----------------------------------------------------------
+
+    private val videoTools by lazy { Tools(ToolHome.of(context)) }
+    private val readerUpdates by lazy {
+        ToolUpdates(videoTools, downloads.web, key = { context.resources.openRawResource(R.raw.reader_release_key).use { it.readBytes() } })
+    }
+
+    /** The videos and songs of pages: looked up, offered, saved. */
+    val video: VideoDesk by lazy {
+        val plays = Plays(context)
+        VideoDesk(
+            PhoneLooker(videoTools, downloads.web) { downloads.userAgent }, videoTools, Remembered(File(context.filesDir, "video-choices.json")),
+            quality = { settings.flow.value.videoQuality }, plays = plays::shows, phone = { context.resources.configuration.let { androidx.core.os.ConfigurationCompat.getLocales(it)[0] } ?: java.util.Locale.getDefault() },
+            adder = { n ->
+                downloads.add(
+                    n.url, title = n.title, referer = n.page.referer ?: n.page.url, cookies = n.page.cookies, startNow = n.startNow, folderUri = n.folderUri, duplicates = n.duplicates,
+                    name = n.name, userAgent = n.page.userAgent, queueId = n.queueId, page = n.page.url, media = n.wanted.encode(),
+                )
+            },
+            used = { scope.launch { lookForReader(24 * 3600_000L) } },
+            renewed = { lookForReader(3600_000L) },
+        )
+    }
+
+    /** Cookies lent to a look at a page, left by one that never ended. Also when sites are forgotten. */
+    fun clearVideoCookies() = videoTools.cookies.clear()
+
+    private val videos by lazy {
+        VideoTransfers(
+            Works(File(context.noBackupFilesDir, "videos")), look = { page, wanted, address -> video.plan(page, wanted, address) }, ready = { video.take(it) },
+            alive = { db.downloads().unfinishedIds().toSet() }, able = { videoTools.able == Tools.Able.YES },
+        )
+    }
+
+    /**
+     * Looks for a newer page reader, when the last look is [since] ago (sites change, and it with
+     * them): with Settings' "Look for updates" only, and only once videos are used. Whether one
+     * is in place now.
+     */
+    private suspend fun lookForReader(since: Long): Boolean {
+        if (!settings.flow.value.checkUpdates || !network.state.value.connected) return false
+        val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("reader", 0) in 0 until since) return false
+        prefs.edit().putLong("reader", now).apply()
+        return readerUpdates.look() != null
     }
 
     val uploads: ke.co.kavangi.dannex.transfer.Uploads by lazy {
@@ -180,6 +238,8 @@ class DdmApp : Application() {
                 next?.uncaughtException(t, e)
             }
         }
+        // Before anything looks at a page: what a look Android ended in the middle left.
+        g.scope.launch(Dispatchers.IO) { g.clearVideoCookies() }
         // The lists start at once: downloads take up where they were, torrents too.
         g.downloads.poke()
         g.uploads.poke()

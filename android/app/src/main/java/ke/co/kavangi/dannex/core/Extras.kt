@@ -14,6 +14,7 @@ import androidx.annotation.RequiresApi
 import ke.co.kavangi.dannex.BuildConfig
 import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.downloads.paused
 import ke.co.kavangi.dannex.graph
 import ke.co.kavangi.dannex.remote.Failure
@@ -48,7 +49,8 @@ class ActionsReceiver : BroadcastReceiver() {
                 g.scope.launch {
                     try {
                         g.downloads.pause(id).join()
-                        g.db.downloads().get(id)?.let { g.notices.paused(it.id, it.fileName) }
+                        // A live recording isn't paused: it ends, and its file is being made.
+                        g.db.downloads().get(id)?.takeIf { it.state == DownloadState.PAUSED }?.let { g.notices.paused(it.id, it.fileName) }
                     } finally {
                         pending.finish()
                     }
@@ -207,6 +209,10 @@ object Updates {
 
     data class Available(val version: String, val url: String)
 
+    /** The names a release's APK for this phone may have: its processor's own (a third of the size), else the one for all. */
+    fun names(abis: List<String> = android.os.Build.SUPPORTED_ABIS.toList()): List<String> =
+        listOfNotNull(abis.firstOrNull()?.takeIf { a -> a.isNotEmpty() && a.all { it.isLetterOrDigit() || it in "-_" } }?.let { "dannex-android-$it.apk" }, "dannex-android.apk")
+
     /** Whether version [a] (`2.1.0`, `v2.2`) is newer than [b]. */
     fun newer(a: String, b: String): Boolean {
         fun parts(v: String) = v.trim().removePrefix("v").substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
@@ -235,10 +241,9 @@ object Updates {
                     if (res.isSuccessful) tagIn(res.request.url.toString()) else null
                 } ?: return@runCatching null
                 if (!newer(tag, BuildConfig.VERSION_NAME)) return@runCatching null
-                // Its APK at its fixed address, when the release has one.
-                val apk = "$DOWNLOADS/$tag/dannex-android.apk"
-                val has = client.newCall(Request.Builder().url(apk).head().build()).execute().use { it.isSuccessful }
-                return@runCatching if (has) Available(tag.removePrefix("v"), apk) else null
+                // Its APK at its fixed address, when the release has one: this processor's first.
+                val apk = names().map { "$DOWNLOADS/$tag/$it" }.firstOrNull { apk -> client.newCall(Request.Builder().url(apk).head().build()).execute().use { it.isSuccessful } }
+                return@runCatching apk?.let { Available(tag.removePrefix("v"), it) }
             }
             // A debug build's test server: a release as GitHub's API words it.
             val req = Request.Builder().url(latest).header("Accept", "application/vnd.github+json").build()
@@ -246,9 +251,9 @@ object Updates {
                 if (!res.isSuccessful) return@use null
                 val o = kotlinx.serialization.json.Json.parseToJsonElement(res.body.string()) as? JsonObject ?: return@use null
                 val tag = (o["tag_name"] as? JsonPrimitive)?.contentOrNull ?: return@use null
-                val apk = (o["assets"] as? JsonArray)?.firstOrNull { a ->
-                    ((a as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull == "dannex-android.apk"
-                } as? JsonObject
+                val apk = names().firstNotNullOfOrNull { name ->
+                    (o["assets"] as? JsonArray)?.firstOrNull { a -> ((a as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull == name } as? JsonObject
+                }
                 // The release's own file (its address pinned to that version), else the latest's.
                 val url = (apk?.get("browser_download_url") as? JsonPrimitive)?.contentOrNull ?: APK
                 if (apk != null && newer(tag, BuildConfig.VERSION_NAME)) Available(tag.removePrefix("v"), url) else null

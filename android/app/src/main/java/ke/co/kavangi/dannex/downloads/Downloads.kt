@@ -81,6 +81,8 @@ class Downloads(
     private val moves: NetworkMoves = NetworkMoves(net, scope),
     /** Before anything starts: the settings read, and after a restart what is to wait is paused. */
     private val beforeStart: suspend () -> Unit = {},
+    /** Fetches what isn't one file at one address (videos, streams). */
+    private val own: () -> OwnTransfers? = { null },
 ) {
     private val _read = MutableStateFlow<List<DownloadEntity>?>(null)
 
@@ -99,7 +101,7 @@ class Downloads(
 
     val limiter = SpeedLimiter()
 
-    private val web: OkHttpClient = OkHttpClient.Builder()
+    internal val web: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
@@ -122,7 +124,7 @@ class Downloads(
     /** Downloads already told to be waiting for room or for their folder (said once, not at every look). */
     private val told: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
     private val poke = Channel<Unit>(Channel.CONFLATED)
-    private val userAgent by lazy { userAgentOf(context) }
+    internal val userAgent by lazy { userAgentOf(context) }
     internal val receiving by lazy { Receiving(this) }
 
     init {
@@ -287,7 +289,21 @@ class Downloads(
         jobs[item.id] = scope.launch(Dispatchers.IO) {
             dao.setState(item.id, DownloadState.RUNNING)
             val outcome = try {
-                transfer.run(asked)
+                val videos = if (item.media != null) own() else null
+                if (videos != null) {
+                    videos.run(
+                        item,
+                        TransferKit(
+                            client, limiter, storage, userAgent, connections, s.minFreeMb * Rules.MB,
+                            inUse = { dir -> dao.namesInUse(dir).map { it.lowercase() }.toSet() },
+                            report = { live -> _live.update { it + (item.id to live) } },
+                            persist = { dao.upsert(it.copy(state = DownloadState.RUNNING)) },
+                            moves = moves::count, allowed = { hold(item) == null },
+                        ),
+                    )
+                } else {
+                    transfer.run(asked)
+                }
             } finally {
                 jobs.remove(item.id)
                 _live.update { it - item.id }
@@ -342,6 +358,7 @@ class Downloads(
                             d
                         } else {
                             storage.deletePart(d)
+                            if (d.media != null) own()?.forget(d)
                             d.copy(segments = "[]", done = 0, partUri = null)
                         }
                         dao.upsert(kept.copy(state = DownloadState.ERROR, retries = retries, error = outcome.problem.code))
@@ -373,8 +390,13 @@ class Downloads(
             Problem.DISK_FULL -> R.string.problem_disk_full
             Problem.STORAGE -> R.string.problem_storage
             Problem.CHANGED -> R.string.problem_changed
-            Problem.WEB_PAGE -> R.string.problem_web_page
+            Problem.WEB_PAGE -> if (own()?.looks == true) R.string.problem_page_look else R.string.problem_web_page
             Problem.TOO_BIG -> R.string.problem_too_big
+            Problem.PROTECTED -> R.string.problem_protected
+            Problem.NO_JOIN -> R.string.problem_no_join
+            Problem.SIGN_IN -> R.string.problem_sign_in
+            Problem.SITE_BUSY -> R.string.problem_site_busy
+            Problem.NO_VIDEO -> R.string.problem_no_video
             null -> R.string.problem_network
         },
     )
@@ -387,7 +409,7 @@ class Downloads(
         val running = if (s.notifies(NoticeKind.PROGRESS)) all.filter { it.state == DownloadState.RUNNING && it.id in live } else emptyList()
         for (d in running) {
             val l = live.getValue(d.id)
-            notices.progress(d.id, d.fileName, l.done, if (l.size > 0) l.size else d.size, l.speed, d.computerId?.let { id -> computers().list.value.firstOrNull { it.caSha256 == id }?.name })
+            notices.progress(d.id, d.fileName, l.done, if (l.size > 0) l.size else d.size, l.speed, d.computerId?.let { id -> computers().list.value.firstOrNull { it.caSha256 == id }?.name }, l.step, l.recorded)
         }
         val gone = shownProgress - running.map { it.id }.toSet()
         // A download that stopped running without finishing or failing (paused, waiting) loses its notification.
@@ -469,6 +491,8 @@ class Downloads(
     suspend fun saveFromComputer(c: ComputerEntity, id: Long, name: String, size: Long?) = receiving.fromComputer(c, id, name, size)
 
     fun pause(id: Long) = scope.launch(Dispatchers.IO) {
+        // A live recording can't be gone on with later: stopped, it becomes its file.
+        if (jobs.containsKey(id) && own()?.finish(id) == true) return@launch
         stopping += id
         try {
             jobs.remove(id)?.let {
@@ -511,6 +535,7 @@ class Downloads(
         }
         val d = dao.get(id) ?: return@launch
         if (d.state != DownloadState.DONE) storage.deletePart(d)
+        if (d.media != null) own()?.forget(d)
         if (deleteFile && d.state == DownloadState.DONE) deleteFinished(d)
         // Off the list at once; the computer that sent it is told afterwards (it may be out of
         // reach for a while, and the row mustn't wait for it).

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +64,10 @@ fun DownloadSheet(
     Sheet(onDismiss) { DownloadDetails(e, fmt, vm, from, onDismiss, onRemove, context) }
 }
 
+/** Where a download comes from, as a person knows it: a video's page, not where its streams were for an hour. */
+private fun addressOf(d: ke.co.kavangi.dannex.data.DownloadEntity): String =
+    if (d.media != null) d.page ?: ke.co.kavangi.dannex.video.VideoDesk.plain(d.url) else d.finalUrl ?: d.url
+
 /** The details themselves: in a sheet on phones, in the pane beside the list on wide screens. */
 @Composable
 fun ColumnScope.DownloadDetails(
@@ -76,6 +81,8 @@ fun ColumnScope.DownloadDetails(
 ) {
     val d = e.d
     val (line, tint) = downloadLine(e, fmt, vm::problemText)
+    var look by remember(d.id) { mutableStateOf<ke.co.kavangi.dannex.video.PageRef?>(null) }
+    look?.let { ke.co.kavangi.dannex.ui.video.VideoSheet(it) { look = null } }
     run {
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             KindIcon(d.fileName)
@@ -102,7 +109,7 @@ fun ColumnScope.DownloadDetails(
         Spacer(Modifier.height(12.dp))
         if (from != null) InfoLine(stringResource(R.string.info_sent_by), from)
         if (d.state == DownloadState.DONE) SavedInMove(d, vm, context) else InfoLine(stringResource(R.string.info_saved_in), savedIn(d.dir, d.treeUri))
-        if (from == null) InfoLine(stringResource(R.string.info_address), d.finalUrl ?: d.url)
+        if (from == null) InfoLine(stringResource(R.string.info_address), addressOf(d))
         InfoLine(stringResource(R.string.info_added), DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(d.addedAt)))
         Spacer(Modifier.height(16.dp))
         Row(
@@ -146,6 +153,10 @@ fun ColumnScope.DownloadDetails(
                     PillButton(stringResource(R.string.action_retry), Modifier.weight(1f), icon = Icons.Rounded.Refresh) {
                         vm.resume(e)
                     }
+                    // Its address is a page: the videos on it, when the phone can look.
+                    if (d.error == ke.co.kavangi.dannex.downloads.Problem.WEB_PAGE.code && vm.looksAt(d.url)) {
+                        SoftButton(stringResource(R.string.video_look_page), Modifier.weight(1f)) { look = ke.co.kavangi.dannex.video.PageRef(d.url, referer = d.referer, userAgent = d.userAgent) }
+                    }
                     // The phone is full: Android's storage page, then Try again.
                     if (d.error == ke.co.kavangi.dannex.downloads.Problem.DISK_FULL.code) {
                         SoftButton(stringResource(R.string.action_free_space), Modifier.weight(1f)) {
@@ -153,14 +164,19 @@ fun ColumnScope.DownloadDetails(
                         }
                     }
                 }
-                else -> PillButton(stringResource(R.string.action_pause), Modifier.weight(1f), icon = Icons.Rounded.Pause) { vm.pause(e) }
+                // A recording can't go on later from where it was: stopped, what came is kept as its file.
+                else -> if (e.live?.step == ke.co.kavangi.dannex.downloads.Live.Step.RECORDING) {
+                    PillButton(stringResource(R.string.action_stop_recording), Modifier.weight(1f), icon = Icons.Rounded.Stop) { vm.pause(e) }
+                } else {
+                    PillButton(stringResource(R.string.action_pause), Modifier.weight(1f), icon = Icons.Rounded.Pause) { vm.pause(e) }
+                }
             }
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (from == null) {
                 SoftButton(stringResource(R.string.action_copy_link), Modifier.weight(1f), icon = Icons.Rounded.ContentCopy) {
-                    vm.copyLink(context, d.url)
+                    vm.copyLink(context, if (d.media != null) addressOf(d) else d.url)
                 }
             }
             SoftButton(stringResource(R.string.action_delete), Modifier.weight(1f), icon = Icons.Rounded.DeleteOutline, onClick = onRemove)

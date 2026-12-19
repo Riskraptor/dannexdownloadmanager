@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,9 +43,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.readAtMost
+import ke.co.kavangi.dannex.data.ClipKinds
 import ke.co.kavangi.dannex.data.Duplicates
 import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
+import ke.co.kavangi.dannex.naming.ClipCatch
 import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.naming.VideoPages
 import ke.co.kavangi.dannex.remote.RemoteClient
@@ -61,6 +64,9 @@ import ke.co.kavangi.dannex.ui.share.SentCard
 import ke.co.kavangi.dannex.ui.share.TargetList
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.video.VideoSheet
+import ke.co.kavangi.dannex.video.PageRef
+import ke.co.kavangi.dannex.video.Streams
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -124,11 +130,19 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
 
     val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
 
-    // A video's page (TikTok, YouTube…) is a page, not a file: the phone would only save its HTML.
-    // DDM on a computer finds the video in it, as the share sheet does, so the computer takes it.
-    val videoPage = torrent == null && VideoPages.isVideoPage(link.trim())
-    LaunchedEffect(videoPage, computers.size) {
-        if (videoPage && target == ShareTarget.PHONE) computers.firstOrNull()?.let { target = it.caSha256 }
+    // A video's page (TikTok, YouTube…), a channel, a stream's list: not a file. The phone looks
+    // at it and offers what it finds; one that can't (Android 6) leaves it to a computer.
+    val address = link.trim()
+    val videoPage = torrent == null && (VideoPages.isVideoPage(address) || VideoPages.isPostPage(address) || VideoPages.isListPage(address) || Streams.found(address) != null)
+    val looks = videoPage && g.video.canLook(address)
+    LaunchedEffect(videoPage, looks, computers.size) {
+        if (videoPage && !looks && target == ShareTarget.PHONE) computers.firstOrNull()?.let { target = it.caSha256 }
+    }
+    // The page looked at here: its own sheet instead of this one.
+    var look by remember { mutableStateOf<PageRef?>(null) }
+    look?.let {
+        VideoSheet(it, folderUri = folder?.first, onDismiss = onDismiss)
+        return
     }
 
     fun go(quality: VideoQuality?, duplicates: Duplicates? = null) {
@@ -156,7 +170,11 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
     }
 
     fun send(quality: VideoQuality? = null) {
-        if (target == ShareTarget.PHONE) asks { go(quality) } else go(quality)
+        when {
+            target != ShareTarget.PHONE -> go(quality)
+            looks -> look = PageRef(address)
+            else -> asks { go(quality) }
+        }
     }
 
     Sheet(onDismiss) {
@@ -224,10 +242,10 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
                 computers = computers.mapNotNull { states[it.caSha256] },
                 selected = target,
                 onSelect = { target = it },
-                phoneEnabled = !videoPage,
-                phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
+                phoneEnabled = !videoPage || looks,
+                phoneNote = if (looks) stringResource(R.string.video_phone_note) else if (videoPage) stringResource(R.string.share_video_on_computer) else null,
             )
-            if (videoPage && computers.isEmpty()) {
+            if (videoPage && !looks && computers.isEmpty()) {
                 Text(
                     stringResource(R.string.share_needs_computer),
                     style = MaterialTheme.typography.bodyMedium,
@@ -244,6 +262,11 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
                     ) { pickFolder.launch(null) }
                 }
             }
+            // Any other page may have videos on it too: looked for when asked.
+            if (target == ShareTarget.PHONE && torrent == null && !videoPage && ClipCatch.kindOf(address) == ClipKinds.PAGES && g.video.canLook(address)) {
+                Spacer(Modifier.height(10.dp))
+                SoftButton(stringResource(R.string.video_look_page), Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("add-look"), icon = Icons.Rounded.Search) { look = PageRef(address) }
+            }
             result?.let {
                 Spacer(Modifier.height(12.dp))
                 if (it is Sent.NameTaken) {
@@ -254,7 +277,7 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             }
         }
         Spacer(Modifier.height(16.dp))
-        val ready = (torrent != null || Links.pick(null, link, null) != null) && !(videoPage && target == ShareTarget.PHONE)
+        val ready = (torrent != null || Links.pick(null, link, null) != null) && !(videoPage && !looks && target == ShareTarget.PHONE)
         PillButton(
             stringResource(if (busy) R.string.adding else R.string.action_download),
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("add-go"),
