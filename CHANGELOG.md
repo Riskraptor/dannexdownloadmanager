@@ -97,12 +97,41 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Command line: `get --networks`** downloads over the connections you name.
 - **The last parts of a file are shared out by each connection's speed,** and a connection that
   goes silent no longer holds up the end.
+- **Why doesn't it connect?** Right-click a download that failed: DDM looks for what keeps it from
+  its server (the network, a sign-in page, a proxy, a VPN, the firewall, the clock, the server or
+  its certificate) and offers the button that mends it.
+- **A server that is down is waited for,** for about a day, asked less and less often. A site that
+  takes DDM for a robot is left alone for a while, all its downloads with it. Options > Downloads
+  says how often a failed download tries again.
+- **Sites with settings of their own** (Options > Connection): connections, User-Agent, headers and
+  proxy. A server with a certificate of its own, such as your NAS, can be allowed by its
+  fingerprint, for that very certificate alone.
+- **A running download's number of connections can be changed,** and a stopped one's request
+  (User-Agent, headers, sign-in) and other addresses of the same file.
+- **Link grabber lists whole folders to tick:** an FTP server's, "Index of" pages, Google Drive,
+  GitHub releases and Hugging Face. It also reads the links of a page you paste.
+- **Pause all downloads of one site** from the right-click menu. A radio station's stream, which
+  never ends, can be stopped and kept.
+- **No proxy connects straight to the server,** also when Windows has a proxy set, and **Use system
+  settings** follows Windows' own.
+- **A link that ran out is looked for again on its page** by itself, and the download goes on.
+  WeTransfer links download the file behind their page.
+- **Command line:** it goes out as Options say, `--proxy` sets another way for one command, and
+  videos come in their best quality.
 - **The network adapter you chose holds from DDM's first moment,** for everything DDM sends:
   torrent search, eD2k, trackers, the command line and crash reports too. Reaching DDM from
   anywhere is off while an adapter is chosen.
 - **Sending many files to a phone, selecting thousands of downloads, a torrent's long file list and
   adding torrents no longer hold DDM's window.** A thousand small files reach a phone in a
   fraction of a second instead of a minute.
+- Fixed: a page, a message or a file cut short was listed as a complete download, and a good file was
+  thrown away over a wrong checksum from its server.
+- Fixed: a fast download to a slow disk stood still for seconds at a time, and Pause waited for all
+  of it to be written.
+- Fixed: a torrent through a debrid account fetched every file instead of the ticked ones, or none.
+- Fixed: file names with `%20` in them, cut inside a word, or left empty.
+- Fixed: a link made for IPv4 was refused over IPv6, and the other way round. DDM asks over the other
+  one.
 - Files sent from a phone are checked as downloads are, crash reports leave names and addresses
   out, downloads an AI assistant starts stay in your download folders, and aria2 programs on the
   network need a longer secret.

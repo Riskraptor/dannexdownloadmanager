@@ -3,6 +3,8 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use sha2::{Digest, Sha256};
@@ -15,17 +17,72 @@ pub const FRESH: Duration = Duration::from_secs(7 * DAY);
 /// Past this it is gone.
 const MOST: Duration = Duration::from_secs(150 * DAY);
 
-/// The folder they are in.
+/// The folder they are in, as it was made new: what another handle kept before the last
+/// [`Kept::forget`] isn't given out any more, not even while its files are still being removed.
 #[derive(Clone, Debug)]
 pub struct Kept {
     folder: PathBuf,
+    times: Arc<Times>,
+    time: u64,
+}
+
+/// How often all was forgotten, and how often the files went for it.
+#[derive(Debug, Default)]
+struct Times {
+    forgotten: AtomicU64,
+    removed: Mutex<u64>,
 }
 
 impl Kept {
     pub fn at(folder: &Path) -> Self {
         Self {
             folder: folder.to_owned(),
+            times: Arc::default(),
+            time: 0,
         }
+    }
+
+    /// Whether `other` keeps its answers in the same folder.
+    pub fn same_folder(&self, other: &Kept) -> bool {
+        self.folder == other.folder
+    }
+
+    /// All that was kept is forgotten, at once and without touching the disk: the handle to go on
+    /// with. The files go with [`Kept::settle`], or before the next answer is looked for or kept.
+    #[must_use]
+    pub fn forget(&self) -> Self {
+        Self {
+            time: self.times.forgotten.fetch_add(1, Ordering::AcqRel) + 1,
+            ..self.clone()
+        }
+    }
+
+    /// The files of what was forgotten are removed, if they weren't yet; nothing else is removed
+    /// or written while the guard lives.
+    fn settled(&self) -> std::io::Result<MutexGuard<'_, u64>> {
+        let mut removed = self
+            .times
+            .removed
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let forgotten = self.times.forgotten.load(Ordering::Acquire);
+        if *removed < forgotten {
+            match std::fs::remove_dir_all(&self.folder) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+                _ => *removed = forgotten,
+            }
+        }
+        Ok(removed)
+    }
+
+    /// The files of what was forgotten are removed (Options: forget what was looked up).
+    pub fn settle(&self) -> std::io::Result<()> {
+        self.settled().map(drop)
+    }
+
+    /// Whether all was forgotten since this handle was given.
+    fn stale(&self) -> bool {
+        self.times.forgotten.load(Ordering::Acquire) != self.time
     }
 
     fn file(&self, name: &str) -> PathBuf {
@@ -38,6 +95,10 @@ impl Kept {
 
     /// What was kept as `name`, and its age.
     pub fn get(&self, name: &str) -> Option<(Vec<u8>, Duration)> {
+        if self.stale() {
+            return None;
+        }
+        self.settle().ok()?;
         let file = self.file(name);
         let written = std::fs::metadata(&file).ok()?.modified().ok()?;
         // A clock set back since: as old as can be, not new for ever.
@@ -49,8 +110,13 @@ impl Kept {
         Some((std::fs::read(&file).ok()?, age))
     }
 
-    /// Keeps `bytes` as `name` (whole or not at all).
+    /// Keeps `bytes` as `name` (whole or not at all; not when all was forgotten since it was
+    /// asked).
     pub fn put(&self, name: &str, bytes: &[u8]) -> std::io::Result<()> {
+        let _alone = self.settled()?;
+        if self.stale() {
+            return Ok(());
+        }
         std::fs::create_dir_all(&self.folder)?;
         let file = self.file(name);
         let part = file.with_extension("part");
@@ -91,14 +157,6 @@ impl Kept {
             if std::fs::remove_file(path).is_ok() {
                 left -= n;
             }
-        }
-    }
-
-    /// Everything goes (Options: forget what was looked up).
-    pub fn clear(&self) -> std::io::Result<()> {
-        match std::fs::remove_dir_all(&self.folder) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-            _ => Ok(()),
         }
     }
 }
@@ -147,8 +205,30 @@ mod tests {
         k.tidy(200);
         assert!(!k.file("a").exists(), "the oldest first");
         assert!(k.file("b").exists() && k.file("c").exists());
-        k.clear().unwrap();
-        k.clear().unwrap();
-        assert!(k.get("c").is_none());
+    }
+
+    /// Forgotten is forgotten at once: the files' removal comes after, and an answer still on its
+    /// way isn't kept.
+    #[test]
+    fn what_was_forgotten_is_never_given_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let old = Kept::at(&dir.path().join("films"));
+        old.put("a", b"one").unwrap();
+        let new = old.forget();
+        assert!(old.file("a").exists(), "the disk isn't touched yet");
+        assert!(old.get("a").is_none());
+        assert!(new.get("a").is_none());
+        assert!(!new.file("a").exists());
+        old.put("a", b"late").unwrap();
+        assert!(!new.file("a").exists(), "an answer to an old question");
+        new.put("a", b"two").unwrap();
+        new.settle().unwrap();
+        assert_eq!(new.get("a").unwrap().0, b"two", "only once");
+        // With nothing kept, forgetting is no fault either.
+        let newer = new.forget().forget();
+        newer.settle().unwrap();
+        newer.settle().unwrap();
+        assert!(new.get("a").is_none() && newer.get("a").is_none());
+        assert!(newer.same_folder(&old));
     }
 }

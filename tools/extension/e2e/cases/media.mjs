@@ -40,7 +40,7 @@ export const MEDIA_CASES = {
       if (!b) throw new Error("no button over the stream's player");
       const before = new Set((await mdmList()).map((d) => d.id));
       // What the page's own shortcuts would see (a player's Space and arrows).
-      await t.session.evaluate('window.__mdmKeys = 0; document.addEventListener("keydown", () => { window.__mdmKeys += 1; }); 0');
+      await t.session.evaluate('(() => { window.__mdmKeys = 0; document.addEventListener("keydown", () => { window.__mdmKeys += 1; }); })()');
       // The button's main part is at its start: on the right in a right-to-left language (E2E_LANG).
       const rtl = /^(ar|he|fa|ur)\b/i.test(process.env.E2E_LANG || "");
       await t.session.mouse(rtl ? b.r - 14 : b.l + 14, (b.t + b.b) / 2, "click");
