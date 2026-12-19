@@ -301,6 +301,30 @@ pub(super) fn engine_checks(me: &Path) {
         );
     }
 
+    // Servers that refuse a whole file and give it out in small pieces only: found so, said once,
+    // and asked so from the start the next time.
+    let small = page(
+        "/gen/3M/v.mp4?seed=1&most=1M",
+        "/gen/1M/a.m4a?seed=2&most=1M",
+        "https",
+    )
+    .replace(r#"{"http_chunk_size": 524288}"#, "{}");
+    for first in [true, false] {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(tools.path().join("page.json"), &small).unwrap();
+        lab.clear_log();
+        let job = start(tools.path(), out.path(), 2);
+        let (p, _) = wait(&job);
+        let log = log_of(&p);
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert!(std::fs::read(out.path().join("Talk.mp4")).unwrap() == expected());
+        let said = log.iter().filter(|t| t.contains("small pieces only"));
+        assert_eq!(said.count(), usize::from(first), "{log:?}");
+        rt.block_on(lab.settled());
+        let refused = lab.log().iter().any(|e| e.status == 403);
+        assert_eq!(refused, first, "{log:?}");
+    }
+
     // A protocol the engine doesn't speak: yt-dlp downloads the choice itself, and says why.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     std::fs::write(

@@ -59,6 +59,15 @@ pub(crate) async fn serve(
         shared.record(entry, 403, "expired");
         return (StatusCode::FORBIDDEN, "link expired\n").into_response();
     }
+    if let Some(most) = q.most
+        && !entry
+            .range
+            .as_deref()
+            .is_some_and(|r| asks_at_most(r, most))
+    {
+        shared.record(entry, 403, "most");
+        return (StatusCode::FORBIDDEN, "ask for less\n").into_response();
+    }
     let f = shared.faults().overridden_by(&q.faults);
     let (f, line) = match shared.client(entry.peer.ip()) {
         Some((own, line)) => (f.overridden_by(&own), Some(line)),
@@ -307,4 +316,14 @@ pub(crate) async fn serve(
     builder
         .body(Body::from_stream(transfer.into_stream()))
         .unwrap()
+}
+
+/// Whether a `Range` (`bytes=A-B`) asks for `most` bytes at most.
+fn asks_at_most(range: &str, most: u64) -> bool {
+    let ends = (range.strip_prefix("bytes=")).and_then(|r| r.split_once('-'));
+    let Some((Ok(first), Ok(last))) = ends.map(|(a, b)| (a.parse::<u64>(), b.parse::<u64>()))
+    else {
+        return false;
+    };
+    last.checked_sub(first).is_some_and(|more| more < most)
 }
