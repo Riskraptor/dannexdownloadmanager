@@ -320,6 +320,8 @@ pub const BROWSERS: &[Browser] = &[
         &["thorium"],
     ),
     chromium("Arc", &["Arc.app"], &[], &["Arc/User Data"], &[]),
+    // Dia, by Arc's makers: its folder on macOS from a public report, unverified.
+    chromium("Dia", &["Dia.app"], &[], &["Dia/User Data"], &[]),
     gecko(
         "Mozilla Firefox",
         &["Firefox.app"],

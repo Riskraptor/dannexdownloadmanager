@@ -14,6 +14,7 @@ pub const WINDOWS_PROGRAMS: &[(&str, Option<&str>, &str)] = &[
     ("vivaldi.exe", None, "Vivaldi"),
     ("opera.exe", None, "Opera"),
     ("thorium.exe", None, "Thorium"),
+    ("dia.exe", Some(r"\thebrowsercompany.dia_"), "Dia"),
     ("firefox.exe", None, "Mozilla Firefox"),
     ("zen.exe", None, "Zen Browser"),
     ("librewolf.exe", None, "LibreWolf"),
