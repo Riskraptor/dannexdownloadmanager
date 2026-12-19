@@ -29,6 +29,15 @@ struct RawVideo {
     is_live: Option<bool>,
     #[serde(deserialize_with = "lenient")]
     live_status: Option<String>,
+    #[serde(deserialize_with = "each")]
+    chapters: Vec<RawChapter>,
+}
+
+/// A chapter of the page's: only that it is one.
+#[derive(Deserialize)]
+struct RawChapter {
+    #[allow(dead_code)]
+    start_time: f64,
 }
 
 /// A field's value when it is what it should be; nothing known otherwise.
@@ -143,6 +152,7 @@ pub fn parse(json: &[u8]) -> Option<Video> {
     let live = raw.is_live == Some(true) || raw.live_status.as_deref() == Some("is_live");
     Some(Video {
         live,
+        chapters: Some(raw.chapters.len()).filter(|n| *n > 1).unwrap_or(0),
         title: raw.title.unwrap_or_else(|| "video".into()),
         duration: raw.duration,
         formats: raw

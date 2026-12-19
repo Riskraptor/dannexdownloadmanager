@@ -354,6 +354,7 @@ pub(super) fn supervise(
                 progress.lock().unwrap().finishing = true;
                 extras.heard(quality.as_deref());
                 give(&f, &extras, after);
+                per_chapter(&f, &extras, after, progress);
                 if relaxed_to.is_some()
                     && let Some(q) = quality
                 {

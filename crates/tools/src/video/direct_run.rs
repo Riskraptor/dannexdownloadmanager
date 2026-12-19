@@ -307,6 +307,7 @@ pub(super) fn kept_first(
     );
     if let Ran::Done(f) = &ran {
         give(f, &saved.extras, after);
+        per_chapter(f, &saved.extras, after, progress);
     }
     match ran {
         Ran::Failed(e)

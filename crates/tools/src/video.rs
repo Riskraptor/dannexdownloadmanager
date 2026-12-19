@@ -36,6 +36,7 @@ mod indexed;
 mod lookup;
 mod meter;
 mod pace;
+mod parts;
 mod record;
 mod recorded;
 mod settle;
@@ -209,6 +210,7 @@ impl VideoJob {
             engine: own,
             stop: job.stop.clone(),
             section: take.section,
+            per_chapter: take.per_chapter,
         };
         let (exe, url) = (exe.to_owned(), url.to_owned());
         let convert = crate::resolve::audio_conversion(selector).map(|_| selector.to_owned());
@@ -364,6 +366,7 @@ impl VideoJob {
                 engine: own,
                 stop: stop.clone(),
                 section: take.section,
+                per_chapter: take.per_chapter,
             };
             let by_engine = engine.map(|engine| ByEngine {
                 engine,

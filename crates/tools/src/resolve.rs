@@ -48,6 +48,8 @@ pub struct Video {
     /// a stream's address (`direct`): its title is the page's `<title>` or the address's name,
     /// not the video's or the song's, which the browser's player knows.
     pub generic: bool,
+    /// How many chapters its page lists; none for fewer than two.
+    pub chapters: usize,
     /// A live broadcast going on now (yt-dlp's `is_live`): recorded, from its start or from now
     /// (`video::Take::live`), not downloaded to an end it doesn't have yet.
     pub live: bool,

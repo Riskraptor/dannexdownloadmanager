@@ -93,6 +93,7 @@ fn a_streams_variants_by_bitrate() {
         language: None,
         direct: false,
         generic: false,
+        chapters: 0,
         live: false,
     };
     let labels: Vec<String> = choices(&v, true)
@@ -304,7 +305,7 @@ fn live_look_up_with_cookies() {
         .filter_map(|f| f.height)
         .collect();
     println!(
-        "without_cookies: {}, {} formats, video heights {heights:?}",
+        "without_cookies: {:?}, {} formats, video heights {heights:?}",
         out.without_cookies,
         v.formats.len()
     );

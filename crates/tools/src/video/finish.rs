@@ -190,9 +190,7 @@ pub(super) fn finished(
             match merge(ffmpeg, chosen, plan, chapters, &after.stop) {
                 Ok(()) => {
                     // In it already: no second pass for them.
-                    if chapters.is_some() {
-                        extras.chapters.clear();
-                    }
+                    extras.inside = chapters.is_some();
                     tracing::info!(
                         "start time: video: picture and sound joined by DDM in {} ms",
                         t.elapsed().as_millis()

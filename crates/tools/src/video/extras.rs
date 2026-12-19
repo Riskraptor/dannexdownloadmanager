@@ -31,9 +31,9 @@ pub fn covers(on: bool) {
 /// One chapter: its times in thousandths of a second, and its title ("" when it has none).
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(super) struct Chapter {
-    start: u64,
-    end: u64,
-    title: String,
+    pub(super) start: u64,
+    pub(super) end: u64,
+    pub(super) title: String,
 }
 
 /// What a page gives its file; kept with the download's streams (`direct::Saved`), for a later run
@@ -42,6 +42,9 @@ pub(super) struct Chapter {
 #[serde(default)]
 pub struct Extras {
     pub(super) chapters: Vec<Chapter>,
+    /// The file has its chapters already (they went in as its streams were joined).
+    #[serde(skip)]
+    pub(super) inside: bool,
     /// The site's pictures of the video, the best first.
     pictures: Vec<String>,
     /// A song's tags, as the page says them (`artist`, `title`, `album`).
@@ -61,6 +64,8 @@ pub(super) struct After {
     pub(super) engine: Option<crate::streams::Engine>,
     pub(super) stop: Arc<AtomicBool>,
     pub(super) section: Option<Section>,
+    /// One file per chapter too ([`super::parts`]).
+    pub(super) per_chapter: bool,
 }
 
 /// One line of a page's text, cut to `most` characters.
@@ -204,6 +209,7 @@ impl Extras {
     pub(super) fn of(info: &Value, section: Option<Section>) -> Extras {
         Extras {
             chapters: chapters(info, section),
+            inside: false,
             pictures: pictures(info),
             tags: tags(info),
             spoken: spoken(info),
@@ -473,9 +479,37 @@ pub(super) fn give(file: &Path, extras: &Extras, after: &After) {
     put(file, extras, cover, ffmpeg, &after.stop);
 }
 
-fn ext_of(file: &Path) -> String {
+pub(super) fn ext_of(file: &Path) -> String {
     let ext = file.extension().unwrap_or_default();
     ext.to_string_lossy().to_ascii_lowercase()
+}
+
+/// `file` as one file per chapter too, when that was asked for and its page lists any: said in
+/// the download's log, as is why not.
+pub(super) fn per_chapter(file: &Path, extras: &Extras, after: &After, progress: &Mutex<Progress>) {
+    let Some(ffmpeg) = after.ffmpeg.as_deref() else {
+        return;
+    };
+    if !after.per_chapter || extras.chapters.is_empty() {
+        return;
+    }
+    match super::parts::cut(file, &extras.chapters, ffmpeg, &after.stop) {
+        Ok(Some((folder, n))) => note(
+            progress,
+            format!(
+                "Saved as {n} files too, one per chapter, in {}",
+                folder.display()
+            ),
+        ),
+        Ok(None) => {}
+        Err(why) => {
+            tracing::warn!("video: not cut into its chapters: {why}");
+            note(
+                progress,
+                format!("It couldn't be cut into its chapters: {why}"),
+            );
+        }
+    }
 }
 
 /// [`give`], the cover at hand.
@@ -487,7 +521,7 @@ fn put(file: &Path, extras: &Extras, cover: Option<Picture>, ffmpeg: &Path, stop
             .inspect_err(|why| tracing::info!("video: saved without its cover: {why}"))
             .ok()
     });
-    let chapters = can.chapters && !extras.chapters.is_empty();
+    let chapters = can.chapters && !extras.chapters.is_empty() && !extras.inside;
     // Only a song is given tags: a video's name is its file's.
     let tags = if can.cover { &extras.tags[..] } else { &[] };
     let in_tags = cover.as_ref().filter(|_| ext == "opus");
@@ -555,6 +589,14 @@ fn put(file: &Path, extras: &Extras, cover: Option<Picture>, ffmpeg: &Path, stop
             with_index(file, Some(ffmpeg), stop);
         }
     }
+}
+
+/// The helper that joins and converts, for the checks with the real one (`MDM_TEST_FFMPEG`, as
+/// tests/convert_e2e.rs): without it they say so and pass.
+#[cfg(test)]
+pub(super) fn real() -> Option<PathBuf> {
+    let it = std::env::var_os("MDM_TEST_FFMPEG").map(PathBuf::from);
+    it.filter(|p| p.is_file())
 }
 
 #[cfg(test)]
@@ -742,13 +784,6 @@ mod tests {
             Some(PictureKind::Webp)
         );
         assert_eq!(picture_kind(b"<html>"), None);
-    }
-
-    /// The helper that joins and converts, for the check with the real one (`MDM_TEST_FFMPEG`,
-    /// as tests/convert_e2e.rs): without it the check says so and passes.
-    fn real() -> Option<PathBuf> {
-        let it = std::env::var_os("MDM_TEST_FFMPEG").map(PathBuf::from);
-        it.filter(|p| p.is_file())
     }
 
     /// A video's chapters, a song's cover and its tags are in the file, as the real helper reads

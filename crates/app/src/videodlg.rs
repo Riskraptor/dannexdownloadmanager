@@ -135,6 +135,8 @@ pub struct VideoDialog {
     more: Vec<Choice>,
     /// The languages the video can be heard in, when there are several.
     sound_pick: self::sound::SoundPick,
+    /// One file per chapter too.
+    per_chapter: bool,
     /// Those chosen last time.
     liked_sounds: Vec<String>,
     /// The subtitles ticked at first in each video looked up: the preferred languages.

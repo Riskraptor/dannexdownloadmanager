@@ -881,6 +881,19 @@ fn a_dubbed_video_is_heard_in_the_language_chosen() {
     assert_eq!(add(&d), (vec![], None));
 }
 
+/// A video with chapters can be saved as a file for each of them too; another isn't asked.
+#[test]
+fn a_video_with_chapters_is_offered_in_files() {
+    let asked = |d: &VideoDialog| d.take().unwrap().per_chapter;
+    let mut d = VideoDialog::blank(PathBuf::from("Videos"));
+    d.show_sample_dubbed();
+    assert!(d.in_chapters() && !asked(&d), "not unless it is ticked");
+    d.per_chapter = true;
+    assert!(asked(&d));
+    d.show_sample();
+    assert!(!d.in_chapters() && !asked(&d));
+}
+
 /// The part's mark replaces the last one before the extension, and only that.
 #[test]
 fn the_parts_mark_in_a_name() {

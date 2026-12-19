@@ -320,7 +320,7 @@ impl VideoDialog {
             list.middle(ui, o, Some(status_right));
         } else {
             // The choices: the shared row list.
-            let sound_row = if self.sound_pick.offered() {
+            let sound_row = if self.sound_pick.offered() || self.in_chapters() {
                 SOUND_ROW
             } else {
                 0.0
@@ -469,6 +469,16 @@ impl VideoDialog {
             let rc = r(o, bx, 253.0 - SOUND_ROW, 200.0, 21.0);
             self.sound_pick.show(ui, rc, one);
             label(ui, 266.0 - SOUND_ROW, labels[4], winui::TEXT());
+        }
+        if self.list.is_none() && self.in_chapters() {
+            // Beside the Sound list, or in its place.
+            let x = if heard { bx + 212.0 } else { bx };
+            self.chapters_box(
+                ui,
+                pos2(o.x + x, o.y + 257.0 - SOUND_ROW),
+                ffmpeg.is_some(),
+                o,
+            );
         }
         if self.list.is_none() {
             let on = self.part_row(ui, o, bx, ffmpeg.is_some());

@@ -51,6 +51,9 @@ pub struct Take {
     /// has several; several go into one file. Empty: the usual one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sounds: Vec<String>,
+    /// One file per chapter too, in a folder beside the whole one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub per_chapter: bool,
 }
 
 impl Take {

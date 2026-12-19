@@ -59,6 +59,7 @@ impl VideoDialog {
             covers: true,
             more: Vec::new(),
             sound_pick: Default::default(),
+            per_chapter: false,
             liked_sounds: Vec::new(),
             pref: Subs::default(),
             more_subs: None,

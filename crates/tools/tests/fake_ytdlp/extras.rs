@@ -33,11 +33,11 @@ pub(super) fn extras_checks(me: &Path) {
             lab.url("/lists/cover.png")
         )
     };
-    let saved = |page: &str, selector: &str| {
+    let run = |page: &str, selector: &str, take: &Take| {
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         std::fs::write(tools.path().join("page.json"), page).unwrap();
         let ffmpeg = fake_ffmpeg_in(me, tools.path());
-        let job = VideoJob::start(
+        let job = VideoJob::start_with(
             &fake_in(me, tools.path()),
             "https://video.example/talk",
             selector,
@@ -48,13 +48,18 @@ pub(super) fn extras_checks(me: &Path) {
             None,
             &Default::default(),
             &Subs::default(),
+            None,
             Some(mdm_tools::streams::Engine {
                 handle: rt.handle().clone(),
                 opts: Default::default(),
             }),
+            take,
         )
         .expect("started");
-        let p = ended(&job);
+        (out, ended(&job))
+    };
+    let saved = |page: &str, selector: &str| {
+        let (out, p) = run(page, selector, &Take::default());
         let State::Done(file) = &p.state else {
             panic!("{:?}: {:?}", p.state, log_of(&p));
         };
@@ -83,5 +88,33 @@ pub(super) fn extras_checks(me: &Path) {
     let bare = saved(&page(&sound), "140");
     assert_eq!((count(&bare, CHAPTER), count(&bare, COVER)), (2, 0));
     mdm_tools::video::covers(true);
+    // A file for each chapter too, in a folder beside the whole one, and the log says where.
+    let each = Take {
+        per_chapter: true,
+        ..Default::default()
+    };
+    for (formats, selector, ext) in [
+        (format!("{video}, {sound}"), "bv*+ba/b", "mp4"),
+        (sound.clone(), "140", "m4a"),
+    ] {
+        let (out, p) = run(&page(&formats), selector, &each);
+        let whole = out.path().join(format!("Talk.{ext}"));
+        assert!(
+            matches!(&p.state, State::Done(f) if *f == whole),
+            "{:?}",
+            p.state
+        );
+        let mut names: Vec<String> = std::fs::read_dir(out.path().join("Talk"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        assert_eq!(
+            names,
+            [format!("01 - One.{ext}"), format!("02 - Two.{ext}")]
+        );
+        let log = log_of(&p);
+        assert!(log.iter().any(|l| l.contains("2 files too")), "{log:?}");
+    }
     println!("fake_ytdlp: chapters and covers ok");
 }

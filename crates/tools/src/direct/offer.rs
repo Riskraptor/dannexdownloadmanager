@@ -48,6 +48,7 @@ impl Read {
             // names it, as a generic page's (`page_title`), whether the stream was the player's
             // own or one the page's data named.
             generic: true,
+            chapters: 0,
         }
     }
 
