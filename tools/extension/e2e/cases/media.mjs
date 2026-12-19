@@ -5,7 +5,7 @@ import path from "node:path";
 import { root, work, LAB, WIN, sleep, until, Skip } from "../base.mjs";
 import { data, downloads, ytdlp, ffmpeg, appExe, mdmList, stopApp, arrived, requests, clearLog } from "../app.mjs";
 import { NO_UIA, appWindows, VIDEO_WINDOW, FILE_INFO_WINDOW, fileInfoReady, appPid } from "../windows.mjs";
-import { rect, hover, mainPart } from "../button.mjs";
+import { rect, hover, clickMain } from "../button.mjs";
 import { PILL_LABEL } from "../feeds.mjs";
 import { SITES, SITE_CLOCK, oneSite } from "../sites.mjs";
 
@@ -181,7 +181,7 @@ export const MEDIA_CASES = {
     const isFile = (r) => r.key.startsWith("file-") || r.key === "audio";
     // Click the button's main part; the menu's rows and how long the first ones took.
     const menuRows = async (b, what) => {
-      await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+      await clickMain(s, b);
       const at = Date.now();
       await until(`the menu's rows (${what})`, 10000, async () => {
         const p = await s.picks("row");
@@ -330,7 +330,7 @@ export const MEDIA_CASES = {
       if (!b) throw new Error(`no button over the protected ${what}`);
       const shown = await until(`"Protected" on the ${what}'s button`, 3000, async () => ((await label()).text === "Protected" ? label() : null));
       if (!/\bdrm\b/.test(await pillClass())) throw new Error("not marked protected");
-      await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+      await clickMain(s, b);
       const said = await until("the button saying why", 3000, async () => {
         const l = await label();
         return l.err && /Protected (video|audio)/.test(l.text) ? l.text : null;

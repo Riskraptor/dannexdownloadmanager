@@ -173,7 +173,7 @@
 
     // Snap a free spot (fractions, after a drag) to the nearest edge, in the pixels of the room
     // around it (`roomX`, `roomY`; a place kept from before is on its edge already).
-    const CORNER_PX = 12;
+    const CORNER_PX = 24;
     function snap(at, roomX = Infinity, roomY = Infinity) {
       const from = (n, room) => (n > 0 ? n * room : 0);
       const d = { left: from(at.x, roomX), right: from(1 - at.x, roomX), top: from(at.y, roomY), bottom: from(1 - at.y, roomY) };

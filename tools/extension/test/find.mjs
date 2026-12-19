@@ -214,7 +214,9 @@ function page({ host = "films.test", body = [], scripts = [], chromium = true, u
   const { snap } = vm.runInContext("globalThis.__ddmVideoParts", world).place(new Proxy({}, { get: (_, k) => (k === "CORNER_SPOTS" ? {} : stub) }));
   const at = (x, y, w = 1800, h = 1000) => ({ ...snap({ x: x / w, y: y / h }, w, h) });
   assert.deepEqual(at(1720, 3), { x: 1720 / 1800, y: 0 }, "80 pixels from the corner: there");
+  assert.deepEqual(at(1770, 3), { x: 1770 / 1800, y: 0 }, "30 pixels from it too");
   assert.deepEqual(at(1792, 3), { x: 1, y: 0 });
+  assert.deepEqual(at(15, 997), { x: 0, y: 1 }, "as near as a hand drops it in the corner");
   assert.deepEqual(at(2, 995), { x: 0, y: 1 });
   assert.deepEqual(at(60, 100), { x: 0, y: 0.1 }, "the nearest side in pixels");
   assert.deepEqual({ ...snap({ x: 0.97, y: 0 }) }, { x: 0.97, y: 0 }, "a place kept: as it was");

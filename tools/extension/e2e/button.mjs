@@ -151,6 +151,19 @@ const morePart = async (session, b) => {
   return more && more.w ? more.x : b.r - 12;
 };
 
+// Click the button's main part (`x`: where it is, when the caller read it), the pointer on it first
+// as a person's is. The button goes while the pointer rests (video.js, IDLE_MS), and since it was
+// found DDM's windows may have been looked at, for seconds on a busy computer: a click in the same
+// instant as the move that brings it back met the video under it.
+export async function clickMain(session, b, x) {
+  let i = 0;
+  const now = await until("the button, the pointer on it", 5000, async () => {
+    await session.mouse((x ?? (await mainPart(session, b))) + (i++ % 2), (b.t + b.b) / 2);
+    return rect(session, "ddm-video-button");
+  });
+  await session.mouse(x ?? (await mainPart(session, now)), (now.t + now.b) / 2, "click");
+}
+
 // Click the button's main part, then "Open in…" in its menu (openInMdm): the app's Download
 // video window opens; the address it shows.
 // `shot`: a picture of that window first (PrintWindow: off the screens too), for a PR's body.
@@ -159,7 +172,7 @@ export async function clickButton(session, b, shot = "") {
   appWindows(pid, VIDEO_WINDOW);
   appWindows(pid, POST_WINDOW);
   await until("the Download video window closed", 5000, () => !openedWindow(pid));
-  await session.mouse(await mainPart(session, b), (b.t + b.b) / 2, "click");
+  await clickMain(session, b);
   await openInMdm(session, pid);
   const win = await until("the Download video window", 15000, () => openedWindow(pid));
   const address = await until("the Download video window's address", 10000, () => videoAddress(pid, win === POST_WINDOW ? "Post address" : "Page address"));

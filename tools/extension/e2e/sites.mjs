@@ -4,7 +4,7 @@ import path from "node:path";
 import { work, WIN, sleep, until } from "./base.mjs";
 import { downloads, ipc, mdmList } from "./app.mjs";
 import { appWindows, videoAddress, VIDEO_WINDOW, fileInfoReady, appPid } from "./windows.mjs";
-import { rect, hover, mainPart } from "./button.mjs";
+import { rect, hover, clickMain } from "./button.mjs";
 import { PILL_LABEL } from "./feeds.mjs";
 
 // Pages anyone can open without an account. `find`: a link on `url` to follow first (a site whose
@@ -237,7 +237,7 @@ export async function oneSite(s, site, r) {
   // The click: the menu's first rows, then DDM's own.
   const before = new Set((await mdmList()).map((d) => d.id));
   const pid = appPid();
-  await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+  await clickMain(s, b);
   const clicked = Date.now();
   let first = 0;
   let last = null;
