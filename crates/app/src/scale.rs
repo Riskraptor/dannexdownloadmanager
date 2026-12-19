@@ -103,7 +103,8 @@ const FRAME: Vec2 = vec2(16.0, 40.0);
 const FRAME_AND_PANELS: Vec2 = vec2(32.0, 120.0);
 
 /// MDM_TEST_SCREEN=1366x768, for off-screen test runs: windows are sized for a screen that size
-/// (at 100 %, with a 40 px taskbar) instead of this computer's, to check them on a small one.
+/// (at 100 %, with a 40 px taskbar) instead of this computer's, to check them on a small one, and
+/// menus and lists near its edges turn back into it. It starts where those windows open.
 fn test_screen() -> Option<Vec2> {
     static S: std::sync::OnceLock<Option<Vec2>> = std::sync::OnceLock::new();
     *S.get_or_init(|| {
@@ -115,10 +116,12 @@ fn test_screen() -> Option<Vec2> {
 
 /// The monitor's work area around `at` (the screen without the taskbar), in points of the
 /// window being drawn; on Wayland, which doesn't say where a window is, and in an off-screen
-/// test run (its windows are far off the screens, and must stay there), none.
+/// test run (its windows are far off the screens, and must stay there), none, or the one made up
+/// for it ([`test_screen`]).
 pub fn work_area(ctx: &egui::Context, at: Pos2) -> Option<Rect> {
     if crate::offscreen() {
-        return None;
+        let size = (test_screen()? - vec2(0.0, 40.0)) / ctx.pixels_per_point();
+        return Some(Rect::from_min_size(crate::offscreen_at().into(), size));
     }
     // macOS places windows in points of its own; Windows and X11 in pixels.
     let per = if cfg!(target_os = "macos") {
