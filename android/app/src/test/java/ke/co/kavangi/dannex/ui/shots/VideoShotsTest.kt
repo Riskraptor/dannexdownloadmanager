@@ -98,6 +98,7 @@ class VideoShotsTest {
     private fun chooser(page: String, cookies: String? = null, sdk: Int = 34, there: List<String> = emptyList(), answer: suspend (PageRef) -> PageAnswer): VideoChooser {
         val dir = tmp.newFolder()
         File(dir, Tools.ENGINE).writeText("x")
+        File(dir, Tools.ENGINE_FILES).writeText("x")
         val looker = object : Looker {
             override suspend fun look(page: PageRef, media: PageMedia?, from: Int, to: Int) = if (from > 1) CompletableDeferred<PageAnswer>().await() else answer(page)
         }

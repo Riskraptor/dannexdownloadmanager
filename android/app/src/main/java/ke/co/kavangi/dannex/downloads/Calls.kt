@@ -3,6 +3,7 @@ package ke.co.kavangi.dannex.downloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -52,7 +53,10 @@ class Calls {
         override fun source() = watched
     }
 
-    /** Runs [block]; when it is cancelled, so are the requests it started. */
+    /**
+     * Runs [block] and all it launches; when it is cancelled, or a part of it fails, the requests
+     * it started end at once.
+     */
     suspend fun <T> during(block: suspend CoroutineScope.() -> T): T = coroutineScope {
         stopped = false
         val watch = launch(Dispatchers.IO, CoroutineStart.UNDISPATCHED) {
@@ -63,8 +67,11 @@ class Calls {
                 open.toList().forEach { it.cancel() }
             }
         }
+        // A job of its own: the watch goes on until the last thing launched in it is through, and
+        // one that fails tells this scope (and so the watch) before the others are waited for.
+        val work = async(start = CoroutineStart.UNDISPATCHED) { block() }
         try {
-            block()
+            work.await()
         } finally {
             watch.cancel()
         }

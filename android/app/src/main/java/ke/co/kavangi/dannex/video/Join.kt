@@ -91,6 +91,14 @@ object Join {
     private fun List<Lane>.picture() = firstOrNull { it.track.type == C.TRACK_TYPE_VIDEO }?.track?.format
     private fun List<Lane>.sound() = firstOrNull { it.track.type == C.TRACK_TYPE_AUDIO }?.track?.format
 
+    /** The picture's format, with what only its first frame says of it. */
+    private fun told(lanes: List<Lane>): Format? {
+        val l = lanes.firstOrNull { it.track.type == C.TRACK_TYPE_VIDEO } ?: return null
+        val f = l.track.format ?: return null
+        if (!Headers.missing(f)) return f
+        return l.demuxer.next(listOf(l.track))?.let { (_, s) -> Headers.from(f, s.data) } ?: f
+    }
+
     /** What must be the same for two stretches to go into one file: their kinds, and the sound's shape. */
     private fun shape(picture: Format?, sound: Format?) = "${picture?.sampleMimeType} ${sound?.sampleMimeType} ${sound?.sampleRate} ${sound?.channelCount}"
 
@@ -154,16 +162,18 @@ object Join {
         val n = count(ask)
         val main = mainStretch(ask)
         val head = lanes(ask, main)
-        val picture = head.picture()
-        val sound = head.sound()
-        head.close()
+        val (picture, sound) = try {
+            told(head) to head.sound()
+        } finally {
+            head.close()
+        }
         val container = container(picture, sound)
         val exact = container == Container.MP4 || container == Container.M4A
         val muxer = muxer(container, out)
         var closed = false
         try {
-            val pictureId = picture?.let { muxer.addTrack(clean(it)) } ?: -1
-            val soundId = sound?.let { muxer.addTrack(clean(it)) } ?: -1
+            val pictureId = picture?.let { muxer.addTrack(clean(it, container)) } ?: -1
+            val soundId = sound?.let { muxer.addTrack(clean(it, container)) } ?: -1
             val cut = Cut(ask.fromUs, ask.toUs, exact)
             var cursor = ask.strands.minOf { if (it.clock) 0 else it.startUs }
             var written = 0L
@@ -195,8 +205,8 @@ object Join {
         } catch (e: MuxerException) {
             throw (e.cause as? IOException) ?: IOException(e)
         } catch (e: RuntimeException) {
-            // A format the writer refuses (a header it can't read).
-            throw NotMedia(e.message ?: "refused by the writer")
+            // A format the writer refuses (a header it can't read): what came is good, and stays.
+            throw CantJoin(picture?.let(::familyOf) ?: Codec.Family.UNKNOWN, sound?.let(::familyOf) ?: Codec.Family.UNKNOWN).apply { initCause(e) }
         } finally {
             if (!closed) runCatching { muxer.close() }
         }
@@ -239,6 +249,8 @@ object Join {
         val behind = LongArray(lanes.size) { Long.MIN_VALUE }
         val lastAt = LongArray(lanes.size) { Long.MIN_VALUE }
         val step = LongArray(lanes.size)
+        // Frames shown after the part's end: needed only where one shown before it follows them.
+        val late = mutableListOf<() -> Unit>()
         var end = cursor
         var count = 0
         while (!done.all { it }) {
@@ -254,8 +266,9 @@ object Join {
             if (lastAt[li] != Long.MIN_VALUE && at > lastAt[li]) step[li] = if (step[li] == 0L) at - lastAt[li] else minOf(step[li], at - lastAt[li])
             if (at > lastAt[li]) lastAt[li] = at
             end = maxOf(end, lastAt[li] + step[li])
-            if (cut.toUs > 0 && at >= cut.toUs) {
-                // Frames shown before the end may come after one shown behind it: that one is kept, once.
+            val after = cut.toUs > 0 && at >= cut.toUs
+            if (after) {
+                // Frames shown before the end may still come after one shown behind it, until those behind it go on.
                 if (!video || behind[li] != Long.MIN_VALUE && at > behind[li]) {
                     done[li] = true
                     cut.over = done.all { it }
@@ -272,7 +285,16 @@ object Join {
             // A sound's moments before the part are left out; the picture's are needed to draw its first frame.
             if (cut.part && !video && at + 5_000 < start) continue
             val time = at - start - if (cut.exact && !video) primingUs(track.format) else 0
-            put(l, if (video && s.key && csd != null) csd + s.data else s.data, At(if (cut.exact) time else time.coerceAtLeast(0), s.key || !video))
+            val one = { put(l, if (video && s.key && csd != null) csd + s.data else s.data, At(if (cut.exact) time else time.coerceAtLeast(0), s.key || !video)) }
+            if (after) {
+                late += one
+                continue
+            }
+            if (video) {
+                late.forEach { it() }
+                late.clear()
+            }
+            one()
             if (count and 0x3f == 0) ask.report(time.coerceAtLeast(0))
         }
         return end
@@ -299,7 +321,12 @@ object Join {
     }
 
     /** What the writers need of a format, without what belongs to the old file (its own track ids, its tags). */
-    private fun clean(f: Format): Format = f.buildUpon().setMetadata(null).setId(null as String?).setLabel(null).build()
+    private fun clean(f: Format, container: Container): Format = f.buildUpon().setMetadata(null).setId(null as String?).setLabel(null).apply {
+        if (container != Container.WEBM) return@apply
+        // WebM's writer wants a language said, and writes a depth for compressed sounds too: none, not a wrong one.
+        if (f.language == null) setLanguage(C.LANGUAGE_UNDETERMINED)
+        if (f.pcmEncoding == Format.NO_VALUE) setPcmEncoding(C.ENCODING_INVALID)
+    }.build()
 
     private fun muxer(container: Container, out: FileChannel): Muxer {
         val target = Target(out)

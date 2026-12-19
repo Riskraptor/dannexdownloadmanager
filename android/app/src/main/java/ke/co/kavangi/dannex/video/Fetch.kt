@@ -162,8 +162,38 @@ internal class Stream(
 
     // ---- recording -------------------------------------------------------------------------
 
-    /** Its list as it is kept: of a broadcast, what is recorded so far. */
-    val recorded: PieceList? get() = list ?: work.list(i)?.also { list = it }
+    /** Its list as it is kept: of a broadcast, what is recorded so far, up to the first piece that is missing. */
+    val recorded: PieceList? get() = list ?: work.list(i)?.let { if (wanted.live) unbroken(it) else it }?.also { list = it }
+
+    private var reached = 0
+    private var reachedMs = 0L
+
+    /** How many of [l]'s pieces are through, from its beginning on. */
+    @Synchronized
+    private fun reach(l: PieceList): Int {
+        while (reached < l.pieces.size && pieces.settled(reached.toLong())) reachedMs += l.pieces[reached++].ms
+        return reached
+    }
+
+    /**
+     * [l] up to its first missing piece: a turn was stopped in the middle, or failed. What came
+     * after it goes too, so that the next turn asks for all of them again, in their order.
+     */
+    private fun unbroken(l: PieceList): PieceList {
+        val n = reach(l)
+        if (n == l.pieces.size) return l
+        for (x in n until l.pieces.size) pieces.forget(x.toLong())
+        return l.copy(pieces = l.pieces.take(n))
+    }
+
+    /** After a turn that didn't end. */
+    fun settle() {
+        val l = list ?: return
+        val u = unbroken(l)
+        if (u === l) return
+        list = u
+        pieces.resume(u)
+    }
 
     /** Of [next], the list now, what isn't here yet is fetched. */
     suspend fun grow(next: PieceList, connections: Int) {
@@ -174,13 +204,15 @@ internal class Stream(
         work.keepList(i, next)
         list = next
         pieces.load(next, from, connections)
+        // Their addresses aren't needed again: the list of a broadcast of many hours stays small.
+        list = next.copy(pieces = next.pieces.map { if (it.url.isEmpty()) it else it.copy(url = "", key = null, iv = null) })
     }
 
     /** How much of it plays, of the pieces that came. */
+    @Synchronized
     fun recordedMs(): Long {
-        var ms = 0L
-        recorded?.pieces?.forEachIndexed { n, p -> if (pieces.has(n.toLong())) ms += p.ms }
-        return ms
+        reach(recorded ?: return 0)
+        return reachedMs
     }
 
     // ---- for putting together ------------------------------------------------------------------

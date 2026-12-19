@@ -95,7 +95,7 @@ object MadeMedia {
     // AAC-LC, 44100 Hz, stereo.
     val aac: Format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_AAC).setSampleRate(RATE).setChannelCount(2).setInitializationData(listOf(byteArrayOf(0x12, 0x10))).build()
 
-    val opus: Format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_OPUS).setSampleRate(48_000).setChannelCount(2).setInitializationData(
+    val opus: Format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_OPUS).setLanguage("en").setSampleRate(48_000).setChannelCount(2).setInitializationData(
         listOf(
             ByteBuffer.allocate(19).order(ByteOrder.LITTLE_ENDIAN).put("OpusHead".toByteArray()).put(1).put(2).putShort(312).putInt(48_000).putShort(0).put(0).array(),
             ByteBuffer.allocate(8).order(ByteOrder.nativeOrder()).putLong(6_500_000).array(),

@@ -146,7 +146,8 @@ class VideoTransfersTest {
         assertEquals(249 * MadeMedia.FRAME_US, seen.pictures.last().timeUs)
         assertEquals(44_100, seen.sound?.sampleRate)
         // One row's progress: the sum of both, then the joining said; nothing is left of the work.
-        assertEquals(plan.size, lives.last { it.step == null && !it.finishing }.size)
+        assertEquals(plan.size, saved.last().done)
+        assertEquals(plan.size, saved.last().size)
         assertTrue(lives.any { it.step == Live.Step.JOINING })
         assertFalse(works.has(7))
         assertEquals(listOf("A walk.mp4"), out.list()!!.toList())
@@ -319,14 +320,19 @@ class VideoTransfersTest {
     fun vp9_and_opus_become_a_webm() {
         val frames = MadeMedia.pictures(100).map { MadeMedia.Frame(it.timeUs, it.key, byteArrayOf(if (it.key) 0x82.toByte() else 0x86.toByte(), 0x49, 0x83.toByte(), 0x42, 0, 0x13, 0xf0.toByte(), 0x0e, 0xf6.toByte()) + it.data.copyOfRange(8, 100)) }
         val moments = List(200) { MadeMedia.Frame(it * 20_000L, true, byteArrayOf(0xfc.toByte()) + ByteArray(90) { b -> (b + 1).toByte() }) }
-        val p = serve("/p.webm", MadeMedia.webm(tmp.newFile(), MadeMedia.vp9 to frames).readBytes())
         val s = serve("/s.webm", MadeMedia.webm(tmp.newFile(), MadeMedia.opus to moments).readBytes())
-        val plan = Plan(listOf(Source(Source.FILE, p, role = Source.PICTURE), Source(Source.FILE, s, role = Source.SOUND)), "webm", seconds = 4.0)
-        val d = done(run(Wanted(ext = "webm")) { plan })
-        assertEquals("A walk.webm", d.fileName)
-        val seen = MadeMedia.seen(File(out, d.fileName))
-        assertEquals(100, seen.pictures.size)
-        assertEquals(200, seen.sounds.size)
+        // The picture in a WebM of its own, and in an MP4 that names no language.
+        val own = MadeMedia.vp9.buildUpon().setLanguage("en").build()
+        for (p in listOf(MadeMedia.webm(tmp.newFile(), own to frames), MadeMedia.mp4(tmp.newFile(), MadeMedia.vp9 to frames))) {
+            val plan = Plan(listOf(Source(Source.FILE, serve("/${p.name}", p.readBytes()), role = Source.PICTURE), Source(Source.FILE, s, role = Source.SOUND)), "webm", seconds = 4.0)
+            val d = done(run(Wanted(ext = "webm")) { plan })
+            assertEquals("A walk.webm", d.fileName)
+            val f = File(out, d.fileName)
+            val seen = MadeMedia.seen(f)
+            assertEquals(100, seen.pictures.size)
+            assertEquals(200, seen.sounds.size)
+            f.delete()
+        }
     }
 
     @Test
@@ -364,6 +370,23 @@ class VideoTransfersTest {
         assertEquals(0L, seen.pictures.first().timeUs)
         // What was asked to end stays ended, whatever happens while it is put together.
         assertTrue(saved.any { Wanted.of(it.media)?.stopped == true })
+    }
+
+    @Test
+    fun a_recording_goes_on_from_its_first_hole() {
+        fun live(from: Int, n: Int) = PieceList(List(n) { Piece("https://live.example/${from + it}.ts", ms = 2_000, n = from.toLong() + it) }, live = true)
+        val work = works.of(7)
+        work.keepList(0, live(100, 6))
+        // Ended in the middle of a turn: the fourth never came, the fifth did; the second was gone from the site.
+        for (n in listOf(0, 2, 4)) File(work.pieces(0), "000000$n").writeText("piece $n")
+        File(work.pieces(0), "0000001.gone").createNewFile()
+        val s = Stream(0, Source(Source.LIST, "https://live.example/list.m3u8"), Asking("DDM test", emptyMap(), null, null), work, Wanted(live = true), kit())
+        assertEquals(6_000L, s.recordedMs())
+        assertEquals(listOf(100L, 101, 102), s.recorded!!.pieces.map { it.n })
+        assertFalse(File(work.pieces(0), "0000004").exists())
+        val now = live(102, 5)
+        assertFalse(Growing.gap(s.recorded, now))
+        assertEquals((100L..106).toList(), Growing.with(s.recorded, now, false).pieces.map { it.n })
     }
 
     @Test

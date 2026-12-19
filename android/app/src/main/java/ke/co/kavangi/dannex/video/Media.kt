@@ -146,11 +146,8 @@ class Work(val dir: File) {
 
     var plan: Plan?
         get() = read("plan.json")?.let { runCatching { json.decodeFromString<Plan>(it) }.getOrNull() }
-        set(v) = if (v == null) {
-            File(dir, "plan.json").delete()
-            Unit
-        } else {
-            write("plan.json", json.encodeToString(v))
+        set(v) {
+            if (v == null) File(dir, "plan.json").delete() else write("plan.json", json.encodeToString(v))
         }
 
     fun kept(i: Int): Kept = read("s$i.json")?.let { runCatching { json.decodeFromString<Kept>(it) }.getOrNull() } ?: Kept()

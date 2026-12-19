@@ -81,6 +81,14 @@ class Pieces(
 
     fun has(n: Long) = file(n).exists()
 
+    /** Nothing more is to come of piece [n]: it is here, or the site doesn't have it. */
+    fun settled(n: Long) = has(n) || gone(n).exists()
+
+    fun forget(n: Long) {
+        file(n).delete()
+        gone(n).delete()
+    }
+
     /** Counts what is already here of [list] (by place, not by the stream's own numbers). */
     fun resume(list: PieceList) {
         val here = dir.list()?.toSet().orEmpty()
@@ -115,7 +123,7 @@ class Pieces(
                         val i = next.getAndIncrement()
                         if (i >= list.pieces.size) return@launch
                         val n = i.toLong()
-                        if (has(n) || gone(n).exists()) continue
+                        if (settled(n)) continue
                         active.incrementAndGet()
                         try {
                             fetch(list.pieces[i], file(n))

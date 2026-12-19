@@ -10,6 +10,7 @@ import ke.co.kavangi.dannex.downloads.TransferKit
 import ke.co.kavangi.dannex.naming.MediaKinds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
@@ -297,6 +298,8 @@ class VideoTransfers(
                 Join.onDisk { p.channel.force(true) }
             }
             currentCoroutineContext().ensureActive()
+            // What was read ahead of the part's end isn't waited for.
+            currentCoroutineContext().cancelChildren()
             kit.report(Live(got, got, 0, 0, finishing = true))
             val saved = Join.onDisk { kit.storage.finish(row, kit.inUse(row.dir) - row.fileName.lowercase()) }
             val length = saved.file?.length()?.takeIf { it > 0 } ?: got

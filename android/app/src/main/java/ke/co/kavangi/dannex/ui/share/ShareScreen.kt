@@ -99,7 +99,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     // A video's page, a channel, a post, a stream's list: pages, not files. The phone looks at
     // them and offers what it finds (of a post, its videos); a computer's DDM too.
     val page = link != null && (videoPage || post || VideoPages.isListPage(link) || Streams.found(link) != null)
-    val looks = page && link != null && g.video.canLook(link)
+    val looks = page && g.video.canLook(link)
     val files = payload?.isFiles == true
     val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && (!page || looks)))
     // Each kind of thing shared remembers its own place (a video page the computer, a file the phone…).
@@ -114,7 +114,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     }
     var target by remember(remembered, computers.size) {
         // A post's photos are for a computer, when there is one; everything else starts on the phone.
-        val photos = post && link != null && !VideoPages.isVideoPage(link)
+        val photos = post && !VideoPages.isVideoPage(link)
         mutableStateOf(remembered ?: if (phoneOk && !(photos && computers.isNotEmpty())) ShareTarget.PHONE else computers.firstOrNull()?.caSha256 ?: ShareTarget.PHONE)
     }
     var remember by remember { mutableStateOf(false) }

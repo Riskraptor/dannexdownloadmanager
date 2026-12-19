@@ -73,6 +73,7 @@ internal class Recorder(private val streams: List<Stream>, private val kit: Tran
         while (recording.isActive) {
             if (ended()) {
                 recording.cancelAndJoin()
+                streams.forEach { it.settle() }
                 break
             }
             delay(250)
@@ -97,6 +98,7 @@ internal class Recorder(private val streams: List<Stream>, private val kit: Tran
             } catch (e: DownloadFiles.NoRoom) {
                 throw e
             } catch (e: IOException) {
+                streams.forEach { it.settle() }
                 // Its site stopped answering for good: the recording is what came.
                 if (++failures > Pieces.TRIES) if (streams.all { it.recordedMs() > 0 }) return else throw e
                 delay(Backoff.after(failures).coerceAtMost(10_000))

@@ -49,6 +49,7 @@ class VideoChooserTest {
     private fun desk(sdk: Int = 34): VideoDesk {
         val none = tmp.newFolder()
         File(none, Tools.ENGINE).writeText("x")
+        File(none, Tools.ENGINE_FILES).writeText("x")
         val looker = object : Looker {
             override suspend fun look(page: PageRef, media: PageMedia?, from: Int, to: Int): PageAnswer {
                 asked += page to from
