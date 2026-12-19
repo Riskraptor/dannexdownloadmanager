@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 struct App {
     list: Mutex<Vec<DownloadInfo>>,
     asked: Mutex<Vec<Command>>,
+    tries: tries::Tries,
 }
 
 /// The downloads' folder as the system writes it (a backslash is no separator outside Windows).
@@ -129,6 +130,8 @@ fn app(list: Vec<DownloadInfo>) -> App {
 fn rpc<'a>(app: &'a App, secret: &'a str) -> rpc::Rpc<'a> {
     rpc::Rpc {
         secret,
+        from: Ipv4Addr::LOCALHOST.into(),
+        tries: &app.tries,
         backend: app,
         settle: std::time::Duration::from_millis(1),
     }
@@ -426,6 +429,27 @@ fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
     h
 }
 
+/// Many secrets tried in one request (`system.multicall`, a batch) are no more than many
+/// requests: the right one among them isn't told.
+#[test]
+fn secrets_are_not_guessed_by_the_thousand() {
+    let a = app(vec![download(1, "Downloading")]);
+    let ask = |token: &str| json!({"methodName": "aria2.getVersion", "params": [format!("token:{token}")]});
+    let mut calls: Vec<Value> = (0..1000).map(|n| ask(&format!("guess {n}"))).collect();
+    calls.push(ask("s3cret"));
+    let r = call(
+        &a,
+        "s3cret",
+        json!({"jsonrpc": "2.0", "id": 1, "method": "system.multicall", "params": [calls]}),
+    );
+    let answers = r["result"].as_array().unwrap();
+    assert_eq!(answers.len(), 1001);
+    assert!(
+        answers.iter().all(|r| r["message"] == "Unauthorized"),
+        "{r}"
+    );
+}
+
 /// On 127.0.0.1 a request names this computer; without a secret only no page or a browser
 /// add-on may send one; with a secret, any page that has it.
 #[test]
@@ -434,6 +458,7 @@ fn web_pages_cant_send_downloads_behind_the_persons_back() {
         backend: Arc::new(app(Vec::new())),
         secret: secret.into(),
         local,
+        tries: Default::default(),
     };
     let open = shared("", true);
     assert!(open.allows(&headers(&[("host", "127.0.0.1:6800")])));
