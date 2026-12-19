@@ -22,8 +22,9 @@
 const YT_TOKEN = /^[\w\-=%.]{1,4096}$/;
 const YT_VIDEO = /^[\w-]{11}$/;
 const YT_BODY_MAX = 256 << 10;
+const YT_CAPTIONS_MAX = 8000;
 // What the tab's requests carried: {gvs: {client: token}, player: {video, token, client},
-// subs: {video, token}, visitorData, sabr: video id, announced}.
+// subs: {video, token, url}, visitorData, sabr: video id, announced}.
 const ytTabs = new Map();
 // What the tab's page said of the video it plays (playingAt): {video, facts}.
 const ytPages = new Map();
@@ -90,7 +91,9 @@ function ytRequest(d) {
   }
   if (url.pathname === "/api/timedtext") {
     const [video, pot] = [q.get("v") || "", q.get("pot") || ""];
-    if (YT_VIDEO.test(video) && YT_TOKEN.test(pot)) tab.subs = { video, token: pot };
+    // The whole request too: a translation is asked for as the player asked for its captions.
+    const whole = url.protocol === "https:" && d.url.length <= YT_CAPTIONS_MAX ? d.url : "";
+    if (YT_VIDEO.test(video)) tab.subs = { video, token: YT_TOKEN.test(pot) ? pot : "", url: whole };
     return;
   }
   if (/^\/youtubei\/v1\/player\/?$/.test(url.pathname)) {
@@ -150,8 +153,9 @@ function youTubeFacts(tabId, own) {
   const tokens = [];
   if (client && t.gvs[client]) tokens.push({ context: "gvs", token: t.gvs[client] });
   if (t.player && t.player.video === video && (!client || t.player.client === client)) tokens.push({ context: "player", token: t.player.token });
-  if (t.subs && t.subs.video === video) tokens.push({ context: "subs", token: t.subs.token });
-  if (!p && !tokens.length) return null;
+  const subs = t.subs && t.subs.video === video ? t.subs : null;
+  if (subs && subs.token) tokens.push({ context: "subs", token: subs.token });
+  if (!p && !tokens.length && !(subs && subs.url)) return null;
   const visitorData = (p && p.visitorData) || t.visitorData || "";
   return {
     video,
@@ -161,5 +165,6 @@ function youTubeFacts(tabId, own) {
     tokens,
     ...(p && p.sts && p.hash ? { player: { sts: p.sts, hash: p.hash } } : {}),
     sabr: Boolean((p && p.sabr) || t.sabr === video),
+    ...(subs && subs.url ? { captions: subs.url } : {}),
   };
 }

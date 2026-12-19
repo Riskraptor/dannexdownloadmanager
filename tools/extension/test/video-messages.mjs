@@ -231,6 +231,9 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     assert.equal(v.url, "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012");
     assert.equal(v.title, "", "the list's own title, not the video's");
     assert.equal(v.src, undefined);
+    // The button on the playlist's own page (video/whole.js): no player there to ask.
+    const [own, whole] = await sent("https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012");
+    assert.deepEqual([own.ok, whole.url, whole.title], [true, "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012", ""]);
     for (const page of ["https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=RDaqz-KE-bpKQ", "https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=TLPQMjgxMTIwMjZ", "https://www.youtube.com/watch?v=aqz-KE-bpKQ"]) {
       const [r, none] = await sent(page);
       assert.deepEqual([r.ok, r.why, none], [false, "unnamed", undefined], page);

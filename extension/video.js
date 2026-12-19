@@ -17,8 +17,8 @@
 // nothing twice): address (the video's own address), qualities (the menu's plain logic), look
 // (icon, texts, style, markup); then, made once below with the button's context (`ctx`: its
 // state through accessors, its functions and elements), dock (#audio, #drm), place (where it
-// sits, the drag), ahead (asking the app, ahead of a click too), picks (the qualities' menu) and
-// soon (the button as soon as the tab has the frame's stream).
+// sits, the drag), ahead (asking the app, ahead of a click too), picks (the qualities' menu),
+// soon (the button as soon as the tab has the frame's stream) and whole (a whole playlist).
 (() => {
   // One button per page: a copy cut off from the extension (after an update) gives way to the
   // new one.
@@ -729,6 +729,7 @@
       allowed = false;
       video = null;
       hide(true);
+      ctx.wholeGone();
       return send({ type: "hide-site" });
     }
     if (act === "settings") {
@@ -802,7 +803,7 @@
     menu, more, note, openRow, picks, pill, privateWindow, qualities, relook, root, rows, run, send,
     shadow, shadowVideos, show, showsAsPlayer, t, tWith, tabList, tabs, teardown, videos,
   };
-  for (const p of ["dock", "place", "ahead", "picks", "soon"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
+  for (const p of ["dock", "place", "ahead", "picks", "soon", "whole"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
   const {
     DOCK, aheadKey, applyRows, askAhead, askFiles, askFilesAhead, askLookup, askPage, askedOf, audioLabel,
     checkAhead, choosePick, current, dockAddress, dockLive, dockOn, dropAhead, dropLookup, follow,
@@ -827,6 +828,7 @@
     removeEventListener("keydown", onTab, true);
     removeEventListener("ddm-media", looseNews, true);
     root.remove();
+    ctx.wholeGone?.();
     never = true;
     allowed = false;
     video = null;
@@ -844,7 +846,7 @@
       // DDM turned off or on from the toolbar button: asked again now (off: the button goes).
       if (m && m.type === "ddm-switch") {
         askedAt = 0;
-        ask();
+        ask().then(ctx.wholeMoved);
       }
     });
   } catch {
@@ -952,6 +954,7 @@
     if (location.href === lastHref) return;
     lastHref = location.href;
     checkAhead();
+    ctx.wholeMoved();
     entered = null;
     if (never) return;
     for (const v of videos) if (v.readyState >= 1) eager(v);
@@ -968,6 +971,8 @@
   // at, on its bar (#audio); one playing already too.
   addEventListener("playing", (e) => e.isTrusted && autoShow(e.target), { capture: true, passive: true });
   for (const v of document.querySelectorAll("video, audio")) if (!v.paused) autoShow(v);
+  // A playlist's own page: its button, with no player to point at (video/whole.js).
+  ctx.wholeMoved();
   // The keyboard on the button: as the pointer reaching it.
   go.addEventListener("focus", () => {
     if (video && !held && go.matches(":focus-visible")) askAhead(video, "hover");

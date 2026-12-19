@@ -50,6 +50,7 @@
                 "video/ahead.js",
                 "video/picks.js",
                 "video/soon.js",
+                "video/whole.js",
                 "video.js"
             ],
             "all_frames": true,
