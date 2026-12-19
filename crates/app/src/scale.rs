@@ -114,27 +114,27 @@ fn test_screen() -> Option<Vec2> {
 }
 
 /// The monitor's work area around `at` (the screen without the taskbar), in points of the
-/// window being drawn; where the window manager doesn't say (Linux, macOS), and in an off-screen
+/// window being drawn; on Wayland, which doesn't say where a window is, and in an off-screen
 /// test run (its windows are far off the screens, and must stay there), none.
 pub fn work_area(ctx: &egui::Context, at: Pos2) -> Option<Rect> {
     if crate::offscreen() {
         return None;
     }
-    #[cfg(windows)]
-    {
-        let ppp = ctx.pixels_per_point();
-        let [l, t, r, b] =
-            crate::win32::work_area((at.x * ppp).round() as i32, (at.y * ppp).round() as i32)?;
-        Some(Rect::from_min_max(
-            pos2(l as f32, t as f32) / ppp,
-            pos2(r as f32, b as f32) / ppp,
-        ))
-    }
+    // macOS places windows in points of its own; Windows and X11 in pixels.
+    let per = if cfg!(target_os = "macos") {
+        ctx.zoom_factor()
+    } else {
+        ctx.pixels_per_point()
+    };
     #[cfg(not(windows))]
-    {
-        let _ = (ctx, at);
-        None
-    }
+    use crate::unix::work_area;
+    #[cfg(windows)]
+    use crate::win32::work_area;
+    let [l, t, r, b] = work_area((at.x * per).round() as i32, (at.y * per).round() as i32)?;
+    Some(Rect::from_min_max(
+        pos2(l as f32, t as f32) / per,
+        pos2(r as f32, b as f32) / per,
+    ))
 }
 
 /// The largest client a window can have on the screen around `at`, in points: the work area

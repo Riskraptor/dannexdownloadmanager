@@ -98,16 +98,17 @@ pub struct OutboxItem {
 // whole outbox, [OutboxItem]), `list` (the list as `GET /api/list` gives it, when it changed, at
 // most once a second), `upload` (an [UploadStatus] that became complete), `upload-answer` (an
 // [UploadAnswer]: the person at the computer answered whether to take a file), `post` (a
-// [PostLook] that ended: what a post the device shared holds), `ping` (`{}`, every 15 s while
-// nothing else is said).
+// [PostLook] that ended: what a post the device shared holds, or what came of a torrent it sent),
+// `ping` (`{}`, every 15 s while nothing else is said).
 
 /// What the computer found in a social site's post a device shared (`POST /api/share` answered
 /// `{"pending": true, "post": true, "look": "<id>"}`): `GET /api/share/{look}`, and
 /// `event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only
-/// that the post was sent.
+/// that the post was sent. The same is said of a torrent a device sent (2.5), under the id its
+/// answer gives as `torrent` (`AddAnswer`): `found` once it is in the list, with its name.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PostLook {
-    /// Its id, as `POST /api/share` gave it.
+    /// Its id, as the answer to what the device sent gave it.
     pub look: String,
     pub state: PostState,
     /// Once found: how many downloads were added (one per photo, video or sound), and how many
@@ -162,9 +163,12 @@ pub enum PostReason {
     Removed,
     /// `nothing`: it holds no photo or video (words only), or none DDM can read.
     Empty,
+    /// `nothing`: a torrent whose files are in its folder already; DDM writes over none of them.
+    Exists,
     /// `failed`: the site turned DDM away for now (too many requests, or blocked).
     Refused,
-    /// `failed`: the site took too long to answer.
+    /// `failed`: the site took too long to answer; a magnet link: nobody who shares the torrent
+    /// answered.
     Timeout,
     /// `failed`: DDM is still getting the helpers that read posts (it does by itself).
     NoHelper,
@@ -176,7 +180,9 @@ impl PostReason {
     /// The state it goes with: read but empty, or not read.
     pub fn state(self) -> PostState {
         match self {
-            PostReason::SignIn | PostReason::Removed | PostReason::Empty => PostState::Nothing,
+            PostReason::SignIn | PostReason::Removed | PostReason::Empty | PostReason::Exists => {
+                PostState::Nothing
+            }
             PostReason::Refused
             | PostReason::Timeout
             | PostReason::NoHelper

@@ -105,6 +105,15 @@ impl Settings {
             .then_some(self.speed_limit_kb.max(1) * 1024)
     }
 
+    /// The Speed Limiter's limits in bytes a second, while on: of all downloads together, and of
+    /// each.
+    pub fn limits(&self) -> (Option<u64>, Option<u64>) {
+        let all = self
+            .global_limit_on
+            .then(|| self.global_limit_kb.max(1) * 1024);
+        (all, self.speed_limit())
+    }
+
     /// Should a copied link named `name` be offered? Fewer types than a browser hands over
     /// (`mdm_ipc::capture::clipboard_type`).
     pub fn clipboard_type(&self, name: &str) -> bool {
@@ -118,13 +127,10 @@ impl Settings {
 
     /// Keep `password`, which opened an archive: tried first from now on, with the last ones.
     pub fn keep_archive_password(&mut self, password: &str) {
-        const MOST: usize = 30;
         if password.is_empty() || password.contains('\n') {
             return;
         }
-        let others = self.archive_passwords().filter(|p| *p != password);
-        let all: Vec<&str> = std::iter::once(password).chain(others).take(MOST).collect();
-        self.archive_passwords = all.join("\n");
+        self.archive_passwords = joined_archive_passwords(password, &self.archive_passwords);
     }
 
     /// Options → Archives' folder choice, for mdm-extract.
@@ -135,4 +141,14 @@ impl Settings {
             _ => mdm_extract::Subfolder::Smart,
         }
     }
+}
+
+/// The passwords of two lists (a line each) as one: `first`'s, then those only `then` has, as
+/// many as are worth trying on an archive.
+pub(crate) fn joined_archive_passwords(first: &str, then: &str) -> String {
+    const MOST: usize = 30;
+    let mut all: Vec<&str> = first.lines().collect();
+    all.extend(then.lines().filter(|p| !first.lines().any(|f| f == *p)));
+    all.truncate(MOST);
+    all.join("\n")
 }

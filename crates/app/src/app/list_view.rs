@@ -38,6 +38,7 @@ impl App {
     ) {
         let ctx = ui.ctx().clone();
         let (o, w, h) = frame;
+        let outer = self.paint_list_pane(ui, outer, chosen);
         let (ids, order) = self.list_order();
         let queued = self.queued_ids();
         self.selection.retain(&ids);
@@ -100,6 +101,10 @@ impl App {
         if let Some(i) = r.properties {
             self.properties(ids[i]);
         }
+        if r.drag_rows {
+            self.begin_row_drag(self.selection.ids().to_vec());
+        }
+        self.follow_row_drag(&ctx, &ids);
         // A finished download: Open or Properties (IDM's default), as the context menu sets.
         // Enter on the focused row does what a double-click does (as Explorer's Enter runs a
         // row's default command); the item menu's "Enter" moves with it.
@@ -235,6 +240,7 @@ impl App {
             },
             icon: file_icon(&it.file_name),
             queued: queued.contains(&it.id),
+            dimmed: it.missing,
             cells: [
                 it.file_name.clone(),
                 String::new(),
@@ -293,6 +299,13 @@ impl App {
                 it.torrent
                     .as_ref()
                     .map_or(String::new(), |t| model::rate(t.up_speed)),
+                it.length_s.map_or(String::new(), lengths::played),
+                it.spent.average().map_or(String::new(), model::rate),
+                it.dest
+                    .parent()
+                    .map_or(String::new(), |d| d.display().to_string()),
+                // The State column's picture is of `status_group`.
+                String::new(),
             ],
         }
     }
@@ -451,7 +464,21 @@ pub(super) fn sort_key(it: &Item, col: usize, queued: bool) -> (f64, String) {
         // View → Arrange files' own orders: the folder (then the name in it), the Referer the
         // download was asked with, the web page it belongs to (a video's or a gallery's page,
         // else the page its link was on: its Referer). None sorts first.
-        list::BY_SAVE_PATH => (0.0, it.dest.to_string_lossy().to_lowercase()),
+        list::BY_SAVE_PATH | list::SAVED_TO => (0.0, it.dest.to_string_lossy().to_lowercase()),
+        list::LENGTH => (it.length_s.map_or(-1.0, f64::from), String::new()),
+        list::AVERAGE => (it.spent.average().unwrap_or(0.0), String::new()),
+        // What runs first, then what could, what failed, and what is done.
+        list::STATE => (
+            match it.status {
+                Status::Downloading => 0.0,
+                Status::Queued => 1.0,
+                Status::Stopped => 2.0,
+                Status::Error => 3.0,
+                Status::Complete if it.missing => 5.0,
+                Status::Complete => 4.0,
+            },
+            it.file_name.to_lowercase(),
+        ),
         list::BY_REFERER => (0.0, referer_of(it).to_lowercase()),
         list::BY_PAGE => (0.0, page_of(it).to_lowercase()),
         _ => (0.0, it.description.to_lowercase()),

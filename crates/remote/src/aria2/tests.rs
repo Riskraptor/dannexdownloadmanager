@@ -65,6 +65,7 @@ impl Backend for App {
                 return serde_json::to_string(&AddAnswer {
                     id: None,
                     pending: true,
+                    torrent: None,
                 })
                 .ok();
             }
@@ -74,6 +75,7 @@ impl Backend for App {
             return serde_json::to_string(&AddAnswer {
                 id: Some(id),
                 pending: false,
+                torrent: None,
             })
             .ok();
         }

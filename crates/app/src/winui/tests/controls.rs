@@ -246,6 +246,36 @@ fn a_full_number_box_takes_the_next_key() {
     assert_eq!(typed, "123");
 }
 
+/// The download limit's box, emptied and left: it held the least number its range has (1 MB),
+/// and OK pressed while it was empty set another limit nobody had typed.
+#[test]
+fn a_number_box_left_empty_gets_its_number_back() {
+    let ctx = egui::Context::default();
+    let mut defs = egui::FontDefinitions::default();
+    install_fonts(&mut defs, None);
+    ctx.set_fonts(defs);
+    let rc = Rect::from_min_size(pos2(20.0, 20.0), egui::vec2(72.0, 21.0));
+    let mut value = "350".to_owned();
+    for pass in 0..5 {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            if pass == 2 {
+                value.clear();
+            }
+            let r = number_field(ui, rc, &mut value, 1, 999_999, true, egui::Color32::WHITE);
+            match pass {
+                0 => r.request_focus(),
+                3 => r.surrender_focus(),
+                _ => {}
+            }
+        });
+        out.textures_delta.clear();
+        if pass == 2 {
+            assert_eq!(value, "", "empty while it has the keys");
+        }
+    }
+    assert_eq!(value, "350");
+}
+
 #[test]
 fn a_number_box_keeps_digits_only() {
     let mut v = "1a2 3".to_owned();
@@ -257,4 +287,102 @@ fn a_number_box_keeps_digits_only() {
     number_clean(&mut v);
     assert_eq!(v.len(), 18, "never past what a u64 reads");
     assert!(v.parse::<u64>().is_ok());
+}
+
+/// One pass of `ctx` with a check box and two text boxes side by side; `events` in, the control
+/// at `focus` asked to take the keys. Returns whether the check box was ticked.
+fn row_pass(
+    ctx: &egui::Context,
+    boxes: &mut [String; 2],
+    events: Vec<egui::Event>,
+    focus: Option<usize>,
+) -> bool {
+    let at = |x: f32| Rect::from_min_size(pos2(x, 20.0), egui::vec2(90.0, 21.0));
+    let mut ticked = false;
+    let input = egui::RawInput {
+        events,
+        ..Default::default()
+    };
+    let mut out = ctx.run_ui(input, |ui| {
+        // Labels from variables: the catalog's extractor takes literal ones.
+        let label = "Tick";
+        let tick = checkbox_light(ui, pos2(20.0, 24.0), &mut ticked, label, true);
+        let mut both = boxes.iter_mut();
+        let history = edit_light(ui, at(120.0), both.next().unwrap(), true, false);
+        history_keys(ui, &history, 3, None);
+        let number = number_field(
+            ui,
+            at(220.0),
+            both.next().unwrap(),
+            0,
+            999_999,
+            true,
+            egui::Color32::WHITE,
+        );
+        if let Some(n) = focus {
+            [&tick, &history, &number][n].request_focus();
+        }
+    });
+    out.textures_delta.clear();
+    ticked
+}
+
+fn pressed(key: egui::Key) -> egui::Event {
+    egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::default(),
+    }
+}
+
+fn with_fonts() -> egui::Context {
+    let ctx = egui::Context::default();
+    let mut defs = egui::FontDefinitions::default();
+    install_fonts(&mut defs, None);
+    ctx.set_fonts(defs);
+    ctx
+}
+
+#[test]
+fn enter_never_ticks_a_box() {
+    let ctx = with_fonts();
+    let mut boxes = [String::new(), String::new()];
+    row_pass(&ctx, &mut boxes, Vec::new(), Some(0));
+    row_pass(&ctx, &mut boxes, Vec::new(), None);
+    assert!(
+        !row_pass(&ctx, &mut boxes, vec![pressed(egui::Key::Enter)], None),
+        "Enter is the window's OK: it ticked the box and pressed OK"
+    );
+    assert!(row_pass(
+        &ctx,
+        &mut boxes,
+        vec![pressed(egui::Key::Space)],
+        None
+    ));
+}
+
+#[test]
+fn left_and_right_move_in_the_text_of_a_box_with_a_list_or_a_number() {
+    for (n, start) in [(1, "abc"), (2, "123")] {
+        let ctx = with_fonts();
+        let mut boxes = [String::new(), String::new()];
+        boxes[n - 1] = start.to_owned();
+        row_pass(&ctx, &mut boxes, Vec::new(), Some(n));
+        row_pass(&ctx, &mut boxes, vec![pressed(egui::Key::End)], None);
+        row_pass(&ctx, &mut boxes, vec![pressed(egui::Key::ArrowLeft)], None);
+        row_pass(
+            &ctx,
+            &mut boxes,
+            vec![egui::Event::Text("9".to_owned())],
+            None,
+        );
+        let want = format!("{}9{}", &start[..2], &start[2..]);
+        assert_eq!(
+            boxes[n - 1],
+            want,
+            "Left took the keys to the control beside"
+        );
+    }
 }

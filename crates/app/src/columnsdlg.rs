@@ -318,12 +318,12 @@ mod tests {
         assert_eq!(c.move_row(0, true), 0);
         assert_eq!(c.move_row(COLS - 1, false), COLS - 1);
         assert_eq!(order(&c), first, "nothing moved");
-        // File Name (second by default) to the top, then down two places.
+        // State (second by default) to the top, then down two places.
         assert_eq!(c.move_row(1, true), 0);
-        assert_eq!(order(&c)[..3], [0, list::SOURCE, 1]);
+        assert_eq!(order(&c)[..3], [list::STATE, list::SOURCE, 0]);
         assert_eq!(c.move_row(0, false), 1);
         assert_eq!(c.move_row(1, false), 2);
-        assert_eq!(order(&c)[..3], [list::SOURCE, 1, 0]);
+        assert_eq!(order(&c)[..3], [list::SOURCE, 0, list::STATE]);
         // A row past the end stays where it is.
         assert_eq!(c.move_row(COLS + 3, true), COLS + 3);
         assert_eq!(order(&c).len(), COLS);

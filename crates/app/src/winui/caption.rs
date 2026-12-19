@@ -471,10 +471,6 @@ pub struct TitleBar {
     pub pressed: Option<CaptionButton>,
     pub buttons: Vec<Rect>,
     pub icon: Rect,
-    /// The colour along the bar's top edge (the sizing frame above the main window's bar
-    /// takes it: win32::caption_colour). Only Windows draws title bars (elsewhere unread).
-    #[cfg_attr(not(windows), allow(dead_code))]
-    pub top: Color32,
 }
 
 /// A title bar we draw ourselves (where the window's frame is ours: win32::thin_frame): the
@@ -497,17 +493,15 @@ pub fn title_bar(
     let p = ui.painter().clone();
     let st = style();
     let bar = bar_colour(active);
-    let top = match st.era {
+    match st.era {
         Some(era) => {
             let stops = eras::bar_stops(era, bar, crate::theme::colors().gloss);
             fill_shaded(&p, rect, 0.0, &stops);
-            stops.first().map_or(bar, |s| s.1)
         }
         None => {
             p.rect_filled(rect, 0.0, bar);
-            bar
         }
-    };
+    }
     let mut pressed = None;
     let mut rects = Vec::with_capacity(buttons.len());
     // This bar's own Close tooltip, if its window gave one (`close_tip`): for this bar only.
@@ -638,6 +632,5 @@ pub fn title_bar(
         pressed,
         buttons: rects,
         icon,
-        top,
     }
 }

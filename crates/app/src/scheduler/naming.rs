@@ -2,20 +2,42 @@
 
 use super::*;
 
+/// The name proposed for a new queue: the first number from `n` on that no queue has.
+fn free_name(n: usize, used: &[String]) -> String {
+    let free = |name: &String| {
+        !used
+            .iter()
+            .any(|u| u.trim().to_lowercase() == name.to_lowercase())
+    };
+    (n..=n + used.len())
+        .map(queue_name)
+        .find(free)
+        .unwrap_or_else(|| queue_name(n))
+}
+
 impl Scheduler {
+    /// The names in use, as stored and as shown (a built-in queue's in the interface's language).
+    fn names(&self) -> Vec<String> {
+        self.queues
+            .iter()
+            .flat_map(|q| [q.name.clone(), crate::i18n::t(&q.name).to_owned()])
+            .collect()
+    }
+
+    /// Ask for a new queue's name.
+    pub(super) fn ask_name(&mut self) {
+        self.naming = Some(free_name(self.queues.len() + 1, &self.names()));
+    }
+
     /// New queue → its name (client 279 × 120).
     pub(super) fn name_prompt(&mut self, ctx: &egui::Context) {
         let Some(mut name) = self.naming.take() else {
             return;
         };
-        // The names in use, as stored and as shown (a built-in queue's in the interface's
-        // language).
-        let names: Vec<String> = self
-            .queues
-            .iter()
-            .flat_map(|q| [q.name.clone(), crate::i18n::t(&q.name).to_owned()])
-            .collect();
-        let outcome = window(
+        let names = self.names();
+        // Above the Scheduler: opened with it (Create new queue in a menu), it could come up behind,
+        // and the Scheduler, waiting for it, took no click.
+        let outcome = crate::dialogs::question(
             ctx,
             "queue-name",
             // i18n: Scheduler → New queue: the window asking for the new queue's name
@@ -121,5 +143,24 @@ impl Scheduler {
                 ctx.data_mut(|d| d.remove::<bool>(egui::Id::unique("queue-name-focused")));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_queue_is_offered_a_name_no_queue_has() {
+        let used = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        let main = "Main download queue";
+        assert_eq!(free_name(2, &used(&[main])), queue_name(2));
+        // "Queue # 2" deleted, "Queue # 3" still there: two queues, and the third name is taken.
+        let three = queue_name(3);
+        assert_eq!(free_name(3, &used(&[main, &three])), queue_name(4));
+        assert_eq!(
+            free_name(3, &used(&[main, &three.to_uppercase(), &queue_name(4)])),
+            queue_name(5)
+        );
     }
 }

@@ -143,6 +143,19 @@ fn unchecked_options_are_off_but_keep_their_values_in_the_form() {
     f.apply_to(&mut out);
     assert_eq!(out.schedule.start_at, None);
     assert_eq!(out.files_at_once, 4);
+    // "Once on" a date, its start time unticked and ticked again: still that date, not every day.
+    f.start_at_on = true;
+    f.once = true;
+    f.date = NaiveDate::from_ymd_opt(2027, 1, 3).unwrap();
+    f.apply_to(&mut out);
+    let mut again = Form::of(&out);
+    again.start_at_on = false;
+    again.apply_to(&mut out);
+    assert_eq!(out.schedule.start_at, None);
+    let mut again = Form::of(&out);
+    again.start_at_on = true;
+    again.apply_to(&mut out);
+    assert_eq!(out.schedule.once, Some((2027, 1, 3)));
 }
 
 #[test]

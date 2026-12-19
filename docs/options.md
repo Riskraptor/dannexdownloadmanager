@@ -58,10 +58,13 @@ See [Browser integration](browser-integration.md).
 ![Options on its Downloads page: Download File Info, Download complete and addresses already in the list](images/help/options-downloads.webp)
 *Downloads: which windows show, and what an address already in the list does.*
 
-- **How the progress window opens → Edit...** — how a download's progress window opens when you start or resume it: **Normally** (the default), **Minimized**, or **Hidden in the notification area** (minimized where there is no tray icon to bring it back from), and whether it shows its **Speed Limiter** and **When done** tabs. A queue's downloads always start with theirs hidden; **Show progress** in a download's right-click menu, or **Downloads in progress** in the tray icon's menu, opens one.
+- **How DDM's windows open → Edit...** — two things:
+  - How a download's progress window opens when you start or resume it: **Normally** (the default), **Minimized**, or **Hidden in the notification area** (minimized where there is no tray icon to bring it back from), and whether it shows its **Speed Limiter** and **When done** tabs. A queue's downloads always start with theirs hidden; **Show progress** in a download's right-click menu, or **Downloads in progress** in the tray icon's menu, opens one.
+  - **Wait while a program is full screen** (on by default) — windows DDM opens by itself, such as **Download complete**, wait while you watch a film or play full screen, give a presentation, or the computer is locked. Downloads go on. What finished meanwhile shows in [one window](download-list.md#several-downloads-finished-at-once) afterwards. Windows you ask for (a link you clicked in the browser) open at once, and so does the countdown before the computer turns off. On a Linux desktop with Wayland, DDM is only told about some full-screen programs (most games) and about the locked screen; on a Mac, a full-screen program has a space of its own, which nothing opens over.
 - **Show Download File Info first** — show **Download File Info** for each new download. With it off, downloads start at once, or only join the queue if you tick **Otherwise, add them to the queue without starting**.
 - **Show the Download complete window** — show **Download complete** when a file finishes. A download's progress window has the same box for that file alone (**When done**): ticked or unticked there, it counts for that file whatever this one says. **Don't show this again** in **Download complete** unticks this one. Tick it here to have the box back.
 - **Start fetching while Download File Info is open** — on by default, so the download is already under way while you choose a folder.
+- **Keep the computer awake while downloading** — on by default: the computer doesn't go to sleep by itself while something downloads or a file is being worked on; the screen may go off. A download nothing has come in for five minutes, and a torrent that only shares, don't keep it awake.
 - **Ask for the queue on Download Later** — ask which queue; off puts it in the **Main download queue**.
 - **Ask for the queue after a batch download** — the same for batch downloads.
 - **Resume even if the file's date on the server changed** — for servers that report a new date for the same file each time. Without it, such a server makes every resume start over.
@@ -149,10 +152,12 @@ Play a sound for **Download complete**, **Download failed**, **A queue starts** 
 ![Options on its Regional page: the system's way of writing dates and times, or your own](images/help/options-regional.webp)
 *Regional: dates and times as the system writes them, or your own way.*
 
-How dates and times are written in the list of downloads, the Scheduler and Statistics, and the languages you want subtitles in.
+How dates, times and speeds are written in the list of downloads, the Scheduler and Statistics, and the languages you want subtitles in.
 
 - **As the language and the system's region write them** (the default) — the way DDM's language writes them (German `19. November 2026`, `23:00:00`), or Windows' region settings (Settings → Time & language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.
 - **My own way** — choose the **date order** (day, month, year; month, day, year; or year, month, day), a **12- or 24-hour clock**, and the **first day of the week** in the Scheduler's calendar. **Example** shows the result.
+
+**Show speeds in** — **Bytes (KB/sec, MB/sec)**, the default, or **Bits (kbit/s, Mbit/s)**, as internet plans name theirs: a 100 Mbit/s line then shows as 100 Mbit/s, not as 12 MB/sec. It changes every speed DDM shows; speed limits are still typed in KB/sec.
 
 **Subtitles with videos** — the languages ticked already in the **Subtitles** list of every video, playlist and subscription. You can change them there each time.
 
@@ -223,12 +228,22 @@ Each **Don't show this again** (or **Don't ask again**) can be undone:
 - The question before removing downloads — tick **Options → General → Confirm before deleting downloads**. While it is off, **Remove** does what you last answered: with or without the files.
 - The offer to add DDM to your browser — **Options → General → Test browser integration... → Add to your browser...** opens it again.
 
+## Take your settings to another computer
+
+**Tasks → Export → DDM settings...** saves DDM's settings to a file; **Tasks → Import → DDM settings...** reads one.
+
+- The file holds no passwords, sign-ins or keys unless you tick **With my passwords, sign-ins and keys**. They are then locked with a password you choose (at least eight characters), and nobody can open them without it, DDM included. An address with a login in it (a blocklist's, a proxy's) is saved without the login, and whole in the locked part; a private tracker's address is in the locked part only. Your downloads aren't in the file.
+- Nothing changes before you say so: DDM lists each setting that differs, as it is here and as it is in the file, and you tick the ones to take.
+- A setting that lets other devices or programs in, changes the way to the internet or runs a program is listed but not ticked, and so are folders this computer doesn't have and addresses whose login isn't in the file.
+- The window's place, the lists and what DDM learned about this computer stay out of the file.
+
 ## Elsewhere
 
 A few settings live outside this window:
 
 - **Downloads → Speed Limiter → Settings...** — speed limits. See [Connections and speed](connections-and-speed.md#speed-limiter).
 - **Tasks → Torrent settings...** — sharing and file associations. See [Torrents](torrents.md#torrent-settings).
+- **View → DDM tray icon** — the icon's look, **A click shows the running downloads**, and **Key that shows or hides DDM...**. See [The tray icon](getting-started.md#the-tray-icon).
 - **View → Follow the system's dark mode**, **Always dark**, **Theme**, **Draw with**, **Interface size** and **Language**. See [Getting started](getting-started.md#themes) and [Troubleshooting](troubleshooting.md).
 - **Help → Check for updates...** — **Check for updates at every start** is in that window.
 

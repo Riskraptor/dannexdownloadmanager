@@ -43,6 +43,8 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
     let mut sub_at: Option<(usize, f32)> = None;
     let vid = menu_viewport(kind, id, depth, bar_shares_window());
     let parent_vid = ctx.viewport_id();
+    #[cfg(windows)]
+    let pixel = crate::dialogs::places::pixels(ctx, parent_vid, screen.min);
     // Set when this pass made the new (hidden) window a menu window: shown below. (Elsewhere a
     // menu's window is created visible.)
     let mut styled = false;
@@ -50,6 +52,11 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
         crate::instant::input_in(ui);
         // Made a menu window in its own pass, before anything is drawn in it (style_popup).
         styled = style_popup(&title, PopupLook::Menu);
+        // Beside its parent on a monitor of another scale too (`places::settle`).
+        #[cfg(windows)]
+        if styled && !crate::offscreen() {
+            crate::win32::place_window(&title, pixel);
+        }
         // What happens in this window, for popup() and keyboard(), which run in the parent's
         // pass: they must not ask egui about a menu window by its id, which creates one when it
         // isn't open (a submenu, mostly): an untitled copy of the main window, opened and closed

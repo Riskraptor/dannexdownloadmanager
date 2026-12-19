@@ -47,7 +47,9 @@ fn every_connection_number_is_drawn_whole() {
 #[test]
 fn the_title_has_a_percentage_only_with_a_size() {
     assert!(!window_title(None, "clip.mp4").contains('%'));
-    assert!(window_title(Some(0.445), "clip.mp4").starts_with("44% "));
+    // A plain name has no direction marks: Windows 10 draws them as boxes in a title bar.
+    assert_eq!(window_title(Some(0.445), "Übung.mp4"), "44% Übung.mp4");
+    assert_ne!(window_title(None, "مقطع.mp4"), "مقطع.mp4");
 }
 
 /// The start view (Options → Downloads → Customize): hidden only where a tray icon can bring

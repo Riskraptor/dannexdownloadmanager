@@ -1,10 +1,9 @@
-//! Dragging a finished file out of DDM to another program (OLE drag and drop), on the window's
-//! thread.
+//! Dragging finished files out of DDM to another program (OLE drag and drop).
 
 use super::*;
 
-/// A drag out of Download complete is under way ([`drag_file_out`]): one at a time, the mouse
-/// holds only one.
+/// A drag out of Download complete or the list is under way ([`drag_files_out`]): one at a
+/// time, the mouse holds only one.
 pub(super) static DRAGGING: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
@@ -25,8 +24,8 @@ pub fn dragging_out() -> bool {
             .is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(500))
 }
 
-/// Start dragging `file` out of our window (to Explorer, a mail, a chat…), like IDM's Download
-/// complete grip. The drag preview is the file's shell icon. The window is the one holding the
+/// Start dragging `files` out of our window (to Explorer, a mail, a chat…), as copies: the list
+/// keeps its files. The drag preview is the first file's shell icon. The window is the one holding the
 /// mouse (the button is down on its grip: winit captured the mouse for it), so it is the right
 /// one when several show the same title; else our window titled `title`, given in the interface
 /// language, as it shows.
@@ -37,7 +36,7 @@ pub fn dragging_out() -> bool {
 /// answers the drop, froze every window until it answered. That thread shares the window
 /// thread's input ([`with_shared_input`]): OLE reads the held button and takes the mouse from
 /// there, as it did from the window thread.
-pub fn drag_file_out(title: &str, file: &std::path::Path) -> Result<(), String> {
+pub fn drag_files_out(title: &str, files: Vec<std::path::PathBuf>) -> Result<(), String> {
     use std::sync::atomic::Ordering;
     let hwnd = own_capture()
         .or_else(|| find_own_window(title))
@@ -45,16 +44,18 @@ pub fn drag_file_out(title: &str, file: &std::path::Path) -> Result<(), String> 
     if DRAGGING.swap(true, Ordering::AcqRel) {
         return Ok(());
     }
-    let file = file.to_path_buf();
     let started = with_shared_input("drag out", move |shared| {
         if !shared {
             tracing::warn!("drag out: the window's input isn't shared");
         }
         // Looked for here, beside the window (#743): a drive slow to answer doesn't hold it.
-        let result = if file.exists() {
-            drag_on_this_thread(hwnd as HWND, &file)
-        } else {
-            Ok(())
+        let there: Vec<_> = files.into_iter().filter(|f| f.exists()).collect();
+        let result = match there.first() {
+            Some(first) => {
+                let preview = preview(first);
+                drag_on_this_thread(hwnd as HWND, there, preview)
+            }
+            None => Ok(()),
         };
         if let Ok(mut t) = DRAG_ENDED.lock() {
             *t = Some(std::time::Instant::now());
@@ -99,11 +100,11 @@ pub(super) fn release_button(hwnd: HWND) {
     }
 }
 
-/// The drag itself, on the thread [`drag_file_out`] started (OLE initialised there).
-pub(super) fn drag_on_this_thread(hwnd: HWND, file: &std::path::Path) -> Result<(), String> {
+/// The file's shell icon, as a PNG (empty: none).
+fn preview(file: &std::path::Path) -> Vec<u8> {
     let name = file.file_name().and_then(|n| n.to_str()).unwrap_or("");
     let what = crate::fileicons::What::of(crate::fileicons::Kind::File(name));
-    let preview = file_icon(&what, 32)
+    file_icon(&what, 32)
         .and_then(|icon| {
             let crate::fileicons::Native::Rgba { side, rgba, .. } = icon else {
                 return None;
@@ -114,10 +115,18 @@ pub(super) fn drag_on_this_thread(hwnd: HWND, file: &std::path::Path) -> Result<
                 .ok()?;
             Some(png)
         })
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+/// The drag itself, on the thread [`drag_files_out`] started (OLE initialised there).
+pub(super) fn drag_on_this_thread(
+    hwnd: HWND,
+    files: Vec<std::path::PathBuf>,
+    preview: Vec<u8>,
+) -> Result<(), String> {
     drag::start_drag(
         &OwnWindow(hwnd),
-        drag::DragItem::Files(vec![file.to_path_buf()]),
+        drag::DragItem::Files(files),
         drag::Image::Raw(preview),
         |_, _| {},
         drag::Options::default(),

@@ -58,6 +58,15 @@ impl AutoResume {
         }
     }
 
+    /// The downloads waiting for their next try, while the network is expected back: not those
+    /// that only look for it now and then (its hour is over).
+    pub fn soon(&self) -> impl Iterator<Item = u64> + '_ {
+        self.waiting
+            .iter()
+            .filter(|(_, (_, tries, _))| *tries <= TRIES)
+            .map(|(id, _)| *id)
+    }
+
     /// The downloads whose wait is over, now counted as started again.
     pub fn due(&mut self, now: Instant) -> Vec<u64> {
         let due: Vec<u64> = self

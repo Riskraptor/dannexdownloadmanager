@@ -152,7 +152,9 @@ unsafe extern "system" fn drag_enter(
 ) -> HResult {
     // SAFETY: valid for the call.
     unsafe {
-        let ok = !read(data).is_empty();
+        // Not DDM's own downloads, on their way out: dropped back they aren't links to add.
+        let own = super::drag_out::DRAGGING.load(Ordering::Acquire);
+        let ok = !own && !read(data).is_empty();
         (*this).accepts.store(ok, Ordering::Relaxed);
         (*this).over.store(ok, Ordering::Relaxed);
         (*this).wake.request_repaint();
@@ -197,7 +199,8 @@ unsafe extern "system" fn drop(
     // SAFETY: valid for the call.
     unsafe {
         (*this).over.store(false, Ordering::Relaxed);
-        let found = read(data);
+        let own = super::drag_out::DRAGGING.load(Ordering::Acquire);
+        let found = if own { Vec::new() } else { read(data) };
         *effect = if found.is_empty() {
             DROPEFFECT_NONE
         } else {

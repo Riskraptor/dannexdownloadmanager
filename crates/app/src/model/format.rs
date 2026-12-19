@@ -101,29 +101,33 @@ fn unit(n: f64, decimals: usize, template: &str) -> String {
 
 /// `7.05 MB`, `412.20 KB`, `1.97 GB` — IDM shows two decimals.
 pub fn size(b: u64) -> String {
+    let (v, at) = in_unit(b);
     if !english() {
-        let v = b as f64;
-        let k = 1024.0;
-        return if v >= k * k * k {
-            unit(v / (k * k * k), 2, "{n} GB")
-        } else if v >= k * k {
-            unit(v / (k * k), 2, "{n} MB")
-        } else if v >= k {
-            unit(v / k, 2, "{n} KB")
-        } else {
-            crate::i18n::tn(b, "{n} byte", "{n} bytes")
+        return match at {
+            3 => unit(v, 2, "{n} GB"),
+            2 => unit(v, 2, "{n} MB"),
+            1 => unit(v, 2, "{n} KB"),
+            _ => crate::i18n::tn(b, "{n} byte", "{n} bytes"),
         };
     }
-    let b = b as f64;
-    if b >= 1024.0 * 1024.0 * 1024.0 {
-        format!("{:.2} GB", b / (1024.0 * 1024.0 * 1024.0)) // not translated: English path
-    } else if b >= 1024.0 * 1024.0 {
-        format!("{:.2} MB", b / (1024.0 * 1024.0)) // not translated: English path
-    } else if b >= 1024.0 {
-        format!("{:.2} KB", b / 1024.0) // not translated: English path
-    } else {
-        format!("{b} Bytes") // not translated: English path
+    match at {
+        3 => format!("{v:.2} GB"),          // not translated: English path
+        2 => format!("{v:.2} MB"),          // not translated: English path
+        1 => format!("{v:.2} KB"),          // not translated: English path
+        _ if b == 1 => "1 Byte".to_owned(), // not translated: English path
+        _ => format!("{b} Bytes"),          // not translated: English path
     }
+}
+
+/// `b` in the largest unit it fills once rounded to two decimals, and which (0 bytes, 1 KB, 2 MB,
+/// 3 GB): a byte less than a megabyte is 1.00 MB, never 1024.00 KB.
+fn in_unit(b: u64) -> (f64, usize) {
+    let (mut v, mut at) = (b as f64, 0);
+    while at < 3 && (v * 100.0).round() / 100.0 >= 1024.0 {
+        v /= 1024.0;
+        at += 1;
+    }
+    (v, at)
 }
 
 /// A size text (`size`, `size3`, `dialogs::dialog_size`) written as an estimate when `approx`:
@@ -163,8 +167,51 @@ pub fn size3(b: u64) -> String {
     }
 }
 
+/// `bytes` a second in bits, as internet plans count them (a thousand to the next unit), with
+/// the unit's text and at most `decimals` decimals.
+fn in_bits(bytes: f64, decimals: usize) -> (f64, usize, &'static str) {
+    let bits = bytes * 8.0;
+    if bits >= 999_500_000.0 {
+        (bits / 1e9, decimals.max(1), "{n} Gbit/s")
+    } else if bits >= 999_500.0 {
+        (bits / 1e6, decimals, "{n} Mbit/s")
+    } else {
+        (bits / 1e3, 0, "{n} kbit/s")
+    }
+}
+
+/// A speed in bits a second when Options → Regional says so (every writer of speeds asks here
+/// first).
+pub fn rate_bits(bps: f64, decimals: usize) -> Option<String> {
+    crate::regional::speed_bits().then(|| {
+        let (n, decimals, template) = in_bits(bps, decimals);
+        if english() {
+            template.replace("{n}", &format!("{n:.decimals$}")) // not translated: English path
+        } else {
+            unit(n, decimals, template)
+        }
+    })
+}
+
+/// What holds the speed back, after it: `2 downloading, 1.95 MB/sec (limit: 2 MB/sec)`. `all`:
+/// the limit of all downloads together, `each`: each one's, in bytes a second.
+pub fn with_limit(speed: String, all: Option<u64>, each: Option<u64>) -> String {
+    let (template, limit) = match (all, each) {
+        // i18n: status strip and tray tip: the speed now, and the Speed Limiter's limit for all downloads together; {speed} = "2 downloading, 1.95 MB/sec", {limit} = "2 MB/sec"
+        (Some(all), _) => (crate::i18n::t("{speed} (limit: {limit})"), all),
+        // i18n: status strip and tray tip: the speed now, and the Speed Limiter's limit for each download; {speed} = "2 downloading, 1.95 MB/sec", {limit} = "2 MB/sec"
+        (None, Some(each)) => (crate::i18n::t("{speed} (limit for each: {limit})"), each),
+        (None, None) => return speed,
+    };
+    let limit = crate::speedgraph::rate_short(limit as f64);
+    crate::i18n::fmt(template, &[("speed", &speed), ("limit", &limit)])
+}
+
 /// A speed in a narrow column (a torrent's peers): `1.2 MB/s`, `512 KB/s`.
 pub fn rate_short(bps: f64) -> String {
+    if let Some(bits) = rate_bits(bps, 1) {
+        return bits;
+    }
     let k = 1024.0;
     let (n, decimals, template) = if bps >= k * k {
         (bps / (k * k), 1, "{n} MB/s")
@@ -179,6 +226,9 @@ pub fn rate_short(bps: f64) -> String {
 
 /// `11.623 MB/sec`, `512.000 KB/sec` (IDM's progress dialog uses three decimals).
 pub fn rate(bps: f64) -> String {
+    if let Some(bits) = rate_bits(bps, 2) {
+        return bits;
+    }
     if !english() {
         return if bps >= 1024.0 * 1024.0 {
             unit(bps / (1024.0 * 1024.0), 3, "{n} MB/sec")
@@ -210,5 +260,47 @@ pub fn time(secs: f64) -> String {
         0..60 => format!("{s} sec"), // not translated: English path
         60..3600 => format!("{} min {} sec", s / 60, s % 60), // not translated: English path
         _ => format!("{} hour(s) {} min", s / 3600, (s % 3600) / 60), // not translated: English path
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_size_is_rounded_before_its_unit_is_chosen() {
+        assert_eq!(in_unit(1023), (1023.0, 0));
+        assert_eq!(in_unit(1024), (1.0, 1));
+        assert_eq!(size((1 << 20) - 1), "1.00 MB");
+        assert_eq!(size((1 << 30) - 1), "1.00 GB");
+        assert_eq!(size(1023 << 10), "1023.00 KB");
+        assert_eq!(size(1), "1 Byte");
+        assert_eq!(size(0), "0 Bytes");
+    }
+
+    #[test]
+    fn bits_are_counted_as_internet_plans_do() {
+        assert_eq!(in_bits(12_500_000.0, 2), (100.0, 2, "{n} Mbit/s"));
+        assert_eq!(in_bits(64_000.0, 2), (512.0, 0, "{n} kbit/s"));
+        assert_eq!(in_bits(125_000_000.0, 0), (1.0, 1, "{n} Gbit/s"));
+        // Never "1000 kbit/s".
+        assert_eq!(in_bits(124_990.0, 1).2, "{n} Mbit/s");
+        assert_eq!(in_bits(0.0, 2), (0.0, 0, "{n} kbit/s"));
+    }
+
+    #[test]
+    fn the_limit_is_said_after_the_speed() {
+        let speed = || "1.950 MB/sec".to_owned();
+        let mb = Some(2 * 1024 * 1024);
+        let kb = Some(512 * 1024);
+        assert_eq!(with_limit(speed(), None, None), "1.950 MB/sec");
+        assert_eq!(
+            with_limit(speed(), mb, kb),
+            "1.950 MB/sec (limit: 2 MB/sec)"
+        );
+        assert_eq!(
+            with_limit(speed(), None, kb),
+            "1.950 MB/sec (limit for each: 512 KB/sec)"
+        );
     }
 }

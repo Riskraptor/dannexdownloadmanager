@@ -29,8 +29,9 @@ impl ListState {
 
     /// Restore a saved layout. One saved before "Added" existed gets it after Last Try Date,
     /// one saved before "Source" gets it first, one saved before the torrent's columns gets them
-    /// after Transfer rate, in this order: Upload speed, Peers, Share ratio. A layout that
-    /// doesn't name every column exactly once is ignored.
+    /// after Transfer rate, in this order: Upload speed, Peers, Share ratio, and one saved before
+    /// State, Length, Average speed and Saved to gets each where the default order has it. A layout
+    /// that doesn't name every column exactly once is ignored.
     pub fn apply(&mut self, mut l: Layout) {
         // Never changed by the person (every column shown, at its first width, in its first
         // order: the defaults of the version that saved it): today's defaults, IDM's calm set.
@@ -71,6 +72,17 @@ impl ListState {
                 .position(|c| *c == 5)
                 .map_or(l.order.len(), |p| p + 1);
             l.order.insert(at, UPLOAD);
+        }
+        for (new, after) in [
+            (STATE, SOURCE),
+            (LENGTH, 2),
+            (AVERAGE, RATIO),
+            (SAVED_TO, ADDED),
+        ] {
+            if !l.order.contains(&new) {
+                let at = l.order.iter().position(|c| *c == after);
+                l.order.insert(at.map_or(l.order.len(), |p| p + 1), new);
+            }
         }
         let mut seen = l.order.clone();
         seen.sort_unstable();

@@ -47,6 +47,9 @@ pub struct Tally {
     /// Seconds in which bytes were coming (the average speed's time).
     #[serde(default, rename = "s", skip_serializing_if = "is_zero")]
     pub secs: u64,
+    /// Tries that ended with an error (a download tried again counts each time).
+    #[serde(default, rename = "x", skip_serializing_if = "is_zero")]
+    pub failed: u64,
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -58,6 +61,13 @@ impl Tally {
         self.bytes = self.bytes.saturating_add(o.bytes);
         self.files = self.files.saturating_add(o.files);
         self.secs = self.secs.saturating_add(o.secs);
+        self.failed = self.failed.saturating_add(o.failed);
+    }
+
+    /// The part of the tries that failed (0 to 1), None while nothing ended.
+    pub fn failing(&self) -> Option<f64> {
+        let ended = self.files.saturating_add(self.failed);
+        (ended > 0).then(|| self.failed as f64 / ended as f64)
     }
 
     /// The average speed while bytes were coming (bytes a second), None without such a second.
@@ -117,6 +127,15 @@ impl Stats {
     pub fn add_file(&mut self, day: NaiveDate, site: &str, kind: &str) {
         let t = Tally {
             files: 1,
+            ..Tally::default()
+        };
+        self.add(day, site, kind, t);
+    }
+
+    /// A download from `site` of kind `kind` ended with an error on `day`.
+    pub fn add_failure(&mut self, day: NaiveDate, site: &str, kind: &str) {
+        let t = Tally {
+            failed: 1,
             ..Tally::default()
         };
         self.add(day, site, kind, t);
@@ -423,8 +442,19 @@ impl Recorder {
     }
 
     /// One pass of the app: the bytes its reads found (`reads`, [`take_reads`]) and the
-    /// downloads that finished in it (`finished`, by id, in `items`).
-    pub fn record(&mut self, items: &[Item], reads: &[Read], finished: &[u64]) {
+    /// downloads that finished and failed in it (by id, in `items`). Not `on` (Statistics'
+    /// switch): nothing is counted, what was stays.
+    pub fn record(
+        &mut self,
+        items: &[Item],
+        reads: &[Read],
+        (finished, failed): (&[u64], &[u64]),
+        on: bool,
+    ) {
+        if !on {
+            self.last = None;
+            return;
+        }
         let now = Instant::now();
         let today = crate::clock::now().date_naive();
         if self.day != Some(today) {
@@ -452,6 +482,12 @@ impl Recorder {
         for id in finished {
             if let Some(i) = items.iter().find(|i| i.id == *id) {
                 self.stats.add_file(today, &site_of(i), &kind_of(i));
+                self.dirty = true;
+            }
+        }
+        for id in failed {
+            if let Some(i) = items.iter().find(|i| i.id == *id) {
+                self.stats.add_failure(today, &site_of(i), &kind_of(i));
                 self.dirty = true;
             }
         }
@@ -603,6 +639,50 @@ mod tests {
         s.add_bytes(day, "a.org", "General", 1000);
         s.add_secs(day, 4);
         assert_eq!(s.between(day, day).speed(), Some(250.0));
+    }
+
+    /// How reliable downloads were: failed tries of all that ended; nothing said while none
+    /// did, and a file from before this counts none.
+    #[test]
+    fn failed_tries_are_a_part_of_those_that_ended() {
+        let day = d(2026, 12, 19);
+        let mut s = Stats::default();
+        assert_eq!(s.all_time().failing(), None);
+        for _ in 0..3 {
+            s.add_file(day, "a.org", "Video");
+        }
+        assert_eq!(s.all_time().failing(), Some(0.0));
+        s.add_failure(day, "a.org", "Video");
+        assert_eq!(s.all_time().failing(), Some(0.25));
+        let again: Stats = serde_json::from_slice(&serde_json::to_vec(&s).unwrap()).unwrap();
+        assert_eq!(again, s);
+        let old: Tally = serde_json::from_str(r#"{"b":5,"f":1}"#).unwrap();
+        assert_eq!(old.failed, 0);
+    }
+
+    /// Switched off, nothing more is counted and nothing is forgotten.
+    #[test]
+    fn switched_off_it_counts_nothing_more() {
+        let item = Item::new(
+            1,
+            "https://a.org/x.zip".parse().unwrap(),
+            "x.zip".into(),
+            Category::Compressed,
+        );
+        let mut rec = Recorder {
+            stats: Stats::default(),
+            path: None,
+            saver: None,
+            dirty: false,
+            saved: Instant::now(),
+            last: None,
+            secs: 0.0,
+            day: None,
+        };
+        rec.record(std::slice::from_ref(&item), &[], (&[1], &[]), true);
+        rec.record(std::slice::from_ref(&item), &[], (&[1], &[1]), false);
+        let all = rec.stats().all_time();
+        assert_eq!((all.files, all.failed), (1, 0));
     }
 
     #[test]

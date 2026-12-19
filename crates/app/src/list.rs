@@ -19,6 +19,7 @@ mod font;
 mod header;
 mod keys;
 mod layout;
+mod mark;
 mod mouse;
 mod rows;
 mod state;

@@ -36,6 +36,29 @@ if (navigator.clipboard && navigator.clipboard.readText) {
   });
 }
 
+// A torrent DDM reads before it adds it: why, when it isn't added after all (`PostLook`).
+async function followTorrent(id) {
+  const until = Date.now() + 10 * 60 * 1000;
+  for (let wait = 1000; Date.now() < until; wait = Math.min(wait * 1.5, 5000)) {
+    await new Promise((done) => { setTimeout(done, wait); });
+    let l;
+    try { l = await api('share/' + encodeURIComponent(id)); } catch (e) {
+      // DDM was closed, or this phone forgotten: nothing more is said of it.
+      if (e.code === 'no-such-look' || e.code === 'not-paired') return;
+      continue;
+    }
+    if (l.state === 'looking') continue;
+    if (l.state !== 'found') {
+      toast({
+        timeout: T('The torrent was not added: nobody who shares it answered. Try again later, or send its .torrent file.'),
+        exists: T('The torrent was not added: its files are on the computer already.'),
+      }[l.reason] || T('The torrent was not added: DDM could not read it.'), true);
+    }
+    refresh();
+    return;
+  }
+}
+
 function clearAdd() {
   $('url').value = '';
   $('file').value = '';
@@ -66,6 +89,7 @@ $('add').addEventListener('submit', async (ev) => {
       return;
     }
     toast(j && j.pending ? T('Added. DDM is reading the torrent: it joins the list in a moment.') : T('Added.'));
+    if (j && j.torrent) followTorrent(j.torrent);
     clearAdd();
   } catch (e) {
     if (e.code === 'unsupported') toast(T('DDM cannot download this address.'), true);

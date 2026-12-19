@@ -33,6 +33,9 @@ impl App {
     /// window, so there it goes to the dock / task list instead; so it does with no tray icon
     /// wanted (View → Tray icon), as there would be no icon to bring it back.
     pub(super) fn hide_to_tray(&mut self, ctx: &egui::Context) {
+        // A menu is a window of its own: left open, it stayed on the screen alone.
+        self.open_menu = None;
+        self.popup = None;
         #[cfg(target_os = "linux")]
         let wayland = crate::unix::on_wayland();
         #[cfg(not(target_os = "linux"))]
@@ -59,6 +62,12 @@ impl App {
         // Asked for (a second launch, the tray icon): no start with the session to settle.
         self.at_login = None;
         self.trim_when_hidden = None;
+        // Windows keeps how a hidden window stood; X11's window managers forget it.
+        #[cfg(not(windows))]
+        self.desk.back.shown(
+            self.hidden && self.settings.window_maximized,
+            Instant::now(),
+        );
         self.hidden = false;
         // Its window wanted: DDM stays once an opened file's player closes.
         crate::PLAY_ONLY.store(false, std::sync::atomic::Ordering::Relaxed);
@@ -171,6 +180,11 @@ impl App {
             self.tray_limiter = None;
         }
         let wanted = wanted && self.settings.tray_icon;
+        // Linux: only once something there shows tray icons (asked beside the window): the icon is
+        // made over the session bus, and without one the window waited for it, frozen, at the
+        // start. Looked for again while there is none: a desktop's tray may come after DDM.
+        #[cfg(target_os = "linux")]
+        let wanted = wanted && (self.tray.is_some() || crate::tray::available());
         if self.tray.is_none() && self.tray_limiter.is_none() && wanted {
             let s = &self.settings;
             self.tray = crate::tray::Tray::new(
@@ -229,18 +243,14 @@ impl App {
                         rate: i.rate(),
                     })
                     .collect();
-                crate::tray::tip_text(crate::MAIN_TITLE, &rows, self.nets.bringing())
+                let limits = self.settings.limits();
+                crate::tray::tip_text(crate::MAIN_TITLE, &rows, self.nets.bringing(), limits)
             } else {
                 crate::MAIN_TITLE.to_owned()
             };
             t.set_tooltip(&tip);
             // Pause all while downloads run; Resume all while some it paused wait.
-            let paused = self.tray_kept.paused.iter().any(|id| {
-                self.items
-                    .iter()
-                    .any(|i| i.id == *id && i.live.is_none() && i.can_start())
-            }) || !self.tray_kept.paused_queues.is_empty();
-            t.set_pause(!running.is_empty(), paused);
+            t.set_pause(!running.is_empty(), self.something_paused());
             t.set_downloads(&running);
             // View → DDM tray icon's style, and while downloads run a bar along the icon's foot.
             let activity = (!running.is_empty()).then(|| self.overall_progress());
@@ -276,60 +286,26 @@ impl App {
                     self.show_window(ctx);
                     continue;
                 }
-                TrayCmd::Toggle => {
-                    let minimized = ctx.input(|i| i.viewport().minimized == Some(true));
-                    // Behind other windows it still reads as shown: only hide when
-                    // frontmost, otherwise bring it forward. On Windows the tray
-                    // click itself takes the focus first, so a window focused just
-                    // now still counts as in front (#520).
-                    let focus = ctx.input(|i| i.viewport().focused);
-                    let since_focused = self.tray_last_focused.map(|t| t.elapsed());
-                    // With the icon under the taskbar's ^, the flyout took the focus well
-                    // before the click: Windows is asked whether anything covers the window.
-                    #[cfg(windows)]
-                    let in_front = crate::win32::main_window_in_front() == Some(true);
-                    // Elsewhere focus is all there is to go by (sway, KDE's tray).
-                    #[cfg(not(windows))]
-                    let in_front = false;
-                    if tray_toggle_hide(self.hidden, minimized, focus, since_focused)
-                        || (!self.hidden && !minimized && in_front)
-                    {
-                        self.hide_to_tray(ctx);
-                    } else {
-                        self.show_window(ctx);
+                TrayCmd::Double => {
+                    self.tray_double_click(ctx);
+                    continue;
+                }
+                TrayCmd::SmallWindow => Cmd::ToggleSmallWindow,
+                TrayCmd::Toggle(at) => {
+                    if self.tray_click(at, ctx) {
+                        continue;
                     }
+                    self.toggle_window(ctx);
                     continue;
                 }
                 TrayCmd::AddUrl => Cmd::AddUrl,
                 TrayCmd::Batch => Cmd::Batch(false),
                 TrayCmd::PauseAll => {
-                    // What runs now, to resume: the downloads and the queues.
-                    self.tray_kept.paused = self
-                        .items
-                        .iter()
-                        .filter(|i| i.live.is_some() && i.listed())
-                        .map(|i| i.id)
-                        .collect();
-                    self.tray_kept.paused_queues = (0..self.queues.len())
-                        .filter(|q| self.queues[*q].running)
-                        .collect();
-                    Cmd::StopAll
+                    self.pause_all();
+                    continue;
                 }
                 TrayCmd::ResumeAll => {
-                    for id in std::mem::take(&mut self.tray_kept.paused) {
-                        if self
-                            .item(id)
-                            .is_some_and(|i| i.live.is_none() && i.can_start())
-                        {
-                            self.stopped_by_hand.remove(&id);
-                            self.start(id, true);
-                        }
-                    }
-                    for q in std::mem::take(&mut self.tray_kept.paused_queues) {
-                        if q < self.queues.len() && !self.queues[q].running {
-                            self.start_queue(q);
-                        }
-                    }
+                    self.resume_all();
                     continue;
                 }
                 TrayCmd::LimiterOn => Cmd::LimiterOn,
@@ -359,6 +335,9 @@ impl App {
         // closing closes, as any window's does: Options' "Keep running when closing the window"
         // off, no tray at all, or Linux with no tray host (#59: a hidden window couldn't come
         // back, and one that merely minimized could never be closed).
+        if dialogs::closing_key(ctx) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
         if !self.exiting && ctx.input(|i| i.viewport().close_requested()) {
             use crate::tray::OnClose;
             let keep = self.settings.close_to_tray;
@@ -406,16 +385,20 @@ impl App {
         // the tray, never minimized (an idle app runs no frame while minimized: it wouldn't see).
         #[cfg(windows)]
         let minimize = crate::win32::main_minimize_to_tray(ctx, wanted);
-        // Elsewhere: on the change to minimized (brought back, the window may still read
-        // minimized for a frame or two). It is seen at the next frame the app runs; macOS doesn't
+        // Elsewhere: on the change to minimized (`desk::back`). It is seen at the next frame the app runs; macOS doesn't
         // report it at all while running (egui#3494), so there Minimize stays in the Dock.
         #[cfg(not(windows))]
         let minimize = {
-            let minimized = ctx.input(|i| i.viewport().minimized == Some(true));
-            let was = egui::Id::unique("main-was-minimized");
-            let was_minimized = ctx.data(|d| d.get_temp::<bool>(was)).unwrap_or(false);
-            ctx.data_mut(|d| d.insert_temp(was, minimized));
-            wanted && minimized && !was_minimized
+            let now = Instant::now();
+            let (minimized, maximized) = ctx.input(|i| {
+                let v = i.viewport();
+                (v.minimized == Some(true), v.maximized)
+            });
+            if !self.hidden && self.desk.back.maximize_again(maximized, now) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+                ctx.request_repaint_after(Duration::from_millis(50));
+            }
+            self.desk.back.minimized_now(minimized, now) && wanted
         };
         if minimize && !self.hidden {
             tracing::info!("minimized to the notification area");
@@ -432,6 +415,32 @@ impl App {
                 self.trims_since_hidden += 1;
                 self.trim_when_hidden = Some(Instant::now() + next_trim(self.trims_since_hidden));
             }
+        }
+    }
+
+    /// The main window back, or hidden while it is in front (a click on the icon, the keys chosen
+    /// for it).
+    pub(super) fn toggle_window(&mut self, ctx: &egui::Context) {
+        let minimized = ctx.input(|i| i.viewport().minimized == Some(true));
+        // Behind other windows it still reads as shown: only hide when
+        // frontmost, otherwise bring it forward. On Windows the tray
+        // click itself takes the focus first, so a window focused just
+        // now still counts as in front (#520).
+        let focus = ctx.input(|i| i.viewport().focused);
+        let since_focused = self.tray_last_focused.map(|t| t.elapsed());
+        // With the icon under the taskbar's ^, the flyout took the focus well
+        // before the click: Windows is asked whether anything covers the window.
+        #[cfg(windows)]
+        let in_front = crate::win32::main_window_in_front() == Some(true);
+        // Elsewhere focus is all there is to go by (sway, KDE's tray).
+        #[cfg(not(windows))]
+        let in_front = false;
+        if tray_toggle_hide(self.hidden, minimized, focus, since_focused)
+            || (!self.hidden && !minimized && in_front)
+        {
+            self.hide_to_tray(ctx);
+        } else {
+            self.show_window(ctx);
         }
     }
 

@@ -18,6 +18,8 @@ pub struct Imported {
     /// The text the page shows for the link (its words, a picture's description): Link
     /// grabber's Link text column. Empty when it came without one (a list file, a drop).
     pub text: String,
+    /// The file name the list gives it (an `.ef2` block's `filename:`), one plain name.
+    pub name: Option<String>,
 }
 
 impl Imported {
@@ -35,9 +37,9 @@ impl Imported {
 
 /// One address per line: the list's downloads (not one waiting for Download File Info's
 /// answer, `Item::listed`).
-pub fn export_text(items: &[Item]) -> String {
+pub fn export_text<'a>(items: impl IntoIterator<Item = &'a Item>) -> String {
     items
-        .iter()
+        .into_iter()
         .filter(|i| i.listed())
         .map(|i| format!("{}\r\n", i.url))
         .collect()
@@ -106,7 +108,7 @@ pub fn read_text(mut file: impl std::io::Read) -> Result<String, String> {
 }
 
 /// The downloads in a file: `.ef2` blocks when it has them, else every http(s) and ftp(s)
-/// address in the text (each once, in order).
+/// address and magnet link in the text (each once, in order).
 pub fn import(text: &str) -> Vec<Imported> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let blocks = ef2_blocks(text);
@@ -145,6 +147,7 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
                         "referer" => d.referer = Some(v),
                         "cookie" => d.cookies = Some(v),
                         "user-agent" => d.user_agent = Some(v),
+                        "filename" => d.name = file_name(&v),
                         _ => {}
                     }
                 }
@@ -154,15 +157,49 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
     out
 }
 
+/// A list's `filename:` as one plain name: its last part when it is a path (any system's).
+fn file_name(given: &str) -> Option<String> {
+    let last = given.rsplit(['/', '\\']).next().unwrap_or_default();
+    // `D:name.zip`: a name in that drive's own folder.
+    let last = match last.as_bytes() {
+        [drive, b':', _, ..] if drive.is_ascii_alphabetic() => &last[2..],
+        _ => last,
+    };
+    let last = last.trim();
+    (!last.trim_matches(['.', ' ']).is_empty()).then(|| mdm_engine::naming::sanitize(last))
+}
+
 fn downloadable(url: &str) -> bool {
     url::Url::parse(url).is_ok_and(|u| mdm_engine::supported(&u))
 }
 
-/// Every http(s) and ftp(s) address in free text (a page saved as text, a list, a mail).
+/// Every http(s) and ftp(s) address and magnet link in free text (a page saved as text, a list,
+/// a mail).
 fn addresses(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut at = 0;
-    while let Some(rel) = text[at..].find("://") {
+    // The next magnet link, looked for again only once passed (a saved page has thousands of
+    // other links).
+    let mut magnet = find_magnet(text, 0);
+    loop {
+        if magnet.is_some_and(|m| m < at) {
+            magnet = find_magnet(text, at);
+        }
+        let next = text[at..].find("://");
+        let Some(rel) = next.filter(|r| magnet.is_none_or(|m| at + r < m)) else {
+            let Some(start) = magnet else { break };
+            let link = &text[start..];
+            let end = link
+                .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | '`'))
+                .unwrap_or(link.len());
+            let cand = link[..end].trim_end_matches(['.', ',', ';', ')', ']', '}']);
+            if cand.to_ascii_lowercase().contains("xt=urn:") {
+                // A web page's own `&amp;` between its parts.
+                out.push(cand.replace("&amp;", "&"));
+            }
+            at = start + end.max(1);
+            continue;
+        };
         let sep = at + rel;
         // The scheme: the letters right before "://".
         let start = text[..sep]
@@ -181,6 +218,15 @@ fn addresses(text: &str) -> Vec<String> {
         at = (start + end).max(sep + 3);
     }
     out
+}
+
+/// Where the next magnet link of `text` starts, from `at` on.
+fn find_magnet(text: &str, at: usize) -> Option<usize> {
+    const HEAD: &[u8] = b"magnet:?";
+    let found = text.as_bytes()[at..]
+        .windows(HEAD.len())
+        .position(|w| w.eq_ignore_ascii_case(HEAD))?;
+    Some(at + found)
 }
 
 #[cfg(test)]
@@ -204,6 +250,8 @@ mod tests {
             assert_eq!(read, text);
             assert_eq!(import(&read).len(), 2);
         }
+        assert_eq!(read_text(&b"a\xffb"[..]).unwrap(), "a\u{fffd}b");
+        assert_eq!(read_text(&b"\xff\xfe"[..]).unwrap(), "");
     }
 
     /// A video or a disk image picked by mistake is left at its beginning, and a text without an
@@ -225,6 +273,37 @@ mod tests {
         let mut text = Endless(b'a', 0);
         assert!(read_text(&mut text).is_err());
         assert!(text.1 <= LARGEST + 1, "{}", text.1);
+    }
+
+    #[test]
+    fn a_lists_names_are_plain_file_names() {
+        for (given, name) in [
+            ("01 - Title.mp4", Some("01 - Title.mp4")),
+            ("C:\\Users\\me\\..\\out\\a.zip", Some("a.zip")),
+            ("/home/me/b.zip", Some("b.zip")),
+            ("E:c.zip", Some("c.zip")),
+            ("folder/", None),
+            ("..", None),
+            ("", None),
+        ] {
+            assert_eq!(file_name(given).as_deref(), name, "{given}");
+        }
+    }
+
+    #[test]
+    fn magnet_links_are_found_among_the_rest() {
+        let text = "https://a.org/1.zip <a href=\"magnet:?xt=urn:btih:abc&amp;dn=A+film&amp;tr=udp://t.org:1\">x</a>\n\
+                    Magnet:?xt=urn:btih:def, magnet:?nothing https://a.org/2.zip";
+        let urls: Vec<String> = import(text).into_iter().map(|d| d.url).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://a.org/1.zip",
+                "magnet:?xt=urn:btih:abc&dn=A+film&tr=udp://t.org:1",
+                "Magnet:?xt=urn:btih:def",
+                "https://a.org/2.zip",
+            ]
+        );
     }
 
     #[test]
@@ -254,6 +333,7 @@ mod tests {
                     user_agent: None,
                     private: false,
                     text: String::new(),
+                    name: None,
                 },
                 Imported {
                     url: "https://y.org/b.iso".into(),

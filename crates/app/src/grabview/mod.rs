@@ -7,33 +7,57 @@
 //! The keys: Ctrl+F the search box (Escape empties it, Enter goes back to the list), Ctrl+A
 //! ticks every link shown, Ctrl+Shift+A unticks them, Ctrl+I turns them round, Alt+1 to Alt+9
 //! show one kind of file (Alt+1 all), Space ticks the selected row, Delete takes it out, Left and
-//! Right close and open a split archive's or a site's row, Ctrl+C copies the selected link's
-//! address, Ctrl+V adds the addresses in the clipboard, Enter downloads the ticked links.
+//! Right close and open a split archive's or a site's row, Ctrl+C copies the chosen links'
+//! addresses, Ctrl+V adds the addresses in the clipboard, Enter downloads the ticked links.
 
 mod chips;
 mod list;
 mod rows;
 
-use egui::{Pos2, Rect, Ui, vec2};
+use egui::{Pos2, Rect, Ui, Vec2, vec2};
 
-use crate::dialogs::{Outcome, window};
+use crate::dialogs::{Outcome, sized_window};
 use crate::grabber::{Grabber, Kind};
 use crate::winui::{self, ButtonKind, LIGHT_BG, LIGHT_TEXT, r};
 
-/// The window's client size.
-const W: f32 = 960.0;
-const H: f32 = 604.0;
+/// The window's client size at first, and at least.
+const SIZE: [f32; 2] = [960.0, 604.0];
+const LEAST: [f32; 2] = [800.0, 420.0];
 const M: f32 = 12.0;
-/// The rows' tops: the search box and the tick buttons, the kinds' buttons, the list, the line
-/// under it, "Save all to", the last row of buttons.
+/// The rows' tops: the search box and the tick buttons, the kinds' buttons, the list.
 const TOP: f32 = 12.0;
 const CHIPS_Y: f32 = 45.0;
 const LIST_Y: f32 = 80.0;
-const BUTTONS_Y: f32 = H - M - 23.0;
-const SAVE_Y: f32 = BUTTONS_Y - 38.0;
-const UNDER_Y: f32 = SAVE_Y - 30.0;
-const LIST_H: f32 = UNDER_Y - 8.0 - LIST_Y;
 const SEARCH_W: f32 = 270.0;
+
+/// Where the rest is in a window of the size it has: its width, and the tops of the line under
+/// the list, of "Save all to" and of the last row of buttons.
+#[derive(Clone, Copy)]
+struct Place {
+    w: f32,
+    under: f32,
+    save: f32,
+    buttons: f32,
+}
+
+impl Place {
+    fn of(size: Vec2) -> Place {
+        let buttons = size.y.floor() - M - 23.0;
+        let save = buttons - 38.0;
+        Place {
+            w: size.x.floor(),
+            under: save - 30.0,
+            save,
+            buttons,
+        }
+    }
+
+    /// The list, in a window at `o`.
+    fn list(self, o: Pos2) -> Rect {
+        let size = vec2(self.w - 2.0 * M, self.under - 8.0 - LIST_Y);
+        Rect::from_min_size(o + vec2(M, LIST_Y), size)
+    }
+}
 
 crate::theme::themed! {
     LIST_HEAD => header;
@@ -50,18 +74,18 @@ crate::theme::themed! {
 
 /// The window: `Done(true)` for Download now, `Done(false)` for Add to queue.
 pub fn show(g: &mut Grabber, ctx: &egui::Context) -> Outcome<bool> {
-    window(
+    sized_window(
         ctx,
         "grabber",
         "Link grabber",
-        [W, H],
-        true,
+        SIZE,
+        LEAST,
         LIGHT_BG(),
-        |ui, o| body(g, ui, o),
+        |ui, o, size| body(g, ui, o, Place::of(size)),
     )
 }
 
-fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
+fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) -> Outcome<bool> {
     let p = ui.painter().clone();
     // Ctrl+V: the addresses in the pasted text, as Import finds them in a file; not while a box
     // has the keys (the text goes there).
@@ -79,15 +103,11 @@ fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
     }
     let keys = shortcuts(ui, g.editing);
 
-    let searching = search_row(g, ui, o, &keys);
-    chips::show(g, ui, o, keys.kind);
-    list::show(
-        g,
-        ui,
-        Rect::from_min_size(o + vec2(M, LIST_Y), vec2(W - 2.0 * M, LIST_H)),
-    );
-    under_list(g, ui, o);
-    let saving = save_row(g, ui, o);
+    let searching = search_row(g, ui, o, at.w, &keys);
+    chips::show(g, ui, o, at.w, keys.kind);
+    list::show(g, ui, at.list(o));
+    under_list(g, ui, o, at);
+    let saving = save_row(g, ui, o, at);
     g.editing = searching || saving;
 
     // The last row: what would be added, and the buttons.
@@ -121,8 +141,8 @@ fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
     let row = winui::buttons_light_right(
         ui,
         o,
-        W - M,
-        BUTTONS_Y,
+        at.w - M,
+        at.buttons,
         &[
             // i18n: Link grabber button: add the ticked links to the download queue without starting them
             (crate::i18n::mark("Add to queue"), kind(false)),
@@ -131,12 +151,12 @@ fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
             (crate::i18n::mark("Cancel"), ButtonKind::Normal),
         ],
     );
-    let left = row.iter().map(|b| left_of(o, b.rect)).fold(W, f32::min);
+    let left = row.iter().map(|b| left_of(o, b.rect)).fold(at.w, f32::min);
     winui::fit(
         ui,
         &p,
         o.x + M,
-        o.y + BUTTONS_Y + 15.0,
+        o.y + at.buttons + 15.0,
         &line,
         LIGHT_TEXT(),
         o.x + left - 12.0,
@@ -157,7 +177,7 @@ fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
 
 /// Row 1: the search box, where the links came from, the tick buttons. True while the search
 /// box has the keys.
-fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, keys: &Keys) -> bool {
+fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, wide: f32, keys: &Keys) -> bool {
     let p = ui.painter().clone();
     let search_rc = r(o, M, TOP, SEARCH_W, 23.0);
     let mut search = g.search.clone();
@@ -199,7 +219,7 @@ fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, keys: &Keys) -> bool {
     let ticks = winui::buttons_light_right(
         ui,
         o,
-        W - M,
+        wide - M,
         TOP,
         &[
             // i18n: Link grabber button: tick every link shown
@@ -218,7 +238,7 @@ fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, keys: &Keys) -> bool {
         // i18n: tooltip of Link grabber's Invert button
         crate::i18n::t("Tick the links shown that aren't, untick those that are (Ctrl+I)"),
     ];
-    let mut tick_left = W - M;
+    let mut tick_left = wide - M;
     for (b, tip) in ticks.iter().zip(tips) {
         b.clone().on_hover_text(tip);
         tick_left = tick_left.min(left_of(o, b.rect));
@@ -253,13 +273,13 @@ fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, keys: &Keys) -> bool {
 }
 
 /// Under the list: Hide web pages, Group by site, and how far the look-ups have got.
-fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2) {
+fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) {
     let p = ui.painter().clone();
     let mut hide = g.hide_pages;
     // i18n: Link grabber check box: links to web pages (HTML files) are not shown
     winui::checkbox_light(
         ui,
-        o + vec2(M, UNDER_Y + 3.0),
+        o + vec2(M, at.under + 3.0),
         &mut hide,
         "Hide web pages",
         true,
@@ -269,28 +289,28 @@ fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2) {
     let mut grouped = g.grouped;
     winui::checkbox_light(
         ui,
-        o + vec2(after, UNDER_Y + 3.0),
+        o + vec2(after, at.under + 3.0),
         &mut grouped,
         // i18n: Link grabber check box: the links shown under a row for each web site they are on
         "Group by site",
         true,
     );
     g.set_grouped(grouped);
-    if !looking_up(g, ui, o) {
-        whole_list(g, ui, o);
+    if !looking_up(g, ui, o, at) {
+        whole_list(g, ui, o, at);
     }
 }
 
 /// Under the list, on the right, when the page is a playlist's or a channel's itself: every
 /// video of it listed in Download video (the page shows only its first ones).
-fn whole_list(g: &mut Grabber, ui: &mut Ui, o: Pos2) {
+fn whole_list(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) {
     let Some(label) = whole_list_label(g) else {
         return;
     };
     let p = ui.painter().clone();
     let w = winui::text_width(&p, crate::i18n::t(label));
-    let x = o.x + W - M - w;
-    if winui::link(ui, &p, x, o.y + UNDER_Y + 15.0, label, "grabber-list-page") {
+    let x = o.x + at.w - M - w;
+    if winui::link(ui, &p, x, o.y + at.under + 15.0, label, "grabber-list-page") {
         g.ask_list();
     }
 }
@@ -308,7 +328,7 @@ fn whole_list_label(g: &Grabber) -> Option<&'static str> {
 
 /// Under the list, on the right, while links are being looked up: how many have answered.
 /// False when none is.
-fn looking_up(g: &Grabber, ui: &Ui, o: Pos2) -> bool {
+fn looking_up(g: &Grabber, ui: &Ui, o: Pos2, at: Place) -> bool {
     let (done, all) = g.look_ups();
     if !g.look_up || done >= all {
         return false;
@@ -323,39 +343,60 @@ fn looking_up(g: &Grabber, ui: &Ui, o: Pos2) -> bool {
         ],
     );
     let bar_w = 90.0;
-    let right = W - M;
-    let bar = winui::r(o, right - bar_w, UNDER_Y + 7.0, bar_w, 6.0);
+    let right = at.w - M;
+    let bar = winui::r(o, right - bar_w, at.under + 7.0, bar_w, 6.0);
     winui::meter(&p, bar, done as f32 / all.max(1) as f32);
     ui.ctx()
         .request_repaint_after(std::time::Duration::from_millis(250));
-    let base = o.y + UNDER_Y + 15.0;
+    let base = o.y + at.under + 15.0;
     winui::text_right(&p, o.x + right - bar_w - 8.0, base, &line, winui::MUTED());
     true
 }
 
+/// The queue the links go to, at the end of "Save all to"'s row: where the room before it ends.
+fn queue_choice(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) -> f32 {
+    let end = at.w - M;
+    if g.queues.len() < 2 {
+        return end;
+    }
+    let p = ui.painter().clone();
+    let names: Vec<&str> = g.queues.iter().map(String::as_str).collect();
+    let w = winui::combo_fit_width(&p, &names, 130.0, 210.0);
+    let place = r(o, end - w, at.save + 1.0, w, 21.0);
+    let chosen = winui::combo_light(ui, place, &names, g.queue, true, "grabber-queue");
+    // i18n: Link grabber: label before the list of queues: the links ticked go to this one
+    let label = crate::i18n::t("Queue:");
+    let left = end - w - 8.0 - winui::text_width(&p, label);
+    winui::text(&p, o.x + left, o.y + at.save + 16.0, label, LIGHT_TEXT());
+    if let Some(k) = chosen {
+        g.queue = k;
+    }
+    left - 20.0
+}
+
 /// "Save all to": off, each file goes to its own category's folder (as Add URL and IDM); on,
 /// every file to the folder typed or chosen. True while its box has the keys.
-fn save_row(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> bool {
+fn save_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) -> bool {
+    let right = queue_choice(g, ui, o, at);
     let p = ui.painter().clone();
     let mut on = g.save_all;
     // i18n: Link grabber check box before a folder: every ticked file is saved there (unticked, each to its category's folder)
     let caption = crate::i18n::mark("Save all to:");
-    winui::checkbox_light(ui, o + vec2(M, SAVE_Y + 5.0), &mut on, caption, true);
+    winui::checkbox_light(ui, o + vec2(M, at.save + 5.0), &mut on, caption, true);
     let bx = (M + 18.0 + winui::text_width(&p, crate::i18n::t(caption)) + 10.0).min(260.0);
     // i18n: verb: choose a folder
     let bw = winui::button_width(&p, "Browse", 73.0);
-    let right = W - M;
     let mut folder = g.save_to.clone();
     let typed = winui::edit_light(
         ui,
-        r(o, bx, SAVE_Y, right - bw - 8.0 - bx, 23.0),
+        r(o, bx, at.save, right - bw - 8.0 - bx, 23.0),
         &mut folder,
         on,
         false,
     );
     let browse = winui::button_light(
         ui,
-        r(o, right - bw, SAVE_Y + 1.0, bw, 21.0),
+        r(o, right - bw, at.save + 1.0, bw, 21.0),
         "Browse",
         ButtonKind::Normal,
         false,

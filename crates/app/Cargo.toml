@@ -26,6 +26,8 @@ test-update = ["mdm-tools/test-update"]
 
 [dependencies]
 arboard.workspace = true
+# A settings file's locked part (settingsfile/lock.rs), with the crypto library the rest uses.
+aws-lc-rs.workspace = true
 base64.workspace = true
 chrono.workspace = true
 craft-atomic.workspace = true
@@ -133,14 +135,14 @@ tray-icon = { version = "0.26.1", default-features = false, features = ["ksni"] 
 zbus = { version = "5.19.0", default-features = false, features = ["async-io", "blocking-api"] }
 # The settings daemon's theme name (XSETTINGS) when the portal can't say dark or light (unix.rs,
 # #156); already in the tree through winit. Its pure-Rust connection, no extension.
-x11rb = { version = "0.13.2", default-features = false }
+x11rb = { version = "0.13.2", default-features = false, features = ["randr"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # Finder's file icons (unix.rs file_icon), and the files and links macOS hands DDM as Apple events
 # (unix/open_events.rs); already in the tree through winit and rfd.
 objc2 = "0.6.5"
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString", "NSGeometry", "objc2-core-foundation", "NSAppleEventDescriptor", "NSAppleEventManager", "NSNotification", "NSURL"] }
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSWorkspace", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphicsContext", "NSGraphics", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSArray", "NSEnumerator", "NSNotification", "NSString", "NSURL", "NSGeometry", "objc2-core-foundation"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSWorkspace", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphicsContext", "NSGraphics", "NSScreen", "NSApplication", "NSDockTile", "NSView", "NSResponder", "NSControl", "NSImageView", "NSProgressIndicator", "objc2-core-foundation"] }
 # View → Draw with → Metal (#206, renderer.rs): eframe's wgpu renderer with wgpu's Metal backend
 # only; OpenGL stays eframe's glow, and the default. egui-wgpu's fix for windows that jitter while
 # they are resized (Core Animation presenting with the resize), as upstream egui turns it on.

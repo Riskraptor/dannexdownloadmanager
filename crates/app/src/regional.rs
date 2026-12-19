@@ -6,6 +6,7 @@
 //! Statistics read it here.
 
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 
@@ -31,6 +32,9 @@ pub struct Regional {
     pub clock24: bool,
     /// The first day of the week, 0 = Sunday … 6 = Saturday.
     pub week_start: u8,
+    /// Speeds in bits a second (`97.5 Mbit/s`), as internet plans name theirs, not in bytes.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub speed_bits: bool,
 }
 
 impl Default for Regional {
@@ -54,9 +58,16 @@ pub struct Formats {
 }
 
 static CURRENT: RwLock<Option<Formats>> = RwLock::new(None);
+static SPEED_BITS: AtomicBool = AtomicBool::new(false);
+
+/// Whether speeds are written in bits a second now.
+pub fn speed_bits() -> bool {
+    SPEED_BITS.load(Ordering::Relaxed)
+}
 
 /// Use `r` from now on (the settings loaded, or Options → OK).
 pub fn set(r: &Regional) {
+    SPEED_BITS.store(r.speed_bits, Ordering::Relaxed);
     *CURRENT.write().unwrap() = Some(effective(r));
 }
 
@@ -90,6 +101,7 @@ pub fn system() -> Regional {
             order,
             clock24,
             week_start,
+            speed_bits: false,
         };
     }
     let lang = ["LC_ALL", "LC_TIME", "LANG"]
@@ -117,6 +129,7 @@ pub fn system() -> Regional {
         } else {
             1
         },
+        speed_bits: false,
     }
 }
 
@@ -459,6 +472,7 @@ mod tests {
             order: DateOrder::Ymd,
             clock24: true,
             week_start: 9,
+            speed_bits: false,
         };
         let f = effective(&r);
         assert_eq!(f.order, DateOrder::Ymd);

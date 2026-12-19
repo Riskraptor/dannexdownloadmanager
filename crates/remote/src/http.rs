@@ -402,13 +402,14 @@ struct AddBody {
     private: bool,
 }
 
-async fn add(s: S, _: Paired, axum::Json(b): axum::Json<AddBody>) -> Response {
+async fn add(s: S, Paired(device): Paired, axum::Json(b): axum::Json<AddBody>) -> Response {
     let url = b.url.trim();
     if url.is_empty() || url.len() > MAX_URL {
         return error(StatusCode::BAD_REQUEST, "bad-address");
     }
-    ask(
+    shared::ask_followed(
         &s,
+        &device,
         mdm_ipc::Command {
             url: Some(url.to_owned()),
             category: b.category.filter(|c| !c.is_empty()),
@@ -432,13 +433,19 @@ struct TorrentQuery {
     start: bool,
 }
 
-async fn torrent(s: S, _: Paired, Query(q): Query<TorrentQuery>, body: Bytes) -> Response {
+async fn torrent(
+    s: S,
+    Paired(device): Paired,
+    Query(q): Query<TorrentQuery>,
+    body: Bytes,
+) -> Response {
     // A .torrent file is a bencoded dictionary.
     if body.first() != Some(&b'd') {
         return error(StatusCode::BAD_REQUEST, "not-a-torrent");
     }
-    ask(
+    shared::ask_followed(
         &s,
+        &device,
         mdm_ipc::Command {
             torrent_file: Some(body.to_vec()),
             category: q.category.filter(|c| !c.is_empty()),

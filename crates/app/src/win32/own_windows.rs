@@ -469,7 +469,7 @@ pub fn raise_own_windows() {
     }
 }
 
-/// Is this screen point (a saved window's corner, in points) on a monitor now? A window put
+/// Is this screen point (a saved window's corner, in pixels) on a monitor now? A window put
 /// back where a since-removed screen was would open out of sight.
 pub fn on_a_screen(x: i32, y: i32) -> bool {
     use windows_sys::Win32::Foundation::POINT;

@@ -11,6 +11,9 @@ impl App {
     /// `/show <window>` (mdm_ipc::Command::show): open one of the windows by name, as its menu
     /// command does. Unknown names do nothing.
     pub(super) fn show_named(&mut self, name: &str, ctx: &egui::Context) {
+        if self.show_desk(name, ctx) {
+            return;
+        }
         self.show_window(ctx);
         let first = self.items.first().map(|i| i.id);
         let last = self.items.last().map(|i| i.id);
@@ -35,6 +38,7 @@ impl App {
             "list-copies" => self.run(Cmd::ListCopies, None, ctx),
             // View → Choose columns.
             "columns" => self.run(Cmd::CustomizeColumns, None, ctx),
+            "show-key" => self.run(Cmd::ShowKey, None, ctx),
             // View → Toolbar → Customize... (screenshots).
             "toolbar" => self.run(Cmd::CustomizeToolbar, None, ctx),
             // scheduler:files, scheduler:limits, scheduler:new open it on that page, or with New
@@ -60,6 +64,12 @@ impl App {
             "import" if crate::offscreen() => {
                 self.run(Cmd::Import { ef2: tab == "ef2" }, None, ctx)
             }
+            // Tasks → Export / Import → DDM settings (screenshots): `settings-export:passwords`
+            // and `:saved`; `settings-import:locked` and `:done`, with made-up settings.
+            "settings-export" => {
+                self.desk.settings_out = Some(crate::settingsdlg::Export::sample(tab));
+            }
+            "settings-import" => self.show_settings_import(tab),
             // Add Metalink with a made-up Metalink of three files (screenshots, checks); and,
             // off-screen, its Later pressed: the files become downloads in the main queue.
             "metalink" => {
@@ -96,6 +106,12 @@ impl App {
             "file-info-preview" if crate::offscreen() => {
                 if let Some(fi) = self.file_infos.last_mut() {
                     fi.press_preview(ctx);
+                }
+            }
+            // The question about a taken name, over Download File Info (its pictures).
+            "name-taken" if crate::offscreen() => {
+                if let Some(fi) = self.file_infos.last_mut() {
+                    fi.ask_taken();
                 }
             }
             "about" => self.run(Cmd::About, None, ctx),
@@ -144,6 +160,21 @@ impl App {
                 self.open_torrent_dialog(None, ctx);
                 if let Some(d) = &mut self.torrent_dlg {
                     d.show_sample_looking();
+                }
+            }
+            // pane: the details pane beside the list, the first download chosen (pane:all: all of
+            // them). new-columns: the list's newest columns shown.
+            "pane" if crate::offscreen() => {
+                self.settings.desk.list_pane = true;
+                if tab == "all" {
+                    self.run(Cmd::SelectAll, None, ctx);
+                } else if let Some(id) = first {
+                    self.selection.set(id);
+                }
+            }
+            "new-columns" if crate::offscreen() => {
+                for col in [list::STATE, list::LENGTH, list::AVERAGE, list::SAVED_TO] {
+                    self.list.set_visible(col, true);
                 }
             }
             // The first download's: Add trackers (a torrent), its right-click menu.
@@ -418,6 +449,7 @@ impl App {
                     "tray" => "DDM &tray icon",
                     "export" => "E&xport",
                     "import" => "&Import",
+                    "done" => "&When all downloads are done",
                     _ => "",
                 };
                 let at = self
@@ -497,6 +529,16 @@ impl App {
             // Link grabber with a page's links, looked up (the docs' screenshots, #37);
             // `grabber:videos`: a channel's page, its videos; `grabber:pages`: a page with
             // nothing but links to other pages.
+            // The small window of the running downloads; `small-window:passing`: as a click on the
+            // notification-area icon shows it.
+            "small-window" if tab == "passing" => {
+                self.desk.small = Some(crate::smallwin::Small::passing(None));
+                ctx.request_ui_pass(egui::ViewportId::ROOT);
+            }
+            "small-window" => {
+                self.settings.desk.small_window = true;
+                ctx.request_ui_pass(egui::ViewportId::ROOT);
+            }
             "grabber" => {
                 self.show_import(Vec::new(), String::new());
                 if let Some(g) = &mut self.grabber {
@@ -693,6 +735,7 @@ impl App {
         let s = &self.settings;
         Progress::new(id, s.show_complete)
             .with_tabs(s.progress_tab_limiter, s.progress_tab_completion)
+            .with_details(s.desk.progress_details)
     }
 
     /// A finished download's progress window closes, and Download complete opens for it (`early`:
@@ -727,17 +770,8 @@ impl App {
         {
             self.tray_kept.notifier.done(&i.file_name, Instant::now());
         }
-        if this_file
-            && !self.complete.iter().any(|c| c.id == id)
-            && let Some(i) = self.items.iter().find(|i| i.id == id)
-        {
-            self.complete.push(Complete::new(
-                id,
-                i.url.to_string(),
-                i.dest.clone(),
-                i.size.unwrap_or(i.downloaded),
-                i.notices.clone(),
-            ));
+        if this_file && !self.complete.iter().any(|c| c.id == id) {
+            self.tell_finished(id);
         }
     }
 
@@ -764,6 +798,25 @@ impl App {
         pick: Option<crate::metalinkdlg::Pick>,
         ctx: &egui::Context,
     ) {
+        // A link clicked twice: its window comes forward instead of a second one.
+        if pick.is_none() {
+            let asked = (&new.url, &context);
+            let same = |url: &url::Url, context: &ipc::Command| {
+                super::duplicates::same_file((url, context), asked)
+            };
+            if let Some(open) = self.file_infos.iter().find(|f| same(&f.url, &f.context)) {
+                tracing::info!("Download File Info: already open for this file: brought forward");
+                dialogs::raise(ctx, dialogs::dialog_viewport(&open.window_id()));
+                return;
+            }
+            if self
+                .file_info_waiting
+                .iter()
+                .any(|(n, c, p)| p.is_none() && same(&n.url, c))
+            {
+                return;
+            }
+        }
         if self.file_infos.len() >= MAX_FILE_INFOS {
             self.file_info_waiting.push_back((new, context, pick));
             return;

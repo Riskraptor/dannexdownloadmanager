@@ -26,6 +26,14 @@ pub enum TreeEvent {
     Context(usize, Pos2),
 }
 
+/// Downloads dragged over the tree.
+pub struct TreeDrop<'a> {
+    /// The rows that take them (none: nothing is dragged).
+    pub takes: &'a [bool],
+    /// The row under the pointer, set here.
+    pub over: Option<usize>,
+}
+
 /// A tree node's count, after its label: "(7)".
 pub(super) fn count_text(n: usize) -> String {
     format!("({})", crate::i18n::integer(n as u64))
@@ -44,6 +52,7 @@ pub fn categories(
     rows: &[TreeRow<'_>],
     // The tree has the keys (its chosen node shows the focus).
     keys: bool,
+    drop: &mut TreeDrop<'_>,
 ) -> Option<TreeEvent> {
     let p = ui.painter().clone();
     let y0 = o.y + pane_top(look) + MENU_H; // frame top
@@ -326,6 +335,22 @@ pub fn categories(
             egui::Id::unique(("tree-row", k)),
             winui::pointer_only(),
         );
+        // A drag has the pointer, so the row doesn't hear of it: asked here.
+        if !drop.takes.is_empty()
+            && ui
+                .input(|i| i.pointer.latest_pos())
+                .is_some_and(|q| row.contains(q))
+        {
+            drop.over = Some(k);
+            if drop.takes.get(k).copied().unwrap_or(false) {
+                tp.rect_stroke(
+                    row.shrink(0.5),
+                    crate::theme::metrics().part_radius,
+                    Stroke::new(1.5, winui::accent()),
+                    egui::StrokeKind::Inside,
+                );
+            }
+        }
         // A tree item: its name (with its count), selected, open or shut, its level; Click
         // selects it (egui's own), Expand / Collapse open and shut it, Show context menu opens
         // its menu.

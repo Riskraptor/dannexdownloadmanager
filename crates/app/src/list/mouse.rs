@@ -1,8 +1,26 @@
 //! The pointer on the rows, as in Windows: a click picks (Ctrl and Shift as in Explorer), a
 //! double-click opens, a right-click opens the context menu (Shift+F10 and the Menu key too,
-//! under the focused row), and a box dragged from blank space selects the rows it touches.
+//! under the focused row), a box dragged from blank space selects the rows it touches, and a row
+//! dragged takes the selected ones along (app/row_drag.rs).
 
 use super::*;
+
+/// How far the pointer goes before a press on a row is a drag (a hand that shakes still clicks).
+const DRAG_START: f32 = 6.0;
+
+/// The keys held as the mouse button was pressed or let go in this frame (`events`), else those
+/// held `now`: on a busy computer a quick Ctrl+click's Ctrl is up again by the end of the frame.
+fn click_keys(events: &[egui::Event], now: egui::Modifiers) -> egui::Modifiers {
+    let mut clicks = events.iter().filter_map(|e| match e {
+        egui::Event::PointerButton {
+            button: egui::PointerButton::Primary,
+            modifiers,
+            ..
+        } => Some(*modifiers),
+        _ => None,
+    });
+    clicks.next().unwrap_or(now)
+}
 
 impl Body {
     /// The row at English point `pos` (none on blank space: below the rows, right of the
@@ -35,7 +53,7 @@ impl Body {
         let Frame { cl, row_h, .. } = *frame;
         let resp = &self.resp;
         let row_at = |pos: Pos2| self.row_at(frame, pos);
-        let mods = ui.input(|i| i.modifiers);
+        let mods = ui.input(|i| click_keys(&i.events, i.modifiers));
         if let Some(on_screen) = resp.interact_pointer_pos()
             && let pos = english(on_screen)
             && body.contains(pos)
@@ -78,6 +96,42 @@ impl Body {
             });
             // `at` is English; the menu opens at its screen point.
             out.context = Some((focus, pos2(winui::mx(at.x), at.y)));
+        }
+    }
+
+    /// A row dragged: the selected rows go with it; one that isn't selected is picked first (Ctrl
+    /// adds it), as a Win32 list view picks at the press.
+    pub(super) fn drag(
+        &self,
+        ui: &Ui,
+        st: &mut ListState,
+        frame: &Frame,
+        selected: &[bool],
+        out: &mut ListResponse,
+    ) {
+        if self.resp.drag_started()
+            && let Some(origin) = ui.input(|i| i.pointer.press_origin()).map(english)
+            && let Some(row) = self.row_at(frame, origin)
+        {
+            st.row_press = Some(origin);
+            if !selected.get(row).copied().unwrap_or(false) {
+                let mods = ui.input(|i| click_keys(&i.events, i.modifiers));
+                out.pick = Some(if mods.command {
+                    Pick::Toggle(row)
+                } else {
+                    Pick::Only(row)
+                });
+            }
+        }
+        let Some(origin) = st.row_press else { return };
+        if !ui.input(|i| i.pointer.primary_down()) {
+            st.row_press = None;
+        } else if frame
+            .pointer
+            .is_some_and(|at| at.distance(origin) >= DRAG_START)
+        {
+            st.row_press = None;
+            out.drag_rows = true;
         }
     }
 
@@ -164,5 +218,25 @@ impl Body {
                 out.pick = Some(Pick::BoxDone);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_quick_ctrl_click_is_one_though_ctrl_is_up_again() {
+        let button = |pressed, modifiers| egui::Event::PointerButton {
+            pos: Pos2::ZERO,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers,
+        };
+        let (ctrl, none) = (egui::Modifiers::COMMAND, egui::Modifiers::NONE);
+        let events = [button(true, ctrl), button(false, none)];
+        assert_eq!(click_keys(&events, none), ctrl);
+        assert_eq!(click_keys(&events[1..], ctrl), none);
+        assert_eq!(click_keys(&[], ctrl), ctrl);
     }
 }

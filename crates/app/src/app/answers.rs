@@ -30,6 +30,7 @@ impl App {
         self.grabber_checks(ctx);
         self.grab_tick(ctx);
         self.theme_picker(ctx);
+        self.show_key_dialog(ctx);
         self.grabber_answer(ctx);
         self.extract_answers(ctx);
         self.category_answers(ctx);
@@ -37,7 +38,8 @@ impl App {
         self.add_url_answer(ctx);
         self.refresh_dialogs(ctx);
         self.confirm_delete_answer(ctx);
-        if let Some(n) = &mut self.limit_notice
+        if self.may_open("limit", self.limit_notice.is_some())
+            && let Some(n) = &mut self.limit_notice
             && !matches!(n.show(ctx), Outcome::Open)
         {
             self.limit_notice = None;
@@ -46,10 +48,7 @@ impl App {
         self.lan_prompt(ctx);
         self.phone_file_folders(ctx);
         self.search_ask(ctx);
-        if std::mem::take(&mut self.exit_requested) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        }
-        self.turn_off_answer(ctx);
+        self.when_done_answer(ctx);
         self.download_answers(ctx);
         self.find_answer(ctx);
         self.view_answers(ctx);
@@ -57,6 +56,8 @@ impl App {
             && !matches!(dialogs::message(ctx, "notice", title, text), Outcome::Open)
         {
             self.notice = None;
+            // The next one waiting (dialogs::next_told).
+            ctx.request_repaint();
         }
         self.list_trouble_answer(ctx);
         self.cant_save_answer(ctx);
@@ -74,6 +75,7 @@ impl App {
         self.video_answer(ctx);
         self.batch_answer(ctx);
         self.options_answer(ctx);
+        self.settings_file_answers(ctx);
         self.tool_answers(ctx);
         self.file_info_answer(ctx);
         self.finish_stopped();

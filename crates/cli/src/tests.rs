@@ -287,6 +287,11 @@ fn the_launcher_flag_starts_the_command_line() {
     assert_eq!((l.launcher, l.args), (None, args(&["get", "x"])));
     let l = launched(args(&["mdm", "--cli=42", "status"])).unwrap();
     assert_eq!((l.launcher, l.args), (Some(42), args(&["status"])));
+    // What every program answers in a terminal.
+    for asked in ["--version", "--help"] {
+        let l = launched(args(&["mdm", asked])).unwrap();
+        assert_eq!((l.launcher, l.args), (None, args(&[asked])));
+    }
     // The app's own command line, and look-alikes, start the app.
     assert!(launched(args(&["mdm"])).is_none());
     assert!(launched(args(&["mdm", "/d", "--cli"])).is_none());

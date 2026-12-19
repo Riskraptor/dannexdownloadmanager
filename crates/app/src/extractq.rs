@@ -208,6 +208,12 @@ impl Extracts {
         self.queue.clear();
     }
 
+    /// Is an archive being extracted, or waiting its turn? Not one whose password is asked: that
+    /// waits for the person.
+    pub fn busy(&self) -> bool {
+        self.running.is_some() || !self.queue.is_empty()
+    }
+
     /// An archive done: its outcome into the log; the next one started. True when an item
     /// changed (the list is saved).
     pub fn poll(&mut self, items: &mut [Item], ctx: &egui::Context) -> bool {

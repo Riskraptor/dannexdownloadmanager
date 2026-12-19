@@ -11,7 +11,11 @@ use super::*;
 /// already cover Arabic, Hebrew, Armenian and Georgian.
 #[cfg(windows)]
 const SCRIPT_FONTS: &[(&str, &[&str], &[&str])] = &[
-    ("han-sc", &["msyh.ttc"], &["zh-hans"]),
+    (
+        "han-sc",
+        &["msyh.ttc", "Deng.ttf", "simsun.ttc"],
+        &["zh-hans"],
+    ),
     ("han-tc", &["msjh.ttc"], &["zh-hant"]),
     (
         "japanese",
@@ -187,7 +191,7 @@ fn script_fonts(code: &str, all: bool) -> Vec<(String, Vec<u8>)> {
             .iter()
             .filter(|(_, _, langs)| all || langs.contains(&code))
             // The first file there that can be drawn with is used (older systems name some
-            // differently); a .ttc's first face is the regular one.
+            // differently).
             .filter_map(|(key, files, _)| {
                 let bytes = files.iter().find_map(|f| read_font(&font_path(&dir, f)))?;
                 Some(((*key).to_owned(), bytes))
@@ -465,7 +469,10 @@ pub(super) fn fonts(
     let on_baseline = |bytes: Vec<u8>| {
         let mut tweak = egui::FontTweak::default();
         tweak.set_baseline_fallback(true);
-        std::sync::Arc::new(egui::FontData::from_owned(bytes).tweak(tweak))
+        let index = regular_face(&bytes);
+        let mut font = egui::FontData::from_owned(bytes).tweak(tweak);
+        font.index = index;
+        std::sync::Arc::new(font)
     };
     let mut fallbacks: Vec<String> = Vec::new();
     if let Some(bytes) = ui {

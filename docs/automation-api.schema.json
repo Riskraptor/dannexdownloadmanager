@@ -38,6 +38,13 @@
         "pending": {
           "default": false,
           "type": "boolean"
+        },
+        "torrent": {
+          "description": "`pending`, a torrent a paired device sent (2.5): what comes of it is said under this id\n([`crate::phone::PostLook`], `GET /api/share/{id}`, `event: post`).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -561,7 +568,7 @@
       "type": "object"
     },
     "PostLook": {
-      "description": "What the computer found in a social site's post a device shared (`POST /api/share` answered\n`{\"pending\": true, \"post\": true, \"look\": \"<id>\"}`): `GET /api/share/{look}`, and\n`event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only\nthat the post was sent.",
+      "description": "What the computer found in a social site's post a device shared (`POST /api/share` answered\n`{\"pending\": true, \"post\": true, \"look\": \"<id>\"}`): `GET /api/share/{look}`, and\n`event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only\nthat the post was sent. The same is said of a torrent a device sent (2.5), under the id its\nanswer gives as `torrent` (`AddAnswer`): `found` once it is in the list, with its name.",
       "properties": {
         "items": {
           "default": 0,
@@ -571,7 +578,7 @@
           "type": "integer"
         },
         "look": {
-          "description": "Its id, as `POST /api/share` gave it.",
+          "description": "Its id, as the answer to what the device sent gave it.",
           "type": "string"
         },
         "more": {
@@ -642,13 +649,18 @@
           "type": "string"
         },
         {
+          "const": "exists",
+          "description": "`nothing`: a torrent whose files are in its folder already; DDM writes over none of them.",
+          "type": "string"
+        },
+        {
           "const": "refused",
           "description": "`failed`: the site turned DDM away for now (too many requests, or blocked).",
           "type": "string"
         },
         {
           "const": "timeout",
-          "description": "`failed`: the site took too long to answer.",
+          "description": "`failed`: the site took too long to answer; a magnet link: nobody who shares the torrent\nanswered.",
           "type": "string"
         },
         {

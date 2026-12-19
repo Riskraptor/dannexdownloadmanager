@@ -125,6 +125,10 @@ pub fn popup<C: Clone>(
     hint: &dyn Fn(&C) -> Option<&'static str>,
 ) -> PopupResult<C> {
     let sub_key = egui::Id::unique(("popup-sub", id));
+    // A list under a text box goes on taking what is typed in it; a menu has the keys alone.
+    if kind != MenuKind::List {
+        winui::menu_is_open(ctx);
+    }
     // The control that has the keys while the menu is open (a drop-down list, a text box): the
     // menu's windows never take them, so Escape reached its window, and egui let them go there
     // (Escape drops the focus). Escape closing the menu gives them back.
