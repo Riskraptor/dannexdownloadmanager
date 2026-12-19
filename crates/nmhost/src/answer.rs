@@ -58,6 +58,7 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
                 take,
             }),
             menu: Some(rules.menu_shown()),
+            magnets: Some(rules.torrent_associations),
             store: mdm_ipc::extension::store_page(),
             page_data: Some(page_data(rules, browser)),
             ..Default::default()

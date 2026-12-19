@@ -98,6 +98,10 @@ fn rules_say_everything_the_extension_needs() {
         json.contains(r#""menu":["link","selected","all","images","media"]"#),
         "{json}"
     );
+    // Magnet links clicked in a page: DDM's once Torrent settings say it opens them.
+    assert!(json.contains(r#""magnets":false"#), "{json}");
+    rules.torrent_associations = true;
+    assert_eq!(answer(hello(), &rules).magnets, Some(true));
     rules.key_prevent = "Shift".into();
     rules.key_force = String::new();
     rules.browser_menu_hidden = vec!["images".into(), "media".into()];

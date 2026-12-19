@@ -227,6 +227,10 @@ pub(super) struct Reply {
     /// extension builds its menu again when they change.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) menu: Option<Vec<&'static str>>,
+    /// For `rules`: DDM is the one to open magnet links (Torrent settings): the extension gives
+    /// it those clicked in a page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) magnets: Option<bool>,
     /// For `panel`: the Download panels' settings beyond on or off.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) panel: Option<PanelLook>,

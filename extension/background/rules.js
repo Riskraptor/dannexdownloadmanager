@@ -4,10 +4,11 @@
 
 // ---- the rules: Options in the app, kept here between the browser's stops ------------------
 
-// {types, capture, captureOff, excludedSites, excludedAddresses, opened, minKb, keys, menu, store, at};
+// {types, capture, captureOff, excludedSites, excludedAddresses, opened, minKb, keys, menu, magnets, store, at};
 // null until first asked. `captureOff`: why `capture` is false (a host before #208 doesn't say).
 // `keys`: Options → General → Keys... ({prevent, force, take}, page.js holds a click by them); `menu`:
-// the right-click items to show (Customize DDM menu items, MENUS' names).
+// the right-click items to show (Customize DDM menu items, MENUS' names). `magnets`: DDM is the one
+// to open magnet links (Torrent settings), so a click on one in a page is its own (page.js).
 let rules = null;
 
 async function storedRules() {
@@ -80,6 +81,7 @@ async function askRules() {
       keys: keysOf(reply.keys),
       // A host before Customize DDM menu items says none: all of them.
       menu: Array.isArray(reply.menu) ? MENU_NAMES.filter((n) => reply.menu.includes(n)) : MENU_NAMES,
+      magnets: reply.magnets === true,
       // The Chrome Web Store's page once its listing is public (`storeOffer`); none from an
       // older DDM, or before.
       store: typeof reply.store === "string" ? reply.store : "",

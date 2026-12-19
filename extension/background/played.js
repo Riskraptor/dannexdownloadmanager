@@ -308,6 +308,16 @@ async function pageMessage(m, sender) {
     const name = typeof m.name === "string" ? m.name.split(/[\\/]/).pop().slice(0, 255) : "";
     return link(m.url, page || "", Boolean(tab.incognito), name);
   }
+  // page.js: a magnet link clicked, while DDM is the one to open them (the rules' `magnets`). Not
+  // taken (the site excluded, downloads turned off, DDM not reached): the browser's, as it was.
+  if (m.type === "magnet" && typeof m.url === "string" && /^magnet:\?/i.test(m.url) && m.url.length <= URL_MAX) {
+    const { paused } = await ext.storage.local.get({ paused: false });
+    const r = await currentRules();
+    const from = (tab.url && /^https?:/i.test(tab.url) ? tab.url : page) || "";
+    if (paused || !r || !r.capture || !r.magnets || (from && siteExcluded(r, from))) return { taken: false };
+    const reply = await handOff({ url: m.url, incognito: Boolean(tab.incognito), post: null, explicit: true });
+    return { taken: Boolean(reply.ok) };
+  }
   // page.js, at a page's start: the rules it goes by (the keys; Safari's file types), asked again
   // when old. Nothing else asks them in Safari, whose background sees no downloads (see `link`).
   if (m.type === "rules") {
@@ -316,7 +326,7 @@ async function pageMessage(m, sender) {
   }
   // page.js: a link clicked with Options' keys for it (Keys...): DDM takes it whatever its type,
   // as Download with DDM in the right-click menu does. The page did nothing with the click.
-  if (m.type === "force" && typeof m.url === "string" && /^(https?|ftps?|ftpes):/i.test(m.url) && m.url.length <= URL_MAX) {
+  if (m.type === "force" && typeof m.url === "string" && /^(?:(?:https?|ftps?|ftpes):|magnet:\?)/i.test(m.url) && m.url.length <= URL_MAX) {
     const name = typeof m.name === "string" ? m.name.split(/[\\/]/).pop().slice(0, 255) : "";
     const reply = await handOff({
       url: m.url,

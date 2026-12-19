@@ -100,6 +100,9 @@ pub struct CaptureRules {
     /// browsers also has those that take such offers (Chrome, Edge …) ask the person about the
     /// store's extension at their next start (crates/nmhost).
     pub extension_offers: bool,
+    /// Torrent settings → Open magnet links and .torrent files with Dannex Download Manager: a
+    /// magnet link clicked in a page is DDM's too, whatever program the system gives them to.
+    pub torrent_associations: bool,
 }
 
 impl Default for CaptureRules {
@@ -126,6 +129,7 @@ impl Default for CaptureRules {
             key_take: String::new(),
             browser_menu_hidden: Vec::new(),
             extension_offers: true,
+            torrent_associations: false,
         }
     }
 }
