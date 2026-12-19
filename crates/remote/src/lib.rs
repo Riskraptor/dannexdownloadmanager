@@ -563,8 +563,8 @@ impl Remote {
         Ok(id)
     }
 
-    /// What the app found in a post a paired device shared (`Command::post_look`, the id in
-    /// `look.look`): kept for `GET /api/share/{look}`, and told to that device at once
+    /// What the app found in a post a paired device shared, or what came of a torrent it sent
+    /// (`Command::post_look`, the id in `look.look`): kept for `GET /api/share/{look}`, and told to that device at once
     /// (`event: post`). Nothing when the look-up is unknown (or already said).
     pub fn post_looked(&self, look: mdm_ipc::phone::PostLook) {
         let data = serde_json::to_string(&look).unwrap_or_default();

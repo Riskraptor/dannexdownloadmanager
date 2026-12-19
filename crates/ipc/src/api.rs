@@ -53,6 +53,10 @@ pub struct AddAnswer {
     pub id: Option<u64>,
     #[serde(default)]
     pub pending: bool,
+    /// `pending`, a torrent a paired device sent (2.5): what comes of it is said under this id
+    /// ([`crate::phone::PostLook`], `GET /api/share/{id}`, `event: post`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub torrent: Option<String>,
 }
 
 /// One download of the list.

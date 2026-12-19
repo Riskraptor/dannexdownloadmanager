@@ -3,7 +3,8 @@
 //! it follows with `GET /api/share/{look}` until the app says what it found
 //! ([`crate::Remote::post_looked`]; `event: post` to that device then too). Only the device that
 //! shared a post hears about it. Kept in memory only: after DDM closes, a look-up is unknown
-//! (`404 no-such-look`: it ended with DDM, nothing was added).
+//! (`404 no-such-look`: it ended with DDM, nothing was added). What comes of a torrent a device
+//! sent, whose files DDM reads before it adds it, is said the same way.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};

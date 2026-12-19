@@ -168,7 +168,8 @@ pub struct Command {
     pub video_quality: Option<String>,
     /// The remote control: if `url` is a social site's post the app looks up with no window, what
     /// it finds there (or why nothing) is told under this id ([`phone::PostLook`]) to the device
-    /// that shared it; the app's answer says `look` with it then. Never read from a request line.
+    /// that shared it; the app's answer says `look` with it then. So is what comes of a torrent
+    /// the device sent, its answer saying `torrent`. Never read from a request line.
     #[serde(skip)]
     pub post_look: Option<String>,
     /// The remote control: an uploaded .torrent file's bytes (never read from a request line).

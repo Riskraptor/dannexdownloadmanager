@@ -115,7 +115,7 @@ impl App {
         for (wanted, answer) in answered {
             match answer {
                 Ok(meta) => self.magnet_known(wanted, meta),
-                Err(why) => self.desk.magnets.miss(wanted.name, why),
+                Err((why, _)) => self.desk.magnets.miss(wanted.name, why),
             }
         }
         while self.desk.magnets.looking.len() < AT_ONCE
@@ -128,13 +128,8 @@ impl App {
             let (out, host) = (slot.clone(), self.torrent_host.clone());
             let (known, ctx) = (self.session_hashes(), self.ui_ctx.clone());
             self.rt.spawn(async move {
-                let answer = match host.session(known).await {
-                    Ok(t) => t
-                        .metadata(&source, crate::torrentdlg::METADATA_WAIT, None)
-                        .await
-                        .map_err(|e| crate::errors::torrent(&e)),
-                    Err(e) => Err(e),
-                };
+                let wait = crate::torrentdlg::METADATA_WAIT;
+                let answer = host.metadata(known, &source, wait, None).await;
                 if let Ok(mut out) = out.lock() {
                     *out = Some(answer);
                 }

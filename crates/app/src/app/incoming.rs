@@ -589,15 +589,19 @@ impl App {
             None => mdm_torrent::Source::magnet(text.trim()),
         };
         if let Some(source) = torrent {
+            // The device follows what comes of it by this id (`GET /api/share/{id}`).
+            let look = cmd.post_look.take();
             let how = crate::remote::How {
                 category,
                 queue,
+                look: look.clone(),
                 ..Default::default()
             };
             self.look_up_quietly(crate::torrentdlg::Sought::Here(source), how);
             return line(&AddAnswer {
                 id: None,
                 pending: true,
+                torrent: look,
             });
         }
         // A social site's post shared from the phone: every photo and video in it, its videos in
@@ -632,8 +636,8 @@ impl App {
             from,
         ) {
             return line(&AddAnswer {
-                id: None,
                 pending: true,
+                ..Default::default()
             });
         }
         // Already in the list: no one at the computer to ask, so Options' choice, with "ask"
@@ -657,7 +661,7 @@ impl App {
                 3 => {
                     return line(&AddAnswer {
                         id: Some(dup),
-                        pending: false,
+                        ..Default::default()
                     });
                 }
                 _ => {}
@@ -709,7 +713,7 @@ impl App {
         self.dirty = true;
         line(&AddAnswer {
             id: Some(id),
-            pending: false,
+            ..Default::default()
         })
     }
 

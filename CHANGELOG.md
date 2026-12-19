@@ -54,6 +54,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: a finished torrent wasn't shared again when you turned sharing back on, raised a limit, or
   when the network adapter changed.
 - Fixed: files you had deleted from a shared torrent were downloaded again at the next start.
+- Fixed: a torrent sent from DDM's page on the phone that couldn't be added simply never came. The
+  page says why now.
 - Fixed: a torrent's progress fell to 0 % for a moment while its files were checked or one more of
   them was ticked.
 - Fixed: OK in File Properties was refused for a torrent not finished yet, and the Torrent files
