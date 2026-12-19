@@ -1,5 +1,6 @@
 //! The browsers on this computer and their extension, looked at on a thread of its own: the
-//! browsers' own files are read (a few MB each), which never waits on the window's thread.
+//! browsers' own files are read (a few MB each), and where the integration stands with them, which
+//! never waits on the window's thread.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -9,6 +10,7 @@ use std::time::Duration;
 use mdm_ipc::browsers::Family;
 use mdm_ipc::held::{self, Copies, Stamp};
 
+use super::setup::{self, Offers, Registration, Stands};
 use super::status::{self, Browser, Pages, Row};
 use super::{SAFARI, safari};
 
@@ -144,49 +146,81 @@ pub fn looked_at_start() -> Option<StartLook> {
         .take()
 }
 
+/// What the windows show of the browsers: a row for each, and where the integration stands.
+#[derive(Clone, PartialEq)]
+struct Look {
+    rows: Vec<Row>,
+    stands: Stands,
+}
+
 #[derive(Default)]
-struct Shared(Mutex<Option<Vec<Row>>>);
+struct Shared(Mutex<Option<Look>>);
 
 impl Shared {
-    fn lock(&self) -> std::sync::MutexGuard<'_, Option<Vec<Row>>> {
+    fn lock(&self) -> std::sync::MutexGuard<'_, Option<Look>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
-/// The rows, looked at again each second while this is kept (an open window's).
+/// The browsers, looked at again each second while this is kept (an open window's).
 pub struct Watch(Arc<Shared>);
 
 impl Watch {
     pub fn start(ctx: &egui::Context) -> Watch {
-        let shared = Arc::new(Shared::default());
-        if let Some(sample) = sample() {
-            *shared.lock() = Some(sample);
-            return Watch(shared);
+        if let Some(rows) = sample() {
+            let stands = Stands {
+                registration: Registration::Ready,
+                error: None,
+                offers: Offers::Mine,
+            };
+            return Watch(Arc::new(Shared(Mutex::new(Some(Look { rows, stands })))));
         }
+        let mut kept = Kept::default();
+        Watch::with(ctx, move || Look {
+            rows: look(&mut kept),
+            stands: Stands::now(),
+        })
+    }
+
+    /// `look` asked again and again on a thread of its own.
+    fn with(ctx: &egui::Context, look: impl FnMut() -> Look + Send + 'static) -> Watch {
+        let shared = Arc::new(Shared::default());
         let (mine, ctx) = (Arc::downgrade(&shared), ctx.clone());
-        crate::launch::spawn("browsers", move || watch(&mine, &ctx));
+        crate::launch::spawn("browsers", move || watch(&mine, &ctx, look));
         Watch(shared)
     }
 
     /// The rows; None until the first look is done.
     pub fn rows(&self) -> Option<Vec<Row>> {
-        self.0.lock().clone()
+        self.0.lock().as_ref().map(|l| l.rows.clone())
+    }
+
+    /// Where the integration stands; None until the first look is done.
+    pub(super) fn stands(&self) -> Option<Stands> {
+        self.0.lock().as_ref().map(|l| l.stands.clone())
     }
 }
 
-fn watch(shared: &Weak<Shared>, ctx: &egui::Context) {
-    let mut kept = Kept::default();
+fn watch(shared: &Weak<Shared>, ctx: &egui::Context, mut look: impl FnMut() -> Look) {
+    let mut set_ups = 0;
+    setup::set_up_finished(&mut set_ups);
     while shared.strong_count() > 0 {
-        let rows = look(&mut kept);
+        let seen = look();
         let Some(s) = shared.upgrade() else { return };
         let mut now = s.lock();
-        if now.as_ref() != Some(&rows) {
-            *now = Some(rows);
+        if now.as_ref() != Some(&seen) {
+            *now = Some(seen);
             ctx.request_repaint();
         }
         drop(now);
         drop(s);
-        std::thread::sleep(EVERY);
+        // Again in a second, or as soon as Set it up is done.
+        for _ in 0..10 {
+            std::thread::sleep(EVERY / 10);
+            if setup::set_up_finished(&mut set_ups) || shared.strong_count() == 0 {
+                break;
+            }
+        }
     }
 }
 
@@ -268,4 +302,38 @@ fn sample() -> Option<Vec<Row>> {
             .map(|b| status::row(b, &pages, version))
             .collect(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A browser's folder that takes its time (a network home, a disk that sleeps) holds no
+    /// window: it opens at once, and what the look found comes when it is done.
+    #[test]
+    fn a_slow_folder_holds_no_window() {
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let watch = Watch::with(&egui::Context::default(), move || {
+            let _ = wait.recv();
+            Look {
+                rows: Vec::new(),
+                stands: Stands {
+                    registration: Registration::Missing,
+                    error: None,
+                    offers: Offers::None,
+                },
+            }
+        });
+        assert!(watch.rows().is_none() && watch.stands().is_none());
+        go.send(()).unwrap();
+        let until = std::time::Instant::now() + Duration::from_secs(20);
+        while watch.stands().is_none() && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(
+            watch.stands().map(|s| s.registration),
+            Some(Registration::Missing)
+        );
+        assert_eq!(watch.rows().map(|r| r.len()), Some(0));
+    }
 }

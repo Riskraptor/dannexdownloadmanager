@@ -21,7 +21,7 @@ pub enum Registration {
 
 /// Where browser integration's registration stands: the native host's manifests where the
 /// browsers look, and the helper they name.
-pub fn registration() -> Registration {
+fn registration() -> Registration {
     #[cfg(windows)]
     return crate::win32::host_registration();
     #[cfg(unix)]
@@ -44,22 +44,38 @@ pub(super) fn move_first(passing: mdm_ipc::place::Passing) -> &'static str {
     }
 }
 
-/// Is browser integration registered on this computer, ready for the browsers?
-pub fn registered() -> bool {
-    registration() == Registration::Ready
+/// Where browser integration stands here, read with the browsers on their thread
+/// (`found::Watch`): their folders may be on a slow disk or a network home.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Stands {
+    pub registration: Registration,
+    /// Why the last registration failed.
+    pub error: Option<String>,
+    /// Who the browsers' own offers are set up for.
+    pub offers: Offers,
+}
+
+impl Stands {
+    pub(super) fn now() -> Stands {
+        Stands {
+            registration: registration(),
+            error: register_error(),
+            offers: offers(),
+        }
+    }
 }
 
 /// Why the last registration failed, in the system's words (Linux and macOS, where DDM
 /// registers itself at each start).
-pub(super) fn register_error() -> Option<String> {
+fn register_error() -> Option<String> {
     #[cfg(windows)]
     return None;
     #[cfg(unix)]
     return crate::unix::register_error();
 }
 
-/// Set it up's runs finished so far: a window that shows the checks reads them again when this
-/// changes ([`set_up_finished`]).
+/// Set it up's runs finished so far: the thread that looks at the browsers looks again at once
+/// when this changes ([`set_up_finished`]).
 static SET_UP_DONE: AtomicU64 = AtomicU64::new(0);
 /// A Set it up is running (a second press waits for it).
 static SETTING_UP: AtomicBool = AtomicBool::new(false);
@@ -68,13 +84,12 @@ const SET_UP_LIMIT: Duration = Duration::from_secs(20);
 
 /// Register it now, for a copy installed without it (the setup's box unticked): the native
 /// host's own `--register`, for this user, on a thread of its own (a program waited for on the
-/// window's thread freezes it for as long as the program takes, #222). The window repaints when
-/// it's done, and [`set_up_finished`] tells the checks to read the result.
-pub fn set_up(ctx: &egui::Context) {
+/// window's thread freezes it for as long as the program takes, #222). [`set_up_finished`] has
+/// the result read once it's done.
+pub fn set_up() {
     if SETTING_UP.swap(true, Ordering::AcqRel) {
         return;
     }
-    let ctx = ctx.clone();
     let started = std::thread::Builder::new()
         .name("set-up".into())
         .spawn(move || {
@@ -92,7 +107,6 @@ pub fn set_up(ctx: &egui::Context) {
             }
             SETTING_UP.store(false, Ordering::Release);
             SET_UP_DONE.fetch_add(1, Ordering::AcqRel);
-            ctx.request_repaint();
         });
     if started.is_err() {
         SETTING_UP.store(false, Ordering::Release);
@@ -100,8 +114,8 @@ pub fn set_up(ctx: &egui::Context) {
 }
 
 /// Whether a Set it up finished since `seen` was last given here (it is then brought up to
-/// date): the caller reads the checks again.
-pub fn set_up_finished(seen: &mut u64) -> bool {
+/// date).
+pub(super) fn set_up_finished(seen: &mut u64) -> bool {
     let done = SET_UP_DONE.load(Ordering::Acquire);
     std::mem::replace(seen, done) != done
 }
@@ -117,7 +131,7 @@ pub enum Offers {
     None,
 }
 
-pub fn offers() -> Offers {
+fn offers() -> Offers {
     if mdm_ipc::portable_dir().is_some() {
         return Offers::None;
     }
@@ -135,10 +149,13 @@ pub fn offers() -> Offers {
 /// `--offer` or `--no-offer`, on a thread of its own. Never from an off-screen test copy: the
 /// offers are the person's.
 pub fn offer(on: bool) {
-    if crate::offscreen() || offers() != Offers::Mine {
+    if crate::offscreen() {
         return;
     }
     crate::launch::spawn("extension-offer", move || {
+        if offers() != Offers::Mine {
+            return;
+        }
         let arg = if on { "--offer" } else { "--no-offer" };
         #[cfg(windows)]
         let done = std::env::current_exe().is_ok_and(|exe| {

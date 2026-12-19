@@ -5,7 +5,7 @@ use egui::{Pos2, Ui};
 
 use super::found::Watch;
 use super::safari::SafariSteps;
-use super::setup::{Registration, register_error, registration, set_up, set_up_finished};
+use super::setup::{Registration, Stands, set_up};
 use super::{list, setup};
 use crate::dialogs::{Outcome, window};
 use crate::settings::Settings;
@@ -18,15 +18,17 @@ const NOTE: &str = "opt-test-note";
 /// One line of the window's top: what was checked, whether it holds, and the help page's section
 /// when it doesn't.
 struct Check {
-    ok: bool,
+    /// None: not known yet.
+    ok: Option<bool>,
     text: String,
     why: Option<&'static str>,
 }
 
-/// The checks in the order a connection needs them; the first failing one is what to fix.
-fn checks(settings: &Settings) -> Vec<Check> {
+/// The checks in the order a connection needs them, with what is known of the browsers so far
+/// (`stands`); the first failing one is what to fix.
+fn checks(settings: &Settings, stands: Option<&Stands>) -> Vec<Check> {
     let check = |ok: bool, text: &str, why: &'static str| Check {
-        ok,
+        ok: Some(ok),
         text: crate::i18n::t(text).to_owned(),
         why: (!ok).then_some(why),
     };
@@ -47,20 +49,27 @@ fn checks(settings: &Settings) -> Vec<Check> {
     // Nothing to set up yet: the browsers would be pointed at a folder about to go.
     if let Some(passing) = mdm_ipc::place::passing() {
         out.push(Check {
-            ok: false,
+            ok: Some(false),
             text: setup::move_first(passing).to_owned(),
             why: Some("not-installed"),
         });
         return out;
     }
-    let registration = registration();
-    out.push(match &registration {
-        Registration::Ready | Registration::Missing => check(
-            registration == Registration::Ready,
-            // i18n: a check of Test browser integration: the browsers find DDM's helper program
-            "The browsers can find Dannex Download Manager",
-            "not-installed",
-        ),
+    // i18n: a check of Test browser integration: the browsers find DDM's helper program
+    let find = crate::i18n::mark("The browsers can find Dannex Download Manager");
+    let Some(stands) = stands else {
+        out.push(Check {
+            ok: None,
+            text: crate::i18n::t(find).to_owned(),
+            why: None,
+        });
+        return out;
+    };
+    let registration = &stands.registration;
+    out.push(match registration {
+        Registration::Ready | Registration::Missing => {
+            check(*registration == Registration::Ready, find, "not-installed")
+        }
         Registration::NoBrowser => check(
             false,
             // i18n: a check of Test browser integration (Linux, macOS): DDM found no browser it can connect to (one installed as a Flatpak isn't found)
@@ -77,15 +86,15 @@ fn checks(settings: &Settings) -> Vec<Check> {
             )
         }
     });
-    if registration != Registration::Ready
-        && let Some(error) = register_error()
+    if *registration != Registration::Ready
+        && let Some(error) = &stands.error
     {
         out.push(Check {
-            ok: false,
+            ok: Some(false),
             text: crate::i18n::fmt(
                 // i18n: a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
                 crate::i18n::t("Setting it up failed: {error}"),
-                &[("error", &error)],
+                &[("error", error)],
             ),
             why: Some("not-installed"),
         });
@@ -97,9 +106,8 @@ pub struct TestWindow {
     checks: Vec<Check>,
     /// The browsers, looked at again each second while the window is open.
     watch: Option<Watch>,
-    /// Who the browsers' own offers are set up for.
-    offers: setup::Offers,
-    set_up_seen: u64,
+    /// Where the integration stands with them; None until the first look is done.
+    stands: Option<Stands>,
     steps: Option<SafariSteps>,
 }
 
@@ -113,10 +121,9 @@ pub struct Asked {
 impl TestWindow {
     pub fn new(settings: &Settings) -> TestWindow {
         TestWindow {
-            checks: checks(settings),
+            checks: checks(settings, None),
             watch: None,
-            offers: setup::offers(),
-            set_up_seen: 0,
+            stands: None,
             steps: None,
         }
     }
@@ -130,6 +137,11 @@ impl TestWindow {
     ) -> Outcome<()> {
         let watch = self.watch.get_or_insert_with(|| Watch::start(ctx));
         let rows = watch.rows();
+        let stands = watch.stands();
+        if stands != self.stands {
+            self.checks = checks(settings, stands.as_ref());
+            self.stands = stands;
+        }
         let h = 22.0
             + self.checks.len() as f32 * 22.0
             + list::PLANNED
@@ -167,11 +179,6 @@ impl TestWindow {
         {
             self.steps = None;
         }
-        // Set it up runs on a thread of its own; the checks are read again once it's done.
-        if set_up_finished(&mut self.set_up_seen) {
-            self.checks = checks(settings);
-            self.offers = setup::offers();
-        }
         out
     }
 
@@ -179,10 +186,10 @@ impl TestWindow {
         let p = ui.painter().clone();
         for (k, c) in self.checks.iter().enumerate() {
             let y = o.y + 22.0 + k as f32 * 22.0;
-            let (mark, color) = if c.ok {
-                ("\u{2714}", winui::SUCCESS())
-            } else {
-                ("\u{2716}", winui::ERROR())
+            let (mark, color) = match c.ok {
+                Some(true) => ("\u{2714}", winui::SUCCESS()),
+                Some(false) => ("\u{2716}", winui::ERROR()),
+                None => ("\u{2026}", winui::MUTED()),
             };
             winui::text_in_window(ui, &p, o.x + 14.0, y, mark, color);
             winui::text_in_window(ui, &p, o.x + 34.0, y, &c.text, LIGHT_TEXT());
@@ -190,9 +197,21 @@ impl TestWindow {
         14.0 + self.checks.len() as f32 * 22.0
     }
 
+    /// Who the browsers' own offers are set up for; until it is known, what is usual here, so
+    /// that the window opens as tall as it stays.
+    fn offers(&self) -> setup::Offers {
+        match &self.stands {
+            Some(s) => s.offers,
+            None if cfg!(target_os = "linux") || mdm_ipc::portable_dir().is_some() => {
+                setup::Offers::None
+            }
+            None => setup::Offers::Mine,
+        }
+    }
+
     /// The height of the switch and its note (none where no browser takes such offers).
     fn offers_h(&self, ctx: &egui::Context) -> f32 {
-        if self.offers == setup::Offers::None {
+        if self.offers() == setup::Offers::None {
             0.0
         } else {
             60.0 + crate::dialogs::grow_extra(ctx, NOTE)
@@ -201,10 +220,12 @@ impl TestWindow {
 
     /// The switch for the browsers' own offers.
     fn draw_offers(&self, ui: &mut Ui, o: Pos2, y: f32, settings: &mut Settings) {
-        let everyone = self.offers == setup::Offers::Everyone;
-        if self.offers == setup::Offers::None {
+        let offers = self.offers();
+        if offers == setup::Offers::None {
             return;
         }
+        let everyone = offers == setup::Offers::Everyone;
+        let mine = !everyone && self.stands.is_some();
         let p = ui.painter().clone();
         winui::etched_h(&p, o.x + 14.0, o.y + y, W - 28.0);
         let mut on = everyone || settings.extension_offers;
@@ -214,9 +235,9 @@ impl TestWindow {
             &mut on,
             // i18n: a check box in Test browser integration: Chrome and Edge offer DDM's extension by themselves at their next start (the person still has to accept it there)
             "Let Chrome and Edge offer the extension by themselves",
-            !everyone,
+            mine,
         );
-        if !everyone {
+        if mine {
             settings.extension_offers = on;
         }
         let note = if everyone {
@@ -241,7 +262,7 @@ impl TestWindow {
     fn buttons(&self, ui: &mut Ui, o: Pos2, y: f32, asked: &mut Asked) -> Outcome<()> {
         let p = ui.painter().clone();
         let close_x = W - 14.0 - 73.0;
-        let failing = self.checks.iter().find(|c| !c.ok);
+        let failing = self.checks.iter().find(|c| c.ok == Some(false));
         // i18n: button in Test browser integration: open the help page's section for the problem
         let fix = crate::i18n::mark("How to fix it");
         // i18n: button in Test browser integration: register DDM's helper with the browsers
@@ -264,7 +285,7 @@ impl TestWindow {
                 continue;
             }
             if *label == set {
-                set_up(ui.ctx());
+                set_up();
             } else if *label == add {
                 asked.offer = true;
             } else if let Some(why) = failing.and_then(|c| c.why) {

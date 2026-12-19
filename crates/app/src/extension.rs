@@ -34,7 +34,7 @@ pub use self::test_window::{Asked, TestWindow};
 
 use self::found::Watch;
 use self::safari::SafariSteps;
-use self::setup::{registered, set_up, set_up_finished};
+use self::setup::{Registration, set_up};
 use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r};
 
@@ -62,10 +62,8 @@ pub fn may_ask(settings: &crate::settings::Settings) -> bool {
 pub struct Extension {
     /// The browsers, looked at again each second while the window is open.
     watch: Option<Watch>,
-    /// The browsers can find the app (the native host is registered).
+    /// The browsers can find the app (the native host is registered), as far as is known.
     registered: bool,
-    /// Set it up's runs seen finished ([`set_up_finished`]).
-    set_up_seen: u64,
     /// The steps that add Safari's extension, while that window is open.
     steps: Option<SafariSteps>,
 }
@@ -74,8 +72,7 @@ impl Extension {
     pub fn new() -> Self {
         Extension {
             watch: None,
-            registered: registered(),
-            set_up_seen: 0,
+            registered: true,
             steps: None,
         }
     }
@@ -87,10 +84,11 @@ impl Extension {
 
     /// Open until closed; Done when "Don't ask again" was pressed.
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
-        if set_up_finished(&mut self.set_up_seen) {
-            self.registered = registered();
-        }
-        let rows = self.watch.get_or_insert_with(|| Watch::start(ctx)).rows();
+        let watch = self.watch.get_or_insert_with(|| Watch::start(ctx));
+        let rows = watch.rows();
+        self.registered = watch
+            .stands()
+            .is_none_or(|s| s.registration == Registration::Ready);
         let h = BANNER + 8.0 + list::PLANNED + list::extra(ctx, ROWS) + 100.0;
         // A long translation's subline makes the banner taller (winui::banner).
         let extra = crate::dialogs::grow_extra(ctx, "extension-banner");
@@ -198,7 +196,7 @@ impl Extension {
                 None,
             );
             if fix.clicked() {
-                set_up(ui.ctx());
+                set_up();
             }
         } else if rows.is_some() {
             let (line, color) = if connected {
