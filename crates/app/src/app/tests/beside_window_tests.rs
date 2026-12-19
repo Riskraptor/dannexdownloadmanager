@@ -474,10 +474,18 @@ fn properties_rewrite_the_resume_state_beside_the_window() {
 fn only_downloads_whose_file_is_gone_are_taken_off() {
     let dir = tempfile::tempdir().unwrap();
     let (there, gone) = (dir.path().join("a.zip"), dir.path().join("b.zip"));
-    let unplugged = dir.path().join("not-mounted").join("c.zip");
+    // Where a drive was: its folder is left, empty. A folder deleted with its files is gone.
+    let unplugged = dir.path().join("mount").join("Films").join("c.zip");
+    std::fs::create_dir(dir.path().join("mount")).unwrap();
+    let with_folder = dir.path().join("Season 1").join("d.zip");
     std::fs::write(&there, b"a").unwrap();
-    let look = vec![(1, there), (2, gone.clone()), (3, unplugged)];
-    assert_eq!(gone_of(look), [2]);
+    let look = vec![
+        (1, there),
+        (2, gone.clone()),
+        (3, unplugged),
+        (4, with_folder),
+    ];
+    assert_eq!(gone_of(look), [2, 4]);
 
     let mut missing = row(2, &gone, Status::Complete);
     missing.missing = true;

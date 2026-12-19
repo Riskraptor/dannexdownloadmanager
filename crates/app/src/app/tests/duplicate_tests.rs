@@ -319,8 +319,12 @@ fn a_finished_duplicate_is_looked_for_beside_the_window() {
             }
         }
     }
-    // Its folder gone too (a drive unplugged): not gone, Options' rule.
-    let far = row("not there/x.zip", Status::Complete);
+    // Its folder deleted with it: gone. Where its drive was, left empty (a drive unplugged): not
+    // gone, Options' rule.
+    let deleted = row("not there/x.zip", Status::Complete);
+    assert!(model::finished_file_gone(Status::Complete, &deleted.dest));
+    std::fs::create_dir(d.join("mount")).unwrap();
+    let far = row("mount/Films/x.zip", Status::Complete);
     assert!(!model::finished_file_gone(Status::Complete, &far.dest));
 }
 
