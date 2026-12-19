@@ -117,6 +117,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
+- **Link grabber's search takes a size:** `>100 KB` leaves a page's icons out.
+- Fixed: on a page full of players, each one's button sends its own video, and Safari takes a link
+  whose file type is written in codes (`Report%2Ezip`).
 - **Links handed over while DDM is busy are neither lost nor downloaded twice,** and a download
   taken from the browser keeps its name, page and cookies.
 - **A magnet link clicked in a page goes to DDM** when DDM opens magnet links, and **Download all
