@@ -156,6 +156,11 @@ impl Slot {
         self.lock().step
     }
 
+    /// Whether the answer has come.
+    pub fn ready(&self) -> bool {
+        self.lock().answer.is_some()
+    }
+
     /// Its answer, once.
     pub fn take(&self) -> Option<Result<Found, CheckError>> {
         self.lock().answer.take()

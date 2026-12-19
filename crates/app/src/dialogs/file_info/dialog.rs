@@ -3,7 +3,33 @@
 
 use super::*;
 
+/// Its width as it opens the first time, and its least.
+const WIDTH: f32 = 570.0;
+
 impl FileInfo {
+    /// The system's Save window for the file shown in Save As (answered as `key`), where one
+    /// chooses its folder and its name together.
+    fn pick_file(&self, ctx: &egui::Context, key: &str) {
+        let now = self.dest();
+        // i18n: title of the system's window where the place and name of the file to download are chosen
+        let title = crate::i18n::t("Save the download as").to_owned();
+        let all = crate::i18n::t("All files").to_owned();
+        winui::start_pick(ctx, key, move || {
+            let mut pick = rfd::FileDialog::new().set_title(title);
+            if let Some(name) = now.file_name() {
+                pick = pick.set_file_name(name.to_string_lossy());
+            }
+            if let Some(dir) = now.parent().filter(|d| d.is_dir()) {
+                pick = pick.set_directory(dir);
+            }
+            // Its type first: a name typed without it gets it.
+            if let Some(ext) = now.extension().and_then(|e| e.to_str()) {
+                pick = pick.add_filter(ext.to_uppercase(), &[ext]);
+            }
+            pick.add_filter(all, &["*"]).save_file()
+        });
+    }
+
     pub(in crate::dialogs) fn dialog(
         &mut self,
         ctx: &egui::Context,
@@ -27,16 +53,18 @@ impl FileInfo {
         // This window's id: several are open at once, and what is kept for one (the folder
         // chooser's answer) is never another's.
         let wid = self.window_id();
-        let folder_pick = format!("{wid}-folder");
-        window(
+        let file_pick = format!("{wid}-file");
+        // As wide as the person makes it: names and addresses run long.
+        wide_window(
             ctx,
             &wid,
             "Download File Info",
-            [570.0, 248.0 + dy],
-            true,
+            [WIDTH, 248.0 + dy],
             winui::BG(),
-            |ui, o| {
+            |ui, o, size| {
                 let p = ui.painter().clone();
+                // The boxes end as much further right, and what stands right of them goes along.
+                let ex = size.x - WIDTH;
                 // The labels' column: right-aligned at 88, or after the widest label in a longer
                 // language; the boxes start 8 px after it and keep their right edges.
                 let labels = ["URL", "Category", "Save As", "Description", "Server"];
@@ -53,7 +81,7 @@ impl FileInfo {
                     crate::i18n::t("URL"),
                     winui::TEXT(),
                 );
-                let url_rc = r(o, fx, 5.0, 462.0 - fx, 23.0);
+                let url_rc = r(o, fx, 5.0, 462.0 + ex - fx, 23.0);
                 let url_box = winui::edit(ui, url_rc, &mut self.url_text, true, false);
                 // An edited address is the one downloaded (it was ignored before).
                 if url_box.changed() {
@@ -79,7 +107,10 @@ impl FileInfo {
                 }
                 let category_was_open = self.category_open;
                 // "+": a new category (the app's category window).
-                if winui::small_button(ui, r(o, fx + 180.0, 35.0, 22.0, 21.0), "+").clicked() {
+                let add = winui::small_button(ui, r(o, fx + 180.0, 35.0, 22.0, 21.0), "+");
+                let name = crate::i18n::t("Add category");
+                winui::expose(&add, egui::Role::Button, name, true, None);
+                if add.on_hover_text(name).clicked() {
                     self.new_category = true;
                 }
 
@@ -90,7 +121,7 @@ impl FileInfo {
                     crate::i18n::t("Save As"),
                     winui::TEXT(),
                 );
-                let save_rc = r(o, fx, 63.0, 431.0 - fx, 21.0);
+                let save_rc = r(o, fx, 63.0, 431.0 + ex - fx, 21.0);
                 let save = winui::combo_edit(ui, save_rc, &mut self.save_as);
                 // Opened, the keys are in Save As (its name is what one changes here).
                 if !self.focused {
@@ -99,6 +130,7 @@ impl FileInfo {
                 }
                 if save.changed() {
                     self.edited = true;
+                    self.typed = true;
                 }
                 // The arrow: the folders saved to before.
                 if winui::combo_arrow(ui, save_rc, "save-as", self.folders_open).clicked()
@@ -119,7 +151,7 @@ impl FileInfo {
                     self.set_folder(&folder);
                     self.edited = true;
                 }
-                winui::keep_keys(ui, &save, false, true, self.folders_open);
+                winui::keep_edit_keys(ui, &save, self.folders_open);
                 let folders_were_open = self.folders_open;
                 if self.folders_open {
                     let shown: Vec<String> = self
@@ -139,25 +171,16 @@ impl FileInfo {
                         self.set_folder(&folder);
                     }
                 }
-                // "...": choose the folder.
-                if winui::small_button(ui, r(o, 439.0, 64.0, 22.0, 21.0), "...").clicked() {
-                    let now = self
-                        .dest()
-                        .parent()
-                        .map(Path::to_path_buf)
-                        .unwrap_or_default();
-                    // i18n: title of the folder picker
-                    let title = crate::i18n::t("Select a folder").to_owned();
-                    winui::start_pick(ui.ctx(), &folder_pick, move || {
-                        let mut pick = rfd::FileDialog::new().set_title(title);
-                        if now.is_dir() {
-                            pick = pick.set_directory(&now);
-                        }
-                        pick.pick_folder()
-                    });
+                // "...": the system's Save window, for the folder and the name.
+                let pick = winui::small_button(ui, r(o, 439.0 + ex, 64.0, 22.0, 21.0), "...");
+                // i18n: Download File Info: what the "..." button beside Save As does
+                let name = crate::i18n::t("Choose the folder and the name");
+                winui::expose(&pick, egui::Role::Button, name, true, None);
+                if pick.on_hover_text(name).clicked() {
+                    self.pick_file(ui.ctx(), &file_pick);
                 }
-                if let Some(dir) = winui::picked(ui.ctx(), &folder_pick) {
-                    self.set_folder(&dir);
+                if let Some(file) = winui::picked(ui.ctx(), &file_pick) {
+                    self.set_file(file);
                 }
 
                 let caption = crate::i18n::fmt(
@@ -168,7 +191,7 @@ impl FileInfo {
                 let gap_end = o.x + fx + 26.0 + winui::text_width(&p, &caption) + 5.0;
                 winui::group_box(
                     &p,
-                    r(o, fx, 97.0, 462.0 - fx, 45.0),
+                    r(o, fx, 97.0, 462.0 + ex - fx, 45.0),
                     Some((o.x + fx + 8.0, gap_end)),
                 );
                 winui::checkbox(
@@ -187,7 +210,7 @@ impl FileInfo {
                     ))
                     .trim_end_matches('\\')
                 );
-                let folder_rc = r(o, fx + 8.0, 112.0, 444.0 - fx, 23.0);
+                let folder_rc = r(o, fx + 8.0, 112.0, 444.0 + ex - fx, 23.0);
                 winui::edit(ui, folder_rc, &mut folder, false, false);
                 // Greyed as IDM shows it, and still copyable.
                 winui::copyable(ui, folder_rc, "remembered-folder", &folder, false);
@@ -202,7 +225,7 @@ impl FileInfo {
                 );
                 winui::edit(
                     ui,
-                    r(o, fx, 148.0, 462.0 - fx, 23.0),
+                    r(o, fx, 148.0, 462.0 + ex - fx, 23.0),
                     &mut self.description,
                     true,
                     false,
@@ -223,7 +246,7 @@ impl FileInfo {
                         &mut on,
                         &caption,
                         true,
-                        Some(o.x + 462.0),
+                        Some(o.x + 462.0 + ex),
                     );
                     if on == self.direct {
                         self.direct = !on;
@@ -250,7 +273,7 @@ impl FileInfo {
                         ui,
                         o.x + fx,
                         o.y + 193.0 + dy,
-                        o.x + 462.0,
+                        o.x + 462.0 + ex,
                         None,
                         &wid,
                     ),
@@ -261,7 +284,7 @@ impl FileInfo {
                                 ui,
                                 o.x + fx,
                                 o.y + 193.0 + dy,
-                                o.x + 462.0,
+                                o.x + 462.0 + ex,
                                 Some(&seen),
                                 &wid,
                             );
@@ -313,9 +336,9 @@ impl FileInfo {
                 let [later_at, start_at, cancel_at] = winui::button_row(
                     &p,
                     &[
-                        ("Download Later", 97.0, 109.0),
-                        ("Start Download", 225.0, 109.0),
-                        ("Cancel", 352.0, 109.0),
+                        ("Download Later", 97.0 + ex, 109.0),
+                        ("Start Download", 225.0 + ex, 109.0),
+                        ("Cancel", 352.0 + ex, 109.0),
                     ],
                     19.0,
                     11.0,
@@ -353,7 +376,7 @@ impl FileInfo {
                     Some(0),
                 );
 
-                // Right column, centred on x ≈ 516: the file's icon and its size.
+                // Right column, centred on x ≈ 516 at first: the file's icon and its size.
                 // The shell's own 32 px icon for this file type, as IDM shows.
                 let ext = Path::new(&self.save_as)
                     .extension()
@@ -362,7 +385,7 @@ impl FileInfo {
                 icons.paint(
                     ui,
                     crate::chrome::IconKey::ExtLarge(ext),
-                    o + vec2(500.0, 45.0),
+                    o + vec2(500.0 + ex, 45.0),
                 );
                 let (size, reason) = match &self.info {
                     // While the address is asked (#3): what is going on, the size in its place
@@ -394,7 +417,7 @@ impl FileInfo {
                 };
                 let size = winui::ellipsize(&p, &winui::tahoma(), &size, SIZE_COLUMN);
                 let w = winui::text_width(&p, &size);
-                let at = winui::text(&p, o.x + 515.0 - w / 2.0, o.y + 103.0, &size, ink);
+                let at = winui::text(&p, o.x + 515.0 + ex - w / 2.0, o.y + 103.0, &size, ink);
                 // Why the address didn't answer (not found, sign-in needed…): on hover, copyable.
                 if let Some(reason) = reason {
                     winui::copyable(ui, at, (&wid, "error"), &reason, true);
@@ -413,7 +436,7 @@ impl FileInfo {
                     let label = "Preview";
                     let resp = winui::button(
                         ui,
-                        r(o, 471.0, 116.0, 88.0, 21.0),
+                        r(o, 471.0 + ex, 116.0, 88.0, 21.0),
                         label,
                         kind,
                         false,

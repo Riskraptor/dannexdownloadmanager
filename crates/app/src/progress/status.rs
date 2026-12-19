@@ -176,6 +176,12 @@ impl Progress {
                 winui::TEXT()
             };
             fit(ui, label, vx, base, &value, vc);
+            let caption = crate::i18n::t(label);
+            let row = winui::rect(egui::Rect::from_min_max(
+                pos2(o.x + 33.0, o.y + base - 12.0),
+                pos2(o.x + PAGE_TEXT_RIGHT, o.y + base + 3.0),
+            ));
+            winui::readable(ui, row, ("status", label), &format!("{caption}: {value}"));
             // After the speed while it downloads: what holds it back (crate::network).
             if label == "Transfer rate" && item.status == Status::Downloading && !value.is_empty() {
                 let mut x = vx + winui::text_width(p, &value).ceil() + 14.0;

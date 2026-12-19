@@ -79,6 +79,9 @@ pub struct App {
     pub(super) update_checked_this_run: Option<i64>,
     pub(super) progress: Vec<Progress>,
     pub(super) complete: Vec<Complete>,
+    /// DDM's windows around the person: waiting while a program fills the screen, the finished
+    /// downloads told together, and the list's extras (crate::desk, app/desk.rs).
+    pub(super) desk: crate::desk::Desk,
     /// Options → Downloads → Virus checking: the checks' answers, from beside the window
     /// (viruscheck.rs; `poll_virus_checks`).
     pub(super) virus: (
@@ -356,10 +359,6 @@ pub struct App {
     pub(super) movies: crate::movies::Movies,
     /// Torrent search (crate::search, app/search_cmds.rs).
     pub(super) search: crate::search::Search,
-    /// A finished queue asked to turn the computer off: the countdown, cancellable.
-    pub(super) turn_off: Option<dialogs::TurnOffCountdown>,
-    /// A finished queue asked to exit.
-    pub(super) exit_requested: bool,
     /// The global speed cap shared by every download (Speed Limiter settings).
     pub(super) global: std::sync::Arc<mdm_engine::limiter::Limiter>,
     /// Connection caps learned per host, shared by every download.
@@ -478,9 +477,8 @@ pub struct App {
     pub(super) icons: ShellIcons,
     /// Open top-level menu (index into `chrome::menus()`).
     pub(super) open_menu: Option<usize>,
-    /// Alt is down, and was pressed alone so far (releasing it opens the menu bar).
-    pub(super) alt_down: bool,
-    pub(super) alt_alone: bool,
+    /// Whether Alt is pressed alone (letting it go opens the menu bar).
+    pub(super) alt: crate::chrome::AltKey,
     /// The open context / drop-down menu, and its top-left.
     pub(super) popup: Option<(Popup, Pos2, u64)>,
     /// Counts menu opens: each open is a new menu window, even at the same place.
@@ -498,7 +496,7 @@ pub struct App {
     pub(super) stopped_by_hand: std::collections::HashSet<u64>,
     /// Seconds since local midnight at the last scheduler tick (`None` until the clock's first
     /// answer, #536).
-    pub(super) clock: Option<u32>,
+    pub(super) clock: Option<chrono::NaiveDateTime>,
     /// Scheduler → "Wake the computer to run this queue": the wake set with the system (#142).
     pub(super) wake: crate::wake::Waker,
     /// Commands from ipc.rs (command line, second launch, browser).
@@ -525,7 +523,7 @@ impl App {
 
     /// Asked to quit (File → Exit, `/exit`, the Scheduler's "Exit when done").
     pub fn wants_exit(&self) -> bool {
-        self.exiting || self.exit_requested
+        self.exiting
     }
 
     pub fn new(
@@ -753,6 +751,7 @@ impl App {
             kept_answers: Default::default(),
             progress: Vec::new(),
             complete: Vec::new(),
+            desk: crate::desk::Desk::new(&settings),
             virus: std::sync::mpsc::channel(),
             safety: Default::default(),
             finishing: Vec::new(),
@@ -877,8 +876,6 @@ impl App {
             library: Default::default(),
             movies: Default::default(),
             search,
-            turn_off: None,
-            exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),
             host_limits: Default::default(),
             quota: Default::default(),
@@ -937,8 +934,7 @@ impl App {
             list,
             icons: ShellIcons,
             open_menu: None,
-            alt_down: false,
-            alt_alone: false,
+            alt: Default::default(),
             popup: None,
             popup_serial: 0,
             last_layout: None,

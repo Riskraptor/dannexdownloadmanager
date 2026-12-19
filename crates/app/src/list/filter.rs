@@ -18,7 +18,7 @@ pub fn filter_values(col: usize) -> Option<&'static [&'static str]> {
         SOURCE => Some(&["Web", "Torrent"]),
         1 => Some(&["In a queue", "Not in a queue"]),
         // i18n: a download's status (state it is in, not a command)
-        3 => Some(&["Downloading", "Stopped", "Waiting", "Complete", "Error"]),
+        3 | STATE => Some(&["Downloading", "Stopped", "Waiting", "Complete", "Error"]),
         _ => None,
     }
 }
@@ -28,7 +28,7 @@ fn row_value(row: &Row, col: usize) -> &str {
     match col {
         1 if row.queued => "In a queue",
         1 => "Not in a queue",
-        3 => row.status_group,
+        3 | STATE => row.status_group,
         c => &row.cells[c],
     }
 }

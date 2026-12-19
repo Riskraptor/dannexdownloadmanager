@@ -130,6 +130,7 @@ impl Progress {
         .clicked()
         {
             self.details = !self.details;
+            self.details_chosen = Some(self.details);
         }
         if let Some(at) = browser_at
             && winui::button(

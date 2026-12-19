@@ -173,7 +173,7 @@ impl App {
         if self.refresh_takes(&url, None, again, "Add URL") {
             return;
         }
-        if self.duplicate_gate(&url, || {
+        if self.duplicate_gate(&url, None, || {
             Pending::Url(dialogs::NewUrl {
                 url: new.url.clone(),
                 login: new.login.clone(),
@@ -300,6 +300,11 @@ impl App {
             // The downloads waiting their turn behind this one (a browser selection's arrive
             // one by one): Cancel asks whether they are cancelled too (#394).
             fi.waiting = self.file_info_waiting.len();
+            // The file it is downloading into already is no file in its way.
+            fi.own = fi
+                .early
+                .and_then(|id| self.item(id))
+                .map(|i| i.dest.clone());
             let out = fi.show(ctx, &mut self.icons);
             if std::mem::take(&mut fi.new_category) {
                 self.category_for_file_info = Some(fi.slot);

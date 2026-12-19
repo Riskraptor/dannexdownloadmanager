@@ -141,7 +141,7 @@ impl About {
 // Keyboard shortcuts
 
 /// Every shortcut the main window answers (keep in step with `app.rs` and `list.rs`).
-const SHORTCUTS: [(&str, &str); 26] = [
+const SHORTCUTS: [(&str, &str); 27] = [
     ("Ctrl+N", "Add a download (Add URL)"),
     ("Ctrl+F", "Find a download"),
     ("F3", "Find the next match"),
@@ -179,7 +179,11 @@ const SHORTCUTS: [(&str, &str); 26] = [
     ("Shift+F10", "Open the selected download's menu"),
     (
         "Tab / F6",
-        "Move between the categories and the download list",
+        "Move between the download list, the categories and the toolbar",
+    ),
+    (
+        "Left / Right",
+        "In the toolbar: the button before or after, which Enter presses",
     ),
     (
         "Left / Right",

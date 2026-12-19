@@ -34,7 +34,7 @@ pub(super) struct Grabs {
     ask_delete: Option<(u64, Confirm)>,
     /// The grab under way (one at a time): its project, and the grab. It goes on when its window
     /// is closed.
-    crawl: Option<(u64, Crawl)>,
+    pub(super) crawl: Option<(u64, Crawl)>,
     /// The cookies each project's site set during its last run in this session (and the user's):
     /// the downloads of its files carry them (memory only, as the browser's do).
     site_cookies: HashMap<u64, String>,

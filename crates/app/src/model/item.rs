@@ -200,6 +200,14 @@ pub struct Item {
     /// graphs, beyond IDM: `stats::take_reads`); memory only.
     #[serde(skip)]
     pub arrived: u64,
+    /// Its time at work and what came in it, its runs added up (crate::desk::finish): how long it
+    /// took and its average speed, in the list's columns and in Download complete.
+    #[serde(default, skip_serializing_if = "crate::desk::finish::Spent::is_empty")]
+    pub spent: crate::desk::finish::Spent,
+    /// How long the finished file plays, in seconds, once the list's Length column asked
+    /// (app/lengths.rs).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub length_s: Option<u32>,
 }
 
 /// An item's request context as the list writes it: its Referer alone (`Item::context`), a
@@ -371,6 +379,8 @@ impl Item {
             made_dir: None,
             missing: false,
             arrived: 0,
+            spent: Default::default(),
+            length_s: None,
         }
     }
 

@@ -213,6 +213,9 @@ pub fn unit_text(v: f64, template: &str) -> String {
 
 /// A speed with two decimals, where room is short (Statistics' table): `7.81 MB/sec`.
 pub fn rate2(bps: f64) -> String {
+    if let Some(bits) = crate::model::rate_bits(bps, 2) {
+        return bits;
+    }
     const K: f64 = 1024.0;
     let (v, template) = if bps >= K * K {
         (bps / (K * K), "{n} MB/sec")
@@ -228,6 +231,9 @@ pub fn rate2(bps: f64) -> String {
 
 /// A speed for a graph's scale: `2 MB/sec`, `500 KB/sec`, `1.5 MB/sec`.
 pub fn rate_short(bps: f64) -> String {
+    if let Some(bits) = crate::model::rate_bits(bps, 1) {
+        return bits;
+    }
     const K: f64 = 1024.0;
     if bps >= K * K {
         unit_text(bps / (K * K), "{n} MB/sec")

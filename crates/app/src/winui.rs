@@ -9,6 +9,7 @@ use egui::{
 use unicode_segmentation::UnicodeSegmentation;
 
 mod a11y;
+mod aside;
 mod bars;
 mod buttons;
 mod checks;
@@ -19,6 +20,7 @@ mod keys;
 mod paint;
 mod paragraph;
 mod pick;
+mod picks;
 mod rows;
 mod surface;
 mod tabs;
@@ -26,6 +28,7 @@ mod text;
 mod wheel;
 
 pub use self::a11y::*;
+pub use self::aside::menu_is_open;
 pub use self::bars::*;
 pub use self::buttons::*;
 pub use self::checks::*;
@@ -36,6 +39,7 @@ pub use self::keys::*;
 pub use self::paint::*;
 pub use self::paragraph::*;
 pub use self::pick::*;
+pub use self::picks::{Picks, moved, stepped};
 pub use self::rows::*;
 pub use self::surface::*;
 pub use self::tabs::*;

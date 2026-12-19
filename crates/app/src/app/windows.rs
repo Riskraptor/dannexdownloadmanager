@@ -11,6 +11,9 @@ impl App {
     /// `/show <window>` (mdm_ipc::Command::show): open one of the windows by name, as its menu
     /// command does. Unknown names do nothing.
     pub(super) fn show_named(&mut self, name: &str, ctx: &egui::Context) {
+        if self.show_desk(name, ctx) {
+            return;
+        }
         self.show_window(ctx);
         let first = self.items.first().map(|i| i.id);
         let last = self.items.last().map(|i| i.id);
@@ -96,6 +99,12 @@ impl App {
                     fi.press_preview(ctx);
                 }
             }
+            // The question about a taken name, over Download File Info (its pictures).
+            "name-taken" if crate::offscreen() => {
+                if let Some(fi) = self.file_infos.last_mut() {
+                    fi.ask_taken();
+                }
+            }
             "about" => self.run(Cmd::About, None, ctx),
             // Update now's end-to-end tests (feature `test-update`, never in a release): Update
             // now pressed in the window `/show updates` opened (against MDM_UPDATE_FEED).
@@ -142,6 +151,12 @@ impl App {
                 self.open_torrent_dialog(None, ctx);
                 if let Some(d) = &mut self.torrent_dlg {
                     d.show_sample_looking();
+                }
+            }
+            // new-columns: the list's newest columns shown.
+            "new-columns" if crate::offscreen() => {
+                for col in [list::STATE, list::LENGTH, list::AVERAGE, list::SAVED_TO] {
+                    self.list.set_visible(col, true);
                 }
             }
             // The first download's: Add trackers (a torrent), its right-click menu.
@@ -416,6 +431,7 @@ impl App {
                     "tray" => "DDM &tray icon",
                     "export" => "E&xport",
                     "import" => "&Import",
+                    "done" => "&When all downloads are done",
                     _ => "",
                 };
                 let at = self
@@ -691,6 +707,7 @@ impl App {
         let s = &self.settings;
         Progress::new(id, s.show_complete)
             .with_tabs(s.progress_tab_limiter, s.progress_tab_completion)
+            .with_details(s.desk.progress_details)
     }
 
     /// A finished download's progress window closes, and Download complete opens for it (`early`:
@@ -725,17 +742,8 @@ impl App {
         {
             self.tray_kept.notifier.done(&i.file_name, Instant::now());
         }
-        if this_file
-            && !self.complete.iter().any(|c| c.id == id)
-            && let Some(i) = self.items.iter().find(|i| i.id == id)
-        {
-            self.complete.push(Complete::new(
-                id,
-                i.url.to_string(),
-                i.dest.clone(),
-                i.size.unwrap_or(i.downloaded),
-                i.notices.clone(),
-            ));
+        if this_file && !self.complete.iter().any(|c| c.id == id) {
+            self.tell_finished(id);
         }
     }
 
@@ -762,6 +770,25 @@ impl App {
         pick: Option<crate::metalinkdlg::Pick>,
         ctx: &egui::Context,
     ) {
+        // A link clicked twice: its window comes forward instead of a second one.
+        if pick.is_none() {
+            let asked = (&new.url, &context);
+            let same = |url: &url::Url, context: &ipc::Command| {
+                super::duplicates::same_file((url, context), asked)
+            };
+            if let Some(open) = self.file_infos.iter().find(|f| same(&f.url, &f.context)) {
+                tracing::info!("Download File Info: already open for this file: brought forward");
+                dialogs::raise(ctx, dialogs::dialog_viewport(&open.window_id()));
+                return;
+            }
+            if self
+                .file_info_waiting
+                .iter()
+                .any(|(n, c, p)| p.is_none() && same(&n.url, c))
+            {
+                return;
+            }
+        }
         if self.file_infos.len() >= MAX_FILE_INFOS {
             self.file_info_waiting.push_back((new, context, pick));
             return;

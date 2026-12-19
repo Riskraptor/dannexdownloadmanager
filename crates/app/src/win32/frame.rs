@@ -4,18 +4,12 @@
 
 use super::*;
 
-/// How much of the standard 8 px sizing border IDM's progress window does not have: its frame
-/// is 2 px (1 px border + 1 px frame line) left, right and bottom (spec "Conventions").
-pub(super) const THIN_TRIM: i32 = 6;
-
 /// Hit-test results (winuser.h).
 pub(super) const HTCLIENT: LRESULT = 1;
 
 pub(super) const HTCAPTION: LRESULT = 2;
 
 pub(super) const HTSYSMENU: LRESULT = 3;
-
-pub(super) const HTBORDER: LRESULT = 18;
 
 /// The system menu's "Hide to the notification area" (#63): a command id of ours (below
 /// 0xF000, its low 4 bits clear, as WM_SYSCOMMAND wants).
@@ -174,71 +168,6 @@ pub(super) fn frame_hit(x: i32, y: i32, hits: &CaptionHits) -> LRESULT {
     }
 }
 
-/// IDM's progress-window frame (2 px borders, fixed size) with the title bar ours (#63, the
-/// approach Windows Terminal, Zed and WezTerm take): the window keeps its system frame and
-/// WS_CAPTION (Aero Snap, shake, the system menu and Alt+Space, the DWM shadow and rounded
-/// corners), its caption given to the client, which draws it; the hit test reads where the
-/// drawn parts are.
-pub(super) unsafe extern "system" fn thin_frame_proc(
-    hwnd: HWND,
-    msg: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-    _id: usize,
-    _data: usize,
-) -> LRESULT {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{WM_NCACTIVATE, WM_SYSCOMMAND};
-    if msg == WM_NCCALCSIZE && wparam != 0 {
-        // SAFETY: with wParam TRUE, lParam points to NCCALCSIZE_PARAMS (Win32 contract).
-        let p = unsafe { &mut *(lparam as *mut NCCALCSIZE_PARAMS) };
-        let top = p.rgrc[0].top;
-        let res = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-        p.rgrc[0].left -= THIN_TRIM;
-        p.rgrc[0].right += THIN_TRIM;
-        p.rgrc[0].bottom += THIN_TRIM;
-        // No system caption: the client starts at the window's top.
-        p.rgrc[0].top = top;
-        return res;
-    }
-    // Activation changes repaint the non-client area: with lParam -1 the system skips that,
-    // so its own caption never flashes over ours.
-    if msg == WM_NCACTIVATE {
-        return unsafe { DefSubclassProc(hwnd, msg, wparam, -1) };
-    }
-    if msg == WM_SYSCOMMAND && (wparam & 0xFFF0) == SC_HIDE_TO_TRAY {
-        HIDE_ASKED.with(|s| {
-            if let Ok(mut s) = s.try_borrow_mut() {
-                s.insert(hwnd as isize);
-            }
-        });
-        return 0;
-    }
-    let res = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-    if msg == WM_NCHITTEST {
-        // Fixed size, like IDM's: the sizing edges (HTLEFT..HTBOTTOMRIGHT) act as plain border.
-        if (10..=17).contains(&res) {
-            return HTBORDER;
-        }
-        if res == HTCLIENT {
-            use windows_sys::Win32::Foundation::POINT;
-            use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
-            let mut pt = POINT {
-                x: (lparam & 0xffff) as i16 as i32,
-                y: ((lparam >> 16) & 0xffff) as i16 as i32,
-            };
-            // SAFETY: our own window; the point is a local.
-            unsafe { ScreenToClient(hwnd, &mut pt) };
-            let hit = CAPTION_HITS.with(|m| {
-                m.try_borrow()
-                    .ok()
-                    .and_then(|m| m.get(&(hwnd as isize)).map(|h| frame_hit(pt.x, pt.y, h)))
-            });
-            return hit.unwrap_or(HTCLIENT);
-        }
-    }
-    res
-}
-
 /// Window `hwnd`'s Maximize button's state (see [`MaxButton`]).
 pub fn max_button_state(hwnd: isize) -> MaxButton {
     MAX_BUTTON.with(|m| {
@@ -273,194 +202,27 @@ pub(super) fn top_frame(hwnd: HWND) -> i32 {
     }
 }
 
-/// A resizable window with its title bar drawn by us (the main window with a style theme, #45),
-/// as Windows Terminal does it: the system frame and WS_CAPTION stay (resizing on every edge,
-/// Aero Snap and shake, the system menu and Alt+Space, the DWM shadow), the caption is given to
-/// the client, which draws it; the hit test reads where the drawn parts are. The top sizing edge
-/// is ours (the client starts at the window's top), and Maximize answers as the system's.
-pub(super) unsafe extern "system" fn drawn_frame_proc(
-    hwnd: HWND,
-    msg: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-    _id: usize,
-    _data: usize,
-) -> LRESULT {
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-        TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, TrackMouseEvent,
-    };
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        HTMAXBUTTON, HTTOP, HTTOPLEFT, HTTOPRIGHT, IsZoomed, SC_MAXIMIZE, SC_RESTORE, SendMessageW,
-        WM_NCACTIVATE, WM_NCLBUTTONDBLCLK, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCMOUSELEAVE,
-        WM_NCMOUSEMOVE, WM_SYSCOMMAND,
-    };
-    const HT_MAX: LRESULT = HTMAXBUTTON as LRESULT;
-    if msg == WM_NCCALCSIZE && wparam != 0 {
-        // SAFETY: with wParam TRUE, lParam points to NCCALCSIZE_PARAMS (Win32 contract).
-        let p = unsafe { &mut *(lparam as *mut NCCALCSIZE_PARAMS) };
-        let top = p.rgrc[0].top;
-        let res = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-        // No system caption: the client starts at the window's top; maximized, the window
-        // overhangs the screen by its frame, so the bar starts that much lower.
-        // SAFETY: our own window.
-        let zoomed = unsafe { IsZoomed(hwnd) } != 0;
-        p.rgrc[0].top = if zoomed { top + top_frame(hwnd) } else { top };
-        return res;
-    }
-    if msg == WM_NCACTIVATE {
-        return unsafe { DefSubclassProc(hwnd, msg, wparam, -1) };
-    }
-    if msg == WM_SYSCOMMAND && (wparam & 0xFFF0) == SC_HIDE_TO_TRAY {
-        HIDE_ASKED.with(|s| {
-            if let Ok(mut s) = s.try_borrow_mut() {
-                s.insert(hwnd as isize);
-            }
-        });
-        return 0;
-    }
-    // Maximize: pressed and released on it toggles the window (the system's own button would
-    // draw itself over ours).
-    if (msg == WM_NCLBUTTONDOWN || msg == WM_NCLBUTTONDBLCLK) && wparam as LRESULT == HT_MAX {
-        set_max_button(
-            hwnd,
-            MaxButton {
-                hot: true,
-                pressed: true,
-            },
-        );
-        return 0;
-    }
-    if msg == WM_NCLBUTTONUP && wparam as LRESULT == HT_MAX {
-        let was = max_button_state(hwnd as isize);
-        set_max_button(
-            hwnd,
-            MaxButton {
-                hot: true,
-                pressed: false,
-            },
-        );
-        if was.pressed {
-            // SAFETY: our own window, a system command it handles.
-            let zoomed = unsafe { IsZoomed(hwnd) } != 0;
-            let cmd = if zoomed { SC_RESTORE } else { SC_MAXIMIZE };
-            unsafe { SendMessageW(hwnd, WM_SYSCOMMAND, cmd as WPARAM, 0) };
-        }
-        return 0;
-    }
-    if msg == WM_NCMOUSEMOVE {
-        let on = wparam as LRESULT == HT_MAX;
-        let was = max_button_state(hwnd as isize);
-        set_max_button(
-            hwnd,
-            MaxButton {
-                hot: on,
-                pressed: was.pressed && on,
-            },
-        );
-        if on {
-            let mut t = TRACKMOUSEEVENT {
-                cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
-                dwFlags: TME_LEAVE | TME_NONCLIENT,
-                hwndTrack: hwnd,
-                dwHoverTime: 0,
-            };
-            // SAFETY: a plain call with a filled struct, our own window.
-            unsafe { TrackMouseEvent(&mut t) };
-        }
-    }
-    if msg == WM_NCMOUSELEAVE {
-        set_max_button(hwnd, MaxButton::default());
-    }
-    let res = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-    if msg == WM_NCHITTEST && res == HTCLIENT {
-        use windows_sys::Win32::Foundation::POINT;
-        use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
-        let mut pt = POINT {
-            x: (lparam & 0xffff) as i16 as i32,
-            y: ((lparam >> 16) & 0xffff) as i16 as i32,
-        };
-        // SAFETY: our own window; the point is a local.
-        unsafe { ScreenToClient(hwnd, &mut pt) };
-        // The top sizing edge (corners too), where the system's caption had it.
-        // SAFETY: our own window.
-        if unsafe { IsZoomed(hwnd) } == 0 && pt.y >= 0 && pt.y < top_frame(hwnd) {
-            let mut rc: RECT = unsafe { zeroed() };
-            unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetClientRect(hwnd, &mut rc) };
-            let corner = 2 * top_frame(hwnd);
-            return if pt.x < corner {
-                HTTOPLEFT as LRESULT
-            } else if pt.x >= rc.right - corner {
-                HTTOPRIGHT as LRESULT
-            } else {
-                HTTOP as LRESULT
-            };
-        }
-        let hit = CAPTION_HITS.with(|m| {
-            m.try_borrow().ok().and_then(|m| {
-                m.get(&(hwnd as isize)).map(|h| {
-                    if h.max_button
-                        .and_then(|i| h.buttons.get(i))
-                        .is_some_and(|b| inside(b, pt.x, pt.y))
-                    {
-                        HT_MAX
-                    } else {
-                        frame_hit(pt.x, pt.y, h)
-                    }
-                })
-            })
-        });
-        return hit.unwrap_or(HTCLIENT);
-    }
-    res
-}
-
 /// Give the resizable window titled `title` its title bar drawn by us (`on`), or the system's
 /// back. Returns the window when done.
-pub fn drawn_frame(title: &str, on: bool) -> Option<isize> {
-    use windows_sys::Win32::UI::Shell::RemoveWindowSubclass;
+pub(super) fn drawn_frame(title: &str, on: bool) -> Option<isize> {
     let hwnd = find_own_window(title)?;
-    if caption_less_frames() {
-        // SAFETY: our own window, on its thread.
-        unsafe {
-            if on {
-                caption_less(hwnd, Drawn::Sizable);
-            } else {
-                caption_back(hwnd);
-            }
-        }
-        if !on {
-            forget_caption(hwnd as isize);
-        }
-        return Some(hwnd as isize);
-    }
-    // SAFETY: our own window; the subclass id is ours.
+    // SAFETY: our own window, on its thread.
     unsafe {
         if on {
-            SetWindowSubclass(hwnd, Some(drawn_frame_proc), 0x1d7, 0);
+            caption_less(hwnd, Drawn::Sizable);
         } else {
-            RemoveWindowSubclass(hwnd, Some(drawn_frame_proc), 0x1d7);
-            forget_caption(hwnd as isize);
+            caption_back(hwnd);
         }
-        SetWindowPos(
-            hwnd,
-            std::ptr::null_mut(),
-            0,
-            0,
-            0,
-            0,
-            SWP_FRAMECHANGED
-                | SWP_NOMOVE
-                | windows_sys::Win32::UI::WindowsAndMessaging::SWP_NOSIZE
-                | SWP_NOZORDER
-                | SWP_NOACTIVATE,
-        );
+    }
+    if !on {
+        forget_caption(hwnd as isize);
     }
     Some(hwnd as isize)
 }
 
-/// Give our window titled `title` IDM's thin progress-window frame with its title bar drawn by
-/// us (winui::caption, #63): 2 px borders, no system caption, the client staying `client`
-/// points (the drawn title bar included) at `scale` pixels per point. With `hide_item` (the
+/// Give our window titled `title` a fixed frame with its title bar drawn by us (winui::caption,
+/// #63; [`caption_less`]): the client stays `client` points (the drawn title bar included) at
+/// `scale` pixels per point. With `hide_item` (the
 /// translated "Hide to the notification area"), the system menu gets it, Alt+Space reaching it
 /// from the keyboard; None takes it out. Call while the window is still hidden, and again when
 /// the size, the scale or the item changes. Returns the window, once applied.
@@ -470,18 +232,14 @@ pub fn thin_frame(
     scale: f32,
     hide_item: Option<&str>,
 ) -> Option<isize> {
-    use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         AppendMenuW, DeleteMenu, GetSystemMenu, MF_BYCOMMAND, MF_STRING,
     };
     let hwnd = find_own_window(title)?;
-    let plain = caption_less_frames();
+    let kind = Drawn::fixed();
+    // SAFETY: our own window, on its thread; the menu's text is read during the call.
     unsafe {
-        if plain {
-            caption_less(hwnd, Drawn::Fixed);
-        } else {
-            SetWindowSubclass(hwnd, Some(thin_frame_proc), 0x1d6, 0);
-        }
+        caption_less(hwnd, kind);
         let menu = GetSystemMenu(hwnd, 0);
         if !menu.is_null() {
             DeleteMenu(menu, SC_HIDE_TO_TRAY as u32, MF_BYCOMMAND);
@@ -490,17 +248,16 @@ pub fn thin_frame(
                 AppendMenuW(menu, MF_STRING, SC_HIDE_TO_TRAY, w.as_ptr());
             }
         }
-        // The thin frame's 2 px each side but the top, or none: a plain window is all client
-        // (Windows 11 draws its 1 px border over the client's edge).
-        let dpi = GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
-        let (fw, fh) = if plain { (0.0, 0.0) } else { (4.0, 2.0) };
+        // All client on Windows 11, which draws its 1 px border over the client's edge; on
+        // Windows 10 the system's own line is round it (1 px at any scale).
+        let edges = if kind == Drawn::Edged { 2 } else { 0 };
         SetWindowPos(
             hwnd,
             std::ptr::null_mut(),
             0,
             0,
-            (client[0] * scale + fw * dpi).round() as i32,
-            (client[1] * scale + fh * dpi).round() as i32,
+            (client[0] * scale).round() as i32 + edges,
+            (client[1] * scale).round() as i32 + edges,
             SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE,
         );
     }

@@ -33,7 +33,8 @@ impl App {
         self.add_url_answer(ctx);
         self.refresh_dialogs(ctx);
         self.confirm_delete_answer(ctx);
-        if let Some(n) = &mut self.limit_notice
+        if self.may_open("limit", self.limit_notice.is_some())
+            && let Some(n) = &mut self.limit_notice
             && !matches!(n.show(ctx), Outcome::Open)
         {
             self.limit_notice = None;
@@ -42,10 +43,7 @@ impl App {
         self.lan_prompt(ctx);
         self.phone_file_folders(ctx);
         self.search_ask(ctx);
-        if std::mem::take(&mut self.exit_requested) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        }
-        self.turn_off_answer(ctx);
+        self.when_done_answer(ctx);
         self.download_answers(ctx);
         self.find_answer(ctx);
         self.view_answers(ctx);

@@ -112,21 +112,20 @@ impl App {
 
     /// Scheduler times, then start what running queues allow (notes/ENGINE.md §5).
     pub(super) fn tick_queues(&mut self) {
-        use chrono::{Datelike, Timelike};
+        use chrono::Datelike;
         // The local time with the offset the clock's thread keeps: asking Windows here held the
         // window for 8 s (#536). Until its first answer, schedules wait.
-        let local = crate::clock::now_known();
-        let now_s = local.map(|t| t.num_seconds_from_midnight());
-        let prev = std::mem::replace(&mut self.clock, now_s).or(now_s);
-        if let (Some(local), Some(now_s), Some(prev)) = (local, now_s, prev) {
-            let today = local.date_naive();
-            let weekday = today.weekday().num_days_from_sunday() as usize;
-            let date = (today.year(), today.month(), today.day());
+        if let Some(now) = crate::clock::now_known().map(|t| t.naive_local()) {
+            let prev = self.clock.unwrap_or(now);
+            self.clock = Some(queue::clock_from(prev, now));
             for q in 0..self.queues.len() {
                 let sch = self.queues[q].schedule.clone();
                 if let Some(t) = sch.start_at
-                    && sch.starts_on(date, weekday)
-                    && queue::crossed(t, prev, now_s)
+                    && let Some(day) = queue::crossed(t, prev, now)
+                    && sch.starts_on(
+                        (day.year(), day.month(), day.day()),
+                        day.weekday().num_days_from_sunday() as usize,
+                    )
                 {
                     // "Queue processing started", as a start by hand plays it (`start_queue`).
                     if !self.queues[q].running {
@@ -135,7 +134,7 @@ impl App {
                     self.queues[q].running = true;
                 }
                 if let Some(t) = sch.stop_at
-                    && queue::crossed(t, prev, now_s)
+                    && queue::crossed(t, prev, now).is_some()
                 {
                     self.stop_queue(q);
                 }
@@ -162,16 +161,9 @@ impl App {
                 self.queue_done(q);
             }
         }
-        // The next wake follows the schedules (set again when they change), and a queue that
-        // wakes the computer keeps it awake while it runs (#142).
+        // The next wake follows the schedules (set again when they change); what keeps the
+        // computer awake meanwhile is looked at with everything that runs (`when_done_tick`).
         self.wake.sync(&self.queues);
-        let waking = self
-            .queues
-            .iter()
-            .find(|q| q.running && q.schedule.wake)
-            .map(|q| q.name.clone());
-        self.wake
-            .keep_awake(waking.is_some(), waking.as_deref().unwrap_or_default());
     }
 
     /// Torrents nobody sends anything for leave their queue place, and take one again when bytes
@@ -268,24 +260,6 @@ impl App {
             crate::launch::open(path);
         }
         self.when_done(sch.when_done());
-    }
-
-    /// A queue's, or a download's (its progress window's When done), "when done":
-    /// hang up, turn the computer off (a countdown first), or exit.
-    pub(super) fn when_done(&mut self, w: crate::queue::WhenDone) {
-        // Ends dial-up (RAS) connections; nothing happens without one. Windows only: macOS and
-        // Linux have no dial-up command to call.
-        #[cfg(windows)]
-        if w.hang_up {
-            let _ = std::process::Command::new("rasdial")
-                .arg("/disconnect")
-                .spawn();
-        }
-        if let Some(mode) = w.turn_off {
-            self.turn_off = Some(dialogs::TurnOffCountdown::new(mode, w.force));
-        } else if w.exit {
-            self.exit_requested = true;
-        }
     }
 
     /// Delete a queue of the user's (not the two built-in ones); its downloads stay in the list.

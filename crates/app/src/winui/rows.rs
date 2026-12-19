@@ -1,6 +1,7 @@
 //! Row lists: a list of rows that scrolls, is chosen from by keys and pointer and read by screen
 //! readers, its rows' check boxes and the tree's expanders.
 
+use super::picks::{Drag, pull};
 use super::*;
 
 // ---- row list -------------------------------------------------------------------------------
@@ -71,6 +72,9 @@ pub struct RowEvents {
     pub context: Option<(usize, Pos2)>,
     /// The list has the keys (a tree adds Left / Right).
     pub focused: bool,
+    /// The rows chosen were dropped before this one ([`row_list_many`]; the rows' number: at the
+    /// end): [`moved`] has their new order.
+    pub dropped: Option<usize>,
 }
 
 /// How [`row_list`] drew a row's background: the row's text goes in `ink`.
@@ -141,9 +145,43 @@ pub fn row_list(
     n: usize,
     row_h: f32,
     st: &mut RowList,
+    paint: impl FnMut(&mut Ui, &Painter, usize, Rect, &mut RowLook),
+) -> RowEvents {
+    list(ui, id, rc, n, row_h, st, None, paint)
+}
+
+/// [`row_list`] where several rows can be chosen at once (`picks`); `st.selected` is the one with
+/// the keys. With `moves`, the rows chosen are dragged to another place ([`RowEvents::dropped`]).
+#[allow(clippy::too_many_arguments)]
+pub fn row_list_many(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    rc: Rect,
+    n: usize,
+    row_h: f32,
+    st: &mut RowList,
+    (picks, moves): (&mut Picks, bool),
+    paint: impl FnMut(&mut Ui, &Painter, usize, Rect, &mut RowLook),
+) -> RowEvents {
+    list(ui, id, rc, n, row_h, st, Some((picks, moves)), paint)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn list(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    rc: Rect,
+    n: usize,
+    row_h: f32,
+    st: &mut RowList,
+    picks: Option<(&mut Picks, bool)>,
     mut paint: impl FnMut(&mut Ui, &Painter, usize, Rect, &mut RowLook),
 ) -> RowEvents {
     let mut ev = RowEvents::default();
+    let (mut picks, moves) = match picks {
+        Some((picks, moves)) => (Some(picks), moves),
+        None => (None, false),
+    };
     let id = widget_id(ui, ("row-list", id));
     let p = ui.painter().clone();
     solid(&p, rc, FIELD_EDGE());
@@ -155,7 +193,13 @@ pub fn row_list(
     let bar = n > page;
     let right = inner.right() - if bar { crate::scrollbar::THICK } else { 0.0 };
     let area = Rect::from_min_max(inner.min, pos2(right, inner.bottom()));
-    let resp = ui.interact(rect(inner), id, Sense::click());
+    // A drag that starts on a row is the list's: the rows over it take only clicks.
+    let sense = if moves {
+        Sense::click() | Sense::DRAG
+    } else {
+        Sense::click()
+    };
+    let resp = ui.interact(rect(inner), id, sense);
     // Named by its owner (#95), not by a caption found near it: that is often a column title
     // ("Size"), and a wrong name is worse than none.
     expose(&resp, egui::Role::ListBox, st.name, true, None);
@@ -169,13 +213,26 @@ pub fn row_list(
     } else {
         (0.0, 0.0)
     };
-    let mut pos = st.first.min(max_first) as f32 * row_h + st.px + direct * row_h;
+    let pulled = match picks.as_deref_mut().filter(|_| moves) {
+        Some(picks) => drag_rows(ui, &resp, picks, st, inner, row_h, n, &mut ev),
+        None => 0.0,
+    };
+    let mut pos = st.first.min(max_first) as f32 * row_h + st.px + direct * row_h + pulled;
+    if pulled != 0.0 {
+        pos = pos.clamp(0.0, max_first as f32 * row_h);
+    }
     st.glide
         .step(ui.ctx(), &mut pos, glide * row_h, max_first as f32 * row_h);
     st.first = (pos / row_h).floor() as usize;
     st.px = pos - st.first as f32 * row_h;
     let glided = st.first;
     if focused && n > 0 {
+        let shift = picks.is_some() && ui.input(|i| i.modifiers.shift);
+        if let Some(picks) = picks.as_deref_mut()
+            && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::A))
+        {
+            picks.all(n);
+        }
         let at = st.selected.map_or(-1, |s| s as isize);
         let last = n as isize - 1;
         let step = page as isize;
@@ -205,6 +262,9 @@ pub fn row_list(
         for (key, to) in keys {
             if take_key(ui, key) {
                 let to = to.clamp(0, last) as usize;
+                if let Some(picks) = picks.as_deref_mut() {
+                    picks.click(to, st.selected, false, shift);
+                }
                 st.selected = Some(to);
                 st.show_row(to, page);
                 ev.picked = Some(to);
@@ -288,7 +348,10 @@ pub fn row_list(
         );
         let row = Rect::from_min_max(pos2(inner.left(), top), pos2(right, top + row_h));
         let r = rows_ui.interact(rect(row), id.with(i), pointer_only());
-        let selected = st.selected == Some(i);
+        let selected = match picks.as_deref() {
+            Some(picks) => picks.has(i),
+            None => st.selected == Some(i),
+        };
         let fill = if !in_view {
             None
         } else if selected && focused {
@@ -309,6 +372,15 @@ pub fn row_list(
         }
         if r.clicked() || r.secondary_clicked() || r.double_clicked() {
             resp.request_focus();
+            if let Some(picks) = picks.as_deref_mut() {
+                // A right click, or the second of a double one, keeps the rows chosen.
+                let (ctrl, shift) = ui.input(|i| (i.modifiers.command, i.modifiers.shift));
+                let keeps = (r.secondary_clicked() || r.double_clicked()) && picks.has(i);
+                if !keeps {
+                    picks.click(i, st.selected, ctrl && r.clicked(), shift && r.clicked());
+                    ui.ctx().request_repaint();
+                }
+            }
             if st.selected != Some(i) {
                 st.selected = Some(i);
                 ev.picked = Some(i);
@@ -365,9 +437,16 @@ pub fn row_list(
             node.set_size_of_set(n);
             node.add_action(egui::accesskit::Action::ScrollIntoView);
         });
-        if selected && focused && in_view {
+        if st.selected == Some(i) && focused && in_view {
             focus_ring(&clip, rect(row));
         }
+    }
+    // Where the rows dragged would go: a line between two rows.
+    if let Some(gap) = picks.as_deref().and_then(Picks::drop_at) {
+        let y = inner.top() + 1.0 + row_h * (gap as f32 - st.first as f32) - px;
+        let y = on_pixel(ppp, y.clamp(inner.top() + 1.0, inner.bottom() - 2.0));
+        let line = Rect::from_min_max(pos2(area.left(), y - 1.0), pos2(area.right(), y + 1.0));
+        p.rect_filled(rect(line), 0.0, accent());
     }
     if focused
         && st
@@ -395,6 +474,63 @@ pub fn row_list(
         }
     }
     ev
+}
+
+/// The rows of the list `resp` (English `inner`) dragged by the pointer: the one it took hold of
+/// chosen with the others, or alone; where they would go; Escape gives up. Returns how far the
+/// list scrolls this frame (held at its top or bottom).
+#[allow(clippy::too_many_arguments)]
+fn drag_rows(
+    ui: &Ui,
+    resp: &Response,
+    picks: &mut Picks,
+    st: &mut RowList,
+    inner: Rect,
+    row_h: f32,
+    n: usize,
+    ev: &mut RowEvents,
+) -> f32 {
+    // How many rows down from the list's first one `y` is.
+    let rows_at =
+        |y: f32, st: &RowList| (st.first as f32 + (y - inner.top() - 1.0 + st.px) / row_h).max(0.0);
+    if resp.drag_started()
+        && let Some(from) = ui.input(|i| i.pointer.press_origin())
+    {
+        let k = rows_at(from.y, st) as usize;
+        if k < n {
+            if !picks.has(k) {
+                picks.click(k, None, false, false);
+                ev.picked = Some(k);
+            }
+            st.selected = Some(k);
+            picks.drag = Drag::To(k);
+            resp.request_focus();
+        }
+    }
+    if picks.drag == Drag::None {
+        return 0.0;
+    }
+    if resp.drag_stopped() || !resp.dragged() {
+        ev.dropped = picks.drop_at().filter(|_| resp.drag_stopped());
+        picks.drag = Drag::None;
+        return 0.0;
+    }
+    if take_key(ui, egui::Key::Escape) {
+        picks.drag = Drag::GivenUp;
+    }
+    let Some(at) = ui.input(|i| i.pointer.latest_pos()) else {
+        return 0.0;
+    };
+    if picks.drag == Drag::GivenUp {
+        return 0.0;
+    }
+    picks.drag = Drag::To((rows_at(at.y, st).round() as usize).min(n));
+    ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+    let pulled = pull(at.y, inner.top(), inner.bottom(), row_h);
+    if pulled != 0.0 {
+        ui.ctx().request_repaint();
+    }
+    pulled
 }
 
 /// A Windows 11 check box's 13 × 13 box in `rc`, ticked or not, in `state`: the one look of

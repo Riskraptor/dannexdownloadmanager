@@ -261,6 +261,16 @@ impl App {
         for (file, read) in lists {
             self.show_list(file, read);
         }
+        // One magnet link goes to Add torrent; several, or with other links, to Link grabber.
+        let is_magnet = |s: &str| mdm_torrent::Source::magnet(s).is_some();
+        let magnets = other.iter().filter(|(s, _)| is_magnet(s)).count();
+        let (mut links, mut other) = (links, other);
+        if magnets + links.len() > 1 {
+            let (magnets, rest) = other.into_iter().partition(|(s, _)| is_magnet(s));
+            let magnets: Vec<(String, bool)> = magnets;
+            links.extend(magnets.into_iter().map(|(s, _)| s));
+            other = rest;
+        }
         // Metalink files: each one's file in Download File Info, or its files in Add Metalink.
         for (origin, read) in metalinks {
             match read {
@@ -459,12 +469,17 @@ impl App {
             g.row_h = crate::grabber::row_height(s.density);
             g
         });
+        // The queues as they are now; the one chosen stays.
+        let chosen = grabber.queues.get(grabber.queue).cloned();
+        grabber.queues = self.queues.iter().map(|q| q.name.clone()).collect();
+        let at = chosen.and_then(|name| grabber.queues.iter().position(|q| *q == name));
+        grabber.queue = at.unwrap_or(0);
         grabber.add(found, source, |u| {
             known.contains(u.as_str()) || known.contains(&video(u))
         });
     }
 
-    /// Link grabber's ticked links, into the main queue, each to its category's folder (or the
+    /// Link grabber's ticked links, into the queue chosen there, each to its category's folder (or the
     /// one "Save all to" chose) with the referer, cookies and User-Agent it came with; a split
     /// archive's volumes tagged as one set (extracted when all are in, if its row says so);
     /// started too on Download now (else only queued, as IDM's import).
@@ -486,6 +501,14 @@ impl App {
                 password: None,
             })
             .collect();
+        // The queue may have been deleted meanwhile: the main one then.
+        let chosen = picked.queue.as_deref();
+        let queue = self.queues.iter().position(|q| Some(&*q.name) == chosen);
+        let queue = queue.unwrap_or(0);
+        if !picked.magnets.is_empty() {
+            let into = (!start).then_some(queue);
+            self.add_magnets(picked.magnets, picked.folder.as_ref(), into);
+        }
         let mut added = Vec::new();
         for l in picked.links {
             let Ok(url) = url::Url::parse(l.found.url.trim()) else {
@@ -518,14 +541,14 @@ impl App {
             }
             // A name the server didn't give (not looked up) may still change.
             self.name_guessed(id, !l.named);
-            self.queues[0].items.push(id);
+            self.queues[queue].items.push(id);
             added.push(id);
         }
         self.number_beside(&added);
         self.dirty = true;
-        // Download now runs the main queue (its files at once, as Options → Queue sets).
+        // Download now runs the queue (its files at once, as the Scheduler sets).
         if start && !added.is_empty() {
-            self.start_queue(0);
+            self.start_queue(queue);
         }
         // The videos' pages: Download video, which asks their quality and subtitles once.
         if !picked.videos.videos.is_empty() {
@@ -597,6 +620,8 @@ pub(super) fn sort_dropped(items: Vec<String>) -> Dropped {
     };
     let mut sorted = Dropped::default();
     for s in items {
+        // A link file (.url, .desktop, .webloc): the address in it.
+        let s = crate::linkfile::address(std::path::Path::new(&s)).unwrap_or(s);
         if list_file(&s) {
             sorted.lists.push(read_list(std::path::Path::new(&s)));
         } else if let Some(path) = crate::metalinkdlg::metalink_path(&s).filter(|p| p.is_file()) {
@@ -629,7 +654,7 @@ pub(super) fn read_list(
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let read = std::fs::read(path)
-        .map(|bytes| crate::transfer::import(&String::from_utf8_lossy(&bytes)))
+        .map(|bytes| crate::transfer::import(&crate::transfer::list_text(&bytes)))
         .map_err(|e| e.to_string());
     (file, read)
 }

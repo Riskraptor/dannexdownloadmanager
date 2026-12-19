@@ -15,6 +15,10 @@ pub struct Live {
     /// When it started from nothing, until its first bytes came (then logged, #3: the time to
     /// them); none for a download that goes on.
     started: Option<(Instant, u64)>,
+    /// When its time at work was last counted (`Item::spent`), and whether this run starts it over:
+    /// its time starts over too.
+    worked: Instant,
+    afresh: bool,
 }
 
 impl Live {
@@ -26,6 +30,8 @@ impl Live {
             sample: (Instant::now(), downloaded),
             arrivals: Arrivals::new(downloaded),
             started: (downloaded == 0).then(|| (Instant::now(), downloaded)),
+            worked: Instant::now(),
+            afresh: downloaded == 0,
         }
     }
 }
@@ -106,6 +112,20 @@ impl Arrivals {
     }
 }
 
+/// The whole milliseconds since `last`, which moves on by as much (the rest of a millisecond
+/// counts at the next look: at 60 looks a second, dropping it lost one in twenty-five). A gap of
+/// more than ten seconds is the computer asleep, not a download at work: it counts as nothing.
+fn worked_ms(last: &mut Instant, now: Instant) -> u64 {
+    const GAP: u64 = 10_000;
+    let ms = now.saturating_duration_since(*last).as_millis() as u64;
+    if ms > GAP {
+        *last = now;
+        return 0;
+    }
+    *last += std::time::Duration::from_millis(ms);
+    ms
+}
+
 /// Entries kept in an item's event log.
 pub const LOG: usize = 50;
 
@@ -139,7 +159,17 @@ impl Item {
         };
         let s = live.dl.snapshot();
         // What came since the last look (statistics, speed graphs).
-        self.arrived += live.arrivals.take(s.state, s.downloaded);
+        let came = live.arrivals.take(s.state, s.downloaded);
+        self.arrived += came;
+        if std::mem::take(&mut live.afresh) {
+            self.spent = Default::default();
+            self.length_s = None;
+        }
+        // Its last bytes come with its end: counted with the time since the look before.
+        let ms = worked_ms(&mut live.worked, Instant::now());
+        if s.state == State::Downloading || came > 0 {
+            self.spent.add(ms, came);
+        }
         // Its first bytes since it started (#3), once.
         if let Some((at, from)) = live.started
             && s.downloaded > from
@@ -336,5 +366,27 @@ impl Item {
             }
             None => false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn time_at_work_loses_no_part_of_a_millisecond_and_skips_a_sleep() {
+        let start = Instant::now();
+        let mut last = start;
+        // Sixty looks at 16.67 ms: a second, give or take one millisecond.
+        let sum: u64 = (1..=60)
+            .map(|i| worked_ms(&mut last, start + Duration::from_micros(16_667 * i)))
+            .sum();
+        assert_eq!(sum, 1000);
+        assert_eq!(worked_ms(&mut last, start + Duration::from_secs(3600)), 0);
+        assert_eq!(
+            worked_ms(&mut last, start + Duration::from_millis(3_600_250)),
+            250
+        );
     }
 }

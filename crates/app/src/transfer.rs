@@ -18,6 +18,24 @@ pub struct Imported {
     /// The text the page shows for the link (its words, a picture's description): Link
     /// grabber's Link text column. Empty when it came without one (a list file, a drop).
     pub text: String,
+    /// The file name the list gives it (an `.ef2` block's `filename:`), one plain name.
+    pub name: Option<String>,
+}
+
+/// A list file's text: UTF-8, or UTF-16 as Windows' Notepad and IDM write it (its byte order
+/// mark says which way round).
+pub fn list_text(bytes: &[u8]) -> String {
+    let wide = |read: fn([u8; 2]) -> u16| {
+        let units = bytes[2..].chunks_exact(2).map(|b| read([b[0], b[1]]));
+        char::decode_utf16(units)
+            .map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER))
+            .collect()
+    };
+    match bytes {
+        [0xFF, 0xFE, ..] => wide(u16::from_le_bytes),
+        [0xFE, 0xFF, ..] => wide(u16::from_be_bytes),
+        _ => String::from_utf8_lossy(bytes).into_owned(),
+    }
 }
 
 impl Imported {
@@ -35,9 +53,9 @@ impl Imported {
 
 /// One address per line: the list's downloads (not one waiting for Download File Info's
 /// answer, `Item::listed`).
-pub fn export_text(items: &[Item]) -> String {
+pub fn export_text<'a>(items: impl IntoIterator<Item = &'a Item>) -> String {
     items
-        .iter()
+        .into_iter()
         .filter(|i| i.listed())
         .map(|i| format!("{}\r\n", i.url))
         .collect()
@@ -65,7 +83,7 @@ pub fn export_ef2(items: &[Item]) -> String {
 }
 
 /// The downloads in a file: `.ef2` blocks when it has them, else every http(s) and ftp(s)
-/// address in the text (each once, in order).
+/// address and magnet link in the text (each once, in order).
 pub fn import(text: &str) -> Vec<Imported> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let blocks = ef2_blocks(text);
@@ -104,6 +122,7 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
                         "referer" => d.referer = Some(v),
                         "cookie" => d.cookies = Some(v),
                         "user-agent" => d.user_agent = Some(v),
+                        "filename" => d.name = file_name(&v),
                         _ => {}
                     }
                 }
@@ -113,15 +132,49 @@ fn ef2_blocks(text: &str) -> Vec<Imported> {
     out
 }
 
+/// A list's `filename:` as one plain name: its last part when it is a path (any system's).
+fn file_name(given: &str) -> Option<String> {
+    let last = given.rsplit(['/', '\\']).next().unwrap_or_default();
+    // `D:name.zip`: a name in that drive's own folder.
+    let last = match last.as_bytes() {
+        [drive, b':', _, ..] if drive.is_ascii_alphabetic() => &last[2..],
+        _ => last,
+    };
+    let last = last.trim();
+    (!last.trim_matches(['.', ' ']).is_empty()).then(|| mdm_engine::naming::sanitize(last))
+}
+
 fn downloadable(url: &str) -> bool {
     url::Url::parse(url).is_ok_and(|u| mdm_engine::supported(&u))
 }
 
-/// Every http(s) and ftp(s) address in free text (a page saved as text, a list, a mail).
+/// Every http(s) and ftp(s) address and magnet link in free text (a page saved as text, a list,
+/// a mail).
 fn addresses(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut at = 0;
-    while let Some(rel) = text[at..].find("://") {
+    // The next magnet link, looked for again only once passed (a saved page has thousands of
+    // other links).
+    let mut magnet = find_magnet(text, 0);
+    loop {
+        if magnet.is_some_and(|m| m < at) {
+            magnet = find_magnet(text, at);
+        }
+        let next = text[at..].find("://");
+        let Some(rel) = next.filter(|r| magnet.is_none_or(|m| at + r < m)) else {
+            let Some(start) = magnet else { break };
+            let link = &text[start..];
+            let end = link
+                .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | '`'))
+                .unwrap_or(link.len());
+            let cand = link[..end].trim_end_matches(['.', ',', ';', ')', ']', '}']);
+            if cand.to_ascii_lowercase().contains("xt=urn:") {
+                // A web page's own `&amp;` between its parts.
+                out.push(cand.replace("&amp;", "&"));
+            }
+            at = start + end.max(1);
+            continue;
+        };
         let sep = at + rel;
         // The scheme: the letters right before "://".
         let start = text[..sep]
@@ -142,9 +195,74 @@ fn addresses(text: &str) -> Vec<String> {
     out
 }
 
+/// Where the next magnet link of `text` starts, from `at` on.
+fn find_magnet(text: &str, at: usize) -> Option<usize> {
+    const HEAD: &[u8] = b"magnet:?";
+    let found = text.as_bytes()[at..]
+        .windows(HEAD.len())
+        .position(|w| w.eq_ignore_ascii_case(HEAD))?;
+    Some(at + found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A list saved as UTF-16 read as nothing at all.
+    #[test]
+    fn utf16_lists_are_read() {
+        let text = "<\r\nhttps://example.org/1.zip\r\nfilename: \u{97f3}\u{697d}.zip\r\n>\r\n";
+        for (mark, bytes) in [
+            (
+                [0xFF, 0xFE],
+                text.encode_utf16()
+                    .flat_map(u16::to_le_bytes)
+                    .collect::<Vec<u8>>(),
+            ),
+            (
+                [0xFE, 0xFF],
+                text.encode_utf16().flat_map(u16::to_be_bytes).collect(),
+            ),
+        ] {
+            let file = [&mark[..], &bytes].concat();
+            let found = import(&list_text(&file));
+            assert_eq!(found[0].url, "https://example.org/1.zip");
+            assert_eq!(found[0].name.as_deref(), Some("\u{97f3}\u{697d}.zip"));
+        }
+        assert_eq!(list_text(b"a\xffb"), "a\u{fffd}b");
+        assert_eq!(list_text(b"\xff\xfe"), "");
+    }
+
+    #[test]
+    fn a_lists_names_are_plain_file_names() {
+        for (given, name) in [
+            ("01 - Title.mp4", Some("01 - Title.mp4")),
+            ("C:\\Users\\me\\..\\out\\a.zip", Some("a.zip")),
+            ("/home/me/b.zip", Some("b.zip")),
+            ("E:c.zip", Some("c.zip")),
+            ("folder/", None),
+            ("..", None),
+            ("", None),
+        ] {
+            assert_eq!(file_name(given).as_deref(), name, "{given}");
+        }
+    }
+
+    #[test]
+    fn magnet_links_are_found_among_the_rest() {
+        let text = "https://a.org/1.zip <a href=\"magnet:?xt=urn:btih:abc&amp;dn=A+film&amp;tr=udp://t.org:1\">x</a>\n\
+                    Magnet:?xt=urn:btih:def, magnet:?nothing https://a.org/2.zip";
+        let urls: Vec<String> = import(text).into_iter().map(|d| d.url).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://a.org/1.zip",
+                "magnet:?xt=urn:btih:abc&dn=A+film&tr=udp://t.org:1",
+                "Magnet:?xt=urn:btih:def",
+                "https://a.org/2.zip",
+            ]
+        );
+    }
 
     #[test]
     fn idm_export_files_round_trip() {
@@ -173,6 +291,7 @@ mod tests {
                     user_agent: None,
                     private: false,
                     text: String::new(),
+                    name: None,
                 },
                 Imported {
                     url: "https://y.org/b.iso".into(),

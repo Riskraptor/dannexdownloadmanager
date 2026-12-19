@@ -113,6 +113,7 @@ impl App {
                     user_agent: cmd.user_agent.clone(),
                     private: cmd.private,
                     text: text.trim().to_owned(),
+                    ..Default::default()
                 })
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
@@ -255,7 +256,7 @@ impl App {
         ) {
             return;
         }
-        if !self.duplicate_gate(&url, || Pending::Command(Box::new(cmd.clone()))) {
+        if !self.duplicate_gate(&url, Some(&cmd), || Pending::Command(Box::new(cmd.clone()))) {
             return;
         }
         // Options → Downloads → "Show start download dialog" off: start (or only queue) at once.

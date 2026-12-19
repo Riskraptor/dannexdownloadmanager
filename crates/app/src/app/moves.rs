@@ -52,11 +52,7 @@ impl App {
                     if let Some(item) = self.item(id) {
                         take_place(item, target.clone());
                     }
-                    for c in &mut self.complete {
-                        if c.id == id {
-                            c.path = target.clone();
-                        }
-                    }
+                    self.finished_moved(id, &target);
                     self.dirty = true;
                 }
                 Err(e) => {

@@ -4,6 +4,20 @@
 
 use super::*;
 
+/// The keys held as the mouse button was pressed or let go in this frame (`events`), else those
+/// held `now`: on a busy computer a quick Ctrl+click's Ctrl is up again by the end of the frame.
+fn click_keys(events: &[egui::Event], now: egui::Modifiers) -> egui::Modifiers {
+    let mut clicks = events.iter().filter_map(|e| match e {
+        egui::Event::PointerButton {
+            button: egui::PointerButton::Primary,
+            modifiers,
+            ..
+        } => Some(*modifiers),
+        _ => None,
+    });
+    clicks.next().unwrap_or(now)
+}
+
 impl Body {
     /// The row at English point `pos` (none on blank space: below the rows, right of the
     /// columns).
@@ -35,7 +49,7 @@ impl Body {
         let Frame { cl, row_h, .. } = *frame;
         let resp = &self.resp;
         let row_at = |pos: Pos2| self.row_at(frame, pos);
-        let mods = ui.input(|i| i.modifiers);
+        let mods = ui.input(|i| click_keys(&i.events, i.modifiers));
         if let Some(on_screen) = resp.interact_pointer_pos()
             && let pos = english(on_screen)
             && body.contains(pos)
@@ -164,5 +178,25 @@ impl Body {
                 out.pick = Some(Pick::BoxDone);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_quick_ctrl_click_is_one_though_ctrl_is_up_again() {
+        let button = |pressed, modifiers| egui::Event::PointerButton {
+            pos: Pos2::ZERO,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers,
+        };
+        let (ctrl, none) = (egui::Modifiers::COMMAND, egui::Modifiers::NONE);
+        let events = [button(true, ctrl), button(false, none)];
+        assert_eq!(click_keys(&events, none), ctrl);
+        assert_eq!(click_keys(&events[1..], ctrl), none);
+        assert_eq!(click_keys(&[], ctrl), ctrl);
     }
 }

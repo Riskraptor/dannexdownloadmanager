@@ -25,6 +25,15 @@ pub(super) enum Beside {
     },
     /// Tasks → Export written, or why not.
     Exported(Result<(), String>),
+    /// What a magnet link of Link grabber's holds, to add: `there`, files of its names are in its
+    /// folder already; else whether the folder holds others' files.
+    Magnet {
+        add: Box<crate::torrentdlg::TorrentAdd>,
+        there: bool,
+        preexisting: bool,
+    },
+    /// How long finished files play (`App::lengths_tick`): each with the file read.
+    Lengths(Vec<(u64, PathBuf, Option<u32>)>),
     /// View → Theme → Export this theme written, or why not.
     ThemeExported(Result<(), String>),
     /// View → Theme's files looked at: the themes folder's time, whether pywal's colours are
@@ -121,6 +130,12 @@ impl App {
                 },
                 Beside::Dropped(sorted) => self.dropped_sorted(*sorted, ctx),
                 Beside::Imported { file, read } => self.show_list(file, read),
+                Beside::Lengths(read) => self.lengths_read(read),
+                Beside::Magnet {
+                    add,
+                    there,
+                    preexisting,
+                } => self.magnet_checked(*add, there, preexisting),
                 Beside::Exported(Ok(())) | Beside::ThemeExported(Ok(())) => {}
                 Beside::ThemeExported(Err(e)) => {
                     self.notice = Some((

@@ -512,4 +512,8 @@ pub struct Settings {
     /// player/cache.rs). Flattened: `watch_*` keys.
     #[serde(flatten)]
     pub watch: crate::app::player::cache::WatchSettings,
+    /// How DDM's windows behave around the person, and the list's pane (crate::desk); flattened,
+    /// so its keys stand with the others.
+    #[serde(flatten)]
+    pub desk: crate::desk::DeskSettings,
 }

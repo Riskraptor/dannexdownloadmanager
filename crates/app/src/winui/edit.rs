@@ -231,6 +231,11 @@ pub(super) fn edit_text_with(
             state.store(ui.ctx(), edit_id);
         }
     }
+    let focused = ui.memory(|m| m.has_focus(edit_id));
+    let for_menu = focused
+        .then(|| aside::keys_for_menu(ui))
+        .unwrap_or_default();
+    aside::note_selection(ui, edit_id);
     let te = egui::TextEdit::singleline(value)
         .id(edit_id)
         .align(egui::Align2([align, egui::Align::TOP]))
@@ -243,7 +248,7 @@ pub(super) fn edit_text_with(
         // lost the keys on Enter took the next typing nowhere).
         .return_key(None)
         .desired_width(inner.width());
-    if ui.memory(|m| m.has_focus(edit_id)) {
+    if focused {
         ui.input_mut(|i| {
             let mut events = Vec::with_capacity(i.events.len());
             for e in i.events.drain(..) {
@@ -306,6 +311,8 @@ pub(super) fn edit_text_with(
         ui.visuals_mut().text_cursor.stroke.color = color;
         ui.add_enabled_ui(enabled, |ui| ui.add(te)).inner
     });
+    aside::keep_selection(ui, edit_id);
+    aside::give_back(ui, for_menu);
     pass_focus_on(ui, &resp, enabled);
     // Named for screen readers by its caption.
     name_from_caption(&resp);
@@ -627,7 +634,7 @@ pub fn history_keys(ui: &Ui, edit: &Response, n: usize, current: Option<usize>) 
     if !edit.has_focus() || n == 0 {
         return None;
     }
-    keep_keys(ui, edit, false, true, false);
+    keep_edit_keys(ui, edit, false);
     if take_key(ui, egui::Key::ArrowDown) {
         Some(current.map_or(0, |c| (c + 1).min(n - 1)))
     } else if take_key(ui, egui::Key::ArrowUp) {
@@ -703,7 +710,7 @@ const REFUSED_TIP: std::time::Duration = std::time::Duration::from_secs(2);
 /// for a moment to say why); a number past `max` stays as typed, red, its range under it (the
 /// box once cut it to `max`'s digits, so with "1024" in it, typing at the end did nothing and
 /// typing in its middle changed it silently); Up / Down step it by 1, Page Up / Down by 10;
-/// left, it comes back into `min..=max`.
+/// left, it comes back into `min..=max`, and one left empty to the number it had.
 pub(super) fn number_text(
     ui: &mut Ui,
     rc: Rect,
@@ -712,14 +719,24 @@ pub(super) fn number_text(
     max: u64,
     enabled: bool,
 ) -> Response {
+    let before = value.clone();
     let resp = field_text(ui, rc, value, enabled);
     let refused_at = resp.id.with("number-refused");
+    // The number it had as it got the keys, whoever gave it them (a focus asked for by the
+    // dialog is no "gained" one here), until it has lost them.
+    let had = resp.id.with("number-had");
+    let kept = ui.data(|d| d.get_temp::<String>(had));
+    if resp.has_focus() && kept.is_none() {
+        ui.data_mut(|d| d.insert_temp(had, before));
+    } else if !resp.has_focus() && kept.is_some() {
+        ui.data_mut(|d| d.remove::<String>(had));
+    }
     if number_clean(value) {
         let now = ui.input(|i| i.time);
         ui.data_mut(|d| d.insert_temp(refused_at, now));
     }
     if resp.has_focus() {
-        keep_keys(ui, &resp, false, true, false);
+        keep_edit_keys(ui, &resp, false);
         let n = value.parse::<u64>().unwrap_or(min) as i64;
         let step = if take_key(ui, egui::Key::ArrowUp) {
             1
@@ -756,6 +773,9 @@ pub(super) fn number_text(
         }
     }
     if resp.lost_focus() {
+        if let Some(number) = kept.filter(|_| value.is_empty()) {
+            *value = number;
+        }
         *value = number_in(value, min, max).to_string();
         ui.data_mut(|d| d.remove::<f64>(refused_at));
     }
@@ -893,8 +913,15 @@ pub fn multiline_light(
         })
         .vertical_scroll_offset(off)
         .show(&mut child, |ui| {
+            let edit_id = ui.scope_id().with("text");
+            let focused = ui.memory(|m| m.has_focus(edit_id));
+            let for_menu = focused
+                .then(|| aside::keys_for_menu(ui))
+                .unwrap_or_default();
+            aside::note_selection(ui, edit_id);
             let resp = ui.add(
                 egui::TextEdit::multiline(value)
+                    .id(edit_id)
                     .font(tahoma())
                     .text_color(ink)
                     .frame(egui::Frame::NONE)
@@ -902,6 +929,8 @@ pub fn multiline_light(
                     .desired_width(inner.width())
                     .desired_rows(3),
             );
+            aside::keep_selection(ui, edit_id);
+            aside::give_back(ui, for_menu);
             edit_menu(&resp, value, false, true);
             // Enter here is a new line, not the dialog's OK.
             if resp.has_focus() {

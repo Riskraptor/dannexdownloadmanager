@@ -92,6 +92,15 @@ impl Settings {
             .then_some(self.speed_limit_kb.max(1) * 1024)
     }
 
+    /// The Speed Limiter's limits in bytes a second, while on: of all downloads together, and of
+    /// each.
+    pub fn limits(&self) -> (Option<u64>, Option<u64>) {
+        let all = self
+            .global_limit_on
+            .then(|| self.global_limit_kb.max(1) * 1024);
+        (all, self.speed_limit())
+    }
+
     /// Should a copied link named `name` be offered? Fewer types than a browser hands over
     /// (`mdm_ipc::capture::clipboard_type`).
     pub fn clipboard_type(&self, name: &str) -> bool {

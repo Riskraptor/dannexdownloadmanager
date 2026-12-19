@@ -1,5 +1,5 @@
-//! Options → Regional (ours): how dates and times are written in the list and the Scheduler, and
-//! the languages subtitles are wanted in.
+//! Options → Regional (ours): how dates, times and speeds are written, and the languages
+//! subtitles are wanted in.
 
 use super::*;
 
@@ -125,6 +125,31 @@ impl OptionsDialog {
             LIGHT_DISABLED(),
         );
         self.subtitle_languages(ui, o);
+        // Speeds: what internet plans are sold in, or what files are counted in.
+        // i18n: Options → Regional: label before the unit speeds are written in
+        let label = crate::i18n::t("Show speeds in:");
+        let (rect, cut) = winui::text_right_within(
+            &p,
+            o.x + 186.0,
+            o.y + 479.0,
+            label,
+            LIGHT_TEXT(),
+            o.x + 16.0,
+        );
+        if cut {
+            winui::full_on_hover(ui, rect, "regional-speeds-label", label);
+        }
+        let units = [
+            // i18n: Options → Regional: speeds in bytes a second; keep the units in brackets as DDM writes them elsewhere
+            crate::i18n::mark("Bytes (KB/sec, MB/sec)"),
+            // i18n: Options → Regional: speeds in bits a second, as internet plans name theirs
+            crate::i18n::mark("Bits (kbit/s, Mbit/s)"),
+        ];
+        let place = r(o, 192.0, 464.0, 200.0, 21.0);
+        let at = usize::from(self.s.regional.speed_bits);
+        if let Some(i) = winui::combo_light(ui, place, &units, at, true, "regional-speeds") {
+            self.s.regional.speed_bits = i == 1;
+        }
     }
 
     /// Preferred subtitle languages: ticked already for each video, whole playlist and

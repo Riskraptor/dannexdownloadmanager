@@ -211,9 +211,7 @@ impl App {
                     // Unless the row went elsewhere meanwhile (Move/Rename): it keeps that place.
                     if item.dest == from {
                         take_place(item, to.clone());
-                        for c in self.complete.iter_mut().filter(|c| c.id == id) {
-                            c.path = to.clone();
-                        }
+                        self.finished_moved(id, &to);
                     }
                 }
                 self.dirty = true;
@@ -311,11 +309,7 @@ impl App {
                     apply_renamed_paths_to_pending_mark(item, from, &actual_to, is_dir, None);
                     take_place(item, actual_to.clone());
                 }
-                for c in &mut self.complete {
-                    if c.id == id {
-                        c.path = actual_to.clone();
-                    }
-                }
+                self.finished_moved(id, &actual_to);
                 self.dirty = true;
             }
             Err(e) => {

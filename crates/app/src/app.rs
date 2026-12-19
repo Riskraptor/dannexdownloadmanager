@@ -34,6 +34,7 @@ mod sitegrab;
 
 // The window's state, what runs at every frame, and what it does as it closes.
 mod closing;
+mod desk;
 mod frame;
 mod state;
 // The main window drawn: the list, the Categories tree, the menus and their commands.
@@ -41,6 +42,7 @@ mod commands;
 mod list_view;
 mod menus;
 mod paint;
+mod panes;
 mod tree;
 mod view_menu;
 // File downloads: added, checked for duplicates, started, limited, moved, renamed, removed.
@@ -85,6 +87,7 @@ mod answers;
 mod beside;
 // The browsers' open lines: Options' rules pushed to them, and DDM's quitting told.
 mod browser_link;
+mod clipboard_links;
 mod file_answer;
 mod phone_files;
 mod phone_transfers;
@@ -92,9 +95,11 @@ mod phones_view;
 pub(crate) use self::phone_files::writable as phone_folder_writable;
 pub(crate) use self::phone_files::{ASK as PHONE_ASK, PER_PHONE as PHONE_PER_PHONE};
 mod drive_player;
+mod grab_magnets;
 mod import_export;
 mod incoming;
 mod lan_boost;
+mod lengths;
 mod network;
 mod networks;
 mod options_apply;
@@ -110,6 +115,7 @@ mod tests;
 mod tray_icon;
 mod watch;
 mod watch_cmds;
+mod when_done;
 mod why_slow;
 mod windows;
 
@@ -117,6 +123,7 @@ mod windows;
 // with `use super::*`.
 use self::beside::*;
 use self::commands::*;
+use self::desk::*;
 use self::disk::*;
 use self::downloads::*;
 use self::drive_player::*;
@@ -142,7 +149,10 @@ use self::view_menu::*;
 use self::windows::*;
 
 // What the rest of the app uses.
+pub(crate) use self::clipboard_links::ClipAsk;
 pub(crate) use self::downloads::{RequestParts, mark_hook};
+pub(crate) use self::grab_magnets::Magnets;
+pub(crate) use self::lengths::{Lengths, played};
 pub(crate) use self::state::App;
 
 /// A node of the Categories tree, what the list shows (saved: the last one comes back).

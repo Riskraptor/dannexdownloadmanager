@@ -28,7 +28,7 @@ mod layout;
 mod media;
 mod menu;
 pub(crate) mod naming;
-mod probe;
+pub(crate) mod probe;
 mod sample;
 mod scan;
 mod shelves;

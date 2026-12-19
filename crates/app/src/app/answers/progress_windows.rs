@@ -1,36 +1,27 @@
 //! A download's own windows as it runs and once it is done, answered: the archive's password
-//! and the 7-Zip notice as it is extracted, the turn-off countdown, the progress windows (each
-//! one's action acted on) and Download complete, one at a time.
+//! and the 7-Zip notice as it is extracted, the progress windows (each one's action acted on)
+//! and Download complete, one at a time.
 
 use super::*;
 
 impl App {
     /// Extracting: the 7-Zip notice and an archive's password.
     pub(super) fn extract_answers(&mut self, ctx: &egui::Context) {
-        if let Some(d) = &mut self.extracts.needs_7zip
+        // They come by themselves, a while after the click: not over a film or a game
+        // (crate::desk::hold).
+        if self.may_open("7zip", self.extracts.needs_7zip.is_some())
+            && let Some(d) = &mut self.extracts.needs_7zip
             && !matches!(d.show(ctx), Outcome::Open)
         {
             self.extracts.needs_7zip = None;
         }
-        if let Some(d) = &mut self.extracts.ask {
+        if self.may_open("archive-password", self.extracts.ask.is_some())
+            && let Some(d) = &mut self.extracts.ask
+        {
             match d.show(ctx) {
                 Outcome::Open => {}
                 Outcome::Closed => self.extracts.answer(None),
                 Outcome::Done(pw) => self.extracts.answer(pw),
-            }
-        }
-    }
-
-    /// When done, turn off the computer: its countdown.
-    pub(super) fn turn_off_answer(&mut self, ctx: &egui::Context) {
-        if let Some(t) = &mut self.turn_off {
-            match t.show(ctx) {
-                Outcome::Open => {}
-                Outcome::Closed => self.turn_off = None,
-                Outcome::Done(()) => {
-                    t.execute();
-                    self.turn_off = None;
-                }
             }
         }
     }
@@ -67,6 +58,7 @@ impl App {
             p.tray = tray;
             p.minimize_to_tray = self.settings.minimize_to_tray;
             p.main_shown = !self.hidden;
+            p.on_taskbar = self.settings.taskbar_progress;
             // Hidden: not shown (its window is gone) until the tray or the list brings it back.
             if p.hidden && tray {
                 continue;
@@ -115,6 +107,10 @@ impl App {
                     }
                 }
                 actions.push((p.id, p.show(ctx, item, item.snap.as_ref())));
+                if let Some(shown) = p.details_chosen.take() {
+                    self.settings.desk.progress_details = shown;
+                    self.dirty = true;
+                }
             }
         }
         drop(_progress);
@@ -222,30 +218,6 @@ impl App {
             }
             progress::Action::Share(share) => self.set_own_share(id, share),
             progress::Action::Choose(choice) => self.choose_files(id, choice),
-        }
-    }
-
-    /// Download complete, one at a time.
-    pub(super) fn complete_answer(&mut self, ctx: &egui::Context) {
-        // Download complete, one box at a time at one place, as Download File Info is: many
-        // downloads finishing together (a batch, a playlist) never cover the screen or fill the
-        // taskbar; the next shows as one closes, and the one shown says how many wait behind it,
-        // with Close all. Each keeps its own Open and Open folder.
-        let waiting = self.complete.len().saturating_sub(1);
-        if let Some(c) = self.complete.first_mut() {
-            c.more = waiting;
-            if !matches!(c.show(ctx), Outcome::Open) {
-                let c = self.complete.remove(0);
-                // "Don't show this again": none of the others either.
-                if c.dont_show {
-                    self.settings.show_complete = false;
-                    self.dirty = true;
-                }
-                if c.dont_show || c.close_all {
-                    self.complete.clear();
-                }
-                ctx.request_repaint();
-            }
         }
     }
 }

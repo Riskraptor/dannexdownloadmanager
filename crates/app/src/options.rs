@@ -297,7 +297,6 @@ impl OptionsDialog {
                 // margin all round.
                 let o = o + vec2(FRAME_X, FRAME_Y);
                 // Ctrl+Tab through the pages in the tabs' order (Archives, 10, came last).
-                const ORDER: [usize; 13] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10, 12];
                 let at = ORDER.iter().position(|p| *p == self.page).unwrap_or(0);
                 let by_key = winui::tab_keys(ui, ORDER.len(), at).map(|i| ORDER[i]);
                 if let Some(p) = tabs(ui, o, self.page).or(by_key) {
@@ -402,15 +401,20 @@ impl OptionsDialog {
         match outcome {
             Outcome::Done(()) => {
                 let mut s = self.s.clone();
+                // A box emptied and not left yet: the number it had.
                 s.max_connections = self
                     .conns
                     .parse()
-                    .unwrap_or(8)
+                    .unwrap_or(s.max_connections)
                     .clamp(1, s.connection_limit());
-                s.limits_mb = self.mb.parse().unwrap_or(200).max(1);
-                s.capture_min_kb = self.min_kb.parse().unwrap_or(0);
-                s.limits_hours = self.hours.parse().unwrap_or(5).max(1);
-                s.network.metered_mb = self.metered_mb.parse().unwrap_or(100).max(1);
+                s.limits_mb = self.mb.parse().unwrap_or(s.limits_mb).max(1);
+                s.capture_min_kb = self.min_kb.parse().unwrap_or(s.capture_min_kb);
+                s.limits_hours = self.hours.parse().unwrap_or(s.limits_hours).max(1);
+                s.network.metered_mb = self
+                    .metered_mb
+                    .parse()
+                    .unwrap_or(s.network.metered_mb)
+                    .max(1);
                 s.remote_port = self.remote_port();
                 s.aria2_port = self.aria2_port();
                 self.ed2k_typed(&mut s);

@@ -136,10 +136,9 @@ impl App {
             if done.verdict == crate::viruscheck::Verdict::Clean {
                 continue;
             }
-            match self.complete.iter_mut().find(|c| c.id == done.id) {
-                Some(c) => c.notices.push(text),
+            if !self.finished_note(done.id, &text) {
                 // i18n: title of the message when the antivirus program reported a problem with a finished download
-                None => dialogs::tell(crate::i18n::mark("Virus check"), format!("{name}\n{text}")),
+                dialogs::tell(crate::i18n::mark("Virus check"), format!("{name}\n{text}"));
             }
         }
     }

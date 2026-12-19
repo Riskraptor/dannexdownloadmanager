@@ -222,6 +222,7 @@ impl Default for Settings {
             search: Default::default(),
             films: Default::default(),
             watch: Default::default(),
+            desk: Default::default(),
         }
     }
 }

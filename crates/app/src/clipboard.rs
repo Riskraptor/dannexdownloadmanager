@@ -14,6 +14,27 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock, PoisonError};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Ask(u64);
 
+/// What one read of the clipboard found.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Found {
+    /// The text on it; None: nothing, or no text.
+    Holds(Option<String>),
+    /// It couldn't be read: another program held it. Not the same as nothing on it: taken for
+    /// that, the link still there was "new" at the next look, and offered again.
+    Unread,
+}
+
+impl From<Option<String>> for Found {
+    fn from(text: Option<String>) -> Self {
+        Found::Holds(text)
+    }
+}
+
+/// How often, and how far apart, a read someone waits for is tried again while another program
+/// holds the clipboard (a moment, as a rule).
+const TRIES: u32 = 5;
+const TRY_AGAIN: std::time::Duration = std::time::Duration::from_millis(40);
+
 /// The thread that reads the clipboard when asked, one read at a time. Asks made while a read is
 /// under way are answered together by the next one.
 pub struct Reader {
@@ -33,9 +54,11 @@ struct State {
     /// The newest ask whose answer wakes the window ([`Reader::ask`]; the monitor's own looks
     /// don't).
     waking: u64,
-    /// What the last read found, and how many reads there have been.
+    /// What the last read that could be made found, and how many of those there have been.
     text: Option<String>,
     reads: u64,
+    /// The last one couldn't be made ([`Found::Unread`]).
+    unread: bool,
     /// The clipboard monitor is on: the reader looks every second by itself.
     monitor: bool,
     closed: bool,
@@ -53,16 +76,16 @@ const MONITOR_EVERY: std::time::Duration = std::time::Duration::from_secs(1);
 impl Reader {
     /// `read` reads the clipboard (it may wait, for ever); `wake` is told when an answer has
     /// come (the window takes it on its next frame).
-    pub fn new(
-        read: impl Fn() -> Option<String> + Send + 'static,
+    pub fn new<F: Into<Found>>(
+        read: impl Fn() -> F + Send + 'static,
         wake: impl Fn() + Send + 'static,
     ) -> Self {
         Self::with_monitor_every(read, wake, MONITOR_EVERY)
     }
 
     /// [`Reader::new`] whose monitor looks every `every` (a test's, quicker).
-    fn with_monitor_every(
-        read: impl Fn() -> Option<String> + Send + 'static,
+    fn with_monitor_every<F: Into<Found>>(
+        read: impl Fn() -> F + Send + 'static,
         wake: impl Fn() + Send + 'static,
         every: std::time::Duration,
     ) -> Self {
@@ -103,13 +126,26 @@ impl Reader {
                         (s.asked, s.waking > s.answered, s.text.clone())
                     };
                     // Not under the lock: an ask is never held up by the read under way.
-                    let text = read();
-                    let changed = text != before;
+                    let mut found = read().into();
+                    for _ in 1..TRIES {
+                        if found != Found::Unread || !wake_asked {
+                            break;
+                        }
+                        std::thread::sleep(TRY_AGAIN);
+                        found = read().into();
+                    }
+                    let changed = match &found {
+                        Found::Holds(text) => *text != before,
+                        Found::Unread => false,
+                    };
                     {
                         let mut s = worker.lock();
-                        s.text = text;
+                        s.unread = found == Found::Unread;
+                        if let Found::Holds(text) = found {
+                            s.text = text;
+                            s.reads += 1;
+                        }
                         s.answered = ask;
-                        s.reads += 1;
                     }
                     // The window is woken for an answer someone waits for, or for news: a look
                     // of the monitor's that found the same text costs it no frame (it woke the
@@ -153,11 +189,25 @@ impl Reader {
         (s.reads > 0).then(|| s.text.clone())
     }
 
-    /// The clipboard's text once a read started after `ask` has answered (None inside: no
-    /// text); None while it hasn't.
-    pub fn answer(&self, ask: Ask) -> Option<Option<String>> {
+    /// What a read started after `ask` found; None while it hasn't answered.
+    pub fn found(&self, ask: Ask) -> Option<Found> {
         let s = self.shared.lock();
-        (s.answered >= ask.0).then(|| s.text.clone())
+        (s.answered >= ask.0).then(|| {
+            if s.unread {
+                Found::Unread
+            } else {
+                Found::Holds(s.text.clone())
+            }
+        })
+    }
+
+    /// The clipboard's text once a read started after `ask` has answered (None inside: no
+    /// text, or it couldn't be read); None while it hasn't.
+    pub fn answer(&self, ask: Ask) -> Option<Option<String>> {
+        self.found(ask).map(|found| match found {
+            Found::Holds(text) => text,
+            Found::Unread => None,
+        })
     }
 
     /// What the last read found (None: no text, or nothing read yet).
@@ -181,9 +231,9 @@ static WINDOW: OnceLock<egui::Context> = OnceLock::new();
 const TEST_CLIPBOARD: &str = "MDM_TEST_CLIPBOARD";
 
 /// The system clipboard's text ([`crate::clipboard_text`]), or a test's file ([`TEST_CLIPBOARD`]).
-fn read_clipboard() -> Option<String> {
+fn read_clipboard() -> Found {
     match std::env::var_os(TEST_CLIPBOARD).filter(|f| !f.is_empty() && crate::offscreen()) {
-        Some(file) => std::fs::read_to_string(file).ok(),
+        Some(file) => Found::Holds(std::fs::read_to_string(file).ok()),
         None => crate::clipboard_text(),
     }
 }
@@ -209,6 +259,11 @@ pub fn wake(ctx: &egui::Context) {
 /// [`Reader::ask`] of the system clipboard.
 pub fn ask() -> Ask {
     reader().ask()
+}
+
+/// [`Reader::found`] of the system clipboard.
+pub fn found(ask: Ask) -> Option<Found> {
+    reader().found(ask)
 }
 
 /// [`Reader::answer`] of the system clipboard.
@@ -249,7 +304,6 @@ impl Prefill {
     }
 
     /// Whether the answer is still to come.
-    #[cfg(test)]
     pub fn pending(&self) -> bool {
         self.0.is_some()
     }
@@ -386,6 +440,59 @@ mod tests {
         let stopped = reads_now();
         std::thread::sleep(Duration::from_millis(60));
         assert_eq!(reads_now(), stopped, "no looks while off");
+    }
+
+    /// Another program holds the clipboard for a moment (a clipboard history, an office program):
+    /// the text on it is as it was, not gone and back.
+    #[test]
+    fn a_clipboard_held_by_another_program_is_not_empty() {
+        let held = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let busy = held.clone();
+        let link = Some("https://a.example/1.zip".to_owned());
+        let text = link.clone();
+        let wakes = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counted = wakes.clone();
+        let reads = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let read_count = reads.clone();
+        let r = Reader::with_monitor_every(
+            move || {
+                read_count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                if busy.load(std::sync::atomic::Ordering::SeqCst) {
+                    Found::Unread
+                } else {
+                    Found::Holds(text.clone())
+                }
+            },
+            move || {
+                counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            },
+            Duration::from_millis(5),
+        );
+        let looks = |n: usize| {
+            let from = reads.load(std::sync::atomic::Ordering::SeqCst);
+            let end = Instant::now() + Duration::from_secs(5);
+            while reads.load(std::sync::atomic::Ordering::SeqCst) < from + n {
+                assert!(Instant::now() < end, "it looks no more");
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        };
+        // Nothing is known before the first read that can be made.
+        held.store(true, std::sync::atomic::Ordering::SeqCst);
+        r.monitor(true);
+        looks(3);
+        assert_eq!(r.last_read(), None);
+        held.store(false, std::sync::atomic::Ordering::SeqCst);
+        looks(3);
+        assert_eq!(r.last_read(), Some(link.clone()));
+        held.store(true, std::sync::atomic::Ordering::SeqCst);
+        looks(3);
+        assert_eq!(r.last_read(), Some(link.clone()), "still the same link");
+        assert_eq!(wakes.load(std::sync::atomic::Ordering::SeqCst), 1);
+        r.monitor(false);
+        // A paste gets no old text for it: it is tried a few times, then there is none.
+        let ask = r.ask();
+        assert_eq!(wait(&r, ask), Some(None));
+        assert_eq!(r.found(ask), Some(Found::Unread));
     }
 
     /// An ask is answered by a read that started after it: a text copied just before a dialog

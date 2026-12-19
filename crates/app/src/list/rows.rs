@@ -10,6 +10,8 @@ pub struct Row {
     pub icon: IconKey,
     /// In a queue: the Q column shows a queue icon (IDM: stacked files).
     pub queued: bool,
+    /// Finished, and its file is gone: the row is drawn fainter, its Status says why.
+    pub dimmed: bool,
     pub cells: [String; COLS],
 }
 

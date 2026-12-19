@@ -21,9 +21,11 @@ mod debrid;
 mod defaultbrowser;
 mod deferred_rename;
 mod derive;
+mod desk;
 mod dialogs;
 mod droptarget;
 mod ed2k;
+mod ending;
 mod errors;
 mod extension;
 mod extractq;
@@ -48,6 +50,7 @@ mod langpick;
 mod launch;
 mod leftovers;
 mod library;
+mod linkfile;
 mod list;
 mod lists;
 mod loading;
@@ -170,7 +173,7 @@ pub fn offscreen() -> bool {
 /// open from scripts, and the clipboard belongs to the person at the computer (Add URL's
 /// address came from it, and was fetched). It may wait for the clipboard's owner for ever:
 /// never called on the window's thread, only by `clipboard`'s reader (#418, #661).
-pub fn clipboard_text() -> Option<String> {
+pub fn clipboard_text() -> clipboard::Found {
     // Nor in unit tests: the person's clipboard isn't theirs, and tests opening a window that
     // reads it (Download video's) on parallel threads corrupted the heap (Windows' clipboard,
     // opened from two threads at once).
@@ -180,16 +183,17 @@ pub fn clipboard_text() -> Option<String> {
                 &mut kept.borrow_mut(),
                 || arboard::Clipboard::new().ok(),
                 |c| match c.get_text() {
-                    Ok(text) => Ok(Some(text)),
-                    // Nothing, or no text, on it; or another program holding it a moment.
-                    Err(
-                        arboard::Error::ContentNotAvailable | arboard::Error::ClipboardOccupied,
-                    ) => Ok(None),
+                    Ok(text) => Ok(Some(Some(text))),
+                    // Nothing, or no text, on it.
+                    Err(arboard::Error::ContentNotAvailable) => Ok(Some(None)),
+                    // Another program holds it a moment.
+                    Err(arboard::Error::ClipboardOccupied) => Ok(None),
                     Err(_) => Err(()),
                 },
             )
         })
     })
+    .map_or(clipboard::Found::Unread, clipboard::Found::Holds)
 }
 
 thread_local! {
@@ -237,7 +241,7 @@ fn clipboard_lock() -> Option<egui_winit::clipboard::SystemClipboardLock> {
     lock
 }
 
-fn read_clipboard(off: bool, read: impl FnOnce() -> Option<String>) -> Option<String> {
+fn read_clipboard<T>(off: bool, read: impl FnOnce() -> Option<T>) -> Option<T> {
     if off {
         return None;
     }
@@ -556,8 +560,13 @@ fn app() -> eframe::Result {
             starttime::nudge();
         }
     });
+    #[cfg(unix)]
+    let wake_to_end = wake.clone();
     // The remote control (#141) sends its commands down the same channel.
     let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
+    // macOS: a click on DDM's icon in the Dock brings its window back.
+    #[cfg(target_os = "macos")]
+    unix::on_reopen(tx.clone(), wake.clone());
     // A .torrent opened in Finder, a magnet link clicked: macOS tells the app, not its command
     // line.
     #[cfg(target_os = "macos")]
@@ -583,6 +592,10 @@ fn app() -> eframe::Result {
     // Downloads run on a Tokio runtime; the UI thread only reads snapshots.
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let handle = rt.handle().clone();
+    // Logout and shutdown, told by signals: the window saves and ends (ending.rs). Windows tells
+    // the window itself.
+    #[cfg(unix)]
+    unix::on_session_end(&handle, move || ending::ask(&*wake_to_end));
     // Work its pool can't start a thread for later (the system out of memory) goes there.
     launch::keep_spare();
     // This thread draws the windows: the threads it asks for are started beside it from now on,
@@ -700,7 +713,14 @@ fn app() -> eframe::Result {
         let _ = window.set(cc.egui_ctx.clone());
         clipboard::wake(&cc.egui_ctx);
         renderer::test_slow_start();
-        app::App::new(&cc.egui_ctx, handle, commands, sink, loaded, start)
+        ending::Shared::new(app::App::new(
+            &cc.egui_ctx,
+            handle,
+            commands,
+            sink,
+            loaded,
+            start,
+        ))
     });
     crash::clean_exit();
     result
@@ -841,14 +861,11 @@ mod tests {
         let mut asked = false;
         let got = super::read_clipboard(true, || {
             asked = true;
-            Some("https://meet.example/abc".into())
+            Some("https://meet.example/abc")
         });
         assert_eq!(got, None);
         assert!(!asked, "the clipboard isn't even opened");
-        assert_eq!(
-            super::read_clipboard(false, || Some("x".into())),
-            Some("x".into())
-        );
+        assert_eq!(super::read_clipboard(false, || Some("x")), Some("x"));
         assert_eq!(
             super::write_clipboard(true, "magnet:?xt=urn:btih:ab".into()),
             None
@@ -877,7 +894,7 @@ mod tests {
                             most.fetch_max(now, Ordering::SeqCst);
                             std::thread::sleep(std::time::Duration::from_millis(1));
                             inside.fetch_sub(1, Ordering::SeqCst);
-                            None
+                            None::<String>
                         });
                     }
                 })
@@ -903,7 +920,7 @@ mod tests {
                 std::thread::spawn(move || {
                     let mut reads = 0u32;
                     while std::time::Instant::now() < until {
-                        std::hint::black_box(super::clipboard_text().map(|t| t.len()));
+                        std::hint::black_box(super::clipboard_text());
                         reads += 1;
                     }
                     reads

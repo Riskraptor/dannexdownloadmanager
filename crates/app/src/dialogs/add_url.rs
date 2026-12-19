@@ -51,9 +51,14 @@ impl AddUrl {
     /// The clipboard's text in the box, when it is an address DDM downloads and the box is
     /// still empty (nothing typed or picked meanwhile).
     pub(super) fn fill_from_clipboard(&mut self, clip: &str) {
-        let clip = clip.trim();
+        let mut clip = clip.trim();
         if !self.address.is_empty() {
             return;
+        }
+        // Several links copied together: the first (the parser drops line breaks, and they ran
+        // together into one).
+        if clip.lines().skip(1).any(|l| l.contains("://")) {
+            clip = clip.lines().next().unwrap_or_default().trim();
         }
         let taken = match Url::parse(clip) {
             Ok(u) => mdm_engine::supported(&u) || u.scheme() == "magnet",
@@ -149,7 +154,7 @@ impl AddUrl {
                     self.error = None;
                 }
                 // While its list is open, Escape closes the list and the box keeps the keys.
-                winui::keep_keys(ui, &addr, false, true, self.list_open);
+                winui::keep_edit_keys(ui, &addr, self.list_open);
                 let list_was_open = self.list_open;
                 if self.list_open
                     && let Some(i) = winui::drop_list(

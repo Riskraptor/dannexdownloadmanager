@@ -27,6 +27,8 @@ pub(super) enum Cmd {
     RemoveWithFiles,
     Resume,
     StopAll,
+    /// Downloads → When all downloads are done: one of `when_done::CHOICES`.
+    WhenAllDone(usize),
     DeleteCompleted,
     /// Downloads → Clean Up Temporary Files: leftover part files no download owns (`leftovers`).
     CleanUpTemp,
@@ -43,6 +45,9 @@ pub(super) enum Cmd {
     Export {
         ef2: bool,
     },
+    /// Tasks → Export / Import: the addresses to the clipboard, or from it.
+    ExportClipboard,
+    ImportClipboard,
     Import {
         ef2: bool,
     },
@@ -121,8 +126,7 @@ pub(super) enum Cmd {
     ToggleTraySpeed,
     /// View → DDM tray icon (and the tray's menu) → Notify when downloads complete.
     ToggleNotify,
-    /// View → Tray icon → Show progress on the taskbar button (Windows only: ITaskbarList3).
-    #[cfg(windows)]
+    /// View → Tray icon → Show progress on the taskbar button, or on DDM's icon in the dock.
     ToggleTaskbarProgress,
     Open,
     OpenWith,
@@ -270,10 +274,8 @@ impl App {
             .map(|i| i.dest.clone());
         match cmd {
             Cmd::AddUrl => self.add_url = Some(AddUrl::from_clipboard(&self.settings.url_history)),
-            Cmd::Exit => {
-                self.exiting = true;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            }
+            Cmd::Exit => self.quit(ctx),
+            Cmd::WhenAllDone(choice) => self.choose_when_done(choice),
             Cmd::Stop => {
                 for id in many {
                     if self.item(id).is_some_and(|i| i.live.is_some()) {
@@ -477,7 +479,6 @@ impl App {
                 self.settings.notify_complete = !self.settings.notify_complete;
                 self.dirty = true;
             }
-            #[cfg(windows)]
             Cmd::ToggleTaskbarProgress => {
                 self.settings.taskbar_progress = !self.settings.taskbar_progress;
                 self.dirty = true;
@@ -785,9 +786,10 @@ impl App {
                         .pick_file()
                 });
             }
-            Cmd::Batch(clipboard) => {
+            Cmd::Batch(true) => self.ask_clipboard_links(ClipAsk::Batch),
+            Cmd::Batch(false) => {
                 if self.batch.is_none() {
-                    self.batch = Some(crate::batch::Batch::new(clipboard));
+                    self.batch = Some(crate::batch::Batch::new(false));
                 }
             }
             Cmd::Options => {
@@ -857,6 +859,8 @@ impl App {
             Cmd::ShowMain => self.show_window(ctx),
             Cmd::Export { ef2 } => self.export(ef2),
             Cmd::Import { ef2 } => self.import(ef2),
+            Cmd::ExportClipboard => self.export_to_clipboard(ctx),
+            Cmd::ImportClipboard => self.ask_clipboard_links(ClipAsk::Import),
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),

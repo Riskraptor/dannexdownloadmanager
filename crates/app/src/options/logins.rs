@@ -22,7 +22,9 @@ impl OptionsDialog {
             .site_logins
             .iter()
             .map(|(site, user, pass)| {
-                vec![site.clone(), user.clone(), "*".repeat(pass.chars().count())]
+                // As many dots for each, so that the list doesn't tell how long it is.
+                let pass = if pass.is_empty() { "" } else { "********" };
+                vec![site.clone(), user.clone(), pass.to_owned()]
             })
             .chain(self.s.site_cookies.iter().map(|c| {
                 vec![
