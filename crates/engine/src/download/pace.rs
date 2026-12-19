@@ -34,6 +34,15 @@ pub(super) fn split_floor(ctx: &Ctx) -> u64 {
     best.saturating_mul(ttfb) / 1000
 }
 
+/// How long a request waits for its first byte: the quickest range answer seen, else the first
+/// request's.
+pub(super) fn quickest_answer(ctx: &Ctx) -> Duration {
+    match ctx.range_ttfb().load(Ordering::Relaxed) {
+        u64::MAX => ctx.ttfb,
+        ms => Duration::from_millis(ms),
+    }
+}
+
 /// A connection that heard nothing for `Options::read_timeout` (its waits for the disk left
 /// out): as reqwest words its own timeout.
 pub(super) fn silent_error() -> Error {

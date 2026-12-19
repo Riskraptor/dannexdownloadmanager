@@ -50,11 +50,18 @@ pub(super) fn take_work(
             // Over several networks: what this one brings, beside the others'.
             Some(net) => net.pace(ctx.ttfb),
             None if ctx.sources.is_multi() => p.src.pace(ctx.ttfb),
+            // One server: by its connections' speeds, once measured. A limit holds them back on
+            // purpose: halves.
+            None if !limited(ctx) => p.src.pace(quickest_answer(ctx)),
             None => None,
         };
+        // One server counts its requests: a split must be worth one.
+        let one_server = ctx.net.is_none() && !ctx.sources.is_multi();
+        let gain = pace.filter(|_| one_server).map(|p| p.setup / 2);
         let held = p.src.holds();
         let a = ctx.shared.with_planner(|pl| {
             pl.set_split_floor(floor);
+            pl.set_least_gain(gain.unwrap_or_default());
             match &held {
                 None if avoided => pl.assign_avoiding(id, after, pace, &theirs, &coming),
                 None => pl.assign_paced(id, after, pace),

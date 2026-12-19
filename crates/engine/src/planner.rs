@@ -14,12 +14,13 @@
 //! [`commit`](Planner::commit) after. Splits are measured from the claimed position, so a
 //! split can never cut into bytes that are being written.
 //!
-//! When a download's connections go to several servers of unequal speeds (ours: other servers
-//! with the same file), a free connection that says what it expects of its next request
-//! ([`Planner::assign_paced`]) splits by time instead of size: it takes from the segment that
+//! Once its connections' speeds are known (ours: several servers or networks, or one server whose
+//! connections go at different speeds), a free connection that says what it expects of its next
+//! request ([`Planner::assign_paced`]) splits by time instead of size: it takes from the segment that
 //! would finish last at its connection's pace (`set_speed`), only if a new request would bring
 //! its bytes sooner (more is left than that connection receives while the new request waits for
-//! its first byte), and as much of it as makes both end together.
+//! its first byte), and as much of it as makes both end together. With one server a split must
+//! also win enough to be worth a request to it ([`Planner::set_least_gain`]).
 //!
 //! A connection to a server that holds only parts of the file (another DDM still downloading
 //! it) takes work only inside them ([`Planner::assign_within`], `within.rs`).
@@ -108,6 +109,8 @@ pub struct Planner {
     preempt_after: std::time::Duration,
     /// No split leaves a half smaller than this either (`set_split_floor`); 0 until known.
     floor: u64,
+    /// A split by time ends its segment at least this much sooner (`set_least_gain`).
+    least_gain: std::time::Duration,
     /// Sorted by `start`, contiguous, covering `[0, size)`.
     segs: Vec<Segment>,
     /// Each connection's pace on its segment, bytes/s (`set_speed`, `assign_paced`).
@@ -129,6 +132,7 @@ impl Planner {
             min_split: min_split.max(1),
             preempt_after: std::time::Duration::ZERO,
             floor: 0,
+            least_gain: std::time::Duration::ZERO,
             segs,
             speeds: Default::default(),
             racing: Default::default(),
@@ -151,6 +155,13 @@ impl Planner {
     /// whose answer can't stop early). A free connection then has nothing worth taking.
     pub fn set_split_floor(&mut self, bytes: u64) {
         self.floor = bytes;
+    }
+
+    /// A split by time (`assign_paced`) that would end its segment less than `d` sooner isn't
+    /// made. With one server: half the time a request waits for its first byte, which asks for
+    /// connections of equal speed what `set_split_floor` asks of halves.
+    pub fn set_least_gain(&mut self, d: std::time::Duration) {
+        self.least_gain = d;
     }
 
     /// A pending connection is only taken over after waiting this long (about two of the
@@ -188,6 +199,7 @@ impl Planner {
             min_split: min_split.max(1),
             preempt_after: std::time::Duration::ZERO,
             floor: 0,
+            least_gain: std::time::Duration::ZERO,
             segs,
             speeds: Default::default(),
             racing: Default::default(),
@@ -344,9 +356,13 @@ impl Planner {
         if r <= during_setup {
             return None;
         }
-        let take = (n * (r - during_setup) / (h + n)).floor() as u64;
-        let keep = seg.unclaimed() - take.min(seg.unclaimed());
-        if take < self.min_split || keep < self.min_split {
+        let left = seg.unclaimed();
+        // The holder keeps `min_split` at least: a very slow one's share would be less, and the
+        // newcomer brings all the rest.
+        let most = left.saturating_sub(self.min_split);
+        let take = ((n * (r - during_setup) / (h + n)).floor() as u64).min(most);
+        let keep = left - take;
+        if take < self.min_split || (take as f64 / h) < self.least_gain.as_secs_f64() {
             return None;
         }
         let mut mid = seg.reserved + keep;

@@ -317,9 +317,9 @@ pub(super) fn another_server(ctx: &Ctx, id: WorkerId, picked: &Picked, e: &Error
     false
 }
 
-/// With several servers, connection `id`'s pace on `src` (`speed` after `on_net`, `received`
-/// bytes): the planner splits by it, the server's figures follow it, a server far slower than
-/// the others is left out, and a connection a better server has room for moves there (both
+/// Connection `id`'s pace on `src` (`speed` after `on_net`, `received` bytes): the planner splits
+/// by it and the server's figures follow it. With several servers, one far slower than the
+/// others is left out, and a connection a better server has room for moves there (both
 /// `SlowConnection`: its part goes on from where it is, on the other server). Never under a
 /// speed limit, which slows every connection on purpose.
 pub(super) fn paced(
@@ -330,7 +330,7 @@ pub(super) fn paced(
     received: u64,
     on_net: Duration,
 ) -> Option<Error> {
-    if !ctx.sources.is_multi() || ctx.net.is_some() || limited(ctx) {
+    if ctx.net.is_some() || limited(ctx) {
         return None;
     }
     let measured = on_net >= MEASURE_AFTER;
@@ -340,6 +340,11 @@ pub(super) fn paced(
         if received >= 256 * 1024 {
             src.best.fetch_max(speed, Ordering::Relaxed);
         }
+    }
+    if !ctx.sources.is_multi() {
+        return None;
+    }
+    if measured {
         if !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
             ctx.sources
                 .drop_source(src.index, "much slower than the others", &ctx.shared);
