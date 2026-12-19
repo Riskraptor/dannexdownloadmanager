@@ -44,6 +44,16 @@ const WAIT_AT_MOST: Duration = Duration::from_secs(10 * 60);
 /// How often the background looks at the network while it waits.
 const LOOK_EVERY: Duration = Duration::from_secs(1);
 
+/// Off-screen test runs only (MDM_OFFSCREEN): with this set, DDM gets what is missing there too
+/// (pictures of a video or of the player).
+const FETCH: &str = "MDM_TEST_FETCH";
+
+/// Whether DDM gets by itself what is missing. Not in an off-screen test copy, whose empty data
+/// folder has nothing: each would download some 100 MB it never uses.
+fn fetches(offscreen: bool, asked: bool) -> bool {
+    !offscreen || asked
+}
+
 /// What DDM gets by itself: a video helper, or the Dannex Player (`mdm_tools::mpv`) when the
 /// person chose it in the setup (`--install-helpers --player`) and it is still missing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,6 +146,9 @@ fn set(change: impl FnOnce(&mut Shared)) {
 /// At every pass of the app's clock: when the helpers as last found (`videodlg::found_tools`,
 /// read beside the window) miss one, the background starts getting it, unless it already is.
 pub fn tick(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
+    if !fetches(crate::offscreen(), std::env::var_os(FETCH).is_some()) {
+        return;
+    }
     let Some((Some(dir), ytdlp, ffmpeg)) = crate::videodlg::found_tools(None) else {
         return;
     };
@@ -583,6 +596,14 @@ mod tests {
         let waits: Vec<u64> = (1..=8).map(|n| wait_after(n).as_secs()).collect();
         assert_eq!(waits, [15, 30, 60, 120, 240, 480, 600, 600]);
         assert_eq!(wait_after(1000), WAIT_AT_MOST);
+    }
+
+    /// A test copy downloads nothing by itself unless its script says so; a person's always does.
+    #[test]
+    fn a_test_copy_gets_nothing_by_itself() {
+        assert!(fetches(false, false) && fetches(false, true));
+        assert!(!fetches(true, false));
+        assert!(fetches(true, true));
     }
 
     /// On a connection paid by the amount, what nobody asked for yet isn't got.
