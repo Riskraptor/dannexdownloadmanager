@@ -198,7 +198,8 @@ impl GalleryJob {
         self.shared.lock().unwrap().files_saved.clone()
     }
 
-    /// Every file of this gallery seen this run: saved, or already there.
+    /// Every file of this gallery seen this run: saved, already there, or begun when it was
+    /// stopped.
     pub fn known_files(&self) -> Vec<PathBuf> {
         self.shared.lock().unwrap().known.clone()
     }

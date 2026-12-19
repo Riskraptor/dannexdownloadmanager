@@ -543,3 +543,39 @@ fn watch_now_opens_the_player_alone() {
     );
     assert_eq!(add.files, Some(vec![0]));
 }
+
+/// What is typed in its box: a magnet link, a .torrent on the web (with the browser's headers
+/// when it is the address they came for, else without them) or a file.
+#[test]
+fn what_a_torrent_is_asked_for_by() {
+    let hash = "0123456789abcdef0123456789abcdef01234567";
+    let magnet = Sought::of(&format!("  magnet:?xt=urn:btih:{hash} "), None);
+    assert!(magnet.is_magnet());
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert("referer", "https://films.test/".parse().unwrap());
+    let remote = crate::torrents::Remote {
+        url: "https://films.test/a.torrent".parse().unwrap(),
+        parts: crate::app::RequestParts {
+            headers,
+            opts: crate::settings::own_net(),
+        },
+    };
+    for (text, its_own) in [
+        ("https://films.test/a.torrent", true),
+        ("https://films.test/b.torrent", false),
+    ] {
+        match Sought::of(text, Some(&remote)) {
+            Sought::Web(r) => {
+                assert_eq!(r.url.as_str(), text);
+                assert_eq!(r.parts.headers.contains_key("referer"), its_own, "{text}");
+            }
+            _ => panic!("{text} is on the web"),
+        }
+    }
+    for text in ["\"C:\\Films\\a.torrent\"", "C:\\Films\\a.torrent"] {
+        match Sought::of(text, None) {
+            Sought::File(p) => assert_eq!(p, PathBuf::from("C:\\Films\\a.torrent")),
+            _ => panic!("{text} is a file"),
+        }
+    }
+}

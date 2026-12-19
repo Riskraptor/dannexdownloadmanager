@@ -111,6 +111,32 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
     );
 }
 
+/// A gallery stopped part-way: Delete with its files takes those it saved and the parts of those
+/// it was at, never another file of the folder.
+#[test]
+fn a_stopped_gallery_goes_with_its_files_and_their_parts() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("birds");
+    std::fs::create_dir(&folder).unwrap();
+    let [saved, begun, other] = ["1.jpg", "2.jpg", "mine.jpg"].map(|n| folder.join(n));
+    let part = mdm_engine::naming::part_path(&begun);
+    std::fs::create_dir_all(part.parent().unwrap()).unwrap();
+    for f in [&saved, &other, &part] {
+        std::fs::write(f, b"x").unwrap();
+    }
+    let mut item = row(1, &folder, Status::Stopped);
+    item.gallery = Some(Default::default());
+    item.written_files = Some(vec![saved.clone(), begun.clone()]);
+    let own = own_files(&item).unwrap();
+    delete_files(&with_parts(&item, &own), &own, "birds");
+    assert!(!saved.exists() && !part.exists());
+    assert!(other.is_file(), "the person's own file stays");
+    assert!(
+        crate::dialogs::told().is_empty(),
+        "one not there isn't said"
+    );
+}
+
 /// What a start writes, and so which removals it waits for: a file its name and the names
 /// after it and a dot (its part and state files), a video its stem and a dot (yt-dlp takes any
 /// `<stem>.*`), a name the server gives anything in its folder; letter case aside, never

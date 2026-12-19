@@ -75,6 +75,7 @@ impl App {
         }
         let mut finished = Vec::new();
         let mut failed = Vec::new();
+        let mut cut_short = Vec::new();
         let mut any_live = false;
         for i in &mut self.items {
             if i.poll() {
@@ -84,8 +85,16 @@ impl App {
                     Status::Error => failed.push(i.id),
                     _ => {}
                 }
+                if i.status != Status::Complete && i.pending_mark.is_some() {
+                    cut_short.push(i.id);
+                }
             }
             any_live |= i.live.is_some();
+        }
+        // A gallery stopped or failed: what it saved so far is marked now, its next run says only
+        // what it saves itself.
+        for id in cut_short {
+            self.flush_pending_mark(id);
         }
         // One started early behind Download File Info isn't in the list yet: its end waits for
         // the dialog's answer (`held_finished`); a failure is the dialog's to see (Start starts

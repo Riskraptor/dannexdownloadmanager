@@ -311,7 +311,7 @@ impl App {
                 let own = own_files(i);
                 if let Some(own) = &own {
                     removal.files.retain(|f| *f != i.dest);
-                    removal.files.extend(own.iter().cloned());
+                    removal.files.extend(with_parts(i, own));
                 }
                 // The file itself: one that can't go (open in a player) is said, not skipped
                 // silently (`delete_files`); the row still leaves the list. A video's leftovers
@@ -666,13 +666,23 @@ fn tell_left(name: &str, n: usize, e: &std::io::Error) {
 
 /// The files a gallery, or a torrent of several through a debrid account, saved in its folder
 /// (`Item::dest`, which other downloads may share): those go with it, never the folder whole.
-fn own_files(item: &Item) -> Option<Vec<PathBuf>> {
+pub(super) fn own_files(item: &Item) -> Option<Vec<PathBuf>> {
     if item.gallery.is_none() && item.remote.is_none() {
         return None;
     }
     let files = item.written_files.clone().unwrap_or_default();
     // One file through the account is the row's own.
     (item.gallery.is_some() || files.iter().any(|f| *f != item.dest)).then_some(files)
+}
+
+/// What goes with `item`'s own files ([`own_files`]): they, and while it isn't finished the parts
+/// of those it was at, wherever DDM keeps them.
+pub(super) fn with_parts(item: &Item, own: &[PathBuf]) -> Vec<PathBuf> {
+    let mut files = own.to_vec();
+    if item.status != Status::Complete {
+        files.extend(own.iter().flat_map(|f| files_of(f, false)));
+    }
+    files
 }
 
 /// What replacing download `id` takes from the disk, found without it (#743: [`Removal`]); None

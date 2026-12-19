@@ -489,4 +489,61 @@ mod gallery_tests {
         assert_eq!(mark.gallery_files.len(), 3);
         assert_eq!(mark.url, page.as_str());
     }
+
+    /// Stopped part-way, it knows the file it saved and those it was at (Delete with its files
+    /// takes them), and the saved one is marked as downloaded from the web now: its next run
+    /// says only what it saves itself.
+    #[test]
+    fn a_stopped_gallery_knows_its_files() {
+        use mdm_labserver::{Config, LabServer};
+        use std::time::Duration;
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("birds");
+        let page = Url::parse("https://gallery.test/birds").unwrap();
+        let listed = [
+            ("a.jpg", "20K", "8M"),
+            ("b.jpg", "2M", "64K"),
+            ("c.jpg", "2M", "64K"),
+        ]
+        .map(|(name, size, rate)| mdm_tools::gallery::Listed {
+            url: lab.url(&format!("/gen/{size}/{name}?rate={rate}")),
+            path: folder.join(name),
+            extension: "jpg".into(),
+            headers: Vec::new(),
+        })
+        .to_vec();
+        let engine = mdm_tools::streams::Engine {
+            handle: rt.handle().clone(),
+            opts: mdm_engine::Options {
+                max_connections: 2,
+                ..Default::default()
+            },
+        };
+        let job =
+            mdm_tools::gallery::GalleryJob::start_listed(page.as_str(), &folder, listed, engine);
+        let mut item = Item::new(1, page.clone(), folder.clone(), Category::General);
+        item.gallery = Some(GallerySpec::default());
+        item.status = Status::Downloading;
+        item.live = Some(Live::new(Job::Gallery { job, url: page }, 0));
+        let end = Instant::now() + Duration::from_secs(60);
+        // The small one is saved, the others came a little way.
+        while item.downloaded < 100 << 10 {
+            assert!(!item.poll(), "{:?}", item.log);
+            assert!(Instant::now() < end, "{:?}", item.log);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        item.live.as_ref().unwrap().dl.cancel();
+        while !item.poll() {
+            assert!(Instant::now() < end, "{:?}", item.log);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(item.status, Status::Stopped);
+        let mut written = item.written_files.clone().unwrap();
+        written.sort();
+        assert_eq!(written, ["a.jpg", "b.jpg", "c.jpg"].map(|n| folder.join(n)));
+        let mark = item.pending_mark.as_ref().expect("what it saved is marked");
+        assert_eq!(mark.gallery_files, [folder.join("a.jpg")]);
+    }
 }

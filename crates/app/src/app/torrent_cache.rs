@@ -225,6 +225,10 @@ impl App {
                     add.start_now,
                     None,
                 );
+                // As through an account chosen for all torrents (`add_torrent_with`).
+                if let Some(item) = self.items.last_mut() {
+                    item.rename_on_complete = add.name;
+                }
                 None
             }
             Route::Wait => {
