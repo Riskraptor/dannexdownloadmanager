@@ -39,9 +39,9 @@ impl OptionsDialog {
             let mut s = self.s.clone();
             s.remote_port = self.remote_port();
             if let Some(r) = &self.remote {
-                r.apply(crate::remote::config(&s));
+                crate::remote::listen(r, crate::remote::config(&s));
             }
-            l.apply(crate::lan::config(&s));
+            crate::lan::apply(l, &s);
             l.open_pairing();
         }
         self.sub = Some(Sub::PairLan);

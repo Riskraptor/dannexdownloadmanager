@@ -53,15 +53,23 @@ impl App {
             return;
         }
         if let Ok(rules) = serde_json::to_value(&now) {
-            ipc::session::push_rules(rules);
+            // In order, beside the window: a browser's host that doesn't read holds a write up.
+            static RULES: crate::launch::Line = crate::launch::Line::new("browser rules", 1);
+            RULES.add(move || ipc::session::push_rules(rules));
         }
         *pushed = Some(now);
     }
 }
 
-/// DDM quits: every browser's line is told, and closed.
+/// DDM quits: every browser's line is told, and closed. A host that doesn't read holds DDM half a
+/// second at most; its line then ends with the program.
 pub(super) fn bye() {
-    ipc::session::push_bye();
+    let (told, all_told) = std::sync::mpsc::channel();
+    crate::launch::spawn("browsers' bye", move || {
+        ipc::session::push_bye();
+        let _ = told.send(());
+    });
+    let _ = all_told.recv_timeout(std::time::Duration::from_millis(500));
 }
 
 #[cfg(test)]

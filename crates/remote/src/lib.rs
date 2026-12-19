@@ -89,6 +89,8 @@ impl Default for Config {
 /// What the remote control is doing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Status {
+    /// Not started yet ([`Remote::apply`] is still to run, or at it for the first time).
+    Starting,
     Off,
     /// Listening at these addresses.
     Listening(Vec<SocketAddr>),
@@ -125,7 +127,10 @@ struct Inner {
     dir: PathBuf,
     sink: mdm_ipc::Sink,
     texts: Texts,
+    /// Never held while the system is asked something (the window reads it): what listens is
+    /// started again by one thread at a time, which holds `restarts` instead.
     state: Mutex<State>,
+    restarts: Mutex<()>,
     devices: Mutex<devices::Devices>,
     pairing: Mutex<pairing::Pairing>,
     /// Files offered to the paired devices (Send to phone).
@@ -206,6 +211,7 @@ impl Remote {
                 sink,
                 texts,
                 state: Mutex::default(),
+                restarts: Mutex::default(),
                 devices: Mutex::new(devices),
                 pairing: Mutex::default(),
                 sent: Mutex::new(sent),
@@ -245,8 +251,7 @@ impl Remote {
             }
             *i = new;
         }
-        let st = self.inner.state.lock().unwrap();
-        Inner::advertise(&self.inner, &st);
+        Inner::advertise(&self.inner);
     }
 
     /// Wake the app (it shows what changed now: a pairing's prompt, LAN Boost's).
@@ -273,8 +278,7 @@ impl Remote {
                 r.stop();
             }
         }
-        let st = self.inner.state.lock().unwrap();
-        Inner::advertise(&self.inner, &st);
+        Inner::advertise(&self.inner);
     }
 
     /// Look for the other DDMs on the local network (while the listener runs), or stop.
@@ -330,14 +334,18 @@ impl Remote {
             .map(|r| r.status())
     }
 
-    /// Listen as `config` says (started, stopped or moved when it changed).
+    /// Listen as `config` says (started, stopped or moved when it changed). The system is asked
+    /// for its network adapters, the certificate read and the port taken, which can take seconds:
+    /// for a thread other than a window's. [`Remote::status`] says how it was until it is done.
     pub fn apply(&self, config: Config) {
-        let mut st = self.inner.state.lock().unwrap();
-        if st.config == config && st.status.is_some() {
-            return;
+        {
+            let mut st = self.inner.state.lock().unwrap();
+            if st.config == config && st.status.is_some() {
+                return;
+            }
+            st.config = config;
         }
-        st.config = config;
-        Inner::restart(&self.inner, &mut st);
+        Inner::restart(&self.inner);
     }
 
     pub fn status(&self) -> Status {
@@ -347,7 +355,7 @@ impl Remote {
             .unwrap()
             .status
             .clone()
-            .unwrap_or(Status::Off)
+            .unwrap_or(Status::Starting)
     }
 
     /// The page's addresses (`https://192.168.1.20:8463/`) while it listens, the one a phone
@@ -418,8 +426,7 @@ impl Remote {
         // Off, then on as now said.
         reach::apply(&self.inner, false);
         reach::apply(&self.inner, on);
-        let st = self.inner.state.lock().unwrap();
-        Inner::advertise(&self.inner, &st);
+        Inner::advertise(&self.inner);
     }
 
     /// Where this DDM's node can be dialled now (tests give it to the other side).
@@ -456,13 +463,16 @@ impl Remote {
     /// `/lan/`) on this listener, checked as the page's requests are (the listener's generation,
     /// the `Host` asked for); None takes them away. The listener runs while the remote control
     /// is on or a guest is there; with the remote control off, only the guest's routes answer.
+    /// It takes its time as [`Remote::apply`] does.
     pub fn set_guest(&self, router: Option<axum::Router>) {
-        let mut st = self.inner.state.lock().unwrap();
-        if st.guest.is_none() && router.is_none() {
-            return;
+        {
+            let mut st = self.inner.state.lock().unwrap();
+            if st.guest.is_none() && router.is_none() {
+                return;
+            }
+            st.guest = router;
         }
-        st.guest = router;
-        Inner::restart(&self.inner, &mut st);
+        Inner::restart(&self.inner);
     }
 
     /// Whether phones and computers' browsers may use the page (the remote control itself is
@@ -603,10 +613,12 @@ impl Remote {
 
     /// Stop listening (the app quits).
     pub fn stop(&self) {
-        let mut st = self.inner.state.lock().unwrap();
-        st.config.on = false;
-        st.guest = None;
-        Inner::restart(&self.inner, &mut st);
+        {
+            let mut st = self.inner.state.lock().unwrap();
+            st.config.on = false;
+            st.guest = None;
+        }
+        Inner::restart(&self.inner);
     }
 }
 
@@ -633,14 +645,17 @@ impl Inner {
         !gone.is_empty() && self.sent.lock().unwrap().gone(&gone)
     }
 
-    /// Stop what listens, then listen again as `st.config` says, and say so on the network.
-    fn restart(this: &Arc<Inner>, st: &mut State) {
-        Inner::listen(this, st);
-        reach::apply(
-            this,
-            matches!(st.status, Some(Status::Listening(_))) && st.config.on,
-        );
-        Inner::advertise(this, st);
+    /// Stop what listens, then listen again as the config says, and say so on the network. One
+    /// at a time: the last one sees the last config.
+    fn restart(this: &Arc<Inner>) {
+        let _one = this.restarts.lock().unwrap();
+        Inner::listen(this);
+        let on = {
+            let st = this.state.lock().unwrap();
+            matches!(st.status, Some(Status::Listening(_))) && st.config.on
+        };
+        reach::apply(this, on);
+        Inner::advertise(this);
     }
 
     /// How a request reached this computer: over the local network, or from anywhere (`over`:
@@ -674,13 +689,18 @@ impl Inner {
 
     /// Say where the listener is (mDNS), on its local network addresses; stop saying it (a
     /// goodbye) when it stopped or listens on this computer only.
-    fn advertise(this: &Arc<Inner>, st: &State) {
+    fn advertise(this: &Arc<Inner>) {
         let identity = this.identity.lock().unwrap().clone();
         let mut m = this.mdns.lock().unwrap();
         let unicast = !matches!(m.transport, mdm_mdns::Transport::Multicast);
-        let listening = match &st.status {
-            Some(Status::Listening(a)) => a.clone(),
-            _ => Vec::new(),
+        // As it is once the responder is this thread's: the last to say it says the latest.
+        let (listening, ca, on, guest) = {
+            let st = this.state.lock().unwrap();
+            let listening = match &st.status {
+                Some(Status::Listening(a)) => a.clone(),
+                _ => Vec::new(),
+            };
+            (listening, st.ca.clone(), st.config.on, st.guest.is_some())
         };
         // Tests speak mDNS on 127.0.0.1; on the network, an address only this computer
         // reaches is never said.
@@ -689,8 +709,7 @@ impl Inner {
             .map(SocketAddr::ip)
             .filter(|ip| unicast || !ip.is_loopback())
             .collect();
-        let (Some(port), Some(ca)) = (listening.first().map(SocketAddr::port), st.ca.as_ref())
-        else {
+        let (Some(port), Some(ca)) = (listening.first().map(SocketAddr::port), ca.as_ref()) else {
             if let Some(r) = m.running.take() {
                 r.stop();
             }
@@ -726,8 +745,8 @@ impl Inner {
                 &name,
                 &pin,
                 port,
-                st.config.on,
-                st.guest.is_some(),
+                on,
+                guest,
                 this.reach
                     .lock()
                     .unwrap()
@@ -739,29 +758,33 @@ impl Inner {
         }
     }
 
-    /// Stop what listens, then listen again as `st.config` says.
-    fn listen(this: &Arc<Inner>, st: &mut State) {
-        for t in st.tasks.drain(..) {
-            t.abort();
-        }
-        if let Some(w) = st.watch.take() {
-            w.abort();
-        }
-        st.ips.clear();
-        st.generation += 1;
-        if !st.config.on && st.guest.is_none() {
-            st.status = Some(Status::Off);
-            return;
-        }
+    /// Stop what listens, then listen again as the config says ([`Inner::restart`] only).
+    fn listen(this: &Arc<Inner>) {
+        let config = {
+            let mut st = this.state.lock().unwrap();
+            for t in st.tasks.drain(..) {
+                t.abort();
+            }
+            if let Some(w) = st.watch.take() {
+                w.abort();
+            }
+            st.ips.clear();
+            st.generation += 1;
+            if !st.config.on && st.guest.is_none() {
+                st.status = Some(Status::Off);
+                return;
+            }
+            st.config.clone()
+        };
         let adapters = mdm_engine::net::adapters();
-        let ips = addrs::chosen(&st.config.listen, &adapters);
+        let ips = addrs::chosen(&config.listen, &adapters);
         // Every local network address: watched, as they come and go (Wi-Fi joined, DHCP).
-        if st.config.listen.trim().is_empty() {
+        if config.listen.trim().is_empty() {
             let weak = Arc::downgrade(this);
-            st.watch = Some(this.rt.spawn(watch(weak)));
+            this.state.lock().unwrap().watch = Some(this.rt.spawn(watch(weak)));
         }
         if ips.is_empty() {
-            st.status = Some(Status::NoAddress);
+            this.state.lock().unwrap().status = Some(Status::NoAddress);
             return;
         }
         // The certificate names the computer, `localhost` and the addresses found the first time.
@@ -772,35 +795,36 @@ impl Inner {
             Ok(i) => i,
             Err(e) => {
                 tracing::warn!("remote control: no certificate: {e}");
-                st.status = Some(Status::Failed(e));
+                this.state.lock().unwrap().status = Some(Status::Failed(e));
                 return;
             }
         };
-        st.fingerprint = Some(identity.fingerprint.clone());
-        st.tls = Some(identity.config.clone());
-        st.ca = Some(Arc::new(identity.ca.clone()));
         let mut bound = Vec::new();
         let mut failure = None;
         for ip in &ips {
-            match bind((*ip, st.config.port).into()) {
+            match bind((*ip, config.port).into()) {
                 Ok(l) => bound.push(l),
                 Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
-                    failure = Some(Status::PortInUse(st.config.port));
+                    failure = Some(Status::PortInUse(config.port));
                 }
                 Err(e) => {
                     failure.get_or_insert(Status::Failed(e.to_string()));
                 }
             }
         }
+        let mut st = this.state.lock().unwrap();
+        st.fingerprint = Some(identity.fingerprint.clone());
+        st.tls = Some(identity.config.clone());
+        st.ca = Some(Arc::new(identity.ca.clone()));
         let mut addrs = Vec::new();
         for l in bound {
             let Ok(addr) = l.local_addr() else { continue };
             if l.set_nonblocking(true).is_err() {
                 continue;
             }
-            let state = http::State::new(this.clone(), st.config.hosts.clone(), st.generation);
+            let state = http::State::new(this.clone(), config.hosts.clone(), st.generation);
             let tls = identity.config.clone();
-            let (page, guest) = (st.config.on, st.guest.clone());
+            let (page, guest) = (config.on, st.guest.clone());
             let task = this.rt.spawn(async move {
                 let Ok(tcp) = tokio::net::TcpListener::from_std(l) else {
                     return;
@@ -851,19 +875,74 @@ async fn watch(weak: Weak<Inner>) {
         let ips = tokio::task::spawn_blocking(|| addrs::chosen("", &mdm_engine::net::adapters()))
             .await
             .unwrap_or_default();
-        let mut st = this.state.lock().unwrap();
-        let listening = st.config.on || st.guest.is_some();
-        if listening && st.config.listen.trim().is_empty() && ips != st.ips {
-            // The watch is restarted with the rest: this task ends here.
-            st.watch = None;
-            Inner::restart(&this, &mut st);
+        let moved = {
+            let mut st = this.state.lock().unwrap();
+            let listening = st.config.on || st.guest.is_some();
+            let moved = listening && st.config.listen.trim().is_empty() && ips != st.ips;
+            if moved {
+                // The watch is restarted with the rest: this task ends here.
+                st.watch = None;
+            }
+            moved
+        };
+        if moved {
+            let _ = tokio::task::spawn_blocking(move || Inner::restart(&this)).await;
             return;
         }
     }
 }
 
 #[cfg(test)]
-mod pin_tests {
+mod lib_tests {
+    use super::*;
+
+    /// The listener starting (the system slow to say its adapters, the certificate being made)
+    /// keeps no one who reads the remote control waiting: the window does, at every frame.
+    #[test]
+    fn its_state_is_read_while_it_starts() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let (tx, _rx) = std::sync::mpsc::channel();
+        let dir = tempfile::tempdir().unwrap();
+        let remote = Remote::new(
+            rt.handle().clone(),
+            dir.path().to_owned(),
+            mdm_ipc::Sink::new(tx, Arc::new(|| {})),
+            Arc::new(|_: &str| PageTexts::default()),
+        );
+        assert_eq!(remote.status(), Status::Starting, "not started yet");
+        // A start that takes its time, held here.
+        let slow = remote.inner.restarts.lock().unwrap();
+        let starting = std::thread::spawn({
+            let remote = remote.clone();
+            move || {
+                remote.apply(Config {
+                    on: true,
+                    port: 0,
+                    listen: "127.0.0.1".into(),
+                    hosts: Vec::new(),
+                })
+            }
+        });
+        let (read, done) = std::sync::mpsc::channel();
+        std::thread::spawn({
+            let remote = remote.clone();
+            move || {
+                while !remote.serving_page() {
+                    std::thread::yield_now();
+                }
+                let _ = read.send((remote.status(), remote.urls(), remote.id()));
+            }
+        });
+        let seen = done.recv_timeout(Duration::from_secs(10));
+        assert_eq!(seen, Ok((Status::Starting, Vec::new(), None)));
+        drop(slow);
+        starting.join().unwrap();
+        assert!(matches!(remote.status(), Status::Listening(_)));
+        assert_eq!(remote.urls().len(), 1);
+        remote.stop();
+        assert_eq!(remote.status(), Status::Off);
+    }
+
     /// What the pairing QR code pins: the SHA-256 of the authority's DER, lowercase hex, as the
     /// phone app computes it from `/ca.crt`.
     #[test]

@@ -30,7 +30,7 @@ impl OptionsDialog {
     pub(super) fn pair(&mut self) {
         let config = self.remote_config();
         if let Some(r) = &self.remote {
-            r.apply(config);
+            crate::remote::listen(r, config);
             r.start_pairing();
         }
         self.sub = Some(Sub::Pair);
@@ -164,6 +164,11 @@ impl OptionsDialog {
             _ if changed => (
                 // i18n: Options → Remote → Status: the settings were changed; they apply on OK
                 crate::i18n::t("The changes apply when you click OK.").to_owned(),
+                true,
+            ),
+            Some(Status::Starting) => (
+                // i18n: Options → Remote → Status: the remote control is starting (a moment)
+                crate::i18n::t("Starting...").to_owned(),
                 true,
             ),
             None | Some(Status::Off) => (
