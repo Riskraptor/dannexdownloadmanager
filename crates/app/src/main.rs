@@ -520,6 +520,7 @@ fn app() -> eframe::Result {
     // Started with the session (#226), or for a download handed over: in the notification area,
     // not in front; only the download's own window opens.
     let start = start_mode(cmd.as_ref().is_some_and(starts_hidden), can_hide());
+    let at_login = cmd.as_ref().is_some_and(|c| c.startup);
     if cmd
         .as_ref()
         .is_some_and(|c| !c.play.is_empty() && c.url.is_none() && !c.startup)
@@ -628,6 +629,7 @@ fn app() -> eframe::Result {
                 loaded.settings.language.as_deref().unwrap_or("system"),
                 loaded.settings.dark_mode_support,
             ),
+            at_login,
         );
     }
     // Linux: the libraries the window loads when it opens (#265). Without them it can't open

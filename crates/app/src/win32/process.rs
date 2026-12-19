@@ -149,11 +149,11 @@ pub fn hold_exit_signal(name: &str) {
 
 /// Catch native crashes (access violations, stack overflows, … : Windows' structured exceptions)
 /// and have `reporter`'s monitor dump this process when one comes. False when it can't attach.
-pub fn attach_crash_handler(reporter: std::sync::Arc<mdm_crash::client::Reporter>) -> bool {
+pub fn attach_crash_handler() -> bool {
     use mdm_crash::crash_handler::{CrashEventResult, CrashHandler, make_crash_event};
     // SAFETY: the closure runs in the exception's context; it only sends the dump request over
     // the already-open socket (no allocation needed by minidumper's request).
-    let event = unsafe { make_crash_event(move |cc| CrashEventResult::Handled(reporter.dump(cc))) };
+    let event = unsafe { make_crash_event(|cc| CrashEventResult::Handled(crate::crash::dump(cc))) };
     match CrashHandler::attach(event) {
         Ok(h) => CRASH_HANDLER.set(h).is_ok(),
         Err(e) => {

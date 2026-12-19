@@ -58,6 +58,14 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
             crate::lowmem::worse(crate::lowmem::now(Some(parent)), before)
         });
         let started = crate::launch::try_spawn("crash-serve", move || {
+            // Tests only: a monitor slow to start, as on a computer that has just started.
+            if crate::offscreen()
+                && let Some(ms) = std::env::var("MDM_TEST_MONITOR_WAITS")
+                    .ok()
+                    .and_then(|v| v.parse().ok())
+            {
+                std::thread::sleep(Duration::from_millis(ms));
+            }
             if let Err(e) = monitor::serve(&socket, &data, tx, memory) {
                 // The app can't connect: say so, rather than waiting beside it as a second
                 // process that can never report anything.

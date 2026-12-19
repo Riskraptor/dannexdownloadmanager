@@ -18,8 +18,9 @@ pub struct Reporter {
 }
 
 impl Reporter {
-    /// Start `exe --crash-monitor <socket> --data <dir>` and connect to it (up to 5 s for it to
-    /// listen). None when it can't start: DDM runs on without crash reports.
+    /// Start `exe --crash-monitor <socket> --data <dir>` and connect to it (up to 30 s for it to
+    /// listen: a computer just started can take many seconds to start a program). None when it
+    /// can't start: DDM runs on without crash reports. Waits: for a thread other than the window's.
     pub fn start(exe: &Path, data: &Path) -> Option<Reporter> {
         let socket = crate::monitor::socket_path(std::process::id());
         let mut cmd = Command::new(exe);
@@ -36,13 +37,13 @@ impl Reporter {
                 return None;
             }
         };
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + Duration::from_secs(30);
         let client = loop {
             match minidumper::Client::with_name(minidumper::SocketName::Path(&socket)) {
                 Ok(c) => break c,
                 Err(_) if Instant::now() < deadline => {
                     // A monitor that couldn't open its socket has already said why in its own
-                    // log and gone: don't make the app wait the whole five seconds for it.
+                    // log and gone: no more waiting for it.
                     if let Ok(Some(_)) = child.try_wait() {
                         tracing::warn!("crash monitor exited before it listened");
                         return None;
