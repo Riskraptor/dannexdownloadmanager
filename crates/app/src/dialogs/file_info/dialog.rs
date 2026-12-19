@@ -99,7 +99,7 @@ impl FileInfo {
                 winui::text_right(
                     &p,
                     o.x + lx,
-                    o.y + 46.0,
+                    o.y + 49.0,
                     crate::i18n::t("Category"),
                     winui::TEXT(),
                 );
@@ -121,7 +121,7 @@ impl FileInfo {
                 winui::text_right(
                     &p,
                     o.x + lx,
-                    o.y + 77.0,
+                    o.y + 76.0,
                     crate::i18n::t("Save As"),
                     winui::TEXT(),
                 );

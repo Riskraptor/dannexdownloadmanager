@@ -213,6 +213,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - A drop-down's list starts at its box, its choices right under the box's own text and as wide as
   the box, in right-to-left languages too: they were 33 px beside it. A thin bar marks the choice,
   and a list with no room under its box opens above it instead of over it.
+- Fixed: in Download File Info, **Category** stood above the line of its box, and in a download's
+  window the caption of the connections' bar was beside its middle.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
   own animation, as other windows do, and **Minimize to the notification area** works from the
   theme's own title bar too.
