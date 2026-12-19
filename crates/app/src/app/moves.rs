@@ -171,15 +171,30 @@ impl App {
 }
 
 /// Move a file: a rename, else a copy and the original deleted (a copy whose original can't go,
-/// in use, is taken back: the file stays in one place). A copy cut short (the drive full or
-/// pulled out) is taken back too: never half a file at the new place (`to` is a free name,
-/// `place_in`).
+/// in use, is taken back: the file stays in one place). The copy is written under a name of its
+/// own (a part file's, which Clean Up Temporary Files knows) and takes `to`, a free name
+/// (`place_in`), once it is whole: one cut short (the drive full or pulled out, DDM ended) is
+/// never half a file under the download's name.
 pub(super) fn move_file(from: &std::path::Path, to: &std::path::Path) -> Result<(), String> {
     if std::fs::rename(from, to).is_ok() {
         return Ok(());
     }
-    if let Err(e) = std::fs::copy(from, to) {
-        let _ = std::fs::remove_file(to);
+    copy_over(from, to)
+}
+
+/// [`move_file`] to another drive.
+pub(super) fn copy_over(from: &std::path::Path, to: &std::path::Path) -> Result<(), String> {
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let part = to.with_file_name(format!(".move-{}-{n}.ddm.part", std::process::id()));
+    let copied = std::fs::copy(from, &part).and_then(|_| {
+        if to.exists() {
+            return Err(std::io::ErrorKind::AlreadyExists.into());
+        }
+        std::fs::rename(&part, to)
+    });
+    if let Err(e) = copied {
+        let _ = std::fs::remove_file(&part);
         return Err(e.to_string());
     }
     std::fs::remove_file(from).map_err(|e| {
