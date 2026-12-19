@@ -60,6 +60,9 @@ pub struct Item {
     /// added or in its progress window; None: those ticked in Options.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub networks: Option<Vec<String>>,
+    /// What the person changed in its request (File Properties → Request...).
+    #[serde(default, skip_serializing_if = "OwnRequest::unsaved")]
+    pub request: OwnRequest,
     /// A video from a page, downloaded by yt-dlp (its `url` is the page).
     #[serde(default)]
     pub video: Option<VideoSpec>,
@@ -343,6 +346,7 @@ impl Item {
             added: Some(now_stamp()),
             own_limit: None,
             networks: None,
+            request: OwnRequest::default(),
             video: None,
             torrent: None,
             ed2k: None,

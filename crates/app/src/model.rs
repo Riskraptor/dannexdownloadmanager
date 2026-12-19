@@ -13,6 +13,7 @@ mod format;
 mod item;
 mod job;
 mod live;
+mod request;
 mod saved;
 #[cfg(test)]
 mod tests;
@@ -22,3 +23,4 @@ pub use self::format::*;
 pub use self::item::*;
 pub use self::job::*;
 pub use self::live::*;
+pub use self::request::*;

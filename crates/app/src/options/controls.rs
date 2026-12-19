@@ -7,7 +7,7 @@ use super::*;
 /// right edge (406).
 pub(super) const HEADER_W: f32 = 343.0;
 
-pub(super) fn ok_cancel(ui: &mut Ui, o: Pos2, x: f32, y: f32, valid: bool) -> Outcome<()> {
+pub(crate) fn ok_cancel(ui: &mut Ui, o: Pos2, x: f32, y: f32, valid: bool) -> Outcome<()> {
     let kind = if valid {
         ButtonKind::Default
     } else {

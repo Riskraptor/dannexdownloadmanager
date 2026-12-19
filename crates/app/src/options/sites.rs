@@ -47,11 +47,7 @@ impl SiteEdit {
             return Err(None);
         }
         if let Err(line) = settings::read_headers(&self.site.headers) {
-            return Err(Some(crate::i18n::fmt(
-                // i18n: Options → Connection → a site's own settings: the line {n} of its headers isn't one, or is one DDM sets itself; "Name: value" is how a header is written
-                crate::i18n::t("Line {n} isn't a header DDM can send (Name: value)"),
-                &[("n", &crate::i18n::integer(line as u64))],
-            )));
+            return Err(Some(not_a_header(line)));
         }
         if self.site.proxy == SiteProxy::Own
             && settings::read_proxy(&self.site.proxy_address).is_none()
@@ -88,6 +84,15 @@ impl SiteEdit {
             None => s.sites.push(self.site),
         }
     }
+}
+
+/// What is said under a box of headers whose line `line` can't be sent.
+pub(crate) fn not_a_header(line: usize) -> String {
+    crate::i18n::fmt(
+        // i18n: under a box of HTTP headers (a site's own, a download's own): the line {n} isn't one, or is one DDM sets itself; "Name: value" is how a header is written
+        crate::i18n::t("Line {n} isn't a header DDM can send (Name: value)"),
+        &[("n", &crate::i18n::integer(line as u64))],
+    )
 }
 
 /// The window's size.

@@ -149,6 +149,7 @@ The web page is the one your browser had open (or where a site grabber project f
 
 - **Move** — move a finished file to another folder. For a download that hasn't started, **Browse...** chooses another folder for it.
 - **Address** — for an unfinished download, you can paste a new address here. See [Resume a broken download](guide-resume-broken-download.md).
+- **Request...** — for an unfinished download that isn't running, change what its server is asked with: the **User-Agent**, the **cookies** and **other headers** (they go to the download's own server only, and are kept until DDM is closed). Use it when a site wants something your browser sent and DDM didn't. Under **Other addresses of the same file** you can type mirrors, one on a line: DDM compares each with the first address and, if the file is the same, downloads parts from it too. One with another version of the file is left out, and the download's log says so.
 - **Open** — open the file.
 
 ![File Properties: the file's name, address, folder, size, status and description](images/help/properties.webp)

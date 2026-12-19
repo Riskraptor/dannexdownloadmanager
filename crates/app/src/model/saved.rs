@@ -30,6 +30,7 @@ impl Item {
             added,
             own_limit,
             networks,
+            request,
             video,
             torrent,
             ed2k,
@@ -85,6 +86,10 @@ impl Item {
             added: added.clone(),
             own_limit: *own_limit,
             networks: networks.clone(),
+            request: OwnRequest {
+                user_agent: request.user_agent.clone(),
+                headers: String::new(),
+            },
             video: video.clone(),
             torrent: torrent.clone(),
             ed2k: ed2k.clone(),

@@ -351,9 +351,10 @@ impl Jar {
         }
     }
 
-    /// With the sites' own `headers`, sent over HTTPS only when `secure`.
+    /// With the sites' own `headers` too (a later one's value wins over an earlier one's), sent
+    /// over HTTPS only when `secure`.
     pub fn with_headers(mut self, headers: Vec<SiteHeaders>, secure: bool) -> Jar {
-        self.headers = headers;
+        self.headers.extend(headers);
         self.secure = secure;
         self
     }

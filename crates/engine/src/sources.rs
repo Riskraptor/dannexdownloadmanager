@@ -76,6 +76,8 @@ pub enum Origin {
     Elsewhere,
     /// Another kind of source, from a plugged-in [`Finder`].
     Peer,
+    /// An address the person gave for the same file ([`Given`]).
+    Given,
 }
 
 impl Origin {
@@ -83,7 +85,7 @@ impl Origin {
     /// first.
     pub(crate) fn rank(self) -> u8 {
         match self {
-            Origin::Metalink | Origin::Described | Origin::Duplicate => 0,
+            Origin::Given | Origin::Metalink | Origin::Described | Origin::Duplicate => 0,
             Origin::Peer => 1,
             Origin::Network => 2,
             Origin::Elsewhere => 3,
@@ -194,3 +196,27 @@ pub trait Finder: Send + Sync + std::fmt::Debug {
 
 /// Candidates named while a download runs ([`Finder::later`]).
 pub type Later = Pin<Box<dyn futures::Stream<Item = Candidate> + Send>>;
+
+/// The same file's other addresses as the person gave them. Their word names the servers and
+/// proves nothing: each is compared with the main server's file like every other one, so an
+/// address of another version is left out and said.
+#[derive(Clone, Debug)]
+pub struct Given(pub Vec<Url>);
+
+impl Finder for Given {
+    fn name(&self) -> &str {
+        "The addresses given for this file"
+    }
+
+    fn find<'a>(&'a self, _: &'a FileFacts) -> Pin<Box<dyn Future<Output = Found> + Send + 'a>> {
+        let candidates = (0..).zip(&self.0).map(|(priority, url)| Candidate {
+            priority,
+            ..Candidate::new(url.clone(), Origin::Given)
+        });
+        let found = Found {
+            candidates: candidates.collect(),
+            ..Found::default()
+        };
+        Box::pin(std::future::ready(found))
+    }
+}

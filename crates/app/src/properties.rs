@@ -5,6 +5,9 @@ use std::path::{Path, PathBuf};
 
 use egui::{Pos2, Ui, vec2};
 
+mod request;
+pub use self::request::RequestChanges;
+
 use crate::chrome::{IconKey, ShellIcons};
 use crate::dialogs::{Outcome, window};
 use crate::model::{Item, Status};
@@ -22,6 +25,8 @@ pub struct Changes {
     pub move_to: Option<PathBuf>,
     /// "Through …" changed (#44): downloaded directly (true) or through the account again.
     pub direct: Option<bool>,
+    /// Its request, as changed in its window (Request...).
+    pub request: Option<RequestChanges>,
 }
 
 pub struct Properties {
@@ -37,6 +42,9 @@ pub struct Properties {
     route: crate::debrid::Route,
     direct: bool,
     files_requested: bool,
+    /// Its request as edited (Request...; None: not opened yet), and the window itself.
+    request: Option<request::Edit>,
+    request_open: Option<request::Edit>,
     /// The Server row is shown: there is something to say about where the download comes from
     /// ([`server_line`]). Once shown it stays while the window is open (a download that starts
     /// meanwhile makes it taller once, never shorter again).
@@ -108,6 +116,8 @@ impl Properties {
             route,
             direct: item.direct,
             files_requested: false,
+            request: None,
+            request_open: None,
             server_row: server_line(item).is_some(),
         }
     }
@@ -138,6 +148,14 @@ impl Properties {
             LIGHT_BG(),
             |ui, o| self.body(ui, o, icons, item),
         );
+        // Over it, while the download can still be changed.
+        if let Some(mut e) = self.request_open.take().filter(|_| editable(item)) {
+            match request::show(ctx, self.id, &mut e) {
+                Outcome::Open => self.request_open = Some(e),
+                Outcome::Done(()) => self.request = Some(e),
+                Outcome::Closed => {}
+            }
+        }
         match outcome {
             Outcome::Done(()) => {
                 let address = url::Url::parse(self.address.trim())
@@ -153,6 +171,7 @@ impl Properties {
                     address,
                     move_to: self.move_to.take(),
                     direct: (self.direct != item.direct).then_some(self.direct),
+                    request: self.request.take().and_then(|e| e.changes(item)),
                 })
             }
             Outcome::Closed => Outcome::Closed,
@@ -416,6 +435,24 @@ impl Properties {
             &mut self.password,
             editable,
         );
+        // The rest of what its server is asked with, and the file's other addresses, beside the
+        // login.
+        if !complete && request::editable(item) {
+            let kind = if editable {
+                ButtonKind::Normal
+            } else {
+                ButtonKind::Disabled
+            };
+            let rc = r(o, 322.0, 350.0 + dy, 144.0, 21.0);
+            // i18n: File Properties button: opens what DDM asks the download's server with (User-Agent, cookies, headers) and the file's other addresses
+            let more = winui::button_light(ui, rc, "Request...", kind, false);
+            // i18n: tooltip of a greyed button in File Properties
+            let why = crate::i18n::mark("Pause the download first");
+            if winui::why_disabled(more, !editable, why).clicked() && editable {
+                let now = || request::Edit::from(item);
+                self.request_open = Some(self.request.clone().unwrap_or_else(now));
+            }
+        }
         // Through a debrid account (#44), beside the login: unticked, downloaded directly. It
         // changes while the download isn't running or finished.
         if let Some(service) = self.route.service(&item.url) {

@@ -59,8 +59,9 @@ use self::sites::*;
 use self::sub::*;
 
 // What the rest of the app uses.
-pub(crate) use self::controls::list_frame;
+pub(crate) use self::controls::{list_frame, ok_cancel};
 pub(crate) use self::downloads::DUPLICATE;
+pub(crate) use self::sites::not_a_header;
 pub(crate) use self::sounds::play_sound;
 
 /// The margin round the Options window's tabs, pages and buttons (IDM's had 6 px and less).

@@ -584,7 +584,17 @@ impl App {
         // The file's own remembered limit, else the Speed Limiter's.
         opts.speed_limit = own_limit.or(self.settings.speed_limit());
         opts.checksum = checksum;
+        // Other addresses of the file: a Metalink's with its hashes are used from the start, and
+        // every one once its file is seen to be the same (`Given`).
+        if !mirrors.is_empty() {
+            let given = mdm_engine::sources::Given(mirrors.clone());
+            opts.finders.push(std::sync::Arc::new(given));
+        }
         opts.mirrors = mirrors;
+        // What the person changed in its own request (File Properties), over all of it.
+        if let Some(item) = self.item(id) {
+            item.request.apply(&url, &mut opts);
+        }
         opts.pieces = self
             .item(id)
             .and_then(|i| i.pieces.clone())
