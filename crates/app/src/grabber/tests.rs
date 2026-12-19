@@ -361,8 +361,19 @@ fn kinds_filter_search_and_tick() {
     g.set_search(String::new());
     g.invert_shown();
     assert_eq!(g.summary().0, 1);
+    // A page's pictures without its icons: by size, as each one's is known.
+    g.set_filter(Some(Kind::Image));
+    g.set_search(">100 kb".into());
+    assert!(g.rows().is_empty(), "its size isn't known yet");
+    let at = "https://a.org/pic.JPG";
+    answer(&mut g, 2, Ok(info("pic.JPG", at, Some(200 * 1024))));
+    assert_eq!(g.rows(), [Row::Link(2)]);
+    g.set_search(">1 mb".into());
+    assert!(g.rows().is_empty());
+    g.set_search(String::new());
+    g.set_filter(None);
     g.tick_shown(true);
-    assert_eq!(g.summary(), (7, 7, 0, 7));
+    assert_eq!(g.summary(), (7, 7, 200 * 1024, 6));
 }
 
 #[test]

@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use super::link::{Link, extension};
+use super::search::Search;
 use super::{Col, Grabber, Kind, Row, Set};
 
 /// What the window shows, made for one generation of the model (`Grabber::generation`).
@@ -83,11 +84,6 @@ impl Grabber {
     /// Shown (not taken out, not a second link to a file, not a hidden web page)?
     pub(super) fn shows(&self, l: &Link) -> bool {
         !l.removed && l.dup_of.is_none() && !(self.hide_pages && l.page())
-    }
-
-    /// Found by the search box (every link while it is empty).
-    pub(super) fn found_by(l: &Link, needle: &str) -> bool {
-        needle.is_empty() || l.hay.contains(needle)
     }
 
     /// The same file linked twice: two links ending at the same address once looked up, or of
@@ -196,7 +192,7 @@ impl Grabber {
     }
 
     fn make_shown(&self) -> Shown {
-        let needle = self.search.trim().to_lowercase();
+        let search = Search::read(&self.search);
         let mut s = Shown {
             made: Some(self.generation),
             sets: vec![Counts::default(); self.sets.len()],
@@ -222,7 +218,7 @@ impl Grabber {
         let mut units: Vec<Unit> = Vec::new();
         let mut volumes: Vec<Vec<usize>> = vec![Vec::new(); self.sets.len()];
         for (i, l) in self.links.iter().enumerate() {
-            if !self.shows(l) || !Self::found_by(l, &needle) {
+            if !self.shows(l) || !search.finds(l) {
                 continue;
             }
             s.kinds[l.kind.index()] += 1;
@@ -332,15 +328,13 @@ impl Grabber {
 
     /// The links the list shows now, in its rows or under a closed row (ticking them all).
     pub(super) fn shown_links(&mut self) -> Vec<usize> {
-        let needle = self.search.trim().to_lowercase();
+        let search = Search::read(&self.search);
         self.shown();
         self.links
             .iter()
             .enumerate()
             .filter(|(_, l)| {
-                self.shows(l)
-                    && Self::found_by(l, &needle)
-                    && self.filter.is_none_or(|f| f == l.kind)
+                self.shows(l) && search.finds(l) && self.filter.is_none_or(|f| f == l.kind)
             })
             .map(|(i, _)| i)
             .collect()

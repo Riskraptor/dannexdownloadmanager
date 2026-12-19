@@ -20,7 +20,10 @@ fn safari_helper_finds_its_app() {
 /// one in an AppImage, with a wrapper that names its own libraries) put there for itself.
 #[test]
 fn ddm_gets_none_of_the_browsers_libraries() {
-    let vars = |v: &[(&str, &str)]| v.iter().map(|(n, v)| (n.into(), v.into())).collect();
+    use std::ffi::OsString;
+    let vars = |v: &[(&str, &str)]| -> Vec<(OsString, OsString)> {
+        v.iter().map(|(n, v)| (n.into(), v.into())).collect()
+    };
     let changed = |env: &[(&str, &str)], browser: Option<&str>| {
         let mut c: Vec<(String, Option<String>)> =
             without_the_browsers(&vars(env), browser.map(std::path::Path::new))
