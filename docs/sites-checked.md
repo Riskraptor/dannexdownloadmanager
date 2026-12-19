@@ -8,7 +8,7 @@ Only free, public pages are on the list: no page that needs signing in, and no c
 service (Spotify, Netflix, Apple Music, Deezer, Tidal and others that use DRM). On those the
 button says **Protected** and sends nothing: DDM never takes DRM apart.
 
-Last checked on 5 December 2026, in Chrome without a window (headless), on the version after 2.2.0.
+Last checked on 19 December 2026, in Chrome without a window (headless), on the version that becomes 2.5.0.
 
 Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox:
 see [Players checked](players-checked.md).
@@ -28,22 +28,24 @@ see [Players checked](players-checked.md).
 
 | Page | Kind | Result |
 |---|---|---|
+| [YouTube](https://www.youtube.com/watch?v=aqz-KE-bpKQ) | Video site (DDM's video helper) | Caught: eight qualities up to 2160p, shown 0.13 s after the click; 144p saved (14 MB) |
 | [hls.js demo, AES-128 stream](https://hlsjs.video-dev.org/demo/) | HLS locked with a key | Caught: six qualities offered with their sizes, the key handed over by the page, the 128p choice saved (4.8 MB) |
-| [Video.js demo](https://videojs.com/advanced/) | A file | Caught: MP4 offered and saved (22 MB) |
+| [Video.js demo](https://legacy.videojs.org/advanced/) | A file | Caught: MP4 offered and saved (22 MB) |
 | [W3Schools video](https://www.w3schools.com/html/html5_video.asp) | A file | Caught and saved (770 KB) |
-| [W3Schools audio](https://www.w3schools.com/html/html5_audio.asp) | A sound file | Caught and saved (14 KB) |
-| [YouTube](https://www.youtube.com/watch?v=aqz-KE-bpKQ) | Video site (DDM's video helper) | Caught: its qualities offered, the sound saved (9.7 MB) |
+| [W3Schools audio](https://www.w3schools.com/html/html5_audio.asp) | A sound file | Caught and saved (14 KB), with MP3, Opus and FLAC offered beside the original |
+| [Internet Archive audio](https://archive.org/details/MLKDream) | A sound file | Caught and saved under its own name ("I Have a Dream") |
+| [DW live TV](https://www.dw.com/en/live-tv/channel-english) | Live HLS | Caught: five qualities offered, and its sound recorded while it was on. A recording with the picture stopped by itself after a few seconds, when two requests in a row got no answer: being fixed |
+| [FIP](https://www.radiofrance.fr/fip) | Live radio | Caught: the station's name and eight choices offered; the recording not tried |
+| [Radio Paradise](https://radioparadise.com/player) | Live radio | Caught: the choices shown 0.05 s after the click, the sound saved (29 MB). The station sends about half an hour of songs as one file; DDM names it after the song playing |
+| [SomaFM](https://somafm.com/player/#/now-playing/groovesalad) | Live radio (endless stream) | Not reached: its stream servers refused this connection, so nothing played |
+| [NPR podcast](https://www.npr.org/podcasts/510289/planet-money) | Podcast, a sound file | Not reached: a question about cookies covers the page, with no way to refuse, and the test accepts nothing |
 | [Boomplay](https://www.boomplay.com/) | Music, stream locked with a key | Not reached: the site's robot check stops a browser without a window. In a person's browser the page passes it, and the extension then hands the song's key over with the choice |
 | [Mixcloud](https://www.mixcloud.com/discover/) | Music, stream | Not reached: robot check, as Boomplay's |
 | [Vimeo](https://vimeo.com/76979871) | Video site | Not reached: robot check ("Verify to continue") |
-| [SoundCloud](https://soundcloud.com/forss/flickermood) | Music, HLS | Not reached: a sign-up box lay over the player, so nothing played |
-| [Bandcamp](https://bandcamp.com/discover) | Music, a file | Not reached: the discover page listed no album in time |
+| [Bandcamp](https://bandcamp.com/discover) | Music, a file | Not reached: robot check |
+| [SoundCloud](https://soundcloud.com/forss/flickermood) | Music, HLS | Not reached: the page stayed empty in a browser without a window |
 | [Audiomack](https://audiomack.com/trending-now) | Music, stream | Not reached: the trending page listed no song in time |
-| [Internet Archive audio](https://archive.org/details/MLKDream) | A sound file | Not reached: its player didn't start without a click on its own list |
-| [NPR podcast](https://www.npr.org/podcasts/510289/planet-money) | Podcast, a sound file | Not reached: the episode loaded but didn't play in a browser without a window |
-| [SomaFM](https://somafm.com/player/#/now-playing/groovesalad) | Live radio (endless stream) | Played, no button: still to look into |
-| [Dailymotion](https://www.dailymotion.com/embed/video/xc0a1mm) | Video site | Not reached: nothing played by itself |
-| [DW live TV](https://www.dw.com/en/live-tv/channel-english) | Live HLS | Not reached: nothing played by itself |
+| [Dailymotion](https://www.dailymotion.com/embed/video/xc0a1mm) | Video site | Not reached: its server refused the page ("Forbidden") |
 | [NHK World live](https://www3.nhk.or.jp/nhkworld/en/live/) | Live HLS | Not reached: the page didn't finish loading in time |
 | [JW Player demos](https://web.archive.org/web/2023/https://demos.jwplayer.com/) | HLS | Not reached: the page didn't finish loading in time |
 
