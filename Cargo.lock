@@ -5309,11 +5309,13 @@ name = "mdm-engine"
 version = "2.4.5"
 dependencies = [
  "base64 0.23.1",
+ "brotli-decompressor 6.2.0",
  "bytes",
  "core-foundation 0.10.1",
  "core-foundation-sys",
  "craft-atomic",
  "crc32fast",
+ "flate2",
  "futures",
  "hex",
  "hickory-resolver",
@@ -5336,6 +5338,7 @@ dependencies = [
  "rustls",
  "rustls-native-certs",
  "rustls-platform-verifier",
+ "schannel",
  "serde",
  "serde_json",
  "sha1",
@@ -5352,9 +5355,11 @@ dependencies = [
  "tower-service",
  "url",
  "webpki-root-certs",
+ "windows-registry",
  "windows-sys 0.61.2",
  "wreq",
  "wreq-util",
+ "zstd",
 ]
 
 [[package]]
@@ -5578,6 +5583,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-util",
+ "tracing",
  "url",
 ]
 
