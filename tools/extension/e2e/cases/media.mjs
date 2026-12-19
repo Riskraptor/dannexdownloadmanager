@@ -177,15 +177,24 @@ export const MEDIA_CASES = {
       const c = await until("the button's time", 2000, () => s.evaluate("window.__ddmClock.button ? [window.__ddmClock.button, window.__ddmClock.playing || Number(document.body.dataset.playing)] : null"));
       return { b, ms: Math.round(c[0] - c[1]) };
     };
-    // Click the button's main part; the menu's first rows and how long they took.
+    // The row of the file the page played: the page's own, or DDM's for the same file.
+    const isFile = (r) => r.key.startsWith("file-") || r.key === "audio";
+    // Click the button's main part; the menu's rows and how long the first ones took.
     const menuRows = async (b, what) => {
       await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
       const at = Date.now();
-      const m = await until(`the menu's rows (${what})`, 10000, async () => {
+      await until(`the menu's rows (${what})`, 10000, async () => {
         const p = await s.picks("row");
-        return p && p.rows.some((r) => r.key.startsWith("file-")) ? p : null;
+        return p && p.rows.some(isFile) ? p : null;
       });
-      return { m, ms: Date.now() - at };
+      const ms = Date.now() - at;
+      // DDM's own rows come a moment later, and its row for the file the page played takes the
+      // page's place: the row as it is then, where it is then.
+      const m = await until(`the menu at rest (${what})`, 20000, async () => {
+        const p = await s.picks("row");
+        return p && !p.busy && p.rows.some(isFile) ? p : null;
+      });
+      return { m, ms };
     };
     // Pick a row: DDM's Download File Info, started, and the file in DDM's folder.
     const pickFile = async (row, file, size, sub) => {
@@ -221,8 +230,8 @@ export const MEDIA_CASES = {
       const l = await label();
       if (l.text !== "Download audio") throw new Error(`the button says "${l.text}"`);
       const { m, ms: rowsMs } = await menuRows(b, "the sound");
-      const row = m.rows.find((r) => r.key.startsWith("file-"));
-      if (!/^⁦MP3⁩ file, original audio$/.test(row.name)) throw new Error(`the sound's row: ${row.name}`);
+      const row = m.rows.find(isFile);
+      if (!/MP3.*original audio|original.*MP3/i.test(row.name)) throw new Error(`the sound's row: ${row.name}`);
       const item = await pickFile(row, `Lab Artist - Lab Song ${t.name}.mp3`, 40306, "Music");
       done.push(`music bar: button on the bar ${ms} ms after the play, rows ${rowsMs} ms after the click (${m.rows.map((r) => r.name).join(", ")}), ${item.file} downloaded`);
     }
@@ -232,7 +241,7 @@ export const MEDIA_CASES = {
     {
       const { b } = await play(`/page?bar=queue&song=${encodeURIComponent(`Bar Song ${t.name}`)}&loose=${encodeURIComponent(`/media/tone.mp3?bar=queue&b=${t.name}`)}&title=${encodeURIComponent("Lab Music - Home")}`);
       const { m } = await menuRows(b, "the bar's song");
-      const row = m.rows.find((r) => r.key.startsWith("file-"));
+      const row = m.rows.find(isFile);
       const item = await pickFile(row, `Bar Singer - Bar Song ${t.name}.mp3`, 40306, "Music");
       done.push(`music bar with its queue, no Media Session: ${item.file} (the bar's song, not the page's title)`);
     }
@@ -247,6 +256,32 @@ export const MEDIA_CASES = {
       done.push(`podcast box: button over it ${ms} ms after the play, rows ${rowsMs} ms after the click (${m.rows.map((r) => r.name).join(", ")})`);
       // A click elsewhere closes the menu.
       await s.mouse(5, 300, "click");
+      // A radio's next song: a second hidden player started silent and faded in as the first one
+      // fades out and stops. The tab is never silent meanwhile, so nothing but the sound itself
+      // says that another plays: the button stays, for that one.
+      const next = `/media/tone.mp3?next=1&b=${t.name}`;
+      await s.evaluate(`(async () => {
+        const one = document.querySelector("#player-box audio") || document.querySelector("audio");
+        const two = one.cloneNode(false);
+        one.loop = two.loop = true;
+        two.removeAttribute("id");
+        two.src = ${JSON.stringify(next)};
+        two.volume = 0;
+        one.parentElement.append(two);
+        await two.play();
+        for (let v = 1; v <= 10; v += 1) {
+          two.volume = v / 10;
+          one.volume = 1 - v / 10;
+          await new Promise((r) => setTimeout(r, 60));
+        }
+        one.pause();
+      })()`);
+      await sleep(1500);
+      const still = await rect(s, "ddm-video-button");
+      if (!still) throw new Error("the next song faded in: the button is gone");
+      const { m: m2 } = await menuRows(still, "the next song");
+      done.push(`the next song, faded in: the button stays (${m2.rows.length} rows)`);
+      await s.mouse(5, 300, "click");
     }
     // TikTok's way: ranges of one file, played from a blob:.
     {
@@ -258,7 +293,7 @@ export const MEDIA_CASES = {
       const b = await hover(s, v);
       if (!b) throw new Error("no button over the player");
       const { m, ms: rowsMs } = await menuRows(b, "the ranged file");
-      const row = m.rows.find((r) => r.key.startsWith("file-"));
+      const row = m.rows.find(isFile);
       if (!/^⁦MP4⁩ file, quality ⁦180p⁩$/.test(row.name)) throw new Error(`the file's row: ${row.name}`);
       const item = await pickFile(row, `Ranged clip ${t.name}.mp4`, size, "Video");
       done.push(`ranges: ${ranges} ranges of one file, button ${ms} ms after the play, rows ${rowsMs} ms after the click (${row.name} ${row.size}), ${item.file} downloaded whole (${size} bytes)`);
@@ -314,6 +349,12 @@ export const MEDIA_CASES = {
         r.notes.push(String(e.message).slice(0, 240));
       }
       await t.session.mouse(2, 2, "click").catch(() => {});
+      // A Download video window left open would keep the next site's choice waiting behind it, and
+      // each one waiting opens as the one before it closes.
+      for (let quiet = 0; WIN && quiet < 3; await sleep(500)) {
+        if (!appWindows(appPid()).includes(VIDEO_WINDOW)) quiet += 1;
+        else appWindows(appPid(), VIDEO_WINDOW);
+      }
       out.push(r);
       fs.appendFileSync(path.join(work, "sites.jsonl"), `${JSON.stringify(r)}\n`);
       console.error(`  site ${site.name}: ${JSON.stringify(r)}`);

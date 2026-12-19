@@ -410,12 +410,13 @@ async function videoPick(m, sender) {
 // A video looked up once (asked ahead as the pointer reached it, or clicked) stays that lookup for
 // LOOKUP_KEEP_MS from the same kind of window and cookie store, whoever asks next (the click after
 // a hover, another frame's button, a second click): no second yt-dlp, the menu follows the first.
-// Kept by what the app looks up (the video's page, its stream); forgotten once called off, picked
+// Kept by what the app looks up (the video's page, its stream) and the song it is named by (a
+// station's stream stays, its songs change); forgotten once called off, picked
 // from (the app forgets it then), or over without a video (gone, failed, a list).
 const keptLookups = new Map(); // key -> {token, at, says: {merge, early}}
 const LOOKUP_KEEP_MS = 5 * 60000;
 const KEPT_LOOKUPS = 30;
-const keptKey = (tab, v) => JSON.stringify([Boolean(tab.incognito), tab.cookieStoreId || "", v.own, v.src || ""]);
+const keptKey = (tab, v) => JSON.stringify([Boolean(tab.incognito), tab.cookieStoreId || "", v.own, v.src || "", v.track || ""]);
 
 function keptLookup(tab, v) {
   const key = keptKey(tab, v);

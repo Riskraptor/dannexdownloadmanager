@@ -117,6 +117,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
+- Fixed: a song picked under the download button on some music sites was saved under its server's
+  file name instead of its artist and title.
+- Fixed: the download button was missing for a song that starts silent and fades in, as on internet
+  radio pages.
 - Fixed: a question of DDM's could stay above the program you went to, when that program's own
   window is kept on top.
 - Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and

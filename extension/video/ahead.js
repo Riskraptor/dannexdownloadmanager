@@ -70,7 +70,7 @@
     // What the player plays counts only when the app is asked about it: one asked about its page
     // alone (YouTube's) stays the same lookup when the player moves from an ad to the video.
     const playedFor = (v, asked) => (asked.url && !asked.src ? "" : v.currentSrc || "");
-    const aheadKey = (v, asked) => JSON.stringify([location.href, playedFor(v, asked), asked.url, asked.src]);
+    const aheadKey = (v, asked) => JSON.stringify([location.href, playedFor(v, asked), asked.url, asked.src, asked.track]);
 
     // The sound's rows' names in the page's own list, as the app names them.
     const audioLabel = (kind, type) => tWith(kind === "original" ? "video_audio_original" : "video_audio_only", type);

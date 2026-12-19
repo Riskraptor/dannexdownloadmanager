@@ -50,7 +50,7 @@ export const SITES = [
   { name: "linkedin", url: "https://www.linkedin.com/feed/" },
   { name: "videojs", url: "https://videojs.com/advanced/" },
   { name: "jwplayer", url: "https://www.jwplayer.com/developers/web-player-demos/" },
-  { name: "dw-news", url: "https://www.dw.com/en/live-tv/channel-english" },
+  { name: "dw-news", url: "https://www.dw.com/en/live-tv/channel-english", play: [".video-player .bg-poster", ".bg-poster"] },
   { name: "nhk-world", url: "https://www3.nhk.or.jp/nhkworld/en/live/" },
   { name: "npr-podcast", url: "https://www.npr.org/podcasts/510289/planet-money", play: ['[class*="audio-module-listen"]', 'button[aria-label^="Play" i]', ".audio-module-controls-play", 'button[data-metrics-action*="play" i]'], audio: true },
   { name: "somafm-radio", url: "https://somafm.com/player/#/now-playing/groovesalad", play: ['button[aria-label*="Play" i]', ".play-button", 'button[title*="Play" i]'], audio: true },
@@ -147,7 +147,7 @@ export async function oneSite(s, site, r) {
   // (Its title, or the page's first words: Vimeo's keeps its own title over "Verify to continue".)
   const blocked = async () =>
     /^(just a moment|attention required|verify you are human|access denied)/i.test(String(await s.evaluate("document.title").catch(() => "")).trim()) ||
-    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
+    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure|enter the characters seen in the image)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
   // A windowed browser (E2E_HEADED) often passes such a check by itself in a few seconds, as a
   // person's does (its address carries __cf_chl meanwhile): waited for, nothing clicked here.
   // One that asks for a tick ("Verify you are human") waits for the person at the screen:
