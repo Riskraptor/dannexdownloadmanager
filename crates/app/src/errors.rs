@@ -99,6 +99,8 @@ pub fn describe(e: &Error) -> String {
         }
         // i18n: a connection's state: one of a Metalink's servers failed, and the connection asks the next server
         Error::MirrorDropped => t("a mirror failed; asking the next source").to_owned(),
+        // i18n: a connection's state: closed so that another download can have one from a server that allows only a few
+        Error::GaveWay => t("given up for another download from the same server").to_owned(),
         Error::ChecksumMismatch(algorithm) => fmt(
             t("the file's {algorithm} checksum doesn't match (the data is kept; redownload it)"),
             &[("algorithm", &ltr(algorithm))],

@@ -325,21 +325,11 @@ impl Ctx {
         }
     }
 
-    /// A connection's first bytes of a part: how many its server takes at once, at least, and
-    /// over several networks the sign to open more.
+    /// A connection's first bytes of a part: over several networks, the sign to open more.
     pub(in crate::download) fn first_bytes(&self) {
-        let host = self.target().url.host_str().unwrap_or("").to_owned();
-        let Some((nets, net)) = self.nets.as_ref().zip(self.net.as_ref()) else {
-            let now = self.shared.with_planner(|p| p.receiving_workers()) as u32;
-            self.host_limits().working(&host, now);
-            return;
-        };
-        let now = self.receiving_on(nets, &net.link);
-        let board = nets.choice.board();
-        board
-            .caps
-            .working(&crate::networks::Board::key(&host, &net.link), now);
-        nets.nudge.notify_one();
+        if let Some(nets) = &self.nets {
+            nets.nudge.notify_one();
+        }
     }
 
     /// The connections receiving on `link`.

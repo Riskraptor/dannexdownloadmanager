@@ -323,9 +323,11 @@ impl Run {
         Board::key(target.url.host_str().unwrap_or(""), &lane.link)
     }
 
-    /// How many connections the server takes from that network, if learned.
+    /// How many connections the server takes from that network, if learned: those the other
+    /// downloads have there left out.
     fn cap(&self, lane: &Lane) -> Option<u32> {
-        self.nets.choice.board().caps.cap(&self.key(lane))
+        let who = self.ctx.shared.number();
+        self.nets.choice.board().caps.room(&self.key(lane), who)
     }
 
     /// A number for a new connection on network `lane`: one of its own that ended, so that the
@@ -388,9 +390,13 @@ impl Run {
             // Stopped here, for a reason its network's state says.
             _ => return Ok(()),
         };
-        let others = self
-            .ctx
-            .receiving_on(&self.nets, &self.lanes[was.lane].link);
+        let lane = &self.lanes[was.lane];
+        let mut others = self.ctx.receiving_on(&self.nets, &lane.link);
+        // The server counts what DDM's other downloads have from that address too.
+        if full(&e) {
+            let caps = &self.nets.choice.board().caps;
+            others = others.max(caps.held(&self.key(lane)));
+        }
         self.failed(was.lane, e, now_has > was.had, others, now);
         Ok(())
     }
@@ -414,8 +420,14 @@ impl Run {
                 lane.turned_away += 1;
                 lane.heal_at = now + HEAL;
                 // A server that still counts a connection just closed takes the next one: a
-                // limit is one that holds. In silence, one more has to say so.
-                lane.next_try = now + self.ctx.opts.retry_delay.min(Duration::from_secs(1));
+                // limit is one that holds. In silence, one more has to say so. When the others
+                // are all another download's, it waits longer each time (`turns`).
+                let mine = self.ctx.receiving_on(&self.nets, &lane.link);
+                lane.next_try = now
+                    + match mine {
+                        0 => pause(lane.turned_away - 1),
+                        _ => self.ctx.opts.retry_delay.min(Duration::from_secs(1)),
+                    };
                 let needed = match () {
                     () if e.link_dead() => 1,
                     () if e.refused() => 2,

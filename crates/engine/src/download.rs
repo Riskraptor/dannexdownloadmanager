@@ -66,6 +66,7 @@ mod single;
 #[cfg(test)]
 mod tests;
 mod transfer;
+mod turns;
 
 pub use self::clients::*;
 pub use self::error::*;
@@ -94,6 +95,7 @@ use self::repair::*;
 use self::resume::*;
 use self::single::*;
 use self::transfer::*;
+use self::turns::*;
 
 // What the engine's other modules use (browserlike.rs, ftp.rs).
 pub(crate) use self::connections::{Body, Head};

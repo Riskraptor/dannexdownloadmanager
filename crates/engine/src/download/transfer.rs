@@ -77,6 +77,8 @@ pub(super) async fn worker(
     let mut at_last_failure = 0u64;
     // Its last failure was a refusal (503, 429, a refused connect), with nothing received since.
     let mut refused_last = false;
+    // The server turned it away while DDM's other downloads hold its connections.
+    let mut turn = Turn::default();
     loop {
         if ctx.cancel.is_cancelled() {
             return Err(Error::Cancelled);
@@ -157,6 +159,7 @@ pub(super) async fn worker(
             Ok(Some(end)) => {
                 failures = 0;
                 refused_last = false;
+                turn = Turn::default();
                 after = Some(end);
             }
             Ok(None) => {
@@ -195,6 +198,14 @@ pub(super) async fn worker(
                 if matches!(e, Error::MirrorDropped) {
                     continue;
                 }
+                // Given up for another download (`Ctx::gives_way`): back once there is room.
+                if matches!(e, Error::GaveWay) {
+                    let host = picked.src.host(&ctx);
+                    let cap = ctx.host_limits().others(&host, 0);
+                    ctx.shared
+                        .conn(id, |c| c.status = ConnStatus::Retired { host, cap });
+                    return Ok(());
+                }
                 // Over several networks, what a failure says (of the server, of this network) and
                 // when it is tried again is their supervisor's to judge (`nets::supervise`).
                 if ctx.net.is_some() {
@@ -216,6 +227,10 @@ pub(super) async fn worker(
                 let others = working > 0;
                 let mut received = 0;
                 ctx.shared.conn(id, |c| received = c.downloaded);
+                let waits = (&ctx.opts, &*ctx.shared, &ctx.cancel);
+                if !others && turn.wait(waits, id, &picked.src.host(&ctx), &e).await? {
+                    continue;
+                }
                 // A refusal retried (a 503, not a 403) counts as the host's limit only when its
                 // retry, sent at once, is refused too: a limit still holds then, while a server
                 // that turns a request away now and then (busy for a moment) takes the retry.
@@ -236,12 +251,15 @@ pub(super) async fn worker(
                 // whole server or the network is gone (#4: a server restarting refused every
                 // connection, and taught a cap of 1 the download then resumed with).
                 if (refused_again || turned_away) && others && receiving > 0 {
-                    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
+                    let host = ctx.host();
+                    let limits = ctx.host_limits();
+                    // The server counts the other downloads' connections too.
+                    let all = limits.held(&host).max(receiving as u32);
                     if turned_away {
-                        ctx.host_limits().refused(&host, receiving as u32);
+                        limits.refused(&host, all);
                     }
-                    if let Some(cap) = ctx.host_limits().refused(&host, receiving as u32)
-                        && working as u32 >= cap
+                    if let Some(cap) = limits.refused(&host, all)
+                        && working as u32 + limits.others(&host, ctx.shared.number()) >= cap
                     {
                         ctx.shared.event(format!(
                             "Connection {}: {host} allows {cap} connection(s) (learned)",
@@ -597,6 +615,7 @@ pub(super) async fn receive(
     // The first answer may have waited to be read while the download's window was open.
     let mut meter = Meter::new(whole);
     let _among_the_others = Receiving(ctx, id);
+    let _of_its_host = ctx.hold(src);
     // When this connection last got a byte (or came back from the disk): a stall's clock; and
     // what the whole download had received then (`Shared::got`).
     let mut heard = flushed_at;
@@ -729,8 +748,7 @@ pub(super) async fn receive(
                     refund(want - n);
                 }
                 if meter.fresh() && n > 0 {
-                    // This connection's first data: tell the host's learned cap how many are
-                    // receiving now.
+                    // This connection's first data.
                     ctx.first_bytes();
                     note_first(ctx, id, src);
                 }
@@ -745,6 +763,12 @@ pub(super) async fn receive(
                     if let Some(stop) = paced(ctx, id, src, &look) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         return Err(stop);
+                    }
+                    if ctx.gives_way(src) {
+                        flush(ctx, id, &mut pos, &mut buf).await?;
+                        ctx.shared
+                            .event(format!("Connection {}: {}", id + 1, Error::GaveWay));
+                        return Err(Error::GaveWay);
                     }
                     if should_shed(ctx, id, src, &look, pos + buf.len()) {
                         flush(ctx, id, &mut pos, &mut buf).await?;

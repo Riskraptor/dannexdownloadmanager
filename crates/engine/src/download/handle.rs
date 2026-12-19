@@ -269,7 +269,7 @@ pub(super) struct Shared {
     /// The connection caps this download learns when its options share no table
     /// (`Options::host_limits` None: the command line, DDM's own fetches): a server's refusals
     /// still retire the connections it won't take, instead of each retrying them.
-    pub(super) own_limits: crate::hosts::HostLimits,
+    pub(super) own_limits: Arc<crate::hosts::HostLimits>,
     /// Nanoseconds the connections spent waiting for their writes to the disk, all together
     /// (`Download::disk_wait`).
     pub(super) disk_wait: std::sync::atomic::AtomicU64,

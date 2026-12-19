@@ -209,10 +209,10 @@ impl Ctx {
 
     /// The table of learned connection caps: the options' (shared with other downloads), else
     /// this download's own.
-    pub(super) fn host_limits(&self) -> &crate::hosts::HostLimits {
+    pub(super) fn host_limits(&self) -> &Arc<crate::hosts::HostLimits> {
         self.opts
             .host_limits
-            .as_deref()
+            .as_ref()
             .unwrap_or(&self.shared.own_limits)
     }
 
@@ -402,6 +402,10 @@ fn spawn_worker(set: &mut Workers, ctx: &Arc<Ctx>, id: WorkerId, first: Option<B
 pub(super) const REFILL_FIRST: Duration = Duration::from_secs(2);
 pub(super) const REFILL_MOST: Duration = Duration::from_secs(120);
 
+/// How long a download started with fewer connections, because its server turned some away
+/// before, goes on before it tries one more.
+const LIMIT_AGAIN: Duration = Duration::from_secs(10);
+
 /// Connections opened again after others ended before the download did (`supervise`): when the
 /// next are, those opened last, how long the wait after them is, and how many a round opens
 /// above what the server is known to allow.
@@ -451,20 +455,6 @@ impl Refill {
     }
 }
 
-/// How many connections the download should have now: those it wants (`wanted`, with its other
-/// servers'), no more than the server is known to allow, plus `step` above that when it was
-/// learned (a cap learned while the server was busy, or a server whose limit went up, comes back;
-/// a real limit refuses them again, and the next try waits longer).
-fn refill_target(ctx: &Ctx, wanted: u32, step: u32) -> u32 {
-    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-    match ctx.host_limits().cap(&host) {
-        // A site that checks for browsers isn't tried again and again for more.
-        Some(cap) if ctx.browser.is_some() => cap.min(wanted),
-        Some(cap) if cap < wanted => (cap + step).min(wanted),
-        _ => wanted,
-    }
-}
-
 /// Run connections until the planner is complete. Respawns a connection when work is left
 /// and none is running (e.g. the others retired), and opens again those that ended before the
 /// download (`Refill`): a network blip, a server that cut connections or turned extra ones away
@@ -482,18 +472,23 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
         spawn_worker(&mut set, &ctx, 0, Some(body));
         next_id = 1;
     }
-    // No more connections than the host is known to allow.
-    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-    let learned = ctx.host_limits().cap(&host);
+    // No more connections than the host is known to allow, beside the other downloads'.
+    let host = ctx.host();
+    let others = ctx.host_limits().others(&host, ctx.shared.number());
     let wanted = ctx.opts.connections();
-    if let Some(cap) = learned.filter(|c| *c < wanted) {
-        ctx.shared
-            .event(format!("{host} allows {cap} connection(s) (learned)"));
+    let max = ctx.may_have(wanted, 0);
+    if let Some(cap) = ctx.host_limits().cap(&host).filter(|_| max < wanted) {
+        let theirs = match others {
+            0 => String::new(),
+            n => format!(", {n} of them in use by other downloads"),
+        };
+        ctx.shared.event(format!(
+            "{host} allows {cap} connection(s) (learned){theirs}"
+        ));
     }
-    let max = learned.map_or(wanted, |c| c.min(wanted));
     // Several servers: the main one takes no more than it allows, the others the rest.
-    if let Some(cap) = learned {
-        ctx.sources.main().cap.store(cap, Ordering::Relaxed);
+    if max < wanted {
+        ctx.sources.main().cap.store(max, Ordering::Relaxed);
     }
     // A small file starts with fewer connections (one per INITIAL_PIECE): opened all at once
     // they would cut it into slivers and fetch some twice (benchmark 2026-10-30: 256 KiB took
@@ -541,6 +536,16 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     }
     let mut last_err = None;
     let mut refill = Refill::default();
+    // Held back by what the host allowed before, or by the other downloads there: looked at
+    // again in a while, as limits go up and downloads end.
+    if ramp.is_none() && !ctx.sources.is_multi() && max < wanted.min(by_size) {
+        let soon = if others > 0 {
+            REFILL_FIRST
+        } else {
+            LIMIT_AGAIN
+        };
+        refill.at = Some(started + soon);
+    }
     loop {
         let far = started + Duration::from_secs(86_400);
         let joined = tokio::select! {
@@ -602,7 +607,8 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 } else {
                     wanted.min(by_size).max(1)
                 };
-                let room = refill_target(&ctx, wanted, refill.step)
+                let room = ctx
+                    .may_have(wanted, refill.step)
                     .saturating_sub(set.len() as u32);
                 if room > 0 && !ctx.shared.with_planner(|p| p.is_complete()) {
                     ctx.shared.event(format!("Opening {room} connection(s) again"));

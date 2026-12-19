@@ -162,6 +162,16 @@ impl Picked {
     }
 }
 
+impl Source {
+    /// The host it is on.
+    pub(super) fn host(&self, ctx: &Ctx) -> String {
+        match &self.target {
+            Some(t) => t.url.host_str().unwrap_or("").to_owned(),
+            None => ctx.host(),
+        }
+    }
+}
+
 impl Drop for Picked {
     fn drop(&mut self) {
         self.src.active.fetch_sub(1, Ordering::Relaxed);

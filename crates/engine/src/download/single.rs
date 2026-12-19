@@ -79,6 +79,11 @@ pub(super) async fn single_stream(
     cancel: &CancellationToken,
 ) -> Result<Came, Error> {
     shared.conn(0, |c| c.status = ConnStatus::Receiving);
+    // One of the connections its host counts (`crate::hosts`).
+    let host = shared.seen.get().and_then(|s| s.last());
+    let host = host.and_then(|u| u.host_str().map(str::to_owned));
+    let limits = opts.host_limits.as_ref().zip(host);
+    let _of_its_host = limits.map(|(l, h)| l.hold(&h, shared.number()));
     let expected = body.len();
     // Compressed data has an end of its own.
     let tells_its_end = body.tells_its_end() || coding.is_some();

@@ -84,6 +84,10 @@ pub enum Error {
     /// (not a failure).
     #[error("a mirror failed; asking the next source")]
     MirrorDropped,
+    /// This connection was given up for another of DDM's downloads, which its server takes no
+    /// connection of while this one has several (`download::turns`).
+    #[error("given up for another download from the same server")]
+    GaveWay,
     /// The finished file doesn't have the expected hash; it stays as the part file.
     #[error("the file's {0} checksum doesn't match (the data is kept; redownload it)")]
     ChecksumMismatch(&'static str),

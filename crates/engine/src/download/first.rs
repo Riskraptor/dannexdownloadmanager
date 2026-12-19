@@ -140,7 +140,9 @@ impl FirstAsk<'_> {
     ) -> Result<Answer, Error> {
         let cancel = self.cancel;
         let ask = || {
-            first_try(opts, self.shared, cancel, || {
+            // The server that refused: where the redirects led, when they led somewhere.
+            let host = || self.seen.last().unwrap_or_else(|| url.clone());
+            first_try(opts, self.shared, cancel, host, || {
                 get(
                     client,
                     url.clone(),
@@ -679,10 +681,12 @@ pub(crate) fn add_cookies(headers: &mut HeaderMap, cookies: &[String]) {
 }
 
 /// `attempt` retried as `first_get` does; with its result, how long the try that got it took.
+/// `at`: the address that failed last.
 pub(super) async fn first_try<T, F, Fut>(
     opts: &Options,
     shared: &Shared,
     cancel: &CancellationToken,
+    at: impl Fn() -> Url,
     mut attempt: F,
 ) -> Result<(T, Duration), Error>
 where
@@ -690,6 +694,7 @@ where
     Fut: Future<Output = Result<T, Error>>,
 {
     let mut failures = 0;
+    let mut turn = Turn::default();
     loop {
         let asked = std::time::Instant::now();
         match cancellable(cancel, attempt()).await {
@@ -701,6 +706,10 @@ where
                     && (opts.post.is_none() || never_taken(&e))
                     && failures < opts.max_retries =>
             {
+                let host = at().host_str().unwrap_or("").to_owned();
+                if turn.wait((opts, shared, cancel), 0, &host, &e).await? {
+                    continue;
+                }
                 failures += 1;
                 shared.event(format!("Connection 1: {e}; retrying"));
                 shared.conn(0, |c| c.status = ConnStatus::Retrying(e.clone()));
