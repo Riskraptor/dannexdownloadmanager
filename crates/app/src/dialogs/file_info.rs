@@ -6,6 +6,7 @@ use super::*;
 mod dialog;
 mod lookups;
 mod networks;
+mod page;
 mod place;
 mod preview;
 #[cfg(test)]
@@ -111,6 +112,10 @@ pub struct FileInfo {
     /// Save As's name numbered in its folder, and whether the folder is there, looked at off the
     /// window's thread (#743).
     pub(super) place: SaveAsPlace,
+    /// The address is a web page: its links, once asked for (`page.rs`), and those found, which
+    /// the app shows in Link grabber as this window closes.
+    pub(super) page: Option<page::PageFiles>,
+    pub page_links: Option<Vec<crate::transfer::Imported>>,
     /// When it opened: the log says how long the address took to answer (#3).
     pub opened: std::time::Instant,
     /// Preview's window: a ZIP archive's files, read from its end before it downloads.
@@ -270,6 +275,8 @@ impl FileInfo {
             networks: None,
             opened: std::time::Instant::now(),
             preview: None,
+            page: None,
+            page_links: None,
             slot: 0,
         }
     }

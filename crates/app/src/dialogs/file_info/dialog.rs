@@ -41,6 +41,10 @@ impl FileInfo {
             return Outcome::Closed;
         }
         self.follow_probe();
+        // A web page's links: Link grabber lists them in place of this window.
+        if self.follow_page() {
+            return Outcome::Closed;
+        }
         // The name numbered in its folder, once the disk has answered (#743).
         self.place.follow(&mut self.save_as);
         self.follow_route(ctx);
@@ -399,6 +403,7 @@ impl FileInfo {
                                 .to_owned(),
                         ),
                     ),
+                    Some(Ok(_)) if self.is_page() => self.page_line(),
                     Some(Ok(pi)) => (
                         // i18n: a download's size is not known (the server didn't say)
                         pi.size
@@ -460,6 +465,8 @@ impl FileInfo {
                     if ready && resp.clicked() {
                         self.open_preview(ui.ctx());
                     }
+                } else if self.is_page() {
+                    self.page_button(ui, r(o, 471.0 + ex, 116.0, 88.0, 21.0));
                 }
 
                 // The categories in a list window of their own (the shared drop list: keys,

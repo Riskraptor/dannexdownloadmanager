@@ -361,6 +361,11 @@ impl App {
                         self.after_stop.push((id, None));
                         self.held_finished.retain(|h| *h != id);
                     }
+                    // Its address is a web page: the links on it, to choose from.
+                    if let Some(found) = fi.page_links.take() {
+                        let source = fi.url.host_str().unwrap_or_default().to_owned();
+                        self.show_import(found, source);
+                    }
                 }
                 Outcome::Done(start) => match fi.early {
                     Some(id) => self.adopt_early(&fi, id, start),
