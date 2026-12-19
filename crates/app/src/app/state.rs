@@ -421,6 +421,9 @@ pub struct App {
     pub(super) confirm_queue_delete: Option<(usize, dialogs::Confirm)>,
     /// Downloads → Delete All Missing...: which, and the question.
     pub(super) confirm_missing: Option<(Vec<u64>, dialogs::Confirm)>,
+    /// The category whose folder takes no files, and the question about it (None: answered, the
+    /// folder is being chosen).
+    pub(super) cant_save: Option<(Category, Option<dialogs::Confirm>)>,
     /// Redownload, asking first: the download and the question.
     pub(super) confirm_redownload: Option<(u64, dialogs::Confirm)>,
     /// A duplicate address asking what to do: the download already there, what was being added.
@@ -919,6 +922,7 @@ impl App {
             confirm_delete: None,
             confirm_queue_delete: None,
             confirm_missing: None,
+            cant_save: None,
             confirm_redownload: None,
             duplicate: None,
             duplicates_waiting: Default::default(),

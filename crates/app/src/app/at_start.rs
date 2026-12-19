@@ -30,6 +30,10 @@ impl App {
                 ),
             );
         }
+        if !self.hidden {
+            let folders = self.folders_saved_in();
+            self.ask_beside(move || Beside::NoSaving(cant_save(folders)));
+        }
         let now = chrono::Utc::now().timestamp();
         if was.go_on(now) {
             store::going_on(now);
@@ -57,6 +61,71 @@ impl App {
             q.running |= was.queues.contains(&q.name);
         }
         self.dirty = true;
+    }
+
+    /// The folders downloads go to, each once: General's first, which the others lie in unless
+    /// they have one of their own.
+    fn folders_saved_in(&self) -> Vec<(Category, PathBuf)> {
+        let mut folders: Vec<(Category, PathBuf)> = Vec::new();
+        for c in Category::all() {
+            let dir = self.settings.category_dir(c, &self.downloads);
+            if !folders.iter().any(|(_, d)| *d == dir) {
+                folders.push((c, dir));
+            }
+        }
+        folders
+    }
+
+    /// A folder downloads go to takes no files: said at start, with another one to choose, not
+    /// when the next download fails.
+    pub(super) fn no_saving(&mut self, trouble: Option<(Category, PathBuf, String)>) {
+        let Some((category, folder, why)) = trouble else {
+            return;
+        };
+        tracing::warn!("the folder of {category:?} takes no files: {why}");
+        let text = crate::i18n::fmt(
+            // i18n: question at start: downloads of the category {category} are saved in {folder}, and the system won't let DDM write there; {why} = the system's reason ("Access is denied")
+            crate::i18n::t(
+                "DDM can't save files in {folder}, the folder of {category}: {why}.\nChoose another folder now?",
+            ),
+            &[
+                ("folder", &crate::i18n::ltr(&folder.display().to_string())),
+                ("category", &category.shown()),
+                ("why", &why),
+            ],
+        );
+        // i18n: title of the question at start when DDM can't write in the folder downloads go to
+        let question = dialogs::Confirm::new(crate::i18n::mark("Can't save downloads"), text);
+        self.cant_save = Some((category, Some(question)));
+    }
+
+    /// That question's answer, then the folder chosen: the category's from now on.
+    pub(super) fn cant_save_answer(&mut self, ctx: &egui::Context) {
+        const PICK: &str = "cant-save-folder";
+        let Some((category, question)) = &mut self.cant_save else {
+            return;
+        };
+        match question.as_mut().map(|q| q.show(ctx)) {
+            Some(Outcome::Open) => return,
+            Some(Outcome::Closed) => {
+                self.cant_save = None;
+                return;
+            }
+            Some(Outcome::Done(())) => {
+                *question = None;
+                let title = crate::i18n::t("Select a folder").to_owned();
+                crate::winui::start_pick(ctx, PICK, move || {
+                    rfd::FileDialog::new().set_title(title).pick_folder()
+                });
+            }
+            None => {}
+        }
+        if let Some(dir) = crate::winui::picked(ctx, PICK) {
+            let dir = dir.display().to_string();
+            self.settings.set_category_dir(*category, Some(dir));
+            self.cant_save = None;
+            self.dirty = true;
+        }
     }
 
     /// What the drives say of unfinished downloads: the bytes there and the size, for those that
@@ -186,4 +255,15 @@ pub(super) fn add_back(items: &mut Vec<Item>, next_id: &mut u64, back: Vec<Item>
         *next_id += 1;
         items.push(i);
     }
+}
+
+/// The first of `folders` that takes no files, and why. General's always counts; another's isn't
+/// there while its drive isn't connected, which the download says when it comes to that. Asks
+/// the drives: beside the window.
+pub(super) fn cant_save(folders: Vec<(Category, PathBuf)>) -> Option<(Category, PathBuf, String)> {
+    folders.into_iter().find_map(|(c, dir)| {
+        let e = mdm_engine::disk::takes_files(&dir).err()?;
+        let away = e.kind() == std::io::ErrorKind::NotFound && c != Category::General;
+        (!away).then(|| (c, dir, crate::errors::io(&e)))
+    })
 }

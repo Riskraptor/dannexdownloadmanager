@@ -46,6 +46,8 @@ pub(super) enum Beside {
     Moves(Vec<(u64, PathBuf)>),
     /// Unfinished downloads' progress, read from their files on one drive (`App::after_load`).
     Progress(Vec<store::Found>),
+    /// A folder downloads go to that takes no files, looked for at start, and why.
+    NoSaving(Option<(Category, PathBuf, String)>),
     /// The copies there are of the list (`store::earlier`).
     ListCopies(Vec<store::Earlier>),
     /// The downloads of the copy chosen (None: it can't be read).
@@ -175,6 +177,7 @@ impl App {
                     }
                 }
                 Beside::Progress(found) => self.progress_found(found),
+                Beside::NoSaving(trouble) => self.no_saving(trouble),
                 Beside::ListCopies(copies) => {
                     if let Some(d) = &mut self.list_copies {
                         d.found(copies);

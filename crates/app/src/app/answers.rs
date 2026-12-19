@@ -59,6 +59,7 @@ impl App {
             self.notice = None;
         }
         self.list_trouble_answer(ctx);
+        self.cant_save_answer(ctx);
         self.list_copies_answer(ctx);
         self.torrents_at_start();
         self.torrent_settings_answer(ctx);
