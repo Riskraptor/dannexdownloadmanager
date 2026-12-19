@@ -34,6 +34,9 @@ pub(crate) struct Guard {
     /// Which resolved addresses may be used: `trackers::public`. Tests pass another one, with
     /// their trackers on loopback.
     judge: fn(IpAddr) -> bool,
+    /// Sends a client through the system's proxy: `mdm_engine::net::through_system_proxy`. Tests
+    /// keep the one they gave the client.
+    system: fn(reqwest::ClientBuilder) -> reqwest::ClientBuilder,
     /// Tests: names answered from here instead of the system's DNS.
     names: Option<Arc<HashMap<String, Vec<IpAddr>>>>,
 }
@@ -68,6 +71,7 @@ impl Guard {
             direct,
             proxies,
             judge: trackers::public,
+            system: mdm_engine::net::through_system_proxy,
             names: None,
         }
     }
@@ -81,7 +85,7 @@ impl Guard {
         } else if self.proxied {
             builder
         } else {
-            mdm_engine::net::through_system_proxy(builder)
+            (self.system)(builder)
         };
         mdm_engine::tls::configure(builder)
             .referer(false)
