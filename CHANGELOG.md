@@ -209,6 +209,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   clicks landed above their button.
 - Fixed: with such a theme the main window's title bar was higher than the other windows' and its
   buttons hung below the window's top, and the window was a little taller at every start.
+- A drop-down's list starts at its box, its choices right under the box's own text and as wide as the box, in right-to-left languages too: they were 33 px beside it. A thin bar marks the choice, and a list with no room under its box opens above it instead of over it.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows' own animation, as other windows do, and **Minimize to the notification area** works from the theme's own title bar too.
 - Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place when the monitor does. Windows still in reach don't move.
 - Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.

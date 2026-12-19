@@ -10,18 +10,34 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
     id: &str,
     at: Pos2,
     parent: Option<Rect>,
+    list: Option<DropList>,
     entries: &[MenuEntry<C>],
     sub_key: egui::Id,
     result: &mut Option<C>,
     depth: usize,
     hint: &dyn Fn(&C) -> Option<&'static str>,
 ) {
-    let size = menu_size(ctx, entries, hint);
+    let size = match list {
+        Some(list) => {
+            let [widest, rows] = content(ctx, entries, hint);
+            list.size(widest, rows)
+        }
+        None => menu_size(ctx, entries, hint),
+    };
+    // Where the texts start, and how far in the highlight is.
+    let (text, inset) = list.map_or((38.0, MENU_INSET), |l| (l.text(), LIST_INSET));
     let kb_key = sub_key.with("kb");
     let kb: Option<usize> = ctx
         .data(|d| d.get_temp::<(Option<usize>, Option<usize>)>(kb_key))
         .and_then(|(a, b)| if depth == 0 { a } else { b });
-    let screen = Rect::from_min_size(place_menu(ctx, at, size, parent), size);
+    let corner = match list {
+        Some(l) => {
+            let area = crate::scale::work_area(ctx, l.on.center());
+            l.place(size, area, crate::i18n::rtl())
+        }
+        None => place_menu(ctx, at, size, parent),
+    };
+    let screen = Rect::from_min_size(corner, size);
     if depth == 1 {
         // Where the submenu is, for its menu's next pass (`heading_into`, #579).
         ctx.data_mut(|d| d.insert_temp(sub_key.with("sub-rect"), screen));
@@ -98,7 +114,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
         let pointer = ui.ctx().pointer_hover_pos();
         // The item under the pointer (none on a separator or the padding): one item is lit at a
         // time, so an open submenu's entry gives up its light to it (#579).
-        let under = pointer.and_then(|p| item_at(entries, o, w, p));
+        let under = pointer.and_then(|p| item_at(entries, o, w, inset, p));
         // An open submenu stays open while the pointer is on another item only as long as it
         // heads into the submenu (#579): from where it left the submenu's entry, inside the
         // triangle to the submenu's near edge. Its screen rect, from the pass that drew it, in
@@ -143,7 +159,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
                 MenuEntry::Sub(l, en, _) => (*l, *en, false),
                 MenuEntry::Sep => unreachable!(),
             };
-            let slot = Rect::from_min_max(pos2(o.x + 6.0, y), pos2(o.x + w - 6.0, y + SLOT));
+            let slot = Rect::from_min_max(pos2(o.x + inset, y), pos2(o.x + w - inset, y + SLOT));
             let hovered = pointer.is_some_and(|p| slot.contains(p));
             if hovered && moving && kb.is_some() && kb != Some(i) {
                 ui.ctx().data_mut(|d| {
@@ -247,7 +263,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
                 }
                 _ => {}
             }
-            let drawn = text_font(&painter, winui::segoe(), o.x + 38.0, y + 14.0, &t, color);
+            let drawn = text_font(&painter, winui::segoe(), o.x + text, y + 14.0, &t, color);
             // The shortcut at the trailing edge, in the menu's quieter ink.
             if let Some(k) = keys {
                 winui::text_right(
@@ -265,10 +281,25 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
                 let (x0, x1) = winui::char_span(&painter, &winui::segoe(), &t, m, drawn);
                 fill(&painter, x0, y + 16.0, x1, y + 16.0, color);
             }
-            // The check box column: x 12..21 from the leading edge (the glyphs keep their
-            // shape).
-            let gx = |x: f32| if rtl { x + w - 33.0 } else { x };
-            if checked && matches!(e, MenuEntry::Radio(..)) {
+            // The check box column: x 12..21 from the leading edge, 5..14 in a list, under its
+            // box's text (the glyphs keep their shape).
+            let back = if list.is_some() { 7.0 } else { 0.0 };
+            let gx = |x: f32| {
+                if rtl { x + w - 33.0 + back } else { x - back }
+            };
+            if checked && list.is_some() && matches!(e, MenuEntry::Radio(..)) {
+                // A list's choice: a bar before its text, as Windows 11's lists mark theirs.
+                let bar = if enabled { winui::accent() } else { glyph };
+                let (top, bottom) = (y + 5.0, y + SLOT - 6.0);
+                winui::fill_l(
+                    &painter,
+                    o.x + LIST_INSET,
+                    top,
+                    o.x + LIST_INSET + 1.0,
+                    bottom,
+                    bar,
+                );
+            } else if checked && matches!(e, MenuEntry::Radio(..)) {
                 // Measured 4×4 bullet at rel x 15..18, slot rows 9..12 (ink over #2c).
                 const BULLET: [[u8; 4]; 4] = [
                     [0x54, 0xca, 0xd7, 0x54],
@@ -380,6 +411,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
             id,
             at,
             Some(screen),
+            None,
             children,
             sub_key,
             result,
