@@ -52,6 +52,7 @@ mod leftovers;
 mod library;
 mod linkfile;
 mod list;
+mod listpane;
 mod lists;
 mod loading;
 mod logo;

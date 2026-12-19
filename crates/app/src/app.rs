@@ -101,6 +101,7 @@ mod import_export;
 mod incoming;
 mod lan_boost;
 mod lengths;
+mod list_pane;
 mod network;
 mod networks;
 mod options_apply;

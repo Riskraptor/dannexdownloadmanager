@@ -38,6 +38,7 @@ impl App {
     ) {
         let ctx = ui.ctx().clone();
         let (o, w, h) = frame;
+        let outer = self.paint_list_pane(ui, outer, chosen);
         let (ids, order) = self.list_order();
         let queued = self.queued_ids();
         self.selection.retain(&ids);

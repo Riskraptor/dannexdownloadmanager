@@ -106,6 +106,7 @@ pub(super) enum Cmd {
     /// View → Font → a size for the download list's rows; Bold file names.
     ListFont(list::FontSize),
     ToggleBoldNames,
+    ToggleListPane,
     /// View → Choose columns...: the columns' window.
     CustomizeColumns,
     /// View → Language: a catalog's code, or follow Windows (`None`).
@@ -518,6 +519,7 @@ impl App {
                 self.settings.list_font = size;
                 self.dirty = true;
             }
+            Cmd::ToggleListPane => self.toggle_list_pane(),
             Cmd::ToggleBoldNames => {
                 self.settings.list_bold_names = !self.settings.list_bold_names;
                 self.dirty = true;

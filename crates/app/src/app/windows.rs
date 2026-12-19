@@ -153,7 +153,16 @@ impl App {
                     d.show_sample_looking();
                 }
             }
-            // new-columns: the list's newest columns shown.
+            // pane: the details pane beside the list, the first download chosen (pane:all: all of
+            // them). new-columns: the list's newest columns shown.
+            "pane" if crate::offscreen() => {
+                self.settings.desk.list_pane = true;
+                if tab == "all" {
+                    self.run(Cmd::SelectAll, None, ctx);
+                } else if let Some(id) = first {
+                    self.selection.set(id);
+                }
+            }
             "new-columns" if crate::offscreen() => {
                 for col in [list::STATE, list::LENGTH, list::AVERAGE, list::SAVED_TO] {
                     self.list.set_visible(col, true);

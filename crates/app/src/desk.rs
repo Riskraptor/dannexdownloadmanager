@@ -97,6 +97,9 @@ pub struct DeskSettings {
     pub progress_details: bool,
     /// Options → Downloads: the computer doesn't go to sleep while anything downloads.
     pub stay_awake: bool,
+    /// View → Details pane: what is known of the chosen download beside the list, and how wide.
+    pub list_pane: bool,
+    pub list_pane_width: u32,
     /// Downloads → Statistics → Count my downloads.
     #[serde(rename = "statistics_on")]
     pub statistics: bool,
@@ -110,6 +113,8 @@ impl Default for DeskSettings {
             places: BTreeMap::new(),
             progress_details: true,
             stay_awake: true,
+            list_pane: false,
+            list_pane_width: crate::listpane::WIDTH,
             statistics: true,
         }
     }

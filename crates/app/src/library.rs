@@ -67,6 +67,12 @@ const LOOK_HIDDEN: Duration = Duration::from_secs(10);
 /// tried again.
 const START_AGAIN: Duration = Duration::from_secs(30);
 
+/// Whether the file at `path` has a picture to show ([`Library::paint_picture`]), by its name.
+pub fn has_picture(path: &std::path::Path) -> bool {
+    use mdm_torrent::media::{Kind, kind};
+    matches!(kind(path), Kind::Video | Kind::Audio)
+}
+
 /// Seconds since 1970.
 pub(crate) fn unix_now() -> i64 {
     std::time::SystemTime::now()
@@ -192,6 +198,26 @@ impl Library {
                 let _ = tx.send(worker::Job::Sources(sources));
             }
         }
+    }
+
+    /// The picture of the finished video or song at `path`, as its tile shows it, in `rc` on
+    /// screen: for the list's details pane. Made beside the window the first time.
+    pub fn paint_picture(&mut self, ui: &egui::Ui, path: &std::path::Path, rc: egui::Rect) {
+        self.thumbs.take(ui.ctx());
+        let facts = media::Facts::default();
+        let m = Media::new(0, memory::file_key(path), path.to_owned(), &facts);
+        let made = self.thumbs.picture(ui, &m);
+        let look = tile::Look {
+            texture: made.texture,
+            file: &m.name(),
+            progress: None,
+            watched: false,
+            hovered: false,
+            waiting: made.waiting,
+            shown: made.shown,
+            starting: false,
+        };
+        tile::picture(ui, ui.painter(), rc, &look);
     }
 
     /// The Library as last made.

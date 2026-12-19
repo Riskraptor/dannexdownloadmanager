@@ -245,6 +245,13 @@ impl App {
                     true,
                     false,
                 ),
+                I(
+                    // i18n: View menu: a check item: a pane beside the download list with the chosen download's picture and details
+                    "Details &pane",
+                    Cmd::ToggleListPane,
+                    true,
+                    self.settings.desk.list_pane,
+                ),
                 self.arrange_menu(),
                 self.toolbar_menu(),
                 self.tray_menu(),
