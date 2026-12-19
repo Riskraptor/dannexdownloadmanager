@@ -37,8 +37,18 @@ with OpenAI's GPT-5 Image Mini by `tools/readme/icons.py`, given the original pr
 ## Code from the project DDM grew from
 
 DDM's code started from Mister Download Manager (Copyright Ahmed Nefzaoui, GPL-3.0-or-later).
-Adapted since from its later versions, under the same licence:
-`crates/app/src/unix/open_events.rs`.
+Adapted since from its later versions (up to 0.6.0), under the same licence, all in
+`crates/app/src/`:
+
+| What | Where |
+|---|---|
+| Files and links the system hands over (macOS) | `unix/open_events.rs` |
+| Whether a program fills the screen or the computer is busy | `unix/busy.rs`, `win32/busy.rs` |
+| The system ending the session | `unix/session.rs`, `win32/session.rs` |
+| Progress on the dock's icon and on the windows' taskbar buttons | `unix/dock.rs`, `win32.rs` |
+| The key that shows or hides DDM | `hotkey.rs`, `unix/hotkey.rs`, `win32/hotkey.rs` |
+| The small window of the running downloads | `smallwin.rs`, `smallwin/` |
+| Rows dragged in lists, several links selected in Link grabber, windows moved between screens, window frames on Windows 10 | `app/`, `list/`, `grabview/`, `win32/` |
 
 ## Archive extraction
 
