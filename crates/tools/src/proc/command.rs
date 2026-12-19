@@ -132,7 +132,7 @@ pub fn ytdlp(
     let route = through_adapter(&mut cmd, Helper::YtDlp, Some(url))?;
     layers(&mut cmd, user, ours)?;
     fixed(&mut cmd);
-    cmd.args(route);
+    cmd.args(beside(route, ours));
     if let Some(n) = item {
         cmd.args(["--playlist-items".to_owned(), n.to_string()]);
     }
@@ -154,7 +154,7 @@ pub fn ytdlp_info(
     let route = through_adapter(&mut cmd, Helper::YtDlp, page.as_deref())?;
     layers(&mut cmd, user, ours)?;
     fixed(&mut cmd);
-    cmd.args(route);
+    cmd.args(beside(route, ours));
     cmd.arg("--load-info-json");
     cmd.arg(info);
     Ok(cmd)

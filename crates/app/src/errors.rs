@@ -301,6 +301,8 @@ pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
         F::Expired => t("The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.").to_owned(),
         // i18n: a video's download failed: the disk refused its pieces (full, removed, no permission)
         F::Disk => t("The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.").to_owned(),
+        // i18n: the recording of a live broadcast failed with nothing recorded: it wasn't reached, or broke off each time
+        F::Broadcast => t("The live broadcast couldn't be recorded: it can't be reached, or it broke off each time. Check that it is still on the air, then Resume.").to_owned(),
         // i18n: a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
         F::Merge => t("The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.").to_owned(),
         // i18n: a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player

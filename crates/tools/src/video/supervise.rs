@@ -303,6 +303,7 @@ pub(super) fn relaxed(selector: &str) -> Option<String> {
 ///   one below it, said in the log; never the whole download's failure while another quality
 ///   is there;
 /// - no video left at all after the move: once more on the page's own servers, unmoved;
+/// - a live broadcast's recording that broke off, or seems over: on_air.rs;
 /// - the site refuses the streams of a page looked up with the browser's cookies (YouTube ties
 ///   them to the session): once more without them.
 ///
@@ -333,7 +334,10 @@ pub(super) fn supervise(
     let mut cookies = Cookies::default();
     let mut extras = Extras::default();
     let mut last = String::from("yt-dlp stopped");
-    for _ in 0..5 {
+    let mut breaks = on_air::Breaks::default();
+    let mut tries = 0;
+    while tries < 5 {
+        tries += 1;
         let page = preloaded.take();
         match attempt(
             exe,
@@ -357,7 +361,18 @@ pub(super) fn supervise(
             Attempt::Done(f, problems, quality) => {
                 end(child);
                 if let Some(rec) = recording.filter(|r| r.on()) {
-                    return ended(rec, f, problems, progress);
+                    if rec.holds_all() {
+                        return ended(rec, f, problems, progress);
+                    }
+                    // Not proof that the broadcast is over (on_air.rs).
+                    rec.finished(f, problems);
+                    last = "it broke off again and again".into();
+                    match breaks.next(rec, None, progress) {
+                        on_air::Next::Again => tries = 0,
+                        on_air::Next::Stopped => return,
+                        _ => break,
+                    }
+                    continue;
                 }
                 // Named for what it holds (#569): HLS pieces joined without ffmpeg.
                 let f = named_for_content(f);
@@ -394,6 +409,26 @@ pub(super) fn supervise(
                     .into_iter()
                     .filter(|h| !dead.contains(h))
                     .collect();
+                if let Some(rec) = recording.filter(|r| r.on())
+                    && !servers::format_unavailable(&error)
+                {
+                    if recorded::broadcast_over(&error) {
+                        last = error;
+                        break;
+                    }
+                    let next = breaks.next(rec, Some(&error), progress);
+                    last.clone_from(&error);
+                    match next {
+                        on_air::Next::Again => {
+                            tries = 0;
+                            dead.extend(gone);
+                            continue;
+                        }
+                        on_air::Next::Stopped => return,
+                        on_air::Next::Enough => break,
+                        on_air::Next::Failed => {}
+                    }
+                }
                 // On the page's own servers (no moving any more), an unreachable one is the end:
                 // another look-up would go to it again (live 2026-11-05).
                 if !gone.is_empty() && reroute {
@@ -425,11 +460,7 @@ pub(super) fn supervise(
                         "No video the servers this computer can reach serve is left; trying the page's own servers".into(),
                     );
                     reroute = false;
-                } else if servers::cut_off(&error)
-                    && cut_off < CUT_OFF
-                    // (A recording keeps what it has, and goes on when the person resumes it.)
-                    && recording.is_none_or(|r| !r.on())
-                {
+                } else if servers::cut_off(&error) && cut_off < CUT_OFF {
                     cut_off += 1;
                     note(
                         progress,
@@ -456,29 +487,19 @@ pub(super) fn supervise(
         }
     }
     end(child);
-    // The broadcast is over: what was recorded of it is the download, not a failure.
-    if let Some(rec) = recording.filter(|r| r.on() && recorded::broadcast_over(&last)) {
-        {
-            let mut p = progress.lock().unwrap();
-            if p.state == State::Stopped {
-                return;
-            }
-            p.finishing = true;
-        }
-        if let Ok(kept) = rec.keep(None) {
-            note(progress, format!("The broadcast is over: {last}"));
-            let mut p = progress.lock().unwrap();
-            if p.state != State::Stopped {
-                record::done(&mut p, kept);
-            }
-            return;
-        }
+    // What was recorded of a broadcast is the download, not a failure.
+    let recorded = recording.filter(|r| r.on());
+    if recorded.is_some_and(|rec| over(rec, &last, progress)) {
+        return;
     }
     let mut p = progress.lock().unwrap();
     p.finishing = false;
     if p.state != State::Stopped {
         p.speed = 0.0;
-        p.failure = Some(failure_of(&last));
+        p.failure = Some(match recorded {
+            Some(_) => failure_of_recording(&last),
+            None => failure_of(&last),
+        });
         // Its words, details and all, in the download's log; the person reads plain words.
         p.events
             .push((std::time::SystemTime::now(), format!("Failed: {last}")));
@@ -512,24 +533,6 @@ impl Cookies {
         } else {
             args.to_vec()
         }
-    }
-}
-
-/// A recording whose broadcast ended by itself, saved by yt-dlp as `file`: checked, and joined
-/// with what earlier runs recorded.
-fn ended(rec: &Recording, file: PathBuf, problems: Vec<SubProblem>, progress: &Mutex<Progress>) {
-    progress.lock().unwrap().finishing = true;
-    let kept = rec.keep(Some(file.clone())).unwrap_or_else(|e| {
-        note(progress, e);
-        recorded::Kept {
-            file,
-            ..Default::default()
-        }
-    });
-    let mut p = progress.lock().unwrap();
-    if p.state != State::Stopped {
-        p.sub_problems = problems;
-        record::done(&mut p, kept);
     }
 }
 
@@ -635,12 +638,12 @@ const CUT_WAIT: Duration = Duration::from_secs(2);
 pub(super) fn pause(d: std::time::Duration, progress: &Mutex<Progress>) -> bool {
     let end = std::time::Instant::now() + d;
     while std::time::Instant::now() < end {
-        if progress.lock().unwrap().state == State::Stopped {
+        if progress.lock().unwrap().state != State::Running {
             return false;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    progress.lock().unwrap().state != State::Stopped
+    progress.lock().unwrap().state == State::Running
 }
 
 /// One run: look the page up (or take the quality menu's look-up, `preloaded`), move links off
@@ -691,6 +694,9 @@ pub(super) fn attempt(
         Err(e) => return failed(e, false),
     };
     if let Some(rec) = recording {
+        if rec.is_over(&info, after.engine.as_ref()) {
+            return failed(on_air::OVER.into(), false);
+        }
         rec.page(&info);
     }
     *extras = Extras::of(&info, after.section);
@@ -799,8 +805,9 @@ pub(super) fn attempt(
     let turn = turn.filter(|_| by_engine);
     // Before each run: it would record over what an earlier one left.
     if let Some(rec) = recording.filter(|r| r.on()) {
-        ours = match rec.begin_run(ours) {
-            Ok(ours) => ours,
+        ours = match rec.begin_run(ours, &info) {
+            Ok(Some(ours)) => ours,
+            Ok(None) => return Attempt::Stopped,
             Err(e) => return failed(e, false),
         };
     }
@@ -819,6 +826,9 @@ pub(super) fn attempt(
         );
     }
     let quality = ran.quality.clone();
+    if let Some(rec) = recording {
+        rec.took(quality.as_deref());
+    }
     let words = alone(ours);
     let video = match (&ran.status, ran.saved) {
         (Ok(s), _) if s.success() && words => match named_in(ours) {

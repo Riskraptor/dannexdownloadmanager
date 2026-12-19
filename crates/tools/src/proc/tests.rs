@@ -842,6 +842,11 @@ fn fixed_arguments_come_last_and_the_url_after_the_separator() {
     if let Some(i) = args.iter().position(|a| a == "--js-runtimes") {
         args.drain(i..=i + 1);
     }
+    // The system's certificates, where they can be given (roots.rs).
+    if let Some(i) = args.iter().position(|a| a == "--compat-options") {
+        assert_eq!(args[i + 1], "no-certifi");
+        args.drain(i..=i + 1);
+    }
     assert_eq!(
         args,
         [

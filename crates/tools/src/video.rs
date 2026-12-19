@@ -36,6 +36,7 @@ mod finish;
 mod indexed;
 mod lookup;
 mod meter;
+mod on_air;
 mod pace;
 mod parts;
 mod record;
@@ -53,6 +54,7 @@ pub use self::files::*;
 use self::indexed::rewritten;
 pub(crate) use self::indexed::with_index;
 pub use self::lookup::*;
+pub use self::record::OnAir;
 pub use self::subtitles::*;
 pub use self::supervise::*;
 pub use self::take::*;
@@ -520,6 +522,12 @@ impl VideoJob {
         let for_ = self.recording.on().then(|| self.recording.running_for())?;
         let p = self.progress.lock().unwrap();
         for_.filter(|_| p.state == State::Running && !p.finishing)
+    }
+
+    /// How a live broadcast's recording goes: the gaps in it, and whether it waits for the
+    /// broadcast to be back (nothing of either for any other download).
+    pub fn on_air(&self) -> OnAir {
+        self.recording.on_air()
     }
 
     /// How long the site still has it wait before it gives the stream out.

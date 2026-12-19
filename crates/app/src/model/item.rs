@@ -462,6 +462,17 @@ impl Item {
         }
     }
 
+    /// How that recording goes: the gaps in it, and whether it waits for the broadcast.
+    pub fn on_air(&self) -> mdm_tools::video::OnAir {
+        match &self.live {
+            Some(Live {
+                dl: Job::Video { job, .. },
+                ..
+            }) => job.on_air(),
+            _ => Default::default(),
+        }
+    }
+
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and
     /// those gallery-dl downloads itself.
     pub fn gallery_files(&self) -> Option<mdm_tools::gallery::Files> {

@@ -253,13 +253,30 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     // A live broadcast recorded as ffmpeg records one for yt-dlp: a transport stream growing in
     // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test; begun
     // anew by each run, over what was there. `live-drops`: the connection is lost after
-    // a while; `live-ends`: the broadcast ends then; `live-over`: it has ended already.
+    // a while; `live-ends`: the run ends then, well; `live-over`: the broadcast has ended
+    // already; `live-refused`: nothing can be recorded. `-once`: the first run only, the next
+    // records on; `live-lost`: the first breaks off, and the broadcast is never reached again.
     if let Some(how) = mode.strip_prefix("live") {
         use std::io::Write;
+        let how = match how.strip_suffix("-once") {
+            Some(how) if tried == 0 => how,
+            Some(_) => "",
+            None => how,
+        };
+        if how == "-refused" {
+            eprintln!("ERROR: ffmpeg exited with code 8");
+            return ExitCode::FAILURE;
+        }
+        if how == "-lost" && tried > 0 {
+            eprintln!("[in#0 @ 0000000000796d80] Error opening input: Error number -138 occurred");
+            eprintln!("ERROR: ffmpeg exited with code 4294967158");
+            return ExitCode::FAILURE;
+        }
         if how == "-over" {
             eprintln!("ERROR: [video] talk: This live event has ended.");
             return ExitCode::FAILURE;
         }
+        println!("MDMQ 18 640x360");
         let part = template.replace("%(ext)s", "mp4.part").replace("%%", "%");
         let mut packet = [0u8; 188];
         packet[0] = 0x47;

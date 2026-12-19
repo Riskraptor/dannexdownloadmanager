@@ -204,7 +204,7 @@ pub(super) fn take_checks(me: &Path) {
     let job = start(&exe, &rt, out.path(), &live, None);
     assert!(job.is_recording());
     let end = Instant::now() + Duration::from_secs(60);
-    while job.progress().downloaded < 188 * 16 * 5 {
+    while job.progress().downloaded < 188 * 16 * 5 || job.recording_for().is_none() {
         assert!(
             Instant::now() < end,
             "nothing recorded: {:?}",

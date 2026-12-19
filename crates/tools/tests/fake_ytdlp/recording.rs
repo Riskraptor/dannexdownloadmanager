@@ -1,6 +1,7 @@
-//! A live broadcast's recording is never lost: one that broke off isn't recorded over by the next
-//! run but joined with it, and what was recorded stays until the MP4 made of it is as long. With
-//! a fake ffmpeg (this program run as `ffmpeg`).
+//! A live broadcast's recording is never lost: one that broke off goes on by itself while the
+//! broadcast is on the air, isn't recorded over by the next run but joined with it, and what was
+//! recorded stays until the MP4 made of it is as long. With a fake ffmpeg (this program run as
+//! `ffmpeg`).
 
 use super::*;
 use mdm_tools::video::{LiveFrom, Progress, Take};
@@ -79,7 +80,9 @@ struct Broadcast {
     selector: &'static str,
     ffmpeg: PathBuf,
     out: tempfile::TempDir,
-    _tools: tempfile::TempDir,
+    tools: tempfile::TempDir,
+    /// Reads the broadcast's list of pieces, when the test has one.
+    engine: Option<mdm_tools::streams::Engine>,
 }
 
 impl Broadcast {
@@ -90,7 +93,8 @@ impl Broadcast {
             selector: "b",
             ffmpeg: fake_ffmpeg_in(me, tools.path()),
             out: tempfile::tempdir().unwrap(),
-            _tools: tools,
+            tools,
+            engine: None,
         }
     }
 
@@ -108,13 +112,32 @@ impl Broadcast {
             &Default::default(),
             &Subs::default(),
             None,
-            None,
+            self.engine.clone(),
             &Take {
                 live,
                 ..Default::default()
             },
         )
         .expect("started")
+    }
+
+    /// Its page says it is on the air, whenever it is looked up; `list`: its list of pieces.
+    fn on_the_air(&self, list: &str) {
+        let page = serde_json::json!({
+            "id": "talk", "title": "Talk", "ext": "mp4", "is_live": true, "live_status": "is_live",
+            "formats": [{"format_id": "18", "ext": "mp4", "width": 640, "height": 360,
+                "vcodec": "avc1", "acodec": "mp4a", "protocol": "m3u8_native", "url": list}]
+        });
+        std::fs::write(self.tools.path().join("page.json"), page.to_string()).unwrap();
+    }
+
+    /// What a run left that DDM never saw the end of (it was closed, the power went): 20 seconds
+    /// of the first one.
+    fn left_by_a_run(&self) {
+        let mut packet = [0u8; 188];
+        (packet[0], packet[4]) = (0x47, 1);
+        std::fs::write(self.path("Talk.mp4.part"), packet.repeat(16 * 20)).unwrap();
+        std::fs::write(self.path("tries.txt"), "1").unwrap();
     }
 
     /// Recorded from now to the end `mode` makes.
@@ -182,6 +205,7 @@ fn runs_in(path: &Path) -> Vec<(u8, usize)> {
 }
 
 pub(super) fn recording_checks(me: &Path) {
+    goes_on_by_itself(me);
     joined_after_a_break(me);
     over_before_it_went_on(me);
     ended_by_itself(me);
@@ -190,13 +214,76 @@ pub(super) fn recording_checks(me: &Path) {
     the_sound_alone(me);
 }
 
-/// The connection is lost, and the recording started again (as Resume and a restart of DDM do):
-/// what was recorded before is still there, and one file holds both in their order.
+/// A run breaks off, or ends as if the broadcast were over, while the page says it is on the air:
+/// DDM goes on at once, nobody pressing anything, says so, and one file holds it all. It ends
+/// when the page or the list of pieces says so, or when the broadcast doesn't come back.
+fn goes_on_by_itself(me: &Path) {
+    let page = "https://video.example/talk";
+    let list = "https://live.example/talk.m3u8";
+    for mode in ["live-drops-once", "live-ends-once"] {
+        let b = Broadcast::new(me);
+        b.on_the_air(list);
+        let job = b.start(mode, page, Some(LiveFrom::Now));
+        let end = Instant::now() + Duration::from_secs(60);
+        while job.progress().downloaded < 24 * SECOND || job.on_air().waiting {
+            assert!(Instant::now() < end, "{mode}: {:?}", job.progress());
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert_eq!(job.on_air().gaps, 1, "{mode}");
+        let p = stopped(&job, 20 * SECOND);
+        assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{mode}: {p:?}");
+        assert_eq!(b.files(), ["Talk.mp4"], "{mode}");
+        let runs = runs_in(&b.path("Talk.mp4"));
+        assert!(runs.len() == 2 && runs[0] == (1, 20), "{mode}: {runs:?}");
+        let log = log_of(&p);
+        let said = |what: &str| log.iter().any(|l| l.contains(what));
+        assert!(said("Recording again after"), "{mode}: {log:?}");
+        assert!(said("joined into one file"), "{mode}: {log:?}");
+    }
+
+    // The page still says "live", but the list of pieces is closed: not recorded over again.
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt
+        .block_on(mdm_labserver::LabServer::start(Default::default()))
+        .expect("the lab server");
+    let b = Broadcast {
+        engine: Some(mdm_tools::streams::Engine {
+            handle: rt.handle().clone(),
+            opts: Default::default(),
+        }),
+        ..Broadcast::new(me)
+    };
+    b.on_the_air(&lab.url("/on-air/closed/live.m3u8?end=0"));
+    let p = b.record("live-ends-once");
+    assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
+    assert_eq!(runs_in(&b.path("Talk.mp4")), [(1, 20)]);
+    let log = log_of(&p);
+    assert!(log.iter().any(|l| l == "The broadcast is over"), "{log:?}");
+
+    // Never back: what came is the download, and its log says that it ended early, and why.
+    let b = Broadcast::new(me);
+    b.on_the_air(list);
+    let p = b.record("live-lost");
+    assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
+    assert_eq!(runs_in(&b.path("Talk.mp4")), [(1, 20)]);
+    let log = log_of(&p);
+    let early = log.iter().find(|l| l.contains("ended early"));
+    assert!(early.is_some_and(|l| l.contains("-138")), "{log:?}");
+
+    // Nothing recorded at all: a failure, and not one of joining anything.
+    let b = Broadcast::new(me);
+    b.on_the_air(list);
+    let p = b.record("live-refused");
+    assert!(matches!(p.state, State::Failed(_)), "{p:?}");
+    assert_eq!(p.failure, Some(mdm_tools::video::Failure::Broadcast));
+    println!("fake_ytdlp: a broadcast that breaks off is recorded on");
+}
+
+/// Started again after DDM was closed in the middle (as Resume does): what was recorded before is
+/// still there, and one file holds both in their order.
 fn joined_after_a_break(me: &Path) {
     let b = Broadcast::new(me);
-    let p = b.record("live-drops");
-    assert!(matches!(p.state, State::Failed(_)), "{p:?}");
-    assert_eq!(b.files(), ["Talk.mp4.part"]);
+    b.left_by_a_run();
     let job = b.start("live", "https://video.example/talk", Some(LiveFrom::Now));
     let p = stopped(&job, 20 * SECOND);
     assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
@@ -218,7 +305,7 @@ fn joined_after_a_break(me: &Path) {
 /// Started again once the broadcast is over: what was recorded of it is the download.
 fn over_before_it_went_on(me: &Path) {
     let b = Broadcast::new(me);
-    b.record("live-drops");
+    b.left_by_a_run();
     let p = b.record("live-over");
     assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
     assert_eq!(b.files(), ["Talk.mp4"]);
@@ -236,7 +323,7 @@ fn over_before_it_went_on(me: &Path) {
 /// under that name, with the earlier recording before it.
 fn ended_by_itself(me: &Path) {
     let b = Broadcast::new(me);
-    b.record("live-drops");
+    b.left_by_a_run();
     let p = b.record("live-ends");
     assert_eq!(p.state, State::Done(b.path("Talk.mp4")), "{p:?}");
     assert_eq!(b.files(), ["Talk.mp4"]);
@@ -308,7 +395,7 @@ fn the_sound_alone(me: &Path) {
     }
 
     let b = sound_of("flac:");
-    b.record("live-drops");
+    b.left_by_a_run();
     let p = stopped(&b.start("live", page, now), 20 * SECOND);
     assert_eq!(p.state, State::Done(b.path("Talk.flac")), "{p:?}");
     assert_eq!(b.files(), ["Talk.flac"]);

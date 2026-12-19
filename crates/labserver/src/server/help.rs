@@ -221,6 +221,12 @@ GET /lists/captions.vtt?v=P-I&lang=fr[&tlang=hr][&fmt=srt]   the captions; a tra
     (refuse=, player= and subs=srt, captions as SubRip, on any of the pages are handed on to
     the addresses it names)
 
+ON AIR  a live broadcast (src/on_air.rs)
+GET /on-air/NAME/live.m3u8   a list of pieces (4 s of real MPEG-TS, silence) that moves on with the
+    clock; each NAME a broadcast of its own. end=SECS: over after so long. at=N&times=K&how=H:
+    the Nth time it is asked for and K-1 after (0: for good) it isn't given: hang, drop, or a
+    status (503)
+
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and
     doc-0.docs.googleusercontent.com to this server); hand-made pages shaped like Drive's (src/drive.rs)

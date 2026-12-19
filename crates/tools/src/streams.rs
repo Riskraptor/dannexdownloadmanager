@@ -44,6 +44,7 @@ mod wait;
 pub use self::download::*;
 pub use self::engine::*;
 pub use self::formats::*;
+pub(crate) use self::in_pieces::patience;
 pub use self::link::*;
 pub use self::wait::left;
 

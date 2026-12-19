@@ -210,3 +210,18 @@ fn speeds_in_a_narrow_column() {
     assert_eq!(model::rate_short(512.0 * 1024.0), "512 KB/s");
     assert_eq!(model::rate_short(100.0), "0 KB/s");
 }
+
+/// A live broadcast's recording says when it waits for the broadcast, and that it has gaps.
+#[test]
+fn a_recordings_line_says_its_gaps() {
+    use mdm_tools::{streams::Helper, video::OnAir};
+    let line = |secs: Option<u64>, gaps, waiting| {
+        let for_ = secs.map(std::time::Duration::from_secs);
+        super::connections::helper_line(&Helper::Live, for_, OnAir { gaps, waiting })
+    };
+    assert_eq!(line(None, 0, false), "Recording the live broadcast");
+    assert!(line(Some(754), 0, false).contains("12:34. Stop"));
+    assert!(line(Some(754), 1, false).contains("with 1 gap."));
+    assert!(line(Some(754), 2, false).contains("with 2 gaps."));
+    assert!(line(Some(754), 1, true).starts_with("Waiting for the broadcast"));
+}

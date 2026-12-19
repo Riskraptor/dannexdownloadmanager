@@ -226,8 +226,13 @@ impl VideoGet {
                     "speed": p.speed as u64,
                 }));
             } else if let Some(for_) = job.recording_for() {
+                let waits = if job.on_air().waiting {
+                    " (waiting for the broadcast)"
+                } else {
+                    ""
+                };
                 eprint!(
-                    "\rrecording {}  {} bytes      ",
+                    "\rrecording {}  {} bytes{waits}      ",
                     mdm_tools::video::clock(for_.as_secs()),
                     p.downloaded
                 );

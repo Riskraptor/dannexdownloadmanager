@@ -97,7 +97,7 @@ impl Spawned {
         let warnings = self.warnings.lock().unwrap();
         ProcError::Failed {
             tool: self.name.clone(),
-            message: with_cookie_trouble(message, &warnings, &tail),
+            message: with_cookie_trouble(with_reason(message, &tail), &warnings, &tail),
         }
     }
 }
@@ -109,6 +109,27 @@ impl Drop for Spawned {
         // Its first process, so that none is left behind as a name without a program.
         let _ = self.child.try_wait();
         group::over(self.child.id());
+    }
+}
+
+/// A failure's `message` with why, when yt-dlp says no more than that the ffmpeg it had download
+/// a stream ended with a number: what that said itself before it (never an address, which may
+/// carry a key), the server's answer first.
+pub(super) fn with_reason(message: String, tail: &VecDeque<String>) -> String {
+    if !message.contains("ffmpeg exited with code") {
+        return message;
+    }
+    // `[http @ 000001] HTTP error 503 Service Unavailable`
+    let said = || {
+        tail.iter().rev().filter_map(|l| {
+            let (by, what) = l.strip_prefix('[')?.split_once("] ")?;
+            (by.contains(" @ ") && !what.contains("://")).then_some(what.trim())
+        })
+    };
+    let answer = said().find(|w| w.to_ascii_lowercase().contains("http error"));
+    match answer.or_else(|| said().next()) {
+        Some(why) => format!("{message} ({why})"),
+        None => message,
     }
 }
 
@@ -294,4 +315,36 @@ pub fn output_kept(
     let _ = s.child.wait();
     ended.store(true, SeqCst);
     none(given_up)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A stream's download that failed says why, in the program's own last words, with no address.
+    #[test]
+    fn a_streams_failure_has_its_reason() {
+        let of = |lines: &[&str]| {
+            let tail: VecDeque<String> = lines.iter().map(|l| (*l).to_owned()).collect();
+            with_reason("ffmpeg exited with code 8".into(), &tail)
+        };
+        assert_eq!(
+            of(&[
+                "[http @ 0000000000793580] HTTP error 503 Service Unavailable",
+                "[in#0 @ 0000000000796d80] Error opening input: Server returned 5XX Server Error reply",
+                "Error opening input file http://live.example/a.m3u8?key=1.",
+                "ERROR: ffmpeg exited with code 8",
+            ]),
+            "ffmpeg exited with code 8 (HTTP error 503 Service Unavailable)"
+        );
+        assert_eq!(
+            of(&[
+                "[in#0 @ 01] Error opening input: Error number -138 occurred",
+                "[hls @ 02] keepalive request failed for 'http://live.example/a?key=1'",
+            ]),
+            "ffmpeg exited with code 8 (Error opening input: Error number -138 occurred)"
+        );
+        assert_eq!(of(&["ERROR: x"]), "ffmpeg exited with code 8");
+        assert_eq!(with_reason("private".into(), &VecDeque::new()), "private");
+    }
 }

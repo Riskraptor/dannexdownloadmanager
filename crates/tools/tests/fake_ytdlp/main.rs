@@ -77,6 +77,8 @@ fn main() -> ExitCode {
     }
     let status = Command::new(&me)
         .env("MDM_SUBS_RETRY_SECS", "1")
+        // How long a recording waits for its broadcast to be back (30 minutes).
+        .env("MDM_PIECES_PATIENCE_S", "8")
         .status()
         .expect("run the checks");
     if status.success() {

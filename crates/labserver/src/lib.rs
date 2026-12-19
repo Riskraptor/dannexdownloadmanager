@@ -15,6 +15,7 @@ pub mod lists;
 mod media;
 mod metalinks;
 mod mirrors;
+mod on_air;
 mod paced;
 mod pagedata;
 mod pages;

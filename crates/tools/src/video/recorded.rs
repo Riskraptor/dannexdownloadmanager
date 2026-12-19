@@ -122,6 +122,23 @@ fn rename(from: &Path, to: &Path) -> Result<(), String> {
     last.map_err(|e| format!("Cannot keep the recording: {e}"))
 }
 
+/// The number the next recording put aside gets.
+fn next_run(dir: &Path, stem: &str) -> usize {
+    let runs = parts(dir, stem, true);
+    let last = runs.iter().filter_map(|(p, _)| session_of(p, stem)).max();
+    last.unwrap_or(0) + 1
+}
+
+/// The streams yt-dlp merged its file of, left beside it ([`ARGS`]): `<stem>.f299.mp4`.
+fn streams_of(dir: &Path, stem: &str) -> Vec<PathBuf> {
+    own_files(dir, stem, false)
+        .into_iter()
+        .filter(|p| {
+            rest_of(p, stem).is_some_and(|r| r.starts_with(['f', 'F']) && r.split('.').count() == 2)
+        })
+        .collect()
+}
+
 /// Before a run starts recording `<stem>` in `dir`: what an earlier one left, and this one would
 /// record over, named as a recording of its own. How many files; Err when one can't be (recording
 /// over it would lose it).
@@ -130,12 +147,7 @@ pub(super) fn put_aside(dir: &Path, stem: &str) -> Result<usize, String> {
     if left.is_empty() || left.iter().all(|(p, _)| continued(p)) {
         return Ok(0);
     }
-    let next = parts(dir, stem, true)
-        .iter()
-        .filter_map(|(p, _)| session_of(p, stem))
-        .max()
-        .unwrap_or(0)
-        + 1;
+    let next = next_run(dir, stem);
     for (p, _) in &left {
         let Some(rest) = rest_of(p, stem) else {
             continue;
@@ -144,6 +156,25 @@ pub(super) fn put_aside(dir: &Path, stem: &str) -> Result<usize, String> {
         let _ = std::fs::remove_file(p.with_extension("ytdl"));
     }
     Ok(left.len())
+}
+
+/// `file`, which a run finished though its broadcast goes on, put aside as that run's recording:
+/// the streams it was merged of, left beside it ([`ARGS`]), else the file itself.
+pub(super) fn finished_aside(dir: &Path, stem: &str, file: &Path) -> Result<(), String> {
+    let next = next_run(dir, stem);
+    let aside = |p: &Path| {
+        let rest = rest_of(p, stem).unwrap_or("mp4");
+        rename(p, &dir.join(format!("{stem}.recording{next}.{rest}.part")))
+    };
+    let streams = streams_of(dir, stem);
+    if streams.is_empty() {
+        return aside(file);
+    }
+    for p in &streams {
+        aside(p)?;
+    }
+    remove(&[file.to_owned()]);
+    Ok(())
 }
 
 /// Whether a file made of recordings holds all of them: as long in time, a little less allowed
@@ -333,13 +364,7 @@ fn made_by_yt_dlp(
     let Some(ffmpeg) = ffmpeg else {
         return made(named_for_content(file), Vec::new(), true);
     };
-    // `<stem>.f299.mp4`, whole.
-    let streams: Vec<PathBuf> = own_files(dir, stem, false)
-        .into_iter()
-        .filter(|p| {
-            rest_of(p, stem).is_some_and(|r| r.starts_with(['f', 'F']) && r.split('.').count() == 2)
-        })
-        .collect();
+    let streams = streams_of(dir, stem);
     if streams.is_empty() {
         // One stream as it came: a transport stream, or its sound, under an MP4's name.
         if content_of(&file).is_none() {
@@ -541,6 +566,7 @@ pub(super) fn broadcast_over(error: &str) -> bool {
         "not currently live",
         "no longer live",
         "isn't live",
+        on_air::OVER,
     ]
     .iter()
     .any(|w| e.contains(w))
@@ -549,6 +575,30 @@ pub(super) fn broadcast_over(error: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A file a run finished while its broadcast went on is that run's recording; the streams it
+    /// was merged of are, when they are there.
+    #[test]
+    fn a_finished_run_is_put_aside_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        std::fs::write(d.join("Live.mp4"), ts(2)).unwrap();
+        finished_aside(d, "Live", &d.join("Live.mp4")).unwrap();
+        assert_eq!(names(d), ["Live.recording1.mp4.part"]);
+        for n in ["Live.f299.mp4", "Live.f140.m4a", "Live.mp4"] {
+            std::fs::write(d.join(n), ts(3)).unwrap();
+        }
+        finished_aside(d, "Live", &d.join("Live.mp4")).unwrap();
+        assert_eq!(
+            names(d),
+            [
+                "Live.recording1.mp4.part",
+                "Live.recording2.f140.m4a.part",
+                "Live.recording2.f299.mp4.part"
+            ]
+        );
+        assert_eq!(earlier(d, "Live").len(), 2);
+    }
 
     fn ts(packets: usize) -> Vec<u8> {
         let mut out = vec![0u8; 188 * packets];

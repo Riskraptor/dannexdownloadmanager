@@ -74,9 +74,28 @@ pub(super) fn segment_bar(
 pub(super) fn helper_line(
     why: &mdm_tools::streams::Helper,
     recording: Option<std::time::Duration>,
+    on_air: mdm_tools::video::OnAir,
 ) -> String {
     use mdm_tools::streams::Helper;
     match why {
+        // Broken off: DDM goes on by itself.
+        Helper::Live if on_air.waiting => crate::i18n::t(
+            // i18n: progress window, a video's line while a live broadcast's recording has broken off and DDM waits for the broadcast to be back; Stop ends the recording and keeps the file
+            "Waiting for the broadcast: the recording goes on as soon as it is back. Stop keeps what came.",
+        )
+        .to_owned(),
+        Helper::Live if recording.is_some() && on_air.gaps > 0 => crate::i18n::fmt(
+            // i18n: progress window, a video's line while a live broadcast is recorded, the recording having broken off and gone on {n} times: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+            &crate::i18n::tn(
+                on_air.gaps.into(),
+                "Recording the live broadcast: {time}, with {n} gap. Stop keeps the recording.",
+                "Recording the live broadcast: {time}, with {n} gaps. Stop keeps the recording.",
+            ),
+            &[(
+                "time",
+                &mdm_tools::video::clock(recording.unwrap_or_default().as_secs()),
+            )],
+        ),
         // How long it has recorded, and what Stop does (it keeps the recording).
         Helper::Live if recording.is_some() => crate::i18n::fmt(
             // i18n: progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
