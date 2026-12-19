@@ -67,6 +67,7 @@ pub(super) fn take_work(
                     .load(Ordering::Relaxed)
                     .saturating_mul(2),
             );
+            pl.set_play_most(share(ctx).map_or(0, |v| v.saturating_mul(2)));
             pl.set_least_gain(gain.unwrap_or_default());
             match &held {
                 // Played meanwhile (`Reading::play_from`), the player's next part comes first,

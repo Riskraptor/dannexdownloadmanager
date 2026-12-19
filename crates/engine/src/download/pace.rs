@@ -58,6 +58,18 @@ pub(super) fn limited(ctx: &Ctx) -> bool {
     ctx.shared.limiter.get().is_some() || ctx.opts.shared_limits().any(|l| l.get().is_some())
 }
 
+/// What a speed limit leaves one connection when all of them receive, bytes a second; None
+/// without a limit. The best speed one sustained says nothing then: the first bytes of a limited
+/// download come in one burst, and the limit may have been set since.
+pub(super) fn share(ctx: &Ctx) -> Option<u64> {
+    ctx.opts
+        .shared_limits()
+        .filter_map(|l| l.get())
+        .chain(ctx.shared.limiter.get())
+        .min()
+        .map(|limit| (limit / u64::from(ctx.most_connections().max(1))).max(1))
+}
+
 /// Whether a connection silent for `silent` is stalled: nothing for `STALL_AFTER` (or four of
 /// the quickest range answer's time, when longer: a slow server's own pace) while the download's
 /// other connections got `OTHERS_GOT` bytes since its last (`got_then`: the download's total

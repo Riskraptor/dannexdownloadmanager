@@ -14,7 +14,7 @@ use crate::app::player::web::{Now, Served, WebFile};
 #[ignore = "needs the player (MDM_TEST_MPV) and MDM_TEST_FFMPEG"]
 async fn a_video_from_the_web_plays_while_it_downloads() {
     let _ = tracing_subscriber::fmt()
-        .with_env_filter("mdm_app::player=debug")
+        .with_env_filter("dannexdownloadmanager::app::player=debug")
         .with_test_writer()
         .try_init();
     let player = the_player().await;

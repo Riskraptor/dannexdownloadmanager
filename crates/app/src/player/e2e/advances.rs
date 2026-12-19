@@ -79,7 +79,7 @@ async fn a_series_as_people_watch_one() {
         return;
     }
     let _ = tracing_subscriber::fmt()
-        .with_env_filter("mdm_app::player=debug")
+        .with_env_filter("dannexdownloadmanager::app::player=debug")
         .with_test_writer()
         .try_init();
     let player = the_player().await;
