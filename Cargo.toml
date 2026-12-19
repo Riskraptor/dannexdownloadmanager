@@ -269,14 +269,19 @@ librqbit-upnp = { path = "vendor/librqbit-upnp" }
 # session; until upstream has it (ikatson/librqbit-utp). vendor/librqbit-utp/Cargo.toml says
 # what changed.
 librqbit-utp = { path = "vendor/librqbit-utp" }
+# Copies of three of them here, each with DDM's own changes (its CHANGES.md): a dialog whose window
+# the system doesn't make in time no longer ends the app, an OpenGL driver that can't change
+# windows for a moment neither, pictures load with whichever window is painted (eframe, egui_glow);
+# the window lives through the taskbar starting again (winit). egui's other crates stay one commit
+# of that repository: these two are used by no other of them.
 ecolor = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 emath = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 epaint = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 epaint_default_fonts = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 egui = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 egui-winit = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
-egui_glow = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+egui_glow = { path = "vendor/egui_glow" }
 egui-wgpu = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 egui_extras = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
-eframe = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
-winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+eframe = { path = "vendor/eframe" }
+winit = { path = "vendor/winit" }

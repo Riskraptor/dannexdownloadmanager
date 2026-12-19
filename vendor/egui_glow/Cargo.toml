@@ -1,0 +1,38 @@
+# egui_glow 0.37.0 (emilk/egui, MIT OR Apache-2.0) as Dannex Download Manager uses it: the fork DDM
+# builds egui from (github.com/Riskraptor/egui at 0904bd1) with the change in CHANGES.md. The root
+# Cargo.toml patches crates.io with this copy; egui's other crates still come from that commit.
+# Its example is left out.
+
+[package]
+name = "egui_glow"
+version = "0.37.0"
+authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
+edition = "2024"
+rust-version = "1.95"
+description = "Bindings for using egui natively using the glow library"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/emilk/egui/tree/main/crates/egui_glow"
+readme = "README.md"
+autoexamples = false
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[features]
+default = []
+clipboard = ["egui-winit?/clipboard"]
+links = ["egui-winit?/links"]
+winit = ["egui-winit", "dep:winit"]
+wayland = ["winit?/wayland"]
+x11 = ["winit?/x11"]
+
+[dependencies]
+egui = { version = "0.37.0", default-features = false, features = ["bytemuck"] }
+egui-winit = { version = "0.37.0", default-features = false, optional = true }
+bytemuck = "1.25"
+glow = "0.17.0"
+log = { version = "0.4.34", features = ["std"] }
+profiling = { version = "1.0", default-features = false }
+document-features = { version = "0.2.12", optional = true }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"], optional = true }
