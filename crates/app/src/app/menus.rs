@@ -172,6 +172,15 @@ impl App {
                         .any(|i| i.status == Status::Complete && i.listed()),
                     false,
                 ),
+                // i18n: Downloads menu: takes the finished downloads whose files are no longer on the disk off the list (after asking)
+                I(
+                    "Delete All &Missing...",
+                    Cmd::DeleteMissing,
+                    self.items
+                        .iter()
+                        .any(|i| i.status == Status::Complete && i.listed()),
+                    false,
+                ),
                 // i18n: Downloads menu: removes the part files of downloads no longer in the list (left by a crash, a power cut, a removed download)
                 I(
                     "Clean &Up Temporary Files",

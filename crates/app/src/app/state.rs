@@ -419,6 +419,8 @@ pub struct App {
     pub(super) confirm_delete: Option<dialogs::ConfirmDelete>,
     /// Queue right-click → Delete, asking first: the queue and the question.
     pub(super) confirm_queue_delete: Option<(usize, dialogs::Confirm)>,
+    /// Downloads → Delete All Missing...: which, and the question.
+    pub(super) confirm_missing: Option<(Vec<u64>, dialogs::Confirm)>,
     /// Redownload, asking first: the download and the question.
     pub(super) confirm_redownload: Option<(u64, dialogs::Confirm)>,
     /// A duplicate address asking what to do: the download already there, what was being added.
@@ -916,6 +918,7 @@ impl App {
             headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
+            confirm_missing: None,
             confirm_redownload: None,
             duplicate: None,
             duplicates_waiting: Default::default(),

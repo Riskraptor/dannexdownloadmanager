@@ -28,6 +28,8 @@ pub(super) enum Cmd {
     Resume,
     StopAll,
     DeleteCompleted,
+    /// Downloads → Delete All Missing...: the finished ones whose files are gone, after asking.
+    DeleteMissing,
     /// Downloads → Clean Up Temporary Files: leftover part files no download owns (`leftovers`).
     CleanUpTemp,
     /// Start / stop a queue (index into `App::queues`).
@@ -294,6 +296,7 @@ impl App {
             }
             Cmd::StopAll => self.stop_all(),
             Cmd::DeleteCompleted => self.delete_completed(),
+            Cmd::DeleteMissing => self.look_for_missing(),
             Cmd::CleanUpTemp => self.sweep_leftovers(true),
             Cmd::StartQueue(q) => self.start_queue(q),
             Cmd::StopQueue(q) => self.stop_queue(q),

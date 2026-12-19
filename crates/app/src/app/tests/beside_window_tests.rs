@@ -1,6 +1,7 @@
 //! #743, the paths the first part left: what the window's thread asked the disk, asked beside it.
 
 use super::*;
+use crate::app::disk::{gone_of, still_missing};
 use crate::app::watch::clipboard_catches;
 use mdm_engine::{Begin, Destination};
 use std::path::Path;
@@ -468,4 +469,25 @@ fn properties_rewrite_the_resume_state_beside_the_window() {
     assert_eq!((saved.url.clone(), saved.final_url), (new.clone(), new));
     follow_state(&dir.path().join("none.ddm.json"), true, None);
     assert!(!dir.path().join("none.ddm.json").exists());
+}
+
+/// Delete All Missing takes the finished downloads whose file is gone from a folder that is
+/// there, not those on a drive that isn't; and at the answer only the ones still without it.
+#[test]
+fn only_downloads_whose_file_is_gone_are_taken_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let (there, gone) = (dir.path().join("a.zip"), dir.path().join("b.zip"));
+    let unplugged = dir.path().join("not-mounted").join("c.zip");
+    std::fs::write(&there, b"a").unwrap();
+    let look = vec![(1, there), (2, gone.clone()), (3, unplugged)];
+    assert_eq!(gone_of(look), [2]);
+
+    let mut missing = row(2, &gone, Status::Complete);
+    missing.missing = true;
+    // Found or downloaded again while it was asked.
+    let found = row(4, &gone, Status::Complete);
+    let mut again = row(5, &gone, Status::Queued);
+    again.missing = true;
+    let items = [missing, found, again];
+    assert_eq!(still_missing(&items, vec![2, 4, 5, 6]), [2]);
 }

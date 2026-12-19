@@ -97,6 +97,17 @@ impl App {
                 }
             }
         }
+        if let Some((ids, d)) = &mut self.confirm_missing {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.confirm_missing = None,
+                Outcome::Done(()) => {
+                    let ids = std::mem::take(ids);
+                    self.confirm_missing = None;
+                    self.remove_missing(ids);
+                }
+            }
+        }
         if let Some((q, d)) = &mut self.confirm_queue_delete {
             match d.show(ctx) {
                 Outcome::Open => {}
