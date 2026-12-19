@@ -847,40 +847,6 @@ pub(super) fn torrent_path(u: &str) -> Option<PathBuf> {
         .then(|| PathBuf::from(u.trim_matches('"')))
 }
 
-/// The Google Drive file whose player the browser's video button was clicked over (#34): the
-/// page itself when it is a Drive file's (`video_page`), or, when the button sent the player's
-/// own stream (on Google's hosts), the page it came from (`referer`). None for any other video.
-pub(super) fn drive_file_behind_player(cmd: &ipc::Command) -> Option<String> {
-    use mdm_engine::sites::gdrive;
-    let drive_file = |s: &str| {
-        url::Url::parse(s)
-            .ok()
-            .and_then(|u| gdrive::parse(&u))
-            .is_some_and(|l| l.kind == gdrive::Kind::File)
-    };
-    let page = cmd.video_page.as_deref()?;
-    if drive_file(page) {
-        return Some(page.to_owned());
-    }
-    let googles = url::Url::parse(page).ok().and_then(|u| {
-        u.host_str().map(|h| {
-            let h = h.to_ascii_lowercase();
-            [
-                ".google.com",
-                ".googleapis.com",
-                ".googlevideo.com",
-                ".googleusercontent.com",
-            ]
-            .iter()
-            .any(|d| h.ends_with(d))
-        })
-    });
-    cmd.referer
-        .as_deref()
-        .filter(|r| googles == Some(true) && drive_file(r))
-        .map(str::to_owned)
-}
-
 /// What the browser's quality menu leaves to the Download video window (the button's click, as
 /// before it): everything in a run without a window, a Google Drive file's player (#34: the
 /// file itself, as uploaded, which the click's command downloads), and an address not on the
