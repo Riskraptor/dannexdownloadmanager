@@ -121,7 +121,7 @@ fn inherited_child<'a, 'i>(nodes: &[Node<'a, 'i>], name: &str) -> Option<Node<'a
 fn range_of(s: &str) -> Option<(u64, u64)> {
     let (a, b) = s.split_once('-')?;
     let (a, b): (u64, u64) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
-    Some((a, b.checked_sub(a)? + 1))
+    Some((a, b.checked_sub(a)?.checked_add(1)?))
 }
 
 fn piece(url: Url, range: Option<(u64, u64)>) -> crate::pieces::Piece {
@@ -129,6 +129,7 @@ fn piece(url: Url, range: Option<(u64, u64)>) -> crate::pieces::Piece {
         url,
         range,
         key: None,
+        ms: None,
     }
 }
 

@@ -65,6 +65,9 @@ pub enum Helper {
     /// Its key's server refused DDM (asked with the format's cookies, after a fresh list):
     /// yt-dlp asks it with the site's cookies for that server.
     KeyRefused,
+    /// Its server refused DDM from the first piece on, the way a browser connects too: yt-dlp asks
+    /// as the page's player would.
+    Refused,
     /// Only a part of the video (`crate::video::Take`): yt-dlp has ffmpeg cut it as it comes.
     Section,
 }
@@ -79,6 +82,7 @@ impl Helper {
             Helper::Protected => "a protected stream".into(),
             Helper::NoAddress => "the page gave no address for it".into(),
             Helper::KeyRefused => "the stream's key was refused to DDM".into(),
+            Helper::Refused => "its server refused DDM".into(),
             Helper::Section => "only a part of the video".into(),
         }
     }

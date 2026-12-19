@@ -134,6 +134,70 @@ impl Browser {
     }
 }
 
+/// The same connection for requests the engine's downloads don't make: a stream's playlist, its
+/// pieces and their keys (`mdm_tools::pieces`), when their site refuses DDM's own.
+pub struct BrowserConnection(Browser);
+
+/// An answer to a [`BrowserConnection`]'s request, its compression undone.
+pub struct BrowserAnswer {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    /// Where it came from, its redirects followed.
+    pub url: Url,
+    body: Stream,
+}
+
+impl BrowserConnection {
+    /// Whether this build can make one.
+    pub const AVAILABLE: bool = AVAILABLE;
+
+    /// A connection for `url`'s site as the browser `headers`' User-Agent names (else `opts`')
+    /// makes it, under `opts`' proxy, DNS and network adapter. An error where this build has
+    /// none ([`AVAILABLE`]).
+    pub fn new(opts: &Options, url: &Url, headers: &HeaderMap) -> Result<Self, Error> {
+        Browser::new(opts, url, headers).map(Self)
+    }
+
+    /// `GET url` with `headers` (`ranged`: a `Range` among them), its redirects followed.
+    pub async fn get(
+        &self,
+        url: Url,
+        headers: HeaderMap,
+        ranged: bool,
+        cancel: &CancellationToken,
+    ) -> Result<BrowserAnswer, Error> {
+        let (head, body, _) = self.0.get(url, headers, ranged, cancel).await?;
+        let Body::Browser(body) = body else {
+            return Err(Error::BotCheck);
+        };
+        Ok(BrowserAnswer {
+            status: head.status,
+            headers: head.headers,
+            url: head.url,
+            body,
+        })
+    }
+}
+
+impl BrowserAnswer {
+    /// The bytes it will carry, if known.
+    pub fn size(&self) -> Option<u64> {
+        self.body.len()
+    }
+
+    /// The next bytes; None at the end.
+    pub async fn chunk(&mut self) -> Result<Option<Bytes>, Error> {
+        self.body.chunk().await
+    }
+}
+
+/// Whether an answer (`status`, `headers`) refuses DDM's connection for not being a browser's: a
+/// bot check that says so, or 412 to a request that set no condition (as
+/// `download::refused_as_a_program` takes a download's).
+pub fn refuses_programs(status: StatusCode, headers: &HeaderMap) -> bool {
+    crate::download::is_bot_check(status, headers) || status == StatusCode::PRECONDITION_FAILED
+}
+
 /// The first answer through the browser-like connection is the file (or its start): 200, or
 /// 206; never the site's refusal, nor a web page where a file was expected (`expects`, as `get`
 /// decides it).

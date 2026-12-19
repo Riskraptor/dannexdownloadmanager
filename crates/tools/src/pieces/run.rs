@@ -4,6 +4,14 @@
 
 use super::*;
 
+mod fetch;
+mod missing;
+mod relist;
+
+use self::fetch::fetch_piece;
+use self::missing::{Gone, gone};
+use self::relist::{dead, key_relisted, relist};
+
 /// What [`download`] takes.
 pub struct Job {
     pub pieces: Vec<Piece>,
@@ -36,8 +44,10 @@ pub struct Job {
 
 /// Why a piece didn't come.
 enum PieceError {
-    /// Its address is dead (401, 403, 404, 410): the list is asked for again.
+    /// Its address is refused (401, 403): expired, most likely; the list is asked for again.
     Dead(String),
+    /// The server has no such piece (404, 410): its address expired, or it is missing there.
+    Gone(String),
     /// The network failed (no connection, one dropped, gone quiet, a piece cut short): tried again
     /// as long as the network is down.
     Network(String),
@@ -49,8 +59,9 @@ enum PieceError {
     Stopped,
     /// The key the piece is locked with was refused (401, 403, 404, 410).
     KeyRefused(String),
-    /// The piece can't be kept (the disk).
-    Disk(String),
+    /// Nothing another try would mend: the disk, a server that can't give a file in parts, too
+    /// much of the stream missing.
+    Final(String),
 }
 
 /// Which piece a connection takes next.
@@ -71,6 +82,10 @@ struct Queue {
     server: HashMap<usize, u32>,
     pages: HashMap<usize, u32>,
     network: HashMap<usize, u32>,
+    /// The pieces the server doesn't have, while it has the others (`missing`).
+    gone: Gone,
+    /// How many bytes a piece that came short had the last time.
+    short: HashMap<usize, u64>,
 }
 
 /// The keys asked for, by address: their bytes, or why they were refused.
@@ -79,6 +94,15 @@ type Keys = HashMap<Url, Result<[u8; 16], String>>;
 /// What every connection shares.
 struct Run {
     client: reqwest::Client,
+    /// The engine's options: the browser-like connection's proxy, DNS and adapter.
+    opts: mdm_engine::Options,
+    /// The browser-like connection of each server that refused DDM's own and answered it: all of
+    /// that server's requests go on it from then on.
+    like_browser: Mutex<HashMap<String, Arc<mdm_engine::BrowserConnection>>>,
+    /// The list for which it was tried last, by server (once for each, whatever came of it).
+    tried_as_browser: tokio::sync::Mutex<HashMap<String, u64>>,
+    /// The servers that gave something on DDM's own connection.
+    answered: Mutex<HashSet<String>>,
     headers: HeaderMap,
     /// The stream's cookie and the host it goes to.
     cookie: Option<(String, HeaderValue)>,
@@ -221,6 +245,16 @@ impl Run {
             .push((Instant::now() + wait, i));
     }
 
+    /// Piece `i` came short with `got` bytes, as it did the last time: that is all there is of it.
+    fn as_before(&self, i: usize, got: u64) -> bool {
+        self.queue.lock().unwrap().short.insert(i, got) == Some(got)
+    }
+
+    /// Whether `host` gave something on DDM's own connection.
+    fn answered(&self, host: &str) -> bool {
+        self.answered.lock().unwrap().contains(host)
+    }
+
     /// A byte came: the network is there (said once, after a wait for it).
     fn arrived(&self) {
         *self.last_byte.lock().unwrap() = Instant::now();
@@ -337,6 +371,9 @@ pub async fn download(job: Job) -> Ended {
         dir: dir.clone(),
         limiter,
         global: opts.global.clone(),
+        like_browser: Default::default(),
+        tried_as_browser: Default::default(),
+        answered: Default::default(),
         cancel,
         shared: shared.clone(),
         max_retries: opts.max_retries,
@@ -346,6 +383,7 @@ pub async fn download(job: Job) -> Ended {
         reread,
         relisted: Default::default(),
         relist_failed: Default::default(),
+        opts,
     });
     run.keep(&*run.keys.lock().await);
     let mut set = tokio::task::JoinSet::new();
@@ -369,13 +407,17 @@ pub async fn download(job: Job) -> Ended {
     match failure {
         Some(PieceError::Stopped) => return Ended::Stopped,
         Some(PieceError::Network(e)) => return Ended::Network(e),
-        Some(PieceError::Dead(e) | PieceError::Page(e)) => {
+        // Refused from the first piece on, with new addresses too: DDM's connection, not they.
+        Some(PieceError::Dead(e)) if run.shared.whole.load(Ordering::Relaxed) == 0 => {
+            return Ended::Refused(e);
+        }
+        Some(PieceError::Dead(e) | PieceError::Gone(e) | PieceError::Page(e)) => {
             return Ended::Gone(match run.relist_failed.lock().unwrap().take() {
                 Some(why) => format!("{e}; asked again: {why}"),
                 None => e,
             });
         }
-        Some(PieceError::Server(e, _) | PieceError::Disk(e)) => return Ended::Failed(e),
+        Some(PieceError::Server(e, _) | PieceError::Final(e)) => return Ended::Failed(e),
         // Kept: the stream read from the browser goes on from them once its key is handed over
         // (the person plays it again). Where yt-dlp takes over instead, it clears them
         // (video/by_engine.rs: it downloads from the start).
@@ -383,7 +425,15 @@ pub async fn download(job: Job) -> Ended {
         None if run.cancel.is_cancelled() => return Ended::Stopped,
         None => {}
     }
-    let joined = tokio::task::spawn_blocking(move || join(&dir, n, &path)).await;
+    let left_out = {
+        let q = run.queue.lock().unwrap();
+        let pieces = run.pieces.lock().unwrap();
+        if let Some(said) = q.gone.said(&pieces) {
+            shared.note(said);
+        }
+        q.gone.left_out()
+    };
+    let joined = tokio::task::spawn_blocking(move || join(&dir, n, &left_out, &path)).await;
     match joined {
         Ok(Ok(size)) => Ended::Done(size),
         Ok(Err(e)) => Ended::Failed(format!("Cannot join the pieces: {e}")),
@@ -391,16 +441,21 @@ pub async fn download(job: Job) -> Ended {
     }
 }
 
-/// The pieces in `dir` (`n` of them) one after another into `path` (through its part file), then
-/// the folder removed. The file's size.
-fn join(dir: &Path, n: usize, path: &Path) -> std::io::Result<u64> {
+/// The pieces in `dir` (`n` of them, but those `left_out`) one after another into `path` (through
+/// its part file), then the folder removed. The file's size.
+fn join(
+    dir: &Path,
+    n: usize,
+    left_out: &std::collections::BTreeSet<usize>,
+    path: &Path,
+) -> std::io::Result<u64> {
     use std::io::Write;
     // Beside the pieces (DDM's temporary folder, or where they are), then put in place: a rename,
     // or a checked copy onto another drive.
     let part = dir.with_extension("part");
     let mut out = std::io::BufWriter::new(std::fs::File::create(&part)?);
     let mut size = 0;
-    for i in 0..n {
+    for i in (0..n).filter(|i| !left_out.contains(i)) {
         let mut f = std::fs::File::open(piece_file(dir, i))?;
         size += std::io::copy(&mut f, &mut out)?;
     }
@@ -466,7 +521,7 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                 q.server.remove(&i);
             }
             Err(PieceError::Stopped) => return Err(PieceError::Stopped),
-            Err(PieceError::Disk(e)) => return Err(PieceError::Disk(e)),
+            Err(PieceError::Final(e)) => return Err(PieceError::Final(e)),
             Err(PieceError::KeyRefused(e)) => {
                 if !unless_stopped(&run, key_relisted(&run, generation, &e)).await? {
                     return Err(PieceError::KeyRefused(e));
@@ -477,6 +532,18 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
                 dead(&run, generation, i, &e);
                 if !unless_stopped(&run, relist(&run, generation)).await? {
                     return Err(PieceError::Dead(e));
+                }
+                run.again(i, Duration::ZERO);
+            }
+            Err(PieceError::Gone(e)) => {
+                if unless_stopped(&run, gone(&run, i, &e)).await?? {
+                    continue;
+                }
+                // The server has none of them there any more: their addresses died, like a
+                // refusal's.
+                dead(&run, generation, i, &e);
+                if !unless_stopped(&run, relist(&run, generation)).await? {
+                    return Err(PieceError::Gone(e));
                 }
                 run.again(i, Duration::ZERO);
             }
@@ -559,13 +626,6 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
     }
 }
 
-/// One line for a list's refused pieces (their addresses expired together).
-fn dead(run: &Run, generation: u64, i: usize, e: &str) {
-    if run.noted.swap(generation, Ordering::SeqCst) != generation {
-        run.shared.note(format!("Piece {}: {e}", i + 1));
-    }
-}
-
 /// `step`, or Stopped as soon as the download is stopped: a list asked for again may take
 /// minutes (the page looked up again), and Stop ends the download at once, not after it.
 async fn unless_stopped<T>(
@@ -578,364 +638,8 @@ async fn unless_stopped<T>(
     }
 }
 
-/// The list asked for again after a refused piece of list `generation` (once for all
-/// connections; at most 5 times, and not within 10 s of one that didn't help). True when there
-/// is a newer list to try.
-async fn relist(run: &Run, generation: u64) -> bool {
-    let mut asked = run.relisted.lock().await;
-    if run.generation.load(Ordering::SeqCst) != generation {
-        return true;
-    }
-    if asked.0 >= 5
-        || asked
-            .1
-            .is_some_and(|t| t.elapsed() < Duration::from_secs(10))
-    {
-        return false;
-    }
-    asked.0 += 1;
-    run.shared
-        .note("Asking for the pieces' new addresses".into());
-    let relist = run.relist.clone();
-    let got = tokio::task::spawn_blocking(move || relist()).await;
-    let n = run.pieces.lock().unwrap().len();
-    match got {
-        Ok(Ok(new)) if new.len() == n => {
-            let keys = take_list(run, new).await;
-            asked.1 = None;
-            run.keep(&keys);
-            true
-        }
-        Ok(Ok(new)) => {
-            asked.1 = Some(Instant::now());
-            run.shared.note(format!(
-                "The new list has {} pieces instead of {n}",
-                new.len()
-            ));
-            false
-        }
-        Ok(Err(e)) => {
-            asked.1 = Some(Instant::now());
-            run.shared.note(e.clone());
-            *run.relist_failed.lock().unwrap() = Some(e);
-            false
-        }
-        Err(_) => {
-            asked.1 = Some(Instant::now());
-            false
-        }
-    }
-}
-
 fn set_conn(run: &Run, c: usize, f: impl FnOnce(&mut ConnView)) {
     if let Some(v) = run.shared.conns.lock().unwrap().get_mut(c) {
         f(v);
     }
-}
-
-/// A refused key's list asked again, once for all the connections (the first one asks, the
-/// others wait for its answer): first the playlist read again from its server (a key server may
-/// answer only after its playlist was read, or once for each read), then, refused again, the
-/// stream asked for again. True when there is a list to try, its refused keys asked anew.
-async fn key_relisted(run: &Run, generation: u64, e: &str) -> bool {
-    let mut tries = run.key_relist.lock().await;
-    // Another connection had it asked again since this piece's list: that list is the one to try.
-    if run.generation.load(Ordering::SeqCst) != generation {
-        return true;
-    }
-    if *tries >= 2 {
-        return false;
-    }
-    let mut fresh = false;
-    // The refusal said once; the steps after it say it came again.
-    if *tries == 0 {
-        run.shared.note(e.to_owned());
-        *tries = 1;
-        fresh = reread(run).await;
-    }
-    if !fresh {
-        *tries = 2;
-        fresh = relist(run, generation).await;
-    }
-    fresh
-}
-
-/// List `new` taken in place of the run's, its keys refused so far forgotten (asked again with
-/// it), all at once for the connections: no piece of the new list meets an old refusal. The keys,
-/// still held.
-async fn take_list(run: &Run, new: Vec<Piece>) -> tokio::sync::MutexGuard<'_, Keys> {
-    let mut keys = run.keys.lock().await;
-    keys.retain(|_, k| k.is_ok());
-    *run.pieces.lock().unwrap() = new;
-    run.generation.fetch_add(1, Ordering::SeqCst);
-    keys
-}
-
-/// The playlist read again from its server, as it is ([`Job::reread`]), its list taken even when
-/// it is the same one: its keys are asked again after it. True when one came.
-async fn reread(run: &Run) -> bool {
-    let Some(reread) = run.reread.clone() else {
-        return false;
-    };
-    run.shared
-        .note("Reading the playlist again, then its key".into());
-    let n = run.pieces.lock().unwrap().len();
-    match tokio::task::spawn_blocking(move || reread()).await {
-        Ok(Ok(new)) if new.len() == n => {
-            drop(take_list(run, new).await);
-            true
-        }
-        Ok(Ok(new)) => {
-            run.shared.note(format!(
-                "The playlist read again has {} pieces instead of {n}",
-                new.len()
-            ));
-            false
-        }
-        Ok(Err(e)) => {
-            run.shared.note(e);
-            false
-        }
-        Err(_) => false,
-    }
-}
-
-/// The key at `uri` (16 bytes), asked once for all the pieces it locks, and kept with the list:
-/// refused, every piece gets the refusal without asking again.
-async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
-    let mut keys = run.keys.lock().await;
-    match keys.get(uri) {
-        Some(Ok(k)) => return Ok(*k),
-        Some(Err(e)) => return Err(PieceError::KeyRefused(e.clone())),
-        None => {}
-    }
-    // The key as the browser's page got it, for this playlist: nothing to ask.
-    let list = run.source.lock().unwrap().clone();
-    if let Some(k) = given(uri, list.as_ref()) {
-        run.shared.note(format!(
-            "The key from {}: the browser's, as its page got it",
-            uri.host_str().unwrap_or("?")
-        ));
-        keys.insert(uri.clone(), Ok(k));
-        run.keep(&keys);
-        return Ok(k);
-    }
-    let resp = run
-        .client
-        .get(uri.clone())
-        .headers(run.headers_for(uri))
-        .send()
-        .await
-        .map_err(|e| PieceError::Network(format!("the key: {}", plain(&e))))?;
-    let status = resp.status();
-    if !status.is_success() {
-        return Err(match refused(&resp, "the key") {
-            PieceError::Dead(e) => {
-                let e = format!(
-                    "{e} ({}, {})",
-                    uri.host_str().unwrap_or("?"),
-                    run.carried(uri)
-                );
-                // In the log too (its host and what went, never the address or a value): what a
-                // person's report shows of a key their stream couldn't get.
-                tracing::warn!("stream pieces: {e}");
-                keys.insert(uri.clone(), Err(e.clone()));
-                PieceError::KeyRefused(e)
-            }
-            again => again,
-        });
-    }
-    let body = resp
-        .bytes()
-        .await
-        .map_err(|e| PieceError::Network(format!("the key: {}", plain(&e))))?;
-    // A server that answers with something else than a key (a page or an error's text with
-    // 200 OK) refused it as surely as with 403: said so, once, never taken for dead addresses
-    // (asked for again five times, then "expired").
-    let Ok(key) = <[u8; 16]>::try_from(body.as_ref()) else {
-        let e = format!(
-            "the key: the server answered {} bytes, not a key ({}, {})",
-            body.len(),
-            uri.host_str().unwrap_or("?"),
-            run.carried(uri)
-        );
-        tracing::warn!("stream pieces: {e}");
-        keys.insert(uri.clone(), Err(e.clone()));
-        return Err(PieceError::KeyRefused(e));
-    };
-    keys.insert(uri.clone(), Ok(key));
-    run.keep(&keys);
-    Ok(key)
-}
-
-/// A refusal's kind: a dead address (401, 403, 404, 410), or the server's error, with its
-/// `Retry-After` (seconds).
-fn refused(resp: &reqwest::Response, what: &str) -> PieceError {
-    let status = resp.status().as_u16();
-    let e = format!("{what}: the server answered {status}");
-    if matches!(status, 401 | 403 | 404 | 410) {
-        return PieceError::Dead(e);
-    }
-    let after = resp
-        .headers()
-        .get(reqwest::header::RETRY_AFTER)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.trim().parse::<u64>().ok())
-        .map(Duration::from_secs);
-    PieceError::Server(e, after)
-}
-
-/// A network error in a few words, with its deepest cause.
-fn plain(e: &reqwest::Error) -> String {
-    let what = if e.is_timeout() {
-        "no answer in time"
-    } else if e.is_connect() {
-        "can't connect"
-    } else if e.is_body() || e.is_decode() {
-        "the connection dropped"
-    } else {
-        "error sending request"
-    };
-    let mut cause = None;
-    let mut source = std::error::Error::source(e);
-    while let Some(s) = source {
-        cause = Some(s.to_string());
-        source = s.source();
-    }
-    match cause.filter(|c| !c.is_empty() && !c.contains("://")) {
-        Some(c) => format!("{what} ({c})"),
-        None => what.to_owned(),
-    }
-}
-
-/// Piece `i` on connection `c`: its key first (asked once for all its pieces: a refused one ends
-/// the piece before any of its bytes come), then downloaded under the limits, decrypted, taken by
-/// its content, saved whole.
-async fn fetch_piece(run: &Run, c: usize, i: usize, piece: &Piece) -> Result<(), PieceError> {
-    let key = match &piece.key {
-        Some(k) => Some((
-            tokio::select! {
-                _ = run.cancel.cancelled() => return Err(PieceError::Stopped),
-                key = key_of(run, &k.uri) => key?,
-            },
-            k.iv,
-        )),
-        None => None,
-    };
-    let mut req = run
-        .client
-        .get(piece.url.clone())
-        .headers(run.headers_for(&piece.url));
-    if let Some((start, len)) = piece.range {
-        let r = format!("bytes={start}-{}", start + len.max(1) - 1);
-        req = req.header(RANGE, HeaderValue::from_str(&r).expect("ascii"));
-    }
-    let sent = tokio::select! {
-        _ = run.cancel.cancelled() => return Err(PieceError::Stopped),
-        r = req.send() => r,
-    };
-    let mut resp = sent.map_err(|e| PieceError::Network(plain(&e)))?;
-    if !resp.status().is_success() {
-        return Err(refused(&resp, "the piece"));
-    }
-    let len = resp.content_length();
-    let mut body = Vec::with_capacity(len.unwrap_or(0).min(64 << 20) as usize);
-    run.shared.each.lock().unwrap()[i] = (0, len);
-    set_conn(run, c, |v| v.status = ConnStatus::Receiving);
-    let started = Instant::now();
-    let mut got = 0u64;
-    let undo = |got: u64| {
-        run.shared.downloaded.fetch_sub(got, Ordering::Relaxed);
-        run.shared.each.lock().unwrap()[i] = (0, None);
-    };
-    loop {
-        let chunk = tokio::select! {
-            _ = run.cancel.cancelled() => {
-                undo(got);
-                return Err(PieceError::Stopped);
-            }
-            c = resp.chunk() => c,
-        };
-        let chunk = match chunk {
-            Ok(Some(c)) => c,
-            Ok(None) => break,
-            Err(e) => {
-                undo(got);
-                return Err(PieceError::Network(plain(&e)));
-            }
-        };
-        let n = chunk.len() as u64;
-        let paid = async {
-            run.limiter.acquire(n).await;
-            if let Some(g) = &run.global {
-                g.acquire(n).await;
-            }
-        };
-        tokio::select! {
-            _ = run.cancel.cancelled() => {
-                undo(got);
-                return Err(PieceError::Stopped);
-            }
-            _ = paid => {}
-        }
-        body.extend_from_slice(&chunk);
-        got += n;
-        run.arrived();
-        run.shared.downloaded.fetch_add(n, Ordering::Relaxed);
-        run.shared.each.lock().unwrap()[i].0 = got;
-        let secs = started.elapsed().as_secs_f64().max(0.001);
-        set_conn(run, c, |v| {
-            v.downloaded += n;
-            v.speed = (got as f64 / secs) as u64;
-        });
-    }
-    if len.is_some_and(|l| l != got) {
-        undo(got);
-        return Err(PieceError::Network("the piece came short".into()));
-    }
-    set_conn(run, c, |v| v.speed = 0);
-    let data = match &key {
-        Some((key, iv)) => decrypt(&body, key, iv),
-        None => Some(body),
-    };
-    // Encrypted bytes that don't decrypt may be a page that came in its place.
-    let data = match data {
-        Some(d) => d,
-        None => {
-            undo(got);
-            return Err(PieceError::Page("the piece can't be decrypted".into()));
-        }
-    };
-    let data = match taken(data) {
-        Ok(d) => d,
-        Err(e) => {
-            undo(got);
-            return Err(PieceError::Page(e));
-        }
-    };
-    let file = piece_file(&run.dir, i);
-    let part = file.with_extension("part");
-    let size = data.len() as u64;
-    let written = tokio::task::spawn_blocking(move || {
-        std::fs::write(&part, &data).and_then(|_| std::fs::rename(&part, &file))
-    })
-    .await;
-    match written {
-        Ok(Ok(())) => {}
-        Ok(Err(e)) => {
-            undo(got);
-            return Err(PieceError::Disk(format!("the piece can't be saved: {e}")));
-        }
-        Err(_) => {
-            undo(got);
-            return Err(PieceError::Disk("the piece can't be saved".into()));
-        }
-    }
-    // What came over the network counts as it came; the piece as kept (a picture's header off,
-    // decrypted) is what the stream's size is made of.
-    run.shared.whole_bytes.fetch_add(size, Ordering::Relaxed);
-    run.shared.whole.fetch_add(1, Ordering::Relaxed);
-    // Whole: nothing more to come of it (a server that gave no length says so now).
-    run.shared.each.lock().unwrap()[i] = (got, Some(got));
-    Ok(())
 }

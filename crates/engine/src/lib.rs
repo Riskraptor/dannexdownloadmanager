@@ -26,6 +26,7 @@ pub mod tls;
 pub mod unlock;
 pub mod verify;
 
+pub use browserlike::{BrowserAnswer, BrowserConnection, refuses_programs};
 pub use dns::{Dns, DnsChoice, DnsError};
 pub use download::{
     Begin, Destination, Download, Error, Event, FileHook, KeptAnswer, NetKind, NetworkState,

@@ -8,6 +8,7 @@
 //! `MDM_TEST_FFMPEG` (an ffmpeg program) adds the checks that join a picture and its sound.
 
 mod harness;
+mod servers;
 
 use harness::*;
 
@@ -364,6 +365,7 @@ fn the_network_down_too_long_is_said_so() {
                 .unwrap(),
             range: None,
             key: None,
+            ms: None,
         })
         .collect();
     let out = tempfile::tempdir().unwrap();

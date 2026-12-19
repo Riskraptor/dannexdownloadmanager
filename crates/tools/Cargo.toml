@@ -11,11 +11,15 @@ publish.workspace = true
 [dependencies]
 aws-lc-rs.workspace = true
 base64.workspace = true
+# A stream's key, piece or playlist its server compressed unasked (src/pieces/coded.rs); already
+# in the tree through the app.
+brotli-decompressor = "6.2.0"
+bytes.workspace = true
 # Find subtitles: a subtitle file's encoding guessed (with its language's hint) and read as UTF-8.
 chardetng.workspace = true
 craft-atomic.workspace = true
 encoding_rs.workspace = true
-# Find subtitles: a provider's gzipped subtitle file.
+# Find subtitles: a provider's gzipped subtitle file; a stream's key, piece or playlist.
 flate2.workspace = true
 futures.workspace = true
 hex.workspace = true

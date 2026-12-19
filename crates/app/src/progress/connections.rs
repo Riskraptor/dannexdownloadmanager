@@ -97,9 +97,11 @@ pub(super) fn helper_line(
         // A rare kind of video in pieces, a streaming server's own protocol, no address for
         // DDM's downloader: to the person, it downloads.
         // i18n: progress window, a video's line: the video is being downloaded (in the helper program's own way, which isn't named)
-        Helper::Pieces(_) | Helper::Protocol(_) | Helper::NoAddress | Helper::KeyRefused => {
-            crate::i18n::t("Downloading the video").to_owned()
-        }
+        Helper::Pieces(_)
+        | Helper::Protocol(_)
+        | Helper::NoAddress
+        | Helper::KeyRefused
+        | Helper::Refused => crate::i18n::t("Downloading the video").to_owned(),
     }
 }
 

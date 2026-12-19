@@ -39,6 +39,15 @@
 //! cache), `key_elsewhere=1` (the playlist's key address, key.bin, answers no one; the page's
 //! player asks for the key at another, kk.bin: a music site whose playlists all name one key
 //! address while its player asks each song's own).
+//!
+//! And what servers do to pieces besides: `gone=N,N…` (those pieces are 404 for ever: lost on the
+//! CDN while the others are there), `guard=1` or `guard=plain` (the pieces answer only a browser's
+//! request, one with `Sec-Fetch-Mode`: a bot check, its 403 saying so or saying nothing),
+//! `guard=all` (the playlists too), `gzip=key|quiet|list|pieces` (the key, the playlists or the
+//! pieces sent compressed though nobody asked; `quiet`: the key, without saying so), `file=1` (the
+//! pieces are parts of one file, all.ts, by `EXT-X-BYTERANGE`), `file=whole` (its server ignores
+//! the ranges and sends it whole, 200), `file=short` (the first answer for each part is half of
+//! it), `cut=N` (piece N's first answer stops in the middle, its length never said).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -68,6 +77,9 @@ struct Seen {
     page: bool,
     outage_from: Option<Instant>,
     bad_done: HashSet<u32>,
+    cut_done: HashSet<u32>,
+    /// `file=short`: the parts answered in half, by where they start.
+    short_done: HashSet<usize>,
     masters: u32,
     playlists: u32,
     keys: u32,
@@ -112,6 +124,12 @@ struct Params {
     key_player: bool,
     key_elsewhere: bool,
     auth: Option<String>,
+    gone: HashSet<u32>,
+    /// `guard`, `gzip`, `file`: as given.
+    guard: String,
+    gzip: String,
+    file: String,
+    cut: Option<u32>,
 }
 
 impl Params {
@@ -163,6 +181,13 @@ impl Params {
             key_player: flag("key_player", false),
             key_elsewhere: flag("key_elsewhere", false),
             slow_ms: num("slow_ms").unwrap_or(0).min(10_000),
+            gone: m.get("gone").map_or_else(HashSet::new, |g| {
+                g.split(',').filter_map(|n| n.parse().ok()).collect()
+            }),
+            guard: m.get("guard").cloned().unwrap_or_default(),
+            gzip: m.get("gzip").cloned().unwrap_or_default(),
+            file: m.get("file").cloned().unwrap_or_default(),
+            cut: num("cut").map(|n| n as u32),
             auth: m
                 .get("auth")
                 .filter(|a| {
@@ -304,6 +329,23 @@ pub(crate) async fn file(
     {
         return open(StatusCode::UNAUTHORIZED.into_response());
     }
+    let playlist = matches!(file.as_str(), "index.m3u8" | "index.png" | "video.m3u8");
+    // A bot check in front (`guard`): no program gets through.
+    let guarded = match p.guard.as_str() {
+        "" => false,
+        "all" => file != "key.bin",
+        _ => !playlist && file != "key.bin",
+    };
+    if guarded && !headers.contains_key("sec-fetch-mode") {
+        let mut r = open(StatusCode::FORBIDDEN.into_response());
+        if p.guard != "plain" {
+            r.headers_mut().insert(
+                "cf-mitigated",
+                header::HeaderValue::from_static("challenge"),
+            );
+        }
+        return r;
+    }
     let mut r = match file.as_str() {
         "index.m3u8" | "index.png" => {
             if p.manifest_once && seen(&p.id, |s| bump(&mut s.masters)) > 0 {
@@ -325,7 +367,7 @@ pub(crate) async fn file(
             } else {
                 "application/vnd.apple.mpegurl"
             };
-            typed(ty, text)
+            listed(&p, ty, text)
         }
         "video.m3u8" => {
             if p.manifest_once && seen(&p.id, |s| bump(&mut s.playlists)) > 0 {
@@ -353,14 +395,24 @@ pub(crate) async fn file(
             let q = p.query();
             for i in 0..p.pieces {
                 let exp = exp.map(|e| format!("&exp={e}")).unwrap_or_default();
+                if !p.file.is_empty() {
+                    text += &format!(
+                        "#EXTINF:{SEGMENT_SECS}.000,\n#EXT-X-BYTERANGE:{PIECE_LEN}@{}\n\
+                         http://{other}/tube/{}/all.ts?{q}{exp}\n",
+                        i as usize * PIECE_LEN,
+                        p.id
+                    );
+                    continue;
+                }
                 text += &format!(
                     "#EXTINF:{SEGMENT_SECS}.000,\nhttp://{other}/tube/{}/s_{i}.{}?{q}{exp}\n",
                     p.id, p.ext
                 );
             }
             text += "#EXT-X-ENDLIST\n";
-            typed("application/vnd.apple.mpegurl", text)
+            listed(&p, "application/vnd.apple.mpegurl", text)
         }
+        "all.ts" if !p.file.is_empty() => one_file(&p, &headers),
         "key.bin" if p.key_elsewhere => open(StatusCode::FORBIDDEN.into_response()),
         "kk.bin" if p.key_elsewhere => typed("application/octet-stream", TUBE_KEY.to_vec()),
         "key.bin" => {
@@ -396,7 +448,11 @@ pub(crate) async fn file(
                     return open(StatusCode::FORBIDDEN.into_response());
                 }
             }
-            typed("application/octet-stream", TUBE_KEY.to_vec())
+            match p.gzip.as_str() {
+                "key" => coded(typed("application/octet-stream", gzip(&TUBE_KEY))),
+                "quiet" => typed("application/octet-stream", gzip(&TUBE_KEY)),
+                _ => typed("application/octet-stream", TUBE_KEY.to_vec()),
+            }
         }
         _ => piece(&p, &file, &headers).await,
     };
@@ -413,6 +469,65 @@ pub(crate) async fn file(
     r
 }
 
+/// `r`, its body compressed, said so.
+fn coded(mut r: Response) -> Response {
+    r.headers_mut().insert(
+        header::CONTENT_ENCODING,
+        header::HeaderValue::from_static("gzip"),
+    );
+    r
+}
+
+/// `data` as a gzip file (stored, not made smaller: what matters here is its form).
+fn gzip(data: &[u8]) -> Vec<u8> {
+    let mut out = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff];
+    let mut blocks = data.chunks(0xffff).peekable();
+    while let Some(b) = blocks.next() {
+        out.push(u8::from(blocks.peek().is_none()));
+        let len = b.len() as u16;
+        out.extend(len.to_le_bytes());
+        out.extend((!len).to_le_bytes());
+        out.extend(b);
+    }
+    out.extend(crate::web::crc32(data).to_le_bytes());
+    out.extend((data.len() as u32).to_le_bytes());
+    out
+}
+
+/// A playlist's answer (`gzip=list`: compressed).
+fn listed(p: &Params, ty: &'static str, text: String) -> Response {
+    match p.gzip.as_str() {
+        "list" => coded(typed(ty, gzip(text.as_bytes()))),
+        _ => typed(ty, text),
+    }
+}
+
+/// `all.ts`: every piece in one file, its parts asked for with `Range` (`file`).
+fn one_file(p: &Params, headers: &HeaderMap) -> Response {
+    let all: Vec<u8> = (0..p.pieces)
+        .flat_map(|i| ts_segment(0, i, PIECE_LEN))
+        .collect();
+    let range = headers
+        .get(header::RANGE)
+        .and_then(|r| r.to_str().ok()?.strip_prefix("bytes=")?.split_once('-'))
+        .and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok()?)))
+        .filter(|(a, b)| a <= b && *a < all.len());
+    let Some((start, end)) = range.filter(|_| p.file != "whole") else {
+        return typed("video/mp2t", all);
+    };
+    let mut end = (end + 1).min(all.len());
+    if p.file == "short" && end - start > 1 && seen(&p.id, |s| s.short_done.insert(start)) {
+        end = start + (end - start) / 2;
+    }
+    let mut r = typed("video/mp2t", all[start..end].to_vec());
+    *r.status_mut() = StatusCode::PARTIAL_CONTENT;
+    let of = format!("bytes {start}-{}/{}", end - 1, all.len());
+    if let Ok(v) = header::HeaderValue::from_str(&of) {
+        r.headers_mut().insert(header::CONTENT_RANGE, v);
+    }
+    r
+}
+
 /// Piece `s_{i}.{ext}`.
 async fn piece(p: &Params, file: &str, headers: &HeaderMap) -> Response {
     let Some(i) = file
@@ -424,6 +539,9 @@ async fn piece(p: &Params, file: &str, headers: &HeaderMap) -> Response {
         return gone();
     };
     let _ = headers;
+    if p.gone.contains(&i) {
+        return gone();
+    }
     if p.slow_ms > 0 {
         tokio::time::sleep(Duration::from_millis(p.slow_ms)).await;
     }
@@ -474,6 +592,16 @@ async fn piece(p: &Params, file: &str, headers: &HeaderMap) -> Response {
         "ts" => "video/mp2t",
         _ => "image/jpeg",
     };
+    if p.cut == Some(i) && seen(&p.id, |s| s.cut_done.insert(i)) {
+        // Its length never said: its end looks like any other's.
+        data.truncate(data.len() / 2 + 50);
+        let body =
+            futures::stream::once(async { Ok::<_, std::io::Error>(bytes::Bytes::from(data)) });
+        return typed(ty, Body::from_stream(body));
+    }
+    if p.gzip == "pieces" {
+        return coded(typed(ty, gzip(&data)));
+    }
     typed(ty, data)
 }
 
@@ -519,6 +647,14 @@ mod tests {
         assert_eq!(other_host("127.0.0.1:8080"), "localhost:8080");
         assert_eq!(other_host("localhost:8080"), "127.0.0.1:8080");
         assert_eq!(other_host("example.test"), "example.test");
+    }
+
+    #[test]
+    fn a_gzip_file_is_made_as_its_form_says() {
+        let file = gzip(b"ddm");
+        assert_eq!(file[..4], [0x1f, 0x8b, 8, 0]);
+        assert_eq!(file[10..18], [1, 3, 0, 0xfc, 0xff, b'd', b'd', b'm']);
+        assert_eq!(file[22..], [3, 0, 0, 0]);
     }
 
     #[test]

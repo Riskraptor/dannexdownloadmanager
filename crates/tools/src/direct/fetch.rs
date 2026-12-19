@@ -66,12 +66,9 @@ pub async fn text(
         if let Some(jar) = &opts.cookies {
             jar.attach(&mut headers, &url);
         }
-        let mut resp = client
-            .get(url.clone())
-            .headers(headers)
-            .send()
+        let mut resp = crate::pieces::get(&client, &opts, &url, headers)
             .await
-            .map_err(|e| Refused::Network(e.to_string()))?;
+            .map_err(Refused::Network)?;
         let status = resp.status().as_u16();
         match status {
             301 | 302 | 303 | 307 | 308 => {
@@ -85,13 +82,12 @@ pub async fn text(
                     .map_err(|_| Refused::Other("a redirect to a bad address".into()))?;
             }
             200..=299 => {
+                // (The way a browser connects, its redirects were followed.)
+                url = resp.url().clone();
+                let coding = resp.coding();
                 let mut body = Vec::new();
-                let mut known = false;
-                while let Some(chunk) = resp
-                    .chunk()
-                    .await
-                    .map_err(|e| Refused::Network(e.to_string()))?
-                {
+                let mut known = coding.is_some();
+                while let Some(chunk) = resp.chunk().await.map_err(Refused::Network)? {
                     if body.len() + chunk.len() > MAX_TEXT {
                         return Err(Refused::Other("too big for a manifest".into()));
                     }
@@ -105,6 +101,8 @@ pub async fn text(
                         }
                     }
                 }
+                let body =
+                    crate::pieces::uncoded(body, coding, MAX_TEXT).map_err(Refused::Other)?;
                 let text =
                     String::from_utf8_lossy(body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&body))
                         .into_owned();

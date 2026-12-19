@@ -19,6 +19,12 @@
 //! - what a piece holds is taken by its content ([`content`]): pieces served as pictures or pages
 //!   (`.jpg`, `image/jpeg`, `.html`), or behind a real picture's header, are media all the same; a
 //!   web page that comes instead of a piece (200 OK, "Access denied") is never saved;
+//! - a piece the server no longer has (404, 410) while it still serves the others is asked for once
+//!   more and then left out, a few at most, the log saying which and how long the gap is (`missing`):
+//!   the video is kept without it rather than lost whole;
+//! - a site that refuses DDM's own connection as a program's is asked the way a browser connects
+//!   ([`ask`]), and the pieces go on that way, those already whole kept;
+//! - what a server compressed unasked is undone ([`coded`]);
 //! - the list and its keys are kept with the pieces ([`saved`]): a download that goes on later
 //!   takes them, asking nothing again until the addresses are dead.
 //!
@@ -34,7 +40,7 @@
 //! third time the stream ends (`Ended::KeyRefused`), its refusal said once, with what the request
 //! carried (in the log too: its host and what went, never an address or a value).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -47,7 +53,9 @@ use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
+mod ask;
 mod browser;
+mod coded;
 mod content;
 mod list;
 mod run;
@@ -55,7 +63,9 @@ mod saved;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use self::ask::*;
 pub use self::browser::*;
+pub(crate) use self::coded::*;
 pub use self::content::*;
 pub use self::list::*;
 pub use self::run::*;
@@ -76,6 +86,10 @@ pub struct Piece {
     pub range: Option<(u64, u64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<Key>,
+    /// How long it plays, in milliseconds, when the list says (an HLS playlist's; its init
+    /// section plays nothing and says nothing).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ms: Option<u32>,
 }
 
 /// An AES-128 key's address and the piece's IV.
@@ -238,6 +252,9 @@ pub enum Ended {
     Gone(String),
     /// Its key's server refused it, after the list was asked again: yt-dlp's to download.
     KeyRefused(String),
+    /// Its server refused the pieces from the first on (401, 403), with new addresses and the
+    /// way a browser connects too: yt-dlp's to download.
+    Refused(String),
 }
 
 /// Asks again for the stream's pieces (a refused piece: their addresses expired).

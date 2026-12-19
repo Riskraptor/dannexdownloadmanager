@@ -228,6 +228,14 @@ fn end_with(ran: Ran, progress: &Mutex<Progress>) {
                 .push((std::time::SystemTime::now(), format!("Failed: {e}")));
             p.state = State::Failed(e);
         }
+        // Its server's refusal, said as any server's error is.
+        Ran::Helper(crate::streams::Helper::Refused) => {
+            let e = "the server answered 403: it refuses DDM".to_owned();
+            p.failure = Some(failure_of(&e));
+            p.events
+                .push((std::time::SystemTime::now(), format!("Failed: {e}")));
+            p.state = State::Failed(e);
+        }
         Ran::Helper(h) => {
             let e = format!("DDM's own downloader can't take it: {}", h.english());
             p.failure = Some(Failure::Tool(e.clone()));

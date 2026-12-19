@@ -188,7 +188,11 @@ GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (
     answer only Authorization: Bearer TOKEN, which the page's player sends), key_player=1 (the
     key answers only X-Tube-Player: lab, which the page's player sends with its key requests,
     once for each read of video.m3u8), key_elsewhere=1 (key.bin answers no one, the page's
-    player asks for the key at kk.bin) (src/tube.rs)
+    player asks for the key at kk.bin), gone=N,N (those pieces 404 for ever), guard=1|plain|all
+    (the pieces, or the playlists too, only for a browser's request), gzip=key|quiet|list|pieces
+    (sent compressed unasked), file=1|whole|short (parts of one file, all.ts; its server ignores
+    ranges; each part's first answer half of it), cut=N (piece N's first answer stops in the
+    middle, no length said) (src/tube.rs)
 GET /catch/sw?manifest=PATH  a player whose requests go through the page's service worker
     (/catch/sw.js): the browser sees them with no tab
 GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)
