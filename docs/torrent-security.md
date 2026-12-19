@@ -28,6 +28,8 @@ A torrent names the trackers DDM asks for peers. DDM doesn't contact a tracker o
 
 The **Trackers** tab asks each tracker how many peers share the torrent (a scrape), as its announces do: the same trackers only, through your proxy when one is set (a UDP tracker isn't asked then), and at most every 5 minutes.
 
+**Torrent settings → More...** can give a torrent that finds no one more trackers to ask: the ones you type there, and, with **Ask a public list of trackers too** (off by default), up to 40 from a list published on GitHub, which DDM fetches once a day. Those trackers then see your IP address and which torrent you look for. A private torrent never asks them.
+
 A `.torrent` file fetched from a web address goes through the same checks as one opened from disk, and DDM reads at most 10 MB of it.
 
 A torrent's **web seeds** (web servers that have its files) follow the same rule: DDM asks only `http` and `https` servers on the internet, never one on your computer or your local network, nor one a server redirects it to there. They see your IP address, as any web server you download from does, and each piece they send is checked against the torrent's fingerprint like a peer's. They aren't used through a proxy.
