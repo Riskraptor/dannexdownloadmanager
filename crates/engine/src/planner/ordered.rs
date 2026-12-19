@@ -467,7 +467,9 @@ mod tests {
         // Without the limit, two seconds of each one's pace again.
         p.set_play_most(0);
         let a = p.assign(3, None).unwrap();
-        assert_eq!((a.from, a.to), (at, at + MOST));
+        assert_eq!(a.from, at);
+        // (A rest too short for a part of its own goes with it.)
+        assert!((MOST..=MOST + MOST / 2).contains(&(a.to - at)), "{a:?}");
     }
 
     /// The place played is in a slow connection's part: others bring what it won't have in a
