@@ -692,8 +692,28 @@ pub fn parse_address(typed: &str) -> Result<url::Url, url::ParseError> {
     }
 }
 
-/// A finished download whose file was moved or deleted (#342). Not when its folder is gone too:
-/// that is more likely a drive that is unplugged, and the file may come back.
+/// A finished download whose file was moved or deleted (#342), alone or with its folder. Not when
+/// its drive may be unplugged, nor when the system can't say (no permission, a server out of
+/// reach): the file may come back.
 pub fn finished_file_gone(status: Status, dest: &std::path::Path) -> bool {
-    status == Status::Complete && !dest.exists() && dest.parent().is_some_and(|d| d.is_dir())
+    status == Status::Complete
+        && matches!(dest.try_exists(), Ok(false))
+        && dest
+            .parent()
+            .is_some_and(|folder| folder.is_dir() || deleted_with_its_drive_there(folder))
+}
+
+/// `folder` isn't there, and a folder it was in is: it was deleted. With nothing but the top of its
+/// drive left it may be another drive under the same letter; and where Linux and macOS mount
+/// drives, the folder goes with its drive, or is left empty.
+fn deleted_with_its_drive_there(folder: &std::path::Path) -> bool {
+    const MOUNTS: [&str; 4] = ["/media", "/run/media", "/mnt", "/Volumes"];
+    if cfg!(not(windows)) && MOUNTS.iter().any(|m| folder.starts_with(m)) {
+        return false;
+    }
+    folder
+        .ancestors()
+        .find(|a| a.is_dir())
+        .filter(|a| a.parent().is_some())
+        .is_some_and(|a| std::fs::read_dir(a).is_ok_and(|mut inside| inside.next().is_some()))
 }

@@ -157,27 +157,24 @@ fn a_stopped_gallery_goes_with_its_files_and_their_parts() {
 /// took such a file for good without a word.
 #[test]
 fn a_file_the_bin_does_not_take_is_kept() {
+    // A finished file is the person's, also when its own name looks like a part file's.
+    for name in ["kept by the bin.zip", "Lesson.part-2.mp4", "notes.tmp"] {
+        a_file_stays_unless_for_good(name);
+    }
+}
+
+fn a_file_stays_unless_for_good(name: &str) {
     let dir = tempfile::tempdir().unwrap();
-    let at = dir.path().join("kept by the bin.zip");
+    let at = dir.path().join(name);
     std::fs::write(&at, b"all of it").unwrap();
     resume_state(&row(1, &at, Status::Complete));
     let bin = crate::trash::Fate::Bin;
-    delete_files(
-        &files_of(&at, true),
-        std::slice::from_ref(&at),
-        "kept by the bin.zip",
-        bin,
-    );
+    delete_files(&files_of(&at, true), std::slice::from_ref(&at), name, bin);
     assert_eq!(std::fs::read(&at).unwrap(), b"all of it");
     assert!(!state_path(&at).exists());
     // Asked for good, it goes.
     let good = crate::trash::Fate::Good;
-    delete_files(
-        &files_of(&at, true),
-        std::slice::from_ref(&at),
-        "kept by the bin.zip",
-        good,
-    );
+    delete_files(&files_of(&at, true), std::slice::from_ref(&at), name, good);
     assert!(!at.exists());
 }
 

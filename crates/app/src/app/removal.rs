@@ -712,7 +712,9 @@ pub(super) fn delete_files(files: &[PathBuf], finished: &[PathBuf], file_name: &
     }
     let mut left: Option<(usize, std::io::Error)> = None;
     for f in files {
-        let gone = if !finished.is_empty() && !working_file(f) && !f.is_dir() {
+        // A finished file is the person's whatever its name ("Lesson.part-2.mp4").
+        let theirs = finished.contains(f) || (!finished.is_empty() && !working_file(f));
+        let gone = if theirs && !f.is_dir() {
             crate::trash::delete(f, fate)
         } else {
             remove_path(f)
