@@ -39,6 +39,7 @@ impl App {
             }
         }
         self.settings = new;
+        self.nets.stale();
         // The network adapter, the proxy and the DNS first: what is applied below, and what the
         // rest of this frame starts, goes as they say.
         let ctx = self.ui_ctx.clone();

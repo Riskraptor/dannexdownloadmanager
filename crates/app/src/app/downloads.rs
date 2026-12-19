@@ -122,6 +122,7 @@ impl App {
         );
         self.name_guessed(id, fi.name_guessed());
         self.set_direct(id, fi.direct);
+        self.set_networks(id, fi.networks.as_ref());
         self.metalink_parts(id, fi);
         self.number_at_start(id);
         self.selection.set(id);
@@ -177,6 +178,7 @@ impl App {
             },
         );
         self.set_direct(id, fi.direct);
+        self.set_networks(id, fi.networks.as_ref());
         // A Metalink's file started early goes with its mirrors and hashes as one added later
         // does (1.1.5 started it from its first address alone, its hash unchecked).
         self.metalink_parts(id, fi);
@@ -583,6 +585,8 @@ impl App {
         // A video stream's playlist where the file was expected is DDM's to download as a video
         // (`App::as_stream`), never saved as the file.
         opts.streams = true;
+        // Over several internet connections at once (Options → Connection).
+        opts.networks = self.networks_for(id);
         // What the disk has to say (a resume state there, a place another row holds, its folder
         // there or not) is asked beside the window as the download starts (`StartLook`, #743): a
         // sleeping hard disk, a USB drive or a network folder holds up no frame, and the row

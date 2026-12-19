@@ -184,6 +184,11 @@ pub trait FromApp: Send + Sync {
     /// keeps its data in `state`. None: no settings to read. `Err`: they can't be met, so no
     /// torrent starts (in English).
     fn torrents(&self, state: PathBuf) -> Option<Result<mdm_torrent::Config, String>>;
+
+    /// The internet connections `names` (their names, kinds or addresses; none: those ticked
+    /// in Options → Connection → Internet connections), for one download over all of them.
+    /// `Err`: why not, in plain words.
+    fn networks(&self, names: &[String]) -> Result<Option<mdm_engine::networks::Choice>, String>;
 }
 
 /// One JSON line on stdout (`--json`).

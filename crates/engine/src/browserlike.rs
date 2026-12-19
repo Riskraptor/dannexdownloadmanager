@@ -227,6 +227,7 @@ mod imp {
                 &opts.dns,
                 &opts.extra_roots,
                 route,
+                opts.link.as_ref(),
             ))));
         b = match proxy {
             Some(p) => b.proxy(p),

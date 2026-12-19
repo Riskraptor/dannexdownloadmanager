@@ -19,6 +19,8 @@ pub const OTHER: &str = "*";
 const DAY: &str = "%Y-%m-%d";
 /// How often the file is written while it changes.
 const SAVE_EVERY: Duration = Duration::from_secs(30);
+/// And while a network's data is counted (`Saved::add_net`): at most this much of it is lost.
+const SAVE_COUNTED: Duration = Duration::from_secs(10);
 
 /// One day's traffic.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -51,9 +53,12 @@ pub struct Saved {
     /// The best speed all downloads together kept up (5 s), bytes/s, by day: the line's
     /// measured capacity ("Why is it slow?").
     pub line: BTreeMap<String, u64>,
+    /// What each of several internet connections brought (crate::networks), by its id and day.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub nets: crate::networks::Used,
 }
 
-fn key(d: NaiveDate) -> String {
+pub(crate) fn key(d: NaiveDate) -> String {
     d.format(DAY).to_string()
 }
 
@@ -80,6 +85,15 @@ impl Saved {
                     fold(&mut d.sites);
                 }
             }
+        }
+    }
+
+    /// `bytes` came on `day` over network `id`.
+    pub fn add_net(&mut self, day: NaiveDate, id: &str, bytes: u64) {
+        if bytes > 0 {
+            let days = self.nets.entry(id.to_owned()).or_default();
+            let n = days.entry(key(day)).or_default();
+            *n = n.saturating_add(bytes);
         }
     }
 
@@ -148,6 +162,10 @@ impl Saved {
         self.days.retain(|k, _| *k >= first && parse(k).is_some());
         self.line
             .retain(|k, _| *k >= key(today - chrono::Duration::days(13)) && parse(k).is_some());
+        for days in self.nets.values_mut() {
+            days.retain(|k, _| *k >= first && parse(k).is_some());
+        }
+        self.nets.retain(|_, days| !days.is_empty());
         for d in self.days.values_mut() {
             if d.sites.len() > KEEP_SITES {
                 fold(&mut d.sites);
@@ -181,6 +199,8 @@ pub struct Store {
     path: Option<PathBuf>,
     saver: Option<crate::store::Saver>,
     dirty: bool,
+    /// A network's data was counted: written sooner, as a limit hangs on it.
+    counted: bool,
     saved_at: Instant,
 }
 
@@ -193,6 +213,7 @@ impl Store {
             path,
             saver: None,
             dirty: false,
+            counted: false,
             saved_at: Instant::now(),
         }
     }
@@ -206,15 +227,26 @@ impl Store {
         }
     }
 
+    /// A network's data was counted.
+    pub fn counted(&mut self) {
+        self.dirty = true;
+        self.counted = true;
+    }
+
     /// Written if it changed and its time has come.
     pub fn tick(&mut self) {
-        if self.dirty && self.saved_at.elapsed() >= SAVE_EVERY {
+        let every = match self.counted {
+            true => SAVE_COUNTED,
+            false => SAVE_EVERY,
+        };
+        if self.dirty && self.saved_at.elapsed() >= every {
             self.save();
         }
     }
 
     fn save(&mut self) {
         self.dirty = false;
+        self.counted = false;
         self.saved_at = Instant::now();
         let Some(p) = self.path.clone() else { return };
         let Ok(json) = serde_json::to_vec(&self.saved) else {

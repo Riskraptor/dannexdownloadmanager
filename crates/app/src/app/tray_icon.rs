@@ -229,7 +229,7 @@ impl App {
                         rate: i.rate(),
                     })
                     .collect();
-                crate::tray::tip_text(crate::MAIN_TITLE, &rows)
+                crate::tray::tip_text(crate::MAIN_TITLE, &rows, self.nets.bringing())
             } else {
                 crate::MAIN_TITLE.to_owned()
             };

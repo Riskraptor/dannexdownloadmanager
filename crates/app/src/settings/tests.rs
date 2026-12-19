@@ -471,6 +471,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
     written["films_ask"] = json!("always");
     written["watch_after"] = json!("saved");
+    written["nets_own"] = json!([{ "id": "lan-1", "called": "Office", "limit_on": true }]);
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();
     for (key, value) in default.as_object().unwrap() {

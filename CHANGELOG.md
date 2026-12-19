@@ -75,6 +75,24 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   timer, a small window that stays on top, repeating a part, and a page of every key (press ?).
 - **A file that can't be played says so,** instead of the player closing with no word.
 
+### Downloads and the network
+
+- **One download over several internet connections at once:** Wi-Fi, a cable and a phone together
+  (Options > Connection; off until you turn it on). The progress window shows what each one
+  brings, and each can have its own speed limit and data allowance.
+- **Command line: `get --networks`** downloads over the connections you name.
+- **The last parts of a file are shared out by each connection's speed,** and a connection that
+  goes silent no longer holds up the end.
+- **The network adapter you chose holds from DDM's first moment,** for everything DDM sends:
+  torrent search, eD2k, trackers, the command line and crash reports too. Reaching DDM from
+  anywhere is off while an adapter is chosen.
+- **Sending many files to a phone, selecting thousands of downloads, a torrent's long file list and
+  adding torrents no longer hold DDM's window.** A thousand small files reach a phone in a
+  fraction of a second instead of a minute.
+- Files sent from a phone are checked as downloads are, crash reports leave names and addresses
+  out, downloads an AI assistant starts stay in your download folders, and aria2 programs on the
+  network need a longer secret.
+
 ### Windows and the browser extension
 
 - **Long languages fit.** In German and other languages with long words, check boxes, buttons and

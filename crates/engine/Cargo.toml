@@ -47,7 +47,9 @@ suppaftp.workspace = true
 hickory-resolver.workspace = true
 socket2.workspace = true
 network-interface.workspace = true
-hyper-util.workspace = true
+# Also the client of a download over several networks, whose connections DDM opens itself
+# (src/networks/dial.rs; the features are reqwest's own).
+hyper-util = { workspace = true, features = ["client-legacy", "http1", "http2", "tokio"] }
 # The client's connector timed, a layer around it (src/server.rs; already in the tree).
 tower-layer = "0.3.3"
 tower-service = "0.3.3"

@@ -26,4 +26,4 @@ pub mod tube;
 pub mod web;
 
 pub use faults::Faults;
-pub use server::{Config, HELP, Held, LabServer, LogEntry, LogSink, SlotHold};
+pub use server::{Client, Config, HELP, Held, LabServer, LogEntry, LogSink, SlotHold};

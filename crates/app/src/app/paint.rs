@@ -155,7 +155,7 @@ impl App {
             return None;
         }
         let speed: f64 = running.iter().map(|i| i.rate()).sum();
-        Some(crate::i18n::fmt(
+        let said = crate::i18n::fmt(
             // i18n: {count} = "2 downloading"; {speed} = all of them together, like "1.25 MB/sec"
             crate::i18n::t("{count}, {speed}"),
             &[
@@ -165,7 +165,12 @@ impl App {
                 ),
                 ("speed", &model::rate(speed)),
             ],
-        ))
+        );
+        let over = self.nets.bringing();
+        Some(match over > 1 {
+            true => crate::networks::over_text(&said, over),
+            false => said,
+        })
     }
 
     pub(super) fn open_popup(&mut self, kind: Popup, at: Pos2) {

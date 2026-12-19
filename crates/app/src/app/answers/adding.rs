@@ -296,6 +296,9 @@ impl App {
                 );
                 self.dirty = true;
             }
+            if let Some(id) = fi.early {
+                self.set_networks(id, fi.networks.as_ref());
+            }
             // The address was edited after the early start, or "Download through" changed (#44):
             // that download is the old one's. It goes; the new one starts early in its turn
             // (start_early).

@@ -60,6 +60,15 @@ pub struct Options {
     /// Options → Proxy / Socks → Network adapter (#35): the adapter every connection goes
     /// through, or none at all.
     pub route: crate::net::Route,
+    /// Several internet connections at once (#12, `crate::networks`): the networks this download
+    /// may spread its connections over, each opening as many as `max_connections`. None: the one
+    /// way out of `route`. Left aside when a network adapter is chosen (`route`: nothing may go
+    /// another way), behind a proxy on this computer, and for a server on this computer.
+    pub networks: Option<crate::networks::Choice>,
+    /// The network `route` is, when it is one of `networks`': its speed limit holds here and its
+    /// bytes are counted. Set by the engine, for each of the download's networks.
+    #[doc(hidden)]
+    pub link: Option<Arc<crate::networks::Link>>,
     /// A service account that unlocks this download's link first (#44, `crate::unlock`): asked
     /// before the first request and when the direct link dies. Not in the resume state (like
     /// the headers): whoever resumes gives it again.
@@ -229,6 +238,8 @@ impl Default for Options {
             hosts: Vec::new(),
             dns: Default::default(),
             route: Default::default(),
+            networks: None,
+            link: None,
             unlocker: None,
             proxy: Proxy::None,
             global: None,
@@ -290,12 +301,13 @@ impl Options {
     }
 
     /// The limits this download shares with others, beside its own: its group's (`group`),
-    /// then the one for all downloads (`global`).
+    /// then the one for all downloads (`global`), then its network's (`link`).
     pub(super) fn shared_limits(&self) -> impl Iterator<Item = &Limiter> {
         self.group
             .as_deref()
             .into_iter()
             .chain(self.global.as_deref())
+            .chain(self.link.as_deref().map(|l| l.limiter()))
     }
 }
 

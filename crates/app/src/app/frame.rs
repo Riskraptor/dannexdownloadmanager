@@ -377,6 +377,7 @@ impl App {
             self.follow_assistive_technology(ctx);
             self.bring_windows_with_main(ctx);
         }
+        self.networks_tick(ctx);
         // The video helpers DDM gets by itself when one is missing (autohelpers.rs).
         crate::autohelpers::tick(ctx, &self.rt);
         self.limit_restart_tick();

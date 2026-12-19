@@ -33,7 +33,7 @@ pub(super) fn take_work(
 ) -> Work {
     // A connection opened for a DDM next door that would be one too many on the internet's
     // servers ends here (the download's own connections go on).
-    if !picked.src.peer && ctx.sources.internet_active() > ctx.opts.connections() {
+    if !picked.src.peer && ctx.sources.internet_active() > ctx.most_connections() {
         return Work::Done;
     }
     // While servers that hold parts of the file are in, the others leave them what they have
@@ -46,11 +46,18 @@ pub(super) fn take_work(
     let avoided = !theirs.is_empty() || !coming.is_empty();
 
     let assign = |p: &Picked| {
-        let pace = if ctx.sources.is_multi() {
-            p.src.pace(ctx.ttfb)
-        } else {
-            None
+        let pace = match &ctx.net {
+            // Over several networks: what this one brings, beside the others'.
+            Some(net) => net.pace(ctx.ttfb),
+            None if ctx.sources.is_multi() => p.src.pace(ctx.ttfb),
+            // One server: by its connections' speeds, once measured. A limit holds them back on
+            // purpose: halves.
+            None if !limited(ctx) => p.src.pace(quickest_answer(ctx)),
+            None => None,
         };
+        // One server counts its requests: a split must be worth one.
+        let one_server = ctx.net.is_none() && !ctx.sources.is_multi();
+        let gain = pace.filter(|_| one_server).map(|p| p.setup / 2);
         let held = p.src.holds();
         let a = ctx.shared.with_planner(|pl| {
             pl.set_split_floor(floor);
@@ -60,6 +67,7 @@ pub(super) fn take_work(
                     .load(Ordering::Relaxed)
                     .saturating_mul(2),
             );
+            pl.set_least_gain(gain.unwrap_or_default());
             match &held {
                 // Played meanwhile (`Reading::play_from`), the player's next part comes first,
                 // whoever else has it.

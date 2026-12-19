@@ -157,6 +157,30 @@ impl Site {
         })
     }
 
+    /// The same server, file and login, reached through `opts`' network (one of several a
+    /// download goes over), with sessions of its own.
+    pub fn through(&self, opts: &Options) -> Site {
+        Site {
+            host: self.host.clone(),
+            port: self.port,
+            path: self.path.clone(),
+            user: self.user.clone(),
+            pass: self.pass.clone(),
+            security: self.security,
+            passive: self.passive,
+            connect_timeout: opts.connect_timeout,
+            read_timeout: self.read_timeout,
+            hosts: self.hosts.clone(),
+            dns: self.dns.clone(),
+            extra_roots: self.extra_roots.clone(),
+            route: opts.route.clone(),
+            tls: self.tls.clone(),
+            epsv: AtomicBool::new(self.epsv.load(Ordering::Relaxed)),
+            pool: Mutex::new(Vec::new()),
+            max_pool: self.max_pool,
+        }
+    }
+
     /// A new session: connected, secured, logged in, binary.
     async fn connect(&self) -> Result<Session, Error> {
         let mut last = net(NetKind::Connect, "the server's name has no address");

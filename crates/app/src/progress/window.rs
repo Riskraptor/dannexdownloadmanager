@@ -289,6 +289,13 @@ impl Progress {
             a => a,
         };
         let action = match action {
+            Action::None => match self.pending_net.take() {
+                Some((net, on)) => Action::Network(net, on),
+                None => Action::None,
+            },
+            a => a,
+        };
+        let action = match action {
             Action::None => self
                 .pending_rename
                 .take()

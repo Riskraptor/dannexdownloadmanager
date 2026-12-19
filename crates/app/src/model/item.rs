@@ -56,6 +56,10 @@ pub struct Item {
     /// settings for this file on download stop/resume"): used again whenever it starts.
     #[serde(default)]
     pub own_limit: Option<u64>,
+    /// The internet connections it goes over (their ids, crate::networks), chosen as it was
+    /// added or in its progress window; None: those ticked in Options.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub networks: Option<Vec<String>>,
     /// A video from a page, downloaded by yt-dlp (its `url` is the page).
     #[serde(default)]
     pub video: Option<VideoSpec>,
@@ -325,6 +329,7 @@ impl Item {
             safety: None,
             added: Some(now_stamp()),
             own_limit: None,
+            networks: None,
             video: None,
             torrent: None,
             ed2k: None,
