@@ -405,6 +405,19 @@ fn chosen_connections(text: &str, c: Connections) -> u32 {
     }
 }
 
+/// "Hide tab" anchored at the bottom-right corner of the tab pane (`135 + RENAME_DROP`).
+pub(super) fn hide_tab(ui: &mut Ui, o: Pos2) -> bool {
+    // A longer translation ("Registerkarte ausblenden") widens it to the left, into the free
+    // room right of the Remember caption (which ends before x 300).
+    let rc = winui::button_rect_for(
+        ui.painter(),
+        r(o, 401.0, 135.0 + RENAME_DROP, 96.0, 21.0),
+        "Hide tab",
+        190.0,
+    );
+    winui::button(ui, rc, "Hide tab", ButtonKind::Normal, false, None).clicked()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -423,17 +436,4 @@ mod tests {
         assert_eq!(chosen_connections("", c), 8);
         assert_eq!(chosen_connections("0", c), 8);
     }
-}
-
-/// "Hide tab" anchored at the bottom-right corner of the tab pane (`135 + RENAME_DROP`).
-pub(super) fn hide_tab(ui: &mut Ui, o: Pos2) -> bool {
-    // A longer translation ("Registerkarte ausblenden") widens it to the left, into the free
-    // room right of the Remember caption (which ends before x 300).
-    let rc = winui::button_rect_for(
-        ui.painter(),
-        r(o, 401.0, 135.0 + RENAME_DROP, 96.0, 21.0),
-        "Hide tab",
-        190.0,
-    );
-    winui::button(ui, rc, "Hide tab", ButtonKind::Normal, false, None).clicked()
 }

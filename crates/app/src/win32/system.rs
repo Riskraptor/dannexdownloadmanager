@@ -377,19 +377,6 @@ pub fn cpu_times() -> Option<(u64, u64)> {
     ok.then(|| (n(&idle), n(&kernel) + n(&user)))
 }
 
-#[cfg(test)]
-mod install_language_tests {
-    #[test]
-    fn inno_names_become_codes() {
-        assert_eq!(super::install_language_code("lang_pt_br"), "pt-br");
-        assert_eq!(super::install_language_code("lang_or"), "or");
-        assert_eq!(
-            super::install_language_code("lang_ca_es_valencia"),
-            "ca-es-valencia"
-        );
-    }
-}
-
 /// The address of a page of Windows' settings (`crate::launch::open_system_page`).
 pub fn system_page(page: crate::network::SystemPage) -> Option<std::ffi::OsString> {
     use crate::network::SystemPage;
@@ -403,4 +390,17 @@ pub fn system_page(page: crate::network::SystemPage) -> Option<std::ffi::OsStrin
             console.into_os_string()
         }
     })
+}
+
+#[cfg(test)]
+mod install_language_tests {
+    #[test]
+    fn inno_names_become_codes() {
+        assert_eq!(super::install_language_code("lang_pt_br"), "pt-br");
+        assert_eq!(super::install_language_code("lang_or"), "or");
+        assert_eq!(
+            super::install_language_code("lang_ca_es_valencia"),
+            "ca-es-valencia"
+        );
+    }
 }

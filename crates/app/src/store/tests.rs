@@ -390,8 +390,10 @@ fn no_proxy_from_before_keeps_following_the_system() {
         let s = load(saved);
         assert_eq!((s.proxy_mode, s.no_proxy_direct), (mode, true), "{saved}");
     }
-    let mut s = Settings::default();
-    s.proxy_mode = 0;
+    let s = Settings {
+        proxy_mode: 0,
+        ..Settings::default()
+    };
     let layout = crate::list::ListState::default().layout();
     save_to(&p, 1, &[], &layout, &s, &[]).unwrap();
     let back = load_from(&p, empty()).settings;
