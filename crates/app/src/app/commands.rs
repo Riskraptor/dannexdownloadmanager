@@ -45,6 +45,9 @@ pub(super) enum Cmd {
     Export {
         ef2: bool,
     },
+    /// Tasks → Export / Import → DDM settings (crate::settingsfile).
+    ExportSettings,
+    ImportSettings,
     /// Tasks → Export / Import: the addresses to the clipboard, or from it.
     ExportClipboard,
     ImportClipboard,
@@ -849,6 +852,8 @@ impl App {
             Cmd::Import { ef2 } => self.import(ef2),
             Cmd::ExportClipboard => self.export_to_clipboard(ctx),
             Cmd::ImportClipboard => self.ask_clipboard_links(ClipAsk::Import),
+            Cmd::ExportSettings => self.export_settings(ctx),
+            Cmd::ImportSettings => self.import_settings(ctx),
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),

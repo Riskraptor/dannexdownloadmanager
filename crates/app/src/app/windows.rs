@@ -62,6 +62,12 @@ impl App {
             "import" if crate::offscreen() => {
                 self.run(Cmd::Import { ef2: tab == "ef2" }, None, ctx)
             }
+            // Tasks → Export / Import → DDM settings (screenshots): `settings-export:passwords`
+            // and `:saved`; `settings-import:locked` and `:done`, with made-up settings.
+            "settings-export" => {
+                self.desk.settings_out = Some(crate::settingsdlg::Export::sample(tab));
+            }
+            "settings-import" => self.show_settings_import(tab),
             // Add Metalink with a made-up Metalink of three files (screenshots, checks); and,
             // off-screen, its Later pressed: the files become downloads in the main queue.
             "metalink" => {

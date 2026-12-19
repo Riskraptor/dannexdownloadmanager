@@ -112,6 +112,7 @@ mod refresh_card;
 mod refreshing;
 // The safety checks of finished downloads and the warning before Open (crate::safety).
 mod safety;
+mod settings_file;
 mod show_key;
 mod small_window;
 #[cfg(test)]

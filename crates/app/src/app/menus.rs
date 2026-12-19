@@ -124,6 +124,9 @@ impl App {
                             !self.items.is_empty(),
                             false,
                         ),
+                        Sep,
+                        // i18n: Tasks → Export and Tasks → Import: DDM's own settings, as a file
+                        I("&DDM settings...", Cmd::ExportSettings, true, false),
                     ],
                 ),
                 // i18n: verb: load downloads from a file
@@ -147,6 +150,8 @@ impl App {
                         ),
                         // i18n: Tasks → Import: the links in the text on the clipboard
                         I("From the &clipboard", Cmd::ImportClipboard, true, false),
+                        Sep,
+                        I("&DDM settings...", Cmd::ImportSettings, true, false),
                     ],
                 ),
                 Sep,

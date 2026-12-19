@@ -34,6 +34,8 @@ pub(super) enum Beside {
     },
     /// How long finished files play (`App::lengths_tick`): each with the file read.
     Lengths(Vec<(u64, PathBuf, Option<u32>)>),
+    /// Tasks → Import → DDM settings: the file read.
+    Settings(settings_file::SettingsRead),
     /// View → Theme → Export this theme written, or why not.
     ThemeExported(Result<(), String>),
     /// View → Theme's files looked at: the themes folder's time, whether pywal's colours are
@@ -136,6 +138,7 @@ impl App {
                     there,
                     preexisting,
                 } => self.magnet_checked(*add, there, preexisting),
+                Beside::Settings(read) => self.settings_read(read),
                 Beside::Exported(Ok(())) | Beside::ThemeExported(Ok(())) => {}
                 Beside::ThemeExported(Err(e)) => {
                     self.notice = Some((

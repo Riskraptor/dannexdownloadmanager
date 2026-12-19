@@ -66,6 +66,7 @@ impl App {
         self.video_answer(ctx);
         self.batch_answer(ctx);
         self.options_answer(ctx);
+        self.settings_file_answers(ctx);
         self.tool_answers(ctx);
         self.file_info_answer(ctx);
         self.finish_stopped();

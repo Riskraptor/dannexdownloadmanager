@@ -387,6 +387,9 @@ impl App {
                 Beside::Imported { file, read }
             });
         }
+        if let Some(path) = winui::picked(ctx, "app-settings-import") {
+            self.read_settings(path);
+        }
         if let Some(path) = winui::picked(ctx, "app-theme-file") {
             self.add_theme_file(&path);
         }

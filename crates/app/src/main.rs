@@ -97,6 +97,8 @@ mod search;
 mod secrets;
 mod selection;
 mod settings;
+mod settingsdlg;
+mod settingsfile;
 mod sitegrabdlg;
 mod smallwin;
 mod speedgraph;
