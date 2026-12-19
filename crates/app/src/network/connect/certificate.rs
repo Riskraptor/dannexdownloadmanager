@@ -130,13 +130,11 @@ impl CertAsk {
                 // The buttons sit at 175 in a window of 210: the text ends 8 px above them.
                 grow_px(ui.ctx(), KEY, y - 175.0);
                 let o = o + vec2(0.0, extra);
-                // i18n: button: the server's certificate is taken from now on
-                let allow_label = "Allow it";
                 let [allow_at, cancel_at] = winui::buttons_to_right(
                     &p,
                     W - 16.0,
                     8.0,
-                    &[(allow_label, 90.0), ("Cancel", 80.0)],
+                    &[("Allow it", 90.0), ("Cancel", 80.0)],
                     200.0,
                 )[..] else {
                     unreachable!("two buttons")
@@ -144,7 +142,8 @@ impl CertAsk {
                 let allow = winui::button_light(
                     ui,
                     r(o, allow_at.0, 175.0, allow_at.1, 23.0),
-                    allow_label,
+                    // i18n: button: the server's certificate is taken from now on
+                    "Allow it",
                     ButtonKind::Normal,
                     false,
                 )
