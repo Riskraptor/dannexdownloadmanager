@@ -34,6 +34,10 @@ impl Read {
                     // DDM joins the pieces itself: no ffmpeg needed for one stream.
                     hls: false,
                     channels: None,
+                    vcodec: None,
+                    acodec: None,
+                    hdr: false,
+                    language: None,
                 })
                 .collect(),
             subtitles: Vec::new(),

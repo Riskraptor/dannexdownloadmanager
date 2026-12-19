@@ -40,6 +40,20 @@ pub(crate) fn picks(merge: bool) -> Vec<Pick> {
             ext: "mp4",
         });
     }
+    let (picture, sound) = ("[height<=1080][vcodec^=avc1]", "[acodec^=mp4a]");
+    out.push(Pick {
+        label: crate::videodlg::choice_label(&format!(
+            "{} 1080p MP4",
+            mdm_tools::resolve::COMPATIBLE
+        )),
+        // (A video without one: as any other up to that height.)
+        selector: if merge {
+            format!("bv*{picture}+ba{sound}/b{picture}{sound}/bv*[height<=1080]+ba/b[height<=1080]")
+        } else {
+            format!("b{picture}{sound}/b[height<=1080]")
+        },
+        ext: "mp4",
+    });
     out.push(Pick {
         // i18n: a quality in Download video for a whole playlist: only the sound, as the site has it (not converted)
         label: crate::i18n::t("Audio only, original").to_owned(),

@@ -2,6 +2,7 @@
 //! (From / To) or a live broadcast's start, the subtitles, Save to and the name, Download Now /
 //! Later; a playlist's list.
 
+use super::sound::SOUND_ROW;
 use super::*;
 use crate::autohelpers::getting_ready;
 
@@ -319,21 +320,35 @@ impl VideoDialog {
             list.middle(ui, o, Some(status_right));
         } else {
             // The choices: the shared row list.
-            let list = r(o, 11.0, 94.0, 478.0, 150.0);
+            let sound_row = if self.sound_pick.offered() {
+                SOUND_ROW
+            } else {
+                0.0
+            };
+            let list = r(o, 11.0, 94.0, 478.0, 150.0 - sound_row);
             let mut picked = None;
             let choices = self.video.as_ref().map_or(&[][..], |(_, c)| c.as_slice());
             self.rows.selected = Some(self.chosen).filter(|c| *c < choices.len());
+            // One more row while there are kinds it doesn't show.
+            let more = !self.more.is_empty();
+            // i18n: the last row of Download video's list of qualities: shows every kind of picture the page has (H.264, VP9, AV1, HDR, frames a second)
+            let more_label = crate::i18n::t("More qualities...");
             // i18n: what a screen reader calls the list of a video's formats (1080p, 720p, audio only…)
             self.rows.name = crate::i18n::t("Quality");
             let ev = winui::row_list(
                 ui,
                 "video-choices",
                 list,
-                choices.len(),
+                choices.len() + usize::from(more),
                 17.0,
                 &mut self.rows,
                 |ui, clip, i, row, look| {
-                    let c = &choices[i];
+                    let Some(c) = choices.get(i) else {
+                        let x = row.left() + 4.0 + crate::fileicons::INDENT;
+                        text(clip, x, row.top() + 12.0, more_label, look.ink);
+                        look.name = more_label.to_owned();
+                        return;
+                    };
                     // The icon of the file this choice gives, then the format ("1080p mp4, 60
                     // fps", left to right); its size at the trailing edge.
                     let file = format!("video.{}", c.ext);
@@ -375,8 +390,12 @@ impl VideoDialog {
             // icon, its format, its size at the trailing edge.
             let looking = self.lookup.is_some() && choices.is_empty();
             if let Some(i) = picked {
-                self.chosen = i;
-                self.name_from_choice();
+                if i < choices.len() {
+                    self.chosen = i;
+                    self.name_from_choice();
+                } else {
+                    self.show_more();
+                }
             }
             if let Some(alpha) =
                 crate::loading::shown(ui, egui::Id::unique("video-looking"), looking)
@@ -424,8 +443,11 @@ impl VideoDialog {
                 // i18n: Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
                 crate::i18n::t("From")
             },
+            // i18n: Download video: label before the list of languages a video can be heard in (a dubbed one)
+            crate::i18n::t("Sound"),
         ];
-        let widest = labels
+        let heard = self.list.is_none() && self.sound_pick.offered();
+        let widest = labels[..if heard { 5 } else { 4 }]
             .iter()
             .map(|l| winui::text_width(&p, l))
             .fold(0.0, f32::max);
@@ -442,6 +464,12 @@ impl VideoDialog {
                 ("video-label", y as i32),
             );
         };
+        if heard {
+            let one = self.sound_alone();
+            let rc = r(o, bx, 253.0 - SOUND_ROW, 200.0, 21.0);
+            self.sound_pick.show(ui, rc, one);
+            label(ui, 266.0 - SOUND_ROW, labels[4], winui::TEXT());
+        }
         if self.list.is_none() {
             let on = self.part_row(ui, o, bx, ffmpeg.is_some());
             let shade = if on {

@@ -466,6 +466,9 @@ pub struct Settings {
     pub list_numbers: bool,
     /// Download video, the sound alone: the song gets the video's picture as its cover (on).
     pub song_covers: bool,
+    /// Download video, a video heard in several languages: those chosen last time, as the site
+    /// wrote them; empty: the usual one.
+    pub video_sounds: Vec<String>,
     /// Options → Sites Logins → Cookies for video sites (#229): the browser whose cookies
     /// yt-dlp reads on this computer when the extension passed none (yt-dlp's name: `firefox`,
     /// `chrome`...; empty: off, the default), and its profile (a name or a folder; empty: the

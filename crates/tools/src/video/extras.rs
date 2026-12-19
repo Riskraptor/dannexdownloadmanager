@@ -2,6 +2,7 @@
 //! - the chapters its page lists, for the player's menu and its seek bar;
 //! - a song's cover, the picture the site shows for the video, with the song's name and whose it
 //!   is when the page says them;
+//! - the languages of its sounds, when it has several, for the player's menu;
 //! - the index a file made of fragments lacks ([`super::indexed`]).
 //!
 //! Anything that goes wrong leaves the file as it came, and says so in DDM's log: it plays all
@@ -45,6 +46,11 @@ pub struct Extras {
     pictures: Vec<String>,
     /// A song's tags, as the page says them (`artist`, `title`, `album`).
     tags: Vec<(String, String)>,
+    /// The languages of the page's sounds, by their formats' ids (`deu`).
+    #[serde(skip)]
+    spoken: Vec<(String, &'static str)>,
+    /// Those of the file's own, in their order ([`Extras::heard`]); none unless it has several.
+    sounds: Vec<String>,
 }
 
 /// What a run needs to finish its file: what joins and converts, the engine (a cover comes on
@@ -160,7 +166,36 @@ fn tags(info: &Value) -> Vec<(String, String)> {
     .collect()
 }
 
+/// The languages of page `info`'s sounds, by their formats' ids, as files name them.
+fn spoken(info: &Value) -> Vec<(String, &'static str)> {
+    use crate::subtitles_find::langs;
+    let formats = info.get("formats").and_then(Value::as_array);
+    formats
+        .into_iter()
+        .flatten()
+        .filter(|f| f.get("vcodec").and_then(Value::as_str) == Some("none"))
+        .filter_map(|f| {
+            let id = f.get("format_id")?.as_str()?;
+            let lang = langs::of_site(f.get("language")?.as_str()?)?;
+            Some((id.to_owned(), langs::alpha3(lang)?))
+        })
+        .collect()
+}
+
 impl Extras {
+    /// The formats the file was made of (`quality`: `137+140-0+140-1 1920x1080`): with several
+    /// sounds among them, each says its language in the file.
+    pub(super) fn heard(&mut self, quality: Option<&str>) {
+        let ids = quality.and_then(|q| q.split(' ').next()).unwrap_or("");
+        let language = |id: &str| self.spoken.iter().find(|s| s.0 == id).map(|s| s.1);
+        let sounds: Vec<String> = ids
+            .split('+')
+            .filter_map(language)
+            .map(str::to_owned)
+            .collect();
+        self.sounds = if sounds.len() > 1 { sounds } else { Vec::new() };
+    }
+
     pub fn is_empty(&self) -> bool {
         *self == Extras::default()
     }
@@ -171,6 +206,8 @@ impl Extras {
             chapters: chapters(info, section),
             pictures: pictures(info),
             tags: tags(info),
+            spoken: spoken(info),
+            sounds: Vec::new(),
         }
     }
 
@@ -389,6 +426,7 @@ fn words(
     metadata: bool,
     picture: bool,
     tags: &[(String, String)],
+    sounds: &[String],
 ) -> Vec<String> {
     let s = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
     let mut out = if picture {
@@ -410,6 +448,9 @@ fn words(
     }
     for (key, value) in tags {
         out.extend(["-metadata".to_owned(), format!("{key}={value}")]);
+    }
+    for (i, language) in sounds.iter().enumerate() {
+        out.extend([format!("-metadata:s:a:{i}"), format!("language={language}")]);
     }
     match ext {
         "mp3" => out.extend(s(&["-id3v2_version", "3"])),
@@ -450,7 +491,9 @@ fn put(file: &Path, extras: &Extras, cover: Option<Picture>, ffmpeg: &Path, stop
     // Only a song is given tags: a video's name is its file's.
     let tags = if can.cover { &extras.tags[..] } else { &[] };
     let in_tags = cover.as_ref().filter(|_| ext == "opus");
-    if !chapters && cover.is_none() && tags.is_empty() {
+    // A song has one sound.
+    let sounds = if can.cover { &[] } else { &extras.sounds[..] };
+    if !chapters && cover.is_none() && tags.is_empty() && sounds.is_empty() {
         return with_index(file, Some(ffmpeg), stop);
     }
     let given = || -> Result<(), String> {
@@ -494,6 +537,7 @@ fn put(file: &Path, extras: &Extras, cover: Option<Picture>, ffmpeg: &Path, stop
             metadata.is_some(),
             picture.is_some(),
             tags,
+            sounds,
         ));
         rewritten(file, cmd, stop)
     };
@@ -635,10 +679,11 @@ mod tests {
     #[test]
     fn what_each_type_is_given() {
         let has = |words: &[String], these: &[&str]| words.windows(these.len()).any(|w| w == these);
-        let video = words("mp4", true, true, false, &[]);
+        let video = words("mp4", true, true, false, &[], &["deu".into(), "eng".into()]);
         assert!(has(&video, &["-map", "0"]), "{video:?}");
         assert!(has(&video, &["-map_chapters", "1"]));
         assert!(has(&video, &["-movflags", "+faststart"]));
+        assert!(has(&video, &["-metadata:s:a:1", "language=eng"]));
         // A song with chapters and a cover: the picture is the third input.
         let song = words(
             "mp3",
@@ -646,19 +691,38 @@ mod tests {
             true,
             true,
             &[("title".into(), "Prelude".into())],
+            &[],
         );
         assert!(has(&song, &["-map", "2:v:0"]), "{song:?}");
         assert!(has(&song, &["-metadata", "title=Prelude"]));
         assert!(has(&song, &["-disposition:v:0", "attached_pic"]));
         assert!(has(
-            &words("m4a", false, false, true, &[]),
+            &words("m4a", false, false, true, &[], &[]),
             &["-map", "1:v:0"]
         ));
         // An Ogg file's cover is a tag, and its other tags stay with its sound.
-        let opus = words("opus", false, true, false, &[]);
+        let opus = words("opus", false, true, false, &[], &[]);
         assert!(has(&opus, &["-map_metadata", "1"]), "{opus:?}");
         assert!(!opus.iter().any(|w| w == "-map_chapters"));
         assert!(!holds("webm").cover && !holds("flac").chapters && !holds("ts").chapters);
+    }
+
+    /// A file with several sounds names their languages, by the formats it was made of.
+    #[test]
+    fn several_sounds_say_their_languages() {
+        let info = json!({"formats": [
+            {"format_id": "140-0", "vcodec": "none", "language": "de-DE"},
+            {"format_id": "140-1", "vcodec": "none", "language": "en"},
+            {"format_id": "137", "vcodec": "avc1", "acodec": "none", "language": "en"},
+            {"format_id": "140-2", "vcodec": "none"}]});
+        let of = |quality: Option<&str>| {
+            let mut e = Extras::of(&info, None);
+            e.heard(quality);
+            e.sounds
+        };
+        assert_eq!(of(Some("137+140-1+140-0 1920x1080")), ["eng", "deu"]);
+        assert!(of(Some("137+140-0 1920x1080")).is_empty(), "one sound");
+        assert!(of(None).is_empty());
     }
 
     #[test]

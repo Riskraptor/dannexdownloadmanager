@@ -167,6 +167,7 @@ impl VideoGet {
             } else {
                 mdm_tools::video::LiveFrom::Now
             }),
+            ..Default::default()
         };
         // A stem no file in the folder has, whatever the extension: yt-dlp takes any
         // `<stem>.*` there as its own (#32). The extension only sizes the name.

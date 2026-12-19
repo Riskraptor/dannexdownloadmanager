@@ -95,7 +95,7 @@ pub fn files_first(selector: &str) -> String {
 const STEREO: &str = "[audio_channels<=?2]";
 
 /// Whether `f` is a sound [`STEREO`] lets through.
-fn stereo(f: &Format) -> bool {
+pub(super) fn stereo(f: &Format) -> bool {
     f.channels.is_none_or(|c| c <= 2)
 }
 
@@ -131,7 +131,7 @@ pub fn stereo_first(selector: &str) -> String {
 /// site's, the resolution, the frame rate, the codecs, the size…: on YouTube a 1080p AV1 or VP9
 /// before the larger H.264, its "Premium" HLS format before them all), first among those that
 /// come as a file, as the download's selector asks ([`files_first`]).
-fn picked(formats: &[Format], wanted: impl Fn(&Format) -> bool) -> Option<&Format> {
+pub(super) fn picked(formats: &[Format], wanted: impl Fn(&Format) -> bool) -> Option<&Format> {
     let last = |ok: &dyn Fn(&Format) -> bool| formats.iter().rev().find(|f| wanted(f) && ok(f));
     last(&|f| !f.hls).or_else(|| last(&|_| true))
 }
@@ -168,38 +168,8 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             let best = picked(&v.formats, |f| {
                 f.video && f.height == Some(h) && (can_merge || f.audio)
             });
-            let fps = best
-                .and_then(|f| f.fps)
-                .filter(|fps| *fps > 31.0)
-                .map(|fps| format!(" {}fps", fps.round()))
-                .unwrap_or_default();
-            let (selector, ext, size, approx) = if can_merge {
-                // `+ba` only when the video has no sound of its own (yt-dlp drops a second one).
-                let audio = best.filter(|f| !f.audio).and(merged_audio);
-                let approx = best.is_some_and(|f| !f.exact)
-                    || audio.is_some_and(|a| !a.exact || a.size.is_none());
-                (
-                    format!("bv*[height={h}]+ba/b[height={h}]"),
-                    "mp4".to_owned(),
-                    best.and_then(|f| f.size)
-                        .map(|s| s + audio.and_then(|a| a.size).unwrap_or(0)),
-                    approx,
-                )
-            } else {
-                (
-                    format!("b[height={h}]"),
-                    best.map(|f| f.ext.clone()).unwrap_or_else(|| "mp4".into()),
-                    best.and_then(|f| f.size),
-                    best.is_some_and(|f| !f.exact),
-                )
-            };
-            Choice {
-                label: format!("{}p{fps} {}", h, ext.to_uppercase()),
-                selector,
-                ext,
-                size,
-                approx,
-            }
+            let label = format!("{h}p{}", rate(best));
+            of_height(h, "", "", &label, best, merged_audio, can_merge)
         })
         .collect();
     // Files whose resolution isn't known (generic sites, a stream's variants with a bitrate

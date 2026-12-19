@@ -82,6 +82,10 @@ struct RawFormat {
     #[serde(default, deserialize_with = "lenient")]
     audio_channels: Option<u32>,
     #[serde(default, deserialize_with = "lenient")]
+    dynamic_range: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
+    language: Option<String>,
+    #[serde(default, deserialize_with = "lenient")]
     url: Option<String>,
 }
 
@@ -160,6 +164,12 @@ pub fn parse(json: &[u8]) -> Option<Video> {
                 tbr: f.tbr,
                 hls: f.protocol.as_deref().is_some_and(|p| p.contains("m3u8")),
                 channels: f.audio_channels,
+                hdr: f
+                    .dynamic_range
+                    .is_some_and(|d| !d.eq_ignore_ascii_case("sdr")),
+                vcodec: f.vcodec.filter(|c| c != "none"),
+                acodec: f.acodec.filter(|c| c != "none"),
+                language: f.language,
             })
             .collect(),
         subtitles: tracks(raw.subtitles),

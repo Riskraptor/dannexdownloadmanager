@@ -21,6 +21,7 @@ fn choice(slot: &InfoSlot) -> crate::videodlg::VideoAdd {
         subs: Default::default(),
         remember: None,
         covers: None,
+        heard: None,
         preloaded: Some(Preloaded {
             slot: slot.clone(),
             selector: SELECTOR.into(),

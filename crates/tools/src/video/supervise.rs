@@ -99,6 +99,8 @@ impl Plan {
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
         let format = if convert.is_some() { "ba/b" } else { selector };
+        // In the languages chosen, of a video that has several.
+        let format = &crate::resolve::heard_in(format, &take.sounds);
         // A format that comes as a file before an HLS stream: one request, not thousands of
         // small ones, on YouTube a third of the size, and without ffmpeg the only one saved as
         // a proper file (#569).
@@ -119,6 +121,7 @@ impl Plan {
             output.to_string_lossy().into_owned(),
             "--no-playlist".into(),
         ];
+        choose.extend(take.choosing().map(String::from));
         let mut ours: Vec<String> = vec![
             "-f".into(),
             format,
@@ -336,6 +339,7 @@ pub(super) fn supervise(
                 // Named for what it holds (#569): HLS pieces joined without ffmpeg.
                 let f = named_for_content(f);
                 progress.lock().unwrap().finishing = true;
+                extras.heard(quality.as_deref());
                 give(&f, &extras, after);
                 if relaxed_to.is_some()
                     && let Some(q) = quality

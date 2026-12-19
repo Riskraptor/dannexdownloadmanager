@@ -183,8 +183,12 @@ impl App {
         if let Some(covers) = add.covers {
             self.keep_song_covers(covers);
         }
-        let (page, selector) = (add.page.clone(), add.selector.clone());
-        let step = self.duplicate_of(|i| same_video(i, &page, &selector));
+        if let Some(heard) = add.heard.take() {
+            self.settings.video_sounds = heard;
+            self.dirty = true;
+        }
+        let (page, selector, take) = (add.page.clone(), add.selector.clone(), add.take.clone());
+        let step = self.duplicate_of(|i| same_video(i, &page, &selector) && same_sound(i, &take));
         match video_route(step, add) {
             VideoRoute::Add(add) => self.add_video(*add),
             VideoRoute::Wait(pending) => {

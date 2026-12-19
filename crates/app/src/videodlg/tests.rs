@@ -677,8 +677,8 @@ fn a_playlist_as_sound_saves_in_music() {
         Some(VideoOut::Many(add)) => (add.folder.parent().unwrap().to_owned(), add.how.category),
         _ => panic!("a playlist is added"),
     };
-    // "Audio only, original" (7), then "Up to 1080p" (3).
-    for (pick, folder, category) in [("7", music, Category::Music), ("3", video, Category::Video)] {
+    // "Audio only, original" (8), then "Up to 1080p" (3).
+    for (pick, folder, category) in [("8", music, Category::Music), ("3", video, Category::Video)] {
         let mut d = looked_up(true);
         d.show_sample_list(pick);
         // As each frame of the window does.
@@ -795,7 +795,7 @@ fn take_of(start: u64, end: u64, exact: bool) -> mdm_tools::video::Take {
             end: Some(end),
         }),
         exact,
-        live: None,
+        ..Default::default()
     }
 }
 
@@ -828,9 +828,7 @@ fn a_songs_cover_is_chosen_with_it() {
         _ => panic!("a video is added"),
     };
     let mut d = looked_up(true);
-    let mp3 = |c: &Choice| c.ext == "mp3";
-    let song = d.video.as_ref().unwrap().1.iter().position(mp3).unwrap();
-    let (_, film) = rows(&d);
+    let (song, film) = rows(&d);
     choose(&mut d, film);
     assert_eq!(covers(&d), None);
     choose(&mut d, song);
@@ -838,6 +836,49 @@ fn a_songs_cover_is_chosen_with_it() {
     let mut d = d.with_covers(false);
     choose(&mut d, song);
     assert_eq!(covers(&d), Some(false));
+}
+
+/// "More qualities..." shows every kind of picture, the first of them chosen, and is gone then;
+/// one for televisions is among the sizes from the start.
+#[test]
+fn more_qualities_come_under_the_list() {
+    let mut d = VideoDialog::blank(PathBuf::from("Videos"));
+    d.show_sample_dubbed();
+    let short = d.video.as_ref().unwrap().1.len();
+    let labels = |d: &VideoDialog| -> Vec<String> {
+        let all = &d.video.as_ref().unwrap().1;
+        all.iter().map(|c| choice_label(&c.label)).collect()
+    };
+    let tv = choice_label(&format!("{} 1080p MP4", mdm_tools::resolve::COMPATIBLE));
+    assert!(labels(&d).contains(&tv), "{:?}", labels(&d));
+    assert!(!d.more.is_empty());
+    d.show_more();
+    assert_eq!(d.chosen, short);
+    assert!(labels(&d)[short].contains("2160p 60fps HDR AV1 MP4"));
+    assert!(d.more.is_empty());
+    d.show_more();
+    assert_eq!(d.chosen, short, "once");
+}
+
+/// A dubbed video is downloaded in the language chosen last time, and the choice goes with it.
+#[test]
+fn a_dubbed_video_is_heard_in_the_language_chosen() {
+    let add = |d: &VideoDialog| match d.added() {
+        Some(VideoOut::One(add)) => (add.take.sounds.clone(), add.heard.clone()),
+        _ => panic!("a video is added"),
+    };
+    let blank = || VideoDialog::blank(PathBuf::from("Videos"));
+    let mut d = blank();
+    d.show_sample_dubbed();
+    assert_eq!(add(&d), (vec![], Some(vec![])), "the usual one");
+    let mut d = blank().with_sounds(vec!["fr".into()]);
+    d.show_sample_dubbed();
+    let french = vec!["fr-FR".to_owned()];
+    assert_eq!(add(&d), (french.clone(), Some(french)));
+    // One heard in one language alone: the last choice isn't touched.
+    let mut d = blank().with_sounds(vec!["fr".into()]);
+    d.show_sample();
+    assert_eq!(add(&d), (vec![], None));
 }
 
 /// The part's mark replaces the last one before the extension, and only that.

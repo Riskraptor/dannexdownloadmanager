@@ -75,6 +75,10 @@ fn a_streams_variants_by_bitrate() {
         tbr: Some(tbr),
         hls: false,
         channels: None,
+        vcodec: None,
+        acodec: None,
+        hdr: false,
+        language: None,
     };
     let v = Video {
         title: "t".into(),

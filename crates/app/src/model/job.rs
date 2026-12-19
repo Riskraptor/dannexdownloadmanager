@@ -265,7 +265,7 @@ pub struct VideoSpec {
     pub saved: Option<mdm_tools::direct::Saved>,
     /// What of the video it takes: the whole of it (none saved), a part, or a live broadcast
     /// recorded from its start or from now (`mdm_tools::video::Take`).
-    #[serde(default, skip_serializing_if = "mdm_tools::video::Take::is_whole")]
+    #[serde(default, skip_serializing_if = "mdm_tools::video::Take::is_plain")]
     pub take: mdm_tools::video::Take,
     /// The playlist or channel it was downloaded with (`crate::lists`), and the subtitles it
     /// came without: counted once the whole list has ended.

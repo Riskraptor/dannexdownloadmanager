@@ -80,6 +80,7 @@ impl App {
         // at first, none without them, so a choice made once never slows every video after it.
         .with_subs(crate::sublangs::preferred(&self.settings.preferred_subs))
         .with_covers(self.settings.song_covers)
+        .with_sounds(self.settings.video_sounds.clone())
         .with_lists(crate::playlistdlg::Start {
             subs: crate::sublangs::preferred(&self.settings.preferred_subs),
             numbers: self.settings.list_numbers,
@@ -629,6 +630,13 @@ impl App {
 /// is another download, not a duplicate).
 pub(super) fn same_video(item: &Item, page: &url::Url, selector: &str) -> bool {
     item.video.as_ref().is_some_and(|v| v.selector == selector) && same_address(&item.url, page)
+}
+
+/// Whether video `item` is heard in the languages `take` asks for: the same film dubbed is another
+/// download.
+pub(super) fn same_sound(item: &Item, take: &mdm_tools::video::Take) -> bool {
+    let of = |v: &model::VideoSpec| v.take.sounds == take.sounds;
+    item.video.as_ref().is_some_and(of)
 }
 
 /// Whether a part of an address only lets the browser in for a while: a stream's address, signed

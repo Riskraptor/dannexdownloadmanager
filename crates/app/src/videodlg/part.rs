@@ -36,7 +36,14 @@ impl VideoDialog {
             exact: self.exact_cut && section.is_some(),
             section,
             live: None,
+            sounds: self.sound_pick.asked(self.sound_alone()),
         })
+    }
+
+    /// The choice made saves only the sound.
+    pub(super) fn sound_alone(&self) -> bool {
+        let choice = self.video.as_ref().and_then(|(_, c)| c.get(self.chosen));
+        choice.is_some_and(mdm_tools::resolve::is_audio)
     }
 
     /// From / To as a new video's: its start and its end (the whole of it).
@@ -167,6 +174,29 @@ impl VideoDialog {
             self.exact_cut = true;
         }
         self.follow_mark();
+    }
+
+    /// A video of every kind of picture, heard in three languages (`/show video-kinds`;
+    /// `video-kinds:more`: the kinds shown).
+    pub fn show_sample_dubbed(&mut self) {
+        const SAMPLE: &str = r#"{"title": "A walk around the old harbour", "duration": 754, "formats": [
+            {"format_id": "140-0", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "language": "fr-FR", "filesize": 12200000},
+            {"format_id": "140-1", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "language": "de-DE", "filesize": 12200000},
+            {"format_id": "140-2", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "language": "en", "filesize": 12200000},
+            {"format_id": "251", "ext": "webm", "vcodec": "none", "acodec": "opus", "language": "en", "filesize": 11900000},
+            {"format_id": "134", "ext": "mp4", "height": 360, "fps": 30, "vcodec": "avc1.4d401e", "acodec": "none", "filesize": 31000000},
+            {"format_id": "136", "ext": "mp4", "height": 720, "fps": 30, "vcodec": "avc1.4d401f", "acodec": "none", "filesize": 98000000},
+            {"format_id": "137", "ext": "mp4", "height": 1080, "fps": 30, "vcodec": "avc1.640028", "acodec": "none", "filesize": 214000000},
+            {"format_id": "248", "ext": "webm", "height": 1080, "fps": 30, "vcodec": "vp9", "acodec": "none", "filesize": 143000000},
+            {"format_id": "399", "ext": "mp4", "height": 1080, "fps": 30, "vcodec": "av01.0.08M.08", "acodec": "none", "filesize": 112000000},
+            {"format_id": "315", "ext": "webm", "height": 2160, "fps": 60, "vcodec": "vp9", "acodec": "none", "filesize": 1420000000},
+            {"format_id": "701", "ext": "mp4", "height": 2160, "fps": 60, "vcodec": "av01.0.13M.10", "acodec": "none", "dynamic_range": "HDR10", "filesize": 1130000000}]}"#;
+        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+            self.page = "https://video.example/harbour".into();
+            self.looked_up = self.page.clone();
+            self.auto_look = false;
+            self.set_video_with(v, true);
+        }
     }
 
     /// A live broadcast looked up, recorded from its start (`/show video-live`).

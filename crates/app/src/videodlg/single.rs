@@ -67,12 +67,12 @@ impl VideoDialog {
                     .map(|c| match c.size {
                         Some(s) => format!(
                             "{}  ({})",
-                            c.label,
+                            choice_label(&c.label),
                             crate::model::approx_size(crate::dialogs::dialog_size(s), c.approx)
                         ),
-                        None => c.label.clone(),
+                        None => choice_label(&c.label),
                     })
-                    .collect()
+                    .collect::<Vec<_>>()
             })
             .unwrap_or_default();
         // Still finding the video: said where its quality will be.

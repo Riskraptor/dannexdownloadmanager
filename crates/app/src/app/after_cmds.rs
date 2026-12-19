@@ -474,6 +474,7 @@ impl App {
             },
             remember: None,
             covers: None,
+            heard: None,
             preloaded: None,
             direct: None,
             take: Default::default(),

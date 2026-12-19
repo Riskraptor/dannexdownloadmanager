@@ -470,6 +470,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     // Apart: one more entry above passes the macro's recursion limit.
     written["preferred_subs"] = json!({ "langs": ["hr"], "automatic": true, "wanted": true });
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
+    written["video_sounds"] = json!(["hr"]);
     written["films_ask"] = json!("always");
     written["watch_after"] = json!("saved");
     written["nets_own"] = json!([{ "id": "lan-1", "called": "Office", "limit_on": true }]);
