@@ -11,7 +11,7 @@ use rustls::{ClientConfig, DigitallySignedStruct, SignatureScheme};
 use sha2::{Digest, Sha256};
 
 /// A certificate, in what a person can tell it by.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Shown {
     /// Who signed it ("Example CA"), and for whom ("files.test"); empty: it doesn't say.
     pub issuer: String,
@@ -20,6 +20,19 @@ pub struct Shown {
     pub until: Option<SystemTime>,
     /// SHA-256 of the whole certificate.
     pub fingerprint: [u8; 32],
+}
+
+/// Its fingerprint as text in quotes: a report about a fault leaves those out of the log's lines
+/// (a certificate's fingerprint tells whose site it is).
+impl std::fmt::Debug for Shown {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Shown")
+            .field("issuer", &self.issuer)
+            .field("owner", &self.owner)
+            .field("until", &self.until)
+            .field("fingerprint", &written(&self.fingerprint))
+            .finish()
+    }
 }
 
 impl Shown {
@@ -238,6 +251,18 @@ mod tests {
 
     fn secs(t: SystemTime) -> u64 {
         t.duration_since(SystemTime::UNIX_EPOCH).unwrap().as_secs()
+    }
+
+    #[test]
+    fn a_certificate_in_the_log_has_its_fingerprint_in_quotes() {
+        let shown = Shown {
+            issuer: "Example CA".into(),
+            owner: "files.test".into(),
+            until: None,
+            fingerprint: [0xab; 32],
+        };
+        let said = format!("{shown:?}");
+        assert!(said.contains("fingerprint: \"AB:AB:"), "{said}");
     }
 
     #[test]
