@@ -31,6 +31,9 @@ pub struct Complete {
     /// show one at a time, at one place, so many downloads finishing together never cover the
     /// screen. Said under the buttons, with "Show all".
     pub more: usize,
+    /// Its file's handle was taken hold of: the app drags the file out.
+    #[cfg(windows)]
+    pub drag: bool,
     /// "Show all" was pressed: this one and those waiting behind it go into one window together
     /// ([`CompleteMany`]).
     pub show_all: bool,
@@ -50,6 +53,8 @@ impl Complete {
             spent: told.spent,
             opening: None,
             more: 0,
+            #[cfg(windows)]
+            drag: false,
             show_all: false,
         }
     }
@@ -232,21 +237,14 @@ impl Complete {
                             egui::Id::unique(("drag-out", self.id)),
                             winui::pointer_drag(),
                         )
-                        // i18n: tooltip of the handle in Download complete: drag it to drop the downloaded file somewhere
-                        .on_hover_text(crate::i18n::t("Drag the file into a folder or an app"));
+                        .on_hover_text(crate::i18n::t(
+                            // i18n: tooltip of the handle in Download complete: drag it to drop a copy of the downloaded file somewhere; with the Shift key held the file itself goes there
+                            "Drag the file into a folder or an app; with Shift held it is moved there, not copied",
+                        ));
                     if grip.hovered() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                     }
-                    // The file is looked for beside the window, with the drag (#743).
-                    if grip.drag_started()
-                        && let Err(e) = crate::win32::drag_files_out(
-                            // The window's title as the system has it (dialog_window).
-                            &crate::i18n::window_title(crate::i18n::t("Download complete")),
-                            vec![self.path.clone()],
-                        )
-                    {
-                        tracing::warn!("drag out: {e}");
-                    }
+                    self.drag |= grip.drag_started();
                     p.rect_filled(handle, 0.0, winui::FIELD());
                     p.rect_stroke(
                         handle,

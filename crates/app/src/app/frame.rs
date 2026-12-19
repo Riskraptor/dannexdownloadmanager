@@ -41,6 +41,7 @@ impl App {
         self.poll_virus_checks();
         self.lan_catalog();
         self.poll_moves();
+        self.poll_dragged_out();
         self.poll_numbering();
         self.poll_torrent_checks();
         // Torrents the debrid service was asked about (#44): through it, or to peers.

@@ -185,7 +185,15 @@ impl App {
             return;
         };
         c.more = behind;
-        if matches!(c.show(ctx), Outcome::Open) {
+        let stays = matches!(c.show(ctx), Outcome::Open);
+        #[cfg(windows)]
+        if std::mem::take(&mut c.drag) {
+            let file = c.path.clone();
+            // The window's title as the system has it (dialog_window).
+            let title = crate::i18n::window_title(crate::i18n::t("Download complete"));
+            self.drag_files_out(&title, vec![file]);
+        }
+        if stays {
             return;
         }
         let c = self.complete.remove(0);

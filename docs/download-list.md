@@ -129,7 +129,8 @@ Drag one or several downloads from the list:
 - onto a queue in the **Categories** pane: they join it, in the list's order;
 - onto a category: they become its, and their finished files move to its folder;
 - out of DDM's window (Windows): the finished ones' files are copied where you let go, to the
-  desktop, a folder or a message, as from Explorer.
+  desktop, a folder or a message, as from Explorer. Hold **Shift** to move them there instead: the
+  list then names their new place. A download that isn't finished is never moved.
 
 Rest on a closed branch and it opens. **Esc** lets go without doing anything.
 

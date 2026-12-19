@@ -40,6 +40,7 @@ mod icons;
 mod installed;
 mod keychain;
 mod memory;
+mod moved_files;
 mod netcost;
 mod open_with;
 mod own_windows;

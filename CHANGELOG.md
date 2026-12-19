@@ -165,7 +165,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **New columns to tick:** **State** (a small picture), **Length** (how long a video or a song plays),
   **Average speed** and **Saved to**. A finished download whose file is gone is drawn fainter.
 - **Drag downloads** onto a queue or a category, and on Windows out of DDM's window: the finished
-  ones' files are copied where you let go.
+  ones' files are copied where you let go. Hold **Shift** and they are moved there instead, as from
+  **Download complete**'s handle too; the list then names their new place.
 - **A small window with the running downloads** (**View > Small window**) stays in sight while you do
   something else, and a click on the tray icon can show the same list (**View > DDM tray icon**).
 - **A key of your choice shows or hides DDM from any program** (**View > DDM tray icon**).

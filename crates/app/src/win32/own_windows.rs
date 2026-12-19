@@ -18,22 +18,6 @@ pub(super) struct Find {
 pub(super) static MAIN_WINDOW: std::sync::atomic::AtomicIsize =
     std::sync::atomic::AtomicIsize::new(0);
 
-/// One of our windows by handle, for crates that take a `raw-window-handle` window.
-pub(super) struct OwnWindow(pub(super) HWND);
-
-impl raw_window_handle::HasWindowHandle for OwnWindow {
-    fn window_handle(
-        &self,
-    ) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
-        let h = std::num::NonZeroIsize::new(self.0 as isize)
-            .ok_or(raw_window_handle::HandleError::Unavailable)?;
-        let raw =
-            raw_window_handle::RawWindowHandle::Win32(raw_window_handle::Win32WindowHandle::new(h));
-        // SAFETY: the handle belongs to a live window of this process for the call's duration.
-        Ok(unsafe { raw_window_handle::WindowHandle::borrow_raw(raw) })
-    }
-}
-
 /// Another program's window (the Dannex Player's) as the owner of a dialog of DDM's: a file
 /// picker it asked for opens above it, never behind it (Windows doesn't let a program in the
 /// background put a window of its own in front of the one in use).
