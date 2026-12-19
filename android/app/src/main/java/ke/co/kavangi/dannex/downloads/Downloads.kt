@@ -401,7 +401,9 @@ class Downloads(
      * Download [url] on the phone. Its name is the address's until the server names it; a
      * [title] given with a share names it when the address doesn't. A name already in its
      * folder is handled as [duplicates] says (Settings' choice when null; Ask answers
-     * [Added.NameTaken] for the person to choose).
+     * [Added.NameTaken] for the person to choose). From the browser: the [userAgent] it was asked
+     * with and the [name] the site or the person gave it; a video's [page] and its parts
+     * ([media]); the [queueId] it waits in.
      */
     suspend fun add(
         url: String,
@@ -411,14 +413,20 @@ class Downloads(
         startNow: Boolean = true,
         folderUri: String? = null,
         duplicates: Duplicates? = null,
+        name: String? = null,
+        userAgent: String? = null,
+        queueId: Long? = null,
+        page: String? = null,
+        media: String? = null,
     ): Added {
         val address = url.trim()
         dao.unfinished(address)?.let { d ->
             if (d.state == DownloadState.PAUSED || d.state == DownloadState.ERROR) resume(d.id)
             return Added.Existing(d.id)
         }
-        var name = Naming.fileName(null, address)
-        if ((name == "download" || !name.contains('.')) && !title.isNullOrBlank()) name = Titles.niceTitle(title, referer ?: address)
+        val given = name?.let { Naming.sanitize(it) }?.takeIf { it.isNotBlank() }
+        var name = given ?: Naming.fileName(null, address)
+        if (given == null && (name == "download" || !name.contains('.')) && !title.isNullOrBlank()) name = Titles.niceTitle(title, referer ?: address)
         val folder = if (folderUri != null) storage.folderAt(folderUri) else storage.folder(settings.value, name)
         var replace = false
         if (storage.taken(folder, name)) {
@@ -435,6 +443,7 @@ class Downloads(
                 url = address, referer = referer, cookies = cookies, title = title, fileName = name,
                 dir = folder.dir.path, treeUri = folder.treeUri, destDir = folder.dest?.path, replace = replace,
                 state = if (startNow) DownloadState.QUEUED else DownloadState.PAUSED,
+                userAgent = userAgent, queueId = queueId, page = page, media = media,
             ),
         )
         poke()

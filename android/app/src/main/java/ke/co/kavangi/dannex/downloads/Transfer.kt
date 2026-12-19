@@ -212,7 +212,7 @@ class Transfer(
     /** The request for bytes [from]..[to] (to -1: to the end), resumed only while [validator] holds. */
     private fun open(item: DownloadEntity, from: Long, to: Long, validator: String?): Response {
         val req = Request.Builder().url(item.finalUrl ?: item.url)
-            .header("User-Agent", userAgent)
+            .header("User-Agent", item.userAgent ?: userAgent)
             // The bytes as they are on the server: their count is what the parts count.
             .header("Accept-Encoding", "identity")
             .header("Range", if (to >= 0) "bytes=$from-$to" else "bytes=$from-")

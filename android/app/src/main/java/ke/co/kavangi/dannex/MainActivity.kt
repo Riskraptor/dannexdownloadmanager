@@ -94,6 +94,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SEND_FILES = "ke.co.kavangi.dannex.SEND_FILES"
         /** Opens the add-a-download sheet (the widget, the Quick Settings tile). */
         const val ACTION_ADD = "ke.co.kavangi.dannex.ADD"
+        /** Opens the Browser tab, at [EXTRA_LINK]'s page when it has one. */
+        const val ACTION_BROWSE = "ke.co.kavangi.dannex.BROWSE"
         /** Installs the update that is ready (its notification). */
         const val ACTION_INSTALL_UPDATE = "ke.co.kavangi.dannex.INSTALL_UPDATE"
         const val EXTRA_PLAY = "play"

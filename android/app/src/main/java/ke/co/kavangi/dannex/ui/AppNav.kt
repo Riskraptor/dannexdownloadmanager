@@ -13,11 +13,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.runtime.Composable
@@ -73,6 +75,9 @@ sealed interface Opening {
     data class Send(val computer: String?) : Opening
     data object Add : Opening
 
+    /** A page, in the Browser tab. */
+    data class Page(val url: String) : Opening
+
     companion object {
         fun of(intent: Intent?): Opening? = when (intent?.action) {
             MainActivity.ACTION_SHOW -> when {
@@ -87,6 +92,7 @@ sealed interface Opening {
             MainActivity.ACTION_PAIR -> Pair(intent.getStringExtra(MainActivity.EXTRA_LINK))
             MainActivity.ACTION_SEND_FILES -> Send(intent.getStringExtra(MainActivity.EXTRA_COMPUTER))
             MainActivity.ACTION_ADD -> Add
+            MainActivity.ACTION_BROWSE -> intent.getStringExtra(MainActivity.EXTRA_LINK)?.let(::Page) ?: Tab(Tabs.BROWSER)
             else -> null
         }
     }
@@ -109,12 +115,13 @@ object Routes {
 
 object Tabs {
     const val PHONE = 0
-    const val SEARCH = 1
-    const val COMPUTERS = 2
-    const val PLAYER = 3
+    const val BROWSER = 1
+    const val SEARCH = 2
+    const val COMPUTERS = 3
+    const val PLAYER = 4
 
     /** Settings is a screen opened from the side panel, not a tab; an old link to it opens it. */
-    const val SETTINGS = 4
+    const val SETTINGS = 5
 }
 
 @Composable
@@ -123,6 +130,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(Tabs.PHONE) }
     var adding by rememberSaveable { mutableStateOf(false) }
     var focusDownload by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openUrl by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(opening) {
         when (val o = opening ?: return@LaunchedEffect) {
@@ -140,6 +148,11 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
             } else {
                 nav.home()
                 tab = o.tab
+            }
+            is Opening.Page -> {
+                nav.home()
+                tab = Tabs.BROWSER
+                openUrl = o.url
             }
             Opening.Add -> {
                 nav.home()
@@ -177,6 +190,8 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     onAdd = { adding = true },
                     focusDownload = focusDownload,
                     onFocused = { focusDownload = null },
+                    openUrl = openUrl,
+                    onUrlOpened = { openUrl = null },
                     nav = nav,
                 )
                 "computer" -> ComputerScreen(id = arg, onBack = { nav.back() }, openPair = { nav.replaceAll(Routes.pair()) },
@@ -248,6 +263,8 @@ private fun MainTabs(
     onAdd: () -> Unit,
     focusDownload: Long?,
     onFocused: () -> Unit,
+    openUrl: String?,
+    onUrlOpened: () -> Unit,
     nav: Navigator,
 ) {
     val holder = rememberSaveableStateHolder()
@@ -259,6 +276,7 @@ private fun MainTabs(
     androidx.activity.compose.BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
     val items = listOf(
         NavItem(stringResource(R.string.tab_phone), Icons.Outlined.Download, Icons.Rounded.Download, "tab-phone"),
+        NavItem(stringResource(R.string.tab_browser), Icons.Outlined.Public, Icons.Rounded.Public, "tab-browser"),
         NavItem(stringResource(R.string.tab_search), Icons.Outlined.Search, Icons.Rounded.Search, "tab-search"),
         NavItem(stringResource(R.string.tab_computers), Icons.Outlined.Computer, Icons.Rounded.Computer, "tab-computers"),
         NavItem(stringResource(R.string.tab_player), Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "tab-player"),
@@ -293,6 +311,7 @@ private fun MainTabs(
                         openSettings = { nav.open(Routes.SETTINGS) },
                         openPair = { nav.open(Routes.pair()) },
                     )
+                    Tabs.BROWSER -> ke.co.kavangi.dannex.ui.browser.BrowserScreen(openUrl = openUrl, onOpened = onUrlOpened)
                     Tabs.SEARCH -> SearchWithResult(width, nav)
                     Tabs.COMPUTERS -> ComputersScreen(
                         openComputer = { nav.open(Routes.computer(it)) }, openPair = { nav.open(Routes.pair()) },

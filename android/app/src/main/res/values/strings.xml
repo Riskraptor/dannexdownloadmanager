@@ -12,7 +12,7 @@
     <string name="share_target_label">Download with DDM</string>
 
     <!-- The tab bar at the bottom: downloads on this phone. -->
-    <string name="tab_phone">Phone</string>
+    <string name="tab_phone">Downloads</string>
     <!-- The tab bar: the paired computers running DDM. -->
     <string name="tab_computers">Computers</string>
     <!-- The tab bar: Dannex Player's library. -->
@@ -806,6 +806,9 @@
 
     <!-- The tab bar: torrent search through the paired computer's DDM. -->
     <string name="tab_search">Search</string>
+    <string name="tab_browser">Browser</string>
+    <string name="browser_start_title">Browse, and keep what you find</string>
+    <string name="browser_start_text">Open any page here: its videos, songs and files are listed as it loads, ready to save.</string>
     <!-- A button: send files from this phone to a computer. -->
     <string name="action_send_files">Send files to a computer</string>
     <!-- Screen reader label: clear the search box. -->
