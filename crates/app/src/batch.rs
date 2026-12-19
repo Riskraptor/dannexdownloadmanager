@@ -448,7 +448,15 @@ impl Batch {
             (0, 999_999_999)
         };
         if !letters {
+            let width = typed_width(value);
             winui::spin_box(ui, rc, value, min, max, true, &id);
+            // The box writes "001" as 1 once it is left: its zeros go to the wildcard's size.
+            let width = width.max(typed_width(value));
+            if which != "size"
+                && let Some(width) = width
+            {
+                self.size = width.to_string();
+            }
             return;
         }
         let (_, step) = winui::spin_frame(ui, rc, true, &id, |ui, text| {
@@ -472,6 +480,12 @@ impl Batch {
     }
 }
 
+/// How many digits a number typed with zeros before it asks for ("001": 3), at most the wildcard
+/// size's ten; none for one without.
+fn typed_width(number: &str) -> Option<usize> {
+    (number.len() > 1 && number.starts_with('0')).then(|| number.len().min(10))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -481,6 +495,18 @@ mod tests {
             address: address.into(),
             ..Batch::new(false)
         }
+    }
+
+    /// "001" to "120": three digits, as typed. Only a zero before a number asks for it.
+    #[test]
+    fn zeros_typed_before_a_number_are_its_width() {
+        assert_eq!(typed_width("001"), Some(3));
+        assert_eq!(typed_width("01"), Some(2));
+        assert_eq!(typed_width("00"), Some(2));
+        for n in ["", "0", "1", "10", "120"] {
+            assert_eq!(typed_width(n), None, "{n:?}");
+        }
+        assert_eq!(typed_width("000000000000001"), Some(10));
     }
 
     /// #661: the clipboard's address comes a frame or more after the window opens: it fills
