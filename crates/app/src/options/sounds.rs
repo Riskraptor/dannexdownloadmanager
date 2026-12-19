@@ -29,6 +29,12 @@ impl OptionsDialog {
         list_frame(&p, list_on_screen);
         let list = winui::rect(list_on_screen);
         let head_y = list.top() + 1.0;
+        // The events' column ends after its longest one, the files' names keeping their share.
+        let widest = SOUND_EVENTS
+            .iter()
+            .map(|e| winui::text_width(&p, crate::i18n::t(e)))
+            .fold(0.0, f32::max);
+        let split = o.x + (57.0 + widest + 9.0).ceil().clamp(225.0, 300.0);
         // i18n: column title: the event a sound plays for
         text(
             &p,
@@ -39,15 +45,15 @@ impl OptionsDialog {
         );
         fill(
             &p,
-            o.x + 224.0,
+            split - 1.0,
             head_y + 1.0,
-            o.x + 224.0,
+            split - 1.0,
             head_y + 23.0,
             winui::HEADER_LINE(),
         );
         text(
             &p,
-            o.x + 231.0,
+            split + 6.0,
             head_y + 16.0,
             crate::i18n::t("Sound file"),
             LIGHT_TEXT(),
@@ -71,7 +77,7 @@ impl OptionsDialog {
             |ui, clip, i, row, look| {
                 let top = row.top();
                 fill(clip, row.left(), top + 16.0, row.right(), top + 16.0, grid);
-                fill(clip, o.x + 225.0, top, o.x + 225.0, top + 16.0, grid);
+                fill(clip, split, top, split, top + 16.0, grid);
                 let (on, file) = &mut sounds[i];
                 let event = crate::i18n::t(SOUND_EVENTS[i]);
                 look.name = event.to_owned();
@@ -90,7 +96,7 @@ impl OptionsDialog {
                     top + 12.0,
                     event,
                     look.ink,
-                    o.x + 221.0,
+                    split - 4.0,
                     ("sound-event", i),
                 );
                 let name = std::path::Path::new(file.as_str())
@@ -100,7 +106,7 @@ impl OptionsDialog {
                 let drawn = winui::fit(
                     ui,
                     clip,
-                    o.x + 231.0,
+                    split + 6.0,
                     top + 12.0,
                     &name,
                     look.ink,

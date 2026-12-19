@@ -154,13 +154,20 @@ impl OptionsDialog {
             &[(winui::widest_label(&p, &["New", "Delete", "Edit"]), 73.0)],
             92.0,
         )[0];
+        // The numbers' column as wide as what it holds ("16 (auto)", its title), the server's
+        // keeping its share.
+        let widest = rows
+            .iter()
+            .map(|r| winui::text_width(&p, &r[1]))
+            .fold(winui::text_width(&p, crate::i18n::t("Number")), f32::max);
+        let number = (widest + 14.0).ceil().clamp(50.0, 110.0);
         let (dbl, del_key) = report(
             ui,
             o,
             r(o, 30.0, 184.0, col_x - 8.0 - 30.0, 100.0),
             // i18n: column titles: the server, and the number of connections allowed to it
             &[
-                (crate::i18n::mark("Server"), 241.0),
+                (crate::i18n::mark("Server"), 291.0 - number),
                 (crate::i18n::mark("Number"), 291.0),
             ],
             &rows,
