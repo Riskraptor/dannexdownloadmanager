@@ -393,6 +393,95 @@ mod drag_thread_tests {
         assert_eq!(offered(true), DROPEFFECT_COPY | DROPEFFECT_MOVE);
     }
 
+    /// `file` let go on `folder`, as Explorer's window hands a drop on: with what the drag offers
+    /// and the keys held. What became of it, as the folder answers.
+    fn let_go(file: &std::path::Path, folder: &std::path::Path, moves: bool) -> DROPEFFECT {
+        use std::os::windows::ffi::OsStrExt;
+        use windows::Win32::Foundation::POINTL;
+        use windows::Win32::System::Ole::IDropTarget;
+        use windows::Win32::UI::Shell::{BHID_SFUIObject, IShellItem, SHCreateItemFromParsingName};
+        let files = Files::of(vec![file.to_owned()]);
+        let wide: Vec<u16> = folder.as_os_str().encode_wide().chain(Some(0)).collect();
+        let keys = if moves {
+            MK_SHIFT
+        } else {
+            MODIFIERKEYS_FLAGS(0)
+        };
+        let at = POINTL { x: 0, y: 0 };
+        let mut effect = offered(moves);
+        // SAFETY: a path that ends in a NUL and objects of this thread's, alive for the calls.
+        unsafe {
+            let item: IShellItem =
+                SHCreateItemFromParsingName(PCWSTR(wide.as_ptr()), None).unwrap();
+            let target: IDropTarget = item.BindToHandler(None, &BHID_SFUIObject).unwrap();
+            let data = files.data().unwrap();
+            target
+                .DragEnter(&data, keys | MK_LBUTTON, at, &mut effect)
+                .unwrap();
+            effect = offered(moves);
+            target.Drop(&data, keys, at, &mut effect).unwrap();
+        }
+        effect
+    }
+
+    /// The whole way but for the pointer: the files as DDM drags them, taken by a folder. Without
+    /// Shift it gets a copy; with it the file itself, and the shell says where that is.
+    #[test]
+    fn a_folder_takes_the_file_only_with_shift() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetShellWindow, MSG, PM_NOREMOVE, PeekMessageW,
+        };
+        // SAFETY: plain queries; the second makes this thread's message queue.
+        unsafe {
+            // Without a shell (a build server) nobody tells where a file went.
+            if GetShellWindow().is_null() {
+                return;
+            }
+            let mut msg: MSG = zeroed();
+            PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
+        }
+        let dir = std::env::temp_dir().join(format!("ddm-let-go-{}", std::process::id()));
+        let (file, folder) = (dir.join("film.mp4"), dir.join("away"));
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(&file, b"film").unwrap();
+        let there = folder.join("film.mp4");
+        let wait = std::time::Duration::from_secs(20);
+
+        let (tx, rx) = std::sync::mpsc::channel();
+        let (from, onto, told) = (file.clone(), folder.clone(), tx.clone());
+        with_shared_input("copy test", move |_| {
+            let done = let_go(&from, &onto, false);
+            move || told.send((done, None)).unwrap()
+        })
+        .unwrap();
+        let (done, _) = rx.recv_timeout(wait).unwrap();
+        assert_eq!(done, DROPEFFECT_COPY);
+        let since = std::time::Instant::now();
+        while !there.exists() && since.elapsed() < wait {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(there.exists() && file.exists(), "a copy");
+        std::fs::remove_file(&there).unwrap();
+
+        let (from, onto) = (file.clone(), folder.clone());
+        with_shared_input("move test", move |_| {
+            let watch = Watch::start().expect("the shell tells");
+            let named = Files::of(vec![from.clone()]).named();
+            let done = let_go(&from, &onto, true);
+            move || {
+                watch.follow(named, |_, to| tx.send((done, to)).unwrap());
+            }
+        })
+        .unwrap();
+        let (done, to) = rx.recv_timeout(wait).unwrap();
+        assert_eq!(done & DROPEFFECT_COPY, DROPEFFECT_NONE);
+        assert!(there.exists() && !file.exists(), "moved");
+        // As the shell writes it: the temporary folder may be given by a short name.
+        let same = |p: &std::path::Path| p.canonicalize().unwrap();
+        assert_eq!(same(&to.expect("where it went")), same(&there));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// The same, asked as OLE asks it.
     #[test]
     fn the_drag_s_source_answers_and_remembers_how_it_ended() {
