@@ -54,7 +54,7 @@ impl Talk<'_> {
             let need = (size.min(HEAD) + (size / 4).min(TAIL)).max(1);
             let have = stats.file_done.get(index).copied().unwrap_or(0).min(need);
             // Started in its middle, what is there says nothing of the place it starts at.
-            if self.from_its_start() {
+            if self.at_its_start() {
                 part = (have > 0).then_some(have as f64 / need as f64);
                 if rate > 1.0 && have < need {
                     let secs = ((need - have) as f64 / rate).ceil().max(1.0);
@@ -87,13 +87,13 @@ impl Talk<'_> {
             return ipc::waits(cause.word(), None, "");
         };
         // What its start needs, when it starts there: what the player reads before a picture.
-        let need = c.size.min(HEAD).max(1);
+        let need = c.size.clamp(1, HEAD);
         let have: u64 = c
             .parts
             .iter()
             .map(|(a, b)| need.min(*b).saturating_sub(*a))
             .sum();
-        let part = (cause == Cause::Start && self.from_its_start() && 0 < have && have < need)
+        let part = (cause == Cause::Start && self.at_its_start() && 0 < have && have < need)
             .then(|| have as f64 / need as f64);
         let long = now.duration_since(since) >= NOTHING;
         let line = match c.why {
@@ -112,7 +112,7 @@ impl Talk<'_> {
         ipc::waits(cause.word(), part, &line)
     }
 
-    fn from_its_start(&self) -> bool {
+    fn at_its_start(&self) -> bool {
         self.heard
             .key
             .as_deref()

@@ -198,8 +198,13 @@ import { ownAsk, ON } from "./helpers.mjs";
   p.change({ keys: { prevent: "alt", force: "" } });
   e = p.click("https://x.test/a.zip", { ctrlKey: true, altKey: true });
   assert.ok(!e.defaultPrevented && p.sent.length === m, "nothing forces now");
-  p.click("https://x.test/a.zip", { altKey: true });
+  e = p.click("https://x.test/a.zip", { altKey: true });
   assert.deepEqual(p.last(), { type: "bypass", url: "https://x.test/a.zip" });
+  // Chromium's own Alt+click saves whatever the link answers with (a bot check's page), Firefox's
+  // does nothing: the link is followed instead, as a plain click, once the background knows.
+  assert.ok(e.defaultPrevented && e.stopped, "Alt: the browser's own Alt+click doesn't run");
+  await settle();
+  assert.deepEqual(p.replayed(), [{ type: "click", button: 0, shiftKey: false, altKey: false, ctrlKey: false }]);
   // A Mac: Command for Ctrl; a Control-click (the secondary click) is no choice.
   p = await run({ rules: { keys: { prevent: "alt", force: "ctrl+alt" } }, platform: "MacIntel" });
   p.click("https://x.test/notes.html", { metaKey: true, altKey: true });

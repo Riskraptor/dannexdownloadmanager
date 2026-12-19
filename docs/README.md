@@ -64,6 +64,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Resume a broken download](guide-resume-broken-download.md)** — continue after a cut connection, a crash or an expired link.
 - **[Keep some speed for everything else](guide-keep-speed-for-everything-else.md)** — cap DDM so browsing and calls stay smooth.
 - **[Download a video from a page](guide-video-from-page.md)** — pick a quality and save a video.
+- **[Download a whole playlist or channel](guide-whole-playlist.md)** — every video in one quality, with your subtitles, each playlist in its folder.
 - **[Carry DDM on a USB stick](guide-usb-stick.md)** — the portable copy, with downloads saved to the stick.
 - **[Find a download in a long list](guide-find-in-long-list.md)** — Find, Find Next and column filters.
 

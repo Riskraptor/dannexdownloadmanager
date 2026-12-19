@@ -46,7 +46,18 @@ impl App {
     /// The Link grabber: its packages added.
     pub(super) fn grabber_answer(&mut self, ctx: &egui::Context) {
         if let Some(d) = &mut self.grabber {
-            match d.show(ctx) {
+            let out = d.show(ctx);
+            // The page's own list asked for: Download video lists it; with nothing left to do
+            // here, in this window's place.
+            if let Some((list, idle)) = d.take_list_asked() {
+                if idle {
+                    self.grabber = None;
+                }
+                let url = list.url.clone();
+                self.open_video_page(url, list.context());
+                return;
+            }
+            match out {
                 Outcome::Open => {}
                 Outcome::Closed => self.grabber = None,
                 Outcome::Done((start, packages)) => {
@@ -122,8 +133,12 @@ impl App {
                     self.add_url = None;
                     self.open_post(new.url.to_string(), Default::default());
                 }
-                // A video's page, not a file (YouTube, Vimeo…): the video window looks it up.
-                Outcome::Done(new) if mdm_tools::pages::is_video_page(&new.url) => {
+                // A video's page, not a file (YouTube, Vimeo…), or a list of them (a channel):
+                // the video window looks it up.
+                Outcome::Done(new)
+                    if mdm_tools::pages::is_video_page(&new.url)
+                        || mdm_tools::lists::is_list_page(&new.url) =>
+                {
                     self.add_url = None;
                     // After the one open, if one is (never in its place).
                     self.open_video_page(new.url.to_string(), Default::default());
@@ -211,7 +226,9 @@ impl App {
         // The next video page handed over while Download video was open, a frame after it closed
         // (opened in the same frame, the closed window would only change its contents), as Add
         // torrent's waiting torrents.
-        if self.video_dlg.is_none() && !self.video_waiting.is_empty() {
+        if self.video_dlg.is_none()
+            && !(self.video_waiting.is_empty() && self.grabbed_videos.is_empty())
+        {
             if std::mem::take(&mut self.video_closed) {
                 ctx.request_repaint();
             } else if let Some((page, cmd, pick)) = self.video_waiting.pop_front() {
@@ -220,6 +237,8 @@ impl App {
                     Some(p) => dlg.chosen(*p),
                     None => dlg,
                 });
+            } else if let Some((videos, folder)) = self.grabbed_videos.pop_front() {
+                self.video_dlg = Some(self.grabbed_dialog(videos, folder));
             }
         }
         if let Some(v) = &mut self.video_dlg {

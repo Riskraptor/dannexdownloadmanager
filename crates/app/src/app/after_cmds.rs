@@ -467,7 +467,11 @@ impl App {
             size_approx: false,
             start_now: !cmd.later,
             context: ipc::Command::default(),
-            subs: Default::default(),
+            subs: if sound {
+                Default::default()
+            } else {
+                crate::sublangs::preferred(&self.settings.preferred_subs)
+            },
             remember: None,
             preloaded: None,
             direct: None,

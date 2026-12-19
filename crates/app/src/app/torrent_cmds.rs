@@ -13,7 +13,7 @@ pub(super) enum TorrentChecked {
         there: bool,
         preexisting: bool,
         /// What Add torrent asks about instead when files are there already (`remote::How::ask`).
-        ask: Option<crate::remote::Waiting>,
+        ask: Option<Box<crate::remote::Waiting>>,
     },
     /// A torrent the person added (Add torrent), to add now: whether its folder holds others'
     /// files (`torrent_preexisting`).

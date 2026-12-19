@@ -276,3 +276,26 @@ fn a_line_opens_no_other_and_is_kept_to_its_limit() {
         answers.iter().filter(|a| a.contains("ready")).count()
     );
 }
+
+/// Who is connected now, as each line opened (a host before 2.5 says no version or program): a
+/// browser that closes is no longer among them.
+#[test]
+fn the_browsers_connected_now() {
+    let (port, hub, _) = app("t0k3n");
+    assert!(hub.browsers().is_empty());
+    let (a, _events) = line_to(port, "t0k3n", "Google Chrome");
+    let a = client(a);
+    let (b, _events) = line_to(port, "t0k3n", "Mozilla Firefox");
+    let _b = client(b);
+    lines_become(&hub, 2);
+    let mut now = hub.browsers();
+    now.sort_by(|x, y| x.browser.cmp(&y.browser));
+    assert_eq!(
+        (now[0].browser.as_str(), now[0].copy.as_str()),
+        ("Google Chrome", "store")
+    );
+    assert_eq!((now[0].version.as_str(), now[0].program.as_str()), ("", ""));
+    a.close();
+    lines_become(&hub, 1);
+    assert_eq!(hub.browsers()[0].browser, "Mozilla Firefox");
+}

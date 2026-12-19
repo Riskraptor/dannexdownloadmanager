@@ -10,6 +10,7 @@ pub mod direct;
 pub mod ffmpeg;
 mod folder;
 pub mod gallery;
+pub mod lists;
 pub mod mpv;
 pub mod needed;
 mod openpgp;

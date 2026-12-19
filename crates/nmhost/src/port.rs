@@ -46,8 +46,18 @@ pub(super) struct Port {
     copy: String,
     link: Arc<Link>,
     working: Arc<AtomicUsize>,
-    /// The browser and extension version DDM last heard of from this port (`mark_seen`).
-    seen: Mutex<Option<(String, String)>>,
+}
+
+/// The browser, the extension's version and its copy DDM last heard of from this host's port
+/// (`Port::mark_seen`).
+static SEEN: Mutex<Option<(String, String, String)>> = Mutex::new(None);
+
+/// The browser was connected until now (its port closes, or the host ends): noted, so that the
+/// app can say when it last was.
+pub(super) fn seen_until_now() {
+    if let Some((browser, version, copy)) = lock(&SEEN).as_ref() {
+        mdm_ipc::extension::mark_seen(browser, version, copy, caller_program());
+    }
 }
 
 impl Port {
@@ -69,6 +79,11 @@ impl Port {
             v: mdm_ipc::session::VERSION,
             browser: browser(&named).to_owned(),
             copy: copy.to_owned(),
+            version: mdm_ipc::extension::clean_version(m.v.as_deref().unwrap_or_default())
+                .to_owned(),
+            program: caller_program()
+                .map(|p| p.to_string_lossy().into_owned())
+                .unwrap_or_default(),
         };
         let held: Held = Arc::new(Mutex::new(Some(Vec::new())));
         let (pushes, holding) = (out.clone(), held.clone());
@@ -99,7 +114,6 @@ impl Port {
             copy: copy.to_owned(),
             link,
             working,
-            seen: Mutex::new(None),
         })
     }
 
@@ -167,13 +181,10 @@ impl Port {
     /// The app learns this browser has the extension (extension.rs): once for the port, and again
     /// when what it would write changes.
     fn mark_seen(&self, browser: &str, version: &str) {
-        let now = (browser.to_owned(), version.to_owned());
-        let mut seen = self
-            .seen
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let now = (browser.to_owned(), version.to_owned(), self.copy.clone());
+        let mut seen = lock(&SEEN);
         if seen.as_ref() != Some(&now) {
-            mdm_ipc::extension::mark_seen(browser, version, &self.copy);
+            mdm_ipc::extension::mark_seen(browser, version, &self.copy, caller_program());
             *seen = Some(now);
         }
     }
@@ -185,6 +196,8 @@ impl Port {
 
     /// The port closed: what is still being answered is given its time.
     pub(super) fn close(&self) {
+        // First: the browser ends the host soon after.
+        seen_until_now();
         let start = std::time::Instant::now();
         while self.working.load(Ordering::SeqCst) > 0 && start.elapsed() < CLOSING_WAIT {
             std::thread::sleep(Duration::from_millis(10));

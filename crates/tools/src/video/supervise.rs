@@ -62,7 +62,7 @@ pub(super) struct Plan {
     pub(super) choose: Vec<String>,
     /// The same choice as DDM makes it on the page at hand ([`Pick`]), yt-dlp not asked.
     pub(super) pick: Pick,
-    pub(super) retry: Option<SubsRetry>,
+    pub(super) subs: SubsAsked,
     pub(super) expected: Option<u64>,
 }
 
@@ -152,6 +152,9 @@ impl Plan {
                     ours.extend(["--audio-quality".into(), q]);
                 }
             }
+            // Languages wanted on any video are asked for once this one's are known
+            // (`SubsAsked::on`).
+            None if subs.wanted => {}
             None => ours.extend(subtitle_args(subs, ffmpeg.is_some())),
         }
         retry_base.extend(theirs.iter().cloned());
@@ -203,11 +206,16 @@ impl Plan {
             stem: stem.to_owned(),
             merge: ffmpeg.and_then(Path::parent).is_some(),
         };
+        let wish = retry.as_ref().filter(|_| subs.wanted);
+        let subs = SubsAsked {
+            wish: wish.map(|_| subs.clone()),
+            retry,
+        };
         Ok(Plan {
             ours,
             choose,
             pick,
-            retry,
+            subs,
             expected,
         })
     }
@@ -273,7 +281,7 @@ pub(super) fn supervise(
     progress: &Mutex<Progress>,
     child: &Child,
     expected: Option<u64>,
-    retry: Option<&SubsRetry>,
+    subs: &SubsAsked,
     preloaded: Option<Preloaded>,
     engine: Option<&ByEngine>,
 ) {
@@ -295,7 +303,7 @@ pub(super) fn supervise(
             progress,
             child,
             expected,
-            retry,
+            subs,
             &mut dead,
             reroute,
             page.as_ref(),
@@ -495,8 +503,9 @@ pub(super) fn pause(d: std::time::Duration, progress: &Mutex<Progress>) -> bool 
 
 /// One run: look the page up (or take the quality menu's look-up, `preloaded`), move links off
 /// unreachable servers (and off `dead`, the ones an earlier run couldn't reach), download from
-/// that list. Subtitles the site refused are asked for once more after a pause (`retry`), beside
-/// the video; the ones still refused are reported with it, never failing it.
+/// that list. Subtitles the site refused are asked for again after a pause ([`Settle`]), beside
+/// the video; the ones still refused, and those wanted that it hasn't got, are reported with it,
+/// never failing it.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn attempt(
     exe: &Path,
@@ -506,7 +515,7 @@ pub(super) fn attempt(
     progress: &Mutex<Progress>,
     child: &Child,
     expected: Option<u64>,
-    retry: Option<&SubsRetry>,
+    subs: &SubsAsked,
     dead: &mut std::collections::BTreeSet<String>,
     reroute: bool,
     preloaded: Option<&Preloaded>,
@@ -559,6 +568,13 @@ pub(super) fn attempt(
         say_moved(progress, &changed);
         rerouted = !changed.is_empty();
     }
+    // Languages wanted on any video: what this one has of them.
+    let SubsHere {
+        ours,
+        retry,
+        missing,
+    } = subs.on(ours, &info);
+    let ours = ours.as_slice();
     // Written only once yt-dlp is to read it.
     let mut file = InfoFile::new();
     // DDM's engine downloads the streams (#769); yt-dlp then finds them in place.
@@ -578,7 +594,7 @@ pub(super) fn attempt(
                 if let Some(done) =
                     finished(&chosen, &plan, ours, e.ffmpeg.as_deref(), &e.stop, progress)
                 {
-                    return done;
+                    return without(done, missing, progress);
                 }
             }
             Engined::Helper(why) => {
@@ -604,9 +620,26 @@ pub(super) fn attempt(
     let meter = (!by_engine).then_some(&mut meter);
     // A machine translation asked for (YouTube's English of an Indonesian video's captions)
     // comes with the captions it translates, in the same run: YouTube refuses its translations
-    // to programs, and those are then saved in its place (or into the video, as asked).
+    // to programs more often than not, and those are then saved in its place (or into the video,
+    // as asked).
     let originals = translation_originals(ours, &info);
-    let ours = with_originals(ours, &originals);
+    let mut ours = with_originals(ours, &originals);
+    // Translations are asked for in turn, one video at a time (`pace`); a site refusing them all
+    // isn't asked for this one's.
+    let site = pace::site_of(&ours, &info);
+    let mut skipped: Vec<String> = Vec::new();
+    let turn = match site.as_deref().map(|s| pace::ask(s, progress)) {
+        Some(pace::Ask::Now(turn)) => Some(turn),
+        Some(pace::Ask::Not) => {
+            skipped = originals.iter().map(|o| o.translated.clone()).collect();
+            ours = without_codes(&ours, &skipped);
+            None
+        }
+        Some(pace::Ask::Stopped) => return Attempt::Stopped,
+        None => None,
+    };
+    // Held while the run fetches them, not for as long as a whole video takes.
+    let turn = turn.filter(|_| by_engine);
     let ours = ours.as_slice();
     let t = Instant::now();
     let ran = match run(exe, ours, &file, progress, child, meter) {
@@ -614,6 +647,7 @@ pub(super) fn attempt(
         Ok(None) => return Attempt::Stopped,
         Err(e) => return failed(e, rerouted),
     };
+    drop(turn);
     if by_engine {
         tracing::info!(
             "start time: video: the helper's run after the streams took {} ms",
@@ -643,114 +677,34 @@ pub(super) fn attempt(
         }
         _ => return failed(ran.failure, rerouted),
     };
-    let mut refused = subtitle_failures(&ran.warnings);
-    // The translations asked for: refused, the captions they translate stand in for them; given,
-    // those captions go (they were only asked as a stand-in), unless they are inside the video.
-    let mut problems = Vec::new();
-    let stood_in = |original: &str| {
-        originals
-            .iter()
-            .any(|o| o.original == original && refused.iter().any(|(c, _)| *c == o.translated))
+    let problems = Settle {
+        exe,
+        file: &file,
+        info: &info,
+        progress,
+        child,
+        video: &video,
+        retry: retry.as_ref(),
+        originals: &originals,
+        site: site.as_deref(),
+        skipped: &skipped,
+    }
+    .run(&ran.warnings);
+    without(Attempt::Done(video, problems, quality), missing, progress)
+}
+
+/// `done`, the video saved without the languages `missing` from it.
+fn without(done: Attempt, missing: Vec<SubProblem>, progress: &Mutex<Progress>) -> Attempt {
+    let Attempt::Done(video, mut problems, quality) = done else {
+        return done;
     };
-    let unneeded: Vec<String> = originals
-        .iter()
-        .filter(|o| !stood_in(&o.original))
-        .map(|o| o.original.clone())
-        .collect();
-    if !retry.is_some_and(|r| r.embed) {
-        for code in &unneeded {
-            drop_side_file(&video, code);
-        }
-    }
-    for o in &originals {
-        let Some(k) = refused.iter().position(|(c, _)| *c == o.translated) else {
-            continue;
-        };
-        refused.remove(k);
-        let came = !refused.iter().any(|(c, _)| *c == o.original);
-        let instead = came.then(|| sub_name(&info, &o.original));
+    for m in &missing {
         note(
             progress,
-            match &instead {
-                Some(_) => format!(
-                    "The site refused its translation of the subtitles into {}; the ones in {} were saved instead",
-                    o.translated, o.original
-                ),
-                None => format!(
-                    "The site refused its translation of the subtitles into {}",
-                    o.translated
-                ),
-            },
-        );
-        problems.push(SubProblem {
-            code: o.translated.clone(),
-            name: sub_name(&info, &o.translated),
-            reason: SubReason::Translation,
-            beside: false,
-            instead,
-        });
-    }
-    if refused.is_empty() {
-        return Attempt::Done(video, problems, quality);
-    }
-    for (code, why) in &refused {
-        note(
-            progress,
-            format!(
-                "Subtitles in {code} couldn't be downloaded: {}",
-                english(why)
-            ),
+            format!("This video has no subtitles in {}", m.name),
         );
     }
-    // Once more after a pause, for the ones refused (a site limiting requests often gives them
-    // a little later). Not a translation, which the site refuses again (measured on YouTube).
-    let mut still = refused.clone();
-    if let Some(r) = retry {
-        let delay = subs_retry_delay();
-        note(
-            progress,
-            format!("Asking for the subtitles again in {} s", delay.as_secs()),
-        );
-        if !pause(delay, progress) {
-            return Attempt::Done(video, problems, quality);
-        }
-        let codes: Vec<String> = refused.iter().map(|(c, _)| c.clone()).collect();
-        match run(exe, &r.args(&codes), &file, progress, child, None) {
-            Ok(Some(again)) if again.status.as_ref().is_ok_and(|s| s.success()) => {
-                still = subtitle_failures(&again.warnings);
-            }
-            Ok(None) => return Attempt::Done(video, problems, quality.clone()),
-            _ => {}
-        }
-    }
-    for (code, why) in &refused {
-        let gone = still.iter().find(|(c, _)| c == code);
-        match gone {
-            Some((_, why)) => problems.push(SubProblem {
-                code: code.clone(),
-                name: sub_name(&info, code),
-                reason: why.clone(),
-                beside: false,
-                instead: None,
-            }),
-            None => {
-                note(
-                    progress,
-                    format!("Subtitles in {code} came on the second try"),
-                );
-                // Asked into the video, they're beside it now.
-                if retry.is_some_and(|r| r.embed) {
-                    problems.push(SubProblem {
-                        code: code.clone(),
-                        name: sub_name(&info, code),
-                        reason: why.clone(),
-                        beside: true,
-                        instead: None,
-                    });
-                }
-            }
-        }
-    }
+    problems.extend(missing);
     Attempt::Done(video, problems, quality)
 }
 
@@ -810,7 +764,7 @@ pub(super) fn run_job(
             progress,
             child,
             plan.expected,
-            plan.retry.as_ref(),
+            &plan.subs,
             preloaded,
             by_engine.as_ref(),
         )

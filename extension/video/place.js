@@ -171,16 +171,20 @@
       }
     }
 
-    // Snap a free spot (fractions, after a drag) to the nearest edge.
-    function snap(at) {
-      const d = { left: at.x, right: 1 - at.x, top: at.y, bottom: 1 - at.y };
+    // Snap a free spot (fractions, after a drag) to the nearest edge, in the pixels of the room
+    // around it (`roomX`, `roomY`; a place kept from before is on its edge already).
+    const CORNER_PX = 12;
+    function snap(at, roomX = Infinity, roomY = Infinity) {
+      const from = (n, room) => (n > 0 ? n * room : 0);
+      const d = { left: from(at.x, roomX), right: from(1 - at.x, roomX), top: from(at.y, roomY), bottom: from(1 - at.y, roomY) };
       const edge = Object.keys(d).reduce((a, b) => (d[a] <= d[b] ? a : b));
-      // Along the edge it stays where it was dropped, but close to a corner it goes into it.
-      const c = (n) => (n < 0.08 ? 0 : n > 0.92 ? 1 : n);
-      if (edge === "left") return { x: 0, y: c(at.y) };
-      if (edge === "right") return { x: 1, y: c(at.y) };
-      if (edge === "top") return { x: c(at.x), y: 0 };
-      return { x: c(at.x), y: 1 };
+      // Along the edge it stays where it was dropped, but right at a corner it goes into it. By
+      // pixels: a share of a wide player was a hundred of them.
+      const c = (n, room) => (from(n, room) < CORNER_PX ? 0 : from(1 - n, room) < CORNER_PX ? 1 : n);
+      if (edge === "left") return { x: 0, y: c(at.y, roomY) };
+      if (edge === "right") return { x: 1, y: c(at.y, roomY) };
+      if (edge === "top") return { x: c(at.x, roomX), y: 0 };
+      return { x: c(at.x, roomX), y: 1 };
     }
 
     // The main part: a click downloads, a drag moves it (and is not a click).
@@ -226,7 +230,8 @@
         if (e.type === "pointerup") download();
         return;
       }
-      ctx.place = snap(d.at);
+      const { roomX, roomY } = rects();
+      ctx.place = snap(d.at, roomX, roomY);
       ctx.chosen = true;
       // It snaps to its corner although the pointer is still on it (#560's pin is for a video
       // that changes under a still pointer, not for the user's own move).

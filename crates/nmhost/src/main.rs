@@ -39,6 +39,9 @@
 //!   installer step), or the system-wide ones with `--all-users`. A browser that reads a
 //!   system-wide manifest naming this same program (the .deb's or .rpm's) gets none in the home
 //!   folder: the package manager removes the package's with it (#266).
+//!   Registering also offers the store's extension to the browsers that take such offers (Chrome,
+//!   Edge …: the person turns it on there), unless Test browser integration has that off;
+//!   `--offer` / `--no-offer` writes or takes away the offers alone (that switch).
 //! - `dannexdownloadmanager-nmhost --safari` (macOS): the same host for Safari, started by the
 //!   app's Safari extension (tools/safari), which passes each message on; nothing to register.
 //! - `dannexdownloadmanager-nmhost --package-manifests <root>` (Linux, the .deb and .rpm build):
@@ -106,6 +109,8 @@ fn main() {
     let result = match args.first().map(String::as_str).unwrap_or_default() {
         "--register" => register(all_users),
         "--unregister" => unregister(all_users),
+        "--offer" => offered(all_users, true),
+        "--no-offer" => offered(all_users, false),
         "--package-manifests" => package_manifests(args.get(1).map(String::as_str)),
         // Safari's extension has no host manifest: its app extension (tools/safari) starts this
         // program from inside the app, which is the only caller there is.
@@ -124,6 +129,18 @@ fn main() {
         eprintln!("dannexdownloadmanager-nmhost: {e}");
         std::process::exit(1);
     }
+}
+
+/// The browsers' offers alone ([`offer`]): the switch in Test browser integration. Nothing for a
+/// portable copy, or under a test's host name.
+fn offered(all_users: bool, on: bool) -> Result<(), String> {
+    if on {
+        portable_refused()?;
+    }
+    if host_name() != HOST_NAME {
+        return Ok(());
+    }
+    offer(all_users, on)
 }
 
 #[cfg(test)]

@@ -33,7 +33,9 @@ mod files;
 mod finish;
 mod lookup;
 mod meter;
+mod pace;
 mod record;
+mod settle;
 mod subtitles;
 mod supervise;
 mod take;
@@ -54,6 +56,7 @@ use self::direct_run::kept_first;
 use self::finish::*;
 use self::meter::*;
 use self::record::*;
+use self::settle::*;
 use self::watch::*;
 use serde_json::Value;
 
@@ -353,8 +356,10 @@ impl VideoJob {
                 current,
                 convert,
             });
-            // What an earlier run began in pieces: gone on with first, the page not asked.
+            // What an earlier run began in pieces: gone on with first, the page not asked. Not
+            // with subtitles to come: they are the page's, and going on without it lost them.
             if let (Some(k), Some(b)) = (&saved, &by_engine)
+                && plan.subs.retry.is_none()
                 && kept_first(
                     k,
                     &dir.join(format!("{stem}.mp4")),

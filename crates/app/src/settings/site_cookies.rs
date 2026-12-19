@@ -167,6 +167,46 @@ impl Settings {
             Some((self.site_cookies.clone(), jar.clone()));
         jar
     }
+
+    /// The cookies a download's requests take theirs from: those the browser handed over with it
+    /// (`mdm_ipc::Command::cookie_jar`: a link may go by a sign-in's site to a file server, and
+    /// each wants its own), then the person's own. The browser's are never saved.
+    pub fn download_cookies(&self, browser: &[mdm_ipc::BrowserCookie]) -> Option<Arc<Jar>> {
+        let own = self.cookie_jar();
+        let mut all: Vec<Cookie> = browser.iter().filter_map(browser_cookie).collect();
+        if all.is_empty() {
+            return own;
+        }
+        // The same cookie in both: the browser's, which is the newer.
+        let key = |c: &Cookie| (c.domain.clone(), c.path.clone(), c.name.clone());
+        let given: std::collections::HashSet<_> = all.iter().map(key).collect();
+        let mine = self.site_cookies.iter().flat_map(SiteCookies::cookies);
+        all.extend(mine.filter(|c| !given.contains(&key(c))));
+        Some(Arc::new(Jar::new(all)))
+    }
+}
+
+/// A cookie as the browser keeps it, for the engine's jar; None when no request can carry it.
+fn browser_cookie(c: &mdm_ipc::BrowserCookie) -> Option<Cookie> {
+    Cookie {
+        domain: c.domain.trim_matches('.').to_ascii_lowercase(),
+        subdomains: !c.host_only,
+        path: if c.path.starts_with('/') {
+            &c.path
+        } else {
+            "/"
+        }
+        .to_owned(),
+        secure: c.secure,
+        // None: until the browser closes.
+        expires: c
+            .expires
+            .filter(|e| e.is_finite() && *e >= 1.0)
+            .map(|e| e as u64),
+        name: c.name.clone(),
+        value: c.value.clone(),
+    }
+    .checked()
 }
 
 /// Keep the helpers (videos from pages, galleries) on the person's own cookies (cheap when they
@@ -208,6 +248,48 @@ mod tests {
             SiteCookies::import("", "just some text"),
             Err(ImportError::NoCookies)
         );
+    }
+
+    /// A link that goes by a sign-in to a file server: each site on the way gets its own cookies,
+    /// the browser's handed over with the download before the person's own for the same name.
+    #[test]
+    fn a_download_takes_the_browsers_cookies_for_every_site_on_its_way() {
+        let cookie = |name: &str, value: &str, domain: &str| mdm_ipc::BrowserCookie {
+            name: name.into(),
+            value: value.into(),
+            domain: domain.into(),
+            host_only: !domain.starts_with('.'),
+            path: "/".into(),
+            ..Default::default()
+        };
+        let context = mdm_ipc::Command {
+            cookie_jar: vec![
+                cookie("sid", "fresh", ".example.com"),
+                cookie("ticket", "t1", "files.test"),
+                // What no request can carry is left out, and spoils nothing.
+                cookie("bad", "a;b\r\nX: y", "files.test"),
+                cookie("", "x", "files.test"),
+            ],
+            ..Default::default()
+        };
+        let s = Settings {
+            site_cookies: vec![SiteCookies {
+                site: "example.com".into(),
+                file: FILE.into(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let link = url("https://www.example.com/get");
+        let jar = s.download_options(&link, &context).cookies.unwrap();
+        let sent = |u: &str| jar.header_for(&url(u)).unwrap_or_default();
+        assert_eq!(sent("https://files.test/1.zip"), "ticket=t1");
+        assert_eq!(sent("https://sub.files.test/1.zip"), "", "that host's only");
+        assert_eq!(sent("https://login.example.com/"), "sid=fresh");
+        assert_eq!(sent("https://www.example.com/get"), "sid=fresh; auth=xyz");
+        // None handed over: the person's own, as before.
+        let own = s.download_options(&link, &Default::default()).cookies;
+        assert_eq!(own, s.cookie_jar());
     }
 
     #[test]

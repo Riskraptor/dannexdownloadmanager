@@ -123,8 +123,6 @@ pub struct OptionsDialog {
     phone_folder_for: Option<String>,
     phone_send_to: Option<String>,
     phone_folder_problem: Option<(String, String)>,
-    /// Test browser integration → Set it up's runs seen finished (crate::extension).
-    set_up_seen: u64,
     /// Sites Logins → Cookies for video sites (#229): the browser in the list (an index into
     /// `mdm_tools::proc::cookie_browsers`), kept while Off is chosen.
     cookie_browser: usize,
@@ -141,6 +139,8 @@ pub struct OptionsDialog {
     pub player_wanted: Option<bool>,
     /// eD2k (ours): what the page keeps beside the settings (`Ed2kPage`).
     ed2k: Ed2kPage,
+    /// Regional → Preferred subtitle languages: its drop-down (crate::sublangs).
+    preferred_subs: crate::sublangs::SubsPick,
 }
 
 impl OptionsDialog {
@@ -182,7 +182,11 @@ impl OptionsDialog {
     /// `options:account`: screenshots, #192).
     pub fn with_window(mut self, name: &str) -> Self {
         match name {
-            "test" => self.sub = Some(Sub::Test(crate::extension::checks(&self.s))),
+            "test" => {
+                self.sub = Some(Sub::Test(Box::new(crate::extension::TestWindow::new(
+                    &self.s,
+                ))))
+            }
             "account" => self.sub = Some(Sub::Account(AccountEdit::default())),
             "keys" => self.sub = Some(Sub::Keys(KeysEdit::from(&self.s))),
             "menu" => self.sub = Some(Sub::Menu(menu_shown(&self.s))),
@@ -211,6 +215,12 @@ impl OptionsDialog {
                 })))
             }
             "exception" => self.sub = Some(Sub::Exception(None, String::new(), "1".into())),
+            // Regional → More languages...
+            "languages" => {
+                self.page = 9;
+                self.preferred_subs.tick(&["hr"]);
+                self.preferred_subs.open_more();
+            }
             "addresses" => {
                 self.sub = Some(Sub::Addresses(self.s.excluded_addresses.join("\n")));
             }
@@ -242,7 +252,6 @@ impl OptionsDialog {
             account_rows: Default::default(),
             sound_rows: Default::default(),
             sub: None,
-            set_up_seen: 0,
             cat_edit: None,
             restore_ask: None,
             learned,
@@ -265,12 +274,16 @@ impl OptionsDialog {
             convert_send: false,
             player_wanted: None,
             ed2k: Ed2kPage::from(settings),
+            preferred_subs: crate::sublangs::SubsPick::new(&settings.preferred_subs, false),
         }
     }
 
     /// `Done(settings)` on OK.
     pub fn show(&mut self, ctx: &egui::Context, downloads: &std::path::Path) -> Outcome<Settings> {
-        let modal = self.sub.is_some() || self.cat_edit.is_some() || self.restore_ask.is_some();
+        let modal = self.sub.is_some()
+            || self.cat_edit.is_some()
+            || self.restore_ask.is_some()
+            || self.preferred_subs.asking();
         let outcome = window(
             ctx,
             "options",
@@ -352,6 +365,9 @@ impl OptionsDialog {
         );
         if self.sub.is_some() {
             self.sub_dialog(ctx);
+        }
+        if self.preferred_subs.more(ctx) {
+            self.keep_preferred_subs();
         }
         if let Some(d) = &mut self.cat_edit {
             match d.show(ctx, &crate::categories::names()) {

@@ -501,7 +501,7 @@ fn subtitle_languages_worth_offering() {
     let names: Vec<&str> = v.subtitles.iter().map(|t| t.name.as_str()).collect();
     assert_eq!(names, ["de", "French"], "by name; no name: the code");
     assert_eq!(v.language.as_deref(), Some("en"));
-    let offered: Vec<(String, bool)> = sub_choices(&v, "ar")
+    let offered: Vec<(String, bool)> = sub_choices(&v, &["ar"])
         .into_iter()
         .map(|c| (c.code, c.automatic))
         .collect();
@@ -516,14 +516,92 @@ fn subtitle_languages_worth_offering() {
     .map(|(c, a)| (c.to_string(), *a))
     .collect();
     assert_eq!(offered, want);
-    // The site's machine translation into the interface language: never offered.
-    assert!(
-        sub_choices(&v, "sw").iter().all(|c| c.code != "sw"),
-        "a machine translation"
+    // The site's machine translation into a language wanted: after the real ones, and said to
+    // be one; into any other, only in the long list.
+    let last = sub_choices(&v, &["sw"]).pop().unwrap();
+    assert_eq!(
+        (last.code.as_str(), last.translated, last.from.as_deref()),
+        ("sw", true, Some("English"))
     );
+    assert!(sub_choices(&v, &["hr"]).iter().all(|c| !c.translated));
+    let all: Vec<String> = translations(&v).into_iter().map(|c| c.name).collect();
+    assert_eq!(all, ["Swahili"]);
     // A page without any: nothing to offer.
     let none = parse(br#"{"title": "T", "formats": []}"#).unwrap();
-    assert!(sub_choices(&none, "en").is_empty());
+    assert!(sub_choices(&none, &["en"]).is_empty());
+    assert!(translations(&none).is_empty());
+}
+
+/// A language wanted on any video, found in each one's own list: the uploader's whatever the
+/// country or the odd code YouTube gives it, then the captions of the language spoken, then a
+/// translation, one of the uploader's words before one of the speech; none where there is none.
+#[test]
+fn a_wanted_language_in_each_videos_own_list() {
+    let tt = |q: &str| format!("https://www.youtube.com/api/timedtext?v=x&{q}");
+    let page = |subs: serde_json::Value, auto: serde_json::Value| {
+        let j = serde_json::json!({"title": "T", "language": "fr", "formats": [],
+            "subtitles": subs, "automatic_captions": auto});
+        parse(j.to_string().as_bytes()).unwrap()
+    };
+    let one = |q: &str, name: &str| serde_json::json!([{"ext": "srt", "name": name, "url": tt(q)}]);
+    let found = |v: &Video, lang: &str| {
+        sub_for(lang, &v.subtitles, &v.automatic, v.language.as_deref())
+            .map(|c| (c.code, c.automatic, c.translated))
+    };
+    let v = page(
+        serde_json::json!({
+            "fr": one("lang=fr", "French"),
+            "en-nP7-2PuUl7o": one("lang=en&name=x", "English - cleaned"),
+            "pt-BR": one("lang=pt-BR", "Portuguese (Brazil)"),
+            "zh-Hant": one("lang=zh-Hant", "Chinese (Traditional)"),
+        }),
+        serde_json::json!({
+            "fr-orig": one("kind=asr&lang=fr", "French (Original)"),
+            "fr": one("kind=asr&lang=fr", "French"),
+            "hr": one("kind=asr&lang=fr&tlang=hr", "Croatian"),
+            "hr-en": one("lang=en&tlang=hr", "Croatian from English"),
+            "hr-fr": one("lang=fr&tlang=hr", "Croatian from French"),
+            "de": one("kind=asr&lang=fr&tlang=de", "German"),
+            "iw": one("kind=asr&lang=fr&tlang=iw", "Hebrew"),
+            "zh-Hans": one("kind=asr&lang=fr&tlang=zh-Hans", "Chinese (Simplified)"),
+        }),
+    );
+    assert_eq!(
+        found(&v, "en"),
+        Some(("en-nP7-2PuUl7o".into(), false, false))
+    );
+    assert_eq!(found(&v, "pt-pt"), Some(("pt-BR".into(), false, false)));
+    assert_eq!(found(&v, "fr"), Some(("fr".into(), false, false)));
+    assert_eq!(found(&v, "hr"), Some(("hr-fr".into(), true, true)));
+    assert_eq!(found(&v, "de"), Some(("de".into(), true, true)));
+    assert_eq!(found(&v, "he"), Some(("iw".into(), true, true)));
+    assert_eq!(found(&v, "zh-tw"), Some(("zh-Hant".into(), false, false)));
+    assert_eq!(
+        found(&v, "zh-cn"),
+        Some(("zh-Hans".into(), true, true)),
+        "the other written Chinese is no stand-in"
+    );
+    assert_eq!(found(&v, "ja"), None);
+    let hr = sub_for("hr", &v.subtitles, &v.automatic, Some("fr")).unwrap();
+    assert_eq!(
+        (hr.name.as_str(), hr.from.as_deref()),
+        ("Croatian", Some("French"))
+    );
+    // Nobody wrote any: the speech as the site heard it, named plainly, not as the original.
+    let v = page(
+        serde_json::json!({}),
+        serde_json::json!({
+            "fr-orig": one("kind=asr&lang=fr", "French (Original)"),
+            "fr": one("kind=asr&lang=fr", "French"),
+        }),
+    );
+    assert_eq!(found(&v, "fr"), Some(("fr".into(), true, false)));
+    // A page can't slip a pattern or an option in as a language's code.
+    let v = page(
+        serde_json::json!({"en.*": one("lang=en", "x"), "-en": one("lang=en", "x"), "all": one("", "x")}),
+        serde_json::json!({}),
+    );
+    assert_eq!(found(&v, "en"), None);
 }
 
 #[test]
@@ -555,4 +633,37 @@ fn a_file_before_youtubes_hls() {
             {"format_id": "616", "ext": "mp4", "height": 1080, "vcodec": "vp09", "acodec": "none", "protocol": "m3u8_native", "filesize_approx": 2147000000}]}"#;
     let only = choices(&parse(hls_only.as_bytes()).unwrap(), true);
     assert_eq!(only[0].size, Some(2_177_000_000));
+}
+
+/// A channel's look-up: which lists of videos it has (several, or the one it was taken to), by
+/// which a window offers them; any other list has none, and says how many videos it has.
+#[test]
+fn a_channel_says_which_lists_it_has() {
+    use crate::lists::Tab;
+    let list = |json: &str| match parse_looked(json.as_bytes()) {
+        Some(Looked::List(l)) => l,
+        other => panic!("{other:?}"),
+    };
+    let l = list(
+        r#"{"_type": "playlist", "title": "NASA", "channel": " NASA ", "channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+            "playlist_count": 3, "webpage_url": "https://www.youtube.com/@NASA", "entries": [
+            {"_type": "url", "url": "https://www.youtube.com/@NASA/videos"}, null,
+            {"_type": "url", "url": "https://www.youtube.com/@NASA/streams"}]}"#,
+    );
+    assert_eq!(l.tabs, [Tab::Videos, Tab::Streams]);
+    assert_eq!((l.total, l.channel.as_deref()), (None, Some("NASA")));
+    assert!(l.channel_id.is_some());
+    let one = list(
+        r#"{"_type": "playlist", "title": "Small - Shorts", "uploader": "Small", "playlist_count": null,
+            "webpage_url": "https://www.youtube.com/@small/shorts", "entries": [
+            {"_type": "url", "url": "https://www.youtube.com/shorts/aqz-KE-bpKQ"}]}"#,
+    );
+    assert_eq!((one.tabs.as_slice(), one.total), (&[Tab::Shorts][..], None));
+    let course = list(
+        r#"{"_type": "playlist", "title": "A course", "channel": "Blender", "channel_id": "UC1", "playlist_count": 6,
+            "webpage_url": "https://www.youtube.com/playlist?list=PL6n9fhu94yhUbctIoxoVTrklN3LMwTCmd",
+            "entries": [{"_type": "url", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}]}"#,
+    );
+    assert!(course.tabs.is_empty() && course.channel_id.is_none());
+    assert_eq!(course.total, Some(6));
 }

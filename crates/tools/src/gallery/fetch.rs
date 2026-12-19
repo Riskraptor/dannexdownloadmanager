@@ -240,13 +240,16 @@ impl<'a> Fetch<'a> {
         });
     }
 
-    /// Stop: each download keeps where it got to (its resume state saved) before this returns.
-    pub(super) fn stop(&mut self) {
+    /// Stop: each download keeps where it got to (its resume state saved) before this returns;
+    /// returned are the places of their files.
+    pub(super) fn stop(&mut self) -> Vec<PathBuf> {
         for r in &self.running {
             r.dl.cancel();
         }
-        for r in self.running.drain(..) {
+        let stopped = self.running.drain(..).map(|r| {
             let _ = self.engine.handle.block_on(r.dl.wait());
-        }
+            r.file.dest
+        });
+        stopped.collect()
     }
 }

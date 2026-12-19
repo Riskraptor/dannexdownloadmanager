@@ -204,7 +204,8 @@ function NewWindow([int]$id, $before, [double]$secs = 15) {
 # --- One run: a copy in its own folder and data folder, its update window, Update now.
 function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $false, [string]$shots = "") {
   $kind = $s.kind
-  $w = "$Work\$name"; $copy = "$w\copy"
+  # Its folder's name has a space, an accent and an apostrophe, as people's folders have.
+  $w = "$Work\$name"; $copy = "$w\Zoë K's copy"
   New-Item -ItemType Directory -Force $copy, "$w\Downloads" | Out-Null
   Copy-Item $Exe "$copy\dannexdownloadmanager.exe"
   $data = if ($kind -eq "portable") { "$copy\data" } else { "$w\data" }

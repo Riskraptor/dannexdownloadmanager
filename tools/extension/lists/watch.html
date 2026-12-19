@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- A YouTube video played from a playlist, reduced to what the download button reads of it: the
+     main player, the list's panel beside it and its links (our own sample: no real list or
+     video). -->
+<html><head><meta charset="utf-8"><title>Second sample film - YouTube</title>
+<style>
+body { margin: 0; font: 14px sans-serif; background: #fff; }
+ytd-playlist-panel-renderer { display: block; margin: 12px 24px; }
+#movie_player { position: relative; width: 800px; height: 450px; margin: 60px 24px 0; background: #18212d; }
+#movie_player video { width: 100%; height: 100%; }
+</style></head>
+<body>
+<div id="movie_player" class="html5-video-player"><video class="html5-main-video"></video></div>
+<ytd-playlist-panel-renderer>
+  <h3>Sample films</h3> <span class="index-message">2 / 6</span>
+  <a href="/watch?v=SAMPLEfilm1&amp;list=PLsampleSAMPLEsample0001&amp;index=1">First sample film</a>
+  <a href="/watch?v=SAMPLEfilm2&amp;list=PLsampleSAMPLEsample0001&amp;index=2">Second sample film</a>
+</ytd-playlist-panel-renderer>
+</body></html>

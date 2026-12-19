@@ -134,7 +134,7 @@ impl Card {
         match answer {
             Answer::Unasked => Look::Question,
             Answer::Waiting => Look::Coming,
-            Answer::Failed(_) => Look::Failed,
+            Answer::Failed => Look::Failed,
             Answer::Ready(list) => match best(&list, &w) {
                 None => Look::Unknown,
                 Some(f) => {

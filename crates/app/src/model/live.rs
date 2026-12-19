@@ -262,6 +262,16 @@ impl Item {
                         .iter()
                         .map(|p| sub_notice(p, site))
                         .collect();
+                    // A whole playlist says it once, at its end (one that came beside the
+                    // video is there).
+                    if let Some(tag) = self.video.as_mut().and_then(|v| v.list.as_mut()) {
+                        tag.missing = done
+                            .sub_problems
+                            .iter()
+                            .filter(|p| !p.beside)
+                            .map(|p| p.name.clone())
+                            .collect();
+                    }
                     self.pending_mark = Some(PendingMark {
                         main_file: s.file.clone(),
                         side_files: done.side_files,
@@ -270,13 +280,13 @@ impl Item {
                         referer: self.context.referer.clone(),
                     });
                 }
-                // A gallery's files (#58), each marked as downloaded from the web after any
-                // deferred folder rename in `App::poll`.
-                if status == Status::Complete
-                    && let Some(Live {
-                        dl: Job::Gallery { job, url },
-                        ..
-                    }) = &self.live
+                // A gallery's files (#58), kept however the run ended (Delete with its files
+                // takes them too); those of this run are marked as downloaded from the web after
+                // any deferred folder rename in `App::poll`.
+                if let Some(Live {
+                    dl: Job::Gallery { job, url },
+                    ..
+                }) = &self.live
                 {
                     let known = job.known_files();
                     let list = self.written_files.get_or_insert_with(Vec::new);
@@ -299,10 +309,9 @@ impl Item {
                         });
                     }
                 }
-                if status == Status::Complete
-                    && let Some(Live {
-                        dl: Job::Remote(r), ..
-                    }) = &self.live
+                if let Some(Live {
+                    dl: Job::Remote(r), ..
+                }) = &self.live
                 {
                     if r.preexisting_folder() {
                         self.preexisting_folder = true;

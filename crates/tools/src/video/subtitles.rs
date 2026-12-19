@@ -1,5 +1,6 @@
-//! Subtitles: the arguments that ask for them, the side files they leave, translations kept with
-//! their originals, and refusals retried later.
+//! Subtitles: the languages wanted found in each video's own list, the arguments that ask for
+//! them, the side files they leave, and translations kept with their originals (refusals are
+//! `settle.rs`'s, the pace of asking `pace.rs`'s).
 
 use super::*;
 
@@ -25,6 +26,8 @@ pub enum SubReason {
     /// (YouTube answers HTTP 429 "automated queries" to every program asking for one, at once
     /// and again later, while the language spoken and the uploader's subtitles come).
     Translation,
+    /// The video has none in this language, of any kind asked for ([`Subs::wanted`]).
+    NotThere,
     /// yt-dlp's own words.
     Other(String),
 }
@@ -59,7 +62,7 @@ impl SubsRetry {
             langs: codes.to_vec(),
             automatic: self.automatic,
             with_uploaders: self.with_uploaders,
-            embed: false,
+            ..Default::default()
         };
         let mut out = self.base.clone();
         out.push("--skip-download".into());
@@ -83,6 +86,106 @@ pub struct Subs {
     pub with_uploaders: bool,
     /// Put into the video file instead of beside it (needs ffmpeg; otherwise beside it).
     pub embed: bool,
+    /// `langs` are languages a person wants on any video (DDM's codes, `subtitles_find::langs`:
+    /// a whole playlist's, the preferred ones), found in each video's own list as it downloads
+    /// ([`SubsAsked::on`]): the uploader's, and with `automatic` the site's captions and
+    /// translations for the ones they didn't write.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wanted: bool,
+}
+
+impl Subs {
+    /// The languages `langs` on any video, translated by the site where need be (`automatic`).
+    pub fn wanted(langs: &[String], automatic: bool, embed: bool) -> Subs {
+        Subs {
+            langs: langs.to_vec(),
+            automatic,
+            embed,
+            wanted: !langs.is_empty(),
+            ..Default::default()
+        }
+    }
+
+    pub fn none(&self) -> bool {
+        self.langs.is_empty()
+    }
+}
+
+/// The subtitles a run asks for beside its video.
+#[derive(Clone, Debug, Default)]
+pub(super) struct SubsAsked {
+    /// Languages wanted on any video ([`Subs::wanted`]), to be found in this one's list; the
+    /// run's arguments ask for none until then.
+    pub(super) wish: Option<Subs>,
+    /// What a second, subtitles-only run needs. None: no subtitles asked.
+    pub(super) retry: Option<SubsRetry>,
+}
+
+/// [`SubsAsked`] on the page at hand.
+pub(super) struct SubsHere {
+    /// The run's arguments, asking for what this video has of them.
+    pub(super) ours: Vec<String>,
+    pub(super) retry: Option<SubsRetry>,
+    /// The languages wanted that this video has nothing in.
+    pub(super) missing: Vec<SubProblem>,
+}
+
+impl SubsAsked {
+    /// What the video of page `info` has of the languages asked, for a run with `ours`.
+    pub(super) fn on(&self, ours: &[String], info: &serde_json::Value) -> SubsHere {
+        let mut here = SubsHere {
+            ours: ours.to_vec(),
+            retry: self.retry.clone(),
+            missing: Vec::new(),
+        };
+        let (Some(wish), Some(retry)) = (&self.wish, &self.retry) else {
+            return here;
+        };
+        let uploaders = crate::resolve::tracks_of(info, "subtitles");
+        let automatic = if wish.automatic {
+            crate::resolve::tracks_of(info, "automatic_captions")
+        } else {
+            Vec::new()
+        };
+        let spoken = info["language"].as_str();
+        let mut found = Subs {
+            embed: wish.embed,
+            ..Default::default()
+        };
+        for lang in &wish.langs {
+            match crate::resolve::sub_for(lang, &uploaders, &automatic, spoken) {
+                Some(c) => {
+                    found.automatic |= c.automatic;
+                    found.with_uploaders |= !c.automatic;
+                    if !found.langs.contains(&c.code) {
+                        found.langs.push(c.code);
+                    }
+                }
+                None => here.missing.push(SubProblem {
+                    code: lang.clone(),
+                    name: crate::subtitles_find::langs::english(lang)
+                        .unwrap_or(lang)
+                        .to_owned(),
+                    reason: SubReason::NotThere,
+                    beside: false,
+                    instead: None,
+                }),
+            }
+        }
+        // "The uploader's too" is said beside automatic ones only.
+        found.with_uploaders &= found.automatic;
+        if found.langs.is_empty() {
+            here.retry = None;
+            return here;
+        }
+        here.ours.extend(subtitle_args(&found, retry.ffmpeg));
+        here.retry = Some(SubsRetry {
+            automatic: found.automatic,
+            with_uploaders: found.with_uploaders,
+            ..retry.clone()
+        });
+        here
+    }
 }
 
 /// `Subs::langs` for all of the uploader's subtitles.
@@ -93,20 +196,51 @@ pub(super) const SUB_EXTS: [&str; 4] = ["srt", "vtt", "ass", "ttml"];
 
 /// The `lang=` an address of a subtitle file asks for.
 pub(super) fn lang_of(url: &str) -> Option<&str> {
-    url.split(['?', '&']).find_map(|p| p.strip_prefix("lang="))
+    crate::resolve::asked(url, "lang=")
+}
+
+/// The languages `ours` (a run's arguments) asks for.
+pub(super) fn asked_codes(ours: &[String]) -> Vec<&str> {
+    ours.iter()
+        .position(|a| a == "--sub-langs")
+        .and_then(|k| ours.get(k + 1))
+        .map(|l| l.split(',').collect())
+        .unwrap_or_default()
+}
+
+/// The address of the site's machine translation that `code` stands for on page `info`. None:
+/// it isn't one.
+pub(super) fn translation_url(info: &serde_json::Value, code: &str) -> Option<String> {
+    info["automatic_captions"][code]
+        .as_array()?
+        .iter()
+        .filter_map(|f| f["url"].as_str())
+        .find(|u| crate::resolve::is_translation(u))
+        .map(str::to_owned)
+}
+
+/// `ours` without asking for `codes`.
+pub(super) fn without_codes(ours: &[String], codes: &[String]) -> Vec<String> {
+    let mut out = ours.to_vec();
+    if let Some(langs) = out
+        .iter()
+        .position(|a| a == "--sub-langs")
+        .and_then(|k| out.get_mut(k + 1))
+    {
+        let left: Vec<&str> = langs
+            .split(',')
+            .filter(|l| !codes.iter().any(|c| c == l))
+            .collect();
+        *langs = left.join(",");
+    }
+    out
 }
 
 /// The subtitle languages `ours` (a run's arguments) asks for that are machine translations on
 /// the looked-up page (`info`), each with the subtitles it is made from: of the same `lang=`,
 /// not translated, YouTube's `<lang>-orig` first, the automatic captions before the uploader's.
 pub(super) fn translation_originals(ours: &[String], info: &serde_json::Value) -> Vec<Original> {
-    let Some(k) = ours.iter().position(|a| a == "--sub-langs") else {
-        return Vec::new();
-    };
-    let asked: Vec<&str> = ours
-        .get(k + 1)
-        .map(|l| l.split(',').collect())
-        .unwrap_or_default();
+    let asked = asked_codes(ours);
     let urls = |list: &str, code: &str| -> Vec<String> {
         info[list][code]
             .as_array()
@@ -195,7 +329,7 @@ pub(super) fn drop_side_file(video: &Path, code: &str) {
     }
 }
 
-/// How long to wait before asking once more for the subtitles a site refused. A site that
+/// How long to wait before asking again for the subtitles a site refused. A site that
 /// answers "too many requests" wants a pause, not a quick retry. `MDM_SUBS_RETRY_SECS`
 /// shortens it for the tests (tests/fake_ytdlp.rs).
 pub(super) fn subs_retry_delay() -> std::time::Duration {
@@ -321,6 +455,7 @@ pub(super) fn english(r: &SubReason) -> String {
     match r {
         SubReason::TooManyRequests => "the site refused (too many requests)".into(),
         SubReason::Translation => "the site refused its machine translation".into(),
+        SubReason::NotThere => "the video has none".into(),
         SubReason::Other(why) => why.clone(),
     }
 }

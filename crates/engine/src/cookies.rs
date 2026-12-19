@@ -85,6 +85,11 @@ impl Cookie {
                 && host.parse::<std::net::IpAddr>().is_err())
     }
 
+    /// This cookie, unless no request can carry it as it is.
+    pub fn checked(self) -> Option<Cookie> {
+        self.sendable().then_some(self)
+    }
+
     /// Can it go in a Cookie header (and a cookie file's line) as it is?
     fn sendable(&self) -> bool {
         valid_name(&self.name)

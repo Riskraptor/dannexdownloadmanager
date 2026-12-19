@@ -316,6 +316,7 @@ function noteResponse(d) {
     if (d.statusCode === 200 && type && /^\s*(text\/html|application\/xhtml)/i.test(type.value || "")) {
       forget(loadedPages, 120000);
       loadedPages.set(d.url, { at: Date.now() });
+      formAnswered(d);
       // A new document in the tab: what the last one loaded goes. A prerendered one waits apart.
       if (d.type === "main_frame" && d.tabId >= 0) {
         mediaBack.then(() => (prerendering(d) ? newDocument(preKey(d.tabId), d.url, d.frameId) : newDocument(d.tabId, d.url, undefined, d.timeStamp)));
@@ -525,6 +526,28 @@ async function streamLength(item, tabId) {
   return seconds;
 }
 
+// Are `a` and `b` one address, signed anew: the same path and the same words after it, but for a
+// signature and the time it ends? The server may be another one (a CDN's). Anything else that
+// differs (an id, a quality) may be another video: not the same.
+const SIGNED_NAMES = /^(?:exp|expires?|hash|hdn(?:ea|ts|tl)|hmac|key-pair-id|md5|policy|sig|sign|signature|token|ttl|validfrom|validto|x-(?:amz|goog)-.*)$/i;
+const TIME = /^\d{10}(?:\d{3})?$/;
+function sameBut(a, b) {
+  const plain = (address) => {
+    const u = new URL(address);
+    const words = [...u.searchParams].filter(([k, v]) => !SIGNED_NAMES.test(k) && !TIME.test(v)).map(([k, v]) => `${k}=${v}`);
+    const path = u.pathname.split("/");
+    // Signed in its path: the time, and the long hash beside it.
+    const timed = path.some((p) => TIME.test(p));
+    const signed = (p) => TIME.test(p) || /(?:exp|expires|hmac|token)=/i.test(p) || (timed && /^(?=.*\d)[\w~=-]{20,}$/.test(p));
+    return JSON.stringify([path.map((p) => (signed(p) ? "*" : p)), words.sort()]);
+  };
+  try {
+    return plain(a) === plain(b);
+  } catch {
+    return false;
+  }
+}
+
 // The stream the player of `want` plays, of the tab's (its frame's first): the one whose address
 // shares an id with its `poster` (X: a post's and a promoted one under it, in no set order), else,
 // of several (`strict`: of any), the one alone as long as the player (`duration`, half a second
@@ -547,7 +570,10 @@ async function streamPlayed(sender, { poster = "", duration = 0, strict = false 
     if (fits.length < 2) return fits[0] || null;
     // A master playlist and its variant are as long: one video, the master's.
     const masters = await mastersOf(fits, sender.tab && sender.tab.id);
-    return masters.length === 1 ? masters[0] : null;
+    if (masters.length < 2) return masters[0] || null;
+    // One video loaded again (a tab left open for hours, its address run out): the newest.
+    const last = masters[masters.length - 1];
+    return masters.every((s) => sameBut(s.url, last.url)) ? last : null;
   };
   const among = (own.length ? own : list).slice(-8);
   if (want && (strict ? among.length : among.length > 1)) {

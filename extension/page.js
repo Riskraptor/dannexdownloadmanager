@@ -11,6 +11,9 @@
 //  - a download a button, a form or a page's script starts (no link names it) follows the same
 //    keys: a press with them held (message `press`), or the keys held as the download comes
 //    (message `keys`, told as they change), leaves it to the browser, or makes it DDM's;
+//  - a plain click on a magnet link is DDM's while DDM is the one to open them (Torrent settings):
+//    offered to the app (message `magnet`), whatever program the system would give it to; if the
+//    app doesn't take it, the click goes on as if never held;
 //  - Safari only: it has no downloads API, so background.js can't take a download from the
 //    browser. The click on a link to a file type Options lists is held here instead and offered
 //    to the app (message `link`); if the app doesn't take it, the click goes on as if never held.
@@ -50,12 +53,14 @@
   // a link to the browser, as it always did, and nothing forces or takes one.
   let keys = { prevent: "alt", force: "", take: "" };
   let patterns = [];
+  let magnets = false;
   const learn = (rules) => {
     const k = rules && rules.keys && typeof rules.keys === "object" ? rules.keys : null;
     const choice = (c) => (KEY_CHOICES.includes(c) ? c : "");
     keys = k ? { prevent: choice(k.prevent), force: choice(k.force), take: choice(k.take) } : { prevent: "alt", force: "", take: "" };
     if (keys.force === keys.prevent) keys.force = "";
     if (keys.take === keys.prevent || keys.take === keys.force) keys.take = "";
+    magnets = Boolean(rules && rules.capture && rules.magnets);
     // As background.js typePatterns reads the list: names separated by spaces, `*` any run.
     patterns =
       SAFARI && rules && rules.capture
@@ -101,11 +106,12 @@
     return dot > 0 ? base.slice(dot + 1) : "";
   };
 
-  const hold = (e, a) => {
+  // `type`: "link", or "magnet".
+  const hold = (e, a, type) => {
     e.preventDefault();
     // The `download` name, when the link has one: the app's rules decide by it, as page.js did.
     const name = a.getAttribute("download") || "";
-    tell({ type: "link", url: a.href, ...(name ? { name } : {}) }).then((reply) => {
+    tell({ type, url: a.href, ...(name ? { name } : {}) }).then((reply) => {
       if (reply && reply.taken) return;
       // Not the app's (Options, an excluded site, DDM not running): the click as it was, its
       // Cmd/Shift/Ctrl too (a new tab or window stays one). This one isn't trusted, so `note`
@@ -127,6 +133,22 @@
     e.stopPropagation();
     const name = a.getAttribute("download") || "";
     tell({ type: "force", url: a.href, ...(name ? { name } : {}) });
+  };
+
+  // Once the background knows of the click (`type`), it goes on as a plain one (the page's own
+  // handling, the browser's), without the keys the browser would act on (Alt's download of the
+  // link itself, Shift's window, Ctrl's tab).
+  const follow = (e, a, type) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const target = e.target;
+    tell({ type, url: a.href }).then(() => {
+      try {
+        target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, view: globalThis.window }));
+      } catch {
+        a.click();
+      }
+    });
   };
 
   // Which of Options' keys `k` is ("prevent", "force", "take"), or "".
@@ -164,35 +186,26 @@
     const k = held(e);
     // The primary button only (a middle click opens a tab, as it always does). FTP too: browsers
     // no longer download it, DDM does.
-    if (keys.force && k === keys.force && e.type === "click" && e.button === 0 && /^(https?|ftps?|ftpes):/i.test(a.href)) {
+    if (keys.force && k === keys.force && e.type === "click" && e.button === 0 && /^(?:(?:https?|ftps?|ftpes):|magnet:\?)/i.test(a.href)) {
       return force(e, a);
     }
+    // A click with any key held stays the browser's.
+    if (magnets && !k && e.type === "click" && e.button === 0 && !e.defaultPrevented && /^magnet:\?/i.test(a.href)) return hold(e, a, "magnet");
     if (!/^https?:/i.test(a.href)) return;
-    // The file this click leads to is DDM's: the tab is watched for it first, then the click goes
-    // on as a plain one (the page's own handling, the browser's), without the keys the browser
-    // would act on (Alt's download of the link itself, Shift's window, Ctrl's tab); the
-    // background takes the first file it leads to.
-    if (keys.take && k === keys.take && e.type === "click" && e.button === 0) {
-      e.preventDefault();
-      e.stopPropagation();
-      const target = e.target;
-      tell({ type: "take", url: a.href }).then(() => {
-        try {
-          target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, view: globalThis.window }));
-        } catch {
-          a.click();
-        }
-      });
-      return;
-    }
+    // The file this click leads to is DDM's: the tab is watched for it first, and the background
+    // takes the first file it leads to.
+    if (keys.take && k === keys.take && e.type === "click" && e.button === 0) return follow(e, a, "take");
     if (keys.prevent && k === keys.prevent) {
+      // With Alt, Chromium would save whatever the link answers with, a site's bot check too, and
+      // Firefox do nothing: the link is followed, and the file it leads to is the browser's.
+      if (e.altKey && e.type === "click" && e.button === 0) return follow(e, a, "bypass");
       tell({ type: "bypass", url: a.href });
       return;
     }
     // Safari: a plain click (or Cmd/Shift: a link opened elsewhere is held the same).
     if (SAFARI && e.type === "click" && e.button === 0 && patterns.length) {
       const type = typeOf(a);
-      if (type && patterns.some((p) => p.test(type))) hold(e, a);
+      if (type && patterns.some((p) => p.test(type))) hold(e, a, "link");
     }
   };
   addEventListener("click", note, true);

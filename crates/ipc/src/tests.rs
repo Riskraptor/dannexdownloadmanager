@@ -1,5 +1,7 @@
 //! The command channel's tests (lib.rs).
 
+use std::io::{BufRead, BufReader};
+
 use super::*;
 
 /// #565: the data folder is worked out once; later calls (every tick of the window) don't
@@ -207,6 +209,58 @@ fn a_slow_client_does_not_hold_up_a_real_command() {
         rx.recv().unwrap().cmd.url.as_deref(),
         Some("http://x/a.zip")
     );
+}
+
+/// Many links at once, from as many senders (a page's links each handed over by a browser
+/// starting a helper for it): none is lost, and one sent again because its answer was lost isn't
+/// taken twice.
+#[test]
+fn many_hand_overs_at_once_are_each_taken_once() {
+    let (port, rx) = test_server("secret");
+    const LINKS: usize = 60;
+    let senders: Vec<_> = (0..LINKS)
+        .map(|n| {
+            std::thread::spawn(move || {
+                let line = format!(
+                    "{{\"token\":\"secret\",\"url\":\"http://x/{n}\",\"handover\":\"id-{n}\"}}\n"
+                );
+                // Every third one's first answer is lost on the way.
+                let mut lost = n % 3 == 0;
+                for _ in 0..400 {
+                    let said = exchange(port, line.as_bytes());
+                    if said == "ok\n" && !std::mem::take(&mut lost) {
+                        return true;
+                    }
+                    assert!(matches!(said.as_str(), "ok\n" | "busy\n" | ""), "{said}");
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                false
+            })
+        })
+        .collect();
+    assert!(senders.into_iter().all(|s| s.join().unwrap()));
+    let mut got: Vec<String> = rx.try_iter().filter_map(|i| i.cmd.url).collect();
+    got.sort();
+    let mut want: Vec<String> = (0..LINKS).map(|n| format!("http://x/{n}")).collect();
+    want.sort();
+    assert_eq!(got, want);
+}
+
+/// With every place taken, the next one hears that it wasn't read (it was closed without a
+/// word, which read as taken).
+#[test]
+fn a_full_channel_says_so() {
+    let (port, rx) = test_server("secret");
+    let held: Vec<_> = (0..MAX_IN_FLIGHT)
+        .map(|_| TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap())
+        .collect();
+    let mut s = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
+    s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    let mut said = String::new();
+    BufReader::new(&mut s).read_line(&mut said).unwrap();
+    assert_eq!(said, "busy\n");
+    drop(held);
+    assert!(rx.try_recv().is_err());
 }
 
 #[test]
@@ -460,7 +514,7 @@ fn tokens_are_random() {
 fn a_running_copy_is_the_one_holding_the_lock() {
     let dir = tempfile::tempdir().unwrap();
     assert!(
-        instance_running_in(dir.path()),
+        client::lock_held(dir.path()).is_none(),
         "no lock file: can't tell, asked"
     );
     let path = dir.path().join("instance.lock");
@@ -470,11 +524,11 @@ fn a_running_copy_is_the_one_holding_the_lock() {
         .write(true)
         .open(&path)
         .unwrap();
-    assert!(!instance_running_in(dir.path()), "nobody holds it");
+    assert_eq!(client::lock_held(dir.path()), Some(false), "nobody");
     held.try_lock().unwrap();
-    assert!(instance_running_in(dir.path()), "a copy holds it");
+    assert_eq!(client::lock_held(dir.path()), Some(true), "a copy does");
     held.unlock().unwrap();
-    assert!(!instance_running_in(dir.path()));
+    assert_eq!(client::lock_held(dir.path()), Some(false));
 }
 
 /// The headers the browser's request carried: those DDM's requests may repeat (a site's token,

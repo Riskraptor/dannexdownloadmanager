@@ -439,8 +439,15 @@ impl App {
     /// grabber open already (several dropped lists, a list and links), else a new one; those in
     /// the list already come unticked, marked "In the list" (imported twice, they were doubled).
     pub(super) fn show_import(&mut self, found: Vec<crate::transfer::Imported>, source: String) {
-        let known: std::collections::HashSet<String> =
+        let mut known: std::collections::HashSet<String> =
             self.items.iter().map(|i| i.url.to_string()).collect();
+        // A video's page is written several ways: what tells the video.
+        let video = |u: &url::Url| mdm_tools::lists::video_key(u.as_str());
+        known.extend(
+            (self.items.iter())
+                .filter(|i| i.video.is_some())
+                .map(|i| video(&i.url)),
+        );
         let (downloads, s) = (&self.downloads, &self.settings);
         let grabber = self.grabber.get_or_insert_with(|| {
             let mut g = crate::grabber::Grabber::new(
@@ -452,7 +459,9 @@ impl App {
             g.row_h = crate::grabber::row_height(s.density);
             g
         });
-        grabber.add(found, source, |u| known.contains(u.as_str()));
+        grabber.add(found, source, |u| {
+            known.contains(u.as_str()) || known.contains(&video(u))
+        });
     }
 
     /// Link grabber's ticked links, into the main queue, each to its category's folder (or the
@@ -488,14 +497,8 @@ impl App {
             };
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &l.name);
+            let context = l.found.context();
             let d = l.found;
-            let context = ipc::Command {
-                referer: d.referer,
-                cookies: d.cookies,
-                user_agent: d.user_agent,
-                private: d.private,
-                ..Default::default()
-            };
             let id = self.push_item(
                 url,
                 dest,
@@ -524,6 +527,24 @@ impl App {
         if start && !added.is_empty() {
             self.start_queue(0);
         }
+        // The videos' pages: Download video, which asks their quality and subtitles once.
+        if !picked.videos.videos.is_empty() {
+            self.grabbed_videos
+                .push_back((picked.videos, picked.folder));
+            self.ui_ctx.request_repaint();
+        }
+    }
+
+    /// Download video with the `videos` ticked in Link grabber, into `folder` when it had one.
+    pub(super) fn grabbed_dialog(
+        &self,
+        videos: crate::grabber::PickedVideos,
+        folder: Option<PathBuf>,
+    ) -> crate::videodlg::VideoDialog {
+        let page = videos.found.referer.clone().unwrap_or_default();
+        self.video_dialog(Some((&page, videos.found.context())))
+            .saving_to(folder)
+            .for_videos(videos.source, videos.videos, &self.ui_ctx)
     }
 
     /// Link grabber's look-ups (Options → Archives → "Look links up"): the next links, each

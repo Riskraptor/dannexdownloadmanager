@@ -16,6 +16,34 @@ function toolbarSaid(text, color, why) {
   flashBadge(text, color, 4000, t(why));
 }
 
+// The menu's first item says what it downloads from the tab in front: a playlist's or a
+// channel's page is listed whole. Firefox for Android has no such menu.
+const TOOLBAR_VIDEO = { playlist: "toolbar_playlist", channel: "toolbar_channel" };
+// What it says now; "" while that isn't known (this script started again: the menu kept its words).
+let videoItem = "";
+function nameVideoItem(tab) {
+  const key = TOOLBAR_VIDEO[listKind(String((tab && tab.url) || ""))] || "toolbar_video";
+  if (key === videoItem || !ext.contextMenus || !ext.contextMenus.update) return;
+  videoItem = key;
+  try {
+    // Not there (a copy standing aside, Safari): nothing to name.
+    const done = ext.contextMenus.update("mdm-toolbar-video", { title: t(key) }, () => void ext.runtime.lastError);
+    if (done && done.catch) done.catch(() => {});
+  } catch {
+    // As above.
+  }
+}
+ext.tabs.onActivated?.addListener(({ tabId }) => {
+  Promise.resolve(ext.tabs.get(tabId)).then(nameVideoItem, () => {});
+});
+ext.windows?.onFocusChanged?.addListener((windowId) => {
+  if (windowId < 0) return;
+  Promise.resolve(ext.tabs.query({ active: true, windowId })).then(([tab]) => tab && nameVideoItem(tab), () => {});
+});
+ext.tabs.onUpdated.addListener((id, change, tab) => {
+  if (change.url && tab && tab.active) nameVideoItem(tab);
+});
+
 // The tab's video: the Download video window, as the button over a player sends it (the page's
 // main stream, of every frame's, when one is known: streamMain; else the page, for yt-dlp to
 // read). {ok, why}.
@@ -30,8 +58,10 @@ async function tabVideo(given) {
   }
   const incognito = Boolean(tab.incognito);
   const storeId = tab.cookieStoreId;
-  const src = await streamFor({ tab, frameId: 0 }, null, true);
-  const title = String(tab.title || "").slice(0, 300);
+  // A page that lists videos: the list alone, not a stream some player loaded there.
+  const list = Boolean(listKind(tab.url));
+  const src = list ? "" : await streamFor({ tab, frameId: 0 }, null, true);
+  const title = list ? "" : String(tab.title || "").slice(0, 300);
   const reply = await native({ video: true, explicit: true, url: tab.url, ...(src ? { src } : {}), ...(title ? { title } : {}), ...(await videoCookies(src || tab.url, { incognito, storeId })), private: incognito });
   if (!reply.ok && reply.why !== "options") explain(reply.why);
   return { ok: Boolean(reply.ok) };

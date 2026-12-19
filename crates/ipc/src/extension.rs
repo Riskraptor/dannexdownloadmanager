@@ -2,6 +2,9 @@
 //! host (which serves it and notes each browser that starts it) and the app (which offers to
 //! install it until one has).
 
+mod seen;
+pub use seen::*;
+
 /// The extension's ID loaded unpacked (the public key in extension/manifest.json).
 pub const UNPACKED_ID: &str = "nphkobgebehllokfnmfdchmcbolllkif";
 /// Its ID in the Chrome Web Store, which signs it with the store's own key
@@ -67,6 +70,29 @@ pub fn store_page() -> Option<String> {
         .map(|id| format!("https://chromewebstore.google.com/detail/dannex-download-manager/{id}"))
 }
 
+/// The Firefox add-on's file, the newest version, as addons.mozilla.org serves it: opened in
+/// Firefox, it asks whether to install it, over an older copy too. Once listed.
+pub fn firefox_file() -> Option<String> {
+    firefox_page().map(|_| {
+        "https://addons.mozilla.org/firefox/downloads/latest/dannex-download-manager/latest.xpi"
+            .to_owned()
+    })
+}
+
+/// Whether version `a` is newer than `b`, by their numbers ("2.10.0" is after "2.9.1"; what
+/// isn't a number counts as 0, and nothing is newer than itself).
+pub fn newer(a: &str, b: &str) -> bool {
+    let parts = |v: &str| -> Vec<u64> {
+        let numbers = v.split(['-', '+']).next().unwrap_or_default();
+        let mut n: Vec<u64> = numbers.split('.').map(|p| p.parse().unwrap_or(0)).collect();
+        while n.last() == Some(&0) {
+            n.pop();
+        }
+        n
+    };
+    parts(a) > parts(b)
+}
+
 /// The tutorial that adds the extension: from the stores, and by hand (a build of its own, or
 /// a browser that can't use its store). Its file in docs/: the app opens it on the website, in
 /// the interface language (the app's help::page_url).
@@ -98,165 +124,6 @@ pub fn copy_of(id: &str) -> &'static str {
     } else {
         ""
     }
-}
-
-/// Marks the data folder once a browser has started the host for the extension.
-const SEEN: &str = "extension-seen";
-
-/// One line of `extension-seen`: a browser (`capture::browser_named`) whose extension reached
-/// the app, the extension's version (empty when unknown), which copy it is ([`copy_of`], empty
-/// from a host before copies were told apart) and the day (since 1970) it was last seen (0 when
-/// unknown).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Seen {
-    pub browser: String,
-    pub version: String,
-    pub copy: String,
-    pub day: u64,
-}
-
-/// Today, in days since 1970 (UTC).
-fn today() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() / 86_400)
-}
-
-/// The extension's version as its message names it, if it is one (1 to 32 of `0-9 A-Z a-z . + -`,
-/// as "0.6.5" or "0.7.0-rc.1"), else none: it goes into a file of tab-separated lines, where a tab
-/// or a line break would add a field or a line of the sender's choosing.
-fn clean_version(version: &str) -> &str {
-    let ok = (1..=32).contains(&version.len())
-        && version
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'+' | b'-'));
-    if ok { version } else { "" }
-}
-
-/// The host, started by a browser for the extension: the extension is installed there. The
-/// file holds one line per browser and copy, with the extension's version and the day; it is
-/// written only when one of them changed (at most once a day per line, then). The browser's
-/// name and the copy are the host's own words; the version is the message's, kept only if it is
-/// one (`clean_version`).
-pub fn mark_seen(browser: &str, version: &str, copy: &str) {
-    let version = clean_version(version);
-    let Some(dir) = crate::data_dir() else {
-        return;
-    };
-    let file = dir.join(SEEN);
-    let known = std::fs::read_to_string(&file).ok();
-    let lines = known.as_deref().map(parse_seen).unwrap_or_default();
-    let Some(lines) = seen_with(lines, browser, version, copy, today()) else {
-        if known.is_none() {
-            // The mark itself: a browser that names itself in no way the app knows.
-            let _ = crate::private_dir(&dir);
-            let _ = std::fs::write(file, "");
-        }
-        return;
-    };
-    let text: String = lines
-        .iter()
-        .map(|s| format!("{}\t{}\t{}\t{}\n", s.browser, s.version, s.copy, s.day))
-        .collect();
-    let _ = crate::private_dir(&dir);
-    let _ = std::fs::write(file, text);
-}
-
-/// `lines` with `browser`'s `copy` seen on `day` at `version`, or None when that changes
-/// nothing to keep. A line of the same browser from a host that didn't tell copies apart is the
-/// same install: replaced.
-fn seen_with(
-    mut lines: Vec<Seen>,
-    browser: &str,
-    version: &str,
-    copy: &str,
-    day: u64,
-) -> Option<Vec<Seen>> {
-    if browser.is_empty() {
-        return None;
-    }
-    let entry = Seen {
-        browser: browser.to_owned(),
-        version: version.to_owned(),
-        copy: copy.to_owned(),
-        day,
-    };
-    if lines.contains(&entry) {
-        return None;
-    }
-    lines.retain(|s| !(s.browser == browser && (s.copy == copy || s.copy.is_empty())));
-    lines.push(entry);
-    Some(lines)
-}
-
-/// The lines of `extension-seen`. An older file holds a browser's name and version only, or
-/// only its name.
-fn parse_seen(text: &str) -> Vec<Seen> {
-    text.lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| {
-            let mut parts = l.split('\t');
-            Seen {
-                browser: parts.next().unwrap_or_default().to_owned(),
-                version: parts.next().unwrap_or_default().to_owned(),
-                copy: parts.next().unwrap_or_default().to_owned(),
-                day: parts.next().and_then(|d| d.parse().ok()).unwrap_or(0),
-            }
-        })
-        .collect()
-}
-
-/// Has any browser's extension reached the app?
-pub fn seen() -> bool {
-    crate::data_dir().is_some_and(|d| d.join(SEEN).exists())
-}
-
-fn seen_lines() -> Vec<Seen> {
-    crate::data_dir()
-        .and_then(|d| std::fs::read_to_string(d.join(SEEN)).ok())
-        .as_deref()
-        .map(parse_seen)
-        .unwrap_or_default()
-}
-
-/// The browsers whose extension has reached the app, each once, with the version of its copy
-/// seen last (empty when unknown).
-pub fn seen_browsers() -> Vec<(String, String)> {
-    let mut out: Vec<(String, String, u64)> = Vec::new();
-    for s in seen_lines() {
-        match out.iter_mut().find(|(b, _, _)| *b == s.browser) {
-            Some(known) if s.day >= known.2 => *known = (s.browser, s.version, s.day),
-            Some(_) => {}
-            None => out.push((s.browser, s.version, s.day)),
-        }
-    }
-    out.into_iter().map(|(b, v, _)| (b, v)).collect()
-}
-
-/// A copy not seen for this many days while another copy of the same browser was: gone (the
-/// user moved from one to the other), and no longer listed by [`seen_copies`].
-const SUPERSEDED_DAYS: u64 = 30;
-
-/// Each copy of the extension that has reached the app, per browser (Test browser integration
-/// names them), without those another copy of the same browser replaced long since.
-pub fn seen_copies() -> Vec<Seen> {
-    current_copies(seen_lines())
-}
-
-fn current_copies(lines: Vec<Seen>) -> Vec<Seen> {
-    let newest = |browser: &str| {
-        lines
-            .iter()
-            .filter(|s| s.browser == browser)
-            .map(|s| s.day)
-            .max()
-            .unwrap_or(0)
-    };
-    lines
-        .iter()
-        .filter(|s| s.day + SUPERSEDED_DAYS >= newest(&s.browser))
-        .cloned()
-        .collect()
 }
 
 #[cfg(test)]
@@ -291,64 +158,10 @@ mod tests {
     }
 
     #[test]
-    fn seen_lines_old_and_new() {
-        let chrome = |version: &str, copy: &str, day: u64| Seen {
-            browser: "Google Chrome".into(),
-            version: version.into(),
-            copy: copy.into(),
-            day,
-        };
-        assert_eq!(parse_seen("Google Chrome\n"), vec![chrome("", "", 0)]);
-        assert_eq!(
-            parse_seen("Google Chrome\t0.2.5\nMozilla Firefox\t0.2.5\n").len(),
-            2
-        );
-        assert_eq!(
-            parse_seen("Google Chrome\t0.6.5\tstore\t20400\n"),
-            vec![chrome("0.6.5", "store", 20400)]
-        );
-        // A line from a host before copies: the same install, replaced by the copy it is.
-        let lines = seen_with(
-            parse_seen("Google Chrome\t0.6.4\n"),
-            "Google Chrome",
-            "0.6.5",
-            "unpacked",
-            20400,
-        )
-        .unwrap();
-        assert_eq!(lines, vec![chrome("0.6.5", "unpacked", 20400)]);
-        // Seen again the same day at the same version: nothing to write.
-        assert_eq!(
-            seen_with(lines.clone(), "Google Chrome", "0.6.5", "unpacked", 20400),
-            None
-        );
-        // The store's copy beside it (another profile, or both in one): both kept, each its own.
-        let both = seen_with(lines, "Google Chrome", "0.6.5", "store", 20401).unwrap();
-        assert_eq!(both.len(), 2);
-        assert_eq!(current_copies(both.clone()).len(), 2);
-        // The copy from DDM's folder not seen for long while the store's is: no longer listed.
-        let later = seen_with(both, "Google Chrome", "0.6.6", "store", 20401 + 31).unwrap();
-        assert_eq!(current_copies(later), vec![chrome("0.6.6", "store", 20432)]);
-        assert_eq!(seen_with(Vec::new(), "", "0.6.5", "store", 1), None);
-    }
-
-    /// A version as the extension names it, or none: never a tab, a line break or anything long
-    /// in the tab-separated file.
-    #[test]
-    fn only_a_version_is_kept() {
-        for v in ["0.6.5", "1.2.3.4", "0.7.0-rc.1", "2.0+build.5"] {
-            assert_eq!(clean_version(v), v);
-        }
-        for v in [
-            "0.6.5\tstore",
-            "0.6.5\nX\t1",
-            "",
-            "a b",
-            "é",
-            &"9".repeat(33),
-        ] {
-            assert_eq!(clean_version(v), "", "{v:?}");
-        }
+    fn versions_are_compared_by_their_numbers() {
+        assert!(newer("2.10.0", "2.9.9") && newer("2.4.5", "2.4") && newer("2.4.5", ""));
+        assert!(!newer("2.4.0", "2.4") && !newer("2.4.5", "2.4.5") && !newer("", "0.1"));
+        assert!(!newer("0.7.0-rc.1", "0.7.0"));
     }
 
     /// Each caller the host serves is one copy, by its ID.

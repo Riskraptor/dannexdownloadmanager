@@ -23,9 +23,12 @@
 
 use std::path::{Path, PathBuf};
 
+mod windows;
+pub use windows::*;
+
 /// Which manifest a browser reads: Chromium's (`allowed_origins`) or Firefox's
 /// (`allowed_extensions`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Family {
     Chromium,
     Gecko,
@@ -227,7 +230,10 @@ pub const BROWSERS: &[Browser] = &[
             "microsoft-edge-dev",
         ],
     )
-    .linux_system_in(&[ETC_EDGE]),
+    // Microsoft documents its `External Extensions` for one user on both
+    // (learn.microsoft.com/microsoft-edge/extensions/developer-guide/alternate-distribution-options).
+    .linux_system_in(&[ETC_EDGE])
+    .user_external(true, true),
     // Brave and Brave Origin (#253), each channel in its own folder (`-Beta`, `-Dev`, `-Nightly`),
     // all named "Brave" to the extension. On Linux each reads its own folder; on macOS all read
     // Chrome's (brave_main_delegate.cc); on Windows, Chromium's and Chrome's keys.
@@ -314,6 +320,8 @@ pub const BROWSERS: &[Browser] = &[
         &["thorium"],
     ),
     chromium("Arc", &["Arc.app"], &[], &["Arc/User Data"], &[]),
+    // Dia, by Arc's makers: its folder on macOS from a public report, unverified.
+    chromium("Dia", &["Dia.app"], &[], &["Dia/User Data"], &[]),
     gecko(
         "Mozilla Firefox",
         &["Firefox.app"],
@@ -322,8 +330,15 @@ pub const BROWSERS: &[Browser] = &[
         &["mozilla"],
         // The Snap (Ubuntu's own Firefox) keeps its profile in its snap folder and never makes
         // ~/.mozilla; it reaches the host through the desktop portal, which reads ~/.mozilla's,
-        // then Mozilla's folders for everyone (xdg-desktop-portal's WebExtensions portal).
-        &[".mozilla", "snap/firefox/common/.mozilla"],
+        // then Mozilla's folders for everyone (xdg-desktop-portal's WebExtensions portal). The
+        // Flatpak keeps its own in ~/.var/app; from Firefox 157 it reaches the host through
+        // xdg-native-messaging-proxy, which reads the same folders outside the sandbox.
+        &[
+            ".mozilla",
+            "snap/firefox/common/.mozilla",
+            ".var/app/org.mozilla.firefox/.mozilla",
+            ".var/app/org.mozilla.firefox/config/mozilla",
+        ],
     )
     .linux_system_in(&MOZILLA),
     gecko(
@@ -366,52 +381,64 @@ pub fn named(name: &str) -> Option<&'static Browser> {
     BROWSERS.iter().find(|b| b.name == name)
 }
 
-/// Windows: the programs of the browsers in the table, with the folder that tells apart those
-/// that share a program's name (Chrome, Chromium and Helium all install a `chrome.exe`).
-pub const WINDOWS_PROGRAMS: &[(&str, Option<&str>, &str)] = &[
-    ("chrome.exe", Some(r"\google\chrome\"), "Google Chrome"),
-    ("chrome.exe", Some(r"\imput\helium\"), "Helium"),
-    ("chrome.exe", Some(r"\chromium\"), "Chromium"),
-    ("msedge.exe", None, "Microsoft Edge"),
-    ("brave.exe", None, "Brave"),
-    ("vivaldi.exe", None, "Vivaldi"),
-    ("opera.exe", None, "Opera"),
-    ("thorium.exe", None, "Thorium"),
-    ("firefox.exe", None, "Mozilla Firefox"),
-    ("zen.exe", None, "Zen Browser"),
-    ("librewolf.exe", None, "LibreWolf"),
-    ("floorp.exe", None, "Floorp"),
-    ("waterfox.exe", None, "Waterfox"),
-];
-
-/// Windows: the browser `program` (a full path) is, by its file name and folder; none for a
-/// program not in the table (or a `chrome.exe` in another folder).
-pub fn windows_named(program: &str) -> Option<&'static str> {
-    let lower = program.to_lowercase();
-    let file = lower.rsplit(['\\', '/']).next().unwrap_or(&lower);
-    WINDOWS_PROGRAMS
-        .iter()
-        .find(|(exe, folder, _)| *exe == file && folder.is_none_or(|f| lower.contains(f)))
-        .map(|(_, _, name)| *name)
-}
-
-/// Windows: the program a `shell\open\command` value starts (`"C:\…\zen.exe" -osint -url "%1"`
-/// or unquoted `C:\…\x.exe %1`).
-pub fn command_program(command: &str) -> Option<String> {
-    let c = command.trim();
-    let program = if let Some(rest) = c.strip_prefix('"') {
-        rest.split('"').next()?
+/// The name the extension gives the browser DDM lists as `name` (`capture::browser_named`, the
+/// names Options lists): a browser built on Chrome says it is Chrome unless it has a brand of
+/// its own, each channel speaks as its browser, and Firefox's forks give their own name.
+pub fn reported_name(name: &str) -> &'static str {
+    let is = |start: &str| name.starts_with(start);
+    if is("Brave") {
+        "Brave Browser"
+    } else if is("Microsoft Edge") {
+        "Microsoft Edge"
+    } else if is("Opera") {
+        "Opera"
+    } else if is("Mozilla Firefox") || is("Firefox") {
+        "Mozilla Firefox"
+    } else if is("Apple Safari") {
+        "Apple Safari"
     } else {
-        let end = c.to_lowercase().find(".exe").map(|i| i + 4)?;
-        &c[..end]
-    };
-    let program = program.trim();
-    (!program.is_empty()).then(|| program.to_owned())
+        match named(name) {
+            Some(b) if b.family == Family::Gecko => b.name,
+            _ => "Google Chrome",
+        }
+    }
 }
 
-/// Windows lists Internet Explorer as a browser; it can't run the extension.
-pub fn windows_can_run_extension(program: &str) -> bool {
-    !program.to_lowercase().ends_with("iexplore.exe")
+/// Which family the browser DDM lists as `name` is of; a name DDM doesn't know is taken for a
+/// Chromium browser (nearly all are), `program` telling a Firefox fork by its file's name.
+pub fn family_of(name: &str, program: Option<&Path>) -> Family {
+    if let Some(b) = named(name) {
+        return b.family;
+    }
+    let file = program
+        .and_then(Path::file_stem)
+        .map(|f| f.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    let fork = ["firefox", "zen", "librewolf", "floorp", "waterfox"];
+    if reported_name(name) == "Mozilla Firefox" || fork.contains(&file.as_str()) {
+        Family::Gecko
+    } else {
+        Family::Chromium
+    }
+}
+
+/// Linux and macOS (`mac`): the data folders of the browser `name` that are there, each of its
+/// channels' (`home`, `config` = $XDG_CONFIG_HOME).
+pub fn data_dirs(name: &str, home: &Path, config: &Path, mac: bool) -> Vec<PathBuf> {
+    let Some(b) = named(name) else {
+        return Vec::new();
+    };
+    let dirs: Vec<PathBuf> = if mac {
+        let support = home.join("Library/Application Support");
+        b.mac_data.iter().map(|d| support.join(d)).collect()
+    } else {
+        b.linux_config
+            .iter()
+            .map(|d| config.join(d))
+            .chain(b.linux_home.iter().map(|d| home.join(d)))
+            .collect()
+    };
+    dirs.into_iter().filter(|d| d.is_dir()).collect()
 }
 
 /// The host manifest's file name, in every folder.
@@ -424,8 +451,8 @@ pub const HOST_MANIFEST: &str = "com.dannexdownloadmanager.host.json";
 /// Firefox and its forks (Zen, LibreWolf, Floorp, Waterfox) all read Mozilla's own user folder,
 /// `~/.mozilla/native-messaging-hosts` or `~/Library/Application Support/Mozilla/
 /// NativeMessagingHosts`, even when they keep their data elsewhere (Firefox's newer
-/// `~/.config/mozilla`, Zen's `~/.zen`, the Snap's `~/snap/firefox`): it is given, to be created,
-/// when any of them is there.
+/// `~/.config/mozilla`, Zen's `~/.zen`, the Snap's `~/snap/firefox`, the Flatpak's
+/// `~/.var/app/org.mozilla.firefox`): it is given, to be created, when any of them is there.
 ///
 /// `host` (Linux, for one user): the helper being registered. A browser that already reads a
 /// manifest for everyone naming it (the .deb's or .rpm's, #266) gets no user folder: the package
@@ -554,10 +581,10 @@ const USER_EXTERNAL: &str = "External Extensions";
 /// `config` = $XDG_CONFIG_HOME) or for everyone, each given only where its browser is.
 ///
 /// For one user, each browser marked so reads `External Extensions` in its data folder: Chrome on
-/// macOS, Helium on both, by its own name for the store (#685); Chrome on Linux reads none in the
-/// home folder. For everyone, Chrome's: on macOS `/Library/Application Support/Google/Chrome/
-/// External Extensions` (chrome_paths.cc, DIR_EXTERNAL_EXTENSIONS), on Linux
-/// `/usr/share/google-chrome/extensions`. Helium reads macOS's too, and an entry there, read
+/// macOS, Edge on both, Helium on both, by its own name for the store (#685); Chrome on Linux
+/// reads none in the home folder. For everyone, Chrome's: on macOS `/Library/Application Support/
+/// Google/Chrome/External Extensions` (chrome_paths.cc, DIR_EXTERNAL_EXTENSIONS), on Linux
+/// `/usr/share/google-chrome/extensions`, and Edge's there, `/usr/share/microsoft-edge/extensions`. Helium reads macOS's too, and an entry there, read
 /// before its own, would win with Google's address: none is written there for it. Windows offers
 /// the extension through the registry (crates/nmhost).
 pub fn external_dirs(
@@ -579,20 +606,26 @@ fn external_dirs_in(
 ) -> Vec<(PathBuf, &'static str)> {
     let system = |d: &str| root.join(d.trim_start_matches('/'));
     if all_users {
-        // Chrome's folder for everyone, where Chrome is.
-        let (dir, chrome) = if mac {
-            (
+        // Each one's folder for everyone, where the browser is.
+        let places: &[(&str, &str)] = if mac {
+            &[(
                 "/Library/Application Support/Google/Chrome/External Extensions",
                 "/Applications/Google Chrome.app",
-            )
+            )]
         } else {
-            ("/usr/share/google-chrome/extensions", "/opt/google/chrome")
+            &[
+                ("/usr/share/google-chrome/extensions", "/opt/google/chrome"),
+                (
+                    "/usr/share/microsoft-edge/extensions",
+                    "/opt/microsoft/msedge",
+                ),
+            ]
         };
-        return if system(chrome).exists() {
-            vec![(system(dir), crate::extension::STORE_UPDATE_URL)]
-        } else {
-            Vec::new()
-        };
+        return places
+            .iter()
+            .filter(|(_, browser)| system(browser).exists())
+            .map(|(dir, _)| (system(dir), crate::extension::STORE_UPDATE_URL))
+            .collect();
     }
     let support = home.join("Library/Application Support");
     let mut dirs: Vec<(PathBuf, &'static str)> = Vec::new();

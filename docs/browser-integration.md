@@ -35,7 +35,9 @@ to → Another DDM**) to send them there.
 
 ### Chrome, Edge, Brave, Opera and Vivaldi
 
-Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih): **Add to Chrome** installs it, and the browser keeps it up to date. DDM's **Add Dannex Download Manager to your browser** window opens that page in each browser it finds (**Add the extension** beside the browser). In Edge, first click **Allow extensions from other stores**; there the button is **Get**. Chrome may also offer it by itself at its next start (**New extension added**): turn it on there.
+Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dannex-download-manager/plmckdlgphkcfkifahbkonbibfedckih): **Add to Chrome** installs it, and the browser keeps it up to date. DDM's **Add Dannex Download Manager to your browser** window opens that page in each browser it finds (**Add the extension** beside the browser). In Edge, first click **Allow extensions from other stores**; there the button is **Get**. Chrome and Edge may also offer it by themselves at their next start (**New extension added**): turn it on there. Nothing is added without your yes. To stop those offers, untick **Options → General → Test browser integration... → Let Chrome and Edge offer the extension by themselves**; a browser that added the extension from such an offer then takes it away again, while one you added from the store yourself stays. Uninstalling DDM takes the offers away too.
+
+A browser you install later is offered the extension once, at DDM's next start, unless you chose **Don't ask again**.
 
 If you can't use the store (a browser your workplace manages, or one with its store turned off), load the extension by hand. Its files are in the `extension` folder where DDM is installed: `%LOCALAPPDATA%\Programs\Dannex Download Manager\extension` if you installed it for yourself, or `Program Files\Dannex Download Manager\extension` if you installed it for everyone. Every release also has them as their own download, `...-extension-chromium.zip` (unzip it first).
 
@@ -53,7 +55,7 @@ DDM's setup registers the helper where Helium looks for it, on Windows, Linux an
 
 ### Safari (macOS)
 
-The Mac app carries the Safari extension: there is nothing to download. Safari 17 or later and macOS 14 or later are needed.
+The Mac app carries the Safari extension: there is nothing to download. Safari 17 or later and macOS 14 or later are needed; on an older macOS, DDM doesn't list Safari.
 
 1. Drag DDM to Applications and start it once. DDM's **Add Dannex Download Manager to your browser** window lists Safari: **How to Add** shows the steps below.
 2. In Safari open **Settings → Extensions** and tick **Dannex Download Manager**. Click **Always Allow on Every Website**: the extension needs to read the site to pass your sign-in on.
@@ -129,6 +131,7 @@ Point at the button: its tooltip says which of these it is, and what a click doe
 Right-click the button for:
 
 - **Download video from this page**: the video the tab plays, in DDM's **Download video** window, as the button over a player sends it. When the page's video or sound is copy-protected (DRM), nothing is sent, and the button shows an amber **!** for a few seconds; point at it to read why.
+  On a playlist's own page this reads **Download this playlist**, on a channel's **Download this channel**: DDM opens with the whole list.
 - **Download all links from this page**: every link of the tab, in DDM's Link grabber, as the page's right-click **Download all links** sends them. A page with no links shows a **–** on the button for a moment.
 - **Don't take downloads from this site**: adds the current site to DDM's excluded sites. A green **✓** shows on the button for a moment.
 - **Help**: the status page: **Dannex Download Manager is installed** with its on/off switch (the same as the click), or what is wrong; and what else is worth knowing (the browser limiting the extension's site access, private windows, an update, the last download the browser kept and why). Its version is small at the bottom, beside **Help** and **Support DDM** (the maintainer's GitHub Sponsors page).
@@ -267,7 +270,7 @@ goes to another page or the browser closes.
 
 Right-click a link, a video, a sound or a picture and choose **Download with DDM**. DDM downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads DDM takes over by itself). A video that plays as a stream goes to the **Download video** window with the stream its player loaded (HLS or DASH), as the [button over videos](#the-download-button-over-videos) sends it, with your cookies for the stream's server and the page as the referrer.
 
-Select part of a page and right-click it for **Download selected links with DDM**, or right-click the page for **Download all links with DDM**: the links open in **[Link grabber](link-grabber.md)**, one list with each file's real name and size, where you tick the ones you want. Right-click the page for **Download all images with DDM** (each picture at the largest size the page offers) or **Download all videos and audio with DDM** (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.
+Select part of a page and right-click it for **Download selected links with DDM**, or right-click the page for **Download all links with DDM**: the links open in **[Link grabber](link-grabber.md)**, one list with each file's real name and size, where you tick the ones you want. While you send downloads to another DDM, the links open on a page of the extension's instead: tick the ones that DDM should download there and click **Download**. Right-click the page for **Download all images with DDM** (each picture at the largest size the page offers) or **Download all videos and audio with DDM** (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.
 
 If DDM can't be reached when you choose one of these, the help page opens at the section that explains why.
 
@@ -288,6 +291,12 @@ It stays out of the way: it shows while you point at a video (or the player has 
 
 ![The Download panels settings: the button on or off, and the sites it never shows on](images/help/download-panels.webp)
 *Options → General → Edit...: what the button shows over, from what length, where, and the sites it never shows on.*
+
+### Whole playlists and channels
+
+A video you play from a YouTube playlist has the button in two halves: **This video**, and **Whole playlist (6)** with the playlist's length. The second opens DDM's window with every video of the playlist, to choose one quality and the subtitles for all ([Playlists and channels](video.md#playlists-and-channels)). On the playlist's own page, where there is no player to point at, a button of its own stands in the page's corner: **Download this playlist (6 videos)**. Its **X** takes it away until you open the page again.
+
+A link to a playlist or a channel, right-clicked for **Download with DDM**, opens the same window.
 
 The button follows the rest of the integration: it doesn't show when **Take downloads from web browsers** is off or the browser is unticked.
 
@@ -337,7 +346,7 @@ You don't need to start DDM first. When the browser hands over a download and DD
 If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red **!**: a click on it opens the extension's status page, which says what to do. See [The browser and DDM aren't connected](browser-help.md), or run **Options → General → Test browser integration...**.
 
 ![Options, General with Test browser integration...](images/help/test-integration.webp)
-*Test browser integration... says whether the browser reaches DDM.*
+*Test browser integration... says which browsers have the extension, and which are connected now.*
 
 ## Next steps
 

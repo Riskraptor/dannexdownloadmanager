@@ -110,7 +110,7 @@ impl TorrentAdd {
     /// As Watch now adds it: into its temporary folder `folder`, started at once and in order,
     /// in no queue, and with no progress window (the player opens for it and says how the
     /// download goes; the row in the list opens that window).
-    pub fn to_watch(mut self, folder: PathBuf) -> TorrentAdd {
+    pub fn into_watched(mut self, folder: PathBuf) -> TorrentAdd {
         self.dir = folder;
         self.start_now = true;
         self.in_order = true;

@@ -4,10 +4,11 @@
 
 // ---- the rules: Options in the app, kept here between the browser's stops ------------------
 
-// {types, capture, captureOff, excludedSites, excludedAddresses, opened, minKb, keys, menu, store, at};
+// {types, capture, captureOff, excludedSites, excludedAddresses, opened, minKb, keys, menu, magnets, store, at};
 // null until first asked. `captureOff`: why `capture` is false (a host before #208 doesn't say).
 // `keys`: Options → General → Keys... ({prevent, force, take}, page.js holds a click by them); `menu`:
-// the right-click items to show (Customize DDM menu items, MENUS' names).
+// the right-click items to show (Customize DDM menu items, MENUS' names). `magnets`: DDM is the one
+// to open magnet links (Torrent settings), so a click on one in a page is its own (page.js).
 let rules = null;
 
 async function storedRules() {
@@ -80,6 +81,7 @@ async function askRules() {
       keys: keysOf(reply.keys),
       // A host before Customize DDM menu items says none: all of them.
       menu: Array.isArray(reply.menu) ? MENU_NAMES.filter((n) => reply.menu.includes(n)) : MENU_NAMES,
+      magnets: reply.magnets === true,
       // The Chrome Web Store's page once its listing is public (`storeOffer`); none from an
       // older DDM, or before.
       store: typeof reply.store === "string" ? reply.store : "",
@@ -137,15 +139,24 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1) : "";
 }
 
-// As the app matches them (mdm_ipc::capture): `*.example.com` takes the domain and its
-// subdomains; an address pattern's `*` any run of characters.
-function hostMatches(host, pattern) {
-  let p = pattern.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0];
-  if (p.startsWith("*.")) {
-    p = p.slice(2);
-    return host === p || host.endsWith("." + p);
-  }
-  return p !== "" && host === p;
+// An excluded site as it is compared: without its scheme, port, path and last dot, lower case.
+function sitePattern(p) {
+  return p.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].replace(/:\d*$/, "").replace(/\.+$/, "");
+}
+
+// As the app matches them (mdm_ipc::capture::site_listed): `example.com` and `*.example.com` are
+// both the site and its subdomains, any other `*` any run of characters; an address pattern's
+// `*` too.
+function siteListed(host, pattern) {
+  const p = sitePattern(pattern);
+  const base = p.startsWith("*.") ? p.slice(2) : p;
+  if (!base) return false;
+  // Each of the host's own names from the whole one up: www.example.com, example.com, com.
+  const names = host.replace(/\.+$/, "").split(".");
+  return names.some((_, i) => {
+    const name = names.slice(i).join(".");
+    return base.includes("*") ? wildcard(base, name) : name === base;
+  });
 }
 
 function wildcard(pattern, text) {
@@ -160,15 +171,15 @@ function addressMatches(pattern, url) {
   return wildcard(p, p.includes("://") ? url : url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ""));
 }
 
+// Whether `url` is on a site Options leave to the browser.
+function siteExcluded(r, url) {
+  const host = siteOf(url).toLowerCase();
+  return Boolean(host) && r.excludedSites.split(/\s+/).some((p) => p && siteListed(host, p));
+}
+
 // Which of Options' lists leaves `url` to the browser: "site", "address", or "" (neither).
 function excludedBy(r, url) {
-  let host = "";
-  try {
-    host = new URL(url).hostname.toLowerCase();
-  } catch {
-    return "site";
-  }
-  if (r.excludedSites.split(/\s+/).some((p) => p && hostMatches(host, p))) return "site";
+  if (!siteOf(url) || siteExcluded(r, url)) return "site";
   if (r.excludedAddresses.some((p) => addressMatches(p, url))) return "address";
   return "";
 }
@@ -182,6 +193,7 @@ const DECLINED_NAMES = {
   Browser: "browser",
   FileType: "file-type",
   Site: "site",
+  PageSite: "page-site",
   Address: "address",
   Small: "small",
 };

@@ -6,7 +6,7 @@
 //! Speed Limiter and When done tabs (`limits`), the Networks tab (`networks`), the bar's glide (`glide`), a torrent's details
 //! (`torrent`) and the connections (`connections`).
 
-use egui::{Color32, Pos2, Ui, ViewportBuilder, ViewportId, pos2, vec2};
+use egui::{Color32, Pos2, Ui, ViewportId, pos2, vec2};
 use mdm_engine::Snapshot;
 use mdm_engine::download::ConnStatus;
 

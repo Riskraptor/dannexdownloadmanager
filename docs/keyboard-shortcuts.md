@@ -104,7 +104,7 @@ right-click menu.
 | **Ctrl+F** | The search box (**Esc** empties it, **Enter** goes back) |
 | **Ctrl+A** / **Ctrl+Shift+A** | Tick / untick every link shown |
 | **Ctrl+I** | Turn the ticks of the links shown round |
-| **Alt+1** to **Alt+8** | Show links of every kind (**Alt+1**), or of one kind: video, audio, archives, documents, programs, images, other |
+| **Alt+1** to **Alt+9** | Show links of every kind (**Alt+1**), or of one kind, in the order of the buttons |
 | **Space** | Tick or untick the selected link (or split archive, or site) |
 | **Delete** | Take the selected link (or split archive, or site) out of the window |
 | **Left** / **Right** | Close / open a split archive's or a site's row |

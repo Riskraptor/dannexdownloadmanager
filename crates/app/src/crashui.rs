@@ -14,7 +14,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use egui::{Pos2, Rect, Ui, ViewportBuilder};
+use egui::{Pos2, Rect, Ui};
 use mdm_crash::MonitorArgs;
 use mdm_crash::github::{self, Found};
 use mdm_crash::monitor::{self, Event};
@@ -136,7 +136,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     let zoom = crate::scale::startup(settings.interface_size);
     crate::theme::init_smooth_text(settings.smooth_text);
     let builder = crate::quiet(
-        ViewportBuilder::default()
+        crate::window_builder()
             // As the title bar reads it (right to left in an RTL interface); found by it below.
             .with_title(crate::i18n::window_title(crate::i18n::t(
                 "Dannex Download Manager crash report",

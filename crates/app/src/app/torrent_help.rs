@@ -209,7 +209,7 @@ impl App {
                     add: Box::new(add),
                     there,
                     preexisting,
-                    ask,
+                    ask: ask.map(Box::new),
                 }
             });
         }
@@ -258,7 +258,7 @@ impl App {
                             add.meta.name,
                             add.dir.display()
                         );
-                        self.torrent_waiting.extend(ask);
+                        self.torrent_waiting.extend(ask.map(|a| *a));
                         continue;
                     }
                     // Sent twice, or added another way meanwhile.

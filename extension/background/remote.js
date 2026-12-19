@@ -39,9 +39,10 @@ async function remoteCall(base, path, body, token) {
 }
 
 // A download handed to the other DDM: its address only (a site's sign-in stays in this browser).
+// `later`: it waits in the main queue there.
 async function remoteSend(target, message) {
   // A private window's download stays private there too (an older DDM leaves the word aside).
-  const r = await remoteCall(target.url, "api/add", { url: message.url, start: true, ...(message.private ? { private: true } : {}) }, target.token);
+  const r = await remoteCall(target.url, "api/add", { url: message.url, start: !message.later, ...(message.private ? { private: true } : {}) }, target.token);
   if (r.status === 200 && r.body && !r.body.error) return { ok: true };
   if (r.status === 401) await ext.storage.local.set({ remote: null }); // unpaired there
   return { ok: false, why: "refused" };

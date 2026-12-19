@@ -1,5 +1,5 @@
 //! The kinds' buttons over Link grabber's list: "All" and each kind of file the links have, with
-//! its count; a click (or Alt+1 to Alt+8) shows that kind only.
+//! its count; a click (or Alt+1 to Alt+9) shows that kind only.
 
 use egui::{Pos2, Rect, Sense, Ui, pos2, vec2};
 

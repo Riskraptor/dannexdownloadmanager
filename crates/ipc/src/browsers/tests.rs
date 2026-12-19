@@ -63,6 +63,23 @@ fn snap_firefox_alone_gets_mozillas_folder() {
     );
 }
 
+/// Flathub's Firefox has no ~/.mozilla either; the service it goes through reads it.
+#[test]
+fn flatpak_firefox_alone_gets_mozillas_folder() {
+    for data in [".mozilla/firefox", "config/mozilla/firefox"] {
+        let h = tempfile::tempdir().unwrap();
+        let app = h.path().join(".var/app/org.mozilla.firefox");
+        std::fs::create_dir_all(app.join(data)).unwrap();
+        assert_eq!(
+            user(h.path(), false),
+            vec![(
+                h.path().join(".mozilla/native-messaging-hosts"),
+                Family::Gecko
+            )]
+        );
+    }
+}
+
 /// #41: Helium reads its own folder (then Chrome's, which a Helium-only user doesn't have).
 #[test]
 fn helium_gets_its_own_folder() {
@@ -148,6 +165,158 @@ fn windows_programs_by_file_and_folder() {
     }
 }
 
+/// A browser's own folder names it, its channels too, under whichever folder programs are in.
+#[test]
+fn windows_programs_where_their_setups_put_them() {
+    for (place, name) in WINDOWS_PLACES {
+        for base in [
+            r"C:\Program Files",
+            r"d:\programs (x86)",
+            r"C:\Users\é a\AppData\Local",
+        ] {
+            assert_eq!(windows_named(&format!(r"{base}\{place}")), Some(*name));
+        }
+        // The whole folder's name, never its end: then only the program's own name counts.
+        let file = place.rsplit('\\').next().unwrap();
+        assert_eq!(
+            windows_named(&format!(r"C:\Not{place}")),
+            windows_named(&format!(r"E:\x\{file}")),
+            "{place}"
+        );
+    }
+    assert_eq!(
+        windows_named(r"C:\Users\a\AppData\Local\Programs\Opera GX\launcher.exe"),
+        Some("Opera GX")
+    );
+    // Kept apart from the program of that name in no folder DDM knows.
+    assert_eq!(windows_named(r"E:\Edge\msedge.exe"), Some("Microsoft Edge"));
+    let bases: Vec<PathBuf> = program_bases(
+        &[PathBuf::from("pf"), PathBuf::from("pf86")],
+        Some(Path::new("local")),
+    )
+    .collect();
+    let local = Path::new("local");
+    assert_eq!(
+        bases,
+        [
+            Path::new("pf"),
+            Path::new("pf86"),
+            local,
+            &local.join("Programs")
+        ]
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn where_windows_browsers_keep_their_data() {
+    let (local, roaming) = (Path::new(r"C:\U\Local"), Path::new(r"C:\U\Roaming"));
+    let dirs = |p: &str| -> Vec<String> {
+        windows_data_dirs(Path::new(p), local, roaming)
+            .into_iter()
+            .map(|d| d.display().to_string())
+            .collect()
+    };
+    let has = |p: &str, d: &str| {
+        assert!(dirs(p).iter().any(|x| x == d), "{p}: {:?}", dirs(p));
+    };
+    // For everyone or for one user, its data is this user's.
+    has(
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\U\Local\Google\Chrome\User Data",
+    );
+    has(
+        r"C:\U\Local\Google\Chrome SxS\Application\chrome.exe",
+        r"C:\U\Local\Google\Chrome SxS\User Data",
+    );
+    has(
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\U\Local\Microsoft\Edge\User Data",
+    );
+    has(
+        r"C:\Program Files\Vivaldi\Application\vivaldi.exe",
+        r"C:\U\Local\Vivaldi\User Data",
+    );
+    // A folder of its own.
+    has(
+        r"E:\Vivaldi\Application\vivaldi.exe",
+        r"E:\Vivaldi\User Data",
+    );
+    has(
+        r"C:\U\Local\Programs\Opera GX\opera.exe",
+        r"C:\U\Roaming\Opera Software\Opera GX Stable",
+    );
+    has(
+        r"C:\Program Files\Opera\launcher.exe",
+        r"C:\U\Roaming\Opera Software\Opera Stable",
+    );
+    has(
+        r"C:\Program Files\Mozilla Firefox\firefox.exe",
+        r"C:\U\Roaming\Mozilla\Firefox",
+    );
+    has(r"C:\Program Files\Zen Browser\zen.exe", r"C:\U\Roaming\zen");
+    // A portable copy keeps everything with it, never this computer's browser's.
+    assert_eq!(
+        dirs(r"F:\ChromePortable\App\Chrome-bin\chrome.exe"),
+        [r"F:\ChromePortable\Data\profile"]
+    );
+    assert!(dirs(r"chrome.exe").len() <= 1);
+}
+
+/// The name the extension gives each browser DDM lists (`capture::browser_named`).
+#[test]
+fn names_the_extension_gives() {
+    for (listed, given) in [
+        ("Google Chrome", "Google Chrome"),
+        ("Google Chrome Canary", "Google Chrome"),
+        ("Vivaldi", "Google Chrome"),
+        ("Helium", "Google Chrome"),
+        ("Cốc Cốc", "Google Chrome"),
+        ("Microsoft Edge Dev", "Microsoft Edge"),
+        ("Brave", "Brave Browser"),
+        ("Brave Nightly", "Brave Browser"),
+        ("Opera GX", "Opera"),
+        ("Mozilla Firefox", "Mozilla Firefox"),
+        ("Firefox Developer Edition", "Mozilla Firefox"),
+        ("Zen Browser", "Zen Browser"),
+        ("Waterfox", "Waterfox"),
+        ("Apple Safari", "Apple Safari"),
+    ] {
+        assert_eq!(reported_name(listed), given, "{listed}");
+    }
+    assert_eq!(family_of("Firefox Nightly", None), Family::Gecko);
+    assert_eq!(family_of("LibreWolf", None), Family::Gecko);
+    assert_eq!(
+        family_of("My Browser", Some(Path::new("/opt/x/floorp"))),
+        Family::Gecko
+    );
+    assert_eq!(family_of("Yandex Browser", None), Family::Chromium);
+    assert_eq!(family_of("", None), Family::Chromium);
+}
+
+#[test]
+fn data_folders_that_are_there() {
+    let t = tempfile::tempdir().unwrap();
+    let (home, config) = (t.path().to_path_buf(), t.path().join(".config"));
+    assert!(data_dirs("Google Chrome", &home, &config, false).is_empty());
+    std::fs::create_dir_all(config.join("google-chrome-beta")).unwrap();
+    std::fs::create_dir_all(home.join(".zen")).unwrap();
+    std::fs::create_dir_all(home.join("Library/Application Support/Microsoft Edge")).unwrap();
+    assert_eq!(
+        data_dirs("Google Chrome", &home, &config, false),
+        [config.join("google-chrome-beta")]
+    );
+    assert_eq!(
+        data_dirs("Zen Browser", &home, &config, false),
+        [home.join(".zen")]
+    );
+    assert_eq!(
+        data_dirs("Microsoft Edge", &home, &config, true),
+        [home.join("Library/Application Support/Microsoft Edge")]
+    );
+    assert!(data_dirs("My Browser", &home, &config, false).is_empty());
+}
+
 #[test]
 fn programs_from_open_commands() {
     assert_eq!(
@@ -157,6 +326,11 @@ fn programs_from_open_commands() {
     assert_eq!(
         command_program(r"C:\Browsers\x.EXE %1").as_deref(),
         Some(r"C:\Browsers\x.EXE")
+    );
+    // A letter that grows when made small ("İ") before the program's end.
+    assert_eq!(
+        command_program(r"C:\İİ\x.exe %1").as_deref(),
+        Some(r"C:\İİ\x.exe")
     );
     assert_eq!(command_program(r#""""#), None);
     assert_eq!(command_program("rundll32"), None);
@@ -387,6 +561,11 @@ fn external_extension_folders() {
         ]
     );
 
+    // Edge's own too, by the store's address.
+    let edge = config.join("microsoft-edge");
+    std::fs::create_dir_all(&edge).unwrap();
+    assert_eq!(user(false)[0], (edge.join("External Extensions"), GOOGLE));
+
     // macOS: Chrome's and Helium's, each by its own name for the store.
     let support = home.join("Library/Application Support");
     std::fs::create_dir_all(support.join("net.imput.helium")).unwrap();
@@ -420,6 +599,13 @@ fn external_extension_folders() {
         everyone(false),
         [(root.join("usr/share/google-chrome/extensions"), GOOGLE)]
     );
+    // Edge's on Linux, where Edge is.
+    std::fs::create_dir_all(root.join("opt/microsoft/msedge")).unwrap();
+    assert_eq!(
+        everyone(false)[1],
+        (root.join("usr/share/microsoft-edge/extensions"), GOOGLE)
+    );
+    assert_eq!(everyone(true).len(), 1);
 }
 
 /// The folders for everyone each browser reads are in the list the packages ship.

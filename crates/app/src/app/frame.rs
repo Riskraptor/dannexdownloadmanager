@@ -75,6 +75,7 @@ impl App {
         }
         let mut finished = Vec::new();
         let mut failed = Vec::new();
+        let mut cut_short = Vec::new();
         let mut any_live = false;
         for i in &mut self.items {
             if i.poll() {
@@ -84,8 +85,16 @@ impl App {
                     Status::Error => failed.push(i.id),
                     _ => {}
                 }
+                if i.status != Status::Complete && i.pending_mark.is_some() {
+                    cut_short.push(i.id);
+                }
             }
             any_live |= i.live.is_some();
+        }
+        // A gallery stopped or failed: what it saved so far is marked now, its next run says only
+        // what it saves itself.
+        for id in cut_short {
+            self.flush_pending_mark(id);
         }
         // One started early behind Download File Info isn't in the list yet: its end waits for
         // the dialog's answer (`held_finished`); a failure is the dialog's to see (Start starts
@@ -145,6 +154,8 @@ impl App {
             self.grab_finished(*id);
             // Converted or sent, as its rules say (after_cmds.rs).
             self.after_finished(*id);
+            // A playlist's: remembered, its missing subtitles counted.
+            self.list_finished(*id);
             // Finished files leave download queues (synchronization queues keep them).
             for q in self.queues.iter_mut().filter(|q| !q.sync) {
                 q.items.retain(|x| x != id);
@@ -386,6 +397,7 @@ impl App {
         self.refresh_tick(ctx);
         self.poll_remote_torrents();
         self.subs_tick(ctx);
+        self.lists_tick(ctx);
         // What failed in any window, told here (dialogs::tell).
         if let Some((title, text)) = dialogs::told().pop() {
             self.notice = Some((title, text));

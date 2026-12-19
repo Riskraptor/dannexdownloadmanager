@@ -235,7 +235,7 @@ pub fn found(a: Answer<Vec<Film>>, most: usize) -> Has {
             Has::Films((0..n).map(|i| One::Found(all.clone(), i)).collect())
         }
         Answer::Waiting => Has::Coming,
-        Answer::Failed(_) => Has::Failed,
+        Answer::Failed => Has::Failed,
         Answer::Unasked => Has::Films(Vec::new()),
     }
 }

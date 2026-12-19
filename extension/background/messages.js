@@ -258,15 +258,29 @@ function youTubeVideo(page) {
   }
 }
 
-// The playlist a YouTube watch page plays from (…&list=<id>), as its own page, which yt-dlp
-// lists; "" for none, or a list only YouTube makes as it plays (a mix, RD…; the queue, TLPQ…),
-// which has no page of its own (video.js listPage: the menu offers it only when there is one).
+// The playlist a YouTube watch page plays from (…&list=<id>), or the one whose own page this is,
+// as its own page, which yt-dlp lists; "" for none, or a list only YouTube makes as it plays (a
+// mix, RD…; the queue, TLPQ…), which has no page of its own (video.js listPage: the menu offers
+// it only when there is one).
 function youTubeList(page) {
   try {
     const url = new URL(page);
-    if (!/^\/watch\/?$/.test(url.pathname)) return "";
+    if (!/^\/(?:watch|playlist)\/?$/.test(url.pathname)) return "";
     const id = url.searchParams.get("list") || "";
     return /^[\w-]{10,64}$/.test(id) && !/^(?:RD|TLPQ|TLGG|UL)/.test(id) ? `https://www.youtube.com/playlist?list=${id}` : "";
+  } catch {
+    return "";
+  }
+}
+
+// What a tab's page lists, as the toolbar button's menu says it: "playlist" (its own page),
+// "channel" (a channel's home, videos, Shorts, live streams, playlists), "" for any other page.
+function listKind(page) {
+  if (!isYouTube(page)) return "";
+  try {
+    const { pathname } = new URL(page);
+    if (/^\/playlist\/?$/.test(pathname)) return youTubeList(page) ? "playlist" : "";
+    return /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)(?:\/(?:featured|videos|shorts|streams|live|playlists|podcasts))?\/?$/.test(pathname) ? "channel" : "";
   } catch {
     return "";
   }
@@ -323,7 +337,7 @@ function siteKey(url) {
 async function videoAddress(m, page, sender) {
   const named = typeof m.url === "string" && /^https?:/i.test(m.url) ? m.url : "";
   if (isYouTube(page)) {
-    // "Whole playlist…": the list the tab's own address plays from.
+    // "Whole playlist…", or the button on its own page: the list of the tab's own address.
     if (m.list === true) return youTubeList(page);
     // A sound on its player's bar (video.js's dock: `kind` audio) is what the page plays.
     const playing = await playerAt(sender, m.at, false, m.kind === "audio");
@@ -385,6 +399,13 @@ async function targetStream(m, page, sender, named) {
   if (youtube && (m.list === true || named)) return "";
   const strict = (!youtube && Boolean(named) && named !== page) || (!youtube && m.url === null);
   const file = typeof m.src === "string" && /^https?:/i.test(m.src) ? m.src : "";
+  // Not played yet: the streams its page wrote for it (video/find.js `written`, with a click only),
+  // read before they are believed, as any answer that may be one (sniffTab).
+  if (!strict && Array.isArray(m.written) && sender.tab) {
+    for (const url of m.written.slice(0, 5)) {
+      if (typeof url === "string" && url.length <= URL_MAX && /^https?:/i.test(url)) noteMaybe({ tabId: sender.tab.id, frameId: sender.frameId, url }, { mime: "" });
+    }
+  }
   const poster = typeof m.poster === "string" && /^https?:/i.test(m.poster) ? m.poster : "";
   return file || (await streamFor(sender, { poster, duration: m.duration, strict }));
 }

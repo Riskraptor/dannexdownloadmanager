@@ -113,6 +113,43 @@ import { TOOLBAR_ITEMS, toolbarItems, button, UNPACKED, ownAsk } from "./helpers
   ok("no panel: the click is the switch; the right-click items take the tab's video and links, or say why not");
 }
 
+// On a playlist's or a channel's page the menu's first item says so, and sends that list alone:
+// not a stream the page's player loaded, nor the page's title.
+{
+  const list = "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012";
+  const tabs = {
+    1: { id: 1, url: list, title: "Moon landings - YouTube", active: true, incognito: false },
+    2: { id: 2, url: "https://www.youtube.com/@NASA/videos", title: "NASA - YouTube", active: true, incognito: false },
+    3: { id: 3, url: "https://x.test/p", title: "Page", active: true, incognito: false },
+  };
+  const { api, calls, listeners } = fakeApi({ firefox: false, tabs });
+  load(api, false);
+  listeners.startup();
+  await settle();
+  const named = async (id) => {
+    await listeners.tabActivated({ tabId: id });
+    await settle();
+    return (calls.filter((c) => c[0] === "menu-update").at(-1) || [])[2];
+  };
+  assert.equal((await named(1)).title, "toolbar_playlist");
+  assert.equal((await named(2)).title, "toolbar_channel");
+  assert.equal((await named(3)).title, "toolbar_video");
+  const renamed = calls.filter((c) => c[0] === "menu-update").length;
+  await named(3);
+  assert.equal(calls.filter((c) => c[0] === "menu-update").length, renamed, "the same page again: nothing to rename");
+  // The page moved on in place.
+  await listeners.tabUpdated(3, { url: list }, { ...tabs[1], id: 3 });
+  await settle();
+  assert.equal(calls.filter((c) => c[0] === "menu-update").at(-1)[2].title, "toolbar_playlist");
+  for (const id of [1, 2]) {
+    await listeners.menu({ menuItemId: "mdm-toolbar-video" }, tabs[id]);
+    await settle();
+    const m = natives(calls).at(-1);
+    assert.deepEqual([m.video, m.url, m.title, m.src], [true, tabs[id].url, undefined, undefined], tabs[id].url);
+  }
+  ok("the toolbar button's menu on a playlist's or a channel's page: named for it, the list sent alone");
+}
+
 // DDM not reached: grey with a red "!", the tooltip says why and that a click shows how to fix
 // it; the click opens the status page (never toggles). The status page's answer says why.
 for (const [why, options] of [

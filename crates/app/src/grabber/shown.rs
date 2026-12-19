@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use super::link::{Link, extension};
-use super::{Col, Grabber, Row, Set};
+use super::{Col, Grabber, Kind, Row, Set};
 
 /// What the window shows, made for one generation of the model (`Grabber::generation`).
 #[derive(Default)]
@@ -15,7 +15,9 @@ pub(super) struct Shown {
     pub(super) made: Option<u64>,
     pub(super) rows: Vec<Row>,
     /// Per kind ([`Kind::index`]): the links the search finds.
-    pub(super) kinds: [usize; 7],
+    pub(super) kinds: [usize; Kind::ALL.len()],
+    /// The links "Hide web pages" keeps out.
+    pub(super) hidden: usize,
     /// Per split archive and per site: its links shown, how many are ticked, their size
     /// together (None while one is unknown).
     pub(super) sets: Vec<Counts>,
@@ -201,6 +203,9 @@ impl Grabber {
             sites: vec![Counts::default(); self.sites.len()],
             ..Default::default()
         };
+        s.hidden = (self.links.iter())
+            .filter(|l| !l.removed && l.dup_of.is_none() && !self.shows(l))
+            .count();
         // What would be added, whatever the filter and the search show.
         for l in self.links.iter().filter(|l| self.shows(l)) {
             s.total += 1;

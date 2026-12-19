@@ -39,6 +39,7 @@ importScripts(
   "background/capture.js",
   "background/opened.js",
   "background/firefox-answers.js",
+  "background/links.js",
   "background/menus.js",
   "background/start.js",
   "background/messages.js",

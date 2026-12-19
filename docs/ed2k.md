@@ -40,7 +40,7 @@ To make DDM the program that opens eD2k links on your computer, tick **Options â
 
 - On Windows, DDM is made the default where no other app was chosen. If you chose another app in Windows' settings, Windows' **Default apps** opens on DDM, where one click makes it the default: Windows lets no program change your choice by itself.
 - On Linux, DDM becomes the desktop's default for eD2k links (`xdg-mime`).
-- On macOS this isn't possible yet; the page says so.
+- On macOS, DDM becomes the Mac's default for eD2k links. The Mac may ask you to confirm it.
 
 Under the switch, DDM says which app opens eD2k links now. When you asked for DDM and another app took them since, **Make DDM the default** asks again. Unticking it gives them back: what points at DDM goes, another program's entries stay. DDM never takes them back from another app by itself.
 

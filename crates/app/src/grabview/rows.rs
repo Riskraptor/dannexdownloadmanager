@@ -124,7 +124,8 @@ fn link_row(
     crate::fileicons::paint_at(
         ui,
         clip,
-        crate::fileicons::Kind::File(&l.name),
+        // A video's page: its name is a title, the icon a video's.
+        crate::fileicons::Kind::File(if l.video() { "video.mp4" } else { &l.name }),
         pos2(glyph.x + 19.0, icon_y),
         16.0,
     );

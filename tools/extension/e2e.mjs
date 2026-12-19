@@ -62,6 +62,9 @@
 // each by itself as before and on the extension's open port to the host), pagedata (a social
 // post's API answers read beside its page: the menu offers the files the post's answer names, DDM
 // reads the stream it names beside its own look-up, the file picked downloads),
+// lists (whole playlists: the button over a video played from one in two halves, its second the
+// whole playlist, and the button on a playlist's own page, each opening DDM's window for the list;
+// sample pages in tools/extension/lists, served at YouTube's addresses),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
 // downloaded; target/e2e/sites.jsonl).
 //
