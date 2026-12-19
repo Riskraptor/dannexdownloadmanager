@@ -217,6 +217,7 @@ impl App {
             in_order: false,
             queue: None,
             quiet: false,
+            name: None,
         };
         let (rule, title) = (r.name.clone(), title.to_owned());
         let through_account = self.torrent_account().is_some();

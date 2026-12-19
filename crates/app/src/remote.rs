@@ -436,17 +436,37 @@ pub fn qr_text(text: &str) -> String {
 /// A torrent's files being looked up: filled in on the runtime when they are known.
 pub type Slot = Arc<Mutex<Option<Result<mdm_torrent::Meta, String>>>>;
 
-/// A torrent a paired device sent: its files looked up on the runtime, then added as Add
-/// torrent would with everything chosen.
+/// A torrent to add without its window (a paired device's, the watched folder's, one of several
+/// given the same answer): its files looked up on the runtime, then added as Add torrent would
+/// with everything chosen.
 pub struct Lookup {
     pub slot: Slot,
+    pub from_magnet: bool,
+    pub how: How,
+}
+
+/// How a torrent is added without its window.
+#[derive(Default)]
+pub struct How {
     pub category: Option<Category>,
     /// The queue it waits in (by index), or None to start now.
     pub queue: Option<usize>,
-    pub from_magnet: bool,
-    /// The .torrent file Add torrent opens with when it can't be added without it (the watched
-    /// folder's); None: it isn't added then.
-    pub ask: Option<String>,
+    /// What Add torrent opens with when it can't be added without it; None: it isn't added then.
+    pub ask: Option<Waiting>,
+    /// The answer Add torrent was given for another: this one's too.
+    pub like: Option<Like>,
+}
+
+/// A torrent waiting for Add torrent: a magnet link, an address or a .torrent's path, and how an
+/// address is asked for.
+pub type Waiting = (String, Option<crate::torrents::Remote>);
+
+/// Add torrent's answer, for the other torrents that waited for it.
+#[derive(Clone)]
+pub struct Like {
+    pub dir: std::path::PathBuf,
+    pub start_now: bool,
+    pub in_order: bool,
 }
 
 #[cfg(test)]

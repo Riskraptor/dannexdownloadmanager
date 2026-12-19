@@ -768,14 +768,7 @@ impl App {
                 }
             }
             Cmd::OpenTorrentFile => {
-                let kind = crate::i18n::t("Torrent files").to_owned();
-                let title = crate::i18n::t("Open torrent file").to_owned();
-                winui::start_pick(ctx, "app-torrent-file", move || {
-                    rfd::FileDialog::new()
-                        .add_filter(kind, &["torrent"])
-                        .set_title(title)
-                        .pick_file()
-                });
+                crate::torrentdlg::pick_torrents(ctx, "app-torrent-file");
             }
             Cmd::OpenMetalinkFile => {
                 // i18n: the kind of file the Open dialog lists (.metalink, .meta4)

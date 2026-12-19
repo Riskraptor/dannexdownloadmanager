@@ -180,8 +180,7 @@ pub struct App {
     pub(super) torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
     /// Magnet links and .torrents handed over while Add torrent was open (#507), oldest first:
     /// each opens in Add torrent when the one before it closes.
-    pub(super) torrent_waiting:
-        std::collections::VecDeque<(String, Option<crate::torrents::Remote>)>,
+    pub(super) torrent_waiting: std::collections::VecDeque<crate::remote::Waiting>,
     /// Add torrent closed this frame: the next waiting one opens after a frame without it.
     pub(super) torrent_closed: bool,
     /// Torrents asked about at the debrid service, by info hash, and those waiting for its
@@ -274,6 +273,8 @@ pub struct App {
     pub(super) debrid_asking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub(super) route: mdm_engine::Route,
     pub(super) adapter_paused: Vec<u64>,
+    /// The finished torrents that are shared wait for the next session (`share_tick`).
+    pub(super) share_waits: bool,
     /// Videos and galleries (#708): yt-dlp and gallery-dl take a speed limit only as they start
     /// (`--limit-rate`). The limits each running one was started under (`helper_limits`), the limit
     /// set in its progress window without Remember (it lasts until it is stopped), and the ones
@@ -837,6 +838,7 @@ impl App {
             debrid_asking: Default::default(),
             route,
             adapter_paused: Vec::new(),
+            share_waits: false,
             helper_rates: HashMap::new(),
             helper_started: HashMap::new(),
             helper_own: HashMap::new(),

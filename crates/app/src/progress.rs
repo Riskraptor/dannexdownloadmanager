@@ -31,6 +31,7 @@ mod torrent;
 mod window;
 
 pub use self::glide::*;
+pub(crate) use self::status::why_not;
 
 // What the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::connections::*;
@@ -42,7 +43,7 @@ use self::tabs::*;
 use self::window::{closing_action, window_title};
 
 // What the torrent's Files window uses too (torrentfiles.rs).
-pub(crate) use self::table::{Frame, files_table, table_body_height, table_first_row};
+pub(crate) use self::table::{FileRows, Frame, files_table, table_body_height, table_first_row};
 
 /// Extra height added to the top tab pane for the deferred Rename row on Download status.
 const RENAME_DROP: f32 = 28.0;
@@ -225,13 +226,8 @@ pub enum Action {
     UploadLimit(Option<u64>),
     /// A torrent's own sharing once finished, kept with it (`TorrentSpec::share`).
     Share(crate::torrents::OwnShare),
-    /// A torrent's files to download from now on (#39, its Files tab): indexes into its list,
-    /// whether that is every file, and their size together.
-    Choose {
-        files: Vec<usize>,
-        all: bool,
-        size: u64,
-    },
+    /// A torrent's files to download from now on (#39, its Files tab).
+    Choose(crate::torrents::FileChoice),
     /// Set or clear the deferred rename (`Item::rename_on_complete`).
     Rename(Option<String>),
     /// Close the dialog, keep downloading.

@@ -561,9 +561,10 @@ impl Item {
     pub fn torrent_checking(&self) -> Option<String> {
         self.torrent.as_ref()?;
         let (checked, total) = match (&self.live, &self.snap) {
-            (Some(_), Some(s)) if s.state == State::Verifying => {
-                (s.downloaded, s.size.unwrap_or(0))
-            }
+            (Some(live), Some(s)) if s.state == State::Verifying => match &live.dl {
+                Job::Torrent(run) => run.checking()?,
+                _ => return None,
+            },
             (Some(_), _) => return None,
             (None, _) => self.torrent_check?,
         };

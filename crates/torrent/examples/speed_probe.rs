@@ -100,7 +100,7 @@ async fn main() {
         meta.peers.clone()
     };
     let hash = t
-        .add(&meta.torrent, &folder, files, met, false)
+        .add(&meta.torrent, &folder, files.clone(), met, false)
         .await
         .expect("added");
     // As the app's torrents go unless "Download in order" is ticked.
@@ -173,6 +173,7 @@ async fn main() {
         rate(n, 30.min(n)),
     );
     // Its files go with it: the numbers are what this is for.
-    let _ = t.remove(&hash, true).await;
+    let _ = t.remove(&hash).await;
+    let _ = mdm_torrent::delete_files(state.path(), &meta.torrent, &folder, files.as_deref());
     t.stop().await;
 }

@@ -103,6 +103,8 @@ pub struct Details {
     pub order: Arc<Vec<usize>>,
     /// Per entry: chosen.
     pub chosen: Vec<bool>,
+    /// Per entry: downloaded before the others.
+    pub first: Vec<bool>,
     /// Per entry: bytes there.
     pub done: Vec<u64>,
     pub piece_length: u32,
@@ -115,6 +117,13 @@ pub struct Details {
 }
 
 impl Details {
+    /// Whether the Files tab's row `k` goes before the others.
+    pub fn is_first(&self, k: usize) -> bool {
+        self.order
+            .get(k)
+            .is_some_and(|i| self.first.get(*i).copied().unwrap_or(false))
+    }
+
     /// How many files the Files tab lists.
     pub fn len(&self) -> usize {
         self.order.len()
@@ -161,7 +170,7 @@ impl Run {
     ) -> Run {
         let state = Arc::new(Mutex::new(RunState::Starting));
         let own = Arc::new(Mutex::new((limit, spec.upload_limit)));
-        let order = Arc::new(Mutex::new(spec.order()));
+        let order = Arc::new(Mutex::new((spec.order(), spec.first.clone())));
         let busy = host.busy.clone();
         let (out, host, spec2, own2) = (state.clone(), host.clone(), spec.clone(), own.clone());
         let order2 = order.clone();
@@ -172,7 +181,11 @@ impl Run {
                     // The files the list has chosen, and its order, before it asks any peer
                     // for a piece.
                     follow_choice(&t, &spec2).await;
-                    let _ = t.set_order(&spec2.hash, *order2.lock().unwrap());
+                    {
+                        let order = order2.lock().unwrap();
+                        let _ = t.set_order(&spec2.hash, order.0);
+                        let _ = t.set_first(&spec2.hash, &order.1);
+                    }
                     t.resume(&spec2.hash)
                         .await
                         .map_err(|e| crate::errors::torrent(&e))?;
@@ -213,7 +226,8 @@ impl Run {
                     *out.lock().unwrap() = RunState::Ready(t.clone());
                     let _ = t.set_torrent_limits(&spec2.hash, own.0, own.1);
                     // Added just now: still checking its files, no piece asked for yet.
-                    let _ = t.set_order(&spec2.hash, *order);
+                    let _ = t.set_order(&spec2.hash, order.0);
+                    let _ = t.set_first(&spec2.hash, &order.1);
                 }
                 Err(e) => *out.lock().unwrap() = RunState::Failed(e),
             }
@@ -277,7 +291,7 @@ impl Run {
                 .await;
             }
             // Tried again at the next look when it didn't go.
-            if t.remove(&hash, false).await.is_err() {
+            if t.remove(&hash).await.is_err() {
                 leaving.store(false, Ordering::SeqCst);
             }
         });
@@ -293,12 +307,15 @@ impl Run {
     /// What the list shows. On the window's thread: the session's numbers as last read
     /// (`Torrents::seen`), never waiting on librqbit (#693).
     pub fn snapshot(&self) -> Snapshot {
+        // As it last was, until the session says: starting, checking its files (librqbit counts
+        // what it has checked then, from 0), busy, failed or gone, the list read 0 %.
+        let (done, size) = *self.last.lock().unwrap();
         let mut s = Snapshot {
             state: State::Probing,
             url: self.url.clone(),
             file: None,
-            size: None,
-            downloaded: 0,
+            size,
+            downloaded: done,
             resumable: Some(true),
             segments: Vec::new(),
             connections: Vec::new(),
@@ -311,7 +328,9 @@ impl Run {
         };
         if *self.stopped.lock().unwrap() {
             s.state = State::Cancelled;
-            if let Some(st) = self.session().and_then(|t| t.seen(&self.hash)) {
+            if let Some(st) = self.session().and_then(|t| t.seen(&self.hash))
+                && st.phase != Phase::Checking
+            {
                 s.downloaded = st.done;
                 s.size = Some(st.total);
             }
@@ -319,7 +338,6 @@ impl Run {
         }
         if self.busy.lock().unwrap().contains(&self.hash) {
             s.state = State::Verifying;
-            (s.downloaded, s.size) = *self.last.lock().unwrap();
             return s;
         }
         let t = match &*self.state.lock().unwrap() {
@@ -332,11 +350,8 @@ impl Run {
             RunState::Ready(t) => t.clone(),
         };
         let Some(st) = t.seen(&self.hash) else {
-            let (done, size) = *self.last.lock().unwrap();
             if size.is_some_and(|total| total > 0 && done >= total) {
                 s.state = State::Done;
-                s.downloaded = done;
-                s.size = size;
                 return s;
             }
             s.state = State::Failed;
@@ -344,9 +359,13 @@ impl Run {
             s.error = Some(crate::i18n::t("the torrent is no longer there").into());
             return s;
         };
-        s.downloaded = st.done;
-        s.size = Some(st.total);
-        *self.last.lock().unwrap() = (st.done, s.size);
+        if st.phase == Phase::Checking {
+            s.size = size.or(Some(st.total));
+        } else {
+            s.downloaded = st.done;
+            s.size = Some(st.total);
+            *self.last.lock().unwrap() = (st.done, s.size);
+        }
         s.state = match st.phase {
             Phase::Checking => State::Verifying,
             Phase::Downloading => State::Downloading,
@@ -375,7 +394,7 @@ impl Run {
     pub(super) fn remove_in_background(&self, t: &Arc<Torrents>) {
         let (t, hash) = (t.clone(), self.hash.clone());
         self.rt.spawn(async move {
-            let _ = t.remove(&hash, false).await;
+            let _ = t.remove(&hash).await;
         });
     }
 
@@ -391,6 +410,18 @@ impl Run {
                 self.pause_in_background(&t);
             }
         }
+    }
+
+    /// What the list had of it before this run (bytes there, its size): shown until the session
+    /// has looked at its files.
+    pub fn had(&self, done: u64, size: Option<u64>) {
+        *self.last.lock().unwrap() = (done, size);
+    }
+
+    /// The bytes checked so far, and of how many, while its files are read and checked.
+    pub fn checking(&self) -> Option<(u64, u64)> {
+        let st = self.session()?.seen(&self.hash)?;
+        st.checked.map(|checked| (checked, st.total))
     }
 
     /// This torrent's own download limit (#39: not every torrent's): now if it is in the
@@ -411,9 +442,18 @@ impl Run {
     /// is.
     pub fn set_order(&self, order: mdm_torrent::PieceOrder) {
         let mut own = self.order.lock().unwrap();
-        *own = order;
+        own.0 = order;
         if let Some(t) = self.session() {
             let _ = t.set_order(&self.hash, order);
+        }
+    }
+
+    /// The files downloaded before the others: now if it is in the session, else once it is.
+    pub fn set_first(&self, files: &[usize]) {
+        let mut own = self.order.lock().unwrap();
+        files.clone_into(&mut own.1);
+        if let Some(t) = self.session() {
+            let _ = t.set_first(&self.hash, files);
         }
     }
 
@@ -456,6 +496,7 @@ impl Run {
                 entries: Default::default(),
                 order: Default::default(),
                 chosen: Vec::new(),
+                first: Vec::new(),
                 done: Vec::new(),
                 piece_length: 0,
                 private: false,
@@ -484,10 +525,17 @@ pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
             *c = true;
         }
     }
+    let mut first = vec![false; entries.len()];
+    for i in t.first(hash).unwrap_or_default() {
+        if let Some(f) = first.get_mut(i) {
+            *f = true;
+        }
+    }
     Some(Details {
         entries,
         order,
         chosen: on,
+        first,
         done,
         piece_length,
         private: t.seen_private(hash),

@@ -42,7 +42,7 @@ impl TorrentDialog {
     ) {
         let rc = Rect::from_min_max(
             pos2(o.x + W + 2.0, o.y + 11.0),
-            pos2(o.x + W + 2.0 + WIDTH, o.y + H - 12.0),
+            pos2(o.x + W + 2.0 + WIDTH, o.y + self.height() - 12.0),
         );
         self.series = self.card.as_ref().and_then(|c| c.series(films.ask));
         let Some(card) = &mut self.card else {

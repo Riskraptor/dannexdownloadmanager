@@ -12,6 +12,7 @@ mod magnets;
 mod network;
 mod numbers;
 mod protocols;
+mod remove;
 mod saved;
 mod share;
 mod transfer;

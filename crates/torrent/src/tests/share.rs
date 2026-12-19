@@ -18,7 +18,7 @@ async fn a_finished_torrent_out_of_the_session_is_shared_again() {
     let tmp = tempfile::tempdir().unwrap();
     let (src, torrent) = a_set(tmp.path()).await;
     let (t, hash) = seeding(offline(&tmp.path().join("s")), &torrent, &src).await;
-    t.remove(&hash, false).await.unwrap();
+    t.remove(&hash).await.unwrap();
     assert!(t.resume(&hash).await.is_err(), "nothing to resume");
     assert!(t.share(&torrent, &src, None).await.unwrap());
     assert_eq!(t.stats(&hash).unwrap().phase, Phase::Finished);
@@ -50,7 +50,7 @@ async fn a_finished_torrent_comes_back_with_its_pieces() {
         .await
         .unwrap();
     finished(&t, &hash, 30).await;
-    t.remove(&hash, false).await.unwrap();
+    t.remove(&hash).await.unwrap();
     // The session's own list of pieces goes with it; DDM's says what is there.
     let dir = state.join(crate::parking::PARTS).join(&hash);
     let of_files = file_progress(&state, &hash, &torrent).unwrap();
@@ -101,7 +101,7 @@ async fn one_with_a_file_gone_or_changed_is_left_as_it_is() {
     // Its other file alone was chosen: that one is whole.
     assert!(t.share(&torrent, &src, Some(vec![0])).await.unwrap());
     let hash = t.hashes().remove(0);
-    t.remove(&hash, false).await.unwrap();
+    t.remove(&hash).await.unwrap();
     // The same length, not the same file: found by the check, and not written over.
     std::fs::write(src.join("a.bin"), vec![1u8; 300_000]).unwrap();
     assert!(!t.share(&torrent, &src, Some(vec![0])).await.unwrap());

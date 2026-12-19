@@ -108,7 +108,7 @@ pub fn main(args: Vec<String>) -> ExitCode {
     crate::remote::set_hosts(hosts.as_deref());
     let downloads = setting(&args, "downloads", "DOWNLOADS").map(PathBuf::from);
     if let Some(d) = &downloads
-        && let Err(e) = writable(d)
+        && let Err(e) = mdm_engine::disk::writable(d)
     {
         eprintln!(
             "The downloads folder {} can't be used: {e}{}",
@@ -224,15 +224,6 @@ impl Overrides {
         s.show_start_dialog = self.show_start_dialog;
         s.show_complete = self.show_complete;
     }
-}
-
-/// The folder, made if it isn't there, and a file written in it: a folder DDM can't write fails
-/// at start, not at each download.
-fn writable(dir: &std::path::Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(dir)?;
-    let probe = dir.join(format!(".ddm-write-test-{}", std::process::id()));
-    std::fs::write(&probe, b"")?;
-    std::fs::remove_file(&probe)
 }
 
 /// What to do when a folder belongs to another user: Docker makes a folder it mounts that isn't
@@ -371,7 +362,7 @@ mod tests {
     fn folders_are_checked_at_start() {
         let dir = tempfile::tempdir().unwrap();
         let d = dir.path().join("Downloads");
-        writable(&d).unwrap();
+        mdm_engine::disk::writable(&d).unwrap();
         assert_eq!(std::fs::read_dir(&d).unwrap().count(), 0);
         let denied = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
         assert!(not_ours(&denied).contains("chown"));

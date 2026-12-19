@@ -25,7 +25,7 @@ impl Torrents {
             .as_string();
         if !there {
             if self.has(&hash) {
-                self.remove(&hash, false).await?;
+                self.remove(&hash).await?;
             }
             return Ok(false);
         }
@@ -38,7 +38,7 @@ impl Torrents {
         self.refresh(&hash);
         let s = self.stats(&hash)?;
         if s.done < s.total {
-            self.remove(&hash, false).await?;
+            self.remove(&hash).await?;
             return Ok(false);
         }
         self.resume(&hash).await?;

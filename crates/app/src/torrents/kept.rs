@@ -17,18 +17,37 @@ static LEAVING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 /// Held while what is kept of a torrent is written or deleted.
 static COPIES: Mutex<()> = Mutex::new(());
 
-/// Delete the .torrent kept for `hash` and the parts of its unticked files, beside the window:
-/// DDM's data folder can be on a slow drive. One added again before that keeps them
-/// ([`save_torrent`]).
-pub(super) fn forget_copy(rt: &tokio::runtime::Handle, hash: &str) {
-    let hash = hash.to_owned();
-    LEAVING.lock().unwrap().insert(hash.clone());
-    crate::launch::blocking(rt, move || {
-        let _one = COPIES.lock().unwrap();
-        if LEAVING.lock().unwrap().remove(&hash) {
-            delete_copy(&hash);
-        }
-    });
+/// `hash` left the list: what is kept of it goes ([`forget_copy`]).
+pub(super) fn leaving(hash: &str) {
+    LEAVING.lock().unwrap().insert(hash.to_owned());
+}
+
+/// Delete the .torrent kept for a torrent [`leaving`] and the parts of its unticked files, and
+/// before them, when `delete` is there, its files in its folder: `delete` is told which couldn't
+/// be. One added again before that keeps them all ([`save_torrent`]). Blocks: beside the window.
+pub(super) fn forget_copy(
+    spec: &TorrentSpec,
+    delete: Option<Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>>,
+) {
+    let _one = COPIES.lock().unwrap();
+    if !LEAVING.lock().unwrap().remove(&spec.hash) {
+        return;
+    }
+    if let Some(told) = delete {
+        let bytes = torrent_file(&spec.hash).and_then(|f| std::fs::read(f).ok());
+        let left = match (state_dir(), bytes) {
+            (Some(dir), Some(torrent)) => {
+                mdm_torrent::delete_files(&dir, &torrent, &spec.folder, spec.files.as_deref())
+                    .unwrap_or_default()
+            }
+            _ => {
+                tracing::warn!("torrents: its files stay: the .torrent kept for it is gone");
+                Vec::new()
+            }
+        };
+        told(left);
+    }
+    delete_copy(&spec.hash);
 }
 
 fn delete_copy(hash: &str) {

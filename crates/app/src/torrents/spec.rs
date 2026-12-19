@@ -41,6 +41,13 @@ pub struct TorrentSpec {
     /// end, and a player reads it before anything plays).
     #[serde(default = "first_and_last_first")]
     pub ends_first: bool,
+    /// Those of its files downloaded before the others (indexes into the torrent's list).
+    #[serde(default)]
+    pub first: Vec<usize>,
+    /// How many others have the whole of it, as its trackers last said (`Host::others`; None: not
+    /// known, or not asked). Kept, so one that stopped being shared for it stays so.
+    #[serde(default)]
+    pub others: Option<u32>,
     /// What its sharing follows once it has finished: Torrent settings, or its own choice.
     #[serde(default)]
     pub share: OwnShare,
@@ -48,6 +55,67 @@ pub struct TorrentSpec {
 
 pub(super) fn first_and_last_first() -> bool {
     true
+}
+
+/// The files of a torrent to download from now on, as chosen in its list of files.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FileChoice {
+    /// Indexes into the torrent's list.
+    pub files: Vec<usize>,
+    /// They are every file it has.
+    pub all: bool,
+    /// Their size together.
+    pub size: u64,
+    /// Those of them downloaded before the others.
+    pub first: Vec<usize>,
+}
+
+impl FileChoice {
+    /// Of `rows`: each file's index in the torrent's list, its size, whether it is ticked and
+    /// whether it goes first. None when no file is ticked (a torrent of nothing).
+    pub fn of(rows: impl Iterator<Item = (usize, u64, bool, bool)>) -> Option<FileChoice> {
+        let mut c = FileChoice {
+            all: true,
+            ..Default::default()
+        };
+        for (i, size, ticked, first) in rows {
+            if !ticked {
+                c.all = false;
+                continue;
+            }
+            c.files.push(i);
+            c.size += size;
+            if first {
+                c.first.push(i);
+            }
+        }
+        c.first.sort_unstable();
+        (!c.files.is_empty()).then_some(c)
+    }
+}
+
+/// What is asked of one file of a torrent (its row's box, or its right-click menu).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileUse {
+    /// Downloaded before the others.
+    First,
+    Download,
+    Skip,
+}
+
+impl FileUse {
+    /// `(ticked, first)`, as a row of files shows it.
+    pub fn marks(self) -> (bool, bool) {
+        (self != FileUse::Skip, self == FileUse::First)
+    }
+
+    pub fn of(ticked: bool, first: bool) -> FileUse {
+        match (ticked, first) {
+            (false, _) => FileUse::Skip,
+            (true, true) => FileUse::First,
+            (true, false) => FileUse::Download,
+        }
+    }
 }
 
 /// A torrent's sharing once finished, chosen in its progress window.
@@ -90,7 +158,11 @@ impl TorrentSpec {
     pub fn sharing(&self, all: Sharing) -> Sharing {
         let own = |ratio, secs| Sharing {
             keep: true,
-            limits: SharingLimits { ratio, secs },
+            limits: SharingLimits {
+                ratio,
+                secs,
+                seeds: None,
+            },
         };
         match self.share {
             OwnShare::AsSettings => all,
@@ -120,6 +192,8 @@ pub struct SharingLimits {
     pub ratio: Option<f64>,
     /// Stop after this many seconds of sharing once finished.
     pub secs: Option<u64>,
+    /// Stop once this many others have the whole of it (`TorrentSpec::others`).
+    pub seeds: Option<u32>,
 }
 
 /// Which seeding limit a finished torrent reached.
@@ -129,6 +203,8 @@ pub enum Reached {
     Ratio(f64),
     /// The seconds it shared.
     Time(u64),
+    /// How many others share it.
+    Others(u32),
 }
 
 /// Whether `spec`, with `done` bytes there, has reached a seeding limit (the ratio first).
@@ -148,6 +224,12 @@ pub fn sharing_limit_reached(
         && spec.seeded_secs >= s
     {
         return Some(Reached::Time(spec.seeded_secs));
+    }
+    if let (Some(n), Some(others)) = (limits.seeds, spec.others)
+        && done > 0
+        && others >= n
+    {
+        return Some(Reached::Others(others));
     }
     None
 }

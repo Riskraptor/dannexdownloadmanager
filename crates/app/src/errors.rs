@@ -394,6 +394,11 @@ fn http(e: &reqwest::Error) -> String {
     }
 }
 
+/// What the system said of a file or folder, in its own words.
+pub fn io(e: &std::io::Error) -> String {
+    os_text(&e.to_string())
+}
+
 /// An OS message without its "(os error N)" tail and final period.
 fn os_text(s: &str) -> String {
     const TAIL: &str = " (os error "; // not translated: Rust's own wording, parsed

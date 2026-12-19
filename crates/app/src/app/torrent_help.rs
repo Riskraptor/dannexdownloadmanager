@@ -68,30 +68,57 @@ impl App {
             let source = file.display().to_string();
             match bytes {
                 Some(bytes) => {
-                    self.look_up_quietly(
-                        mdm_torrent::Source::File(bytes),
-                        None,
-                        None,
-                        Some(source),
-                    );
+                    let bytes = mdm_torrent::Source::File(bytes);
+                    let how = crate::remote::How {
+                        ask: Some((source, None)),
+                        ..Default::default()
+                    };
+                    self.look_up_quietly(crate::torrentdlg::Sought::Here(bytes), how);
                 }
                 None => self.torrent_waiting.push_back((source, None)),
             }
         }
     }
 
+    /// The .torrent files chosen together (Tasks → Open torrent file): Add torrent opens for the
+    /// first, "Do the same" ticked for the rest.
+    pub(super) fn open_torrent_files_chosen(&mut self, files: Vec<PathBuf>, ctx: &egui::Context) {
+        let mut files = files.into_iter().map(|f| f.display().to_string());
+        let Some(first) = files.next() else { return };
+        self.open_torrent_dialog(Some(first), ctx);
+        let before = self.torrent_waiting.len();
+        self.torrent_waiting.extend(files.map(|f| (f, None)));
+        if self.torrent_waiting.len() > before
+            && let Some(d) = &mut self.torrent_dlg
+        {
+            d.same_for_the_others();
+        }
+    }
+
+    /// The torrents that waited for Add torrent, added as the one it was just asked about.
+    pub(super) fn add_the_others(&mut self, like: crate::remote::Like) {
+        for (source, remote) in std::mem::take(&mut self.torrent_waiting) {
+            let sought = crate::torrentdlg::Sought::of(&source, remote.as_ref());
+            let how = crate::remote::How {
+                ask: Some((source, remote)),
+                like: Some(like.clone()),
+                ..Default::default()
+            };
+            self.look_up_quietly(sought, how);
+        }
+    }
+
     /// A torrent to add without a window: its files are looked up beside it, then it is added
-    /// with every file (`poll_remote_torrents`). `ask`: the .torrent file Add torrent opens
-    /// with instead when it can't be added so (files of its names are there, or it can't be
-    /// read).
+    /// with every file (`poll_remote_torrents`). Add torrent opens with `how.ask` instead when it
+    /// can't be added so (files of its names are there, or it can't be read).
     pub(super) fn look_up_quietly(
         &mut self,
-        source: mdm_torrent::Source,
-        category: Option<Category>,
-        queue: Option<usize>,
-        ask: Option<String>,
+        sought: crate::torrentdlg::Sought,
+        how: crate::remote::How,
     ) {
-        let from_magnet = matches!(source, mdm_torrent::Source::Magnet(_));
+        /// So many at once: hundreds may be chosen together, and a magnet link asks the swarm.
+        static TURNS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(8);
+        let from_magnet = sought.is_magnet();
         let slot: crate::remote::Slot = Default::default();
         let (out, host, known) = (
             slot.clone(),
@@ -99,61 +126,80 @@ impl App {
             self.session_hashes(),
         );
         self.rt.spawn(async move {
+            let _turn = TURNS.acquire().await;
             let wait = crate::torrentdlg::METADATA_WAIT;
-            let res = host.metadata(known, &source, wait, None).await;
+            let res = match sought.read().await {
+                Ok(source) => host.metadata(known, &source, wait, None).await,
+                Err(e) => Err((e, false)),
+            };
             *out.lock().unwrap() = Some(res.map_err(|(e, _)| e));
         });
         self.remote_torrents.push(crate::remote::Lookup {
             slot,
-            category,
-            queue,
             from_magnet,
-            ask,
+            how,
         });
     }
 
-    /// The torrents a paired device sent whose files are known now: added with every file
-    /// (into the category's folder), as an RSS rule adds one; never over files already there.
+    /// The torrents looked up without a window whose files are known now: added with every file
+    /// (into the category's folder, or that of the answer they follow), as an RSS rule adds one;
+    /// never over files already there.
     pub(super) fn poll_remote_torrents(&mut self) {
         let mut ready = Vec::new();
         self.remote_torrents
             .retain_mut(|l| match l.slot.lock().unwrap().take() {
                 Some(res) => {
-                    ready.push((res, l.category, l.queue, l.from_magnet, l.ask.take()));
+                    ready.push((res, l.from_magnet, std::mem::take(&mut l.how)));
                     false
                 }
                 None => true,
             });
-        for (res, category, queue, from_magnet, ask) in ready {
+        for (res, from_magnet, how) in ready {
+            let crate::remote::How {
+                category,
+                queue,
+                ask,
+                like,
+            } = how;
             let meta = match res {
                 Ok(meta) => meta,
                 Err(e) => {
                     tracing::warn!("a torrent could not be read: {e}");
-                    self.torrent_waiting.extend(ask.map(|a| (a, None)));
+                    self.torrent_waiting.extend(ask);
                     continue;
                 }
             };
-            if self.torrent_hashes().contains(&meta.info_hash) {
+            // The list has it: the trackers this copy names are given to it, as Add torrent does.
+            if let Some(id) = self.torrent_item(&meta.info_hash) {
+                let fresh = crate::torrents::new_trackers(&meta);
+                if like.is_some() && !fresh.is_empty() {
+                    self.torrent_act(id, crate::torrents::Act::AddTrackers(fresh));
+                }
                 continue;
             }
             let category = category.unwrap_or_else(|| crate::torrentdlg::category_of(&meta));
-            let dir = crate::model::category_folder(
-                category,
-                &self.downloads,
-                &self.settings.category_dirs,
-            );
+            let like = like.unwrap_or_else(|| crate::remote::Like {
+                dir: crate::model::category_folder(
+                    category,
+                    &self.downloads,
+                    &self.settings.category_dirs,
+                ),
+                start_now: queue.is_none(),
+                in_order: false,
+            });
             // Its folder is looked at beside the window (#743), then it is added
             // (`poll_torrent_checks`).
             let add = crate::torrentdlg::TorrentAdd {
                 files: crate::torrentdlg::chosen_but(&self.settings.torrent_skip, &meta.files),
                 meta,
-                dir,
+                dir: like.dir,
                 category,
-                start_now: queue.is_none(),
+                start_now: like.start_now,
                 from_magnet,
-                in_order: false,
+                in_order: like.in_order,
                 queue,
                 quiet: true,
+                name: None,
             };
             let through_account = self.torrent_account().is_some();
             self.check_torrent_beside(move || {
@@ -212,7 +258,7 @@ impl App {
                             add.meta.name,
                             add.dir.display()
                         );
-                        self.torrent_waiting.extend(ask.map(|a| (a, None)));
+                        self.torrent_waiting.extend(ask);
                         continue;
                     }
                     // Sent twice, or added another way meanwhile.

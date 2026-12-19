@@ -374,6 +374,9 @@ pub struct Settings {
     pub torrent_stop_ratio: u32,
     pub torrent_stop_minutes_on: bool,
     pub torrent_stop_minutes: u32,
+    /// Or once so many others have the whole of it, as its trackers say (off by default).
+    pub torrent_stop_seeds_on: bool,
+    pub torrent_stop_seeds: u32,
     /// Torrent settings → More: trackers asked when nobody shares a torrent (one a line), and
     /// those of a published list too (off: they see what is downloaded).
     pub torrent_trackers: String,

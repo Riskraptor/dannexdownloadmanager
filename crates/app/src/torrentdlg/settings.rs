@@ -27,11 +27,13 @@ pub struct TorrentSettings {
     /// "Limit uploading to": on, and the KBytes/sec box's text.
     pub(super) upload_on: bool,
     pub(super) upload_kb: String,
-    /// Seeding limits: on, and their boxes' text (the ratio as typed, "2.00"; minutes).
+    /// Seeding limits: on, and their boxes' text (the ratio as typed, "2.00"; minutes; others).
     pub(super) stop_ratio_on: bool,
     pub(super) stop_ratio: String,
     pub(super) stop_min_on: bool,
     pub(super) stop_min: String,
+    pub(super) stop_seeds_on: bool,
+    pub(super) stop_seeds: String,
     /// Who opens .torrent files and magnet links now, read off the window's thread (None until
     /// known, and on macOS).
     pub(super) holders: Holding,
@@ -51,6 +53,8 @@ pub struct Seeding {
     pub ratio: u32,
     pub minutes_on: bool,
     pub minutes: u32,
+    pub seeds_on: bool,
+    pub seeds: u32,
 }
 
 /// A typed share ratio ("2", "1.5", "0,75") in hundredths, at least 0.01; None when it isn't a
@@ -141,6 +145,8 @@ impl TorrentSettings {
             stop_ratio: format!("{:.2}", f64::from(s.torrent_stop_ratio.max(1)) / 100.0),
             stop_min_on: s.torrent_stop_minutes_on,
             stop_min: s.torrent_stop_minutes.max(1).to_string(),
+            stop_seeds_on: s.torrent_stop_seeds_on,
+            stop_seeds: s.torrent_stop_seeds.max(1).to_string(),
             holders: read_holders(),
             more: false,
         }
@@ -159,7 +165,7 @@ impl TorrentSettings {
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 545.0 + CATCH_ROOM + CACHE_ROOM + grown],
+            [470.0, 545.0 + SEEDS_ROOM + CATCH_ROOM + CACHE_ROOM + grown],
             false,
             winui::BG(),
             |ui, o| {
@@ -233,6 +239,43 @@ impl TorrentSettings {
                     o.x + 462.0,
                     ("torrent-settings", 8),
                 );
+                winui::checkbox_until(
+                    ui,
+                    pos2(o.x + 32.0, o.y + 108.0),
+                    &mut self.stop_seeds_on,
+                    // i18n: Torrent settings, under "Keep sharing": or stop sharing a finished torrent once the number of other people in the box after it (then the word "others") have all of it and share it
+                    "Stop sharing once it is shared by",
+                    share,
+                    Some(326.0),
+                )
+                .on_hover_text(crate::i18n::t(
+                    // i18n: Torrent settings: the hint of "Stop sharing once it is shared by [10] others"
+                    "Others who have all of it, as its trackers count them (asked every half hour).",
+                ));
+                winui::edit_right(
+                    ui,
+                    r(o, 330.0, 105.0, 60.0, 22.0),
+                    &mut self.stop_seeds,
+                    share && self.stop_seeds_on,
+                );
+                self.stop_seeds.retain(|c| c.is_ascii_digit());
+                self.stop_seeds.truncate(5);
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 396.0,
+                    o.y + 120.0,
+                    // i18n: Torrent settings: after the box of "Stop sharing once it is shared by": so many other people
+                    crate::i18n::t("others"),
+                    if share && self.stop_seeds_on {
+                        winui::TEXT()
+                    } else {
+                        winui::MUTED()
+                    },
+                    o.x + 462.0,
+                    ("torrent-settings", 12),
+                );
+                let o = o + egui::vec2(0.0, SEEDS_ROOM);
                 winui::checkbox(
                     ui,
                     pos2(o.x + 14.0, o.y + 108.0),
@@ -548,6 +591,8 @@ impl TorrentSettings {
                             ratio: ratio_hundredths(&self.stop_ratio).unwrap_or(200),
                             minutes_on: self.stop_min_on,
                             minutes: self.stop_min.parse().unwrap_or(0).max(1),
+                            seeds_on: self.stop_seeds_on,
+                            seeds: self.stop_seeds.parse().unwrap_or(0).max(1),
                         },
                     })
                 } else {
@@ -560,6 +605,9 @@ impl TorrentSettings {
 
 /// The associations' note's key for the room it takes (`dialogs::grow_to`).
 const NOTE: &str = "torrent-settings-assoc-note";
+
+/// The room "Stop sharing once it is shared by" takes, under the other limits.
+const SEEDS_ROOM: f32 = 24.0;
 
 /// The room the .torrent files' switch and its note take, under the associations.
 const CATCH_ROOM: f32 = 52.0;

@@ -35,8 +35,8 @@ impl Settings {
         })
     }
 
-    /// Torrent settings' seeding limits: the share ratio and the seconds of sharing at which a
-    /// finished torrent stops being shared (None: that limit is off).
+    /// Torrent settings' seeding limits: the share ratio, the seconds of sharing and the
+    /// number of others sharing it at which a finished torrent stops being shared (None: that limit is off).
     pub fn sharing_limits(&self) -> crate::torrents::SharingLimits {
         crate::torrents::SharingLimits {
             ratio: self
@@ -45,6 +45,9 @@ impl Settings {
             secs: self
                 .torrent_stop_minutes_on
                 .then(|| u64::from(self.torrent_stop_minutes.max(1)) * 60),
+            seeds: self
+                .torrent_stop_seeds_on
+                .then_some(self.torrent_stop_seeds.max(1)),
         }
     }
 

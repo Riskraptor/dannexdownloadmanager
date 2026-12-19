@@ -346,8 +346,8 @@ impl App {
     /// The system dialogs opened from the main window, answered (winui::start_pick): their
     /// work goes on.
     pub(super) fn poll_picks(&mut self, ctx: &egui::Context) {
-        if let Some(f) = winui::picked(ctx, "app-torrent-file") {
-            self.open_torrent_dialog(Some(f.display().to_string()), ctx);
+        if let Some(files) = winui::picked_for(ctx, "app-torrent-file") {
+            self.open_torrent_files_chosen(files, ctx);
         }
         // Where a .torrent's copy couldn't be written (`save_torrent_file`).
         if let Some(to) = winui::picked(ctx, "app-torrent-save") {

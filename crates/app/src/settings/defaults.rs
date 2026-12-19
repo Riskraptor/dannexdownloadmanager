@@ -170,6 +170,8 @@ impl Default for Settings {
             torrent_stop_ratio: 200,
             torrent_stop_minutes_on: false,
             torrent_stop_minutes: 1440,
+            torrent_stop_seeds_on: false,
+            torrent_stop_seeds: 10,
             torrent_trackers: String::new(),
             torrent_public_trackers: false,
             torrent_watch_on: false,

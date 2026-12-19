@@ -21,7 +21,8 @@ impl App {
                 let rt = self.rt.clone();
                 crate::launch::blocking(&rt, crate::assoc::follow_ed2k);
             }
-            self.share_at_start();
+            self.share_waits = true;
+            self.share_tick();
         }
     }
 
@@ -70,6 +71,8 @@ impl App {
                         s.torrent_stop_ratio = seeding.ratio;
                         s.torrent_stop_minutes_on = seeding.minutes_on;
                         s.torrent_stop_minutes = seeding.minutes;
+                        s.torrent_stop_seeds_on = seeding.seeds_on;
+                        s.torrent_stop_seeds = seeding.seeds;
                     });
                     // Ticked now: the person asks DDM to open them (the system's way; Windows'
                     // Default apps where another app was chosen there). Unticked: what points at
@@ -164,8 +167,8 @@ impl App {
                 Outcome::Done(_) => self.torrent_files = None,
             }
         }
-        if let Some((id, (files, all, size))) = torrent_files_selection {
-            self.choose_files(id, files, all, size);
+        if let Some((id, choice)) = torrent_files_selection {
+            self.choose_files(id, choice);
         }
         // The next torrent handed over while Add torrent was open (#507), a frame after it
         // closed: that frame without it closes its window, and the next one opens as a window
@@ -184,6 +187,10 @@ impl App {
             }
         }
         if let Some(t) = &mut self.torrent_dlg {
+            let more = t.take_more_files();
+            self.torrent_waiting
+                .extend(more.into_iter().map(|f| (f, None)));
+            t.others(self.torrent_waiting.len());
             let films = self.settings.films.ask;
             let shown = t.show(
                 ctx,
@@ -217,12 +224,20 @@ impl App {
                     {
                         self.dirty = true;
                     }
+                    let like = t.is_same_for_the_others().then(|| crate::remote::Like {
+                        dir: add.dir.clone(),
+                        start_now: add.start_now,
+                        in_order: add.in_order,
+                    });
                     self.torrent_dlg = None;
                     // Watch now: played at once, without saving (player::watch).
                     if player::take_watch_now(ctx) {
                         self.watch_torrent(add, None);
                     } else {
                         self.add_torrent(add);
+                        if let Some(like) = like {
+                            self.add_the_others(like);
+                        }
                     }
                     true
                 }

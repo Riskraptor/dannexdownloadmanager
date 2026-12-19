@@ -59,6 +59,8 @@ pub struct Host {
     pub(super) choosing: Arc<Mutex<std::collections::HashMap<String, Option<Choice>>>>,
     /// What each torrent's trackers said when last asked (`scrapes`), by info hash.
     pub(super) scrapes: Arc<Mutex<std::collections::HashMap<String, super::Scraped>>>,
+    /// How many others share each finished torrent (`others`), by info hash.
+    pub(super) others: Arc<Mutex<std::collections::HashMap<String, super::scrapes::Others>>>,
 }
 
 /// How the session running was started: its settings, and the network adapter it is held to.
@@ -129,6 +131,7 @@ impl Host {
             met: Default::default(),
             choosing: Default::default(),
             scrapes: Default::default(),
+            others: Default::default(),
         }
     }
 
@@ -258,7 +261,7 @@ impl Host {
             .map_err(err)?;
         if pause {
             if t.stats(hash).is_ok_and(|s| s.phase == Phase::Finished) {
-                t.remove(hash, false).await.map_err(err)?;
+                t.remove(hash).await.map_err(err)?;
             } else {
                 t.pause(hash).await.map_err(err)?;
             }
@@ -538,7 +541,7 @@ impl Host {
             if known.contains(&hash) {
                 let _ = t.pause(&hash).await;
             } else {
-                let _ = t.remove(&hash, false).await;
+                let _ = t.remove(&hash).await;
             }
         }
         t.set_download_limit(*self.cap.lock().unwrap());
@@ -703,20 +706,29 @@ impl Host {
         };
         rt.spawn(async move {
             for h in hashes {
-                let _ = t.remove(&h, false).await;
+                let _ = t.remove(&h).await;
             }
         });
     }
 
-    /// Forget a torrent the list no longer has; its files stay unless `files` (and the session
-    /// runs: it knows which files are the torrent's). What was kept of its unticked files goes.
-    pub fn forget(&self, rt: &tokio::runtime::Handle, hash: &str, files: bool) {
-        if let Some(t) = self.get() {
-            let hash = hash.to_owned();
-            rt.spawn(async move {
-                let _ = t.remove(&hash, files).await;
-            });
-        }
-        super::kept::forget_copy(rt, hash);
+    /// Forget a torrent the list no longer has, with what was kept of it. Its files stay, or are
+    /// deleted too when `delete` is there, which is told beside the window which of them couldn't
+    /// be. In the session or not: a finished one has left it, and it may not run.
+    pub fn forget(
+        &self,
+        rt: &tokio::runtime::Handle,
+        spec: &TorrentSpec,
+        delete: Option<Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>>,
+    ) {
+        super::kept::leaving(&spec.hash);
+        let (host, spec) = (self.clone(), spec.clone());
+        rt.spawn(async move {
+            // One that is starting now is waited for: it may have it.
+            let t = host.cell.lock().await.clone();
+            if let Some(t) = t {
+                let _ = t.remove(&spec.hash).await;
+            }
+            crate::launch::blocking_here(move || super::kept::forget_copy(&spec, delete)).await;
+        });
     }
 }

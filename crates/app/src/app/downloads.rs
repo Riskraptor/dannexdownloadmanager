@@ -320,7 +320,10 @@ impl App {
         if ids.is_empty() {
             return;
         }
-        if ask && self.queue_pick.is_none() {
+        // Asked already, for others added just before: one answer for all.
+        if ask && let Some((asked, _)) = &mut self.queue_pick {
+            asked.extend(ids);
+        } else if ask {
             let names = self.queues.iter().map(|q| q.name.clone()).collect();
             self.queue_pick = Some((ids, dialogs::QueuePick::new(names)));
         } else {

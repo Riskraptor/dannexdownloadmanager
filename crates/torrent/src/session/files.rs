@@ -219,6 +219,7 @@ impl Torrents {
         let (files, paused) = (files.unwrap_or_else(|| h.only_files()), h.is_paused());
         let limits = self.torrent_limits(hash);
         let order = h.piece_order();
+        let first = self.first(hash).unwrap_or_default();
         drop(h);
         let map = self
             .session_dir
@@ -251,6 +252,7 @@ impl Torrents {
             let _ = self.set_torrent_limits(hash, down, up);
         }
         let _ = self.set_order(hash, order);
+        let _ = self.set_first(hash, &first);
         Ok(())
     }
 
@@ -284,21 +286,11 @@ impl Torrents {
         }
     }
 
-    /// Take it out of the session; the files stay unless `delete_files` (what was kept of its
-    /// unticked files then goes too, `parking`). A finished one's pieces are kept for when it is
-    /// added again (`kept`).
-    pub async fn remove(&self, hash: &str, delete_files: bool) -> Result<(), TorrentError> {
-        if !delete_files {
-            self.keep_pieces(hash).await;
-        }
-        let res = self
-            .session
-            .delete(id(hash)?, delete_files)
-            .await
-            .map_err(engine);
-        if delete_files {
-            let _ = std::fs::remove_dir_all(self.parking.dir(hash));
-        }
+    /// Take it out of the session; its files stay ([`crate::delete_files`] deletes them). A
+    /// finished one's pieces are kept for when it is added again (`kept`).
+    pub async fn remove(&self, hash: &str) -> Result<(), TorrentError> {
+        self.keep_pieces(hash).await;
+        let res = self.session.delete(id(hash)?, false).await.map_err(engine);
         self.refresh(hash);
         res
     }
@@ -314,6 +306,7 @@ impl Torrents {
         let (files, paused) = (h.only_files(), h.is_paused());
         let limits = self.torrent_limits(hash);
         let order = h.piece_order();
+        let first = self.first(hash).unwrap_or_default();
         drop(h);
         let piece_map = self.piece_map_now(hash);
         self.session.delete(tid, false).await.map_err(engine)?;
@@ -322,6 +315,7 @@ impl Torrents {
             paused,
             limits,
             order,
+            first,
             piece_map,
         }))
     }
@@ -337,7 +331,13 @@ impl Torrents {
         detached: Option<DetachedTorrent>,
     ) -> Result<(), TorrentError> {
         let (files, paused, limits, order, piece_map) = match detached {
-            Some(d) => (d.files, d.paused, d.limits, Some(d.order), d.piece_map),
+            Some(d) => (
+                d.files,
+                d.paused,
+                d.limits,
+                Some((d.order, d.first)),
+                d.piece_map,
+            ),
             None => (fallback_files, false, None, None, None),
         };
         if let Some(bits) = piece_map {
@@ -350,8 +350,9 @@ impl Torrents {
         if let Some((down, up)) = limits {
             let _ = self.set_torrent_limits(hash, down, up);
         }
-        if let Some(order) = order {
+        if let Some((order, first)) = order {
             let _ = self.set_order(hash, order);
+            let _ = self.set_first(hash, &first);
         }
         Ok(())
     }

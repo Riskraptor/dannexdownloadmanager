@@ -12,9 +12,8 @@ pub(super) enum TorrentChecked {
         add: Box<crate::torrentdlg::TorrentAdd>,
         there: bool,
         preexisting: bool,
-        /// The .torrent file Add torrent asks about instead when files are there already
-        /// (`Lookup::ask`).
-        ask: Option<String>,
+        /// What Add torrent asks about instead when files are there already (`remote::How::ask`).
+        ask: Option<crate::remote::Waiting>,
     },
     /// A torrent the person added (Add torrent), to add now: whether its folder holds others'
     /// files (`torrent_preexisting`).
@@ -96,13 +95,20 @@ impl App {
             // being shared (paused; it stays so after a restart, `to_share`), with or
             // without a Run.
             let sharing = spec.sharing(all);
+            if st.phase == mdm_torrent::Phase::Finished && sharing.limits.seeds.is_some() {
+                let others = self.torrent_host.others(&self.rt, &spec.hash);
+                if others.is_some() && others != spec.others {
+                    spec.others = others;
+                    changed = true;
+                }
+            }
             let mut stopped = None;
             if st.phase == mdm_torrent::Phase::Finished
                 && let Some(why) = sharing.reached(spec, st.done)
             {
                 let (t2, hash) = (t.clone(), spec.hash.clone());
                 self.rt.spawn(async move {
-                    let _ = t2.remove(&hash, false).await;
+                    let _ = t2.remove(&hash).await;
                 });
                 stopped = Some(why);
                 changed = true;
@@ -142,7 +148,7 @@ impl App {
                         if report && i.live.is_none() && stop_after_recheck {
                             let t2 = t.clone();
                             self.rt.spawn(async move {
-                                let _ = t2.remove(&hash, false).await;
+                                let _ = t2.remove(&hash).await;
                             });
                         }
                     } else if i.status == Status::Complete {
@@ -169,6 +175,7 @@ impl App {
         self.torrent_host.set_cache(self.settings.torrent_cache);
         self.torrent_outcomes();
         self.torrent_accounts();
+        self.share_tick();
         self.rss_tick();
         self.help_lonely();
         self.look_in_watched();
@@ -477,6 +484,11 @@ impl App {
                 add.start_now,
                 preexisting,
             );
+            // The service names its folder, or its one file: the name chosen comes once it is
+            // all there.
+            if let Some(item) = self.items.last_mut() {
+                item.rename_on_complete = add.name;
+            }
             return;
         }
         // One the debrid service has already goes through it (#44); the rest to peers.
@@ -547,8 +559,15 @@ impl App {
                 upload_limit: None,
                 in_order: add.in_order,
                 ends_first: true,
+                first: Vec::new(),
+                others: None,
                 share: Default::default(),
             });
+            // The folder of several files has the name already; a torrent's one file takes it
+            // once it is whole (until then it has the name the torrent gives it).
+            if meta.files.iter().filter(|f| !f.padding).count() == 1 {
+                item.rename_on_complete = add.name.clone();
+            }
         }
         self.selection.set(id);
         if add.start_now {
@@ -624,6 +643,11 @@ impl App {
         // LAN Boost on: the paired DDMs that share it are its first peers.
         let lan = self.lan.clone().filter(|l| l.is_on());
         let Some(item) = self.item(id) else { return };
+        // Started by hand: who shares it is asked again, not what was known when it stopped.
+        host.forget_others(&spec.hash);
+        if let Some(spec) = item.torrent.as_mut() {
+            spec.others = None;
+        }
         let run = crate::torrents::Run::start(
             &host,
             &rt,
@@ -634,6 +658,7 @@ impl App {
             share,
             lan,
         );
+        run.had(item.downloaded, item.size);
         item.note(if item.downloaded > 0 {
             // i18n: event log entry, past tense: the download resumed (just now)
             crate::i18n::t("Resumed")
@@ -670,16 +695,29 @@ impl App {
         self.torrent_host.act(&self.rt, known, &spec, act);
     }
 
-    /// Files ticked or unticked in a torrent's Files tab (#39): the torrent downloads `files`
-    /// from now on (`all`: every one), `size` together. Kept with it (`TorrentSpec::files`); the
+    /// Files ticked or unticked in a torrent's Files tab (#39), or put before the others: the
+    /// torrent downloads those from now on. Kept with it (`TorrentSpec::{files, first}`); the
     /// session changes now. One that isn't running in the list and gains files is held paused
     /// (Resume fetches them): nothing downloads out of sight.
-    pub(super) fn choose_files(&mut self, id: u64, files: Vec<usize>, all: bool, size: u64) {
+    pub(super) fn choose_files(&mut self, id: u64, choice: crate::torrents::FileChoice) {
+        let crate::torrents::FileChoice {
+            files,
+            all,
+            size,
+            first,
+        } = choice;
         let Some(item) = self.item(id) else { return };
         let live = item.live.is_some();
         let Some(spec) = item.torrent.as_mut() else {
             return;
         };
+        let reordered = spec.first != first;
+        if reordered {
+            if let Some(model::Job::Torrent(run)) = item.live.as_ref().map(|l| &l.dl) {
+                run.set_first(&first);
+            }
+            spec.first = first;
+        }
         let before: Option<Vec<usize>> = spec.files.clone();
         let gains = match &before {
             None => false,
@@ -687,6 +725,7 @@ impl App {
         };
         spec.files = if all { None } else { Some(files.clone()) };
         if spec.files == before {
+            self.dirty |= reordered;
             return;
         }
         item.size = Some(size);
@@ -859,6 +898,12 @@ pub(super) fn sharing_stopped_note(why: crate::torrents::Reached) -> String {
             // i18n: event log entry, past tense: a finished torrent stopped being shared to others after the time set in Torrent settings; {time} = e.g. 1 hour(s) 15 min
             crate::i18n::t("Sharing stopped after sharing for {time}"),
             &[("time", &model::time(s as f64))],
+        ),
+        crate::torrents::Reached::Others(n) => crate::i18n::tn(
+            u64::from(n),
+            // i18n: event log entry, past tense: a finished torrent stopped being shared to others because enough others share it (the number set in Torrent settings); {n} = how many do
+            "Sharing stopped: {n} other shares it",
+            "Sharing stopped: {n} others share it",
         ),
     }
 }

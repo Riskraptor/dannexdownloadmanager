@@ -85,7 +85,7 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
     let gone = files.clone();
     let remover = std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(150));
-        delete_files(&gone, gone.first().map(|f| f.as_path()), "file.zip");
+        delete_files(&gone, &gone[..1], "file.zip");
         drop(done);
     });
     match look(&again, waits).decide() {
@@ -102,7 +102,7 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
     // One that can't go (here a folder in its place) is said, its row gone all the same.
     std::fs::create_dir_all(at.join("inside")).unwrap();
     let _ = crate::dialogs::told();
-    delete_files(&files_of(&at, true), Some(&at), "file.zip");
+    delete_files(&files_of(&at, true), std::slice::from_ref(&at), "file.zip");
     let told = crate::dialogs::told();
     assert!(
         told.iter()

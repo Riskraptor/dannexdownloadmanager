@@ -16,6 +16,8 @@ fn a_spec() -> TorrentSpec {
         upload_limit: None,
         in_order: false,
         ends_first: true,
+        first: Vec::new(),
+        others: None,
         share: Default::default(),
     }
 }
@@ -114,6 +116,31 @@ fn the_piece_order_kept_and_chosen() {
     assert_eq!(back, spec);
 }
 
+/// The files chosen, with those that go first: never none, and one unticked doesn't go first.
+#[test]
+fn the_files_chosen_and_those_first() {
+    let old: TorrentSpec =
+        serde_json::from_str(r#"{"hash":"h","files":null,"folder":"f"}"#).unwrap();
+    assert!(old.first.is_empty(), "kept from before");
+    let rows = |uses: &[FileUse]| {
+        let rows = uses.iter().enumerate().map(|(i, u)| {
+            let (ticked, first) = u.marks();
+            assert_eq!(FileUse::of(ticked, first), *u);
+            (i, 10, ticked, first)
+        });
+        FileChoice::of(rows.collect::<Vec<_>>().into_iter())
+    };
+    use FileUse::{Download, First, Skip};
+    let c = rows(&[Download, First, Download]).unwrap();
+    assert_eq!((c.all, c.size, &c.first[..]), (true, 30, &[1][..]));
+    let c = rows(&[First, Skip, Download]).unwrap();
+    assert_eq!(
+        (c.all, &c.files[..], &c.first[..]),
+        (false, &[0, 2][..], &[0][..])
+    );
+    assert_eq!(rows(&[Skip, Skip]), None);
+}
+
 /// A torrent's own choice comes before Torrent settings', and one kept from before has none.
 #[test]
 fn a_torrents_own_sharing_comes_first() {
@@ -131,7 +158,7 @@ fn a_torrents_own_sharing_comes_first() {
         keep: true,
         limits: SharingLimits {
             ratio: Some(1.0),
-            secs: None,
+            ..Default::default()
         },
     };
     let goes_on = |share, all| with(share).sharing(all).goes_on(&with(share), 1000);
@@ -167,20 +194,22 @@ fn seeding_limits_are_reached() {
         upload_limit: None,
         in_order: false,
         ends_first: true,
+        first: Vec::new(),
+        others: None,
         share: Default::default(),
     };
     let off = SharingLimits::default();
     let ratio2 = SharingLimits {
         ratio: Some(2.0),
-        secs: None,
+        ..off
     };
     let hour = SharingLimits {
-        ratio: None,
         secs: Some(3600),
+        ..off
     };
     let both = SharingLimits {
-        ratio: Some(2.0),
         secs: Some(3600),
+        ..ratio2
     };
     assert_eq!(sharing_limit_reached(&spec(10_000, 99_999), 100, off), None);
     assert_eq!(sharing_limit_reached(&spec(199, 0), 100, ratio2), None);
@@ -202,6 +231,22 @@ fn seeding_limits_are_reached() {
         None,
         "nothing there yet"
     );
+    // Enough others share it: only once its trackers have said how many do.
+    let ten = SharingLimits {
+        seeds: Some(10),
+        ..off
+    };
+    let shared_by = |others| TorrentSpec {
+        others,
+        ..spec(0, 0)
+    };
+    assert_eq!(sharing_limit_reached(&shared_by(None), 100, ten), None);
+    assert_eq!(sharing_limit_reached(&shared_by(Some(9)), 100, ten), None);
+    assert_eq!(
+        sharing_limit_reached(&shared_by(Some(12)), 100, ten),
+        Some(Reached::Others(12))
+    );
+    assert_eq!(sharing_limit_reached(&shared_by(Some(12)), 100, off), None);
 }
 
 /// #39: a .torrent's web address, by its path, the name the browser gave or its type.
@@ -305,6 +350,7 @@ fn the_files_tabs_rows_are_read_in_place() {
         ]),
         order: Arc::new(vec![2, 0]),
         chosen: vec![false, false, true],
+        first: vec![false, false, true],
         done: vec![3, 0, 99],
         piece_length: 16384,
         private: false,
@@ -322,6 +368,10 @@ fn the_files_tabs_rows_are_read_in_place() {
     let (i, _, on, done) = d.file(1).unwrap();
     assert_eq!((i, on, done), (0, false, 3));
     assert!(d.file(2).is_none());
+    assert_eq!(
+        (d.is_first(0), d.is_first(1), d.is_first(2)),
+        (true, false, false)
+    );
     assert_eq!(d.files().map(|f| f.0).collect::<Vec<_>>(), [2, 0]);
     let many: Vec<usize> = (0..60_000).collect();
     let set = chosen_set(Some(&many)).unwrap();

@@ -325,7 +325,13 @@ impl App {
             .map(|f| f.size)
             .sum();
         tracing::info!("player: files {missing:?} of a torrent are chosen to play them");
-        self.choose_files(id, now, all, size);
+        let choice = crate::torrents::FileChoice {
+            files: now,
+            all,
+            size,
+            first: spec.first,
+        };
+        self.choose_files(id, choice);
     }
 
     /// What the players said, the torrents waiting to play, and Watch now's endings: at every

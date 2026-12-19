@@ -218,9 +218,7 @@ impl App {
                 }
             }
             progress::Action::Share(share) => self.set_own_share(id, share),
-            progress::Action::Choose { files, all, size } => {
-                self.choose_files(id, files, all, size)
-            }
+            progress::Action::Choose(choice) => self.choose_files(id, choice),
         }
     }
 

@@ -6,15 +6,27 @@ use std::path::PathBuf;
 use crate::{
     dialogs::{self, Outcome},
     model::{Item, Status},
+    torrents::FileChoice,
     winui::{self, ButtonKind, LIGHT_BG, r},
 };
 
+/// A file of the torrent.
+struct Row {
+    /// Its place in the torrent's list.
+    i: usize,
+    file: mdm_torrent::FileEntry,
+    ticked: bool,
+    /// Downloaded before the others.
+    first: bool,
+    done: u64,
+}
+
 pub struct TorrentFiles {
     pub id: u64,
-    rows: Vec<(usize, mdm_torrent::FileEntry, bool, u64)>,
+    rows: Vec<Row>,
     base: PathBuf,
     complete: bool,
-    pending: Option<(Vec<usize>, bool, u64)>,
+    pending: Option<FileChoice>,
     /// The torrent's name, and how many files and bytes it holds (the window's first line).
     heading: String,
     /// What is looked for (`mdm_torrent::find`), and the rows it leaves.
@@ -111,13 +123,16 @@ impl TorrentFiles {
                 } else {
                     file_done.get(i).copied().unwrap_or(0).min(f.size)
                 };
-                (i, f, chosen, done)
+                Row {
+                    first: spec.first.contains(&i),
+                    i,
+                    file: f,
+                    ticked: chosen,
+                    done,
+                }
             })
             .collect();
-        let total: u64 = rows
-            .iter()
-            .map(|r: &(usize, mdm_torrent::FileEntry, bool, u64)| r.1.size)
-            .sum();
+        let total: u64 = rows.iter().map(|r| r.file.size).sum();
         let heading = format!(
             "{}  ({}, {})",
             name,
@@ -140,7 +155,7 @@ impl TorrentFiles {
     fn look(&mut self, typed: String) {
         let finder = mdm_torrent::find::Finder::new(&typed);
         self.shown = (0..self.rows.len())
-            .filter(|k| finder.finds(&self.rows[*k].1))
+            .filter(|k| finder.finds(&self.rows[*k].file))
             .collect();
         self.typed = typed;
     }
@@ -178,13 +193,12 @@ impl TorrentFiles {
         }
     }
 
-    pub fn take_selection(&mut self) -> Option<(Vec<usize>, bool, u64)> {
+    pub fn take_selection(&mut self) -> Option<FileChoice> {
         self.pending.take()
     }
 
-    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<Option<(Vec<usize>, bool, u64)>> {
-        let mut changed = None;
-        let outcome = dialogs::window(
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
+        dialogs::window(
             ctx,
             &format!("torrent-files-{}", self.id),
             // i18n: title of the separate window listing a torrent's files
@@ -214,7 +228,8 @@ impl TorrentFiles {
                 let body_top = table_o.y + 299.0;
                 let body_bottom = body_top + crate::progress::table_body_height(SHOWN);
                 // The box and the table are of the rows found.
-                let mut all = !self.shown.is_empty() && self.shown.iter().all(|k| self.rows[*k].2);
+                let mut all =
+                    !self.shown.is_empty() && self.shown.iter().all(|k| self.rows[*k].ticked);
                 // i18n: check or uncheck all file rows in the torrent file list
                 let response = winui::checkbox(
                     ui,
@@ -225,42 +240,58 @@ impl TorrentFiles {
                 );
                 if response.changed() {
                     for k in &self.shown {
-                        self.rows[*k].2 = all;
+                        self.rows[*k].ticked = all;
                     }
                     // Never none: a torrent of nothing.
-                    if !self.rows.iter().any(|row| row.2)
+                    if !self.rows.iter().any(|row| row.ticked)
                         && let Some(last) = self.rows.last_mut()
                     {
-                        last.2 = true;
+                        last.ticked = true;
                     }
+                }
+                if !self.complete && self.rows.len() > 1 {
+                    winui::fit(
+                        ui,
+                        &p,
+                        o.x + 200.0,
+                        body_bottom + 23.0,
+                        // i18n: a hint under the list of a torrent's files
+                        crate::i18n::t("Right-click a file to download it first."),
+                        winui::MUTED(),
+                        o.x + TABLE.right(),
+                        "torrent-files-first-hint",
+                    );
                 }
                 // Each row made only while it is shown.
                 let (rows, shown) = (&self.rows, &self.shown);
                 let table_row = |k: usize| -> Vec<String> {
-                    let Some((_, f, on, done)) = shown.get(k).and_then(|k| rows.get(*k)) else {
+                    let Some(row) = shown.get(k).and_then(|k| rows.get(*k)) else {
                         return vec![String::new(); 3];
                     };
                     vec![
-                        f.path.display().to_string(),
-                        crate::model::size(f.size),
-                        if !on {
+                        row.file.path.display().to_string(),
+                        crate::model::size(row.file.size),
+                        if !row.ticked {
                             // i18n: status of a torrent file the user chose not to download
                             crate::i18n::t("Skipped").into()
                         } else {
                             crate::i18n::percent(
-                                if f.size == 0 {
+                                if row.file.size == 0 {
                                     1.0
                                 } else {
-                                    *done as f64 / f.size as f64
+                                    row.done as f64 / row.file.size as f64
                                 },
                                 1,
                             )
                         },
                     ]
                 };
-                let ticks: Vec<bool> = self.rows.iter().map(|r| r.2).collect();
-                let ticked = |k: usize| shown.get(k).is_some_and(|k| ticks[*k]);
-                if let Some(row) = crate::progress::files_table(
+                let row_of = |k: usize| shown.get(k).and_then(|k| rows.get(*k));
+                let files = crate::progress::FileRows {
+                    ticked: &|k| row_of(k).is_some_and(|r| r.ticked),
+                    first: &|k| row_of(k).is_some_and(|r| r.ticked && r.first),
+                };
+                let asked = crate::progress::files_table(
                     ui,
                     &p,
                     table_o,
@@ -268,13 +299,16 @@ impl TorrentFiles {
                     "torrent-files",
                     shown.len(),
                     &table_row,
-                    &ticked,
+                    &files,
                     SHOWN,
-                ) && let Some(&row) = self.shown.get(row)
+                );
+                let changed = response.changed() || asked.is_some();
+                if let Some((row, to)) = asked
+                    && let Some(&row) = self.shown.get(row)
                 {
-                    self.rows[row].2 = !self.rows[row].2;
-                    if !self.rows.iter().any(|row| row.2) {
-                        self.rows[row].2 = true;
+                    (self.rows[row].ticked, self.rows[row].first) = to.marks();
+                    if !self.rows.iter().any(|row| row.ticked) {
+                        self.rows[row].ticked = true;
                     }
                 }
                 let double = ui.input(|i| {
@@ -296,9 +330,9 @@ impl TorrentFiles {
                         && pos.y < body_bottom
                         && row >= 0
                         && let Some(&k) = self.shown.get(row as usize)
-                        && let Some((_, file, _, _)) = self.rows.get(k)
+                        && let Some(row) = self.rows.get(k)
                     {
-                        dialogs::open_file(&self.base.join(&file.path));
+                        dialogs::open_file(&self.base.join(&row.file.path));
                     }
                 }
                 let (open_at, folder_at, close_at) = (18.0, W - 168.0, W - 90.0);
@@ -319,9 +353,9 @@ impl TorrentFiles {
                 if open
                     && self.complete
                     && self.rows.len() == 1
-                    && let Some((_, f, _, _)) = self.rows.first()
+                    && let Some(row) = self.rows.first()
                 {
-                    dialogs::open_file(&self.base.join(&f.path));
+                    dialogs::open_file(&self.base.join(&row.file.path));
                 }
                 if winui::button(
                     ui,
@@ -348,27 +382,15 @@ impl TorrentFiles {
                 .clicked();
                 if winui::escape_pressed(ui) || close {
                     Outcome::Closed
-                } else if response.changed()
-                    || !ticks.iter().zip(&self.rows).all(|(a, b)| *a == b.2)
-                {
-                    let chosen = self.rows.iter().filter(|r| r.2);
-                    let files = chosen.clone().map(|r| r.0).collect::<Vec<_>>();
-                    let all = files.len() == self.rows.len();
-                    let size = chosen.map(|r| r.1.size).sum();
-                    changed = Some((files, all, size));
-                    Outcome::Open
                 } else {
+                    if changed {
+                        let rows = self.rows.iter();
+                        self.pending =
+                            FileChoice::of(rows.map(|r| (r.i, r.file.size, r.ticked, r.first)));
+                    }
                     Outcome::Open
                 }
             },
-        );
-        match outcome {
-            Outcome::Open => {
-                self.pending = changed;
-                Outcome::Open
-            }
-            Outcome::Closed => Outcome::Closed,
-            Outcome::Done(()) => Outcome::Done(None),
-        }
+        )
     }
 }

@@ -90,5 +90,6 @@ pub struct DetachedTorrent {
     paused: bool,
     limits: Option<(Option<u64>, Option<u64>)>,
     order: PieceOrder,
+    first: Vec<usize>,
     piece_map: Option<Vec<u8>>,
 }

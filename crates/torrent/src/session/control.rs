@@ -126,6 +126,26 @@ impl Torrents {
         Ok(())
     }
 
+    /// The files downloaded before the others (indexes into `Meta::files`). Never waits, as
+    /// [`Self::seen`].
+    pub fn first(&self, hash: &str) -> Option<Vec<usize>> {
+        let levels = self.handle(hash)?.file_priorities();
+        Some((0..levels.len()).filter(|i| levels[*i] > 0).collect())
+    }
+
+    /// Download `files` before the others (none: no file first), running or not: the next piece
+    /// each peer is asked for follows it. Which files are downloaded at all is [`Self::choose`]'s.
+    /// Never waits, as [`Self::seen`].
+    pub fn set_first(&self, hash: &str, files: &[usize]) -> Result<(), TorrentError> {
+        let h = self.handle(hash).ok_or(TorrentError::Unknown)?;
+        let mut levels = vec![0; files.iter().max().map_or(0, |i| i + 1)];
+        for i in files {
+            levels[*i] = 1;
+        }
+        h.set_file_priorities(levels);
+        Ok(())
+    }
+
     /// Ask its trackers (and the DHT) for peers again now: a running torrent is paused and
     /// started again, which announces it afresh; a paused one announces when it starts.
     pub async fn reannounce(&self, hash: &str) -> Result<(), TorrentError> {

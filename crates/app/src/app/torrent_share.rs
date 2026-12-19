@@ -17,10 +17,25 @@ impl App {
             .collect()
     }
 
-    /// DDM started: the finished torrents that go on being shared.
-    pub(super) fn share_at_start(&self) {
+    /// The finished torrents that go on being shared, put in the session when it has none of them
+    /// (`share_waits`): DDM started, or the network adapter changed, which stops the session and
+    /// all it shared with it. Not while the chosen adapter is away: once it is back.
+    pub(super) fn share_tick(&mut self) {
+        if !self.share_waits || matches!(self.route, mdm_engine::Route::Down { .. }) {
+            return;
+        }
+        self.share_waits = false;
+        let session = self.torrent_host.get();
         for spec in self.to_share() {
-            self.share_torrent(&spec);
+            if self.torrent_host.busy(&spec.hash) {
+                // What it is busy with was the session's before: asked again next time.
+                self.share_waits = true;
+            } else if session
+                .as_ref()
+                .is_none_or(|t| t.seen(&spec.hash).is_none())
+            {
+                self.share_torrent(&spec);
+            }
         }
     }
 

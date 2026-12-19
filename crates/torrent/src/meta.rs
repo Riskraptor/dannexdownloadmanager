@@ -178,12 +178,15 @@ impl Meta {
                     }
                 })
                 .collect();
-            let name = name.trim().trim_end_matches('.');
-            dir.join(if name.is_empty() {
-                &self.info_hash
+            let name = name.trim().trim_end_matches(['.', ' ']);
+            if name.is_empty() {
+                dir.join(&self.info_hash)
+            } else if mdm_engine::naming::is_windows_reserved(name) {
+                // `CON`, `NUL.2024`: Windows makes no folder of a device's name.
+                dir.join(format!("_{name}"))
             } else {
-                name
-            })
+                dir.join(name)
+            }
         } else {
             dir.to_owned()
         }

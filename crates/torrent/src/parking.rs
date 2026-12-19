@@ -306,7 +306,7 @@ struct Shared {
 
 const MADE: &str = "made";
 
-fn read_made(dir: &Path) -> BTreeSet<usize> {
+pub(crate) fn read_made(dir: &Path) -> BTreeSet<usize> {
     std::fs::read_to_string(dir.join(MADE))
         .map(|t| {
             t.split_whitespace()
@@ -698,7 +698,7 @@ impl TorrentStorage for Storage {
 }
 
 /// Empty folders above `path` (a file taken away), up to `top` (the torrent's folder, kept).
-fn remove_empty_parents(path: &Path, top: &Path) {
+pub(crate) fn remove_empty_parents(path: &Path, top: &Path) {
     let mut at = path.parent();
     while let Some(dir) = at {
         if dir == top || !dir.starts_with(top) || std::fs::remove_dir(dir).is_err() {

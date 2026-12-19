@@ -624,6 +624,8 @@ mod tests {
             upload_limit: None,
             in_order: false,
             ends_first: true,
+            first: Vec::new(),
+            others: None,
             share: Default::default(),
         }
     }

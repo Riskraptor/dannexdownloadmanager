@@ -147,6 +147,68 @@ pub(super) fn ended_lines(s: &LookupStatus) -> (String, String, Option<&'static 
     (found, sources, hint)
 }
 
+/// A torrent as it is asked for, before its file list is known.
+pub enum Sought {
+    /// A magnet link, or a .torrent's bytes.
+    Here(Source),
+    /// A .torrent on the web.
+    Web(Box<crate::torrents::Remote>),
+    /// A .torrent file.
+    File(PathBuf),
+}
+
+impl Sought {
+    /// What `text` names: a magnet link, a web address (asked for with `remote`'s request when it
+    /// is that one, else as DDM's own downloads are, #39) or a file.
+    pub fn of(text: &str, remote: Option<&crate::torrents::Remote>) -> Sought {
+        let text = text.trim();
+        if let Some(magnet) = Source::magnet(text) {
+            return Sought::Here(magnet);
+        }
+        let web = url::Url::parse(text)
+            .ok()
+            .filter(|u| matches!(u.scheme(), "http" | "https"));
+        match web {
+            Some(url) => Sought::Web(Box::new(match remote.filter(|r| r.url == url) {
+                Some(r) => r.clone(),
+                None => crate::torrents::Remote {
+                    url,
+                    parts: crate::app::RequestParts {
+                        headers: Default::default(),
+                        opts: crate::settings::own_net(),
+                    },
+                },
+            })),
+            None => Sought::File(text.trim_matches('"').into()),
+        }
+    }
+
+    pub fn is_magnet(&self) -> bool {
+        matches!(self, Sought::Here(Source::Magnet(_)))
+    }
+
+    /// The magnet link or the .torrent's bytes; or why there are none, in words.
+    pub async fn read(self) -> Result<Source, String> {
+        let path = match self {
+            Sought::Here(source) => return Ok(source),
+            Sought::Web(remote) => {
+                return crate::torrents::fetch_torrent(*remote)
+                    .await
+                    .map(Source::File);
+            }
+            Sought::File(path) => path,
+        };
+        // At most mdm_torrent::MAX_TORRENT_FILE (#40): a bigger file isn't a torrent.
+        match crate::launch::blocking_here(move || mdm_torrent::read_file(&path)).await {
+            Ok(Ok(bytes)) => Ok(Source::File(bytes)),
+            Ok(Err(e)) if e.kind() == std::io::ErrorKind::InvalidData => Err(
+                crate::errors::torrent(&mdm_torrent::TorrentError::NotATorrent),
+            ),
+            _ => Err(crate::i18n::t("Enter a magnet link or choose a .torrent file").to_owned()),
+        }
+    }
+}
+
 impl TorrentDialog {
     /// The magnet link, .torrent path or address in its box.
     pub fn source(&self) -> &str {
@@ -227,6 +289,10 @@ impl TorrentDialog {
             watch_ready: false,
             one_copy: false,
             skip: String::new(),
+            name: Default::default(),
+            others: 0,
+            same: false,
+            more_files: Vec::new(),
             more_trackers: None,
             card: None,
         };
@@ -271,26 +337,8 @@ impl TorrentDialog {
             self.source = link;
         }
         let text = self.source.trim().to_owned();
-        let magnet = Source::magnet(&text);
-        self.from_magnet = magnet.is_some();
-        // A .torrent file is read with the rest of the look-up, off the window's thread (a
-        // path on a slow share froze every window).
-        let path = text.trim_matches('"').to_owned();
-        // A web address: fetched (#39), with the request it came with when it is that one.
-        let web = url::Url::parse(&text)
-            .ok()
-            .filter(|u| matches!(u.scheme(), "http" | "https"))
-            .map(|url| match self.remote.clone().filter(|r| r.url == url) {
-                Some(r) => r,
-                None => crate::torrents::Remote {
-                    url,
-                    parts: crate::app::RequestParts {
-                        headers: Default::default(),
-                        opts: crate::settings::own_net(),
-                    },
-                },
-            });
-        let not_found = crate::i18n::t("Enter a magnet link or choose a .torrent file").to_owned();
+        let sought = Sought::of(&text, self.remote.as_ref());
+        self.from_magnet = sought.is_magnet();
         let slot: Slot = Arc::new(Mutex::new(None));
         let progress = Arc::new(Lookup::default());
         let (out, host, known, ctx, watch) = (
@@ -301,35 +349,15 @@ impl TorrentDialog {
             progress.clone(),
         );
         let task = rt.spawn(async move {
-            let src = match (magnet, web) {
-                (Some(m), _) => m,
-                (None, Some(web)) => match crate::torrents::fetch_torrent(web).await {
-                    Ok(bytes) => Source::File(bytes),
-                    Err(e) => {
-                        *out.lock().unwrap() = Some(Err((e, false)));
-                        ctx.request_repaint();
-                        return;
-                    }
-                },
-                // At most mdm_torrent::MAX_TORRENT_FILE (#40): a bigger file isn't a torrent.
-                (None, None) => match crate::launch::blocking_here(move || {
-                    mdm_torrent::read_file(std::path::Path::new(&path))
-                })
-                .await
-                {
-                    Ok(Ok(bytes)) => Source::File(bytes),
-                    Ok(Err(e)) if e.kind() == std::io::ErrorKind::InvalidData => {
-                        let e = crate::errors::torrent(&mdm_torrent::TorrentError::NotATorrent);
-                        *out.lock().unwrap() = Some(Err((e, false)));
-                        ctx.request_repaint();
-                        return;
-                    }
-                    _ => {
-                        *out.lock().unwrap() = Some(Err((not_found, false)));
-                        ctx.request_repaint();
-                        return;
-                    }
-                },
+            // A .torrent file is read here too, off the window's thread (a path on a slow share
+            // froze every window).
+            let src = match sought.read().await {
+                Ok(src) => src,
+                Err(e) => {
+                    *out.lock().unwrap() = Some(Err((e, false)));
+                    ctx.request_repaint();
+                    return;
+                }
             };
             let res = host
                 .metadata(known, &src, METADATA_WAIT, Some(&watch))
@@ -414,6 +442,7 @@ impl TorrentDialog {
                     self.folder = dir.display().to_string();
                 }
                 self.know(&meta);
+                self.name = super::naming::Name::of(&meta);
                 self.meta = Some(meta);
                 if self.one_copy {
                     self.tick_copy();
@@ -448,7 +477,7 @@ impl TorrentDialog {
             ctx,
             "add-torrent",
             "Add torrent",
-            [self.width(), H],
+            [self.width(), self.height()],
             false,
             winui::BG(),
             |ui, o| {
@@ -499,6 +528,7 @@ impl TorrentDialog {
             in_order: self.in_order,
             queue: None,
             quiet: false,
+            name: self.name.chosen(),
         })
     }
 }

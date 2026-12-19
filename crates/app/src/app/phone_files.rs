@@ -44,14 +44,7 @@ pub(crate) fn place_for(settings: &Settings, device: &str) -> Place {
 
 /// Whether `dir` takes files now: it is there (or can be made) and a file can be written in it.
 pub(crate) fn writable(dir: &std::path::Path) -> Result<(), String> {
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    // Its own name each time: several files are placed at once.
-    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let probe = dir.join(format!(".ddm-write-{}-{n}", std::process::id()));
-    std::fs::write(&probe, b"").map_err(|e| e.to_string())?;
-    let _ = std::fs::remove_file(&probe);
-    Ok(())
+    mdm_engine::disk::writable(dir).map_err(|e| crate::errors::io(&e))
 }
 
 /// What placing a phone's file takes from the settings, read on the window's thread; the disk is

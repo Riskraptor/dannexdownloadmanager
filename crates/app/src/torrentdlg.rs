@@ -29,6 +29,7 @@ mod film;
 mod find;
 mod lookup;
 mod more;
+mod naming;
 mod quick;
 mod quiet;
 mod settings;
@@ -38,7 +39,9 @@ mod tests;
 mod trackers;
 mod tree;
 
+pub(crate) use body::pick_torrents;
 pub(crate) use find::HOW as HOW_TO_FIND;
+pub use lookup::Sought;
 pub use more::{More, MoreSettings};
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
 pub use quiet::Quiet;
@@ -53,7 +56,7 @@ const ROW: f32 = 17.0;
 
 /// The window's client size, and where its rows are (English px from its origin).
 pub(super) const W: f32 = 780.0;
-pub(super) const H: f32 = 546.0;
+pub(super) const H: f32 = 572.0;
 /// The right margin's x: everything ends there.
 pub(super) const RIGHT: f32 = W - 11.0;
 pub(super) const LIST_Y: f32 = 58.0;
@@ -64,10 +67,12 @@ pub(super) const PATH_Y: f32 = LIST_Y + LIST_H + 15.0;
 pub(super) const PICK_Y: f32 = PATH_Y + 21.0;
 /// Save to's box.
 pub(super) const SAVE_Y: f32 = PICK_Y + 33.0;
-/// "Files go to", under it.
-pub(super) const GOES_Y: f32 = SAVE_Y + 41.0;
-/// The bottom row's buttons.
-pub(super) const BOTTOM_Y: f32 = H - 32.0;
+/// Name's box, under it.
+pub(super) const NAME_Y: f32 = SAVE_Y + 26.0;
+/// "Files go to", under that.
+pub(super) const GOES_Y: f32 = NAME_Y + 41.0;
+/// The height of "Do the same for the others", there while torrents wait for the window.
+pub(super) const OTHERS_H: f32 = 22.0;
 
 /// A look-up's outcome: the torrent, or what to say and whether a magnet's peers ran out of
 /// time (its last counts then stay on show, with what may be wrong).
@@ -96,6 +101,9 @@ pub struct TorrentAdd {
     pub queue: Option<usize>,
     /// No progress window when it starts (sent from a paired device).
     pub quiet: bool,
+    /// The name chosen for its folder (`meta.name` has it), or for its one file, when it isn't
+    /// the torrent's own.
+    pub name: Option<String>,
 }
 
 impl TorrentAdd {
@@ -172,6 +180,13 @@ pub struct TorrentDialog {
     one_copy: bool,
     /// Names left unticked when the files come (`Settings::torrent_skip`).
     skip: String,
+    /// The name its files are saved under.
+    name: naming::Name,
+    /// How many torrents wait for the window, whether they are added as this one is, and the
+    /// .torrent files chosen together with it (the app takes them).
+    others: usize,
+    same: bool,
+    more_files: Vec<String>,
     /// Trackers a torrent of the list lacked and this one named: its hash, and them.
     more_trackers: Option<(String, Vec<String>)>,
     /// What the torrent is, beside its files: its film's picture and story (`film`).

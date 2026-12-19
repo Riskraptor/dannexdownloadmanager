@@ -144,6 +144,8 @@ fn guards_split_archives_and_single_file_torrents() {
         upload_limit: None,
         in_order: false,
         ends_first: false,
+        first: Vec::new(),
+        others: None,
         share: Default::default(),
     });
 
@@ -161,6 +163,8 @@ fn guards_split_archives_and_single_file_torrents() {
         upload_limit: None,
         in_order: false,
         ends_first: false,
+        first: Vec::new(),
+        others: None,
         share: Default::default(),
     });
 
@@ -350,6 +354,8 @@ fn a_deferred_rename_is_done_beside_the_window() {
         upload_limit: None,
         in_order: false,
         ends_first: true,
+        first: Vec::new(),
+        others: None,
         share: Default::default(),
     });
     let Renamed::Reserved { to, hold, is_dir } = rename_beside(&torrent, "Show", &downloads) else {

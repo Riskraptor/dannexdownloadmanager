@@ -215,6 +215,7 @@ impl App {
         // The torrent session's sockets were bound as things were.
         if !before.is_any() || !self.route.is_any() {
             self.torrent_host.stop_now(&self.rt);
+            self.share_waits = true;
         }
         self.dirty = true;
     }

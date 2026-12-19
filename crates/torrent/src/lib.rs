@@ -38,6 +38,7 @@ pub mod media;
 mod meta;
 mod names;
 mod parking;
+mod remove;
 pub mod scrape;
 mod session;
 mod stats;
@@ -55,6 +56,7 @@ pub use meta::{
     FileEntry, MAX_TORRENT_FILE, Meta, Source, files_from_bytes, is_private, magnet_link, read_file,
 };
 pub use parking::discard_parts;
+pub use remove::delete_files;
 pub use scrape::{Counts, Scrape};
 pub use session::kept::file_progress;
 pub use session::start::{BLOCKING_PERMITS, DHT_BOOTSTRAP};

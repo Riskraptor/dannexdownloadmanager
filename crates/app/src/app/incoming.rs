@@ -581,7 +581,12 @@ impl App {
             None => mdm_torrent::Source::magnet(text.trim()),
         };
         if let Some(source) = torrent {
-            self.look_up_quietly(source, category, queue, None);
+            let how = crate::remote::How {
+                category,
+                queue,
+                ..Default::default()
+            };
+            self.look_up_quietly(crate::torrentdlg::Sought::Here(source), how);
             return line(&AddAnswer {
                 id: None,
                 pending: true,
