@@ -118,6 +118,26 @@ button.primary, a.button.primary { background: var(--primary); border-color: var
 button.primary:hover:not(:disabled), a.button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 a.button.big { min-height: 44px; padding: 10px 22px; font-size: 15px; font-weight: 600; }
 button:disabled { cursor: default; opacity: 0.55; }
+/* At work on what it asked for (`atWork`, pages.js): after a moment its words give way to a ring
+   in their colour; an answer that comes at once shows neither. */
+button.busy { --ring: var(--text); position: relative; cursor: progress; animation: make-room 0.15s 0.25s ease forwards; }
+button.primary.busy { --ring: var(--on-primary); }
+button.busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ring);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+  animation: show 0.15s 0.25s ease forwards, turn 0.9s linear infinite;
+}
+@keyframes make-room { to { color: transparent; } }
+@keyframes show { to { opacity: 1; } }
+@keyframes turn { to { transform: rotate(1turn); } }
 button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -156,6 +176,9 @@ input[role="switch"]::before {
 /* Moved by a click, not by the page drawing the switch as it opens (`ready`, pages.js). */
 .ready input[role="switch"] { transition: background-color 0.18s ease; }
 .ready input[role="switch"]::before { transition: inset-inline-start 0.18s ease; }
+/* Until the page knows how it stands, a switch is neither on nor off: no knob. */
+body:not(.ready) input[role="switch"] { opacity: 0.5; }
+body:not(.ready) input[role="switch"]::before { opacity: 0; }
 input[role="switch"]:checked { background: var(--primary); }
 input[role="switch"]:checked::before { inset-inline-start: 21px; background: var(--on-primary); }
 input[type="text"], input[type="url"], input[inputmode] {
@@ -208,6 +231,9 @@ input[type="radio"] { flex: none; margin: 0; accent-color: var(--primary); }
 @keyframes breathe { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) {
   .hero.wait .state-mark { animation: none; }
+  /* The words stay, dimmed: nothing turns. */
+  button.busy { animation: none; opacity: 0.55; }
+  button.busy::after { display: none; }
   .ready input[role="switch"], .ready input[role="switch"]::before, button, a.button { transition: none; }
 }
 

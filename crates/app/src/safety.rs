@@ -31,7 +31,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use serde::{Deserialize, Serialize};
 
 pub use self::gate::{Held, flagged as gate_flagged, hold, set as gate_set, take_held};
-pub use self::hash::{Midstate, Stamp};
+pub use self::hash::{Midstate, Stamp, hex};
 pub use self::hub::Hub;
 #[cfg(target_os = "macos")]
 pub use self::motw::where_froms;

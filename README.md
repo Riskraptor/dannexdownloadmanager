@@ -297,6 +297,7 @@ right-to-left window.
   size, the sound alone, MP3, playlists and subtitles.
 - **The Dannex Player** plays any download, and a torrent while it downloads; **Watch now** plays
   without keeping the file. **Library** keeps your place in every film and series.
+- **Movies:** films free to watch, played at once, and the picture and story of any other.
 - **Subscriptions** bring new episodes of channels, playlists and podcasts by themselves.
 - **Find subtitles** for any video, and download whole **image galleries**.
 

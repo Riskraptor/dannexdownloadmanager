@@ -103,18 +103,21 @@ impl OptionsDialog {
         }
         // DDM's: a receipt or an icon isn't worth a download window.
         let label = crate::i18n::t("Don't take files smaller than (KB, 0 = any size):");
-        // Before its box: a longer translation is cut with "..." and shown whole on hover.
-        let (rect, cut) = winui::label_into(
-            &p,
-            o.x + 21.0,
-            o.y + 383.0,
-            label,
-            LIGHT_TEXT(),
-            o.x + 316.0,
-            o.x + 21.0,
-        );
-        if cut {
-            winui::full_on_hover(ui, rect, ("types-min", 383), label);
+        // Before its box: a longer translation takes two lines beside it.
+        let mut lines = winui::fit_lines(&p, winui::tahoma(), label, 290.0);
+        lines.truncate(2);
+        let up = 6.5 * (lines.len() - 1) as f32;
+        for (k, line) in lines.iter().enumerate() {
+            winui::fit(
+                ui,
+                &p,
+                o.x + 21.0,
+                o.y + 384.0 - up + 13.0 * k as f32,
+                line,
+                LIGHT_TEXT(),
+                o.x + 311.0,
+                ("types-min", k),
+            );
         }
         winui::number_field(
             ui,

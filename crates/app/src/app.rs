@@ -56,6 +56,8 @@ mod speed;
 mod ed2k_cmds;
 /// The Library's side of the main window (crate::library).
 mod library_cmds;
+// The Movies page (movies/).
+mod movies_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
 mod player_remote;
@@ -100,6 +102,7 @@ mod safety;
 mod tests;
 mod tray_icon;
 mod watch;
+mod watch_cmds;
 mod why_slow;
 mod windows;
 
@@ -148,6 +151,8 @@ pub(crate) enum View {
     /// The Library (crate::library) in the list's place; never saved (`remember_layout`: a DDM
     /// from before it couldn't read the settings).
     Library,
+    /// The Movies page (crate::movies) in the list's place; never saved, as the Library.
+    Movies,
     /// Torrent search (crate::search) in the list's place; never saved, as the Library.
     Search,
     /// Files between the paired phones and this computer (app/phones_view.rs) in the list's

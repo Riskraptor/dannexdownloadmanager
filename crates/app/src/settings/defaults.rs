@@ -206,6 +206,8 @@ impl Default for Settings {
             notify_complete: false,
             network: Default::default(),
             search: Default::default(),
+            films: Default::default(),
+            watch: Default::default(),
         }
     }
 }

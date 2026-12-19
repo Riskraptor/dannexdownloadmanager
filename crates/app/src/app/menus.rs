@@ -600,7 +600,7 @@ impl App {
         }
         // A video or a sound (a torrent with one, while it downloads too, or a finished file): the
         // Dannex Player first in the menu, where it is seen; a torrent watched without saving
-        // (Watch now) offers Keep it beside it.
+        // (Watch now) offers Save beside it.
         if let Some(i) = it.filter(|i| player::item_playable(&self.torrent_host, i)) {
             let downloading =
                 (i.torrent.is_some() || i.remote.is_some()) && i.status != Status::Complete;
@@ -611,12 +611,9 @@ impl App {
                 // i18n: right-click menu, first item for a finished video or sound file: plays it in the Dannex Player
                 I("Play", Cmd::Play, true, false)
             }];
-            if i.torrent
-                .as_ref()
-                .is_some_and(|t| player::watch::unsaved(&t.hash))
-            {
-                // i18n: right-click menu of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder
-                first.push(I("Keep it", Cmd::KeepWatched, true, false));
+            if i.only_watched() {
+                // i18n: right-click menu of a torrent watched without saving (Watch now): keep it as a normal download in its folder
+                first.push(I("Save", Cmd::KeepWatched, true, false));
             }
             if crate::subfind::offered(&self.torrent_host, i) {
                 // i18n: right-click menu of a video (or a torrent with one): finds subtitles for it on subtitle sites, saves them beside it and shows them in the Dannex Player

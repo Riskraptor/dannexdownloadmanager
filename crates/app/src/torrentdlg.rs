@@ -25,8 +25,10 @@ use crate::torrents::Host;
 use crate::winui::{self, ButtonKind, fill_l as fill, r, text};
 
 mod body;
+mod film;
 mod lookup;
 mod quick;
+mod quiet;
 mod settings;
 mod space;
 #[cfg(test)]
@@ -35,6 +37,7 @@ mod trackers;
 mod tree;
 
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
+pub use quiet::Quiet;
 pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step};
 pub use trackers::AddTrackers;
 use tree::Node;
@@ -91,6 +94,20 @@ pub struct TorrentAdd {
     pub quiet: bool,
 }
 
+impl TorrentAdd {
+    /// As Watch now adds it: into its temporary folder `folder`, started at once and in order,
+    /// in no queue, and with no progress window (the player opens for it and says how the
+    /// download goes; the row in the list opens that window).
+    pub fn to_watch(mut self, folder: PathBuf) -> TorrentAdd {
+        self.dir = folder;
+        self.start_now = true;
+        self.in_order = true;
+        self.queue = None;
+        self.quiet = true;
+        self
+    }
+}
+
 pub struct TorrentDialog {
     source: String,
     folder: String,
@@ -99,6 +116,10 @@ pub struct TorrentDialog {
     category_dirs: Vec<(String, String)>,
     /// The torrents the list already has (and the session must keep).
     known: HashSet<String>,
+    /// Watch now was asked of a torrent that is in the list already: its hash (the app plays it).
+    here: Option<String>,
+    /// The series it is, once found: its rows say their episodes' names.
+    series: Option<crate::films::Series>,
     host: Host,
     lookup: Option<Slot>,
     /// The look-up running (Stop ends it).
@@ -141,6 +162,10 @@ pub struct TorrentDialog {
     /// Watch now chosen before it opened (a torrent search result's Watch now): pressed by
     /// itself once the files are there and one plays.
     watch_ready: bool,
+    /// Only the film's best copy is ticked (`quiet`).
+    one_copy: bool,
+    /// What the torrent is, beside its files: its film's picture and story (`film`).
+    card: Option<crate::films::Card>,
 }
 
 /// The category of a torrent: its largest file's.

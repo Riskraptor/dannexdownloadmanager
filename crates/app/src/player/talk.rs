@@ -1,7 +1,15 @@
-//! The conversation with a running player over its JSON IPC: the file it moves to, the wait
-//! for first pieces and stalls said with how far they are, its subtitles, K, and DDM's orders.
+//! The conversation with a running player over its JSON IPC: the file it moves to, its waits
+//! (`waits`: said with how far they are, and how long it waits before it plays on, `patience`),
+//! its subtitles (`subs`), Save, and DDM's orders.
 
+use super::patience::{Cause, Patience};
 use super::*;
+
+mod subs;
+mod tracks;
+mod waits;
+
+pub(super) use tracks::group_of;
 
 /// What DDM heard from a player.
 #[derive(Default)]
@@ -18,6 +26,8 @@ pub(super) struct Heard {
     /// Seconds of it read ahead of what plays (the player's cache).
     pub(super) ahead: Option<f64>,
     pub(super) measured: Measured,
+    /// The last file it couldn't play, in words.
+    pub(super) unplayable: Option<String>,
 }
 
 /// The ids of what DDM observes. What plays is known by its path (the address or the file it was
@@ -26,19 +36,16 @@ const PLAYING: u64 = 1;
 const VOLUME: u64 = 2;
 const DURATION: u64 = 3;
 const PAUSED_FOR_CACHE: u64 = 4;
-const BUFFERING: u64 = 5;
 /// Where it is: observed (every frame it shows), so a file left right after a seek is remembered
 /// where it was.
 const POSITION: u64 = 6;
+/// The sound track and the subtitles shown: the person's changes are told from a slow network.
+const SOUND: u64 = 7;
+const SUBTITLES: u64 = 8;
 /// The id of what is asked each second.
 const CACHE_AHEAD: u64 = 101;
-/// The ids of the subtitle files added (one each: this, then on).
-const SUB_ADDED: u64 = 1000;
-/// How long a file's subtitle files are waited for before they are given anyway.
-const SUBS_WAIT: Duration = Duration::from_secs(30);
-
-/// The waits after each stall before it plays on, seconds ([`Tuning::adaptive`]).
-const WAITS: [f64; 4] = [2.0, 4.0, 8.0, 15.0];
+/// DDM showed subtitles itself this short a time ago: the change the player says is that one.
+const OWN_CHANGE: Duration = Duration::from_secs(3);
 
 /// A conversation with one player.
 pub(super) struct Talk<'a> {
@@ -56,19 +63,75 @@ pub(super) struct Talk<'a> {
     pub(super) heard: Heard,
     /// The tasks asking for pieces ahead of the player ([`warm_file`]).
     pub(super) warming: Vec<tokio::task::JoinHandle<bool>>,
+    /// Where each file was last read from ([`server::Places`]).
+    pub(super) places: Option<server::Places>,
+    patience: Patience,
+    /// A file opened and not shown yet, since.
+    opening: Option<std::time::Instant>,
+    /// The person went elsewhere in it and it doesn't play there yet, since.
+    seeking: Option<std::time::Instant>,
+    /// It ran out of data, since.
+    dry: Option<std::time::Instant>,
+    /// Its tracks are known: subtitle files can be added.
+    loaded: bool,
+    given: subs::Subs,
+    /// The tracks the person chose for this show or film ([`tracks`]), and what they are just
+    /// changing.
+    chosen: memory::Tracks,
+    choosing: Option<Cause>,
+    /// The place whose part before it was asked for: the file, and the byte.
+    behind: Option<(usize, u64)>,
+    /// The parts on the disk as last said to the controls.
+    parts_said: Option<String>,
+    parts: Vec<(f64, f64)>,
+    /// The seek bar's small pictures ([`peek`]), and the folder they are made in.
+    peeks: Option<peek::Peeks>,
+    pub(super) peek_home: Option<PathBuf>,
+    is_kept: bool,
 }
 
-/// Where the player waits for data.
-#[derive(Clone, Copy, PartialEq)]
-enum Waiting {
-    No,
-    /// A file's first pieces, before its first frame.
-    First,
-    /// Its cache ran dry while playing.
-    Stall,
-}
+impl<'a> Talk<'a> {
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn new(
+        plan: &'a Plan,
+        kept: &'a [usize],
+        targets: &'a [String],
+        subs: &'a [Vec<SubTrack>],
+        mem: &'a mut memory::Memory,
+        tuning: Tuning,
+        started: std::time::Instant,
+        places: Option<server::Places>,
+        chosen: memory::Tracks,
+    ) -> Talk<'a> {
+        Talk {
+            plan,
+            kept,
+            targets,
+            added: Vec::new(),
+            subs,
+            mem,
+            tuning,
+            started,
+            heard: Heard::default(),
+            warming: Vec::new(),
+            places,
+            patience: Patience::new(),
+            opening: Some(started),
+            seeking: None,
+            dry: None,
+            loaded: false,
+            given: subs::Subs::default(),
+            chosen,
+            choosing: None,
+            behind: None,
+            parts_said: None,
+            parts: Vec::new(),
+            peeks: None,
+            peek_home: None,
+            is_kept: false,
+        }
+    }
 
-impl Talk<'_> {
     /// Entry `at`: the plan's, then the files added in the player.
     pub(super) fn entry(&self, at: usize) -> Option<&Entry> {
         let n = self.plan.entries.len();
@@ -107,173 +170,193 @@ impl Talk<'_> {
         }
     }
 
-    /// "Starting... 40% · 6 s": how far the file's start is, from the bytes
-    /// of it there against what a start needs, and the torrent's speed.
-    fn first_note(&self) -> Option<String> {
-        let (t, index) = self.torrent_file(self.heard.current)?;
-        let size = t.sizes.get(index).copied().unwrap_or(0);
-        let need = (size.min(HEAD) + (size / 4).min(TAIL)).max(1);
-        let stats = t.torrents.seen(&t.hash)?;
-        let have = stats.file_done.get(index).copied().unwrap_or(0).min(need);
-        let fraction = have as f64 / need as f64;
-        let percent = crate::i18n::percent(fraction, 0);
-        Some(if stats.down_speed > 1.0 {
-            let secs = ((need - have) as f64 / stats.down_speed).ceil();
-            crate::i18n::fmt(
-                // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces: {percent} of what it needs to start, {wait} about how long until it starts ("12 s"); keep it short
-                crate::i18n::t("Starting... {percent} · {wait}"),
-                &[
-                    ("percent", &percent),
-                    ("wait", &crate::model::time(secs.max(1.0))),
-                ],
+    /// The order that sets how long it waits for data before it plays on, when that changed
+    /// ([`Tuning::adaptive`]; only what is streamed ever waits).
+    fn set_wait(&self, wait: Option<f64>) -> Option<String> {
+        let streams = self.plan.torrent.is_some() || self.plan.remote.is_some();
+        wait.filter(|_| self.tuning.adaptive && streams).map(|w| {
+            ipc::command(
+                &[json!("set_property"), json!("cache-pause-wait"), json!(w)],
+                None,
             )
-        } else if have > 0 {
-            crate::i18n::fmt(
-                // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces: {percent} of what it needs to start
-                crate::i18n::t("Starting... {percent}"),
-                &[("percent", &percent)],
-            )
-        } else if stats.peers_live > 0 {
-            // Nothing yet: who it is waiting for, so a torrent nobody sends doesn't look stuck.
-            crate::i18n::tn(
-                stats.peers_live as u64,
-                // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces: {n} = the computers sharing it that it is connected to
-                "Starting... connected to {n} peer",
-                "Starting... connected to {n} peers",
-            )
-        } else {
-            // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces and no computer sharing it is connected yet
-            crate::i18n::t("Starting... looking for peers").to_owned()
         })
     }
 
-    /// The entry playing's subtitle files, each with its title and language, the one in the
-    /// language it prefers shown; once per entry (`added`). A torrent's are given once all there
-    /// (`session` asks for them first): the player loads a subtitle file before it plays on, so one
-    /// still coming would hold the picture. After `SUBS_WAIT` they are given anyway.
-    fn add_subs(&self, added: &mut Option<usize>, since: std::time::Instant) -> Option<String> {
-        let at = self.heard.current?;
-        if *added == Some(at) {
-            return None;
-        }
-        let list = self.subs.get(at)?;
-        let there = self.entry(at).is_none_or(|e| {
-            e.subs.iter().all(|s| match (&s.from, &self.plan.torrent) {
-                (From::Torrent(i), Some(t)) => whole(t, *i),
-                _ => true,
-            })
-        });
-        if !there && since.elapsed() < SUBS_WAIT {
-            return None;
-        }
-        *added = Some(at);
-        let shown = preferred_sub(list, crate::i18n::code());
-        tracing::debug!("player: {} subtitle file(s) given to it", list.len());
+    /// The player plays `path` now: the file before was left where it was.
+    fn plays(&mut self, path: Option<&str>, now: std::time::Instant) -> String {
+        let at = path.and_then(|p| self.entry_at(p));
         let mut r = String::new();
-        for (n, s) in list.iter().enumerate() {
-            r.push_str(&ipc::command(
-                &[
-                    json!("sub-add"),
-                    json!(s.target),
-                    json!(if Some(n) == shown { "select" } else { "auto" }),
-                    json!(s.title),
-                    json!(s.lang),
-                ],
-                Some(SUB_ADDED + n as u64),
-            ));
+        if at != self.heard.current || at.is_none() {
+            if let Some(key) = self.heard.key.take()
+                && !self.heard.ended_whole
+                && let Some(pos) = self.heard.pos
+            {
+                self.mem
+                    .left(&key, pos, self.heard.len.unwrap_or(0.0), self::now());
+                tracing::debug!("player: left {key} at {pos:.1} s");
+            }
+            self.heard.current = at;
+            self.heard.key = at.and_then(|a| self.entry(a)).map(|e| e.key.clone());
+            self.heard.pos = None;
+            self.heard.len = None;
+            self.heard.ahead = None;
+            self.heard.ended_whole = false;
+            self.opening = at.map(|_| now);
+            self.seeking = None;
+            self.dry = None;
+            self.loaded = false;
+            self.behind = None;
+            self.parts_said = None;
+            self.parts.clear();
+            let wait = self.patience.opened();
+            r.extend(self.set_wait(wait));
+            self.open_subs();
         }
-        tracing::trace!("player: told {r}");
+        if let Some((t, index)) = self.torrent_file(at) {
+            tell(Event::Playing {
+                item: self.plan.item,
+                hash: t.hash.clone(),
+                index,
+            });
+        }
+        r.extend(self.wait_note(now));
+        r
+    }
+
+    /// The person chose another sound track or other subtitles (`what`): the stop that follows is
+    /// that change's, and short.
+    fn track_changed(&mut self, what: Cause, now: std::time::Instant) -> Option<String> {
+        // What a file starts with is no change.
+        if self.opening.is_some() {
+            return None;
+        }
+        let mut r = String::new();
+        let own = what == Cause::Subtitles
+            && self
+                .given
+                .own
+                .take()
+                .is_some_and(|at| now.duration_since(at) <= OWN_CHANGE);
+        if !own {
+            if what == Cause::Subtitles {
+                self.given.chosen = true;
+            }
+            r.push_str(&self.ask_tracks(what));
+        }
+        self.heard.measured.changes += 1;
+        let wait = self.patience.asked(what);
+        r.extend(self.set_wait(wait));
         (!r.is_empty()).then_some(r)
     }
 
-    /// D, or Find subtitles... for this download: the app is told which file plays.
-    fn find_subs(&self) {
-        if let Some(e) = self.heard.current.and_then(|c| self.entry(c)) {
-            tell(Event::FindSubs {
-                item: self.plan.item,
-                from: e.from.clone(),
-            });
+    /// Its data ran out (`paused`), or came again.
+    fn ran_dry(&mut self, paused: bool, now: std::time::Instant) -> Option<String> {
+        let mut r = String::new();
+        if paused {
+            if self.dry.is_some() || self.opening.is_some() {
+                return None;
+            }
+            self.dry = Some(now);
+            let (cause, wait) = self.patience.stopped(now);
+            if cause == Cause::Stall {
+                self.heard.measured.stalls += 1;
+            }
+            r.extend(self.set_wait(wait));
+            r.extend(self.wait_note(now));
+        } else if self.dry.take().is_some() {
+            self.plays_on(now);
         }
+        (!r.is_empty()).then_some(r)
     }
 
-    /// A subtitle file found for `from`: added and shown now, if that file still plays.
-    fn found_sub(
-        &self,
-        from: &From,
-        path: &Path,
-        lang: &str,
-        title: &str,
-        said: &str,
-    ) -> Option<String> {
-        let playing = self.heard.current.and_then(|c| self.entry(c));
-        if playing.map(|e| &e.from) != Some(from) {
-            return None;
-        }
-        tracing::info!("player: a subtitle found is shown");
-        let mut r = ipc::command(
-            &[
-                json!("sub-add"),
-                json!(path.display().to_string()),
-                json!("select"),
-                json!(title),
-                json!(lang),
-            ],
-            None,
-        );
-        r.push_str(&ipc::show_text(said, 3000));
-        Some(r)
-    }
-
-    /// The next entry's file once the one playing is safe (all there, or a minute read ahead):
-    /// its first and last pieces asked for now, so it starts at once ([`Tuning::prefetch`]).
-    fn warm_next(&mut self, warmed: &mut Option<usize>) {
-        let Some(at) = self.heard.current else { return };
-        let next = at + 1;
-        if !self.tuning.prefetch || *warmed == Some(next) || !self.kept.contains(&next) {
-            return;
-        }
-        // Never while it seeks or waits (its pieces first then: the speed test's seek took 5.7 s
-        // → 7.9 s when the next file's were asked for at a seek into the last minute and a half).
-        let ahead = self.heard.ahead.unwrap_or(0.0);
-        let safe = self
-            .torrent_file(Some(at))
-            .is_some_and(|(t, i)| whole(t, i))
-            || ahead >= 60.0
-            || (ahead >= 15.0
-                && self
-                    .heard
-                    .len
-                    .zip(self.heard.pos)
-                    .is_some_and(|(len, pos)| len - pos < 90.0));
-        if !safe {
-            return;
-        }
-        *warmed = Some(next);
-        if let Some((t, index)) = self.torrent_file(Some(next)) {
-            tracing::info!("player: the next file's first pieces are asked for now");
-            let mut tasks = warm_file(t, index);
-            // Its subtitles too (small: whole).
-            for s in &self.plan.entries[next].subs {
-                if let From::Torrent(i) = s.from {
-                    let size = t.sizes.get(i).copied().unwrap_or(0);
-                    tasks.push(tokio::spawn(warm(
-                        t.torrents.clone(),
-                        t.hash.clone(),
-                        i,
-                        0,
-                        size,
-                        Duration::from_secs(300),
-                        2,
-                    )));
+    /// It plays again: what it had waited for is counted.
+    fn plays_on(&mut self, now: std::time::Instant) {
+        match self.patience.plays(now) {
+            Some((Cause::Stall, waited)) => self.heard.measured.stalled += waited,
+            Some((cause, waited)) => {
+                let m = &mut self.heard.measured;
+                m.slowest_change = m.slowest_change.max(waited);
+                if waited >= Duration::from_secs(2) {
+                    tracing::info!(
+                        "player: {waited:?} to play on after a change ({})",
+                        cause.word()
+                    );
                 }
             }
-            self.warming.extend(tasks);
+            None => {}
         }
     }
 
-    /// Hear the player until it closes: the file it moves to (its torrent's pieces first, the wait
-    /// for its first pieces shown with how far it is), where it is, its stalls (a longer wait after
-    /// each), the volume, K; and tell it DDM's orders.
+    /// Its picture shows (a file's start, or after it went elsewhere in it).
+    fn shows(&mut self, now: std::time::Instant) -> Option<String> {
+        if self.heard.measured.first_frame.is_none() {
+            self.heard.measured.first_frame = Some(self.started.elapsed());
+            // The Library's ring for this start goes.
+            super::started(self.plan.item);
+        }
+        self.opening = None;
+        if let Some(since) = self.seeking.take() {
+            let m = &mut self.heard.measured;
+            m.seeks += 1;
+            m.slowest_seek = m.slowest_seek.max(now.duration_since(since));
+        }
+        self.loaded = true;
+        if self.dry.is_none() {
+            self.plays_on(now);
+        }
+        self.give_subs(now)
+    }
+
+    /// Once a second: what is asked of the player and said to it.
+    fn each_second(&mut self, beat: u64, warmed: &mut Option<usize>) -> String {
+        let now = std::time::Instant::now();
+        let mut r = String::new();
+        if self.plan.torrent.is_some() {
+            r.push_str(&ipc::command(
+                &[json!("get_property"), json!("demuxer-cache-duration")],
+                Some(CACHE_AHEAD),
+            ));
+            if beat.is_multiple_of(2) {
+                r.extend(self.parts_there());
+            }
+        }
+        let wait = self.patience.tick(now);
+        r.extend(self.set_wait(wait));
+        r.extend(self.wait_note(now));
+        r.extend(self.give_subs(now));
+        if self.safe() {
+            self.warm_behind();
+            self.ask_other_subs();
+            self.warm_next(warmed);
+        }
+        r
+    }
+
+    /// One of DDM's orders, as what the player is told.
+    fn order(&mut self, order: Order) -> Option<String> {
+        match order {
+            Order::Kept if self.plan.watch.is_some() && !self.is_kept => {
+                self.is_kept = true;
+                Some(kept_note())
+            }
+            Order::Kept => None,
+            Order::Quit => Some(ipc::command(&[json!("quit")], None)),
+            Order::FindSubs => {
+                self.find_subs();
+                None
+            }
+            Order::AddSub {
+                from,
+                path,
+                lang,
+                title,
+                said,
+            } => self.found_sub(&from, &path, &lang, &title, &said),
+            Order::Say(text) => Some(ipc::say(&text)),
+        }
+    }
+
+    /// Hear the player until it closes, tell it what it waits for and DDM's orders.
     pub(super) async fn converse(
         &mut self,
         conn: Box<dyn ipc::Conn>,
@@ -281,59 +364,40 @@ impl Talk<'_> {
     ) {
         let (read, mut write) = tokio::io::split(conn);
         let mut lines = BufReader::new(read).lines();
-        let observe = |id: u64, name: &str| {
-            ipc::command(&[json!("observe_property"), json!(id), json!(name)], None)
-        };
-        let mut out = vec![
-            observe(PLAYING, "path"),
-            observe(VOLUME, "volume"),
-            observe(DURATION, "duration"),
-            observe(PAUSED_FOR_CACHE, "paused-for-cache"),
-            observe(BUFFERING, "cache-buffering-state"),
-            observe(POSITION, "time-pos"),
-        ];
-        if self.plan.watch {
-            out.push(ipc::show_text(
-                // i18n: shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
-                crate::i18n::t("Not saved. Press K to keep it."),
-                6000,
+        let mut first = String::new();
+        for (id, name) in [
+            (PLAYING, "path"),
+            (VOLUME, "volume"),
+            (DURATION, "duration"),
+            (PAUSED_FOR_CACHE, "paused-for-cache"),
+            (POSITION, "time-pos"),
+            (SOUND, "aid"),
+            (SUBTITLES, "sid"),
+        ] {
+            first.push_str(&ipc::command(
+                &[json!("observe_property"), json!(id), json!(name)],
+                None,
             ));
         }
-        for o in out {
-            if write.write_all(o.as_bytes()).await.is_err() {
-                return;
-            }
+        if let Some(folder) = &self.plan.watch {
+            first.push_str(&ipc::unsaved(&folder.display().to_string()));
+        }
+        if write.write_all(first.as_bytes()).await.is_err() {
+            return;
         }
         let mut every = tokio::time::interval(Duration::from_secs(1));
-        let mut waiting = Waiting::No;
-        let mut stall_since: Option<std::time::Instant> = None;
+        every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut beat = 0u64;
         let mut warmed: Option<usize> = None;
-        // The entry whose subtitle files were given to the player, and since when it plays.
-        let mut subs_added: Option<usize> = None;
-        let mut entry_since = std::time::Instant::now();
-        let mut is_kept = false;
-        let mut buffering: Option<f64> = None;
-        // The files chosen with the playlist's Add files... (the system's picker, beside).
-        let (pick_tx, mut picks) = tokio::sync::mpsc::unbounded_channel::<Vec<PathBuf>>();
+        // What the system's pickers gave (beside: the files for the playlist, the folder to save in).
+        let (pick_tx, mut picks) = tokio::sync::mpsc::unbounded_channel::<Picked>();
         loop {
-            let msg = tokio::select! {
-                Some(files) = picks.recv() => {
-                    let mut add = String::new();
-                    for f in files {
-                        add.push_str(&ipc::command(
-                            &[json!("loadfile"), json!(f.display().to_string()), json!("append")],
-                            None,
-                        ));
-                    }
-                    if !add.is_empty() && write.write_all(add.as_bytes()).await.is_err() {
-                        break;
-                    }
-                    continue;
-                }
+            let reply = tokio::select! {
+                Some(picked) = picks.recv() => self.picked(picked),
                 line = lines.next_line() => match line {
                     Ok(Some(l)) => {
                         tracing::trace!("player: said {l}");
-                        ipc::parse(&l)
+                        ipc::parse(&l).and_then(|msg| self.heard_now(msg, &pick_tx))
                     }
                     Ok(None) => {
                         tracing::debug!("player: its pipe ended");
@@ -344,226 +408,246 @@ impl Talk<'_> {
                         break;
                     }
                 },
-                order = orders.recv() => {
-                    let line = match order {
-                        Some(Order::Kept) if self.plan.watch && !is_kept => {
-                            is_kept = true;
-                            Some(kept_note())
-                        }
-                        Some(Order::Quit) => Some(ipc::command(&[json!("quit")], None)),
-                        Some(Order::FindSubs) => {
-                            self.find_subs();
-                            None
-                        }
-                        Some(Order::AddSub {
-                            from,
-                            path,
-                            lang,
-                            title,
-                            said,
-                        }) => self.found_sub(&from, &path, &lang, &title, &said),
-                        Some(Order::Say(text)) => Some(ipc::show_text(&text, 3000)),
-                        _ => None,
-                    };
-                    if let Some(l) = line
-                        && write.write_all(l.as_bytes()).await.is_err()
-                    {
-                        break;
-                    }
-                    continue;
-                }
+                Some(order) = orders.recv() => self.order(order),
                 _ = every.tick() => {
-                    let mut asks = String::new();
-                    if self.plan.torrent.is_some() {
-                        asks.push_str(&ipc::command(
-                            &[json!("get_property"), json!("demuxer-cache-duration")],
-                            Some(CACHE_AHEAD),
-                        ));
-                    }
-                    // The wait said again, with how far it is.
-                    match waiting {
-                        Waiting::First => {
-                            if let Some(note) = self.first_note() {
-                                asks.push_str(&ipc::show_text(&note, 2500));
-                            }
-                        }
-                        Waiting::Stall => asks.push_str(&ipc::show_text(&buffering_note(buffering), 2500)),
-                        Waiting::No => {}
-                    }
-                    if write.write_all(asks.as_bytes()).await.is_err() {
-                        break;
-                    }
-                    if waiting == Waiting::No {
-                        self.warm_next(&mut warmed);
-                    }
-                    continue;
+                    beat += 1;
+                    Some(self.each_second(beat, &mut warmed))
                 }
             };
-            let Some(msg) = msg else { continue };
-            let mut reply: Option<String> = None;
-            match msg {
-                ipc::Msg::Property(PLAYING, v) => {
-                    let at = v.as_str().and_then(|p| self.entry_at(p));
-                    if at != self.heard.current {
-                        // The file before was left where it was.
-                        if let Some(key) = self.heard.key.take()
-                            && !self.heard.ended_whole
-                            && let Some(pos) = self.heard.pos
-                        {
-                            self.mem
-                                .left(&key, pos, self.heard.len.unwrap_or(0.0), now());
-                            tracing::debug!("player: left {key} at {pos:.1} s");
-                        }
-                        self.heard.current = at;
-                        self.heard.key = at.and_then(|a| self.entry(a)).map(|e| e.key.clone());
-                        entry_since = std::time::Instant::now();
-                        self.heard.pos = None;
-                        self.heard.len = None;
-                        self.heard.ahead = None;
-                        self.heard.ended_whole = false;
-                    }
-                    if let Some((t, index)) = self.torrent_file(at) {
-                        tell(Event::Playing {
-                            item: self.plan.item,
-                            hash: t.hash.clone(),
-                            index,
-                        });
-                        if !whole(t, index) {
-                            waiting = Waiting::First;
-                            reply = self.first_note().map(|n| ipc::show_text(&n, 2500));
-                        }
-                    }
-                }
-                ipc::Msg::Property(VOLUME, v) => {
-                    if let Some(v) = v.as_f64() {
-                        self.mem.volume = Some(v);
-                    }
-                }
-                ipc::Msg::Property(DURATION, v) => self.heard.len = v.as_f64(),
-                ipc::Msg::Property(BUFFERING, v) => buffering = v.as_f64(),
-                ipc::Msg::Property(PAUSED_FOR_CACHE, v) => {
-                    let paused = v.as_bool().unwrap_or(false);
-                    if paused && stall_since.is_none() && self.heard.measured.first_frame.is_some()
-                    {
-                        stall_since = Some(std::time::Instant::now());
-                        self.heard.measured.stalls += 1;
-                        waiting = Waiting::Stall;
-                        let mut r = ipc::show_text(&buffering_note(buffering), 2500);
-                        // A longer wait each time: fewer stalls on a network slower than the
-                        // video.
-                        if self.tuning.adaptive && self.plan.torrent.is_some() {
-                            let k = (self.heard.measured.stalls as usize).min(WAITS.len() - 1);
-                            r.push_str(&ipc::command(
-                                &[
-                                    json!("set_property"),
-                                    json!("cache-pause-wait"),
-                                    json!(WAITS[k]),
-                                ],
-                                None,
-                            ));
-                        }
-                        reply = Some(r);
-                    } else if !paused && let Some(since) = stall_since.take() {
-                        self.heard.measured.stalled += since.elapsed();
-                        if waiting == Waiting::Stall {
-                            waiting = Waiting::No;
-                            reply = Some(ipc::show_text("", 0));
-                        }
-                    }
-                }
-                ipc::Msg::Property(POSITION, Value::Number(n)) => {
-                    self.heard.pos = n.as_f64();
-                    // It plays: its video is loaded (its own events may have come before DDM
-                    // was listening).
-                    if self.heard.measured.first_frame.is_none() && self.heard.pos > Some(0.0) {
-                        self.heard.measured.first_frame = Some(self.started.elapsed());
-                    }
-                    reply = self.add_subs(&mut subs_added, entry_since);
-                }
-                ipc::Msg::Reply {
-                    id: CACHE_AHEAD,
-                    data,
-                } => {
-                    self.heard.ahead = data.ok().and_then(|v| v.as_f64());
-                }
-                // Its subtitle files, each with its title and language, beside the playing (one
-                // whose pieces take their time never holds the picture); once each is in, the
-                // player chooses among all its subtitles by the languages it prefers.
-                ipc::Msg::FileLoaded => reply = self.add_subs(&mut subs_added, entry_since),
-                // A subtitle file the player couldn't take (asked while its video was still
-                // loading): asked again at the next sign the video is there.
-                ipc::Msg::Reply { id, data: Err(e) } if id >= SUB_ADDED => {
-                    tracing::debug!("player: a subtitle file wasn't added: {e}");
-                    subs_added = None;
-                }
-                ipc::Msg::PlaybackRestart => {
-                    if self.heard.measured.first_frame.is_none() {
-                        self.heard.measured.first_frame = Some(self.started.elapsed());
-                        // Its picture shows: the Library's ring for this start goes.
-                        super::started(self.plan.item);
-                    }
-                    let mut r = String::new();
-                    if let Some(subs) = self.add_subs(&mut subs_added, entry_since) {
-                        r.push_str(&subs);
-                    }
-                    if waiting == Waiting::First {
-                        waiting = Waiting::No;
-                        r.push_str(&ipc::show_text("", 0));
-                    }
-                    reply = (!r.is_empty()).then_some(r);
-                }
-                ipc::Msg::EndFile { reason, error } => {
-                    if reason == "eof" {
-                        self.heard.ended_whole = true;
-                        if let Some(key) = &self.heard.key {
-                            self.mem.finished(key, now());
-                        }
-                    } else if reason == "error" {
-                        tracing::warn!(
-                            item = %self.plan.label,
-                            "player: a file couldn't be played: {}",
-                            error.unwrap_or_default()
-                        );
-                    }
-                }
-                ipc::Msg::ClientMessage(words)
-                    if words.first().is_some_and(|w| w == "ddm-find-subs") =>
-                {
-                    self.find_subs();
-                }
-                ipc::Msg::ClientMessage(words)
-                    if words.first().is_some_and(|w| w == "ddm-add-files") =>
-                {
-                    let tx = pick_tx.clone();
-                    // The player's window, as it said it: the picker opens above it.
-                    let over = words.get(1).and_then(|w| w.trim().parse::<i64>().ok());
-                    crate::launch::blocking_here(move || {
-                        let _ = tx.send(pick_media(over));
-                    });
-                }
-                ipc::Msg::ClientMessage(words)
-                    if words.first().is_some_and(|w| w == "ddm-keep")
-                        && self.plan.watch
-                        && !is_kept =>
-                {
-                    is_kept = true;
-                    tell(Event::Keep {
-                        item: self.plan.item,
-                    });
-                    reply = Some(kept_note());
-                }
-                _ => {}
-            }
-            if let Some(r) = reply
+            if let Some(r) = reply.filter(|r| !r.is_empty())
                 && write.write_all(r.as_bytes()).await.is_err()
             {
                 break;
             }
         }
-        if let Some(since) = stall_since {
-            self.heard.measured.stalled += since.elapsed();
+        // Closed while it waited.
+        self.plays_on(std::time::Instant::now());
+    }
+
+    /// What the player said, and what it is told for it.
+    fn heard_now(
+        &mut self,
+        msg: ipc::Msg,
+        picks: &tokio::sync::mpsc::UnboundedSender<Picked>,
+    ) -> Option<String> {
+        let now = std::time::Instant::now();
+        match msg {
+            ipc::Msg::Property(PLAYING, v) => return Some(self.plays(v.as_str(), now)),
+            ipc::Msg::Property(VOLUME, v) => {
+                if let Some(v) = v.as_f64() {
+                    self.mem.volume = Some(v);
+                }
+            }
+            ipc::Msg::Property(DURATION, v) => self.heard.len = v.as_f64(),
+            ipc::Msg::Property(PAUSED_FOR_CACHE, v) => {
+                return self.ran_dry(v.as_bool().unwrap_or(false), now);
+            }
+            ipc::Msg::Property(SOUND, _) => return self.track_changed(Cause::Sound, now),
+            ipc::Msg::Property(SUBTITLES, _) => return self.track_changed(Cause::Subtitles, now),
+            ipc::Msg::Property(POSITION, Value::Number(n)) => {
+                self.heard.pos = n.as_f64();
+                // It plays: its video is loaded (its own events may have come before DDM was
+                // listening).
+                if self.heard.measured.first_frame.is_none() && self.heard.pos > Some(0.0) {
+                    return self.shows(now);
+                }
+            }
+            ipc::Msg::Reply {
+                id: CACHE_AHEAD,
+                data,
+            } => self.heard.ahead = data.ok().and_then(|v| v.as_f64()),
+            ipc::Msg::Reply {
+                id: tracks::TRACKS,
+                data,
+            } => {
+                return data.ok().and_then(|list| self.tracks_said(&list));
+            }
+            // Its subtitle files, each with its title and language, beside the playing.
+            ipc::Msg::FileLoaded => {
+                self.loaded = true;
+                return self.give_subs(now);
+            }
+            ipc::Msg::Reply { id, data } if id >= subs::GIVEN => {
+                self.sub_answer(id, data.map(|_| ()));
+                return self.give_subs(now);
+            }
+            ipc::Msg::Seek if self.opening.is_none() => {
+                self.seeking = Some(now);
+                let wait = self.patience.asked(Cause::Seek);
+                return self.set_wait(wait);
+            }
+            ipc::Msg::PlaybackRestart => return self.shows(now),
+            ipc::Msg::EndFile { reason, error } => {
+                if reason == "eof" {
+                    self.heard.ended_whole = true;
+                    if let Some(key) = &self.heard.key {
+                        self.mem.finished(key, self::now());
+                    }
+                } else if reason == "error" {
+                    let error = error.unwrap_or_default();
+                    tracing::warn!(
+                        item = %self.plan.label,
+                        "player: a file couldn't be played: {error}"
+                    );
+                    return Some(self.cant_play(&error));
+                }
+            }
+            ipc::Msg::ClientMessage(words) => self.asked(&words, picks),
+            _ => {}
+        }
+        None
+    }
+
+    /// The file it has just given up: said over the next one's picture, or by DDM's window when
+    /// nothing is left to play ([`Heard::unplayable`]).
+    fn cant_play(&mut self, error: &str) -> String {
+        let name = self
+            .heard
+            .current
+            .and_then(|c| self.entry(c))
+            .map_or(self.plan.label.as_str(), |e| e.name.as_str());
+        let why = crate::i18n::fmt(
+            match error {
+                "unrecognized file format" => {
+                    // i18n: a file the Dannex Player can't play, {name} is its name
+                    crate::i18n::t(
+                        "{name} can't be played: it is damaged, or it isn't a video or a song.",
+                    )
+                }
+                // i18n: a file the Dannex Player can't play, {name} is its name
+                "no audio or video data played" => crate::i18n::t(
+                    "{name} can't be played: there is no picture or sound in it that the player knows.",
+                ),
+                // i18n: a file the Dannex Player can't play, {name} is its name
+                _ => crate::i18n::t("{name} can't be played: it couldn't be read."),
+            },
+            &[("name", name)],
+        );
+        let said = ipc::say(&why);
+        self.heard.unplayable = Some(why);
+        said
+    }
+
+    /// The small picture for a place on the seek bar: made beside, or none now (its part of the
+    /// film isn't on the disk).
+    fn peek(&mut self, words: &[String], tx: tokio::sync::mpsc::UnboundedSender<Picked>) {
+        let Some(want) = peek::asked(words) else {
+            return;
+        };
+        let (Some(file), Some(home)) = (self.on_disk(want.at), self.peek_home.clone()) else {
+            let _ = tx.send(Picked::Peek(peek::Made { want, path: None }));
+            return;
+        };
+        self.peeks
+            .get_or_insert_with(|| {
+                peek::Peeks::start(home, move |made| {
+                    let _ = tx.send(Picked::Peek(made));
+                })
+            })
+            .want(want, file);
+    }
+
+    /// What plays, as a file on the disk that can be read around `at` (seconds) now.
+    fn on_disk(&self, at: f64) -> Option<PathBuf> {
+        let e = self.entry(self.heard.current?)?;
+        match &e.from {
+            From::Disk(path) => Some(path.clone()),
+            From::Torrent(index) => {
+                let t = self.plan.torrent.as_ref()?;
+                let len = self.heard.len.filter(|l| *l > 0.0)?;
+                (whole(t, *index) || peek::there(&self.parts, at / len))
+                    .then(|| t.torrents.seen_path(&t.hash, *index))
+                    .flatten()
+            }
+            From::Remote(_) => None,
         }
     }
+
+    /// What the person asked for in the player's controls, by its message.
+    fn asked(&mut self, words: &[String], picks: &tokio::sync::mpsc::UnboundedSender<Picked>) {
+        // The player's window, as it said it: a picker opens above it.
+        let over = words.get(1).and_then(|w| w.trim().parse::<i64>().ok());
+        let tx = picks.clone();
+        match words.first().map(String::as_str) {
+            Some("ddm-peek") => self.peek(words, tx),
+            Some("ddm-find-subs") => self.find_subs(),
+            Some("ddm-keep-setting") => {
+                if let [_, name, value, ..] = words {
+                    self.mem.set(name, value);
+                }
+            }
+            Some("ddm-add-files") => drop(crate::launch::blocking_here(move || {
+                let _ = tx.send(Picked::Files(pick_media(over)));
+            })),
+            Some("ddm-keep") if !self.is_kept => {
+                if let Some(folder) = self.plan.watch.clone() {
+                    let _ = tx.send(Picked::Folder(folder));
+                }
+            }
+            Some("ddm-keep-in") if !self.is_kept => {
+                if let Some(folder) = self.plan.watch.clone() {
+                    drop(crate::launch::blocking_here(move || {
+                        if let Some(f) = pick_folder(over, &folder) {
+                            let _ = tx.send(Picked::Folder(f));
+                        }
+                    }));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// What a picker gave.
+    fn picked(&mut self, picked: Picked) -> Option<String> {
+        match picked {
+            Picked::Files(files) => Some(
+                files
+                    .into_iter()
+                    .map(|f| {
+                        ipc::command(
+                            &[
+                                json!("loadfile"),
+                                json!(f.display().to_string()),
+                                json!("append"),
+                            ],
+                            None,
+                        )
+                    })
+                    .collect(),
+            ),
+            Picked::Peek(made) => {
+                let path = made.path.map(|p| p.display().to_string());
+                let w = &made.want;
+                Some(ipc::peek(
+                    &w.turn,
+                    &w.key,
+                    &path.unwrap_or_default(),
+                    w.w,
+                    w.h,
+                ))
+            }
+            Picked::Folder(folder) => {
+                if self.is_kept || self.plan.watch.is_none() {
+                    return None;
+                }
+                self.is_kept = true;
+                tell(Event::Keep {
+                    item: self.plan.item,
+                    folder: Some(folder),
+                });
+                Some(kept_note())
+            }
+        }
+    }
+}
+
+/// What came from beside the conversation: the system's pickers, the seek bar's pictures.
+enum Picked {
+    /// The playlist's Add files...
+    Files(Vec<PathBuf>),
+    /// The folder a torrent watched without saving is saved in.
+    Folder(PathBuf),
+    Peek(peek::Made),
 }
 
 /// What the end-to-end tests choose in the picker, in place of a person.
@@ -596,19 +680,6 @@ fn pick_media(over: Option<i64>) -> Vec<PathBuf> {
         .collect()
 }
 
-/// "Buffering... 45%" while the player waits for data in the middle of a file.
-fn buffering_note(state: Option<f64>) -> String {
-    match state {
-        Some(p) => crate::i18n::fmt(
-            // i18n: on the Dannex Player's picture while it waits for data in the middle of a video: {percent} of the wait done
-            crate::i18n::t("Buffering... {percent}"),
-            &[("percent", &crate::i18n::percent(p / 100.0, 0))],
-        ),
-        // i18n: on the Dannex Player's picture while it waits for data in the middle of a video
-        None => crate::i18n::t("Buffering...").to_owned(),
-    }
-}
-
 /// Seconds since 1970 (when a place was left).
 pub(super) fn now() -> i64 {
     std::time::SystemTime::now()
@@ -616,13 +687,32 @@ pub(super) fn now() -> i64 {
         .map_or(0, |d| d.as_secs() as i64)
 }
 
-/// What the player shows once a torrent watched without saving is kept.
+/// What the player says once a torrent watched without saving is kept.
 fn kept_note() -> String {
-    ipc::show_text(
-        // i18n: shown on the Dannex Player's picture once a torrent watched without saving is kept (K, or Keep it in its progress window): it stays in the download list and finishes there
-        crate::i18n::t("Kept in your downloads"),
-        4000,
-    )
+    // i18n: said in the Dannex Player for a moment once a torrent watched without saving is saved (its Save button, K, or Save in its progress window): it stays in the download list and finishes there
+    ipc::saved(crate::i18n::t("Saved to your downloads"))
+}
+
+/// Save to another folder...: the system's folder picker, above the player's window `over`,
+/// opened in `at`.
+fn pick_folder(over: Option<i64>, at: &Path) -> Option<PathBuf> {
+    #[cfg(test)]
+    if let Some(files) = PICKED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take()
+    {
+        return files.into_iter().next();
+    }
+    let dialog = rfd::FileDialog::new()
+        // i18n: the title of the folder picker the Dannex Player's Save to another folder... opens
+        .set_title(crate::i18n::t("Save the film to"))
+        .set_directory(at);
+    #[cfg(windows)]
+    let dialog = crate::win32::picker_over(dialog, over);
+    #[cfg(unix)]
+    let dialog = crate::unix::picker_over(dialog, over);
+    dialog.pick_folder()
 }
 
 /// Whether torrent file `index` is all there (no first pieces to wait for).

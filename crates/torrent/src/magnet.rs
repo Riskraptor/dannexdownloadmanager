@@ -158,6 +158,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_hash_alone_is_a_magnet_link_where_one_is_typed() {
+        let hex = "08ada5a7a6183aae1e09d831df6748d566095a10";
+        let of = |t: &str| match Source::typed(t) {
+            Some(Source::Magnet(m)) => info_hash(&m),
+            _ => None,
+        };
+        let sintel = info_hash(&format!("magnet:?xt=urn:btih:{hex}"));
+        assert!(sintel.is_some());
+        assert_eq!(of(&format!(" {hex}\r\n")), sintel);
+        assert_eq!(of(&hex.to_uppercase()), sintel);
+        assert!(of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA").is_some());
+        // Not hashes: too short, not its letters, a file's MD5, other characters.
+        for t in [
+            "08ada5a7",
+            "zzada5a7a6183aae1e09d831df6748d566095a10",
+            "d41d8cd98f00b204e9800998ecf8427e",
+            "08ada5a7a6183aae1e09&831df6748d566095a10",
+        ] {
+            assert!(Source::typed(t).is_none(), "{t}");
+        }
+        // Text DDM finds by itself is never taken for one.
+        assert!(Source::magnet(hex).is_none());
+    }
+
+    #[test]
     fn peers_are_read_from_x_pe_on_the_internet_only() {
         let m = "magnet:?xt=urn:btih:abc&x.pe=93.184.216.34:6881&X.PE=%5B2001%3Adb8%3A%3A1%5D%3A51413\
                  &x.pe=192.168.1.20:6881&x.pe=127.0.0.1:7000&x.pe=tracker.example:80\

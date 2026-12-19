@@ -184,7 +184,7 @@ async fn torrents() -> anyhow::Result<(mdm_torrent::Torrents, tempfile::TempDir)
 }
 
 fn torrent_source(s: &str) -> anyhow::Result<mdm_torrent::Source> {
-    match mdm_torrent::Source::magnet(s) {
+    match mdm_torrent::Source::typed(s) {
         Some(m) => Ok(m),
         None => Ok(mdm_torrent::Source::File(mdm_torrent::read_file(
             std::path::Path::new(s),

@@ -498,3 +498,29 @@ fn the_torrent_files_switch_is_the_file_types_list() {
     assert!(!TorrentSettings::new(&s).catch);
     assert!(!s.clipboard_type("film.torrent"));
 }
+
+/// The owner's report: Watch now opened the player and the download's window over it. Whatever
+/// the dialog was set to, what Watch now adds starts at once, in order, in no queue, and with no
+/// window of its own.
+#[test]
+fn watch_now_opens_the_player_alone() {
+    let add = TorrentAdd {
+        meta: meta(&[("Film.mkv", 700 << 20)]),
+        dir: PathBuf::from("D:/Downloads/Torrents"),
+        files: Some(vec![0]),
+        category: Category::Torrents,
+        start_now: false,
+        from_magnet: true,
+        in_order: false,
+        queue: Some(2),
+        quiet: false,
+    }
+    .to_watch(PathBuf::from("D:/Downloads/Torrents/.ddm-watch/aa"));
+    assert!(add.quiet && add.start_now && add.in_order);
+    assert_eq!(add.queue, None);
+    assert_eq!(
+        add.dir,
+        PathBuf::from("D:/Downloads/Torrents/.ddm-watch/aa")
+    );
+    assert_eq!(add.files, Some(vec![0]));
+}

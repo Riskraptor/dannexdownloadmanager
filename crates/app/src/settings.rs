@@ -472,4 +472,12 @@ pub struct Settings {
     /// connection, the index's room, whether adult results show. Flattened: `search_*` keys.
     #[serde(flatten)]
     pub search: crate::search::SearchSettings,
+    /// Films' pictures and stories (beyond IDM, crate::films): when a torrent's film is looked
+    /// up (asked each time), the person's own key. Flattened: `films_*` keys.
+    #[serde(flatten)]
+    pub films: crate::films::FilmSettings,
+    /// What becomes of a torrent watched without saving when its player closes (beyond IDM,
+    /// player/cache.rs). Flattened: `watch_*` keys.
+    #[serde(flatten)]
+    pub watch: crate::app::player::cache::WatchSettings,
 }

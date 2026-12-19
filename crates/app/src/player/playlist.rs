@@ -312,14 +312,22 @@ pub(super) fn playlist(
     (entries, subs)
 }
 
-/// Which of `subs` the player shows: the first in the language it prefers most (the interface's,
-/// then English: [`args::subtitle_languages`]); none when none is in one of them (the player's
-/// own choice among its embedded subtitles stands).
-pub(super) fn preferred_sub(subs: &[SubTrack], lang: &str) -> Option<usize> {
-    let prefs = args::subtitle_languages(lang);
+/// Which of `subs` the player shows: the first in the language it prefers most (the one the
+/// person `chose` for this show before, the interface's, then English:
+/// [`args::subtitles_first`]); none when none is in one of them (the player's own choice among
+/// its embedded subtitles stands), or they were turned off.
+pub(super) fn preferred_sub(
+    subs: &[SubTrack],
+    chose: &memory::Tracks,
+    lang: &str,
+) -> Option<usize> {
+    if chose.subs == memory::NO_SUBS {
+        return None;
+    }
+    let prefs = args::subtitles_first(chose, lang);
     prefs
         .split(',')
-        .find_map(|p| subs.iter().position(|s| !s.lang.is_empty() && s.lang == p))
+        .find_map(|p| subs.iter().position(|s| args::same_language(&s.lang, p)))
 }
 
 #[cfg(test)]
@@ -427,11 +435,23 @@ mod tests {
             lang: lang.into(),
         };
         let subs = [s("fr"), s(""), s("en"), s("de")];
-        assert_eq!(preferred_sub(&subs, "de"), Some(3));
-        assert_eq!(preferred_sub(&subs, "pt-br"), Some(2), "English then");
-        assert_eq!(preferred_sub(&subs, "en"), Some(2));
-        assert_eq!(preferred_sub(&[s("fr")], "ja"), None);
-        assert_eq!(preferred_sub(&[], "en"), None);
+        let none = memory::Tracks::default();
+        assert_eq!(preferred_sub(&subs, &none, "de"), Some(3));
+        assert_eq!(
+            preferred_sub(&subs, &none, "pt-br"),
+            Some(2),
+            "English then"
+        );
+        assert_eq!(preferred_sub(&subs, &none, "en"), Some(2));
+        assert_eq!(preferred_sub(&[s("fr")], &none, "ja"), None);
+        assert_eq!(preferred_sub(&[], &none, "en"), None);
+        // Chosen for this show before: first, whichever code its file used.
+        let chose = |subs: &str| memory::Tracks {
+            subs: subs.to_owned(),
+            ..memory::Tracks::default()
+        };
+        assert_eq!(preferred_sub(&subs, &chose("eng"), "de"), Some(2));
+        assert_eq!(preferred_sub(&subs, &chose(memory::NO_SUBS), "de"), None);
     }
 
     /// The playlist given to the player: addresses on the server for a torrent, paths for files,
@@ -451,7 +471,7 @@ mod tests {
             start: 0,
             torrent: None,
             remote: None,
-            watch: false,
+            watch: None,
         };
         let (p, subs) = playlist(&plan, None, &m);
         assert_eq!(subs, [Vec::new(), Vec::new()]);

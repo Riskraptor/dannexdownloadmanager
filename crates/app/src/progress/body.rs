@@ -1,5 +1,5 @@
 //! The window under its title bar: the tab page shown, the speed graph's band under it, the
-//! bar, the button row (details, Download with the browser, Play while downloading or Keep it,
+//! bar, the button row (details, Download with the browser, Play while downloading or Save,
 //! Pause or Resume, Cancel) and the details (a torrent's tabs, or each connection's part).
 
 use super::*;
@@ -70,12 +70,8 @@ impl Progress {
         let refresh = !with_browser && crate::refresh::offered(item);
         // A running torrent with a video or sound file: the Dannex Player, as the list's
         // right-click menu has it, in the same place. One watched without saving (Watch now)
-        // plays already: Keep it there instead.
-        let keep = !with_browser
-            && item
-                .torrent
-                .as_ref()
-                .is_some_and(|spec| crate::app::player::watch::unsaved(&spec.hash));
+        // plays already: Save there instead.
+        let keep = !with_browser && item.only_watched();
         let playable = !with_browser
             && !keep
             && item.status == Status::Downloading
@@ -106,7 +102,7 @@ impl Progress {
         } else if playable {
             row.insert(1, ("Play while downloading", 176.0, 127.0));
         } else if keep {
-            row.insert(1, ("Keep it", 176.0, 127.0));
+            row.insert(1, ("Save", 176.0, 127.0));
         }
         let mut placed = winui::button_row(&p, &row, 8.0, 30.0, 200.0);
         let browser_at = with_browser.then(|| placed.remove(1));
@@ -174,8 +170,8 @@ impl Progress {
             && winui::button(
                 ui,
                 r(lower, at.0, 206.0, at.1, 22.0),
-                // i18n: button of the progress window of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder (the same words as the right-click item)
-                "Keep it",
+                // i18n: button of the progress window of a torrent watched without saving (Watch now): keep it as a normal download in its folder (the same words as the right-click item)
+                "Save",
                 ButtonKind::Normal,
                 false,
                 None,

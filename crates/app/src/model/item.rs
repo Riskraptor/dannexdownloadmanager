@@ -381,6 +381,14 @@ impl Item {
     pub fn listed(&self) -> bool {
         !self.provisional
     }
+
+    /// A torrent opened with Watch now and not saved: it is cleared away again by itself.
+    pub fn only_watched(&self) -> bool {
+        self.torrent
+            .as_ref()
+            .is_some_and(|t| crate::app::player::watch::unsaved(&t.hash))
+    }
+
     /// This row's resume state is at its place. `downloaded` can't say: after a crash the list
     /// holds what it held at its last save, often nothing.
     pub fn owns_resume_state(&self) -> bool {

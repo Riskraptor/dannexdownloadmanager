@@ -65,6 +65,14 @@ impl Torrents {
         Some((files, seen.chosen.clone(), piece))
     }
 
+    /// Where its file `index` (as in `Meta::files`) is on the disk, whole or not. Never waits, as
+    /// [`Self::seen`].
+    pub fn seen_path(&self, hash: &str, index: usize) -> Option<std::path::PathBuf> {
+        let (files, _, _) = self.seen_files_shared(hash)?;
+        let path = &files.get(index)?.path;
+        Some(self.handle(hash)?.output_folder().join(path))
+    }
+
     /// Whether it is private (BEP 27: its peers come from its trackers only), from its metadata.
     /// Never waits, as [`Self::seen`].
     pub fn seen_private(&self, hash: &str) -> bool {

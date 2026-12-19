@@ -115,7 +115,15 @@ A torrent in order isn't faster to finish, and it helps the swarm less: use it f
 
 ### Play while downloading
 
-To watch or listen right away, in your browser's own player, click **Play while downloading** in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to **Download in order** with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.
+To watch or listen right away, in the Dannex Player, click **Play while downloading** in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to **Download in order** with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. The piece the player waits for comes from up to three peers at once, each from another place in it, and a video's end, where its index usually is, comes right after its first piece. A series plays from the episode you were at, and goes on with the next. The player reads from an address that works only on your own computer and only for that torrent: nothing is shared with other devices.
+
+### Watch without saving
+
+**Watch now** in **Add torrent** (or beside a result in [Torrent search](torrent-search.md)) plays a torrent at once in the Dannex Player: a series starts at its first episode, anything else at its main file. DDM downloads what you are about to see first, and shows on the player's bar which parts are already there. A circle turns while the film waits for the network, with what it waits for.
+
+Nothing has to be saved. Close the player and the film waits in a temporary folder, so it goes on from the same place next time, from **Continue watching** on the [Movies](movies.md) page or from its row in the list, which says **Not saved**. It is cleared away by itself: an hour after you watched it to the end, after 14 days, or when these films together take more than 20 GB, or the drive runs short. An unfinished one then moves to **Watch later**, so you can find it again. **Movies → Settings...** changes the days and the size, or clears each film as soon as its player closes.
+
+To keep it, press **Save** in the player (or **K**), in its progress window, or in its row's right-click menu: once the player closes it moves to your torrents folder and is an ordinary download from then on. A film you moved yourself is yours too: DDM doesn't touch it again.
 
 ## RSS feeds
 

@@ -196,7 +196,23 @@ impl App {
             }
         }
         if let Some(t) = &mut self.torrent_dlg {
-            let closed = match t.show(ctx, &self.rt) {
+            let films = self.settings.films.ask;
+            let shown = t.show(
+                ctx,
+                &self.rt,
+                &mut self.settings.films,
+                &mut self.movies.later,
+            );
+            self.dirty |= films != self.settings.films.ask;
+            let here = t.take_here();
+            let closed = match shown {
+                // Watch now of one the list has (watched before, or downloading): that one plays.
+                Outcome::Open if here.is_some() => {
+                    if let Some(id) = here.and_then(|h| self.torrent_item(&h)) {
+                        self.play(id);
+                    }
+                    true
+                }
                 Outcome::Open => false,
                 Outcome::Closed => true,
                 Outcome::Done(add) => {
@@ -210,7 +226,7 @@ impl App {
                     self.torrent_dlg = None;
                     // Watch now: played at once, without saving (player::watch).
                     if player::take_watch_now(ctx) {
-                        self.watch_torrent(add);
+                        self.watch_torrent(add, None);
                     } else {
                         self.add_torrent(add);
                     }

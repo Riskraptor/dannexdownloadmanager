@@ -174,7 +174,7 @@ impl CustomizeColumns {
                     .iter()
                     .map(|l| winui::button_width(&p, l, 80.0))
                     .fold(0.0, f32::max)
-                    .min(140.0);
+                    .min(165.0);
                 let side_x = W - 11.0 - side_w;
                 let list_w = side_x - 8.0 - 11.0;
                 // i18n: Choose columns: what a screen reader calls its list of the download list's columns

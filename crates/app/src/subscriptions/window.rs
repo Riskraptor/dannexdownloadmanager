@@ -372,12 +372,16 @@ impl SubsWindow {
         let after_buttons = places[3].0 + places[3].1 + 16.0;
         let (line, ink) = match sel.map(|i| &store.subs[i]) {
             Some(s) => status(s, busy.contains(&s.id), store.minutes),
-            None => (
-                // i18n: Subscriptions window: shown while there are no subscriptions
-                crate::i18n::t("Paste a channel, playlist or podcast address.").to_owned(),
-                winui::MUTED(),
-            ),
+            None => (String::new(), winui::MUTED()),
         };
+        if store.subs.is_empty() {
+            winui::empty_hint(
+                &p,
+                r(o, 12.0, list_y + 16.0, W - 24.0, 7.0 * ROW + 4.0),
+                // i18n: Subscriptions window: shown while there are no subscriptions
+                crate::i18n::t("Paste a channel, playlist or podcast address."),
+            );
+        }
         winui::fit(
             ui,
             &p,

@@ -165,6 +165,11 @@ impl TorrentDialog {
         self.watch_ready = true;
     }
 
+    /// The torrent asked for with Watch now, when the list has it already.
+    pub fn take_here(&mut self) -> Option<String> {
+        self.here.take()
+    }
+
     /// `source`: a magnet link, a .torrent path or a .torrent's web address (`remote`: how to
     /// ask for it) to look up at once, or None (the clipboard's magnet, if any, is offered and
     /// looked up on the frame it comes: the clipboard is read off the window's thread).
@@ -193,6 +198,8 @@ impl TorrentDialog {
             downloads,
             category_dirs,
             known,
+            here: None,
+            series: None,
             host,
             lookup: None,
             lookup_task: None,
@@ -217,6 +224,8 @@ impl TorrentDialog {
             clip,
             space: Default::default(),
             watch_ready: false,
+            one_copy: false,
+            card: None,
         };
         if !d.source.is_empty() {
             d.look_up(rt, ctx);
@@ -252,6 +261,12 @@ impl TorrentDialog {
     }
 
     pub(super) fn look_up(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        // An info hash alone: the magnet link it stands for, in the box too.
+        if let Some(Source::Magnet(link)) = Source::typed(&self.source)
+            && link != self.source.trim()
+        {
+            self.source = link;
+        }
         let text = self.source.trim().to_owned();
         let magnet = Source::magnet(&text);
         self.from_magnet = magnet.is_some();
@@ -332,14 +347,68 @@ impl TorrentDialog {
         self.progress = Some(progress);
         self.ended = None;
         self.meta = None;
+        self.card = None;
         self.rows = Default::default();
         self.error = None;
+    }
+
+    /// The look-up's answer: the torrent's files, ticked, or what went wrong.
+    pub(super) fn answered(&mut self, res: Result<Meta, (String, bool)>) {
+        self.lookup = None;
+        self.started = None;
+        match res {
+            Ok(meta) if self.known.contains(&meta.info_hash) => {
+                if self.watch_ready {
+                    self.here = Some(meta.info_hash.clone());
+                }
+                self.error =
+                    Some(crate::i18n::t("This torrent is already in the download list").into());
+            }
+            Ok(meta) => {
+                // A magnet link's own choice (`so=`, BEP 53), else every file.
+                self.chosen = match &meta.selected {
+                    Some(sel) => {
+                        let mut on = vec![false; meta.files.len()];
+                        for i in sel {
+                            if let Some(c) = on.get_mut(*i) {
+                                *c = !meta.files[*i].padding;
+                            }
+                        }
+                        on
+                    }
+                    None => meta.files.iter().map(|f| !f.padding).collect(),
+                };
+                self.contents = media::contents(&meta.files);
+                self.quick = false;
+                self.tree = build_tree(&meta);
+                // Open the first two levels; deeper folders start closed.
+                self.open = self.tree.iter().map(|n| n.depth < 2).collect();
+                if !self.folder_edited {
+                    let dir =
+                        category_folder(category_of(&meta), &self.downloads, &self.category_dirs);
+                    self.folder = dir.display().to_string();
+                }
+                self.know(&meta);
+                self.meta = Some(meta);
+                if self.one_copy {
+                    self.tick_copy();
+                }
+            }
+            Err((e, late)) => {
+                self.error = Some(e);
+                self.ended = late
+                    .then(|| self.progress.as_ref().map(|p| p.status()))
+                    .flatten();
+            }
+        }
     }
 
     pub fn show(
         &mut self,
         ctx: &egui::Context,
         rt: &tokio::runtime::Handle,
+        films: &mut crate::films::FilmSettings,
+        later: &mut crate::movies::Later,
     ) -> Outcome<TorrentAdd> {
         if let Some(clip) = self.clip.take()
             && self.fill_from_clipboard(&clip)
@@ -348,58 +417,19 @@ impl TorrentDialog {
         }
         let looked = self.lookup.as_ref().and_then(|s| s.lock().unwrap().take());
         if let Some(res) = looked {
-            self.lookup = None;
-            self.started = None;
-            match res {
-                Ok(meta) if self.known.contains(&meta.info_hash) => {
-                    self.error =
-                        Some(crate::i18n::t("This torrent is already in the download list").into());
-                }
-                Ok(meta) => {
-                    // A magnet link's own choice (`so=`, BEP 53), else every file.
-                    self.chosen = match &meta.selected {
-                        Some(sel) => {
-                            let mut on = vec![false; meta.files.len()];
-                            for i in sel {
-                                if let Some(c) = on.get_mut(*i) {
-                                    *c = !meta.files[*i].padding;
-                                }
-                            }
-                            on
-                        }
-                        None => meta.files.iter().map(|f| !f.padding).collect(),
-                    };
-                    self.contents = media::contents(&meta.files);
-                    self.quick = false;
-                    self.tree = build_tree(&meta);
-                    // Open the first two levels; deeper folders start closed.
-                    self.open = self.tree.iter().map(|n| n.depth < 2).collect();
-                    if !self.folder_edited {
-                        let dir = category_folder(
-                            category_of(&meta),
-                            &self.downloads,
-                            &self.category_dirs,
-                        );
-                        self.folder = dir.display().to_string();
-                    }
-                    self.meta = Some(meta);
-                }
-                Err((e, late)) => {
-                    self.error = Some(e);
-                    self.ended = late
-                        .then(|| self.progress.as_ref().map(|p| p.status()))
-                        .flatten();
-                }
-            }
+            self.answered(res);
         }
         let out = window(
             ctx,
             "add-torrent",
             "Add torrent",
-            [W, H],
+            [self.width(), H],
             false,
             winui::BG(),
-            |ui, o| self.body(ui, o, rt),
+            |ui, o| {
+                self.film(ui, o, films, later);
+                self.body(ui, o, rt)
+            },
         );
         let folder = crate::dialogs::resolve_path(&self.folder);
         let out = crate::dialogs::ensure_folder(ctx, &mut self.asking, out, &folder);
@@ -414,35 +444,36 @@ impl TorrentDialog {
         match out {
             Outcome::Open => Outcome::Open,
             Outcome::Closed => Outcome::Closed,
-            Outcome::Done(()) => {
-                let Some(meta) = self.meta.take() else {
-                    return Outcome::Closed;
-                };
-                let all = self
-                    .chosen
-                    .iter()
-                    .zip(&meta.files)
-                    .all(|(c, f)| *c || f.padding);
-                let files = (!all).then(|| {
-                    self.chosen
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, c)| **c)
-                        .map(|(i, _)| i)
-                        .collect()
-                });
-                Outcome::Done(TorrentAdd {
-                    category: category_of(&meta),
-                    meta,
-                    dir: crate::dialogs::resolve_path(&self.folder),
-                    files,
-                    start_now: self.start_now.unwrap_or(true),
-                    from_magnet: self.from_magnet,
-                    in_order: self.in_order,
-                    queue: None,
-                    quiet: false,
-                })
-            }
+            Outcome::Done(()) => self.add().map_or(Outcome::Closed, Outcome::Done),
         }
+    }
+
+    /// What the window's choices add (the torrent goes with it).
+    pub(super) fn add(&mut self) -> Option<TorrentAdd> {
+        let meta = self.meta.take()?;
+        let all = self
+            .chosen
+            .iter()
+            .zip(&meta.files)
+            .all(|(c, f)| *c || f.padding);
+        let files = (!all).then(|| {
+            self.chosen
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| **c)
+                .map(|(i, _)| i)
+                .collect()
+        });
+        Some(TorrentAdd {
+            category: category_of(&meta),
+            meta,
+            dir: crate::dialogs::resolve_path(&self.folder),
+            files,
+            start_now: self.start_now.unwrap_or(true),
+            from_magnet: self.from_magnet,
+            in_order: self.in_order,
+            queue: None,
+            quiet: false,
+        })
     }
 }

@@ -19,21 +19,27 @@
 //! play, reorder, trim and add to; what a key did said in their own design, never mpv's bar),
 //! keys most players use, and a cache that reads ahead of a torrent. DDM hears it
 //! over its JSON IPC ([`ipc`]): which file plays, where it is (remembered for next time, with the
-//! volume: [`memory`]), its K key (Watch now's "keep it", [`watch`]).
+//! volume: [`memory`]), Save (its K key too:
+//! what Watch now plays is kept, [`watch`]).
 //!
 //! Robust by design: the player closing, crashing or killed ends its session and stops its server;
 //! DDM closing ends a player that streams from it (Windows: a job; elsewhere it is asked to quit);
-//! each player has its own port, token and pipe; a torrent's first pieces are waited for ("Getting
-//! the first pieces with how far it is), never an error. A player missing is installed in one click
+//! each player has its own port, token and pipe; a torrent's pieces are waited for, never an
+//! error: the controls say what for and how far it is (`controls/wait.lua`), and how much is
+//! gathered before it plays on follows the cause ([`patience`]). A player missing is installed in one click
 //! ([`install`]), the web browser only a last fallback for MP4 and WebM.
 
 pub mod args;
+pub mod cache;
 #[cfg(test)]
 mod e2e;
 mod found;
 mod install;
 pub mod ipc;
 pub mod memory;
+mod parts;
+mod patience;
+mod peek;
 mod playlist;
 pub mod server;
 mod session;
@@ -119,8 +125,8 @@ pub struct Plan {
     /// A torrent still downloading: its session and hash (its files are streamed), and each
     /// file's name and whether it is padding.
     pub torrent: Option<Streamed>,
-    /// A torrent watched without saving (Watch now): K keeps it.
-    pub watch: bool,
+    /// A torrent watched without saving (Watch now): the folder its Save puts it in.
+    pub watch: Option<PathBuf>,
     /// A torrent through a debrid service, still downloading (#44): its files, served by DDM's
     /// server as [`From::Remote`].
     pub remote: Option<Remote>,
@@ -149,13 +155,16 @@ pub enum Event {
         hash: String,
         index: usize,
     },
-    /// K was pressed in a torrent watched without saving.
-    Keep { item: u64 },
+    /// Save (or K) in a torrent watched without saving: it goes to `folder` (None: the usual
+    /// one).
+    Keep { item: u64, folder: Option<PathBuf> },
     /// A player closed (or couldn't start): what it played.
     Ended {
         item: u64,
         hash: Option<String>,
         watch: bool,
+        /// How it was left, from the places remembered.
+        left: watch::Left,
     },
     /// It couldn't play: why, in words.
     Failed { item: u64, why: String },
@@ -166,7 +175,7 @@ pub enum Event {
 
 /// What a player is asked from DDM.
 enum Order {
-    /// Watch now's Keep it, chosen in the progress window: shown in the player.
+    /// Save, chosen outside the player (the list, the progress window): shown in it.
     Kept,
     /// DDM closes: the stream goes with it.
     Quit,
@@ -266,7 +275,7 @@ pub fn playing(item: u64) -> bool {
     shared().running.iter().any(|(_, r)| r.item == item)
 }
 
-/// Keep it was chosen for download `item` (a torrent watched without saving): its player says so.
+/// Save was chosen for download `item` (a torrent watched without saving): its player says so.
 pub fn kept(item: u64) {
     for (_, r) in shared().running.iter().filter(|(_, r)| r.item == item) {
         let _ = r.tx.send(Order::Kept);
@@ -407,19 +416,32 @@ fn start(rt: &tokio::runtime::Handle, ctx: &egui::Context, plan: Plan, player: F
     let (item, hash, watch) = (
         plan.item,
         plan.torrent.as_ref().map(|t| t.hash.clone()),
-        plan.watch,
+        plan.watch.is_some(),
     );
     let handle = rt.clone();
     rt.spawn(async move {
         let label = plan.label.clone();
+        let followed = cache::followed(&plan);
         let dir = memory::folder();
+        let places = dir.clone();
         let ipc = ipc::new_path();
         let tuning = Tuning::default();
         if let Err(why) = session(&handle, plan, player, window(), rx, dir, ipc, tuning).await {
             tracing::warn!(item = %label, "player: {why}");
             tell(Event::Failed { item, why });
         }
+        let left = crate::launch::blocking_here(move || {
+            let memory = places.map(|d| memory::Memory::load(&d)).unwrap_or_default();
+            cache::left(&memory, &followed)
+        })
+        .await
+        .unwrap_or_default();
         shared().running.retain(|(i, _)| *i != id);
-        tell(Event::Ended { item, hash, watch });
+        tell(Event::Ended {
+            item,
+            hash,
+            watch,
+            left,
+        });
     });
 }

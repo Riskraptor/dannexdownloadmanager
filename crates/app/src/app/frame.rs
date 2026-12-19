@@ -43,6 +43,7 @@ impl App {
         // The Dannex Player: what the players said, torrents waiting to play, Watch now.
         self.player_tick();
         self.library_tick();
+        self.movies_tick(ctx);
         self.search_tick();
         self.poll_duplicates(ctx);
         self.poll_video_adds();
@@ -261,7 +262,7 @@ impl App {
             Some(self.view).filter(|v| {
                 !matches!(
                     v,
-                    View::Grabber(_) | View::Library | View::Search | View::Phones
+                    View::Grabber(_) | View::Library | View::Movies | View::Search | View::Phones
                 )
             }),
         );
@@ -361,6 +362,7 @@ impl App {
         }
         crate::settings::share_proxy(self.settings.proxy());
         crate::settings::share_dns(self.settings.dns());
+        crate::films::configure(&self.rt, ctx, &self.settings.films);
         crate::settings::share_video_cookies(&self.settings);
         crate::settings::share_site_cookies(&self.settings);
         // Options → Save to → Temporary directory: where new downloads keep their parts.

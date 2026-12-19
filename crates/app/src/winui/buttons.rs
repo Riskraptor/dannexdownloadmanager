@@ -122,15 +122,20 @@ pub fn fit_lines(p: &Painter, font: FontId, s: &str, room: f32) -> Vec<String> {
 }
 
 /// The width a [`button`] `english` px wide wants for its translated `label`: the label and the
-/// room inside the border; no wider than `english` where the label shows whole in it (a label
-/// that fits as tightly as some English ones do keeps the button as it is), and narrower where the
-/// label needs less.
+/// room inside the border; no wider than `english` where the label shows whole in it (in English
+/// as tightly as IDM's do; a translation with 6 px of air each side, or its button widens), and
+/// narrower where the label needs less.
 pub(super) fn label_width(p: &Painter, label: &str, english: f32) -> f32 {
     let shown = crate::i18n::t(label).replace('&', "");
     let text = text_width(p, &shown);
     let want = (text + 4.0 + 12.0).ceil();
-    // Whole on the button as it is ([`fit_label`]): it stays.
-    if text <= english - 4.0 {
+    // Whole on the button as it is ([`fit_label`]), not against its edges: it stays.
+    let air = if shown == label.replace('&', "") {
+        4.0
+    } else {
+        12.0
+    };
+    if text <= english - air {
         want.min(english)
     } else {
         want

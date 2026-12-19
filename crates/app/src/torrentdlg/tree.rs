@@ -6,6 +6,8 @@
 //! torrent of tens of thousands of files is built in a moment and only the rows in view are
 //! drawn.
 
+use std::path::Path;
+
 use super::lookup::{ended_lines, lookup_lines};
 use super::quick::*;
 use super::*;
@@ -201,6 +203,7 @@ impl TorrentDialog {
         // box, Space or a double-click on a file ticks, a double-click or the arrow opens a
         // folder, Right / Left open and close the selected one.
         let (tree, open, chosen) = (&self.tree, &self.open, &self.chosen);
+        let series = self.series;
         let mut toggle = None;
         let mut flip_open = None;
         let ev = winui::row_list(
@@ -291,6 +294,22 @@ impl TorrentDialog {
                         ("torrent-name", n),
                         &crate::i18n::isolate(&node.path),
                     );
+                }
+                // An episode's own name after it, in the room there is.
+                let after = left + winui::text_width(clip, &shown) + 10.0;
+                if let Some(series) = series
+                    && !is_dir
+                    && shown == node.name
+                    && type_x - 10.0 - after > 48.0
+                    && let Some(name) = series.name(Path::new(&node.path))
+                {
+                    let color = if look.selected {
+                        look.ink
+                    } else {
+                        winui::MUTED()
+                    };
+                    let name = crate::i18n::isolate(&name);
+                    winui::text_fit(clip, after, top + 12.0, &name, color, type_x - 10.0);
                 }
                 let size_color = if is_dir && !look.selected {
                     winui::MUTED()
@@ -455,7 +474,7 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
     // Folders first, by name as people sort them ("Season 2" before "Season 10"), a sample's or
     // extras' folder ("Sample", "Featurettes", "Screens") after the others; then files, a series'
     // episodes in order (`media::file_order`), at every level.
-    let extras = |name: &str| media::is_extra(&std::path::Path::new(name).join("file"));
+    let extras = |name: &str| media::is_extra(&Path::new(name).join("file"));
     for n in 0..nodes.len() {
         let kids = std::mem::take(&mut nodes[n].children);
         let (mut dirs, mut files): (Vec<usize>, Vec<usize>) =

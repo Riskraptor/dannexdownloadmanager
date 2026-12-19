@@ -150,6 +150,8 @@ impl App {
             // library:sample (made-up entries); :movies, :series, :music, :videos, :podcasts (the
             // All view filtered), :resume, :show; :play off-screen.
             "library" => self.library_show(tab),
+            // movies:later, :free, :film:ID, :series:ID (TMDB's numbers), :find:WORDS.
+            "movies" => self.movies_show(tab, ctx),
             // search:sample (made-up results, nothing asked of the network), :setup.
             "search" => self.search_show(tab),
             // The Phones view (app/phones_view.rs); phones:send (off the screens) sends
@@ -701,12 +703,7 @@ impl App {
         }
         // A torrent watched without saving (Watch now) is no download to announce: it goes when
         // its player closes, unless kept.
-        if self.items.iter().any(|i| {
-            i.id == id
-                && i.torrent
-                    .as_ref()
-                    .is_some_and(|t| player::watch::unsaved(&t.hash))
-        }) {
+        if self.items.iter().any(|i| i.id == id && i.only_watched()) {
             return;
         }
         // Notify when downloads complete: those whose Download complete window doesn't open.

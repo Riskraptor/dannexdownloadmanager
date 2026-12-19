@@ -56,6 +56,7 @@ impl App {
         }
         self.torrents_at_start();
         self.torrent_settings_answer(ctx);
+        self.movies_settings_answer(ctx);
         self.rss_answer(ctx);
         self.subs_windows(ctx);
         self.torrent_answers(ctx);

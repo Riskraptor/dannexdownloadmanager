@@ -162,19 +162,20 @@ function drawNotes(notes) {
 
 // The store's copy asks the store now; a newer one waiting is put in place at once.
 async function checkUpdates(b, said) {
-  b.disabled = true;
-  try {
-    const r = await ext.runtime.requestUpdateCheck();
-    const status = Array.isArray(r) ? r[0] : r && r.status;
-    if (status === "update_available") {
-      ext.runtime.reload();
-      return;
+  said.textContent = "";
+  await atWork(b, async () => {
+    try {
+      const r = await ext.runtime.requestUpdateCheck();
+      const status = Array.isArray(r) ? r[0] : r && r.status;
+      if (status === "update_available") {
+        ext.runtime.reload();
+        return;
+      }
+    } catch {
+      // Not offered here (a copy no store updates): as no update.
     }
-  } catch {
-    // Not offered here (a copy no store updates): as no update.
-  }
-  said.textContent = t("page_up_to_date");
-  b.disabled = false;
+    said.textContent = t("page_up_to_date");
+  });
 }
 
 // Firefox for Android: DDM runs on computers; Dannex for Android is the phone's. Nothing else to

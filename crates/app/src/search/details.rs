@@ -8,8 +8,9 @@
 use std::collections::HashSet;
 
 use egui::{FontId, Rect, Ui, pos2, vec2};
-use mdm_search::{Details, File, Hit, Kind};
+use mdm_search::{Details, File, Hit, Id, Kind};
 
+use crate::films::{Card, Pressed};
 use crate::winui::{self, ButtonKind};
 
 use super::service::Files;
@@ -34,6 +35,8 @@ pub struct Asked {
     pub watch: bool,
     pub copy: bool,
     pub check: bool,
+    /// Its film's page, for the browser.
+    pub page: Option<String>,
 }
 
 /// The pane's own state: the folders closed in the tree, the list's scroll and selection.
@@ -41,6 +44,36 @@ pub struct Asked {
 pub struct PaneState {
     pub closed: HashSet<String>,
     pub rows: winui::RowList,
+    /// Its film, read from its name and as many files as were known then.
+    film: Option<(Id, usize, Card)>,
+}
+
+impl PaneState {
+    /// The film of `hit`, read again when its files come (or more of them), still shown when it
+    /// was.
+    fn film(&mut self, hit: &Hit, files: &[File]) -> &mut Card {
+        let same = self.film.as_ref().is_some_and(|(id, _, _)| *id == hit.hash);
+        let whole = self
+            .film
+            .as_ref()
+            .is_some_and(|(_, n, _)| *n == files.len());
+        if !(same && whole) {
+            let listed: Vec<_> = files
+                .iter()
+                .map(|f| mdm_torrent::FileEntry {
+                    path: f.path.clone().into(),
+                    size: f.size,
+                    padding: false,
+                })
+                .collect();
+            let mut card = Card::of(&hit.name, &listed, false);
+            if same && self.film.as_ref().is_some_and(|(_, _, c)| c.shown()) {
+                card.show();
+            }
+            self.film = Some((hit.hash, files.len(), card));
+        }
+        &mut self.film.as_mut().expect("just read").2
+    }
 }
 
 /// Whether a torrent has a file the Dannex Player plays (Watch now).
@@ -63,6 +96,8 @@ pub struct Shown<'a> {
     pub files: Option<&'a Files>,
     pub checking: bool,
     pub now: i64,
+    /// When films are looked up (Movies' settings).
+    pub films: crate::films::Ask,
 }
 
 /// A small tag (quality, language) at `x`; where the next one goes.
@@ -237,6 +272,19 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
             }
         }
         y += 6.0;
+    }
+
+    // A film's picture and story, once the person asks for them.
+    if hit.kind == Kind::Video && !hit.adult {
+        let at = Rect::from_min_max(pos2(left, y + 8.0), pos2(right, rc.bottom()));
+        let card = st.film(hit, &files_known);
+        let (high, pressed) = crate::films::beside(card, ui, at, s.films);
+        if high > 0.0 {
+            y += high + 10.0;
+        }
+        if let Some(Pressed::Open(page)) = pressed {
+            asked.page = Some(page);
+        }
     }
 
     // The swarm: seeds in colour, how fresh, Check now.

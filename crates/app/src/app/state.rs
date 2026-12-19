@@ -337,6 +337,8 @@ pub struct App {
     pub(super) players: super::player_cmds::player_side::Players,
     /// The Library (crate::library, app/library_cmds.rs).
     pub(super) library: crate::library::Library,
+    /// The Movies page (crate::movies, app/movies_cmds.rs).
+    pub(super) movies: crate::movies::Movies,
     /// Torrent search (crate::search, app/search_cmds.rs).
     pub(super) search: crate::search::Search,
     /// A finished queue asked to turn the computer off: the countdown, cancellable.
@@ -838,6 +840,7 @@ impl App {
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),
+            movies: Default::default(),
             search,
             turn_off: None,
             exit_requested: false,

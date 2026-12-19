@@ -76,6 +76,13 @@ GET /rss/shows.xml?upto=N&atom=1&torrent=URL   "Open Show" S01E01..N (default 3)
                    (a .torrent to download); atom=1: an Atom feed
 GET /rss/dir.xml   the .torrent files in --rss-dir, newest first, linked to /rss/files/NAME
 
+FILMS  a made-up film service, asked as The Movie Database is (any bearer token); never the real
+       one. MDM_FILMS_AT=http://127.0.0.1:PORT/ has the app ask it
+GET /3/search/{multi|movie|tv}?query=WORDS   open and public-domain films, and the series "Open
+                   Show"; the word "slow" takes 3 s, "refused" is refused
+GET /3/trending/all/week, /3/movie/now_playing..., /3/{movie|tv}/ID, /3/tv/ID/season/N
+GET /t/p/SIZE/poster101.png, wide101.png   their pictures, drawn here
+
 MIRRORS  as MirrorBrain and mirrorbits redirect; never real ones
 GET|HEAD /mirrorbrain/{size}/{name}?seed=N&to=URL&to=URL...&pick=K&digest=0&meta4=1&links=0
     302 to mirror K (default 1) of the to=s, with Link: rel=duplicate for every one, Digest:

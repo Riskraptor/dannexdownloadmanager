@@ -325,7 +325,7 @@ impl OptionsDialog {
             // i18n: Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
             "Take incoming connections (high ID)",
             true,
-            Some(394.0),
+            Some(o.x + 394.0),
         )
         .on_hover_text(crate::i18n::t(
             // i18n: Options → eD2k: the tooltip of "Take incoming connections"
@@ -373,7 +373,7 @@ impl OptionsDialog {
             // i18n: Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
             "Open eD2k links with Dannex Download Manager",
             true,
-            Some(394.0),
+            Some(o.x + 394.0),
         );
         let slot = self.ed2k.holder.get_or_insert_with(read_holder);
         let now = slot.lock().unwrap().clone();

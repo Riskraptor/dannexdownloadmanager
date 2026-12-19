@@ -147,7 +147,7 @@ impl App {
             progress::Action::Refresh => self.refresh_address(id),
             // The Dannex Player (its window stays: the download goes on).
             progress::Action::Play => self.play(id),
-            progress::Action::Keep => self.keep_watched(id),
+            progress::Action::Keep => self.keep_watched(id, None),
             progress::Action::Rename(name) => {
                 if let Some(item) = self.item(id) {
                     item.rename_on_complete = name;

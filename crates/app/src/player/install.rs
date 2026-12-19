@@ -75,7 +75,8 @@ fn dropped(plan: &Plan) {
     super::tell(super::Event::Ended {
         item: plan.item,
         hash: plan.torrent.as_ref().map(|t| t.hash.clone()),
-        watch: plan.watch,
+        watch: plan.watch.is_some(),
+        left: Default::default(),
     });
 }
 

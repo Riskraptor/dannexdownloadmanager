@@ -153,7 +153,23 @@ Select a result to see its details beside the list:
   When the index keeps only its first files, the whole list is asked of its peers, and the pane
   says so while it comes.
 
-Right-click a result for the same, and **Check seeds now**.
+Right-click a result for the same, **Check seeds now**, and **Watch later**, which puts it in the
+list of that name on the [Movies](movies.md) page.
+
+A film's or a series' details can show its picture and story: click **Show its picture and story**.
+DDM then asks The Movie Database for that title and year, and nothing else about the torrent is
+sent ([Movies](movies.md)).
+
+### Saved searches
+
+Nothing found yet, or waiting for something new? Search for it and tick **Tell me about new ones**
+beside the filters. DDM looks for those words (with the filters you chose) in what it finds from
+then on, and tells you with a notification when there is something new. It only tells you: nothing
+is added or downloaded by itself.
+
+Your saved searches are listed on the Search's first page (clear the box to see it), each with how
+many new torrents it has. Click one to see them, or its cross to stop. They need the look for
+torrents on, and ask nothing of the network: they read the index on your computer.
 
 ## Sources beyond the DHT
 

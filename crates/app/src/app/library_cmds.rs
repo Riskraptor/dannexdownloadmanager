@@ -144,7 +144,7 @@ impl App {
                     start,
                     torrent: None,
                     remote: None,
-                    watch: false,
+                    watch: None,
                 },
                 &ctx,
             );

@@ -40,6 +40,9 @@ the dependency it was.
 - **A waiting stream first** (`TorrentStreams::iter_next_pieces`). The streams a read waits on
   (their player has stopped) come before the others; before, the streams' order was shuffled each
   time.
+- **Minutes ahead, not a fixed 32 MiB** (`torrent_state/streaming.rs`: `window`). A stream's
+  pieces are asked for a fortieth of its file ahead, 32 to 512 MiB: 32 MiB are three seconds of a
+  4K film, and past them its peers were asked for the file's start.
 - **Only pieces not yet had count as urgent** (`PieceTracker::acquire_piece`).
 
 ## Peers

@@ -469,6 +469,8 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     });
     // Apart: one more entry above passes the macro's recursion limit.
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
+    written["films_ask"] = json!("always");
+    written["watch_after"] = json!("saved");
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();
     for (key, value) in default.as_object().unwrap() {

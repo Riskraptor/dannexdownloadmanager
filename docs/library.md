@@ -41,6 +41,9 @@ the mouse's back button go back.
 A video played to its end, or closed in its last moments (its credits), counts as watched: it
 gets a small tick and leaves Continue watching.
 
+A film opened with **Watch now** and not saved isn't in the Library: it is under **Continue
+watching** on the [Movies](movies.md) page until you save it.
+
 Right-click a video for **Play from the start**, **Mark as watched** or **Mark as unwatched**,
 **Remove from Continue watching** and **Open folder**. Right-click the Library node itself for
 your Continue watching from anywhere in DDM; **See all** after Continue watching's row shows it

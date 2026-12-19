@@ -17,7 +17,7 @@ use crate::winui;
 use super::menu::{self, Pick, SearchCmd};
 use super::sample::Sample;
 use super::service::{Files, Service, Shared, State};
-use super::{SearchSettings, details, filters, results, setup, states, words};
+use super::{SearchSettings, details, filters, results, saved, setup, states, words};
 
 /// How long typing rests before the sources (indexers, the Archive) are asked: the index on
 /// this computer answers each key at once (item 21: typing waited this long for any result).
@@ -28,6 +28,8 @@ const LIVE_EVERY: Duration = Duration::from_secs(5);
 const PAD: f32 = 12.0;
 const BAR_H: f32 = 84.0;
 const STATUS_H: f32 = 26.0;
+/// Where the saved searches begin on the first page, under its own words and button.
+const SAVED_AT: f32 = 216.0;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Page {
@@ -58,11 +60,13 @@ pub struct ViewState {
     /// The result whose whole list of files was asked of its peers.
     files_asked: Option<Id>,
     /// The right-click menu: the result's hash and link, where, its serial, playable.
-    popup: Option<(Id, String, Pos2, u64, bool)>,
+    popup: Option<(Id, String, String, Pos2, u64, bool)>,
     serial: u64,
     pub page: Page,
     setup: setup::SetupState,
     pub sample: Option<Sample>,
+    /// When films are looked up (Movies' settings, the app's at every pass).
+    pub films: crate::films::Ask,
     /// With the sample: the results on their way (`/show search:looking`), the selected
     /// one's swarm being asked (`search:details`, its details on their way too).
     pub sample_looking: bool,
@@ -149,6 +153,8 @@ pub fn show(
     st: &mut ViewState,
     s: &SearchSettings,
     svc: Option<&Service>,
+    later: &crate::movies::Later,
+    saved: &mut saved::List,
 ) -> Vec<SearchCmd> {
     let mut out = Vec::new();
     let c = crate::theme::colors();
@@ -288,7 +294,25 @@ pub fn show(
         let count = words::results(hits.len(), total);
         winui::text_right(&p, bar.right() - PAD, fy + 16.0, &count, c.muted);
     }
-    let _ = fx;
+    // Told about new ones: a tick beside the filters, where there is room before the count.
+    if let Some(words) = st.searched.clone()
+        && by_hash.is_none()
+        && sample.is_none()
+    {
+        let mut on = saved.has(&words, st.chosen);
+        // i18n: Search: a box to tick beside the filters: DDM notifies when it finds new torrents for the words searched now; keep it short
+        let label = crate::i18n::mark("Tell me about new ones");
+        let count = words::results(hits.len(), total);
+        let end = bar.right() - PAD - winui::text_width(&p, &count) - 16.0;
+        if winui::checkbox_caption_end(&p, fx + 12.0, label) <= end
+            && winui::checkbox_light(ui, pos2(fx + 8.0, fy + 5.0), &mut on, label, true).clicked()
+        {
+            saved.toggle(&words, st.chosen, now);
+        }
+        if !hits.is_empty() {
+            saved.looked(&words, st.chosen, now);
+        }
+    }
 
     // A search shown is asked again when the crawl found more (results come as it finds them).
     if let (Some(sh), Some(_)) = (&shared, &st.searched) {
@@ -361,6 +385,23 @@ pub fn show(
             svc,
             &mut out,
         );
+        let under = Rect::from_min_max(
+            pos2(body.left() + 24.0, body.top() + SAVED_AT),
+            pos2(
+                (body.left() + 624.0).min(body.right() - 24.0),
+                body.bottom(),
+            ),
+        );
+        if !saved.list.is_empty() && under.height() > 60.0 {
+            match saved::show(ui, under, &saved.list) {
+                Some(saved::Asked::Run(one)) => {
+                    (st.text, st.chosen) = (one.words, one.chosen);
+                    st.ask(svc, s);
+                }
+                Some(saved::Asked::Remove(one)) => saved.toggle(&one.words, one.chosen, now),
+                None => {}
+            }
+        }
     } else if hits.is_empty() && pending {
         // The rows to come under the table's header: nothing for a quick answer, bones fading
         // in for a slower one (item 27), never "Nothing found" before the index answered.
@@ -447,7 +488,8 @@ pub fn show(
                 matches!(h.kind, mdm_search::Kind::Video | mdm_search::Kind::Audio),
                 |d| details::playable(&d),
             );
-            st.popup = Some((h.hash, menu::link_of(h), at, st.serial, playable));
+            let link = menu::link_of(h);
+            st.popup = Some((h.hash, h.name.clone(), link, at, st.serial, playable));
         }
         // The selected one's details asked for once (a source's result has none here).
         let selected_local = selected_hit.as_ref().filter(|h| h.source.is_none());
@@ -492,6 +534,7 @@ pub fn show(
                 files: files.as_ref(),
                 checking,
                 now,
+                films: st.films,
             };
             let a = details::show(ui, pane, shown, &mut st.pane);
             let link = menu::link_of(&h);
@@ -504,6 +547,7 @@ pub fn show(
             if a.copy {
                 out.push(SearchCmd::Copy(link));
             }
+            out.extend(a.page.map(SearchCmd::Page));
             if a.check
                 && let Some(svc) = svc
             {
@@ -513,8 +557,12 @@ pub fn show(
     }
 
     // A result's right-click menu.
-    if let Some((hash, link, at, serial, playable)) = st.popup.clone() {
-        let entries = menu::entries(&hash, &link, playable);
+    if let Some((hash, name, link, at, serial, playable)) = st.popup.clone() {
+        let saved = later.has(&crate::movies::What::Torrent {
+            hash: hash.hex(),
+            link: link.clone(),
+        });
+        let entries = menu::entries(&hash, &name, &link, playable, saved);
         match crate::chrome::popup(
             ui.ctx(),
             MenuKind::Context,

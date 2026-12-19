@@ -368,11 +368,16 @@ impl RssWindow {
                 ),
             }
         } else {
-            (
-                // i18n: RSS feeds window: shown when there are no feeds yet
-                crate::i18n::t("Type a feed's address above and click Add feed.").into(),
-                winui::MUTED(),
-            )
+            // No feed yet: said in the empty list.
+            if store.feeds.is_empty() {
+                winui::empty_hint(
+                    &p,
+                    r(o, 264.0, 76.0, 476.0, 330.0),
+                    // i18n: RSS feeds window: shown when there are no feeds yet
+                    crate::i18n::t("Type a feed's address above and click Add feed."),
+                );
+            }
+            (String::new(), winui::MUTED())
         };
         winui::fit(
             ui,

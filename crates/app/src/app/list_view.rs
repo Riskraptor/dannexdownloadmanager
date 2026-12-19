@@ -244,6 +244,12 @@ impl App {
                     s
                 } else if let Some(s) = crate::after::status(it.id) {
                     s
+                } else if let Some(s) = it
+                    .torrent
+                    .as_ref()
+                    .and_then(|t| player::watch::status(&t.hash, player::playing(it.id)))
+                {
+                    s
                 } else {
                     it.status_text()
                 },

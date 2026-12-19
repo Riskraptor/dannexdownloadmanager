@@ -9,6 +9,7 @@ pub mod drive;
 pub mod ed2k;
 pub mod faults;
 mod feeds;
+mod films;
 pub mod ftp;
 mod media;
 mod metalinks;

@@ -153,6 +153,8 @@ pub struct Shared {
     pub extra: Option<Extra>,
     /// A result's whole list of files, asked of its peers.
     pub files: Option<(Id, Files)>,
+    /// What the saved searches were asked, and how many each found (taken by the window).
+    pub saved: Option<(super::saved::Wanted, Vec<usize>)>,
     /// The share now, and the one set (more while the line is idle).
     pub rate_now: u64,
     pub set_rate: u64,
@@ -176,6 +178,8 @@ enum Ask {
         filters: Filters,
     },
     Details(Id),
+    /// The saved searches: how many torrents each finds.
+    Saved(super::saved::Wanted),
     /// A result's whole list of files, from its peers.
     Files(Id),
     Fetch(Id),
@@ -289,6 +293,10 @@ impl Service {
             text: text.to_owned(),
             filters,
         });
+    }
+
+    pub fn saved(&self, wanted: super::saved::Wanted) {
+        let _ = self.tx.send(Ask::Saved(wanted));
     }
 
     pub fn details(&self, hash: Id) {
@@ -659,6 +667,14 @@ async fn run(
                 });
             }
             Some(Ask::Burst(d)) => burst_until = Some(Instant::now() + d),
+            Some(Ask::Saved(wanted)) => {
+                let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
+                crate::launch::blocking_here(move || {
+                    let found = super::saved::count(&ix, &wanted);
+                    sh.lock().unwrap().saved = Some((wanted, found));
+                    cx.request_repaint();
+                });
+            }
             Some(Ask::Remote(ask, reply)) => {
                 let (ix, sh) = (index.clone(), shared.clone());
                 crate::launch::blocking_here(move || {

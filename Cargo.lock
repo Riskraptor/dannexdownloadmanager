@@ -4073,6 +4073,8 @@ dependencies = [
  "num-traits",
  "png 0.18.1",
  "tiff",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -5261,6 +5263,7 @@ dependencies = [
  "mdm-ed2k",
  "mdm-engine",
  "mdm-extract",
+ "mdm-films",
  "mdm-geo",
  "mdm-ipc",
  "mdm-labserver",
@@ -5458,6 +5461,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mdm-films"
+version = "2.4.5"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "url",
+]
+
+[[package]]
 name = "mdm-geo"
 version = "2.4.5"
 dependencies = [
@@ -5493,6 +5507,7 @@ dependencies = [
  "http-range-header",
  "httpdate",
  "hyper-util",
+ "image",
  "mdm-ed2k",
  "percent-encoding",
  "rcgen",

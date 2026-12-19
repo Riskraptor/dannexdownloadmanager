@@ -106,6 +106,16 @@ impl About {
                     13.0,
                 );
                 y += 13.0 * lines.saturating_sub(1) as f32;
+                // What TMDB asks of a program that shows its pictures and stories (never
+                // translated), while this one does.
+                if crate::films::ready() {
+                    y += 18.0;
+                    let muted = winui::MUTED();
+                    let right = o.x + 404.0;
+                    let lines =
+                        winui::paragraph(&p, o.x + 80.0, y, mdm_films::NOTICE, muted, right, 13.0);
+                    y += 13.0 * lines.saturating_sub(1) as f32;
+                }
                 // The last row ends above OK (at 204 when it fits as planned).
                 crate::dialogs::grow_px(ui.ctx(), "about", y + 12.0 - (o.y + 194.0));
                 let ok = winui::button(
@@ -193,20 +203,27 @@ pub struct Shortcuts;
 impl Shortcuts {
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
         let rows = SHORTCUTS.len() as f32;
+        // Both columns as wide as their longest text in this language, the window with them (the
+        // English ones' widths at least, and no wider than a small screen).
+        let keys_more = crate::dialogs::grow_extra(ctx, "shortcuts-keys");
+        let what_more = crate::dialogs::grow_extra(ctx, "shortcuts-what");
+        let wide = 520.0 + keys_more + what_more;
         window(
             ctx,
             "shortcuts",
             "Keyboard shortcuts",
-            [520.0, 52.0 + 18.0 * rows + 20.0],
+            [wide, 52.0 + 18.0 * rows + 20.0],
             false,
             winui::BG(),
             |ui, o| {
                 let p = ui.painter().clone();
                 let ink = winui::TEXT();
+                let (mut keys_w, mut what_w) = (0.0_f32, 0.0_f32);
                 for (i, (keys, what)) in SHORTCUTS.iter().enumerate() {
                     let y = o.y + 24.0 + 18.0 * i as f32;
                     // As this system writes it: ⌘N on macOS, the translated key names elsewhere.
                     let keys = crate::chrome::key_label(keys);
+                    keys_w = keys_w.max(winui::text_width(&p, &keys));
                     winui::fit(
                         ui,
                         &p,
@@ -214,25 +231,31 @@ impl Shortcuts {
                         y,
                         &keys,
                         ink,
-                        o.x + 174.0,
+                        o.x + 174.0 + keys_more,
                         ("keys", y as i32),
                     );
                     let what = crate::i18n::t(what);
+                    what_w = what_w.max(winui::text_width(&p, what));
                     winui::fit(
                         ui,
                         &p,
-                        o.x + 184.0,
+                        o.x + 184.0 + keys_more,
                         y,
                         what,
                         ink,
-                        o.x + 504.0,
+                        o.x + wide - 16.0,
                         ("what", y as i32),
                     );
                 }
+                let grow = |key, more: f32| {
+                    crate::dialogs::grow_px(ui.ctx(), key, more.min(140.0));
+                };
+                grow("shortcuts-keys", keys_w - 158.0);
+                grow("shortcuts-what", what_w - 320.0);
                 let y = 24.0 + 18.0 * rows + 6.0;
                 let ok = winui::button(
                     ui,
-                    r(o, 436.0, y, 73.0, 21.0),
+                    r(o, wide - 84.0, y, 73.0, 21.0),
                     "OK",
                     ButtonKind::Default,
                     false,

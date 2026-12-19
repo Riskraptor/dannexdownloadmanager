@@ -169,7 +169,7 @@ pub(super) enum Cmd {
     /// Right-click → Play (its first item): the download in the Dannex Player (a torrent while it
     /// downloads, a finished video or sound file).
     Play,
-    /// Right-click → Keep it: a torrent watched without saving (Watch now) becomes a normal
+    /// Right-click → Save: a torrent watched without saving (Watch now) becomes a normal
     /// download.
     KeepWatched,
     /// Right-click → Find subtitles... for a video (crate::subfind).
@@ -203,6 +203,10 @@ pub(super) enum Cmd {
     GrabProject(sitegrab::GrabAct),
     /// The Library's commands (its node's menu, its view: app/library_cmds.rs).
     Library(crate::library::LibCmd),
+    /// The Movies page asked for something (what, `Movies::take_asked`: app/movies_cmds.rs).
+    Movies,
+    /// Its node's right-click menu.
+    MoviesNode(crate::movies::NodeCmd),
     /// Torrent search's view asked for something (what, `Search::take_asked`: app/search_cmds.rs).
     Search,
     /// Torrent search's node's right-click menu.
@@ -744,7 +748,7 @@ impl App {
             }
             Cmd::KeepWatched => {
                 if let Some(id) = target {
-                    self.keep_watched(id);
+                    self.keep_watched(id, None);
                 }
             }
             Cmd::FindSubtitles => {
@@ -859,6 +863,12 @@ impl App {
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),
+            Cmd::Movies => {
+                if let Some(c) = self.movies.take_asked() {
+                    self.movies_cmd(c, ctx);
+                }
+            }
+            Cmd::MoviesNode(c) => self.movies_node_cmd(c, ctx),
             Cmd::Search => {
                 for c in self.search.take_asked() {
                     self.search_cmd(c, ctx);

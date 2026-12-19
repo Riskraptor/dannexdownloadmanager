@@ -210,7 +210,7 @@ pub enum Action {
     Refresh,
     /// A torrent's video or sound in the Dannex Player while it downloads (crate::app::player).
     Play,
-    /// Keep it: a torrent watched without saving (Watch now) becomes a normal download.
+    /// Save: a torrent watched without saving (Watch now) becomes a normal download.
     Keep,
     /// Set this download's speed limit (bytes/s, None = off).
     /// This download's limit (None: unlimited); `true`: remember it for the file.

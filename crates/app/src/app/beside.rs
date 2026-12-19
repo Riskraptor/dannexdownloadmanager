@@ -59,8 +59,14 @@ impl App {
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ui_ctx.clone();
         crate::launch::blocking(&self.rt, move || {
-            let _ = tx.send(ask());
-            ctx.request_repaint();
+            let answer = ask();
+            // The themes as they were (looked at every 2 s): nothing to draw, so the answer waits
+            // for the next pass (two passes each time made three of an idle window's one).
+            let news = !matches!(answer, Beside::Themes { list: None, .. });
+            let _ = tx.send(answer);
+            if news {
+                ctx.request_repaint();
+            }
         });
         self.beside.push(rx);
     }
