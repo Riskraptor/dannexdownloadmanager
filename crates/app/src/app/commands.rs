@@ -132,6 +132,8 @@ pub(super) enum Cmd {
     /// View → Small window; and View → Tray icon → A click shows the running downloads.
     ToggleSmallWindow,
     ToggleTrayDownloads,
+    /// View → Tray icon → Key that shows or hides DDM...
+    ShowKey,
     Open,
     OpenWith,
     OpenFolder,
@@ -463,6 +465,7 @@ impl App {
                 self.dirty = true;
             }
             Cmd::ToggleSmallWindow => self.toggle_small_window(),
+            Cmd::ShowKey => self.choose_show_key(ctx),
             Cmd::ToggleTrayDownloads => {
                 self.settings.desk.tray_downloads = !self.settings.desk.tray_downloads;
                 self.dirty = true;

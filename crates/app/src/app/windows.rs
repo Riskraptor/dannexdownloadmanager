@@ -36,6 +36,7 @@ impl App {
             "find" => self.run(Cmd::Find, None, ctx),
             // View → Choose columns.
             "columns" => self.run(Cmd::CustomizeColumns, None, ctx),
+            "show-key" => self.run(Cmd::ShowKey, None, ctx),
             // View → Toolbar → Customize... (screenshots).
             "toolbar" => self.run(Cmd::CustomizeToolbar, None, ctx),
             // scheduler:files, scheduler:limits, scheduler:new open it on that page, or with New

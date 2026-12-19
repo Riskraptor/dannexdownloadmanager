@@ -26,6 +26,7 @@ impl App {
         self.grabber_checks(ctx);
         self.grab_tick(ctx);
         self.theme_picker(ctx);
+        self.show_key_dialog(ctx);
         self.grabber_answer(ctx);
         self.extract_answers(ctx);
         self.category_answers(ctx);

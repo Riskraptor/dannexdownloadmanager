@@ -266,6 +266,10 @@ impl App {
             true,
             s.taskbar_progress,
         ));
+        items.push(Sep);
+        // i18n: View → Tray icon: opens a window where the keys are pressed that show or hide DDM while any other program is in use
+        let key = crate::i18n::menu_mark("&Key that shows or hides DDM...");
+        items.push(I(key, Cmd::ShowKey, true, false));
         // i18n: View menu: submenu with the notification-area (tray) icon's settings
         Sub("DDM &tray icon", true, items)
     }

@@ -42,6 +42,8 @@ mod handback;
 mod headless;
 mod help;
 mod helpers;
+mod hotkey;
+mod hotkeydlg;
 mod i18n;
 mod icons;
 mod instant;

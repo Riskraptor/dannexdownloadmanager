@@ -418,7 +418,8 @@ impl App {
         }
     }
 
-    /// The main window back, or hidden while it is in front (a click on the icon).
+    /// The main window back, or hidden while it is in front (a click on the icon, the keys chosen
+    /// for it).
     pub(super) fn toggle_window(&mut self, ctx: &egui::Context) {
         let minimized = ctx.input(|i| i.viewport().minimized == Some(true));
         // Behind other windows it still reads as shown: only hide when

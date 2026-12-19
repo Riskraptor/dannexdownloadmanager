@@ -55,6 +55,9 @@ pub struct Desk {
     pub small_shut: Option<std::time::Instant>,
     /// The icon's last double click: a single click comes in after it too.
     pub icon_double: Option<std::time::Instant>,
+    /// The keys that show or hide DDM, listened for, and the window that chooses them.
+    pub listening: Option<crate::hotkey::Listening>,
+    pub show_key: Option<crate::hotkeydlg::ShowKey>,
 }
 
 impl Desk {
@@ -114,6 +117,9 @@ pub struct DeskSettings {
     pub small_on_top: bool,
     /// View → DDM tray icon: a click on the icon shows the running downloads in that window.
     pub tray_downloads: bool,
+    /// View → DDM tray icon: the keys that show or hide DDM from any program
+    /// (`hotkey::Keys::saved`); empty: none.
+    pub show_key: String,
 }
 
 impl Default for DeskSettings {
@@ -130,6 +136,7 @@ impl Default for DeskSettings {
             small_window: false,
             small_on_top: true,
             tray_downloads: false,
+            show_key: String::new(),
         }
     }
 }
