@@ -81,7 +81,7 @@ See [Browser integration](browser-integration.md).
 - **DNS** — which DNS turns the servers' names into addresses for DDM's downloads, its own downloads (helpers, updates) and FTP. **The system's DNS** is the default (on Windows 11 it can already be encrypted, in Windows' own network settings). Or pick **Cloudflare**, **Google**, **Quad9**, **AdGuard** or **NextDNS**, or **Another DNS...** to type your own; **Settings...** chooses how it's asked:
   - **DNS over HTTPS** (the default) or **DNS over TLS**: encrypted, so nobody on the way sees or changes the names you look up.
   - **Plain DNS**: not encrypted. DDM asks it over TCP, never UDP, so it never needs a firewall exception.
-  - For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the `https://` address (HTTPS, with its IP addresses if you know them). NextDNS takes your configuration ID.
+  - For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the `https://` address (HTTPS, with its IP addresses if you know them: needed while a [network adapter](#proxy--socks) is chosen, as DDM then doesn't ask the system for the server's own name). NextDNS takes your configuration ID.
   - **If it can't be reached, use the system's DNS**: off by default, so a DNS that doesn't answer stops the download with a message naming it rather than quietly showing your lookups to the system's DNS. A name the DNS says doesn't exist never falls back (that would undo a filtering DNS).
   - **Test** asks it for github.com and shows how long it took.
 
