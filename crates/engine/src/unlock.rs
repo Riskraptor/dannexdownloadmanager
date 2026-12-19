@@ -33,6 +33,14 @@ pub trait Unlocker: Send + Sync + std::fmt::Debug {
     fn noted(&self, u: &Unlocked) -> String {
         note_unlocked(self.name(), u)
     }
+
+    /// `fault` as the download's error.
+    fn refusal(&self, fault: ServiceFault) -> crate::Refusal {
+        crate::Refusal::Service {
+            service: self.name().to_owned(),
+            fault,
+        }
+    }
 }
 
 /// A service's direct link for a file.

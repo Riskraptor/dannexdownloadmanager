@@ -5,6 +5,7 @@
 
 pub mod gdrive;
 mod gofile;
+mod wetransfer;
 
 use url::Url;
 
@@ -72,6 +73,18 @@ pub(crate) enum PageSays {
 /// A link that names something that isn't a file (a Drive folder): refused before asking.
 pub(crate) fn not_a_file(url: &Url) -> Option<Refusal> {
     gdrive::not_a_file(url).or_else(|| gofile::not_a_file(url))
+}
+
+/// What asks a site for the file behind `url`, when its link is a page whose button does that
+/// (WeTransfer): used as a service account is (`crate::unlock`), with `opts`' connections.
+pub(crate) fn reader(
+    url: &Url,
+    opts: &crate::Options,
+) -> Option<std::sync::Arc<dyn crate::Unlocker>> {
+    wetransfer::is_link(url).then(|| {
+        std::sync::Arc::new(wetransfer::Reader { opts: opts.clone() })
+            as std::sync::Arc<dyn crate::Unlocker>
+    })
 }
 
 /// The address to ask instead of `url`, when `url` is a site's link to a file rather than the

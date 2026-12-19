@@ -113,7 +113,9 @@ A download's first request (`get`) follows redirects and the pages that lead on 
 themselves (a waiting page's refresh). Sites whose links aren't the file's address have a module
 in `sites/` (Google Drive: `sites/gdrive.rs`): it turns the link into the file's address, reads
 the site's own pages (a confirmation form, an error page) and names its refusals
-(`Error::Refused`), with pure functions tested without a network. The lab server plays such a
+(`Error::Refused`), with pure functions tested without a network. A site whose page asks for the
+file's address when its button is pressed (WeTransfer: `sites/wetransfer.rs`) is asked the same way,
+as a service account is (`Unlocker`), at the start and when that address stops working. The lab server plays such a
 site on its real host names for the end-to-end tests (`labserver/src/drive.rs`).
 
 FTP and FTPS (`ftp.rs`) go through the same planner, workers and state: a segment is `REST` +

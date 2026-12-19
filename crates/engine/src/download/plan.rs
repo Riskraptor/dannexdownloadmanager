@@ -48,6 +48,7 @@ pub(super) async fn run_fresh(
     shared.conn(0, |_| {});
     // Over several networks (`nets`): the first request goes over the first that answers.
     let mut nets = nets::begin(&mut opts, &req.url, kept.is_some(), shared, cancel).await?;
+    read_by_site(&mut opts, &req.url);
     // Probe on connection 0: a plain GET (or the form's POST) whose body becomes the segment
     // starting at 0; or the look's answer kept for it (#28), not asked for again.
     // A web page where the download expects another kind of file is an error (#533): the look's

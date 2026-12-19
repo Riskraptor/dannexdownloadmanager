@@ -133,9 +133,11 @@ pub async fn probe_kept(
         ));
     }
     let as_get = AsGet::default();
+    let mut opts = opts.clone();
+    read_by_site(&mut opts, &url);
     // Through a service account (#44): its direct link is looked at instead, without the host's
     // cookies or logins.
-    let unlocked = unlock_origin(opts, &url, None, &CancellationToken::new()).await?;
+    let unlocked = unlock_origin(&opts, &url, None, &CancellationToken::new()).await?;
     let (target, headers) = match &unlocked {
         Some(u) => (u.url.clone(), HeaderMap::new()),
         None => (url.clone(), headers),
@@ -144,7 +146,6 @@ pub async fn probe_kept(
     let expects = Expects::of(opts.expected_type.as_deref(), None, &url);
     // Where the look asked, and with what: asked again there if the site refuses (#668).
     let (asked_at, asked_with) = (target.clone(), headers.clone());
-    let mut opts = opts.clone();
     if opts.family.is_none() {
         opts.family = target.host_str().and_then(crate::family::for_host);
     }
@@ -284,12 +285,17 @@ pub(super) async fn unlock_origin(
     if opts.post.is_some() || !matches!(url.scheme(), "http" | "https") {
         return Ok(None);
     }
-    unlock_noted(u, url, shared, cancel).await.map_err(|fault| {
-        Error::Refused(Refusal::Service {
-            service: u.name().to_owned(),
-            fault,
-        })
-    })
+    unlock_noted(u, url, shared, cancel)
+        .await
+        .map_err(|fault| Error::Refused(u.refusal(fault)))
+}
+
+/// A link that is a site's page whose button gives the file (`sites::reader`): asked as a
+/// service account is, unless one takes the link already.
+pub(super) fn read_by_site(opts: &mut Options, url: &Url) {
+    if opts.unlocker.is_none() && opts.post.is_none() {
+        opts.unlocker = crate::sites::reader(url, opts);
+    }
 }
 
 /// `u`'s link for `url`, its waits told in the event log and the list's status ("40% at

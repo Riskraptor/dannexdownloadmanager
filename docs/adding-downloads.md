@@ -86,6 +86,14 @@ smaller copies.
 **Folders** aren't downloaded yet: a folder's link gets **this is a Google Drive folder, not a
 file**. Open the folder in the browser and download its files from there.
 
+## WeTransfer links
+
+Paste a WeTransfer link as it is, the long one (`https://wetransfer.com/downloads/…`) or the short
+one (`https://we.tl/t-…`): DDM downloads what its **Download** button gives, one file as it is or
+several in one `.zip`, with its name and size, and can resume it. A transfer that is over gets
+**the file is gone or unavailable**. One with a password is asked for on its page: open the link
+in your browser and download from there.
+
 ## Metalinks
 
 A Metalink (`.metalink` for Metalink 3, `.meta4` for Metalink 4) is a small file that lists one

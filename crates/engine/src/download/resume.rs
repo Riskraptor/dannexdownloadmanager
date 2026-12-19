@@ -163,6 +163,7 @@ pub(super) async fn run_resume(
         true => None,
         false => nets::begin(&mut opts, &saved.url, false, &shared, &cancel).await?,
     };
+    read_by_site(&mut opts, &saved.url);
     let client = client(&opts, &saved.url, &as_get, &seen)?;
     // Only the browser-like connection got past the site's bot check (#668): it goes on with
     // it, at the address it had (DDM's own connection would be refused).
