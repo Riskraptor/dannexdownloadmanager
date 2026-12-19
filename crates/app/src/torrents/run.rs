@@ -50,7 +50,7 @@ pub struct Run {
     pub(super) url: url::Url,
     pub(super) stopped: Arc<Mutex<bool>>,
     /// Keep sharing once finished (D-018; off by default).
-    pub(super) keep_sharing: bool,
+    pub(super) keep_sharing: Arc<std::sync::atomic::AtomicBool>,
     /// Where its files are (`TorrentSpec::folder`).
     pub(super) folder: PathBuf,
     /// Its files' Mark-of-the-Web (#40): 0 not yet, 1 once librqbit created them, 2 finished.
@@ -222,7 +222,7 @@ impl Run {
             hash: spec.hash.clone(),
             url,
             stopped: Arc::new(Mutex::new(false)),
-            keep_sharing,
+            keep_sharing: Arc::new(std::sync::atomic::AtomicBool::new(keep_sharing)),
             folder: spec.folder.clone(),
             marked: Arc::new(std::sync::atomic::AtomicU8::new(0)),
             limit: own,
@@ -328,7 +328,7 @@ impl Run {
         self.mark_when(&t, st.phase);
         // Done: it stops sharing (a download manager finishes downloads; D-018), unless the
         // person chose to keep sharing.
-        if s.state == State::Done && !self.keep_sharing {
+        if s.state == State::Done && !self.keep_sharing.load(std::sync::atomic::Ordering::Relaxed) {
             self.remove_in_background(&t);
         }
         s
@@ -384,6 +384,12 @@ impl Run {
         if let Some(t) = self.session() {
             let _ = t.set_order(&self.hash, order);
         }
+    }
+
+    /// Whether it goes on being shared once finished, changed while it runs (its own choice).
+    pub fn set_keep_sharing(&self, on: bool) {
+        self.keep_sharing
+            .store(on, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// This torrent's own upload limit: now if it is in the session, else once it is.

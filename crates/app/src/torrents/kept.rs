@@ -32,6 +32,19 @@ pub fn magnet_of(hash: &str) -> Option<String> {
     mdm_torrent::magnet_link(&bytes)
 }
 
+/// The trackers `meta` names that the .torrent kept for it lacks (the list has it already); none
+/// for a private one, whose website says which it may ask.
+pub fn new_trackers(meta: &mdm_torrent::Meta) -> Vec<String> {
+    let kept = torrent_file(&meta.info_hash).and_then(|f| std::fs::read(f).ok());
+    let Some(kept) = kept.filter(|k| !meta.private && !mdm_torrent::is_private(k)) else {
+        return Vec::new();
+    };
+    let had = mdm_torrent::trackers::listed(&kept);
+    let mut all = mdm_torrent::trackers::listed(&meta.torrent);
+    all.retain(|t| !had.contains(t) && mdm_torrent::trackers::allowed(t, false));
+    all
+}
+
 /// Whether a web address is a .torrent file's (Add URL, the browser): its path ends in
 /// `.torrent`, or the browser named the file so or gave its type.
 pub fn is_torrent_url(url: &url::Url, name: Option<&str>, mime: Option<&str>) -> bool {

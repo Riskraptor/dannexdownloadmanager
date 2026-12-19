@@ -149,7 +149,8 @@ pub(crate) fn log_network(session: &Session, saved_nodes: bool, mode: librqbit::
 /// Before librqbit restores its saved torrents (`session.json` and a `<hash>.torrent` for each,
 /// in `dir`), take out the ones the name check refuses, and those saved without their .torrent
 /// (whose names it can't check): the app adds those again itself, through `add` and its own
-/// copy. The rest keep only the trackers DDM may contact (`trackers`, `proxied`), in the list and
+/// copy. So are those that were whole and whose files have gone (`share::lost`): restored, they
+/// would fetch them all again with nobody asking. The rest keep only the trackers DDM may contact (`trackers`, `proxied`), in the list and
 /// in their .torrent; an Internet Archive item added before DDM knew them gets the Archive's web
 /// seed and trackers in its .torrent (`archive::with_known`). Rewritten through a temporary file; a list that can't be read is left to
 /// librqbit. Each one kept tells `parking` its chosen files and folder (its files are opened as
@@ -202,7 +203,19 @@ pub(crate) fn prepare_saved(
                     .filter_map(|i| i.as_u64().map(|i| i as usize))
                     .collect()
             });
-            parking.want(&hash, files, PathBuf::from(folder));
+            let folder = PathBuf::from(folder);
+            let files: Option<Vec<usize>> = files;
+            // Its piece map stays: should the files come back (a drive plugged in again), they
+            // are checked on a sample, not in full.
+            if std::fs::read(dir.join(format!("{hash}.bitv")))
+                .is_ok_and(|map| share::lost(&bytes, &folder, files.as_deref(), &map))
+            {
+                tracing::info!("torrents: {hash} was whole and its files have gone: not restored");
+                let _ = std::fs::remove_file(&file);
+                changed = true;
+                return false;
+            }
+            parking.want(&hash, files, folder);
         }
         true
     });

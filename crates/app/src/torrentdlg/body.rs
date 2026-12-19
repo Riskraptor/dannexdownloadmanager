@@ -133,12 +133,14 @@ impl TorrentDialog {
             };
             crate::fileicons::paint_at(ui, &p, kind, egui::pos2(o.x + 11.0, line - 12.0), 16.0);
             let x = o.x + 11.0 + crate::fileicons::INDENT;
-            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), o.x + RIGHT);
+            let end = o.x + self.summary_end();
+            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), end);
             if cut {
                 winui::full_on_hover(ui, rect, "torrent-name", &summary);
             }
         }
 
+        self.find_box(ui, o);
         self.file_list(ui, r(o, 11.0, LIST_Y, W - 22.0, LIST_H));
         self.selected_path(ui, &p, o);
 
@@ -168,9 +170,8 @@ impl TorrentDialog {
             None,
         )
         .clicked()
-            && let Some(m) = &self.meta
         {
-            self.chosen = m.files.iter().map(|f| !f.padding).collect();
+            self.tick_found(true);
         }
         if winui::button(
             ui,
@@ -182,7 +183,7 @@ impl TorrentDialog {
         )
         .clicked()
         {
-            self.chosen.iter_mut().for_each(|c| *c = false);
+            self.tick_found(false);
         }
         let quick_rect = r(o, quick_at.0, PICK_Y, quick_at.1, 21.0);
         let pressed = winui::button(ui, quick_rect, &quick_label, kind(has, false), false, None);
@@ -418,7 +419,7 @@ impl TorrentDialog {
         if self.meta.is_none() || self.lookup.is_some() {
             return;
         }
-        let rows = super::tree::visible_rows(&self.tree, &self.open);
+        let rows = self.shown_rows();
         let Some(node) = self
             .rows
             .selected

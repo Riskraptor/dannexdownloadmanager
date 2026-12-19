@@ -196,7 +196,13 @@ pub struct App {
     pub(super) metalink_closed: bool,
     pub(super) torrent_settings: Option<crate::torrentdlg::TorrentSettings>,
     /// Right-click → Torrent → Add trackers… (#39).
-    pub(super) add_trackers: Option<crate::torrentdlg::AddTrackers>,
+    pub(super) trackers_dlg: Option<crate::torrentdlg::Trackers>,
+    /// Torrent settings → More.
+    pub(super) torrent_more: Option<crate::torrentdlg::MoreSettings>,
+    /// Torrents without a peer, the published trackers, the watched folder (`torrent_help`).
+    pub(super) lonely: crate::torrents::Lonely,
+    pub(super) tracker_list: crate::torrents::TrackerList,
+    pub(super) watched: crate::torrents::Watched,
     pub(super) torrent_files: Option<crate::torrentfiles::TorrentFiles>,
     /// RSS feeds and their download rules (#39, rss.rs), kept in rss.json; the window; the
     /// feeds being fetched; what the fetches and look-ups sent back (`rss_tick`).
@@ -215,6 +221,8 @@ pub struct App {
     /// What each torrent sent, run after run (`torrent_accounts`), when last counted (whole
     /// seconds), and when its totals last made the list be saved.
     pub(super) accountant: crate::torrents::Accountant,
+    /// The running torrents nobody sends anything for, out of their queues' places.
+    pub(super) torrent_rest: crate::torrents::Rest,
     pub(super) account_at: Instant,
     pub(super) account_saved: Instant,
     /// Each running torrent's bytes from peers as last seen (by item id), and the torrents'
@@ -775,7 +783,11 @@ impl App {
             metalink_waiting: Default::default(),
             metalink_closed: false,
             torrent_settings: None,
-            add_trackers: None,
+            trackers_dlg: None,
+            torrent_more: None,
+            lonely: Default::default(),
+            tracker_list: Default::default(),
+            watched: Default::default(),
             torrent_files: None,
             rss: crate::rss::Store::path()
                 .map(|p| crate::rss::Store::load(&p))
@@ -787,6 +799,7 @@ impl App {
             torrent_resync: HashMap::new(),
             torrent_idle_since: None,
             accountant: Default::default(),
+            torrent_rest: Default::default(),
             account_at: Instant::now(),
             account_saved: Instant::now(),
             torrent_fetched: HashMap::new(),

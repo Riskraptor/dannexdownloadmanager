@@ -574,32 +574,11 @@ impl App {
         let queue = cmd.later.then(|| queue.unwrap_or(0));
         let text = cmd.url.clone().unwrap_or_default();
         let torrent = match cmd.torrent_file.take() {
-            Some(bytes) => Some((mdm_torrent::Source::File(bytes), false)),
-            None => mdm_torrent::Source::magnet(text.trim()).map(|m| (m, true)),
+            Some(bytes) => Some(mdm_torrent::Source::File(bytes)),
+            None => mdm_torrent::Source::magnet(text.trim()),
         };
-        if let Some((source, from_magnet)) = torrent {
-            let slot: crate::remote::Slot = Default::default();
-            let (out, host, known) = (
-                slot.clone(),
-                self.torrent_host.clone(),
-                self.session_hashes(),
-            );
-            self.rt.spawn(async move {
-                let res = match host.session(known).await {
-                    Ok(t) => t
-                        .metadata(&source, crate::torrentdlg::METADATA_WAIT, None)
-                        .await
-                        .map_err(|e| crate::errors::torrent(&e)),
-                    Err(e) => Err(e),
-                };
-                *out.lock().unwrap() = Some(res);
-            });
-            self.remote_torrents.push(crate::remote::Lookup {
-                slot,
-                category,
-                queue,
-                from_magnet,
-            });
+        if let Some(source) = torrent {
+            self.look_up_quietly(source, category, queue, None);
             return line(&AddAnswer {
                 id: None,
                 pending: true,

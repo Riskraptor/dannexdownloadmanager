@@ -1,0 +1,95 @@
+//! Finished torrents shared again, and the ones whose files have gone left alone.
+
+use super::*;
+
+async fn a_set(root: &Path) -> (PathBuf, Vec<u8>) {
+    let src = root.join("seed").join("set");
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::write(src.join("a.bin"), vec![7u8; 300_000]).unwrap();
+    std::fs::write(src.join("b.bin"), vec![9u8; 120_000]).unwrap();
+    let torrent = make_torrent(&src).await;
+    (src, torrent)
+}
+
+/// It leaves the session when it finishes: resuming it there did nothing, so sharing never
+/// started again.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_finished_torrent_out_of_the_session_is_shared_again() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, torrent) = a_set(tmp.path()).await;
+    let (t, hash) = seeding(offline(&tmp.path().join("s")), &torrent, &src).await;
+    t.remove(&hash, false).await.unwrap();
+    assert!(t.resume(&hash).await.is_err(), "nothing to resume");
+    assert!(t.share(&torrent, &src, None).await.unwrap());
+    assert_eq!(t.stats(&hash).unwrap().phase, Phase::Finished);
+    // Asked again while it is shared: it goes on.
+    assert!(t.share(&torrent, &src, None).await.unwrap());
+    assert_eq!(t.stats(&hash).unwrap().phase, Phase::Finished);
+    t.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn one_with_a_file_gone_or_changed_is_left_as_it_is() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, torrent) = a_set(tmp.path()).await;
+    let t = Torrents::start(offline(&tmp.path().join("s")))
+        .await
+        .unwrap();
+    std::fs::remove_file(src.join("b.bin")).unwrap();
+    assert!(!t.share(&torrent, &src, None).await.unwrap());
+    assert!(!src.join("b.bin").exists(), "nothing was made again");
+    assert!(t.hashes().is_empty());
+    // Its other file alone was chosen: that one is whole.
+    assert!(t.share(&torrent, &src, Some(vec![0])).await.unwrap());
+    let hash = t.hashes().remove(0);
+    t.remove(&hash, false).await.unwrap();
+    // The same length, not the same file: found by the check, and not written over.
+    std::fs::write(src.join("a.bin"), vec![1u8; 300_000]).unwrap();
+    assert!(!t.share(&torrent, &src, Some(vec![0])).await.unwrap());
+    assert!(t.hashes().is_empty());
+    assert_eq!(
+        std::fs::read(src.join("a.bin")).unwrap(),
+        vec![1u8; 300_000]
+    );
+    t.stop().await;
+}
+
+/// Deleted while DDM was closed: the session at the next start made the files again and fetched
+/// them, out of sight.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn files_deleted_while_closed_are_not_fetched_again_at_start() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, torrent) = a_set(tmp.path()).await;
+    let state = tmp.path().join("s");
+    let (t, hash) = seeding(offline(&state), &torrent, &src).await;
+    t.stop().await;
+    drop(t);
+    // All there: it comes back.
+    let t = Torrents::start(offline(&state)).await.unwrap();
+    assert_eq!(t.hashes(), [hash.clone()]);
+    t.stop().await;
+    drop(t);
+    std::fs::remove_file(src.join("a.bin")).unwrap();
+    let t = Torrents::start(offline(&state)).await.unwrap();
+    assert!(t.hashes().is_empty());
+    assert!(!src.join("a.bin").exists());
+    // Put back (a drive plugged in again): it can be shared.
+    std::fs::write(src.join("a.bin"), vec![7u8; 300_000]).unwrap();
+    assert!(t.share(&torrent, &src, None).await.unwrap());
+    t.stop().await;
+}
+
+/// One still downloading keeps its place whatever is missing of it.
+#[test]
+fn only_a_whole_one_can_be_lost() {
+    let torrent = torrent_naming("fine.bin");
+    let nowhere = Path::new("no such folder");
+    assert!(crate::session::share::lost(
+        &torrent,
+        nowhere,
+        None,
+        &[0x80]
+    ));
+    assert!(!crate::session::share::lost(&torrent, nowhere, None, &[0]));
+    assert!(!crate::session::share::lost(&torrent, nowhere, None, &[]));
+}

@@ -189,25 +189,75 @@ pub fn add(bytes: &[u8], more: &[String]) -> Option<Vec<u8>> {
         _ => have.iter().map(|u| vec![u.as_bytes()]).collect(),
     };
     tiers.extend(fresh.iter().map(|u| vec![u.as_bytes()]));
-    let mut list = b"l".to_vec();
-    for tier in &tiers {
-        list.push(b'l');
-        for u in tier {
-            push_string(&mut list, u);
-        }
-        list.push(b'e');
+    Some(with_tiers(entries, &tiers))
+}
+
+/// A .torrent with exactly the trackers of `all`, in its tiers where it had them and each new
+/// one in a tier of its own after them; everything else byte for byte, so its info hash is the
+/// same. None when it isn't a bencoded dictionary.
+pub fn set(bytes: &[u8], all: &[String]) -> Option<Vec<u8>> {
+    let entries = top_level(bytes)?;
+    let have = listed(bytes);
+    let mut tiers: Vec<Vec<&[u8]>> = match entries
+        .iter()
+        .find(|(k, _)| *k == b"announce-list")
+        .map(|e| list_of_lists(e.1))
+    {
+        Some(None) => return None,
+        Some(Some(list)) if !list.is_empty() => list,
+        _ => have.iter().map(|u| vec![u.as_bytes()]).collect(),
+    };
+    let wanted = |u: &&[u8]| {
+        let u = String::from_utf8_lossy(u);
+        all.iter().any(|a| a.trim() == u.trim())
+    };
+    for tier in &mut tiers {
+        tier.retain(wanted);
     }
-    list.push(b'e');
+    tiers.retain(|t| !t.is_empty());
+    let mut new: Vec<&str> = Vec::new();
+    for u in all.iter().map(|u| u.trim()) {
+        if !u.is_empty() && !have.iter().any(|h| h == u) && !new.contains(&u) {
+            new.push(u);
+        }
+    }
+    tiers.extend(new.iter().map(|u| vec![u.as_bytes()]));
+    Some(with_tiers(entries, &tiers))
+}
+
+/// The dictionary `entries` with these tiers of trackers (none: without any).
+fn with_tiers(entries: Vec<(&[u8], &[u8])>, tiers: &[Vec<&[u8]>]) -> Vec<u8> {
     let mut out: Vec<(&[u8], Vec<u8>)> = entries
         .into_iter()
         .filter(|(k, _)| *k != b"announce-list")
         .map(|(k, v)| (k, v.to_vec()))
         .collect();
-    out.push((b"announce-list", list));
-    if !out.iter().any(|(k, _)| *k == b"announce") {
-        let mut first = Vec::new();
-        push_string(&mut first, fresh[0].as_bytes());
-        out.push((b"announce", first));
+    let first = tiers.iter().flatten().next().copied();
+    // `announce` stays while it is still one of them; else the first, or none.
+    let keeps = out
+        .iter()
+        .find(|(k, _)| *k == b"announce")
+        .and_then(|(_, v)| string_at(v))
+        .is_some_and(|u| tiers.iter().flatten().any(|t| *t == u));
+    if !keeps {
+        out.retain(|(k, _)| *k != b"announce");
+        if let Some(u) = first {
+            let mut one = Vec::new();
+            push_string(&mut one, u);
+            out.push((b"announce", one));
+        }
+    }
+    if first.is_some() {
+        let mut list = b"l".to_vec();
+        for tier in tiers {
+            list.push(b'l');
+            for u in tier {
+                push_string(&mut list, u);
+            }
+            list.push(b'e');
+        }
+        list.push(b'e');
+        out.push((b"announce-list", list));
     }
     // A dictionary's keys are sorted (bencode); the info dictionary's bytes are untouched.
     out.sort_by(|a, b| a.0.cmp(b.0));
@@ -217,7 +267,25 @@ pub fn add(bytes: &[u8], more: &[String]) -> Option<Vec<u8>> {
         done.extend_from_slice(&v);
     }
     done.push(b'e');
-    Some(done)
+    done
+}
+
+/// The trackers of a text that lists them one a line (`#` starts a comment): those DDM may
+/// contact, each once, at most `most`.
+pub fn from_list(text: &str, most: usize) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in text.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with('#') || line.len() > 512 {
+            continue;
+        }
+        if allowed(line, false) && !out.iter().any(|o| o == line) {
+            out.push(line.to_owned());
+            if out.len() == most {
+                break;
+            }
+        }
+    }
+    out
 }
 
 pub(crate) fn push_string(out: &mut Vec<u8>, s: &[u8]) {
@@ -301,6 +369,57 @@ fn skip(b: &[u8], at: usize, depth: usize) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ONE: &[u8] = b"d8:announce9:http://a/4:infod4:name1:xee";
+    const TIERS: &[u8] =
+        b"d8:announce9:http://a/13:announce-listll9:http://a/9:http://b/el9:http://c/ee4:infod4:name1:xee";
+
+    fn list(all: &[&str]) -> Vec<String> {
+        all.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    #[test]
+    fn the_trackers_are_exactly_those_given() {
+        for torrent in [ONE, TIERS] {
+            for all in [
+                &["http://b/", "http://d/"][..],
+                &["http://a/"],
+                &["http://c/", "http://a/", "http://b/"],
+                &[],
+            ] {
+                let out = set(torrent, &list(all)).unwrap();
+                let mut got = listed(&out);
+                let mut want = list(all);
+                got.sort();
+                want.sort();
+                assert_eq!(got, want);
+                assert!(out.ends_with(b"4:infod4:name1:xee"), "its info untouched");
+            }
+        }
+        // Those it had keep their tiers; the same list again changes nothing.
+        let out = set(TIERS, &list(&["http://b/", "http://c/", "http://d/"])).unwrap();
+        assert!(
+            String::from_utf8_lossy(&out).contains("ll9:http://b/el9:http://c/el9:http://d/ee")
+        );
+        let same = list(&["http://a/", "http://b/", "http://c/"]);
+        assert_eq!(set(TIERS, &same).unwrap(), TIERS);
+        assert!(set(b"not a torrent", &same).is_none());
+    }
+
+    #[test]
+    fn a_published_list_is_read() {
+        let text = "udp://tracker.example:1337/announce\n\n# more\nhttp://192.168.1.1/a\r\n\
+                    https://t.example/announce\r\nhttps://t.example/announce\nhtml <b>\n";
+        let all = from_list(text, 10);
+        assert_eq!(
+            all,
+            [
+                "udp://tracker.example:1337/announce",
+                "https://t.example/announce"
+            ]
+        );
+        assert_eq!(from_list(text, 1).len(), 1);
+    }
 
     #[test]
     fn local_and_odd_trackers_are_dropped() {

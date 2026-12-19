@@ -51,7 +51,13 @@ impl App {
             0
         };
         for p in &mut self.progress {
-            p.keep_sharing = self.settings.torrent_keep_sharing;
+            let all = self.settings.sharing();
+            p.keep_sharing = self
+                .items
+                .iter()
+                .find(|i| i.id == p.id)
+                .and_then(|i| i.torrent.as_ref())
+                .map_or(all.keep, |t| t.sharing(all).keep);
             if p.host.is_none() {
                 p.host = Some(self.torrent_host.clone());
             }
@@ -211,6 +217,7 @@ impl App {
                     self.dirty = true;
                 }
             }
+            progress::Action::Share(share) => self.set_own_share(id, share),
             progress::Action::Choose { files, all, size } => {
                 self.choose_files(id, files, all, size)
             }

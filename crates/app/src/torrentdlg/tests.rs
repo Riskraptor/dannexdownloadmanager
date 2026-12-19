@@ -134,7 +134,7 @@ fn a_magnet_that_ran_out_of_time_says_why() {
 /// computer or the local network, is refused.
 #[test]
 fn typed_tracker_addresses() {
-    let mut d = AddTrackers::new(1, "x");
+    let mut d = Trackers::new(1, "x", Vec::new(), false);
     d.text =
         " http://t.example/announce \n\nudp://t.example:1337\nhttp://t.example/announce".into();
     assert_eq!(
@@ -147,11 +147,29 @@ fn typed_tracker_addresses() {
         "not a url",
         "http://192.168.1.1/a",
         "http://localhost/a",
-        " ",
     ] {
         d.text = bad.into();
         assert!(d.addresses().is_err(), "{bad:?}");
     }
+}
+
+/// Trackers: the torrent's own stay whatever they are, all of them can go, but not a private
+/// torrent's (nobody would be found without one).
+#[test]
+fn a_torrents_own_trackers() {
+    let had = vec![
+        "http://192.168.1.1/a".to_owned(),
+        "http://t.example/a".to_owned(),
+    ];
+    let mut d = Trackers::new(1, "x", had.clone(), false);
+    assert_eq!(d.addresses().unwrap(), had, "nothing changed");
+    d.text = "http://192.168.1.1/a\nhttp://10.0.0.1/a".into();
+    assert!(d.addresses().is_err(), "a new one on the local network");
+    d.text = " ".into();
+    assert_eq!(d.addresses().unwrap(), Vec::<String>::new());
+    let mut d = Trackers::new(1, "x", had, true);
+    d.text = " ".into();
+    assert!(d.addresses().is_err());
 }
 
 /// Torrent settings' share ratio box: a comma or a point, kept in hundredths.
@@ -166,7 +184,7 @@ fn typed_share_ratios() {
     assert_eq!(ratio_hundredths("1.2.3"), None);
 }
 
-fn meta(paths: &[(&str, u64)]) -> Meta {
+pub(super) fn meta(paths: &[(&str, u64)]) -> Meta {
     Meta {
         name: "Set".into(),
         info_hash: "0".repeat(40),
@@ -238,10 +256,10 @@ fn folders_first_with_sizes_and_mixed_state() {
     let disc1 = t.iter().position(|n| n.name == "disc 1").unwrap();
     assert_eq!(t[disc1].size, 13);
     let mut chosen = vec![true; 4];
-    assert_eq!(tri_state(&t[0], &chosen), Tri::All);
+    assert_eq!(tri_state(&t[0], &chosen, None), Tri::All);
     chosen[3] = false; // c.txt
-    assert_eq!(tri_state(&t[disc1], &chosen), Tri::Some);
-    assert_eq!(tri_state(&t[0], &chosen), Tri::Some);
+    assert_eq!(tri_state(&t[disc1], &chosen, None), Tri::Some);
+    assert_eq!(tri_state(&t[0], &chosen, None), Tri::Some);
     // A closed folder hides what is inside.
     let mut open = open;
     open[disc1] = false;

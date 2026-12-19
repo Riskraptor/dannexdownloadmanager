@@ -26,7 +26,9 @@ use crate::winui::{self, ButtonKind, fill_l as fill, r, text};
 
 mod body;
 mod film;
+mod find;
 mod lookup;
+mod more;
 mod quick;
 mod quiet;
 mod settings;
@@ -36,10 +38,12 @@ mod tests;
 mod trackers;
 mod tree;
 
+pub(crate) use find::HOW as HOW_TO_FIND;
+pub use more::{More, MoreSettings};
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
 pub use quiet::Quiet;
-pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step};
-pub use trackers::AddTrackers;
+pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step, ratio_hundredths};
+pub use trackers::Trackers;
 use tree::Node;
 
 /// How long a magnet may take to get its file list from peers.
@@ -142,6 +146,8 @@ pub struct TorrentDialog {
     /// The file tree (built when the list arrives) and which folders are open.
     tree: Vec<Node>,
     open: Vec<bool>,
+    /// What is looked for in it.
+    find: find::Find,
     error: Option<String>,
     from_magnet: bool,
     focused: bool,
@@ -164,8 +170,19 @@ pub struct TorrentDialog {
     watch_ready: bool,
     /// Only the film's best copy is ticked (`quiet`).
     one_copy: bool,
+    /// Names left unticked when the files come (`Settings::torrent_skip`).
+    skip: String,
+    /// Trackers a torrent of the list lacked and this one named: its hash, and them.
+    more_trackers: Option<(String, Vec<String>)>,
     /// What the torrent is, beside its files: its film's picture and story (`film`).
     card: Option<crate::films::Card>,
+}
+
+/// The files of a torrent added without its window: all but the ones the names of
+/// `Settings::torrent_skip` leave out (None: every one).
+pub fn chosen_but(skip: &str, files: &[mdm_torrent::FileEntry]) -> Option<Vec<usize>> {
+    let out = mdm_torrent::find::left_out(skip, files).filter(|o| !o.is_empty())?;
+    Some((0..files.len()).filter(|i| !out.contains(i)).collect())
 }
 
 /// The category of a torrent: its largest file's.

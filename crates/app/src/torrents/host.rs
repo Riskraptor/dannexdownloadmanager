@@ -82,6 +82,10 @@ pub enum Act {
     Reannounce,
     /// Trackers to add, by address (kept in its .torrent, `torrent_file`).
     AddTrackers(Vec<String>),
+    /// Its trackers from now on, all of them (the Trackers window).
+    SetTrackers(Vec<String>),
+    /// Share it, finished (`Torrents::share`): only when its files are all there.
+    Share,
     /// The files to download from now on (indexes into the torrent's list); `pause`: it isn't
     /// running in the list (stopped, or finished and shared), so it is held paused, not left to
     /// fetch the files out of sight.
@@ -101,9 +105,15 @@ pub enum Done {
     /// The check started (the app notes what it found once it ends).
     Rechecking,
     Reannounced,
-    /// How many trackers were new.
-    TrackersAdded(usize),
+    /// How many trackers it has now that it hadn't, and the other way round.
+    Trackers {
+        added: usize,
+        removed: usize,
+    },
     Chosen,
+    Shared,
+    /// Not shared: files of it are gone or changed.
+    NotWhole,
 }
 
 impl Host {
@@ -267,24 +277,12 @@ impl Host {
         let hash = spec.hash.as_str();
         match act {
             Act::AddTrackers(more) => {
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
-                let with = mdm_torrent::trackers::add(&bytes, &more)
-                    .ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
-                let added = mdm_torrent::trackers::listed(&with).len()
-                    - mdm_torrent::trackers::listed(&bytes).len();
-                if with != bytes {
-                    save_torrent(hash, &with).map_err(|e| e.to_string())?;
-                    // The running session's copy too, with the files the list has chosen; a
-                    // session isn't started for it (the next one adds it from the file).
-                    if let Some(t) = self.get().filter(|t| t.has(hash)) {
-                        t.readd_with(hash, &with, false, spec.files.clone())
-                            .await
-                            .map_err(err)?;
-                    }
-                }
-                Ok(Done::TrackersAdded(added))
+                self.retrack(hash, spec, |b| mdm_torrent::trackers::add(b, &more))
+                    .await
+            }
+            Act::SetTrackers(all) => {
+                self.retrack(hash, spec, |b| mdm_torrent::trackers::set(b, &all))
+                    .await
             }
             Act::Recheck => {
                 let t = self.session(known).await?;
@@ -310,8 +308,51 @@ impl Host {
                 }
                 Ok(Done::Reannounced)
             }
+            Act::Share => {
+                let t = self.session(known).await?;
+                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+                let bytes = std::fs::read(&file)
+                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let on = t
+                    .share(&bytes, &spec.folder, spec.files.clone())
+                    .await
+                    .map_err(err)?;
+                Ok(if on { Done::Shared } else { Done::NotWhole })
+            }
             Act::Choose { files, pause } => self.choose_now(known, spec, files, pause).await,
         }
+    }
+
+    /// The .torrent kept for it changed by `change` (its trackers), and the running session's
+    /// copy with it, with the files the list has chosen; a session isn't started for it (the
+    /// next one adds it from the file).
+    async fn retrack(
+        &self,
+        hash: &str,
+        spec: &TorrentSpec,
+        change: impl FnOnce(&[u8]) -> Option<Vec<u8>>,
+    ) -> Result<Done, String> {
+        let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
+        let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+        let bytes = std::fs::read(&file)
+            .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+        let with = change(&bytes).ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
+        let (had, has) = (
+            mdm_torrent::trackers::listed(&bytes),
+            mdm_torrent::trackers::listed(&with),
+        );
+        if with != bytes {
+            save_torrent(hash, &with).map_err(|e| e.to_string())?;
+            if let Some(t) = self.get().filter(|t| t.has(hash)) {
+                t.readd_with(hash, &with, false, spec.files.clone())
+                    .await
+                    .map_err(err)?;
+            }
+        }
+        Ok(Done::Trackers {
+            added: has.iter().filter(|t| !had.contains(t)).count(),
+            removed: had.iter().filter(|t| !has.contains(t)).count(),
+        })
     }
 
     /// Whether an action is busy with this torrent.
@@ -564,29 +605,14 @@ impl Host {
         rt.spawn(async move { t.stop().await });
     }
 
-    /// Keep sharing (true) or stop sharing (false) finished torrents: `hashes` are the list's
-    /// complete ones. Sharing starts the session if needed.
-    pub fn set_sharing(
-        &self,
-        rt: &tokio::runtime::Handle,
-        known: HashSet<String>,
-        hashes: Vec<String>,
-        on: bool,
-    ) {
-        if hashes.is_empty() || (!on && self.get().is_none()) {
+    /// Stop sharing these finished torrents: out of the session, their files stay.
+    pub fn stop_sharing(&self, rt: &tokio::runtime::Handle, hashes: Vec<String>) {
+        let Some(t) = self.get().filter(|_| !hashes.is_empty()) else {
             return;
-        }
-        let host = self.clone();
+        };
         rt.spawn(async move {
-            let Ok(t) = host.session(known).await else {
-                return;
-            };
             for h in hashes {
-                let _ = if on {
-                    t.resume(&h).await
-                } else {
-                    t.remove(&h, false).await
-                };
+                let _ = t.remove(&h, false).await;
             }
         });
     }

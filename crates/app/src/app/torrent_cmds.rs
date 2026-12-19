@@ -12,6 +12,9 @@ pub(super) enum TorrentChecked {
         add: Box<crate::torrentdlg::TorrentAdd>,
         there: bool,
         preexisting: bool,
+        /// The .torrent file Add torrent asks about instead when files are there already
+        /// (`Lookup::ask`).
+        ask: Option<String>,
     },
     /// Torrent `id`, added already: whether its folder held files before.
     Added { id: u64, preexisting: bool },
@@ -49,7 +52,7 @@ impl App {
             crate::torrents::clear_live(self.items.iter_mut().filter_map(|i| i.torrent.as_mut()));
             return;
         };
-        let limits = self.settings.sharing_limits();
+        let all = self.settings.sharing();
         let mut changed = false;
         let mut hashes = std::collections::HashSet::new();
         for i in self.items.iter_mut() {
@@ -82,11 +85,13 @@ impl App {
                 spec.seeded_secs += dt;
                 changed = true;
             }
-            // Torrent settings' seeding limits: a finished torrent over one stops being shared
-            // (paused; it stays so after a restart, `complete_torrents`), with or without a Run.
+            // Torrent settings' seeding limits, or its own: a finished torrent over one stops
+            // being shared (paused; it stays so after a restart, `to_share`), with or
+            // without a Run.
+            let sharing = spec.sharing(all);
             let mut stopped = None;
             if st.phase == mdm_torrent::Phase::Finished
-                && let Some(why) = crate::torrents::sharing_limit_reached(spec, st.done, limits)
+                && let Some(why) = sharing.reached(spec, st.done)
             {
                 let (t2, hash) = (t.clone(), spec.hash.clone());
                 self.rt.spawn(async move {
@@ -96,8 +101,7 @@ impl App {
                 changed = true;
             }
             let (hash, up) = (spec.hash.clone(), spec.upload_limit);
-            let stop_after_recheck = !self.settings.torrent_keep_sharing
-                || crate::torrents::sharing_limit_reached(spec, st.done, limits).is_some();
+            let stop_after_recheck = !sharing.goes_on(spec, st.done);
             if i.live.is_none() {
                 let _ = t.set_torrent_limits(&hash, None, up);
             }
@@ -161,6 +165,8 @@ impl App {
         self.torrent_outcomes();
         self.torrent_accounts();
         self.rss_tick();
+        self.help_lonely();
+        self.look_in_watched();
         if !self.settings.torrent_blocklist.trim().is_empty() {
             crate::torrents::refresh_blocklist(
                 &self.rt,
@@ -168,11 +174,13 @@ impl App {
                 &self.blocklist_busy,
             );
         }
-        let sharing = self.settings.torrent_keep_sharing
-            && self
-                .items
-                .iter()
-                .any(|i| i.torrent.is_some() && i.status == Status::Complete);
+        let all = self.settings.sharing();
+        let sharing = self.items.iter().any(|i| {
+            i.status == Status::Complete
+                && i.torrent
+                    .as_ref()
+                    .is_some_and(|spec| spec.sharing(all).goes_on(spec, i.downloaded))
+        });
         // A torrent being checked (a Recheck of one that isn't running, its action still going,
         // or its result not read yet) needs the session too: stopped as idle after a minute,
         // the check died where it was and the list said "Checking 17%" for good.
@@ -211,32 +219,16 @@ impl App {
 
     /// The hashes librqbit should keep or restore in its session.
     pub(super) fn session_hashes(&self) -> std::collections::HashSet<String> {
-        let limits = self.settings.sharing_limits();
+        let all = self.settings.sharing();
         self.items
             .iter()
             .filter(|i| {
                 i.status != Status::Complete
-                    || (self.settings.torrent_keep_sharing
-                        && i.torrent.as_ref().is_some_and(|spec| {
-                            crate::torrents::sharing_limit_reached(spec, i.downloaded, limits)
-                                .is_none()
-                        }))
+                    || i.torrent
+                        .as_ref()
+                        .is_some_and(|spec| spec.sharing(all).goes_on(spec, i.downloaded))
             })
             .filter_map(|i| i.torrent.as_ref().map(|t| t.hash.clone()))
-            .collect()
-    }
-
-    /// The list's finished torrents (what "keep sharing" shares).
-    /// The finished torrents to share (Torrent settings' "Keep sharing"): those that haven't
-    /// reached a seeding limit.
-    pub(super) fn complete_torrents(&self) -> Vec<String> {
-        let limits = self.settings.sharing_limits();
-        self.items
-            .iter()
-            .filter(|i| i.status == Status::Complete)
-            .filter_map(|i| i.torrent.as_ref().map(|t| (t, i.downloaded)))
-            .filter(|(t, done)| crate::torrents::sharing_limit_reached(t, *done, limits).is_none())
-            .map(|(t, _)| t.hash.clone())
             .collect()
     }
 
@@ -293,7 +285,7 @@ impl App {
             }
             return;
         }
-        self.torrent_dlg = Some(crate::torrentdlg::TorrentDialog::new(
+        let mut dialog = crate::torrentdlg::TorrentDialog::new(
             source,
             remote,
             self.torrent_host.clone(),
@@ -302,7 +294,9 @@ impl App {
             self.settings.category_dirs.clone(),
             &self.rt,
             ctx,
-        ));
+        );
+        dialog.leave_out(&self.settings.torrent_skip);
+        self.torrent_dlg = Some(dialog);
     }
 
     /// The debrid account torrents go to (#44): Options → Accounts' "Torrents and magnet links
@@ -539,6 +533,7 @@ impl App {
                 upload_limit: None,
                 in_order: add.in_order,
                 ends_first: true,
+                share: Default::default(),
             });
         }
         self.selection.set(id);
@@ -575,14 +570,17 @@ impl App {
 
     /// Start a torrent: the session adds or resumes it.
     pub(super) fn start_torrent(&mut self, id: u64, show: bool) {
-        let auto_share = self.settings.torrent_keep_sharing;
+        let all = self.settings.sharing();
         let known = self.session_hashes();
         let limit = self.settings.speed_limit();
         let (host, rt) = (self.torrent_host.clone(), self.rt.clone());
         let Some(item) = self.item(id) else { return };
         // An explicit Start on a completed download means seed it, even when automatic
         // keep sharing is off. It remains in the session until Stop or a sharing limit.
-        let share = auto_share
+        let share = item
+            .torrent
+            .as_ref()
+            .is_some_and(|spec| spec.sharing(all).keep)
             || item
                 .size
                 .is_some_and(|size| size > 0 && item.downloaded >= size);
@@ -700,13 +698,39 @@ impl App {
                     // i18n: event log entry: the torrent's trackers were asked for peers again (Reannounce)
                     crate::i18n::t("Asked the trackers for peers again").to_owned()
                 }
-                (_, Ok(Done::TrackersAdded(0))) => {
-                    // i18n: event log entry: Add trackers changed nothing, the torrent had them all
-                    crate::i18n::t("No tracker added: it has them already").to_owned()
+                (_, Ok(Done::Trackers { added, removed })) => {
+                    let mut notes = Vec::new();
+                    if added > 0 {
+                        // i18n: event log entry: trackers were added to the torrent
+                        let n = crate::i18n::tn(
+                            added as u64,
+                            "{n} tracker added",
+                            "{n} trackers added",
+                        );
+                        notes.push(n);
+                    }
+                    if removed > 0 {
+                        notes.push(crate::i18n::tn(
+                            removed as u64,
+                            // i18n: event log entry: trackers were taken out of the torrent
+                            "{n} tracker removed",
+                            "{n} trackers removed",
+                        ));
+                    }
+                    if notes.is_empty() {
+                        continue;
+                    }
+                    notes.join("  ·  ")
                 }
-                (_, Ok(Done::TrackersAdded(n))) => {
-                    // i18n: event log entry: trackers were added to the torrent
-                    crate::i18n::tn(n as u64, "{n} tracker added", "{n} trackers added")
+                (_, Ok(Done::Shared)) => continue,
+                (_, Ok(Done::NotWhole)) => {
+                    // i18n: event log entry: a finished torrent was to be shared with others, but some of its files were deleted, moved or changed
+                    let note = crate::i18n::t("Not shared: its files aren't all there any more");
+                    // Looked at again at each start: said once.
+                    if item.log.last().is_some_and(|(_, last)| last == note) {
+                        continue;
+                    }
+                    note.to_owned()
                 }
                 (_, Ok(Done::Chosen)) => {
                     self.torrent_resync.insert(o.hash.clone(), false);
@@ -718,10 +742,12 @@ impl App {
                         Act::Recheck => crate::i18n::t("Recheck failed: {error}"),
                         // i18n: event log entry: Reannounce failed, with the reason
                         Act::Reannounce => crate::i18n::t("Reannounce failed: {error}"),
-                        // i18n: event log entry: Add trackers failed, with the reason
-                        Act::AddTrackers(_) => {
-                            crate::i18n::t("The trackers could not be added: {error}")
+                        // i18n: event log entry: changing the torrent's trackers failed, with the reason
+                        Act::AddTrackers(_) | Act::SetTrackers(_) => {
+                            crate::i18n::t("The trackers could not be changed: {error}")
                         }
+                        // i18n: event log entry: a finished torrent could not be shared with others, with the reason
+                        Act::Share => crate::i18n::t("It could not be shared: {error}"),
                         // i18n: event log entry: the files chosen in the Files tab could not be applied, with the reason
                         Act::Choose { .. } => {
                             crate::i18n::t("The files could not be chosen: {error}")
@@ -740,18 +766,19 @@ impl App {
     pub(super) fn poll_remote_torrents(&mut self) {
         let mut ready = Vec::new();
         self.remote_torrents
-            .retain(|l| match l.slot.lock().unwrap().take() {
+            .retain_mut(|l| match l.slot.lock().unwrap().take() {
                 Some(res) => {
-                    ready.push((res, l.category, l.queue, l.from_magnet));
+                    ready.push((res, l.category, l.queue, l.from_magnet, l.ask.take()));
                     false
                 }
                 None => true,
             });
-        for (res, category, queue, from_magnet) in ready {
+        for (res, category, queue, from_magnet, ask) in ready {
             let meta = match res {
                 Ok(meta) => meta,
                 Err(e) => {
-                    tracing::warn!("remote control: a torrent could not be read: {e}");
+                    tracing::warn!("a torrent could not be read: {e}");
+                    self.torrent_waiting.extend(ask.map(|a| (a, None)));
                     continue;
                 }
             };
@@ -767,9 +794,9 @@ impl App {
             // Its folder is looked at beside the window (#743), then it is added
             // (`poll_torrent_checks`).
             let add = crate::torrentdlg::TorrentAdd {
+                files: crate::torrentdlg::chosen_but(&self.settings.torrent_skip, &meta.files),
                 meta,
                 dir,
-                files: None,
                 category,
                 start_now: queue.is_none(),
                 from_magnet,
@@ -785,6 +812,7 @@ impl App {
                     add: Box::new(add),
                     there,
                     preexisting,
+                    ask,
                 }
             });
         }
@@ -834,13 +862,15 @@ impl App {
                     add,
                     there,
                     preexisting,
+                    ask,
                 } => {
                     if there {
                         tracing::warn!(
-                            "remote control: {}: its files are already in {}",
+                            "{}: its files are already in {}",
                             add.meta.name,
                             add.dir.display()
                         );
+                        self.torrent_waiting.extend(ask.map(|a| (a, None)));
                         continue;
                     }
                     // Sent twice, or added another way meanwhile.

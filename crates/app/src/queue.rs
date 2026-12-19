@@ -142,6 +142,9 @@ pub enum Member {
     /// Stopped by hand while the queue runs: left alone until started again (#341).
     Held,
     Running,
+    /// A running torrent nobody sends anything for: it goes on beside the queue, without a place
+    /// in it (`torrents::rest`).
+    Resting,
     Complete,
     /// Failed `tries` times, last at `at`.
     Failed {
@@ -170,7 +173,7 @@ pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<
                 q.schedule.retries.is_none_or(|max| tries < max)
                     && now.duration_since(at) >= RETRY_DELAY
             }
-            Member::Running | Member::Complete | Member::Held => false,
+            Member::Running | Member::Resting | Member::Complete | Member::Held => false,
         };
         if ready {
             out.push(*id);
@@ -186,7 +189,7 @@ pub fn finished(q: &Queue, member: impl Fn(u64) -> Member) -> bool {
     q.items.iter().all(|id| match member(*id) {
         Member::Complete => true,
         Member::Failed { tries, .. } => q.schedule.retries.is_some_and(|max| tries >= max),
-        Member::Waiting | Member::Held | Member::Running => false,
+        Member::Waiting | Member::Held | Member::Running | Member::Resting => false,
     })
 }
 

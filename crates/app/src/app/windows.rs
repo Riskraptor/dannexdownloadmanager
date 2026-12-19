@@ -134,6 +134,9 @@ impl App {
             #[cfg(gpu)]
             "renderer-lost" if crate::offscreen() => crate::renderer::test_device_lost(),
             "torrent-settings" => self.run(Cmd::TorrentSettings, None, ctx),
+            "torrent-more" => {
+                self.torrent_more = Some(crate::torrentdlg::MoreSettings::new(&self.settings));
+            }
             // Add torrent looking a sample magnet up, never answered (the file list to come).
             "torrent-looking" => {
                 self.open_torrent_dialog(None, ctx);
@@ -142,7 +145,7 @@ impl App {
                 }
             }
             // The first download's: Add trackers (a torrent), its right-click menu.
-            "add-trackers" if first.is_some() => self.run(Cmd::TorrentAddTrackers, first, ctx),
+            "add-trackers" if first.is_some() => self.run(Cmd::TorrentTrackers, first, ctx),
             // rss:rules opens it on its Download rules tab.
             "rss" => self.run(Cmd::RssFeeds(tab == "rules"), None, ctx),
             // subscriptions:sample (made-up ones, off-screen), :edit (a new one's settings), :check.

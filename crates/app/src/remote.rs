@@ -442,6 +442,9 @@ pub struct Lookup {
     /// The queue it waits in (by index), or None to start now.
     pub queue: Option<usize>,
     pub from_magnet: bool,
+    /// The .torrent file Add torrent opens with when it can't be added without it (the watched
+    /// folder's); None: it isn't added then.
+    pub ask: Option<String>,
 }
 
 #[cfg(test)]

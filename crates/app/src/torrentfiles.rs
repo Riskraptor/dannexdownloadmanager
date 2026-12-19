@@ -17,10 +17,15 @@ pub struct TorrentFiles {
     pending: Option<(Vec<usize>, bool, u64)>,
     /// The torrent's name, and how many files and bytes it holds (the window's first line).
     heading: String,
+    /// What is looked for (`mdm_torrent::find`), and the rows it leaves.
+    typed: String,
+    shown: Vec<usize>,
 }
 
 /// Rows the list shows at once.
 const SHOWN: usize = 15;
+/// The search box's width, after the heading.
+const FIND_W: f32 = 210.0;
 /// The progress window's table sits at y 273; this window's starts near the top.
 const TABLE_DY: f32 = 36.0 - 273.0;
 /// The window's width, and its table across it.
@@ -87,11 +92,55 @@ impl TorrentFiles {
         Some(Self {
             id: item.id,
             heading,
+            typed: String::new(),
+            shown: (0..rows.len()).collect(),
             rows,
             base: root,
             complete,
             pending: None,
         })
+    }
+
+    /// The rows `typed` leaves, every one while it is empty.
+    fn look(&mut self, typed: String) {
+        let finder = mdm_torrent::find::Finder::new(&typed);
+        self.shown = (0..self.rows.len())
+            .filter(|k| finder.finds(&self.rows[*k].1))
+            .collect();
+        self.typed = typed;
+    }
+
+    /// The search box at the window's top end.
+    fn find_box(&mut self, ui: &mut egui::Ui, o: egui::Pos2) {
+        let x = W - 17.0 - FIND_W;
+        let mut typed = self.typed.clone();
+        let field = winui::edit(ui, r(o, x, 9.0, FIND_W, 21.0), &mut typed, true, false);
+        let name = crate::i18n::t("Find files");
+        ui.ctx()
+            .accesskit_node_builder(field.id, |n| n.set_label(name));
+        if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F)) {
+            field.request_focus();
+        }
+        if field.has_focus() && !typed.is_empty() && winui::take_key(ui, egui::Key::Escape) {
+            typed.clear();
+        }
+        if typed.is_empty() && !field.has_focus() {
+            let p = ui.painter().clone();
+            winui::fit(
+                ui,
+                &p,
+                o.x + x + 6.0,
+                o.y + 24.0,
+                crate::i18n::t("Find files (Ctrl+F)"),
+                winui::MUTED(),
+                o.x + W - 23.0,
+                "torrent-files-find-hint",
+            );
+        }
+        field.on_hover_text(crate::i18n::t(crate::torrentdlg::HOW_TO_FIND));
+        if typed != self.typed {
+            self.look(typed);
+        }
     }
 
     pub fn take_selection(&mut self) -> Option<(Vec<usize>, bool, u64)> {
@@ -116,7 +165,7 @@ impl TorrentFiles {
                     o.y + 24.0,
                     &self.heading,
                     winui::TEXT(),
-                    o.x + W - 20.0,
+                    o.x + W - 17.0 - FIND_W - 12.0,
                 );
                 winui::copyable(
                     ui,
@@ -125,10 +174,12 @@ impl TorrentFiles {
                     &self.heading,
                     head_cut,
                 );
+                self.find_box(ui, o);
                 let table_o = o + egui::vec2(0.0, TABLE_DY);
                 let body_top = table_o.y + 299.0;
                 let body_bottom = body_top + crate::progress::table_body_height(SHOWN);
-                let mut all = self.rows.iter().all(|r| r.2);
+                // The box and the table are of the rows found.
+                let mut all = !self.shown.is_empty() && self.shown.iter().all(|k| self.rows[*k].2);
                 // i18n: check or uncheck all file rows in the torrent file list
                 let response = winui::checkbox(
                     ui,
@@ -138,17 +189,20 @@ impl TorrentFiles {
                     true,
                 );
                 if response.changed() {
-                    for row in &mut self.rows {
-                        row.2 = all;
+                    for k in &self.shown {
+                        self.rows[*k].2 = all;
                     }
-                    if !all && let Some(last) = self.rows.last_mut() {
+                    // Never none: a torrent of nothing.
+                    if !self.rows.iter().any(|row| row.2)
+                        && let Some(last) = self.rows.last_mut()
+                    {
                         last.2 = true;
                     }
                 }
                 // Each row made only while it is shown.
-                let rows = &self.rows;
+                let (rows, shown) = (&self.rows, &self.shown);
                 let table_row = |k: usize| -> Vec<String> {
-                    let Some((_, f, on, done)) = rows.get(k) else {
+                    let Some((_, f, on, done)) = shown.get(k).and_then(|k| rows.get(*k)) else {
                         return vec![String::new(); 3];
                     };
                     vec![
@@ -170,18 +224,19 @@ impl TorrentFiles {
                     ]
                 };
                 let ticks: Vec<bool> = self.rows.iter().map(|r| r.2).collect();
-                let ticked = |k: usize| ticks.get(k).copied().unwrap_or(false);
+                let ticked = |k: usize| shown.get(k).is_some_and(|k| ticks[*k]);
                 if let Some(row) = crate::progress::files_table(
                     ui,
                     &p,
                     table_o,
                     TABLE,
                     "torrent-files",
-                    self.rows.len(),
+                    shown.len(),
                     &table_row,
                     &ticked,
                     SHOWN,
-                ) {
+                ) && let Some(&row) = self.shown.get(row)
+                {
                     self.rows[row].2 = !self.rows[row].2;
                     if !self.rows.iter().any(|row| row.2) {
                         self.rows[row].2 = true;
@@ -205,7 +260,8 @@ impl TorrentFiles {
                         && pos.y >= body_top
                         && pos.y < body_bottom
                         && row >= 0
-                        && let Some((_, file, _, _)) = self.rows.get(row as usize)
+                        && let Some(&k) = self.shown.get(row as usize)
+                        && let Some((_, file, _, _)) = self.rows.get(k)
                     {
                         dialogs::open_file(&self.base.join(&file.path));
                     }

@@ -50,6 +50,11 @@ impl App {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.downloads.hash(&mut h);
         self.settings.torrent_keep_sharing.hash(&mut h);
+        for i in &self.items {
+            if let Some(t) = &i.torrent {
+                std::mem::discriminant(&t.share).hash(&mut h);
+            }
+        }
         let mut cat_dirs: Vec<_> = self.settings.category_dirs.iter().collect();
         cat_dirs.sort_unstable();
         cat_dirs.hash(&mut h);
@@ -264,7 +269,7 @@ impl App {
             to,
             hold,
             is_dir,
-            self.settings.torrent_keep_sharing,
+            spec.sharing(self.settings.sharing()).keep,
             tx,
         ) {
             Ok(()) => {

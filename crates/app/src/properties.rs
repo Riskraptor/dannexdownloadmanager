@@ -658,6 +658,7 @@ mod tests {
             upload_limit: None,
             in_order: false,
             ends_first: true,
+            share: Default::default(),
         });
         assert_eq!(server_line(&torrent), Some(ServerLine::Peers));
     }

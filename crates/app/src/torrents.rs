@@ -18,21 +18,27 @@ use serde::{Deserialize, Serialize};
 mod blocklist;
 mod host;
 mod kept;
+mod lonely;
+mod rest;
 mod run;
 mod scrapes;
 mod spec;
 #[cfg(test)]
 mod tests;
+mod watched;
 
 pub use blocklist::{BLOCKLIST_FILE, refresh_blocklist};
 pub use host::{Act, Done, Host, route_bind};
 pub use kept::{
     Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, magnet_of,
-    magnet_url, save_torrent, state_dir, torrent_file,
+    magnet_url, new_trackers, save_torrent, state_dir, torrent_file,
 };
+pub use lonely::{List as TrackerList, Lonely, published as published_trackers};
+pub use rest::{Rest, Turn};
 pub use run::{Details, Run, details_of};
 pub use scrapes::{Scraped, scrape_status};
 pub use spec::{
-    Accountant, Reached, SharingLimits, TorrentSpec, clear_live, share_ratio, share_ratio_text,
-    sharing_limit_reached,
+    Accountant, OwnShare, Reached, Sharing, SharingLimits, TorrentSpec, clear_live, share_ratio,
+    share_ratio_text, sharing_limit_reached,
 };
+pub use watched::Watched;

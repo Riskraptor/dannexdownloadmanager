@@ -199,9 +199,9 @@ impl App {
         // Whether files of its names are in its folder already is looked at beside the window
         // (#743); it is added, or said not to be, once the answer comes (`rss_checked`).
         let add = crate::torrentdlg::TorrentAdd {
+            files: crate::torrentdlg::chosen_but(&self.settings.torrent_skip, &meta.files),
             meta,
             dir,
-            files: None,
             category: Category::Torrents,
             start_now: !r.later,
             from_magnet: false,

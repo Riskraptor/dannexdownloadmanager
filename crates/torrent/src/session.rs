@@ -8,6 +8,7 @@ pub(crate) mod control;
 pub(crate) mod files;
 pub(crate) mod metadata;
 pub(crate) mod read;
+pub(crate) mod share;
 pub(crate) mod start;
 
 pub struct Torrents {

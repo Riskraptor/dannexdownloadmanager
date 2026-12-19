@@ -16,6 +16,7 @@ fn a_spec() -> TorrentSpec {
         upload_limit: None,
         in_order: false,
         ends_first: true,
+        share: Default::default(),
     }
 }
 
@@ -113,6 +114,44 @@ fn the_piece_order_kept_and_chosen() {
     assert_eq!(back, spec);
 }
 
+/// A torrent's own choice comes before Torrent settings', and one kept from before has none.
+#[test]
+fn a_torrents_own_sharing_comes_first() {
+    let old: TorrentSpec =
+        serde_json::from_str(r#"{"hash":"h","files":null,"folder":"f"}"#).unwrap();
+    assert_eq!(old.share, OwnShare::AsSettings);
+    let with = |share| TorrentSpec {
+        share,
+        uploaded: 1500,
+        seeded_secs: 600,
+        ..old.clone()
+    };
+    let off = Sharing::default();
+    let on = Sharing {
+        keep: true,
+        limits: SharingLimits {
+            ratio: Some(1.0),
+            secs: None,
+        },
+    };
+    let goes_on = |share, all| with(share).sharing(all).goes_on(&with(share), 1000);
+    assert!(!goes_on(OwnShare::AsSettings, off));
+    assert!(!goes_on(OwnShare::AsSettings, on), "1.50 is past 1.00");
+    assert!(!goes_on(OwnShare::Never, on));
+    assert!(goes_on(OwnShare::Always, on), "no limit but the person's");
+    assert!(
+        goes_on(OwnShare::Always, off),
+        "settings don't share: it does"
+    );
+    assert!(goes_on(OwnShare::Ratio(200), off));
+    assert!(!goes_on(OwnShare::Ratio(150), off));
+    assert!(goes_on(OwnShare::Minutes(11), off));
+    assert!(!goes_on(OwnShare::Minutes(10), on));
+    let back: TorrentSpec =
+        serde_json::from_str(&serde_json::to_string(&with(OwnShare::Ratio(150))).unwrap()).unwrap();
+    assert_eq!(back.share, OwnShare::Ratio(150));
+}
+
 /// #39: a finished torrent stops being shared at the share ratio or after the time set,
 /// whichever comes first; with both off, never.
 #[test]
@@ -128,6 +167,7 @@ fn seeding_limits_are_reached() {
         upload_limit: None,
         in_order: false,
         ends_first: true,
+        share: Default::default(),
     };
     let off = SharingLimits::default();
     let ratio2 = SharingLimits {

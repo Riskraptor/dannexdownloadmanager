@@ -23,6 +23,7 @@ mod connections;
 mod glide;
 mod limits;
 mod rename;
+mod share;
 mod status;
 mod table;
 mod tabs;
@@ -140,6 +141,11 @@ pub struct Progress {
     up_kb: String,
     /// An upload limit change to report (`Action::UploadLimit`).
     pending_upload: Option<Option<u64>>,
+    /// A torrent's own sharing once finished (progress/share.rs): the choice, its box's text, and
+    /// a change to report (`Action::Share`).
+    share: crate::torrents::OwnShare,
+    share_text: String,
+    pending_share: Option<crate::torrents::OwnShare>,
     /// Files ticked or unticked in a torrent's Files tab, to report (`Action::Choose`).
     pending_choose: Option<Action>,
     show_complete: bool,
@@ -217,6 +223,8 @@ pub enum Action {
     Limit(Option<u64>, bool),
     /// A torrent's own upload limit (bytes/s, None: off), kept with it (`TorrentSpec`).
     UploadLimit(Option<u64>),
+    /// A torrent's own sharing once finished, kept with it (`TorrentSpec::share`).
+    Share(crate::torrents::OwnShare),
     /// A torrent's files to download from now on (#39, its Files tab): indexes into its list,
     /// whether that is every file, and their size together.
     Choose {
@@ -249,6 +257,9 @@ impl Progress {
             up_on: false,
             up_kb: "50".into(),
             pending_upload: None,
+            share: Default::default(),
+            share_text: String::new(),
+            pending_share: None,
             pending_choose: None,
             show_complete,
             complete_chosen: false,

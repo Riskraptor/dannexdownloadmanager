@@ -144,6 +144,7 @@ fn guards_split_archives_and_single_file_torrents() {
         upload_limit: None,
         in_order: false,
         ends_first: false,
+        share: Default::default(),
     });
 
     let pack_dir = downloads.join("PackFolder");
@@ -160,6 +161,7 @@ fn guards_split_archives_and_single_file_torrents() {
         upload_limit: None,
         in_order: false,
         ends_first: false,
+        share: Default::default(),
     });
 
     let items = vec![part1, standalone_rar, single_torrent, folder_torrent];
@@ -348,6 +350,7 @@ fn a_deferred_rename_is_done_beside_the_window() {
         upload_limit: None,
         in_order: false,
         ends_first: true,
+        share: Default::default(),
     });
     let Renamed::Reserved { to, hold, is_dir } = rename_beside(&torrent, "Show", &downloads) else {
         panic!("a torrent's place is held for torrent_host");

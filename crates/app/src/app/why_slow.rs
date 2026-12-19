@@ -314,7 +314,7 @@ impl App {
                     self.net.restart.push(id);
                 }
             }
-            net::Fix::AddTrackers => self.run(Cmd::TorrentAddTrackers, Some(id), ctx),
+            net::Fix::AddTrackers => self.run(Cmd::TorrentTrackers, Some(id), ctx),
             // Options at its page, with the window that holds the setting.
             net::Fix::DnsSettings => self.options_at(CONNECTION_PAGE, "dns", ctx),
             net::Fix::ProxySettings => self.options_at(PROXY_PAGE, "", ctx),

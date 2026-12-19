@@ -41,13 +41,66 @@ pub struct TorrentSpec {
     /// end, and a player reads it before anything plays).
     #[serde(default = "first_and_last_first")]
     pub ends_first: bool,
+    /// What its sharing follows once it has finished: Torrent settings, or its own choice.
+    #[serde(default)]
+    pub share: OwnShare,
 }
 
 pub(super) fn first_and_last_first() -> bool {
     true
 }
 
+/// A torrent's sharing once finished, chosen in its progress window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OwnShare {
+    /// As Torrent settings say, for all torrents.
+    #[default]
+    AsSettings,
+    /// It stops when the download finishes.
+    Never,
+    /// Shared until it is stopped by hand, whatever the settings' limits.
+    Always,
+    /// Shared up to this ratio, in hundredths (200 is 2.00).
+    Ratio(u32),
+    /// Shared for this many minutes.
+    Minutes(u32),
+}
+
+/// Whether finished torrents are shared, and up to what (Torrent settings', or a torrent's own).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Sharing {
+    pub keep: bool,
+    pub limits: SharingLimits,
+}
+
+impl Sharing {
+    /// The limit `spec` has reached with `done` bytes there, if any.
+    pub fn reached(&self, spec: &TorrentSpec, done: u64) -> Option<Reached> {
+        sharing_limit_reached(spec, done, self.limits)
+    }
+
+    /// Whether a finished torrent is shared now: kept on, and under its limits.
+    pub fn goes_on(&self, spec: &TorrentSpec, done: u64) -> bool {
+        self.keep && self.reached(spec, done).is_none()
+    }
+}
+
 impl TorrentSpec {
+    /// The sharing it follows: its own choice, else `all`'s (Torrent settings').
+    pub fn sharing(&self, all: Sharing) -> Sharing {
+        let own = |ratio, secs| Sharing {
+            keep: true,
+            limits: SharingLimits { ratio, secs },
+        };
+        match self.share {
+            OwnShare::AsSettings => all,
+            OwnShare::Never => Sharing::default(),
+            OwnShare::Always => own(None, None),
+            OwnShare::Ratio(r) => own(Some(f64::from(r.max(1)) / 100.0), None),
+            OwnShare::Minutes(m) => own(None, Some(u64::from(m.max(1)) * 60)),
+        }
+    }
+
     /// The order its pieces are downloaded in (#39).
     pub fn order(&self) -> mdm_torrent::PieceOrder {
         if self.in_order {

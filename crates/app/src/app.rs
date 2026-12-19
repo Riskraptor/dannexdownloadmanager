@@ -70,6 +70,8 @@ mod subfind_cmds;
 mod subs;
 mod torrent_cache;
 mod torrent_cmds;
+mod torrent_help;
+mod torrent_share;
 mod video_cmds;
 mod video_direct;
 mod video_titles;

@@ -164,7 +164,7 @@ pub(super) enum Cmd {
     /// Right-click → Torrent → Download in order, and its first and last pieces first (#39).
     TorrentInOrder,
     TorrentEndsFirst,
-    TorrentAddTrackers,
+    TorrentTrackers,
     TorrentFiles,
     /// Right-click → Play (its first item): the download in the Dannex Player (a torrent while it
     /// downloads, a finished video or sound file).
@@ -175,6 +175,8 @@ pub(super) enum Cmd {
     /// Right-click → Find subtitles... for a video (crate::subfind).
     FindSubtitles,
     TorrentCopyMagnet,
+    /// Torrent → Save .torrent file...
+    TorrentSaveFile,
     /// Tasks → RSS feeds… (also the Add Torrent button's arrow), #39: true opens it on its
     /// Download rules tab.
     RssFeeds(bool),
@@ -725,14 +727,14 @@ impl App {
                     self.toggle_torrent_order(id, matches!(cmd, Cmd::TorrentInOrder));
                 }
             }
-            Cmd::TorrentAddTrackers => {
-                let torrent = |i: &&Item| i.torrent.is_some();
-                if let Some(i) = target
-                    .and_then(|id| self.items.iter().find(|i| i.id == id))
-                    .filter(torrent)
-                {
-                    self.add_trackers =
-                        Some(crate::torrentdlg::AddTrackers::new(i.id, &i.file_name));
+            Cmd::TorrentTrackers => {
+                if let Some(id) = target {
+                    self.open_trackers(id);
+                }
+            }
+            Cmd::TorrentSaveFile => {
+                if let Some(id) = target {
+                    self.save_torrent_file(id, ctx);
                 }
             }
             Cmd::TorrentFiles => {

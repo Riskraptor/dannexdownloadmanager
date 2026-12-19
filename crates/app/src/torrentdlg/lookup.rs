@@ -213,6 +213,7 @@ impl TorrentDialog {
             rows: Default::default(),
             tree: Vec::new(),
             open: Vec::new(),
+            find: Default::default(),
             error: None,
             from_magnet: false,
             focused: false,
@@ -225,6 +226,8 @@ impl TorrentDialog {
             space: Default::default(),
             watch_ready: false,
             one_copy: false,
+            skip: String::new(),
+            more_trackers: None,
             card: None,
         };
         if !d.source.is_empty() {
@@ -352,6 +355,16 @@ impl TorrentDialog {
         self.error = None;
     }
 
+    /// The names left unticked when its files come (`Settings::torrent_skip`).
+    pub fn leave_out(&mut self, names: &str) {
+        self.skip = names.to_owned();
+    }
+
+    /// The new trackers a torrent of the list is to be given, once: its hash, and them.
+    pub fn take_trackers(&mut self) -> Option<(String, Vec<String>)> {
+        self.more_trackers.take()
+    }
+
     /// The look-up's answer: the torrent's files, ticked, or what went wrong.
     pub(super) fn answered(&mut self, res: Result<Meta, (String, bool)>) {
         self.lookup = None;
@@ -361,8 +374,19 @@ impl TorrentDialog {
                 if self.watch_ready {
                     self.here = Some(meta.info_hash.clone());
                 }
-                self.error =
-                    Some(crate::i18n::t("This torrent is already in the download list").into());
+                let fresh = crate::torrents::new_trackers(&meta);
+                self.error = Some(if fresh.is_empty() {
+                    crate::i18n::t("This torrent is already in the download list").into()
+                } else {
+                    let n = fresh.len() as u64;
+                    self.more_trackers = Some((meta.info_hash.clone(), fresh));
+                    crate::i18n::tn(
+                        n,
+                        // i18n: Add torrent, of a torrent the list has: this copy of it names {n} trackers the list's didn't have; they were added to it
+                        "This torrent is already in the download list. {n} new tracker was added to it.",
+                        "This torrent is already in the download list. {n} new trackers were added to it.",
+                    )
+                });
             }
             Ok(meta) => {
                 // A magnet link's own choice (`so=`, BEP 53), else every file.
@@ -376,11 +400,19 @@ impl TorrentDialog {
                         }
                         on
                     }
-                    None => meta.files.iter().map(|f| !f.padding).collect(),
+                    None => {
+                        let out = mdm_torrent::find::left_out(&self.skip, &meta.files);
+                        let mut on: Vec<bool> = meta.files.iter().map(|f| !f.padding).collect();
+                        for i in out.into_iter().flatten() {
+                            on[i] = false;
+                        }
+                        on
+                    }
                 };
                 self.contents = media::contents(&meta.files);
                 self.quick = false;
                 self.tree = build_tree(&meta);
+                self.find.clear();
                 // Open the first two levels; deeper folders start closed.
                 self.open = self.tree.iter().map(|n| n.depth < 2).collect();
                 if !self.folder_edited {

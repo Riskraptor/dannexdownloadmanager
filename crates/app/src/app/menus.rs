@@ -576,7 +576,8 @@ impl App {
                         ),
                         // i18n: right-click → Torrent: ask the torrent's trackers for peers again now
                         I("Reannounce", Cmd::TorrentReannounce, !busy && going, false),
-                        I("Add trackers...", Cmd::TorrentAddTrackers, !busy, false),
+                        // i18n: right-click → Torrent submenu: the selected torrent's trackers, to add to or edit
+                        I("Trackers...", Cmd::TorrentTrackers, !busy, false),
                         Sep,
                         // i18n: right-click → Torrent, a choice with a check mark: download the torrent's files from their start, to watch a video while it downloads
                         I(
@@ -594,6 +595,8 @@ impl App {
                         ),
                         Sep,
                         I("Copy magnet link", Cmd::TorrentCopyMagnet, true, false),
+                        // i18n: right-click → Torrent submenu: save the selected torrent's .torrent file somewhere
+                        I("Save .torrent file...", Cmd::TorrentSaveFile, true, false),
                     ],
                 ),
             );

@@ -27,6 +27,7 @@ pub mod blocklist;
 pub mod cache;
 mod config;
 mod error;
+pub mod find;
 mod http;
 mod lookup;
 pub mod magnet;

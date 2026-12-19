@@ -371,6 +371,16 @@ pub struct Settings {
     pub torrent_stop_ratio: u32,
     pub torrent_stop_minutes_on: bool,
     pub torrent_stop_minutes: u32,
+    /// Torrent settings → More: trackers asked when nobody shares a torrent (one a line), and
+    /// those of a published list too (off: they see what is downloaded).
+    pub torrent_trackers: String,
+    pub torrent_public_trackers: bool,
+    /// A folder whose new .torrent files are added, with Add torrent or straight away.
+    pub torrent_watch_on: bool,
+    pub torrent_watch: String,
+    pub torrent_watch_start: bool,
+    /// Names left unticked when a torrent is added ("*.exe; *sample*").
+    pub torrent_skip: String,
     /// Options → eD2k (mdm-ed2k): the servers, tried in order ("host:port"); a server list's
     /// address (a `server.met`, fetched with Update); DDM's identity on the network (32 hex
     /// digits, made once); the port told to others, and whether their connections are taken

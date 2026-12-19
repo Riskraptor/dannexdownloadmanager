@@ -35,6 +35,8 @@ pub struct TorrentSettings {
     /// Who opens .torrent files and magnet links now, read off the window's thread (None until
     /// known, and on macOS).
     pub(super) holders: Holding,
+    /// "More..." was pressed (`take_more`).
+    pub(super) more: bool,
 }
 
 /// Who opens .torrent files and magnet links, as read off the window's thread: None until read,
@@ -53,7 +55,7 @@ pub struct Seeding {
 
 /// A typed share ratio ("2", "1.5", "0,75") in hundredths, at least 0.01; None when it isn't a
 /// number.
-pub(super) fn ratio_hundredths(s: &str) -> Option<u32> {
+pub fn ratio_hundredths(s: &str) -> Option<u32> {
     let v: f64 = s.trim().replace(',', ".").parse().ok()?;
     (v.is_finite() && v > 0.0).then(|| ((v * 100.0).round() as u32).clamp(1, 1_000_000))
 }
@@ -140,7 +142,13 @@ impl TorrentSettings {
             stop_min_on: s.torrent_stop_minutes_on,
             stop_min: s.torrent_stop_minutes.max(1).to_string(),
             holders: read_holders(),
+            more: false,
         }
+    }
+
+    /// Whether "More..." was pressed since last asked: the app opens that window (`MoreSettings`).
+    pub fn take_more(&mut self) -> bool {
+        std::mem::take(&mut self.more)
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<TorrentChoice> {
@@ -492,6 +500,18 @@ impl TorrentSettings {
                     o.x + 456.0,
                     ("torrent-settings", 6),
                 );
+                // i18n: Torrent settings button: opens a window with more of them (trackers, a watched folder, names to leave out)
+                let more = crate::i18n::mark("More...");
+                let at = winui::buttons_from_left(&p, 14.0, 6.0, &[(more, 90.0)], 200.0)[0];
+                self.more |= winui::button(
+                    ui,
+                    r(o, at.0, 460.0, at.1, 21.0),
+                    more,
+                    ButtonKind::Normal,
+                    false,
+                    None,
+                )
+                .clicked();
                 let ok = winui::button(
                     ui,
                     r(o, 298.0, 460.0, 77.0, 21.0),

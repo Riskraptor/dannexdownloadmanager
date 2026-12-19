@@ -45,6 +45,15 @@ impl Settings {
         }
     }
 
+    /// Torrent settings' sharing of finished torrents: a torrent follows it unless it has a
+    /// choice of its own (`TorrentSpec::sharing`).
+    pub fn sharing(&self) -> crate::torrents::Sharing {
+        crate::torrents::Sharing {
+            keep: self.torrent_keep_sharing,
+            limits: self.sharing_limits(),
+        }
+    }
+
     /// Torrent settings' upload limit for all torrents together, bytes/s (None: off).
     pub fn torrent_upload_limit(&self) -> Option<u64> {
         self.torrent_upload_on
