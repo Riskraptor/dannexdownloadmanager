@@ -374,7 +374,8 @@ async fn over_https_the_handshake_itself_is_what_gets_through() {
 }
 
 /// The file's information window looks first (`probe_kept`): its browser-like answer is kept
-/// for the download, so a click costs one refused request and one that gets through, no more.
+/// for the download, so a click costs one refused request and one that gets through, no more (on
+/// one connection: several bring their own parts).
 #[tokio::test]
 async fn a_look_and_its_download_ask_once_more_in_all() {
     let s = server("browser_only=1").await;
@@ -391,7 +392,10 @@ async fn a_look_and_its_download_ask_once_more_in_all() {
             headers: handed_over(),
             dest: Destination::Dir(dir.path().to_owned()),
         },
-        opts(),
+        Options {
+            max_connections: 1,
+            ..opts()
+        },
         kept,
     )
     .wait()

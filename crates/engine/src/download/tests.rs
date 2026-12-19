@@ -158,9 +158,9 @@ async fn network_errors_read_plainly() {
     // Nothing listens on port 1.
     let e = reqwest::get("http://127.0.0.1:1/").await.unwrap_err();
     let msg = Error::from(e).to_string();
-    assert!(msg.starts_with("cannot connect to the server"), "{msg}");
+    assert!(msg.starts_with("cannot connect to 127.0.0.1 ("), "{msg}");
     assert!(
-        !msg.contains("127.0.0.1") && !msg.contains("os error"),
+        !msg.contains("http://") && !msg.contains("os error"),
         "{msg}"
     );
 }
