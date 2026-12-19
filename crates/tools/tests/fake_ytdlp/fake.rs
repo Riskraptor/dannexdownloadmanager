@@ -400,10 +400,12 @@ fn fake_channel(tab: &str) -> ExitCode {
     match tab {
         "" => {
             let page = "https://www.youtube.com/@ddm-fake";
-            let tabs = [
-                entry(&format!("{page}/videos"), "Videos"),
-                entry(&format!("{page}/shorts"), "Shorts"),
-            ];
+            // Each a list within the list, as YouTube's channels come.
+            let tabs = ["videos", "shorts"].map(|t| {
+                format!(
+                    r#"{{"_type": "playlist", "title": "A fake channel - {t}", "webpage_url": "{page}/{t}", "entries": []}}"#
+                )
+            });
             println!(
                 r#"{{"_type": "playlist", "title": "A fake channel", "channel": "A fake channel", "channel_id": "UC0123456789abcdefghijkl", "playlist_count": 2, "webpage_url": "{page}", "entries": [{}]}}"#,
                 tabs.join(", ")

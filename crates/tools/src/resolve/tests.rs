@@ -647,10 +647,19 @@ fn a_channel_says_which_lists_it_has() {
     let l = list(
         r#"{"_type": "playlist", "title": "NASA", "channel": " NASA ", "channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ",
             "playlist_count": 3, "webpage_url": "https://www.youtube.com/@NASA", "entries": [
-            {"_type": "url", "url": "https://www.youtube.com/@NASA/videos"}, null,
-            {"_type": "url", "url": "https://www.youtube.com/@NASA/streams"}]}"#,
+            {"_type": "playlist", "title": "NASA - Videos", "webpage_url": "https://www.youtube.com/@NASA/videos",
+             "entries": [{"_type": "url", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}]}, null,
+            {"_type": "playlist", "title": "NASA - Live", "webpage_url": "https://www.youtube.com/@NASA/streams",
+             "entries": []}]}"#,
     );
     assert_eq!(l.tabs, [Tab::Videos, Tab::Streams]);
+    // Its lists as addresses still to be read, the same.
+    let addresses = list(
+        r#"{"_type": "playlist", "title": "NASA", "webpage_url": "https://www.youtube.com/@NASA", "entries": [
+            {"_type": "url", "url": "https://www.youtube.com/@NASA/videos"},
+            {"_type": "url", "url": "https://www.youtube.com/@NASA/shorts"}]}"#,
+    );
+    assert_eq!(addresses.tabs, [Tab::Videos, Tab::Shorts]);
     assert_eq!((l.total, l.channel.as_deref()), (None, Some("NASA")));
     assert!(l.channel_id.is_some());
     let one = list(

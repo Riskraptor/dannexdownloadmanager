@@ -157,10 +157,12 @@ struct RawKind {
     entries: Option<Vec<Option<RawList>>>,
 }
 
-/// One of a list's entries, only to tell a channel's own lists.
+/// One of a list's entries, only to tell a channel's own lists: each a list within the list,
+/// named by the page it is of, or an address still to be read.
 #[derive(Deserialize)]
 struct RawList {
     url: Option<String>,
+    webpage_url: Option<String>,
 }
 
 /// The lists of videos a channel's look-up names: its entries when it has several, else the one
@@ -175,7 +177,7 @@ fn channel_tabs(kind: &RawKind) -> Vec<Tab> {
     };
     let mut tabs = Vec::new();
     let entries = kind.entries.iter().flatten().flatten();
-    for t in entries.filter_map(|e| tab(e.url.as_deref()?)) {
+    for t in entries.filter_map(|e| tab(e.webpage_url.as_deref().or(e.url.as_deref())?)) {
         if !tabs.contains(&t) {
             tabs.push(t);
         }
