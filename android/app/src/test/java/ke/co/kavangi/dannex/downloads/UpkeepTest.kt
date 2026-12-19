@@ -37,7 +37,7 @@ class UpkeepTest {
 
     @Test
     fun each_wait_wakes_the_app_by_itself() {
-        val s = Settings()
+        val s = Settings(wifiOnly = false)
         assertEquals(setOf(Wake.NETWORK), Upkeep.wakes(setOf(Hold.NETWORK), s))
         assertEquals("only Wi-Fi is allowed", setOf(Wake.WIFI), Upkeep.wakes(setOf(Hold.NETWORK), s.copy(wifiOnly = true)))
         // One waits for Wi-Fi and one for the charger: the first doesn't need the second's.
