@@ -27,9 +27,8 @@ impl App {
         let hash = add.meta.info_hash.clone();
         let usual = add.dir.clone();
         if self.settings.watch.after == After::Saved {
-            if let Some(id) = self.add_torrent_here(add.to_watch(usual), None) {
-                self.play_when_there(id);
-            }
+            let id = self.add_torrent_here(add.to_watch(usual), None);
+            self.play_when_there(id);
             return;
         }
         let folder = watch::folder_for(&usual, &hash);
@@ -65,7 +64,6 @@ impl App {
 
     /// Watch now's folder is there: the torrent downloads into it, and plays.
     pub(super) fn watch_prepared(&mut self, p: player_side::Prepared) {
-        let hash = p.add.meta.info_hash.clone();
         if let Err(e) = p.made {
             self.notice = Some((
                 crate::i18n::mark("Add torrent"),
@@ -77,10 +75,7 @@ impl App {
             ));
             return;
         }
-        let Some(id) = self.add_torrent_here(p.add, Some(false)) else {
-            watch::forget(&hash);
-            return;
-        };
+        let id = self.add_torrent_here(p.add, Some(false));
         if let Some(item) = self.item(id) {
             // i18n: event log entry: the torrent was opened with Watch now: it plays at once, and is kept only for a while unless the person saves it
             item.note(crate::i18n::t("Watching, not saved"));

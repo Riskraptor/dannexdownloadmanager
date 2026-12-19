@@ -7,6 +7,7 @@ use crate::session::start::*;
 use crate::stats::*;
 use crate::*;
 
+mod back;
 mod caches;
 mod magnets;
 mod network;
@@ -140,6 +141,15 @@ fn torrent_naming(name: &str) -> Vec<u8> {
 /// as the nodes it knows (their ids next to the target, so they get asked), and a
 /// `get_peers` with `peer` (BEP 5, enough for librqbit).
 async fn dht_node_with(peer: SocketAddr, gone: Vec<SocketAddr>) -> SocketAddr {
+    dht_node_counting(peer, gone, Arc::default()).await
+}
+
+/// [`dht_node_with`], which adds to `named` each time it answers with the peer.
+async fn dht_node_counting(
+    peer: SocketAddr,
+    gone: Vec<SocketAddr>,
+    named: Arc<std::sync::atomic::AtomicUsize>,
+) -> SocketAddr {
     let sock = tokio::net::UdpSocket::bind((Ipv4Addr::LOCALHOST, 0))
         .await
         .unwrap();
@@ -193,6 +203,7 @@ async fn dht_node_with(peer: SocketAddr, gone: Vec<SocketAddr>) -> SocketAddr {
                 r.extend(b"5:token2:tk6:valuesl6:");
                 r.extend(compact(peer));
                 r.extend(b"e");
+                named.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             }
             r.extend(format!("e1:t{len}:").as_bytes());
             r.extend(&rest[colon + 1..colon + 1 + len]);

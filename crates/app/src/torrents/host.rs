@@ -247,9 +247,7 @@ impl Host {
         };
         if !t.has(hash) {
             if pause {
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let bytes = super::kept::kept_torrent(hash)?;
                 t.add(&bytes, &spec.folder, Some(files), Vec::new(), true)
                     .await
                     .map_err(err)?;
@@ -288,9 +286,7 @@ impl Host {
             }
             Act::Recheck => {
                 let t = self.session(known).await?;
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let bytes = super::kept::kept_torrent(hash)?;
                 if t.has(hash) {
                     // The files the list has chosen, whatever the session had.
                     t.readd_with(hash, &bytes, true, spec.files.clone())
@@ -313,9 +309,7 @@ impl Host {
             }
             Act::Share => {
                 let t = self.session(known).await?;
-                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                let bytes = std::fs::read(&file)
-                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let bytes = super::kept::kept_torrent(hash)?;
                 let on = t
                     .share(&bytes, &spec.folder, spec.files.clone())
                     .await
@@ -336,16 +330,14 @@ impl Host {
         change: impl FnOnce(&[u8]) -> Option<Vec<u8>>,
     ) -> Result<Done, String> {
         let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
-        let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-        let bytes = std::fs::read(&file)
-            .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+        let bytes = super::kept::kept_torrent(hash)?;
         let with = change(&bytes).ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
         let (had, has) = (
             mdm_torrent::trackers::listed(&bytes),
             mdm_torrent::trackers::listed(&with),
         );
         if with != bytes {
-            save_torrent(hash, &with).map_err(|e| e.to_string())?;
+            super::kept::save_torrent(hash, &with).map_err(|e| e.to_string())?;
             if let Some(t) = self.get().filter(|t| t.has(hash)) {
                 t.readd_with(hash, &with, false, spec.files.clone())
                     .await
@@ -445,13 +437,7 @@ impl Host {
                 && let Some(t) = &session
                 && let Some(folder) = reattach_at
             {
-                let bytes = match torrent_file(&spec.hash) {
-                    None => Err(crate::i18n::t("no data folder").to_owned()),
-                    Some(file) => std::fs::read(&file).map_err(|_| {
-                        crate::i18n::t("the .torrent file kept for it is gone").to_owned()
-                    }),
-                };
-                match bytes {
+                match super::kept::kept_torrent(&spec.hash) {
                     Ok(bytes) => {
                         if let Err(e) = t
                             .attach(&spec.hash, &bytes, folder, spec.files.clone(), detached)

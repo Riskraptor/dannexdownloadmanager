@@ -117,8 +117,7 @@ pub fn resolve(ask: &Ask) -> Option<Target> {
                 .and_then(|t| t.seen_files(hash))
                 .map(|(f, _, _)| f)
                 .or_else(|| {
-                    crate::torrents::torrent_file(hash)
-                        .and_then(|f| std::fs::read(f).ok())
+                    crate::torrents::read_torrent(hash)
                         .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
                 })?;
             // The file the player plays (its stream's index, or a finished torrent's path).

@@ -153,8 +153,7 @@ pub fn torrent_playable(host: &crate::torrents::Host, hash: &str) -> bool {
             known.insert(hash.to_owned(), None);
             let hash = hash.to_owned();
             crate::launch::spawn("player-files", move || {
-                let playable = crate::torrents::torrent_file(&hash)
-                    .and_then(|f| std::fs::read(f).ok())
+                let playable = crate::torrents::read_torrent(&hash)
                     .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
                     .is_none_or(|files| {
                         files.iter().any(|f| !f.padding && media::playable(&f.path))

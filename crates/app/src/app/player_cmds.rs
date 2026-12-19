@@ -176,8 +176,7 @@ impl App {
     ) {
         let ctx = self.ui_ctx.clone();
         crate::launch::blocking(&self.rt, move || {
-            let files = crate::torrents::torrent_file(&spec.hash)
-                .and_then(|f| std::fs::read(f).ok())
+            let files = crate::torrents::read_torrent(&spec.hash)
                 .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
                 .unwrap_or_default();
             let folder = spec.folder.clone();
@@ -553,7 +552,7 @@ pub(super) mod player_side {
                 .await
                 .map_err(|e| e.to_string())?;
         let folder = if several { to.clone() } else { usual.clone() };
-        let bytes = crate::torrents::torrent_file(&spec.hash).and_then(|f| std::fs::read(f).ok());
+        let bytes = crate::torrents::read_torrent(&spec.hash);
         if let Err(e) = renamed {
             // Back in the session where it was.
             if let (Some(t), Some(bytes)) = (&session, &bytes) {

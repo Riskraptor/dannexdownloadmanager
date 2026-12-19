@@ -308,9 +308,7 @@ impl App {
         else {
             return;
         };
-        let bytes = crate::torrents::torrent_file(&spec.hash)
-            .and_then(|f| std::fs::read(f).ok())
-            .unwrap_or_default();
+        let bytes = crate::torrents::read_torrent(&spec.hash).unwrap_or_default();
         self.trackers_dlg = Some(crate::torrentdlg::Trackers::new(
             id,
             name,
@@ -321,12 +319,12 @@ impl App {
 
     /// Torrent → Save .torrent file…: a copy of the one kept for it, where the person says.
     pub(super) fn save_torrent_file(&mut self, id: u64, ctx: &egui::Context) {
-        let Some((from, name)) = self.items.iter().find(|i| i.id == id).and_then(|i| {
-            Some((
-                crate::torrents::torrent_file(&i.torrent.as_ref()?.hash)?,
-                &i.file_name,
-            ))
-        }) else {
+        let Some((hash, name)) = self
+            .items
+            .iter()
+            .find(|i| i.id == id)
+            .and_then(|i| Some((i.torrent.as_ref()?.hash.clone(), &i.file_name)))
+        else {
             return;
         };
         let kind = crate::i18n::t("Torrent files").to_owned();
@@ -338,8 +336,10 @@ impl App {
                 .add_filter(kind, &["torrent"])
                 .set_file_name(name)
                 .save_file()?;
-            match std::fs::copy(&from, &to) {
-                Ok(_) => None,
+            let kept = crate::torrents::read_torrent(&hash)
+                .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound));
+            match kept.and_then(|bytes| std::fs::write(&to, bytes)) {
+                Ok(()) => None,
                 Err(e) => {
                     tracing::warn!("{}: {e}", to.display());
                     Some(to)

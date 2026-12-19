@@ -570,8 +570,7 @@ pub(super) fn folder_has_untracked_item_files(item: &Item) -> bool {
         && spec.folder == item.dest
         && item.dest.is_dir()
     {
-        let manifest = crate::torrents::torrent_file(&spec.hash)
-            .and_then(|f| std::fs::read(f).ok())
+        let manifest = crate::torrents::read_torrent(&spec.hash)
             .and_then(|b| mdm_torrent::files_from_bytes(&b).ok());
         if let Some(entries) = manifest {
             let allowed: Vec<PathBuf> = entries

@@ -505,18 +505,15 @@ impl App {
         &mut self,
         add: crate::torrentdlg::TorrentAdd,
         preexisting: Option<bool>,
-    ) -> Option<u64> {
+    ) -> u64 {
         let meta = &add.meta;
-        if let Err(e) = crate::torrents::save_torrent(&meta.info_hash, &meta.torrent) {
-            self.notice = Some((
+        crate::torrents::keep_torrent(&meta.info_hash, &meta.torrent, |e| {
+            let why = crate::i18n::t("The torrent could not be saved: {error}");
+            crate::dialogs::tell(
                 crate::i18n::mark("Add torrent"),
-                crate::i18n::fmt(
-                    crate::i18n::t("The torrent could not be saved: {error}"),
-                    &[("error", &e.to_string())],
-                ),
-            ));
-            return None;
-        }
+                crate::i18n::fmt(why, &[("error", &e)]),
+            );
+        });
         // Its first start asks the peers its file list came from first.
         self.torrent_host.met_peers(&meta.info_hash, &meta.peers);
         let folder = meta.folder_in(&add.dir);
@@ -578,7 +575,7 @@ impl App {
             self.queue_later(vec![id], self.settings.queue_panel_later);
         }
         self.dirty = true;
-        Some(id)
+        id
     }
 
     /// The Torrent files window of download `id`: its files are read beside the window, which

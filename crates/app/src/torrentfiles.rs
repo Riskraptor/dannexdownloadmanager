@@ -98,7 +98,7 @@ impl TorrentFiles {
         let (files, chosen, file_done) = if let Some((files, chosen, file_done)) = session {
             (files, chosen, file_done)
         } else {
-            let bytes = std::fs::read(crate::torrents::torrent_file(&spec.hash)?).ok()?;
+            let bytes = crate::torrents::read_torrent(&spec.hash)?;
             // By the pieces saved for it: a file's length on disk is its whole place, made
             // before its data comes.
             let saved = crate::torrents::state_dir()

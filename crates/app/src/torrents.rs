@@ -6,7 +6,7 @@
 //! The download list is the truth: on start, torrents the session restored but the list no
 //! longer has are forgotten (their files stay), and the rest wait paused until started.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -30,8 +30,8 @@ mod watched;
 pub use blocklist::{BLOCKLIST_FILE, refresh_blocklist};
 pub use host::{Act, Done, Host, route_bind, wanted_config};
 pub use kept::{
-    Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, magnet_of,
-    magnet_url, new_trackers, save_torrent, state_dir, torrent_file,
+    Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, keep_torrent,
+    magnet_of, magnet_url, new_trackers, read_torrent, state_dir,
 };
 pub use lonely::{List as TrackerList, Lonely, published as published_trackers};
 pub use rest::{Rest, Turn};

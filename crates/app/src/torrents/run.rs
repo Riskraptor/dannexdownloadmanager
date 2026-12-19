@@ -190,11 +190,7 @@ impl Run {
                         .await
                         .map_err(|e| crate::errors::torrent(&e))?;
                 } else {
-                    let file = torrent_file(&spec2.hash).ok_or(crate::i18n::t("no data folder"))?;
-                    let bytes = std::fs::read(&file).map_err(|_| {
-                        // i18n: an error: the copy of the .torrent file the app keeps is missing
-                        crate::i18n::t("the .torrent file kept for it is gone").to_owned()
-                    })?;
+                    let bytes = super::kept::kept_torrent(&spec2.hash)?;
                     // A magnet's first start: the peers its file list came from first.
                     let mut peers = host.take_met(&spec2.hash);
                     peers.extend(lab_peers());

@@ -111,8 +111,7 @@ pub struct RealDisk;
 
 impl Disk for RealDisk {
     fn torrent_files(&self, hash: &str) -> Option<Vec<FileEntry>> {
-        let bytes = std::fs::read(crate::torrents::torrent_file(hash)?).ok()?;
-        mdm_torrent::files_from_bytes(&bytes).ok()
+        mdm_torrent::files_from_bytes(&crate::torrents::read_torrent(hash)?).ok()
     }
 
     fn is_file(&self, path: &Path) -> bool {
