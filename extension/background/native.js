@@ -33,6 +33,13 @@ const handsOver = (m) => Boolean((m.url && !m.panel) || (Array.isArray(m.links) 
 // browser's status, and the rules depend on the browser). Never throws: failures come back as
 // `{ok: false, why}`.
 async function native(message, ms = HOST_WAIT) {
+  // A page's links: ticked in the browser when they are for another DDM, and in parts when there
+  // are more than one message holds (links.js).
+  if (Array.isArray(message.links) && message.links.length) {
+    if (await remoteTarget()) return pickLinks(message);
+    const parts = linkParts(message);
+    if (parts.length > 1) return sendLinks(parts);
+  }
   // A download for another DDM (a server, #157): sent there, not to this computer's. Only a file
   // by its address goes (the remote control adds files by address): the video button's question
   // about a page, and a video (looked up with this browser's sign-ins), stay this computer's DDM's;

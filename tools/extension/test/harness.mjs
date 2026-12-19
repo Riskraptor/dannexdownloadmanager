@@ -393,6 +393,7 @@ export function load(api, firefox, { chromium = "140", ...extra } = {}) {
     URL,
     URLSearchParams,
     TextDecoder,
+    TextEncoder,
     AbortController,
     setTimeout: (f, ms, ...a) => {
       const timer = setTimeout(f, ms, ...a);

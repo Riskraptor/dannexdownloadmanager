@@ -290,7 +290,7 @@ import { H, res } from "./helpers.mjs";
 // links window, Open DDM, media names or the keys hint left.
 {
   const read = (f) => readFileSync(new URL(`../../../extension/${f}`, import.meta.url), "utf8");
-  const scripts = ["pages.js", "options.js", "install.js"].map(read).join("\n");
+  const scripts = ["pages.js", "options.js", "install.js", "links.js"].map(read).join("\n");
   const pages = ["options.html", "install.html"];
   const html = pages.map(read).join("\n");
   const css = read("pages.css");

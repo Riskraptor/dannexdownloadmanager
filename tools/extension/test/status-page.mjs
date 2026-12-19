@@ -16,7 +16,7 @@ export const english = (key, subs = []) => {
 // its timers are run by hand (`run()`: those due, in order). Returns its elements by ID, what it
 // asked (and the whole messages), what it opened, and the timers. `os`: what
 // runtime.getPlatformInfo says ("android": Firefox for Android; none: a browser without it).
-export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/141" }, search = "", manifest = { permissions: [] }, extra = {}, os }) {
+export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/141" }, search = "", hash = "", manifest = { permissions: [] }, extra = {}, os }) {
   const els = {};
   const element = (tag = "div") => {
     const classes = new Set();
@@ -93,7 +93,7 @@ export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "C
     timers.push({ f, ms });
     return timers.length;
   };
-  vm.runInNewContext(code, { chrome: api, document, navigator: nav, location: { search }, URL, URLSearchParams, Intl, Promise, JSON, setTimeout: fakeTimeout, clearTimeout() {}, window: { close() {} } });
+  vm.runInNewContext(code, { chrome: api, document, navigator: nav, location: { search, hash }, URL, URLSearchParams, Intl, Promise, JSON, setTimeout: fakeTimeout, clearTimeout() {}, window: { close() {} } });
   // The timers set meanwhile, run once each (the page sets the next one as it goes).
   const run = async () => {
     const due = timers.splice(0);

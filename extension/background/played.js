@@ -498,6 +498,8 @@ async function ownPageMessage(m) {
   }
   if (m.type === "remote-pair" && typeof m.url === "string" && typeof m.code === "string") return remotePair(m.url, m.code);
   if (m.type === "remote-off") return remoteOff();
+  // links.html: a page's links for another DDM (links.js).
+  if (m.type === "links-list" || m.type === "links-add" || m.type === "links-start") return picksMessage(m);
   if (m.type === "phone-app") return setPhoneApp(Boolean(m.on));
   // Turned off in DDM's Options: the status page's one button opens them there.
   if (m.type === "open-options") return { ok: Boolean((await native({ openOptions: true, page: "general" })).ok) };
