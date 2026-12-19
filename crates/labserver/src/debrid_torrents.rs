@@ -498,7 +498,7 @@ pub async fn pm_folder(headers: HeaderMap, Query(q): Query<HashMap<String, Strin
             );
         }
     }
-    if !extras {
+    if !extras && !files.is_empty() {
         content.push(json!({"id": format!("f-{tid}-x"), "name": "extras", "type": "folder", "created_at": 0}));
     }
     axum::Json(json!({"status": "success", "name": "x", "parent_id": "root", "folder_id": fid, "content": content}))
