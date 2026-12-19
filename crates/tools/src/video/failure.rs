@@ -62,6 +62,7 @@ pub fn failure_of(text: &str) -> Failure {
         || lower.contains("error sending request")
         || lower.contains("can't connect")
         || lower.contains("connection dropped")
+        || crate::servers::cut_off(&lower)
     {
         return Failure::Network;
     }
@@ -115,6 +116,12 @@ mod tests {
         );
         assert_eq!(
             failure_of("piece 201: error sending request (no network for 30 minutes)"),
+            Failure::Network
+        );
+        assert_eq!(
+            failure_of(
+                "yt-dlp failed: [download] Got error: 1048576 bytes read, 9437184 more expected. Giving up after 10 retries"
+            ),
             Failure::Network
         );
         assert_eq!(

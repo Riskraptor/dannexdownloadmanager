@@ -243,6 +243,13 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     }
     println!("MDMP 1024 4096 NA 1000 18");
     println!("MDMQ 18 640x360");
+    // The server ends the connection half-way, more often than yt-dlp tries again.
+    if mode == "cut-once" && tried == 0 || mode == "cut-always" {
+        eprintln!(
+            "ERROR: [download] Got error: 1024 bytes read, 3072 more expected. Giving up after 10 retries"
+        );
+        return ExitCode::FAILURE;
+    }
     // A live broadcast recorded as ffmpeg records one for yt-dlp: a transport stream growing in
     // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test; begun
     // anew by each run, over what was there. `live-drops`: the connection is lost after

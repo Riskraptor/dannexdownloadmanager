@@ -626,7 +626,53 @@ impl App {
 /// A video already in the list as `page` in quality `selector` (another quality of the same page
 /// is another download, not a duplicate).
 pub(super) fn same_video(item: &Item, page: &url::Url, selector: &str) -> bool {
-    item.url == *page && item.video.as_ref().is_some_and(|v| v.selector == selector)
+    item.video.as_ref().is_some_and(|v| v.selector == selector) && same_address(&item.url, page)
+}
+
+/// Whether a part of an address only lets the browser in for a while: a stream's address, signed
+/// anew each time its page is opened, is the same stream's.
+fn only_signs(name: &str) -> bool {
+    const SIGNS: [&str; 24] = [
+        "expires",
+        "expire",
+        "expiry",
+        "expiration",
+        "exp",
+        "sig",
+        "signature",
+        "sign",
+        "lsig",
+        "token",
+        "__token__",
+        "tk",
+        "hash",
+        "hmac",
+        "policy",
+        "key-pair-id",
+        "hdnts",
+        "hdnea",
+        "hdntl",
+        "verify",
+        "auth_key",
+        "wssecret",
+        "wstime",
+        "st",
+    ];
+    let name = name.to_ascii_lowercase();
+    SIGNS.contains(&name.as_str()) || name.starts_with("x-amz-") || name.starts_with("x-goog-")
+}
+
+/// The same address, or the same but for what signs it ([`only_signs`]).
+fn same_address(a: &url::Url, b: &url::Url) -> bool {
+    let rest = |u: &url::Url| -> Vec<(String, String)> {
+        let pairs = u.query_pairs().filter(|(k, _)| !only_signs(k));
+        pairs.map(|(k, v)| (k.into(), v.into())).collect()
+    };
+    a == b
+        || (a.query().is_some()
+            && (a.scheme(), a.host_str(), a.port()) == (b.scheme(), b.host_str(), b.port())
+            && a.path() == b.path()
+            && rest(a) == rest(b))
 }
 
 pub(super) fn video_route(step: DupStep, add: crate::videodlg::VideoAdd) -> VideoRoute {

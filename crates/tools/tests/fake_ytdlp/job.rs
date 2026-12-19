@@ -137,6 +137,17 @@ pub(super) fn job_checks(me: &Path) {
             == "The server rr1---sn-dead.googlevideo.com couldn't be reached; looking the page up again without it"),
         "{log:?}"
     );
+
+    // Cut off in the middle: gone on with by itself; a server that always does so is a network
+    // failure, said after two more tries.
+    let (p, files, _o) = download_as(me, "cut-once", &none, "b", "Talk");
+    assert!(matches!(p.state, State::Done(_)), "cut: {:?}", p.state);
+    assert_eq!(files, ["Talk.mp4"]);
+    let (p, _, out) = download_as(me, "cut-always", &none, "b", "Talk");
+    assert!(matches!(p.state, State::Failed(_)), "cut: {:?}", p.state);
+    assert_eq!(p.failure, Some(mdm_tools::video::Failure::Network));
+    let tries = std::fs::read_to_string(out.path().join("tries.txt")).unwrap();
+    assert_eq!(tries, "3");
 }
 
 /// A2: the download chosen in the browser's quality menu takes the menu's look-up (the page yt-dlp

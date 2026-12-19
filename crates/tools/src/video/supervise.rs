@@ -298,6 +298,7 @@ pub(super) fn supervise(
     let mut dead: std::collections::BTreeSet<String> = Default::default();
     let mut looked_again = false;
     let mut relaxed_to: Option<String> = None;
+    let mut cut_off = 0u32;
     let mut reroute = true;
     let mut cookies = Cookies::default();
     let mut last = String::from("yt-dlp stopped");
@@ -390,6 +391,19 @@ pub(super) fn supervise(
                         "No video the servers this computer can reach serve is left; trying the page's own servers".into(),
                     );
                     reroute = false;
+                } else if servers::cut_off(&error)
+                    && cut_off < CUT_OFF
+                    // (A recording keeps what it has, and goes on when the person resumes it.)
+                    && recording.is_none_or(|r| !r.on())
+                {
+                    cut_off += 1;
+                    note(
+                        progress,
+                        "The connection was cut off; going on with what came".into(),
+                    );
+                    if !pause(CUT_WAIT * cut_off, progress) {
+                        return;
+                    }
                 } else if rerouted && !looked_again {
                     looked_again = true;
                     note(progress, format!("{error}; looking the page up again"));
@@ -577,6 +591,11 @@ pub(super) fn run(
         failure,
     }))
 }
+
+/// How often a download whose connection was cut off goes on by itself, and how long it waits
+/// before the first time (twice that before the next).
+const CUT_OFF: u32 = 2;
+const CUT_WAIT: Duration = Duration::from_secs(2);
 
 /// Wait `d`, or less if the download is stopped meanwhile (false then).
 pub(super) fn pause(d: std::time::Duration, progress: &Mutex<Progress>) -> bool {
