@@ -1,5 +1,5 @@
 //! The finished file of a download's streams: one stream renamed into place, named for what it
-//! holds (whatever its pieces were called); a picture and its sound joined by ffmpeg (into an MP4,
+//! holds (whatever its pieces were called), an fMP4 given its index (`video::with_index`); a picture and its sound joined by ffmpeg (into an MP4,
 //! else an MKV, which takes any codecs); the sound made an MP3, Opus or FLAC by ffmpeg.
 
 use std::sync::atomic::AtomicBool;
@@ -109,6 +109,10 @@ pub fn finish(
             let to = free(&saved.output, &named);
             std::fs::rename(&first.path, &to)
                 .map_err(|e| Unfinished::Failed(format!("Cannot put the file in place: {e}")))?;
+            // One made of fragments (an fMP4 stream) gets the index players move about with.
+            if matches!(named.as_str(), "mp4" | "m4a") {
+                crate::video::with_index(&to, ffmpeg, stop);
+            }
             Ok(to)
         }
         Finish::Merge => {

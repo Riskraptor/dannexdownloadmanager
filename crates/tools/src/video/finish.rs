@@ -94,7 +94,7 @@ pub(super) fn plain(chosen: &Value, plan: &crate::streams::Plan, ours: &[String]
 }
 
 /// `dir/<stem>.temp.<ext>` for `dir/<stem>.<ext>`: where yt-dlp's merger writes first.
-fn temp_of(output: &Path) -> PathBuf {
+pub(super) fn temp_of(output: &Path) -> PathBuf {
     let stem = output.file_stem().unwrap_or_default().to_string_lossy();
     match output.extension() {
         Some(ext) => output.with_file_name(format!("{stem}.temp.{}", ext.to_string_lossy())),
@@ -166,6 +166,7 @@ pub(super) fn finished(
 ) -> Option<Attempt> {
     let t = Instant::now();
     match plain(chosen, plan, ours)? {
+        // (Its index, if it has none, is given with every finished file's: supervise.rs.)
         Plain::One(f) => Some(Attempt::Done(f, Vec::new(), Some(quality(chosen)))),
         Plain::Merge => {
             let ffmpeg = ffmpeg?;

@@ -285,3 +285,65 @@ fn a_joined_ts_is_put_in_an_mp4() {
     let kept = finish(&saved, None, &AtomicBool::new(false)).unwrap();
     assert_eq!(kept, dir.path().join("Alone.ts"));
 }
+
+/// An fMP4 stream's joined pieces: an ordinary MP4 in the end, its index at its start, as long
+/// and as it was; without ffmpeg, the file as it came.
+#[test]
+fn a_joined_fmp4_gets_its_index() {
+    let Some(ff) = ffmpeg() else {
+        eprintln!("no ffmpeg (MDM_TEST_FFMPEG, PATH): the index isn't tried here");
+        return;
+    };
+    let kinds = |f: &Path| {
+        let (bytes, mut at, mut kinds) = (std::fs::read(f).unwrap(), 0, Vec::new());
+        while at + 8 <= bytes.len() {
+            let size = u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
+            kinds.push(String::from_utf8_lossy(&bytes[at + 4..at + 8]).into_owned());
+            at += size.max(8);
+        }
+        kinds
+    };
+    for with in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("Lesson.fddm.mp4");
+        clip(
+            &ff,
+            &part,
+            &["-c:v", "libopenh264", "-b:v", "1M"],
+            &["-c:a", "aac", "-movflags", "frag_keyframe+empty_moov"],
+            "640x360",
+            4,
+        );
+        assert!(kinds(&part).iter().any(|k| k == "moof"));
+        let saved = Saved {
+            output: dir.path().join("Lesson.mp4"),
+            streams: vec![SavedStream {
+                format_id: "hls".into(),
+                path: part,
+                url: "http://127.0.0.1/v/index.m3u8".parse().unwrap(),
+                kind: SavedKind::Hls,
+                size: None,
+                exact: false,
+                extra: None,
+                extra_key: None,
+                headers: Vec::new(),
+                browser: None,
+            }],
+            finish: Finish::One,
+            manifest: None,
+        };
+        let program = with.then_some(ff.as_path());
+        let done = finish(&saved, program, &AtomicBool::new(false)).unwrap();
+        assert_eq!(done, dir.path().join("Lesson.mp4"));
+        let kinds = kinds(&done);
+        let at = |kind: &str| kinds.iter().position(|k| k == kind);
+        assert_eq!(at("moof").is_none(), with, "{kinds:?}");
+        if with {
+            assert!(at("moov") < at("mdat"), "{kinds:?}");
+            let m = probe(&ff, &done).unwrap();
+            assert!(m.video.is_some() && m.audio.is_some());
+            assert!((m.duration.unwrap() - 4.0).abs() < 0.3, "{:?}", m.duration);
+        }
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+}

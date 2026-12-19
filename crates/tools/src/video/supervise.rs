@@ -327,6 +327,9 @@ pub(super) fn supervise(
                 }
                 // Named for what it holds (#569): HLS pieces joined without ffmpeg.
                 let f = named_for_content(f);
+                if let Some(e) = engine {
+                    with_index(&f, e.ffmpeg.as_deref(), &e.stop);
+                }
                 if relaxed_to.is_some()
                     && let Some(q) = quality
                 {
