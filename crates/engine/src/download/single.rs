@@ -264,7 +264,7 @@ pub(super) async fn confirm_end(
     headers.insert(header::RANGE, range_value(size, 1));
     let asked = async {
         Ok(match browser {
-            Some(b) => b.get(url.clone(), headers, true, cancel).await?.0,
+            Some(b) => b.get(0, url.clone(), headers, true, cancel).await?.0,
             None => Head::of(
                 &build(client, url.clone(), None, &headers, opts.site_agent())
                     .send()

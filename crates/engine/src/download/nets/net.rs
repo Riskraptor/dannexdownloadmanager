@@ -15,7 +15,7 @@ const CONNECT_MOST: Duration = Duration::from_secs(10);
 
 /// The networks of a download, shared by its supervisor and its connections.
 pub(in crate::download) struct Nets {
-    pub(super) choice: Choice,
+    pub(in crate::download) choice: Choice,
     /// The network its first request went over: the one opened fully from the start.
     pub(super) main: String,
     /// A connection's first bytes, or a slow disk: the supervisor looks again.
@@ -122,7 +122,7 @@ enum Way {
 
 /// One network of a download while it stays connected as it is.
 pub(in crate::download) struct Net {
-    pub(super) link: Arc<Link>,
+    pub(in crate::download) link: Arc<Link>,
     binding: Arc<Binding>,
     way: Way,
     /// As `Shared`'s of the same names, for this network alone.

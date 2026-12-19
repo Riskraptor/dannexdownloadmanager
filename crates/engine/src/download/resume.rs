@@ -488,9 +488,19 @@ pub(super) async fn refresh_final_url(
         None => (origin.clone(), headers.clone()),
     };
     asked.insert(header::RANGE, HeaderValue::from_static("bytes=0-0"));
-    let (resp, mut headers, _) = get(client, target, asked, jar, post, site_agent, false, cancel)
-        .await
-        .ok()?;
+    let (resp, mut headers, _) = get(
+        client,
+        target,
+        asked,
+        jar,
+        post,
+        site_agent,
+        false,
+        shared.seen.get_or_init(Default::default),
+        cancel,
+    )
+    .await
+    .ok()?;
     headers.remove(header::RANGE);
     if resp.status() != StatusCode::PARTIAL_CONTENT {
         return None;

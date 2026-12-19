@@ -69,6 +69,7 @@ pub(super) async fn prove(
         let written = ctx.shared.with_planner(|p| p.save());
         let written: Vec<(u64, u64)> = written.iter().map(|s| (s.start, s.cursor)).collect();
         let own = without(&written, &foreign);
+        use rand::SeedableRng;
         let mut rng = rand::rngs::StdRng::from_os_rng();
         crate::sources::proof::spot_windows(&own, PLACES, PLACE, &mut rng)
     };

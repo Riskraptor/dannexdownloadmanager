@@ -455,7 +455,7 @@ pub(super) async fn run_fresh(
                 shared.view.lock().unwrap().resumable = Some(false);
                 let (mut head, body) = match &browser {
                     Some(b) => {
-                        let (head, body, _) = b.get(final_url, headers, false, cancel).await?;
+                        let (head, body, _) = b.get(0, final_url, headers, false, cancel).await?;
                         crate::browserlike::check_first(&head, expects.no_page)?;
                         (head, body)
                     }

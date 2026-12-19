@@ -86,13 +86,12 @@ pub async fn list_folder(
         let found = match found {
             Ok(found) => found,
             Err(e) if folders.is_empty() => return Err(e),
-            Err(Error::FtpReply { code, text }) if code != 421 => {
-                tracing::info!("ftp: a folder passed over: {code} {text}");
+            // This one may not be read: the others may.
+            Err(Error::FtpReply { code, .. }) if code != 421 => {
                 out.cut = true;
                 continue;
             }
-            Err(e) => {
-                tracing::info!("ftp: the folder is read in part: {e}");
+            Err(_) => {
                 out.cut = true;
                 break;
             }
