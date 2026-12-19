@@ -86,7 +86,9 @@ class QueueAlarmTest {
     fun before_android_12_nobody_has_to_allow_it() {
         assertTrue(QueueAlarm.exactAllowed(app))
         QueueAlarm.set(app, now + hour, now)
-        assertEquals(0L, alarms.scheduledAlarms.single().windowLengthMs)
+        // The work library has an alarm of its own on these versions: only ours counts.
+        val ours = alarms.scheduledAlarms.single { shadowOf(it.operation).savedIntent.action == QueueAlarm.ACTION_HOUR }
+        assertEquals(0L, ours.windowLengthMs)
     }
 
     @Test
