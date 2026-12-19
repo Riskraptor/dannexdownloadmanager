@@ -339,8 +339,8 @@ mod tests {
         p.play_from(Some(MIB + 4096), true);
         assert!(!p.leaves(0));
         assert!(matches!(p.claim(0, MIB, 4096), Claim::Granted(4096)));
-        // Another connection helps with what comes after it.
-        assert_eq!(p.assign(1, None).unwrap().from, 2 * MIB);
+        // Another connection helps from a part after what it is at now.
+        assert_eq!(p.assign(1, None).unwrap().from, 2 * MIB + 4096);
         tiled(&p);
     }
 
