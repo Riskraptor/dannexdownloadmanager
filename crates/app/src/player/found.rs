@@ -132,6 +132,10 @@ pub(super) fn refresh_once(rt: &tokio::runtime::Handle) {
     let Some(dir) = mdm_tools::tools_dir() else {
         return;
     };
+    // Not over a metered connection: a later play asks again.
+    if crate::network::own_downloads_wait() {
+        return;
+    }
     if DONE.swap(true, Ordering::SeqCst) {
         return;
     }

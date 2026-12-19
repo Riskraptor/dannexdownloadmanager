@@ -14,6 +14,16 @@ type WhyNow = (net::Facts, u64, Option<(Duration, usize)>);
 const CONNECTION_PAGE: usize = 4;
 const PROXY_PAGE: usize = 5;
 
+/// Those of `items` that come from `one`'s site. A torrent has none.
+fn of_one_site<'a>(one: &Item, items: impl Iterator<Item = &'a Item>) -> Vec<u64> {
+    let site = crate::stats::site_of(one);
+    if site == crate::stats::NO_SITE {
+        return Vec::new();
+    }
+    let its = items.filter(|i| crate::stats::site_of(i) == site);
+    its.map(|i| i.id).collect()
+}
+
 impl App {
     // ---- menus and commands ---------------------------------------------------------------
 
@@ -38,6 +48,15 @@ impl App {
         )];
         if waiting {
             out.push(I("Download anyway", Cmd::Net(NetCmd::Anyway), true, false));
+        }
+        if one.is_some_and(|i| self.to_pause_with(i).len() > 1) {
+            // i18n: right-click menu of a download: pauses it and every other download from the same web site (running ones, and ones waiting to start)
+            out.push(I(
+                "Pause all from this site",
+                Cmd::Net(NetCmd::PauseSite),
+                true,
+                false,
+            ));
         }
         let plan = &self.settings.network.plan;
         if plan.on && plan.cheap_on {
@@ -86,11 +105,41 @@ impl App {
                 // Weighed at once: a running one outside cheap hours stops now.
                 self.net.ticked = None;
             }
+            NetCmd::PauseSite => {
+                let one = target.or(ids.first().copied());
+                let one = one.and_then(|id| self.items.iter().find(|i| i.id == id));
+                for id in one.map_or(Vec::new(), |i| self.to_pause_with(i)) {
+                    self.stop_by_hand(id);
+                    // One whose turn hadn't come stays where it is too.
+                    if let Some(item) = self.item(id)
+                        && item.live.is_none()
+                        && item.status == Status::Queued
+                    {
+                        item.status = Status::Stopped;
+                        self.dirty = true;
+                    }
+                }
+            }
             NetCmd::LeaveRoom => {
                 self.settings.network.leave_room = !self.settings.network.leave_room;
                 self.dirty = true;
             }
         }
+    }
+
+    /// The downloads to pause with `one`: its site's that run, or start by themselves (after a
+    /// failure, in a running queue, once the network allows).
+    fn to_pause_with(&self, one: &Item) -> Vec<u64> {
+        let queues = self.queues.iter().filter(|q| q.running);
+        let turns: std::collections::HashSet<u64> =
+            queues.flat_map(|q| q.items.iter().copied()).collect();
+        let goes = |i: &Item| {
+            i.can_stop()
+                || (i.status != Status::Complete
+                    && !self.stopped_by_hand.contains(&i.id)
+                    && (turns.contains(&i.id) || self.net.holds.contains_key(&i.id)))
+        };
+        of_one_site(one, self.items.iter().filter(|i| i.listed() && goes(i)))
     }
 
     // ---- "Why is it slow?" ------------------------------------------------------------------
@@ -563,5 +612,34 @@ fn sample_facts(case: &str) -> net::Facts {
             }),
             ..base
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sites_downloads_are_paused_together() {
+        let item = |id: u64, url: &str| {
+            let url = url.parse().unwrap();
+            Item::new(id, url, format!("{id}.zip").into(), Category::Compressed)
+        };
+        let all = [
+            item(1, "https://www.files.test/a.zip"),
+            item(2, "https://files.test/b.zip"),
+            item(3, "https://other.test/files.test/c.zip"),
+            item(
+                4,
+                "magnet:?xt=urn:btih:0000000000000000000000000000000000000000",
+            ),
+            item(
+                5,
+                "magnet:?xt=urn:btih:1111111111111111111111111111111111111111",
+            ),
+        ];
+        assert_eq!(of_one_site(&all[0], all.iter()), [1, 2]);
+        assert_eq!(of_one_site(&all[2], all.iter()), [3]);
+        assert!(of_one_site(&all[3], all.iter()).is_empty(), "no site");
     }
 }

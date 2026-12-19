@@ -12,6 +12,8 @@ pub(super) enum NetCmd {
     WhySlow,
     /// Right-click → Download anyway (a download waiting for the network).
     Anyway,
+    /// Right-click → Pause all from this site.
+    PauseSite,
     /// Right-click → Wait for cheap hours (a check item).
     Cheap,
     /// Downloads → Speed Limiter → Leave room for other apps (a check item).
@@ -507,6 +509,7 @@ impl App {
         let saved = &self.net.store().saved;
         net::publish(net::Status {
             cost,
+            own_wait: cost.metered() && self.settings.network.metered_hold,
             held: holds,
             yielding,
             queue,

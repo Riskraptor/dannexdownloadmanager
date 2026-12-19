@@ -167,6 +167,8 @@ impl Network {
 #[derive(Clone, Debug, Default)]
 pub struct Status {
     pub cost: Known,
+    /// The connection is metered, and big downloads wait on such a one (Options → Connection).
+    pub own_wait: bool,
     /// The downloads waiting, and why.
     pub held: HashMap<u64, Reason>,
     /// DDM yields now: its limit, and the delay that set it.
@@ -190,6 +192,12 @@ static WHY: Mutex<Vec<u64>> = Mutex::new(Vec::new());
 /// The network side's last word.
 pub fn status() -> Status {
     STATUS.lock().unwrap().clone().unwrap_or_default()
+}
+
+/// Whether what DDM gets for itself, with nobody waiting for it (its helpers, newer ones of
+/// them), waits now: the data is paid for by the amount.
+pub fn own_downloads_wait() -> bool {
+    STATUS.lock().unwrap().as_ref().is_some_and(|s| s.own_wait)
 }
 
 pub(crate) fn publish(s: Status) {

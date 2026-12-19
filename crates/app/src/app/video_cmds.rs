@@ -316,6 +316,7 @@ impl App {
             let new = !self.tools_wait.iter().any(|(i, _)| *i == id);
             if new {
                 self.tools_wait.push((id, show));
+                crate::autohelpers::nudge();
             }
             if let Some(item) = self.item(id)
                 && (new || item.status != Status::Queued)
