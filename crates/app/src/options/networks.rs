@@ -72,6 +72,14 @@ impl NetsEdit {
 
 const MAX_KB: u64 = 9_999_999;
 const MAX_MB: u64 = 99_999_999;
+/// Where the drop-down of a data limit's period ends.
+const PERIOD_END: f32 = 408.0;
+
+/// Where that drop-down begins: after the unit before it, which is a long word in some languages
+/// (the Arabic for MB ran under the drop-down), with room left for the drop-down itself.
+fn period_at(unit: f32) -> f32 {
+    (278.0 + unit + 8.0).clamp(304.0, PERIOD_END - 70.0)
+}
 
 /// The window's contents; `adapter`: the one chosen in Options → Proxy / Socks ("" none).
 pub(super) fn networks_dialog(
@@ -426,19 +434,15 @@ fn one(ui: &mut Ui, o: Pos2, y: f32, e: &mut NetsEdit, n: &Net) {
         own.data_on,
         LIGHT_PAGE(),
     );
-    winui::label(
-        &p,
-        o.x + 278.0,
-        o.y + y + 81.0,
-        crate::i18n::t("MB"),
-        own.data_on,
-    );
+    let unit = crate::i18n::t("MB");
+    winui::label(&p, o.x + 278.0, o.y + y + 81.0, unit, own.data_on);
     const PERIODS: [Every; 3] = [Every::Day, Every::Week, Every::Month];
     let names = PERIODS.map(nets::every_text);
     let at = PERIODS.iter().position(|x| *x == own.every).unwrap_or(2);
+    let x = period_at(winui::text_width(&p, unit));
     if let Some(i) = winui::combo_light(
         ui,
-        r(o, 304.0, y + 67.0, 104.0, 21.0),
+        r(o, x, y + 67.0, PERIOD_END - x, 21.0),
         &names,
         at,
         own.data_on,
@@ -475,5 +479,17 @@ fn one(ui: &mut Ui, o: Pos2, y: f32, e: &mut NetsEdit, n: &Net) {
     if own != before {
         let to = e.draft.of_mut(&n.id, n.kind, &n.system);
         (to.limit_on, to.data_on, to.every) = (own.limit_on, own.data_on, own.every);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_unit_moves_the_period_and_never_squeezes_it_away() {
+        assert_eq!(period_at(16.0), 304.0);
+        assert_eq!(period_at(50.0), 336.0);
+        assert_eq!(period_at(400.0), PERIOD_END - 70.0);
     }
 }
