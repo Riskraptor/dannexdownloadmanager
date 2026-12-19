@@ -54,18 +54,20 @@ pub fn set_proxy(proxy: mdm_engine::Proxy) {
 /// where other programs can read it (the cookies neither): only in the environment.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum ProxyGiven {
-    /// Nothing: yt-dlp keeps doing what it always did (the system's and the environment's).
-    Nothing,
+    /// The system's, which the helper finds by itself for each address it asks.
+    System,
+    /// None: straight to the servers, whatever the system or the environment says.
+    Direct,
     /// `--proxy URL`.
     Argument(String),
     /// `HTTP_PROXY` and the like: the address with its login.
     Environment(String),
 }
 
-/// The proxy for `url` under `proxy`, as a helper takes it. `None` proxy and an address the
-/// setting doesn't cover (Manual with its scheme unticked; a script that says DIRECT): nothing,
-/// so the helper does what it did before. A script that gives no usable answer leaves it to the
-/// system's settings, as for a download.
+/// The proxy for `url` under `proxy`, as a helper takes it. An address the setting doesn't cover
+/// (Manual with its scheme unticked; a script that says DIRECT) goes straight to its server, as a
+/// download of DDM's own. A script that gives no usable answer leaves it to the system's settings,
+/// as for a download.
 pub(super) fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> ProxyGiven {
     use mdm_engine::{Proxy, pac};
     let system = |url: Option<&url::Url>| {
@@ -73,10 +75,10 @@ pub(super) fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> 
         let any = url::Url::parse("https://example.com/").expect("a valid address");
         mdm_engine::net::system_proxy(url.unwrap_or(&any))
     };
-    let plain = |p: Option<String>| p.map_or(ProxyGiven::Nothing, ProxyGiven::Argument);
+    let by_system = || system(url).map_or(ProxyGiven::System, ProxyGiven::Argument);
     match proxy {
-        Proxy::None => ProxyGiven::Nothing,
-        Proxy::System => plain(system(url)),
+        Proxy::None => ProxyGiven::Direct,
+        Proxy::System => by_system(),
         Proxy::Pac { script } => {
             let first = url.and_then(|u| {
                 pac::routes(script, u)
@@ -90,8 +92,8 @@ pub(super) fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> 
             });
             match first {
                 Some(Some(p)) => ProxyGiven::Argument(p),
-                Some(None) => ProxyGiven::Nothing,
-                None => plain(system(url)),
+                Some(None) => ProxyGiven::Direct,
+                None => by_system(),
             }
         }
         Proxy::Manual {
@@ -102,13 +104,14 @@ pub(super) fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> 
         } => {
             let https_page = url.is_none_or(|u| u.scheme() == "https");
             if !(if https_page { *https } else { *http }) {
-                return ProxyGiven::Nothing;
+                return ProxyGiven::Direct;
             }
             match login {
                 None => ProxyGiven::Argument(address.clone()),
                 Some((user, pass)) => {
+                    // Refused by the helper, never gone around.
                     let Ok(mut u) = url::Url::parse(address) else {
-                        return ProxyGiven::Nothing;
+                        return ProxyGiven::Argument(address.clone());
                     };
                     let _ = u.set_username(user);
                     let _ = u.set_password(Some(pass));
@@ -119,24 +122,56 @@ pub(super) fn proxy_given(proxy: &mdm_engine::Proxy, url: Option<&url::Url>) -> 
     }
 }
 
+/// The variables programs of the command line take a proxy from.
+const PROXY_VARIABLES: [&str; 6] = [
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+];
+
 /// Give `helper` the proxy for `url`: returns the arguments to pass (before `--`).
-fn through_proxy(cmd: &mut Command, url: Option<&str>) -> Vec<String> {
+fn through_proxy(cmd: &mut Command, helper: Helper, url: Option<&str>) -> Vec<String> {
     let page = url.and_then(|u| url::Url::parse(u).ok());
-    match proxy_given(&PROXY.read().unwrap(), page.as_ref()) {
-        ProxyGiven::Nothing => Vec::new(),
+    give_proxy(
+        cmd,
+        helper,
+        proxy_given(&PROXY.read().unwrap(), page.as_ref()),
+    )
+}
+
+pub(super) fn give_proxy(cmd: &mut Command, helper: Helper, given: ProxyGiven) -> Vec<String> {
+    let forget = |cmd: &mut Command| {
+        for var in PROXY_VARIABLES.into_iter().chain(["NO_PROXY", "no_proxy"]) {
+            cmd.env_remove(var);
+        }
+    };
+    match given {
+        // On Windows the variables aren't the system's setting (`mdm_engine::net::system_proxy`),
+        // but the helpers would take them before it.
+        ProxyGiven::System => {
+            if cfg!(windows) {
+                forget(cmd);
+            }
+            Vec::new()
+        }
+        // `*`: what keeps the helpers, and what they start, from the system's setting too.
+        ProxyGiven::Direct => {
+            forget(cmd);
+            cmd.env("NO_PROXY", "*");
+            match helper {
+                Helper::YtDlp => vec!["--proxy".into(), String::new()],
+                Helper::GalleryDl => Vec::new(),
+            }
+        }
         ProxyGiven::Argument(p) => vec!["--proxy".into(), p],
         ProxyGiven::Environment(p) => {
-            for var in [
-                "HTTP_PROXY",
-                "HTTPS_PROXY",
-                "ALL_PROXY",
-                "http_proxy",
-                "https_proxy",
-                "all_proxy",
-            ] {
+            forget(cmd);
+            for var in PROXY_VARIABLES {
                 cmd.env(var, &p);
             }
-            cmd.env_remove("NO_PROXY").env_remove("no_proxy");
             Vec::new()
         }
     }
@@ -183,18 +218,11 @@ pub(super) fn through_adapter(
 ) -> Result<Vec<String>, ProcError> {
     match route() {
         // No adapter: Options -> Proxy / Socks (#363).
-        mdm_engine::Route::Any => Ok(through_proxy(cmd, url)),
+        mdm_engine::Route::Any => Ok(through_proxy(cmd, helper, url)),
         mdm_engine::Route::Down { label } => Err(mdm_engine::NetError::Down { label }.into()),
         mdm_engine::Route::Bound(_) => {
             let url = relay()?.url();
-            for var in [
-                "HTTP_PROXY",
-                "HTTPS_PROXY",
-                "ALL_PROXY",
-                "http_proxy",
-                "https_proxy",
-                "all_proxy",
-            ] {
+            for var in PROXY_VARIABLES {
                 cmd.env(var, &url);
             }
             cmd.env_remove("NO_PROXY").env_remove("no_proxy");

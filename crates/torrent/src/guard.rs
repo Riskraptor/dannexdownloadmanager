@@ -78,8 +78,10 @@ impl Guard {
         let proxied = self.proxied;
         let builder = if self.direct {
             builder.no_proxy()
-        } else {
+        } else if self.proxied {
             builder
+        } else {
+            mdm_engine::net::through_system_proxy(builder)
         };
         mdm_engine::tls::configure(builder)
             .referer(false)

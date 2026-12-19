@@ -158,6 +158,20 @@ impl OptionsDialog {
             }
             group.push(resp);
         }
+        // Which proxy "Use system settings" means now, and where it was set.
+        let now = system_proxy_now(ui);
+        let caption = crate::i18n::t(modes[1].2);
+        let from = o.x + 21.0 + 16.0 + winui::text_width(&p, caption) + 12.0;
+        winui::fit(
+            ui,
+            &p,
+            from,
+            o.y + 178.0,
+            &now,
+            LIGHT_DISABLED(),
+            o.x + 404.0,
+            "system-proxy-now",
+        );
         if let Some(i) = winui::radio_keys(ui, &group) {
             s.proxy_mode = i as u8;
         }
@@ -448,6 +462,35 @@ pub(super) fn manual_protocols(s: &mut Settings) {
     if s.proxy_mode == 3 && !s.proxy_http && !s.proxy_https {
         s.proxy_http = true;
         s.proxy_https = true;
+    }
+}
+
+/// What "Use system settings" comes to now: the proxy's address and, when a variable of the
+/// session gives it, which. Asked of the system every few seconds while the page shows.
+fn system_proxy_now(ui: &Ui) -> String {
+    type Asked = Option<(f64, Option<mdm_engine::net::SystemProxy>)>;
+    let (id, now) = (egui::Id::unique("system-proxy-now"), ui.input(|i| i.time));
+    let known: Asked = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    let set = match known {
+        Some((at, set)) if now - at < 3.0 => set,
+        _ => {
+            let set = mdm_engine::net::system_proxy_set();
+            ui.data_mut(|d| d.insert_temp::<Asked>(id, Some((now, set.clone()))));
+            set
+        }
+    };
+    let Some(set) = set else {
+        // i18n: Options → Proxy / Socks, beside "Use system settings": the system has no proxy set, so downloads go straight to the servers; keep it short
+        return crate::i18n::t("(none is set)").to_owned();
+    };
+    let address = crate::i18n::ltr(&set.address);
+    match set.variable {
+        Some(name) => crate::i18n::fmt(
+            // i18n: Options → Proxy / Socks, beside "Use system settings" (Linux, macOS): the proxy used now and the session's environment variable it is set in; {proxy} = its address, {variable} = the variable's name (https_proxy)
+            crate::i18n::t("({proxy}, from {variable})"),
+            &[("proxy", &address), ("variable", &crate::i18n::ltr(name))],
+        ),
+        None => format!("({address})"),
     }
 }
 

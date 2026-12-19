@@ -72,6 +72,8 @@ tokio-rustls.workspace = true
 [target.'cfg(windows)'.dependencies]
 # The certificates distrusted on this computer (src/tls.rs; already in the tree).
 schannel = "0.1.30"
+# Windows' own proxy (src/net/system_proxy.rs; already in the tree through hyper-util).
+windows-registry = "0.6.1"
 # Sparse part files (src/sparse.rs, D-008 amendment) and the free-space probe (src/disk.rs).
 windows-sys.workspace = true
 

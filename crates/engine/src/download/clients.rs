@@ -372,10 +372,9 @@ pub(super) fn client_with(
             builder.no_proxy().proxy(reqwest::Proxy::all(&proxy)?)
         }
         (Proxy::System, Some(None)) => builder.no_proxy(),
-        // reqwest reads the system's proxy by default.
         (Proxy::System, None) => {
             proxied = net::system_proxy(url).is_some();
-            builder
+            net::through_system_proxy(builder)
         }
         (
             Proxy::Manual {
@@ -415,8 +414,8 @@ pub(super) fn client_with(
                     crate::pac::Route::Proxy(p) => reqwest::Proxy::all(&p).ok().map(|_| Some(p)),
                 })
             });
-            // No usable answer: the system's proxy, as reqwest reads it (with an adapter
-            // chosen, looked up now to be checked).
+            // No usable answer: the system's proxy (with an adapter chosen, looked up now to be
+            // checked).
             let first = match first {
                 None if !route.is_any() => Some(net::system_proxy(url)),
                 other => other,
@@ -430,7 +429,7 @@ pub(super) fn client_with(
                 Some(None) => builder.no_proxy(),
                 None => {
                     proxied = net::system_proxy(url).is_some();
-                    builder
+                    net::through_system_proxy(builder)
                 }
             }
         }
