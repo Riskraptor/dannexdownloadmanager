@@ -251,7 +251,9 @@ pub fn bind_client(
         Route::Down { label } => Err(NetError::Down {
             label: label.clone(),
         }),
-        Route::Bound(_) if to_this_computer => Ok(builder),
+        // Tests' adapters are addresses of this computer, which only Windows binds here (the
+        // others bind a device).
+        Route::Bound(b) if to_this_computer && !(cfg!(windows) && b.loopback_too) => Ok(builder),
         Route::Bound(b) => {
             #[cfg(windows)]
             {

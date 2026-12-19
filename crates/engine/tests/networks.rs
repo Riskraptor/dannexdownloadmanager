@@ -320,6 +320,8 @@ async fn a_slow_network_is_not_left_out() {
 #[tokio::test]
 async fn a_slow_network_keeps_no_player_waiting() {
     let s = server("").await;
+    // Where the first request, to this computer, can't be held to its network, it comes from here.
+    line(&s, 1, "line=8M");
     line(&s, 2, "line=8M");
     line(&s, 3, "line=128K");
     let (_board, choice) = both();
