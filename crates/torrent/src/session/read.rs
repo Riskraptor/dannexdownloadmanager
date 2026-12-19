@@ -120,11 +120,11 @@ impl Torrents {
         let mut asks = tokio::task::JoinSet::new();
         for (k, t) in trackers.iter().enumerate() {
             let (t, hash, client) = (t.clone(), hash.to_owned(), client.clone());
-            let (proxied, bind, local) = (self.proxied, self.bind_ip, self.local);
+            let (proxied, udp, local) = (self.proxied, self.udp.clone(), self.local);
             asks.spawn(async move {
                 (
                     k,
-                    scrape::ask(&t, &hash, &client, proxied, bind, local).await,
+                    scrape::ask(&t, &hash, &client, proxied, &udp, local).await,
                 )
             });
         }

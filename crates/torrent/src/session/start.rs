@@ -390,7 +390,10 @@ impl Torrents {
             local: cfg.offline,
             http: crate::http::client(&cfg, cfg.offline, true),
             // A set listen address (tests, on loopback) is where UDP goes from too.
-            bind_ip: bind_ip.or(cfg.listen_ip),
+            udp: crate::scrape::Udp {
+                route: cfg.bind.as_ref().map(Bind::route).unwrap_or_default(),
+                from: cfg.listen_ip,
+            },
             adding: tokio::sync::Mutex::new(()),
             session_dir: cfg.state_dir.join("session"),
             checks,
