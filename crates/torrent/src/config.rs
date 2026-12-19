@@ -46,6 +46,9 @@ pub struct Config {
     /// The DHT's first nodes (`host:port`); None: librqbit's own (public routers). Tests and test
     /// tools name nodes on loopback.
     pub dht_bootstrap: Option<Vec<String>>,
+    /// Tests: UDP trackers on this computer are asked too, while everything else goes as in the
+    /// app's own session. Always false in DDM, which asks only those on the internet.
+    pub local_udp_trackers: bool,
     /// Options → Proxy / Socks → Network adapter (#35, #143): what holds every socket of the
     /// session to the adapter. UPnP and local peer discovery are off then: they speak to the
     /// local network, not through the adapter.
@@ -162,6 +165,7 @@ impl Config {
             blocklist: None,
             offline: false,
             dht_bootstrap: None,
+            local_udp_trackers: false,
             bind: None,
             archive: None,
             caches: None,

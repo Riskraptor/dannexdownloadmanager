@@ -42,6 +42,8 @@ async fn a_bound_session_sends_only_from_its_address() {
         dht: true,
         dht_bootstrap: Some(vec![dht.addr.to_string()]),
         bind: Some(Bind::Address(bound)),
+        // What is looked at is where it is sent from; who may be asked is `udp_tracker_filter`'s.
+        local_udp_trackers: true,
         ..Config::new(tmp.path().join("s2"))
     })
     .await
@@ -260,9 +262,15 @@ async fn the_picked_port_is_kept() {
     let first = port(&t);
     assert_eq!(saved(), Some(first));
     t.stop().await;
+    drop(t);
     let t = Torrents::start(cfg("auto")).await.unwrap();
     assert_eq!(port(&t), first, "the same port again");
+    assert!(
+        std::net::UdpSocket::bind((Ipv4Addr::LOCALHOST, first)).is_err(),
+        "uTP listens on {first} again"
+    );
     t.stop().await;
+    drop(t);
 
     let other = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, first)).unwrap();
     let t = Torrents::start(cfg("auto")).await.unwrap();

@@ -91,26 +91,36 @@ async fn a_finished_torrent_comes_back_with_its_pieces() {
 async fn one_with_a_file_gone_or_changed_is_left_as_it_is() {
     let tmp = tempfile::tempdir().unwrap();
     let (src, torrent) = a_set(tmp.path()).await;
-    let t = Torrents::start(offline(&tmp.path().join("s")))
+    let (seeder, _) = seeding(offline(&tmp.path().join("s")), &torrent, &src).await;
+    let from = vec![seeder.listen_addr().expect("listens")];
+    let t = Torrents::start(offline(&tmp.path().join("l")))
         .await
         .unwrap();
-    std::fs::remove_file(src.join("b.bin")).unwrap();
-    assert!(!t.share(&torrent, &src, None).await.unwrap());
-    assert!(!src.join("b.bin").exists(), "nothing was made again");
-    assert!(t.hashes().is_empty());
-    // Its other file alone was chosen: that one is whole.
-    assert!(t.share(&torrent, &src, Some(vec![0])).await.unwrap());
-    let hash = t.hashes().remove(0);
+    // One file chosen and downloaded: whole, though the other one isn't there.
+    let out = tmp.path().join("got").join("set");
+    let only = Some(vec![0]);
+    let hash = t
+        .add(&torrent, &out, only.clone(), from, false)
+        .await
+        .unwrap();
+    finished(&t, &hash, 30).await;
     t.remove(&hash).await.unwrap();
+    assert!(t.share(&torrent, &out, only.clone()).await.unwrap());
+    t.remove(&hash).await.unwrap();
+    // Both asked for: one isn't there.
+    assert!(!t.share(&torrent, &out, None).await.unwrap());
+    assert!(!out.join("b.bin").exists(), "nothing was made again");
+    assert!(t.hashes().is_empty());
     // The same length, not the same file: found by the check, and not written over.
-    std::fs::write(src.join("a.bin"), vec![1u8; 300_000]).unwrap();
-    assert!(!t.share(&torrent, &src, Some(vec![0])).await.unwrap());
+    std::fs::write(out.join("a.bin"), vec![1u8; 300_000]).unwrap();
+    assert!(!t.share(&torrent, &out, only).await.unwrap());
     assert!(t.hashes().is_empty());
     assert_eq!(
-        std::fs::read(src.join("a.bin")).unwrap(),
+        std::fs::read(out.join("a.bin")).unwrap(),
         vec![1u8; 300_000]
     );
     t.stop().await;
+    seeder.stop().await;
 }
 
 /// Deleted while DDM was closed: the session at the next start made the files again and fetched
