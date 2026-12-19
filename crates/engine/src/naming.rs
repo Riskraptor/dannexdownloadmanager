@@ -139,6 +139,28 @@ fn decode_plain(v: &str) -> String {
 /// characters are dropped: a right-to-left override shows `invoice\u{202E}fdp.exe` as
 /// "invoiceexe.pdf".
 pub fn sanitize(name: &str) -> String {
+    sanitize_within(name, clamp)
+}
+
+/// [`sanitize`] for a name nothing is added to (a file out of an archive): as long as the disk
+/// takes it, not cut to leave room for a part file's ending.
+pub fn sanitize_whole(name: &str) -> String {
+    sanitize_within(name, |s| clamp_by(s, NAME_LIMIT, name_units))
+}
+
+/// The longest file name the disks of this system take, in [`name_units`].
+pub const NAME_LIMIT: usize = 255;
+
+/// How long `name` is to the system's disks: in bytes on Linux, in UTF-16 units elsewhere.
+pub fn name_units(name: &str) -> usize {
+    if cfg!(target_os = "linux") {
+        name.len()
+    } else {
+        name.encode_utf16().count()
+    }
+}
+
+fn sanitize_within(name: &str, clamp: impl Fn(&str) -> String) -> String {
     let cleaned: String = name
         .chars()
         .filter(|c| !is_format_char(*c))
@@ -375,8 +397,12 @@ fn clamp(name: &str) -> String {
 }
 
 fn clamp_to(name: &str, max: usize) -> String {
+    clamp_by(name, max, |s| s.encode_utf16().count())
+}
+
+/// `name` cut to `max` as `len` counts, its extension kept.
+fn clamp_by(name: &str, max: usize, len: fn(&str) -> usize) -> String {
     let name = name.trim_end_matches(['.', ' ']);
-    let len = |s: &str| s.encode_utf16().count();
     if len(name) <= max {
         return name.to_owned();
     }
@@ -393,7 +419,7 @@ fn clamp_to(name: &str, max: usize) -> String {
     };
     let mut out = String::new();
     for ch in stem.chars() {
-        if len(&out) + ch.len_utf16() + len(ext) > max {
+        if len(&out) + len(ch.encode_utf8(&mut [0; 4])) + len(ext) > max {
             break;
         }
         out.push(ch);
@@ -402,7 +428,7 @@ fn clamp_to(name: &str, max: usize) -> String {
     if trimmed.is_empty() {
         let mut plain = String::new();
         for ch in name.chars() {
-            if len(&plain) + ch.len_utf16() > max {
+            if len(&plain) + len(ch.encode_utf8(&mut [0; 4])) > max {
                 break;
             }
             plain.push(ch);

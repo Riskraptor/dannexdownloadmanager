@@ -270,8 +270,8 @@ impl Extracts {
                 // i18n: in a download's log, after extracting: entries of the archive not written (links, names that would leave the folder)
                 crate::i18n::tn(
                     report.skipped.len() as u64,
-                    "{n} entry was left out (a link, or a name leading outside the folder)",
-                    "{n} entries were left out (links, or names leading outside the folder)",
+                    "{n} entry was left out (a link, or a name this folder can't have)",
+                    "{n} entries were left out (links, or names this folder can't have)",
                 ),
             );
             for (entry, why) in &report.skipped {
