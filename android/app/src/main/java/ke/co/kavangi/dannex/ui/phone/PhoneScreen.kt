@@ -1,7 +1,6 @@
 package ke.co.kavangi.dannex.ui.phone
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -336,7 +335,7 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, nav: PhoneNav) {
                 }
             }
             // The selection's actions take the tab bar's place as it steps aside, in the same motion.
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = selecting,
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },

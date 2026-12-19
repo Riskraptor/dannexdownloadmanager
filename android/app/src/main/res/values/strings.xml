@@ -1672,8 +1672,6 @@
     <string name="queue_runs_out">Runs until everything is downloaded</string>
     <!-- Where a queue without hours stands. -->
     <string name="queue_always">Runs at any time</string>
-    <!-- Where a queue stands: the person tapped Stop. -->
-    <string name="queue_stopped">Stopped</string>
     <!-- In a download's row: its queue was stopped by the person. %1$s the queue's name. -->
     <string name="queue_is_stopped">%1$s is stopped</string>
     <!-- A queue with no downloads left in it. -->
