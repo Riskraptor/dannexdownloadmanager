@@ -690,10 +690,11 @@ async fn reachable_first(
         None => race(&ips, port, route).await,
     };
     if let Some(i) = first {
-        winners()
-            .lock()
-            .unwrap()
-            .insert(host.to_owned(), (ips[i], Instant::now()));
+        let mut winners = winners().lock().unwrap();
+        // Those no longer remembered leave, so the list stays as short as the sites of late.
+        winners.retain(|_, (_, at)| at.elapsed() < REMEMBER);
+        winners.insert(host.to_owned(), (ips[i], Instant::now()));
+        drop(winners);
         let ip = ips.remove(i);
         ips.insert(0, ip);
     }
