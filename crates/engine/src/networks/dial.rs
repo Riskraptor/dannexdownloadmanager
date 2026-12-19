@@ -25,7 +25,7 @@ use tokio::task::JoinSet;
 use url::Url;
 
 use super::{Board, Link};
-use crate::dns::{DnsChoice, through};
+use crate::dns::DnsChoice;
 use crate::download::{Error, NetKind, Options};
 use crate::net::{Binding, NetError, Route};
 use crate::server::ServerSeen;
@@ -115,16 +115,11 @@ impl Dialer {
             match names.get(host).filter(|(_, at)| at.elapsed() < NAMES) {
                 Some((ips, _)) => ips.clone(),
                 None => {
-                    let own = self.link.dns();
                     let route = Route::Bound(b.clone());
-                    let (found, silent) =
-                        through(&self.dns, &own, host, port, &self.extra_roots, &route).await;
-                    if silent {
-                        self.link
-                            .dns_failed
-                            .store(true, std::sync::atomic::Ordering::Relaxed);
-                    }
-                    let ips = found.map_err(|e| lost(e.to_string()))?;
+                    let found = self
+                        .link
+                        .look_up(&self.dns, host, port, &self.extra_roots, &route);
+                    let ips = found.await.map_err(|e| lost(e.to_string()))?;
                     names.insert(host.to_owned(), (ips.clone(), Instant::now()));
                     ips
                 }

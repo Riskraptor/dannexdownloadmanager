@@ -103,6 +103,25 @@ impl Link {
         self.now.read().unwrap().dns.clone()
     }
 
+    /// `host`'s addresses, asked the way connections over this network ask (`dns::through`): its
+    /// own DNS servers, until they prove silent.
+    pub(crate) async fn look_up(
+        &self,
+        choice: &crate::dns::DnsChoice,
+        host: &str,
+        port: u16,
+        extra_roots: &[Vec<u8>],
+        route: &Route,
+    ) -> Result<Vec<IpAddr>, crate::dns::DnsError> {
+        let own = self.dns();
+        let (found, silent) =
+            crate::dns::through(choice, &own, host, port, extra_roots, route).await;
+        if silent {
+            self.dns_failed.store(true, Ordering::Relaxed);
+        }
+        found
+    }
+
     fn set(&self, given: Given) -> bool {
         self.limiter.set(given.limit);
         let mut now = self.now.write().unwrap();

@@ -489,7 +489,7 @@ async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, String> {
 /// The resolver for a reqwest client outside the engine (release lists, the update check), so it
 /// follows `choice` and `route` as downloads do (see `net::client_builder`).
 pub fn client_resolver(choice: &DnsChoice, route: &Route) -> Arc<dyn Resolve> {
-    Arc::new(Resolver::new(&[], 443, choice, &[], route))
+    Arc::new(Resolver::new(&[], 443, choice, &[], route, None))
 }
 
 /// `host`'s addresses as `choice` finds them, those `route` can reach (FTP, and anything outside
@@ -643,6 +643,9 @@ struct Chosen {
     /// The network adapter connections go through (#35): the DNS is asked through it, the race
     /// connects through it, and only addresses it can reach are handed on.
     route: Route,
+    /// The network the download's first request goes over, of several (`crate::networks`): names
+    /// are asked as its other connections ask them.
+    link: Option<Arc<crate::networks::Link>>,
     resolver: tokio::sync::OnceCell<Result<DnsResolver, DnsError>>,
 }
 
@@ -653,6 +656,7 @@ impl Resolver {
         dns: &DnsChoice,
         extra_roots: &[Vec<u8>],
         route: &Route,
+        link: Option<&Arc<crate::networks::Link>>,
     ) -> Self {
         Resolver {
             hosts: hosts
@@ -664,6 +668,7 @@ impl Resolver {
                 choice: dns.clone(),
                 extra_roots: extra_roots.to_vec(),
                 route: route.clone(),
+                link: link.cloned(),
                 resolver: tokio::sync::OnceCell::new(),
             }),
         }
@@ -688,6 +693,10 @@ impl Resolve for Resolver {
                 }
                 let ips: Vec<IpAddr> = match fixed {
                     Some(ips) => ips,
+                    None if let Some(link) = &dns.link => {
+                        link.look_up(&dns.choice, &host, port, &dns.extra_roots, &dns.route)
+                            .await?
+                    }
                     None if dns.choice.is_system() || local_name(&host) => {
                         tokio::net::lookup_host((host.as_str(), port))
                             .await?
