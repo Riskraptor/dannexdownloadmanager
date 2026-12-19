@@ -70,7 +70,7 @@ impl Elevated<'_> {
                 if *keep_extra {
                     s.push_str("cp -Rn \"$dst/.\" \"$new/\" 2>/dev/null\n");
                     s.push_str(
-                        "find \"$new\" \\( -name '*.old' -o -name '.ddm-update-*' \\) -prune -exec rm -rf {} + 2>/dev/null\n",
+                        "find \"$new\" -name '.ddm-update-*' -prune -exec rm -rf {} + 2>/dev/null\n",
                     );
                     for f in mdm_tools::update::FORMER_FILES {
                         s.push_str(&format!("rm -f \"$new/{f}\"\n"));

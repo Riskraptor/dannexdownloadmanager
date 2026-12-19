@@ -212,7 +212,8 @@ pub fn plan(new: &Path, keep: &[&str], last: &[&str]) -> std::io::Result<Vec<Pat
 }
 
 /// Where a swap sets `file` aside: `<name>.old`, or `<name>.1.old`, `<name>.2.old`… when that is
-/// taken (an earlier update's, still held). [`remove_old`] removes them all at the next start.
+/// taken (an earlier update's, still held). [`remove_old`] removes them all at the next start, by
+/// the list the swap writes (`aside`).
 pub fn aside_name(file: &Path) -> PathBuf {
     let name = file.file_name().unwrap_or_default().to_string_lossy();
     (0..)
@@ -225,6 +226,14 @@ pub fn aside_name(file: &Path) -> PathBuf {
         })
         .find(|p| p.symlink_metadata().is_err())
         .expect("a free name")
+}
+
+/// Where `file`, in the program's folder `dir`, is being set aside ([`aside_name`]): noted there,
+/// for [`remove_old`] to remove it.
+pub fn set_aside(dir: &Path, file: &Path) -> PathBuf {
+    let aside = aside_name(file);
+    super::aside::note(dir, &aside);
+    aside
 }
 
 /// One step of a swap, as it is undone.
@@ -267,7 +276,7 @@ pub fn swap_with(
                 make_dirs(target, parent, &mut done)?;
             }
             if to.symlink_metadata().is_ok() {
-                let aside = aside_name(&to);
+                let aside = set_aside(target, &to);
                 retry_io(|| disk.rename(&to, &aside), retry).map_err(|e| io_error(e, &to))?;
                 done.push(Step::Aside {
                     file: to.clone(),
@@ -292,9 +301,16 @@ pub fn swap_with(
         }
         Ok(())
     };
+    let before = std::fs::read(target.join(super::aside::LIST)).ok();
     let res = put();
     if let Err(e) = res {
         undo(disk, done, retry)?;
+        // Nothing is set aside any more but what was before.
+        let list = target.join(super::aside::LIST);
+        let _ = match before {
+            Some(lines) => std::fs::write(&list, lines),
+            None => std::fs::remove_file(&list),
+        };
         return Err(e);
     }
     Ok(())
@@ -364,27 +380,13 @@ pub fn remove_former(dir: &Path) {
 }
 
 /// Remove what an update left in `dir` (the program's folder) once nothing runs it: the files
-/// [`swap_in`] set aside (in its folders too), a stage an update stopped before finishing
-/// ([`STAGE`]) and a probe left by a crash.
+/// [`swap_in`] set aside (in its folders too; no other `.old`: a portable copy's folder holds
+/// its owner's files as well), a stage an update stopped before finishing ([`STAGE`]) and a probe
+/// left by a crash.
 pub fn remove_old(dir: &Path) {
     let _ = std::fs::remove_dir_all(dir.join(STAGE));
     let _ = std::fs::remove_file(dir.join(PROBE));
-    remove_old_in(dir);
-}
-
-fn remove_old_in(dir: &Path) {
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            if path.extension().is_some_and(|e| e == "old") {
-                let _ = std::fs::remove_dir_all(&path);
-            } else if path.file_name().is_some_and(|n| n != "data") {
-                remove_old_in(&path);
-            }
-        } else if path.extension().is_some_and(|e| e == "old") {
-            let _ = std::fs::remove_file(&path);
-        }
-    }
+    super::aside::remove(dir);
 }
 
 #[cfg(test)]
@@ -419,7 +421,10 @@ mod tests {
             std::fs::read_to_string(target.join("data").join("downloads.json")).unwrap(),
             "mine"
         );
+        // A file of the owner's, beside the programs.
+        std::fs::write(target.join("notes.old"), "mine").unwrap();
         remove_old(&target);
+        assert!(target.join("notes.old").exists());
         assert!(!target.join("mdm.exe.old").exists());
         assert!(target.join("mdm.exe").exists());
     }
@@ -606,6 +611,9 @@ mod tests {
         assert_eq!(aside_name(&f), dir.path().join("prog.exe.old"));
         std::fs::write(dir.path().join("prog.exe.old"), "").unwrap();
         std::fs::write(dir.path().join("prog.exe.1.old"), "").unwrap();
+        for f in ["prog.exe.old", "prog.exe.1.old"] {
+            super::super::aside::note(dir.path(), &dir.path().join(f));
+        }
         assert_eq!(aside_name(&f), dir.path().join("prog.exe.2.old"));
         // All of them go at the next start, with a stage and a probe left behind.
         std::fs::create_dir_all(dir.path().join(STAGE).join("x")).unwrap();

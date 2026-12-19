@@ -4,6 +4,7 @@
 //! the new files put in place all or nothing ([`place`]). Running it is the app's
 //! (`crates/app/src/update/`): it has to close itself to do it.
 
+mod aside;
 mod download;
 mod place;
 
