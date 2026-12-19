@@ -45,6 +45,7 @@ mod reading;
 // How it runs: its clients, the planner's segments and their connections, the first request,
 // its sources (the main address, mirrors, other servers with the same file: `multi`), resuming,
 // the finished file's checks and repairs.
+mod beside;
 mod clients;
 mod coded;
 mod connections;
@@ -80,6 +81,7 @@ pub use self::reading::*;
 
 // What the parts share among themselves (each takes it, and this module's imports, with
 // `use super::*`).
+use self::beside::beside;
 use self::coded::*;
 use self::connections::*;
 use self::copies::*;
