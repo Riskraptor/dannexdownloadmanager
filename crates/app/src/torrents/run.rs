@@ -55,6 +55,8 @@ pub struct Run {
     pub(super) folder: PathBuf,
     /// Its files' Mark-of-the-Web (#40): 0 not yet, 1 once librqbit created them, 2 finished.
     pub(super) marked: Arc<std::sync::atomic::AtomicU8>,
+    /// Finished, it is leaving the session (`leave`).
+    pub(super) leaving: Arc<std::sync::atomic::AtomicBool>,
     /// Its own limits, bytes/s, (download, upload): the download one from the Speed Limiter's
     /// "for one file" or the progress window, the upload one from the progress window
     /// (`TorrentSpec::upload_limit`). Set on the torrent once it is in the session, and again
@@ -225,6 +227,7 @@ impl Run {
             keep_sharing: Arc::new(std::sync::atomic::AtomicBool::new(keep_sharing)),
             folder: spec.folder.clone(),
             marked: Arc::new(std::sync::atomic::AtomicU8::new(0)),
+            leaving: Default::default(),
             limit: own,
             order,
             busy,
@@ -249,6 +252,33 @@ impl Run {
         crate::launch::blocking(&self.rt, move || {
             if let Some((files, _, _)) = t.files(&hash) {
                 mark_files(&folder, &files);
+            }
+        });
+    }
+
+    /// Finished and not shared: its files marked, then out of the session, once. In this order:
+    /// marking a file can change its time, by which the pieces kept for later are believed.
+    fn leave(&self, t: &Arc<Torrents>) {
+        use std::sync::atomic::Ordering;
+        if self.leaving.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let mark = self.marked.fetch_max(2, Ordering::SeqCst) < 2;
+        let (t, hash, folder) = (t.clone(), self.hash.clone(), self.folder.clone());
+        let leaving = self.leaving.clone();
+        self.rt.spawn(async move {
+            if mark {
+                let (t, hash) = (t.clone(), hash.clone());
+                let _ = tokio::task::spawn_blocking(move || {
+                    if let Some((files, _, _)) = t.files(&hash) {
+                        mark_files(&folder, &files);
+                    }
+                })
+                .await;
+            }
+            // Tried again at the next look when it didn't go.
+            if t.remove(&hash, false).await.is_err() {
+                leaving.store(false, Ordering::SeqCst);
             }
         });
     }
@@ -325,11 +355,12 @@ impl Run {
             Phase::Error => State::Failed,
         };
         s.error = st.error;
-        self.mark_when(&t, st.phase);
         // Done: it stops sharing (a download manager finishes downloads; D-018), unless the
         // person chose to keep sharing.
         if s.state == State::Done && !self.keep_sharing.load(std::sync::atomic::Ordering::Relaxed) {
-            self.remove_in_background(&t);
+            self.leave(&t);
+        } else {
+            self.mark_when(&t, st.phase);
         }
         s
     }

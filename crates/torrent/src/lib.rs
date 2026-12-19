@@ -13,6 +13,8 @@ use std::time::Duration;
 
 /// The library itself, for what this wrapper doesn't cover (making torrents, tests).
 pub use librqbit;
+/// Protocol encryption of the connections to peers (Torrent settings → Encryption).
+pub use librqbit::EncryptionPolicy as Encryption;
 /// The order a torrent's pieces are downloaded in (#39): in order (the file's start first, for
 /// playing it while it downloads) or the rarest first.
 pub use librqbit::PieceOrder;
@@ -28,6 +30,7 @@ pub mod cache;
 mod config;
 mod error;
 pub mod find;
+mod guard;
 mod http;
 mod lookup;
 pub mod magnet;
@@ -53,6 +56,7 @@ pub use meta::{
 };
 pub use parking::discard_parts;
 pub use scrape::{Counts, Scrape};
+pub use session::kept::file_progress;
 pub use session::start::{BLOCKING_PERMITS, DHT_BOOTSTRAP};
 pub use session::{DetachedTorrent, MIN_RATE, SeenFiles, Torrents};
 pub use stats::{Peer, Phase, Stats, Swarm};

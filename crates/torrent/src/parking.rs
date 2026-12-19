@@ -299,8 +299,8 @@ struct Shared {
     /// Each file's path in the torrent's folder.
     names: Vec<PathBuf>,
     routes: RwLock<Routes>,
-    /// Files DDM made (they weren't there when it opened them): only those leave the folder when
-    /// unticked (`park`), never one that was there already.
+    /// Files DDM makes (they weren't there when it opened them; each is made by its first write):
+    /// only those leave the folder when unticked (`park`), never one that was there already.
     made: Mutex<BTreeSet<usize>>,
 }
 
@@ -484,8 +484,8 @@ impl Shared {
     }
 }
 
-/// `metadata` with the files `padding` says flagged as padding: librqbit's storage then neither
-/// creates nor opens them.
+/// `metadata` with the files `padding` says flagged as padding: librqbit's storage then never
+/// makes nor opens them.
 fn with_padding(metadata: &TorrentMetadata, padding: impl Fn(usize) -> bool) -> TorrentMetadata {
     let mut file_infos = metadata.file_infos.clone();
     for (i, f) in file_infos.iter_mut().enumerate() {
@@ -660,6 +660,28 @@ impl TorrentStorage for Storage {
             Route::Parked => Ok(()),
             Route::Extra => match routes.extra.get(&file_id) {
                 Some(s) => s.ensure_file_length(file_id, length),
+                None => Ok(()),
+            },
+        }
+    }
+
+    /// Paused: no file of the torrent stays open, one ticked later neither.
+    fn close_files(&self) -> anyhow::Result<()> {
+        let mut closed = self.real.close_files();
+        for s in self.shared.routes().extra.values() {
+            let this = s.close_files();
+            closed = closed.and(this);
+        }
+        closed
+    }
+
+    fn on_file_completed(&self, file_id: usize) -> anyhow::Result<()> {
+        let routes = self.shared.routes();
+        match routes.kind.get(file_id).copied().unwrap_or(Route::Real) {
+            Route::Real => self.real.on_file_completed(file_id),
+            Route::Parked => Ok(()),
+            Route::Extra => match routes.extra.get(&file_id) {
+                Some(s) => s.on_file_completed(file_id),
                 None => Ok(()),
             },
         }

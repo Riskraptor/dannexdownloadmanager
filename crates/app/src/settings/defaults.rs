@@ -159,6 +159,7 @@ impl Default for Settings {
             torrent_port: 0,
             torrent_dht: true,
             torrent_lsd: true,
+            torrent_encryption: mdm_torrent::Encryption::Prefer,
             torrent_proxy: false,
             torrent_blocklist: String::new(),
             torrent_stop_idle: true,

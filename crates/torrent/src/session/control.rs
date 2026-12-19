@@ -166,6 +166,21 @@ impl Torrents {
         }
     }
 
+    /// Protocol encryption for the connections to peers made and accepted from now on; those
+    /// already open stay as they are. Cheap: called each frame, as the limits.
+    pub fn set_encryption(&self, policy: Encryption) {
+        if self.session.encryption() != policy {
+            self.session.set_encryption(policy);
+        }
+    }
+
+    /// The network came back (or another took its place): the peers that went with it are dialled
+    /// again at once, the trackers and the DHT asked. librqbit notices by itself; a caller that
+    /// knows sooner says so. False: nothing to do yet (it was told a moment ago).
+    pub fn network_changed(&self) -> bool {
+        self.session.network_changed()
+    }
+
     /// Torrent settings' "Also ask torrent cache websites": a magnet's file list is asked of
     /// them too from the next lookup on (`cache`). Cheap: called each frame, as the limits.
     pub fn set_cache(&self, on: bool) {

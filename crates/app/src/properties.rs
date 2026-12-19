@@ -164,9 +164,7 @@ impl Properties {
         let p = ui.painter().clone();
         let complete = item.status == Status::Complete;
         let running = item.live.is_some();
-        // The address can be replaced while the download isn't finished or running (not an
-        // eD2k file's: its link names the file, by its hash).
-        let editable = !complete && !running && item.ed2k.is_none();
+        let editable = editable(item);
         let ext = Path::new(&item.file_name)
             .extension()
             .map(|e| e.to_string_lossy().to_ascii_lowercase())
@@ -600,10 +598,48 @@ fn password(ui: &mut Ui, rc: egui::Rect, value: &mut String, enabled: bool) {
     winui::password_light_on(ui, rc, value, enabled, LIGHT_BG());
 }
 
+/// Whether the address can be replaced: while the download isn't finished or running, and is one
+/// web address's (not a torrent or an eD2k file, whose links name what they bring by its hash).
+fn editable(item: &Item) -> bool {
+    item.status != Status::Complete
+        && item.live.is_none()
+        && item.ed2k.is_none()
+        && item.torrent.is_none()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::model::{Category, VideoSpec};
+
+    fn spec() -> crate::torrents::TorrentSpec {
+        crate::torrents::TorrentSpec {
+            hash: "00".repeat(20),
+            files: None,
+            folder: "f".into(),
+            uploaded: 0,
+            seeded_secs: 0,
+            peers: 0,
+            up_speed: 0.0,
+            upload_limit: None,
+            in_order: false,
+            ends_first: true,
+            share: Default::default(),
+        }
+    }
+
+    /// OK closes the window of a torrent that isn't finished: its magnet link isn't an address to
+    /// change, and was refused as one.
+    #[test]
+    fn a_torrents_link_is_not_an_address_to_change() {
+        let mut i = item("https://files.test/a.zip");
+        assert!(editable(&i));
+        i.torrent = Some(spec());
+        assert!(!editable(&i));
+        let mut done = item("https://files.test/a.zip");
+        done.status = Status::Complete;
+        assert!(!editable(&done));
+    }
 
     fn item(url: &str) -> Item {
         let url = url::Url::parse(url).unwrap();
@@ -647,19 +683,7 @@ mod tests {
         );
         // A torrent: its peers.
         let mut torrent = item("magnet:?xt=urn:btih:0000000000000000000000000000000000000000");
-        torrent.torrent = Some(crate::torrents::TorrentSpec {
-            hash: "00".repeat(20),
-            files: None,
-            folder: "f".into(),
-            uploaded: 0,
-            seeded_secs: 0,
-            peers: 0,
-            up_speed: 0.0,
-            upload_limit: None,
-            in_order: false,
-            ends_first: true,
-            share: Default::default(),
-        });
+        torrent.torrent = Some(spec());
         assert_eq!(server_line(&torrent), Some(ServerLine::Peers));
     }
 }

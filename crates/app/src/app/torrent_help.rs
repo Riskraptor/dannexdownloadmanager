@@ -2,6 +2,7 @@
 //! watched folder's new .torrent files; and torrents added without a window, their files looked
 //! up beside it.
 
+use super::torrent_cmds::{TorrentChecked, torrent_preexisting};
 use super::*;
 
 impl App {

@@ -1,0 +1,36 @@
+# librqbit-upnp 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it:
+# vendor/librqbit/CHANGES.md says where it comes from and what DDM changed.
+
+[package]
+name = "librqbit-upnp"
+version = "9.1.0"
+authors = ["Igor Katson <igor.katson@gmail.com>"]
+edition = "2024"
+description = "Library used by rqbit torrent client to lease port forwards on the router."
+license = "Apache-2.0"
+documentation = "https://docs.rs/librqbit-upnp"
+repository = "https://github.com/ikatson/rqbit"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+tracing = { version = "0.1" }
+anyhow = { version = "1" }
+reqwest = { version = "0.13", default-features = false }
+serde = { version = "1" }
+serde_derive = { version = "1" }
+tokio = { version = "1", features = ["macros"] }
+futures = { version = "0.3" }
+url = { version = "2", default-features = false }
+network-interface = { version = "2" }
+httparse = { version = "1" }
+bstr = { version = "1" }
+quick-xml = { version = "0.41", features = ["serialize"] }
+librqbit-dualstack-sockets = { version = "0.7" }
+socket2 = { version = "0.6" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing-subscriber = { version = "0.3", default-features = false }

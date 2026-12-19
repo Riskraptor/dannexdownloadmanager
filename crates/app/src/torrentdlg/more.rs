@@ -1,8 +1,25 @@
 //! Torrent settings → More: trackers for the torrents nobody shares, a folder whose new .torrent
-//! files are added, and the names Add torrent leaves unticked.
+//! files are added, the names Add torrent leaves unticked, and encryption.
 
 use super::trackers::tracker_lines;
 use super::*;
+use mdm_torrent::Encryption;
+
+/// The choices of encryption, in the list's order.
+const ENCRYPTION: [(Encryption, &str); 3] = [
+    // i18n: More torrent settings → Encryption: encrypt the connections to other computers, but connect without encryption too when they can't
+    (
+        Encryption::Prefer,
+        crate::i18n::mark("Encrypt when the other side can"),
+    ),
+    // i18n: More torrent settings → Encryption: connect only to computers that encrypt (there are fewer)
+    (
+        Encryption::Require,
+        crate::i18n::mark("Encrypted connections only"),
+    ),
+    // i18n: More torrent settings → Encryption: never encrypt the connections to other computers
+    (Encryption::Disabled, crate::i18n::mark("No encryption")),
+];
 
 pub struct MoreSettings {
     now: More,
@@ -21,6 +38,7 @@ pub struct More {
     pub watch_start: bool,
     /// Names left unticked ("*.exe; *sample*").
     pub skip: String,
+    pub encryption: Encryption,
 }
 
 impl More {
@@ -32,6 +50,7 @@ impl More {
             watch: s.torrent_watch.clone(),
             watch_start: s.torrent_watch_start,
             skip: s.torrent_skip.clone(),
+            encryption: s.torrent_encryption,
         }
     }
 
@@ -42,11 +61,12 @@ impl More {
         s.torrent_watch = self.watch.trim().to_owned();
         s.torrent_watch_start = self.watch_start;
         s.torrent_skip = self.skip.trim().to_owned();
+        s.torrent_encryption = self.encryption;
     }
 }
 
 const W: f32 = 500.0;
-const H: f32 = 402.0;
+const H: f32 = 446.0;
 
 impl MoreSettings {
     pub fn new(s: &crate::settings::Settings) -> Self {
@@ -169,6 +189,33 @@ impl MoreSettings {
                 // i18n: More torrent settings, under the box of names; keep the examples as they are (they are typed so)
                 let example = crate::i18n::t("For example: *sample*; *.exe; *.url");
                 line(ui, 344.0, example, winui::MUTED(), 4);
+
+                winui::etched_h(&p, o.x + 14.0, o.y + 360.0, W - 28.0);
+
+                // i18n: More torrent settings, before a list: whether the connections to other computers are encrypted
+                let caption = crate::i18n::t("Encryption:");
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 14.0,
+                    o.y + 387.0,
+                    caption,
+                    winui::TEXT(),
+                    o.x + 160.0,
+                    ("torrent-more", 5u8),
+                );
+                let at = ENCRYPTION.iter().position(|(e, _)| *e == n.encryption);
+                if let Some(i) = winui::combo_light(
+                    ui,
+                    r(o, 166.0, 373.0, W - 180.0, 21.0),
+                    &ENCRYPTION.map(|(_, words)| words),
+                    at.unwrap_or(0),
+                    true,
+                    "torrent-encryption",
+                ) && let Some((e, _)) = ENCRYPTION.get(i)
+                {
+                    n.encryption = *e;
+                }
 
                 let mut press = |x: f32, label: &str, kind| {
                     winui::button(ui, r(o, x, H - 32.0, 77.0, 21.0), label, kind, false, None)

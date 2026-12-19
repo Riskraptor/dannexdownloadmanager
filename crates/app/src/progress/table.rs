@@ -215,7 +215,9 @@ pub(crate) fn table_in(
                     cell,
                     (right_of(c) - x).max(0.0),
                 );
-                let rect = text(&clip, x, top + 12.0, &shown, winui::TEXT());
+                // In its own direction, whatever the interface's, as in the list.
+                let drawn = crate::i18n::isolate(&shown);
+                let rect = text(&clip, x, top + 12.0, &drawn, winui::TEXT());
                 winui::copyable(ui, rect.intersect(body), (id, k, c), cell, shown != *cell);
                 continue;
             }

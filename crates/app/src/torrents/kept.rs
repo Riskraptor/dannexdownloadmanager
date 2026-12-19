@@ -12,7 +12,38 @@ pub fn torrent_file(hash: &str) -> Option<PathBuf> {
     state_dir().map(|d| d.join("files").join(format!("{hash}.torrent")))
 }
 
+/// Torrents that left the list, what is kept of them still to be deleted ([`forget_copy`]).
+static LEAVING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+/// Held while what is kept of a torrent is written or deleted.
+static COPIES: Mutex<()> = Mutex::new(());
+
+/// Delete the .torrent kept for `hash` and the parts of its unticked files, beside the window:
+/// DDM's data folder can be on a slow drive. One added again before that keeps them
+/// ([`save_torrent`]).
+pub(super) fn forget_copy(rt: &tokio::runtime::Handle, hash: &str) {
+    let hash = hash.to_owned();
+    LEAVING.lock().unwrap().insert(hash.clone());
+    crate::launch::blocking(rt, move || {
+        let _one = COPIES.lock().unwrap();
+        if LEAVING.lock().unwrap().remove(&hash) {
+            delete_copy(&hash);
+        }
+    });
+}
+
+fn delete_copy(hash: &str) {
+    if let Some(f) = torrent_file(hash) {
+        let _ = std::fs::remove_file(f);
+    }
+    if let Some(dir) = state_dir() {
+        mdm_torrent::discard_parts(&dir, hash);
+    }
+}
+
 pub fn save_torrent(hash: &str, bytes: &[u8]) -> std::io::Result<()> {
+    // One that just left the list is back: what is still to be deleted of it stays.
+    LEAVING.lock().unwrap().remove(hash);
+    let _one = COPIES.lock().unwrap();
     let path = torrent_file(hash)
         // i18n: an error: the app has no folder for its own data
         .ok_or_else(|| std::io::Error::other(crate::i18n::t("no data folder").to_owned()))?;

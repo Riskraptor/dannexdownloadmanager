@@ -61,6 +61,8 @@ mod ip_ranges;
 pub mod limits;
 mod listen;
 mod merge_streams;
+mod mse;
+mod net_watch;
 mod peer_connection;
 mod peer_info_reader;
 mod piece_order;
@@ -92,17 +94,20 @@ pub use dht;
 pub use dht_utils::MetadataProgress;
 pub use librqbit_core::spawn_utils::spawn as librqbit_spawn;
 pub use listen::{ListenerMode, ListenerOptions};
+pub use mse::EncryptionPolicy;
 pub use peer_connection::PeerConnectionOptions;
 pub use piece_order::PieceOrder;
 pub use session::{
     AddTorrent, AddTorrentOptions, AddTorrentResponse, ConfigureHttpClient, DhtSessionConfig,
-    ListOnlyResponse, SUPPORTED_SCHEMES, Session, SessionOptions, SessionPersistenceConfig,
+    ListOnlyResponse, NETWORK_CHANGE_MIN_GAP, PeerFilter, SUPPORTED_SCHEMES, Session,
+    SessionOptions, SessionPersistenceConfig, WebSeedFilter,
 };
 pub use stream_connect::ConnectionOptions;
 pub use torrent_state::{
     ManagedTorrent, ManagedTorrentShared, ManagedTorrentState, TorrentMetadata, TorrentStats,
-    TorrentStatsState,
+    TorrentStatsState, TrackerSwarm, web_seed::WebSeedStats,
 };
+pub use tracker_comms::UdpTrackerAddrFilter;
 pub use type_aliases::FileInfos;
 
 pub use buffers::*;

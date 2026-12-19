@@ -31,6 +31,27 @@ impl mdm_cli::FromApp for CliSide {
     fn route(&self) -> mdm_engine::Route {
         crate::store::settings_only().map_or(mdm_engine::Route::Any, |s| chosen_route(&s))
     }
+
+    fn torrents(&self, state: std::path::PathBuf) -> Option<Result<mdm_torrent::Config, String>> {
+        crate::store::settings_only().map(|s| torrents_for(&s, state))
+    }
+}
+
+/// Torrent settings for a session of the command line's, its data in `state`. The blocklist is
+/// the app's, which fetches and keeps it.
+fn torrents_for(
+    settings: &Settings,
+    state: std::path::PathBuf,
+) -> Result<mdm_torrent::Config, String> {
+    let cfg = settings
+        .torrent_config(state)
+        .ok_or("Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy")?;
+    let file = crate::torrents::BLOCKLIST_FILE;
+    let kept = crate::torrents::state_dir().map(|d| d.join(file));
+    Ok(mdm_torrent::Config {
+        blocklist: cfg.blocklist.and(kept),
+        ..cfg
+    })
 }
 
 /// The network adapter `settings` choose, as it is now; `Route::Any` when they choose none.
@@ -60,6 +81,30 @@ pub async fn options_for(settings: &Settings, url: &url::Url) -> mdm_engine::Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A torrent of the command line's keeps to Torrent settings: the DHT and the local network
+    /// stay off, encryption as chosen, and none starts around a proxy that isn't there.
+    #[test]
+    fn the_command_lines_torrents_keep_to_torrent_settings() {
+        let state = std::path::PathBuf::from("state");
+        let settings = Settings {
+            torrent_dht: false,
+            torrent_lsd: false,
+            lan_boost: false,
+            torrent_utp: false,
+            torrent_encryption: mdm_torrent::Encryption::Require,
+            ..Settings::default()
+        };
+        let cfg = torrents_for(&settings, state.clone()).unwrap();
+        assert!(!cfg.dht && !cfg.lsd && !cfg.utp);
+        assert_eq!(cfg.encryption, mdm_torrent::Encryption::Require);
+        assert_eq!(cfg.state_dir, state);
+        let no_proxy = Settings {
+            torrent_proxy: true,
+            ..settings
+        };
+        assert!(torrents_for(&no_proxy, state).is_err());
+    }
 
     /// The command line's download takes Options' proxy (a configuration script run for its
     /// address), DNS and User-Agent from the settings, as the app's own downloads do.

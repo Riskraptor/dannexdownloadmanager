@@ -83,14 +83,18 @@ impl TorrentFiles {
             complete,
             session,
         } = asked;
-        let (files, chosen, session_done) = if let Some((files, chosen, file_done)) = session {
-            (files, chosen, Some(file_done))
+        let (files, chosen, file_done) = if let Some((files, chosen, file_done)) = session {
+            (files, chosen, file_done)
         } else {
             let bytes = std::fs::read(crate::torrents::torrent_file(&spec.hash)?).ok()?;
+            // By the pieces saved for it: a file's length on disk is its whole place, made
+            // before its data comes.
+            let saved = crate::torrents::state_dir()
+                .and_then(|d| mdm_torrent::file_progress(&d, &spec.hash, &bytes));
             (
                 mdm_torrent::files_from_bytes(&bytes).ok()?,
                 spec.files.clone(),
-                None,
+                saved.unwrap_or_default(),
             )
         };
         // `folder` already holds a torrent of several files' own folder (Meta::folder_in).
@@ -104,12 +108,8 @@ impl TorrentFiles {
                 let chosen = picked.as_ref().is_none_or(|v| v.contains(&i));
                 let done = if complete {
                     f.size
-                } else if let Some(file_done) = &session_done {
-                    file_done.get(i).copied().unwrap_or(0).min(f.size)
                 } else {
-                    std::fs::metadata(root.join(&f.path))
-                        .map(|m| m.len().min(f.size))
-                        .unwrap_or(0)
+                    file_done.get(i).copied().unwrap_or(0).min(f.size)
                 };
                 (i, f, chosen, done)
             })

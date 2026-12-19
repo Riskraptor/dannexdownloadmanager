@@ -42,6 +42,7 @@
 pub mod peer;
 pub mod peers;
 pub mod stats;
+pub mod web_seed;
 
 use std::{
     borrow::Cow,
@@ -50,7 +51,7 @@ use std::{
     num::NonZeroU32,
     sync::{
         Arc,
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -135,8 +136,10 @@ pub(crate) struct TorrentStateLocked {
     // If this is None, the torrent was paused, and this live state is useless, and needs to be dropped.
     pub(crate) pieces: Option<PieceTracker>,
 
-    // The sorted file list in which order to download them.
+    // The sorted file list in which order to download them, with their priorities.
     file_priorities: FilePriorities,
+    // The priorities' count of changes it was sorted for (`ManagedTorrentShared::file_priorities`).
+    file_priority_changes: u64,
 
     // If this is None, then it was already used
     fatal_errors_tx: Option<tokio::sync::oneshot::Sender<anyhow::Error>>,
@@ -161,7 +164,10 @@ impl TorrentStateLocked {
     }
 
     fn try_flush_bitv(&mut self, shared: &ManagedTorrentShared, flush_async: bool) {
-        if self.unflushed_bitv_bytes == 0 {
+        // A synchronous flush (pause, finish) goes on with nothing new too: what an earlier
+        // asynchronous one only queued is written by it (the bitfield skips a snapshot
+        // already on disk).
+        if self.unflushed_bitv_bytes == 0 && flush_async {
             return;
         }
         trace!("trying to flush bitfield");
@@ -223,6 +229,9 @@ pub struct TorrentStateLive {
         ChunkInfo,
     )>,
     ratelimits: Arc<Limits>,
+
+    /// The torrent's web seeds (BEP 19), each fetched from by a task of its own.
+    web_seeds: Vec<Arc<web_seed::WebSeedStatus>>,
 }
 
 impl TorrentStateLive {
@@ -251,19 +260,20 @@ impl TorrentStateLive {
 
         let have_bytes = paused.chunk_tracker.get_hns().have_bytes;
         let lengths = *paused.chunk_tracker.get_lengths();
+        // The files already complete, for the storage (see on_file_completed below).
+        let completed_files: Vec<usize> = paused
+            .metadata
+            .file_infos
+            .iter()
+            .enumerate()
+            .filter(|(_, fi)| !fi.attrs.padding && paused.chunk_tracker.is_file_finished(fi))
+            .map(|(file_id, _)| file_id)
+            .collect();
 
-        // TODO: make it configurable
-        let file_priorities = {
-            let mut pri = (0..paused.metadata.file_infos.len()).collect::<Vec<usize>>();
-            // sort by filename, cause many torrents have random sort order.
-            pri.sort_unstable_by_key(|id| {
-                paused
-                    .metadata
-                    .file_infos
-                    .get(*id)
-                    .map(|fi| fi.relative_filename.as_path())
-            });
-            pri
+        // By priority, then by filename, cause many torrents have random sort order.
+        let (file_priorities, file_priority_changes) = {
+            let levels = paused.shared.file_priorities.read();
+            (levels.order(&paused.metadata.file_infos), levels.changes)
         };
 
         let (have_broadcast_tx, _) = tokio::sync::broadcast::channel(128);
@@ -286,10 +296,12 @@ impl TorrentStateLive {
                 availability: crate::piece_order::PieceAvailability::new(
                     paused.metadata.lengths().total_pieces() as usize,
                 ),
+                known_seeders: Default::default(),
             },
             _locked: RwLock::new(TorrentStateLocked {
                 pieces: Some(PieceTracker::new(paused.chunk_tracker)),
                 file_priorities,
+                file_priority_changes,
                 fatal_errors_tx: Some(fatal_errors_tx),
                 unflushed_bitv_bytes: 0,
             }),
@@ -316,7 +328,21 @@ impl TorrentStateLive {
                 .collect(),
             ratelimit_upload_tx,
             ratelimits,
+            web_seeds: paused
+                .shared
+                .web_seeds
+                .iter()
+                .map(|u| Arc::new(web_seed::WebSeedStatus::new(u)))
+                .collect(),
         });
+
+        // The files it already has, as if their last piece came in now: the storage may hold
+        // them read-only while they are seeded (TorrentStorage::on_file_completed).
+        for file_id in completed_files {
+            if let Err(e) = state.files.on_file_completed(file_id) {
+                warn!(id=state.shared.id, info_hash=?state.shared.info_hash, file_id, "storage errored in on_file_completed(): {e:#}");
+            }
+        }
 
         state.spawn(
             debug_span!(parent: state.shared.span.clone(), "speed_estimator_updater"),
@@ -359,6 +385,16 @@ impl TorrentStateLive {
             format!("[{}]upload_scheduler", state.shared.id),
             state.clone().task_upload_scheduler(ratelimit_upload_rx),
         );
+
+        for (index, ws) in state.web_seeds.iter().enumerate() {
+            state.spawn(
+                debug_span!(parent: state.shared.span.clone(), "web_seed", url = ws.url),
+                format!("[{}]web_seed", state.shared.id),
+                state
+                    .clone()
+                    .task_web_seed(index, session.web_seed_client.clone()),
+            );
+        }
         Ok(state)
     }
 
@@ -370,6 +406,48 @@ impl TorrentStateLive {
         fut: impl std::future::Future<Output = crate::Result<()>> + Send + 'static,
     ) {
         spawn_with_cancel(span, name, self.cancellation_token.clone(), fut);
+    }
+
+    /// Reserves the next piece `peer` should fetch (or steals a slow peer's, `can_steal`).
+    fn reserve_piece(
+        &self,
+        peer: PeerHandle,
+        peer_avg_time: Option<Duration>,
+        peer_has_piece: impl Fn(ValidPieceIndex) -> bool,
+        can_steal: bool,
+        skip: usize,
+    ) -> crate::Result<AcquireResult> {
+        let order = *self.shared.piece_order.read();
+        let mut g = self.lock_write("acquire_next_piece");
+        // Extract references to disjoint fields
+        let TorrentStateLocked {
+            pieces,
+            file_priorities,
+            file_priority_changes,
+            ..
+        } = &mut **g;
+        // Priorities set since: the files sorted again.
+        {
+            let levels = self.shared.file_priorities.read();
+            if levels.changes != *file_priority_changes {
+                *file_priorities = levels.order(&self.metadata.file_infos);
+                *file_priority_changes = levels.changes;
+            }
+        }
+        let pieces = pieces.as_mut().ok_or(Error::ChunkTrackerEmpty)?;
+        Ok(pieces.acquire_piece(AcquireRequest {
+            peer,
+            peer_avg_time,
+            priority_pieces: self.streams.iter_next_pieces(&self.lengths),
+            file_priorities,
+            file_infos: &self.metadata.file_infos,
+            peer_has_piece,
+            can_steal: |p| can_steal && self.per_piece_locks[p.get_usize()].try_write().is_some(),
+            order,
+            availability: Some(&self.peers.availability),
+            seed: self.shared.piece_order_seed,
+            skip,
+        }))
     }
 
     pub fn down_speed_estimator(&self) -> &SpeedEstimator {
@@ -512,6 +590,8 @@ impl TorrentStateLive {
             first_message_received: AtomicBool::new(false),
             cancel_token: self.cancellation_token.child_token(),
             client_name_and_version: self.shared.client_name_and_version().to_owned(),
+            pex_task_started: AtomicBool::new(false),
+            pex_peers_taken: AtomicUsize::new(0),
         };
         let _token_guard = handler.cancel_token.clone().drop_guard();
         let options = PeerConnectionOptions {
@@ -576,6 +656,8 @@ impl TorrentStateLive {
             first_message_received: AtomicBool::new(false),
             cancel_token: state.cancellation_token.child_token(),
             client_name_and_version: state.shared.client_name_and_version().to_owned(),
+            pex_task_started: AtomicBool::new(false),
+            pex_peers_taken: AtomicUsize::new(0),
         };
         let _token_guard = handler.cancel_token.clone().drop_guard();
 
@@ -640,44 +722,48 @@ impl TorrentStateLive {
                 continue;
             }
 
-            let session = state
-                .shared
-                .session
-                .upgrade()
-                .ok_or(Error::SessionDestroyed)?;
-
-            if session.ipv4_only && addr.is_ipv6() {
-                debug!(?addr, "skipping ipv6 peer (ipv4_only=true)");
-                continue;
-            }
-
-            if addr.port() == 0 {
-                debug!(?addr, "skipping peer with port 0");
-                continue;
-            }
-
-            if session.blocklist.has(addr.ip()) {
-                session
-                    .stats
-                    .counters
-                    .blocked_outgoing
-                    .fetch_add(1, Ordering::Relaxed);
-                debug!(?addr, "blocked outgoing connection (by the blacklist)");
-                continue;
-            }
-
-            if session
-                .allowlist
-                .as_ref()
-                .is_some_and(|l| !l.has(addr.ip()))
             {
-                session
-                    .stats
-                    .counters
-                    .blocked_outgoing
-                    .fetch_add(1, Ordering::Relaxed);
-                debug!(?addr, "blocked outgoing connection (by the allowlist)");
-                continue;
+                // Scoped: the session must not be kept alive while waiting for a
+                // peer permit below, or a dropped session would never be cancelled.
+                let session = state
+                    .shared
+                    .session
+                    .upgrade()
+                    .ok_or(Error::SessionDestroyed)?;
+
+                if session.ipv4_only && addr.is_ipv6() {
+                    debug!(?addr, "skipping ipv6 peer (ipv4_only=true)");
+                    continue;
+                }
+
+                if addr.port() == 0 {
+                    debug!(?addr, "skipping peer with port 0");
+                    continue;
+                }
+
+                if session.blocklist.has(addr.ip()) {
+                    session
+                        .stats
+                        .counters
+                        .blocked_outgoing
+                        .fetch_add(1, Ordering::Relaxed);
+                    debug!(?addr, "blocked outgoing connection (by the blacklist)");
+                    continue;
+                }
+
+                if session
+                    .allowlist
+                    .as_ref()
+                    .is_some_and(|l| !l.has(addr.ip()))
+                {
+                    session
+                        .stats
+                        .counters
+                        .blocked_outgoing
+                        .fetch_add(1, Ordering::Relaxed);
+                    debug!(?addr, "blocked outgoing connection (by the allowlist)");
+                    continue;
+                }
             }
 
             let permit = state.peer_semaphore.clone().acquire_owned().await?;
@@ -749,6 +835,14 @@ impl TorrentStateLive {
         let _ = self.have_broadcast_tx.send(index);
     }
 
+    /// Whether an address someone else named may be used (`SessionOptions::peer_filter`).
+    fn peer_allowed(&self, addr: SocketAddr) -> bool {
+        self.shared
+            .session
+            .upgrade()
+            .is_some_and(|session| session.peer_allowed(addr))
+    }
+
     pub(crate) fn add_peer_if_not_seen(&self, addr: SocketAddr) -> crate::Result<bool> {
         match self.peers.add_if_not_seen(addr) {
             Some(handle) => handle,
@@ -802,6 +896,18 @@ impl TorrentStateLive {
         // It should be impossible to make a fatal error after pausing.
         g.fatal_errors_tx.take();
 
+        // A paused torrent keeps no file open (TorrentStorage::close_files): what was written
+        // goes to disk and the files are closed, to be opened again when it starts. Before the
+        // bitfield below, so that it never says we have a piece whose data is not on disk yet.
+        let files = self.files.take()?;
+        if let Err(e) = files.close_files() {
+            warn!(id=self.shared.id, info_hash=?self.shared.info_hash, "error closing the files of a paused torrent: {e:#}");
+        }
+
+        // Pieces verified since the last periodic flush are only in memory.
+        // Save them now, so a restart doesn't download them again.
+        g.try_flush_bitv(&self.shared, false);
+
         let piece_tracker = g
             .pieces
             .take()
@@ -812,7 +918,7 @@ impl TorrentStateLive {
         Ok(TorrentStatePaused {
             shared: self.shared.clone(),
             metadata: self.metadata.clone(),
-            files: self.files.take()?,
+            files,
             chunk_tracker,
             streams: self.streams.clone(),
         })
@@ -875,19 +981,6 @@ impl TorrentStateLive {
         }
         let mut g = self.lock_write("on_piece_completed");
         let locked = &mut **g;
-        let pieces = locked.get_pieces_mut()?;
-
-        // if we have all the pieces of the file, reopen it read only
-        for (idx, file_info) in self
-            .metadata
-            .file_infos
-            .iter()
-            .enumerate()
-            .skip_while(|(_, fi)| !fi.piece_range.contains(&id.get()))
-            .take_while(|(_, fi)| fi.piece_range.contains(&id.get()))
-        {
-            let _remaining = pieces.update_file_have_on_piece_completed(id, idx, file_info);
-        }
 
         self.streams
             .wake_streams_on_piece_completed(id, self.metadata.lengths());
@@ -898,20 +991,41 @@ impl TorrentStateLive {
         }
 
         let chunks = locked.get_chunks()?;
-        if chunks.is_finished() {
+        // The files this piece completes: the storage hears about them below, once the lock is
+        // released.
+        let completed_files: Vec<usize> = self
+            .metadata
+            .file_infos
+            .iter()
+            .enumerate()
+            .filter(|(_, fi)| {
+                fi.piece_range.contains(&id.get())
+                    && !fi.attrs.padding
+                    && chunks.is_file_finished(fi)
+            })
+            .map(|(file_id, _)| file_id)
+            .collect();
+        let finished = chunks.is_finished();
+        if finished {
             if chunks.get_selected_pieces()[id.get_usize()] {
                 locked.try_flush_bitv(&self.shared, false);
                 info!(id=self.shared.id, info_hash=?self.shared.info_hash, "torrent finished downloading");
             }
             self.finished_notify.notify_waiters();
+        }
+        let disconnect_peers = finished && !self.has_active_streams_unfinished_files(locked);
+        // What follows takes other locks: this one is released first, to prevent deadlocks.
+        drop(g);
 
-            if !self.has_active_streams_unfinished_files(locked) {
-                // prevent deadlocks.
-                drop(g);
-                // There is not point being connected to peers that have all the torrent, when
-                // we don't need anything from them, and they don't need anything from us.
-                self.disconnect_all_peers_that_have_full_torrent();
+        for file_id in completed_files {
+            if let Err(e) = self.files.on_file_completed(file_id) {
+                warn!(id=self.shared.id, info_hash=?self.shared.info_hash, file_id, "storage errored in on_file_completed(): {e:#}");
             }
+        }
+        if disconnect_peers {
+            // There is not point being connected to peers that have all the torrent, when
+            // we don't need anything from them, and they don't need anything from us.
+            self.disconnect_all_peers_that_have_full_torrent();
         }
         Ok(())
     }
@@ -929,6 +1043,37 @@ impl TorrentStateLive {
                     .send(WriterRequest::Disconnect(Ok(())));
             }
         }
+    }
+
+    /// The network came back (`Session::network_changed`): every peer that died and waits for
+    /// its reconnect backoff is dialed again now, once, its backoff started afresh. While the
+    /// network was gone each try failed and the waits grew (10 s, then x6 up to an hour), and
+    /// the trackers and the DHT naming those peers again don't bring them back: a known peer
+    /// isn't queued twice. A finished torrent dials nothing. Returns how many were queued.
+    pub(crate) fn reconnect_dead_peers(&self) -> usize {
+        // Before the peer table is touched: the state lock is never taken while holding it.
+        if self.is_finished_and_no_active_streams() {
+            return 0;
+        }
+        let mut queued = Vec::new();
+        for mut pe in self.peers.states.iter_mut() {
+            let addr = *pe.key();
+            let peer = pe.value_mut();
+            // Peers that came to us (no outgoing address) are never dialed, as before.
+            if !matches!(peer.get_state(), PeerState::Dead) || peer.outgoing_address != Some(addr) {
+                continue;
+            }
+            peer.stats.reset_backoff();
+            peer.reconnect_generation = peer.reconnect_generation.wrapping_add(1);
+            peer.set_state(PeerState::Queued, &self.peers);
+            queued.push(addr);
+        }
+        for addr in &queued {
+            if self.peer_queue_tx.send(*addr).is_err() {
+                break;
+            }
+        }
+        queued.len()
     }
 
     pub(crate) fn reconnect_all_not_needed_peers(&self) {
@@ -1067,6 +1212,13 @@ struct PeerHandler {
     cancel_token: CancellationToken,
 
     client_name_and_version: String,
+
+    // Whether the task sending this peer PEX messages runs: one per connection, however many
+    // extended handshakes the peer sends.
+    pex_task_started: AtomicBool,
+
+    // How many peers this peer's PEX messages named that were taken (PEX_MAX_PEERS_PER_CONNECTION).
+    pex_peers_taken: AtomicUsize,
 }
 
 impl PeerConnectionHandler for &'_ PeerHandler {
@@ -1165,6 +1317,17 @@ impl PeerConnectionHandler for &'_ PeerHandler {
         Ok(())
     }
 
+    fn on_encrypted(&self) {
+        self.counters
+            .encrypted_connections
+            .fetch_add(1, Ordering::Relaxed);
+        self.state
+            .peers
+            .with_live_mut(self.addr, "on_encrypted", |live| {
+                live.encrypted = true;
+            });
+    }
+
     fn on_uploaded_bytes(&self, bytes: u32) {
         self.counters
             .uploaded_bytes
@@ -1208,7 +1371,10 @@ impl PeerConnectionHandler for &'_ PeerHandler {
             }
         }
 
-        if !self.state.metadata.info.info().private && hs.m.ut_pex.is_some() {
+        if !self.state.metadata.info.info().private
+            && hs.m.ut_pex.is_some()
+            && !self.pex_task_started.swap(true, Ordering::Relaxed)
+        {
             spawn_with_cancel(
                 debug_span!(
                     parent: self.state.shared.span.clone(),
@@ -1227,10 +1393,9 @@ impl PeerConnectionHandler for &'_ PeerHandler {
         }
         // Lets update outgoing Socket address for incoming connection
         if self.incoming
-            && let Some(port) = hs.port()
+            && let Some(outgoing_addr) =
+                listen_addr_of_incoming(hs, self.addr, |addr| self.state.peer_allowed(addr))
         {
-            let peer_ip = hs.ip_addr().unwrap_or(self.addr.ip());
-            let outgoing_addr = SocketAddr::new(peer_ip, port);
             self.state
                 .peers
                 .with_peer_mut(self.addr, "update outgoing addr", |peer| {
@@ -1249,18 +1414,12 @@ impl PeerConnectionHandler for &'_ PeerHandler {
         self.state.get_approx_have_bytes() > 0
     }
 
-    fn should_transmit_have(&self, id: ValidPieceIndex) -> bool {
-        if self.state.shared.options.disable_upload() {
-            return false;
-        }
-        let have = self
-            .state
-            .peers
-            .with_live(self.addr, |l| {
-                l.bitfield.get(id.get_usize()).map(|p| *p).unwrap_or(true)
-            })
-            .unwrap_or(true);
-        !have
+    fn should_transmit_have(&self, _id: ValidPieceIndex) -> bool {
+        // Announce every completed piece, also one the peer's bitfield already claims. Leaving
+        // such HAVEs out makes us look like a peer that doesn't report its progress, which
+        // anti-leech tools (e.g. PeerBanHelper's ProgressCheatBlocker) take as a cheating
+        // client and ban.
+        !self.state.shared.options.disable_upload()
     }
 
     fn update_my_extended_handshake(
@@ -1378,6 +1537,11 @@ impl PeerHandler {
         }
 
         let backoff = pe.value_mut().stats.backoff.next();
+        let generation = {
+            let peer = pe.value_mut();
+            peer.reconnect_generation = peer.reconnect_generation.wrapping_add(1);
+            peer.reconnect_generation
+        };
 
         // Prevent deadlocks.
         drop(pe);
@@ -1403,9 +1567,15 @@ impl PeerHandler {
                         .peers
                         .with_peer_mut(handle, "dead_to_queued", |peer| {
                             match peer.get_state() {
-                                PeerState::Dead => {
+                                PeerState::Dead if peer.reconnect_generation == generation => {
                                     peer.set_state(PeerState::Queued, &self.state.peers);
                                     true
+                                }
+                                // Dialed again since (a network change) and died again: that
+                                // death scheduled its own wait.
+                                PeerState::Dead => {
+                                    trace!("a newer reconnect is scheduled, skipping this one");
+                                    false
                                 }
                                 // Peer reconnected (e.g. via incoming connection) while we were
                                 // waiting. No need to queue - it's already connected or queued.
@@ -1478,33 +1648,14 @@ impl PeerHandler {
             .state
             .peers
             .with_live_mut(self.addr, "acquire_next_piece", |live| {
-                let mut g = self.state.lock_write("acquire_next_piece");
-
                 let bf = &live.bitfield;
-                // Extract references to disjoint fields
-                let TorrentStateLocked {
-                    pieces,
-                    file_priorities,
-                    ..
-                } = &mut **g;
-                let pieces = pieces.as_mut().ok_or(Error::ChunkTrackerEmpty)?;
-                let result = pieces.acquire_piece(AcquireRequest {
-                    peer: self.addr,
-                    peer_avg_time: self.counters.average_piece_download_time(),
-                    priority_pieces: self.state.streams.iter_next_pieces(&self.state.lengths),
-                    file_priorities,
-                    file_infos: &self.state.metadata.file_infos,
-                    peer_has_piece: |p| bf.get(p.get() as usize).map(|v| *v) == Some(true),
-                    can_steal: |p| {
-                        self.state.per_piece_locks[p.get_usize()]
-                            .try_write()
-                            .is_some()
-                    },
-                    order,
-                    availability: Some(&self.state.peers.availability),
-                    seed: self.state.shared.piece_order_seed,
+                let result = self.state.reserve_piece(
+                    self.addr,
+                    self.counters.average_piece_download_time(),
+                    |p| bf.get(p.get() as usize).map(|v| *v) == Some(true),
+                    true,
                     skip,
-                });
+                )?;
 
                 match result {
                     AcquireResult::Reserved(piece) => {
@@ -1639,9 +1790,11 @@ impl PeerHandler {
                     }
                 };
                 trace!("updated bitfield with have={}", have);
-                self.state
-                    .peers
-                    .update_seeder_flag(live, self.state.lengths.total_pieces() as usize);
+                self.state.peers.update_seeder_flag(
+                    self.addr,
+                    live,
+                    self.state.lengths.total_pieces() as usize,
+                );
                 if live.seeder {
                     debug!("peer has full torrent");
                 }
@@ -1944,203 +2097,6 @@ impl PeerHandler {
             .fetched_bytes
             .fetch_add(piece.len() as u64, Ordering::Relaxed);
 
-        fn write_to_disk(
-            state: &TorrentStateLive,
-            addr: PeerHandle,
-            counters: &AtomicPeerCounters,
-            piece: &Piece<ByteBuf<'_>>,
-            chunk_info: &ChunkInfo,
-        ) -> anyhow::Result<()> {
-            let index = piece.index;
-
-            // If someone stole the piece by now, ignore it.
-            // However if they didn't, don't let them steal it while we are writing.
-            // So that by the time we are done writing AND if it was the last piece,
-            // we can actually checksum etc.
-            // Otherwise it might get into some weird state.
-            let ppl_guard = {
-                let g = state.lock_read("check_steal");
-
-                let ppl = state
-                    .per_piece_locks
-                    .get(piece.index as usize)
-                    .map(|l| l.read());
-
-                // Its owner's chunks, and its helpers' (DDM).
-                match g.get_pieces()?.get_inflight(chunk_info.piece_index) {
-                    Some(inflight) if inflight.is_fetched_by(addr) => {}
-                    Some(inflight) => {
-                        debug!(
-                            "in-flight piece {} was stolen by {}, ignoring",
-                            chunk_info.piece_index, inflight.peer
-                        );
-                        return Ok(());
-                    }
-                    None => {
-                        debug!(
-                            "in-flight piece {} not found. it was probably completed by someone else",
-                            chunk_info.piece_index
-                        );
-                        return Ok(());
-                    }
-                };
-
-                ppl
-            };
-
-            // While we hold per piece lock, noone can steal it.
-            // So we can proceed writing knowing that the piece is ours now and will still be by the time
-            // the write is finished.
-            //
-
-            if !cfg!(feature = "_disable_disk_write_net_benchmark") {
-                match state.file_ops().write_chunk(addr, piece, chunk_info) {
-                    Ok(()) => {}
-                    Err(e) => {
-                        error!(
-                            id = state.shared.id,
-                            info_hash = ?state.shared.info_hash,
-                            "FATAL: error writing chunk to disk: {e:#}"
-                        );
-                        return state.on_fatal_error(e);
-                    }
-                };
-            }
-
-            // DDM: the piece's other peers (its owner and helpers but this one): this chunk, or
-            // the rest of the piece once it is complete, is no longer theirs to send.
-            let mut others: Vec<PeerHandle> = Vec::new();
-            let piece_done;
-            let full_piece_download_time = {
-                let mut g = state.lock_write("mark_chunk_downloaded");
-                let chunk_marking_result = g.get_pieces_mut()?.mark_chunk_downloaded(piece);
-                trace!(?piece, chunk_marking_result=?chunk_marking_result);
-                if let Some(inflight) = g.get_pieces()?.get_inflight(chunk_info.piece_index)
-                    && !inflight.helpers.is_empty()
-                {
-                    others.extend(
-                        std::iter::once(inflight.peer)
-                            .chain(inflight.helpers.iter().copied())
-                            .filter(|p| *p != addr),
-                    );
-                }
-                piece_done = matches!(chunk_marking_result, Some(ChunkMarkingResult::Completed));
-
-                match chunk_marking_result {
-                    Some(ChunkMarkingResult::Completed) => {
-                        trace!("piece={} done, will write and checksum", piece.index);
-                        // Remove from inflight to prevent others from stealing it during hash check.
-                        g.get_pieces_mut()?.take_inflight(chunk_info.piece_index)
-                    }
-                    Some(ChunkMarkingResult::PreviouslyCompleted) => {
-                        // TODO: we might need to send cancellations here.
-                        debug!("piece={} was done by someone else, ignoring", piece.index);
-                        return Ok(());
-                    }
-                    Some(ChunkMarkingResult::NotCompleted) => None,
-                    None => {
-                        anyhow::bail!(
-                            "bogus data received: {:?}, cannot map this to a chunk, dropping peer",
-                            piece
-                        );
-                    }
-                }
-            };
-
-            // We don't care about per piece lock anymore, as it's removed from inflight pieces.
-            // It shouldn't impact perf anyway, but dropping just in case.
-            drop(ppl_guard);
-
-            for other in others {
-                state
-                    .peers
-                    .with_live_mut(other, "cancel_shared_chunk", |live| {
-                        if piece_done {
-                            live.cancel_inflight_requests_for_piece(chunk_info.piece_index);
-                        } else {
-                            live.cancel_inflight_request(chunk_info);
-                        }
-                    });
-            }
-
-            let full_piece_download_time = match full_piece_download_time {
-                Some(t) => t,
-                None => return Ok(()),
-            };
-
-            let checked = match state.file_ops().check_piece(chunk_info.piece_index) {
-                Ok(checked) => checked,
-                Err(e) => {
-                    // A check that couldn't read the piece (its files taken by a pause, or a
-                    // read error) puts it back in the queue, to be fetched again. Paused, the
-                    // pause has already done so.
-                    if let Some(pieces) = state.lock_write("check_piece_error").pieces.as_mut() {
-                        pieces.mark_piece_hash_failed(chunk_info.piece_index);
-                    }
-                    state.new_pieces_notify.notify_waiters();
-                    return Err(e).with_context(|| format!("error checking piece={index}"));
-                }
-            };
-            match checked {
-                true => {
-                    {
-                        let mut g = state.lock_write("mark_piece_downloaded");
-                        g.get_pieces_mut()?
-                            .mark_piece_hash_ok(chunk_info.piece_index);
-                    }
-
-                    // Global piece counters.
-                    let piece_len = state.lengths.piece_length(chunk_info.piece_index) as u64;
-                    state
-                        .stats
-                        .downloaded_and_checked_bytes
-                        // This counter is used to compute "is_finished", so using
-                        // stronger ordering.
-                        .fetch_add(piece_len, Ordering::Release);
-                    state
-                        .stats
-                        .downloaded_and_checked_pieces
-                        // This counter is used to compute "is_finished", so using
-                        // stronger ordering.
-                        .fetch_add(1, Ordering::Release);
-                    state
-                        .stats
-                        .have_bytes
-                        .fetch_add(piece_len, Ordering::Relaxed);
-                    #[allow(clippy::cast_possible_truncation)]
-                    state.stats.total_piece_download_ms.fetch_add(
-                        full_piece_download_time.as_millis() as u64,
-                        Ordering::Relaxed,
-                    );
-
-                    // Per-peer piece counters.
-                    counters.on_piece_completed(piece_len, full_piece_download_time);
-                    state.peers.reset_peer_backoff(addr);
-
-                    trace!(piece = index, "successfully downloaded and verified");
-
-                    state.on_piece_completed(chunk_info.piece_index)?;
-
-                    state.transmit_haves(chunk_info.piece_index);
-                }
-                false => {
-                    warn!(
-                        id = state.shared.id,
-                        info_hash = ?state.shared.info_hash,
-                        ?addr,
-                        "checksum for piece={} did not validate. disconnecting peer.", index
-                    );
-                    state
-                        .lock_write("mark_piece_broken")
-                        .get_pieces_mut()?
-                        .mark_piece_hash_failed(chunk_info.piece_index);
-                    state.new_pieces_notify.notify_waiters();
-                    anyhow::bail!("i am probably a bogus peer. dying.")
-                }
-            };
-            Ok(())
-        }
-
         self.state
             .shared
             .spawner
@@ -2184,16 +2140,21 @@ impl PeerHandler {
     }
 
     fn on_pex_message(&self, msg: UtPex<ByteBuf<'_>>) {
-        msg.dropped_peers()
-            .chain(msg.added_peers())
-            .for_each(|peer| {
+        let taken = self.pex_peers_taken.load(Ordering::Relaxed);
+        let peers: Vec<SocketAddr> = pex_peers_to_take(&msg, taken).collect();
+        self.pex_peers_taken
+            .fetch_add(peers.len(), Ordering::Relaxed);
+        peers
+            .into_iter()
+            .filter(|addr| self.state.peer_allowed(*addr))
+            .for_each(|addr| {
                 self.state
-                    .add_peer_if_not_seen(peer.addr)
+                    .add_peer_if_not_seen(addr)
                     .map_err(|error| {
                         warn!(
                             id = self.state.shared.id,
                             info_hash = ?self.state.shared.info_hash,
-                            ?peer,
+                            peer = ?addr,
                             "failed to add peer: {error:#}"
                         );
                         error
@@ -2266,6 +2227,207 @@ impl PeerHandler {
     }
 }
 
+/// Writes a chunk fetched for `addr` (a peer, or a web seed) and, when it was its piece's
+/// last, checks the piece's hash: an error when it fails (the piece is queued again).
+fn write_to_disk(
+    state: &TorrentStateLive,
+    addr: PeerHandle,
+    counters: &AtomicPeerCounters,
+    piece: &Piece<ByteBuf<'_>>,
+    chunk_info: &ChunkInfo,
+) -> anyhow::Result<()> {
+    let index = piece.index;
+
+    // If someone stole the piece by now, ignore it.
+    // However if they didn't, don't let them steal it while we are writing.
+    // So that by the time we are done writing AND if it was the last piece,
+    // we can actually checksum etc.
+    // Otherwise it might get into some weird state.
+    let ppl_guard = {
+        let g = state.lock_read("check_steal");
+
+        let ppl = state
+            .per_piece_locks
+            .get(piece.index as usize)
+            .map(|l| l.read());
+
+        // Its owner's chunks, and its helpers' (DDM).
+        match g.get_pieces()?.get_inflight(chunk_info.piece_index) {
+            Some(inflight) if inflight.is_fetched_by(addr) => {}
+            Some(inflight) => {
+                debug!(
+                    "in-flight piece {} was stolen by {}, ignoring",
+                    chunk_info.piece_index, inflight.peer
+                );
+                return Ok(());
+            }
+            None => {
+                debug!(
+                    "in-flight piece {} not found. it was probably completed by someone else",
+                    chunk_info.piece_index
+                );
+                return Ok(());
+            }
+        };
+
+        ppl
+    };
+
+    // While we hold per piece lock, noone can steal it.
+    // So we can proceed writing knowing that the piece is ours now and will still be by the time
+    // the write is finished.
+    //
+
+    if !cfg!(feature = "_disable_disk_write_net_benchmark") {
+        match state.file_ops().write_chunk(addr, piece, chunk_info) {
+            Ok(()) => {}
+            Err(e) => {
+                error!(
+                    id = state.shared.id,
+                    info_hash = ?state.shared.info_hash,
+                    "FATAL: error writing chunk to disk: {e:#}"
+                );
+                return state.on_fatal_error(e);
+            }
+        };
+    }
+
+    // DDM: the piece's other peers (its owner and helpers but this one): this chunk, or
+    // the rest of the piece once it is complete, is no longer theirs to send.
+    let mut others: Vec<PeerHandle> = Vec::new();
+    let piece_done;
+    let full_piece_download_time = {
+        let mut g = state.lock_write("mark_chunk_downloaded");
+        let chunk_marking_result = g.get_pieces_mut()?.mark_chunk_downloaded(piece);
+        trace!(?piece, chunk_marking_result=?chunk_marking_result);
+        if let Some(inflight) = g.get_pieces()?.get_inflight(chunk_info.piece_index)
+            && !inflight.helpers.is_empty()
+        {
+            others.extend(
+                std::iter::once(inflight.peer)
+                    .chain(inflight.helpers.iter().copied())
+                    .filter(|p| *p != addr),
+            );
+        }
+        piece_done = matches!(chunk_marking_result, Some(ChunkMarkingResult::Completed));
+
+        match chunk_marking_result {
+            Some(ChunkMarkingResult::Completed) => {
+                trace!("piece={} done, will write and checksum", piece.index);
+                // Remove from inflight to prevent others from stealing it during hash check.
+                g.get_pieces_mut()?.take_inflight(chunk_info.piece_index)
+            }
+            Some(ChunkMarkingResult::PreviouslyCompleted) => {
+                // TODO: we might need to send cancellations here.
+                debug!("piece={} was done by someone else, ignoring", piece.index);
+                return Ok(());
+            }
+            Some(ChunkMarkingResult::NotCompleted) => None,
+            None => {
+                anyhow::bail!(
+                    "bogus data received: {:?}, cannot map this to a chunk, dropping peer",
+                    piece
+                );
+            }
+        }
+    };
+
+    // We don't care about per piece lock anymore, as it's removed from inflight pieces.
+    // It shouldn't impact perf anyway, but dropping just in case.
+    drop(ppl_guard);
+
+    for other in others {
+        state
+            .peers
+            .with_live_mut(other, "cancel_shared_chunk", |live| {
+                if piece_done {
+                    live.cancel_inflight_requests_for_piece(chunk_info.piece_index);
+                } else {
+                    live.cancel_inflight_request(chunk_info);
+                }
+            });
+    }
+
+    let full_piece_download_time = match full_piece_download_time {
+        Some(t) => t,
+        None => return Ok(()),
+    };
+
+    let checked = match state.file_ops().check_piece(chunk_info.piece_index) {
+        Ok(checked) => checked,
+        Err(e) => {
+            // A check that couldn't read the piece (its files taken by a pause, or a
+            // read error) puts it back in the queue, to be fetched again. Paused, the
+            // pause has already done so.
+            if let Some(pieces) = state.lock_write("check_piece_error").pieces.as_mut() {
+                pieces.mark_piece_hash_failed(chunk_info.piece_index);
+            }
+            state.new_pieces_notify.notify_waiters();
+            return Err(e).with_context(|| format!("error checking piece={index}"));
+        }
+    };
+    match checked {
+        true => {
+            let piece_len = state.lengths.piece_length(chunk_info.piece_index) as u64;
+            {
+                let mut g = state.lock_write("mark_piece_downloaded");
+                g.get_pieces_mut()?
+                    .mark_piece_hash_ok(chunk_info.piece_index, &state.metadata.file_infos);
+                // Under the same lock as the have-bit, so the two are never seen
+                // apart.
+                state
+                    .stats
+                    .have_bytes
+                    .fetch_add(piece_len, Ordering::Relaxed);
+            }
+
+            // Global piece counters.
+            state
+                .stats
+                .downloaded_and_checked_bytes
+                // This counter is used to compute "is_finished", so using
+                // stronger ordering.
+                .fetch_add(piece_len, Ordering::Release);
+            state
+                .stats
+                .downloaded_and_checked_pieces
+                // This counter is used to compute "is_finished", so using
+                // stronger ordering.
+                .fetch_add(1, Ordering::Release);
+            #[allow(clippy::cast_possible_truncation)]
+            state.stats.total_piece_download_ms.fetch_add(
+                full_piece_download_time.as_millis() as u64,
+                Ordering::Relaxed,
+            );
+
+            // Per-peer piece counters.
+            counters.on_piece_completed(piece_len, full_piece_download_time);
+            state.peers.reset_peer_backoff(addr);
+
+            trace!(piece = index, "successfully downloaded and verified");
+
+            state.on_piece_completed(chunk_info.piece_index)?;
+
+            state.transmit_haves(chunk_info.piece_index);
+        }
+        false => {
+            warn!(
+                id = state.shared.id,
+                info_hash = ?state.shared.info_hash,
+                ?addr,
+                "checksum for piece={} did not validate. disconnecting peer.", index
+            );
+            state
+                .lock_write("mark_piece_broken")
+                .get_pieces_mut()?
+                .mark_piece_hash_failed(chunk_info.piece_index);
+            state.new_pieces_notify.notify_waiters();
+            anyhow::bail!("i am probably a bogus peer. dying.")
+        }
+    };
+    Ok(())
+}
+
 fn format_peer_client_name(value: &ByteBuf<'_>) -> Option<String> {
     let client_name = String::from_utf8_lossy(value.as_ref()).trim().to_string();
     if client_name.is_empty() {
@@ -2273,4 +2435,137 @@ fn format_peer_client_name(value: &ByteBuf<'_>) -> Option<String> {
     }
 
     Some(client_name)
+}
+
+/// The most added peers, and the most dropped ones, taken from one PEX message (BEP 11: a
+/// message names at most 50 of each).
+const PEX_MAX_PEERS_PER_MESSAGE: usize = 50;
+
+/// The most peers taken from one connection's PEX messages in all.
+const PEX_MAX_PEERS_PER_CONNECTION: usize = 1000;
+
+/// The peers a PEX message names that are taken, when `taken` were already taken from the same
+/// connection: at most [`PEX_MAX_PEERS_PER_MESSAGE`] dropped and as many added ones, and no more
+/// than [`PEX_MAX_PEERS_PER_CONNECTION`] in all.
+fn pex_peers_to_take<'a>(
+    msg: &'a UtPex<ByteBuf<'a>>,
+    taken: usize,
+) -> impl Iterator<Item = SocketAddr> + 'a {
+    msg.dropped_peers()
+        .take(PEX_MAX_PEERS_PER_MESSAGE)
+        .chain(msg.added_peers().take(PEX_MAX_PEERS_PER_MESSAGE))
+        .map(|peer| peer.addr)
+        .take(PEX_MAX_PEERS_PER_CONNECTION.saturating_sub(taken))
+}
+
+/// Where an incoming peer says it listens: its extended handshake's port, at the address it
+/// names there, else the one it connected from. None without a port, or when that address
+/// isn't `allowed`: it is one someone else names (`SessionOptions::peer_filter`).
+fn listen_addr_of_incoming(
+    hs: &ExtendedHandshake<ByteBuf>,
+    from: SocketAddr,
+    allowed: impl Fn(SocketAddr) -> bool,
+) -> Option<SocketAddr> {
+    let addr = SocketAddr::new(hs.ip_addr().unwrap_or(from.ip()), hs.port()?);
+    allowed(addr).then_some(addr)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        cell::RefCell,
+        net::{Ipv4Addr, SocketAddr},
+    };
+
+    use buffers::ByteBuf;
+    use librqbit_core::compact_ip::Compact;
+    use peer_binary_protocol::extended::handshake::ExtendedHandshake;
+
+    use super::{
+        PEX_MAX_PEERS_PER_CONNECTION, PEX_MAX_PEERS_PER_MESSAGE, listen_addr_of_incoming,
+        pex_peers_to_take,
+    };
+
+    #[test]
+    fn a_pex_message_gives_at_most_50_added_and_50_dropped_peers_and_a_connection_1000() {
+        use peer_binary_protocol::extended::ut_pex::UtPex;
+        let addrs = |first: u16, n: u16| {
+            (0..n)
+                .map(move |i| SocketAddr::from((Ipv4Addr::new(198, 51, 100, 1), first + i)))
+                .collect::<Vec<_>>()
+        };
+        let msg = UtPex::from_addrs(addrs(1000, 300).into_iter(), addrs(5000, 300).into_iter());
+        let bytes = {
+            let mut buf = Vec::new();
+            bencode::bencode_serialize_to_writer(&msg, &mut buf).unwrap();
+            buf
+        };
+        let msg: UtPex<ByteBuf> = bencode::from_bytes(&bytes).unwrap();
+        assert_eq!(msg.added_peers().count(), 300);
+        let taken: Vec<_> = pex_peers_to_take(&msg, 0).collect();
+        assert_eq!(taken.len(), 2 * PEX_MAX_PEERS_PER_MESSAGE);
+        assert_eq!(
+            taken.iter().filter(|a| a.port() < 5000).count(),
+            PEX_MAX_PEERS_PER_MESSAGE
+        );
+        assert_eq!(
+            pex_peers_to_take(&msg, PEX_MAX_PEERS_PER_CONNECTION - 7).count(),
+            7
+        );
+        assert_eq!(
+            pex_peers_to_take(&msg, PEX_MAX_PEERS_PER_CONNECTION).count(),
+            0
+        );
+    }
+
+    const NAMED: Ipv4Addr = Ipv4Addr::new(203, 0, 113, 7);
+
+    /// An incoming peer's extended handshake with this port and address.
+    fn handshake(port: Option<u32>, ip: Option<Ipv4Addr>) -> ExtendedHandshake<ByteBuf<'static>> {
+        ExtendedHandshake {
+            p: port,
+            ipv4: ip.map(Compact),
+            ..Default::default()
+        }
+    }
+
+    fn addr(s: &str) -> SocketAddr {
+        s.parse().unwrap()
+    }
+
+    #[test]
+    fn an_incoming_peer_listens_on_its_port_at_the_address_it_names_or_came_from() {
+        let from = addr("198.51.100.4:40000");
+        let all = |_| true;
+        assert_eq!(
+            listen_addr_of_incoming(&handshake(Some(6881), None), from, all),
+            Some(addr("198.51.100.4:6881"))
+        );
+        assert_eq!(
+            listen_addr_of_incoming(&handshake(Some(6881), Some(NAMED)), from, all),
+            Some(addr("203.0.113.7:6881"))
+        );
+        assert_eq!(
+            listen_addr_of_incoming(&handshake(None, Some(NAMED)), from, all),
+            None
+        );
+    }
+
+    #[test]
+    fn an_incoming_peers_listen_address_that_the_filter_refuses_is_not_used() {
+        let asked = RefCell::new(Vec::new());
+        let refuse = |a| {
+            asked.borrow_mut().push(a);
+            false
+        };
+        assert_eq!(
+            listen_addr_of_incoming(
+                &handshake(Some(80), Some(NAMED)),
+                addr("198.51.100.4:40000"),
+                refuse
+            ),
+            None
+        );
+        assert_eq!(asked.into_inner(), [addr("203.0.113.7:80")]);
+    }
 }

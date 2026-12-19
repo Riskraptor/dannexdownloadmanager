@@ -32,6 +32,12 @@ pub struct Config {
     /// LSD, UDP trackers, UPnP and incoming connections around it, so with a proxy those are off
     /// and UDP trackers dropped (`trackers`).
     pub proxy: Option<String>,
+    /// Options' "No proxy/socks" while `proxy` is None: HTTP trackers and web seeds are asked
+    /// directly, around the system's and the environment's proxy too.
+    pub direct: bool,
+    /// Protocol encryption (MSE/PE) of the connections to peers, both ways
+    /// ([`Torrents::set_encryption`] changes it while the session runs).
+    pub encryption: Encryption,
     /// A blocklist DDM converted (`blocklist::convert`, P2P lines): peers in it are refused.
     pub blocklist: Option<PathBuf>,
     /// Tests: no trackers, local peers only, everything on loopback; no DHT unless
@@ -151,6 +157,8 @@ impl Config {
             dht: true,
             lsd: true,
             proxy: None,
+            direct: false,
+            encryption: Encryption::Prefer,
             blocklist: None,
             offline: false,
             dht_bootstrap: None,

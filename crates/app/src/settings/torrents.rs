@@ -25,6 +25,9 @@ impl Settings {
             // service discovery).
             lsd: self.torrent_lsd || self.lan_boost,
             proxy,
+            // "No proxy/socks": the HTTP trackers too are asked directly.
+            direct: self.proxy() == mdm_engine::Proxy::None,
+            encryption: self.torrent_encryption,
             blocklist,
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
             bind: crate::torrents::route_bind(&own_route()).ok().flatten(),

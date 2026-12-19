@@ -222,14 +222,17 @@ pub struct Feed {
     #[serde(default)]
     pub articles: Vec<Article>,
     /// The ids of the articles already seen, newest first: only the others go through the
-    /// rules. Empty with `fetched` None: never fetched (its first articles are the backlog).
+    /// rules.
     #[serde(default)]
     pub seen: Vec<String>,
-    /// When it was last fetched (Unix seconds), and why that failed if it did.
+    /// When it was last asked for (Unix seconds), and why that failed if it did.
     #[serde(default)]
     pub fetched: Option<i64>,
     #[serde(default)]
     pub error: Option<String>,
+    /// It answered once (`answered`): until then its articles are the backlog, not news.
+    #[serde(default)]
+    pub read: bool,
 }
 
 impl Feed {
@@ -242,10 +245,18 @@ impl Feed {
         }
     }
 
+    /// Whether the feed ever answered. A try that failed isn't an answer: a feed that can't be
+    /// reached when it is added has its backlog still to come. (A list saved before `read` was
+    /// kept says it by its articles, or by a last try without an error.)
+    fn answered(&self) -> bool {
+        self.read || !self.seen.is_empty() || (self.fetched.is_some() && self.error.is_none())
+    }
+
     /// Take a fetch's articles: kept newest first, and the ones never seen before returned
-    /// (none the first time: a feed's first articles are its backlog, not news).
+    /// (none the first time it answers: a feed's first articles are its backlog, not news).
     pub fn take(&mut self, parsed: Parsed, now: i64) -> Vec<Article> {
-        let first = self.fetched.is_none();
+        let first = !self.answered();
+        self.read = true;
         self.fetched = Some(now);
         self.error = None;
         if !parsed.title.trim().is_empty() {
@@ -289,7 +300,8 @@ pub struct Rule {
     /// Empty: any article, episode or not.
     #[serde(default)]
     pub episodes: String,
-    /// The feeds it watches (ids); empty: every feed.
+    /// The feeds it watches (ids); empty: every feed. One whose last feed was removed keeps that
+    /// feed's id, and so watches none (`Store::remove_feed`).
     #[serde(default)]
     pub feeds: Vec<u64>,
     /// Where its torrents go; empty: the Torrents category's folder.
@@ -587,11 +599,15 @@ impl Store {
         Ok(id)
     }
 
-    /// Forget a feed (and take it out of the rules that named it).
+    /// Forget a feed, and take it out of the rules that named it. A rule that watched only it
+    /// keeps its id (never given to another feed): with no id left it would watch every feed,
+    /// and download from them all.
     pub fn remove_feed(&mut self, id: u64) {
         self.feeds.retain(|f| f.id != id);
         for r in &mut self.rules {
-            r.feeds.retain(|f| *f != id);
+            if r.feeds.iter().any(|f| *f != id) {
+                r.feeds.retain(|f| *f != id);
+            }
         }
     }
 
@@ -761,6 +777,80 @@ mod tests {
         assert!(ok(&r, "S02E09") && ok(&r, "S03E01"));
     }
 
+    /// A feed and a rule for "Open Show" that watches `feeds` (empty: every feed).
+    fn one_rule(s: &mut Store, feeds: Vec<u64>) {
+        let id = s.new_id();
+        s.rules.push(Rule {
+            must: "open show".into(),
+            feeds,
+            ..Rule::new(id, "r")
+        });
+    }
+
+    fn one_article(id: &str, title: &str) -> Parsed {
+        Parsed {
+            title: "Shows".into(),
+            articles: vec![Article {
+                id: id.into(),
+                title: title.into(),
+                torrent: format!("http://127.0.0.1:8899/{id}.torrent"),
+                ..Default::default()
+            }],
+        }
+    }
+
+    /// Removing the feed a rule watches doesn't make it watch the others.
+    #[test]
+    fn a_rule_whose_feed_is_removed_watches_no_other() {
+        let mut s = Store::default();
+        let gone = s.add_feed("http://127.0.0.1:8899/gone").unwrap();
+        let other = s.add_feed("http://127.0.0.1:8899/other").unwrap();
+        one_rule(&mut s, vec![gone]);
+        s.fetched(other, one_article("1", "Open Show S01E01"), 100);
+        s.remove_feed(gone);
+        assert!(!s.rules[0].watches(other));
+        assert!(
+            s.fetched(other, one_article("2", "Open Show S01E02"), 200)
+                .is_empty()
+        );
+        // Told to watch the other one, it does.
+        s.rules[0].feeds = vec![other];
+        assert_eq!(
+            s.fetched(other, one_article("3", "Open Show S01E03"), 300)
+                .len(),
+            1
+        );
+    }
+
+    /// A feed that couldn't be read when it was added has its backlog still to come: its first
+    /// answer downloads nothing, the next ones what is new.
+    #[test]
+    fn a_feed_that_failed_first_downloads_no_backlog() {
+        let mut s = Store::default();
+        let f = s.add_feed("http://127.0.0.1:8899/feed").unwrap();
+        one_rule(&mut s, Vec::new());
+        s.failed(f, "no answer".into(), 100);
+        assert!(
+            s.fetched(f, one_article("1", "Open Show S01E01"), 200)
+                .is_empty()
+        );
+        // One that answered before and then failed takes what is new.
+        s.failed(f, "no answer".into(), 300);
+        assert_eq!(
+            s.fetched(f, one_article("2", "Open Show S01E02"), 400)
+                .len(),
+            1
+        );
+        // A list saved before DDM kept `read`: an empty feed that had answered.
+        s.feeds[0].read = false;
+        s.feeds[0].seen.clear();
+        assert_eq!(
+            s.fetched(f, one_article("3", "Open Show S01E03"), 500)
+                .len(),
+            1
+        );
+    }
+
     #[test]
     fn only_new_articles_go_through_the_rules() {
         let mut s = Store::default();
@@ -832,9 +922,10 @@ mod tests {
         let back = Store::load(&path);
         assert_eq!(back, s);
         let mut back = back;
-        back.rules[0].feeds = vec![f];
+        back.rules[0].feeds = vec![f, f + 100];
         back.remove_feed(f);
-        assert!(back.feeds.is_empty() && back.rules[0].feeds.is_empty());
+        assert!(back.feeds.is_empty());
+        assert_eq!(back.rules[0].feeds, [f + 100]);
         std::fs::write(&path, "{broken").unwrap();
         assert_eq!(Store::load(&path), Store::default());
         assert!(path.with_extension("json.bad").exists(), "kept aside");

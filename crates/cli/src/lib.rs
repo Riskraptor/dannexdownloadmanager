@@ -179,6 +179,11 @@ pub trait FromApp: Send + Sync {
     /// The network adapter chosen in Options → Proxy / Socks, as it is now, for the commands
     /// that aren't one address's download (torrents, eD2k, the helpers). `Route::Any`: none.
     fn route(&self) -> mdm_engine::Route;
+
+    /// Torrent settings (the DHT, encryption, the proxy, the blocklist...) for a session that
+    /// keeps its data in `state`. None: no settings to read. `Err`: they can't be met, so no
+    /// torrent starts (in English).
+    fn torrents(&self, state: PathBuf) -> Option<Result<mdm_torrent::Config, String>>;
 }
 
 /// One JSON line on stdout (`--json`).
@@ -307,8 +312,8 @@ async fn run(cmd: Cmd, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<
         }
         Cmd::PostGet(c) => c.run(json, hold(app, None)?).await,
         Cmd::TorrentCreate(c) => c.run(json).await,
-        Cmd::TorrentInfo(c) => c.run(json, hold(app, None)?).await,
-        Cmd::TorrentGet(c) => c.run(json, hold(app, None)?).await,
+        Cmd::TorrentInfo(c) => c.run(json, hold(app, None)?, app).await,
+        Cmd::TorrentGet(c) => c.run(json, hold(app, None)?, app).await,
         Cmd::VideoGet(c) => c.run(json, app).await,
         Cmd::Status => ask(mdm_ipc::Command {
             query: Some("list".into()),

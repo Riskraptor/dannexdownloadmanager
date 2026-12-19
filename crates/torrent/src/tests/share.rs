@@ -28,6 +28,65 @@ async fn a_finished_torrent_out_of_the_session_is_shared_again() {
     t.stop().await;
 }
 
+/// A finished torrent's pieces are kept when it leaves the session, and one more of its files
+/// ticked goes on from them: nothing is read again. A file changed since: all of it is.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_finished_torrent_comes_back_with_its_pieces() {
+    use crate::session::kept;
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, torrent) = a_set(tmp.path()).await;
+    let (seeder, _) = seeding(offline(&tmp.path().join("s")), &torrent, &src).await;
+    let from = vec![seeder.listen_addr().expect("listens")];
+    let state = tmp.path().join("l");
+    let t = Torrents::start(offline(&state)).await.unwrap();
+    let out = tmp.path().join("got");
+    let names: Vec<PathBuf> = files_from_bytes(&torrent)
+        .unwrap()
+        .iter()
+        .map(|f| f.path.clone())
+        .collect();
+    let hash = t
+        .add(&torrent, &out, Some(vec![0]), from.clone(), false)
+        .await
+        .unwrap();
+    finished(&t, &hash, 30).await;
+    t.remove(&hash, false).await.unwrap();
+    // The session's own list of pieces goes with it; DDM's says what is there.
+    let dir = state.join(crate::parking::PARTS).join(&hash);
+    let of_files = file_progress(&state, &hash, &torrent).unwrap();
+    let sizes: Vec<u64> = files_from_bytes(&torrent)
+        .unwrap()
+        .iter()
+        .map(|f| f.size)
+        .collect();
+    assert_eq!(of_files[0], sizes[0]);
+    assert!(of_files[1] < sizes[1], "{of_files:?}");
+    let kept_as = std::fs::read(dir.join("pieces")).unwrap();
+    // Both files now: the pieces it had are believed, and the other file comes.
+    assert!(kept::take(&dir, &torrent, &out).is_some());
+    std::fs::write(dir.join("pieces"), &kept_as).unwrap();
+    let again = t.add(&torrent, &out, None, from, false).await.unwrap();
+    assert_eq!(again, hash);
+    assert!(!dir.join("pieces").exists(), "the session has them now");
+    finished(&t, &hash, 30).await;
+    for name in &names {
+        assert_eq!(
+            std::fs::read(out.join(name)).unwrap(),
+            std::fs::read(src.join(name)).unwrap()
+        );
+    }
+    // Written since, or gone: not believed.
+    std::fs::write(dir.join("pieces"), &kept_as).unwrap();
+    std::fs::write(out.join(&names[0]), vec![1u8; sizes[0] as usize]).unwrap();
+    assert!(kept::take(&dir, &torrent, &out).is_none());
+    assert!(!dir.join("pieces").exists());
+    std::fs::write(dir.join("pieces"), &kept_as).unwrap();
+    std::fs::remove_file(out.join(&names[0])).unwrap();
+    assert!(kept::take(&dir, &torrent, &out).is_none());
+    t.stop().await;
+    seeder.stop().await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn one_with_a_file_gone_or_changed_is_left_as_it_is() {
     let tmp = tempfile::tempdir().unwrap();

@@ -1,12 +1,20 @@
 # DDM's changes to librqbit
 
-This is librqbit 9.1.0 from `github.com/anefzaoui/rqbit` at 694291b (which adds per-torrent rate
-limits, magnet lookup progress, `bind_ip`, `configure_http_client`, the DHT bootstrap fix and
-pieces queued again after a paused hash check to ikatson/rqbit), copied here so that Dannex
-Download Manager can change how it streams and how it treats peers. Its web UI and examples are
-left out. Every change carries a `DDM` comment. It is librqbit's code under its Apache-2.0
-licence (`LICENSE`), outside DDM's workspace and its lints (`unsafe_code` among them), built as
-the dependency it was.
+This is librqbit 9.1.0 from `github.com/anefzaoui/rqbit` at 088b5c9, a fork of ikatson/rqbit,
+copied here so that Dannex Download Manager can change how it streams and how it treats peers.
+Its sister crates are beside it, from the same commit (`vendor/librqbit-bencode`, `-buffers`,
+`-clone-to-owned`, `-core`, `-dht`, `-lsd`, `-peer-protocol`, `-sha1-wrapper`, `-tracker-comms` and
+`-upnp`). Its web UI, examples and benchmarks are left out. Every change of DDM's carries a `DDM`
+comment. It is librqbit's code under its Apache-2.0 licence (`LICENSE`), outside DDM's workspace
+and its lints (`unsafe_code` among them), built as the dependency it was.
+
+What the fork adds to ikatson/rqbit, in short: per-torrent rate limits, magnet lookup progress,
+`bind_ip`, the HTTP clients' configuration, filters for peers and UDP trackers, the DHT bootstrap
+fix, protocol encryption (`mse.rs`), web seeds (which DDM serves itself), file priorities, dead
+peers dialled again when the network comes back (`net_watch.rs`), files made at their first write
+and opened only while used, within a budget (`storage/filesystem/open_files.rs`), closed at a pause
+and read-only once whole, plain names for what a disk can't hold, and bounds on what a torrent, a
+magnet link, a tracker or a peer may ask for.
 
 ## Streaming
 
@@ -53,6 +61,16 @@ the dependency it was.
   first piece up for 10 s. Only the first try is quicker: each try holds one of the torrent's peer
   slots for up to the connect timeout, and 2 s, 6, 18 kept new peers of a large swarm waiting.
 
+- **A plain connection from this computer is let in when encryption is required**
+  (`session.rs`: `is_this_computer`). DDM's own web seeds connect so; it never leaves the computer.
+
+## Names
+
+- **Names that clash are numbered** (`librqbit-core/src/torrent_metainfo.rs`: `numbered`). Two files
+  of one name once made plain, two that differ only by letter case on Windows and macOS, or a file
+  with a folder's name: the later one becomes `name (2).ext`, and the torrent downloads. Before, it
+  was refused whole.
+
 ## Measured
 
 `cargo run -p mdm-torrent --example stream_probe` (a swarm on loopback: six seeders at 700, 450,
@@ -72,9 +90,8 @@ varied from 7 s to 42 s with either, none of these changes taking part in it.
 ## Tests
 
 The workspace leaves `vendor/` out (it isn't linted as DDM's own), and cargo tests only its
-members. To run these tests, put this folder in a workspace of its own with the root Cargo.toml's
-`librqbit*` patches (this folder as `librqbit`) and the root Cargo.lock, then `cargo test -p
-librqbit --lib -- piece_tracker:: torrent_state::streaming::` (the tests of what DDM changed, none
-of which opens a socket; librqbit's session tests listen on every address, and Windows Firewall
-asks about each new test program that does). DDM's own tests of the torrent engine are in
-`crates/torrent`.
+members. To run these tests, copy `vendor/librqbit*` into a workspace of their own with the root
+Cargo.toml's `librqbit*` patches and the root Cargo.lock, then `cargo test -p librqbit --lib --
+piece_tracker:: torrent_state::streaming:: mse::` and `cargo test -p librqbit-core` (none of these
+opens a socket; librqbit's session tests listen on every address, and Windows Firewall asks about
+each new test program that does). DDM's own tests of the torrent engine are in `crates/torrent`.

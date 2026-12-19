@@ -64,29 +64,15 @@ pub(crate) fn all_there(
 /// Whether a saved torrent was whole (`map`: the pieces it had, one bit each) and its files have
 /// gone since: deleted, moved, or on a drive that isn't there now.
 pub(crate) fn lost(torrent: &[u8], folder: &Path, files: Option<&[usize]>, map: &[u8]) -> bool {
-    let Ok(list) = files_from_bytes(torrent) else {
+    let Some(had) = kept::Had::of(torrent, map.to_vec()) else {
         return false;
     };
-    let Some(piece) = librqbit::torrent_from_bytes(torrent)
-        .ok()
-        .map(|t| u64::from(t.info.data.piece_length))
-        .filter(|p| *p > 0)
-    else {
-        return false;
-    };
-    let has = |p: u64| {
-        map.get((p / 8) as usize)
-            .is_some_and(|b| b & (0x80 >> (p % 8)) != 0)
-    };
-    let mut at = 0;
-    let mut whole = true;
-    for (i, f) in list.iter().enumerate() {
-        let (from, to) = (at, at + f.size);
-        at = to;
-        if f.size == 0 || f.padding || files.is_some_and(|c| !c.contains(&i)) {
-            continue;
-        }
-        whole &= (from / piece..=(to - 1) / piece).all(has);
-    }
+    let whole = had
+        .files
+        .iter()
+        .zip(had.bytes())
+        .enumerate()
+        .filter(|(i, (f, _))| !f.padding && files.is_none_or(|c| c.contains(i)))
+        .all(|(_, (f, bytes))| bytes == f.size);
     whole && !all_there(torrent, folder, files).unwrap_or(true)
 }

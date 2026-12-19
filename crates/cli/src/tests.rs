@@ -136,6 +136,34 @@ impl FromApp for Fake {
     fn route(&self) -> mdm_engine::Route {
         self.route.clone()
     }
+
+    /// Torrent settings with the DHT off and a port set (broken: they can't be met).
+    fn torrents(&self, state: PathBuf) -> Option<Result<mdm_torrent::Config, String>> {
+        Some(if self.broken {
+            Err("no SOCKS5 proxy".into())
+        } else {
+            Ok(mdm_torrent::Config {
+                dht: false,
+                port: Some(51413),
+                ..mdm_torrent::Config::new(state)
+            })
+        })
+    }
+}
+
+/// The torrent commands keep to the app's Torrent settings, but for the port, which the app may
+/// be listening on; settings that can't be met start nothing.
+#[test]
+fn torrents_keep_to_the_apps_settings() {
+    let config = |app| torrent::config(&mdm_engine::Route::Any, app, "state".into());
+    let cfg = config(Some(&fake(false) as &dyn FromApp)).unwrap();
+    assert!(!cfg.dht, "the DHT off stays off");
+    assert_eq!(cfg.port, None);
+    assert!(config(Some(&fake(true) as &dyn FromApp)).is_err());
+    assert!(
+        config(None).unwrap().dht,
+        "without the app: the engine's own"
+    );
 }
 
 /// `get` and `resume` start from the app's Options (its proxy, DNS and User-Agent), the command

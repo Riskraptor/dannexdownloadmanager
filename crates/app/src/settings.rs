@@ -350,6 +350,9 @@ pub struct Settings {
     pub torrent_port: u16,
     pub torrent_dht: bool,
     pub torrent_lsd: bool,
+    /// More torrent settings → Encryption: connections to peers encrypted when the peer can
+    /// (Prefer, the default), always (Require: the others are refused) or never (Disabled).
+    pub torrent_encryption: mdm_torrent::Encryption,
     /// Torrents go through Proxy / Socks' SOCKS5 proxy (a manual `socks5://` one only).
     pub torrent_proxy: bool,
     /// A blocklist's address (empty: none), fetched again every `BLOCKLIST_DAYS`.

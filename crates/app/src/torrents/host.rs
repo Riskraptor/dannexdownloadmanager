@@ -294,7 +294,8 @@ impl Host {
                         .await
                         .map_err(err)?;
                 } else {
-                    // Not in the session: added paused, which checks what is there.
+                    // Not in the session: added paused, which checks what is there, all of it.
+                    t.forget_pieces(hash);
                     t.add(&bytes, &spec.folder, spec.files.clone(), Vec::new(), true)
                         .await
                         .map_err(err)?;
@@ -500,8 +501,16 @@ impl Host {
         }
     }
 
-    /// The settings for the next session (Torrent settings changed, or at start).
+    /// The settings for the next session (Torrent settings changed, or at start). Encryption
+    /// holds at once in the one running, for the connections made from now on: it needn't start
+    /// again for it.
     pub fn set_config(&self, cfg: Option<Config>) {
+        if let (Some(cfg), Some(t)) = (&cfg, self.get()) {
+            t.set_encryption(cfg.encryption);
+            if let Some((running, _)) = self.running.lock().unwrap().as_mut() {
+                running.encryption = cfg.encryption;
+            }
+        }
         *self.wanted.lock().unwrap() = cfg;
     }
 
@@ -708,11 +717,6 @@ impl Host {
                 let _ = t.remove(&hash, files).await;
             });
         }
-        if let Some(f) = torrent_file(hash) {
-            let _ = std::fs::remove_file(f);
-        }
-        if let Some(dir) = state_dir() {
-            mdm_torrent::discard_parts(&dir, hash);
-        }
+        super::kept::forget_copy(rt, hash);
     }
 }

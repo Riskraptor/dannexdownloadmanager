@@ -1,0 +1,26 @@
+# librqbit-bencode 9.1.0 (ikatson/rqbit, Apache-2.0) as Dannex Download Manager uses it:
+# vendor/librqbit/CHANGES.md says where it comes from and what DDM changed.
+
+[package]
+name = "librqbit-bencode"
+version = "9.1.0"
+edition = "2024"
+description = "Bencode serialization and deserialization using Serde"
+license = "Apache-2.0"
+documentation = "https://docs.rs/librqbit-bencode"
+repository = "https://github.com/ikatson/rqbit"
+
+# Upstream's code as it is: its warnings aren't DDM's to fix.
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+serde = { version = "1" }
+serde_derive = { version = "1" }
+buffers = { package = "librqbit-buffers", version = "9.1.0" }
+clone_to_owned = { package = "librqbit-clone-to-owned", version = "9.1.0" }
+bytes = { version = "1" }
+atoi = { version = "3" }
+thiserror = { version = "2" }
+arrayvec = { version = "0.7" }
+anyhow = { version = "1" }

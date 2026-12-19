@@ -1,6 +1,8 @@
 //! The crate's tests, by subject; their helpers (a recorder of connections, torrents of a
 //! folder, offline sessions, a DHT node on this computer) here.
 
+use crate::session::ports::*;
+use crate::session::saved::*;
 use crate::session::start::*;
 use crate::stats::*;
 use crate::*;
