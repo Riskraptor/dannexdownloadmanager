@@ -6,20 +6,20 @@
 //!   "Film 1 of list P" and so on, in order;
 //! - `GET /lists/watch?v=P-I` a video's page: a `<video>` (a file the lab makes) with its
 //!   captions, the French ones spoken in it and their translations into Croatian and English;
-//! - `GET /lists/captions?v=P-I&lang=fr[&tlang=hr]` those captions (WebVTT, or SubRip with
-//!   `fmt=srt`). A translation (`tlang=`) is refused at first, as YouTube refuses its own: 429
-//!   the first `refuse=R` times it is asked for (1; `refuse=always`), then given. `player=1`:
-//!   refused always, but to a request with the page's player's token (`pot=lab-player`), as
-//!   the player itself asks.
+//! - `GET /lists/captions.vtt?v=P-I&lang=fr[&tlang=hr]` those captions (WebVTT; SubRip as
+//!   `captions.srt`, which the pages name with `subs=srt`, or with `fmt=srt`). A translation
+//!   (`tlang=`) is refused at first, as YouTube refuses its own: 429 the first `refuse=R` times
+//!   it is asked for (1; `refuse=always`), then given. `player=1`: refused always, but to a
+//!   request with the page's player's token (`pot=lab-player`), as the player itself asks.
 //!
-//! Each page passes `refuse=` and `player=` on to the addresses it names.
+//! Each page passes `refuse=`, `player=` and `subs=` on to the addresses it names.
 
 use std::collections::HashMap;
 use std::fmt::Write;
 use std::sync::{LazyLock, Mutex};
 
 use axum::extract::RawQuery;
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 
 /// The token the page's own player asks for its captions with.
@@ -58,7 +58,7 @@ fn safe(s: &str) -> bool {
 
 /// What a page hands on to the addresses it names.
 fn passed_on(q: &HashMap<String, String>) -> String {
-    ["refuse", "player"]
+    ["refuse", "player", "subs"]
         .iter()
         .filter_map(|k| {
             q.get(*k)
@@ -145,13 +145,17 @@ pub(crate) async fn watch(RawQuery(q): RawQuery) -> Response {
         return not_found();
     };
     let more = passed_on(&q);
+    let ext = match q.get("subs").map(String::as_str) {
+        Some("srt") => "srt",
+        _ => "vtt",
+    };
     let mut tracks = format!(
-        "<track kind=\"captions\" srclang=\"fr\" label=\"French\" src=\"/lists/captions?v={v}&amp;lang=fr{more}\">"
+        "<track kind=\"captions\" srclang=\"fr\" label=\"French\" src=\"/lists/captions.{ext}?v={v}&amp;lang=fr{more}\">"
     );
     for into in INTO {
         let _ = write!(
             tracks,
-            "<track kind=\"captions\" srclang=\"{into}\" label=\"{into}\" src=\"/lists/captions?v={v}&amp;lang=fr&amp;tlang={into}{more}\">"
+            "<track kind=\"captions\" srclang=\"{into}\" label=\"{into}\" src=\"/lists/captions.{ext}?v={v}&amp;lang=fr&amp;tlang={into}{more}\">"
         );
     }
     (
@@ -164,8 +168,8 @@ pub(crate) async fn watch(RawQuery(q): RawQuery) -> Response {
         .into_response()
 }
 
-/// `GET /lists/captions`.
-pub(crate) async fn captions(RawQuery(q): RawQuery) -> Response {
+/// `GET /lists/captions.vtt` and `/lists/captions.srt`.
+pub(crate) async fn captions(uri: Uri, RawQuery(q): RawQuery) -> Response {
     let q = query(q);
     let (v, lang) = (text(&q, "v", ""), text(&q, "lang", ""));
     if !safe(v) || !safe(lang) {
@@ -198,9 +202,11 @@ pub(crate) async fn captions(RawQuery(q): RawQuery) -> Response {
         }
     }
     let says = into.unwrap_or(lang);
-    let (kind, head, dot) = match q.get("fmt").map(String::as_str) {
-        Some("srt") => ("application/x-subrip", "1\n", ','),
-        _ => ("text/vtt; charset=utf-8", "WEBVTT\n\n", '.'),
+    let srt = uri.path().ends_with(".srt") || q.get("fmt").is_some_and(|f| f == "srt");
+    let (kind, head, dot) = if srt {
+        ("application/x-subrip", "1\n", ',')
+    } else {
+        ("text/vtt; charset=utf-8", "WEBVTT\n\n", '.')
     };
     (
         [(header::CONTENT_TYPE, kind)],
