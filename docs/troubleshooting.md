@@ -126,7 +126,9 @@ To back up your list, quit DDM (**Tasks → Exit**) and copy `downloads.json`.
 
 ## Updates
 
-**Help → Check for updates...** tells you whether a newer version is out, and what is new in it: that version's release notes, with their headings, lists and bold words, in a box you can scroll and copy from (right-click). **Check for updates at every start** in that window lets DDM look by itself: a few seconds after it starts, and once a day while it stays open. When there's a new version, its window opens in front.
+**Help → Check for updates...** tells you whether a newer version is out, and what is new in it: that version's release notes, with their headings, lists and bold words, in a box you can scroll and copy from (right-click). **Check for updates at every start** in that window lets DDM look by itself: a few seconds after it starts, and once a day while it stays open. When there's a new version, its window opens in front. A look that got no answer is tried again half an hour later.
+
+The answer usually comes in under a second. When it doesn't, the line under the moving bar says why: the connection is slow, the server didn't answer and is asked again, or there is no connection. DDM asks three times, about half a minute in all, before it says it couldn't check; **Retry** asks again.
 
 After an update, the new version shows **What's new** once, at its first start: the notes of every version since the one you had (versions you skipped included), read from the program itself (no connection needed). A first installation doesn't show it, and neither does going back to an older version.
 

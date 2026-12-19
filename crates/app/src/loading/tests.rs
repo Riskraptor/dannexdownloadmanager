@@ -120,3 +120,21 @@ fn skeleton_rows_take_their_columns_places() {
     let tall = Rect::from_min_max(pos2(0.0, 0.0), pos2(300.0, 50_000.0));
     assert!(row_bones(tall, 17.0, &cols, false).len() <= 14 * 3);
 }
+
+/// The moving bar goes steadily forward: never back, never in a jump, a run every two seconds
+/// whose end is the next one's start.
+#[test]
+fn the_moving_bar_runs_steadily() {
+    const FRAMES: i32 = 60;
+    let step = 1.0 / f64::from(FRAMES);
+    let mut last = bar_time(1_000.0);
+    for f in 1..=FRAMES * 6 {
+        let now = bar_time(1_000.0 + f64::from(f) * step);
+        let moved = (now - last) * 0.6;
+        assert!(moved > 0.0, "frame {f} goes back by {moved}");
+        assert!(moved < 0.013, "frame {f} jumps by {moved} of the track");
+        last = now;
+    }
+    let run = (bar_time(1_000.0 + BAR_RUN) - bar_time(1_000.0)) * 0.6;
+    assert!((run - 1.0).abs() < 1e-6, "{run}");
+}

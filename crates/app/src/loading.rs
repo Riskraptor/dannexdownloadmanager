@@ -175,19 +175,36 @@ pub fn glide(ui: &Ui, id: Id, target: f32) -> f32 {
     now
 }
 
+/// The moving bar's frames: one for each of the screen's. It crosses a whole window, so a frame
+/// now and then late ([`FRAME`]'s fall between two of a 60 Hz screen's) shows as a jitter; the
+/// ring's and the sheen's don't.
+const BAR_FRAME: Duration = Duration::from_millis(16);
+
+/// One run of the moving bar's segment along its track (seconds).
+const BAR_RUN: f64 = 2.0;
+
 /// A wait with no progress to show, under the line that says what it waits for (connecting):
 /// the moving bar in `rc` (in English: `winui::progress_bar` mirrors it), standing in the middle
 /// with less motion.
 pub fn busy_bar(ui: &Ui, p: &egui::Painter, rc: egui::Rect) {
     // `winui::progress_bar`'s segment runs from 0.3 to 0.7 of the track at this time.
     const STILL: f64 = 0.5 / 0.6;
-    let time = if reduced() {
-        STILL
-    } else {
-        ui.input(|i| i.time)
-    };
-    crate::winui::progress_bar(p, rc, None, time);
-    keep_moving(ui);
+    if reduced() {
+        crate::winui::progress_bar(p, rc, None, STILL);
+        return;
+    }
+    crate::winui::progress_bar(p, rc, None, bar_time(ui.input(|i| i.time)));
+    ui.ctx().request_repaint_after(BAR_FRAME);
+}
+
+/// The time `winui::progress_bar` is drawn at for the window's `time`: a run every [`BAR_RUN`],
+/// setting off and ending gently rather than at one hard speed.
+fn bar_time(time: f64) -> f64 {
+    let runs = time / BAR_RUN;
+    let x = runs.fract();
+    let gentle = x * x * (3.0 - 2.0 * x);
+    // Its own runs are 1 / 0.6 s long.
+    (runs.floor() + (x + gentle) / 2.0) / 0.6
 }
 
 /// A small turning ring at `center`: a wait with neither a shape nor a progress to show (a

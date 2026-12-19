@@ -7,6 +7,7 @@ mod about;
 mod check;
 mod marks;
 mod panel;
+mod tries;
 
 pub use about::{About, Shortcuts, TellFriend};
 pub use check::{Found, Slot, check, newer};
@@ -20,6 +21,9 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("MDM_COMMIT");
 /// While DDM runs, the automatic check comes again this often (it also checks at every start).
 pub const CHECK_EVERY: i64 = 24 * 3600;
+/// An automatic check that got no answer (a laptop woken before its Wi-Fi) comes again after this
+/// long, not a day later.
+pub const CHECK_AGAIN: i64 = 30 * 60;
 /// The check at start waits this long (the window, the list and the downloads first).
 pub const CHECK_AFTER_START: std::time::Duration = std::time::Duration::from_secs(5);
 

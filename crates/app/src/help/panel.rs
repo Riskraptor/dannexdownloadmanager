@@ -10,6 +10,7 @@ use super::REPO;
 use super::VERSION;
 use super::check::{CheckError, Found, Release, Slot, check};
 use super::marks::{Badge, badge, failure_detail, failure_words, steps_row};
+use super::tries::Step;
 use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r};
 
@@ -132,7 +133,7 @@ impl Updates {
         weekly: &mut bool,
         running: &[u64],
     ) -> Outcome<bool> {
-        if let Some(r) = self.slot.as_ref().and_then(|s| s.lock().unwrap().take()) {
+        if let Some(r) = self.slot.as_ref().and_then(Slot::take) {
             self.result = Some(r);
             self.slot = None;
         }
@@ -210,11 +211,19 @@ impl Updates {
         rt: &tokio::runtime::Handle,
         weekly: &mut bool,
     ) -> Outcome<bool> {
-        let p = ui.painter().clone();
+        let mut p = ui.painter().clone();
         let ink = winui::TEXT();
         let (left, right) = (o.x + 12.0, o.x + WIDE - 12.0);
         let bottom = SHORT - 32.0;
         let time = ui.input(|i| i.time);
+        let id = egui::Id::unique("update-check");
+        // An answer that was waited for fades in; one that came at once is just there, and the
+        // bar never shows for it.
+        let waiting = crate::loading::shown(ui, id, self.result.is_none());
+        let arrived = crate::loading::arrived(ui, id, self.result.is_some());
+        if self.result.is_some() {
+            p.multiply_opacity(arrived);
+        }
         let failed = matches!(self.result, Some(Err(_)));
         match &self.result {
             None => {
@@ -225,15 +234,19 @@ impl Updates {
                     crate::i18n::t("Checking for updates..."),
                     ink,
                 );
-                winui::progress_bar(
-                    &p,
-                    winui::rect(egui::Rect::from_min_max(
-                        pos2(left, o.y + 38.0),
-                        pos2(right, o.y + 42.0),
-                    )),
-                    None,
-                    time,
-                );
+                if let Some(alpha) = waiting {
+                    let mut p = p.clone();
+                    p.multiply_opacity(alpha);
+                    let rc =
+                        egui::Rect::from_min_max(pos2(left, o.y + 38.0), pos2(right, o.y + 42.0));
+                    crate::loading::busy_bar(ui, &p, rc);
+                }
+                // What it waits for, under the bar: the line above and the bar stay as they are.
+                let step = self.slot.as_ref().map(Slot::step).unwrap_or_default();
+                if let Some(words) = step_words(step) {
+                    let muted = winui::MUTED();
+                    winui::fit(ui, &p, left, o.y + 60.0, words, muted, right, "update-step");
+                }
             }
             Some(Ok(_)) => {
                 badge(&p, left + 7.0, o.y + 30.0, 7.0, Badge::Done, time);
@@ -341,7 +354,7 @@ impl Updates {
         weekly: &mut bool,
         running: usize,
     ) -> Outcome<bool> {
-        use crate::update::{Phase, Step};
+        use crate::update::Phase;
         let Some(Ok(Found::Newer(rel))) = self.result.clone() else {
             return Outcome::Open;
         };
@@ -439,7 +452,18 @@ impl Updates {
                     .load(std::sync::atomic::Ordering::Relaxed),
             );
             let downloaded = total > 0 && got >= total;
-            steps_row(&p, left, right, y + 14.0, Step::of(phase, downloaded), time);
+            // The step's mark breathes, and the bar moves: steadily, or not at all with less
+            // motion.
+            crate::loading::keep_moving(ui);
+            let beat = if crate::loading::reduced() { 0.0 } else { time };
+            steps_row(
+                &p,
+                left,
+                right,
+                y + 14.0,
+                crate::update::Step::of(phase, downloaded),
+                beat,
+            );
             let fraction = job
                 .progress
                 .fraction()
@@ -476,15 +500,25 @@ impl Updates {
                 Phase::Replacing => crate::i18n::t("Installing the update...").to_owned(),
             };
             winui::fit(ui, &p, left, y + 40.0, &line, ink, right, "update-status");
-            winui::progress_bar(
-                &p,
-                winui::rect(egui::Rect::from_min_max(
-                    pos2(left, y + 46.0),
-                    pos2(right, y + 50.0),
-                )),
-                fraction,
-                time,
-            );
+            let rc = egui::Rect::from_min_max(pos2(left, y + 46.0), pos2(right, y + 50.0));
+            let id = egui::Id::unique("update-progress");
+            // Known progress glides. The rest moves without one; a moment of it (the check of
+            // the file) leaves the full bar as it is.
+            let busy = crate::loading::shown(ui, id, fraction.is_none());
+            match (fraction, busy) {
+                (Some(f), _) => {
+                    let f = crate::loading::glide(ui, id, f);
+                    winui::progress_bar(&p, rc, Some(f), time);
+                }
+                (None, Some(alpha)) => {
+                    let mut p = p.clone();
+                    p.multiply_opacity(alpha);
+                    crate::loading::busy_bar(ui, &p, rc);
+                }
+                (None, None) => {
+                    winui::progress_bar(&p, rc, Some(if downloaded { 1.0 } else { 0.0 }), time)
+                }
+            }
             let detail = match phase {
                 Phase::Downloading if !downloaded && total > 0 => {
                     let mut parts = vec![crate::i18n::fmt(
@@ -702,6 +736,22 @@ impl Updates {
             Outcome::Open
         }
     }
+}
+
+/// Where a check is, under its bar; nothing while it goes as usual.
+fn step_words(step: Step) -> Option<&'static str> {
+    use crate::i18n::t;
+    Some(match step {
+        Step::Asking => return None,
+        // i18n: Check for updates, under the moving bar: the server's answer takes longer than usual
+        Step::Slow => t("The connection is slow. Still waiting for the answer."),
+        // i18n: Check for updates, under the moving bar: the server didn't answer in time and is asked again by itself
+        Step::Again => t("No answer yet. Trying again."),
+        // i18n: Check for updates, under the moving bar: this computer is offline or can't reach the server; DDM tries again by itself
+        Step::NoConnection => t("No connection. Trying again."),
+        // i18n: Check for updates, under the moving bar: a newer version was found, and its notes are on their way
+        Step::Details => t("A new version is out. Getting what's new."),
+    })
 }
 
 /// What's new in a release, as the update window shows it: its CHANGELOG section (the GitHub
