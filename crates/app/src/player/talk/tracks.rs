@@ -80,6 +80,62 @@ mod tests {
         assert_eq!(group_of(&e("Sintel.2010.mkv", "t:b:0")), "t:b:0");
     }
 
+    /// What a film starts with isn't the person's choice, however soon it starts: the player's
+    /// first word of its tracks comes after its picture then. Its subtitles come by themselves,
+    /// and the show isn't remembered as wanting none; what the person changes later is kept.
+    #[test]
+    fn what_a_film_starts_with_is_not_chosen() {
+        let plan = Plan {
+            item: 0,
+            label: "Night Garden".to_owned(),
+            entries: vec![Entry {
+                from: From::Disk(PathBuf::from("Night.Garden.S01E01.mkv")),
+                name: "Night.Garden.S01E01.mkv".to_owned(),
+                key: "f:night".to_owned(),
+                video: true,
+                subs: Vec::new(),
+            }],
+            start: 0,
+            torrent: None,
+            watch: None,
+            remote: None,
+        };
+        let targets = ["film".to_owned()];
+        let subs = [Vec::new()];
+        let mut mem = memory::Memory::default();
+        let (picks, _picked) = tokio::sync::mpsc::unbounded_channel();
+        let mut t = Talk::new(
+            &plan,
+            &[],
+            &targets,
+            &subs,
+            &mut mem,
+            Tuning::default(),
+            std::time::Instant::now(),
+            None,
+            memory::Tracks::default(),
+        );
+        let says = |t: &mut Talk<'_>, id, v| t.heard_now(ipc::Msg::Property(id, v), &picks);
+        says(&mut t, PLAYING, json!("film"));
+        says(&mut t, POSITION, json!(0.4));
+        assert!(t.loaded, "its picture came");
+        // Both long after it, as on a computer with much to do.
+        t.opened = std::time::Instant::now().checked_sub(STARTS_WITH * 2);
+        says(&mut t, SOUND, json!(1));
+        says(&mut t, SUBTITLES, json!(false));
+        assert!(!t.given.chosen && t.choosing.is_none());
+        // The next ones are changes: not those of the moment it starts, the person's later.
+        t.opened = Some(std::time::Instant::now());
+        says(&mut t, SUBTITLES, json!(1));
+        assert!(!t.given.chosen && t.choosing.is_none());
+        t.opened = std::time::Instant::now().checked_sub(STARTS_WITH * 2);
+        let asked = says(&mut t, SUBTITLES, json!(false)).expect("its tracks are asked for");
+        assert!(asked.contains("track-list") && t.given.chosen);
+        t.tracks_said(&json!([{"type": "sub", "selected": false, "lang": "en"}]));
+        drop(t);
+        assert_eq!(mem.tracks["s:night garden"].subs, memory::NO_SUBS);
+    }
+
     #[test]
     fn the_chosen_tracks_are_read_by_their_language() {
         let list = json!([
