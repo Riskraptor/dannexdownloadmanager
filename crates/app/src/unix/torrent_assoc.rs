@@ -24,8 +24,9 @@ pub fn ddm_desktop_entry(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\nType=Application\nName=Dannex Download Manager\nComment=Download \
          manager\nExec=\"{}\" %U\nIcon=dannexdownloadmanager\nTerminal=false\n\
-         Categories=Network;FileTransfer;\nMimeType={MAGNET_MIME};{TORRENT_MIME};{ED2K_MIME};\n",
-        exe.display()
+         Categories=Network;FileTransfer;\nStartupWMClass={}\nMimeType={MAGNET_MIME};{TORRENT_MIME};{ED2K_MIME};\n",
+        exe.display(),
+        crate::APP_ID
     )
 }
 

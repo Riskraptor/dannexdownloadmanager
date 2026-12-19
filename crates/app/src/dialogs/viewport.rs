@@ -420,7 +420,7 @@ pub(super) fn dialog_window<T>(
         ctx.data_mut(|d| d.insert_temp(key.with("owned"), crate::win32::dialog_owned_by_main()));
     }
     // Hidden until `keep_theme` has given it its theme (see there).
-    let mut builder = ViewportBuilder::default()
+    let mut builder = crate::window_builder()
         .with_visible(false)
         .with_title(title)
         .with_inner_size(shown)

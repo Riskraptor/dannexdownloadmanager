@@ -296,6 +296,19 @@ pub fn quiet(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
     }
 }
 
+/// The application's name to the desktop on Linux: Wayland's app id and X11's window class of
+/// every window of ours ([`window_builder`]). The desktop matches a window to the desktop entry
+/// with that name, or whose `StartupWMClass=` says it (tools/installer/build-linux.sh), so DDM
+/// pinned to the dock is the launcher's, whatever an AppImage manager named the entry.
+pub const APP_ID: &str = "dannexdownloadmanager";
+
+/// A new window's builder: every window of ours starts from it, so each carries [`APP_ID`]. A
+/// dialog without it had no app id on Wayland, and the dock showed it apart from DDM. Windows
+/// and macOS have no such name: nothing changes there.
+pub fn window_builder() -> egui::ViewportBuilder {
+    egui::ViewportBuilder::default().with_app_id(APP_ID)
+}
+
 /// How this start shows the main window (#226).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
@@ -638,7 +651,7 @@ fn app() -> eframe::Result {
         .filter(|[x, y, w, h]| *w >= 600 && *h >= 300 && on_a_screen(x + 40, y + 10));
     let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
     let mut viewport = quiet(
-        egui::ViewportBuilder::default()
+        window_builder()
             .with_title(MAIN_TITLE)
             .with_inner_size(size)
             .with_min_inner_size([600.0 * z, 300.0 * z])
@@ -685,6 +698,40 @@ fn app() -> eframe::Result {
 
 #[cfg(test)]
 mod tests {
+    /// Every window carries the name the desktop entry gives the dock: none is made any other
+    /// way (a menu's and the drop target's builder too).
+    #[test]
+    fn every_window_says_whose_it_is() {
+        use super::APP_ID;
+        assert_eq!(super::window_builder().app_id.as_deref(), Some(APP_ID));
+        let popup = crate::chrome::popup_viewport("x");
+        assert_eq!(popup.app_id.as_deref(), Some(APP_ID));
+        let script = include_str!("../../../tools/installer/build-linux.sh");
+        assert!(script.contains(&format!("StartupWMClass={APP_ID}\n")));
+        assert!(script.contains(&format!("/applications/{APP_ID}.desktop")));
+        // Written apart, so that this file is not a match of its own.
+        let made = ["ViewportBuilder", "::default()"].concat();
+        let mut folders = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut found = Vec::new();
+        while let Some(dir) = folders.pop() {
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = e.path();
+                if path.is_dir() {
+                    folders.push(path);
+                } else if path.extension().is_some_and(|x| x == "rs") {
+                    let text = std::fs::read_to_string(&path).unwrap();
+                    let code = text.split("#[cfg(test)]").next().unwrap_or_default();
+                    found.extend(
+                        code.lines()
+                            .filter(|l| l.contains(&made) && !l.contains(".with_app_id(APP_ID)"))
+                            .map(|l| format!("{}: {}", path.display(), l.trim())),
+                    );
+                }
+            }
+        }
+        assert!(found.is_empty(), "use crate::window_builder(): {found:#?}");
+    }
+
     use super::{Start, start_mode};
 
     /// The tests that take the process-wide clipboard lock, one at a time: they run in parallel
