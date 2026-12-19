@@ -9,9 +9,12 @@ use crate::dialogs::{CompleteMany, ManyAct, places};
 
 /// A finished download as its window tells it.
 pub(super) fn told(i: &Item) -> Told {
+    let url = i.file_address();
+    let page = i.web_page().filter(|p| i.video.is_some() && *p != url);
     Told {
         id: i.id,
-        url: i.url.to_string(),
+        url,
+        page,
         path: i.dest.clone(),
         size: i.size.unwrap_or(i.downloaded),
         notices: i.notices.clone(),
@@ -317,6 +320,7 @@ fn sample(settings: &Settings) -> Vec<Told> {
         |id: u64, name: &str, folder: &str, size: u64, secs: u64, failed: Option<&str>| Told {
             id: u64::MAX - id,
             url: format!("https://files.example.com/{name}"),
+            page: None,
             path: home.join(folder).join(name),
             size,
             notices: Vec::new(),

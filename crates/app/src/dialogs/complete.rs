@@ -4,11 +4,16 @@ use super::*;
 
 use crate::desk::finish::Told;
 
-// ---- Download complete (client 455 × 215) --------------------------------------------------
+// ---- Download complete (client 455 × 222) --------------------------------------------------
+
+/// How much taller it is with a video's page in a row of its own.
+const PAGE_ROW: f32 = 46.0;
 
 pub struct Complete {
     pub id: u64,
     pub url: String,
+    /// A video's web page, under the address its stream has.
+    pub page: Option<String>,
     pub path: PathBuf,
     pub size: u64,
     pub dont_show: bool,
@@ -37,6 +42,7 @@ impl Complete {
         Complete {
             id: told.id,
             url: told.url,
+            page: told.page,
             path: told.path,
             size: told.size,
             dont_show: false,
@@ -53,6 +59,7 @@ impl Complete {
         Told {
             id: self.id,
             url: self.url,
+            page: self.page,
             path: self.path,
             size: self.size,
             notices: self.notices,
@@ -67,7 +74,7 @@ impl Complete {
             ctx,
             &id,
             "Download complete",
-            [455.0, 222.0],
+            [455.0, 222.0 + self.page.as_ref().map_or(0.0, |_| PAGE_ROW)],
             true,
             winui::BG(),
             // On top until closed, as IDM's (dialogs::notice).
@@ -127,6 +134,21 @@ impl Complete {
                 // Read-only and copyable (an editable copy let typing seem to work, then reverted);
                 // a long one is shortened in the middle, its file's name kept in sight.
                 winui::readonly_path(ui, r(o, 11.0, 78.0, 434.0, 23.0), &self.url, "complete-url");
+                // The rest is that much lower under a video's page.
+                let o = if let Some(page) = &self.page {
+                    let o = o + vec2(0.0, PAGE_ROW);
+                    winui::text(
+                        &p,
+                        o.x + 11.0,
+                        o.y + 72.0,
+                        crate::i18n::t("Web page"),
+                        winui::TEXT(),
+                    );
+                    winui::readonly_path(ui, r(o, 11.0, 78.0, 434.0, 23.0), page, "complete-page");
+                    o
+                } else {
+                    o
+                };
                 winui::text(
                     &p,
                     o.x + 11.0,

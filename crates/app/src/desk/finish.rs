@@ -13,7 +13,10 @@ use super::hold::Busy;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Told {
     pub id: u64,
+    /// Where its file came from (`Item::file_address`).
     pub url: String,
+    /// A video's web page, when `url` is its stream's.
+    pub page: Option<String>,
     pub path: PathBuf,
     pub size: u64,
     /// What went wrong besides, in the interface language (a video's subtitles): shown with it.
@@ -207,6 +210,7 @@ mod tests {
         Told {
             id,
             url: format!("https://example.com/{id}"),
+            page: None,
             path: PathBuf::from(format!("{id}.zip")),
             size: 10,
             notices: Vec::new(),
