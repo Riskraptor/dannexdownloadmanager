@@ -44,6 +44,17 @@ impl Settings {
             &|| "Dannex Download Manager: VirusTotal API key".to_owned(),
             &self.vt_key,
         );
+        disk.archive_passwords = kept(
+            "archives".into(),
+            &|| {
+                format!(
+                    "Dannex Download Manager: {}",
+                    // i18n: the passwords kept for locked archives, in the system's keychain (Credential Manager, the keyring): their name there
+                    crate::i18n::t("archive passwords")
+                )
+            },
+            &self.archive_passwords,
+        );
         disk.films.key = kept(
             "films".into(),
             // A product's name: not translated.

@@ -108,12 +108,12 @@ pub fn solid(p: &Painter, rc: Rect, c: Color32) {
 /// Two stops at one place make a sharp change (Windows 7's glossy halves). The era themes'
 /// buttons, boxes, bars and title bars are drawn with it (#45).
 pub fn fill_shaded(p: &Painter, rc: Rect, radius: f32, stops: &[(f32, Color32)]) {
-    fill_shaded_corners(p, rc, radius, radius, stops);
+    fill_shaded_each(p, rc, [radius; 4], stops);
 }
 
-/// [`fill_shaded`] with the top corners rounded by `top` and the bottom ones by `bottom` (a
-/// button hung from a title bar's edge).
-pub fn fill_shaded_corners(p: &Painter, rc: Rect, top: f32, bottom: f32, stops: &[(f32, Color32)]) {
+/// [`fill_shaded`] with a radius of its own for each corner: top left, top right, bottom left,
+/// bottom right (Windows 7's caption buttons, hung from the bar's top and joined).
+pub(super) fn fill_shaded_each(p: &Painter, rc: Rect, radii: [f32; 4], stops: &[(f32, Color32)]) {
     let (Some(first), Some(last)) = (stops.first(), stops.last()) else {
         return;
     };
@@ -121,18 +121,20 @@ pub fn fill_shaded_corners(p: &Painter, rc: Rect, top: f32, bottom: f32, stops: 
         return;
     }
     let most = rc.width().min(rc.height()) / 2.0;
-    let (rt, rb) = (top.clamp(0.0, most), bottom.clamp(0.0, most));
-    // How far in from the sides the shape is at `y`: its corners' curve.
-    let inset = |y: f32| {
-        let (r, d) = if y < rc.top() + rt {
-            (rt, rc.top() + rt - y)
-        } else if y > rc.bottom() - rb {
-            (rb, y - (rc.bottom() - rb))
+    let [nw, ne, sw, se] = radii.map(|r| r.clamp(0.0, most));
+    let (rt, rb) = (nw.max(ne), sw.max(se));
+    // How far in from a side the shape is at `y`: the curve of that side's corners.
+    let inset = |y: f32, top: f32, bottom: f32| {
+        let (r, d) = if y < rc.top() + top {
+            (top, rc.top() + top - y)
+        } else if y > rc.bottom() - bottom {
+            (bottom, y - (rc.bottom() - bottom))
         } else {
             return 0.0;
         };
         r - (r * r - d * d).max(0.0).sqrt()
     };
+    let (left, right) = (|y: f32| inset(y, nw, sw), |y: f32| inset(y, ne, se));
     let lerp = |a: Color32, b: Color32, t: f32| {
         let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
         Color32::from_rgba_premultiplied(
@@ -175,12 +177,11 @@ pub fn fill_shaded_corners(p: &Painter, rc: Rect, top: f32, bottom: f32, stops: 
             let (ya, yb) = (pair[0], pair[1]);
             let ca = lerp(c0, c1, (ya - y0) / (y1 - y0));
             let cb = lerp(c0, c1, (yb - y0) / (y1 - y0));
-            let (ia, ib) = (inset(ya), inset(yb));
             let i = mesh.vertices.len() as u32;
-            mesh.colored_vertex(pos2(rc.left() + ia, ya), ca);
-            mesh.colored_vertex(pos2(rc.right() - ia, ya), ca);
-            mesh.colored_vertex(pos2(rc.left() + ib, yb), cb);
-            mesh.colored_vertex(pos2(rc.right() - ib, yb), cb);
+            mesh.colored_vertex(pos2(rc.left() + left(ya), ya), ca);
+            mesh.colored_vertex(pos2(rc.right() - right(ya), ya), ca);
+            mesh.colored_vertex(pos2(rc.left() + left(yb), yb), cb);
+            mesh.colored_vertex(pos2(rc.right() - right(yb), yb), cb);
             mesh.add_triangle(i, i + 1, i + 2);
             mesh.add_triangle(i + 1, i + 3, i + 2);
         }

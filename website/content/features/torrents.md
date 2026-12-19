@@ -45,6 +45,30 @@ Plainly: everyone sharing the same torrent sees your IP address. That is how Bit
 and no setting changes it. To hide it, use a VPN for the whole computer.
 [Torrents and your security](torrent-security.md) says what others can see.
 
+## What is in it, before you add it
+
+<!--@coming 2.5.0-->
+
+**Add torrent** shows a film's or a series' picture, year, rating and story beside its files, with
+the main film already chosen and the episodes by season, each with its name. DDM asks before it
+looks a title up, and never does for a private torrent.
+
+Give the torrent a name of its own there, or add several with one answer: the folder and the
+choices of the first go for all of them. A drive that is too full is said before the download
+starts, not halfway.
+
+## A better neighbour in a queue
+
+<!--@coming 2.5.0-->
+
+- A torrent nobody is sharing **steps aside** so that the next one can download, and is tried again
+  later.
+- **Download a file first**: right-click a file, and it comes before the others.
+- **Each torrent can share its own way**, whatever the settings say for the rest, and sharing can
+  stop once enough others share it.
+- **Saved searches** tell you when a new torrent appears for your words. Nothing downloads by
+  itself.
+
 ## More control
 
 <!--@coming 0.5-->

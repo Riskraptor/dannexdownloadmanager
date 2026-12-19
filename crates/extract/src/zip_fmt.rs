@@ -42,6 +42,8 @@ fn zip_error(e: ZipError, password: Option<&str>) -> Error {
 fn run<R: Read + Seek>(reader: R, w: &mut Writer, password: Option<&str>) -> Result<(), Error> {
     let mut zip = zip::ZipArchive::new(reader).map_err(|e| zip_error(e, password))?;
     refuse_overlaps(&mut zip, password)?;
+    // Encrypted entries the password has opened and read to their end.
+    let mut opened = 0;
     for i in 0..zip.len() {
         let mut entry = match password {
             Some(p) => zip.by_index_decrypt(i, p.as_bytes()),
@@ -63,14 +65,45 @@ fn run<R: Read + Seek>(reader: R, w: &mut Writer, password: Option<&str>) -> Res
         let size = entry.size();
         let mode = entry.unix_mode();
         let encrypted = entry.encrypted();
-        match w.file(&name, Some(size), &mut entry, mode) {
+        let written = w.file(&name, Some(size), &mut entry, mode);
+        drop(entry);
+        match written {
             // A wrong ZipCrypto password passes its one-byte check now and then, and fails as
-            // bad data (its CRC) when read.
-            Err(Error::Damaged(_)) if encrypted => return Err(Error::WrongPassword),
-            r => r?,
+            // bad data (its CRC) when read. One that opens the other entries is right: this one
+            // is damaged.
+            Err(Error::Damaged(why)) if encrypted => {
+                return Err(if opened > 0 || opens_others(&mut zip, i, password) {
+                    Error::Damaged(why)
+                } else {
+                    Error::WrongPassword
+                });
+            }
+            Err(e) => return Err(e),
+            Ok(()) => opened += usize::from(encrypted),
         }
     }
     Ok(())
+}
+
+/// Whether `password` opens two or more other encrypted entries of `zip` and is refused by none
+/// (entry `not` aside): right, then. Each check lets a wrong one through once in 256 times.
+fn opens_others<R: Read + Seek>(
+    zip: &mut zip::ZipArchive<R>,
+    not: usize,
+    password: Option<&str>,
+) -> bool {
+    let Some(password) = password else {
+        return false;
+    };
+    let mut opened = 0;
+    for i in (0..zip.len()).filter(|i| *i != not).take(64) {
+        match zip.by_index_decrypt(i, password.as_bytes()) {
+            Ok(e) => opened += usize::from(e.encrypted()),
+            Err(ZipError::InvalidPassword) => return false,
+            Err(_) => {}
+        }
+    }
+    opened >= 2
 }
 
 /// Two entries whose data overlap: a zip bomb built from one compressed block (Fifield's), or a

@@ -376,7 +376,7 @@ mod finished_file_gone_tests {
     use super::*;
 
     #[test]
-    fn only_a_finished_file_gone_from_a_folder_that_is_there() {
+    fn only_a_finished_file_gone_from_a_drive_that_is_there() {
         let dir = std::env::temp_dir().join(format!("mdm-342-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let there = dir.join("there.bin");
@@ -385,12 +385,19 @@ mod finished_file_gone_tests {
         assert!(finished_file_gone(Status::Complete, &dir.join("gone.bin")));
         // Not finished: its file isn't expected yet.
         assert!(!finished_file_gone(Status::Queued, &dir.join("gone.bin")));
-        // Its folder is gone too: maybe a drive that is unplugged.
-        assert!(!finished_file_gone(
-            Status::Complete,
-            &dir.join("no").join("gone.bin")
-        ));
+        // Deleted with its folder (a season of a series).
+        let season = dir.join("Series").join("Season 1").join("gone.mkv");
+        assert!(finished_file_gone(Status::Complete, &season));
+        // An empty folder is what an unplugged drive leaves where it was mounted.
+        let mount = dir.join("drive");
+        std::fs::create_dir(&mount).unwrap();
+        let far = mount.join("Films").join("away.mkv");
+        assert!(!finished_file_gone(Status::Complete, &far));
         std::fs::remove_dir_all(&dir).unwrap();
+        // Only the top of its drive is left, or not even that: maybe another drive, or none.
+        let top = dir.ancestors().last().unwrap();
+        let other = top.join("no such folder of DDM's").join("away.mkv");
+        assert!(!finished_file_gone(Status::Complete, &other));
     }
 }
 

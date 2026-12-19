@@ -20,6 +20,12 @@
       return Promise.race([promise, late]).finally(() => clearTimeout(timer));
     };
 
+    // A sound's own name ("" for a video, or when nothing says it): what its player says it plays
+    // (its Media Session), which names it best on a music site, whose page is often a list or the
+    // site's home. Else what its player's bar names it (the track's own link there), for a sound
+    // on a bar.
+    const trackOf = (v) => (v && ctx.isAudio(v) ? ctx.sessionTitle() || (v === ctx.DOCK ? ctx.barTitle() : "") : "");
+
     // What the button asks the app about, for video `v` as `describe` found it (`d`): the video's
     // file or stream, its page and where it is, the page's title (a page that moved in place keeps
     // its first page's og:title; its document title follows), and the player's length (an HLS
@@ -29,10 +35,7 @@
     // and the other players' own files (never this one's: TikTok's hidden placeholder clip).
     function askedOf(d, v) {
       const og = location.href === landedAt ? document.querySelector('meta[property="og:title"]')?.content : "";
-      // A sound: what its player says it plays (its Media Session), which names it best on a music
-      // site, whose page is often a list or the site's home.
-      // Else what its player's bar names it (the track's own link there), for a sound on a bar.
-      const track = v && ctx.isAudio(v) ? ctx.sessionTitle() || (v === ctx.DOCK ? ctx.barTitle() : "") : "";
+      const track = trackOf(v);
       // The first that names the video (bestTitle: never "(3) Facebook" or a bare number when a
       // real title is there): a video's player's Media Session and the page's main heading after
       // the page's own titles.
@@ -70,7 +73,7 @@
     // What the player plays counts only when the app is asked about it: one asked about its page
     // alone (YouTube's) stays the same lookup when the player moves from an ad to the video.
     const playedFor = (v, asked) => (asked.url && !asked.src ? "" : v.currentSrc || "");
-    const aheadKey = (v, asked) => JSON.stringify([location.href, playedFor(v, asked), asked.url, asked.src]);
+    const aheadKey = (v, asked) => JSON.stringify([location.href, playedFor(v, asked), asked.url, asked.src, asked.track]);
 
     // The sound's rows' names in the page's own list, as the app names them.
     const audioLabel = (kind, type) => tWith(kind === "original" ? "video_audio_original" : "video_audio_only", type);
@@ -241,6 +244,7 @@
       middle,
       within,
       askedOf,
+      trackOf,
       askLookup,
       playedFor,
       aheadKey,

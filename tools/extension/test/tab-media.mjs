@@ -664,6 +664,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
   // The wiring.
   assert.ok(fn("eligible").startsWith("function eligible(v) {\n    // The sound with nothing to point at") && fn("eligible").includes("if (v === DOCK) return dockLive();"));
   assert.ok(fn("autoShow").includes("if (hiddenSound(v) && !(v instanceof HTMLVideoElement)) return dockOn({ el: v });"), "a hidden sound playing: on its bar");
+  assert.ok(/addEventListener\("volumechange", [\s\S]{0,160}silent\.has\(v\) && hiddenSound\(v\) && silent\.delete\(v\)\) autoShow\(v\);/.test(source), "a song faded in: looked at again once it can be heard");
   assert.ok(/if \(!v\.paused && hiddenSound\(v\)\) dockOn\(\{ el: v \}\);\s*else if \(!v\.paused\) autoShow\(v\);/.test(fn("autoShow")), "a hidden video: only if it stays hidden, else the button over it");
   assert.ok(source.includes('addEventListener("ddm-media", looseNews, true);'), "media.js's word");
   assert.ok(/if \(m && m\.type === "ddm-audible"\) heard\(m\.on === true, m\.media === true\);/.test(source), "the background's word");

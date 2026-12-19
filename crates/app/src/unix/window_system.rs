@@ -185,6 +185,17 @@ pub fn on_wayland() -> bool {
     window_system().wayland
 }
 
+/// Linux: DDM's windows are X11's, shown by a Wayland compositor (XWayland). The session says so
+/// too where DDM was started without its Wayland display's name.
+pub fn on_xwayland() -> bool {
+    static ANSWER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ANSWER.get_or_init(|| {
+        let ws = window_system();
+        ws.x11_over_wayland
+            || (!ws.wayland && std::env::var("XDG_SESSION_TYPE").is_ok_and(|t| t == "wayland"))
+    })
+}
+
 /// The family of distributions /etc/os-release (`os_release`) names: the index of its packages
 /// in `WindowLib::packages`, and how it installs one.
 fn installer(os_release: &str) -> Option<(usize, &'static str)> {

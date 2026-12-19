@@ -161,15 +161,21 @@ impl TorrentSettings {
         // The note under the associations' switch takes two lines; a language that needs more
         // moves what is under it down (`grow_to`).
         let grown = crate::dialogs::grow_extra(ctx, NOTE);
+        let notes = crate::dialogs::grow_extra(ctx, NOTES);
         window(
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 545.0 + SEEDS_ROOM + CATCH_ROOM + CACHE_ROOM + grown],
+            [
+                470.0,
+                545.0 + SEEDS_ROOM + CATCH_ROOM + CACHE_ROOM + grown + notes,
+            ],
             false,
             winui::BG(),
             |ui, o| {
                 let p = ui.painter().clone();
+                // How far the notes of more than one line moved what is under them.
+                let mut down = 0.0;
                 winui::checkbox(
                     ui,
                     pos2(o.x + 14.0, o.y + 16.0),
@@ -177,15 +183,12 @@ impl TorrentSettings {
                     "Keep sharing torrents after they finish",
                     true,
                 );
-                winui::fit(
-                    ui,
+                let o = o + note(
                     &p,
-                    o.x + 32.0,
-                    o.y + 44.0,
-                    crate::i18n::t("Off: a finished torrent stops, like any download."),
-                    winui::MUTED(),
+                    pos2(o.x + 32.0, o.y + 44.0),
                     o.x + 456.0,
-                    ("torrent-settings", 1),
+                    crate::i18n::t("Off: a finished torrent stops, like any download."),
+                    &mut down,
                 );
                 // Seeding limits (#39): only while sharing is on; off by default.
                 let share = self.share;
@@ -324,19 +327,17 @@ impl TorrentSettings {
                     "Take .torrent files from the browser, and copied magnet links",
                     true,
                 );
-                winui::fit(
-                    ui,
-                    &p,
-                    o.x + 32.0,
-                    o.y + 186.0,
-                    // i18n: Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
-                    crate::i18n::t(
-                        "Off, with the switch above off too: torrents stay with your other torrent app.",
-                    ),
-                    winui::MUTED(),
-                    o.x + 456.0,
-                    ("torrent-settings", 10),
-                );
+                let o = o
+                    + note(
+                        &p,
+                        pos2(o.x + 32.0, o.y + 186.0),
+                        o.x + 456.0,
+                        // i18n: Torrent settings, under "Take .torrent files from the browser, and copied magnet links"
+                        crate::i18n::t(
+                            "Off, with the switch above off too: torrents stay with your other torrent app.",
+                        ),
+                        &mut down,
+                    );
                 let o = o + egui::vec2(0.0, CATCH_ROOM);
                 winui::etched_h(&p, o.x + 14.0, o.y + 150.0, 442.0);
                 let n = &mut self.net;
@@ -398,18 +399,15 @@ impl TorrentSettings {
                     "Find peers on the local network",
                     true,
                 );
-                winui::fit(
-                    ui,
+                let o = o + note(
                     &p,
-                    o.x + 32.0,
-                    o.y + 260.0,
+                    pos2(o.x + 32.0, o.y + 260.0),
+                    o.x + 456.0,
                     // i18n: Torrent settings, under "Find peers on the local network"
                     crate::i18n::t(
                         "It tells the computers on your network which torrents you have.",
                     ),
-                    winui::MUTED(),
-                    o.x + 456.0,
-                    ("torrent-settings", 3),
+                    &mut down,
                 );
                 // Off by default: what the sites get is said on hover (the hash and the
                 // address, private torrents' too: they can't be known before the file list).
@@ -431,16 +429,13 @@ impl TorrentSettings {
                         &crate::i18n::ltr(&mdm_torrent::cache::hosts().join(", ")),
                     )],
                 ));
-                winui::fit(
-                    ui,
+                let o = o + note(
                     &p,
-                    o.x + 32.0,
-                    o.y + 302.0,
+                    pos2(o.x + 32.0, o.y + 302.0),
+                    o.x + 456.0,
                     // i18n: Torrent settings, under "Also ask torrent cache websites for a magnet's file list"
                     crate::i18n::t("Faster; those sites see what you look up."),
-                    winui::MUTED(),
-                    o.x + 456.0,
-                    ("torrent-settings", 11),
+                    &mut down,
                 );
                 let o = o + egui::vec2(0.0, CACHE_ROOM);
                 // Asked for once and since gone from Proxy / Socks: it stays on (and torrents
@@ -460,18 +455,15 @@ impl TorrentSettings {
                     // i18n: why "Use the proxy" is greyed in Torrent settings
                     "Set a socks5:// proxy in Options → Proxy / Socks first",
                 );
-                winui::fit(
-                    ui,
+                let o = o + note(
                     &p,
-                    o.x + 32.0,
-                    o.y + 302.0,
+                    pos2(o.x + 32.0, o.y + 302.0),
+                    o.x + 456.0,
                     // i18n: Torrent settings, under "Use the proxy"
                     crate::i18n::t(
                         "With it, incoming connections, the DHT and local peers are off.",
                     ),
-                    winui::MUTED(),
-                    o.x + 456.0,
-                    ("torrent-settings", 4),
+                    &mut down,
                 );
                 winui::checkbox(
                     ui,
@@ -530,19 +522,17 @@ impl TorrentSettings {
                     true,
                     false,
                 );
-                winui::fit(
-                    ui,
+                let o = o + note(
                     &p,
-                    o.x + 14.0,
-                    o.y + 424.0,
+                    pos2(o.x + 14.0, o.y + 424.0),
+                    o.x + 456.0,
                     // i18n: Torrent settings, at the bottom
                     crate::i18n::t(
                         "Fetched again every 7 days. Changes apply when no torrent is running.",
                     ),
-                    winui::MUTED(),
-                    o.x + 456.0,
-                    ("torrent-settings", 6),
+                    &mut down,
                 );
+                crate::dialogs::grow_px(ui.ctx(), NOTES, down);
                 // i18n: Torrent settings button: opens a window with more of them (trackers, a watched folder, names to leave out)
                 let more = crate::i18n::mark("More...");
                 let at = winui::buttons_from_left(&p, 14.0, 6.0, &[(more, 90.0)], 200.0)[0];
@@ -605,6 +595,21 @@ impl TorrentSettings {
 
 /// The associations' note's key for the room it takes (`dialogs::grow_to`).
 const NOTE: &str = "torrent-settings-assoc-note";
+
+/// The other notes' key, all together.
+const NOTES: &str = "torrent-settings-notes";
+
+/// A note under a switch. A language that needs more than the one line planned takes it, and
+/// what is under it moves down by the answer (counted in `down`).
+fn note(p: &egui::Painter, at: Pos2, right: f32, s: &str, down: &mut f32) -> egui::Vec2 {
+    let lines = winui::paragraph(p, at.x, at.y, s, winui::MUTED(), right, LINE);
+    let more = lines.saturating_sub(1) as f32 * LINE;
+    *down += more;
+    egui::vec2(0.0, more)
+}
+
+/// From one line of a note to the next.
+const LINE: f32 = 13.0;
 
 /// The room "Stop sharing once it is shared by" takes, under the other limits.
 const SEEDS_ROOM: f32 = 24.0;

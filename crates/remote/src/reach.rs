@@ -112,8 +112,7 @@ pub(crate) fn apply(this: &Arc<Inner>, on: bool) {
             Some(node) => node.close().await,
             None => {
                 // Its NodeId joins the records and the pairing link.
-                let st = this.state.lock().unwrap();
-                Inner::advertise(&this, &st);
+                Inner::advertise(&this);
             }
         }
     });

@@ -126,6 +126,7 @@ open at once; more wait their turn and open as you answer the others.
 - **Category** — chosen from the file's type (Compressed, Documents, Music, Programs, Video or General). Each category has its own folder. **+** beside it makes a new category.
 - **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose a folder with **...**.
 - **Always save … files to this folder** — tick it to make the folder you typed the category's folder from now on.
+- Under the file's size: the free space on the drive it goes to. In red when the file won't fit there beside the downloads already on their way to that drive (**Won't fit**), or when DDM can't write in that folder (**Can't save here**); the mouse over it shows the whole reason.
 - **Description** — a note of your own. It shows in the list's **Description** column and Find can search it.
 - **Server** — where the server is: its country's flag and name, and how long a round trip to it takes. See [Where the server is](connections-and-speed.md#where-the-server-is). It stays blank when the browser handed the download over with its name and size, since DDM didn't need to ask the server.
 - **Preview** (under the size, for a ZIP archive: also `.epub`, `.apk`, `.jar`, `.cbz` and other files that are ZIPs inside) — lists the files in the archive before it downloads: each one's folder, size and date, how many there are and how much they take unpacked. DDM reads only the archive's list from the end of the file, which takes a moment however large it is. A server that only sends whole files says so (a small archive is still read whole).
@@ -171,7 +172,8 @@ For files whose names differ only by a number or a letter, such as `photo001.jpg
 3. Under **Fill the * with**, choose **Numbers** or **Letters**, then **From** and **To**.
 4. For numbers, set **Digits** to the number of digits. With 3, the files are `photo001.jpg`, `photo002.jpg` and so on.
 5. If the server needs a login, tick **Log in to the server**.
-6. Check **First file**, **Second file** and **Last file**, then click **OK**.
+6. In **Save to**, choose a folder for all of them, or leave it empty: each file then goes to its category's folder.
+7. Check **First file**, **Second file** and **Last file**, then click **OK**.
 
 The downloads go to a queue. As with Download Later, DDM asks which queue unless you turn off **Options → Downloads → Ask for the queue after a batch download**.
 

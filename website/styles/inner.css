@@ -14,9 +14,12 @@
 .page-head + .sec { padding-top: clamp(44px, 6vw, 72px); }
 .page-body { margin-block: clamp(40px, 5vw, 64px) var(--gap-section); }
 .sec + .page-body { margin-top: var(--gap-section); }
-/* Help: the pages' list beside the article, one plain column to read. */
+/* Help: the pages' list beside the article, one plain column to read. It comes after the article
+   in the page, so a phone opens on what the page is about, not on forty links. */
 .doc { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); margin-block: clamp(36px, 5vw, 56px) var(--gap-section); }
-.doc-nav { position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; padding-inline-end: 8px; }
+.doc > * { grid-row: 1; }
+.doc > .prose { grid-column: 2; }
+.doc-nav { grid-column: 1; position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; padding-inline-end: 8px; }
 .doc-nav p { margin: 22px 0 6px; padding-inline-start: 10px; font-size: 12px; font-weight: 800; font-stretch: var(--cond); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); }
 .doc-nav p:first-child { margin-top: 0; }
 .doc-nav a { display: block; padding: 6px 10px; border-radius: 4px; font-size: 14.5px; line-height: 1.35; text-decoration: none; color: var(--ink-2); }

@@ -82,12 +82,12 @@ The pane on the left has four branches:
 - **Finished** — complete downloads, by category.
 - **Queues** — each queue; select one to see only its downloads.
 
-Each download falls into a category by its file type: **General**, **Compressed**, **Documents**, **Music**, **Programs** or **Video**. Torrents have their own **Torrents** category. Each category has its own folder, by default inside your Downloads folder (`Downloads\Compressed`, `Downloads\Video` and so on; General uses `Downloads` itself).
+Each download falls into a category by its file type (or by its site, for a category [kept to certain sites](options.md#save-to)): **General**, **Compressed**, **Documents**, **Music**, **Programs** or **Video**. Torrents have their own **Torrents** category. Each category has its own folder, by default inside your Downloads folder (`Downloads\Compressed`, `Downloads\Video` and so on; General uses `Downloads` itself).
 
 Right-click a category for:
 
 - **Browse** — open its folder in Explorer.
-- **Properties** — change its name, its file types and its folder. General and Torrents only change their folder. A renamed category keeps its folder; a built-in one keeps its name in your language until you rename it.
+- **Properties** — change its name, its file types, its sites and its folder. General and Torrents only change their folder. A renamed category keeps its folder; a built-in one keeps its name in your language until you rename it.
 - **Add category** — make your own, for example **Books** for `EPUB MOBI`. Give it a name, the file types (separated by spaces, `*` allowed) and a folder.
 - **Delete** — remove a category, your own or a built-in one (not General or Torrents). DDM asks what happens to its downloads: **Move its downloads to General**, or **Remove its downloads from the list** (a download that is running moves to General instead). Their files stay where they are either way. From then on, files of its types go to another category that has them, or to General.
 
@@ -154,7 +154,9 @@ The web page is the one your browser had open (or where a site grabber project f
 ![File Properties: the file's name, address, folder, size, status and description](images/help/properties.webp)
 *File Properties: change the address or the folder of a download.*
 
-**Move/Rename** (**Ctrl+M**) moves or renames the file of a finished download, or of one that hasn't started yet. With several downloads selected it asks for a folder and moves them all there, each under its own name.
+**Downloads → Delete All Missing...** takes the finished downloads whose files are gone (deleted or moved outside DDM, "File missing" in the list) off the list, after asking. Files on a drive that isn't connected aren't counted, and nothing on the disk is touched.
+
+**Move/Rename** (**Ctrl+M**) moves or renames a download's file: a finished one's, one's that hasn't started yet, or a stopped one's, which takes what it has downloaded so far along and goes on in the new folder, on another drive too (a partly downloaded video, gallery or torrent has to finish first). With several downloads selected it asks for a folder and moves them all there, each under its own name.
 
 ## Verify checksum
 
@@ -183,12 +185,13 @@ Typing the start of a name while the list has the focus jumps to the first downl
 
 Select one or more downloads and press **Delete**, click **Delete** on the toolbar, or choose **File → Remove**. DDM asks first:
 
-- **Also delete the file from disk** — tick it to delete the files too. For an unfinished download, this deletes the part downloaded so far. Leave it unticked to take the downloads off the list and keep the files.
-- **Don't show this again** — DDM stops asking and does what you answered this time. To be asked again, tick **Options → General → Confirm before deleting downloads**.
+- **Also delete the file from disk** — tick it to delete the files too. They go to the Recycle Bin (the Trash on a Mac and on Linux), where you can get them back. For an unfinished download, this deletes the part downloaded so far, for good. Leave it unticked to take the downloads off the list and keep the files.
+- **Delete for good, not to the Recycle Bin** — shown once the box above is ticked. A file that has no bin to go to (a network folder, some USB drives, a file too big for the bin) is named in the window before you answer, because it is deleted for good.
+- **Don't show this again** — DDM stops asking: **Delete** then takes downloads off the list and keeps their files, **Shift+Delete** deletes the files too. To be asked again, tick **Options → General → Confirm before deleting downloads**.
 
 Click **Yes** to delete, or **No** to keep everything.
 
-**Shift+Delete** opens the same question with **Also delete the file from disk** already ticked, for that time only. After a plain **Delete**, DDM remembers your answer and ticks the box the same way next time.
+**Shift+Delete** opens the same question with **Also delete the file from disk** already ticked, for that time only. **Delete** always opens it unticked.
 
 After deleting, the next download in the list is selected, so you can press **Delete** again.
 

@@ -39,6 +39,37 @@ pub fn wheel_lines() -> Option<f32> {
     Some(3.0)
 }
 
+/// This computer's graphics drivers, in words that change with them (renderer/failure.rs): on
+/// Linux NVIDIA's own version and the times of the installed Vulkan drivers' files (Mesa's come
+/// with its OpenGL), on macOS the system's version, as its drivers are part of it.
+pub fn graphics_drivers() -> String {
+    if cfg!(target_os = "macos") {
+        return os_version();
+    }
+    let mut found: Vec<String> = std::fs::read_to_string("/proc/driver/nvidia/version")
+        .ok()
+        .and_then(|t| t.lines().next().map(|l| l.trim().to_owned()))
+        .into_iter()
+        .collect();
+    for folder in [
+        "/usr/share/vulkan/icd.d",
+        "/usr/local/share/vulkan/icd.d",
+        "/etc/vulkan/icd.d",
+    ] {
+        for e in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            let time = e
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map_or(0, |d| d.as_secs());
+            found.push(format!("{} {time}", e.file_name().to_string_lossy()));
+        }
+    }
+    found.sort();
+    found.join(", ")
+}
+
 /// The whole computer's processor time so far, (idle, total), in clock ticks: Linux's
 /// /proc/stat (idle and I/O wait as idle). macOS has no such file here: None, and the
 /// renderer's first-frame watch then goes by its time alone.

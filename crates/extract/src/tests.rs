@@ -1,4 +1,4 @@
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use super::*;
@@ -404,4 +404,180 @@ fn external_7zip_goes_through_the_same_checks() {
         .unwrap();
     assert_eq!((placed, seen), (2, 2));
     assert!(r.folder.join("x").join("two.txt").is_file());
+}
+
+/// What 7-Zip wrote keeps its names up to what the disk takes: one longer than DDM gives its own
+/// downloads was called unsafe, and the file (or the folder with all in it) deleted.
+#[test]
+fn long_names_are_kept() {
+    let t = tempfile::tempdir().unwrap();
+    let (folder, file) = ("d".repeat(240), format!("{}.txt", "f".repeat(246)));
+    let root = std::path::absolute(t.path()).unwrap();
+    std::fs::create_dir(root.join(&folder)).unwrap();
+    std::fs::write(root.join(&folder).join("in it"), b"kept").unwrap();
+    std::fs::write(root.join(&file), b"kept too").unwrap();
+    assert!(safe::check_tree(&root, 64).unwrap().is_empty());
+    assert_eq!(
+        std::fs::read(root.join(&folder).join("in it")).unwrap(),
+        b"kept"
+    );
+    assert_eq!(std::fs::read(root.join(&file)).unwrap(), b"kept too");
+
+    // And so do a ZIP's, which DDM reads itself; a second of the same name is numbered within
+    // what the disk takes.
+    let a = t.path().join("long.zip");
+    zip_of(&a, &[(file.as_str(), b"kept too")], None);
+    let dest = t.path().join("out");
+    run(&a, &dest, None, Subfolder::Never).0.unwrap();
+    assert!(dest.join(&file).is_file());
+    run(&a, &dest, None, Subfolder::Never).0.unwrap();
+    let names: Vec<String> = std::fs::read_dir(&dest)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(names.len(), 2, "{names:?}");
+    assert!(names.iter().any(|n| n.ends_with("ff (1).txt")));
+    assert!(names.iter().all(|n| n.len() <= 255));
+}
+
+/// A name that isn't safe is made safe; what it names stays.
+#[test]
+fn unsafe_names_are_changed_not_deleted() {
+    let t = tempfile::tempdir().unwrap();
+    // Shown the other way round: it looks like a PDF.
+    let turned = "invoice\u{202E}fdp.exe";
+    std::fs::create_dir(t.path().join("a\u{200B}b")).unwrap();
+    std::fs::write(t.path().join("a\u{200B}b").join(turned), b"one").unwrap();
+    // Its safe name is taken already.
+    std::fs::write(t.path().join("ab"), b"two").unwrap();
+    assert!(safe::check_tree(t.path(), 64).unwrap().is_empty());
+    assert_eq!(std::fs::read(t.path().join("ab")).unwrap(), b"two");
+    assert_eq!(
+        std::fs::read(t.path().join("ab (1)").join("invoicefdp.exe")).unwrap(),
+        b"one"
+    );
+}
+
+/// Too deep a folder goes, and what is beside it stays.
+#[test]
+fn only_what_is_too_deep_is_left_out() {
+    let t = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(t.path().join("a/b/c")).unwrap();
+    std::fs::write(t.path().join("a/b/file"), b"x").unwrap();
+    let out = safe::check_tree(t.path(), 2).unwrap();
+    assert_eq!(out.len(), 2, "{out:?}");
+    assert!(t.path().join("a/b").is_dir());
+}
+
+/// One entry that can't be where it says (a file stands where its folder should be) is left out
+/// and said; the others are extracted.
+#[test]
+fn one_odd_entry_does_not_stop_the_others() {
+    let t = tempfile::tempdir().unwrap();
+    let a = t.path().join("odd.zip");
+    zip_of(
+        &a,
+        &[
+            ("notes", b"a file"),
+            ("notes/inside.txt", b"nowhere to go"),
+            ("after.txt", b"still here"),
+        ],
+        None,
+    );
+    let dest = t.path().join("out");
+    let r = run(&a, &dest, None, Subfolder::Never).0.unwrap();
+    assert_eq!(r.files, 2);
+    assert_eq!(r.skipped.len(), 1, "{:?}", r.skipped);
+    assert_eq!(
+        std::fs::read(dest.join("after.txt")).unwrap(),
+        b"still here"
+    );
+    no_staging(&dest);
+}
+
+/// A tar whose one entry is left out and says it holds `size` bytes of nothing.
+fn tar_of_nothing(path: &Path, size: u64) {
+    let f = std::fs::File::create(path).unwrap();
+    let gz = flate2::write::GzEncoder::new(f, flate2::Compression::fast());
+    let mut b = tar::Builder::new(gz);
+    let mut h = tar::Header::new_gnu();
+    h.set_entry_type(tar::EntryType::Char);
+    h.set_path("device").unwrap();
+    h.set_size(size);
+    h.set_cksum();
+    b.append(&h, std::io::repeat(0).take(size)).unwrap();
+    b.into_inner().unwrap().finish().unwrap();
+}
+
+/// What is left out counts against the limits as it is read past, and a cancel stops it.
+#[test]
+fn entries_left_out_are_held_to_the_limits_too() {
+    let t = tempfile::tempdir().unwrap();
+    let a = t.path().join("nothing.tar.gz");
+    tar_of_nothing(&a, 8 << 20);
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    let go = |total: u64| {
+        let mut on_file = |_: &Path| {};
+        extract(
+            &a,
+            &mut Policy {
+                dest: t.path().join("out"),
+                subfolder: Subfolder::Never,
+                password: None,
+                limits: Limits {
+                    total,
+                    entries: 10,
+                    depth: 8,
+                },
+                tool: None,
+                on_file: &mut on_file,
+                cancel: Some(&stop),
+            },
+        )
+    };
+    assert_eq!(go(16 << 20).unwrap().skipped.len(), 1);
+    assert!(matches!(go(1 << 20), Err(Error::TooBig { .. })));
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert!(matches!(go(16 << 20), Err(Error::Cancelled)));
+}
+
+/// Letters whose lower case takes more bytes than they do: the places found in a lower-case copy
+/// were not the name's own.
+#[test]
+fn volumes_of_names_with_other_letters() {
+    let v = volume_key("\u{130}\u{130}\u{130}\u{130}.part1.rar").unwrap();
+    assert_eq!(v.base, "\u{130}\u{130}\u{130}\u{130}");
+    assert_eq!(volume_key("\u{130}.7z.002").unwrap().index, 2);
+    assert_eq!(
+        base_name(Path::new("\u{130}\u{130}.TAR.GZ")),
+        "\u{130}\u{130}"
+    );
+}
+
+/// A damaged file in a locked ZIP whose other files the password opens: damage, not a wrong
+/// password.
+#[test]
+fn damage_is_not_called_a_wrong_password() {
+    let t = tempfile::tempdir().unwrap();
+    let a = t.path().join("locked.zip");
+    let data = vec![7u8; 4096];
+    zip_of(
+        &a,
+        &[("one", &data), ("two", &data), ("three", &data)],
+        Some("made up"),
+    );
+    let at = {
+        let mut z = zip::ZipArchive::new(std::fs::File::open(&a).unwrap()).unwrap();
+        let e = z.by_index_raw(1).unwrap();
+        // Past the salt and the password's check, which are right.
+        e.data_start().unwrap() + e.compressed_size() / 2
+    };
+    let mut bytes = std::fs::read(&a).unwrap();
+    bytes[at as usize] ^= 0xff;
+    std::fs::write(&a, bytes).unwrap();
+    let dest = t.path().join("out");
+    let r = run(&a, &dest, Some("made up"), Subfolder::Never).0;
+    assert!(matches!(r, Err(Error::Damaged(_))), "{r:?}");
+    let r = run(&a, &dest, Some("another"), Subfolder::Never).0;
+    assert!(matches!(r, Err(Error::WrongPassword)), "{r:?}");
 }

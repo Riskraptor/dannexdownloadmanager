@@ -9,14 +9,14 @@
 //!   running long is sampled before that ([`SAMPLE_AT`]): a freeze over before its own dump is
 //!   read from the last sample, taken while the window still didn't answer (#14).
 //!
-//! The monitor then shows the report window (crashui.rs). Without a monitor (it couldn't start)
-//! DDM runs on, and a panic still leaves a text report.
+//! The monitor then shows the report window (crashui.rs). It is started and connected to beside
+//! the window, which doesn't wait for it; without one (it couldn't start) DDM runs on.
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
-use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use mdm_crash::client::Reporter;
@@ -31,8 +31,16 @@ pub const FREEZE_AFTER: Duration = Duration::from_secs(8);
 /// event (#14: 8 s, back by the snapshot). A frame that ends sooner drops its sample.
 pub const SAMPLE_AT: [Duration; 2] = [Duration::from_secs(4), Duration::from_secs(6)];
 
-static REPORTER: OnceLock<Arc<Reporter>> = OnceLock::new();
-/// The session as sent, to send again when it learns more (what draws).
+/// After a start with the session, and after the computer slept: the computer is busy with
+/// itself, and a window that doesn't answer then is a freeze only if it still doesn't after this.
+const AT_LOGIN: Duration = Duration::from_secs(180);
+const AFTER_SLEEP: Duration = Duration::from_secs(60);
+
+static REPORTER: OnceLock<Reporter> = OnceLock::new();
+/// The monitor is still being started ([`connect`]).
+static CONNECTING: AtomicBool = AtomicBool::new(false);
+/// The session as sent, to send again when it learns more (what draws). Held while the monitor
+/// is told of it, so that an exit meanwhile is told too.
 static SESSION: std::sync::Mutex<Option<Session>> = std::sync::Mutex::new(None);
 static EPOCH: OnceLock<Instant> = OnceLock::new();
 /// When the current stretch of a frame started (ms since EPOCH, + 1); 0 between them.
@@ -62,48 +70,92 @@ fn now_ms() -> u64 {
     EPOCH.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
 
-/// Start the monitor and catch crashes, panics and freezes. Called on the window thread, after
-/// this process became DDM's instance.
-pub fn start(data: &Path, session: Session) {
+/// Catch crashes, panics and freezes, and start the monitor. Called on the window thread, after
+/// this process became DDM's instance; `at_login` when the session started it. Nothing here
+/// waits for the monitor: a computer just started took up to 5 s to bring it up, and DDM's window
+/// came that much later.
+pub fn start(data: &Path, session: Session, at_login: bool) {
     let _ = EPOCH.set(Instant::now());
     #[cfg(windows)]
     let _ = UI_THREAD.set(crate::win32::thread_id());
     #[cfg(unix)]
     let _ = UI_THREAD.set(crate::unix::thread_id());
-    let Some(exe) = std::env::current_exe().ok() else {
-        return;
-    };
-    let Some(reporter) = Reporter::start(&exe, data) else {
-        return;
-    };
-    reporter.session(&session);
     if let Ok(mut s) = SESSION.lock() {
         *s = Some(session);
     }
-    let reporter = Arc::new(reporter);
     #[cfg(windows)]
-    let attached = crate::win32::attach_crash_handler(reporter.clone());
+    let attached = crate::win32::attach_crash_handler();
     #[cfg(unix)]
-    let attached = crate::unix::attach_crash_handler(reporter.clone());
+    let attached = crate::unix::attach_crash_handler();
     if !attached {
         tracing::warn!("crash reports: native crashes won't be caught");
     }
-    let _ = REPORTER.set(reporter);
     hook_panics();
     let _ = std::thread::Builder::new()
         .name("freeze watchdog".into())
-        .spawn(watchdog);
+        .spawn(move || watchdog(at_login));
+    let Some(exe) = std::env::current_exe().ok() else {
+        return;
+    };
+    let data = data.to_owned();
+    CONNECTING.store(true, Ordering::Release);
+    let over = || CONNECTING.store(false, Ordering::Release);
+    crate::launch::spawn_else(
+        "crash monitor",
+        move || {
+            connect(&exe, &data);
+            over();
+        },
+        over,
+    );
+}
+
+/// Start the monitor, and tell it of this session once it listens; or that DDM has closed
+/// meanwhile, which is no crash.
+fn connect(exe: &Path, data: &Path) {
+    let Some(reporter) = Reporter::start(exe, data) else {
+        return;
+    };
+    #[cfg(target_os = "linux")]
+    crate::unix::let_monitor_read(reporter.monitor_pid());
+    let Ok(session) = SESSION.lock() else { return };
+    if CLOSING.load(Ordering::Acquire) {
+        reporter.clean();
+        return;
+    }
+    if let Some(s) = session.as_ref() {
+        reporter.session(s);
+    }
+    let _ = REPORTER.set(reporter);
+    drop(session);
     tracing::info!("crash reports on");
+}
+
+/// The monitor for a panic's report: waited for while it is still starting, as a panic at start
+/// ends DDM before it would listen.
+fn reporter_waited_for() -> Option<&'static Reporter> {
+    let until = Instant::now() + Duration::from_secs(5);
+    while REPORTER.get().is_none() && CONNECTING.load(Ordering::Acquire) && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    REPORTER.get()
+}
+
+/// Have the monitor dump this process, `context` being the thread that asks (the crash handler's:
+/// win32.rs / unix.rs). False when there is none, or not yet.
+pub fn dump(context: &mdm_crash::crash_handler::CrashContext) -> bool {
+    REPORTER.get().is_some_and(|r| r.dump(context))
 }
 
 /// What draws the windows, for the report (renderer.rs, once the window started).
 pub fn renderer(detail: &str) {
-    let (Some(r), Ok(mut s)) = (REPORTER.get(), SESSION.lock()) else {
-        return;
-    };
+    let Ok(mut s) = SESSION.lock() else { return };
     if let Some(s) = s.as_mut() {
         s.renderer = detail.to_owned();
-        r.session(s);
+        // Not listening yet: it gets the session, with this, when it is.
+        if let Some(r) = REPORTER.get() {
+            r.session(s);
+        }
     }
 }
 
@@ -124,6 +176,11 @@ fn hook_panics() {
         if crate::launch::expected_panic(info.payload_as_str().unwrap_or_default()) {
             return;
         }
+        // The graphics card lost while drawing: DDM starts again (it doesn't come back here).
+        crate::renderer::lost_panic(
+            info.payload_as_str().unwrap_or_default(),
+            &info.location().map(|l| l.to_string()).unwrap_or_default(),
+        );
         let p = Panic {
             message: info
                 .payload_as_str()
@@ -143,8 +200,8 @@ fn hook_panics() {
             default(info);
             return;
         }
-        if let Some(r) = REPORTER.get()
-            && !PANICKED.swap(true, Ordering::AcqRel)
+        if !PANICKED.swap(true, Ordering::AcqRel)
+            && let Some(r) = reporter_waited_for()
         {
             r.panic(&p);
             dump_now();
@@ -245,10 +302,14 @@ fn panic_reported(closing: bool, thread: &str) -> bool {
 /// DDM is closing normally: the monitor leaves without a report.
 pub fn clean_exit() {
     CLOSING.store(true, Ordering::Release);
+    crate::renderer::closing();
+    // A monitor that connects only now sees that under this lock (`connect`).
+    let session = SESSION.lock();
     if let Some(r) = REPORTER.get() {
         tracing::info!("closing");
         r.clean();
     }
+    drop(session);
     // Some ends exit at once after this: the log's last lines first.
     mdm_crash::logs::flush(LOG_FOR_A_REPORT);
 }
@@ -257,15 +318,104 @@ pub fn clean_exit() {
 /// writes on its own thread (#513), and a disk held longer than this leaves them out.
 const LOG_FOR_A_REPORT: Duration = Duration::from_secs(1);
 
+/// How often the watchdog looks.
+const TICK: Duration = Duration::from_millis(500);
+
+/// How long a stretch of the window's ran, by the watchdog's own clock: only the time in which
+/// the computer ran the watchdog when it should have counts. A computer asleep, starting, or out
+/// of memory stops every program, and DDM's report said that its window had frozen.
+#[derive(Debug)]
+struct Watched {
+    /// The last look (ms since EPOCH), and the wall clock's then (ms): a sleep shows in either.
+    last: u64,
+    wall: u64,
+    /// Stretches that began before this are counted from it.
+    from: u64,
+    /// Until then a stall is the computer's ([`AT_LOGIN`], [`AFTER_SLEEP`]).
+    quiet: u64,
+    /// The stretch under way (its FRAME_START), and how late the looks during it came (ms).
+    late: (u64, u64),
+}
+
+impl Watched {
+    fn new(now: u64, wall: u64, at_login: bool) -> Watched {
+        let quiet = if at_login { AT_LOGIN } else { Duration::ZERO };
+        Watched {
+            last: now,
+            wall,
+            from: 0,
+            quiet: now + quiet.as_millis() as u64,
+            late: (0, 0),
+        }
+    }
+
+    /// A look at `now`, the stretch `start` under way; `waits` when the window's thread waits for
+    /// events in it ([`waits_for_events`]), which is no stall. True when the computer slept since
+    /// the last one.
+    fn look(&mut self, now: u64, wall: u64, start: u64, waits: bool) -> bool {
+        let tick = TICK.as_millis() as u64;
+        let took = now.saturating_sub(self.last);
+        let slept = took > 3_000 || wall.saturating_sub(self.wall) > took + 3_000;
+        (self.last, self.wall) = (now, wall);
+        if slept {
+            self.quiet = self.quiet.max(now + AFTER_SLEEP.as_millis() as u64);
+        }
+        let late = if took > 2 * tick { took - tick } else { 0 };
+        if slept || waits {
+            self.from = now;
+            self.late = (start, 0);
+        } else if self.late.0 != start {
+            // It began somewhere in the time since the last look.
+            self.late = (start, late.min(now.saturating_sub(start.saturating_sub(1))));
+        } else {
+            self.late.1 += late;
+        }
+        slept
+    }
+
+    /// How late the looks during stretch `start` came (ms).
+    fn late(&self, start: u64) -> u64 {
+        if self.late.0 == start { self.late.1 } else { 0 }
+    }
+
+    /// How long stretch `start` has run at the last look, in ms: its own time, and the part of it
+    /// that counts towards a freeze.
+    fn ran(&self, start: u64) -> (u64, u64) {
+        let since = |from: u64| {
+            let from = (start.saturating_sub(1)).max(self.from).max(from);
+            self.last
+                .saturating_sub(from)
+                .saturating_sub(self.late(start))
+        };
+        (since(0), since(self.quiet))
+    }
+}
+
+/// Whether the window's thread waits for the system's events though a stretch is open: macOS
+/// runs its Open and Save panels and its menus on that thread, within a frame, and a person who
+/// took 9 s to choose a file was told that the window had frozen. Elsewhere they run on threads
+/// of their own.
+fn waits_for_events() -> bool {
+    #[cfg(target_os = "macos")]
+    return crate::unix::window_waits_for_events();
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
+fn wall_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
+}
+
 /// Watch the window's frames: a stretch of one (its logic or its UI) running past FREEZE_AFTER
-/// is reported once. Time the computer spent asleep (this loop's own tick much longer than
-/// asked) isn't counted, nor the waits between frames (no stretch runs then).
-fn watchdog() {
-    let tick = Duration::from_millis(500);
-    let mut last = now_ms();
-    // Frames that started before this are past a sleep: judged from `awake_from` instead.
-    let mut awake_from = 0u64;
+/// is reported once. What counts is the window's own time ([`Watched`]), not the waits between
+/// frames (no stretch runs then).
+fn watchdog(at_login: bool) {
+    let mut watched = Watched::new(now_ms(), wall_ms(), at_login);
     let mut reported_frame = 0u64;
+    // The frame whose stall while the computer was busy with itself is in the log.
+    let mut noted_frame = 0u64;
     let ui = UI_THREAD.get().copied().unwrap_or(0);
     // The window thread's use when this tick first saw the current frame: (frame, ms, use).
     let mut seen: Option<(u64, u64, Option<Usage>)> = None;
@@ -273,17 +423,14 @@ fn watchdog() {
     // the window thread stood still for them, and the watchdog waited.
     let mut sampled: Option<(u64, usize, u64)> = None;
     loop {
-        std::thread::sleep(tick);
+        std::thread::sleep(TICK);
         let now = now_ms();
-        let slept = now.saturating_sub(last) > 3_000;
-        if slept {
-            awake_from = now;
-        }
-        last = now;
         let start = FRAME_START.load(Ordering::Acquire);
+        let late = sampled.map_or(0, |s| watched.late(s.0));
+        let slept = watched.look(now, wall_ms(), start, start != 0 && waits_for_events());
         if let Some((frame, _, held)) = sampled.filter(|s| s.0 != start) {
             sampled = None;
-            match over_long(frame, held).filter(|_| !slept) {
+            match over_long(frame, held + late).filter(|_| !slept) {
                 // It ran past the freeze's time while a sample's dump held the watchdog up: a
                 // freeze, over already, read from its sample.
                 Some(ran) => {
@@ -318,9 +465,18 @@ fn watchdog() {
         let (taken, held) = sampled
             .filter(|s| s.0 == start)
             .map_or((0, 0), |s| (s.1, s.2));
-        let since = (start - 1).max(awake_from);
-        let ran = now.saturating_sub(since).saturating_sub(held);
+        let (own, counts) = watched.ran(start);
+        let (own, ran) = (own.saturating_sub(held), counts.saturating_sub(held));
         if ran < FREEZE_AFTER.as_millis() as u64 {
+            if own >= FREEZE_AFTER.as_millis() as u64 && noted_frame != start {
+                noted_frame = start;
+                tracing::warn!(
+                    "the window hasn't answered for {} s (in its {}), the computer having just \
+                     started or woken: reported if it lasts",
+                    own / 1000,
+                    part_name()
+                );
+            }
             if let Some(next) = sample_due(ran, taken) {
                 tracing::warn!(
                     "the window hasn't answered for {} s (in its {}): a snapshot, in case it \
@@ -336,8 +492,8 @@ fn watchdog() {
                     dump_now();
                 }
                 // The dump's time is neither the window's nor a sleep.
-                last = now_ms();
-                sampled = Some((start, next, held + last.saturating_sub(asked)));
+                (watched.last, watched.wall) = (now_ms(), wall_ms());
+                sampled = Some((start, next, held + watched.last.saturating_sub(asked)));
             }
             continue;
         }
@@ -551,6 +707,83 @@ mod sample_tests {
         assert_eq!(over_long(42, 500), Some(8_500));
         assert_eq!(over_long(42, 2_000), None, "7 s of its own");
         assert_eq!(over_long(41, 0), None, "another frame");
+    }
+}
+
+#[cfg(test)]
+mod watched_tests {
+    use super::*;
+
+    /// Looks every half second from `from` to `to` (ms) at the stretch that began at ms 1000.
+    fn look(w: &mut Watched, from: u64, to: u64) {
+        for now in (from..=to).step_by(500) {
+            w.look(now, now, 1001, false);
+        }
+    }
+
+    /// A window that hangs is seen after 8 s of its own.
+    #[test]
+    fn a_stretch_counts_from_its_start() {
+        let mut w = Watched::new(0, 0, false);
+        look(&mut w, 500, 9_000);
+        assert_eq!(w.ran(1001), (8_000, 8_000));
+        w.look(9_500, 9_500, 9_201, false);
+        assert_eq!(w.ran(9_201), (300, 300), "the next one");
+    }
+
+    /// A computer that ran the watchdog late (out of memory, starting) ran the window late too:
+    /// that time is the computer's. It was reported as a frozen window.
+    #[test]
+    fn the_time_the_watchdog_was_late_is_not_the_windows() {
+        let mut w = Watched::new(0, 0, false);
+        look(&mut w, 500, 2_000);
+        for now in [4_500, 7_000, 9_500] {
+            w.look(now, now, 1001, false);
+        }
+        assert_eq!(w.ran(1001).1, 8_500 - 3 * 2_000);
+        // Late in the tick in which the stretch began: no more than the stretch itself.
+        let mut w = Watched::new(0, 0, false);
+        w.look(2_900, 2_900, 2_501, false);
+        assert_eq!(w.ran(2_501).1, 0);
+    }
+
+    /// After a sleep the window has a minute, and after a start with the session three; a stall
+    /// that lasts past them is a freeze.
+    #[test]
+    fn a_stall_just_after_a_sleep_or_the_start_waits() {
+        for wall in [0, 600_000] {
+            let mut w = Watched::new(0, 0, false);
+            look(&mut w, 500, 2_000);
+            // Ten minutes asleep, by this clock or only by the wall's.
+            let woke = if wall == 0 { 602_000 } else { 2_500 };
+            assert!(w.look(woke, woke + wall, 1001, false));
+            let mut now = woke;
+            while now < woke + 70_000 {
+                now += 500;
+                assert!(!w.look(now, now + wall, 1001, false));
+                if now == woke + 50_000 {
+                    assert_eq!(w.ran(1001), (50_000, 0));
+                }
+            }
+            assert_eq!(w.ran(1001), (70_000, 10_000));
+        }
+        let mut w = Watched::new(0, 0, true);
+        look(&mut w, 500, 180_000);
+        assert_eq!(w.ran(1001), (179_000, 0));
+        look(&mut w, 180_500, 188_000);
+        assert_eq!(w.ran(1001).1, 8_000);
+    }
+
+    /// The thread waiting for the system's events (a file panel on macOS) isn't stuck.
+    #[test]
+    fn waiting_for_events_is_no_stall() {
+        let mut w = Watched::new(0, 0, false);
+        for now in (500..=20_000).step_by(500) {
+            w.look(now, now, 1001, true);
+        }
+        assert_eq!(w.ran(1001), (0, 0));
+        look(&mut w, 20_500, 28_000);
+        assert_eq!(w.ran(1001), (8_000, 8_000));
     }
 }
 

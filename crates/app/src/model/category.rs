@@ -20,13 +20,15 @@ pub enum Category {
     Custom(u32),
 }
 
-/// A category the user made: its name, file types (`MP4 R0*`…, as Options lists them) and
-/// folder (None: `Downloads\<name>`).
+/// A category the user made: its name, file types (`MP4 R0*`…, as Options lists them), the sites
+/// it is kept to (`example.com`…; none: any) and folder (None: `Downloads\<name>`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CustomCategory {
     pub id: u32,
     pub name: String,
     pub types: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sites: String,
     pub folder: Option<String>,
 }
 
@@ -59,7 +61,43 @@ static BY_TYPE: std::sync::LazyLock<std::sync::Mutex<ByType>> = std::sync::LazyL
 static TYPES_VERSION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 fn types_changed() {
+    let sited = Category::named()
+        .into_iter()
+        .map(|c| Sited {
+            category: c,
+            sites: words(&c.sites()),
+            types: c.extensions(),
+        })
+        .filter(|s| !s.sites.is_empty())
+        .collect();
+    *SITED.write().unwrap_or_else(|e| e.into_inner()) = sited;
     TYPES_VERSION.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+}
+
+/// A category kept to certain sites, as looked through for each download.
+struct Sited {
+    category: Category,
+    sites: Vec<String>,
+    types: Vec<String>,
+}
+
+/// The categories kept to certain sites: made again whenever the categories change.
+static SITED: std::sync::RwLock<Vec<Sited>> = std::sync::RwLock::new(Vec::new());
+
+/// Options → Save to → one folder for every download ([`category_folder`]).
+static ONE_FOLDER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_one_folder(on: bool) {
+    ONE_FOLDER.store(on, std::sync::atomic::Ordering::Release);
+}
+
+/// `typed` (`a.com, *.b.org`) as a list.
+fn words(typed: &str) -> Vec<String> {
+    typed
+        .split(|c: char| c.is_whitespace() || c == ',' || c == ';')
+        .filter(|w| !w.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The kept answer for `ext` at categories' `version`.
@@ -105,6 +143,9 @@ pub struct BuiltinEdit {
     /// Its file types, as Options lists them (`MP3 FLAC`; None: the shipped ones).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub types: Option<String>,
+    /// The sites it is kept to (none: any).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sites: String,
     /// Deleted: not in the Categories pane, Options or Download File Info, and no file goes to it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub deleted: bool,
@@ -211,6 +252,15 @@ impl Category {
         }
     }
 
+    /// The category whose folder its downloads go to: itself, or General with one folder for
+    /// every download.
+    pub fn saved_as(self) -> Category {
+        match ONE_FOLDER.load(std::sync::atomic::Ordering::Acquire) {
+            true => Category::General,
+            false => self,
+        }
+    }
+
     /// The name as shown, in the interface language (the user's names as typed).
     pub fn shown(self) -> String {
         match self {
@@ -259,21 +309,62 @@ impl Category {
         self.shipped_extensions()
     }
 
+    /// The sites it is kept to, as typed (empty: any).
+    pub fn sites(self) -> String {
+        match self {
+            Category::Custom(id) => custom(id).map(|c| c.sites).unwrap_or_default(),
+            c => builtin(c).map(|e| e.sites).unwrap_or_default(),
+        }
+    }
+
     /// A built-in category's file types as shipped (the user's: theirs).
     fn shipped_extensions(self) -> Vec<String> {
         let fixed: &[&str] = match self {
             Category::General | Category::Torrents => &[],
+            // Archives, and the images of discs and disks.
             Category::Compressed => &[
                 "zip", "rar", "r0*", "r1*", "arj", "gz", "sit", "sitx", "sea", "ace", "bz2", "7z",
+                "zipx", "tar", "tgz", "gzip", "tbz", "tbz2", "bz", "xz", "txz", "lzma", "lz",
+                "lz4", "lzh", "zst", "tzst", "z", "cab", "00*", "iso", "img", "nrg", "mdf", "mds",
+                "vhd", "vhdx", "vmdk", "vdi", "qcow2", "wim",
             ],
-            Category::Documents => &["doc", "pdf", "ppt", "pps", "docx", "pptx"],
+            Category::Documents => &[
+                "doc", "pdf", "ppt", "pps", "docx", "pptx", "ppsx", "xls", "xlsx", "xlsm", "odt",
+                "ods", "odp", "rtf", "epub", "mobi", "azw", "azw3", "fb2", "djvu", "cbz", "cbr",
+            ],
             Category::Music => &[
-                "mp3", "wav", "wma", "mpa", "ram", "ra", "aac", "aif", "m4a", "tsa",
+                "mp3", "wav", "wma", "mpa", "ram", "ra", "aac", "aif", "m4a", "tsa", "flac",
+                "opus", "aiff", "ape", "wv", "mka", "m4b", "mid", "midi", "dsf", "dff",
             ],
-            Category::Programs => &["exe", "msi"],
+            Category::Programs => &[
+                "exe",
+                "msi",
+                "msix",
+                "msixbundle",
+                "appx",
+                "appxbundle",
+                "msp",
+                "msu",
+                "apk",
+                "apks",
+                "apkm",
+                "xapk",
+                "aab",
+                "ipa",
+                "dmg",
+                "pkg",
+                "deb",
+                "rpm",
+                "appimage",
+                "flatpak",
+                "snap",
+                "run",
+                "jar",
+            ],
             Category::Video => &[
                 "avi", "mpg", "mpe", "mpeg", "asf", "wmv", "mov", "qt", "rm", "mp4", "flv", "m4v",
-                "webm", "ogv", "ogg", "mkv", "ts", "tsv",
+                "webm", "ogv", "ogg", "mkv", "ts", "tsv", "3gp", "m2ts", "mts", "vob", "rmvb",
+                "divx", "f4v", "ogm",
             ],
             Category::Custom(id) => {
                 return custom(id)
@@ -300,6 +391,39 @@ impl Category {
             }
             c => upper_list(&c.extensions()),
         }
+    }
+
+    /// The category a download falls into: a category kept to certain sites takes what comes from
+    /// them (of its file types; everything when it names none) before the others ([`Self::of`]).
+    /// `from`: the page it was found on, then its own address.
+    pub fn of_download(file_name: &str, from: &[Option<&str>]) -> Category {
+        Category::of_site(file_name, from).unwrap_or_else(|| Category::of(file_name))
+    }
+
+    /// The category kept to the site a download comes from, if one takes it.
+    pub fn of_site(file_name: &str, from: &[Option<&str>]) -> Option<Category> {
+        let sited = SITED.read().unwrap_or_else(|e| e.into_inner());
+        if sited.is_empty() {
+            return None;
+        }
+        let ext = file_name
+            .rsplit_once('.')
+            .map(|(_, ext)| ext.to_ascii_lowercase())
+            .unwrap_or_default();
+        let takes =
+            |s: &&Sited| s.types.is_empty() || s.types.iter().any(|p| type_matches(p, &ext));
+        from.iter().flatten().find_map(|address| {
+            let host = mdm_ipc::capture::host_of(address);
+            sited
+                .iter()
+                .filter(|s| {
+                    s.sites
+                        .iter()
+                        .any(|site| mdm_ipc::capture::site_listed(&host, site))
+                })
+                .find(takes)
+                .map(|s| s.category)
+        })
     }
 
     /// The category a file name falls into: the user's categories first (that is why they made
@@ -330,6 +454,8 @@ impl Category {
         custom
             .into_iter()
             .chain(Category::BUILT_IN.into_iter().filter(|c| !c.deleted()))
+            // One kept to certain sites takes nothing by its name alone.
+            .filter(|c| words(&c.sites()).is_empty())
             .find(|c| c.extensions().iter().any(|p| type_matches(p, ext)))
             .unwrap_or(Category::General)
     }
@@ -383,9 +509,15 @@ pub fn default_downloads<'a>(
         .unwrap_or(std::borrow::Cow::Borrowed(downloads))
 }
 
-/// The category's folder: the one chosen in Options → Save to (or remembered from Download
-/// File Info), else the default under [`default_downloads`] (#556).
+/// The folder a category's downloads are saved to: its own ([`own_folder`]), or General's with
+/// Options → Save to → one folder for every download.
 pub fn category_folder(cat: Category, downloads: &Path, dirs: &[(String, String)]) -> PathBuf {
+    own_folder(cat.saved_as(), downloads, dirs)
+}
+
+/// The category's own folder: the one chosen in Options → Save to (or remembered from Download
+/// File Info), else the default under [`default_downloads`] (#556).
+pub fn own_folder(cat: Category, downloads: &Path, dirs: &[(String, String)]) -> PathBuf {
     let base = default_downloads(downloads, dirs);
     if cat.is_custom() {
         return cat.folder(&base);

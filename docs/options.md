@@ -42,12 +42,13 @@ See [Browser integration](browser-integration.md).
 *Save to: each category's file types and folder.*
 
 - **Category** — choose a category to see and change its settings below.
-- **New** — make your own category. **Edit...** changes the selected one: its name, file types and folder. The built-in categories (Compressed, Documents, Music, Programs, Video) can be renamed, given other file types and deleted like your own; a renamed one keeps its folder. General and Torrents change only their folder.
+- **New** — make your own category. **Edit...** changes the selected one: its name, file types, sites and folder. **Only from** keeps a category to certain sites (`example.com`, with its subdomains): it takes the files that come from them, of its file types, or every file when it names no type, and nothing from any other site. A file comes from the page it was found on, whatever server sends it. The built-in categories (Compressed, Documents, Music, Programs, Video) can be renamed, given other file types and deleted like your own; a renamed one keeps its folder. General and Torrents change only their folder.
 - **Restore the built-in categories** — brings the built-in categories back as they came, after you renamed, retyped or deleted them.
 - **Convert and send...** — what each category's downloads are converted to (MP3, an MP4 for phones…) and sent to (your phone, OneDrive…) once they finish: [Convert and send](convert-and-send.md).
-- **File types that go in …** — the file types that go to this category.
+- **File types that go in …** — the file types that go to this category. A built-in category whose types you never changed gains the types a new version adds; one you edited stays as it is.
 - **Save … files to** — the category's folder. Type a path or click **Browse**.
 - **Remember the last folder chosen for …** — when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default. (It sets the first state of **Always save … files to this folder** in that window.)
+- **Save every download in General's folder, whatever its category** — one folder for all of them. The categories go on sorting the list, and each keeps its own folder for when you untick this. Off by default.
 - **Give files the server's date** — give finished files the date the server reports, not the date you downloaded them.
 
 - **Temporary folder** — empty (the default), unfinished downloads wait in DDM's own temporary folder (`temp` in DDM's data folder), as Internet Download Manager keeps them, so your folders show only finished files. When the file is done it is moved into its folder by renaming it, which is instant. A download to another drive (a second disk, a USB stick) waits in a hidden `.ddm` folder beside its file instead, so it is still a rename at the end and the file never needs its space twice on your system drive; the `.ddm` folder goes when its last download finishes. Type a folder or click **Browse** to keep the part files there until their downloads complete; on another drive than a download's folder, its file is then copied over, checked, and only then put in place under its name (a copy cut off by a full or unplugged drive leaves the part file whole, and the download finishes when you resume it). A download already under way when you change this goes on and finishes where it started. Video pages, galleries and torrents keep their own files where they always do.
@@ -81,7 +82,7 @@ See [Browser integration](browser-integration.md).
 - **DNS** — which DNS turns the servers' names into addresses for DDM's downloads, its own downloads (helpers, updates) and FTP. **The system's DNS** is the default (on Windows 11 it can already be encrypted, in Windows' own network settings). Or pick **Cloudflare**, **Google**, **Quad9**, **AdGuard** or **NextDNS**, or **Another DNS...** to type your own; **Settings...** chooses how it's asked:
   - **DNS over HTTPS** (the default) or **DNS over TLS**: encrypted, so nobody on the way sees or changes the names you look up.
   - **Plain DNS**: not encrypted. DDM asks it over TCP, never UDP, so it never needs a firewall exception.
-  - For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the `https://` address (HTTPS, with its IP addresses if you know them). NextDNS takes your configuration ID.
+  - For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the `https://` address (HTTPS, with its IP addresses if you know them: needed while a [network adapter](#proxy--socks) is chosen, as DDM then doesn't ask the system for the server's own name). NextDNS takes your configuration ID.
   - **If it can't be reached, use the system's DNS**: off by default, so a DNS that doesn't answer stops the download with a message naming it rather than quietly showing your lookups to the system's DNS. A name the DNS says doesn't exist never falls back (that would undo a filtering DNS).
   - **Test** asks it for github.com and shows how long it took.
 
@@ -117,7 +118,7 @@ More in [Connections and speed](connections-and-speed.md).
 ![Options on its Sites Logins page: a list of sites with their user names](images/help/options-logins.webp)
 *Sites Logins: a user name and password per site.*
 
-User names and passwords for sites that ask for them. **New** adds a row: the site (with a path if the login is only for part of it), the user name and the password. **Edit** and **Remove** change or delete the selected row. DDM uses the login for every download from that site. A login typed in **Add URL** (**Log in to the server**) takes priority for that one download.
+User names and passwords for sites that ask for them. **New** adds a row: the site (with a path if the login is only for that folder and what is in it), the user name and the password. The entry closest to a download's address is used; one written with `https://` goes over encrypted connections only. **Edit** and **Remove** change or delete the selected row. DDM uses the login for every download from that site. A login typed in **Add URL** (**Log in to the server**) takes priority for that one download.
 
 The passwords (these, the proxy's and the debrid accounts') are kept in the system's keychain: Windows Credential Manager, the keyring on Linux (Secret Service: GNOME Keyring, KeePassXC and others) or the macOS keychain; DDM's settings keep only a reference. A locked keyring is never unlocked for DDM: without one, they stay in DDM's settings, sealed for your Windows account on Windows. **Options → Accounts** says where they are. A [portable copy](portable.md) keeps them in its own folder.
 
@@ -168,6 +169,7 @@ Archives (zip, 7z, rar, tar, gz, xz), and [Link grabber](link-grabber.md).
 
 - **Extract archives when their download completes** (off by default) — every archive downloaded, as soon as it (or a split archive's last volume) is in. A split archive in Link grabber has its own **Extract when done**.
 - **Then move the archives to the Recycle Bin** (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's **Delete archives after extracting**.
+- **Keep the passwords that open archives, and try them first** (on by default) — the password of a locked archive, once it opened one, is kept and tried on the next locked archive before DDM asks. They are kept as the sign-ins' passwords are ([Sites Logins](#sites-logins)), the last 30; untick to forget them. One archive's password can be left out with the box in the window that asks for it.
 - **What an archive holds goes** — into a folder named after it when it holds several things (the default), always into such a folder, or straight into the archive's folder.
 - Whether **7-Zip** was found: 7z and RAR archives need it.
 - **Look links up when they arrive (name, size, online)** — Link grabber asks each server about its file (on by default).

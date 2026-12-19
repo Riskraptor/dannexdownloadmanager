@@ -105,6 +105,52 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   out, downloads an AI assistant starts stay in your download folders, and aria2 programs on the
   network need a longer secret.
 
+### Files and folders
+
+- **Deleted files go to the Recycle Bin** (the Trash on macOS and Linux). Delete's question has a
+  box to delete them for good instead, and names the files that have no bin to go to. What came in
+  of an unfinished download is still deleted for good.
+- **A stopped download can be moved,** to another drive too: Move/Rename takes what it has so far
+  along, and it goes on there.
+- **Downloads > Delete All Missing...** takes finished downloads whose files are gone off the list.
+  It looks first and asks; files on a drive that isn't connected don't count.
+- **Free space is shown where you choose the folder,** less what running downloads still need, and
+  downloads running together are counted together, so they no longer fill the drive between them.
+- **A folder DDM can't save in is said at once:** in Download File Info, in Options > Save to, and
+  at DDM's start, with another folder to choose.
+- **Categories can take certain sites,** know more file types, and one folder can take every
+  download (Options > Save to). Batch download can save to a folder of its own.
+- **Archives' passwords are remembered** for the next ones (Options > Archives turns it off and
+  forgets them). An archive whose folder is there already is extracted beside it, and right-click >
+  Stop extracting ends one.
+- Fixed: archives are unpacked more safely, 7z and RAR ones too, and one odd name in an archive no
+  longer stops the rest.
+- Fixed: a file moved to another drive has its own name there only once it is whole.
+
+### Your list of downloads
+
+- **A copy of the list is kept each day.** Tasks > Import > Earlier copy of the list... shows them
+  by date and brings their downloads back.
+- **A list that can't be read is said at start,** with the copy used instead.
+- **Downloads that were running when DDM ended unexpectedly go on** at its next start.
+- **A list to import can be in Windows' Unicode format** (UTF-16).
+- Fixed: after a power cut, a download could begin again as "(1)".
+- Fixed: a switched-off network drive held DDM's start up for many seconds.
+
+### DDM keeps running
+
+- **When the graphics driver stops, DDM draws another way and goes on,** with your downloads,
+  instead of closing. It says so once, and tries a new driver again.
+- Fixed: DDM could stop answering for good when Explorer started again.
+- Fixed: on a busy Linux computer, opening a window could end DDM, and a font it can't draw with
+  could keep it from starting.
+- Fixed: a slow disk or a browser that didn't answer could hold DDM's window.
+- Fixed: the log stayed empty after the disk refused it once. It now says why a download failed,
+  without addresses or names.
+- Fixed: freezes are reported again, and a computer waking from sleep isn't taken for one.
+- Fixed: a saved sign-in is used only for the folder it was saved for, and a secure DNS server is
+  found through the network adapter you chose.
+
 ### Windows and the browser extension
 
 - **Test browser integration tells the truth about every browser on the computer:** whether DDM's
@@ -117,6 +163,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
+- Fixed: a song picked under the download button on some music sites was saved under its server's
+  file name instead of its artist and title.
+- Fixed: on a slow connection, the download button's menu closed by itself over a song whose player
+  loaded it again.
+- Fixed: the download button was missing for a song that starts silent and fades in, as on internet
+  radio pages.
 - Fixed: a question of DDM's could stay above the program you went to, when that program's own
   window is kept on top.
 - Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and
@@ -133,7 +185,16 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   an eD2k link reach DDM.
 - **Long languages fit.** In German and other languages with long words, check boxes, buttons and
   notes in Options, Customize toolbar, Choose columns and Keyboard shortcuts are no longer cut off.
+- **The Metro, Luna, Aero and Aqua themes' title bars** are closer to the systems they follow, and
+  their buttons are sharp at every display scaling.
 - **An empty RSS or Subscriptions window says what to do** in the list itself.
+- **A list of tens of thousands of downloads** no longer holds the window for a moment every ten
+  seconds.
+- Fixed: in a low window, Search's details lost a torrent's files; they scroll now.
+- **Screen readers name every box by its own label,** also where a window draws the label after it
+  (Download video's From and Subtitles).
+- **Right to left,** a site's English error message reads in its own direction.
+- **Delete asks in plain words,** and names a download that isn't complete yet.
 - **The extension's pages show when they wait:** Pair and Check for updates turn a small ring until
   the answer comes, and a switch isn't shown off before its setting is known.
 

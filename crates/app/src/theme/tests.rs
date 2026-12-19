@@ -1,5 +1,32 @@
 use super::*;
 
+/// A font file that can't be drawn with (a bitmap font a Linux system prefers, a copy that
+/// stopped halfway) is passed over for the next: given to egui, it ended DDM as it started.
+#[test]
+fn a_font_that_cannot_be_drawn_with_is_passed_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let defaults = egui::FontDefinitions::default();
+    let whole = defaults.font_data["Ubuntu-Light"].bytes().to_vec();
+    let file = |name: &str, bytes: &[u8]| {
+        let p = dir.path().join(name);
+        std::fs::write(&p, bytes).unwrap();
+        p
+    };
+    let bad = [
+        // A bitmap font (PCF), and the same one compressed.
+        file("a.pcf", b"\x01fcp\x08\0\0\0\x01\0\0\0"),
+        file("a.pcf.gz", b"\x1f\x8b\x08\0\0\0\0\0\0\x03"),
+        file("cut.ttf", &whole[..whole.len() / 2]),
+        file("empty.ttf", b""),
+    ];
+    for f in &bad {
+        assert_eq!(read_font(f), None, "{}", f.display());
+    }
+    let good = file("whole.ttf", &whole);
+    let picked = bad.iter().chain([&good]).find_map(|f| read_font(f));
+    assert_eq!(picked.as_deref(), Some(&whole[..]));
+}
+
 mod mode_tests {
     use super::wanted;
 

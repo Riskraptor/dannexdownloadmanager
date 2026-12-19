@@ -1,6 +1,6 @@
 //! The vault: one data folder's secrets as references, opened when the settings are read and
-//! written to the keychain off the window's thread, confirmed, and swept of entries no longer
-//! named.
+//! written to the keychain off the window's thread, confirmed, and an entry deleted once the list
+//! DDM read or wrote it for no longer names it.
 
 use super::*;
 
@@ -31,6 +31,11 @@ impl Target {
             .split_once('/')
             .map_or(&*self.account, |(_, key)| key)
     }
+
+    /// The data folder that wrote it.
+    fn scope(&self) -> &str {
+        self.account.split_once('/').map_or("", |(scope, _)| scope)
+    }
 }
 
 #[derive(Default)]
@@ -46,8 +51,10 @@ struct State {
     failed: HashMap<Target, String>,
     /// The places the newest settings use (written or waiting): never deleted.
     wanted: HashSet<Target>,
-    /// `wanted` as it was at the last sweep.
-    swept: Option<HashSet<Target>>,
+    /// This data folder's places read or written since DDM started. Only these are ever deleted,
+    /// once the settings no longer use them: a place DDM doesn't know is another list's (one that
+    /// was damaged, or saved by a newer DDM), not one to be rid of.
+    known: HashSet<Target>,
     sweep_due: bool,
     /// Writes confirmed so far: the app saves again when it grows.
     confirmed: u64,
@@ -119,6 +126,9 @@ impl Vault {
             Ok(Some(secret)) => {
                 let mut s = self.lock();
                 s.unread.remove(target.key());
+                if target.service == self.service && target.scope() == self.scope {
+                    s.known.insert(target.clone());
+                }
                 s.held.insert(target, secret.clone());
                 secret
             }
@@ -147,13 +157,13 @@ impl Vault {
         }
     }
 
-    /// The list was written: entries it no longer refers to can go.
+    /// The list was written: the entries it referred to and no longer does can go.
     pub fn after_write(&self) {
         if !self.writes {
             return;
         }
         let mut s = self.lock();
-        if s.swept.as_ref() != Some(&s.wanted) {
+        if s.known.iter().any(|t| !s.wanted.contains(t)) {
             s.sweep_due = true;
             drop(s);
             self.start();
@@ -260,6 +270,7 @@ impl Vault {
                 Ok(()) => {
                     tracing::info!("sign-ins: {} kept in the keychain", target.key());
                     s.failed.remove(&target);
+                    s.known.insert(target.clone());
                     s.held.insert(target, secret);
                     s.confirmed += 1;
                 }
@@ -275,46 +286,32 @@ impl Vault {
                 }
             }
         }
-        let sweep = {
+        let sweep: Vec<Target> = {
             let mut s = self.lock();
-            std::mem::take(&mut s.sweep_due).then(|| s.wanted.clone())
+            if std::mem::take(&mut s.sweep_due) && usable {
+                s.known.difference(&s.wanted).cloned().collect()
+            } else {
+                Vec::new()
+            }
         };
-        if let Some(wanted) = sweep
-            && usable
-        {
-            self.sweep(&wanted);
-            self.lock().swept = Some(wanted);
-        }
+        self.sweep(&sweep);
     }
 
-    /// Delete this data folder's entries that `wanted` doesn't name.
-    fn sweep(&self, wanted: &HashSet<Target>) {
-        let prefix = format!("{}/", self.scope);
-        let listed = match self.store.list(&self.service) {
-            Ok(l) => l,
-            Err(f) => {
-                tracing::warn!("sign-ins: the keychain's entries can't be listed ({f})");
-                return;
-            }
-        };
-        for account in listed.into_iter().filter(|a| a.starts_with(&prefix)) {
-            let target = Target {
-                service: self.service.clone(),
-                account,
-            };
-            if wanted.contains(&target) {
-                continue;
-            }
+    /// Delete the entries `gone`, which the list on the disk no longer names. One that can't be
+    /// deleted is tried once: it does no harm where it is.
+    fn sweep(&self, gone: &[Target]) {
+        for target in gone {
             match self.store.delete(&target.service, &target.account) {
                 Ok(()) => {
                     tracing::info!("sign-ins: {} removed from the keychain", target.key());
-                    self.lock().held.remove(&target);
+                    self.lock().held.remove(target);
                 }
                 Err(f) => tracing::warn!(
                     "sign-ins: {} couldn't be removed from the keychain ({f})",
                     target.key()
                 ),
             }
+            self.lock().known.remove(target);
         }
     }
 

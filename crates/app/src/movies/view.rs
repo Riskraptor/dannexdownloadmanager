@@ -159,7 +159,18 @@ pub fn show(
         );
         let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(screen_body));
         inner.set_clip_rect(screen_body);
-        let (h, cmd) = film::show(&mut inner, &p, area, &one, &mut st.film, later, with, asks);
+        let view = body.height();
+        let (h, cmd) = film::show(
+            &mut inner,
+            &p,
+            area,
+            view,
+            &one,
+            &mut st.film,
+            later,
+            with,
+            asks,
+        );
         asked = cmd.or(asked);
         h
     } else {

@@ -142,6 +142,27 @@ async fn a_bound_download_asks_and_fetches_through_the_adapter() {
     }
 }
 
+/// A DNS over HTTPS server typed without its addresses, an adapter chosen: the system isn't asked
+/// for its name (it may ask over any adapter), and the message says what to type.
+#[tokio::test]
+async fn a_dns_servers_own_name_is_not_asked_around_the_adapter() {
+    let choice = DnsChoice {
+        dns: Dns::Https {
+            // The system would find this one at once.
+            url: "https://localhost/dns-query".into(),
+            bootstrap: vec![],
+        },
+        fallback: true,
+        label: "the test DNS".into(),
+    };
+    let route = bound([127, 0, 0, 2]);
+    let err = mdm_engine::dns::lookup(&choice, "files.example.com", 443, &[], &route)
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("type its IP addresses"), "{err}");
+}
+
 #[tokio::test]
 async fn a_down_adapter_sends_nothing() {
     let lab = LabServer::start(Config::default()).await.unwrap();

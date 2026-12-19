@@ -263,8 +263,10 @@ pub fn paragraph(
         flowed.as_str()
     };
     let lines = wrap_lines(p, s, room);
+    let direction = direction(s);
     for (i, l) in lines.iter().enumerate() {
-        text(p, x, baseline + line_h * i as f32, l, color);
+        let drawn = text_line(p, x, baseline + line_h * i as f32, l, color, direction);
+        note_caption(p, l, drawn);
     }
     lines.len()
 }

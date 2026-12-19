@@ -23,6 +23,8 @@ pub struct CategoryEdit {
     pub target: Target,
     pub name: String,
     pub types: String,
+    /// The sites it is kept to (empty: any).
+    pub sites: String,
     /// The folder typed (empty: the default one).
     pub folder: String,
 }
@@ -31,6 +33,7 @@ pub struct CategoryDialog {
     target: Target,
     name: String,
     types: String,
+    sites: String,
     folder: String,
     /// Name has been given the focus (once, when the dialog opens).
     focused: bool,
@@ -42,6 +45,7 @@ impl CategoryDialog {
             target: Target::New,
             name: String::new(),
             types: String::new(),
+            sites: String::new(),
             folder: String::new(),
             focused: false,
         }
@@ -60,6 +64,7 @@ impl CategoryDialog {
                     .unwrap_or_default(),
                 c => c.types_text(),
             },
+            sites: cat.sites(),
             folder: folder.display().to_string(),
             focused: false,
         }
@@ -81,7 +86,7 @@ impl CategoryDialog {
             ctx,
             "category-edit",
             title,
-            [420.0, 196.0],
+            [420.0, 248.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -120,20 +125,42 @@ impl CategoryDialog {
                     o.x + 408.0,
                     "category-types-hint",
                 );
-                label(112.0, crate::i18n::mark("Folder:"));
+                // i18n: Category properties: label before a box with web sites' names (example.com), the only ones whose downloads go in this category
+                label(112.0, crate::i18n::mark("Only from:"));
+                winui::edit_light(
+                    ui,
+                    r(o, 98.0, 98.0, 310.0, 23.0),
+                    &mut self.sites,
+                    !built_in,
+                    false,
+                );
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 98.0,
+                    o.y + 135.0,
+                    // i18n: Category properties: under the "Only from:" box; example.com is an example of a site's name, kept as is
+                    crate::i18n::t(
+                        "Sites separated by spaces, for example example.com; empty: any",
+                    ),
+                    LIGHT_DISABLED(),
+                    o.x + 408.0,
+                    "category-sites-hint",
+                );
+                label(167.0, crate::i18n::mark("Folder:"));
                 // Browse as wide as its label in this language (#192); the box ends 8 px before.
                 let (browse_x, browse_w) =
                     winui::buttons_to_right(&p, 408.0, 8.0, &[("Browse...", 73.0)], 160.0)[0];
                 winui::edit_light(
                     ui,
-                    r(o, 98.0, 98.0, browse_x - 8.0 - 98.0, 23.0),
+                    r(o, 98.0, 153.0, browse_x - 8.0 - 98.0, 23.0),
                     &mut self.folder,
                     true,
                     false,
                 );
                 if winui::button_light(
                     ui,
-                    r(o, browse_x, 99.0, browse_w, 21.0),
+                    r(o, browse_x, 154.0, browse_w, 21.0),
                     "Browse...",
                     ButtonKind::Normal,
                     false,
@@ -171,7 +198,7 @@ impl CategoryDialog {
                         ui,
                         &p,
                         o.x + 98.0,
-                        o.y + 142.0,
+                        o.y + 195.0,
                         e,
                         winui::ERROR(),
                         o.x + 408.0,
@@ -181,7 +208,7 @@ impl CategoryDialog {
                 let valid = built_in || (!name.is_empty() && !taken);
                 let ok = winui::button_light(
                     ui,
-                    r(o, 254.0, 164.0, 73.0, 21.0),
+                    r(o, 254.0, 216.0, 73.0, 21.0),
                     "OK",
                     if valid {
                         ButtonKind::Default
@@ -199,7 +226,7 @@ impl CategoryDialog {
                 .clicked();
                 let cancel = winui::button_light(
                     ui,
-                    r(o, 335.0, 164.0, 73.0, 21.0),
+                    r(o, 335.0, 216.0, 73.0, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,
@@ -221,6 +248,7 @@ impl CategoryDialog {
                 target: self.target,
                 name: self.name.trim().to_owned(),
                 types: normalize_types(&self.types),
+                sites: normalize_sites(&self.sites),
                 folder: self.folder.trim().to_owned(),
             }),
         }
@@ -239,8 +267,27 @@ pub fn normalize_types(typed: &str) -> String {
         .join(" ")
 }
 
+/// Sites as the matching reads them: one name per word, of an address pasted its site's
+/// (`https://www.example.com/a` is `www.example.com`); a pattern's own "*" stays.
+pub fn normalize_sites(typed: &str) -> String {
+    typed
+        .split(|c: char| c.is_whitespace() || c == ',' || c == ';')
+        .map(mdm_ipc::capture::host_of)
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 #[cfg(test)]
 mod types_tests {
+    #[test]
+    fn typed_sites_are_made_plain() {
+        assert_eq!(
+            super::normalize_sites("https://www.Example.com/a?b, *.files.test;course.test"),
+            "www.example.com *.files.test course.test"
+        );
+    }
+
     #[test]
     fn typed_extensions_are_made_plain() {
         assert_eq!(
@@ -268,6 +315,7 @@ fn builtin_entry(settings: &mut Settings, cat: Category) -> &mut BuiltinEdit {
                 category: cat,
                 name: None,
                 types: None,
+                sites: String::new(),
                 deleted: false,
             });
             settings.builtin_categories.len() - 1
@@ -276,11 +324,11 @@ fn builtin_entry(settings: &mut Settings, cat: Category) -> &mut BuiltinEdit {
     &mut settings.builtin_categories[at]
 }
 
-/// Edits that say nothing any more (the shipped name and types, not deleted) go.
+/// Edits that say nothing any more (the shipped name and types, from any site, not deleted) go.
 fn tidy_builtin(settings: &mut Settings) {
     settings
         .builtin_categories
-        .retain(|e| e.name.is_some() || e.types.is_some() || e.deleted);
+        .retain(|e| e.name.is_some() || e.types.is_some() || !e.sites.is_empty() || e.deleted);
 }
 
 /// The five built-in categories by file type, as Restore lists them.
@@ -297,6 +345,7 @@ pub fn apply(settings: &mut Settings, e: CategoryEdit, downloads: &Path) -> Cate
             if let Some(c) = settings.custom_categories.iter_mut().find(|c| c.id == id) {
                 c.name = e.name.clone();
                 c.types = e.types.clone();
+                c.sites = e.sites.clone();
             }
             Category::Custom(id)
         }
@@ -313,6 +362,7 @@ pub fn apply(settings: &mut Settings, e: CategoryEdit, downloads: &Path) -> Cate
             let entry = builtin_entry(settings, c);
             entry.name = (!shipped_name && !name.is_empty()).then(|| name.to_owned());
             entry.types = (!shipped_types).then(|| normalize_types(&e.types));
+            entry.sites = e.sites.clone();
             tidy_builtin(settings);
             settings.publish_categories();
             c
@@ -328,6 +378,7 @@ pub fn apply(settings: &mut Settings, e: CategoryEdit, downloads: &Path) -> Cate
                 id,
                 name: e.name.clone(),
                 types: e.types.clone(),
+                sites: e.sites.clone(),
                 folder: None,
             });
             Category::Custom(id)
@@ -408,6 +459,7 @@ mod tests {
             target: Target::Edit(cat),
             name: name.into(),
             types: types.into(),
+            sites: String::new(),
             folder: folder.into(),
         }
     }
@@ -492,6 +544,7 @@ mod tests {
                 target: Target::New,
                 name: "Books".into(),
                 types: "EPUB".into(),
+                sites: String::new(),
                 folder: String::new(),
             },
             downloads,
@@ -529,6 +582,7 @@ mod tests {
             target: Target::New,
             name: "Books".into(),
             types: "EPUB MOBI".into(),
+            sites: String::new(),
             folder: String::new(),
         };
         let cat = apply(&mut s, e, downloads);
@@ -542,19 +596,80 @@ mod tests {
             target: Target::Edit(cat),
             name: "Books".into(),
             types: "EPUB".into(),
+            sites: String::new(),
             folder: r"D:\Library".into(),
         };
         apply(&mut s, e, downloads);
         assert_eq!(cat.folder(downloads), Path::new(r"D:\Library"));
         assert_eq!(
             Category::of("x.mobi"),
-            Category::General,
+            Category::Documents,
             "MOBI was taken off"
         );
         let mut items: Vec<crate::model::Item> = Vec::new();
         delete(&mut s, cat, &mut items);
-        assert_eq!(Category::of("novel.epub"), Category::General);
+        assert_eq!(Category::of("novel.epub"), Category::Documents);
         crate::model::set_custom(&[]);
+    }
+
+    /// A category kept to certain sites takes what comes from them, of its types, everything
+    /// when it names none, and nothing of any other site; with one folder for every download
+    /// all of them go to General's, each category keeping its own for later.
+    #[test]
+    fn a_category_can_be_kept_to_its_sites() {
+        let _turn = registry();
+        let mut s = Settings::default();
+        s.publish_categories();
+        let downloads = Path::new(if cfg!(windows) { r"C:\d" } else { "/d" });
+        let new = |name: &str, types: &str, sites: &str| CategoryEdit {
+            target: Target::New,
+            name: name.into(),
+            types: types.into(),
+            sites: normalize_sites(sites),
+            folder: String::new(),
+        };
+        let course = apply(&mut s, new("Course", "", "course.test"), downloads);
+        let talks = apply(
+            &mut s,
+            new("Talks", "MP4", "https://talks.test/"),
+            downloads,
+        );
+        let page = |name: &str, page: &str| {
+            Category::of_download(name, &[Some(page), Some("https://cdn.test/x")])
+        };
+        assert_eq!(page("notes.pdf", "https://www.course.test/1"), course);
+        assert_eq!(
+            page("notes.pdf", "https://other.test/1"),
+            Category::Documents
+        );
+        assert_eq!(page("a.mp4", "https://talks.test/a"), talks);
+        assert_eq!(page("a.mp4", "https://nottalks.test/a"), Category::Video);
+        assert_eq!(page("a.zip", "https://talks.test/a"), Category::Compressed);
+        assert_eq!(Category::of("a.mp4"), Category::Video, "no site known");
+        assert_eq!(
+            Category::of_download("notes.pdf", &[None, Some("https://course.test/notes.pdf")]),
+            course,
+            "its own address, with no page"
+        );
+        s.one_folder = true;
+        s.publish_categories();
+        for c in [course, Category::Video] {
+            assert_eq!(s.category_dir(c, downloads), downloads);
+            assert_eq!(
+                crate::model::category_folder(c, downloads, &s.category_dirs),
+                downloads
+            );
+        }
+        assert_eq!(
+            s.own_category_dir(course, downloads),
+            downloads.join("Course")
+        );
+        // "Always save … files to this folder" moves the folder all of them share.
+        let elsewhere = Path::new(ALL);
+        assert!(s.keep_category_dir(Category::Video, elsewhere, downloads));
+        assert_eq!(s.category_dir(course, downloads), elsewhere);
+        s = Settings::default();
+        s.publish_categories();
     }
 
     #[test]

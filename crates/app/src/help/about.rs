@@ -247,11 +247,11 @@ impl Shortcuts {
                         ("what", y as i32),
                     );
                 }
-                let grow = |key, more: f32| {
-                    crate::dialogs::grow_px(ui.ctx(), key, more.min(140.0));
+                let grow = |key, more: f32, most: f32| {
+                    crate::dialogs::grow_px(ui.ctx(), key, more.min(most));
                 };
-                grow("shortcuts-keys", keys_w - 158.0);
-                grow("shortcuts-what", what_w - 320.0);
+                grow("shortcuts-keys", keys_w - 158.0, 140.0);
+                grow("shortcuts-what", what_w - 320.0, 240.0);
                 let y = 24.0 + 18.0 * rows + 6.0;
                 let ok = winui::button(
                     ui,

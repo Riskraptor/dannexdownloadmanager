@@ -117,37 +117,6 @@ pub fn program_description(program: &std::path::Path) -> Option<String> {
     })
 }
 
-/// Move `files` to the Recycle Bin, silently (no confirmation, no progress, no error box): an
-/// archive and its volumes after extracting (#37), restorable from there. False when the shell
-/// refused or stopped part way; the files left are kept.
-pub fn to_recycle_bin(files: &[std::path::PathBuf]) -> bool {
-    use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::UI::Shell::{
-        FO_DELETE, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, SHFILEOPSTRUCTW,
-        SHFileOperationW,
-    };
-    if files.is_empty() {
-        return true;
-    }
-    // Whole paths, each ended by a NUL, the list by another (the shell's own format).
-    let mut from: Vec<u16> = Vec::new();
-    for f in files {
-        let whole = std::path::absolute(f).unwrap_or_else(|_| f.clone());
-        from.extend(whole.as_os_str().encode_wide());
-        from.push(0);
-    }
-    from.push(0);
-    let mut op = SHFILEOPSTRUCTW {
-        wFunc: FO_DELETE,
-        pFrom: from.as_ptr(),
-        fFlags: (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT) as u16,
-        ..Default::default()
-    };
-    // SAFETY: `op` points at `from`, a double-NUL-ended list alive for the call; no window.
-    let r = unsafe { SHFileOperationW(&mut op) };
-    r == 0 && op.fAnyOperationsAborted == 0
-}
-
 /// Open `url` in the browser whose program is `program` (from `browsers`).
 pub fn open_in(program: &std::path::Path, url: &str) {
     let _ = std::process::Command::new(program).arg(url).spawn();

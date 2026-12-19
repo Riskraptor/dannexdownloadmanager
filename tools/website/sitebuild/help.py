@@ -218,13 +218,13 @@ def build_help() -> None:
                     f'<li><a href="/help/{p[:-3]}.html">{esc(l)}</a></li>' for l, p in others) + "</ul></aside>"
         body = f"""{page_head(esc(heading), trail=trail)}
     <div class="wrap doc">
-      {"".join(nav)}
       <article class="prose">
         {help_figures(md(rest))}
         {related}
         {page_tools(f"docs/{f.name}", path, heading)}
         {cta_band()}
       </article>
+      {"".join(nav)}
     </div>"""
         md_path = "/help/index.md" if is_index else f"/help/{f.stem}.md"
         text_md = re.sub(r"\]\((/[^)\s]*)\)", lambda m: f"]({SITE}{m.group(1)})", f"# {heading}\n{rest}")

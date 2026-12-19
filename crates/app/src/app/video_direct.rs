@@ -58,7 +58,8 @@ impl App {
         let name = stream_name(item);
         item.dest = item.dest.with_file_name(&name);
         item.file_name = name;
-        item.category = Category::of(&item.file_name);
+        let from = [item.context.referer.as_deref(), Some(item.url.as_str())];
+        item.category = Category::of_download(&item.file_name, &from);
         item.size = None;
         item.downloaded = 0;
         item.live = None;

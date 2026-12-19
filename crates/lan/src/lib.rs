@@ -182,7 +182,10 @@ pub(crate) struct Inner {
     /// session listens on: what a paired DDM starting one of them is told (`serve::torrent`).
     pub(crate) torrents: RwLock<(Option<u16>, HashSet<String>)>,
     pub(crate) pairing: Mutex<pair::State>,
+    /// Never held while the listener starts (the window reads it): [`Lan::apply`]'s changes go
+    /// one after the other by `applying` instead.
     run: Mutex<Run>,
+    applying: Mutex<()>,
     /// Where each paired DDM was heard from last, and when (this run).
     online: Mutex<HashMap<String, (SocketAddr, Instant)>>,
     /// A client for each paired DDM, trusting its authority only.
@@ -250,6 +253,7 @@ impl Lan {
                 torrents: RwLock::default(),
                 pairing: Mutex::default(),
                 run: Mutex::default(),
+                applying: Mutex::default(),
                 online: Mutex::default(),
                 clients: Mutex::default(),
                 asked: tokio::sync::Notify::new(),
@@ -263,7 +267,9 @@ impl Lan {
         }
     }
 
-    /// On or off as `config` says (nothing on the network before it is on).
+    /// On or off as `config` says (nothing on the network before it is on). The listener starts
+    /// or stops with it ([`mdm_remote::Remote::set_guest`]), which can take seconds: for a thread
+    /// other than a window's.
     pub fn apply(&self, config: Config) {
         let config = Config {
             name: match mdm_remote::devices::clean_name(&config.name) {
@@ -272,11 +278,16 @@ impl Lan {
             },
             ..config
         };
-        let mut run = self.inner.run.lock().unwrap();
-        if run.config.as_ref() == Some(&config) {
-            return;
-        }
-        if let Some(d) = run.discovery.take() {
+        let _one = self.inner.applying.lock().unwrap();
+        let stopped = {
+            let mut run = self.inner.run.lock().unwrap();
+            if run.config.as_ref() == Some(&config) {
+                return;
+            }
+            run.config = Some(config.clone());
+            run.discovery.take()
+        };
+        if let Some(d) = stopped {
             d.stop();
         }
         self.inner
@@ -289,13 +300,17 @@ impl Lan {
             self.inner
                 .remote
                 .set_looking(config.discovery != Discovery::Off);
-            run.discovery = discovery::start(&self.inner, &config.discovery);
+            let discovery = discovery::start(&self.inner, &config.discovery);
+            self.inner.run.lock().unwrap().discovery = discovery;
+            // A Pair window opened meanwhile shows this DDM to the others now.
+            if self.inner.pairing.lock().unwrap().is_open() {
+                self.inner.say(discovery::Say::Pair);
+            }
         } else {
             self.inner.remote.set_guest(None);
             self.inner.remote.set_looking(false);
             self.inner.pairing.lock().unwrap().close();
         }
-        run.config = Some(config);
     }
 
     pub fn is_on(&self) -> bool {

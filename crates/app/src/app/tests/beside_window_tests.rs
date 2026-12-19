@@ -1,6 +1,7 @@
 //! #743, the paths the first part left: what the window's thread asked the disk, asked beside it.
 
 use super::*;
+use crate::app::disk::{gone_of, still_missing};
 use crate::app::watch::clipboard_catches;
 use mdm_engine::{Begin, Destination};
 use std::path::Path;
@@ -85,7 +86,7 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
     let gone = files.clone();
     let remover = std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(150));
-        delete_files(&gone, &gone[..1], "file.zip");
+        delete_files(&gone, &gone[..1], "file.zip", crate::trash::Fate::Good);
         drop(done);
     });
     match look(&again, waits).decide() {
@@ -100,9 +101,16 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
         "gone: nothing to wait for"
     );
     // One that can't go (here a folder in its place) is said, its row gone all the same.
+    let _one = TOLD_TESTS.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::create_dir_all(at.join("inside")).unwrap();
     let _ = crate::dialogs::told();
-    delete_files(&files_of(&at, true), std::slice::from_ref(&at), "file.zip");
+    let fate = crate::trash::Fate::Good;
+    delete_files(
+        &files_of(&at, true),
+        std::slice::from_ref(&at),
+        "file.zip",
+        fate,
+    );
     let told = crate::dialogs::told();
     assert!(
         told.iter()
@@ -110,6 +118,9 @@ fn a_delete_with_files_goes_beside_the_window_and_a_readd_waits_for_it() {
         "{told:?}"
     );
 }
+
+/// The tests that look at what was told (one list for the whole process), one at a time.
+static TOLD_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// A gallery stopped part-way: Delete with its files takes those it saved and the parts of those
 /// it was at, never another file of the folder.
@@ -128,13 +139,43 @@ fn a_stopped_gallery_goes_with_its_files_and_their_parts() {
     item.gallery = Some(Default::default());
     item.written_files = Some(vec![saved.clone(), begun.clone()]);
     let own = own_files(&item).unwrap();
-    delete_files(&with_parts(&item, &own), &own, "birds");
+    let fate = crate::trash::Fate::Good;
+    let _one = TOLD_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+    delete_files(&with_parts(&item, &own), &own, "birds", fate);
     assert!(!saved.exists() && !part.exists());
     assert!(other.is_file(), "the person's own file stays");
+    // Other tests tell things at the same time.
+    let told = crate::dialogs::told();
     assert!(
-        crate::dialogs::told().is_empty(),
-        "one not there isn't said"
+        !told.iter().any(|(_, m)| m.contains("birds")),
+        "one not there isn't said: {told:?}"
     );
+}
+
+/// Delete sends a finished file to the Recycle Bin: one the bin doesn't take stays in its folder;
+/// what DDM kept for itself beside it goes for good. Windows' own silent delete
+/// took such a file for good without a word.
+#[test]
+fn a_file_the_bin_does_not_take_is_kept() {
+    // A finished file is the person's, also when its own name looks like a part file's.
+    for name in ["kept by the bin.zip", "Lesson.part-2.mp4", "notes.tmp"] {
+        a_file_stays_unless_for_good(name);
+    }
+}
+
+fn a_file_stays_unless_for_good(name: &str) {
+    let dir = tempfile::tempdir().unwrap();
+    let at = dir.path().join(name);
+    std::fs::write(&at, b"all of it").unwrap();
+    resume_state(&row(1, &at, Status::Complete));
+    let bin = crate::trash::Fate::Bin;
+    delete_files(&files_of(&at, true), std::slice::from_ref(&at), name, bin);
+    assert_eq!(std::fs::read(&at).unwrap(), b"all of it");
+    assert!(!state_path(&at).exists());
+    // Asked for good, it goes.
+    let good = crate::trash::Fate::Good;
+    delete_files(&files_of(&at, true), std::slice::from_ref(&at), name, good);
+    assert!(!at.exists());
 }
 
 /// What a start writes, and so which removals it waits for: a file its name and the names
@@ -425,4 +466,33 @@ fn properties_rewrite_the_resume_state_beside_the_window() {
     assert_eq!((saved.url.clone(), saved.final_url), (new.clone(), new));
     follow_state(&dir.path().join("none.ddm.json"), true, None);
     assert!(!dir.path().join("none.ddm.json").exists());
+}
+
+/// Delete All Missing takes the finished downloads whose file is gone from a folder that is
+/// there, not those on a drive that isn't; and at the answer only the ones still without it.
+#[test]
+fn only_downloads_whose_file_is_gone_are_taken_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let (there, gone) = (dir.path().join("a.zip"), dir.path().join("b.zip"));
+    // Where a drive was: its folder is left, empty. A folder deleted with its files is gone.
+    let unplugged = dir.path().join("mount").join("Films").join("c.zip");
+    std::fs::create_dir(dir.path().join("mount")).unwrap();
+    let with_folder = dir.path().join("Season 1").join("d.zip");
+    std::fs::write(&there, b"a").unwrap();
+    let look = vec![
+        (1, there),
+        (2, gone.clone()),
+        (3, unplugged),
+        (4, with_folder),
+    ];
+    assert_eq!(gone_of(look), [2, 4]);
+
+    let mut missing = row(2, &gone, Status::Complete);
+    missing.missing = true;
+    // Found or downloaded again while it was asked.
+    let found = row(4, &gone, Status::Complete);
+    let mut again = row(5, &gone, Status::Queued);
+    again.missing = true;
+    let items = [missing, found, again];
+    assert_eq!(still_missing(&items, vec![2, 4, 5, 6]), [2]);
 }

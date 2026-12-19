@@ -2,6 +2,7 @@
 //! (#743), the folders DDM made for them pruned, and Delete's questions.
 
 use super::*;
+use crate::trash::Fate;
 
 /// What replacing a download takes from the disk ([`replacement`]), as the window knows it:
 /// read and removed beside the window ([`Removal::files`], [`Removal::run`]; #743).
@@ -207,6 +208,8 @@ pub(super) struct Deleting {
     pub(super) own: Option<Prune>,
     pub(super) name: String,
     pub(super) prune: Option<Prune>,
+    /// What becomes of its finished file (and of what came with it: subtitles, a picture).
+    pub(super) fate: Fate,
 }
 
 /// The folders DDM made for downloads as they started, beside the window (`StartLook`): which
@@ -240,12 +243,28 @@ impl App {
     /// the selection goes with them, the row that comes after them is selected, as in Explorer,
     /// so Delete can be pressed again.
     pub(super) fn remove_downloads(&mut self, ids: &[u64], files: bool) {
+        self.remove_downloads_as(ids, |_| files.then_some(Fate::BinElseGood));
+    }
+
+    /// [`Self::remove_downloads`], each download's file as `fate` says: None leaves it where it
+    /// is.
+    pub(super) fn remove_downloads_as(&mut self, ids: &[u64], fate: impl Fn(u64) -> Option<Fate>) {
+        let given = ids.len();
+        let ids: Vec<u64> = ids
+            .iter()
+            .copied()
+            .filter(|id| !self.moving.iter().any(|(m, ..)| m == id))
+            .collect();
+        if ids.len() < given {
+            self.notice = Some(still_moving_notice());
+        }
+        let ids = ids.as_slice();
         let before = self.shown_ids();
         self.extracts.forget(ids);
         self.after_forget(ids);
         let deleting = ids
             .iter()
-            .filter_map(|id| self.remove_download(*id, files))
+            .filter_map(|id| self.remove_download(*id, fate(*id)))
             .collect();
         self.delete_beside(deleting);
         let after = self.shown_ids();
@@ -276,21 +295,22 @@ impl App {
         });
     }
 
-    /// Take a download off the list (not while it runs); with `files`, its file goes from disk
-    /// too: a finished file, or the data so far (a torrent's files when its session runs). The
+    /// Take a download off the list (not while it runs); with a `fate`, its file goes from its
+    /// folder too: a finished one to the bin or for good, as it says, the data so far always for
+    /// good, and a torrent's files for good when its session runs. The
     /// row leaves at once; its files are handed back, for the caller to remove beside the window
     /// (`delete_beside`, #743: a sleeping hard disk, a USB drive or a network folder can take
     /// seconds to answer), a download that would write among them meanwhile (added again,
     /// started) waiting for them to go (`Removing`).
     #[must_use]
-    pub(super) fn remove_download(&mut self, id: u64, files: bool) -> Option<Deleting> {
+    pub(super) fn remove_download(&mut self, id: u64, fate: Option<Fate>) -> Option<Deleting> {
         let mut deleting = None;
         if self.item(id).is_some_and(|i| i.live.is_none()) {
             self.release_link(id);
             self.take_made();
             let row = self.items.iter().find(|i| i.id == id);
             if let Some((i, spec)) = row.and_then(|i| Some((i, i.torrent.as_ref()?))) {
-                let delete = files.then(|| {
+                let delete = fate.is_some().then(|| {
                     let (name, prune) = (i.file_name.clone(), self.prune_for(i));
                     let ctx = self.ui_ctx.clone();
                     Box::new(move |left: Vec<(PathBuf, std::io::Error)>| {
@@ -304,7 +324,7 @@ impl App {
                     }) as Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>
                 });
                 self.torrent_host.forget(&self.rt, spec, delete);
-            } else if files
+            } else if let Some(fate) = fate
                 && let Some(i) = row
                 && let Some(mut removal) = replacement(&self.items, id, true)
             {
@@ -331,6 +351,7 @@ impl App {
                     },
                     name: i.file_name.clone(),
                     prune: self.prune_for(i),
+                    fate,
                 });
             }
             self.items.retain(|i| i.id != id);
@@ -364,7 +385,7 @@ impl App {
         crate::launch::blocking(&self.rt, move || {
             for (d, done) in deleting.into_iter().zip(done) {
                 let files = d.removal.files();
-                delete_files(&files, &d.finished, &d.name);
+                delete_files(&files, &d.finished, &d.name, d.fate);
                 // The folder it saved its files in, and those inside it.
                 if let Some(own) = &d.own {
                     for dir in files.iter().filter_map(|f| f.parent()) {
@@ -421,15 +442,15 @@ impl App {
         let mut keep = vec![downloads.clone()];
         keep.push(
             self.settings
-                .category_dir(model::Category::General, downloads),
+                .own_category_dir(model::Category::General, downloads),
         );
         for cat in model::Category::BUILT_IN {
-            keep.push(self.settings.category_dir(cat, downloads));
+            keep.push(self.settings.own_category_dir(cat, downloads));
         }
         for c in &self.settings.custom_categories {
             keep.push(
                 self.settings
-                    .category_dir(model::Category::Custom(c.id), downloads),
+                    .own_category_dir(model::Category::Custom(c.id), downloads),
             );
         }
         keep.extend(
@@ -491,12 +512,44 @@ impl App {
         // 2026-11-25: a remembered tick erased files on later deletes).
         if self.settings.confirm_delete {
             let one = gone.len() == 1;
-            self.confirm_delete = Some(dialogs::ConfirmDelete::new(
+            let mut question = dialogs::ConfirmDelete::new(
                 gone.iter().map(|i| i.id).collect(),
                 first.file_name.clone(),
                 one && first.status != Status::Complete,
                 files,
-            ));
+            );
+            // The finished files among them, for the question to say where they go: a stopped
+            // gallery has some too.
+            let finished: Vec<&Item> = gone
+                .iter()
+                .copied()
+                .filter(|i| {
+                    i.status == Status::Complete || own_files(i).is_some_and(|f| !f.is_empty())
+                })
+                .collect();
+            question.finished = finished
+                .iter()
+                .map(|i| (i.id, i.file_name.clone()))
+                .collect();
+            let ids = question.ids.clone();
+            // A torrent's files are its session's to delete, which does it for good.
+            let files: Vec<(u64, Option<FileSize>)> = finished
+                .iter()
+                .map(|i| {
+                    // A gallery's, by the first of them and the size of all.
+                    let own = own_files(i).and_then(|f| f.into_iter().next());
+                    let file = (i.torrent.is_none())
+                        .then(|| (own.unwrap_or_else(|| i.dest.clone()), i.size));
+                    (i.id, file)
+                })
+                .collect();
+            self.confirm_delete = Some(question);
+            if !files.is_empty() {
+                self.ask_beside(move || Beside::NoBin {
+                    ids,
+                    files: without_a_bin(&files),
+                });
+            }
         } else {
             let ids: Vec<u64> = gone.into_iter().map(|i| i.id).collect();
             self.remove_downloads(&ids, files);
@@ -512,6 +565,26 @@ impl App {
             .collect();
         self.ask_delete(done, false);
     }
+}
+
+/// A file, and its size when the list knows it.
+type FileSize = (PathBuf, Option<u64>);
+
+/// Which of `files` (a download and its file; None: not the bin's to take) have no bin to go to.
+/// Asks the drives: beside the window.
+fn without_a_bin(files: &[(u64, Option<FileSize>)]) -> std::collections::HashSet<u64> {
+    let mut bins = crate::trash::Bins::default();
+    files
+        .iter()
+        .filter(|(_, file)| match file {
+            Some((path, size)) => {
+                let size = size.or_else(|| std::fs::metadata(path).ok().map(|m| m.len()));
+                !bins.take(path, size.unwrap_or_default())
+            }
+            None => true,
+        })
+        .map(|(id, _)| *id)
+        .collect()
 }
 
 /// The waits a download writing `writes` in `folder` has for the removals under way (#743).
@@ -605,10 +678,24 @@ pub(super) fn files_of(dest: &std::path::Path, complete: bool) -> Vec<PathBuf> {
     files
 }
 
+/// Whether `file` is something only DDM and its helpers use (a part file, its state, a stream not
+/// joined yet), which is no use in the bin.
+fn working_file(file: &std::path::Path) -> bool {
+    let name = file
+        .file_name()
+        .map(|n| n.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    [".ddm.", ".mdm."].iter().any(|m| name.contains(m))
+        || [".part", ".ytdl", ".temp", ".tmp"]
+            .iter()
+            .any(|e| name.ends_with(e) || name.contains(&format!("{e}-")))
+}
+
 /// Delete with its files, beside the window (#743): `files` removed ([`Removal::files`]); the
-/// `finished` ones that can't go (open in a player) are said, not skipped silently (`file_name`,
-/// the row's name); one that isn't there, or a part file that can't go, is left as it is.
-pub(super) fn delete_files(files: &[PathBuf], finished: &[PathBuf], file_name: &str) {
+/// `finished` ones go as `fate` says, and so does what came with them. Those that can't go (open in
+/// a player, not taken by the bin) are said, not skipped silently (`file_name`, the row's name);
+/// one that isn't there, or a part file that can't go, is left as it is.
+pub(super) fn delete_files(files: &[PathBuf], finished: &[PathBuf], file_name: &str, fate: Fate) {
     // A part file kept where an earlier temporary directory was (Options → Save to): its state
     // says where.
     for f in files
@@ -625,7 +712,14 @@ pub(super) fn delete_files(files: &[PathBuf], finished: &[PathBuf], file_name: &
     }
     let mut left: Option<(usize, std::io::Error)> = None;
     for f in files {
-        match remove_path(f) {
+        // A finished file is the person's whatever its name ("Lesson.part-2.mp4").
+        let theirs = finished.contains(f) || (!finished.is_empty() && !working_file(f));
+        let gone = if theirs && !f.is_dir() {
+            crate::trash::delete(f, fate)
+        } else {
+            remove_path(f)
+        };
+        match gone {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound && finished.contains(f) => {
                 left.get_or_insert((0, e)).0 += 1;
             }

@@ -18,7 +18,7 @@ fn main() {
     let mut stores: Vec<PathBuf> = Vec::new();
     for (i, s) in args[1..].iter().enumerate() {
         let p = PathBuf::from(s);
-        if p.extension().is_some_and(|e| e == "zip") {
+        if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip")) {
             let dir = tmp.join(i.to_string());
             let bytes = std::fs::read(&p).unwrap_or_else(|e| fail(&format!("{s}: {e}")));
             mdm_crash::symbols::extract(&bytes, &dir)

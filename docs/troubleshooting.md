@@ -82,10 +82,11 @@ On Windows, DDM draws its windows with Direct3D 12; on Linux and macOS, with Ope
 ![View → Draw with open: OpenGL and Direct3D](images/help/draw-with.webp)
 *View → Draw with: the other way of drawing.*
 
-- If Direct3D, Vulkan or Metal can't start on your computer (no driver for it, some virtual machines), or its first window doesn't show within 10 seconds of its own (the time DDM spends loading your list and its icons doesn't count, however slow the computer is just after it starts), DDM draws with OpenGL, and **View → Draw with** says so and why. Choosing it again tries it again at the next start.
+- If Direct3D, Vulkan or Metal can't start on your computer (no driver for it, some virtual machines), or its first window doesn't show within 10 seconds of its own (the time DDM spends loading your list and its icons doesn't count, however slow the computer is just after it starts), DDM draws with OpenGL, and **View → Draw with** says so and why. The same goes for OpenGL, with the others. DDM tries it again by itself after a week or more, and at the next start after the graphics driver was updated; choosing it again tries it at the next start.
+- If DDM freezes for good or closes inside the graphics driver, or freezes there twice within a month, its next start draws another way too, and says so once.
 - On Linux, Vulkan needs your graphics card's Vulkan driver: Mesa's (`mesa-vulkan-drivers` on Ubuntu and Debian, `vulkan-radeon` or `vulkan-intel` on Arch) for AMD and Intel, NVIDIA's own driver for NVIDIA.
-- If neither can start, DDM draws with a software renderer (Microsoft's on Windows, Mesa's on Linux), so the window still opens (Remote Desktop, a virtual machine without a graphics driver). It works, but keeps the processor busier.
-- If the graphics card is reset while DDM runs (a driver update), DDM starts again by itself. Lost twice in 10 minutes, it goes back to OpenGL, and **View → Draw with** says why.
+- If neither works, DDM draws with a software renderer (Microsoft's on Windows, Mesa's on Linux), so the window still opens (Remote Desktop, a virtual machine without a graphics driver). It works, but keeps the processor busier.
+- If the graphics card is reset while DDM runs (a driver update), DDM starts again by itself. The downloads that ran go on. Lost twice in 10 minutes, it draws another way, and **View → Draw with** says why.
 - Updating the graphics driver from the card maker's site (Intel, AMD or NVIDIA) fixes many of these problems.
 - A freeze whose report shows the window thread inside the graphics driver as it shows a frame (`ig4icd64.dll` or `ig9icd64.dll` for Intel, `nvoglv64.dll` for NVIDIA, `atio6axx.dll` for AMD, under `opengl32.dll`) is the driver's OpenGL stuck, not DDM: on Windows, choose **View → Draw with → Direct3D** (the default) and restart DDM, and update the graphics driver. If **Draw with** says Direct3D didn't start there, the line under it says why.
 - A freeze or crash report says which one was drawing, on which graphics card and driver, and why that one (chosen, the default, or the other one failing), on its `Drawing with:` line near the top: include it when you report a problem. A freeze report also says whether DDM was busy, waiting, or hardly ran at all (a computer too busy to run it); see [Crash reports](crash-reports.md).
@@ -122,7 +123,9 @@ A minimal Linux system (often with the AppImage, the tar.gz or a build from sour
 - Linux: `~/.local/share/dannexdownloadmanager`; a Mac: `~/Library/Application Support/dannexdownloadmanager`.
 - Passwords (Sites Logins, the proxy, debrid accounts) are in the system's keychain, not in `downloads.json`; see [Options → Sites Logins](options.md#sites-logins).
 
-To back up your list, quit DDM (**Tasks → Exit**) and copy `downloads.json`.
+DDM keeps copies of the list by itself: once a day, at that day's first change, in the `list-copies` folder beside `downloads.json`. The last seven days stay, then one a week for four more weeks. **Tasks → Import → Earlier copy of the list...** shows them with their date and number of downloads, and brings back the downloads that are no longer in your list (nothing in the list changes or goes away). **Keep a copy of the list every day** in that window turns the copies off.
+
+If `downloads.json` is damaged (a power cut, a failing drive), DDM reads the newest copy it can at its next start and says which one; the damaged file stays beside it. To back up your list yourself, quit DDM (**Tasks → Exit**) and copy `downloads.json`.
 
 ## Updates
 

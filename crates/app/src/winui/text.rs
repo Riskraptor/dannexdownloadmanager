@@ -3,39 +3,47 @@
 
 use super::*;
 
-/// `caption` as it fits from its English pen `x` to the far edge of what the painter may draw on
-/// (the window, or the box it sits in), keeping a 6 px margin, and ending 5 px before English x
-/// `until` (a control after the caption): whole, or cut with "..." (true).
-pub(super) fn fit_caption_until(
-    p: &Painter,
-    x: f32,
-    caption: &str,
-    until: Option<f32>,
-) -> (String, bool) {
-    let clip = p.clip_rect();
-    // The far edge in English coordinates: the screen's left edge when mirrored.
-    let edge = if rtl() { mx(clip.left()) } else { clip.right() };
-    let end = until.map_or(edge - 6.0, |u| (u - 5.0).min(edge - 6.0));
-    let room = end - x;
-    if text_width(p, caption) <= room {
-        (caption.to_owned(), false)
-    } else {
-        (ellipsize(p, &tahoma(), caption, room.max(0.0)), true)
-    }
-}
-
 /// A painter whose shapes no one sees (fully transparent: a list's row out of view, made for a
 /// screen reader's sake): its text is neither laid out nor measured, it has no width.
 pub fn unseen(p: &Painter) -> bool {
     p.opacity() == 0.0
 }
 
-/// `s` laid out on one line in the interface's direction (nothing for an [`unseen`] painter).
+/// `s` laid out on one line in its [`direction`] (nothing for an [`unseen`] painter).
 pub fn galley(p: &Painter, font: FontId, s: &str, color: Color32) -> std::sync::Arc<egui::Galley> {
+    galley_in(p, font, s, color, direction(s))
+}
+
+fn galley_in(
+    p: &Painter,
+    font: FontId,
+    s: &str,
+    color: Color32,
+    direction: egui::epaint::text::TextDirection,
+) -> std::sync::Arc<egui::Galley> {
     let s = if unseen(p) { "" } else { s };
     let mut job = egui::text::LayoutJob::simple(s.to_owned(), font, color, f32::INFINITY);
-    job.direction = direction();
+    job.direction = direction;
     p.layout_job(job)
+}
+
+/// A line of a text of several, in that text's `direction`: one line of a translated paragraph
+/// may hold nothing but a name in Latin letters. Returns its rect on screen.
+pub(super) fn text_line(
+    p: &Painter,
+    x: f32,
+    baseline: f32,
+    line: &str,
+    color: Color32,
+    direction: egui::epaint::text::TextDirection,
+) -> Rect {
+    paint_from(
+        p,
+        x,
+        baseline,
+        galley_in(p, tahoma(), line, color, direction),
+        color,
+    )
 }
 
 /// Draw `s` with its pen (its start) at English `x` and its baseline (last cap row) at
@@ -44,99 +52,6 @@ pub fn text(p: &Painter, x: f32, baseline: f32, s: &str, color: Color32) -> Rect
     let drawn = text_font(p, tahoma(), x, baseline, s, color);
     note_caption(p, s, drawn);
     drawn
-}
-
-/// The caption painted last in this window (text, where, which pass): the next text box or
-/// drop-down beside or under it takes it as its name for screen readers ([`caption_for`]).
-pub(super) fn caption_key(ctx: &egui::Context) -> egui::Id {
-    egui::Id::unique(("last-caption", ctx.viewport_id()))
-}
-
-/// The captions painted this pass and not yet taken, in order.
-#[derive(Clone, Default)]
-struct Captions {
-    pass: u64,
-    painted: std::collections::VecDeque<(String, Rect)>,
-}
-
-/// As many captions as a window may paint before the controls they name.
-const CAPTIONS: usize = 64;
-
-pub(super) fn note_caption(p: &Painter, s: &str, drawn: Rect) {
-    let s = s.trim();
-    if s.is_empty() || s.chars().count() > 80 {
-        return;
-    }
-    let ctx = p.ctx();
-    // The key first: asking the context inside its lock deadlocks.
-    let (key, pass) = (caption_key(ctx), ctx.cumulative_pass_nr());
-    ctx.data_mut(|d| {
-        let c: &mut Captions = d.get_temp_mut_or_default(key);
-        if c.pass != pass {
-            c.pass = pass;
-            c.painted.clear();
-        }
-        if c.painted.len() == CAPTIONS {
-            c.painted.pop_front();
-        }
-        c.painted.push_back((s.to_owned(), drawn));
-    });
-}
-
-/// The caption that names `control` (screen rect), painted this pass before it: the one painted
-/// just before, at its leading side on the same row or right above it; else, where a window
-/// paints its captions first, the nearest at its side or right above its start. Taken once.
-pub(super) fn caption_for(ctx: &egui::Context, control: Rect) -> Option<String> {
-    let (key, pass) = (caption_key(ctx), ctx.cumulative_pass_nr());
-    // In English (a right-to-left window has its captions at the right).
-    let c = rect(control);
-    let s = ctx.data_mut(|d| {
-        let all: &mut Captions = d.get_temp_mut_or_default(key);
-        if all.pass != pass {
-            return None;
-        }
-        let last = all.painted.len().checked_sub(1)?;
-        let of = |i: usize| {
-            let b = rect(all.painted[i].1);
-            beside_or_above(b, c, i == last).map(|far| (far, i))
-        };
-        let at = match of(last) {
-            Some((_, i)) => i,
-            None => {
-                (0..last)
-                    .filter_map(of)
-                    .min_by(|a, b| a.0.total_cmp(&b.0))?
-                    .1
-            }
-        };
-        all.painted.remove(at).map(|(s, _)| s)
-    })?;
-    Some(s.trim_end_matches(':').trim().replace('&', ""))
-}
-
-/// How far caption `b` is from control `c` it may name (both in English): None when it is
-/// neither at its side nor above it. `last`: painted just before it, so it may be further off.
-fn beside_or_above(b: Rect, c: Rect, last: bool) -> Option<f32> {
-    let gap = c.left() - b.right();
-    if gap >= -4.0 && b.bottom() > c.top() && b.top() < c.bottom() {
-        return (last || gap < 120.0).then_some(gap.max(0.0));
-    }
-    let under = c.top() - b.bottom();
-    let starts = if last {
-        b.left() < c.right()
-    } else {
-        (b.left() - c.left()).abs() <= 12.0
-    };
-    // One at its side goes before one above it.
-    ((-3.0..=24.0).contains(&under) && starts).then_some(200.0 + under.max(0.0))
-}
-
-/// A text box's or drop-down's name for screen readers, from its caption ([`caption_for`]).
-pub(super) fn name_from_caption(resp: &Response) {
-    if let Some(name) = caption_for(&resp.ctx, resp.rect) {
-        resp.ctx
-            .accesskit_node_builder(resp.id, |node| node.set_label(name));
-    }
 }
 
 /// Like [`text`] in any font.
@@ -148,7 +63,17 @@ pub fn text_font(
     s: &str,
     color: Color32,
 ) -> Rect {
-    let g = galley(p, font, s, color);
+    paint_from(p, x, baseline, galley(p, font, s, color), color)
+}
+
+/// `g` with its start at English `x`; its rect on screen.
+fn paint_from(
+    p: &Painter,
+    x: f32,
+    baseline: f32,
+    g: std::sync::Arc<egui::Galley>,
+    color: Color32,
+) -> Rect {
     // The text's box in English, then on screen (its start at the mirrored edge in RTL).
     let left = rect(Rect::from_min_size(
         pos2(x.round(), 0.0),
@@ -609,71 +534,4 @@ pub fn label(p: &Painter, x: f32, baseline: f32, s: &str, enabled: bool) -> Rect
 /// put text 1–3 px high in the 22–26 px ones).
 pub fn baseline_in(top: f32, height: f32) -> f32 {
     top + ((height - 8.0) / 2.0).floor() + 7.0
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Captions painted at these places (right, top of a row 13 px high), then each control's
-    /// name.
-    fn names(captions: &[(&str, f32, f32)], controls: &[(f32, f32)]) -> Vec<Option<String>> {
-        let ctx = egui::Context::default();
-        let mut out = Vec::new();
-        let mut frame = ctx.run_ui(Default::default(), |ui| {
-            out.clear();
-            let p = ui.painter().clone();
-            for (s, right, top) in captions {
-                let at = Rect::from_min_max(pos2(right - 40.0, *top), pos2(*right, top + 13.0));
-                note_caption(&p, s, at);
-            }
-            for (left, top) in controls {
-                let at = Rect::from_min_size(pos2(*left, *top), vec2(64.0, 21.0));
-                out.push(caption_for(ui.ctx(), at));
-            }
-        });
-        frame.textures_delta.clear();
-        out
-    }
-
-    fn some(names: &[&str]) -> Vec<Option<String>> {
-        names.iter().map(|n| Some((*n).to_owned())).collect()
-    }
-
-    #[test]
-    fn captions_painted_first_name_their_own_controls() {
-        // A column of captions, then the column of their fields, in any order.
-        let captions = [
-            ("From:", 50.0, 4.0),
-            ("Save &in", 50.0, 34.0),
-            ("File name", 50.0, 64.0),
-        ];
-        assert_eq!(
-            names(&captions, &[(60.0, 60.0), (60.0, 0.0), (60.0, 30.0)]),
-            some(&["File name", "From", "Save in"])
-        );
-        // Two pairs on one row: each field its own caption.
-        assert_eq!(
-            names(
-                &[("From", 50.0, 4.0), ("To", 170.0, 4.0)],
-                &[(60.0, 0.0), (180.0, 0.0)]
-            ),
-            some(&["From", "To"])
-        );
-    }
-
-    #[test]
-    fn a_caption_names_one_control_and_none_far_from_it() {
-        let one = [("Quality", 50.0, 4.0)];
-        assert_eq!(names(&one, &[(60.0, 0.0), (140.0, 0.0)])[1], None);
-        // Another row, and another column of the same row.
-        assert_eq!(names(&one, &[(60.0, 60.0)]), [None]);
-        let two = [("Quality", 50.0, 4.0), ("Status", 50.0, 300.0)];
-        assert_eq!(names(&two, &[(400.0, 0.0)]), [None]);
-        // Right above.
-        assert_eq!(
-            names(&[("Address", 50.0, 0.0)], &[(10.0, 16.0)]),
-            some(&["Address"])
-        );
-    }
 }

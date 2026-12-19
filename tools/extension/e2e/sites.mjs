@@ -30,7 +30,7 @@ export const SITES = [
   { name: "youtube-music", url: "https://music.youtube.com/watch?v=aqz-KE-bpKQ", audio: true },
   { name: "soundcloud", url: "https://soundcloud.com/forss/flickermood", play: [".fullHero__playButton .sc-button-play", ".sound__header .sc-button-play", ".sc-button-play", '[class*="playButton"]', 'button[title="Play"]'], audio: true },
   { name: "boomplay", url: "https://www.boomplay.com/", find: 'a[href*="/songs/"]', play: [".playBtn", ".btn_play", 'button[class*="play" i]', '[class*="play" i][role="button"]'], audio: true },
-  { name: "bandcamp", url: "https://bandcamp.com/discover", find: 'a[href*=".bandcamp.com/album/"], a[href*=".bandcamp.com/track/"]', play: [".playbutton", ".play-btn", 'button[aria-label*="Play" i]'], audio: true },
+  { name: "bandcamp", url: "https://chriszabriskie.bandcamp.com/album/cylinders", play: [".playbutton", ".play-btn", 'button[aria-label*="Play" i]'], audio: true },
   { name: "mixcloud", url: "https://www.mixcloud.com/discover/", find: 'a[href^="https://www.mixcloud.com/"][href*="/"][data-testid*="title" i], main a[href^="/"][href$="/"]', audio: true },
   { name: "audiomack", url: "https://audiomack.com/trending-now", find: 'a[href*="/song/"]', play: ['button[aria-label*="Play" i]', '[class*="play" i] button', 'button[class*="play" i]'], audio: true },
   { name: "archive-audio", url: "https://archive.org/details/MLKDream", play: [".jw-icon-display", 'button[aria-label*="Play" i]', ".iconochive-play"], audio: true },
@@ -50,10 +50,12 @@ export const SITES = [
   { name: "linkedin", url: "https://www.linkedin.com/feed/" },
   { name: "videojs", url: "https://videojs.com/advanced/" },
   { name: "jwplayer", url: "https://www.jwplayer.com/developers/web-player-demos/" },
-  { name: "dw-news", url: "https://www.dw.com/en/live-tv/s-100825" },
+  { name: "dw-news", url: "https://www.dw.com/en/live-tv/channel-english", play: [".video-player .bg-poster", ".bg-poster"] },
   { name: "nhk-world", url: "https://www3.nhk.or.jp/nhkworld/en/live/" },
   { name: "npr-podcast", url: "https://www.npr.org/podcasts/510289/planet-money", play: ['[class*="audio-module-listen"]', 'button[aria-label^="Play" i]', ".audio-module-controls-play", 'button[data-metrics-action*="play" i]'], audio: true },
   { name: "somafm-radio", url: "https://somafm.com/player/#/now-playing/groovesalad", play: ['button[aria-label*="Play" i]', ".play-button", 'button[title*="Play" i]'], audio: true },
+  { name: "radio-paradise", url: "https://radioparadise.com/player", play: ['button[aria-label*="Play" i]', '[class*="play" i][role="button"]', 'button[class*="play" i]', '[class*="play-button" i]'], audio: true },
+  { name: "fip-radio", url: "https://www.radiofrance.fr/fip", play: ['button[aria-label*="couter" i]', 'button[class*="play" i]', 'button[aria-label*="Play" i]'], audio: true },
   { name: "w3s-video", url: "https://www.w3schools.com/html/html5_video.asp" },
   { name: "w3s-audio", url: "https://www.w3schools.com/html/html5_audio.asp", audio: true },
   { name: "tiktok", url: "https://www.tiktok.com/@scout2015/video/6718335390845095173" },
@@ -81,12 +83,19 @@ const SITE_PLAY = (selectors) => `(async () => {
   const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < innerHeight ? r : null; };
   const at = (e) => { e.scrollIntoView({ block: "center", behavior: "instant" }); const r = visible(e); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2, what: e.localName + (e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : "") }; };
   const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8; };
-  for (const sel of ${JSON.stringify(selectors)}) for (const e of document.querySelectorAll(sel)) if (shown(e)) return at(e);
-  const all = [...document.querySelectorAll("video, audio")]; const walk = (root, d) => { if (d > 4) return; for (const e of root.querySelectorAll("*")) if (e.shadowRoot) { all.push(...e.shadowRoot.querySelectorAll("video, audio")); walk(e.shadowRoot, d + 1); } };
+  // A player made of custom elements (archive.org's) has its parts in their open shadow roots.
+  const roots = [document]; const walk = (root, d) => { if (d > 6) return; for (const e of root.querySelectorAll("*")) if (e.shadowRoot) { roots.push(e.shadowRoot); walk(e.shadowRoot, d + 1); } };
   walk(document, 0);
+  const every = (sel) => roots.flatMap((root) => [...root.querySelectorAll(sel)]);
+  for (const sel of ${JSON.stringify(selectors)}) for (const e of every(sel)) if (shown(e)) return at(e);
+  // A button that says it in words ("Écouter", "Listen live").
+  for (const e of every("button, [role=button]")) if (shown(e) && /^(play|listen|listen live|watch live|écouter|abspielen|jetzt hören|reproducir|escuchar)$/i.test((e.textContent || "").trim())) return at(e);
+  const all = every("video, audio");
+  // A video its page keeps tiny until its poster is clicked (DW's is 1 px wide): its player's box.
+  for (const m of all) if (m.paused && m.localName === "video" && m.getBoundingClientRect().width < 50) { let box = m.parentElement; while (box && box.getBoundingClientRect().width < 200) box = box.parentElement; if (box && box !== document.body && box !== document.documentElement && box.getBoundingClientRect().height >= 100) return at(box); }
   for (const m of all) if (m.paused && (m.currentSrc || m.src || m.querySelector("source"))) { try { m.scrollIntoView({ block: "center", behavior: "instant" }); m.muted = false; await m.play(); return "played"; } catch {} }
   const generic = 'button[aria-label^="Play" i], [role="button"][aria-label^="Play" i], button[title^="Play" i], .vjs-big-play-button, .jw-icon-display, .ytp-large-play-button, .ytmusic-player-bar #play-pause-button';
-  for (const e of document.querySelectorAll(generic)) if (shown(e)) return at(e);
+  for (const e of every(generic)) if (shown(e)) return at(e);
   return null;
 })()`;
 
@@ -138,7 +147,7 @@ export async function oneSite(s, site, r) {
   // (Its title, or the page's first words: Vimeo's keeps its own title over "Verify to continue".)
   const blocked = async () =>
     /^(just a moment|attention required|verify you are human|access denied)/i.test(String(await s.evaluate("document.title").catch(() => "")).trim()) ||
-    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
+    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure|enter the characters seen in the image)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
   // A windowed browser (E2E_HEADED) often passes such a check by itself in a few seconds, as a
   // person's does (its address carries __cf_chl meanwhile): waited for, nothing clicked here.
   // One that asks for a tick ("Verify you are human") waits for the person at the screen:
@@ -160,7 +169,7 @@ export async function oneSite(s, site, r) {
   }
   await decline();
   if (site.find) {
-    const href = await until(`a link ${site.find}`, 12000, () => s.evaluate(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(site.find)})].find((a) => a.getBoundingClientRect().width > 0); return a ? a.href : ""; })()`)).catch(() => "");
+    const href = await until(`a link ${site.find}`, 25000, () => s.evaluate(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(site.find)})].find((a) => a.getBoundingClientRect().width > 0); return a ? a.href : ""; })()`)).catch(() => "");
     if (!href) throw new Error(`no ${site.find} on ${at}`);
     at = await s.navigate(href, { loose: true });
     await sleep(3000);
@@ -168,7 +177,7 @@ export async function oneSite(s, site, r) {
   }
   r.page = at;
   await s.evaluate(SITE_CLOCK);
-  const started = await until("something to play", 8000, () => s.evaluate(SITE_PLAY(site.play || []))).catch(() => null);
+  const started = await until("something to play", 20000, () => s.evaluate(SITE_PLAY(site.play || []))).catch(() => null);
   if (started && typeof started === "object") {
     await s.mouse(started.x, started.y, "click");
     r.notes.push(`clicked ${started.what}`);
@@ -209,6 +218,8 @@ export async function oneSite(s, site, r) {
   if (clock && clock.button) r.playToButtonMs = Math.round(clock.button - (clock.playing || clock.t0));
   if (clock) r.notes.push(`play() ${clock.plays}x (${clock.loose} out of the document)${await s.evaluate("navigator.mediaSession && navigator.mediaSession.metadata ? `, session: ${navigator.mediaSession.metadata.title}` : \"\"").catch(() => "")}`);
   if (!b) {
+    // A play button that is a plain link to the file (a podcast's): DDM takes the click itself.
+    if (WIN && fileInfoReady(appPid()) !== null) r.notes.push("the click itself went to DDM (Download File Info)");
     r.notes.push("no button");
     return;
   }

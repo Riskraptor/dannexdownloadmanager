@@ -280,6 +280,44 @@ async fn pause_and_resume_continues_where_it_stopped() {
     );
 }
 
+/// A stopped download moved to another folder under another name goes on there from what it had,
+/// and nothing of it stays behind.
+#[tokio::test]
+async fn a_stopped_download_goes_on_in_its_new_folder() {
+    let s = server("rate=1M").await;
+    let (dir, state) = paused(&s, "/gen/8M/moved.bin?seed=23").await;
+    let saved = mdm_engine::state::ResumeState::load(&state).unwrap();
+    let before = saved.downloaded();
+    assert!(before > 0 && before < 8 << 20, "partial: {before}");
+    let to = dir.path().join("elsewhere").join("other.bin");
+    assert!(mdm_engine::relocate::unfinished(&saved.dest, &to, None).unwrap());
+    let left: Vec<_> = std::fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(left, ["elsewhere"], "nothing stays behind");
+    s.clear_log();
+
+    let state = mdm_engine::state::find_state(&to).expect("its state went along");
+    let out = Download::resume(state, Default::default(), fast_opts())
+        .unwrap()
+        .wait()
+        .await
+        .unwrap();
+    assert_eq!(out.path, to);
+    let mut want = vec![0; 8 << 20];
+    content::fill(23, 0, &mut want);
+    assert!(std::fs::read(&out.path).unwrap() == want, "content");
+    let overlap = fast_opts().verify_overlap;
+    for e in s.log() {
+        assert!(
+            on_disk(e.range.as_deref(), &saved) <= overlap,
+            "asked again for data it had: {:?}",
+            e.range
+        );
+    }
+}
+
 /// A download Dannex 0.6.5 or earlier stopped has `<file>.mdm.part` and `<file>.mdm.json`:
 /// given its old state file (`dannexdownloadmanager-cli resume x.mdm.json`), it continues where
 /// it stopped, under today's names (`.ddm.part`, `.ddm.json`), and no file keeps the old name.

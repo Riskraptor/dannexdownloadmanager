@@ -276,7 +276,7 @@ impl App {
                     self.settings.remote_on = true;
                     self.dirty = true;
                     if let Some(r) = &self.remote {
-                        r.apply(crate::remote::config(&self.settings));
+                        crate::remote::listen(r, crate::remote::config(&self.settings));
                     }
                 }
                 self.phone_send_now(&q.device_id, &q.device, &q.paths, &q.ids);

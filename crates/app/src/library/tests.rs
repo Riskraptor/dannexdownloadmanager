@@ -777,3 +777,37 @@ fn a_slow_pass_says_where_its_time_went() {
         "library: a pass took 5.0 s, in none of its steps (waiting for the system)"
     );
 }
+
+/// A look at a long list goes on where it stopped, and says the same as one made at once.
+#[test]
+fn a_look_at_the_downloads_goes_a_part_at_a_time() {
+    let mut items: Vec<_> = (0..600)
+        .map(|id| {
+            let mut i = crate::model::Item::new(
+                id,
+                "https://example.com/a.mp4".parse().unwrap(),
+                format!("C:/Films/{id}.mp4").into(),
+                crate::model::Category::General,
+            );
+            i.status = crate::model::Status::Complete;
+            i
+        })
+        .collect();
+    let at_once =
+        |items: &[crate::model::Item]| super::Look::default().go_on(items, || true).unwrap();
+    let whole = at_once(&items);
+    // 256 rows, 256 more, the last 88.
+    let mut look = super::Look::default();
+    assert_eq!(look.go_on(&items, || false), None);
+    assert_eq!(look.go_on(&items, || false), None);
+    assert_eq!(look.go_on(&items, || false), Some(whole));
+    // The last one counts too.
+    items[599].missing = true;
+    assert_ne!(at_once(&items), whole);
+    // Most of them deleted between two parts: it ends.
+    let mut look = super::Look::default();
+    assert_eq!(look.go_on(&items, || false), None);
+    items.truncate(10);
+    assert!(look.go_on(&items, || false).is_some());
+    assert!(super::Look::default().go_on(&[], || false).is_some());
+}

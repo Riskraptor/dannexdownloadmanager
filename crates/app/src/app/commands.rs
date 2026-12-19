@@ -28,6 +28,8 @@ pub(super) enum Cmd {
     Resume,
     StopAll,
     DeleteCompleted,
+    /// Downloads → Delete All Missing...: the finished ones whose files are gone, after asking.
+    DeleteMissing,
     /// Downloads → Clean Up Temporary Files: leftover part files no download owns (`leftovers`).
     CleanUpTemp,
     /// Start / stop a queue (index into `App::queues`).
@@ -103,6 +105,8 @@ pub(super) enum Cmd {
     ToggleBoldNames,
     /// View → Choose columns...: the columns' window.
     CustomizeColumns,
+    /// Tasks → Import → Earlier copy of the list...
+    ListCopies,
     /// View → Language: a catalog's code, or follow Windows (`None`).
     Language(Option<&'static str>),
     /// View → Language...: the language picker.
@@ -198,6 +202,7 @@ pub(super) enum Cmd {
     VerifyChecksum,
     /// Right-click → Extract (beyond IDM, #37): a finished archive, into its folder.
     Extract,
+    StopExtract,
     /// Right-click → Convert to, Send to (beyond IDM, after_cmds.rs).
     After(crate::after::Act),
     /// Tasks → Link grabber… (#37): the window, empty (links pasted in) or as it is.
@@ -292,6 +297,7 @@ impl App {
             }
             Cmd::StopAll => self.stop_all(),
             Cmd::DeleteCompleted => self.delete_completed(),
+            Cmd::DeleteMissing => self.look_for_missing(),
             Cmd::CleanUpTemp => self.sweep_leftovers(true),
             Cmd::StartQueue(q) => self.start_queue(q),
             Cmd::StopQueue(q) => self.stop_queue(q),
@@ -546,6 +552,7 @@ impl App {
                 self.settings.list_bold_names = !self.settings.list_bold_names;
                 self.dirty = true;
             }
+            Cmd::ListCopies => self.open_list_copies(ctx),
             Cmd::CustomizeColumns => {
                 if self.columns_dlg.is_none() {
                     self.columns_dlg = Some(crate::columnsdlg::CustomizeColumns::new(&self.list));
@@ -556,9 +563,7 @@ impl App {
             #[cfg(gpu)]
             Cmd::DrawWith(api) => {
                 // Chosen again after it failed here: its next start is tried.
-                if Some(api) == crate::renderer::GPU {
-                    crate::renderer::forget_failure();
-                }
+                crate::renderer::forget_failure(api);
                 tracing::info!("draw with {api:?} from the next start");
                 self.settings.renderer = Some(api);
                 self.dirty = true;
@@ -581,6 +586,10 @@ impl App {
                         self.extracts.offer(i, &self.items, &self.settings, true);
                     }
                 }
+            }
+            Cmd::StopExtract => {
+                let ids = self.targets(target);
+                self.extracts.forget(&ids);
             }
             Cmd::VerifyChecksum => {
                 if let Some(id) = target
@@ -834,7 +843,7 @@ impl App {
                 }
             }
             Cmd::CategoryProps(c) => {
-                let folder = self.settings.category_dir(c, &self.downloads);
+                let folder = self.settings.own_category_dir(c, &self.downloads);
                 self.category_dlg = Some(crate::categories::CategoryDialog::edit(c, &folder));
             }
             // The user's categories and the built-in ones by file type (#93); not General nor

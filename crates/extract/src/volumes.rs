@@ -37,7 +37,9 @@ impl Volume {
 /// The volume `name` is, if it's one (case doesn't matter). A lone `x.rar` is volume 1 of an
 /// old-style set, which may have no other volume.
 pub fn volume_key(name: &str) -> Option<Volume> {
-    let lower = name.to_lowercase();
+    // ASCII's capitals only: the length stays the name's own, which the places found here cut
+    // (some letters take more or fewer bytes in lower case).
+    let lower = name.to_ascii_lowercase();
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     // x.partN.rar
     if let Some(stem) = lower.strip_suffix(".rar")

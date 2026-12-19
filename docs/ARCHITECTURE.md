@@ -331,10 +331,15 @@ eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default t
 Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have
 tried them, #206). View → Draw with picks one, from the next start. One code path does it on
 every system (`crates/app/src/renderer.rs`): when the chosen one can't start, the other one is
-tried, so the windows always open. A watched start with the system's API leaves a marker until
-its first frame is drawn: a start that ends before it (a crash inside the driver), one whose
-first frame doesn't come within 10 seconds (DDM then starts again with OpenGL), or a graphics
-card lost twice in 10 minutes is remembered with its reason, which the menu shows.
+tried, so the windows always open. Every way's start is watched, and leaves a marker until its
+first frame is drawn: a start that ends before it (a crash inside the driver), one whose first
+frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10
+minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way
+with its reason, which the menu shows (`renderer/failure.rs`). The next starts pass it over, the
+software renderer being the last left; it is tried again after a week or a month, longer each
+time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built
+from copies in `vendor/`, each with a list of DDM's changes (`CHANGES.md`): a frame OpenGL can't
+draw is left out and drawn again instead of ending DDM.
 
 View → Interface size (`scale.rs`, #262) is egui's zoom factor over the display's own scale:
 every window is laid out in points, so it opens that much larger; one larger than the screen

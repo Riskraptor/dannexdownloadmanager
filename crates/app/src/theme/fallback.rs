@@ -1,8 +1,10 @@
 //! The fonts for scripts outside the interface language (a file name in Bangla, a page title in
 //! Japanese), loaded the first time a character of theirs is drawn.
 
+#[cfg(not(any(windows, target_os = "macos")))]
+use super::{fc_ask, fc_next_best};
 #[cfg(any(windows, target_os = "macos"))]
-use super::{font_dir, font_path};
+use super::{font_dir, font_path, read_font};
 
 /// The fonts for scripts outside the interface language, loaded the first time a character
 /// needs one (#405): a file or video named in Bangla, Japanese, Thai... The interface language's
@@ -247,24 +249,19 @@ fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
             font.files.iter().map(|f| font_path(&dir, f)).collect(),
         )
     };
+    // One question per Unicode block: a script's letters don't each need an fc-match.
     #[cfg(not(any(windows, target_os = "macos")))]
-    let (key, files): (String, Vec<std::path::PathBuf>) = {
-        // One question per Unicode block: a script's letters don't each need an fc-match.
-        let block = (c as u32) >> 8;
-        (
-            format!("fallback:{block:x}"),
-            fc_lookup(&format!(":charset={:x}", c as u32))
-                .into_iter()
-                .collect(),
-        )
-    };
+    let key = format!("fallback:{:x}", (c as u32) >> 8);
 
     let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
     let loaded = loaded.get_or_insert_with(HashMap::new);
     let font = loaded
         .entry(key.clone())
         .or_insert_with(|| {
-            let bytes = files.iter().find_map(|f| std::fs::read(f).ok())?;
+            #[cfg(any(windows, target_os = "macos"))]
+            let bytes = files.iter().find_map(|f| read_font(f))?;
+            #[cfg(not(any(windows, target_os = "macos")))]
+            let bytes = fc_lookup(&format!(":charset={:x}", c as u32))?;
             let mut tweak = egui::FontTweak::default();
             tweak.set_baseline_fallback(true);
             #[cfg(windows)]
@@ -283,16 +280,18 @@ fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
     Some((key, font))
 }
 
-/// `fc-match` for one pattern, asked right now (Linux, a character no loaded font has).
+/// The font fontconfig names for one pattern, asked right now (Linux, a character no loaded font
+/// has): its best answer that can be drawn with.
 #[cfg(not(any(windows, target_os = "macos")))]
-fn fc_lookup(pattern: &str) -> Option<std::path::PathBuf> {
-    let out = std::process::Command::new("fc-match")
-        .args(["-f", "%{file}", pattern])
-        .output()
-        .ok()?;
+fn fc_lookup(pattern: &str) -> Option<Vec<u8>> {
+    let out = fc_ask(pattern, false).output().ok()?;
     let file = String::from_utf8(out.stdout).ok()?;
     let file = file.trim();
-    (out.status.success() && !file.is_empty()).then(|| file.into())
+    if !out.status.success() || file.is_empty() {
+        return None;
+    }
+    super::read_font(std::path::Path::new(file))
+        .or_else(|| fc_next_best(pattern).map(|(_, bytes)| bytes))
 }
 
 impl egui::FontProvider for ScriptFallback {

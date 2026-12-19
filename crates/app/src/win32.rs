@@ -27,6 +27,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 mod adapters;
+mod bin;
 mod caption;
 mod drag_out;
 mod ed2k_assoc;
@@ -54,6 +55,7 @@ mod tray;
 mod wifi;
 
 pub use self::adapters::*;
+pub use self::bin::*;
 pub use self::caption::*;
 pub use self::drag_out::*;
 pub use self::ed2k_assoc::*;

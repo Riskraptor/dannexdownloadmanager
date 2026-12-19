@@ -332,5 +332,9 @@ mod tests {
         let (_, state, more) = words(&r);
         assert_eq!((state.as_str(), more.len()), ("Not added", 1));
         assert!(row(State::Connected, None, Next::Nothing).has_it());
+        // Added, and the browser not opened since: nothing comes from it yet.
+        let waits = row(State::Added { at: 0 }, None, Next::Nothing);
+        assert!(waits.has_it() && !waits.reached());
+        assert!(row(State::Added { at: 7 }, None, Next::Nothing).reached());
     }
 }
