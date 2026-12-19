@@ -14,6 +14,8 @@ pub(super) struct Transfer {
     pub(super) pos: u64,
     pub(super) end: u64,
     pub(super) rate: Option<u64>,
+    /// Its client's line (`clients`), shared with the client's other responses.
+    pub(super) line: Option<Arc<Line>>,
     pub(super) drop_at: Option<u64>,
     /// The file offset this response stops at (`stall_at`), and whether `set_faults` can lift it.
     pub(super) stall_at: Option<u64>,
@@ -56,6 +58,19 @@ impl Transfer {
                 t.dropped = true;
                 return Some((Err(io::Error::other("fault: drop_after")), t));
             }
+            if let Some(line) = t.line.clone() {
+                let shared = t.shared.clone();
+                let changed = shared.faults_changed.notified();
+                if let Some(dead) = line.dead() {
+                    // Silent: breaks once its client is set again.
+                    match dead {
+                        Dead::Silent => changed.await,
+                        Dead::Cut => tokio::task::yield_now().await,
+                    }
+                    t.dropped = true;
+                    return Some((Err(io::Error::other("fault: gone")), t));
+                }
+            }
             if let Some(at) = t.stall_at.filter(|at| t.pos >= *at) {
                 if t.stall_lifts {
                     t.shared.unstalled(at).await;
@@ -83,6 +98,10 @@ impl Transfer {
             }
             if let Some(d) = t.drop_at {
                 n = n.min(d - t.sent);
+            }
+            if let Some(line) = t.line.clone() {
+                n = line.chunk(n);
+                line.carry(n).await;
             }
             // The link's budget, over all its requests: what is left of it, at most; taken
             // before it is sent, so two requests never spend the same bytes.

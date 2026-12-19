@@ -16,6 +16,11 @@ struct Args {
     /// Per-URL query parameters override these.
     #[arg(long, default_value = "")]
     faults: String,
+    /// Another treatment for one client address (several times for several), e.g.
+    /// "127.0.0.2:line=2M&gone_after=5M": a line its responses share, dead after that many
+    /// bytes (cut=1: its connections break instead of going silent), and any fault.
+    #[arg(long)]
+    client: Vec<String>,
     /// Also append every log entry as a JSON line to this file.
     #[arg(long)]
     log_file: Option<std::path::PathBuf>,
@@ -102,6 +107,11 @@ async fn main() -> anyhow::Result<()> {
         conn_rate,
     })
     .await?;
+    for c in &args.client {
+        let (ip, how) = c.split_once(':').context("--client ADDRESS:FAULTS")?;
+        let how = mdm_labserver::Client::parse(how).map_err(anyhow::Error::msg)?;
+        server.set_client(ip.parse().context("--client's address")?, Some(how));
+    }
     eprintln!(
         "labserver listening on {}  (GET / for help)",
         server.url("")

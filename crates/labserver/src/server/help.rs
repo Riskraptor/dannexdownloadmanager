@@ -37,6 +37,8 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
                    the same headers (a mirror whose first answers pass for the file)
     die_after=SIZE the server dies once it has sent SIZE bytes of files in all: answers under
                    way are cut, later ones get 503 (a mirror that dies mid-way: a server of its own)
+    (--client 127.0.0.2:line=2M&gone_after=5M[&cut=1][&FAULTS]: one client address of its own: a
+                   line its answers share, dead after so many bytes, and its own faults)
     require_cookie=NAME=VALUE|NAME   403 unless the Cookie header has it
     require_referer=PREFIX           403 unless the Referer starts with PREFIX (%-encode ? & =)
     refuse_agent=TEXT                403 when the User-Agent contains TEXT

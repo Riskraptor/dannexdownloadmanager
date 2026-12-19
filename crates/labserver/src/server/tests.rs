@@ -47,3 +47,19 @@ fn file_query_and_disposition() {
     assert_eq!(mime_type("x.mp3"), "audio/mpeg");
     assert_eq!(mime_type("noext"), "application/octet-stream");
 }
+
+#[test]
+fn a_clients_own_treatment() {
+    let c = Client::parse("line=2M&gone_after=5M&cut=1&max_conns=2").unwrap();
+    assert_eq!((c.line, c.gone_after), (Some(2 << 20), Some(5 << 20)));
+    assert!(c.cut);
+    assert_eq!(c.faults.max_conns, Some(2));
+    assert_eq!(Client::parse("").unwrap(), Client::default());
+    assert!(Client::parse("line=fast").is_err());
+    // Its line takes its own time, whatever it carries, and is dead after so many bytes.
+    let line = Line::new(&c);
+    assert_eq!(line.chunk(u64::MAX), (2 << 20) / 20);
+    assert!(line.dead().is_none());
+    line.sent.store(5 << 20, Ordering::SeqCst);
+    assert!(matches!(line.dead(), Some(Dead::Cut)));
+}

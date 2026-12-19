@@ -54,6 +54,7 @@ use crate::content;
 use crate::faults::{Faults, every, has_cookie, parse_flag};
 use crate::{debrid, drive, media, pages, streams, tube};
 
+mod clients;
 mod files;
 mod help;
 mod links;
@@ -68,6 +69,7 @@ mod tests;
 mod tls;
 mod transfer;
 
+pub use self::clients::Client;
 pub use self::help::*;
 pub use self::log::*;
 pub(crate) use self::query::*;
@@ -76,6 +78,7 @@ pub use self::slots::*;
 pub use self::state::*;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
+use self::clients::{Dead, Line};
 use self::files::*;
 use self::links::*;
 use self::routes::*;
@@ -109,6 +112,7 @@ impl LabServer {
             link_bytes: Mutex::default(),
             conn_reqs: Mutex::default(),
             active: Mutex::default(),
+            clients: RwLock::default(),
             log: Mutex::default(),
             on_log: cfg.on_log,
             drive_uuids: Mutex::default(),
