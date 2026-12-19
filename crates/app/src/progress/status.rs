@@ -66,6 +66,9 @@ impl Progress {
             Status::Stopped => crate::i18n::t("Paused").to_owned(),
             // i18n: a download's status (state it is in, not a command): waiting in a queue
             Status::Queued => crate::i18n::t("Waiting").to_owned(),
+            Status::Error if item.again_in().is_some() => {
+                crate::autoresume::waiting_text(item).unwrap_or_default()
+            }
             Status::Error => crate::i18n::fmt(
                 // i18n: a download's status: it failed, with the reason
                 crate::i18n::t("Error: {error}"),

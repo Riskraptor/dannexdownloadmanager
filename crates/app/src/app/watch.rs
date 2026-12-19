@@ -108,47 +108,83 @@ impl App {
         }
     }
 
-    /// A download that failed because the network did starts again by itself (beyond IDM, which
-    /// leaves it failed): one a running queue holds is the queue's to retry.
+    /// A download that failed on something that passes starts again by itself (beyond IDM, which
+    /// leaves it failed; autoresume.rs): the network, a server that is down, a site's bot check.
+    /// One a running queue holds is the queue's to retry, but for the bot check: its whole site
+    /// rests (siterest.rs), the queue's downloads too.
     pub(super) fn schedule_auto_resume(&mut self, id: u64, now: Instant) {
-        let in_queue = self
+        use crate::autoresume::Why;
+        let queue = self
             .queues
             .iter()
-            .any(|q| q.running && q.items.contains(&id));
+            .find(|q| q.running && q.items.contains(&id));
+        let limit = match queue {
+            Some(q) => q.schedule.retries,
+            None => self.settings.retry_failed,
+        };
+        let in_queue = queue.is_some();
+        let by_hand = self.stopped_by_hand.contains(&id);
         let Some(item) = self.items.iter_mut().find(|i| i.id == id) else {
             return;
         };
-        let network = item
-            .snap
-            .as_ref()
-            .and_then(|s| s.failure.as_ref())
-            .is_some_and(mdm_engine::Error::network_lost);
-        if !network || in_queue || self.stopped_by_hand.contains(&id) {
+        item.retry = None;
+        let why = match item.snap.as_ref().and_then(|s| s.failure.as_ref()) {
+            Some(mdm_engine::Error::BotCheck) => {
+                let site = crate::stats::site_of(item);
+                self.site_rests.refused(&site, now).map(Why::Site)
+            }
+            _ if in_queue => None,
+            Some(e) if e.server_down() => Some(Why::Server(e.asked_to_wait())),
+            Some(e) if e.network_lost() => Some(Why::Network),
+            _ => None,
+        };
+        let retry = why.filter(|_| !by_hand).and_then(|why| {
+            let retry = self
+                .auto_resume
+                .failed(id, item.downloaded, why, limit, now)?;
+            Some((why, retry))
+        });
+        let Some((why, retry)) = retry else {
             self.auto_resume.forget(id);
             return;
-        }
-        let retry = self.auto_resume.failed(id, item.downloaded, now);
-        if retry.slowing {
-            item.note(crate::i18n::fmt(
+        };
+        item.retry = self.auto_resume.waits(id);
+        let secs = retry.wait.as_secs().to_string();
+        let mins = (retry.wait.as_secs() / 60).to_string();
+        let time = model::time(retry.wait.as_secs_f64());
+        item.note(match why {
+            Why::Network if retry.slowing => crate::i18n::fmt(
                 // i18n: event log entry: the download has failed on the network for about an hour; it keeps trying by itself, every {minutes} minutes, and at once when the network is back
                 crate::i18n::t(
                     "The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back",
                 ),
-                &[("minutes", &(retry.wait.as_secs() / 60).to_string())],
-            ));
-        } else {
-            item.note(crate::i18n::fmt(
+                &[("minutes", &mins)],
+            ),
+            Why::Network => crate::i18n::fmt(
                 // i18n: event log entry: the download failed because the network did (no connection, one gone quiet); it starts again by itself after {seconds} seconds
                 crate::i18n::t("The network failed; trying again in {seconds} s"),
-                &[("seconds", &retry.wait.as_secs().to_string())],
-            ));
-        }
+                &[("seconds", &secs)],
+            ),
+            Why::Server(_) => crate::i18n::fmt(
+                // i18n: event log entry: the download's server is down or too busy; it starts again by itself after {time}, e.g. "5 min 0 sec"
+                crate::i18n::t("The server is down or too busy; trying again in {time}"),
+                &[("time", &time)],
+            ),
+            Why::Site(_) => crate::i18n::fmt(
+                // i18n: event log entry: the site refused the download because it takes DDM for a robot (a bot check); none of this site's downloads asks it again for {time}, e.g. "2 min 0 sec"
+                crate::i18n::t(
+                    "The site takes DDM for a robot; its downloads wait {time} and then try again",
+                ),
+                &[("time", &time)],
+            ),
+        });
         self.dirty = true;
     }
 
     /// Starts the downloads [`Self::schedule_auto_resume`] waits for, once their time comes and
     /// the network is there.
     pub(super) fn auto_resume_tick(&mut self, now: Instant, ctx: &egui::Context) {
+        self.sites_let_through();
         if !self.auto_resume.is_waiting() {
             return;
         }
@@ -157,19 +193,67 @@ impl App {
             return;
         }
         for id in self.auto_resume.due(now) {
-            let waiting = self
-                .items
-                .iter()
-                .any(|i| i.id == id && i.status == Status::Error && i.live.is_none());
+            let Some(at) = self.items.iter().position(|i| i.id == id) else {
+                self.auto_resume.forget(id);
+                continue;
+            };
+            let item = &self.items[at];
+            let waiting = item.status == Status::Error && item.live.is_none();
             if !waiting || self.stopped_by_hand.contains(&id) {
+                self.items[at].retry = None;
                 self.auto_resume.forget(id);
                 continue;
             }
-            self.start(id, false);
+            // Another of its site goes first, or the site rests again meanwhile.
+            if !self.site_rests.is_empty()
+                && let Err(until) = self.site_rests.ask(&crate::stats::site_of(item), now)
+            {
+                self.auto_resume.put_off(id, until);
+                self.items[at].retry = self.auto_resume.waits(id);
+                continue;
+            }
+            self.items[at].retry = None;
+            if self
+                .queues
+                .iter()
+                .any(|q| q.running && q.items.contains(&id))
+            {
+                // Its queue starts it in its turn.
+                self.items[at].status = Status::Queued;
+            } else {
+                self.start(id, false);
+            }
         }
     }
 
-    fn route_changed(&mut self, before: &mdm_engine::Route) {
+    /// A site that had refused sends the download that went first after its rest: the others
+    /// follow at once.
+    fn sites_let_through(&mut self) {
+        if self.site_rests.is_empty() {
+            return;
+        }
+        for (site, id) in self.site_rests.first_ones() {
+            let sends = self.items.iter().find(|i| i.id == id).is_some_and(|i| {
+                i.status == Status::Complete || (i.live.is_some() && i.rate() > 0.0)
+            });
+            if sends {
+                self.site_rests.let_through(&site);
+            }
+        }
+    }
+
+    /// Whether download `item` waits in its running queue because its site refused DDM a moment
+    /// ago.
+    pub(super) fn site_holds(&self, item: &Item, now: Instant) -> bool {
+        item.retry.is_some()
+            || (!self.site_rests.is_empty()
+                && self
+                    .site_rests
+                    .ask(&crate::stats::site_of(item), now)
+                    .is_err())
+    }
+
+    pub(super) fn route_changed(&mut self, before: &mdm_engine::Route) {
         // The network is back (an adapter has an address again): the downloads it failed go on
         // now, not at the end of their wait.
         if matches!(before, mdm_engine::Route::Down { .. })

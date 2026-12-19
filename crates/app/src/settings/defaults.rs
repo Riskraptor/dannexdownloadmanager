@@ -111,6 +111,7 @@ impl Default for Settings {
             duplicate_action: 0,
             user_agent: String::new(),
             conn_exceptions: Vec::new(),
+            retry_failed: None,
             proxy_from_browser: true,
             proxy_mode: 1,
             no_proxy_direct: true,

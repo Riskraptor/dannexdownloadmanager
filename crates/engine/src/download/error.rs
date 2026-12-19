@@ -123,6 +123,27 @@ impl Error {
         }
     }
 
+    /// The server is down or too busy, or what stands before it can't reach it: a download that
+    /// ended on it can go on once it is up again. Not 500: as often the address's own fault, for
+    /// good.
+    pub fn server_down(&self) -> bool {
+        match self {
+            Error::Throttled(..) => true,
+            Error::Status(s) => down(*s) && *s != StatusCode::INTERNAL_SERVER_ERROR,
+            // Too many sessions, or the service is closing; a local error.
+            Error::FtpReply { code, .. } => matches!(code, 421 | 451),
+            _ => false,
+        }
+    }
+
+    /// How long the server asked to be left alone (`Retry-After`).
+    pub fn asked_to_wait(&self) -> Option<Duration> {
+        match self {
+            Error::Throttled(_, after) => *after,
+            _ => None,
+        }
+    }
+
     /// The address no longer serves this file (or refuses us): retrying won't help.
     pub(super) fn link_dead(&self) -> bool {
         matches!(self, Error::Status(s) if matches!(s.as_u16(), 401 | 403 | 404 | 410 | 416))
@@ -156,11 +177,11 @@ impl Error {
     }
 
     /// A failure of the first request that a later try may not have: a busy server (429, 503),
-    /// a server error (500, 502, 504), a network that failed to connect or went quiet.
+    /// a server that is down (`down`), a network that failed to connect or went quiet.
     pub(super) fn transient(&self) -> bool {
         match self {
             Error::Throttled(..) => true,
-            Error::Status(s) => matches!(s.as_u16(), 500 | 502 | 504),
+            Error::Status(s) => down(*s),
             Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
             Error::ShortBody => true,
             // Too many sessions; no data connection; transfer aborted; file busy; local error.
@@ -186,6 +207,12 @@ impl Error {
             _ => false,
         }
     }
+}
+
+/// A server that can't answer now: its own error (500), or the word of a gateway or a delivery
+/// network in front of it that can't reach it (502, 504; 520 to 530, Cloudflare's).
+fn down(s: StatusCode) -> bool {
+    matches!(s.as_u16(), 500 | 502..=504 | 520..=530)
 }
 
 /// Whether a connection's failure is the server's refusal (`ConnectionRefused`, or reset while
@@ -307,4 +334,34 @@ pub(crate) fn strip_os_error_code(s: &str) -> String {
         _ => s,
     };
     s.trim().trim_end_matches('.').to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What a gateway or a delivery network says of a server it can't reach is asked again, by
+    /// the connection first and later by the app; an address that is wrong isn't.
+    #[test]
+    fn a_server_that_is_down_is_asked_again() {
+        let of = |code: u16| {
+            let e = Error::Status(StatusCode::from_u16(code).unwrap());
+            (e.transient(), e.server_down(), e.link_dead())
+        };
+        for code in [502, 504, 520, 521, 522, 523, 524, 525, 526, 530] {
+            assert_eq!(of(code), (true, true, false), "{code}");
+        }
+        assert_eq!(of(500), (true, false, false), "often the address's own");
+        for code in [401, 403, 404, 410] {
+            assert_eq!(of(code), (false, false, true), "{code}");
+        }
+        assert_eq!(of(451), (false, false, false));
+        let busy = Error::Throttled(
+            StatusCode::SERVICE_UNAVAILABLE,
+            Some(Duration::from_secs(90)),
+        );
+        assert!(busy.server_down() && busy.transient());
+        assert_eq!(busy.asked_to_wait(), Some(Duration::from_secs(90)));
+        assert!(!Error::BotCheck.server_down());
+    }
 }

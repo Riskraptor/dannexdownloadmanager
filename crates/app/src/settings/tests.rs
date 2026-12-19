@@ -435,6 +435,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
         "list_font": "large",
         "language": "de",
         "browsers": [["Google Chrome", false]],
+        "retry_failed": 3,
         "custom_browsers": [["Vivaldi", "C:\\Vivaldi\\vivaldi.exe"]],
         "excluded_addresses": ["example.com/private/*"],
         "browser_menu_hidden": ["images"],

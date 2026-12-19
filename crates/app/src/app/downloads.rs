@@ -489,6 +489,7 @@ impl App {
         }
         let rt = self.rt.clone();
         let Some(item) = self.item(id) else { return };
+        item.retry = None;
         // A finished gallery may start again: it fetches the files not there yet (#58).
         if item.live.is_some() || (item.status == Status::Complete && item.gallery.is_none()) {
             return;
@@ -530,6 +531,12 @@ impl App {
         if self.item(id).is_some_and(|i| i.torrent.is_some()) {
             self.start_torrent(id, show);
             return;
+        }
+        if !self.site_rests.is_empty()
+            && let Some(item) = self.items.iter().find(|i| i.id == id)
+        {
+            let site = crate::stats::site_of(item);
+            self.site_rests.goes(&site, id, Instant::now());
         }
         // An eD2k link's file: the eD2k client, not the engine.
         if self.item(id).is_some_and(|i| i.ed2k.is_some()) {
@@ -645,9 +652,18 @@ impl App {
         }
     }
 
-    /// The user's Stop (or Pause): it stays stopped, even in a queue that is running (#341).
+    /// The user's Stop (or Pause): it stays stopped, even in a queue that is running (#341) or
+    /// while it waits to start again by itself.
     pub(super) fn stop_by_hand(&mut self, id: u64) {
         self.stop(id);
+        self.auto_resume.forget(id);
+        if let Some(item) = self.item(id)
+            && item.retry.take().is_some()
+            && item.live.is_none()
+        {
+            item.status = Status::Stopped;
+            self.dirty = true;
+        }
         self.stopped_by_hand.insert(id);
     }
 
@@ -665,7 +681,7 @@ impl App {
         let running: Vec<u64> = self
             .items
             .iter()
-            .filter(|i| i.live.is_some() && i.listed())
+            .filter(|i| i.can_stop() && i.listed())
             .map(|i| i.id)
             .collect();
         for id in running {

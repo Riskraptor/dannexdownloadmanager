@@ -15,6 +15,23 @@ pub const DUPLICATE: [&str; 4] = [
     crate::i18n::mark("Show the finished file, or resume the unfinished one"),
 ];
 
+/// Downloads → "When a download fails, try again": the choices (`settings.retry_failed`).
+const RETRY_FAILED: [Option<u32>; 5] = [None, Some(3), Some(10), Some(50), Some(0)];
+
+fn tries_label(n: Option<u32>) -> String {
+    match n {
+        // i18n: Options → Downloads → "When a download fails, try again": choice: without end, until it works
+        None => crate::i18n::t("Until it works").to_owned(),
+        // i18n: Options → Downloads → "When a download fails, try again": choice: it stays failed
+        Some(0) => crate::i18n::t("Never").to_owned(),
+        Some(n) => crate::i18n::fmt(
+            // i18n: Options → Downloads → "When a download fails, try again": choice; {n} is 3, 10 or 50
+            crate::i18n::t("{n} times"),
+            &[("n", &crate::i18n::integer(u64::from(n)))],
+        ),
+    }
+}
+
 /// Downloads → Virus checking settings → Edit...: a copy of the settings, kept on OK.
 pub(super) struct VirusEdit {
     pub(super) on: bool,
@@ -242,6 +259,37 @@ impl OptionsDialog {
         .clicked()
         {
             self.sub = Some(Sub::Virus(VirusEdit::from(&self.s)));
+        }
+        // Beyond IDM, which leaves a failed download failed (autoresume.rs).
+        let tries = RETRY_FAILED;
+        let labels: Vec<String> = tries.iter().map(|n| tries_label(*n)).collect();
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        let wide = labels.iter().map(|l| winui::text_width(&p, l));
+        let w = wide.fold(60.0, f32::max).min(170.0).ceil() + 36.0;
+        let at = tries.iter().position(|n| *n == self.s.retry_failed);
+        // i18n: Options → Downloads: label before a drop-down: how often a download that failed (the network, a server that is down) starts again by itself
+        let label = crate::i18n::t("When a download fails, try again");
+        let (rect, cut) = winui::label_into(
+            &p,
+            o.x + 21.0,
+            o.y + 477.0,
+            label,
+            LIGHT_TEXT(),
+            o.x + 402.0 - w - 8.0,
+            o.x + 21.0,
+        );
+        if cut {
+            winui::full_on_hover(ui, rect, "opt-retry-label", label);
+        }
+        if let Some(i) = winui::combo_light(
+            ui,
+            r(o, 402.0 - w, 462.0, w, 21.0),
+            &labels,
+            at.unwrap_or(0),
+            true,
+            "opt-retry",
+        ) {
+            self.s.retry_failed = tries[i];
         }
     }
 

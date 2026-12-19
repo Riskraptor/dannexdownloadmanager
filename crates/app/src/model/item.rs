@@ -144,6 +144,9 @@ pub struct Item {
     /// The session's temporary view while a torrent is being checked; never saved.
     #[serde(skip)]
     pub torrent_check: Option<(u64, u64)>,
+    /// It failed and starts again by itself then (autoresume.rs), and what it waits for.
+    #[serde(skip)]
+    pub retry: Option<(std::time::Instant, crate::autoresume::Why)>,
     /// The engine's last view of this download (segments, connections).
     #[serde(skip)]
     pub snap: Option<mdm_engine::Snapshot>,
@@ -359,6 +362,7 @@ impl Item {
             provisional: false,
             live: None,
             torrent_check: None,
+            retry: None,
             snap: None,
             login: None,
             context: Default::default(),
@@ -484,6 +488,18 @@ impl Item {
 
     /// Resume / Download Now may start it: not running, and not finished (a gallery finished
     /// may start again: it fetches the files not there yet, #58).
+    /// It runs, or failed and starts again by itself: Stop is for it.
+    pub fn can_stop(&self) -> bool {
+        self.live.is_some() || self.retry.is_some()
+    }
+
+    /// The time until it starts again by itself, after a failure.
+    pub fn again_in(&self) -> Option<String> {
+        let (at, _) = self.retry.filter(|_| self.live.is_none())?;
+        let left = at.saturating_duration_since(std::time::Instant::now());
+        Some(super::time(left.as_secs_f64().ceil()))
+    }
+
     pub fn can_start(&self) -> bool {
         self.live.is_none()
             && (matches!(
@@ -624,8 +640,15 @@ impl Item {
             Status::Complete => crate::safety::status_note(self)
                 // i18n: a download's status (state it is in, not a command): finished
                 .unwrap_or_else(|| crate::i18n::t("Complete").into()),
-            // i18n: a download's status (state it is in, not a command): it failed
-            Status::Error => crate::i18n::t("Error").into(),
+            Status::Error => match self.again_in() {
+                Some(time) => crate::i18n::fmt(
+                    // i18n: the list's Status column, short: the download failed (the network, a server that is down, a site that refused) and starts again by itself; {time} is the time until then, e.g. "1 min 25 sec"
+                    crate::i18n::t("Again in {time}"),
+                    &[("time", &time)],
+                ),
+                // i18n: a download's status (state it is in, not a command): it failed
+                None => crate::i18n::t("Error").into(),
+            },
             // Where IDM leaves the cell blank (nothing yet, or no size to take a share of), it
             // says what the download is doing.
             // i18n: a download's status (state it is in, not a command): waiting in a queue for its turn

@@ -150,7 +150,9 @@ impl App {
         );
         // Held as one stopped by hand while it waits: a queue's retries leave it.
         self.stopped_by_hand.insert(id);
+        self.auto_resume.forget(id);
         if let Some(item) = self.item(id) {
+            item.retry = None;
             // i18n: event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
             item.note(crate::i18n::t(
                 "Refresh download address: looking for a new address",

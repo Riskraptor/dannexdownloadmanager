@@ -92,6 +92,7 @@ mod secrets;
 mod selection;
 mod settings;
 mod sitegrabdlg;
+mod siterest;
 mod speedgraph;
 mod starttime;
 mod stats;

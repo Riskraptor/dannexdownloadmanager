@@ -491,8 +491,10 @@ pub struct App {
     pub(super) queues: Vec<Queue>,
     /// Failure time and count per download, for queue retries.
     pub(super) failures: HashMap<u64, (Instant, u32)>,
-    /// Downloads that failed on the network, to start again by themselves.
+    /// Downloads that failed on something that passes, to start again by themselves.
     pub(super) auto_resume: crate::autoresume::AutoResume,
+    /// Sites that refused a download with their bot check, and rest.
+    pub(super) site_rests: crate::siterest::SiteRests,
     /// Stopped by hand while they could have run: a running queue leaves them alone until
     /// they are started again or the queue is started anew (#341).
     pub(super) stopped_by_hand: std::collections::HashSet<u64>,
@@ -945,6 +947,7 @@ impl App {
             queues,
             failures: HashMap::new(),
             auto_resume: Default::default(),
+            site_rests: Default::default(),
             stopped_by_hand: Default::default(),
             clock: None,
             wake: Default::default(),

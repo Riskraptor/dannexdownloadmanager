@@ -318,7 +318,9 @@ impl App {
         }
         let ask = crate::handback::Ask::of(item);
         self.stopped_by_hand.insert(id);
+        self.auto_resume.forget(id);
         let Some(item) = self.item(id) else { return };
+        item.retry = None;
         // i18n: event log entry, past tense: "Download with the browser" opened the download's address in the web browser, which downloads the file itself (the site lets only browsers through)
         item.note(crate::i18n::t(
             "Opened in the browser, which downloads it itself",

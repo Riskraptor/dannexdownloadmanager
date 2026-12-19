@@ -106,6 +106,20 @@ A download resumes where it stopped: after you stop it, after the connection dro
 
 [Resume a broken download](guide-resume-broken-download.md) covers expired links too.
 
+## When a download fails
+
+A download that failed on something that passes starts again by itself, from where it stopped:
+
+| What failed | When it tries again |
+| --- | --- |
+| The network: no connection, or one that went quiet | After 5 seconds, then every half minute, after an hour every 2 minutes; at once when the network is back |
+| The server is down or too busy (it answers 429, 502, 503, 504, or 520 to 530) | After half a minute, then 1, 2, 5 and 10 minutes, for about a day. When the server says how long to wait, DDM waits that long, up to an hour |
+| The site's bot check turned DDM away | All downloads of that site wait 2 minutes, then 5, 15 and 30. When the wait is over one of them goes first, and the others follow once the site lets it through. After about a night they stay failed |
+
+The **Status** column counts down to the next try (**Again in 1 min 25 sec**), and the download's progress window says what it waits for. **Resume Download** tries at once; **Stop Download** ends the waiting. A download the bot check turned away can also go to your browser meanwhile: right-click it → **Download with the browser**.
+
+Anything else stays failed until you start it again: a file that isn't there, a wrong password, a full disk. How often DDM tries is in **Options → Downloads → When a download fails, try again**. Downloads in a running queue are tried again every 30 seconds, as often as the queue's own settings say.
+
 ## Several internet connections at once
 
 A computer can have more than one way to the internet: Wi-Fi and a cable from two providers, or a phone sharing its mobile data. DDM can download one file over all of them together. Each brings its own parts of the file, and the speeds add up when the server has more to give than one connection can carry.

@@ -77,6 +77,11 @@ impl App {
         self.queues[q].running = false;
         for id in self.queues[q].items.clone() {
             self.stop(id);
+            // One whose site rests waits for the queue, not for the rest's end.
+            self.auto_resume.forget(id);
+            if let Some(item) = self.item(id) {
+                item.retry = None;
+            }
         }
     }
 
@@ -93,6 +98,10 @@ impl App {
         let id = i.id;
         // Waiting for the network: left alone until it may go (the queue goes on with others).
         if i.live.is_none() && self.net.holds.contains_key(&id) {
+            return Member::Held;
+        }
+        // Its site refused a download with its bot check, and rests.
+        if i.live.is_none() && self.site_holds(i, now) {
             return Member::Held;
         }
         match i.status {
@@ -151,6 +160,12 @@ impl App {
             let members = self.members(now);
             let starts = queue::to_start(&self.queues[q], |id| member_in(&members, id), now);
             for id in starts {
+                // After a site's rest one download goes first (the one just started, maybe).
+                if let Some(i) = self.items.iter().find(|i| i.id == id)
+                    && self.site_holds(i, now)
+                {
+                    continue;
+                }
                 // A queue's download opens no window: its progress window starts hidden (Show
                 // progress, the tray) and its end opens no Download complete (atch_quiet).
                 self.queue_started.insert(id);

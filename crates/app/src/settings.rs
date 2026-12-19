@@ -232,6 +232,9 @@ pub struct Settings {
     /// "If a duplicate download link is added": 0 ask, 1 numbered name, 2 overwrite,
     /// 3 complete → show the complete dialog, else resume.
     pub duplicate_action: u8,
+    /// Downloads → "When a download fails, try again": this many times, 0 never, None for as long
+    /// as it takes (autoresume.rs). A queue's downloads go by the queue's own number.
+    pub retry_failed: Option<u32>,
     /// "User-Agent for manually added downloads": the user's, or empty for the automatic one
     /// (the default browser's, #668: `mdm_engine::agent::automatic`). Saved before #668 as
     /// Internet Explorer 11's, the default then: read as empty (`own_user_agent`), which an older

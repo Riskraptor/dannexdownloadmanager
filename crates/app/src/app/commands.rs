@@ -276,7 +276,7 @@ impl App {
             }
             Cmd::Stop => {
                 for id in many {
-                    if self.item(id).is_some_and(|i| i.live.is_some()) {
+                    if self.item(id).is_some_and(|i| i.can_stop()) {
                         self.stop_by_hand(id);
                     }
                 }

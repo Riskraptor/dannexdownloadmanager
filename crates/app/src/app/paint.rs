@@ -419,10 +419,10 @@ impl App {
 
         // Toolbar — full labels (IDM truncates "Delete Co...", "Start Qu...": user decision).
         let picked = self.chosen(None);
-        let running = picked.iter().any(|i| i.live.is_some());
+        let running = picked.iter().any(|i| i.can_stop());
         let resumable = picked.iter().any(|i| i.can_start());
         let deletable = picked.iter().any(|i| i.live.is_none());
-        let any_running = self.items.iter().any(|i| i.live.is_some() && i.listed());
+        let any_running = self.items.iter().any(|i| i.can_stop() && i.listed());
         let any_complete = self
             .items
             .iter()
@@ -720,7 +720,7 @@ impl App {
                 // The drop target's menu: beside its own (show, add, hide), what a box kept on
                 // the screen is for, as IDM's tray: stop everything, the speed limiter, exit.
                 Popup::DropTarget => {
-                    let any_running = self.items.iter().any(|i| i.live.is_some() && i.listed());
+                    let any_running = self.items.iter().any(|i| i.can_stop() && i.listed());
                     let limited = self.settings.speed_limit_on;
                     (
                         vec![
