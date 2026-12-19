@@ -60,18 +60,28 @@ impl OptionsDialog {
                     "Reach this computer from anywhere",
                     true,
                 );
-                let lines = winui::paragraph(
-                    &p,
-                    o.x + 32.0,
-                    o.y + 34.0,
-                    // i18n: Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
-                    crate::i18n::t(
-                        "Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.",
-                    ),
-                    LIGHT_DISABLED(),
-                    o.x + 426.0,
-                    13.0,
-                );
+                // With a network adapter chosen it stays off (crate::remote::reach): said here,
+                // in the text's own colour, where it would be turned on.
+                let held = self.s.remote_anywhere && !self.s.net_adapter.trim().is_empty();
+                let (says, color) = if held {
+                    (
+                        // i18n: Options → Remote → Files and reach, under "Reach this computer from anywhere": it is off while a network adapter is chosen in Options → Proxy / Socks ("Any" is that list's first choice)
+                        crate::i18n::t(
+                            "Off while a network adapter is chosen under Proxy / Socks: this can't be held to it. Paired phones still reach DDM on the local network.",
+                        ),
+                        LIGHT_TEXT(),
+                    )
+                } else {
+                    (
+                        // i18n: Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
+                        crate::i18n::t(
+                            "Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.",
+                        ),
+                        LIGHT_DISABLED(),
+                    )
+                };
+                let lines =
+                    winui::paragraph(&p, o.x + 32.0, o.y + 34.0, says, color, o.x + 426.0, 13.0);
                 // Below it, a line lower for each line past two (a longer translation).
                 let ob = o + vec2(0.0, 13.0 * lines.saturating_sub(2) as f32);
                 self.relay_row(ui, ob);
