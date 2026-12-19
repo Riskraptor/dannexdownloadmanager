@@ -532,16 +532,8 @@ pub(super) fn framed_window<T>(
                     let hwnd = ui.ctx().data(|d| d.get_temp::<isize>(key.with("hwnd")));
                     match drawn_title(ui, origin, width, caption, &buttons, hwnd) {
                         Some(CaptionButton::Close) => caption_close = true,
-                        Some(CaptionButton::Maximize) => {
-                            let max = ui.ctx().input(|i| i.viewport().maximized) == Some(true);
-                            ui.ctx()
-                                .send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
-                        }
-                        Some(CaptionButton::Minimize) => {
-                            ui.ctx()
-                                .send_viewport_cmd(egui::ViewportCommand::Minimized(true));
-                        }
-                        _ => {}
+                        Some(b) => crate::winui::caption::resize_command(ui.ctx(), b, hwnd),
+                        None => {}
                     }
                 }
                 // The layout under the title bar, scrolled when the window is smaller.

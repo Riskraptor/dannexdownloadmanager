@@ -1,6 +1,7 @@
 //! Title bars the theme draws (`Drawn`): a window without the system's caption, its window menu
 //! and maximizing to the work area; the system's caption and menus made dark.
 
+use super::animate::{animate, animating, set_animating, settled_message, system_frame};
 use super::*;
 
 /// How a window whose title bar is ours is framed without a caption style ([`caption_less`]).
@@ -169,6 +170,9 @@ pub(super) unsafe fn caption_back(hwnd: HWND) {
     // call.
     unsafe {
         RemoveWindowSubclass(hwnd, Some(caption_less_proc), DRAWN_SUBCLASS);
+        if set_animating(hwnd, false) {
+            system_frame(hwnd, true);
+        }
         let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
         SetWindowLongPtrW(hwnd, GWL_STYLE, ((style & !WS_POPUP) | WS_CAPTION) as isize);
         let corner = DWMWCP_DEFAULT;
@@ -258,10 +262,11 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, TrackMouseEvent,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        DefWindowProcW, HTMAXBUTTON, IsZoomed, PostMessageW, SC_CLOSE, SC_MAXIMIZE, SC_RESTORE,
-        STYLESTRUCT, SendMessageW, WM_GETMINMAXINFO, WM_NCACTIVATE, WM_NCLBUTTONDBLCLK,
-        WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCMOUSELEAVE, WM_NCMOUSEMOVE, WM_NCRBUTTONUP,
-        WM_STYLECHANGING, WM_SYSCOMMAND,
+        DefWindowProcW, HTMAXBUTTON, IsIconic, IsZoomed, PostMessageW, SC_CLOSE, SC_MAXIMIZE,
+        SC_MINIMIZE, SC_RESTORE, STYLESTRUCT, SendMessageW, WM_GETMINMAXINFO, WM_NCACTIVATE,
+        WM_NCDESTROY, WM_NCLBUTTONDBLCLK, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCMOUSELEAVE,
+        WM_NCMOUSEMOVE, WM_NCRBUTTONUP, WM_STYLECHANGING, WM_SYSCOMMAND, WM_WINDOWPOSCHANGED,
+        WS_CAPTION,
     };
     const HT_MAX: LRESULT = HTMAXBUTTON as LRESULT;
     let kind = Drawn::of(data);
@@ -278,7 +283,10 @@ pub(super) unsafe extern "system" fn caption_less_proc(
             // whose styleNew the window may alter (Win32 contract).
             let s = unsafe { &mut *(lparam as *mut STYLESTRUCT) };
             match wparam as i32 {
-                GWL_STYLE => s.styleNew = drawn_style(s.styleNew, kind),
+                GWL_STYLE => {
+                    let caption = if animating(hwnd) { WS_CAPTION } else { 0 };
+                    s.styleNew = drawn_style(s.styleNew, kind) | caption;
+                }
                 GWL_EXSTYLE => s.styleNew = drawn_ex_style(s.styleNew),
                 _ => {}
             }
@@ -286,14 +294,24 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         }
         // The system's frame for these styles, nothing of ours or winit's: what any reading of
         // the styles finds. A resizable one's top is its client's ([`Drawn::Sizable`]), unless it
-        // is maximized: that strip is beyond the work area then.
+        // is maximized: that strip is beyond the work area then. With the caption style of an
+        // animation, the same frame as without it.
         WM_NCCALCSIZE => {
             // SAFETY: lParam points to a RECT, or to NCCALCSIZE_PARAMS, whose first field is one
             // (Win32 contract): the window going in, its client coming out. Our own window.
             unsafe {
                 let rect = lparam as *mut RECT;
                 let top = (sizable && !rect.is_null() && IsZoomed(hwnd) == 0).then(|| (*rect).top);
-                let res = DefWindowProcW(hwnd, msg, wparam, lparam);
+                let res = if animating(hwnd) && !rect.is_null() && IsIconic(hwnd) == 0 {
+                    let f = drawn_edges(hwnd, kind);
+                    (*rect).left -= f.left;
+                    (*rect).top -= f.top;
+                    (*rect).right -= f.right;
+                    (*rect).bottom -= f.bottom;
+                    0
+                } else {
+                    DefWindowProcW(hwnd, msg, wparam, lparam)
+                };
                 if let Some(top) = top {
                     (*rect).top = top;
                 }
@@ -309,6 +327,40 @@ pub(super) unsafe extern "system" fn caption_less_proc(
                 }
             });
             return 0;
+        }
+        // The title bar's buttons, the taskbar's, Win+Up and Win+Down and the window menu all ask
+        // with these: animated.
+        WM_SYSCOMMAND
+            if matches!(
+                (wparam & 0xFFF0) as u32,
+                SC_MINIMIZE | SC_MAXIMIZE | SC_RESTORE
+            ) =>
+        {
+            // SAFETY: our own window, framed by caption_less as `kind`, on its thread.
+            unsafe {
+                animate(hwnd, kind, true);
+                let res = DefSubclassProc(hwnd, msg, wparam, lparam);
+                if IsIconic(hwnd) == 0 {
+                    animate(hwnd, kind, false);
+                }
+                return res;
+            }
+        }
+        WM_WINDOWPOSCHANGED if animating(hwnd) => {
+            // SAFETY: a message without pointers posted to our own window.
+            unsafe { PostMessageW(hwnd, settled_message(), 0, 0) };
+        }
+        m if m == settled_message() => {
+            // SAFETY: our own window, framed by caption_less as `kind`, on its thread.
+            unsafe {
+                if IsIconic(hwnd) == 0 {
+                    animate(hwnd, kind, false);
+                }
+            }
+            return 0;
+        }
+        WM_NCDESTROY => {
+            set_animating(hwnd, false);
         }
         // The window menu from the title bar, which the system opens only from a caption.
         WM_NCRBUTTONUP if wparam as LRESULT == HTCAPTION || wparam as LRESULT == HTSYSMENU => {
@@ -490,21 +542,49 @@ fn counted_caption(hwnd: HWND) -> i32 {
     }
 }
 
-/// Where and how large window `hwnd` is when maximized: its monitor's work area (not over the
-/// taskbar), with its sizing frame beyond the work area's edges, as a window with a caption
-/// style is maximized (Windows maximizes one without a caption over the whole monitor). In the
-/// coordinates WM_GETMINMAXINFO takes: from the monitor's top left.
-pub(super) fn maximized_to_work_area(
+/// The frame round window `hwnd`'s client as [`caption_less`] frames it as `kind`, the caption
+/// style of an animation left out: a rectangle round an empty client.
+fn drawn_edges(hwnd: HWND, kind: Drawn) -> RECT {
+    use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForWindow};
+    // SAFETY: plain queries about our own window, into a local.
+    unsafe {
+        let mut f: RECT = zeroed();
+        let style = drawn_style(GetWindowLongPtrW(hwnd, GWL_STYLE) as u32, kind);
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+        AdjustWindowRectExForDpi(&mut f, style, 0, ex, GetDpiForWindow(hwnd).max(96));
+        f
+    }
+}
+
+/// [`maximized_rect`] in the coordinates WM_GETMINMAXINFO takes: from the monitor's top left,
+/// and its size.
+fn maximized_to_work_area(
     hwnd: HWND,
 ) -> Option<(
     windows_sys::Win32::Foundation::POINT,
     windows_sys::Win32::Foundation::POINT,
 )> {
     use windows_sys::Win32::Foundation::POINT;
+    let (monitor, at) = maximized_rect(hwnd)?;
+    Some((
+        POINT {
+            x: at.left - monitor.left,
+            y: at.top - monitor.top,
+        },
+        POINT {
+            x: at.right - at.left,
+            y: at.bottom - at.top,
+        },
+    ))
+}
+
+/// Window `hwnd`'s monitor, and where the window is when maximized: over the work area (not over
+/// the taskbar), with its sizing frame beyond the work area's edges, as a window with a caption
+/// style is maximized (Windows maximizes one without a caption over the whole monitor).
+pub(super) fn maximized_rect(hwnd: HWND) -> Option<(RECT, RECT)> {
     use windows_sys::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
     };
-    use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForWindow};
     // SAFETY: plain queries about our own window and its monitor, into locals.
     unsafe {
         let mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
@@ -513,26 +593,14 @@ pub(super) fn maximized_to_work_area(
         if mon.is_null() || GetMonitorInfoW(mon, &mut mi) == 0 {
             return None;
         }
-        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
-        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
-        let mut f = RECT {
-            left: 0,
-            top: 0,
-            right: 0,
-            bottom: 0,
+        let (w, f) = (mi.rcWork, drawn_edges(hwnd, Drawn::Sizable));
+        let at = RECT {
+            left: w.left + f.left,
+            top: w.top + f.top,
+            right: w.right + f.right,
+            bottom: w.bottom + f.bottom,
         };
-        AdjustWindowRectExForDpi(&mut f, style, 0, ex, GetDpiForWindow(hwnd).max(96));
-        let (w, m) = (mi.rcWork, mi.rcMonitor);
-        Some((
-            POINT {
-                x: w.left - m.left + f.left,
-                y: w.top - m.top + f.top,
-            },
-            POINT {
-                x: (w.right - w.left) + f.right - f.left,
-                y: (w.bottom - w.top) + f.bottom - f.top,
-            },
-        ))
+        Some((mi.rcMonitor, at))
     }
 }
 

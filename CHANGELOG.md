@@ -209,6 +209,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   clicks landed above their button.
 - Fixed: with such a theme the main window's title bar was higher than the other windows' and its
   buttons hung below the window's top, and the window was a little taller at every start.
+- Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows' own animation, as other windows do, and **Minimize to the notification area** works from the theme's own title bar too.
 - Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place when the monitor does. Windows still in reach don't move.
 - Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
 - Fixed on Windows: emoji from 2017 and later in a file's name were boxes.

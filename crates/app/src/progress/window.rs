@@ -197,9 +197,8 @@ impl Progress {
                         Some(CaptionButton::Close) => closing_action(item),
                         Some(CaptionButton::ToTray) => Action::Hide,
                         Some(CaptionButton::Minimize) if minimize_hides => Action::Hide,
-                        Some(CaptionButton::Minimize) => {
-                            ui.ctx()
-                                .send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        Some(b @ CaptionButton::Minimize) => {
+                            winui::caption::resize_command(ui.ctx(), b, hwnd);
                             action
                         }
                         _ => action,

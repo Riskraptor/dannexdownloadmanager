@@ -27,6 +27,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 mod adapters;
+mod animate;
 mod bin;
 mod busy;
 mod caption;
@@ -62,6 +63,7 @@ mod tray;
 mod wifi;
 
 pub use self::adapters::*;
+pub use self::animate::{minimize, toggle_maximized};
 pub use self::bin::*;
 pub use self::busy::*;
 pub use self::caption::*;
