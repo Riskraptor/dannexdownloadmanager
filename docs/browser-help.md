@@ -175,7 +175,11 @@ Browsers installed as a Flatpak or a Snap run in a sandbox, which decides whethe
 
   `gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore --object-path /org/freedesktop/impl/portal/PermissionStore --method org.freedesktop.impl.portal.PermissionStore.Delete webextensions com.dannexdownloadmanager.host`
 - **Chromium as a Snap** (Ubuntu's Chromium) starts DDM's helper inside its sandbox, where it can't reach DDM, so DDM doesn't list it in **Add Dannex Download Manager to your browser**. Use Firefox, or Google Chrome from its own `.deb`.
-- **Flatpak browsers** (such as Zen's `app.zen_browser.zen`) can't start DDM's helper, so DDM doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own `.deb`, `.rpm`, tarball or AppImage) to use browser integration.
+- **Firefox as a Flatpak** can reach DDM from Firefox 157 on, through a service of the system's that starts DDM's helper outside the sandbox. DDM puts its browser files where that service looks; the rest is yours to allow, as it opens the sandbox for every extension's helper:
+  1. Install the package `xdg-native-messaging-proxy` from your distribution, where it has it.
+  2. Let Firefox talk to it: `flatpak override --user --talk-name=org.freedesktop.NativeMessagingProxy org.mozilla.firefox`
+  3. In Firefox, open `about:config`, set `widget.use-xdg-desktop-portal.native-messaging-proxy` to `1` and restart Firefox. Then add the extension from [its page](https://addons.mozilla.org/firefox/addon/dannex-download-manager/).
+- **Other Flatpak browsers** (such as Zen's `app.zen_browser.zen`, or Chrome's) can't start DDM's helper, so DDM doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own `.deb`, `.rpm`, tarball or AppImage) to use browser integration.
 
 ## Next steps
 

@@ -63,6 +63,23 @@ fn snap_firefox_alone_gets_mozillas_folder() {
     );
 }
 
+/// Flathub's Firefox has no ~/.mozilla either; the service it goes through reads it.
+#[test]
+fn flatpak_firefox_alone_gets_mozillas_folder() {
+    for data in [".mozilla/firefox", "config/mozilla/firefox"] {
+        let h = tempfile::tempdir().unwrap();
+        let app = h.path().join(".var/app/org.mozilla.firefox");
+        std::fs::create_dir_all(app.join(data)).unwrap();
+        assert_eq!(
+            user(h.path(), false),
+            vec![(
+                h.path().join(".mozilla/native-messaging-hosts"),
+                Family::Gecko
+            )]
+        );
+    }
+}
+
 /// #41: Helium reads its own folder (then Chrome's, which a Helium-only user doesn't have).
 #[test]
 fn helium_gets_its_own_folder() {

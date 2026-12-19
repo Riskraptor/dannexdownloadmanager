@@ -28,11 +28,11 @@ of these files:
 | `...-linux-x86_64.AppImage` | Runs on most distributions: make it executable (`chmod +x`) and run it. It updates itself in place (**Help → Check for updates**). |
 | `...-linux-x86_64.tar.gz` | The plain programs, for any distribution. |
 
-Browser integration is set up by DDM itself at each start (the browsers installed then are found); add the extension as in [Browser integration](browser-integration.md). Firefox installed as a Snap (Ubuntu's) reaches DDM once you allow it; other Snap and Flatpak browsers can't (see [Flatpak and Snap browsers](browser-help.md#linux-sandbox)). The tray icon, following the system's dark mode and Launch on startup work on GNOME (Ubuntu's), KDE Plasma, Xfce and Cinnamon.
+Browser integration is set up by DDM itself at each start (the browsers installed then are found); add the extension as in [Browser integration](browser-integration.md). Firefox installed as a Snap (Ubuntu's) reaches DDM once you allow it, and Flathub's Firefox can from Firefox 157 on; other Snap and Flatpak browsers can't (see [Flatpak and Snap browsers](browser-help.md#linux-sandbox)). The tray icon, following the system's dark mode and Launch on startup work on GNOME (Ubuntu's), KDE Plasma, Xfce and Cinnamon.
 
 In a Wayland session the windows go through XWayland (below). Not there yet on Linux: screen
 readers (Orca) don't read DDM's windows; browsers installed as a Flatpak can't reach DDM (Firefox
-from Flathub may, through the desktop as the Snap does, but that isn't checked yet); and **View →
+from Flathub can from Firefox 157 on, with a few steps, but nobody has tried it with DDM yet); and **View →
 Draw with → Vulkan** is a choice, OpenGL stays the default.
 
 In a Wayland session (GNOME, KDE Plasma and others), DDM's windows run through XWayland when it is there: Wayland doesn't let a program place its own windows, so DDM's menus and drop-down lists would open in the middle of the screen. To run on Wayland itself anyway, start it with `DDM_WAYLAND=1 dannexdownloadmanager`. If the system lacks a library X11 windows need (such as libxkbcommon-x11, which the .deb and .rpm bring but the AppImage and the tar.gz can't), DDM opens on Wayland instead; with no window system it can use, it names what's missing and the command that installs it.

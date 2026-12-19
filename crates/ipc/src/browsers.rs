@@ -330,8 +330,15 @@ pub const BROWSERS: &[Browser] = &[
         &["mozilla"],
         // The Snap (Ubuntu's own Firefox) keeps its profile in its snap folder and never makes
         // ~/.mozilla; it reaches the host through the desktop portal, which reads ~/.mozilla's,
-        // then Mozilla's folders for everyone (xdg-desktop-portal's WebExtensions portal).
-        &[".mozilla", "snap/firefox/common/.mozilla"],
+        // then Mozilla's folders for everyone (xdg-desktop-portal's WebExtensions portal). The
+        // Flatpak keeps its own in ~/.var/app; from Firefox 157 it reaches the host through
+        // xdg-native-messaging-proxy, which reads the same folders outside the sandbox.
+        &[
+            ".mozilla",
+            "snap/firefox/common/.mozilla",
+            ".var/app/org.mozilla.firefox/.mozilla",
+            ".var/app/org.mozilla.firefox/config/mozilla",
+        ],
     )
     .linux_system_in(&MOZILLA),
     gecko(
@@ -444,8 +451,8 @@ pub const HOST_MANIFEST: &str = "com.dannexdownloadmanager.host.json";
 /// Firefox and its forks (Zen, LibreWolf, Floorp, Waterfox) all read Mozilla's own user folder,
 /// `~/.mozilla/native-messaging-hosts` or `~/Library/Application Support/Mozilla/
 /// NativeMessagingHosts`, even when they keep their data elsewhere (Firefox's newer
-/// `~/.config/mozilla`, Zen's `~/.zen`, the Snap's `~/snap/firefox`): it is given, to be created,
-/// when any of them is there.
+/// `~/.config/mozilla`, Zen's `~/.zen`, the Snap's `~/snap/firefox`, the Flatpak's
+/// `~/.var/app/org.mozilla.firefox`): it is given, to be created, when any of them is there.
 ///
 /// `host` (Linux, for one user): the helper being registered. A browser that already reads a
 /// manifest for everyone naming it (the .deb's or .rpm's, #266) gets no user folder: the package
