@@ -81,7 +81,7 @@ impl CertAsk {
                 let p = ui.painter().clone();
                 let ink = winui::LIGHT_TEXT();
                 let mut y = 24.0;
-                let mut say = |y: &mut f32, text: &str, ink| {
+                let say = |y: &mut f32, text: &str, ink| {
                     let (x, right) = (o.x + 16.0, o.x + W - 16.0);
                     let lines = winui::paragraph(&p, x, o.y + *y, text, ink, right, 14.0);
                     *y += 14.0 * lines.max(1) as f32 + 8.0;

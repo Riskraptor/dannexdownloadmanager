@@ -1,6 +1,8 @@
 //! Link grabber's made-up pages, nothing asked of the network: `/show grabber` (the docs'
 //! screenshots) and `/show grabber-many:<n>` (its speed with thousands of links).
 
+use url::Url;
+
 use super::{Grabber, LinkState};
 use crate::transfer::Imported;
 

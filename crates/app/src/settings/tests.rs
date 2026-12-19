@@ -436,7 +436,6 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
         "list_font": "large",
         "language": "de",
         "browsers": [["Google Chrome", false]],
-        "retry_failed": 3,
         "custom_browsers": [["Vivaldi", "C:\\Vivaldi\\vivaldi.exe"]],
         "excluded_addresses": ["example.com/private/*"],
         "browser_menu_hidden": ["images"],
@@ -471,6 +470,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
         "ed2k_servers": ["203.0.113.5:4661"],
     });
     // Apart: one more entry above passes the macro's recursion limit.
+    written["retry_failed"] = json!(3);
     written["preferred_subs"] = json!({ "langs": ["hr"], "automatic": true, "wanted": true });
     written["sites"] = json!([{ "site": "example.com", "connections": 4, "user_agent": "Own/1.0",
         "headers": "", "proxy": "None", "proxy_address": "" }]);
