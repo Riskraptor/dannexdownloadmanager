@@ -98,6 +98,8 @@ export const PLAYER_CASES = {
   // button. The button keeps one place as the pointer goes to it and rests on it, and a click
   // sends the video.
   async steady(t) {
+    // From outside the video: one already under the pointer isn't entered by it.
+    await t.session.mouse(5, 5);
     await t.session.navigate(`${LAB}/page?video=${encodeURIComponent("/gen/1M/clip.mp4")}`);
     await t.session.evaluate(`(() => {
       const v = document.querySelector("#video");
