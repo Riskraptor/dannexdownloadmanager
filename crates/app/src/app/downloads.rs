@@ -493,6 +493,9 @@ impl App {
         if item.live.is_some() || (item.status == Status::Complete && item.gallery.is_none()) {
             return;
         }
+        if self.waits_for_move(id, show) {
+            return;
+        }
         // The download limit is reached: it starts when the window has room again (a video or a
         // gallery too, #708: their bytes count toward it).
         if self.settings.limits_on && self.quota.blocked {
@@ -736,7 +739,7 @@ impl App {
     /// the new download completes, under the same name (`Item::replaces`), and stays as it was
     /// if the new one fails or is stopped.
     pub(super) fn redownload(&mut self, id: u64) {
-        if !self.can_redownload(id) {
+        if !self.can_redownload(id) || self.moving.iter().any(|(m, ..)| *m == id) {
             return;
         }
         let Some(item) = self.item(id) else { return };

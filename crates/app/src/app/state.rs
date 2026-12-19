@@ -305,6 +305,8 @@ pub struct App {
     pub(super) save_failed: Option<String>,
     /// Finished files being moved (Move/Rename, Properties → Move): where to, and the answer.
     pub(super) moving: Vec<(u64, PathBuf, MoveDone)>,
+    /// Those of them started meanwhile, and whether their window shows: they start once there.
+    pub(super) start_moved: HashMap<u64, bool>,
     /// Finished torrents whose deferred rename is running asynchronously through `torrent_host`:
     /// where from, whether a folder, and the answer to come.
     #[allow(clippy::type_complexity)]
@@ -865,6 +867,7 @@ impl App {
             notice: None,
             save_failed: None,
             moving: Vec::new(),
+            start_moved: HashMap::new(),
             renaming_torrents: Vec::new(),
             deferred_torrent_queue,
             renaming: Vec::new(),

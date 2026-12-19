@@ -492,6 +492,17 @@ impl Item {
             ) || (self.status == Status::Complete && self.gallery.is_some()))
     }
 
+    /// Partly downloaded, its data can go along to another folder (`mdm_engine::relocate`): one
+    /// file the engine or the eD2k client fetches. A video's pieces and a gallery's files belong
+    /// to their helpers, a torrent's to its session.
+    pub fn data_can_move(&self) -> bool {
+        self.live.is_none()
+            && self.video.is_none()
+            && self.gallery.is_none()
+            && self.torrent.is_none()
+            && self.remote.is_none()
+    }
+
     pub fn rate(&self) -> f64 {
         if self.finishing() {
             return 0.0;

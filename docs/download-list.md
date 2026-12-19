@@ -154,7 +154,9 @@ The web page is the one your browser had open (or where a site grabber project f
 ![File Properties: the file's name, address, folder, size, status and description](images/help/properties.webp)
 *File Properties: change the address or the folder of a download.*
 
-**Move/Rename** (**Ctrl+M**) moves or renames the file of a finished download, or of one that hasn't started yet. With several downloads selected it asks for a folder and moves them all there, each under its own name.
+**Downloads → Delete All Missing...** takes the finished downloads whose files are gone (deleted or moved outside DDM, "File missing" in the list) off the list, after asking. Files on a drive that isn't connected aren't counted, and nothing on the disk is touched.
+
+**Move/Rename** (**Ctrl+M**) moves or renames a download's file: a finished one's, one's that hasn't started yet, or a stopped one's, which takes what it has downloaded so far along and goes on in the new folder, on another drive too (a partly downloaded video, gallery or torrent has to finish first). With several downloads selected it asks for a folder and moves them all there, each under its own name.
 
 ## Verify checksum
 

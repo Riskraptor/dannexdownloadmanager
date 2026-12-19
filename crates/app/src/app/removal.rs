@@ -249,6 +249,16 @@ impl App {
     /// [`Self::remove_downloads`], each download's file as `fate` says: None leaves it where it
     /// is.
     pub(super) fn remove_downloads_as(&mut self, ids: &[u64], fate: impl Fn(u64) -> Option<Fate>) {
+        let given = ids.len();
+        let ids: Vec<u64> = ids
+            .iter()
+            .copied()
+            .filter(|id| !self.moving.iter().any(|(m, ..)| m == id))
+            .collect();
+        if ids.len() < given {
+            self.notice = Some(still_moving_notice());
+        }
+        let ids = ids.as_slice();
         let before = self.shown_ids();
         self.extracts.forget(ids);
         self.after_forget(ids);
