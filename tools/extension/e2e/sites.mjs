@@ -50,7 +50,7 @@ export const SITES = [
   { name: "linkedin", url: "https://www.linkedin.com/feed/" },
   { name: "videojs", url: "https://videojs.com/advanced/" },
   { name: "jwplayer", url: "https://www.jwplayer.com/developers/web-player-demos/" },
-  { name: "dw-news", url: "https://www.dw.com/en/live-tv/s-100825" },
+  { name: "dw-news", url: "https://www.dw.com/en/live-tv/channel-english" },
   { name: "nhk-world", url: "https://www3.nhk.or.jp/nhkworld/en/live/" },
   { name: "npr-podcast", url: "https://www.npr.org/podcasts/510289/planet-money", play: ['[class*="audio-module-listen"]', 'button[aria-label^="Play" i]', ".audio-module-controls-play", 'button[data-metrics-action*="play" i]'], audio: true },
   { name: "somafm-radio", url: "https://somafm.com/player/#/now-playing/groovesalad", play: ['button[aria-label*="Play" i]', ".play-button", 'button[title*="Play" i]'], audio: true },
@@ -81,12 +81,15 @@ const SITE_PLAY = (selectors) => `(async () => {
   const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < innerHeight ? r : null; };
   const at = (e) => { e.scrollIntoView({ block: "center", behavior: "instant" }); const r = visible(e); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2, what: e.localName + (e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : "") }; };
   const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8; };
-  for (const sel of ${JSON.stringify(selectors)}) for (const e of document.querySelectorAll(sel)) if (shown(e)) return at(e);
-  const all = [...document.querySelectorAll("video, audio")]; const walk = (root, d) => { if (d > 4) return; for (const e of root.querySelectorAll("*")) if (e.shadowRoot) { all.push(...e.shadowRoot.querySelectorAll("video, audio")); walk(e.shadowRoot, d + 1); } };
+  // A player made of custom elements (archive.org's) has its parts in their open shadow roots.
+  const roots = [document]; const walk = (root, d) => { if (d > 6) return; for (const e of root.querySelectorAll("*")) if (e.shadowRoot) { roots.push(e.shadowRoot); walk(e.shadowRoot, d + 1); } };
   walk(document, 0);
+  const every = (sel) => roots.flatMap((root) => [...root.querySelectorAll(sel)]);
+  for (const sel of ${JSON.stringify(selectors)}) for (const e of every(sel)) if (shown(e)) return at(e);
+  const all = every("video, audio");
   for (const m of all) if (m.paused && (m.currentSrc || m.src || m.querySelector("source"))) { try { m.scrollIntoView({ block: "center", behavior: "instant" }); m.muted = false; await m.play(); return "played"; } catch {} }
   const generic = 'button[aria-label^="Play" i], [role="button"][aria-label^="Play" i], button[title^="Play" i], .vjs-big-play-button, .jw-icon-display, .ytp-large-play-button, .ytmusic-player-bar #play-pause-button';
-  for (const e of document.querySelectorAll(generic)) if (shown(e)) return at(e);
+  for (const e of every(generic)) if (shown(e)) return at(e);
   return null;
 })()`;
 
@@ -160,7 +163,7 @@ export async function oneSite(s, site, r) {
   }
   await decline();
   if (site.find) {
-    const href = await until(`a link ${site.find}`, 12000, () => s.evaluate(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(site.find)})].find((a) => a.getBoundingClientRect().width > 0); return a ? a.href : ""; })()`)).catch(() => "");
+    const href = await until(`a link ${site.find}`, 25000, () => s.evaluate(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(site.find)})].find((a) => a.getBoundingClientRect().width > 0); return a ? a.href : ""; })()`)).catch(() => "");
     if (!href) throw new Error(`no ${site.find} on ${at}`);
     at = await s.navigate(href, { loose: true });
     await sleep(3000);
@@ -168,7 +171,7 @@ export async function oneSite(s, site, r) {
   }
   r.page = at;
   await s.evaluate(SITE_CLOCK);
-  const started = await until("something to play", 8000, () => s.evaluate(SITE_PLAY(site.play || []))).catch(() => null);
+  const started = await until("something to play", 20000, () => s.evaluate(SITE_PLAY(site.play || []))).catch(() => null);
   if (started && typeof started === "object") {
     await s.mouse(started.x, started.y, "click");
     r.notes.push(`clicked ${started.what}`);

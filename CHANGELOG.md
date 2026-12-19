@@ -133,6 +133,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   an eD2k link reach DDM.
 - **Long languages fit.** In German and other languages with long words, check boxes, buttons and
   notes in Options, Customize toolbar, Choose columns and Keyboard shortcuts are no longer cut off.
+- **The Metro, Luna, Aero and Aqua themes' title bars** are closer to the systems they follow, and
+  their buttons are sharp at every display scaling.
 - **An empty RSS or Subscriptions window says what to do** in the list itself.
 - **A list of tens of thousands of downloads** no longer holds the window for a moment every ten
   seconds.
