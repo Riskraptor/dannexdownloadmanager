@@ -31,6 +31,7 @@
   .su-row { grid-template-columns: minmax(0, 1fr) 80px; }
   .su-name { grid-column: 1 / -1; }
   .bench-grid { grid-template-columns: minmax(0, 1fr); }
+  .bench-grid:empty { min-height: 979px; }
 }
 @media (max-width: 720px) {
   body { font-size: 16.5px; }
