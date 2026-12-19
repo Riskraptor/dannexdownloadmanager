@@ -61,8 +61,10 @@ import ke.co.kavangi.dannex.ui.share.SentCard
 import ke.co.kavangi.dannex.ui.share.TargetList
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Add a download: a link or a magnet link (filled from the clipboard), or a .torrent file. */
 @Composable
@@ -105,15 +107,18 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
 
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val bytes = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { s -> s.readAtMost(RemoteClient.MAX_TORRENT) }
-        }.getOrNull()
-        if (bytes != null && bytes.size <= RemoteClient.MAX_TORRENT) {
-            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "download.torrent"
-            torrent = name to bytes
-            link = ""
-        } else {
-            result = Sent.Failed(ke.co.kavangi.dannex.remote.Failure.TOO_LARGE)
+        scope.launch {
+            // A cloud app's file comes over the network: never read on the screen's thread.
+            val bytes = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)?.use { s -> s.readAtMost(RemoteClient.MAX_TORRENT) } }.getOrNull()
+            }
+            if (bytes != null && bytes.size <= RemoteClient.MAX_TORRENT) {
+                val name = uri.lastPathSegment?.substringAfterLast('/') ?: "download.torrent"
+                torrent = name to bytes
+                link = ""
+            } else {
+                result = Sent.Failed(ke.co.kavangi.dannex.remote.Failure.TOO_LARGE)
+            }
         }
     }
 

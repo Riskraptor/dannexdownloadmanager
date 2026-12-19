@@ -3,6 +3,9 @@ package ke.co.kavangi.dannex.downloads
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.SystemClock
+import android.util.Log
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -12,37 +15,34 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import ke.co.kavangi.dannex.DdmApp
+import androidx.work.workDataOf
+import ke.co.kavangi.dannex.Graph
 import ke.co.kavangi.dannex.core.ActiveWidget
+import ke.co.kavangi.dannex.core.SystemPages
+import ke.co.kavangi.dannex.graph
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import java.util.UUID
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Keeps the phone's downloads and torrents running while the app is in the background or was
  * closed: a foreground service (its notification shows what runs) for as long as anything runs.
- * WorkManager starts it again after the app was killed or the phone restarted, once there is a
- * network (Wi-Fi, when only Wi-Fi is allowed).
+ * WorkManager starts it again after the app was killed or the phone restarted. Where Android
+ * doesn't let the service start (from the background since Android 12, after six hours in a day
+ * since Android 15), the transfers go on as an ordinary job, some minutes at a time, and a
+ * notification says that opening DDM lifts that.
  */
 class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun getForegroundInfo(): ForegroundInfo = info()
 
     private fun info(): ForegroundInfo {
-        val g = (applicationContext as DdmApp).graph
-        val (files, speed, bytes) = g.downloads.totals()
-        val torrents = g.torrents.torrents.value.filter { it.active }
-        ActiveWidget.update(applicationContext, files + torrents.size, speed + torrents.sumOf { it.downSpeed })
-        val n = g.notices.active(
-            files,
-            torrents.size,
-            speed + torrents.sumOf { it.downSpeed },
-            bytes.first + torrents.sumOf { it.done },
-            bytes.second + torrents.sumOf { it.size },
-        )
+        val n = running(applicationContext.graph)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(Notices.ACTIVE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -50,84 +50,205 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         }
     }
 
+    /** In front, its notification as things are now; false when Android refuses. */
+    private suspend fun front(): Boolean = try {
+        setForeground(info())
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // ForegroundServiceStartNotAllowedException (12 and later), or a maker's own refusal.
+        Log.i(TAG, "The transfers' service may not start now: ${e.javaClass.simpleName}")
+        refused = SystemClock.elapsedRealtime()
+        false
+    }
+
     override suspend fun doWork(): Result {
-        val g = (applicationContext as DdmApp).graph
-        running.set(true)
+        val g = applicationContext.graph
+        owner.set(id)
         try {
-            // Background starts of a foreground service are refused on newer Androids: then the
-            // work runs as long as the system lets this job run, and is taken up again later.
-            runCatching { setForeground(info()) }
             g.downloads.poke()
             g.uploads.poke()
-            var idle = 0
-            while (!isStopped) {
-                val busy = g.downloads.busy() || g.torrents.busy() || g.uploads.busy()
-                idle = if (busy) 0 else idle + 1
-                // Nothing for a few seconds: done (a new download starts the service again).
-                if (idle >= 3) break
-                runCatching { setForeground(info()) }
-                delay(1_000)
-            }
+            if (!keep(g)) ask(g.context, front = false, replace = true)
         } finally {
-            running.set(false)
+            owner.compareAndSet(id, null)
+            // Android 15's six hours: not asked for again before the app is opened (it would be refused).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && stopReason == WorkInfo.STOP_REASON_FOREGROUND_SERVICE_TIMEOUT) {
+                Log.i(TAG, "The day's time in the foreground is used up")
+                setSpent(g.context, true)
+            }
             ActiveWidget.update(applicationContext)
         }
         g.torrents.flush()
         return Result.success()
     }
 
+    /**
+     * Until nothing runs and nothing is about to (true): once a second, the notification and
+     * whether to stay. False when this run was asked for in front and isn't let there: it must
+     * end and be asked for again as an ordinary job, for WorkManager takes a work that tried to
+     * be in front as being there, and no longer heeds Android stopping its job; the app would
+     * then be put to sleep in the middle of a download, with nothing left to wake it.
+     */
+    private suspend fun keep(g: Graph): Boolean {
+        val ordinary = inputData.getBoolean(ORDINARY, false)
+        var front = false
+        var behind = 0
+        var idle = 0
+        while (!isStopped) {
+            val busy = g.busy()
+            idle = if (busy) 0 else idle + 1
+            // Done (a new download starts the service again), or waiting for longer than it is worth staying.
+            if (idle >= Upkeep.IDLE && idle >= Upkeep.patience(front, g.waitsFor())) break
+            if (front || mayTry(g)) {
+                front = front()
+                if (front) g.notices.cancelBehind() else return false
+            } else if (!ordinary) {
+                return false
+            }
+            behind = if (front || !busy) 0 else behind + 1
+            if (behind == Upkeep.BEHIND) g.notices.behind()
+            delay(1_000)
+        }
+        g.notices.cancelBehind()
+        return true
+    }
+
     companion object {
+        private const val TAG = "DdmTransfers"
         private const val NAME = "ddm-transfers"
         private const val CHECK = "ddm-sent-check"
-        private val running = AtomicBoolean(false)
+
+        /** Whether a work was asked for as an ordinary job (given the network), not to be in front. */
+        private const val ORDINARY = "ordinary"
+
+        /** The work that runs now. */
+        private val owner = AtomicReference<UUID?>()
+
+        /** When Android last refused the service (since the phone's start; 0: not since the app was opened). */
+        @Volatile
+        private var refused = 0L
+
+        /** Until when (since the phone's start) Android lets the service start from the background: after an update, a restart. */
+        @Volatile
+        private var letIn = 0L
+
+        private fun prefs(context: Context) = context.getSharedPreferences("transfers", Context.MODE_PRIVATE)
+
+        /** Until when (wall clock) Android 15's six hours a day of this service are used up; opening the app gives them back. */
+        private fun spentUntil(context: Context) = prefs(context).getLong("spent_until", 0)
+
+        private fun setSpent(context: Context, spent: Boolean) {
+            if (!spent && spentUntil(context) == 0L) return
+            prefs(context).edit().putLong("spent_until", if (spent) System.currentTimeMillis() + 24 * 3_600_000L else 0L).apply()
+        }
+
+        /** When the service was last asked for, and whether it could start in front then. */
+        @Volatile
+        private var asked = 0L
+
+        @Volatile
+        private var askedInFront = false
+
+        private fun mayStart(g: Graph) = Upkeep.mayStart(
+            Build.VERSION.SDK_INT,
+            onScreen = g.onScreen,
+            exempt = !SystemPages.batteryRestricted(g.context) || SystemClock.elapsedRealtime() < letIn,
+            spent = System.currentTimeMillis() < spentUntil(g.context),
+        )
+
+        /** [mayStart], and not refused a moment ago (a maker may refuse what Android allows). */
+        private fun mayTry(g: Graph) =
+            mayStart(g) && (refused == 0L || SystemClock.elapsedRealtime() - refused > Upkeep.AGAIN * 1_000L)
+
+        /** The app is on the screen: its service may start, whatever kept it back. */
+        fun shown(g: Graph) {
+            setSpent(g.context, false)
+            refused = 0
+            asked = 0
+            g.notices.cancelBehind()
+        }
+
+        /** Android lets the service start from the background for some seconds now: the app was updated, or the phone restarted. */
+        fun letInForAMoment() {
+            letIn = SystemClock.elapsedRealtime() + 8_000
+        }
+
+        /** The transfers' one notification: what runs, how fast, how far. */
+        internal fun running(g: Graph): android.app.Notification {
+            val (files, speed, bytes) = g.downloads.totals()
+            val torrents = g.torrents.torrents.value.filter { it.active }
+            val all = speed + torrents.sumOf { it.downSpeed }
+            ActiveWidget.update(g.context, files + torrents.size, all)
+            return g.notices.active(
+                files, torrents.size, all,
+                bytes.first + torrents.sumOf { it.done }, bytes.second + torrents.sumOf { it.size },
+                waiting = g.waitsFor().takeUnless { g.busy() }.orEmpty(),
+            )
+        }
 
         /** Make sure the service runs (no-op while it does). */
-        fun keepAlive(context: Context, wifiOnly: Boolean) {
-            if (running.get()) return
-            val request = OneTimeWorkRequestBuilder<TransfersWorker>()
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
-                        .build(),
-                )
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(NAME, ExistingWorkPolicy.KEEP, request)
+        fun keepAlive(g: Graph) {
+            if (owner.get() != null) return
+            val front = mayTry(g)
+            // Asked a moment ago: it is about to start (a transfer asks twice a second).
+            if (asked != 0L && SystemClock.elapsedRealtime() - asked < 10_000 && (askedInFront || !front)) return
+            // One waiting from before (for a network, for its turn after being stopped) gives way to one that starts now.
+            ask(g.context, front, replace = front)
         }
-
-        private const val WAKE = "ddm-wake"
-        @Volatile
-        private var waitingFor: Set<Hold>? = null
 
         /**
-         * Downloads waiting while the app is closed are woken by what they wait for: the network
-         * (Wi-Fi when only Wi-Fi is allowed, any network not roaming), the charger, room on the
-         * phone. (The schedule's hour wakes them by itself: Schedule.wakeIn.)
+         * Ask WorkManager for the service. To be in front, it asks for no network: work that needs
+         * one is stopped the moment it goes, and the service with it, which couldn't start again
+         * behind another app. As an ordinary job it does ask, for Android lets a sleeping phone's
+         * app reach the network only in a job that needs it.
          */
-        fun wakeWhenPossible(context: Context, holds: Set<Hold>, s: ke.co.kavangi.dannex.data.Settings) {
-            val wanted = holds - Hold.SCHEDULE
-            if (wanted == waitingFor) return
-            waitingFor = wanted
-            val wm = WorkManager.getInstance(context)
-            if (wanted.isEmpty()) {
-                wm.cancelUniqueWork(WAKE)
-                return
-            }
-            val c = Constraints.Builder().setRequiredNetworkType(
-                when {
-                    Hold.WIFI in wanted || (s.wifiOnly && Hold.NETWORK in wanted) -> NetworkType.UNMETERED
-                    Hold.ROAMING in wanted -> NetworkType.NOT_ROAMING
-                    else -> NetworkType.CONNECTED
-                },
-            )
-            if (Hold.CHARGER in wanted) c.setRequiresCharging(true)
-            if (Hold.SPACE in wanted) c.setRequiresStorageNotLow(true)
-            val request = OneTimeWorkRequestBuilder<WakeWorker>()
-                .setConstraints(c.build())
-                .setInitialDelay(if (Hold.SPACE in wanted) 60L else 0L, TimeUnit.SECONDS)
+        private fun ask(context: Context, front: Boolean, replace: Boolean) {
+            asked = SystemClock.elapsedRealtime()
+            askedInFront = front
+            val request = OneTimeWorkRequestBuilder<TransfersWorker>()
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .apply { if (!front) setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()) }
+                .setInputData(workDataOf(ORDINARY to !front))
                 .build()
-            wm.enqueueUniqueWork(WAKE, ExistingWorkPolicy.REPLACE, request)
+            WorkManager.getInstance(context).enqueueUniqueWork(NAME, if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
         }
+
+        /** What each kind of transfer is to be woken by, as last told ([wakeFor]), and what Android was asked for. */
+        private val wakes = HashMap<String, Set<Upkeep.Wake>>()
+        private var awaited: Set<Upkeep.Wake>? = null
+
+        /** Transfers of [kind] that wait are woken by [by] with the app closed ([Upkeep.wakes]). */
+        @Synchronized
+        fun wakeFor(context: Context, kind: String, by: Set<Upkeep.Wake>) {
+            wakes[kind] = by
+            val wanted = wakes.values.flatten().toSet()
+            if (wanted == awaited) return
+            val before = awaited ?: Upkeep.Wake.entries.toSet()
+            awaited = wanted
+            val wm = WorkManager.getInstance(context)
+            for (w in before - wanted) wm.cancelUniqueWork(nameOf(w))
+            for (w in wanted) {
+                val request = OneTimeWorkRequestBuilder<WakeWorker>()
+                    .setConstraints(constraints(w))
+                    .setInitialDelay(if (w == Upkeep.Wake.ROOM) 60L else 0L, TimeUnit.SECONDS)
+                    .setBackoffCriteria(BackoffPolicy.LINEAR, 5, TimeUnit.MINUTES)
+                    .build()
+                wm.enqueueUniqueWork(nameOf(w), ExistingWorkPolicy.KEEP, request)
+            }
+        }
+
+        private fun nameOf(w: Upkeep.Wake) = "ddm-wake-${w.name.lowercase()}"
+
+        private fun constraints(w: Upkeep.Wake): Constraints = Constraints.Builder().apply {
+            when (w) {
+                Upkeep.Wake.NETWORK -> setRequiredNetworkType(NetworkType.CONNECTED)
+                Upkeep.Wake.WIFI -> setRequiredNetworkType(NetworkType.UNMETERED)
+                Upkeep.Wake.NOT_ROAMING -> setRequiredNetworkType(NetworkType.NOT_ROAMING)
+                Upkeep.Wake.CHARGER -> setRequiresCharging(true)
+                Upkeep.Wake.ROOM -> setRequiresStorageNotLow(true)
+            }
+        }.build()
 
         /** Every 15 minutes or so, files the paired computers sent are looked for. */
         fun scheduleSentCheck(context: Context, on: Boolean) {
@@ -144,50 +265,34 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
     }
 }
 
-/** Asks each paired computer for its list once, so a file it sent is saved even with the app closed. */
+/**
+ * Asks each paired computer for its list once, so a file it sent is saved even with the app
+ * closed, and lets what goes to one try again.
+ */
 class SentCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val g = (applicationContext as DdmApp).graph
+        val g = applicationContext.graph
         if (g.computers.list.value.isEmpty() && g.db.computers().all().isEmpty()) return Result.success()
         g.computers.refresh()
+        g.downloads.poke()
+        g.uploads.tryAgain()
         // The answers come on the computers' own pollers; a few seconds for them to arrive.
         delay(8_000)
         return Result.success()
     }
 }
 
-
-/** What a waiting download waited for came back with the app closed: the queue looks again. */
+/**
+ * What a waiting transfer waited for came back with the app closed: the queue looks again, and
+ * the transfers' service takes over. Something that still waits (a Wi-Fi that didn't have its
+ * computer, room that isn't enough) is looked at again later.
+ */
 class WakeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val g = (applicationContext as DdmApp).graph
+        val g = applicationContext.graph
         g.downloads.poke()
-        delay(2_000)
-        return Result.success()
-    }
-}
-
-/**
- * The phone restarted: downloads go on by themselves (Settings → Downloads → After a restart),
- * or are paused until the person resumes them.
- */
-class BootReceiver : android.content.BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: android.content.Intent) {
-        if (intent.action != android.content.Intent.ACTION_BOOT_COMPLETED) return
-        val g = (context.applicationContext as DdmApp).graph
-        val pending = goAsync()
-        g.scope.launch {
-            try {
-                val s = g.settings.current()
-                if (s.resumeAfterReboot) {
-                    g.downloads.poke()
-                    TransfersWorker.keepAlive(context, s.wifiOnly)
-                } else {
-                    g.downloads.pauseAll().join()
-                }
-            } finally {
-                pending.finish()
-            }
-        }
+        // The queue looks on its own thread; torrents take a few seconds to load.
+        delay(5_000)
+        return if (g.waitsFor().isEmpty()) Result.success() else Result.retry()
     }
 }

@@ -99,4 +99,49 @@ class RulesTest {
         Hold.entries.forEach { assertEquals(it, Hold.of(it.code)) }
         assertNull(Hold.of("something else"))
     }
+
+    @Test
+    fun a_wifi_that_wants_signing_in_holds_only_what_comes_from_the_internet() {
+        val cafe = wifi.copy(portal = true, validated = false)
+        assertEquals(Hold.SIGN_IN, hold(web, Settings(), cafe))
+        assertNull(hold(sent, Settings(), cafe))
+        // A network Android found no internet behind isn't held: it may well have the file.
+        assertNull(hold(web, Settings(), wifi.copy(validated = false)))
+    }
+
+    @Test
+    fun a_folder_out_of_reach_holds_until_it_is_back() {
+        val lost = web.copy(error = Hold.FOLDER.code, state = ke.co.kavangi.dannex.data.DownloadState.WAITING)
+        fun at(there: Boolean) = Rules.hold(lost, Settings(), Conditions(wifi, false, noon, folder = { there }))
+        assertEquals(Hold.FOLDER, at(false))
+        assertNull(at(true))
+        // Said of the folder first: no network changes nothing about a card that is out.
+        assertEquals(Hold.FOLDER, Rules.hold(lost, Settings(), Conditions(NetState(), false, noon, folder = { false })))
+    }
+
+    @Test
+    fun a_web_page_is_tried_again_only_where_it_may_be_a_sign_in() {
+        val s = Settings()
+        assertFalse(Rules.retries(s, Problem.WEB_PAGE, 1, wifi))
+        assertTrue(Rules.retries(s, Problem.WEB_PAGE, 1, wifi.copy(validated = false)))
+        assertFalse(Rules.retries(s, Problem.WEB_PAGE, s.retryCount + 1, wifi.copy(validated = false)))
+    }
+
+    @Test
+    fun a_try_that_brought_bytes_starts_the_count_again() {
+        val before = web.copy(resumable = true, done = 1000, retries = 7)
+        assertEquals(8, Rules.tries(before, before))
+        assertEquals(1, Rules.tries(before, before.copy(done = 5000)))
+        // From the beginning each time: going far doesn't make it a try that led somewhere.
+        assertEquals(8, Rules.tries(before.copy(resumable = false, done = 0), before.copy(resumable = false, done = 5000)))
+    }
+
+    @Test
+    fun what_a_range_answer_says() {
+        assertEquals(ContentRange(100, 1234), ContentRange.of("bytes 100-199/1234"))
+        assertEquals("its size not told", ContentRange(0, -1), ContentRange.of("bytes 0-99/*"))
+        assertNull(ContentRange.of(null))
+        assertNull("a refusal", ContentRange.of("bytes */1234"))
+        assertNull(ContentRange.of("nonsense"))
+    }
 }

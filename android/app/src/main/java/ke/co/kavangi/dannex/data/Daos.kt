@@ -56,6 +56,10 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE state IN ('QUEUED', 'RUNNING', 'WAITING') ORDER BY addedAt ASC, id ASC")
     suspend fun runnable(): List<DownloadEntity>
 
+    /** Paused or failed ones (Resume all). */
+    @Query("SELECT * FROM downloads WHERE state IN ('PAUSED', 'ERROR') ORDER BY addedAt ASC, id ASC")
+    suspend fun stopped(): List<DownloadEntity>
+
     @Query("SELECT * FROM downloads WHERE computerId = :computer AND sentId = :sent LIMIT 1")
     suspend fun findSent(computer: String, sent: String): DownloadEntity?
 

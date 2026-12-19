@@ -10,10 +10,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import ke.co.kavangi.dannex.data.ThemeChoice
 import ke.co.kavangi.dannex.ui.AppNav
 import ke.co.kavangi.dannex.ui.Opening
 import ke.co.kavangi.dannex.ui.theme.DdmTheme
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The app: one activity, its screens in Compose. Opened from the launcher, from DDM's
@@ -32,6 +35,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         opening = Opening.of(intent)
         installIfAsked(intent)
+        holdFirstFrame()
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle()
             val dark = when (settings.theme) {
@@ -48,6 +52,27 @@ class MainActivity : ComponentActivity() {
             DdmTheme(settings.theme, settings.accent, settings.motion, settings.compact) {
                 AppNav(opening = opening, onOpened = { opening = null })
             }
+        }
+    }
+
+    /**
+     * The start picture stays until the settings are read (a few milliseconds; never longer than
+     * half a second): no first frame in another theme, no card that goes as it comes.
+     */
+    private fun holdFirstFrame() {
+        val content = findViewById<android.view.View>(android.R.id.content)
+        var read = false
+        val hold = object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (read) content.viewTreeObserver.removeOnPreDrawListener(this)
+                return read
+            }
+        }
+        content.viewTreeObserver.addOnPreDrawListener(hold)
+        lifecycleScope.launch {
+            withTimeoutOrNull(500) { graph.settings.loaded() }
+            read = true
+            content.invalidate()
         }
     }
 

@@ -19,6 +19,17 @@ data class Segment(val start: Long, val end: Long, val done: Long = 0) {
     val complete: Boolean get() = end >= 0 && next > end
 }
 
+/** What a `Content-Range: bytes 0-99/1234` answer says: where its bytes start, and the file's size (-1: not said). */
+data class ContentRange(val from: Long, val total: Long) {
+    companion object {
+        fun of(header: String?): ContentRange? {
+            val h = header?.trim()?.removePrefix("bytes")?.trim() ?: return null
+            val from = h.substringBefore('/').substringBefore('-').trim().toLongOrNull() ?: return null
+            return ContentRange(from, h.substringAfter('/', "").trim().toLongOrNull() ?: -1)
+        }
+    }
+}
+
 /**
  * How a download is cut into parts, and how an idle connection takes half of the largest part
  * still running (so the last bytes don't trail behind one slow connection). Pure, tested

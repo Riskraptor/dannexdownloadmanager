@@ -120,6 +120,12 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
     /** The settings, read from the file if they haven't been yet. */
     suspend fun current(): Settings = read(context.ddmSettings.data.first())
 
+    /** Once [flow] has the file's settings: what must not start under the defaults waits for this. */
+    suspend fun loaded() {
+        val s = current()
+        flow.first { it == s || it != Settings() }
+    }
+
     /** Change settings: [change] gets them as they are, in the same edit that writes its answer. */
     suspend fun update(change: (Settings) -> Settings) {
         context.ddmSettings.edit { p -> write(p, change(read(p))) }

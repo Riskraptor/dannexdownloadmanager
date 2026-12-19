@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,7 @@ import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.NavRow
 import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.SwitchRow
+import ke.co.kavangi.dannex.ui.phone.KeepRunningSheet
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import java.text.DateFormatSymbols
 
@@ -246,7 +248,18 @@ internal val NETWORK_ITEMS = listOf(
     Item("battery", Cat.NETWORK, R.string.setting_battery, R.string.settings_section_battery, words = listOf(R.string.setting_battery_restricted, R.string.setting_battery_ok)) { e ->
         BatteryRow(e)
     },
+    Item("keep_running", Cat.NETWORK, R.string.keep_title, R.string.settings_section_battery, words = listOf(R.string.keep_summary)) {
+        KeepRunningRow()
+    },
 )
+
+/** What this phone's maker wants allowed for downloads to go on with the screen off, step by step. */
+@Composable
+private fun KeepRunningRow() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    NavRow(stringResource(R.string.keep_title), stringResource(R.string.keep_summary)) { open = true }
+    if (open) KeepRunningSheet(onDismiss = { open = false })
+}
 
 /** Whether Android may stop downloads to save the battery, and the way to allow them. */
 @Composable

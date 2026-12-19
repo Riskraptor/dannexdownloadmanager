@@ -1,6 +1,11 @@
 package ke.co.kavangi.dannex.core
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.os.SystemClock
+import androidx.core.app.AlarmManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -9,6 +14,7 @@ import androidx.work.WorkerParameters
 import ke.co.kavangi.dannex.DdmApp
 import ke.co.kavangi.dannex.data.Days
 import ke.co.kavangi.dannex.data.Settings
+import ke.co.kavangi.dannex.downloads.BootReceiver
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -86,8 +92,23 @@ object Schedule {
         return null
     }
 
-    /** Wake the downloads in [millis] even when the app was closed. */
+    /** The schedule's alarm, heard by [BootReceiver]. */
+    const val ACTION_HOUR = "ke.co.kavangi.dannex.SCHEDULE_HOUR"
+
+    /**
+     * Wake the downloads in [millis] even when the app was closed: by an alarm, which comes while
+     * the phone sleeps too (work waits for the sleeping phone's next look round, hours later on
+     * a still one), and by work, should a battery saver hold the alarm back.
+     */
     fun wakeIn(context: Context, millis: Long) {
+        val at = SystemClock.elapsedRealtime() + millis.coerceAtLeast(0)
+        runCatching {
+            val hour = PendingIntent.getBroadcast(
+                context, 0, Intent(context, BootReceiver::class.java).setAction(ACTION_HOUR),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            AlarmManagerCompat.setAndAllowWhileIdle(context.getSystemService(AlarmManager::class.java), AlarmManager.ELAPSED_REALTIME_WAKEUP, at, hour)
+        }
         val request = OneTimeWorkRequestBuilder<ScheduleWorker>()
             .setInitialDelay(millis.coerceAtLeast(0), TimeUnit.MILLISECONDS)
             .build()

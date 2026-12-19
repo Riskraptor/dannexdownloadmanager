@@ -236,4 +236,21 @@ class SettingsStoreTest {
             scope.cancel()
         }
     }
+
+    @Test
+    fun what_waits_for_the_settings_gets_the_files_own() = runBlocking {
+        val app: Application = ApplicationProvider.getApplicationContext()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            SettingsStore(app, scope).update { it.copy(resumeAfterReboot = false, wifiOnly = true) }
+            val started = SettingsStore(app, scope)
+            withTimeout(5_000) { started.loaded() }
+            assertFalse(started.flow.value.resumeAfterReboot)
+            // And with nothing but the defaults in the file, it doesn't wait for a change that never comes.
+            started.replace(Settings())
+            withTimeout(5_000) { SettingsStore(app, scope).loaded() }
+        } finally {
+            scope.cancel()
+        }
+    }
 }

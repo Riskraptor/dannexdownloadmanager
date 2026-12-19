@@ -20,14 +20,25 @@ data class NetState(
     val vpn: Boolean = false,
     /** On mobile data abroad (another operator's network). */
     val roaming: Boolean = false,
-)
+    /** Which network it is: another number, another network (0: none, or not known). */
+    val id: Long = 0,
+    /** Android found the internet behind it. */
+    val validated: Boolean = true,
+    /** A Wi-Fi that wants signing in first (a café's, a hotel's): it answers every address with its own page. */
+    val portal: Boolean = false,
+    /** Android keeps this app off it for now (Data Saver, deep sleep): the same as no network. */
+    val blocked: Boolean = false,
+) {
+    /** The way bytes go now, null without a network: when it changes, the connections made over the old one are let go. */
+    val route: String? get() = if (connected) "$id $local $cellular" else null
+}
 
 /** Follows the phone's default network, and Battery Saver. */
 class NetworkMonitor(context: Context) {
 
     private val cm = context.getSystemService(ConnectivityManager::class.java)
     private val power = context.getSystemService(PowerManager::class.java)
-    private val _state = MutableStateFlow(read(cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }))
+    private val _state = MutableStateFlow(now())
     val state: StateFlow<NetState> = _state.asStateFlow()
 
     private val _saver = MutableStateFlow(power?.isPowerSaveMode == true)
@@ -44,8 +55,20 @@ class NetworkMonitor(context: Context) {
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
                 cm?.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                    private var blocked = false
+
+                    override fun onAvailable(network: Network) {
+                        blocked = false
+                    }
+
                     override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                        _state.value = read(caps)
+                        _state.value = read(caps, idOf(network), blocked)
+                    }
+
+                    // Android 10 and later say when this app alone is kept off the network.
+                    override fun onBlockedStatusChanged(network: Network, isBlocked: Boolean) {
+                        blocked = isBlocked
+                        _state.value = read(cm.getNetworkCapabilities(network), idOf(network), blocked)
                     }
 
                     override fun onLost(network: Network) {
@@ -104,12 +127,11 @@ class NetworkMonitor(context: Context) {
         }
     }
 
+    /** The network of the moment (none while Android keeps this app off it). */
+    private fun now(): NetState = cm?.activeNetwork?.let { read(cm.getNetworkCapabilities(it), idOf(it)) } ?: NetState()
+
     /** Read again now (a worker woken by the system before the callback ran). */
-    fun refresh(): NetState {
-        val s = read(cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) })
-        _state.value = s
-        return s
-    }
+    fun refresh(): NetState = now().also { _state.value = it }
 
     companion object {
         /** Whether the phone is on a charger now (the battery's last word, kept by Android). */
@@ -119,8 +141,11 @@ class NetworkMonitor(context: Context) {
             plugged != 0
         }.getOrDefault(false)
 
-        fun read(caps: NetworkCapabilities?): NetState {
-            if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        private fun idOf(n: Network): Long = runCatching { n.networkHandle }.getOrDefault(n.hashCode().toLong())
+
+        fun read(caps: NetworkCapabilities?, id: Long = 0, blocked: Boolean = false): NetState {
+            if (caps == null || blocked) return NetState(blocked = blocked)
+            if ( !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                 !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
                 !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
             ) {
@@ -137,6 +162,9 @@ class NetworkMonitor(context: Context) {
                 roaming = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
                     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P &&
                     !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING),
+                id = id,
+                validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                portal = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL),
             )
         }
     }

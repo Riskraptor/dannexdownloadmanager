@@ -57,6 +57,25 @@ fun problemOf(e: PlaybackException?): PlayProblem = when {
     else -> PlayProblem.OTHER
 }
 
+/** What the player waits for, said over the picture with the comet going round; NONE: nothing. */
+internal enum class Wait { NONE, STARTING, MORE, AGAIN }
+
+/** How often a dropped line is tried again (every three seconds) before the player says that it can't. */
+internal const val AGAIN_TRIES = 40
+
+/**
+ * What the player waits for: [playing] is the file asked for and [ready] the last one that could
+ * be played (their addresses), so the next episode's start isn't taken for the last one's. A
+ * dropped line reads the same through all its tries ([retries]), not one word between two others.
+ */
+internal fun waitOf(playing: String?, ready: String?, buffering: Boolean, error: Boolean, problem: PlayProblem, retries: Int): Wait = when {
+    error -> if (problem == PlayProblem.NETWORK && retries < AGAIN_TRIES) Wait.AGAIN else Wait.NONE
+    retries > 0 && buffering -> Wait.AGAIN
+    playing != null && ready != playing -> Wait.STARTING
+    buffering -> Wait.MORE
+    else -> Wait.NONE
+}
+
 /** The file in another app that plays it (the phone's own player, VLC…), chosen by the person. */
 fun openElsewhere(context: Context, uri: Uri, name: String) {
     val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, MediaKinds.mimeOf(name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

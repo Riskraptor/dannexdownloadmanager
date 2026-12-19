@@ -230,6 +230,9 @@ class Updated : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val g = context.graph
+        // Android lets the transfers' service start from here.
+        ke.co.kavangi.dannex.downloads.TransfersWorker.letInForAMoment()
+        g.downloads.poke()
         g.notices.updated(BuildConfig.VERSION_NAME)
         File(context.cacheDir, "update").deleteRecursively()
     }

@@ -3,6 +3,7 @@ package ke.co.kavangi.dannex.downloads
 import android.content.Context
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.NetState
+import ke.co.kavangi.dannex.core.NetworkMoves
 import ke.co.kavangi.dannex.core.Schedule
 import ke.co.kavangi.dannex.data.ComputerEntity
 import ke.co.kavangi.dannex.data.DownloadDao
@@ -77,6 +78,9 @@ class Downloads(
     private val keepAlive: () -> Unit,
     internal val scope: CoroutineScope,
     private val charging: StateFlow<Boolean> = MutableStateFlow(false),
+    private val moves: NetworkMoves = NetworkMoves(net, scope),
+    /** Before anything starts: the settings read, and after a restart what is to wait is paused. */
+    private val beforeStart: suspend () -> Unit = {},
 ) {
     private val _read = MutableStateFlow<List<DownloadEntity>?>(null)
 
@@ -101,6 +105,7 @@ class Downloads(
         .followRedirects(true)
         .followSslRedirects(true)
         .retryOnConnectionFailure(true)
+        .socketFactory(moves.sockets)
         .build()
 
     private val jobs = ConcurrentHashMap<Long, Job>()
@@ -114,8 +119,8 @@ class Downloads(
     /** Being paused or removed: the queue leaves it alone meanwhile (its transfer, stopping, saves
      *  its row as running one last time, and must not be started again from it). */
     private val stopping: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
-    /** Downloads already told to be waiting for room (said once, not at every look). */
-    private val toldFull: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
+    /** Downloads already told to be waiting for room or for their folder (said once, not at every look). */
+    private val told: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
     private val poke = Channel<Unit>(Channel.CONFLATED)
     private val userAgent by lazy { userAgentOf(context) }
     internal val receiving by lazy { Receiving(this) }
@@ -124,6 +129,7 @@ class Downloads(
         scope.launch(Dispatchers.IO) {
             // Running when the app last stopped: queued again, taken up where they were.
             dao.requeueRunning()
+            beforeStart()
             forgetOld()
             for (unit in poke) schedule()
         }
@@ -136,7 +142,7 @@ class Downloads(
                 )
             }.distinctUntilChanged().collect { poke() }
         }
-        scope.launch { net.map { listOf(it.connected, it.unmetered, it.roaming, it.local, it.vpn) }.distinctUntilChanged().collect { poke() } }
+        scope.launch { net.map { listOf(it.connected, it.unmetered, it.roaming, it.local, it.vpn, it.portal, it.validated) }.distinctUntilChanged().collect { poke() } }
         scope.launch { charging.collect { poke() } }
         scope.launch { combine(items, _live) { a, _ -> a }.collect { if (busy()) keepAlive() } }
         scope.launch { combine(items, _live) { a, l -> a to l }.collect { (a, l) -> progressNotices(a, l) } }
@@ -149,8 +155,9 @@ class Downloads(
     /** Whether something runs or can run now (the foreground service is needed). */
     fun busy(): Boolean = jobs.isNotEmpty() || items.value.any { it.state == DownloadState.QUEUED && hold(it) == null }
 
-    /** Whether something is waiting to run at all (after a reboot: worth waking for). */
-    fun anyToDo(): Boolean = items.value.any { it.state in setOf(DownloadState.QUEUED, DownloadState.RUNNING, DownloadState.WAITING) }
+    /** What the downloads that can't run now wait for. */
+    fun waitsFor(): Set<Hold> =
+        items.value.filter { it.state == DownloadState.QUEUED || it.state == DownloadState.WAITING }.mapNotNull(::hold).toSet()
 
     private fun conditions() = Conditions(
         net = net.value,
@@ -158,7 +165,8 @@ class Downloads(
         now = Calendar.getInstance(),
         ignoreSchedule = ignoreSchedule,
         computerReachable = { item -> val n = net.value; n.local || n.vpn || isLoopback(item.url) || item.computerId?.let { computers().away(it) } == true },
-        free = { item -> storage.free(File(item.destDir ?: item.dir)).takeIf { it >= 0 } },
+        free = { item -> storage.freeFor(item).takeIf { it >= 0 } },
+        folder = storage::reachable,
     )
 
     /** What [item] waits for now, or null when it may run. */
@@ -199,8 +207,8 @@ class Downloads(
             val h = hold(item)
             if (h != null) {
                 if (item.state != DownloadState.WAITING || item.error != h.code) dao.setState(item.id, DownloadState.WAITING, h.code)
-                // Room is looked at again every half minute; the rest wake by themselves.
-                if (h == Hold.SPACE) later = minOf(later, now + 30_000)
+                // Room and folders are looked at again every half minute; the rest wake by themselves.
+                if (h == Hold.SPACE || h == Hold.FOLDER) later = minOf(later, now + 30_000)
                 continue
             }
             val at = notBefore[item.id] ?: 0
@@ -241,7 +249,7 @@ class Downloads(
         }
         if (busy()) keepAlive()
         // Downloads waiting with the app closed: woken when what they wait for comes back.
-        TransfersWorker.wakeWhenPossible(context, dao.runnable().mapNotNull { Hold.of(it.error) }.toSet(), s)
+        TransfersWorker.wakeFor(context, "downloads", Upkeep.wakes(dao.runnable().mapNotNull { Hold.of(it.error) }.toSet(), s))
     }
 
     private fun start(item: DownloadEntity) {
@@ -273,6 +281,8 @@ class Downloads(
             inUse = { dir -> dao.namesInUse(dir).map { it.lowercase() }.toSet() },
             report = { live -> _live.update { it + (item.id to live) } },
             persist = { dao.upsert(it.copy(state = DownloadState.RUNNING)) },
+            moves = moves::count,
+            allowed = { hold(item) == null },
         )
         jobs[item.id] = scope.launch(Dispatchers.IO) {
             dao.setState(item.id, DownloadState.RUNNING)
@@ -284,6 +294,7 @@ class Downloads(
             }
             // The address it was asked at is the computer's of the moment: the row keeps its own.
             finished(
+                item,
                 when (outcome) {
                     is Transfer.Outcome.Done -> Transfer.Outcome.Done(outcome.item.copy(url = item.url))
                     is Transfer.Outcome.Failed -> Transfer.Outcome.Failed(outcome.problem, outcome.item.copy(url = item.url))
@@ -293,14 +304,15 @@ class Downloads(
         }
     }
 
-    private suspend fun finished(outcome: Transfer.Outcome) {
+    /** [before]'s try ended with [outcome]. */
+    private suspend fun finished(before: DownloadEntity, outcome: Transfer.Outcome) {
         val s = settings.value
         when (outcome) {
             is Transfer.Outcome.Done -> {
                 val d = outcome.item.copy(state = DownloadState.DONE, error = null, retries = 0, replace = false)
                 dao.upsert(d)
                 notBefore.remove(d.id)
-                toldFull.remove(d.id)
+                told.remove(d.id)
                 val from = d.computerId?.let { id -> computers().list.value.firstOrNull { it.caSha256 == id } }
                 if (from != null && d.sentId != null && !d.sentId.startsWith(Receiving.FILE)) computers().sentDone(from.caSha256, d.sentId)
                 if (from != null && d.outboxId != null) computers().outboxDone(from.caSha256, d.outboxId)
@@ -308,14 +320,20 @@ class Downloads(
             }
             is Transfer.Outcome.Failed -> {
                 val d = outcome.item
-                val retries = d.retries + 1
+                val retries = Rules.tries(before, d)
                 when {
                     // A full phone: it waits for room and goes on by itself, said once.
                     outcome.problem == Problem.DISK_FULL -> {
                         dao.upsert(d.copy(state = DownloadState.WAITING, error = Hold.SPACE.code))
-                        if (toldFull.add(d.id)) notices.failed(d.id, d.fileName, context.getString(R.string.problem_disk_full_waiting), retry = false)
+                        if (told.add(d.id)) notices.failed(d.id, d.fileName, context.getString(R.string.problem_disk_full_waiting), retry = false)
                     }
-                    Rules.retries(s, outcome.problem, retries) -> {
+                    // Its memory card is out, or its folder's permission was taken back: it waits,
+                    // with what it has, and goes on when the folder is there again.
+                    outcome.problem == Problem.STORAGE && !storage.reachable(d) -> {
+                        dao.upsert(d.copy(state = DownloadState.WAITING, error = Hold.FOLDER.code))
+                        if (told.add(d.id)) notices.failed(d.id, d.fileName, context.getString(R.string.problem_folder_waiting), retry = false)
+                    }
+                    Rules.retries(s, outcome.problem, retries, net.value) -> {
                         notBefore[d.id] = System.currentTimeMillis() + Rules.retryDelay(s, retries)
                         dao.upsert(d.copy(state = DownloadState.QUEUED, retries = retries, error = outcome.problem.code))
                     }
@@ -461,19 +479,16 @@ class Downloads(
         val d = dao.get(id) ?: return@launch
         if (d.state == DownloadState.DONE) return@launch
         notBefore.remove(id)
-        toldFull.remove(id)
+        told.remove(id)
         dao.upsert(d.copy(state = DownloadState.QUEUED, error = null, retries = 0))
         poke()
     }
 
-    fun pauseAll() = scope.launch(Dispatchers.IO) {
-        items.value.filter { it.state in setOf(DownloadState.QUEUED, DownloadState.RUNNING, DownloadState.WAITING) }
-            .forEach { pause(it.id).join() }
-    }
+    // Asked of the database, not of [items]: from a notification, or after a restart, the app may
+    // have been started for this alone, and its list is still empty then.
+    fun pauseAll() = scope.launch(Dispatchers.IO) { dao.runnable().forEach { pause(it.id).join() } }
 
-    fun resumeAll() = scope.launch(Dispatchers.IO) {
-        items.value.filter { it.state in setOf(DownloadState.PAUSED, DownloadState.ERROR) }.forEach { resume(it.id).join() }
-    }
+    fun resumeAll() = scope.launch(Dispatchers.IO) { dao.stopped().forEach { resume(it.id).join() } }
 
     /**
      * Remove download [id] from the list; with [deleteFile], its file (or part file) too. A file

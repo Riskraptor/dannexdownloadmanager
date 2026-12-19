@@ -123,17 +123,8 @@ fun downloadLine(e: Entry.Download, fmt: Formats, problem: (String?) -> String):
         DownloadState.QUEUED -> (
             if (d.error != null) stringResource(R.string.status_retrying, problem(d.error)) else stringResource(R.string.status_queued)
             ) to null
-        DownloadState.WAITING -> stringResource(
-            when (ke.co.kavangi.dannex.downloads.Hold.of(d.error)) {
-                ke.co.kavangi.dannex.downloads.Hold.WIFI -> R.string.status_waiting_wifi
-                ke.co.kavangi.dannex.downloads.Hold.ROAMING -> R.string.status_waiting_roaming
-                ke.co.kavangi.dannex.downloads.Hold.COMPUTER -> R.string.status_waiting_computer
-                ke.co.kavangi.dannex.downloads.Hold.SCHEDULE -> R.string.status_waiting_schedule
-                ke.co.kavangi.dannex.downloads.Hold.CHARGER -> R.string.status_waiting_charger
-                ke.co.kavangi.dannex.downloads.Hold.SPACE -> R.string.status_waiting_space
-                else -> R.string.status_waiting_network
-            },
-        ) to c.warn
+        DownloadState.WAITING ->
+            stringResource((ke.co.kavangi.dannex.downloads.Hold.of(d.error) ?: ke.co.kavangi.dannex.downloads.Hold.NETWORK).words) to c.warn
         DownloadState.PAUSED -> listOfNotNull(
             stringResource(if (d.error == ke.co.kavangi.dannex.downloads.Receiving.CONFIRM) R.string.status_waits_save else R.string.status_paused),
             if (size > 0) fmt.percent(done, size) else null,

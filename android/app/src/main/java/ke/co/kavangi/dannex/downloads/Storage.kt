@@ -38,7 +38,12 @@ import kotlin.coroutines.resume
  *
  * A folder that can no longer be written to falls back to Download/Dannex, and the app says so.
  */
-class Storage(private val context: Context, private val minFreeBytes: () -> Long = { 0L }) : DownloadFiles {
+class Storage(
+    private val context: Context,
+    /** The phone's list of disks, for a memory card's format. */
+    private val mounts: () -> String = { runCatching { File("/proc/self/mounts").readText() }.getOrDefault("") },
+    private val minFreeBytes: () -> Long = { 0L },
+) : DownloadFiles {
 
     /** A download's folders: where its part is written ([dir]), where its file goes when that is elsewhere ([dest]), or a picked folder's address. */
     data class Folder(val dir: File, val treeUri: String?, val dest: File? = null)
@@ -163,6 +168,11 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
         return partFile(File(item.dir), item.fileName).exists()
     }
 
+    override fun reachable(item: DownloadEntity): Boolean {
+        val tree = item.treeUri ?: return writable(File(item.dir))
+        return runCatching { androidx.documentfile.provider.DocumentFile.fromTreeUri(context, tree.toUri())?.canWrite() == true }.getOrDefault(false)
+    }
+
     private fun exists(doc: Uri): Boolean = runCatching {
         context.contentResolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.moveToFirst() } == true
     }.getOrDefault(false)
@@ -181,7 +191,7 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
             doc = null
         }
         if (doc == null || !exists(doc)) {
-            val parent = DocumentsContract.buildDocumentUriUsingTree(tree.toUri(), DocumentsContract.getTreeDocumentId(tree.toUri()))
+            val parent = DocumentsContract.buildDocumentUriUsingTree(tree.toUri(), folderId(tree.toUri()))
             doc = DocumentsContract.createDocument(context.contentResolver, parent, "application/octet-stream", item.fileName + PART)
                 ?: throw java.io.IOException("the folder took no new file")
         }
@@ -195,11 +205,23 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
         partFile(File(item.dir), item.fileName).delete()
     }
 
+    override fun inOrder(item: DownloadEntity): Boolean = card(item.treeUri) != null
+
+    /** The memory card the picked folder [tree] is on, if it is on one. */
+    private fun card(tree: String?): String? = tree?.let { Cards.volume(it.toUri()) }
+
     override fun reserve(item: DownloadEntity, part: DownloadFiles.Part, size: Long, done: Long) {
         if (size <= 0) return
+        val card = card(item.treeUri)
+        val format = card?.let { Cards.format(mounts(), it) }
+        if (Cards.tooBig(size, format)) throw DownloadFiles.NoRoom(true, "too big for the card's format")
         val fd = part.fd ?: return
         val free = runCatching { Os.fstatvfs(fd).let { it.f_bavail * it.f_frsize } }.getOrNull()
         if (free != null && size - done + minFreeBytes() > free) throw DownloadFiles.NoRoom(false, "needs ${size - done}, $free free")
+        // A card's file grows as it is written ([inOrder]): its size set now would write it full of
+        // zeros first. Only where its format isn't told is a size that FAT32 refuses still tried, so
+        // that it is said now and not after 4 GB.
+        if (card != null && (size < Cards.FAT_LIMIT || format != null)) return
         try {
             Os.posix_fallocate(fd, 0, size)
         } catch (e: ErrnoException) {
@@ -291,7 +313,7 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
 
     private fun childNames(tree: String): Set<String> = runCatching {
         val t = tree.toUri()
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, folderId(t))
         context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
             buildSet { while (c.moveToNext()) add(c.getString(0).lowercase()) }
         } ?: emptySet()
@@ -299,7 +321,7 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
 
     private fun childOf(tree: String, name: String): Uri? = runCatching {
         val t = tree.toUri()
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, folderId(t))
         val cols = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
         context.contentResolver.query(children, cols, null, null, null)?.use { c ->
             while (c.moveToNext()) {
@@ -309,10 +331,18 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
         }
     }.getOrNull()
 
-    /** The picked folder [tree]'s folder [sub] (made where missing), as a tree address of its own. */
+    /** The folder a picked address stands for: the picked one (`tree/X`), or one inside it (`tree/X/document/Y`, [subTree]). */
+    private fun folderId(tree: Uri): String =
+        if (tree.pathSegments.size > 2) DocumentsContract.getDocumentId(tree) else DocumentsContract.getTreeDocumentId(tree)
+
+    /**
+     * The picked folder [tree]'s folder [sub] (made where missing), addressed as a document of
+     * [tree]: the person's permission is for addresses that begin with the picked folder's, and
+     * a tree address of its own would be refused.
+     */
     private fun subTree(tree: String, sub: String): String? = runCatching {
         val t = tree.toUri()
-        var docId = DocumentsContract.getTreeDocumentId(t)
+        var docId = folderId(t)
         for (part in sub.split('/').filter { it.isNotBlank() }) {
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, docId)
             val found = context.contentResolver.query(
@@ -333,12 +363,12 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
                 ) ?: return null,
             )
         }
-        DocumentsContract.buildTreeDocumentUri(t.authority, docId).toString()
+        DocumentsContract.buildDocumentUriUsingTree(t, docId).toString()
     }.getOrNull()
 
     private fun copyToTree(file: File, treeUri: String, name: String): Uri? = runCatching {
         val tree = treeUri.toUri()
-        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, folderId(tree))
         val doc = DocumentsContract.createDocument(context.contentResolver, parent, MediaKinds.mimeOf(name), name)
             ?: return null
         val ok = context.contentResolver.openOutputStream(doc)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } } != null
@@ -352,7 +382,7 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
     // ---- a finished file moved -------------------------------------------------------------------
 
     /** Why a finished file stayed where it was. */
-    enum class NotMoved { UNREACHABLE, NO_ROOM, FAILED }
+    enum class NotMoved { UNREACHABLE, NO_ROOM, TOO_BIG, FAILED }
 
     /**
      * Finished download [item]'s file moved into the folder [tree] picked with Android's picker,
@@ -384,12 +414,16 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
             scan(dest)
             return Result.success(DownloadFiles.Saved(dest, contentUri(dest), dest.name))
         }
+        // Said before the copy, not when the card is full or 4 GB into a film.
+        val size = from?.length() ?: item.size
+        if (Cards.tooBig(size, card(target)?.let { Cards.format(mounts(), it) })) return no(NotMoved.TOO_BIG)
+        if (size > 0 && (cardDir(target)?.let(::free) ?: -1) in 0 until size + minFreeBytes()) return no(NotMoved.NO_ROOM)
         val names = childNames(target)
         val name = Naming.unique(item.fileName) { it in names }
         val r = context.contentResolver
         val doc = runCatching {
             val t = target.toUri()
-            DocumentsContract.createDocument(r, DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)), MediaKinds.mimeOf(name), name)
+            DocumentsContract.createDocument(r, DocumentsContract.buildDocumentUriUsingTree(t, folderId(t)), MediaKinds.mimeOf(name), name)
         }.getOrNull() ?: return no(NotMoved.FAILED)
         if (!copy(read) { r.openOutputStream(doc) }) {
             runCatching { DocumentsContract.deleteDocument(r, doc) }
@@ -437,8 +471,23 @@ class Storage(private val context: Context, private val minFreeBytes: () -> Long
     fun contentUri(file: File): Uri =
         FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 
-    /** Free space where [dir] is, in bytes. */
-    fun free(dir: File): Long = runCatching { (dir.takeIf { it.exists() } ?: dir.parentFile ?: dir).usableSpace }.getOrDefault(-1)
+    /** Free space where [dir] is (or will be made), in bytes; -1: not known. */
+    fun free(dir: File): Long = runCatching {
+        generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() }?.usableSpace ?: -1L
+    }.getOrDefault(-1)
+
+    /** Free space where [item]'s bytes go: its folder's disk, a memory card's included (-1: not known). */
+    fun freeFor(item: DownloadEntity): Long {
+        val tree = item.treeUri ?: return free(File(item.destDir ?: item.dir))
+        return cardDir(tree)?.let(::free) ?: -1
+    }
+
+    /** DDM's own folder on the memory card the picked folder [tree] is on: its disk can be asked about without a permission. */
+    private fun cardDir(tree: String): File? = runCatching {
+        val volume = DocumentsContract.getTreeDocumentId(tree.toUri()).substringBefore(':')
+        if (volume.equals("primary", ignoreCase = true)) return Environment.getExternalStorageDirectory()
+        context.getExternalFilesDirs(null).firstOrNull { it != null && it.path.contains("/$volume/", ignoreCase = true) }
+    }.getOrNull()
 
     companion object {
         /** The phone's folder for DDM's files, in Download (and Movies, Music, Pictures, Documents). */

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ContentPaste
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -34,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.SelfUpdate
+import ke.co.kavangi.dannex.core.Stopped
 import ke.co.kavangi.dannex.core.SystemPages
 import ke.co.kavangi.dannex.naming.ClipCatch
 import ke.co.kavangi.dannex.naming.Links
@@ -46,17 +49,22 @@ import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the Phone tab says above the list: each with what happened and the next step. */
 class Banners(
     val offline: Boolean,
     val lostFolders: List<String>,
     val askBattery: Boolean,
+    val stopped: Stopped?,
     val clipLink: String?,
     val update: SelfUpdate.State,
     val onBatteryAllow: () -> Unit,
     val onBatteryLater: () -> Unit,
+    val onStoppedHow: () -> Unit,
+    val onStoppedLater: () -> Unit,
     val onClipDismiss: () -> Unit,
     val onUpdate: () -> Unit,
     val openWifi: () -> Unit,
@@ -72,16 +80,18 @@ private object ClipMemory {
 }
 
 @Composable
-fun rememberBanners(hasItems: Boolean): Banners {
+fun rememberBanners(hasItems: Boolean, showHow: () -> Unit): Banners {
     val g = rememberGraph()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val net by g.network.state.collectAsStateWithLifecycle()
     val settings by g.settings.flow.collectAsStateWithLifecycle()
     val update by g.selfUpdate.state.collectAsStateWithLifecycle()
+    val stopped by g.lastStop.stopped.collectAsStateWithLifecycle()
     var clip by remember { mutableStateOf<String?>(null) }
     var lost by remember { mutableStateOf(emptyList<String>()) }
-    var restricted by remember { mutableStateOf(false) }
+    // Known before the first picture: a card that comes a moment later pushes the list down.
+    var restricted by remember { mutableStateOf(SystemPages.batteryRestricted(context)) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val focused = LocalWindowInfo.current.isWindowFocused
 
@@ -89,7 +99,8 @@ fun rememberBanners(hasItems: Boolean): Banners {
     // have changed them in the meantime).
     LaunchedEffect(settings.folderUri, settings.receivedUri, settings.kindFolders) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            lost = g.storage.lostFolders(settings)
+            // Asks the memory card: never on the screen's thread.
+            lost = withContext(Dispatchers.IO) { g.storage.lostFolders(settings) }
             restricted = SystemPages.batteryRestricted(context)
         }
     }
@@ -105,7 +116,9 @@ fun rememberBanners(hasItems: Boolean): Banners {
     return Banners(
         offline = !net.connected && hasItems,
         lostFolders = lost,
-        askBattery = hasItems && restricted && !settings.askedBattery,
+        // One card about the battery at a time: a stop's steps have Android's question among them.
+        askBattery = hasItems && restricted && !settings.askedBattery && stopped == null,
+        stopped = stopped,
         clipLink = clip,
         update = update,
         onBatteryAllow = {
@@ -113,6 +126,12 @@ fun rememberBanners(hasItems: Boolean): Banners {
             SystemPages.allowBackground(context)
         },
         onBatteryLater = { scope.launch { g.settings.setAskedBattery() } },
+        // Said again soon if what was allowed wasn't enough; dismissed, not for a week.
+        onStoppedHow = {
+            g.lastStop.seen(days = 1)
+            showHow()
+        },
+        onStoppedLater = { g.lastStop.seen(days = 7) },
         onClipDismiss = {
             ClipMemory.offered = clip
             clip = null
@@ -149,6 +168,26 @@ private fun clipboardLink(context: Context): String? {
 internal fun worthOffering(link: String, s: ke.co.kavangi.dannex.data.Settings = ke.co.kavangi.dannex.data.Settings()): Boolean =
     ClipCatch.offers(s, link)
 
+/** The phone stopped DDM in the middle of its downloads: said once, with the way to prevent it. */
+@Composable
+internal fun StoppedCard(stop: Stopped, onLater: () -> Unit, onHow: () -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier) {
+        OneRow(
+            title = pluralStringResource(R.plurals.stopped_title, stop.count, stop.count),
+            summary = stringResource(R.string.stopped_text),
+            leading = { IconBadge(Icons.Rounded.BatteryAlert, Ddm.colors.warn) },
+            titleMaxLines = 4,
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End),
+        ) {
+            SoftButton(stringResource(R.string.action_not_now), onClick = onLater)
+            PillButton(stringResource(R.string.stopped_how), onClick = onHow)
+        }
+    }
+}
+
 /** The banners as list items, above the downloads: they come and go softly, the rows sliding. */
 fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -> Unit) {
     val u = b.update
@@ -173,6 +212,9 @@ fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -
                 )
             }
         }
+    }
+    b.stopped?.let { stop ->
+        item(key = "stopped") { StoppedCard(stop, b.onStoppedLater, b.onStoppedHow, Modifier.animateItem()) }
     }
     if (b.offline) {
         item(key = "offline") {

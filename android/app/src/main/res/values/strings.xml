@@ -213,6 +213,10 @@
     <string name="torrent_gone_text">It was removed.</string>
     <!-- The torrent screen while its file list comes. -->
     <string name="torrent_metadata_wait">The file list comes from the torrent\'s peers. It can take a moment.</string>
+    <!-- The same screen once nobody has answered for most of a minute. -->
+    <string name="torrent_metadata_slow">Nobody who has this torrent has answered yet. DDM keeps asking; you can leave this page meanwhile.</string>
+    <!-- The same screen while the torrent is paused or waits for Wi-Fi, its file list not known yet. -->
+    <string name="torrent_files_later">Its file list comes once it runs.</string>
     <!-- The torrent screen: it waits for Wi-Fi. -->
     <string name="torrent_waiting_wifi">Waiting for Wi-Fi: torrents may use mobile data in Settings.</string>
 
@@ -1280,6 +1284,8 @@
     <!-- "Download complete": the folder it is in. -->
     <string name="saved_in_folder">Saved in %1$s</string>
     <string name="problem_disk_full_waiting">The phone is full. It goes on by itself once there is room.</string>
+    <!-- A download's notification: its memory card was taken out, or DDM may no longer write in its folder. -->
+    <string name="problem_folder_waiting">Its folder can\'t be reached (is the memory card out?). It goes on by itself once the folder is back.</string>
     <string name="problem_too_big">This folder can\'t hold a file this large (memory cards often stop at 4 GB). Choose a folder on the phone.</string>
     <!-- Add a download: the same address was already downloading. -->
     <string name="sent_phone_existing">Already in this phone\'s downloads</string>
@@ -1297,6 +1303,10 @@
     <string name="status_waiting_roaming">Waiting: roaming</string>
     <string name="status_waiting_schedule">Waiting for its hours</string>
     <string name="status_waiting_space">Waiting for room on the phone</string>
+    <!-- A download's state: the Wi-Fi it is on shows a sign-in page first (a café's, a hotel's). -->
+    <string name="status_waiting_sign_in">Waiting: sign in to the Wi-Fi</string>
+    <!-- A download's state: the memory card its folder is on is out, or DDM may no longer write there. -->
+    <string name="status_waiting_folder">Waiting for its folder</string>
     <string name="status_waits_save">Waits for Save</string>
     <!-- How a computer's file comes: on the same Wi-Fi, straight from it, or through the relay. -->
     <string name="via_home">over Wi-Fi</string>
@@ -1560,8 +1570,63 @@
     <string name="moving">Moving…</string>
     <!-- A finished download's file couldn't be moved: the folder picked is too full. -->
     <string name="move_no_room">Not enough space there. The file stays where it was.</string>
+    <!-- A finished download's file couldn't be moved: the memory card picked is formatted as FAT32, which holds no file of 4 GB or more. -->
+    <string name="move_too_big">This memory card can\'t hold a file this large (it stops at 4 GB). The file stays where it was.</string>
     <!-- A finished download's file couldn't be moved: DDM may not write in the folder picked. -->
     <string name="move_unreachable">DDM can\'t write in that folder. The file stays where it was.</string>
     <!-- A finished download's file couldn't be moved (it is gone, or a write failed). -->
     <string name="move_failed">It couldn\'t be moved. The file stays where it was.</string>
+
+    <!-- The phone stopped DDM while it downloaded -->
+    <!-- The Phone tab's card after the phone (its battery saver, or a swipe in the recent apps) stopped DDM in the middle of %d downloads. -->
+    <plurals name="stopped_title">
+        <item quantity="one">The phone stopped DDM while a download was running</item>
+        <item quantity="other">The phone stopped DDM while %d downloads were running</item>
+    </plurals>
+    <!-- The same card's text. -->
+    <string name="stopped_text">They go on from where they were. A few of the phone\'s settings keep it from happening again.</string>
+    <!-- The same card's button: opens the steps. -->
+    <string name="stopped_how">Show me how</string>
+    <!-- The steps that let DDM download with the screen off: the sheet's title, and the row in Settings. -->
+    <string name="keep_title">Keep downloads running</string>
+    <!-- Settings: the row's second line. -->
+    <string name="keep_summary">What to allow on this phone, step by step</string>
+    <!-- The sheet's first lines on phones whose maker has a battery saver of its own (Tecno, Xiaomi, Huawei…). -->
+    <string name="keep_intro_maker">To save the battery, this phone may stop DDM when the screen goes off or when DDM is swiped away. Allow it once and downloads go on.</string>
+    <!-- The sheet's first lines on other phones. -->
+    <string name="keep_intro">To save the battery, Android may stop DDM when the screen goes off. Allow it once and downloads go on.</string>
+    <!-- The sheet's last line: the settings' names are the phone maker's and differ between versions. -->
+    <string name="keep_note">Names can differ a little from phone to phone. If a button opens DDM\'s page in the phone\'s settings, look for its battery or auto-start choice there.</string>
+    <!-- Read aloud for the tick of a step that is done. -->
+    <string name="keep_done">Done</string>
+    <!-- Step: Android's own question about the battery; its button there reads Allow. -->
+    <string name="keep_step_android">Let DDM run without battery limits: Android asks once, choose Allow.</string>
+    <!-- Step on Tecno, Infinix and itel phones. Phone Master and Auto-start management are the phone's own names; %1$s is the app's name as that list shows it. -->
+    <string name="keep_step_autostart_transsion">In Phone Master, open Auto-start management and turn on %1$s.</string>
+    <!-- Step on Xiaomi, Redmi and POCO phones. Autostart is the phone's own name. -->
+    <string name="keep_step_autostart_xiaomi">In Autostart (Background autostart on newer phones), turn on %1$s.</string>
+    <!-- Step on Oppo and realme phones, and older OnePlus ones. -->
+    <string name="keep_step_autostart_oppo">In the list of apps that may start by themselves, turn on %1$s.</string>
+    <!-- Step on vivo and iQOO phones. Autostart is the phone's own name. -->
+    <string name="keep_step_autostart_vivo">In Autostart, turn on %1$s.</string>
+    <!-- Step on Huawei and Honor phones. App launch and Manage manually are the phone's own names. -->
+    <string name="keep_step_autostart_huawei">In App launch, turn off the switch beside %1$s, so it is managed manually, and leave all three choices on.</string>
+    <!-- Step on older Huawei phones. Protected apps is the phone's own name. -->
+    <string name="keep_step_protected_huawei">In Protected apps, turn on %1$s.</string>
+    <!-- Step on most phones: the app's page in the phone's settings. Battery and Unrestricted are Android's names. -->
+    <string name="keep_step_battery_unrestricted">On DDM\'s page in the phone\'s settings, open Battery and choose Unrestricted (or No restrictions).</string>
+    <!-- Step on Xiaomi, Redmi and POCO phones. Battery saver and No restrictions are the phone's own names. -->
+    <string name="keep_step_battery_xiaomi">In DDM\'s Battery saver, choose No restrictions.</string>
+    <!-- Step on Oppo, realme and OnePlus phones. The names are the phone's own. -->
+    <string name="keep_step_battery_oppo">On DDM\'s page in the phone\'s settings, open Battery usage and turn on Allow background activity and Allow auto launch.</string>
+    <!-- Step on vivo and iQOO phones. Background power consumption management is the phone's own name. -->
+    <string name="keep_step_battery_vivo">In the phone\'s Battery settings, open Background power consumption management and let %1$s use power in the background.</string>
+    <!-- Step on Samsung phones. Never sleeping apps and Background usage limits are the phone's own names. -->
+    <string name="keep_step_battery_samsung">In Battery, open Background usage limits and add %1$s to Never sleeping apps.</string>
+    <!-- Step on most makers' phones: the list of recent apps, where an app's card can be locked. -->
+    <string name="keep_step_recents">Open the recent apps, press and hold DDM\'s card (or pull it down) and tap the padlock, so that a swipe doesn\'t stop it.</string>
+    <!-- Notification, quiet: downloads go on in the background only some minutes at a time, until the app is opened. -->
+    <string name="notif_behind">Downloads are slowed down</string>
+    <!-- The same notification's text. -->
+    <string name="notif_behind_text">Android gives DDM only short turns while it is in the background. Open DDM and they go on at full speed.</string>
 </resources>

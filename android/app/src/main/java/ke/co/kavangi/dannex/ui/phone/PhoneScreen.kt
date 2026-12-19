@@ -122,12 +122,13 @@ fun PhoneScreen(
     var details by rememberSaveable { mutableStateOf<Long?>(null) }
     var removing by remember { mutableStateOf<List<Entry>?>(null) }
     var menu by remember { mutableStateOf(false) }
+    var keepRunning by rememberSaveable { mutableStateOf(false) }
     val snacks = ke.co.kavangi.dannex.ui.oneui.rememberSnackState()
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val selecting = selected.isNotEmpty()
     // While rows are ticked, nothing new comes in above them: the notices wait for the
     // selection to close (the rows themselves are held by the view model).
-    val banners = heldWhile(selecting, rememberBanners(hasItems = ui.all > 0))
+    val banners = heldWhile(selecting, rememberBanners(hasItems = ui.all > 0, showHow = { keepRunning = true }))
     val waitingForWifi = heldWhile(selecting, ui.waitingForWifi)
     val waitingForSchedule = heldWhile(selecting, ui.waitingForSchedule)
     val batterySaver = heldWhile(selecting, ui.batterySaver)
@@ -412,6 +413,8 @@ fun PhoneScreen(
             )
         }
     }
+
+    if (keepRunning) KeepRunningSheet(onDismiss = { keepRunning = false })
 
     removing?.let { entries ->
         var alsoFile by remember { mutableStateOf(false) }

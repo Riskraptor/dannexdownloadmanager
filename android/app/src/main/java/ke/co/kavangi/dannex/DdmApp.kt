@@ -2,15 +2,21 @@ package ke.co.kavangi.dannex
 
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import ke.co.kavangi.dannex.core.LastStop
 import ke.co.kavangi.dannex.core.NetworkMonitor
+import ke.co.kavangi.dannex.core.NetworkMoves
 import ke.co.kavangi.dannex.core.SelfUpdate
 import ke.co.kavangi.dannex.data.Db
+import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.SettingsStore
 import ke.co.kavangi.dannex.downloads.Downloads
+import ke.co.kavangi.dannex.downloads.Hold
 import ke.co.kavangi.dannex.downloads.Notices
+import ke.co.kavangi.dannex.downloads.Restarted
 import ke.co.kavangi.dannex.downloads.Storage
 import ke.co.kavangi.dannex.downloads.TransfersWorker
 import ke.co.kavangi.dannex.remote.Computers
@@ -22,10 +28,12 @@ import ke.co.kavangi.dannex.torrent.TorrentEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Everything the app is made of, made once per process. */
 class Graph(val context: Context) {
@@ -35,14 +43,45 @@ class Graph(val context: Context) {
     val network = NetworkMonitor(context)
     val notices = Notices(context) { settings.flow.value }.apply { createChannels() }
     val storage = Storage(context) { settings.flow.value.minFreeMb * ke.co.kavangi.dannex.downloads.Rules.MB }
-    val client = RemoteClient()
+    val moves = NetworkMoves(network.state, scope)
+    val client = RemoteClient(sockets = moves.sockets)
     val vault = TokenVault()
     val discovery = Discovery(context, scope)
     val outbox = Outbox(File(context.filesDir, "outbox.json"))
 
+    /** Whether the phone stopped the app in the middle of its transfers (told on the Phone tab). */
+    val lastStop = LastStop(context).apply { look() }
+    private val restarted = Restarted(context)
+    private val watching = AtomicBoolean(false)
+
     private val keepAlive: () -> Unit = {
-        val s = settings.flow.value
-        TransfersWorker.keepAlive(context, s.wifiOnly && !s.torrentMobileData)
+        watch()
+        TransfersWorker.keepAlive(this)
+    }
+
+    /** Whether any transfer runs, or can run now. */
+    fun busy(): Boolean = downloads.busy() || torrents.busy() || uploads.busy()
+
+    /** What the transfers that can't run now wait for. */
+    fun waitsFor(): Set<Hold> = downloads.waitsFor() + torrents.waitsFor()
+
+    /** While transfers run: written down that they do, so a stop in their middle is noticed ([LastStop]). */
+    private fun watch() {
+        if (!watching.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                var still = 0
+                while (still < 3) {
+                    still = if (busy()) 0 else still + 1
+                    val n = downloads.totals().first + torrents.torrents.value.count { it.active } + uploads.live.value.size
+                    if (still == 0) lastStop.beat(n.coerceAtLeast(1))
+                    delay(2_000)
+                }
+            } finally {
+                lastStop.ended()
+                watching.set(false)
+            }
+        }
     }
 
     val computers: Computers by lazy {
@@ -75,7 +114,11 @@ class Graph(val context: Context) {
     val downloads: Downloads by lazy {
         Downloads(
             context, db.downloads(), db.taken(), storage, settings.flow, network.state, network.batterySaver, notices,
-            { computers }, keepAlive, scope, network.charging,
+            { computers }, keepAlive, scope, network.charging, moves,
+            beforeStart = {
+                settings.loaded()
+                if (restarted.waits(settings.flow.value)) db.downloads().runnable().forEach { db.downloads().setState(it.id, DownloadState.PAUSED) }
+            },
         )
     }
 
@@ -90,7 +133,10 @@ class Graph(val context: Context) {
     }
 
     val torrents: TorrentEngine by lazy {
-        TorrentEngine(context, db.torrents(), storage, settings.flow, network.state, notices, keepAlive, scope)
+        TorrentEngine(context, db.torrents(), storage, settings.flow, network.state, notices, keepAlive, scope) {
+            settings.loaded()
+            restarted.waits(settings.flow.value)
+        }
     }
 
     /** Whether one of the app's screens shows (the process's lifecycle, DdmApp). */
@@ -126,6 +172,14 @@ class DdmApp : Application() {
         super.onCreate()
         graph = Graph(this)
         val g = graph
+        // Android 11 and later remember that an app crashed; before, the app writes it down itself.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val next = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                runCatching { g.lastStop.crashing() }
+                next?.uncaughtException(t, e)
+            }
+        }
         // The lists start at once: downloads take up where they were, torrents too.
         g.downloads.poke()
         g.uploads.poke()
@@ -139,6 +193,10 @@ class DdmApp : Application() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 g.onScreen = true
+                // What was held back in the background goes on at once, its service in front again.
+                TransfersWorker.shown(g)
+                g.downloads.poke()
+                g.uploads.poke()
                 g.computers.setPace(Computers.Pace.FOREGROUND)
                 g.lookForUpdate()
             }

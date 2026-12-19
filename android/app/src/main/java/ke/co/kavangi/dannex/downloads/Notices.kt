@@ -88,9 +88,14 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    /** What runs now, for the transfers' foreground service: counts, speed and progress. */
-    fun active(files: Int, torrents: Int, speed: Long, done: Long, size: Long): Notification {
+    /**
+     * What runs now, for the transfers' foreground service: counts, speed and progress; or what
+     * they wait for ([waiting]) while nothing runs.
+     */
+    fun active(files: Int, torrents: Int, speed: Long, done: Long, size: Long, waiting: Set<Hold> = emptySet()): Notification {
+        val idle = files + torrents == 0 || waiting.isNotEmpty()
         val title = when {
+            waiting.isNotEmpty() -> context.getString(waiting.min().words)
             files > 0 && torrents > 0 -> context.getString(
                 R.string.notif_active_both,
                 context.resources.getQuantityString(R.plurals.files_count, files, files),
@@ -100,7 +105,9 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             files > 0 -> context.resources.getQuantityString(R.plurals.notif_active_files, files, files)
             else -> context.getString(R.string.notif_active_idle)
         }
-        val text = if (size > 0) {
+        val text = if (idle) {
+            null
+        } else if (size > 0) {
             context.getString(R.string.notif_active_text, fmt.size(done), fmt.size(size), fmt.speed(speed))
         } else {
             fmt.speed(speed)
@@ -116,8 +123,8 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
             .apply {
-                if (size > 0) setProgress(1000, ((done * 1000) / size).toInt().coerceIn(0, 1000), false)
-                else if (files + torrents > 0) setProgress(0, 0, true)
+                if (size > 0 && !idle) setProgress(1000, ((done * 1000) / size).toInt().coerceIn(0, 1000), false)
+                else if (!idle) setProgress(0, 0, true)
                 if (files > 0) {
                     addAction(0, context.getString(R.string.action_pause_all_short), ActionsReceiver.intent(context, ActionsReceiver.PAUSE_ALL, request = 2))
                 }
@@ -125,6 +132,32 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             .setContentIntent(openApp(request = 1))
             .build()
     }
+
+    /**
+     * Transfers run without their service (Android doesn't let it start behind other apps, or its
+     * day's time is used up): some minutes at a time, so it is said, once and quietly, with the
+     * way out. Gone when the app is opened ([cancelBehind]).
+     */
+    fun behind() {
+        if (!allowed()) return
+        val text = context.getString(R.string.notif_behind_text)
+        nm.notify(
+            BEHIND_ID,
+            NotificationCompat.Builder(context, ACTIVE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_behind))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setSilent(true)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(request = BEHIND_ID))
+                .build(),
+        )
+    }
+
+    fun cancelBehind() = nm.cancel(BEHIND_ID)
 
     /**
      * A download complete: tap opens DDM at it; Open (an app: Install) and Share as Settings →
@@ -447,6 +480,7 @@ class Notices(internal val context: Context, private val settings: () -> Setting
         const val PROBLEMS = "problems"
         const val ACTIVE_ID = 1
         const val UPDATE_ID = 7
+        const val BEHIND_ID = 8
 
         fun notificationId(id: Long) = 1000 + (id % 1_000_000).toInt() * 2
 

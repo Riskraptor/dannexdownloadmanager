@@ -104,6 +104,18 @@ lint covers it):
 | Themed icon | 13 and later (monochrome layer); 8 and later adaptive; older a picture |
 | Quick Settings tile | 7 and later |
 | Foreground service types | 10 and later (dataSync, mediaPlayback) |
+| Starting that service from the background | 12 and later: refused, unless the person let DDM run without battery limits (or in the seconds after an update, and after a restart up to 14). The transfers then run as an ordinary job, some minutes at a time, and a quiet notification says that opening DDM lifts it |
+| The service's time | 15 and later: six hours in a day, given back when the app is opened; then the ordinary job |
+| Why the app was stopped | 11 and later: Android's own account of it; older: a mark written while transfers run |
+
+### Phones that stop apps
+
+Makers' battery savers stop apps beyond what Android does. `core/LastStop.kt` notices it (a mark
+kept while transfers run, and Android's account of the app's last end), the Phone tab says so once,
+and `core/Makers.kt` has the steps for the phone in hand with the settings screens they are on. The
+makers document none of these screens but Samsung, so each is tried only when the phone has it, and
+DDM's page in the phone's settings stands in for it. `adb shell am force-stop` during a download,
+then opening the app a few minutes later, shows the card.
 
 ## Code
 

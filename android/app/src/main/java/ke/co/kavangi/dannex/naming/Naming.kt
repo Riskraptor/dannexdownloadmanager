@@ -15,6 +15,13 @@ object Naming {
     const val MAX_NAME = 230
 
     /**
+     * Longest file name made, in bytes: Android's file systems take 255 of them, and a letter
+     * outside the Latin alphabet is two or three (230 Arabic letters are 460). The part file's
+     * ending (`.ddm.part`) and a number (` (999)`) fit beside it.
+     */
+    const val MAX_BYTES = 255 - 9 - 6
+
+    /**
      * The file name for a download: from [contentDisposition] when it names one, else the last
      * segment of [url]'s path, percent-decoded; only its last path component; [sanitize]d.
      */
@@ -157,7 +164,8 @@ object Naming {
                 val cp = name.codePointAt(i)
                 i += Character.charCount(cp)
                 if (isFormatChar(cp)) continue
-                if (Character.isISOControl(cp) || "<>:\"/\\|?*".indexOf(cp.toChar()) >= 0 && cp < 128) {
+                // Half a letter (a cut name's end) isn't text, and no file system takes it as it is.
+                if (cp in 0xD800..0xDFFF || Character.isISOControl(cp) || "<>:\"/\\|?*".indexOf(cp.toChar()) >= 0 && cp < 128) {
                     append('_')
                 } else {
                     appendCodePoint(cp)
@@ -189,37 +197,40 @@ object Naming {
         else -> false
     }
 
-    /** [name] shortened to [max] UTF-16 units, keeping a short extension; no trailing dot or space. */
-    fun clamp(name: String, max: Int): String {
+    /** [name] shortened to [max] UTF-16 units and [bytes] bytes, keeping a short extension; no trailing dot or space. */
+    fun clamp(name: String, max: Int, bytes: Int = MAX_BYTES): String {
         val n = name.trimEnd('.', ' ')
-        if (n.length <= max) return n
+        if (n.length <= max && utf8(n) <= bytes) return n
         val dot = n.lastIndexOf('.')
         val ext = if (dot > 0 && n.length - dot in 2..16 && !n.substring(dot + 1).contains(' ')) n.substring(dot) else ""
         val stem = if (ext.isEmpty()) n else n.substring(0, dot)
-        val out = StringBuilder()
-        var i = 0
-        while (i < stem.length) {
-            val cp = stem.codePointAt(i)
-            val w = Character.charCount(cp)
-            if (out.length + w + ext.length > max) break
-            out.appendCodePoint(cp)
-            i += w
-        }
-        val trimmed = out.toString().trimEnd('.', ' ')
-        if (trimmed.isEmpty()) {
-            val plain = StringBuilder()
-            var j = 0
-            while (j < n.length) {
-                val cp = n.codePointAt(j)
-                val w = Character.charCount(cp)
-                if (plain.length + w > max) break
-                plain.appendCodePoint(cp)
-                j += w
-            }
-            return plain.toString().trimEnd('.', ' ')
-        }
+        val trimmed = start(stem, max - ext.length, bytes - utf8(ext)).trimEnd('.', ' ')
+        if (trimmed.isEmpty()) return start(n, max, bytes).trimEnd('.', ' ')
         return "$trimmed$ext".trimEnd('.', ' ')
     }
+
+    /** As much of the start of [s] as fits [max] UTF-16 units and [bytes] bytes, letters whole. */
+    private fun start(s: String, max: Int, bytes: Int): String {
+        var i = 0
+        var used = 0
+        while (i < s.length) {
+            val cp = s.codePointAt(i)
+            val w = Character.charCount(cp)
+            used += utf8(cp)
+            if (i + w > max || used > bytes) break
+            i += w
+        }
+        return s.substring(0, i)
+    }
+
+    private fun utf8(cp: Int): Int = when {
+        cp < 0x80 -> 1
+        cp < 0x800 -> 2
+        cp < 0x10000 -> 3
+        else -> 4
+    }
+
+    private fun utf8(s: String): Int = s.toByteArray(StandardCharsets.UTF_8).size
 
     /**
      * The name for a download in a folder that already holds [taken] (lowercase names): [name]

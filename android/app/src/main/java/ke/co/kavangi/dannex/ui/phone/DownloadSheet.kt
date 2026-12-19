@@ -198,6 +198,7 @@ private fun SavedInMove(d: ke.co.kavangi.dannex.data.DownloadEntity, vm: PhoneVi
             stringResource(
                 when (it) {
                     Storage.NotMoved.NO_ROOM -> R.string.move_no_room
+                    Storage.NotMoved.TOO_BIG -> R.string.move_too_big
                     Storage.NotMoved.UNREACHABLE -> R.string.move_unreachable
                     Storage.NotMoved.FAILED -> R.string.move_failed
                 },

@@ -60,7 +60,7 @@ class Authority(val der: ByteArray, val sha256: String, val chain: List<X509Cert
  * Requests to paired computers' DDM (`crates/remote`): HTTPS trusting each computer's own
  * authority alone, `Authorization: Bearer <token>`, JSON in and out, never an `Origin` header.
  */
-class RemoteClient(base: OkHttpClient? = null) {
+class RemoteClient(base: OkHttpClient? = null, sockets: javax.net.SocketFactory? = null) {
 
     /** One pool and one set of threads for every computer; each gets its own trust. */
     val base: OkHttpClient = base ?: OkHttpClient.Builder()
@@ -68,6 +68,7 @@ class RemoteClient(base: OkHttpClient? = null) {
         .readTimeout(15, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
+        .apply { sockets?.let(::socketFactory) }
         .build()
 
     private val pinned = ConcurrentHashMap<String, OkHttpClient>()
