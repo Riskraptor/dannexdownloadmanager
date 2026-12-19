@@ -132,8 +132,8 @@ pub(super) fn data() -> Data {
             });
             s
         },
-        history,
         // Every made-up file still there but the oldest (a file gone: only Forget).
-        on_disk: |p| !p.ends_with("Lecture notes.pdf"),
+        gone: [downloads.join("Lecture notes.pdf")].into(),
+        history,
     }
 }
