@@ -219,7 +219,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its
   dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place
   when the monitor does. Windows still in reach don't move.
-- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
+- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together with the letter after them
+  in DDM's windows.
 - Fixed: two of the Scheduler's check boxes and two of its lines were a pixel beside the others.
 - Fixed on Windows: with a style theme, a window opened from DDM's main window (About, Delete) had a
   taskbar button of its own and could end up behind it, and as it closed the keyboard could go to
