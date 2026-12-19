@@ -295,6 +295,7 @@ pub(super) async fn run_resume(
             }
             v
         })),
+        comparing: Default::default(),
         // A POST's ranges may never have been tried (it came on one connection): one
         // connection asks first, the others follow its 206.
         wait_for_ranges: post.is_some() && ftp.is_none(),

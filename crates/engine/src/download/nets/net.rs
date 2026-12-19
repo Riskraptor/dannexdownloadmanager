@@ -194,6 +194,7 @@ impl Ctx {
     pub(super) fn on_net(&self, net: &Arc<Net>, cancel: CancellationToken) -> Ctx {
         Ctx {
             validators: self.validators.clone(),
+            comparing: self.comparing.clone(),
             target: self.target.clone(),
             sources: self.sources.clone(),
             origin: self.origin.clone(),

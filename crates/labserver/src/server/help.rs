@@ -27,6 +27,8 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
     stall_every=N stall_after=SIZE  every Nth response goes silent after SIZE bytes (default 0)
                    and stays open, sending nothing, until the client gives up
     fail_every=N fail_first=N no_range=1 no_range_every=N html=1 etag_change_every=N
+    new_bytes=1    with etag_change_every: the file's bytes change too
+    copies=N       the file on N servers that answer in turn, each with an ETag and a date of its own
     etag=weak|per-request|none latency_ms=N range_latency_ms=N (only requests with a Range)
     range_rate=SIZE  the rate of answers to requests with a Range (instead of rate)
     stall_at=SIZE  never send the file's byte at that offset: a response stops there and waits

@@ -354,6 +354,7 @@ pub(super) async fn run_fresh(
         );
         let ctx = Arc::new(Ctx {
             validators: Arc::new(Mutex::new(validators)),
+            comparing: Default::default(),
             target: Arc::new(Mutex::new(Target {
                 client: client0.clone(),
                 url: final_url.clone(),
@@ -721,6 +722,7 @@ pub(super) async fn run_fresh_ftp(
         let unused = client(&opts, &req.url, &AsGet::default(), &Default::default())?;
         let ctx = Arc::new(Ctx {
             validators: Arc::new(Mutex::new(validators)),
+            comparing: Default::default(),
             target: Arc::new(Mutex::new(Target {
                 client: unused.clone(),
                 url,

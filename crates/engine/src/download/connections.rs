@@ -7,6 +7,9 @@ use super::*;
 pub(super) struct Ctx {
     /// The file's version; each range request's `If-Range` is chosen from them.
     pub(super) validators: Arc<Mutex<Validators>>,
+    /// Held while another of the site's copies of the file is compared with the bytes on disk
+    /// (`prove`).
+    pub(super) comparing: Arc<tokio::sync::Mutex<()>>,
     /// Where ranges come from now (after redirects); switched when it expires.
     pub(super) target: Arc<Mutex<Target>>,
     /// The servers ranges come from: the main address (`target`), a verified Metalink's
@@ -219,6 +222,7 @@ impl Ctx {
     pub(super) fn again(&self, cancel: CancellationToken) -> Ctx {
         Ctx {
             validators: Arc::new(Mutex::new(self.validators.lock().unwrap().clone())),
+            comparing: Default::default(),
             target: Arc::new(Mutex::new(self.target())),
             sources: self.sources.clone(),
             origin: self.origin.clone(),

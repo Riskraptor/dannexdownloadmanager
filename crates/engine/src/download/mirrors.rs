@@ -781,11 +781,15 @@ pub(super) async fn mirror_request(
 }
 
 /// A full answer that still describes the file being downloaded: the same length and, when the
-/// download has validators, the same one it would send.
+/// download has validators, the same one it would send (one of them, when the site has several
+/// copies of the file).
 pub(super) fn same_file(ctx: &Ctx, resp: &Head) -> bool {
     let host = resp.url.host_str();
     let v = ctx.validators.lock().unwrap();
     let h = &resp.headers;
+    if !v.copies.is_empty() {
+        return resp.len == Some(ctx.size) && v.knows(&tag_of(h));
+    }
     let theirs = match v.if_range(host) {
         None => return resp.len == Some(ctx.size),
         Some(ours) if Some(ours) == v.etag.as_deref() => header_str(h, header::ETAG),

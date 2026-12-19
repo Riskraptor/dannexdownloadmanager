@@ -32,7 +32,7 @@ use crate::net;
 use crate::planner::{Claim, Planner, WorkerId};
 use crate::sites::{self, PageSays, Refusal};
 use crate::sparse;
-use crate::state::{ResumeState, Validators, state_path};
+use crate::state::{CopyTag, ResumeState, Validators, state_path};
 
 // What a download is given and what it tells: the public API (`mdm_engine::download::…`, and
 // lib.rs's re-exports).
@@ -48,6 +48,7 @@ mod reading;
 mod clients;
 mod coded;
 mod connections;
+mod copies;
 mod first;
 mod held;
 mod mirrors;
@@ -78,6 +79,7 @@ pub use self::reading::*;
 // `use super::*`).
 use self::coded::*;
 use self::connections::*;
+use self::copies::*;
 use self::first::*;
 use self::held::*;
 use self::mirrors::*;

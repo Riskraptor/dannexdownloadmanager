@@ -159,7 +159,26 @@ pub struct Validators {
     pub etag_host: Option<String>,
     /// Last-Modified, kept only when it is a strong validator (`Date` at least 1 s later).
     pub last_modified: Option<String>,
+    /// What the site's other copies of the file say of themselves, each compared with the bytes on
+    /// disk (the machines of a CDN, each with a date or an ETag of its own). With some, `If-Range`,
+    /// which names one copy, isn't sent: each answer's own are looked at instead.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub copies: Vec<CopyTag>,
 }
+
+/// What an answer says its copy of the file is: its ETag and Last-Modified as sent.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CopyTag {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub etag: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified: Option<String>,
+}
+
+/// With this many copies of one file, its dates and ETags say nothing (a server that makes them
+/// up for each answer): its length and the bytes read again at each resume are what is left.
+const MOST_COPIES: usize = 12;
 
 impl Validators {
     /// The validators a response offers. A weak ETag means none at all: the server says its
@@ -185,16 +204,40 @@ impl Validators {
             etag_host: etag.as_ref().and(host.map(str::to_owned)),
             etag,
             last_modified,
+            copies: Vec::new(),
         }
     }
 
     /// The `If-Range` value for a request to `host`: the ETag only to the host that issued it,
-    /// else the date.
+    /// else the date. None when the site has several copies of the file.
     pub fn if_range(&self, host: Option<&str>) -> Option<&str> {
+        if !self.copies.is_empty() {
+            return None;
+        }
         self.etag
             .as_deref()
             .filter(|_| self.etag_host.as_deref() == host)
             .or(self.last_modified.as_deref())
+    }
+
+    /// Whether the copy of the file that says `theirs` is the file's own, or one compared with it.
+    pub(crate) fn knows(&self, theirs: &CopyTag) -> bool {
+        let same = |ours: &Option<String>, theirs: &Option<String>| {
+            ours.is_none() || ours.as_deref() == theirs.as_deref()
+        };
+        let own = (self.etag.is_some() || self.last_modified.is_some())
+            && same(&self.etag, &theirs.etag)
+            && same(&self.last_modified, &theirs.modified);
+        own || self.copies.contains(theirs) || self.copies.len() >= MOST_COPIES
+    }
+
+    /// Copies whose bytes are the file's.
+    pub(crate) fn learn(&mut self, copies: impl IntoIterator<Item = CopyTag>) {
+        for c in copies {
+            if !self.copies.contains(&c) && self.copies.len() < MOST_COPIES {
+                self.copies.push(c);
+            }
+        }
     }
 
     /// From the single value older versions stored.
@@ -203,7 +246,7 @@ impl Validators {
             Validators {
                 etag: Some(v.to_owned()),
                 etag_host: host.map(str::to_owned),
-                last_modified: None,
+                ..Validators::default()
             }
         } else {
             Validators {

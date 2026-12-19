@@ -31,6 +31,20 @@ async fn per_node_etags_fall_back_to_the_date() {
     );
 }
 
+/// A site whose servers each give the file a date and an ETag of their own (a CDN's machines, a
+/// cluster's): their bytes are compared, and the download goes on over all of them.
+#[tokio::test]
+async fn a_sites_copies_with_their_own_dates_are_one_file() {
+    let s = server("rate=2M&copies=3").await;
+    let (log, size) = fetch(&s, "/gen/8M/copies.bin?seed=23", 23, fast_opts()).await;
+    assert_eq!(size, 8 << 20);
+    let parts = log
+        .iter()
+        .filter(|e| e.status == 206 && e.body_len > 64 << 10)
+        .count();
+    assert!(parts > 1, "on several connections: {log:#?}");
+}
+
 #[tokio::test]
 async fn no_range_server_uses_one_connection() {
     // Rate-limited: unlimited, the 200 sent to a range attempt can fit whole into the socket

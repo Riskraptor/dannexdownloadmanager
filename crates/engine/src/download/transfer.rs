@@ -403,60 +403,36 @@ pub(super) async fn request(
             Err(e) => Err(e),
         };
     }
-    // The main address on this connection's own client (`Lanes`, or its network's: `Ctx::send`).
-    let client = match &ctx.net {
-        None => ctx.lanes.client(id),
-        Some(_) => ctx.lanes.single.clone(),
-    };
+    // Asked again when the answer came from another of the site's copies of the file, once that
+    // copy is proven (`copies`).
+    for _ in 0..COPIES_IN_A_ROW {
+        if let Some(body) = part_of(ctx, id, target, from, to).await? {
+            return Ok(body);
+        }
+    }
+    Err(Error::RangesUnavailable)
+}
+
+/// How many of a site's copies one connection meets and compares before it waits a little, as
+/// after any failure.
+const COPIES_IN_A_ROW: usize = 4;
+
+/// One try of [`request`] at the main address over HTTP. None: the answer came from another of the
+/// site's copies of the file, now known to be the same; asked again, its bytes may be used.
+async fn part_of(
+    ctx: &Ctx,
+    id: WorkerId,
+    target: &Target,
+    from: u64,
+    to: u64,
+) -> Result<Option<Body>, Error> {
     let if_range = ctx
         .validators
         .lock()
         .unwrap()
         .if_range(target.url.host_str())
         .and_then(|v| HeaderValue::from_str(v).ok());
-    let range = format!("bytes={from}-{}", to - 1);
-    let (head, body) = match &ctx.browser {
-        // The browser-like connection's own (#668): its redirects followed as `get` does.
-        Some(b) => {
-            let mut headers = target.headers.clone();
-            headers.insert(header::RANGE, HeaderValue::from_str(&range).expect("ascii"));
-            if let Some(v) = &if_range {
-                headers.insert(header::IF_RANGE, v.clone());
-            }
-            let (head, body, _) = b
-                .get(target.url.clone(), headers, true, &ctx.cancel)
-                .await?;
-            (head, body)
-        }
-        None => {
-            let mut req = build(
-                &client,
-                target.url.clone(),
-                target.post.as_ref(),
-                &target.headers,
-                ctx.opts.site_agent(),
-            )
-            .header(header::RANGE, range);
-            if let Some(v) = &if_range {
-                req = req.header(header::IF_RANGE, v);
-            }
-            let asked = std::time::Instant::now();
-            // A lane's client has no read timeout (`Lanes`): the answer gets as long as one would.
-            let wait = ctx.opts.read_timeout;
-            let resp = cancellable(&ctx.cancel, async {
-                match tokio::time::timeout(wait, ctx.send(id, req)).await {
-                    Ok(sent) => sent,
-                    Err(_) => Err(silent_error()),
-                }
-            })
-            .await?;
-            if resp.status() == StatusCode::PARTIAL_CONTENT {
-                ctx.range_ttfb()
-                    .fetch_min(asked.elapsed().as_millis() as u64, Ordering::Relaxed);
-            }
-            (Head::of(&resp), Body::Http(resp))
-        }
-    };
+    let (head, body) = ask(ctx, id, target, from, to, if_range.as_ref()).await?;
     if head.status.is_success() && !ctx.web_page_ok && is_web_page(&head.headers) {
         return Err(Error::GotWebPage);
     }
@@ -465,23 +441,51 @@ pub(super) async fn request(
             ctx.learn_ranges(true);
             ctx.shared.partial_seen.store(true, Ordering::Relaxed);
             ctx.range_answered.notify_one();
+            // Several copies: no `If-Range` went (it names one), this one is told by its own word.
+            let theirs = tag_of(&head.headers);
+            let known = {
+                let v = ctx.validators.lock().unwrap();
+                v.copies.is_empty() || v.knows(&theirs)
+            };
+            if !known {
+                drop(body);
+                prove(ctx, id, target, theirs).await?;
+                return Ok(None);
+            }
         }
         // The same file under another ETag (each CDN node has its own): go on with the date.
         StatusCode::OK if per_node_etag(ctx, if_range.as_ref(), &head) => {
             return Err(Error::RangesUnavailable);
         }
-        // A full body for a ranged request once ranges are known to work: If-Range failed (the
-        // file changed), unless it is still the same file and this answer just lacks the range.
-        StatusCode::OK if ctx.ranges.load(Ordering::SeqCst) == RANGES_YES => {
-            return Err(if same_file(ctx, &head) {
-                Error::RangesUnavailable
-            } else {
-                Error::FileChanged
-            });
-        }
+        // A full body for a ranged request. Either this answer just lacks the range (always so from
+        // a server without ranges), or `If-Range` failed: the file changed, or it is another of the
+        // site's copies of it, whose bytes are compared.
         StatusCode::OK => {
-            ctx.learn_ranges(false);
-            return Err(Error::NoRanges);
+            let ranges = ctx.ranges.load(Ordering::SeqCst) == RANGES_YES;
+            if ranges || ctx.advertised {
+                let differs = {
+                    let v = ctx.validators.lock().unwrap();
+                    differs(
+                        &v,
+                        if_range.is_some() || !v.copies.is_empty(),
+                        ctx.size,
+                        &head,
+                    )
+                };
+                drop(body);
+                match differs {
+                    Differs::Tag => {
+                        prove(ctx, id, target, tag_of(&head.headers)).await?;
+                        return Ok(None);
+                    }
+                    Differs::Length => return Err(Error::FileChanged),
+                    Differs::No if ranges && !same_file(ctx, &head) => {
+                        return Err(Error::FileChanged);
+                    }
+                    Differs::No => {}
+                }
+            }
+            return Err(whole_for_a_part(ctx));
         }
         s if s == StatusCode::TOO_MANY_REQUESTS || s == StatusCode::SERVICE_UNAVAILABLE => {
             return Err(Error::Throttled(s, retry_after(&head.headers)));
@@ -495,7 +499,62 @@ pub(super) async fn request(
             to - 1
         )));
     }
-    Ok(body)
+    Ok(Some(body))
+}
+
+/// The answer of the main address, over HTTP, to a request for `[from, to)`: on the connection's own
+/// client (`Lanes`, or its network's: `Ctx::send`), or the browser-like one.
+pub(super) async fn ask(
+    ctx: &Ctx,
+    id: WorkerId,
+    target: &Target,
+    from: u64,
+    to: u64,
+    if_range: Option<&HeaderValue>,
+) -> Result<(Head, Body), Error> {
+    let range = format!("bytes={from}-{}", to - 1);
+    // The browser-like connection's own (#668): its redirects followed as `get` does.
+    if let Some(b) = &ctx.browser {
+        let mut headers = target.headers.clone();
+        headers.insert(header::RANGE, HeaderValue::from_str(&range).expect("ascii"));
+        if let Some(v) = if_range {
+            headers.insert(header::IF_RANGE, v.clone());
+        }
+        let (head, body, _) = b
+            .get(target.url.clone(), headers, true, &ctx.cancel)
+            .await?;
+        return Ok((head, body));
+    }
+    let client = match &ctx.net {
+        None => ctx.lanes.client(id),
+        Some(_) => ctx.lanes.single.clone(),
+    };
+    let mut req = build(
+        &client,
+        target.url.clone(),
+        target.post.as_ref(),
+        &target.headers,
+        ctx.opts.site_agent(),
+    )
+    .header(header::RANGE, range);
+    if let Some(v) = if_range {
+        req = req.header(header::IF_RANGE, v);
+    }
+    let asked = std::time::Instant::now();
+    // A lane's client has no read timeout (`Lanes`): the answer gets as long as one would.
+    let wait = ctx.opts.read_timeout;
+    let resp = cancellable(&ctx.cancel, async {
+        match tokio::time::timeout(wait, ctx.send(id, req)).await {
+            Ok(sent) => sent,
+            Err(_) => Err(silent_error()),
+        }
+    })
+    .await?;
+    if resp.status() == StatusCode::PARTIAL_CONTENT {
+        ctx.range_ttfb()
+            .fetch_min(asked.elapsed().as_millis() as u64, Ordering::Relaxed);
+    }
+    Ok((Head::of(&resp), Body::Http(resp)))
 }
 
 pub(super) fn header_str(h: &HeaderMap, name: header::HeaderName) -> Option<&str> {
