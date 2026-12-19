@@ -144,9 +144,7 @@ impl App {
         match a {
             Act::Pick(..) | Act::Pair => {}
             Act::CancelUpload(id) => r.cancel_upload(&id),
-            Act::Open(p) => {
-                let _ = open::that_detached(&p);
-            }
+            Act::Open(p) => dialogs::open_file(&p),
             Act::Show(p) => crate::dialogs::show_in_folder(&p),
             Act::SendBack(device, p) => self.send_to_phone(&device, vec![p], Vec::new()),
             Act::Answer(id, ok) => r.answer(&id, ok),

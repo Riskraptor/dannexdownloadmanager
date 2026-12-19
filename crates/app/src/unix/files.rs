@@ -76,7 +76,10 @@ pub fn mark_downloaded(path: &Path, url: &str, referrer: Option<&str>) {
     }
     #[cfg(not(target_os = "macos"))]
     {
-        set_xattr(path, "user.xdg.origin.url", url);
+        // The attribute is an address's: a file without one (a paired phone's) has none.
+        if url.starts_with("http") || url.starts_with("ftp") {
+            set_xattr(path, "user.xdg.origin.url", url);
+        }
         if let Some(r) = referrer.filter(|r| r.starts_with("http")) {
             set_xattr(path, "user.xdg.referrer.url", r);
         }

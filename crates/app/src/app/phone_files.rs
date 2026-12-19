@@ -176,6 +176,8 @@ impl App {
             i.status = Status::Complete;
             i.downloaded = done.size;
         }
+        // Checked as a download is: its mark, its content, its hash, the antivirus program.
+        self.virus_check(id);
         self.dirty = true;
         let title = crate::i18n::fmt(
             // i18n: a notification's title when a paired phone sent a file; {device} = the phone's name

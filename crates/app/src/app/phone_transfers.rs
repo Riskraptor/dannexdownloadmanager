@@ -145,7 +145,7 @@ impl App {
                     match answer {
                         dialogs::PhoneFileAnswer::Open => {
                             if let Some(d) = &shown {
-                                let _ = open::that_detached(d);
+                                dialogs::open_file(d);
                             }
                         }
                         dialogs::PhoneFileAnswer::ShowInFolder => match (item, &shown) {
