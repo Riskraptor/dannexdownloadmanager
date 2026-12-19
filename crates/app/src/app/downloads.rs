@@ -500,7 +500,9 @@ impl App {
 
     /// Start or resume a download; `show` opens its progress dialog (IDM's default).
     pub(super) fn start(&mut self, id: u64, show: bool) {
-        self.stopped_by_hand.remove(&id);
+        if self.stopped_by_hand.remove(&id) {
+            self.queue_goes_on(id);
+        }
         // Started by the person (its window shows): no longer a queue's quiet download.
         if show {
             self.queue_started.remove(&id);
@@ -680,6 +682,7 @@ impl App {
             if self.queues[q].running {
                 self.stop_queue(q);
             }
+            self.queues[q].cut_short = false;
         }
         // The list's downloads: not one started early behind Download File Info (its answer
         // decides).

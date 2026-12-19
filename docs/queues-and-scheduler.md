@@ -31,6 +31,8 @@ The **Q** column shows which downloads are in a queue. Under **Queues** in the c
 
 A running queue starts its downloads in list order, a few at a time (four by default). When one fails, it moves to the end of the queue and is tried again 30 seconds later. The queue stops when nothing is left to download.
 
+A download you stop yourself stays stopped, and the queue is done without it. If you stop the last one it still had, the queue stops too, without what you set for when it is done. Resume that download and the queue goes on. Started anew, by you or by its schedule, a queue takes up the downloads you stopped as well.
+
 ## The Scheduler window
 
 Open it with **Scheduler** on the toolbar or **Downloads → Scheduler**. Right-clicking a queue and choosing **Schedule** or **Edit queue** opens it on that queue.

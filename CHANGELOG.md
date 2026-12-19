@@ -213,6 +213,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: the computer's clock set back started or stopped every queue; **Download Later** followed by
   Cancel stopped the download; a queue's **Once on** date was forgotten when its start time was
   unticked for a while.
+- Fixed: a queue with a download you had stopped never ended, so what you set for when it is done
+  never came. It is done without that download now; stopping its last one only stops the queue.
 - Fixed: menus stayed on the screen when DDM's window was hidden, and a quick Ctrl+click counted as a
   plain one on a busy computer.
 - Fixed on Linux: DDM froze at start without a session bus, its window could vanish right after it

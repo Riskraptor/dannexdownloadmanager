@@ -119,6 +119,13 @@ pub struct Queue {
     pub schedule: Schedule,
     #[serde(skip)]
     pub running: bool,
+    /// While it runs: the downloads it still had at its last look ([`look`]).
+    #[serde(skip)]
+    pub left: Vec<u64>,
+    /// It ended because the person stopped the last of them: starting one of its downloads again
+    /// starts it again.
+    #[serde(skip)]
+    pub cut_short: bool,
 }
 
 impl Queue {
@@ -131,7 +138,30 @@ impl Queue {
             sync,
             schedule: Schedule::default(),
             running: false,
+            left: Vec::new(),
+            cut_short: false,
         }
+    }
+
+    /// It runs from now on.
+    pub fn run(&mut self) {
+        self.running = true;
+        self.left.clear();
+        self.cut_short = false;
+    }
+
+    /// Stopped, for good until it is started anew.
+    pub fn halt(&mut self) {
+        self.running = false;
+        self.left.clear();
+        self.cut_short = false;
+    }
+
+    /// What isn't saved goes on as in `was`, this queue before it was edited.
+    pub fn runs_as(&mut self, was: Option<&Queue>) {
+        self.running = was.is_some_and(|q| q.running);
+        self.left = was.map(|q| q.left.clone()).unwrap_or_default();
+        self.cut_short = was.is_some_and(|q| q.cut_short);
     }
 }
 
@@ -140,8 +170,11 @@ impl Queue {
 pub enum Member {
     /// Not started, or stopped: can start now.
     Waiting,
-    /// Stopped by hand while the queue runs: left alone until started again (#341).
+    /// Waits for the network or for its new address, and goes on by itself then: left alone.
     Held,
+    /// Stopped by hand while the queue runs, or handed to the browser: left alone until started
+    /// again (#341). The queue is done without it.
+    Stopped,
     Running,
     /// A running torrent nobody sends anything for: it goes on beside the queue, without a place
     /// in it (`torrents::rest`).
@@ -174,7 +207,11 @@ pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<
                 q.schedule.retries.is_none_or(|max| tries < max)
                     && now.duration_since(at) >= RETRY_DELAY
             }
-            Member::Running | Member::Resting | Member::Complete | Member::Held => false,
+            Member::Running
+            | Member::Resting
+            | Member::Complete
+            | Member::Held
+            | Member::Stopped => false,
         };
         if ready {
             out.push(*id);
@@ -184,14 +221,51 @@ pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<
     out
 }
 
-/// True when the queue has nothing running and nothing it may still start (now or after a
-/// retry delay): processing is finished.
-pub fn finished(q: &Queue, member: impl Fn(u64) -> Member) -> bool {
-    q.items.iter().all(|id| match member(*id) {
-        Member::Complete => true,
+/// Whether queue `q` has nothing more to do with a download.
+fn over(q: &Queue, member: Member) -> bool {
+    match member {
+        Member::Complete | Member::Stopped => true,
         Member::Failed { tries, .. } => q.schedule.retries.is_some_and(|max| tries >= max),
         Member::Waiting | Member::Held | Member::Running | Member::Resting => false,
-    })
+    }
+}
+
+/// How a running queue stands ([`look`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stands {
+    GoesOn,
+    /// Nothing runs and nothing is left to start, now or after a retry's delay: what comes when
+    /// it is done comes now.
+    Done,
+    /// The same, because the person stopped (or deleted) what it still had: someone is at the
+    /// computer, and nothing comes after it.
+    CutShort,
+}
+
+/// A look at the running queue `q`, after what it may start was started; it no longer runs once it
+/// is over. `member`: None for a download that is gone from the list.
+pub fn look(q: &mut Queue, member: impl Fn(u64) -> Option<Member>) -> Stands {
+    let left: Vec<u64> = q
+        .items
+        .iter()
+        .copied()
+        .filter(|id| member(*id).is_some_and(|m| !over(q, m)))
+        .collect();
+    let had = std::mem::replace(&mut q.left, left);
+    if !q.left.is_empty() {
+        return Stands::GoesOn;
+    }
+    q.halt();
+    // One that ended by itself, downloaded or given up, is the end it was started for.
+    q.cut_short = !had.is_empty()
+        && had
+            .iter()
+            .all(|id| matches!(member(*id), None | Some(Member::Stopped)));
+    if q.cut_short {
+        Stands::CutShort
+    } else {
+        Stands::Done
+    }
 }
 
 /// A failed file goes to the end of the queue.
@@ -253,12 +327,12 @@ mod tests {
         assert!(to_start(&q(1, &[1, 2, 3]), st, now).is_empty());
     }
 
-    /// #341: Stop in a running queue is left alone, and the queue isn't over because of it.
+    /// #341: Stop in a running queue is left alone.
     #[test]
     fn a_download_stopped_by_hand_is_not_started_again() {
         let st = |id| {
             if id == 1 {
-                Member::Held
+                Member::Stopped
             } else {
                 Member::Waiting
             }
@@ -266,7 +340,87 @@ mod tests {
         let now = Instant::now();
         assert_eq!(to_start(&q(2, &[1, 2]), st, now), vec![2]);
         assert!(to_start(&q(2, &[1]), st, now).is_empty());
-        assert!(!finished(&q(1, &[1]), st));
+    }
+
+    /// Looks at `q` one after the other, each with how its downloads stand then.
+    fn looks(q: &mut Queue, then: &[&[(u64, Member)]]) -> Vec<Stands> {
+        q.run();
+        then.iter()
+            .map(|all| look(q, |id| all.iter().find(|(i, _)| *i == id).map(|(_, m)| *m)))
+            .collect()
+    }
+
+    /// The queue is done without the download stopped by hand: it neither runs on for ever nor
+    /// keeps back what comes when it is done.
+    #[test]
+    fn a_queue_is_done_without_the_download_stopped_by_hand() {
+        use Member::{Complete, Running, Stopped, Waiting};
+        let mut queue = q(1, &[1, 2]);
+        let stands = looks(
+            &mut queue,
+            &[
+                &[(1, Running), (2, Waiting)],
+                &[(1, Stopped), (2, Running)],
+                &[(1, Stopped), (2, Complete)],
+            ],
+        );
+        assert_eq!(stands, [Stands::GoesOn, Stands::GoesOn, Stands::Done]);
+        assert!(!queue.running && !queue.cut_short);
+        // A finished download left the queue before the look: it ended by itself all the same.
+        let mut queue = q(1, &[1, 2]);
+        looks(&mut queue, &[&[(1, Stopped), (2, Running)]]);
+        queue.items = vec![1];
+        let stands = look(&mut queue, |id| {
+            Some(if id == 1 { Stopped } else { Complete })
+        });
+        assert_eq!(stands, Stands::Done);
+        // Given up after its tries too.
+        let failed = |tries| Member::Failed {
+            at: Instant::now(),
+            tries,
+        };
+        let mut queue = q(1, &[1]);
+        queue.schedule.retries = Some(2);
+        let stands = looks(&mut queue, &[&[(1, failed(1))], &[(1, failed(2))]]);
+        assert_eq!(stands, [Stands::GoesOn, Stands::Done]);
+        // Nothing in it at all.
+        assert_eq!(looks(&mut q(1, &[]), &[&[]]), [Stands::Done]);
+    }
+
+    /// The person stops the last one, or deletes it: nobody wants the computer turned off then.
+    #[test]
+    fn a_queue_whose_last_download_is_stopped_by_hand_is_cut_short() {
+        use Member::{Complete, Held, Running, Stopped};
+        let mut queue = q(2, &[1, 2, 3]);
+        let stands = looks(
+            &mut queue,
+            &[
+                &[(1, Complete), (2, Running), (3, Running)],
+                &[(1, Complete), (2, Running), (3, Stopped)],
+                &[(1, Complete), (2, Stopped), (3, Stopped)],
+            ],
+        );
+        assert_eq!(stands, [Stands::GoesOn, Stands::GoesOn, Stands::CutShort]);
+        assert!(!queue.running && queue.cut_short && queue.left.is_empty());
+        queue.run();
+        assert!(queue.running && !queue.cut_short);
+        let stands = looks(&mut q(1, &[1]), &[&[(1, Running)], &[]]);
+        assert_eq!(stands, [Stands::GoesOn, Stands::CutShort]);
+        // One waiting for the network, or for its new address, goes on by itself.
+        assert_eq!(looks(&mut q(1, &[1]), &[&[(1, Held)]]), [Stands::GoesOn]);
+    }
+
+    /// The Scheduler's changes don't stop what runs, nor make it forget what it had.
+    #[test]
+    fn an_edited_queue_runs_on() {
+        let mut was = q(1, &[1]);
+        looks(&mut was, &[&[(1, Member::Running)]]);
+        let mut edited = q(3, &[1]);
+        edited.cut_short = true;
+        edited.runs_as(Some(&was));
+        assert!(edited.running && !edited.cut_short && edited.left == [1]);
+        edited.runs_as(None);
+        assert!(!edited.running && edited.left.is_empty());
     }
 
     #[test]
@@ -281,11 +435,8 @@ mod tests {
         let mut limited = q(1, &[7]);
         limited.schedule.retries = Some(2);
         assert!(to_start(&limited, failed(2), t0 + RETRY_DELAY).is_empty());
-        assert!(finished(&limited, failed(2)));
-        assert!(
-            !finished(&q(1, &[7]), failed(9)),
-            "no limit: keeps retrying"
-        );
+        assert!(over(&limited, failed(2)(7)));
+        assert!(!over(&q(1, &[7]), failed(9)(7)), "no limit: keeps retrying");
     }
 
     #[test]

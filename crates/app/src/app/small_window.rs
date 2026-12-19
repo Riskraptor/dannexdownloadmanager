@@ -86,10 +86,7 @@ impl App {
     fn small_window_event(&mut self, event: Event, ctx: &egui::Context) {
         match event {
             Event::Pause(id) => self.stop_by_hand(id),
-            Event::Resume(id) => {
-                self.stopped_by_hand.remove(&id);
-                self.start(id, true);
-            }
+            Event::Resume(id) => self.start(id, true),
             Event::Open(id) => self.open_item(id),
             Event::PauseAll => self.pause_all(),
             Event::ResumeAll => self.resume_all(),
@@ -184,7 +181,6 @@ impl App {
                 .item(id)
                 .is_some_and(|i| i.live.is_none() && i.can_start())
             {
-                self.stopped_by_hand.remove(&id);
                 self.start(id, true);
             }
         }
