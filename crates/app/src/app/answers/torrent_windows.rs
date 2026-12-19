@@ -200,8 +200,10 @@ impl App {
             );
             self.dirty |= films != self.settings.films.ask;
             let here = t.take_here();
+            let trackers = t.take_trackers();
+            let same = t.is_same_for_the_others();
             // One the list has, which this copy names more trackers for.
-            if let Some((hash, list)) = t.take_trackers()
+            if let Some((hash, list)) = trackers
                 && let Some(id) = self.torrent_item(&hash)
             {
                 self.torrent_act(id, crate::torrents::Act::AddTrackers(list));
@@ -224,7 +226,7 @@ impl App {
                     {
                         self.dirty = true;
                     }
-                    let like = t.is_same_for_the_others().then(|| crate::remote::Like {
+                    let like = same.then(|| crate::remote::Like {
                         dir: add.dir.clone(),
                         start_now: add.start_now,
                         in_order: add.in_order,

@@ -601,14 +601,12 @@ impl App {
                 ),
             );
         }
-        // A video or a sound (a torrent with one, while it downloads too, or a finished file): the
-        // Dannex Player first in the menu, where it is seen; a torrent watched without saving
-        // (Watch now) offers Save beside it.
+        // A video or a sound (a torrent with one, a file from the web, while they download too):
+        // the Dannex Player first in the menu, where it is seen; a torrent watched without
+        // saving (Watch now) offers Save beside it.
         if let Some(i) = it.filter(|i| player::item_playable(&self.torrent_host, i)) {
-            let downloading =
-                (i.torrent.is_some() || i.remote.is_some()) && i.status != Status::Complete;
-            let mut first = vec![if downloading {
-                // i18n: right-click menu, first item for a torrent with a video or sound file still downloading: plays it in the Dannex Player while its pieces arrive
+            let mut first = vec![if i.status != Status::Complete {
+                // i18n: right-click menu, first item for a video or sound file (or a torrent with one) still downloading: plays it in the Dannex Player while it arrives
                 I("Play while downloading", Cmd::Play, true, false)
             } else {
                 // i18n: right-click menu, first item for a finished video or sound file: plays it in the Dannex Player

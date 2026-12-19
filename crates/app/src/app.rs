@@ -61,6 +61,7 @@ mod movies_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
 mod player_remote;
+mod player_web;
 mod post_cmds;
 mod rss_feeds;
 /// Torrent search's side of the main window (crate::search).

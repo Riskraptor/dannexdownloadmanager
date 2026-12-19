@@ -169,15 +169,34 @@ pub fn torrent_playable(host: &crate::torrents::Host, hash: &str) -> bool {
 }
 
 /// Whether download `item` can play: a torrent with a video or sound file
-/// ([`torrent_playable`], [`remote_playable`]), or a finished video or sound file.
+/// ([`torrent_playable`], [`remote_playable`]), or a video or sound file, finished or still
+/// downloading ([`web_playable`]).
 pub fn item_playable(host: &crate::torrents::Host, item: &crate::model::Item) -> bool {
     if item.remote.is_some() && item.status != crate::model::Status::Complete {
         return remote_playable(item);
     }
     match &item.torrent {
         Some(spec) => item.remote.is_none() && torrent_playable(host, &spec.hash),
-        None => item.status == crate::model::Status::Complete && media::playable(&item.dest),
+        None => {
+            (item.status == crate::model::Status::Complete && media::playable(&item.dest))
+                || web_playable(item)
+        }
     }
+}
+
+/// Whether `item` is an ordinary download of a video or sound file, not finished, that can play
+/// while it downloads ([`web`]): one whose size is known. A site's video made of several streams
+/// (its helper's own job) plays once it is put together.
+pub fn web_playable(item: &crate::model::Item) -> bool {
+    item.status != crate::model::Status::Complete
+        && item.torrent.is_none()
+        && item.remote.is_none()
+        && item.video.is_none()
+        && item.gallery.is_none()
+        && item.ed2k.is_none()
+        && item.size.is_some_and(|s| s > 0)
+        && !item.size_approx
+        && media::playable(&item.dest)
 }
 
 /// Whether a torrent through a debrid service (#44), not finished, has a video or sound file:

@@ -22,10 +22,12 @@
 //! its first byte), and as much of it as makes both end together.
 //!
 //! A connection to a server that holds only parts of the file (another DDM still downloading
-//! it) takes work only inside them ([`Planner::assign_within`], `within.rs`).
+//! it) takes work only inside them ([`Planner::assign_within`], `within.rs`). While somebody
+//! plays the file, its parts come in the player's order ([`Planner::play_from`], `ordered.rs`).
 
 use serde::{Deserialize, Serialize};
 
+mod ordered;
 mod within;
 
 pub type WorkerId = u32;
@@ -109,6 +111,8 @@ pub struct Planner {
     segs: Vec<Segment>,
     /// Each connection's pace on its segment, bytes/s (`set_speed`, `assign_paced`).
     speeds: std::collections::HashMap<WorkerId, u64>,
+    /// What is played of it (`ordered`).
+    play: ordered::Play,
 }
 
 impl Planner {
@@ -126,6 +130,7 @@ impl Planner {
             floor: 0,
             segs,
             speeds: Default::default(),
+            play: Default::default(),
         }
     }
 
@@ -184,6 +189,7 @@ impl Planner {
             floor: 0,
             segs,
             speeds: Default::default(),
+            play: Default::default(),
         })
     }
 
@@ -248,6 +254,11 @@ impl Planner {
         self.release(w);
         if let Some(p) = pace {
             self.set_speed(w, p.speed);
+        }
+
+        // Played meanwhile: the player's next part.
+        if let Some(a) = self.assign_in_order(w) {
+            return Some(a);
         }
 
         // 1. An unassigned, unfinished segment — prefer the one continuing where `w` stopped.
@@ -367,6 +378,10 @@ impl Planner {
 
     /// Worker `w` wants to write `len` bytes at `pos` (its next unwritten position).
     pub fn claim(&mut self, w: WorkerId, pos: u64, len: u64) -> Claim {
+        if self.leaves(w) {
+            self.release(w);
+            return Claim::Lost;
+        }
         let Some(s) = self.segs.iter_mut().find(|s| s.worker == Some(w)) else {
             return Claim::Lost;
         };

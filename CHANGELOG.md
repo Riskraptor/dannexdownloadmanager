@@ -60,6 +60,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Dannex Player
 
+- **A video or a song plays while it downloads.** Click **Play while downloading** in its progress
+  window, or right-click it in the list. DDM brings the part you watch first, wherever you go in
+  it, and the rest of the file after it. Torrents already played this way.
 - **Changing the sound track or the subtitles while a film streams no longer stops everything.** A
   subtitle file that comes slowly no longer holds up the other buttons, and the player starts again
   as soon as it has enough, rather than after a fixed wait.

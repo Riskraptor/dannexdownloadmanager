@@ -135,24 +135,32 @@ impl AsyncSeek for Ranged {
     }
 }
 
-/// What of a file is on the disk while it downloads.
+/// What of a file can be read from a place on, while it downloads.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OnDisk {
-    /// Nothing yet (it hasn't started).
+    /// Nothing yet (it hasn't started, or that place hasn't come).
     Nothing,
-    /// Its part file, whose first bytes (this many) have come.
+    /// Its part file, which can be read up to here.
     Coming(PathBuf, u64),
     /// Done: the whole file.
     Whole(PathBuf),
+    /// It won't come any more (its download is gone): the read fails.
+    Gone,
 }
 
-/// A file read from the disk as it downloads: a read past what has come waits (every quarter
-/// second) until it comes. The file opened stays the one read: a part file renamed once done is
-/// still read through it.
+/// What says what of a file is on the disk, from the place asked.
+pub type Asked = Box<dyn FnMut(u64) -> OnDisk + Send + Sync>;
+
+/// How often what hasn't come is looked for again.
+const AGAIN: Duration = Duration::from_millis(100);
+
+/// A file read from the disk as it downloads: a read of what hasn't come waits until it comes
+/// ([`AGAIN`]). The file opened stays the one read: a part file renamed once done is still read
+/// through it.
 pub struct Growing {
     size: u64,
     pos: u64,
-    on_disk: Box<dyn Fn() -> OnDisk + Send + Sync>,
+    on_disk: Asked,
     file: Option<tokio::fs::File>,
     /// Where the open file is (a seek is made there before reading elsewhere).
     file_pos: u64,
@@ -161,7 +169,7 @@ pub struct Growing {
 }
 
 impl Growing {
-    pub fn new(size: u64, on_disk: Box<dyn Fn() -> OnDisk + Send + Sync>) -> Self {
+    pub fn new(size: u64, on_disk: Asked) -> Self {
         Growing {
             size,
             pos: 0,
@@ -189,13 +197,14 @@ impl AsyncRead for Growing {
                 ready!(w.as_mut().poll(cx));
                 me.wait = None;
             }
-            let (path, have, whole) = match (me.on_disk)() {
+            let (path, have, whole) = match (me.on_disk)(me.pos) {
                 OnDisk::Whole(p) => (Some(p), u64::MAX, true),
                 OnDisk::Coming(p, n) => (Some(p), n, false),
                 OnDisk::Nothing => (None, 0, false),
+                OnDisk::Gone => return Poll::Ready(Err(other("the download is gone"))),
             };
             if have <= me.pos || (me.file.is_none() && path.is_none()) {
-                me.wait = Some(Box::pin(tokio::time::sleep(Duration::from_millis(250))));
+                me.wait = Some(Box::pin(tokio::time::sleep(AGAIN)));
                 continue;
             }
             if me.file.is_none() {
@@ -226,7 +235,7 @@ impl AsyncRead for Growing {
             }
             if n == 0 {
                 // What the part file said had come isn't readable yet: a moment later.
-                me.wait = Some(Box::pin(tokio::time::sleep(Duration::from_millis(250))));
+                me.wait = Some(Box::pin(tokio::time::sleep(AGAIN)));
                 continue;
             }
             buf.advance(n);
@@ -262,7 +271,7 @@ mod tests {
         std::fs::write(&part, &data[..1000]).unwrap();
         let have = std::sync::Arc::new(std::sync::Mutex::new(OnDisk::Coming(part.clone(), 1000)));
         let h = have.clone();
-        let mut r = Growing::new(4096, Box::new(move || h.lock().unwrap().clone()));
+        let mut r = Growing::new(4096, Box::new(move |_| h.lock().unwrap().clone()));
         assert_eq!(r.seek(SeekFrom::End(0)).await.unwrap(), 4096);
         r.seek(SeekFrom::Start(900)).await.unwrap();
         let mut first = vec![0; 100];

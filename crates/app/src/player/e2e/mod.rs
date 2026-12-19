@@ -27,6 +27,7 @@ mod pictures;
 mod speed;
 mod subs_found;
 mod waits;
+mod web;
 
 /// The player for the tests: `MDM_TEST_MPV`, else DDM's own install of the newest release in a
 /// temporary folder (once per run), else (Linux) the system's.

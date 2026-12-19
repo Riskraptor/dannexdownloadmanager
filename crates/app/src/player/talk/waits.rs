@@ -39,7 +39,7 @@ impl Talk<'_> {
     pub(super) fn wait_note(&self, now: std::time::Instant) -> Option<String> {
         let (cause, since) = self.waits_for()?;
         let Some((t, index)) = self.torrent_file(self.heard.current) else {
-            return Some(ipc::waits(cause.word(), None, ""));
+            return Some(self.coming_note(cause, since, now));
         };
         let stats = t.torrents.seen(&t.hash)?;
         let rate = stats.down_speed;
@@ -81,6 +81,37 @@ impl Talk<'_> {
         Some(ipc::waits(cause.word(), part, &line))
     }
 
+    /// [`Self::wait_note`] for a file that comes without a torrent session.
+    fn coming_note(&self, cause: Cause, since: Instant, now: Instant) -> String {
+        let Some(c) = self.coming() else {
+            return ipc::waits(cause.word(), None, "");
+        };
+        // What its start needs, when it starts there: what the player reads before a picture.
+        let need = c.size.min(HEAD).max(1);
+        let have: u64 = c
+            .parts
+            .iter()
+            .map(|(a, b)| need.min(*b).saturating_sub(*a))
+            .sum();
+        let part = (cause == Cause::Start && self.from_its_start() && 0 < have && have < need)
+            .then(|| have as f64 / need as f64);
+        let long = now.duration_since(since) >= NOTHING;
+        let line = match c.why {
+            Some(why) => why,
+            None if long && c.in_order => {
+                // i18n: in the Dannex Player under the sign of a wait (a video played while it downloads): the server can't send a later part of the file before the earlier ones
+                crate::i18n::t("The site sends this file only from its start").to_owned()
+            }
+            None if c.rate > 1.0 => crate::model::rate(c.rate),
+            None if long => {
+                // i18n: in the Dannex Player under the sign of a wait (a video played while it downloads): its download runs, but nothing arrives now
+                crate::i18n::t("Waiting for the site to send it").to_owned()
+            }
+            None => String::new(),
+        };
+        ipc::waits(cause.word(), part, &line)
+    }
+
     fn from_its_start(&self) -> bool {
         self.heard
             .key
@@ -90,15 +121,22 @@ impl Talk<'_> {
 
     /// The parts of the film on the disk, when they changed since they were last said.
     pub(super) fn parts_there(&mut self) -> Option<String> {
-        let (t, index) = self.torrent_file(self.heard.current)?;
-        let size = t.sizes.get(index).copied()?;
-        let offset: u64 = t.sizes.iter().take(index).sum();
-        let (_, _, piece) = t.torrents.seen_files(&t.hash)?;
-        let pieces = t.torrents.seen_swarm(&t.hash).pieces;
-        if pieces.is_empty() {
-            return None;
-        }
-        self.parts = parts::there(&pieces, u64::from(piece), offset, size);
+        self.parts = match self.torrent_file(self.heard.current) {
+            Some((t, index)) => {
+                let size = t.sizes.get(index).copied()?;
+                let offset: u64 = t.sizes.iter().take(index).sum();
+                let (_, _, piece) = t.torrents.seen_files(&t.hash)?;
+                let pieces = t.torrents.seen_swarm(&t.hash).pieces;
+                if pieces.is_empty() {
+                    return None;
+                }
+                parts::there(&pieces, u64::from(piece), offset, size)
+            }
+            None => {
+                let c = self.coming()?;
+                parts::of(c.parts, c.size)
+            }
+        };
         let said = ipc::there(&self.parts);
         (self.parts_said.as_ref() != Some(&said)).then(|| {
             self.parts_said = Some(said.clone());

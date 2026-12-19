@@ -75,7 +75,7 @@ impl RemoteTorrent {
         let me = self.clone();
         Ok(Box::new(Growing::new(
             file.size.max(link.size),
-            Box::new(move || me.on_disk(index)),
+            Box::new(move |_| me.on_disk(index)),
         )))
     }
 

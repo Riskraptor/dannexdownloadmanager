@@ -180,7 +180,10 @@ impl TorrentStateLive {
         let mut failures = 0u32;
         loop {
             let piece = match self.reserve_piece(handle, None, |_| true, false, 0)? {
-                AcquireResult::Reserved(p) | AcquireResult::Stolen { piece: p, .. } => p,
+                // A piece a player waits for at a slow peer is fetched here too, whole.
+                AcquireResult::Reserved(p)
+                | AcquireResult::Stolen { piece: p, .. }
+                | AcquireResult::Helping { piece: p, .. } => p,
                 AcquireResult::NoneAvailable => {
                     // Nothing needed now: look again when pieces are queued (a failed check,
                     // a peer gone, more files chosen) or after a while.

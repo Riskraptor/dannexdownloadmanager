@@ -125,7 +125,7 @@ async fn files_deleted_while_closed_are_not_fetched_again_at_start() {
     drop(t);
     // All there: it comes back.
     let t = Torrents::start(offline(&state)).await.unwrap();
-    assert_eq!(t.hashes(), [hash.clone()]);
+    assert_eq!(t.hashes(), std::slice::from_ref(&hash));
     t.stop().await;
     drop(t);
     std::fs::remove_file(src.join("a.bin")).unwrap();

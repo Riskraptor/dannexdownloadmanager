@@ -173,13 +173,26 @@ impl<'a> Talk<'a> {
     /// The order that sets how long it waits for data before it plays on, when that changed
     /// ([`Tuning::adaptive`]; only what is streamed ever waits).
     fn set_wait(&self, wait: Option<f64>) -> Option<String> {
-        let streams = self.plan.torrent.is_some() || self.plan.remote.is_some();
-        wait.filter(|_| self.tuning.adaptive && streams).map(|w| {
-            ipc::command(
-                &[json!("set_property"), json!("cache-pause-wait"), json!(w)],
-                None,
-            )
-        })
+        wait.filter(|_| self.tuning.adaptive && self.streams())
+            .map(|w| {
+                ipc::command(
+                    &[json!("set_property"), json!("cache-pause-wait"), json!(w)],
+                    None,
+                )
+            })
+    }
+
+    /// What plays comes from DDM's server while it downloads.
+    fn streams(&self) -> bool {
+        self.plan.torrent.is_some() || self.plan.remote.is_some()
+    }
+
+    /// How the file playing comes, when it isn't a torrent session's ([`server::Files::coming`]).
+    fn coming(&self) -> Option<server::Coming> {
+        let From::Remote(index) = self.entry(self.heard.current?)?.from else {
+            return None;
+        };
+        self.plan.remote.as_ref()?.files.coming(index)
     }
 
     /// The player plays `path` now: the file before was left where it was.
@@ -311,7 +324,7 @@ impl<'a> Talk<'a> {
     fn each_second(&mut self, beat: u64, warmed: &mut Option<usize>) -> String {
         let now = std::time::Instant::now();
         let mut r = String::new();
-        if self.plan.torrent.is_some() {
+        if self.streams() {
             r.push_str(&ipc::command(
                 &[json!("get_property"), json!("demuxer-cache-duration")],
                 Some(CACHE_AHEAD),
@@ -559,7 +572,7 @@ impl<'a> Talk<'a> {
                     .then(|| t.torrents.seen_path(&t.hash, *index))
                     .flatten()
             }
-            From::Remote(_) => None,
+            From::Remote(index) => self.plan.remote.as_ref()?.files.whole(*index),
         }
     }
 

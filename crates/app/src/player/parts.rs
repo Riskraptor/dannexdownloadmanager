@@ -26,6 +26,15 @@ pub(super) fn there(pieces: &[bool], piece: u64, offset: u64, size: u64) -> Vec<
             _ => out.push((from, to)),
         }
     }
+    of(out, size)
+}
+
+/// The parts `out` (`[from, to)` in bytes, in order) of a file of `size` bytes, each from and to
+/// 0..1 of it.
+pub(super) fn of(mut out: Vec<(u64, u64)>, size: u64) -> Vec<(f64, f64)> {
+    if size == 0 {
+        return Vec::new();
+    }
     while out.len() > MOST {
         // The narrowest gap goes: what it hides is the smallest.
         let Some(at) = (1..out.len()).min_by_key(|&i| out[i].0 - out[i - 1].1) else {

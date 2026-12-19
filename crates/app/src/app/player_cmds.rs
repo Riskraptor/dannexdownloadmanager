@@ -1,5 +1,6 @@
 //! The Dannex Player's side of the main window (`player`): Play for a torrent (streamed while
-//! it downloads, starting it if it waits) or a finished file, the file a player moves to chosen,
+//! it downloads, starting it if it waits), a video or a song from the web (the same,
+//! `player_web`) or a finished file, the file a player moves to chosen,
 //! and the endings of what was watched without saving (`watch_cmds`) once its download stopped.
 
 use super::*;
@@ -19,13 +20,13 @@ impl App {
             return;
         };
         let (status, live, label) = (item.status, item.live.is_some(), item.file_name.clone());
-        // Through a debrid service, still downloading (#44): it starts if it waits, and plays
-        // once the service has its files.
-        if item.remote.is_some() && status != Status::Complete {
+        // Through a debrid service (#44), or an ordinary download, not finished: it starts if it
+        // waits, and plays once the service has its files, or its server answered.
+        if player::web_playable(item) || (item.remote.is_some() && status != Status::Complete) {
             if !live && self.item(id).is_some_and(|i| i.can_start()) {
                 self.start(id, false);
             }
-            if !self.play_remote(id, picked) {
+            if !self.play_stream(id, picked) {
                 self.players.waiting.push(player_side::Waiting {
                     id,
                     picked,
@@ -74,7 +75,7 @@ impl App {
             .find(|i| i.id == id)
             .and_then(|i| i.torrent.clone().map(|s| (s, i.file_name.clone())))
         else {
-            return true;
+            return self.play_web(id);
         };
         let Some(t) = self.torrent_host.get() else {
             return false;
@@ -347,6 +348,7 @@ impl App {
         }
         self.tidy_watched();
         player::tick(&self.rt, &ctx);
+        self.web_tick();
         for e in player::take_events() {
             match e {
                 player::Event::Playing { item, hash, index } => {
@@ -426,10 +428,18 @@ impl App {
                 self.players.waiting.push(w);
                 ctx.request_repaint_after(Duration::from_millis(250));
             } else {
+                let torrent = self
+                    .item(w.id)
+                    .is_some_and(|i| i.torrent.is_some() || i.remote.is_some());
                 self.notice = Some((
                     crate::i18n::mark("Dannex Player"),
-                    // i18n: message when a torrent couldn't play because its download didn't start within 3 minutes
-                    crate::i18n::t("The torrent didn't start.").to_owned(),
+                    if torrent {
+                        // i18n: message when a torrent couldn't play because its download didn't start within 3 minutes
+                        crate::i18n::t("The torrent didn't start.").to_owned()
+                    } else {
+                        // i18n: message when a video or a song couldn't play because its download didn't start within 3 minutes
+                        crate::i18n::t("The download didn't start.").to_owned()
+                    },
                 ));
                 // Watched without saving, and never seen: it goes with its files.
                 self.finish_watch(w.id, Default::default());
@@ -477,7 +487,8 @@ pub(super) mod player_side {
     use std::sync::Arc;
     use std::time::Instant;
 
-    /// A torrent that plays once the session has its files.
+    /// A download that plays once it can: the session has the torrent's files, the server of
+    /// a file from the web answered.
     pub struct Waiting {
         pub id: u64,
         pub picked: Option<usize>,
@@ -503,6 +514,9 @@ pub(super) mod player_side {
     pub struct Players {
         pub prepared: Vec<std::sync::mpsc::Receiver<Prepared>>,
         pub waiting: Vec<Waiting>,
+        /// Ordinary downloads played while they download (`player_web`), as long as their
+        /// players are open.
+        pub web: Vec<(u64, std::sync::Weak<crate::app::player::web::WebFile>)>,
         /// Watch now's torrents to remove, and to move (with: start again after), once stopped.
         pub removing: Vec<u64>,
         pub keeping: Vec<(u64, bool)>,

@@ -156,10 +156,11 @@ impl FromApp for Fake {
 #[test]
 fn torrents_keep_to_the_apps_settings() {
     let config = |app| torrent::config(&mdm_engine::Route::Any, app, "state".into());
-    let cfg = config(Some(&fake(false) as &dyn FromApp)).unwrap();
+    let (off, on) = (fake(false), fake(true));
+    let cfg = config(Some(&off as &dyn FromApp)).unwrap();
     assert!(!cfg.dht, "the DHT off stays off");
     assert_eq!(cfg.port, None);
-    assert!(config(Some(&fake(true) as &dyn FromApp)).is_err());
+    assert!(config(Some(&on as &dyn FromApp)).is_err());
     assert!(
         config(None).unwrap().dht,
         "without the app: the engine's own"

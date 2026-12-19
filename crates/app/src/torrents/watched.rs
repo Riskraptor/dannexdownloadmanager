@@ -170,7 +170,7 @@ mod tests {
         let put = |name: &str, what: &str| std::fs::write(dir.join(name), what).unwrap();
         put("old.torrent", "x");
         let mut taken = None;
-        let mut look = |taken: &mut Option<Taken>| -> Vec<String> {
+        let look = |taken: &mut Option<Taken>| -> Vec<String> {
             look_in(&dir, taken, Some(&state))
                 .iter()
                 .map(|f| f.file_name().unwrap().to_string_lossy().into_owned())

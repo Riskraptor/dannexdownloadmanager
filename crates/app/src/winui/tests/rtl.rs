@@ -209,3 +209,39 @@ fn surfaces_nest_and_end() {
     assert!(!rtl());
     assert_eq!(mx(110.0), 110.0);
 }
+
+/// A caption drawn apart from its box ticks it where the caption is seen, not at its English
+/// place.
+#[test]
+fn a_caption_apart_is_clicked_where_it_is_seen_in_rtl() {
+    let ticked_at = |x: f32| {
+        let ctx = egui::Context::default();
+        let (at, mut on) = (pos2(x, 60.0), false);
+        let press = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Default::default(),
+        };
+        for events in [
+            vec![egui::Event::PointerMoved(at)],
+            vec![press(true)],
+            vec![press(false)],
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(600.0, 200.0))),
+                events,
+                ..Default::default()
+            };
+            let _ = ctx.run_ui(input, |ui| {
+                let _s = mirrored();
+                let caption = r(pos2(100.0, 50.0), 10.0, 0.0, 150.0, 20.0);
+                caption_click(ui, caption, "apart", &mut on, true);
+            });
+        }
+        on
+    };
+    // English 110..260 of 100..500: seen at 340..490.
+    assert!(ticked_at(480.0));
+    assert!(!ticked_at(120.0));
+}

@@ -22,11 +22,36 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_util::io::ReaderStream;
 use tokio_util::sync::CancellationToken;
 
-/// What a file of the torrent is read from: the session's stream (the app), or anything that can
-/// open a file by its index (the tests).
+/// What a file being played is read from: the torrent session's stream, a download's part file
+/// (`web`), a debrid service's link, or anything that can open a file by its index (the tests).
 pub trait Files: Send + Sync + 'static {
     /// The file at `index`, from its start, as its pieces come.
     fn open(&self, index: usize) -> futures_like::BoxFuture<std::io::Result<Box<dyn Stream>>>;
+
+    /// How file `index` comes, for the words under the sign of a wait and the parts on the
+    /// seek bar. None: nothing is said of it.
+    fn coming(&self, _index: usize) -> Option<Coming> {
+        None
+    }
+
+    /// File `index` on the disk, once it is all there.
+    fn whole(&self, _index: usize) -> Option<std::path::PathBuf> {
+        None
+    }
+}
+
+/// How a file comes while it is played.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Coming {
+    pub size: u64,
+    /// Its parts that are there, `[from, to)` in bytes, in order.
+    pub parts: Vec<(u64, u64)>,
+    /// Bytes a second.
+    pub rate: f64,
+    /// It comes from its start to its end only, wherever the player goes.
+    pub in_order: bool,
+    /// Why nothing comes, in words, when that is known.
+    pub why: Option<String>,
 }
 
 /// A seekable reader of one file.

@@ -42,7 +42,7 @@ mod tree;
 pub(crate) use body::pick_torrents;
 pub(crate) use find::HOW as HOW_TO_FIND;
 pub use lookup::Sought;
-pub use more::{More, MoreSettings};
+pub use more::MoreSettings;
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
 pub use quiet::Quiet;
 pub use settings::{AssocStep, TorrentChoice, TorrentSettings, assoc_step, ratio_hundredths};

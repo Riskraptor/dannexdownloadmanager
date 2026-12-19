@@ -8,12 +8,12 @@ use serde_json::json;
 use super::controls::{shot, windows_allowed};
 use super::*;
 
-const SECS: u32 = 150;
+pub(super) const SECS: u32 = 150;
 
 /// A film as people stream them: two sound tracks (English, German) and two subtitle tracks
 /// inside one MKV, about 3 Mbit/s. Made with `MDM_TEST_FFMPEG` (the player's own encoder writes one
 /// sound track only); None without it.
-fn film(dir: &Path) -> Option<Vec<u8>> {
+pub(super) fn film(dir: &Path) -> Option<Vec<u8>> {
     let Some(exe) = std::env::var_os("MDM_TEST_FFMPEG") else {
         eprintln!("not run: MDM_TEST_FFMPEG isn't set");
         return None;

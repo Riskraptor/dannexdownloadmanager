@@ -41,6 +41,7 @@ mod events;
 mod handle;
 mod options;
 mod probing;
+mod reading;
 // How it runs: its clients, the planner's segments and their connections, the first request,
 // its sources (the main address, mirrors, other servers with the same file: `multi`), resuming,
 // the finished file's checks and repairs.
@@ -65,6 +66,7 @@ pub use self::events::*;
 pub use self::handle::*;
 pub use self::options::*;
 pub use self::probing::*;
+pub use self::reading::*;
 
 // What the parts share among themselves (each takes it, and this module's imports, with
 // `use super::*`).

@@ -307,11 +307,11 @@ impl ChunkTracker {
     /// Whether `chunk` is already here, its piece not yet checked (DDM: a peer fetching a piece
     /// with others asks only for the chunks still missing).
     pub fn is_chunk_downloaded(&self, chunk: &ChunkInfo) -> bool {
-        let range = self.lengths.chunk_range(chunk.piece_index);
-        self.chunk_status
-            .get(range)
-            .and_then(|r| r.get(chunk.chunk_index as usize).map(|b| *b))
-            .unwrap_or(false)
+        match self.chunk_status.get(&chunk.piece_index.get()) {
+            Some(chunks) => chunks.get(chunk.chunk_index as usize).is_some_and(|b| *b),
+            // No chunks are kept of a piece that is whole.
+            None => self.is_piece_have(chunk.piece_index),
+        }
     }
 
     pub fn get_remaining_bytes(&self) -> u64 {

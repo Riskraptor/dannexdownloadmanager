@@ -54,8 +54,18 @@ pub(super) fn take_work(
         let held = p.src.holds();
         let a = ctx.shared.with_planner(|pl| {
             pl.set_split_floor(floor);
+            pl.set_play_part(
+                ctx.shared
+                    .best_speed
+                    .load(Ordering::Relaxed)
+                    .saturating_mul(2),
+            );
             match &held {
-                None if avoided => pl.assign_avoiding(id, after, pace, &theirs, &coming),
+                // Played meanwhile (`Reading::play_from`), the player's next part comes first,
+                // whoever else has it.
+                None if avoided && !pl.playing() => {
+                    pl.assign_avoiding(id, after, pace, &theirs, &coming)
+                }
                 None => pl.assign_paced(id, after, pace),
                 Some(h) => pl.assign_within(id, after, pace, h),
             }

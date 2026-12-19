@@ -9,6 +9,8 @@
 //!   the one picked; next and previous work in the player itself, and the file it moves to has its
 //!   pieces asked for first (librqbit's streams follow what is read; a file the person unticked is
 //!   chosen, [`Event::Playing`]);
+//! - **a video or a song still downloading** from the web, read from its part file as it fills
+//!   ([`web`]): the download brings what the player waits for first;
 //! - **a finished download**, from the disk: any video or sound file, a finished torrent's files
 //!   in their order with their subtitles.
 //!
@@ -45,6 +47,7 @@ pub mod server;
 mod session;
 mod talk;
 pub mod watch;
+pub mod web;
 
 pub use found::*;
 pub use playlist::*;
@@ -67,7 +70,8 @@ pub enum From {
     /// File `index` of the torrent being played, streamed from DDM's server.
     Torrent(usize),
     /// File `index` of a torrent through a debrid service (#44), streamed from DDM's server: read
-    /// from the service's link with ranges, or from the disk as it comes ([`Plan::remote`]).
+    /// from the service's link with ranges, or from the disk as it comes ([`Plan::remote`]). Or
+    /// the file of an ordinary download that still comes ([`web`]; index 0).
     Remote(usize),
     /// A file on the disk.
     Disk(PathBuf),
@@ -127,12 +131,12 @@ pub struct Plan {
     pub torrent: Option<Streamed>,
     /// A torrent watched without saving (Watch now): the folder its Save puts it in.
     pub watch: Option<PathBuf>,
-    /// A torrent through a debrid service, still downloading (#44): its files, served by DDM's
-    /// server as [`From::Remote`].
+    /// A torrent through a debrid service (#44) or an ordinary download ([`web`]), still
+    /// downloading: its files, served by DDM's server as [`From::Remote`].
     pub remote: Option<Remote>,
 }
 
-/// A torrent through a debrid service, played while it downloads: its files (by index) and each
+/// What is played while it downloads without a torrent session: its files (by index) and each
 /// one's name and whether it is never served.
 pub struct Remote {
     pub files: Arc<dyn server::Files>,

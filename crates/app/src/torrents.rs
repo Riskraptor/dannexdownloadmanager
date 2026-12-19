@@ -39,6 +39,6 @@ pub use run::{Details, Run, details_of};
 pub use scrapes::{Scraped, scrape_status};
 pub use spec::{
     Accountant, FileChoice, FileUse, OwnShare, Reached, Sharing, SharingLimits, TorrentSpec,
-    clear_live, share_ratio, share_ratio_text, sharing_limit_reached,
+    clear_live, share_ratio, share_ratio_text,
 };
 pub use watched::Watched;

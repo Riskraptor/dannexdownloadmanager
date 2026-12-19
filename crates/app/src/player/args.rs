@@ -627,7 +627,7 @@ mod tests {
         assert!(!a.iter().any(|x| x == "--sid=no"));
         let off = Tracks {
             subs: NO_SUBS.into(),
-            ..NONE
+            ..Tracks::default()
         };
         o.tracks = &off;
         let a = options(&o);

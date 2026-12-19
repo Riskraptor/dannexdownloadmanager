@@ -62,9 +62,10 @@ pub struct Run {
     /// (`TorrentSpec::upload_limit`). Set on the torrent once it is in the session, and again
     /// on each change.
     pub(super) limit: Arc<Mutex<(Option<u64>, Option<u64>)>>,
-    /// The order its pieces are downloaded in (`TorrentSpec::order`): set once it is in the
-    /// session, and again on each change.
-    pub(super) order: Arc<Mutex<mdm_torrent::PieceOrder>>,
+    /// The order its pieces are downloaded in (`TorrentSpec::order`) and the files that come
+    /// before the others (`TorrentSpec::first`): set once it is in the session, and again on
+    /// each change.
+    pub(super) order: Arc<Mutex<(mdm_torrent::PieceOrder, Vec<usize>)>>,
     /// The torrents an action is busy with (`Host::act`): while this one is, it shows as
     /// checking, with the bytes last seen (`last`: done, total), not as gone or stopped.
     pub(super) busy: Arc<Mutex<HashSet<String>>>,

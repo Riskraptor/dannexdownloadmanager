@@ -68,24 +68,23 @@ impl Progress {
         let with_browser = crate::handback::offered(item);
         // A download whose link expired: Refresh download address, right on the error.
         let refresh = !with_browser && crate::refresh::offered(item);
-        // A running torrent with a video or sound file: the Dannex Player, as the list's
-        // right-click menu has it, in the same place. One watched without saving (Watch now)
+        // A running torrent with a video or sound file, or such a file from the web: the Dannex
+        // Player, as the list's right-click menu has it, in the same place. One watched without saving (Watch now)
         // plays already: Save there instead.
         let keep = !with_browser && item.only_watched();
-        let playable = !with_browser
-            && !keep
-            && item.status == Status::Downloading
-            && if item.remote.is_some() {
-                // Through a debrid service (#44): from the service's link, or the disk.
-                crate::app::player::remote_playable(item)
-            } else {
-                item.torrent
-                    .as_ref()
-                    .zip(self.host.as_ref())
-                    .is_some_and(|(spec, host)| {
-                        crate::app::player::torrent_playable(host, &spec.hash)
-                    })
-            };
+        let playable =
+            !with_browser
+                && !keep
+                && item.status == Status::Downloading
+                && if item.remote.is_some() {
+                    // Through a debrid service (#44): from the service's link, or the disk.
+                    crate::app::player::remote_playable(item)
+                } else {
+                    crate::app::player::web_playable(item)
+                        || item.torrent.as_ref().zip(self.host.as_ref()).is_some_and(
+                            |(spec, host)| crate::app::player::torrent_playable(host, &spec.hash),
+                        )
+                };
         let mut row = vec![
             (
                 winui::widest_label(&p, &["<< Hide details", "Show details >>"]),
