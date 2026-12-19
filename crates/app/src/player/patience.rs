@@ -91,15 +91,18 @@ impl Patience {
         self.want()
     }
 
-    /// The person changed the sound, the subtitles, or the place.
-    pub(super) fn asked(&mut self, what: Cause) -> Option<f64> {
+    /// The person changed the sound, the subtitles, or the place. After a new place the player
+    /// says when it plays there ([`Patience::plays`]); another track it may take without a stop,
+    /// and says nothing then: it plays on from now, or the short wait stayed for the whole film.
+    pub(super) fn asked(&mut self, what: Cause, now: Instant) -> Option<f64> {
         self.asked = Some((what, false));
         // Already stopped (for an earlier change, or a stall): now it is this one's.
         if let Some((cause, _)) = self.stopped.as_mut() {
             *cause = what;
             self.asked = Some((what, true));
         }
-        self.playing = None;
+        let goes_on = what != Cause::Seek && self.stopped.is_none();
+        self.playing = goes_on.then_some(now);
         self.want()
     }
 
@@ -184,7 +187,7 @@ mod tests {
         assert_eq!(p.stopped(after(t, 30)), (Cause::Stall, None));
         p.plays(after(t, 31));
 
-        assert_eq!(p.asked(Cause::Sound), Some(0.4));
+        assert_eq!(p.asked(Cause::Sound, after(t, 32)), Some(0.4));
         assert_eq!(p.stopped(after(t, 32)), (Cause::Sound, None));
         assert_eq!(p.waits_for(), Some(Cause::Sound));
         assert_eq!(
@@ -201,12 +204,12 @@ mod tests {
     fn a_second_stop_after_a_seek_is_the_networks() {
         let t = Instant::now();
         let mut p = Patience::new();
-        assert_eq!(p.asked(Cause::Seek), Some(1.0));
+        assert_eq!(p.asked(Cause::Seek, t), Some(1.0));
         assert_eq!(p.stopped(t), (Cause::Seek, None));
         p.plays(after(t, 1));
         assert_eq!(p.stopped(after(t, 2)), (Cause::Stall, Some(4.0)));
         // Another track while it waits: that is what it waits for now.
-        assert_eq!(p.asked(Cause::Subtitles), Some(0.4));
+        assert_eq!(p.asked(Cause::Subtitles, after(t, 2)), Some(0.4));
         assert_eq!(p.waits_for(), Some(Cause::Subtitles));
         assert_eq!(
             p.plays(after(t, 5)),
@@ -235,8 +238,26 @@ mod tests {
         assert_eq!(p.waits_for(), None);
         // A change with no stop at all is done with soon.
         p.plays(after(t, 310));
-        assert_eq!(p.asked(Cause::Seek), Some(1.0));
+        assert_eq!(p.asked(Cause::Seek, after(t, 310)), Some(1.0));
         p.plays(after(t, 311));
         assert_eq!(p.tick(after(t, 316)), Some(2.0));
+    }
+
+    /// Another track taken without a stop: the player says nothing more of it, and the wait is as
+    /// it was soon after. A stop once that is over is the network's.
+    #[test]
+    fn a_track_changed_without_a_stop_is_done_with_soon() {
+        let t = Instant::now();
+        let mut p = Patience::new();
+        p.plays(t);
+        assert_eq!(p.asked(Cause::Subtitles, after(t, 10)), Some(0.4));
+        assert_eq!(p.tick(after(t, 12)), None);
+        assert_eq!(p.tick(after(t, 14)), Some(2.0));
+        assert_eq!(p.stopped(after(t, 20)), (Cause::Stall, Some(4.0)));
+        // A place far off may take long to come: its wait is the person's all that time.
+        p.plays(after(t, 21));
+        assert_eq!(p.asked(Cause::Seek, after(t, 30)), Some(1.0));
+        assert_eq!(p.tick(after(t, 45)), None);
+        assert_eq!(p.stopped(after(t, 46)), (Cause::Seek, None));
     }
 }

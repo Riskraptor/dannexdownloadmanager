@@ -272,7 +272,7 @@ impl<'a> Talk<'a> {
             r.push_str(&self.ask_tracks(what));
         }
         self.heard.measured.changes += 1;
-        let wait = self.patience.asked(what);
+        let wait = self.patience.asked(what, now);
         r.extend(self.set_wait(wait));
         (!r.is_empty()).then_some(r)
     }
@@ -503,7 +503,7 @@ impl<'a> Talk<'a> {
             }
             ipc::Msg::Seek if self.opening.is_none() => {
                 self.seeking = Some(now);
-                let wait = self.patience.asked(Cause::Seek);
+                let wait = self.patience.asked(Cause::Seek, now);
                 return self.set_wait(wait);
             }
             ipc::Msg::PlaybackRestart => return self.shows(now),
