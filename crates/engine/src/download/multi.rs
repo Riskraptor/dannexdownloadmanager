@@ -344,12 +344,10 @@ pub(super) fn paced(
     if !ctx.sources.is_multi() {
         return None;
     }
-    if measured {
-        if !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
-            ctx.sources
-                .drop_source(src.index, "much slower than the others", &ctx.shared);
-            return Some(Error::SlowConnection);
-        }
+    if measured && !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
+        ctx.sources
+            .drop_source(src.index, "much slower than the others", &ctx.shared);
+        return Some(Error::SlowConnection);
     }
     // Before its own pace is known, a connection moves only to try a server no one has yet.
     if ctx.sources.others() > 0 && ctx.sources.should_move(src.index, speed, measured) {

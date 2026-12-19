@@ -3,7 +3,8 @@
 use super::*;
 use crate::networks::Given;
 
-fn lane(main: bool) -> Lane {
+/// A network that starts at `now`.
+fn lane(main: bool, now: Clock) -> Lane {
     let board = Board::new();
     board.set(vec![Given {
         id: "a".into(),
@@ -13,8 +14,8 @@ fn lane(main: bool) -> Lane {
         until: None,
         limit: None,
     }]);
-    let mut lane = Lane::new(board.links()[0].clone(), main, Clock::now());
-    lane.starts(None, Doing::Fine, Clock::now(), 8);
+    let mut lane = Lane::new(board.links()[0].clone(), main, now);
+    lane.starts(None, Doing::Fine, now, 8);
     lane
 }
 
@@ -30,8 +31,8 @@ fn timeout() -> Error {
 #[test]
 fn a_network_grows_while_all_its_connections_receive() {
     let now = Clock::now();
-    assert_eq!(lane(true).may_have(1, None, now), 8);
-    let mut l = lane(false);
+    assert_eq!(lane(true, now).may_have(1, None, now), 8);
+    let mut l = lane(false, now);
     assert_eq!(l.may_have(0, None, now), 1);
     l.grow(1, 1, 8, now);
     assert_eq!(l.may_have(1, None, now), 2);
@@ -50,7 +51,7 @@ fn a_network_grows_while_all_its_connections_receive() {
 #[test]
 fn an_unreachable_network_is_tried_with_one_connection() {
     let now = Clock::now();
-    let mut l = lane(true);
+    let mut l = lane(true, now);
     l.doing = Doing::Unreachable;
     l.want = 1;
     l.next_try = now + Duration::from_secs(5);
@@ -67,7 +68,7 @@ fn an_unreachable_network_is_tried_with_one_connection() {
 #[test]
 fn a_network_with_nothing_to_do_rests() {
     let now = Clock::now();
-    let mut l = lane(true);
+    let mut l = lane(true, now);
     l.resting = true;
     l.rest_until = now + REST;
     assert_eq!(l.may_have(3, None, now), 3);
@@ -103,7 +104,7 @@ fn failures_are_judged_within_their_network() {
 #[test]
 fn silence_is_a_networks_own_only_while_others_receive() {
     let now = Clock::now();
-    let mut l = lane(true);
+    let mut l = lane(true, now);
     let later = now + Duration::from_secs(20);
     assert!(!l.silent(now, 0, true));
     assert!(!l.silent(later, 0, true), "the others got nothing either");

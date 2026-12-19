@@ -484,24 +484,27 @@ async fn waking_tries_every_network_afresh() {
     d.whole(18 << 20).await;
 }
 
-/// With a network adapter chosen in Options (the VPN kill switch), everything goes that one way.
+/// With a network adapter chosen in Options (the VPN kill switch), everything goes that one way:
+/// none of it over the networks ticked. (A server on this computer is asked from 127.0.0.1 then:
+/// only connections that leave it are held to the adapter.)
 #[tokio::test]
 async fn the_kill_switch_wins() {
     let s = server("").await;
     let (_board, choice) = both();
-    let only = match network(4).route {
-        Route::Bound(b) => Route::Bound(b),
-        other => other,
-    };
     let opts = Options {
-        route: only,
+        route: network(4).route,
         ..opts(&choice)
     };
     let d = start(&s, &format!("/gen/4M/m.bin?seed={SEED}"), opts);
-    d.whole(4 << 20).await;
+    let events = d.whole(4 << 20).await;
+    assert!(
+        events.iter().any(|e| e.starts_with("One network: ")),
+        "{events:#?}"
+    );
     let log = s.log();
     assert!(!log.is_empty());
-    assert!(log.iter().all(|e| e.peer.ip() == ip(4)), "{log:?}");
+    let over = |e: &mdm_labserver::LogEntry| [ip(2), ip(3)].contains(&e.peer.ip());
+    assert!(!log.iter().any(over), "{log:?}");
 }
 
 /// A signed link that expires mid-way: whichever network meets it asks the original address for

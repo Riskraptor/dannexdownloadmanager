@@ -42,7 +42,7 @@ pub(super) struct Get {
     /// Options → Connection → Internet connections. Without it, as set there.
     #[arg(long, value_name = "NAMES", num_args = 0..=1, default_missing_value = "",
           value_delimiter = ',', conflicts_with = "adapter")]
-    networks: Option<Vec<String>>,
+    pub(super) networks: Option<Vec<String>>,
     /// Download the address itself, never through a debrid account. Without it, a link
     /// from a file host that an account in the app's Options → Accounts takes goes through
     /// that account, as in the app.
