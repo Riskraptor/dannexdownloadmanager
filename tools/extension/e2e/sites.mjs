@@ -88,7 +88,11 @@ const SITE_PLAY = (selectors) => `(async () => {
   walk(document, 0);
   const every = (sel) => roots.flatMap((root) => [...root.querySelectorAll(sel)]);
   for (const sel of ${JSON.stringify(selectors)}) for (const e of every(sel)) if (shown(e)) return at(e);
+  // A button that says it in words ("Écouter", "Listen live").
+  for (const e of every("button, [role=button]")) if (shown(e) && /^(play|listen|listen live|watch live|écouter|abspielen|jetzt hören|reproducir|escuchar)$/i.test((e.textContent || "").trim())) return at(e);
   const all = every("video, audio");
+  // A video its page keeps tiny until its poster is clicked (DW's is 1 px wide): its player's box.
+  for (const m of all) if (m.paused && m.localName === "video" && m.getBoundingClientRect().width < 50) { let box = m.parentElement; while (box && box.getBoundingClientRect().width < 200) box = box.parentElement; if (box && box !== document.body && box !== document.documentElement && box.getBoundingClientRect().height >= 100) return at(box); }
   for (const m of all) if (m.paused && (m.currentSrc || m.src || m.querySelector("source"))) { try { m.scrollIntoView({ block: "center", behavior: "instant" }); m.muted = false; await m.play(); return "played"; } catch {} }
   const generic = 'button[aria-label^="Play" i], [role="button"][aria-label^="Play" i], button[title^="Play" i], .vjs-big-play-button, .jw-icon-display, .ytp-large-play-button, .ytmusic-player-bar #play-pause-button';
   for (const e of every(generic)) if (shown(e)) return at(e);
@@ -214,6 +218,8 @@ export async function oneSite(s, site, r) {
   if (clock && clock.button) r.playToButtonMs = Math.round(clock.button - (clock.playing || clock.t0));
   if (clock) r.notes.push(`play() ${clock.plays}x (${clock.loose} out of the document)${await s.evaluate("navigator.mediaSession && navigator.mediaSession.metadata ? `, session: ${navigator.mediaSession.metadata.title}` : \"\"").catch(() => "")}`);
   if (!b) {
+    // A play button that is a plain link to the file (a podcast's): DDM takes the click itself.
+    if (WIN && fileInfoReady(appPid()) !== null) r.notes.push("the click itself went to DDM (Download File Info)");
     r.notes.push("no button");
     return;
   }
