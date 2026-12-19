@@ -258,6 +258,7 @@ impl VideoDialog {
             self.open_languages();
         } else if let Some(i) = clicked {
             self.sub_picks = toggled(&self.sub_picks, i, all_offered(&self.subs));
+            self.tick_for_words();
         }
         if choice.as_ref().is_some_and(mdm_tools::resolve::holds_cover) {
             cover_box(ui, o, bx, &mut self.covers, ffmpeg);

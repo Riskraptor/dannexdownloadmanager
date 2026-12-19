@@ -103,6 +103,9 @@ impl Plan {
             Some(crate::resolve::File::Mkv) => "mkv",
             _ => "mp4",
         };
+        // The subtitles alone: any format there is, or none, and none of it downloaded.
+        let words = crate::resolve::subtitles_alone(selector);
+        let selector = if words { "b*" } else { selector };
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
         let format = if convert.is_some() { "ba/b" } else { selector };
@@ -116,9 +119,13 @@ impl Plan {
         let format = crate::resolve::stereo_first(&format);
         // What comes down is the sound as the site has it, not the file the choice's size
         // estimated: the progress follows yt-dlp's own total.
-        let expected = if convert.is_some() { None } else { expected };
+        let expected = expected.filter(|_| convert.is_none() && !words);
         // Subtitles go with a picture only (none for a sound).
         let with_subs = convert.is_none() && !subs.langs.is_empty();
+        let subs = &Subs {
+            embed: subs.embed && !words,
+            ..subs.clone()
+        };
         // How yt-dlp chooses the formats for the engine (#769): the same choice, merge and
         // conversion as the download's run, without downloading.
         let mut choose: Vec<String> = vec![
@@ -150,6 +157,9 @@ impl Plan {
             QUALITY.into(),
         ];
         ours.extend(limit_args(rate));
+        if words {
+            ours.extend(["--skip-download".into(), "--ignore-no-formats-error".into()]);
+        }
         // A part of the video, a live broadcast from its start (take.rs).
         ours.extend(take.args());
         // A subtitles-only second run, for the ones a site refuses (#68): the same output name.
@@ -363,7 +373,7 @@ pub(super) fn supervise(
                 // The saved file's own size: a merged video or a converted MP3 isn't the size
                 // of what came down.
                 let saved = std::fs::metadata(&f).ok().map(|m| m.len());
-                let side = side_files(&f);
+                let side = beside(&f, &ours);
                 let mut p = progress.lock().unwrap();
                 if p.state != State::Stopped {
                     p.speed = 0.0;
@@ -809,7 +819,12 @@ pub(super) fn attempt(
         );
     }
     let quality = ran.quality.clone();
+    let words = alone(ours);
     let video = match (&ran.status, ran.saved) {
+        (Ok(s), _) if s.success() && words => match named_in(ours) {
+            Some((dir, stem)) => dir.join(format!("{stem}.srt")),
+            None => return failed("its file has no name".into(), rerouted),
+        },
         // `--ignore-errors` (subtitles asked) lets yt-dlp end well with no file: the file
         // itself is the proof.
         (Ok(s), Some(f)) if s.success() && f.is_file() => f,
@@ -844,6 +859,14 @@ pub(super) fn attempt(
         skipped: &skipped,
     }
     .run(&ran.warnings);
+    if words {
+        *extras = Extras::default();
+        return without(
+            ended_alone(ours, problems, !missing.is_empty()),
+            missing,
+            progress,
+        );
+    }
     without(Attempt::Done(video, problems, quality), missing, progress)
 }
 

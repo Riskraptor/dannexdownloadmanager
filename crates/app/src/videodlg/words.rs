@@ -374,6 +374,10 @@ pub(crate) fn choice_label(label: &str) -> String {
             &[("type", &crate::i18n::ltr(kind.trim()))],
         );
     }
+    if label == mdm_tools::resolve::SUBTITLES_ONLY {
+        // i18n: a choice in the Download video window's list of qualities: no video and no sound, the subtitles ticked below alone
+        return crate::i18n::t("Subtitles only").to_owned();
+    }
     match label.strip_prefix(mdm_tools::resolve::AUDIO_ONLY) {
         Some(kind) => crate::i18n::fmt(
             // i18n: a choice in the Download video window: only the sound; {type} is MP3, M4A…

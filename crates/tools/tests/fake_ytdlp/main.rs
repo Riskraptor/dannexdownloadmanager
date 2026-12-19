@@ -62,6 +62,7 @@ fn main() -> ExitCode {
         checks(&me);
         translation_checks(&me);
         wanted_checks(&me);
+        alone_checks(&me);
         job_checks(&me);
         begin_checks(&me);
         list_checks(&me);

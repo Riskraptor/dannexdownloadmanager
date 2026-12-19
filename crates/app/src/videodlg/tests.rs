@@ -839,7 +839,7 @@ fn a_songs_cover_is_chosen_with_it() {
     assert_eq!(covers(&d), Some(false));
 }
 
-/// "More qualities..." shows every kind of picture, the first of them chosen, and is gone then;
+/// "More choices..." shows every kind of picture, the first of them chosen, and is gone then;
 /// one for televisions is among the sizes from the start.
 #[test]
 fn more_qualities_come_under_the_list() {
@@ -859,6 +859,27 @@ fn more_qualities_come_under_the_list() {
     assert!(d.more.is_empty());
     d.show_more();
     assert_eq!(d.chosen, short, "once");
+}
+
+/// The subtitles alone can be asked for: one language at least is ticked then, and what was
+/// ticked for it isn't remembered for the next video.
+#[test]
+fn the_subtitles_alone_are_a_choice() {
+    let mut d = VideoDialog::blank(PathBuf::from("Videos"));
+    d.show_sample();
+    d.show_more();
+    let rows = &d.video.as_ref().unwrap().1;
+    let row = rows.len() - 1;
+    assert_eq!(choice_label(&rows[row].label), "Subtitles only");
+    d.sub_picks.clear();
+    choose(&mut d, row);
+    let Some(VideoOut::One(add)) = d.added() else {
+        panic!("the subtitles are added")
+    };
+    assert!(!add.subs.langs.is_empty());
+    assert!(add.remember.is_none());
+    assert!(add.take.is_whole());
+    assert!(d.name.ends_with(".srt"), "{}", d.name);
 }
 
 /// A dubbed video is downloaded in the language chosen last time, and the choice goes with it.

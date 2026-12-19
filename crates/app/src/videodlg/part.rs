@@ -27,8 +27,8 @@ impl VideoDialog {
                 ..Default::default()
             });
         }
-        // A stream DDM reads itself is saved whole.
-        if self.direct.is_some() {
+        // A stream DDM reads itself is saved whole, and so are the subtitles alone.
+        if self.direct.is_some() || self.words_alone() {
             return Ok(Take::default());
         }
         let section = mdm_tools::video::section(&self.part_from, &self.part_to, v.duration)?;
@@ -62,6 +62,20 @@ impl VideoDialog {
         winui::why_disabled(resp, !ffmpeg, "This needs the video converter");
         if ffmpeg {
             self.per_chapter = on;
+        }
+    }
+
+    /// The choice made saves only the subtitles.
+    pub(super) fn words_alone(&self) -> bool {
+        let choice = self.video.as_ref().and_then(|(_, c)| c.get(self.chosen));
+        choice.is_some_and(|c| mdm_tools::resolve::subtitles_alone(&c.selector))
+    }
+
+    /// With the subtitles alone chosen, one language at least is ticked: the first listed, when
+    /// none is.
+    pub(super) fn tick_for_words(&mut self) {
+        if self.words_alone() && self.sub_picks.is_empty() && !self.subs.is_empty() {
+            self.sub_picks = vec![1 + usize::from(all_offered(&self.subs))];
         }
     }
 

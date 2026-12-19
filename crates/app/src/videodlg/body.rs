@@ -332,7 +332,7 @@ impl VideoDialog {
             // One more row while there are kinds it doesn't show.
             let more = !self.more.is_empty();
             // i18n: the last row of Download video's list of qualities: shows every kind of picture the page has (H.264, VP9, AV1, HDR, frames a second)
-            let more_label = crate::i18n::t("More qualities...");
+            let more_label = crate::i18n::t("More choices...");
             // i18n: what a screen reader calls the list of a video's formats (1080p, 720p, audio only…)
             self.rows.name = crate::i18n::t("Quality");
             let ev = winui::row_list(

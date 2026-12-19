@@ -305,6 +305,8 @@ pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
         F::Merge => t("The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.").to_owned(),
         // i18n: a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
         F::KeyRefused => t("The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.").to_owned(),
+        // i18n: a download of a video's subtitles alone failed: the video has none in the languages chosen, or its site refused to give them
+        F::NoSubtitles => t("No subtitles came: the video has none in these languages, or its site refuses them just now. Try other languages, or again later.").to_owned(),
         F::Tool(e) => crate::videodlg::plain_lookup_error(e, false, None, url.as_str()),
     }
 }

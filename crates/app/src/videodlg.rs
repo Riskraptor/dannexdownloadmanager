@@ -131,7 +131,7 @@ pub struct VideoDialog {
     embed: bool,
     /// With the sound alone: the song gets the video's picture as its cover.
     covers: bool,
-    /// The kinds of picture left out of the list, behind its last row ("More qualities...").
+    /// The kinds of picture left out of the list, behind its last row ("More choices...").
     more: Vec<Choice>,
     /// The languages the video can be heard in, when there are several.
     sound_pick: self::sound::SoundPick,

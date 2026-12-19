@@ -163,17 +163,7 @@ pub(super) fn saved_by_name(ours: &[String]) -> Option<PathBuf> {
         "mp4", "mkv", "webm", "mov", "m4v", "m4a", "mp3", "opus", "ogg", "oga", "flac", "wav",
         "aac", "flv", "3gp",
     ];
-    let template = ours
-        .iter()
-        .position(|a| a == "-o")
-        .and_then(|i| ours.get(i + 1))?;
-    let t = Path::new(template);
-    let dir = t.parent()?;
-    let stem = t
-        .file_name()?
-        .to_string_lossy()
-        .strip_suffix(".%(ext)s")?
-        .replace("%%", "%");
+    let (dir, stem) = named_in(ours)?;
     MEDIA
         .iter()
         .map(|ext| dir.join(format!("{stem}.{ext}")))
@@ -232,6 +222,21 @@ pub(super) fn content_of(f: &Path) -> Option<&'static str> {
         .and_then(|file| file.take(8192).read_to_end(&mut head))
         .ok()?;
     content_ext(&head)
+}
+
+/// The folder and the name, without its type, that a run's arguments give its file.
+pub(super) fn named_in(ours: &[String]) -> Option<(PathBuf, String)> {
+    let template = ours
+        .iter()
+        .position(|a| a == "-o")
+        .and_then(|i| ours.get(i + 1))?;
+    let t = Path::new(template);
+    let stem = t
+        .file_name()?
+        .to_string_lossy()
+        .strip_suffix(".%(ext)s")?
+        .replace("%%", "%");
+    Some((t.parent()?.to_owned(), stem))
 }
 
 /// `f`, renamed for what it holds when its MP4 name is wrong ([`content_ext`]); as it was

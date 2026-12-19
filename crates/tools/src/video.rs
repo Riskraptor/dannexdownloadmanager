@@ -189,8 +189,10 @@ impl VideoJob {
         let preloaded = preloaded.filter(|p| p.selector == selector);
         let (theirs, cookies) = browser.args(url)?;
         let own = engine.clone();
-        // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams).
-        let engine = engine.filter(|_| take.is_whole());
+        // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams); so
+        // are the subtitles alone.
+        let engine =
+            engine.filter(|_| take.is_whole() && !crate::resolve::subtitles_alone(selector));
         let mut plan = Plan::new(
             selector,
             dir,
@@ -299,8 +301,10 @@ impl VideoJob {
         // The browser's cookie file is written on the job's own thread too (#743).
         let prepared = browser.prepare(url)?;
         let own = engine.clone();
-        // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams).
-        let engine = engine.filter(|_| take.is_whole());
+        // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams); so
+        // are the subtitles alone.
+        let engine =
+            engine.filter(|_| take.is_whole() && !crate::resolve::subtitles_alone(selector));
         let job = VideoJob::running(!prepared.has_cookies(), engine.as_ref(), take, ffmpeg);
         let (take, recording) = (take.clone(), job.recording.clone());
         let (exe, url, selector) = (exe.to_owned(), url.to_owned(), selector.to_owned());

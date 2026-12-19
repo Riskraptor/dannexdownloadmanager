@@ -22,6 +22,9 @@ pub enum Failure {
     /// The stream's key was refused to DDM (its server wants what only the browser's page has),
     /// even after a fresh list.
     KeyRefused,
+    /// Only the subtitles were wanted, and none came: the video has none in those languages, or
+    /// its site refused them.
+    NoSubtitles,
     /// yt-dlp's own error (its words).
     Tool(String),
 }
@@ -48,6 +51,9 @@ fn status_in(lower: &str) -> Option<u16> {
 pub fn failure_of(text: &str) -> Failure {
     let lower = text.to_ascii_lowercase();
     let status = status_in(&lower);
+    if lower.starts_with("no subtitles came") {
+        return Failure::NoSubtitles;
+    }
     // The page (or the stream asked for again from it) is gone: 404, 410.
     if (lower.contains("unable to download webpage")
         || lower.contains("the page answered")

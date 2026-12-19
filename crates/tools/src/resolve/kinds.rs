@@ -9,6 +9,10 @@ use super::*;
 pub const COMPATIBLE: &str = "Most compatible";
 /// The label of the picture without its sound starts with this (the app translates it).
 pub const PICTURE_ONLY: &str = "Without sound";
+/// The label of the choice of a video's subtitles alone (the app translates it).
+pub const SUBTITLES_ONLY: &str = "Subtitles only";
+/// That choice's selector.
+const SUBTITLES: &str = "subs:";
 /// Before a selector: the stream kept as its site sends it, in MPEG-TS, not put in an MP4.
 const AS_SENT: &str = "ts:";
 /// Before a selector: the file made an MKV, which holds any codec, sounds and subtitles as they
@@ -37,6 +41,11 @@ pub fn file_of(selector: &str) -> (&str, Option<File>) {
     } else {
         (selector, None)
     }
+}
+
+/// Whether choice `selector` takes the subtitles alone, no picture and no sound.
+pub fn subtitles_alone(selector: &str) -> bool {
+    selector == SUBTITLES
 }
 
 /// What a picture is coded as, as people know it.
@@ -180,8 +189,8 @@ pub fn compatible(v: &Video, merge: bool) -> Option<Choice> {
 
 /// Every kind of picture the page offers, the largest first and at each size the site's best
 /// first: its codec, HDR and frame rate said ("1080p 60fps HDR AV1 MP4") and asked for. After them
-/// the largest in an MKV and, where the sound comes apart, without it. Empty when [`choices`]
-/// leaves none of them out.
+/// the largest in an MKV and, where the sound comes apart, without it (nothing of these when
+/// [`choices`] leaves none of them out); last, the subtitles alone.
 pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
     let usable = |f: &Format| f.video && (merge || f.audio) && f.height.is_some();
     let mut heights: Vec<u32> = v
@@ -251,8 +260,15 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
             });
         }
     }
+    let words = (!v.subtitles.is_empty() || !v.automatic.is_empty()).then(|| Choice {
+        label: SUBTITLES_ONLY.to_owned(),
+        selector: SUBTITLES.to_owned(),
+        ext: "srt".into(),
+        size: None,
+        approx: false,
+    });
     if !left_out {
-        return Vec::new();
+        return words.into_iter().collect();
     }
     let Some(&h) = heights.first() else {
         return out;
@@ -278,6 +294,7 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
             approx: !alone.exact,
         });
     }
+    out.extend(words);
     out
 }
 
@@ -444,6 +461,35 @@ mod tests {
             {"format_id": "1", "ext": "mp4", "height": 720}, {"format_id": "2", "ext": "mp4", "height": 1080}]}"#;
         assert_eq!(compatible(&page(silent), true), None);
         assert!(more(&page(silent), true).is_empty());
+    }
+
+    /// The subtitles alone come last, and only of a page that has some.
+    #[test]
+    fn the_subtitles_can_be_taken_alone() {
+        let plain = r#"{"title": "A talk", "formats": [
+            {"format_id": "1", "ext": "mp4", "height": 480, "vcodec": "avc1", "acodec": "mp4a"}],
+            "subtitles": {"de": [{"ext": "vtt", "name": "German"}]}}"#;
+        let rows = more(&page(plain), true);
+        assert_eq!(rows.last().unwrap().label, SUBTITLES_ONLY, "{rows:?}");
+        // Nothing to join with: no MKV to put them in either.
+        let rows = more(&page(plain), false);
+        assert_eq!(rows.len(), 1, "{rows:?}");
+        assert_eq!(rows[0].label, SUBTITLES_ONLY);
+        assert!(subtitles_alone(&rows[0].selector));
+        assert_eq!((rows[0].ext.as_str(), rows[0].key()), ("srt", None));
+        assert!(!is_audio(&rows[0]) && !holds_subtitles(&rows[0]));
+        let heard = plain.replace("subtitles", "automatic_captions");
+        assert_eq!(more(&page(&heard), false).len(), 1);
+        assert!(
+            !choices(&page(PAGE), true)
+                .iter()
+                .any(|c| subtitles_alone(&c.selector))
+        );
+        assert!(
+            !more(&page(PAGE), true)
+                .iter()
+                .any(|c| subtitles_alone(&c.selector))
+        );
     }
 
     /// Each codec, HDR and frame rate said, and what is said is what comes.

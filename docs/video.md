@@ -73,10 +73,10 @@ The video then downloads like any other file, with its own row in the list and i
 
 **For a TV or an older phone.** Some sites send their largest pictures in newer kinds (AV1, VP9, HEVC) that older devices can't play. Where that is so, the list has one more row for the best picture every device plays: *1080p MP4, plays on TVs and older phones too*.
 
-**More qualities...**, the last row of the list, shows every kind of picture the page has: H.264, HEVC, VP9 or AV1, HDR, 50 or 60 pictures a second. Under them are the largest one as an **MKV**, a file that holds any kind of picture, sound and subtitles, and the picture **without sound**. Where a site sends its stream as MPEG-TS, each quality can also be saved as the **TS** file it is sent as.
+**More choices...**, the last row of the list, shows every kind of picture the page has: H.264, HEVC, VP9 or AV1, HDR, 50 or 60 pictures a second. Under them are the largest one as an **MKV**, a file that holds any kind of picture, sound and subtitles, the picture **without sound**, and the **subtitles only**, in the languages ticked in the Subtitles list. Where a site sends its stream as MPEG-TS, each quality can also be saved as the **TS** file it is sent as.
 
 ![The video window with every kind of picture listed, the Sound list and One file per chapter too](images/help/video-kinds.webp)
-*A dubbed video with chapters, after More qualities: every kind of picture, and the language it is heard in.*
+*A dubbed video with chapters, after More choices: every kind of picture, and the language it is heard in.*
 
 **Sound.** A video that can be heard in several languages (a dubbed one) has a **Sound** list. Tick the language you want, or several: they all go into one file, and the player's sound menu switches between them. DDM remembers your choice for the next such video.
 

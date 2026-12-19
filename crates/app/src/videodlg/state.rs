@@ -277,7 +277,7 @@ impl VideoDialog {
             v.title = title.to_owned();
         }
         // A stream DDM read: its own choices (a TS stream named as one).
-        let choices = match &self.direct {
+        let mut choices = match &self.direct {
             Some(r) => r.window_choices(merge),
             None => mdm_tools::resolve::window_choices(&v, merge),
         };
@@ -285,6 +285,11 @@ impl VideoDialog {
             Some(_) => Vec::new(),
             None => mdm_tools::resolve::more(&v, merge),
         };
+        // Nothing to look for behind "More choices..." but the subtitles alone: in the list.
+        let alone = |c: &Choice| mdm_tools::resolve::subtitles_alone(&c.selector);
+        if !choices.is_empty() && self.more.iter().all(alone) {
+            choices.append(&mut self.more);
+        }
         let sounds = mdm_tools::resolve::sounds(&v);
         self.sound_pick = super::sound::SoundPick::new(sounds, &self.liked_sounds);
         self.chosen = 0;
@@ -592,7 +597,8 @@ impl VideoDialog {
             start_now,
             context: self.context(),
             subs: subs_for_choice(c, &chosen),
-            remember: (!self.subs.is_empty()).then_some(chosen),
+            // (Not what the subtitles alone took, one language at least.)
+            remember: (!self.subs.is_empty() && !self.words_alone()).then_some(chosen),
             covers: mdm_tools::resolve::holds_cover(c).then_some(self.covers),
             heard: self.sound_pick.liked(),
             // The menu's look-up, for the page and quality it was made for.
@@ -615,7 +621,7 @@ impl VideoDialog {
         })))
     }
 
-    /// "More qualities...": every kind of picture the page has, under the list's own.
+    /// "More choices...": every kind of picture the page has, under the list's own.
     pub(crate) fn show_more(&mut self) {
         let more = std::mem::take(&mut self.more);
         if let Some((_, choices)) = self.video.as_mut().filter(|_| !more.is_empty()) {
@@ -696,6 +702,7 @@ impl VideoDialog {
             // The part's mark goes on the new name (`follow_mark`).
             self.mark = None;
         }
+        self.tick_for_words();
         self.follow_sound();
     }
 }
