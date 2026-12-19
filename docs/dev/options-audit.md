@@ -141,7 +141,7 @@ with its own fresh reading, so a stale copy in the extension can't take a file O
 | `double_click_open` | the list's right-click → On double click | the list | by reading |
 | `update_check` | Help → Check for updates | `auto_update_check` each frame | `help` tests |
 | `show_categories`, `branches`, `view`, `categories_width`, `window`, `window_maximized` | the main window itself | `app/frame.rs`, `paint.rs`; the window's place at each start | by reading |
-| `url_history`, `folder_history`, `video_subs` | remembered as used | Add URL, Download File Info, Download video | `settings::tests::history_keeps_each_entry_once_newest_first` |
+| `url_history`, `folder_history`, `video_subs`, `song_covers`, `video_sounds` | remembered as used | Add URL, Download File Info, Download video | `settings::tests::history_keeps_each_entry_once_newest_first` |
 | `phone_files`, `phone_files_last`, `phone_folders` | O → Remote → Phones | `app/phone_files.rs` | out of this audit (being changed) |
 | `search.*` | Torrent search | `search.rs` | out of this audit (being changed) |
 | `language_asked`, `helpers_asked`, `extension_never_ask`, `notes_seen`, `phone_card_shown`, `update_checked`, `minimize_default_off` | not settings: what DDM asked or showed once | their windows | `settings::tests::a_settings_file_from_2_0_reads_as_it_was_saved` |

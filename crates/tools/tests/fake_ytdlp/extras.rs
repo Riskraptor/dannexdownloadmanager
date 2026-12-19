@@ -4,6 +4,7 @@
 
 use super::*;
 use mdm_labserver::{Config, LabServer};
+use mdm_tools::video::Take;
 
 /// How many times `what` is in `bytes`.
 fn count(bytes: &[u8], what: &[u8]) -> usize {
