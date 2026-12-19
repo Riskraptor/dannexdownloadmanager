@@ -204,6 +204,7 @@ impl App {
             temp,
             // DDM's own temporary folder, as the engine was given it (store::use_own_temp_dir).
             own: mdm_engine::naming::places().own,
+            data: mdm_ipc::data_dir(),
             owners,
             older_than: Duration::from_secs(if asked { 5 * 60 } else { 24 * 60 * 60 }),
         };
