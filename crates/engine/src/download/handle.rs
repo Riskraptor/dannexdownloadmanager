@@ -173,6 +173,7 @@ impl Download {
             seen: Default::default(),
             planner: Mutex::new(None),
             limiter: Limiter::new(None),
+            asked: Default::default(),
             began: std::time::Instant::now(),
             side: Default::default(),
             flushing: Default::default(),
@@ -211,6 +212,13 @@ impl Download {
         self.shared.limiter.get()
     }
 
+    /// Change how many connections this download may open (on each of its networks) while it
+    /// runs: more open beside those there, or the slowest end and the others take over what they
+    /// had left. A server that takes fewer is still not asked for more than it takes.
+    pub fn set_connections(&self, n: u32) {
+        self.shared.asked.choose(n);
+    }
+
     /// How long its connections have waited for the disk so far, all together ("Why is it
     /// slow?": a share of their time that large says the disk is the limit).
     pub fn disk_wait(&self) -> Duration {
@@ -244,6 +252,8 @@ pub(super) struct Shared {
     pub(super) seen: std::sync::OnceLock<Arc<crate::server::ServerSeen>>,
     pub(super) planner: Mutex<Option<Planner>>,
     pub(super) limiter: Limiter,
+    /// How many connections it may open, when that was chosen since it started.
+    pub(super) asked: Number,
     /// When this run of the download began.
     pub(super) began: std::time::Instant,
     /// What its connections go at, side by side: the yardstick for shedding and for how small a

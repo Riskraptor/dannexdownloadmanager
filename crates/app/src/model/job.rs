@@ -178,6 +178,14 @@ impl Job {
         }
     }
 
+    /// How many connections a file may open changes while it downloads; the others have ways of
+    /// their own.
+    pub fn set_connections(&self, n: u32) {
+        if let Job::File(d) = self {
+            d.set_connections(n);
+        }
+    }
+
     /// The internet connections a file goes over at once, when it does (crate::networks).
     pub fn networks(&self) -> Option<mdm_engine::Networks> {
         match self {

@@ -475,7 +475,8 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     // No more connections than the host is known to allow, beside the other downloads'.
     let host = ctx.host();
     let others = ctx.host_limits().others(&host, ctx.shared.number());
-    let wanted = ctx.opts.connections();
+    ctx.shared.asked.begin();
+    let mut wanted = ctx.connections();
     let max = ctx.may_have(wanted, 0);
     if let Some(cap) = ctx.host_limits().cap(&host).filter(|_| max < wanted) {
         let theirs = match others {
@@ -502,10 +503,21 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     let by_size = by_size.unwrap_or(u32::MAX).max(1);
     let mut max = max.min(by_size).max(1);
     // With other servers in, as many as they and the main one allow together.
-    let wanted_now = |ctx: &Ctx| ctx.sources.workers(wanted).min(by_size).max(1);
+    let wanted_now = |ctx: &Ctx, wanted: u32| {
+        let most = match ctx.sources.is_multi() {
+            true => ctx.sources.workers(wanted),
+            false => wanted,
+        };
+        most.min(by_size).max(1)
+    };
     if ctx.sources.is_multi() {
-        max = max.max(wanted_now(&ctx));
+        max = max.max(wanted_now(&ctx, wanted));
     }
+    // Those told to end (`Number::leave`) count no more.
+    let running = |ctx: &Ctx, set: &Workers| {
+        let all = set.len() as u32;
+        all.saturating_sub(ctx.shared.asked.leaving())
+    };
     // A POST the server hasn't shown to take ranges: one connection, until a 206 says the
     // others may follow (a second POST may do the form's work twice). A GET whose first answer
     // didn't offer ranges (no `Accept-Ranges: bytes`): one range request beside it first, not
@@ -583,12 +595,37 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             }
             // Another server came in (`crate::sources`): the connections it makes room for.
             () = ctx.sources.changed.notified(), if !held => {
-                max = max.max(wanted_now(&ctx));
+                max = max.max(wanted_now(&ctx, wanted));
                 if ramp.is_none() {
-                    while (set.len() as u32) < max {
+                    while running(&ctx, &set) < max {
                         spawn_worker(&mut set, &ctx, next_id, None);
                         next_id += 1;
                     }
+                }
+                continue;
+            }
+            // Another number of connections was chosen (`Download::set_connections`).
+            () = ctx.shared.asked.changed.notified() => {
+                let now = ctx.connections();
+                if now == wanted {
+                    continue;
+                }
+                ctx.shared
+                    .event(format!("At most {now} connection(s) from now on, {wanted} before"));
+                wanted = now;
+                let main = ctx.may_have(now, 0);
+                ctx.sources.main().cap.store(main, Ordering::Relaxed);
+                let want = wanted_now(&ctx, wanted);
+                max = match ctx.sources.is_multi() {
+                    true => want,
+                    false => ctx.may_have(want, 0),
+                };
+                let on = running(&ctx, &set);
+                if on > want {
+                    ctx.let_go(on - want);
+                } else if on < want {
+                    // Opened at once, as those that ended are opened again.
+                    refill.at = Some(tokio::time::Instant::now());
                 }
                 continue;
             }
@@ -602,16 +639,11 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                     ctx.shared.conn(id, |c| got = c.downloaded);
                     got
                 });
-                let wanted = if ctx.sources.is_multi() {
-                    wanted_now(&ctx)
-                } else {
-                    wanted.min(by_size).max(1)
-                };
-                let room = ctx
-                    .may_have(wanted, refill.step)
-                    .saturating_sub(set.len() as u32);
+                let wanted = wanted_now(&ctx, wanted);
+                let on = running(&ctx, &set);
+                let room = ctx.may_have(wanted, refill.step).saturating_sub(on);
                 if room > 0 && !ctx.shared.with_planner(|p| p.is_complete()) {
-                    ctx.shared.event(format!("Opening {room} connection(s) again"));
+                    ctx.shared.event(format!("Opening {room} more connection(s)"));
                     for _ in 0..room {
                         refill.opened.push(next_id);
                         spawn_worker(&mut set, &ctx, next_id, None);
@@ -620,13 +652,14 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 }
                 // Fewer than it wants: another round after the wait (more above a learned cap each
                 // time they are taken, until the server's real limit or what it wants).
-                if (set.len() as u32) < wanted {
+                if running(&ctx, &set) < wanted {
                     refill.at = Some(tokio::time::Instant::now() + refill.wait);
                 }
                 continue;
             }
         };
         let (id, ended) = joined.expect("worker panicked");
+        ctx.shared.asked.ended(id);
         match ended {
             Err(e) if e.is_fatal() => {
                 stop_connections(&ctx, &mut set).await;

@@ -56,7 +56,7 @@ How DDM knows:
 
 Two more tabs:
 
-- **Speed Limiter** — a limit for this download only. See below.
+- **Speed Limiter** — a speed limit, and a number of connections, for this download only. See below.
 - **When done** — shows where the file will be saved. Untick **Show the Download complete window** to skip the **Download complete** box for this file only.
 
 **Hide tab** takes a tab off this download's window and goes back to **Download status**. To bring the tabs back, right-click the tab row and choose **Show hidden tabs**; closing the window and opening it again brings them back too.
@@ -80,6 +80,7 @@ DDM splits a file into parts and downloads them over several connections at once
 - A connection that is far slower than the others beside it is dropped and opened again. When that doesn't make it faster, DDM leaves it alone for a while; the only connection is never dropped for being slow. One that stops receiving for a few seconds while the others go on is opened again too, instead of waiting for the server.
 - Some servers allow only a few connections, and answer the others with *429 Too Many Requests* or *503 Service Unavailable*. DDM notices this and stops asking that server for more. What it has learned shows in **Options → Connection**, in the list of sites, marked **(auto)**. Now and then it tries one more: a server that was only busy for a while gets every connection back, one at a time.
 - Connections that gave up during a network break (a Wi-Fi hiccup, a server restarting) are opened again a few seconds later, so the rest of the download never stays on fewer connections. A break teaches DDM no limit: only a server that answers "too many" or turns a connection away does.
+- You can change the number for one download while it runs: the **Speed Limiter** tab of its progress window, **Connections to the server**. More connections open beside those it has; with fewer, the slowest end and the others take over their parts. Nothing is downloaded again, and the number is kept for that download when it is stopped and resumed. Clear the box to go back to what Options says.
 - You can set a number for a site yourself, and its own User-Agent, proxy and headers: [**Options → Connection → New**](options.md#connection).
 
 Each connection writes straight into the file's place in a part file, which waits in DDM's own temporary folder (or the one you chose in **Options → Save to**). When every part is done, DDM checks the size and moves the file into its folder. There is no joining step at the end.
@@ -91,7 +92,7 @@ When the internet is faster than the disk (a busy hard disk, a slow USB stick), 
 Right-click a running download and choose **Why is it slow?** (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:
 
 - **Its own limits**: the Speed Limiter, the limit for all downloads together, or **Leave room for other apps** while a call or a game uses the line.
-- **The server**: it allows only a few connections, it sends the file over one connection (no parts), it limits each connection (more connections help: **Use 16 connections**), or it gives this download no more however many connections ask.
+- **The server**: it allows only a few connections, it sends the file over one connection (no parts), it limits each connection (more connections help: **Use 16 connections** opens them at once, and is kept for the site), or it gives this download no more however many connections ask.
 - **Your line or your Wi-Fi**: all downloads together get about the most your connection has given lately. On Wi-Fi, DDM also reads the signal and the link's rate: a weak signal, or a link already half used, is named as such.
 - **Finding the server takes long**: looking up the server's address took a second or more, and every new connection waits for it. **DNS settings...** opens the choice of DNS server.
 - **A proxy**: everything goes through your proxy, which may be what holds the speed. **Proxy settings...** opens them.

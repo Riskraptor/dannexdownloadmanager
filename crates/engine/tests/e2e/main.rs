@@ -8,6 +8,7 @@ mod checksums;
 mod connections;
 mod disk;
 mod links;
+mod number;
 mod ranges;
 mod redirects;
 mod redownload;

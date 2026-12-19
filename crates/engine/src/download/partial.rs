@@ -90,7 +90,7 @@ pub(super) fn take_work(ctx: &Ctx, id: WorkerId, picked: Picked, after: Option<u
     // internet more connections than the download may open (a DDM next door has its own).
     let index = picked.src.index;
     drop(picked);
-    if ctx.sources.internet_active() < ctx.opts.connections()
+    if ctx.sources.internet_active() < ctx.connections()
         && let Some(other) = ctx.sources.pick_except(id, index)
         && let (Some(a), _) = assign(&other)
     {

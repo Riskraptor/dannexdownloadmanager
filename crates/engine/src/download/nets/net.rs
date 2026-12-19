@@ -250,7 +250,10 @@ impl Ctx {
                 })
                 .await
             }
-            Way::Proxied(lanes) => Ok(lanes.client(id).execute(req.build()?).await?),
+            Way::Proxied(lanes) => {
+                lanes.at_least(self.connections());
+                Ok(lanes.client(id).execute(req.build()?).await?)
+            }
             Way::Ftp(_) => Ok(req.send().await?),
         }
     }
@@ -290,7 +293,7 @@ impl Ctx {
 
     /// The most connections the download may have, its networks together.
     pub(in crate::download) fn most_connections(&self) -> u32 {
-        let each = self.opts.connections();
+        let each = self.connections();
         match &self.nets {
             None => each,
             Some(nets) => {

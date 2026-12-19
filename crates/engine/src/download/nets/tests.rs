@@ -31,19 +31,21 @@ fn timeout() -> Error {
 #[test]
 fn a_network_grows_while_all_its_connections_receive() {
     let now = Clock::now();
-    assert_eq!(lane(true, now).may_have(1, None, now), 8);
+    assert_eq!(lane(true, now).may_have(1, 8, None, now), 8);
     let mut l = lane(false, now);
-    assert_eq!(l.may_have(0, None, now), 1);
+    assert_eq!(l.may_have(0, 8, None, now), 1);
     l.grow(1, 1, 8, now);
-    assert_eq!(l.may_have(1, None, now), 2);
+    assert_eq!(l.may_have(1, 8, None, now), 2);
     l.grow(2, 1, 8, now);
-    assert_eq!(l.may_have(2, None, now), 2, "one of them still waits");
+    assert_eq!(l.may_have(2, 8, None, now), 2, "one of them still waits");
     l.grow(2, 2, 8, now);
     l.grow(4, 4, 8, now);
-    assert_eq!(l.may_have(4, None, now), 8);
+    assert_eq!(l.may_have(4, 8, None, now), 8);
+    // Fewer were chosen for the download since.
+    assert_eq!(l.may_have(4, 3, None, now), 3);
     // The server takes three from this address: three, and after a minute one more is tried.
-    assert_eq!(l.may_have(3, Some(3), now), 3);
-    assert_eq!(l.may_have(3, Some(3), now + HEAL + REST), 4);
+    assert_eq!(l.may_have(3, 8, Some(3), now), 3);
+    assert_eq!(l.may_have(3, 8, Some(3), now + HEAL + REST), 4);
 }
 
 /// An unreachable network has exactly one connection, from its next try on; bytes bring all of
@@ -55,12 +57,12 @@ fn an_unreachable_network_is_tried_with_one_connection() {
     l.doing = Doing::Unreachable;
     l.want = 1;
     l.next_try = now + Duration::from_secs(5);
-    assert_eq!(l.may_have(0, None, now), 0);
-    assert_eq!(l.may_have(0, None, now + Duration::from_secs(5)), 1);
-    assert_eq!(l.may_have(1, None, now + Duration::from_secs(60)), 1);
+    assert_eq!(l.may_have(0, 8, None, now), 0);
+    assert_eq!(l.may_have(0, 8, None, now + Duration::from_secs(5)), 1);
+    assert_eq!(l.may_have(1, 8, None, now + Duration::from_secs(60)), 1);
     l.grow(1, 1, 8, now);
     assert_eq!(l.doing, Doing::Fine);
-    assert_eq!(l.may_have(1, None, now), 8);
+    assert_eq!(l.may_have(1, 8, None, now), 8);
 }
 
 /// With nothing left to do one connection looks again now and then; a part given back brings
@@ -71,10 +73,10 @@ fn a_network_with_nothing_to_do_rests() {
     let mut l = lane(true, now);
     l.resting = true;
     l.rest_until = now + REST;
-    assert_eq!(l.may_have(3, None, now), 3);
-    assert_eq!(l.may_have(3, None, now + REST), 4);
+    assert_eq!(l.may_have(3, 8, None, now), 3);
+    assert_eq!(l.may_have(3, 8, None, now + REST), 4);
     l.resting = false;
-    assert_eq!(l.may_have(3, None, now), 8);
+    assert_eq!(l.may_have(3, 8, None, now), 8);
 }
 
 /// What a failure says depends on what its own network's other connections do.

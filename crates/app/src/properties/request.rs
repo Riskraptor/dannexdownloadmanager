@@ -127,12 +127,7 @@ impl Edit {
 /// Whether `item`'s request is one the window can change: a file asked from its server by DDM
 /// itself (a video, a torrent, a gallery and a phone's file have their own ways).
 pub(super) fn editable(item: &Item) -> bool {
-    item.video.is_none()
-        && item.torrent.is_none()
-        && item.ed2k.is_none()
-        && item.gallery.is_none()
-        && item.remote.is_none()
-        && matches!(item.url.scheme(), "http" | "https")
+    item.is_engine_file() && matches!(item.url.scheme(), "http" | "https")
 }
 
 /// The window over File Properties of download `id`, `e` as edited.

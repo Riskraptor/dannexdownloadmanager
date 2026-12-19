@@ -60,6 +60,10 @@ pub struct Item {
     /// added or in its progress window; None: those ticked in Options.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub networks: Option<Vec<String>>,
+    /// How many connections it may open, chosen for it alone (its progress window's Speed Limiter
+    /// tab); None: what Options says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connections: Option<u32>,
     /// What the person changed in its request (File Properties → Request...).
     #[serde(default, skip_serializing_if = "OwnRequest::unsaved")]
     pub request: OwnRequest,
@@ -350,6 +354,7 @@ impl Item {
             added: Some(now_stamp()),
             own_limit: None,
             networks: None,
+            connections: None,
             request: OwnRequest::default(),
             video: None,
             torrent: None,
@@ -515,6 +520,16 @@ impl Item {
                 self.status,
                 Status::Queued | Status::Stopped | Status::Error
             ) || (self.status == Status::Complete && self.gallery.is_some()))
+    }
+
+    /// Whether it is a file DDM's engine asks its server for: a video, a torrent, a gallery, an
+    /// eD2k link and a phone's file have their own ways.
+    pub fn is_engine_file(&self) -> bool {
+        self.video.is_none()
+            && self.torrent.is_none()
+            && self.gallery.is_none()
+            && self.ed2k.is_none()
+            && self.remote.is_none()
     }
 
     pub fn rate(&self) -> f64 {

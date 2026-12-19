@@ -198,7 +198,10 @@ impl App {
             rate: item.rate(),
             total: self.items.iter().map(Item::rate).sum(),
             conns,
-            max_conns: s.connections_for(&item.url),
+            max_conns: item
+                .connections
+                .unwrap_or_else(|| s.connections_for(&item.url))
+                .min(s.connection_limit()),
             ceiling: s.connection_limit(),
             server_cap: retired.or_else(|| self.host_limits.cap(host)),
             resumable: item.resumable,
@@ -304,13 +307,8 @@ impl App {
                     return;
                 };
                 self.settings.site_mut(&host).connections = n;
-                self.dirty = true;
-                // Its connections are chosen as it starts: stopped and started again (it goes
-                // on from where it is).
-                if self.item(id).is_some_and(|i| i.live.is_some()) {
-                    self.stop(id);
-                    self.net.restart.push(id);
-                }
+                // The download opens them at once, beside those it has.
+                self.set_connections(id, n);
             }
             net::Fix::AddTrackers => self.run(Cmd::TorrentTrackers, Some(id), ctx),
             // Options at its page, with the window that holds the setting.

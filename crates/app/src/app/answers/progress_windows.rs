@@ -75,6 +75,8 @@ impl App {
             p.speed = self.speeds.of(p.id).cloned();
             let shown = self.items.iter().find(|i| i.id == p.id);
             p.nets = shown.and_then(|i| self.nets.shown(i));
+            p.connections =
+                shown.and_then(|i| crate::app::networks::connections_shown(&self.settings, i));
             if let Some(item) = self.items.iter().find(|i| i.id == p.id) {
                 if item.status == Status::Complete {
                     p.rename_disabled_reason = None;
@@ -206,6 +208,7 @@ impl App {
                     self.reapply_helper_limits();
                 }
             }
+            progress::Action::Connections(n) => self.set_connections(id, n),
             progress::Action::Network(net, on) => self.switch_network(id, &net, on),
             progress::Action::UploadLimit(limit) => {
                 if let Some(item) = self.item(id)

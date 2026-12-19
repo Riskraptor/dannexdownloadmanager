@@ -227,6 +227,7 @@ pub(super) async fn run_fresh(
         .filter(|c| *c >= 1)
     {
         opts.max_connections = opts.max_connections.min(cap);
+        shared.asked.at_most(cap);
         if let Some(nets) = &nets {
             nets.at_most(cap);
         }

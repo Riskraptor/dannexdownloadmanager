@@ -138,8 +138,6 @@ pub struct Network {
     pub totals: std::collections::VecDeque<(std::time::Instant, f64)>,
     /// Since when each running download runs.
     pub running_since: HashMap<u64, std::time::Instant>,
-    /// Downloads stopped to start again (more connections, "Why is it slow?"'s fix).
-    pub restart: Vec<u64>,
     pub why: Option<WhyWindow>,
     /// Downloads whose cap question waits its turn, the one asked, the cap's note.
     pub asks: std::collections::VecDeque<u64>,

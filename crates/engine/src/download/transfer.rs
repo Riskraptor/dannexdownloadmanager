@@ -83,6 +83,11 @@ pub(super) async fn worker(
         if ctx.cancel.is_cancelled() {
             return Err(Error::Cancelled);
         }
+        // Fewer connections are wanted since (`Download::set_connections`).
+        if ctx.leaves(id) {
+            ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
+            return Ok(());
+        }
         // The server this part comes from (`Sources::pick`): the main address for the first
         // answer; with several, whichever brings the most. None: every one is full.
         let Some(picked) = ctx.sources.pick(id, first.is_some()) else {
@@ -200,6 +205,9 @@ pub(super) async fn worker(
                 }
                 // Given up for another download (`Ctx::gives_way`): back once there is room.
                 if matches!(e, Error::GaveWay) {
+                    if ctx.leaves(id) {
+                        continue; // it ends there
+                    }
                     let host = picked.src.host(&ctx);
                     let cap = ctx.host_limits().others(&host, 0);
                     ctx.shared
@@ -549,7 +557,10 @@ pub(super) async fn ask(
         return Ok((head, body));
     }
     let client = match &ctx.net {
-        None => ctx.lanes.client(id),
+        None => {
+            ctx.lanes.at_least(ctx.connections());
+            ctx.lanes.client(id)
+        }
         Some(_) => ctx.lanes.single.clone(),
     };
     let mut req = build(
@@ -644,6 +655,10 @@ pub(super) async fn receive(
                             && let Some(end) = flush(ctx, id, &mut pos, &mut buf).await?
                         {
                             return Ok(Received::Complete(end));
+                        }
+                        if ctx.leaves(id) {
+                            flush(ctx, id, &mut pos, &mut buf).await?;
+                            return Err(Error::GaveWay);
                         }
                         // The read timeout, the waits for the disk left out (`Lanes`).
                         if silent >= ctx.opts.read_timeout && ctx.timed_here() {
@@ -763,6 +778,10 @@ pub(super) async fn receive(
                     if let Some(stop) = paced(ctx, id, src, &look) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         return Err(stop);
+                    }
+                    if ctx.leaves(id) {
+                        flush(ctx, id, &mut pos, &mut buf).await?;
+                        return Err(Error::GaveWay);
                     }
                     if ctx.gives_way(src) {
                         flush(ctx, id, &mut pos, &mut buf).await?;

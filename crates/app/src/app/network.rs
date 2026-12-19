@@ -44,7 +44,6 @@ impl App {
         self.net.ticked = Some(Instant::now());
         self.track_running();
         self.weigh_holds();
-        self.restart_tick();
         self.aim_probe();
         let today = crate::clock::now().date_naive();
         if self
@@ -321,21 +320,6 @@ impl App {
             used + left,
             limit,
         ))
-    }
-
-    /// Downloads stopped to start again with their new connections, once they have stopped.
-    fn restart_tick(&mut self) {
-        let ready: Vec<u64> = self
-            .net
-            .restart
-            .iter()
-            .copied()
-            .filter(|id| self.items.iter().any(|i| i.id == *id && i.live.is_none()))
-            .collect();
-        self.net.restart.retain(|id| !ready.contains(id));
-        for id in ready {
-            self.start(id, false);
-        }
     }
 
     /// Download anyway: download `id` never waits for the network again.

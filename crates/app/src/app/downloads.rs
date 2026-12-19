@@ -607,6 +607,11 @@ impl App {
         // A video stream's playlist where the file was expected is DDM's to download as a video
         // (`App::as_stream`), never saved as the file.
         opts.streams = true;
+        // As many connections as were chosen for it alone.
+        let most = self.settings.connection_limit();
+        if let Some(n) = self.item(id).and_then(|i| i.connections) {
+            opts.max_connections = n.clamp(1, most);
+        }
         // Over several internet connections at once (Options → Connection).
         opts.networks = self.networks_for(id);
         // What the disk has to say (a resume state there, a place another row holds, its folder

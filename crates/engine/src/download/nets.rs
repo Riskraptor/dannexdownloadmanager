@@ -68,6 +68,8 @@ struct Run {
     next_id: WorkerId,
     /// The networks, in `Notes::links`' order.
     lanes: Vec<Lane>,
+    /// The connections each network may have (`Ctx::connections`).
+    each: u32,
     /// The most connections a file of its size is worth.
     by_size: u32,
     /// A small file's first connection alone until its pace is known (`Ramp`).
@@ -151,6 +153,7 @@ impl Run {
             free: HashMap::new(),
             next_id: 0,
             lanes,
+            each: ctx.connections(),
             by_size: by_size.max(1),
             ramp,
             held,
@@ -229,7 +232,7 @@ impl Run {
             }
             let was = self.lanes[i].doing.usable();
             let is = doing.usable();
-            self.lanes[i].starts(net, doing, now, self.ctx.opts.connections());
+            self.lanes[i].starts(net, doing, now, self.ctx.connections());
             if was != is {
                 let name = link.name();
                 self.ctx.shared.event(match self.lanes[i].doing {
@@ -272,8 +275,19 @@ impl Run {
             let first_goes_on = zero && self.running.contains_key(&0);
             return first_goes_on.then_some(()).ok_or(Error::NoRanges);
         }
-        let each = self.ctx.opts.connections();
+        let each = self.ctx.connections();
+        if each != self.each {
+            self.ctx.shared.event(format!(
+                "At most {each} connection(s) on each network from now on, {} before",
+                self.each
+            ));
+            self.each = each;
+        }
         for i in 0..self.lanes.len() {
+            // Fewer wanted since (`Download::set_connections`): those too many end.
+            for _ in each..self.on_lane(i) {
+                self.stop_on(i);
+            }
             let on = self.on_lane(i);
             let ours = |id: &&WorkerId| self.running.get(id).is_some_and(|r| r.lane == i);
             let got = receiving.iter().filter(ours).count() as u32;
@@ -297,7 +311,7 @@ impl Run {
             let before = total;
             for &i in &turn {
                 let on = self.on_lane(i);
-                let may = self.lanes[i].may_have(on, self.cap(&self.lanes[i]), now);
+                let may = self.lanes[i].may_have(on, each, self.cap(&self.lanes[i]), now);
                 if total < most && on < may {
                     let id = self.number(i);
                     self.spawn(i, id, None);
@@ -523,8 +537,14 @@ impl Run {
 
     /// The latest connection of the network with the most of them stops; its part goes back.
     fn stop_one(&self) {
-        let busiest = (0..self.lanes.len()).max_by_key(|i| self.on_lane(*i));
-        let of = self.running.iter().filter(|(_, r)| Some(r.lane) == busiest);
+        if let Some(busiest) = (0..self.lanes.len()).max_by_key(|i| self.on_lane(*i)) {
+            self.stop_on(busiest);
+        }
+    }
+
+    /// The latest connection of network `lane` stops; its part goes back.
+    fn stop_on(&self, lane: usize) {
+        let of = self.running.iter().filter(|(_, r)| r.lane == lane);
         let last = of
             .filter(|(_, r)| !r.stop.is_cancelled())
             .max_by_key(|(id, _)| **id);
@@ -542,7 +562,7 @@ impl Run {
             .filter(|l| l.doing.usable())
             .count()
             .max(1) as u32;
-        let max = (self.ctx.opts.connections() * ready).min(self.by_size);
+        let max = (self.ctx.connections() * ready).min(self.by_size);
         if let Some(want) = self.ramp.as_mut().and_then(|r| r.look(&self.ctx, max)) {
             self.ramp = None;
             self.by_size = self.by_size.min(want.max(1));
