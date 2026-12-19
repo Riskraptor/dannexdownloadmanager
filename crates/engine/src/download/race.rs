@@ -76,7 +76,8 @@ pub(super) async fn race(ctx: &Ctx, id: WorkerId) -> Result<bool, Error> {
     Ok(true)
 }
 
-/// `raced`'s bytes, all of them; None once the part's holder has them.
+/// `raced`'s bytes, all of them; None once the part's holder has them, or a player waits for
+/// others (`Planner::race_on`).
 async fn fetch(ctx: &Ctx, id: WorkerId, raced: &Race) -> Result<Option<Vec<u8>>, Error> {
     let target = ctx.target();
     let mut body = request(ctx, id, &target, None, raced.from, raced.to).await?;
@@ -107,7 +108,7 @@ async fn fetch(ctx: &Ctx, id: WorkerId, raced: &Race) -> Result<Option<Vec<u8>>,
         data.extend_from_slice(&chunk[..n]);
         let speed = data.len() as f64 / started.elapsed().as_secs_f64().max(0.05);
         ctx.shared.conn(id, |c| c.speed = speed as u64);
-        if !ctx.shared.with_planner(|p| p.race_on(raced)) {
+        if !ctx.shared.with_planner(|p| p.race_on(id, raced)) {
             return Ok(None);
         }
     }

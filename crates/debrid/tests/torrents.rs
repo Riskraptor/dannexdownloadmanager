@@ -223,3 +223,39 @@ async fn a_stopped_torrent_continues_from_its_transfer() {
     ));
     assert!(!held(&lab).await.contains(&id));
 }
+
+/// Stopped while a file comes: it names the file it was writing, so deleting the download with its
+/// files takes that one's parts too.
+#[tokio::test]
+async fn a_torrent_stopped_part_way_knows_its_files() {
+    let (_lab, d) = setup(ServiceKind::RealDebrid).await;
+    let dir = tempfile::tempdir().unwrap();
+    let order = Order {
+        account: 7,
+        magnet: "magnet:?xt=urn:btih:one00001&dn=Lab%20Show"
+            .parse()
+            .unwrap(),
+        transfer: None,
+        folder: dir.path().to_owned(),
+        net: Options {
+            speed_limit: Some(64 << 10),
+            ..Options::default()
+        },
+        poll: Duration::from_millis(50),
+    };
+    let t = RemoteTorrent::start(&d, order);
+    let until = async |there: &dyn Fn(&mdm_engine::Snapshot) -> bool| {
+        for _ in 0..600 {
+            if there(&t.snapshot()) {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("{:?}", t.snapshot().events);
+    };
+    until(&|s| s.downloaded > 0).await;
+    assert!(t.saved_files().is_empty(), "nothing whole yet");
+    t.cancel();
+    until(&|s| s.state == State::Cancelled).await;
+    assert_eq!(t.saved_files(), [dir.path().join("video.mkv")]);
+}
