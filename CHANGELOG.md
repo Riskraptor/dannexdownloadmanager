@@ -117,6 +117,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
+- Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and
+  others) showed as boxes on Windows.
 - **Link grabber's search takes a size:** `>100 KB` leaves a page's icons out.
 - Fixed: on a page full of players, each one's button sends its own video, and Safari takes a link
   whose file type is written in codes (`Report%2Ezip`).

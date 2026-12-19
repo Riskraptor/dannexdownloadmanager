@@ -23,15 +23,15 @@ pub(super) struct FallbackFont {
 
 /// Windows' fonts for the scripts egui's fonts and Segoe UI don't cover.
 #[cfg(windows)]
-const FALLBACK_FONTS: &[FallbackFont] = &[
+pub(super) const FALLBACK_FONTS: &[FallbackFont] = &[
     FallbackFont {
         key: "indic",
-        ranges: &[(0x0900, 0x0DFF), (0x1C50, 0x1C7F)],
+        ranges: &[(0x0900, 0x0DFF), (0x1C50, 0x1C7F), (0xABC0, 0xABFF)],
         files: &["Nirmala.ttc", "Nirmala.ttf"],
     },
     FallbackFont {
         key: "thai-lao-khmer",
-        ranges: &[(0x0E00, 0x0EFF), (0x1780, 0x17FF), (0x19E0, 0x19FF)],
+        ranges: &[(0x0E00, 0x0EFF), (0x1780, 0x17FF), (0x19E0, 0x1A1F)],
         files: &["LeelawUI.ttf", "leelawdb.ttf", "tahoma.ttf"],
     },
     FallbackFont {
@@ -53,6 +53,67 @@ const FALLBACK_FONTS: &[FallbackFont] = &[
         key: "cherokee",
         ranges: &[(0x13A0, 0x13FF), (0xAB70, 0xABBF)],
         files: &["gadugi.ttf"],
+    },
+    FallbackFont {
+        key: "african",
+        ranges: &[
+            (0x07C0, 0x07FF),
+            (0x2D30, 0x2D7F),
+            (0xA500, 0xA63F),
+            (0x10480, 0x104AF),
+            (0x1E900, 0x1E95F),
+        ],
+        files: &["ebrima.ttf"],
+    },
+    FallbackFont {
+        key: "thaana",
+        ranges: &[(0x0780, 0x07BF)],
+        files: &["mvboli.ttf"],
+    },
+    FallbackFont {
+        key: "canadian",
+        ranges: &[(0x1400, 0x167F), (0x18B0, 0x18FF)],
+        files: &["gadugi.ttf"],
+    },
+    FallbackFont {
+        key: "yi",
+        ranges: &[(0xA000, 0xA4CF)],
+        files: &["msyi.ttf"],
+    },
+    FallbackFont {
+        key: "mongolian",
+        ranges: &[(0x1800, 0x18AF)],
+        files: &["monbaiti.ttf"],
+    },
+    FallbackFont {
+        key: "tai-le",
+        ranges: &[(0x1950, 0x197F)],
+        files: &["taile.ttf"],
+    },
+    FallbackFont {
+        key: "new-tai-lue",
+        ranges: &[(0x1980, 0x19DF)],
+        files: &["ntailu.ttf"],
+    },
+    FallbackFont {
+        key: "phags-pa",
+        ranges: &[(0xA840, 0xA87F)],
+        files: &["phagspa.ttf"],
+    },
+    FallbackFont {
+        key: "javanese",
+        ranges: &[(0xA980, 0xA9DF)],
+        files: &["javatext.ttf"],
+    },
+    FallbackFont {
+        key: "historic",
+        ranges: &[
+            (0x0700, 0x074F),
+            (0x1680, 0x16FF),
+            (0x2C00, 0x2C5F),
+            (0x2C80, 0x2CFF),
+        ],
+        files: &["seguihis.ttf", "seguisym.ttf"],
     },
     FallbackFont {
         key: "hangul",
