@@ -41,13 +41,16 @@ fn waiting(
     if kind == socket2::Type::STREAM {
         socket.set_reuse_address(true)?;
     }
-    // Windows binds the adapter's own address just below, which is what holds it there.
+    // Windows: what it sends goes out through the adapter, and what comes in is for the adapter's
+    // own address, bound just below.
+    #[cfg(windows)]
+    if let Some(b) = held {
+        b.hold(&socket, local.is_ipv6())?;
+    }
     #[cfg(not(windows))]
     if let Some(b) = held {
         b.pin(&socket, local)?;
     }
-    #[cfg(windows)]
-    let _ = held;
     socket.bind(&local.into())?;
     socket.set_nonblocking(true)?;
     Ok(socket)
@@ -123,6 +126,37 @@ mod tests {
         let v6 = SocketAddr::from((std::net::Ipv6Addr::UNSPECIFIED, 0));
         assert!(udp_bind(&adapter(), v6).await.is_err());
         assert!(tcp_listen(&adapter(), v6).await.is_err());
+    }
+
+    /// A waiting socket's own packets (a DHT node's questions) leave through the adapter, as a
+    /// connection's do, though the system's routes prefer another.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn a_waiting_socket_sends_through_the_adapter() {
+        static HELD: std::sync::Mutex<Vec<(bool, u32)>> = std::sync::Mutex::new(Vec::new());
+        crate::net::set_interface_pin(|_, v6, index| {
+            HELD.lock().unwrap().push((v6, index));
+            Ok(())
+        });
+        let held = |index| {
+            let all = HELD.lock().unwrap();
+            all.iter().filter(|h| **h == (false, index)).count()
+        };
+        let adapter = Route::Bound(Arc::new(Binding {
+            label: "Lab adapter".into(),
+            name: "lab".into(),
+            index: 4242,
+            v4: Some(Ipv4Addr::new(127, 0, 0, 2)),
+            ..Default::default()
+        }));
+        let _udp = udp_bind(&adapter, any_address()).await.unwrap();
+        assert_eq!(held(4242), 1);
+        let _tcp = tcp_listen(&adapter, any_address()).await.unwrap();
+        assert_eq!(held(4242), 2);
+        // One for this computer itself isn't held.
+        let here = (Ipv4Addr::LOCALHOST, 0).into();
+        let _here = udp_bind(&adapter, here).await.unwrap();
+        assert_eq!(held(4242), 2);
     }
 
     /// Windows holds a socket to the adapter by its address: never every address. (Linux holds
