@@ -84,7 +84,7 @@ impl App {
             // and its screenshots: nothing asked of the network.
             "grabber-many" => {
                 let n = tab.parse().unwrap_or(2000);
-                self.show_import(Vec::new(), String::new());
+                self.show_import(Vec::new(), String::new(), false);
                 if let Some(g) = &mut self.grabber {
                     g.look_up = false;
                     g.many(n);
@@ -496,7 +496,7 @@ impl App {
             // `grabber:videos`: a channel's page, its videos; `grabber:pages`: a page with
             // nothing but links to other pages.
             "grabber" => {
-                self.show_import(Vec::new(), String::new());
+                self.show_import(Vec::new(), String::new(), false);
                 if let Some(g) = &mut self.grabber {
                     match tab {
                         "videos" => g.sample_videos(),

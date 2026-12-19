@@ -16,6 +16,7 @@ pub mod extract;
 pub mod filter;
 pub mod offline;
 pub mod robots;
+pub mod shown;
 
 mod crawl;
 

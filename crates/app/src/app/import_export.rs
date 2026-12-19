@@ -281,7 +281,7 @@ impl App {
                 .collect();
             // i18n: in Import, where the addresses came from: dragged onto the window
             let source = crate::i18n::t("Dropped links").to_owned();
-            self.show_import(found, source);
+            self.show_import(found, source, true);
         } else {
             for url in links {
                 self.handle_command(
@@ -432,13 +432,19 @@ impl App {
             ));
             return;
         }
-        self.show_import(found, file);
+        self.show_import(found, file, true);
     }
 
     /// Links to tick before adding (the browser's page links, Import, dropped links): into Link
     /// grabber open already (several dropped lists, a list and links), else a new one; those in
     /// the list already come unticked, marked "In the list" (imported twice, they were doubled).
-    pub(super) fn show_import(&mut self, found: Vec<crate::transfer::Imported>, source: String) {
+    /// `given`: the person gave them, not a page: one that is a web page is read for its links.
+    pub(super) fn show_import(
+        &mut self,
+        found: Vec<crate::transfer::Imported>,
+        source: String,
+        given: bool,
+    ) {
         let mut known: std::collections::HashSet<String> =
             self.items.iter().map(|i| i.url.to_string()).collect();
         // A video's page is written several ways: what tells the video.
@@ -459,9 +465,13 @@ impl App {
             g.row_h = crate::grabber::row_height(s.density);
             g
         });
+        let first = grabber.links.len();
         grabber.add(found, source, |u| {
             known.contains(u.as_str()) || known.contains(&video(u))
         });
+        if given {
+            grabber.may_read(first);
+        }
     }
 
     /// Link grabber's ticked links, into the main queue, each to its category's folder (or the
@@ -578,6 +588,27 @@ impl App {
             if let Some(g) = &mut self.grabber {
                 g.checking(i);
             }
+        }
+        self.grabber_pages(ctx);
+    }
+
+    /// The web pages given to Link grabber: the next ones read, and the links of those read
+    /// listed.
+    fn grabber_pages(&mut self, ctx: &egui::Context) {
+        let Some(g) = &mut self.grabber else { return };
+        let answers = g.page_answers();
+        let read = g.take_pages();
+        for (i, url, given) in g.next_pages() {
+            let parts = self.request_parts(&url, None, &given.context(), true);
+            let (out, ctx) = (answers.clone(), ctx.clone());
+            self.rt.spawn(async move {
+                let links = crate::grabber::read_page(url, parts.headers, parts.opts, given).await;
+                let _ = out.send((i, links));
+                ctx.request_repaint();
+            });
+        }
+        for (found, site) in read {
+            self.show_import(found, site, false);
         }
     }
 }

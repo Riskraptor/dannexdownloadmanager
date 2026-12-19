@@ -12,6 +12,7 @@
 - **Tasks → Import → From a text file** and **From an IDM list (.ef2)**. An `.ef2` file brings each download's referrer and cookies.
 - Several links, or a `.txt` or `.ef2` list, dropped on the download list.
 - **Pasting.** Choose **Tasks → Link grabber...** and press **Ctrl+V**: every web address in the copied text is added.
+- **A page's address.** Paste the address of a web page, and DDM reads the page and lists its links, as the browser's **Download all links** does, with the text the page shows for each. It does so for up to 20 pages given together (pasted, dropped or from a list), when [links are looked up](#looking-links-up); the pages they link to are not read (for a whole site there is the [site grabber](site-grabber.md)). A page that makes its links with scripts shows few of them this way: send those from the browser.
 
 Links that come while the window is open join the ones already there. A link that is already in the window isn't added twice.
 
@@ -22,6 +23,8 @@ The links are in one list, a row each: its tick box, its file's icon and name, t
 - **Size**, once DDM has looked the link up (see below), or what it found instead;
 - **Link text**: what the page shows for the link;
 - **Address**: the link itself.
+
+A file whose own name says nothing (`9f3c2e1b7d4e5f6a.zip`, `20261201.pdf`) takes the link's text as its name, when that says what the file is and no other link has the same.
 
 Click a column's title to sort by it; click it again for the other way, and a third time to go back to the order the links came in. Names sort as people read them (`part2` before `part10`).
 

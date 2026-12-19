@@ -141,6 +141,8 @@ impl Grabber {
             }
             self.lookups.looked += 1;
             l.answer(answer);
+            self.name_by_words(i);
+            self.looked_at_page(i);
         }
         if any {
             // A new name may be another file's place on the disk.

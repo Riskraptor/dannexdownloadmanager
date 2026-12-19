@@ -37,7 +37,7 @@ mod tests;
 pub use ask::{PasteLink, SizeAnswer, SizeQuestion};
 pub use expiry::{expired, offered};
 pub use matching::{Known, Seen, Verdict, verdict};
-pub use page::{look_on_page, same_link, same_site};
+pub use page::{fetch_page, look_on_page, same_link, same_site};
 pub use probe::{Probed, probe};
 
 /// How long a download waits for a new address before it waits no more.

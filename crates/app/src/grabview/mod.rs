@@ -75,7 +75,9 @@ fn body(g: &mut Grabber, ui: &mut Ui, o: Pos2) -> Outcome<bool> {
         let found = crate::transfer::import(&t);
         // i18n: Link grabber: where links came from: the clipboard (pasted with Ctrl+V)
         let from = crate::i18n::t("Pasted").to_owned();
+        let first = g.links.len();
         g.add(found, from, |_| false);
+        g.may_read(first);
     }
     let keys = shortcuts(ui, g.editing);
 
@@ -273,9 +275,33 @@ fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2) {
         true,
     );
     g.set_grouped(grouped);
-    if !looking_up(g, ui, o) {
+    if !looking_up(g, ui, o) && !reading(g, o, &p) {
         whole_list(g, ui, o);
     }
+}
+
+/// Under the list, on the right, while the pages given are read for their links. False when none
+/// is.
+fn reading(g: &Grabber, o: Pos2, p: &egui::Painter) -> bool {
+    let Some(line) = reading_text(g) else {
+        return false;
+    };
+    winui::text_right(p, o.x + W - M, o.y + UNDER_Y + 15.0, &line, winui::MUTED());
+    true
+}
+
+/// What is said while pages are read.
+fn reading_text(g: &Grabber) -> Option<String> {
+    let n = g.pages_to_read() as u64;
+    (n > 0).then(|| {
+        // i18n: Link grabber, while the web pages the person gave it ({n} of them) are read: their links are listed next
+        let text = crate::i18n::tn(
+            n,
+            "Reading the links of {n} page...",
+            "Reading the links of {n} pages...",
+        );
+        crate::i18n::fmt(&text, &[("n", &crate::i18n::integer(n))])
+    })
 }
 
 /// Under the list, on the right, when the page is a playlist's or a channel's itself: every

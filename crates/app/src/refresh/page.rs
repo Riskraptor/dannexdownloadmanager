@@ -46,7 +46,7 @@ pub async fn look_on_page(
     headers: HeaderMap,
     opts: mdm_engine::Options,
 ) -> Option<(Url, Probed)> {
-    let html = fetch_page(&page, &download, &headers, &opts).await?;
+    let (page, html) = fetch_page(&page, &download, &headers, &opts).await?;
     let candidates = links_to(&html, &page, &download, &wait.name);
     tracing::info!(
         "refresh: {} link(s) to a file named so on {}",
@@ -83,13 +83,14 @@ pub async fn look_on_page(
     None
 }
 
-/// The page's HTML, fetched as the browser would (its cookies only on the download's site).
-async fn fetch_page(
+/// The page's HTML, fetched as the browser would (its cookies only on the download's site), and
+/// where its redirects ended. None when there is none to read (the log says why).
+pub async fn fetch_page(
     page: &Url,
     download: &Url,
     headers: &HeaderMap,
     opts: &mdm_engine::Options,
-) -> Option<String> {
+) -> Option<(Url, String)> {
     let client = mdm_engine::http_client(opts, page).ok()?;
     let mut asked = HeaderMap::new();
     if same_site(page, download)
@@ -133,6 +134,7 @@ async fn fetch_page(
     if !html {
         return None;
     }
+    let at = resp.url().clone();
     let mut body = Vec::new();
     let mut resp = resp;
     while let Ok(Some(chunk)) = resp.chunk().await {
@@ -141,7 +143,7 @@ async fn fetch_page(
             break;
         }
     }
-    Some(String::from_utf8_lossy(&body).into_owned())
+    Some((at, String::from_utf8_lossy(&body).into_owned()))
 }
 
 /// The addresses written out whole in `html`, its scripts' too, as they stand between quotes

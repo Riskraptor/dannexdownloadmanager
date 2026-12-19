@@ -199,7 +199,7 @@ To add every link in a text file:
 
 The downloads join the **Main download queue**, ready to start (**Start** starts it too). **Tasks → Import → From an IDM list (.ef2)** reads a list exported from IDM, with each download's referrer and cookies.
 
-**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**). See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
+**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**), or a web page's address, whose links DDM then lists. See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
 
 To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import.
 

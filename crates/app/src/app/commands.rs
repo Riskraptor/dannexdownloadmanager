@@ -873,7 +873,7 @@ impl App {
             }
             Cmd::SearchNode(c) => self.search_node_cmd(c),
             Cmd::LinkGrabber => {
-                self.show_import(Vec::new(), String::new());
+                self.show_import(Vec::new(), String::new(), false);
                 dialogs::raise(ctx, dialogs::dialog_viewport("grabber"));
             }
             Cmd::Redownload => {

@@ -70,6 +70,8 @@ pub(crate) struct Tag {
     pub self_closing: bool,
     /// Just past its name: where an attribute can be added.
     pub name_end: usize,
+    /// Just past the tag: where what it holds begins.
+    pub end: usize,
 }
 
 impl Tag {
@@ -218,6 +220,7 @@ fn read_tag(page: &[u8], from: usize) -> (Tag, usize) {
             attrs,
             self_closing,
             name_end,
+            end: i,
         },
         i,
     )

@@ -5,6 +5,8 @@ use super::lookup::{CHECKS, CHECKS_PER_HOST};
 use super::shown::natural;
 use super::*;
 
+mod pages;
+
 fn link(url: &str, referer: Option<&str>) -> Imported {
     Imported {
         url: url.into(),

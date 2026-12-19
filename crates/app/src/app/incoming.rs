@@ -117,7 +117,7 @@ impl App {
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
             let source = crate::i18n::t("Links from the browser").to_owned();
-            self.show_import(found, source);
+            self.show_import(found, source, false);
             return;
         }
         // The browser's toolbar button: this site's downloads stay with the browser.
