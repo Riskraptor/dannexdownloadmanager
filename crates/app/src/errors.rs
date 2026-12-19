@@ -233,6 +233,8 @@ pub fn torrent(e: &mdm_torrent::TorrentError) -> String {
         )
         .to_owned(),
         E::Unknown => t("this torrent is not in the list").to_owned(),
+        // i18n: an error: DDM's torrent engine stopped while a magnet link's file list was looked up (DDM is closing)
+        E::Stopped => t("the torrent engine was stopped").to_owned(),
         // i18n: error when adding a torrent; {name} = a file's path inside the torrent
         E::UnsafeName(u) => fmt(
             t("this torrent has a file name that isn't safe to write, so it wasn't added: {name}"),

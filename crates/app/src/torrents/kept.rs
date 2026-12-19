@@ -65,9 +65,11 @@ pub async fn fetch_torrent(remote: Remote) -> Result<Vec<u8>, String> {
 
 /// Fetch a small file from the web (a .torrent, an RSS feed) with DDM's own downloader, as
 /// `remote` says, into memory: None when it is bigger than `max` bytes (stopped there). Its
-/// temporary file, resume state and part file are removed.
-pub async fn fetch_small(remote: Remote, max: u64) -> Result<Option<Vec<u8>>, String> {
+/// temporary file, resume state and part file are removed. Through the network adapter as it is
+/// now: the request may have been made a while ago (one that waited its turn, a Look up again).
+pub async fn fetch_small(mut remote: Remote, max: u64) -> Result<Option<Vec<u8>>, String> {
     use mdm_engine::download::{Destination, Download, Request};
+    remote.parts.opts.route = crate::settings::own_route();
     let dir = state_dir().ok_or(crate::i18n::t("no data folder"))?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!(

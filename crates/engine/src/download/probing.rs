@@ -20,6 +20,8 @@ pub struct ProbeInfo {
 pub struct KeptAnswer {
     /// The address asked: only a download of the same address takes it.
     pub(super) url: Url,
+    /// The network adapter it came through: only a download through the same one takes it.
+    pub(super) route: crate::net::Route,
     pub(super) client: Client,
     pub(super) as_get: AsGet,
     pub(super) head: Head,
@@ -186,6 +188,7 @@ pub async fn probe_kept(
     };
     let kept = body.filter(|_| from_zero && keep).map(|body| KeptAnswer {
         url,
+        route: opts.route.clone(),
         client,
         seen,
         as_get,

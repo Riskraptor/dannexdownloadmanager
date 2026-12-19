@@ -187,7 +187,8 @@ pub(crate) struct Preview {
     /// Its window's id: each Download File Info's Preview is its own ([`preview_id`]).
     id: String,
     name: String,
-    slot: Arc<Mutex<Option<Listed>>>,
+    /// The list asked for.
+    asking: Asking<Listed>,
     got: Option<Listed>,
     totals: zipdir::Totals,
     rows: winui::RowList,
@@ -204,10 +205,9 @@ impl Preview {
         name: &str,
         id: String,
     ) -> Self {
-        let slot = Arc::new(Mutex::new(None));
-        let (out, url, ctx) = (slot.clone(), url.clone(), ctx.clone());
+        let url = url.clone();
         let (headers, opts) = (request.headers.clone(), request.opts.clone());
-        rt.spawn(async move {
+        let asking = Asking::start(rt, ctx, async move {
             let listed = match mdm_engine::http_client(&opts, &url) {
                 Ok(client) => list(&client, &url, &headers).await,
                 Err(e) => Err(Why::Failed(crate::errors::describe(&e))),
@@ -216,23 +216,27 @@ impl Preview {
                 Ok(entries) => tracing::info!("preview: {} entries listed", entries.len()),
                 Err(why) => tracing::info!("preview: no list ({why:?})"),
             }
-            *out.lock().unwrap() = Some(listed.map_err(|w| w.told()));
-            ctx.request_repaint();
+            listed.map_err(|w| w.told())
         });
         Preview {
             id,
             name: name.to_owned(),
-            slot,
+            asking,
             got: None,
             totals: Default::default(),
             rows: Default::default(),
         }
     }
 
+    /// Whether its list is still asked for.
+    pub(super) fn waits(&self) -> bool {
+        self.got.is_none()
+    }
+
     /// The window; false once it is closed (Close, Escape, Enter, its ×).
     pub(in crate::dialogs) fn show(&mut self, ctx: &egui::Context) -> bool {
         if self.got.is_none()
-            && let Some(listed) = self.slot.lock().unwrap().take()
+            && let Some(listed) = self.asking.take()
         {
             if let Ok(entries) = &listed {
                 self.totals = zipdir::totals(entries);

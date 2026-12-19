@@ -153,8 +153,6 @@ impl App {
     }
 
     pub(super) fn torrent_tick(&mut self) {
-        let cfg = crate::torrents::state_dir().and_then(|d| self.settings.torrent_config(d));
-        self.torrent_host.set_config(cfg);
         self.torrent_host
             .set_upload(self.settings.torrent_upload_limit());
         self.torrent_host.set_cache(self.settings.torrent_cache);

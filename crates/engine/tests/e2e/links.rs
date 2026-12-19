@@ -87,6 +87,40 @@ async fn a_one_time_link_is_read_from_the_kept_answer() {
     assert!(Download::start(req, fast_opts()).wait().await.is_err());
 }
 
+/// The look's answer came through one network adapter; the download goes through another one
+/// (chosen meanwhile): it asks the server again through its own, the kept answer closed.
+#[tokio::test]
+async fn an_answer_kept_through_another_adapter_is_not_read() {
+    let s = server("").await;
+    let url: url::Url = s.url("/gen/1M/kept.bin?seed=5").parse().unwrap();
+    let opts = Options {
+        max_connections: 1,
+        ..fast_opts()
+    };
+    let (_, kept) = mdm_engine::probe_kept(url.clone(), Default::default(), &opts)
+        .await
+        .unwrap();
+    assert!(kept.is_some());
+    s.clear_log();
+    let dir = tempfile::tempdir().unwrap();
+    let req = Request {
+        url,
+        headers: Default::default(),
+        dest: Destination::Dir(dir.path().to_owned()),
+    };
+    // 127.0.0.1 stands for the other adapter's address.
+    let opts = Options {
+        route: mdm_engine::Route::Bound(std::sync::Arc::new(mdm_engine::net::Binding {
+            label: "another adapter".into(),
+            v4: Some(std::net::Ipv4Addr::LOCALHOST),
+            ..Default::default()
+        })),
+        ..opts
+    };
+    Download::start_with(req, opts, kept).wait().await.unwrap();
+    assert!(!s.log().is_empty(), "read on over the first adapter");
+}
+
 /// #372: a server that refuses a browser's User-Agent with 403 (seen on a public
 /// PDF) is asked once more with DDM's own, and the download goes on.
 #[tokio::test]

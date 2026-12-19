@@ -559,6 +559,11 @@ impl App {
         crate::i18n::set_lang(settings.language.as_deref());
         crate::theme::language_fonts(ctx);
         crate::regional::set(&settings.regional);
+        // How DDM's connections leave this computer (the chosen network adapter, the proxy, the
+        // DNS), known before anything below starts one: the command that started DDM is handled
+        // at the first tick, and the remote control listens from here on.
+        let route = crate::netwatch::route_now(&settings.net_adapter);
+        crate::settings::share_net(&settings, route.clone());
         if settings.proxy_mode == 2 {
             crate::pacfetch::refresh(&settings.proxy_script, &rt);
         }
@@ -660,6 +665,7 @@ impl App {
             _ => View::All,
         };
         let show_categories = settings.show_categories;
+        let torrent_host = crate::torrents::Host::new(crate::torrents::wanted_config(&settings));
         // The remote control (#141): off unless Options → Remote turned it on.
         // The aria2-compatible endpoint: off unless Options → Remote → aria2 programs... is on.
         let aria2 = crate::remote::start_aria2(&rt, sink.clone(), &settings);
@@ -793,7 +799,7 @@ impl App {
             file_speed: (0.0, Instant::now(), 0),
             blocklist_busy: Default::default(),
             torrents_started: false,
-            torrent_host: crate::torrents::Host::new(),
+            torrent_host,
             ed2k_host: Default::default(),
             remote,
             aria2,
@@ -810,7 +816,7 @@ impl App {
             debrid_from: 0,
             debrid_hosts_asked: None,
             debrid_asking: Default::default(),
-            route: mdm_engine::Route::Any,
+            route,
             adapter_paused: Vec::new(),
             helper_rates: HashMap::new(),
             helper_started: HashMap::new(),

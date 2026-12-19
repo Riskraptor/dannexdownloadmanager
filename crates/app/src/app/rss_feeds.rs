@@ -130,10 +130,9 @@ impl App {
                         mdm_torrent::Source::File(crate::torrents::fetch_torrent(remote).await?)
                     }
                 };
-                let t = host.session(known).await?;
-                t.metadata(&src, std::time::Duration::from_secs(180), None)
+                host.metadata(known, &src, std::time::Duration::from_secs(180), None)
                     .await
-                    .map_err(|e| crate::errors::torrent(&e))
+                    .map_err(|(e, _)| e)
             }
             .await;
             out.lock().unwrap().push(RssEvent::Looked {

@@ -313,16 +313,9 @@ impl TorrentDialog {
                     }
                 },
             };
-            let res = match host.session(known).await {
-                Ok(t) => t
-                    .metadata(&src, METADATA_WAIT, Some(&watch))
-                    .await
-                    .map_err(|e| {
-                        let late = matches!(e, mdm_torrent::TorrentError::MetadataTimeout);
-                        (crate::errors::torrent(&e), late)
-                    }),
-                Err(e) => Err((e, false)),
-            };
+            let res = host
+                .metadata(known, &src, METADATA_WAIT, Some(&watch))
+                .await;
             *out.lock().unwrap() = Some(res);
             ctx.request_repaint();
         });

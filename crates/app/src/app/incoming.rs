@@ -585,14 +585,9 @@ impl App {
                 self.session_hashes(),
             );
             self.rt.spawn(async move {
-                let res = match host.session(known).await {
-                    Ok(t) => t
-                        .metadata(&source, crate::torrentdlg::METADATA_WAIT, None)
-                        .await
-                        .map_err(|e| crate::errors::torrent(&e)),
-                    Err(e) => Err(e),
-                };
-                *out.lock().unwrap() = Some(res);
+                let wait = crate::torrentdlg::METADATA_WAIT;
+                let res = host.metadata(known, &source, wait, None).await;
+                *out.lock().unwrap() = Some(res.map_err(|(e, _)| e));
             });
             self.remote_torrents.push(crate::remote::Lookup {
                 slot,
