@@ -347,6 +347,45 @@ fn site_logins_match_by_host_and_path() {
     );
 }
 
+/// A login goes to the folder it was saved for, not to one whose name begins the same, and the
+/// closest entry wins whatever their order; one saved for https doesn't go over http.
+#[test]
+fn a_site_login_goes_where_it_was_meant_for() {
+    let login = |site: &str| (site.to_owned(), site.to_owned(), "pw".to_owned());
+    let s = Settings {
+        site_logins: vec![
+            login("*.example.com"),
+            login("files.example.com/private"),
+            login("files.example.com/private/mine/"),
+            login("https://safe.test/in"),
+        ],
+        ..Settings::default()
+    };
+    let user = |u: &str| s.site_login(&url::Url::parse(u).unwrap()).map(|l| l.0);
+    for (address, entry) in [
+        (
+            "https://files.example.com/private/x.zip",
+            "files.example.com/private",
+        ),
+        (
+            "https://files.example.com/private",
+            "files.example.com/private",
+        ),
+        (
+            "https://files.example.com/private-other/x.zip",
+            "*.example.com",
+        ),
+        (
+            "https://files.example.com/private/mine/x.zip",
+            "files.example.com/private/mine/",
+        ),
+        ("https://safe.test/in/x.zip", "https://safe.test/in"),
+    ] {
+        assert_eq!(user(address).as_deref(), Some(entry), "{address}");
+    }
+    assert_eq!(user("http://safe.test/in/x.zip"), None);
+}
+
 #[test]
 fn listed_file_types() {
     let s = Settings::default();

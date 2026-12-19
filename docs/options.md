@@ -117,7 +117,7 @@ More in [Connections and speed](connections-and-speed.md).
 ![Options on its Sites Logins page: a list of sites with their user names](images/help/options-logins.webp)
 *Sites Logins: a user name and password per site.*
 
-User names and passwords for sites that ask for them. **New** adds a row: the site (with a path if the login is only for part of it), the user name and the password. **Edit** and **Remove** change or delete the selected row. DDM uses the login for every download from that site. A login typed in **Add URL** (**Log in to the server**) takes priority for that one download.
+User names and passwords for sites that ask for them. **New** adds a row: the site (with a path if the login is only for that folder and what is in it), the user name and the password. The entry closest to a download's address is used; one written with `https://` goes over encrypted connections only. **Edit** and **Remove** change or delete the selected row. DDM uses the login for every download from that site. A login typed in **Add URL** (**Log in to the server**) takes priority for that one download.
 
 The passwords (these, the proxy's and the debrid accounts') are kept in the system's keychain: Windows Credential Manager, the keyring on Linux (Secret Service: GNOME Keyring, KeePassXC and others) or the macOS keychain; DDM's settings keep only a reference. A locked keyring is never unlocked for DDM: without one, they stay in DDM's settings, sealed for your Windows account on Windows. **Options → Accounts** says where they are. A [portable copy](portable.md) keeps them in its own folder.
 
