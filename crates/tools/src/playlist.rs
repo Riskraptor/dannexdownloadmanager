@@ -52,6 +52,8 @@ pub struct Progress {
     pub done: bool,
     /// More were there than [`MAX_ENTRIES`]: the listing stopped there.
     pub capped: bool,
+    /// Why it broke off. None once `done`: the site gave all it lists (fewer than `total` when
+    /// it keeps some to itself, private or deleted ones).
     pub error: Option<String>,
 }
 
@@ -153,7 +155,6 @@ impl Listing {
             "-j",
             "--playlist-items",
             &range,
-            "--no-warnings",
         ]
         .map(String::from)
         .to_vec();
@@ -221,7 +222,11 @@ impl Listing {
                         Ok(Some(st)) => {
                             let ended = slot.take().expect("checked");
                             drop(slot);
-                            break (!st.success()).then(|| ended.failure().to_string());
+                            break if st.success() {
+                                gave_up(&ended.last_words())
+                            } else {
+                                Some(ended.failure().to_string())
+                            };
                         }
                         Ok(None) => {}
                         Err(_) => break None,
@@ -232,8 +237,11 @@ impl Listing {
                 child.lock().unwrap_or_else(|e| e.into_inner()).take();
                 let mut sh = shared.lock().unwrap_or_else(|e| e.into_inner());
                 // Told even part-way (a site that stopped answering): what was listed stays, and
-                // the window says where it stopped. Stopped by us (capped, cancelled): no error.
-                if !sh.progress.capped {
+                // the window says where it stopped. Stopped by us (capped, cancelled) or all of
+                // it here: no error.
+                let end = to.or(sh.progress.total);
+                let last = sh.entries.last().map_or(0, |e| e.index);
+                if !sh.progress.capped && end.is_none_or(|end| last < end) {
                     sh.progress.error = failure;
                 }
                 sh.progress.done = true;
@@ -330,6 +338,23 @@ impl Drop for Counts {
     fn drop(&mut self) {
         self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
     }
+}
+
+/// Why a listing that ended well stopped part-way all the same, from the last lines yt-dlp said:
+/// a page of the list that came without its videos, asked for a few times, is only a warning to
+/// it ("Incomplete data received. Giving up after 3 retries"), and the list ends there.
+fn gave_up(last_words: &str) -> Option<String> {
+    last_words
+        .lines()
+        .rev()
+        .filter_map(|l| l.strip_prefix("WARNING:"))
+        .map(str::trim)
+        .find(|w| {
+            let w = w.to_ascii_lowercase();
+            w.contains("giving up after")
+                || (w.contains("incomplete data received") && !w.contains("retrying"))
+        })
+        .map(str::to_owned)
 }
 
 /// Read yt-dlp's lines into `shared` until it ends, the list is capped, or it's stopped.

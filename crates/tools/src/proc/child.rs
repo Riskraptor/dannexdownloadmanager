@@ -53,20 +53,26 @@ impl Spawned {
             .join("\n")
     }
 
+    /// [`Spawned::tail`] once it has ended: its last lines are waited for (the stderr reader is
+    /// another thread, and on a busy machine it came after the exit was seen: "stopped without
+    /// saying why"), up to two seconds, as something it started may keep stderr open.
+    pub fn last_words(&self) -> String {
+        let end = Instant::now() + Duration::from_secs(2);
+        while !self.stderr_done.load(std::sync::atomic::Ordering::Acquire) && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        self.tail()
+    }
+
     /// The tool's `WARNING:` lines so far, oldest first, without the word.
     pub fn warnings(&self) -> Vec<String> {
         self.warnings.lock().unwrap().clone()
     }
 
     /// A failure with what the tool said (its last `ERROR:` line, else its last line). Called
-    /// once it has ended: its last lines are waited for (the stderr reader is another thread, and
-    /// on a busy machine it came after the exit was seen: "stopped without saying why"), up to
-    /// two seconds, as something it started may keep stderr open.
+    /// once it has ended ([`Spawned::last_words`]).
     pub fn failure(&self) -> ProcError {
-        let end = Instant::now() + Duration::from_secs(2);
-        while !self.stderr_done.load(std::sync::atomic::Ordering::Acquire) && Instant::now() < end {
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        self.last_words();
         let tail = self.tail.lock().unwrap();
         let message = tail
             .iter()

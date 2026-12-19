@@ -430,10 +430,15 @@ fn fake_channel(tab: &str) -> ExitCode {
 fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
     let (kind, n) = list.split_once('/').unwrap_or((list, "0"));
     // `?fail=<i>`: the site stops answering at entry i (on a listing from the start only: listed
-    // again from there, as after a pause, it goes on).
-    let (n, fail) = match n.split_once("?fail=") {
-        Some((n, f)) => (n, f.parse::<u64>().ok()),
-        None => (n, None),
+    // again from there, as after a pause, it goes on). `?lost=<i>`: its page from entry i comes
+    // without videos, there too, of which yt-dlp only warns. `?hidden=<i>`: it lists none from
+    // entry i on, and says nothing.
+    let (n, way, at) = match n
+        .split_once('?')
+        .and_then(|(n, q)| Some((n, q.split_once('=')?)))
+    {
+        Some((n, (way, at))) => (n, way, at.parse::<u64>().ok()),
+        None => (n, "", None),
     };
     let n: u64 = n.parse().unwrap_or(0);
     let count = if kind == "playlist" {
@@ -451,7 +456,21 @@ fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
         .map(|(a, b)| (a.parse().unwrap_or(1), b.parse().unwrap_or(n)))
         .unwrap_or((1, n));
     for i in from..=to.min(n) {
-        if fail == Some(i) && from == 1 {
+        if way == "hidden" && at == Some(i) {
+            return ExitCode::SUCCESS;
+        }
+        if way == "lost" && at == Some(i) && from == 1 {
+            // Its warnings as it gives them, none when told not to.
+            if !std::env::args().any(|a| a == "--no-warnings") {
+                let said = "WARNING: [youtube:tab] Incomplete data received.";
+                for n in 1..=3 {
+                    eprintln!("{said} Retrying ({n}/3)...");
+                }
+                eprintln!("{said} Giving up after 3 retries");
+            }
+            return ExitCode::SUCCESS;
+        }
+        if way == "fail" && at == Some(i) && from == 1 {
             eprintln!(
                 "ERROR: [youtube:tab] Unable to download API page: HTTP Error 429: Too Many Requests"
             );

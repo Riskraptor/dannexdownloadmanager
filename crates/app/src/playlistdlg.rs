@@ -27,6 +27,7 @@ mod channel;
 mod options;
 mod picks;
 mod rows;
+mod words;
 
 #[cfg(test)]
 mod tests;
@@ -34,6 +35,7 @@ mod tests;
 use channel::Channel;
 pub(crate) use picks::{DEFAULT_PICK, picks};
 pub(crate) use rows::first_only;
+pub(crate) use words::stopped_for;
 
 /// Adding more than this many downloads at once is asked first.
 pub const CONFIRM_ABOVE: usize = 500;
@@ -298,7 +300,7 @@ impl PlaylistView {
                 self.more = false;
                 self.error = None;
             }
-            Err(e) => self.error = Some(mdm_tools::words::own(&e.to_string()).into_owned()),
+            Err(e) => self.error = Some(stopped_for(&e.to_string())),
         }
     }
 
@@ -355,10 +357,10 @@ impl PlaylistView {
                     crate::i18n::t("Listing stopped after {n} videos: {error}"),
                     &[
                         ("n", &crate::i18n::integer(n as u64)),
-                        ("error", &mdm_tools::words::own(&e)),
+                        ("error", &stopped_for(&e)),
                     ],
                 )),
-                Some(e) => Some(mdm_tools::words::own(&e).into_owned()),
+                Some(e) => Some(stopped_for(&e)),
                 // i18n: in Download video, a playlist or channel that lists no video
                 None if n == 0 => Some(crate::i18n::t("This list has no videos").into()),
                 None => None,
