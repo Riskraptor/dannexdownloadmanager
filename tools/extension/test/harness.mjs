@@ -113,6 +113,7 @@ export function fakeApi({
   };
   if (firefox) downloads.onCreated = event("created");
   else downloads.onDeterminingFilename = event("determining");
+  downloads.onChanged = event("changed");
   const api = {
     downloads,
     storage: {
@@ -224,6 +225,7 @@ export function fakeApi({
     },
     webRequest: {
       onBeforeRequest: event("beforeRequest"),
+      onBeforeRedirect: event("beforeRedirect"),
       onBeforeSendHeaders: event("beforeSendHeaders"),
       onHeadersReceived: event("headersReceived"),
       onResponseStarted: event("responseStarted"),
@@ -380,12 +382,13 @@ const quietConsole = { ...console, error: (...a) => complaints.push(["error", ..
 
 // `extra`: more of the script's globals (a `Date` whose clock the test moves, a `setTimeout`).
 // Its timers of a second or more (a host's time to answer, a copy's question) don't keep these
-// tests running once they are done. Returns the script's globals.
-export function load(api, firefox, extra = {}) {
+// tests running once they are done. `chromium`: the Chromium version the browser says it is.
+// Returns the script's globals.
+export function load(api, firefox, { chromium = "140", ...extra } = {}) {
   const ctx = {
     fetch: fakeFetch,
     crypto: globalThis.crypto,
-    navigator: { userAgent: "UA", userAgentData: { brands: [{ brand: "Chromium" }, { brand: "Brave" }] } },
+    navigator: { userAgent: "UA", userAgentData: { brands: [{ brand: "Chromium", version: chromium }, { brand: "Brave", version: chromium }] } },
     console: quietConsole,
     URL,
     URLSearchParams,

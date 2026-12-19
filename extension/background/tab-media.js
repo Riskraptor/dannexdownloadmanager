@@ -316,6 +316,7 @@ function noteResponse(d) {
     if (d.statusCode === 200 && type && /^\s*(text\/html|application\/xhtml)/i.test(type.value || "")) {
       forget(loadedPages, 120000);
       loadedPages.set(d.url, { at: Date.now() });
+      formAnswered(d);
       // A new document in the tab: what the last one loaded goes. A prerendered one waits apart.
       if (d.type === "main_frame" && d.tabId >= 0) {
         mediaBack.then(() => (prerendering(d) ? newDocument(preKey(d.tabId), d.url, d.frameId) : newDocument(d.tabId, d.url, undefined, d.timeStamp)));

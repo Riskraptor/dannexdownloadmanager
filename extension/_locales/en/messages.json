@@ -171,6 +171,10 @@
     "message": "Its site is on Dannex Download Manager's list of sites to leave alone (Options → File types).",
     "description": "why a download stayed with the browser: its web site is on the app's list of sites not to take downloads from"
   },
+  "declined_page_site": {
+    "message": "It came from a page on Dannex Download Manager's list of sites to leave alone (Options → File types).",
+    "description": "why a download stayed with the browser: the file is on another server, but the page with its link is on the app's list of web sites not to take downloads from"
+  },
   "declined_address": {
     "message": "Its address is on Dannex Download Manager's list of addresses to leave alone (Options → File types).",
     "description": "why a download stayed with the browser: its address matches the app's list of addresses not to take"

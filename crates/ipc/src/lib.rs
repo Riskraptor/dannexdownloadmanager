@@ -49,6 +49,12 @@ pub struct Command {
     pub start_queue: bool,
     /// From the browser: request context to reuse.
     pub referer: Option<String>,
+    /// From the browser: the page whose link, form or script started the download, as its tab
+    /// showed it (the Referer is often cut to the site). Kept as the download's page, where a
+    /// new address is looked for (Refresh download address); sent to no server as such. An older
+    /// extension, or a private window, sends none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub web_page: Option<String>,
     /// This hand-over's own id (any text up to 64 characters, new for each): a command sent
     /// again with it, its answer lost on the way, is answered `ok` and not taken twice. Without
     /// one, a command is taken as often as it comes.

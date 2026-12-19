@@ -324,13 +324,15 @@ async function pageMessage(m, sender) {
       incognito: Boolean(tab.incognito),
       ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}),
       ...(name ? { filename: name } : {}),
+      page: (tab.url && /^https?:/i.test(tab.url) ? tab.url : page) || "",
+      post: null,
       explicit: true,
     });
     if (!reply.ok) explain(reply.why);
     return { ok: Boolean(reply.ok), why: reply.why };
   }
   if (m.type === "bypass" && typeof m.url === "string") {
-    bypass.set(m.url, { at: Date.now() });
+    bypass.set(m.url, { at: Date.now(), tab: tab.id });
     return { ok: true };
   }
   // page.js: Options' keys held, or a press with them, for a download no link names.

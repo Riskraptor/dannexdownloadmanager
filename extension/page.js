@@ -129,6 +129,22 @@
     tell({ type: "force", url: a.href, ...(name ? { name } : {}) });
   };
 
+  // Once the background knows of the click (`type`), it goes on as a plain one (the page's own
+  // handling, the browser's), without the keys the browser would act on (Alt's download of the
+  // link itself, Shift's window, Ctrl's tab).
+  const follow = (e, a, type) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const target = e.target;
+    tell({ type, url: a.href }).then(() => {
+      try {
+        target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, view: globalThis.window }));
+      } catch {
+        a.click();
+      }
+    });
+  };
+
   // Which of Options' keys `k` is ("prevent", "force", "take"), or "".
   const whichKeys = (k) => (!k ? "" : k === keys.prevent ? "prevent" : k === keys.force ? "force" : k === keys.take ? "take" : "");
 
@@ -168,24 +184,13 @@
       return force(e, a);
     }
     if (!/^https?:/i.test(a.href)) return;
-    // The file this click leads to is DDM's: the tab is watched for it first, then the click goes
-    // on as a plain one (the page's own handling, the browser's), without the keys the browser
-    // would act on (Alt's download of the link itself, Shift's window, Ctrl's tab); the
-    // background takes the first file it leads to.
-    if (keys.take && k === keys.take && e.type === "click" && e.button === 0) {
-      e.preventDefault();
-      e.stopPropagation();
-      const target = e.target;
-      tell({ type: "take", url: a.href }).then(() => {
-        try {
-          target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, view: globalThis.window }));
-        } catch {
-          a.click();
-        }
-      });
-      return;
-    }
+    // The file this click leads to is DDM's: the tab is watched for it first, and the background
+    // takes the first file it leads to.
+    if (keys.take && k === keys.take && e.type === "click" && e.button === 0) return follow(e, a, "take");
     if (keys.prevent && k === keys.prevent) {
+      // With Alt, Chromium would save whatever the link answers with, a site's bot check too, and
+      // Firefox do nothing: the link is followed, and the file it leads to is the browser's.
+      if (e.altKey && e.type === "click" && e.button === 0) return follow(e, a, "bypass");
       tell({ type: "bypass", url: a.href });
       return;
     }

@@ -228,6 +228,16 @@ pub fn web_address(s: &str) -> bool {
     Url::parse(s.trim()).is_ok_and(|u| matches!(u.scheme(), "http" | "https"))
 }
 
+/// The page a download handed over with `context` came from: the one its tab showed, else its
+/// Referer, which browsers often cut to the site's address (a refresh would look on its home page).
+pub fn page_from(context: &mdm_ipc::Command) -> Option<String> {
+    [&context.web_page, &context.referer]
+        .into_iter()
+        .flatten()
+        .find(|p| web_address(p))
+        .cloned()
+}
+
 /// Files saved by `yt-dlp` or `gallery-dl` waiting for Mark-of-the-Web after deferred rename.
 #[derive(Clone, Debug)]
 pub(crate) struct PendingMark {

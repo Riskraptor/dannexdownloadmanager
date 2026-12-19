@@ -38,6 +38,9 @@ pub(super) struct Message {
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").
     pub(super) brands: Vec<String>,
     pub(super) filename: Option<String>,
+    /// The page whose link, form or script started the download (`mdm_ipc::Command::web_page`);
+    /// an older extension, or a private window, sends none.
+    pub(super) page_url: Option<String>,
     /// Where the browser's redirects from `url` ended.
     pub(super) final_url: Option<String>,
     /// The browser's own download: its size (bytes, when known) and type.

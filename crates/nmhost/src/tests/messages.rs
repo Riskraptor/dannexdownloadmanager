@@ -332,6 +332,23 @@ fn cookies_keep_their_domains() {
     assert!(!serde_json::to_string(&c).unwrap().contains("cookie_jar"));
 }
 
+/// The page a download was started from goes to the app, never a private window's.
+#[test]
+fn the_page_a_download_came_from() {
+    let page = "https://shop.test/software/tool";
+    let m = |private: bool| Message {
+        url: "https://cdn.test/tool.zip".into(),
+        referrer: Some("https://shop.test/".into()),
+        page_url: Some(page.into()),
+        private,
+        ..Default::default()
+    };
+    let c = to_command(m(false));
+    assert_eq!(c.web_page.as_deref(), Some(page));
+    assert_eq!(c.referer.as_deref(), Some("https://shop.test/"));
+    assert_eq!(to_command(m(true)).web_page, None);
+}
+
 #[test]
 fn message_to_command() {
     let m: Message = serde_json::from_str(

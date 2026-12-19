@@ -26,41 +26,47 @@ const OPENED = {
   MKV: ["video/x-matroska"],
 };
 const OPENED_RULE = 1;
-// The allow rules for exact excluded hosts follow it (ids from 2).
+// The allow rules (excluded sites with a `*` inside, excluded addresses, files only their page
+// can use) follow it.
 const OPENED_ALLOW = 2;
 // At most this many: their ids run from OPENED_ALLOW (below capture.js's TAKE_RULE, 900).
 const OPENED_ALLOWS = 500;
+// An answer that is a download already, with its server's own name for it: never set again, which
+// would drop that name.
+const IS_ATTACHMENT = { header: "content-disposition", values: ["attachment*"] };
 let openedTypes = [];
 // The start's first reading of the rules (`openedTypes` set from them), set where this script
 // starts. A Firefox page load can be what wakes this script: its answer waits for it, else a PDF
 // or an MP3 Options take was left to open in the browser at the first click after a while idle.
 let openedReady = Promise.resolve();
 
-// Options' excluded sites as the rules need them, read as the app reads them: `*.example.com`
-// is the domain and its subdomains (a rule's domain condition), a plain name that host only
-// (an allow rule of its own). As the browser writes a host: no port, punycode.
+// Options' excluded sites as the rules need them, read as `siteListed` reads them: a site with its
+// subdomains is a rule's domain condition (as the browser writes a host: no port, punycode), one
+// with another `*` an expression.
 function excludedHosts() {
-  const wide = [];
-  const exact = [];
+  const domains = [];
+  const wild = [];
   for (const raw of ((rules && rules.excludedSites) || "").split(/\s+/)) {
-    const p = raw.trim().replace(/^[a-z]+:\/\//i, "").split("/")[0];
-    const sub = p.startsWith("*.");
-    let host = "";
-    try {
-      host = new URL(`http://${sub ? p.slice(2) : p}`).hostname;
-    } catch {
+    const p = sitePattern(raw);
+    const base = p.startsWith("*.") ? p.slice(2) : p;
+    if (base.includes("*")) {
+      wild.push(base);
       continue;
     }
-    if (!host || host.includes("*")) continue;
-    (sub ? wide : exact).push(host);
+    try {
+      const host = new URL(`http://${base}`).hostname;
+      if (host && !domains.includes(host)) domains.push(host);
+    } catch {
+      // Not a site.
+    }
   }
-  return { wide, exact };
+  return { domains, wild };
 }
 
 function openedMimes(r) {
   if (!r || !r.capture || !r.opened) return [];
-  const listed = new Set(r.types.split(/\s+/).map((s) => s.toUpperCase()));
-  return [...new Set(Object.entries(OPENED).flatMap(([k, m]) => (listed.has(k) ? m : [])))];
+  const patterns = typePatterns(r.types);
+  return [...new Set(Object.entries(OPENED).flatMap(([type, m]) => (patterns.some((p) => p.test(type)) ? m : [])))];
 }
 
 // Options' excluded address pattern (`*` any run of characters; without a scheme, the address after
@@ -88,7 +94,8 @@ async function syncOpenedRuleNow() {
   const { why } = await readStatus();
   // Off, DDM not reached, or this copy standing aside (the other copy keeps its own rule).
   const aside = (await copyState()).dormant;
-  openedTypes = paused || aside || (why && why !== "update-app") ? [] : openedMimes(rules);
+  const off = paused || aside || (why && why !== "update-app") || !(FIREFOX || HEADER_RULES);
+  openedTypes = off ? [] : openedMimes(rules);
   const dnr = ext.declarativeNetRequest;
   if (FIREFOX || !dnr || !dnr.updateSessionRules) return;
   const hosts = excludedHosts();
@@ -100,24 +107,27 @@ async function syncOpenedRuleNow() {
       responseHeaders: [{ header: "content-disposition", operation: "set", value: "attachment" }],
     },
     condition: {
-      resourceTypes: ["main_frame"],
+      resourceTypes: PAGE_LOADS,
       responseHeaders: [{ header: "content-type", values: openedTypes.map((m) => `${m}*`) }],
-      // Options' excluded sites keep opening in the browser.
-      ...(hosts.wide.length ? { excludedRequestDomains: hosts.wide } : {}),
+      excludedResponseHeaders: [IS_ATTACHMENT],
+      // Options' excluded sites keep opening in the browser, and the files their pages lead to on
+      // another server.
+      ...(hosts.domains.length ? { excludedRequestDomains: hosts.domains, excludedInitiatorDomains: hosts.domains } : {}),
     },
   };
-  const esc = (h) => h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const esc = (h) => h.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*");
   // Options' excluded addresses keep opening too: the extension leaves them to the browser, which
   // would otherwise save the file the rule made an attachment instead of showing it.
   const filters = [
-    ...hosts.exact.map((h) => `^[a-z]+://${esc(h)}(:[0-9]+)?/`),
+    DRIVE_PRINT.source,
+    ...hosts.wild.map((h) => `^[a-z]+://([^/]*\\.)?${esc(h)}(:[0-9]+)?/`),
     ...((rules && rules.excludedAddresses) || []).map(addressRegex).filter(Boolean),
   ];
   const allows = filters.slice(0, OPENED_ALLOWS).map((regexFilter, i) => ({
     id: OPENED_ALLOW + i,
     priority: 2,
     action: { type: "allow" },
-    condition: { resourceTypes: ["main_frame"], regexFilter },
+    condition: { resourceTypes: PAGE_LOADS, regexFilter },
   }));
   try {
     const old = (await dnr.getSessionRules()).map((r) => r.id);
@@ -127,6 +137,40 @@ async function syncOpenedRuleNow() {
       addRules: openedTypes.length ? [rule, ...allows] : [],
     });
   } catch {
-    // A browser without header conditions (Chrome before 128): it opens them as before.
+    // Refused: the browser opens them as before.
   }
+}
+
+// The names servers gave the files the rules above make downloads of, by address (two minutes):
+// "attachment" takes the place of the header that said it ("inline; filename=..."), and the
+// browser then names the file after its address. Read from the answer as it came.
+const servedNames = new Map();
+if (HEADER_RULES && ext.webRequest && ext.webRequest.onHeadersReceived) {
+  ext.webRequest.onHeadersReceived.addListener(
+    (d) => {
+      servedNames.delete(d.url);
+      if (!openedTypes.length && !takes.size) return;
+      const cd = headerOf(d, "content-disposition");
+      const name = /^\s*attachment/i.test(cd) ? "" : savedName(dispositionName(headerText(cd)));
+      if (!name) return;
+      forget(servedNames, 120000);
+      servedNames.set(d.url, { at: Date.now(), name });
+    },
+    { urls: ["<all_urls>"], types: PAGE_LOADS },
+    ["responseHeaders"],
+  );
+}
+
+// `name` as a file may be called (the browser refuses a name with anything else).
+function savedName(name) {
+  const last = String(name).split(/[\\/]/).pop() || "";
+  return last.replace(/[\x00-\x1f\x7f<>:"|?*]/g, "_").replace(/^[\s.]+|[\s.]+$/g, "").slice(0, 200);
+}
+
+// Its server's name for a file those rules made a download, or "" (the browser's own is right).
+function servedName(item, url) {
+  const s = item.byExtensionId ? null : servedNames.get(url);
+  if (!s || Date.now() - s.at > 120000) return "";
+  const type = extensionOf(item.filename || "");
+  return extensionOf(s.name) || !type ? s.name : `${s.name}.${type}`;
 }

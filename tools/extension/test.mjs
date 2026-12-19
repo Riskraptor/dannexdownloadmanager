@@ -11,6 +11,8 @@ const AREAS = [
   "toolbar",
   "copies",
   "requests",
+  "asked",
+  "opened",
   "players",
   "video-messages",
   "tab-media",

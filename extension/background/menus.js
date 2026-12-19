@@ -333,7 +333,7 @@ ext.contextMenus?.onClicked.addListener(async (info, tab) => {
     // reads them only as bars.
     const link = /^ed2k:\/\/(\||%7C)/i.test(url || "") ? url.replace(/%7C/gi, "|") : url;
     if (!link || !(/^(https?|ftps?|ftpes):/i.test(link) || /^magnet:\?/i.test(link) || /^ed2k:\/\/\|/i.test(link)) || link.length > URL_MAX) return;
-    const reply = await handOff({ url: link, referrer: info.pageUrl, incognito, storeId, explicit: true });
+    const reply = await handOff({ url: link, referrer: info.pageUrl, page: info.pageUrl, incognito, storeId, post: null, explicit: true });
     if (!reply.ok) explain(reply.why);
     return;
   }

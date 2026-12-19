@@ -137,15 +137,24 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1) : "";
 }
 
-// As the app matches them (mdm_ipc::capture): `*.example.com` takes the domain and its
-// subdomains; an address pattern's `*` any run of characters.
-function hostMatches(host, pattern) {
-  let p = pattern.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0];
-  if (p.startsWith("*.")) {
-    p = p.slice(2);
-    return host === p || host.endsWith("." + p);
-  }
-  return p !== "" && host === p;
+// An excluded site as it is compared: without its scheme, port, path and last dot, lower case.
+function sitePattern(p) {
+  return p.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].replace(/:\d*$/, "").replace(/\.+$/, "");
+}
+
+// As the app matches them (mdm_ipc::capture::site_listed): `example.com` and `*.example.com` are
+// both the site and its subdomains, any other `*` any run of characters; an address pattern's
+// `*` too.
+function siteListed(host, pattern) {
+  const p = sitePattern(pattern);
+  const base = p.startsWith("*.") ? p.slice(2) : p;
+  if (!base) return false;
+  // Each of the host's own names from the whole one up: www.example.com, example.com, com.
+  const names = host.replace(/\.+$/, "").split(".");
+  return names.some((_, i) => {
+    const name = names.slice(i).join(".");
+    return base.includes("*") ? wildcard(base, name) : name === base;
+  });
 }
 
 function wildcard(pattern, text) {
@@ -160,15 +169,15 @@ function addressMatches(pattern, url) {
   return wildcard(p, p.includes("://") ? url : url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ""));
 }
 
+// Whether `url` is on a site Options leave to the browser.
+function siteExcluded(r, url) {
+  const host = siteOf(url).toLowerCase();
+  return Boolean(host) && r.excludedSites.split(/\s+/).some((p) => p && siteListed(host, p));
+}
+
 // Which of Options' lists leaves `url` to the browser: "site", "address", or "" (neither).
 function excludedBy(r, url) {
-  let host = "";
-  try {
-    host = new URL(url).hostname.toLowerCase();
-  } catch {
-    return "site";
-  }
-  if (r.excludedSites.split(/\s+/).some((p) => p && hostMatches(host, p))) return "site";
+  if (!siteOf(url) || siteExcluded(r, url)) return "site";
   if (r.excludedAddresses.some((p) => addressMatches(p, url))) return "address";
   return "";
 }
@@ -182,6 +191,7 @@ const DECLINED_NAMES = {
   Browser: "browser",
   FileType: "file-type",
   Site: "site",
+  PageSite: "page-site",
   Address: "address",
   Small: "small",
 };

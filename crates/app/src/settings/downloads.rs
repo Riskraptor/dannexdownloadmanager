@@ -30,9 +30,9 @@ impl Settings {
             multi_source: self.multi_source,
             user_agent: given.map_or_else(mdm_engine::agent::automatic, str::to_owned),
             automatic_agent: given.is_none(),
-            // Sites Logins by cookies: each request gets those of its address (after the
-            // browser's own).
-            cookies: self.cookie_jar(),
+            // The browser's cookies for the sites its link goes through, and Sites Logins by
+            // cookies: each request gets those of its address (after the browser's header).
+            cookies: self.download_cookies(&context.cookie_jar),
             // A browser's User-Agent (handed over, or the automatic one) may be refused on this
             // connection (#372): the one set in Options, else DDM's former one (Internet
             // Explorer 11's, which such bot checks let through), is tried once then. One the

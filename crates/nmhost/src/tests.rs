@@ -189,6 +189,34 @@ fn options_decide_what_is_taken() {
     );
     assert!(r.ok && r.types.unwrap().contains("ZIP"));
     assert_eq!(file_name_of(&msg("https://x.org/f/b.rar?x=1", "")), "b.rar");
+    // A site left alone, its file on another server: by the page, or the referrer, it came from.
+    let alone = mdm_ipc::capture::CaptureRules {
+        excluded_sites: "shop.test".into(),
+        ..Default::default()
+    };
+    let file = || msg("https://files.cdn.test/a.zip", "a.zip");
+    assert!(verdict(&file(), &alone).is_ok());
+    for from in [
+        Message {
+            referrer: Some("https://www.shop.test/".into()),
+            ..file()
+        },
+        Message {
+            page_url: Some("https://shop.test/orders/7".into()),
+            ..file()
+        },
+    ] {
+        assert_eq!(
+            verdict(&from, &alone),
+            Err(mdm_ipc::capture::Declined::PageSite)
+        );
+        assert!(verdict(&from, &mdm_ipc::capture::CaptureRules::default()).is_ok());
+        let asked = Message {
+            explicit: true,
+            ..from
+        };
+        assert!(verdict(&asked, &alone).is_ok(), "asked for: always");
+    }
     // Right-click → Download with Dannex Download Manager: any link, whatever Options say.
     let mut page = msg("https://example.com/page.html", "");
     assert!(verdict(&page, &rules).is_err());
