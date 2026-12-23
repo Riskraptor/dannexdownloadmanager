@@ -218,6 +218,8 @@ impl Link {
                         (self.tell)(json!({ "push": "rules" }));
                     }
                 }
+                // The browser's open tabs: the extension's to read or close (open-tabs.js).
+                Some("tabs") => (self.tell)(v),
                 Some("lookup") => {
                     lock(&self.state).lookups += 1;
                     self.moved.notify_all();

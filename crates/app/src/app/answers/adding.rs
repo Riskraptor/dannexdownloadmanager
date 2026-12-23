@@ -57,13 +57,18 @@ impl App {
                 self.open_video_page(url, list.context());
                 return;
             }
-            match out {
-                Outcome::Open => {}
-                Outcome::Closed => self.grabber = None,
-                Outcome::Done((start, packages)) => {
-                    self.grabber = None;
-                    self.add_grabbed(start, packages);
+            let (close, picked) = match out {
+                Outcome::Open => return self.grabber_asks(ctx),
+                Outcome::Closed => (Vec::new(), None),
+                Outcome::Done((start, mut picked)) => {
+                    (std::mem::take(&mut picked.close), Some((start, picked)))
                 }
+            };
+            if let Some(g) = self.grabber.take() {
+                self.tabs_over(&g, close);
+            }
+            if let Some((start, picked)) = picked {
+                self.add_grabbed(start, picked);
             }
         }
     }

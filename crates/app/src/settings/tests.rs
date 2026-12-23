@@ -102,6 +102,7 @@ fn the_browser_host_reads_what_options_saves() {
         key_prevent: "shift".into(),
         key_force: "ctrl+shift".into(),
         browser_menu_hidden: vec!["images".into()],
+        tab_sites: "files.test".into(),
         video_panel: false,
         video_panel_sites: "tube.test".into(),
         video_panel_video: false,
@@ -121,7 +122,11 @@ fn the_browser_host_reads_what_options_saves() {
     }
     let r = serde_json::from_value::<List>(saved).unwrap().settings;
     assert_eq!(r.click_keys(), ("shift", "ctrl+shift", ""));
-    assert_eq!(r.menu_shown(), vec!["link", "selected", "all", "media"]);
+    let shown = vec!["link", "selected", "all", "media", "tabs"];
+    assert_eq!(
+        (r.menu_shown(), r.tab_sites.as_str()),
+        (shown, "files.test")
+    );
     assert!(!r.video_panel && !r.video_panel_video && r.video_panel_audio);
     assert_eq!((r.video_panel_min_s, r.panel_corner()), (45, "bottom-left"));
     assert_eq!((r.panel_size(), r.panel_look()), ("small", "dark"));

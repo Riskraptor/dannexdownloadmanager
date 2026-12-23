@@ -164,6 +164,31 @@ fn page_links_keep_their_texts() {
     assert!(old.texts.is_empty());
 }
 
+/// An open tab's links go with the tab they are from, and a tab without one all the same: DDM
+/// counts the tabs read. A page without links stays refused.
+#[test]
+fn an_open_tab_goes_with_its_links_or_without() {
+    let read = |links: &str| {
+        let raw = format!(
+            r#"{{"links":{links},"referrer":"https://a.org/p","private":true,
+                 "tab":{{"batch":"b1","id":7,"title":"  A\n page ","done":2,"of":5,"closes":true}}}}"#
+        );
+        serde_json::from_str::<Message>(&raw).unwrap()
+    };
+    let cmd = links_command(&read(r#"["mailto:a@b","https://a.org/x.zip"]"#)).unwrap();
+    assert_eq!(cmd.links, ["https://a.org/x.zip"]);
+    assert_eq!(cmd.referer.as_deref(), Some("https://a.org/p"));
+    assert!(cmd.private);
+    let tab = cmd.tab.unwrap();
+    assert_eq!((tab.batch.as_str(), tab.id), ("b1", 7));
+    assert_eq!((tab.title.as_str(), tab.done, tab.of), ("A page", 2, 5));
+    assert!(tab.closes);
+    let none = links_command(&read("[]")).unwrap();
+    assert!(none.links.is_empty() && none.tab.is_some());
+    let page: Message = serde_json::from_str(r#"{"links":["mailto:a@b"]}"#).unwrap();
+    assert!(links_command(&page).is_none());
+}
+
 #[test]
 fn a_refusal_says_which_rule() {
     let rules = mdm_ipc::capture::CaptureRules {

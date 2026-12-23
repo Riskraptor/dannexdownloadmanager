@@ -6,6 +6,7 @@ use super::shown::natural;
 use super::*;
 
 mod pages;
+mod tabs;
 
 fn link(url: &str, referer: Option<&str>) -> Imported {
     Imported {
@@ -674,7 +675,8 @@ fn a_page_of_videos_lists_its_videos() {
     assert!(asked.iter().all(|i| !g.links[*i].video()), "{asked:?}");
     let p = g.picked();
     assert_eq!(p.links.len(), 1, "the archive, as a file");
-    let videos: Vec<(&str, &str)> = (p.videos.videos.iter())
+    assert_eq!(p.videos.len(), 1, "one site's, one lot");
+    let videos: Vec<(&str, &str)> = (p.videos[0].videos.iter())
         .map(|(u, t)| (u.as_str(), t.as_str()))
         .collect();
     assert_eq!(
@@ -688,7 +690,7 @@ fn a_page_of_videos_lists_its_videos() {
             ("https://www.youtube.com/watch?v=ccccccccccc", "ccccccccccc"),
         ]
     );
-    assert_eq!(p.videos.found.referer.as_deref(), page);
+    assert_eq!(p.videos[0].found.referer.as_deref(), page);
 }
 
 /// A page that is a playlist's or a channel's itself is offered whole, whatever of it the page

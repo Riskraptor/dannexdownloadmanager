@@ -92,6 +92,8 @@ pub const NAMES: &[Named] = &[
     // i18n: a setting's name in the list shown before settings come in from a file: the keys held while clicking that have DDM take the file a click leads to
     n(GENERAL, "key_take", mark("Keys that have DDM take the file a click leads to"), Text),
     n(GENERAL, "browser_menu_hidden", mark("DDM's commands in the browsers' right-click menu"), Whole),
+    // i18n: a setting's name in the list shown before settings come in from a file: the web sites whose open browser tabs "Download links from all open tabs" reads
+    n(GENERAL, "tab_sites", mark("Sites whose open tabs are read for links"), Text),
     n(GENERAL, "extension_offers", mark("Let Chrome and Edge offer the extension by themselves"), Switch),
     n(GENERAL, "video_panel", mark("Show a download button over videos in browsers"), Switch),
     n(GENERAL, "video_panel_video", mark("Over videos"), Switch),

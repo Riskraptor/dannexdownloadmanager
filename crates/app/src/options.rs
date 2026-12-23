@@ -27,6 +27,7 @@ mod file_types;
 mod general;
 mod lan;
 mod logins;
+mod menu_items;
 mod networks;
 mod phones;
 mod proxy;
@@ -50,6 +51,7 @@ use self::downloads::*;
 use self::ed2k::*;
 use self::general::*;
 use self::logins::*;
+use self::menu_items::*;
 use self::networks::*;
 use self::proxy::*;
 use self::remote::*;
@@ -194,7 +196,7 @@ impl OptionsDialog {
             }
             "account" => self.sub = Some(Sub::Account(AccountEdit::default())),
             "keys" => self.sub = Some(Sub::Keys(KeysEdit::from(&self.s))),
-            "menu" => self.sub = Some(Sub::Menu(menu_shown(&self.s))),
+            "menu" => self.sub = Some(Sub::Menu(MenuEdit::from(&self.s))),
             "progress" => self.sub = Some(Sub::Progress(ProgressEdit::from(&self.s))),
             // The rest of its dialogs, for screenshots: Add browser (with a sample program),
             // Advanced / Socks, Virus checking, DNS, Sites Logins → New, a site's own settings, and

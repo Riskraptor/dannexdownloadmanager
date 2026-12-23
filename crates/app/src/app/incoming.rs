@@ -94,28 +94,14 @@ impl App {
             self.dirty = true;
             return;
         }
+        // The browser's open tabs: one tab's links, among the others'.
+        if let Some(tab) = &cmd.tab {
+            self.links_of_tab(tab, &cmd);
+            return;
+        }
         // The browser's right-click menu: a page's (or a selection's) links, to tick in Import.
         if !cmd.links.is_empty() {
-            // Each with the text the page shows for it, when the extension sent them.
-            let texts = cmd
-                .link_texts
-                .iter()
-                .map(String::as_str)
-                .chain(std::iter::repeat(""));
-            let found = cmd
-                .links
-                .iter()
-                .zip(texts)
-                .map(|(url, text)| crate::transfer::Imported {
-                    url: url.clone(),
-                    referer: cmd.referer.clone(),
-                    cookies: page_data_for(url, cmd.referer.as_deref(), cmd.cookies.as_deref()),
-                    user_agent: cmd.user_agent.clone(),
-                    private: cmd.private,
-                    text: text.trim().to_owned(),
-                    ..Default::default()
-                })
-                .collect();
+            let found = open_tabs::links_sent(&cmd).collect();
             // i18n: in Import, where the addresses came from: a page in the browser
             let source = crate::i18n::t("Links from the browser").to_owned();
             self.show_import(found, source, false);

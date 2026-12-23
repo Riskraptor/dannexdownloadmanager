@@ -15,7 +15,9 @@
 //!   answer…); `{"re": n, …}` answers the app's ask `n`.
 //! - app → host, unasked: `{"push": "rules", "rules": {…}}` (Options' rules for the browser
 //!   changed: [`push_rules`], and once as the line opens), `{"push": "lookup"}` (a quality menu's
-//!   look-up moved on: [`push_lookup`]), `{"push": "bye"}` (the app quits: [`push_bye`]); and
+//!   look-up moved on: [`push_lookup`]), `{"push": "tabs", "tabs": {…}}` (the browsers' open
+//!   tabs read for their links, or closed: [`push_tabs`]), `{"push": "bye"}` (the app quits:
+//!   [`push_bye`]); and
 //!   `{"ask": n, "cookies": {"url", "private"}}`, the browser's cookies for an address now
 //!   ([`browser_cookies`]).
 
@@ -169,6 +171,13 @@ impl Hub {
         }
     }
 
+    /// What the browsers' extensions are to do with the open tabs now ([`Tabs`]); how many
+    /// browsers were told.
+    pub fn push_tabs(&self, tabs: &Tabs) -> usize {
+        self.push(&json!({ "push": "tabs", "tabs": tabs }));
+        self.lines()
+    }
+
     /// The app quits: every line is told and closed (its hosts end, and leave their program
     /// free for the setup to replace).
     pub fn push_bye(&self) {
@@ -215,6 +224,19 @@ impl Hub {
     }
 }
 
+/// What the app has the extensions do with the browsers' open tabs. `batch` is one gathering of
+/// them, named by the extension that made it (`TabLinks::batch`): only that one closes or stops.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "do", rename_all = "lowercase")]
+pub enum Tabs {
+    /// Their links read and sent, as Download links from all open tabs does.
+    Gather,
+    /// These closed: their links were taken.
+    Close { batch: String, tabs: Vec<i64> },
+    /// No more of them read: the list they went to is closed.
+    Stop { batch: String },
+}
+
 /// The browser's cookies for an address, as its extension answered ([`Hub::browser_cookies`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct BrowserCookies {
@@ -254,6 +276,11 @@ pub fn push_rules(rules: Value) {
 /// [`Hub::push_lookup`] on the app's channel.
 pub fn push_lookup() {
     Hub::global().push_lookup();
+}
+
+/// [`Hub::push_tabs`] on the app's channel (it writes to each browser's line: beside the window).
+pub fn push_tabs(tabs: &Tabs) -> usize {
+    Hub::global().push_tabs(tabs)
 }
 
 /// [`Hub::push_bye`] on the app's channel.

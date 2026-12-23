@@ -89,6 +89,7 @@ impl Default for Settings {
             key_force: mdm_ipc::capture::DEFAULT_KEY_FORCE.into(),
             key_take: String::new(),
             browser_menu_hidden: Vec::new(),
+            tab_sites: String::new(),
             regional: crate::regional::Regional::default(),
             category_dirs: Vec::new(),
             change_folder_on_last: true,

@@ -36,6 +36,7 @@ pub(super) fn capture_rules(s: &Settings) -> CaptureRules {
         key_force: s.key_force.clone(),
         key_take: s.key_take.clone(),
         browser_menu_hidden: s.browser_menu_hidden.clone(),
+        tab_sites: s.tab_sites.clone(),
         extension_offers: s.extension_offers,
         torrent_associations: s.torrent_associations,
     }
@@ -101,6 +102,7 @@ mod tests {
             key_force: "ctrl+shift".into(),
             key_take: "alt".into(),
             browser_menu_hidden: vec!["media".into()],
+            tab_sites: "files.test *.host.test".into(),
             extension_offers: false,
             torrent_associations: true,
             ..Default::default()

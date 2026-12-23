@@ -569,6 +569,9 @@ impl App {
                         "videos" => g.sample_videos(),
                         "pages" => g.sample_pages(),
                         "folder" => g.sample_folder(),
+                        "tabs" => g.sample_tabs(),
+                        // Empty, as its window opens (screenshots).
+                        "empty" => {}
                         _ => g.sample(),
                     }
                 }

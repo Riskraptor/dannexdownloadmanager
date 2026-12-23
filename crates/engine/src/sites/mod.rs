@@ -153,6 +153,12 @@ pub(crate) fn expects_file(at: &Url) -> bool {
     gdrive::expects_file(at)
 }
 
+/// The web page at `url` is a site's page for one file (a Drive file's, a WeTransfer link), which
+/// a download of that address gets.
+pub fn is_files_page(url: &Url) -> bool {
+    expects_file(url) || wetransfer::is_link(url)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

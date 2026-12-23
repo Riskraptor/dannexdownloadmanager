@@ -96,6 +96,9 @@ pub struct CaptureRules {
     /// Options → General → Customize DDM menu items...: the right-click items the browsers
     /// don't show (`MENU_ITEMS` names). The ones it lists are off; an item added later shows.
     pub browser_menu_hidden: Vec<String>,
+    /// There too: the sites whose open tabs Download links from all open tabs reads, as
+    /// `excluded_sites` names them; none: every web page open.
+    pub tab_sites: String,
     /// Test browser integration → Let browsers offer the extension: registering with the
     /// browsers also has those that take such offers (Chrome, Edge …) ask the person about the
     /// store's extension at their next start (crates/nmhost).
@@ -128,6 +131,7 @@ impl Default for CaptureRules {
             key_force: DEFAULT_KEY_FORCE.into(),
             key_take: String::new(),
             browser_menu_hidden: Vec::new(),
+            tab_sites: String::new(),
             extension_offers: true,
             torrent_associations: false,
         }
@@ -183,8 +187,9 @@ pub fn key_choice(saved: &str) -> &'static str {
 
 /// The right-click items the extension can show, by their names between the app and the
 /// extension (background.js's menu ids are `mdm-<name>`): Download with DDM (a link, picture,
-/// video or sound), Download selected links, all links, all images, all videos and audio.
-pub const MENU_ITEMS: [&str; 5] = ["link", "selected", "all", "images", "media"];
+/// video or sound), Download selected links, all links, all images, all videos and audio, links
+/// from all open tabs.
+pub const MENU_ITEMS: [&str; 6] = ["link", "selected", "all", "images", "media", "tabs"];
 
 /// Download panels: the corners the button can show in first, as the extension names them
 /// (video.js), the default first.

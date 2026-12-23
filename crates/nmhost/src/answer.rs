@@ -36,6 +36,50 @@ pub(super) fn page_data(
         .collect()
 }
 
+/// A page's links (or an open tab's, `tab`) for Link grabber; none: there is no link in them DDM
+/// downloads.
+pub(super) fn links_command(m: &Message) -> Option<mdm_ipc::Command> {
+    // Each link with its text, so the two stay in step when some are left out.
+    let texts = m
+        .texts
+        .iter()
+        .map(String::as_str)
+        .chain(std::iter::repeat(""));
+    let (links, link_texts): (Vec<String>, Vec<String>) = m
+        .links
+        .iter()
+        .zip(texts)
+        .filter(|(l, _)| downloadable(l))
+        .map(|(l, t)| (l.clone(), link_text(t)))
+        .unzip();
+    // An open tab without links counts all the same: how far the tabs have been read.
+    if links.is_empty() && m.tab.is_none() {
+        return None;
+    }
+    let link_texts = if link_texts.iter().all(String::is_empty) {
+        Vec::new()
+    } else {
+        link_texts
+    };
+    Some(mdm_ipc::Command {
+        links,
+        link_texts,
+        tab: m.tab.as_ref().map(|t| mdm_ipc::TabLinks {
+            batch: t.batch.chars().take(64).collect(),
+            id: t.id,
+            title: link_text(&t.title),
+            done: t.done,
+            of: t.of,
+            closes: t.closes,
+        }),
+        referer: m.referrer.clone().filter(|r| !r.is_empty()),
+        cookies: m.cookies.clone().filter(|c| !c.is_empty()),
+        user_agent: m.user_agent.clone(),
+        private: m.private,
+        ..Default::default()
+    })
+}
+
 /// The answer to one message, under `rules` (the app's saved Options).
 pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
     let browser = browser(&m);
@@ -58,6 +102,7 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
                 take,
             }),
             menu: Some(rules.menu_shown()),
+            tab_sites: Some(rules.tab_sites.clone()),
             magnets: Some(rules.torrent_associations),
             store: mdm_ipc::extension::store_page(),
             page_data: Some(page_data(rules, browser)),
@@ -131,37 +176,11 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
             exclude_site: Some(host.to_owned()),
             ..Default::default()
         })
-    } else if !m.links.is_empty() {
-        // Each link with its text, so the two stay in step when some are left out.
-        let texts = m
-            .texts
-            .iter()
-            .map(String::as_str)
-            .chain(std::iter::repeat(""));
-        let (links, link_texts): (Vec<String>, Vec<String>) = m
-            .links
-            .iter()
-            .zip(texts)
-            .filter(|(l, _)| downloadable(l))
-            .map(|(l, t)| (l.clone(), link_text(t)))
-            .unzip();
-        if links.is_empty() {
-            return Reply::failed("refused", "no link DDM downloads");
+    } else if !m.links.is_empty() || m.tab.is_some() {
+        match links_command(&m) {
+            Some(cmd) => Some(cmd),
+            None => return Reply::failed("refused", "no link DDM downloads"),
         }
-        let link_texts = if link_texts.iter().all(String::is_empty) {
-            Vec::new()
-        } else {
-            link_texts
-        };
-        Some(mdm_ipc::Command {
-            links,
-            link_texts,
-            referer: m.referrer.clone().filter(|r| !r.is_empty()),
-            cookies: m.cookies.clone().filter(|c| !c.is_empty()),
-            user_agent: m.user_agent.clone(),
-            private: m.private,
-            ..Default::default()
-        })
     } else if m.video {
         match video_command(&m, rules, browser) {
             Ok(cmd) => Some(cmd),

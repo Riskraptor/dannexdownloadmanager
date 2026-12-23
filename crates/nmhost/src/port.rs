@@ -3,7 +3,8 @@
 //! same `id` as soon as it is ready (a slow one, a download waiting for the app's start, holds
 //! up none of the others); the host pushes `{push: …}` by itself: `rules` (Options changed:
 //! the extension asks for them again), `ask` (the app asks the browser for an address's
-//! cookies, answered `{re, cookies, cookieJar}` or `{re, error}`) and `bye` (the host ends:
+//! cookies, answered `{re, cookies, cookieJar}` or `{re, error}`), `tabs` (the app has the
+//! extension read or close the open tabs: `mdm_ipc::session::Tabs`) and `bye` (the host ends:
 //! `app-exit`, `idle`). The first message says `port` ([`PORT_VERSION`]) and is answered with
 //! it: an older host answers without an `id`, and the extension sends one message per host to
 //! it, as before. A message without an `id` is still answered as one.

@@ -118,6 +118,7 @@ with its own fresh reading, so a stale copy in the extension can't take a file O
 | `capture_opened` | O → General → Keys... | host `opened` → extension `opened.js` | the same, extension tests |
 | `key_prevent`, `key_force`, `key_take` | O → General → Keys..., the extension's options page | host `click_keys` → `page.js`; the extension's page sets them through the app (`click_keys` command) | the same, `settings::tests::the_browser_host_reads_what_options_saves`, extension `options-general.mjs` |
 | `browser_menu_hidden` | O → General → Customize DDM menu items | host `menu_shown` → `menus.js` | the same, extension `options-general.mjs` |
+| `tab_sites` | O → General → Customize DDM menu items; Link grabber → Choose sites... | host `tabSites` → `open-tabs.js` | the same, extension `open-tabs.mjs` |
 | `video_panel*` | O → General → Download panels | host `panel_on` and its answer → `video.js` | the same, extension `options-general.mjs` |
 
 ### Windows and the look

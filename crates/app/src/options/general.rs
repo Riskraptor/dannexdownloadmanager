@@ -159,21 +159,6 @@ pub(super) const KEY_LABELS: [&str; 8] = [
     crate::i18n::mark("Ctrl+Alt+Shift"),
 ];
 
-/// Customize DDM menu items...: the browsers' right-click items (`mdm_ipc::capture::MENU_ITEMS`'
-/// order), named as the extension names them.
-pub(super) const MENU_LABELS: [&str; 5] = [
-    // i18n: Options → General → Customize DDM menu items: the browser's right-click command on a link, picture, video or sound (as the browser extension names it)
-    crate::i18n::mark("Download with DDM"),
-    // i18n: Options → General → Customize DDM menu items: the browser's right-click command on selected text (as the browser extension names it)
-    crate::i18n::mark("Download selected links with DDM"),
-    // i18n: Options → General → Customize DDM menu items: the browser's right-click command on a page (as the browser extension names it)
-    crate::i18n::mark("Download all links with DDM"),
-    // i18n: Options → General → Customize DDM menu items: the browser's right-click command on a page (as the browser extension names it)
-    crate::i18n::mark("Download all images with DDM"),
-    // i18n: Options → General → Customize DDM menu items: the browser's right-click command on a page (as the browser extension names it)
-    crate::i18n::mark("Download all videos and audio with DDM"),
-];
-
 impl OptionsDialog {
     // ---- pages --------------------------------------------------------------------------
 
@@ -426,7 +411,7 @@ impl OptionsDialog {
         )
         .clicked()
         {
-            self.sub = Some(Sub::Menu(menu_shown(&self.s)));
+            self.sub = Some(Sub::Menu(MenuEdit::from(&self.s)));
         }
         // The download button over videos in the browsers (our own panel, Sub::Panels).
         // i18n: Options → General: label before Edit...: DDM's download button over videos and sound players in web pages
@@ -514,15 +499,6 @@ pub(super) fn key_labels() -> Vec<String> {
             }
         })
         .collect()
-}
-
-/// The right-click items shown, from the settings (`MENU_LABELS`' order).
-pub(super) fn menu_shown(s: &Settings) -> [bool; 5] {
-    let mut shown = [true; 5];
-    for (i, item) in mdm_ipc::capture::MENU_ITEMS.iter().enumerate() {
-        shown[i] = !s.browser_menu_hidden.iter().any(|h| h == item);
-    }
-    shown
 }
 
 /// General → Download panels → Edit... (beyond IDM's): the button over videos on or off, over
@@ -862,33 +838,4 @@ pub(super) fn keys_dialog(ui: &mut Ui, o: Pos2, e: &mut KeysEdit) -> Outcome<()>
         true,
     );
     ok_cancel(ui, o, 272.0, y + 70.0, e.valid())
-}
-
-/// General → Customize DDM menu items → Edit...: which commands the browsers' right-click menu
-/// shows; the extension builds its menu again when it next asks DDM (its rules).
-pub(super) fn menu_dialog(ui: &mut Ui, o: Pos2, shown: &mut [bool; 5]) -> Outcome<()> {
-    let p = ui.painter().clone();
-    winui::text_in_window(
-        ui,
-        &p,
-        o.x + 14.0,
-        o.y + 22.0,
-        // i18n: Options → General → Customize DDM menu items: over the commands to tick
-        crate::i18n::t("Show these commands in the browsers' right-click menu:"),
-        LIGHT_TEXT(),
-    );
-    for (i, (on, label)) in shown.iter_mut().zip(MENU_LABELS).enumerate() {
-        winui::checkbox_light(ui, o + vec2(24.0, 34.0 + 20.0 * i as f32), on, label, true);
-    }
-    winui::paragraph(
-        &p,
-        o.x + 14.0,
-        o.y + 150.0,
-        // i18n: Options → General → Customize DDM menu items: when the browsers' menus change
-        crate::i18n::t("A browser changes its menu when you next switch to it."),
-        LIGHT_TEXT(),
-        o.x + 386.0,
-        14.0,
-    );
-    ok_cancel(ui, o, 232.0, 182.0, true)
 }

@@ -28,6 +28,7 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 - 🔄 One download over several networks at once (cable, Wi-Fi, a phone):
   [#12](https://github.com/Riskraptor/dannexdownloadmanager/issues/12)
 - 🔄 Whole playlists and channels with the subtitles chosen, translated ones too
+- 🔄 The links of all the browser's open tabs in one list to tick, of every site or those you name
 - 🔄 Setting up the browsers' extension shown step by step, and checking for updates with a bar
   that moves
 - 🔄 DDM's window never held up by a drive, a phone or a list of thousands; the chosen network

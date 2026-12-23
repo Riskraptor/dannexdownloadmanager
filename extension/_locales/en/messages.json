@@ -65,6 +65,10 @@
     "message": "Download all images with DDM",
     "description": "command in the browser's right-click menu on a page: download the pictures of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is"
   },
+  "menu_tabs": {
+    "message": "Download links from all open tabs with DDM",
+    "description": "command in the browser's right-click menu on a page: every link of every tab open in the browser, in one list of the app's to tick; keep the name DDM as it is"
+  },
   "menu_media": {
     "message": "Download all videos and audio with DDM",
     "description": "command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is"
@@ -846,6 +850,22 @@
   "toolbar_all": {
     "message": "Download all links from this page",
     "description": "item of the extension's toolbar button's right-click menu: sends every link in the current tab to Dannex Download Manager's link grabber"
+  },
+  "toolbar_tabs": {
+    "message": "Download links from all open tabs",
+    "description": "item of the extension's toolbar button's right-click menu: sends the links of every tab open in the browser to Dannex Download Manager's link grabber, in one list"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Reading the open tabs for their links...",
+    "description": "the extension's toolbar button's tooltip while the links of all open tabs are collected; the number on the button is how many tabs are left"
+  },
+  "toolbar_no_tabs": {
+    "message": "No open tab to read. The sites to read are chosen in DDM: Options, General, menu items.",
+    "description": "the extension's toolbar button's tooltip for a few seconds after Download links from all open tabs, when no tab shows a web page of the sites chosen in the app"
+  },
+  "toolbar_no_tab_links": {
+    "message": "No link was found in the open tabs.",
+    "description": "the extension's toolbar button's tooltip for a few seconds after Download links from all open tabs, when no open page has a link"
   },
   "toolbar_no_links": {
     "message": "This page has no links to download.",

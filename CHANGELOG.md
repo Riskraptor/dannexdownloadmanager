@@ -363,6 +363,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   window is kept on top.
 - Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and
   others) showed as boxes on Windows.
+- **The links of all your open tabs in one list.** Right-click a page or DDM's button in the browser
+  and choose **Download links from all open tabs**: Link grabber lists every tab's links with their
+  names and sizes, to tick all, by tab or one by one, and saves them to one folder. Choose the sites
+  whose tabs are read, and let DDM close the tabs you took files from.
 - **Link grabber's search takes a size:** `>100 KB` leaves a page's icons out.
 - Fixed: on a page full of players, each one's button sends its own video, and Safari takes a link
   whose file type is written in codes (`Report%2Ezip`).

@@ -547,6 +547,11 @@ the checksum the folder's list says. The extension sends each link's text with i
 native host keeping them so as it drops links it doesn't download: `Command::link_texts`).
 Links to videos' pages (`mdm_tools::lists::is_one_video`) are a kind of their own
 (`grabber/videos.rs`): they go to Download video, never saved as web pages.
+The links of all the browser's open tabs (`extension/background/open-tabs.js`, `app/open_tabs.rs`,
+`grabber/tabs.rs`) come as one command for each tab (`Command::tab`: the gathering, the tab, how
+many of how many), so the window fills as the tabs are read; DDM asks for them, stops them and has
+tabs closed by the push `tabs` on the extension's open port (`mdm_ipc::session::Tabs`), and the
+extension closes only tabs it read itself, still at the address they were read at.
 
 The help pages' pictures (`docs/images/help/`) come from one list, `tools/shots/shots.toml`:
 `tools/shots/make.py` opens each window through DDM's own `/show <window>` command line in a test

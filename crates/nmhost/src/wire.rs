@@ -84,6 +84,9 @@ pub(super) struct Message {
     /// The text the page shows for each of `links`, in their order (an older extension sends
     /// none).
     pub(super) texts: Vec<String>,
+    /// Download links from all open tabs: the tab `links` are of (one message each, a tab without
+    /// links too); its address is `referrer`.
+    pub(super) tab: Option<TabAsk>,
     /// The toolbar button: leave this site (a host name) to the browser.
     pub(super) exclude_site: Option<String>,
     /// Bring Dannex Download Manager's window up: the toolbar button's Open Dannex Download
@@ -116,6 +119,18 @@ pub(super) struct Message {
     /// browser...) that started this host, found by its program (`custom_browser`); never sent.
     #[serde(skip)]
     pub(super) named: Option<&'static str>,
+}
+
+/// One open tab of those read for their links (`mdm_ipc::TabLinks`).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub(super) struct TabAsk {
+    pub(super) batch: String,
+    pub(super) id: i64,
+    pub(super) title: String,
+    pub(super) done: u32,
+    pub(super) of: u32,
+    pub(super) closes: bool,
 }
 
 /// The quality menu's look-up: the video's page (as the button's click sends it), the video's
@@ -199,6 +214,10 @@ pub(super) struct Reply {
     pub(super) excluded_sites: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) excluded_addresses: Option<Vec<String>>,
+    /// For `rules`: the sites whose open tabs Download links from all open tabs reads ("": every
+    /// web page open); the extension shows that item only to an app that says so.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) tab_sites: Option<String>,
     /// For `rules`: also take listed types the browser would open itself (a PDF, an MP3).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) opened: Option<bool>,

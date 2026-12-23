@@ -159,6 +159,8 @@ pub struct App {
     /// lot opens in it when it is free.
     pub(super) grabbed_videos:
         std::collections::VecDeque<(crate::grabber::PickedVideos, Option<PathBuf>)>,
+    /// Gatherings of the browser's open tabs whose Link grabber was closed (open_tabs.rs).
+    pub(super) tabs_done: std::collections::VecDeque<String>,
     /// Download video closed this frame: the next waiting page opens after a frame without it.
     pub(super) video_closed: bool,
     /// Downloads a running queue started (until the person starts one again): no progress window
@@ -799,6 +801,7 @@ impl App {
             video_dlg: None,
             video_waiting: Default::default(),
             grabbed_videos: Default::default(),
+            tabs_done: Default::default(),
             video_closed: false,
             queue_started: Default::default(),
             lookups: Default::default(),
