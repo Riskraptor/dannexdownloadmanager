@@ -100,6 +100,8 @@ impl ViewState {
                 }
             }
             Some(("find", words)) => {
+                // Its box is on the first page.
+                self.go(Page::default());
                 words.clone_into(&mut self.words);
                 self.typed = Some(Instant::now());
             }
