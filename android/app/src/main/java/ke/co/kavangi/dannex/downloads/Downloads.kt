@@ -208,6 +208,11 @@ class Downloads(
         // download stopped by the network to stay stopped).
         for (item in runnable.filter { jobs.containsKey(it.id) }) {
             val h = hold(item, c) ?: continue
+            // A broadcast can't wait: held by its queue (its hours, a stop) or by a network rule
+            // (Wi-Fi only, roaming) its recording ends there, as Pause ends it, and what came
+            // becomes its file (made without the network). A network gone for a moment only
+            // makes it wait, and it records on after a jump.
+            if (h != Hold.NETWORK && h != Hold.SIGN_IN && own()?.finish(item.id) == true) continue
             jobs.remove(item.id)?.let {
                 it.cancel()
                 it.join()

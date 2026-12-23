@@ -1902,6 +1902,10 @@
     <string name="status_joining">Joining…</string>
     <!-- A button: end the recording of a live broadcast; what was recorded is kept. -->
     <string name="action_stop_recording">Stop and keep</string>
+    <!-- A recording's page and notification: what else ends it (it can't go on later), so that nobody is surprised by its file. -->
+    <string name="recording_ends_note">Pause all, its queue\'s stop hour and the Wi-Fi or roaming rules end it too; what came is kept as its file.</string>
+    <!-- A line's title on a recording's page, before recording_ends_note. -->
+    <string name="info_recording_ends">When it ends</string>
     <!-- Where a shared video page goes: the phone's own line under "This phone". -->
     <string name="video_phone_note">DDM looks at the page and saves the video here</string>
     <!-- The same line for a post, which may have photos too. -->

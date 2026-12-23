@@ -85,7 +85,6 @@ internal class Recorder(private val streams: List<Stream>, private val kit: Tran
     private suspend fun record() {
         var failures = 0
         while (true) {
-            while (!kit.allowed()) delay(500)
             val began = System.nanoTime()
             val more = try {
                 turn()

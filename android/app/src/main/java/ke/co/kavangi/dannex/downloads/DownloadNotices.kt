@@ -52,6 +52,8 @@ fun Notices.progress(id: Long, name: String, done: Long, size: Long, speed: Long
         .setContentTitle(name)
         .setContentText(text)
         .setSubText(from?.let { context.getString(R.string.from_computer, it) })
+        // Pause all and the rules end a recording too: said where Stop and keep is.
+        .apply { if (recording) setStyle(NotificationCompat.BigTextStyle().bigText(text + "\n" + context.getString(R.string.recording_ends_note))) }
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setSilent(true)

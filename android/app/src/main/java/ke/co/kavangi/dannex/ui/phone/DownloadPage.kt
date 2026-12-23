@@ -274,7 +274,9 @@ private fun DownloadCard(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
                 )
             }
         }
-        // A broadcast being recorded can't be gone on with: stopped, it is its file.
+        // A broadcast being recorded can't be gone on with: stopped, it is its file (and Pause
+        // all or its queue's rules stop it too, as this says).
+        if (e.recording) add { OneRow(stringResource(R.string.info_recording_ends), summary = stringResource(R.string.recording_ends_note)) }
         if (!done && !e.recording) {
             add {
                 OneRow(
