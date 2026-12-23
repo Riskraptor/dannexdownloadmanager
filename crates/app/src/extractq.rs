@@ -4,7 +4,12 @@
 //! volume. One archive at a time, on a thread of its own (mdm-extract does the work, into a
 //! staging folder, so a failure leaves only the archive); each extracted file is marked as
 //! downloaded from the archive's site, as the archive is. Afterwards the archive goes to the
-//! Recycle Bin (the Trash) only when its package or Options says so.
+//! Recycle Bin (the Trash) only when its package or Options says so. An archive that isn't
+//! extracted is tested, and a damaged ZIP mended (`testing`).
+
+mod testing;
+#[cfg(test)]
+mod tests;
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -12,16 +17,23 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mdm_extract::{Error, Report, volume_key};
+use mdm_extract::{Checked, Error, Part, Report, volume_key};
+
+pub use self::testing::{Said, Source};
 
 use crate::dialogs::{Outcome, window};
 use crate::model::{Item, Status};
 use crate::settings::Settings;
 use crate::winui::{self, ButtonKind, LIGHT_BG, LIGHT_TEXT, r};
 
-/// One archive to extract: its downloads (a split one's every volume) and where it goes.
+/// One archive to extract, or only to test: its downloads (a split one's every volume) and where
+/// it goes.
 #[derive(Clone)]
 struct Job {
+    /// False: only tested.
+    extract: bool,
+    /// Its damaged parts were found: fetched again before anything else (once).
+    mend: Option<testing::Mend>,
     /// The downloads of its volumes, the first volume's first (its log tells the outcome).
     ids: Vec<u64>,
     /// The first volume (what is extracted).
@@ -42,9 +54,19 @@ struct Job {
     referer: Option<String>,
 }
 
+/// What came of an archive.
+enum Ended {
+    Extracted(Result<Report, Error>),
+    Tested(Result<Checked, Error>),
+}
+
 /// An archive's outcome, from its thread.
 struct Done {
-    result: Result<Report, Error>,
+    ended: Ended,
+    /// Its damaged parts were fetched again.
+    mended: bool,
+    /// Where it is damaged, when its parts could be fetched again.
+    parts: Vec<Part>,
     /// The password that opened it.
     password: Option<String>,
     /// With "delete the archive", whether it went to the Trash (moved there on that thread too:
@@ -59,12 +81,26 @@ struct Running {
     job: Job,
     result: Slot,
     cancel: Arc<AtomicBool>,
+    /// The same for what it waits for from the network.
+    offline: tokio_util::sync::CancellationToken,
+}
+
+impl Running {
+    fn halt(&self) {
+        self.cancel.store(true, Ordering::Relaxed);
+        self.offline.cancel();
+    }
 }
 
 #[derive(Default)]
 pub struct Extracts {
     queue: VecDeque<Job>,
     running: Option<Running>,
+    /// An archive whose damaged parts could be fetched again: how its server is asked for them is
+    /// the app's to say ([`Extracts::mend`]).
+    wanting: Option<(Job, Vec<Part>)>,
+    /// What the app does about the archives tested.
+    said: Vec<Said>,
     /// The password that opened the last archive, to be kept ([`Extracts::opened_with`]).
     opened: Option<String>,
     /// An archive that needs its password (or another one): asked in a small window.
@@ -111,8 +147,8 @@ fn volume_set<'a>(item: &'a Item, items: &'a [Item]) -> Vec<(u32, &'a Item)> {
 }
 
 impl Extracts {
-    /// Download `id` just finished: queue its archive when it is to be extracted and its last
-    /// volume is there.
+    /// Download `id` just finished: queue its archive, when its last volume is there, to be
+    /// extracted, else to be tested.
     pub fn finished(&mut self, id: u64, items: &[Item], settings: &Settings) {
         let Some(item) = items.iter().find(|i| i.id == id) else {
             return;
@@ -123,6 +159,8 @@ impl Extracts {
         };
         if wanted {
             self.offer(item, items, settings, false);
+        } else if settings.archive_test && testing::tested_name(&item.file_name) {
+            self.queue(item, items, settings, false, false);
         }
     }
 
@@ -130,9 +168,21 @@ impl Extracts {
     /// for its turn or is being extracted. One extracted before is extracted again: another file
     /// of its name came.
     pub fn offer(&mut self, item: &Item, items: &[Item], settings: &Settings, by_hand: bool) {
+        self.queue(item, items, settings, by_hand, true);
+    }
+
+    fn queue(
+        &mut self,
+        item: &Item,
+        items: &[Item],
+        settings: &Settings,
+        by_hand: bool,
+        extract: bool,
+    ) {
         if item.status != Status::Complete
             || item.torrent.is_some()
             || item.video.is_some()
+            || item.into_folder()
             || !archive_name(&item.file_name)
         {
             return;
@@ -145,18 +195,23 @@ impl Extracts {
         {
             return;
         }
+        // A test reads all of it: not one so large that the disk is busy for minutes.
+        let size = |i: &Item| i.size.unwrap_or(i.downloaded);
+        if !extract && set.iter().map(|(_, i)| size(i)).sum::<u64>() > testing::MOST {
+            return;
+        }
+        self.told_7zip |= settings.seven_zip_quiet;
         let (_, first) = set[0];
         let archive = first.dest.clone();
-        let waiting = self.queue.iter().any(|j| j.archive == archive)
-            || self
-                .running
-                .as_ref()
-                .is_some_and(|r| r.job.archive == archive);
-        if waiting {
+        // One that is only tested may be asked to be extracted too.
+        let mut jobs = (self.queue.iter()).chain(self.running.as_ref().map(|r| &r.job));
+        if jobs.any(|j| j.archive == archive && (j.extract || !extract)) {
             return;
         }
         let pkg = item.package.as_ref();
         self.queue.push_back(Job {
+            extract,
+            mend: None,
             ids: set.iter().map(|(_, i)| i.id).collect(),
             files: set.iter().map(|(_, i)| i.dest.clone()).collect(),
             archive,
@@ -171,16 +226,28 @@ impl Extracts {
         });
     }
 
-    /// Is download `id`'s archive (one of its volumes) being extracted now?
-    pub fn extracting(&self, id: u64) -> bool {
-        self.running
-            .as_ref()
-            .is_some_and(|r| r.job.ids.contains(&id))
+    /// What is done now with download `id`'s archive (one of its volumes), as the list says it.
+    pub fn status(&self, id: u64) -> Option<&'static str> {
+        let job = &self.running.as_ref()?.job;
+        job.ids.contains(&id).then(|| {
+            if job.mend.is_some() {
+                // i18n: a download's status: the damaged parts of its archive are downloaded again
+                crate::i18n::t("Repairing...")
+            } else if job.extract {
+                // i18n: a download's status: its archive is being extracted (#37)
+                crate::i18n::t("Extracting...")
+            } else {
+                // i18n: a download's status: its archive is read through, to see that nothing in it is damaged
+                crate::i18n::t("Testing...")
+            }
+        })
     }
 
     /// Is download `id`'s archive being extracted, or waiting for its turn?
     pub fn under_way(&self, id: u64) -> bool {
-        self.extracting(id) || self.queue.iter().any(|j| j.ids.contains(&id))
+        (self.queue.iter())
+            .chain(self.running.as_ref().map(|r| &r.job))
+            .any(|j| j.extract && j.ids.contains(&id))
     }
 
     /// Stop extracting the archive of any of `ids` (right-click → Stop extracting, or they are
@@ -189,7 +256,7 @@ impl Extracts {
         if let Some(r) = &self.running
             && r.job.ids.iter().any(|i| ids.contains(i))
         {
-            r.cancel.store(true, Ordering::Relaxed);
+            r.halt();
         }
         self.queue
             .retain(|j| !j.ids.iter().any(|i| ids.contains(i)));
@@ -203,7 +270,7 @@ impl Extracts {
     /// Closing: the archive being extracted stops (its staging folder goes).
     pub fn stop(&mut self) {
         if let Some(r) = &self.running {
-            r.cancel.store(true, Ordering::Relaxed);
+            r.halt();
         }
         self.queue.clear();
     }
@@ -231,7 +298,10 @@ impl Extracts {
         if self.running.is_none()
             && let Some(job) = self.queue.pop_front()
         {
-            if let Some(i) = items.iter_mut().find(|i| i.id == job.ids[0]) {
+            if job.extract
+                && job.mend.is_none()
+                && let Some(i) = items.iter_mut().find(|i| i.id == job.ids[0])
+            {
                 i.note(crate::i18n::t("Extracting the archive..."));
             }
             self.running = Some(start(job, ctx));
@@ -242,10 +312,19 @@ impl Extracts {
 
     fn finish(&mut self, job: Job, done: Done, items: &mut [Item]) {
         let Done {
-            result,
+            ended,
+            mended,
+            parts,
             password,
             trashed,
         } = done;
+        if self.mends(&job, parts, items) {
+            return;
+        }
+        self.judge(job.ids[0], &ended, mended, items);
+        let Ended::Extracted(result) = ended else {
+            return;
+        };
         if result.is_ok() && job.keep {
             self.opened = password;
         }
@@ -274,7 +353,10 @@ impl Extracts {
                 note(items, failed(&name, &e));
                 if matches!(e, Error::NoTool) && (job.by_hand || !self.told_7zip) {
                     self.told_7zip = true;
-                    self.needs_7zip = Some(ToolDialog { name });
+                    self.needs_7zip = Some(ToolDialog {
+                        name,
+                        dont_show: false,
+                    });
                 }
                 return;
             }
@@ -426,41 +508,99 @@ fn failed(name: &str, e: &Error) -> String {
 fn start(job: Job, ctx: &egui::Context) -> Running {
     let result: Slot = Arc::default();
     let cancel = Arc::new(AtomicBool::new(false));
+    let offline = tokio_util::sync::CancellationToken::new();
     let (slot, stop, ctx) = (result.clone(), cancel.clone(), ctx.clone());
-    let j = job.clone();
+    let (halted, j) = (offline.clone(), job.clone());
     let spawned = std::thread::Builder::new()
         .name("extract".into())
         .spawn(move || {
-            let (r, password) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                first_to_open(&j, |password| run(&j, password, &stop))
-            }))
-            .unwrap_or_else(|_| (Err(Error::Damaged("the decoder failed".into())), None));
-            // Extracted whole: the archive (and its volumes) to the Trash, when asked. One that
-            // had entries left out is kept: it is the only place they are.
-            let whole = r.as_ref().is_ok_and(|r| r.skipped.is_empty());
-            let trashed = (whole && j.delete).then(|| {
-                let present: Vec<PathBuf> =
-                    j.files.iter().filter(|f| f.exists()).cloned().collect();
-                crate::trash::all_to_bin(&present)
-            });
-            *slot.lock().unwrap() = Some(Done {
-                result: r,
-                password,
-                trashed,
-            });
+            let work = std::panic::AssertUnwindSafe(|| work(&j, &stop, halted));
+            let done = std::panic::catch_unwind(work)
+                .unwrap_or_else(|_| Done::failed(&j, Error::Damaged("the decoder failed".into())));
+            *slot.lock().unwrap() = Some(done);
             ctx.request_repaint();
         });
     if let Err(e) = spawned {
-        *result.lock().unwrap() = Some(Done {
-            result: Err(Error::Io(e)),
-            password: None,
-            trashed: None,
-        });
+        *result.lock().unwrap() = Some(Done::failed(&job, Error::Io(e)));
     }
     Running {
         job,
         result,
         cancel,
+        offline,
+    }
+}
+
+impl Done {
+    fn of(ended: Ended) -> Done {
+        Done {
+            ended,
+            mended: false,
+            parts: Vec::new(),
+            password: None,
+            trashed: None,
+        }
+    }
+
+    fn failed(job: &Job, e: Error) -> Done {
+        Done::of(if job.extract {
+            Ended::Extracted(Err(e))
+        } else {
+            Ended::Tested(Err(e))
+        })
+    }
+}
+
+/// `j`'s work, on its thread: mended when it is to be, then extracted or tested. A ZIP found
+/// damaged says where, once.
+fn work(j: &Job, stop: &AtomicBool, halted: tokio_util::sync::CancellationToken) -> Done {
+    let mended = match &j.mend {
+        Some(m) if !m.run(&j.archive, stop, halted) => {
+            // As damaged as it was: that needs no second look.
+            return if stop.load(Ordering::Relaxed) {
+                Done::failed(j, Error::Cancelled)
+            } else if j.extract {
+                Done::failed(j, Error::Damaged("its damaged parts stay".into()))
+            } else {
+                Done::of(Ended::Tested(Ok(Checked::Damaged(Vec::new()))))
+            };
+        }
+        mend => mend.is_some(),
+    };
+    let test = || mdm_extract::check(&j.archive, seven_zip().as_deref(), Some(stop));
+    if !j.extract {
+        let checked = test();
+        let parts = match &checked {
+            Ok(Checked::Damaged(parts)) => parts.clone(),
+            _ => Vec::new(),
+        };
+        return Done {
+            mended,
+            parts,
+            ..Done::of(Ended::Tested(checked))
+        };
+    }
+    let (r, password) = first_to_open(j, |password| run(j, password, stop));
+    let parts = match &r {
+        Err(Error::Damaged(_)) if !mended => match test() {
+            Ok(Checked::Damaged(parts)) => parts,
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    };
+    // Extracted whole: the archive (and its volumes) to the Trash, when asked. One that had
+    // entries left out is kept: it is the only place they are.
+    let whole = r.as_ref().is_ok_and(|r| r.skipped.is_empty());
+    let trashed = (whole && j.delete).then(|| {
+        let present: Vec<PathBuf> = j.files.iter().filter(|f| f.exists()).cloned().collect();
+        crate::trash::all_to_bin(&present)
+    });
+    Done {
+        ended: Ended::Extracted(r),
+        mended,
+        parts,
+        password,
+        trashed,
     }
 }
 
@@ -527,9 +667,12 @@ fn run(job: &Job, password: Option<&str>, cancel: &AtomicBool) -> Result<Report,
     mdm_extract::extract(&job.archive, &mut policy)
 }
 
-/// "7-Zip needed": a 7z or RAR archive, and 7-Zip isn't installed. Get 7-Zip opens its site.
+/// "7-Zip needed": a 7z or RAR archive, and 7-Zip isn't installed. Get 7-Zip opens its site; on
+/// Linux the package to install is named, as programs come from the distribution there.
 pub struct ToolDialog {
     name: String,
+    /// Not again for an archive that was to be extracted by itself.
+    pub dont_show: bool,
 }
 
 impl ToolDialog {
@@ -540,7 +683,7 @@ impl ToolDialog {
             "needs-7zip",
             // i18n: window title: 7-Zip (a program's name) must be installed
             "7-Zip needed",
-            [400.0, 118.0],
+            [400.0, 140.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -565,29 +708,41 @@ impl ToolDialog {
                     &p,
                     o.x + 11.0,
                     o.y + 56.0,
-                    // i18n: in the "7-Zip needed" window, under why
-                    crate::i18n::t(
-                        "Install 7-Zip (free), then right-click the download and choose Extract.",
-                    ),
+                    if cfg!(target_os = "linux") {
+                        // i18n: in the "7-Zip needed" window on Linux, under why; 7zip and p7zip-full are names of packages
+                        crate::i18n::t(
+                            "Install the package 7zip (p7zip-full on older systems), then right-click the download and choose Extract.",
+                        )
+                    } else {
+                        // i18n: in the "7-Zip needed" window, under why
+                        crate::i18n::t(
+                            "Install 7-Zip (free), then right-click the download and choose Extract.",
+                        )
+                    },
                     winui::MUTED(),
                     o.x + 389.0,
                     14.0,
                 );
-                let row = winui::buttons_light_right(
+                winui::checkbox_light(
                     ui,
-                    o,
-                    389.0,
-                    86.0,
-                    &[
-                        // i18n: button: opens 7-Zip's website (7-Zip is a program's name)
-                        (crate::i18n::mark("Get 7-Zip"), ButtonKind::Normal),
-                        (crate::i18n::mark("OK"), ButtonKind::Default),
-                    ],
+                    o + egui::vec2(11.0, 84.0),
+                    &mut self.dont_show,
+                    "Don't show this again",
+                    true,
                 );
-                if row[0].clicked() {
+                let all = [
+                    // i18n: button: opens 7-Zip's website (7-Zip is a program's name)
+                    (crate::i18n::mark("Get 7-Zip"), ButtonKind::Normal),
+                    (crate::i18n::mark("OK"), ButtonKind::Default),
+                ];
+                let site = !cfg!(target_os = "linux");
+                let shown = if site { &all[..] } else { &all[1..] };
+                let row = winui::buttons_light_right(ui, o, 389.0, 108.0, shown);
+                if site && row[0].clicked() {
                     crate::launch::open("https://www.7-zip.org/");
                 }
-                if row[1].clicked() || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
+                let ok = row.last().is_some_and(|b| b.clicked());
+                if ok || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
                     Outcome::Done(())
                 } else {
                     Outcome::Open
@@ -727,163 +882,5 @@ impl PasswordDialog {
                 }
             },
         )
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::model::{Category, PackageTag};
-    use mdm_extract::VolumeKind;
-
-    fn item(id: u64, name: &str, status: Status, pkg: Option<u64>) -> Item {
-        let mut i = Item::new(
-            id,
-            format!("https://x.org/{name}").parse().unwrap(),
-            PathBuf::from("dl").join(name),
-            Category::Compressed,
-        );
-        i.status = status;
-        i.package = pkg.map(|id| PackageTag {
-            id,
-            name: "p".into(),
-            extract: true,
-            ..Default::default()
-        });
-        i
-    }
-
-    #[test]
-    fn names_of_archives() {
-        for n in [
-            "a.zip",
-            "A.7Z",
-            "b.part2.rar",
-            "c.r00",
-            "d.7z.003",
-            "e.tar.gz",
-            "f.tgz",
-            "g.xz",
-        ] {
-            assert!(archive_name(n), "{n}");
-        }
-        for n in ["a.exe", "zip", ".zip", "notes.txt", "movie.mkv"] {
-            assert!(!archive_name(n), "{n}");
-        }
-    }
-
-    #[test]
-    fn a_split_archive_waits_for_every_volume() {
-        let s = Settings {
-            extract_auto: true,
-            ..Default::default()
-        };
-        let mut items = vec![
-            item(1, "m.part1.rar", Status::Complete, Some(7)),
-            item(2, "m.part2.rar", Status::Downloading, Some(7)),
-            item(3, "m.part3.rar", Status::Complete, Some(7)),
-            // Another package's volume of the same name is not this set's.
-            item(4, "m.part2.rar", Status::Complete, Some(8)),
-        ];
-        let mut q = Extracts::default();
-        q.finished(1, &items, &s);
-        q.finished(3, &items, &s);
-        assert!(q.queue.is_empty(), "volume 2 is still downloading");
-        items[1].status = Status::Complete;
-        q.finished(2, &items, &s);
-        assert_eq!(q.queue.len(), 1);
-        let job = &q.queue[0];
-        assert_eq!(job.ids, [1, 2, 3]);
-        assert_eq!(job.archive, PathBuf::from("dl").join("m.part1.rar"));
-        assert_eq!(job.files.len(), 3);
-        // Once only while it waits, whichever volume finishes last.
-        q.finished(3, &items, &s);
-        assert_eq!(q.queue.len(), 1);
-        // A gap (volume 2 of another set missing) waits.
-        let gap = vec![
-            item(5, "g.7z.001", Status::Complete, None),
-            item(6, "g.7z.003", Status::Complete, None),
-        ];
-        q.finished(6, &gap, &s);
-        assert_eq!(q.queue.len(), 1);
-        assert_eq!(
-            volume_key("g.7z.001").map(|v| v.kind),
-            Some(VolumeKind::Split)
-        );
-    }
-
-    #[test]
-    fn only_what_is_asked_for_is_extracted() {
-        let off = Settings::default();
-        let items = vec![
-            item(1, "a.zip", Status::Complete, None),
-            item(2, "b.zip", Status::Complete, Some(3)),
-            item(3, "c.exe", Status::Complete, Some(3)),
-        ];
-        let mut q = Extracts::default();
-        // Off in Options: an archive outside a package stays as it is.
-        q.finished(1, &items, &off);
-        assert!(q.queue.is_empty());
-        // Its package says extract.
-        q.finished(2, &items, &off);
-        assert_eq!(q.queue.len(), 1);
-        // Not an archive.
-        q.finished(3, &items, &off);
-        assert_eq!(q.queue.len(), 1);
-        // By hand, whatever Options says (not twice while it waits).
-        q.offer(&items[0], &items, &off, true);
-        q.offer(&items[0], &items, &off, true);
-        assert_eq!(q.queue.len(), 2);
-        assert!(!q.queue[0].delete, "Options' default keeps the archive");
-    }
-
-    /// An archive extracted is extracted again when another file of its name comes: the second
-    /// download of `a.zip` was left packed, the first one remembered for as long as DDM ran.
-    #[test]
-    fn another_archive_of_the_same_name_is_extracted_too() {
-        let s = Settings {
-            extract_auto: true,
-            ..Default::default()
-        };
-        let mut items = vec![item(1, "a.zip", Status::Complete, None)];
-        let mut q = Extracts::default();
-        q.finished(1, &items, &s);
-        let job = q.queue.pop_front().unwrap();
-        let done = Done {
-            result: Ok(Report::default()),
-            password: None,
-            trashed: None,
-        };
-        q.finish(job, done, &mut items);
-        q.finished(1, &items, &s);
-        assert_eq!(q.queue.len(), 1);
-    }
-
-    /// A locked archive is tried with the passwords that opened others, and only when none opens
-    /// it is its own asked for.
-    #[test]
-    fn a_password_kept_opens_the_next_archive() {
-        let mut s = Settings::default();
-        s.keep_archive_password("second");
-        s.keep_archive_password("other");
-        s.keep_archive_password("other");
-        assert!(s.archive_passwords().eq(["other", "second"]));
-        let items = [item(1, "a.zip", Status::Complete, None)];
-        let mut q = Extracts::default();
-        q.offer(&items[0], &items, &s, true);
-        let job = q.queue.pop_front().unwrap();
-        let locked = |password: &'static str| {
-            move |tried: Option<&str>| match tried {
-                Some(t) if t == password => Ok(Report::default()),
-                Some(_) => Err(Error::WrongPassword),
-                None => Err(Error::NeedsPassword),
-            }
-        };
-        let (r, with) = first_to_open(&job, locked("second"));
-        assert!(r.is_ok(), "{r:?}");
-        assert_eq!(with.as_deref(), Some("second"));
-        let (r, with) = first_to_open(&job, locked("first"));
-        assert!(matches!(r, Err(Error::NeedsPassword)), "asked for: {r:?}");
-        assert_eq!(with, None);
     }
 }

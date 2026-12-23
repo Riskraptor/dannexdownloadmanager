@@ -289,6 +289,7 @@ pub const NAMES: &[Named] = &[
     // Options → Archives, Link grabber.
     n(ARCHIVES, "extract_auto", mark("Extract archives when their download completes"), Switch),
     n(ARCHIVES, "extract_delete", BINNED, Switch),
+    n(ARCHIVES, "archive_test", mark("Test finished archives, and get a ZIP's damaged parts again"), Switch),
     n(ARCHIVES, "archive_passwords_keep", mark("Keep the passwords that open archives, and try them first"), Switch),
     // i18n: a setting's name: the passwords that opened archives, kept for the next ones
     n(ARCHIVES, "archive_passwords", mark("The passwords kept for archives"), Secret),
@@ -429,6 +430,11 @@ pub const STAYS: &[(&str, &str)] = &[
     ("conn_exceptions", "an old list's, kept among the sites"),
     ("phone_card_shown", "shown once on each computer"),
     ("notes_seen", "shown once on each computer"),
+    ("files_told", "this computer's own files of DDM"),
+    (
+        "seven_zip_quiet",
+        "asked of this computer, which may lack 7-Zip where another has it",
+    ),
     ("update_checked", "when this copy looked last"),
     ("complete_later", "this computer's finished downloads"),
 ];

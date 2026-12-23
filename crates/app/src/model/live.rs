@@ -2,12 +2,13 @@
 //! it at each frame (`Item::poll`).
 
 use super::*;
+use std::collections::VecDeque;
+use std::time::Duration;
 
 /// A running download and its speed measurement.
 pub struct Live {
     pub dl: Job,
-    pub rate: f64,
-    sample: (Instant, u64),
+    pub(super) speed: Speed,
     /// The engine's last event already copied into the item's log.
     seen: u64,
     /// What its figures say came over the network (`Item::arrived`).
@@ -31,8 +32,7 @@ impl Live {
         Live {
             dl,
             seen: 0,
-            rate: 0.0,
-            sample: (Instant::now(), downloaded),
+            speed: Speed::new(Instant::now(), downloaded),
             arrivals,
             started: (downloaded == 0).then(|| (Instant::now(), downloaded)),
             worked: Instant::now(),
@@ -41,38 +41,53 @@ impl Live {
     }
 }
 
-impl Live {
-    fn measure(&mut self, state: State, downloaded: u64, now: Instant) {
-        measure(&mut self.rate, &mut self.sample, state, downloaded, now);
-    }
+/// How far back a download's speed looks: the time left follows it, and over less both jumped
+/// about with every pause of a connection.
+const SPEED_OVER: Duration = Duration::from_secs(5);
+
+/// Its figures are looked at no more often than this.
+const SPEED_LOOK: Duration = Duration::from_millis(500);
+
+/// A running download's speed: how far its figure came over the last [`SPEED_OVER`] (over less
+/// while it started less long ago).
+pub(crate) struct Speed {
+    /// Its figure at each look, the oldest first; never empty.
+    looks: VecDeque<(Instant, u64)>,
+    /// Bytes a second.
+    pub(super) rate: f64,
 }
 
-/// A running download's speed (`rate`, bytes/s) after the figure `downloaded` in `state`, read at
-/// `now`: how fast the figure grows since `sample`, smoothed. Nothing while it probes or checks
-/// (a torrent's check counts the bytes it reads, gigabytes in seconds, and its figure after it
-/// is what is really there): the measurement starts again from the figure after it, like
-/// [`Arrivals`].
-pub(crate) fn measure(
-    rate: &mut f64,
-    sample: &mut (Instant, u64),
-    state: State,
-    downloaded: u64,
-    now: Instant,
-) {
-    if matches!(state, State::Probing | State::Verifying) {
-        *rate = 0.0;
-        *sample = (now, downloaded);
-        return;
+impl Speed {
+    pub(crate) fn new(now: Instant, downloaded: u64) -> Self {
+        Speed {
+            looks: [(now, downloaded)].into(),
+            rate: 0.0,
+        }
     }
-    let dt = now.saturating_duration_since(sample.0).as_secs_f64();
-    if dt >= 0.5 {
-        let inst = downloaded.saturating_sub(sample.1) as f64 / dt;
-        *rate = if *rate == 0.0 {
-            inst
-        } else {
-            0.6 * *rate + 0.4 * inst
-        };
-        *sample = (now, downloaded);
+
+    /// The figure `downloaded` in `state`, read at `now`. Nothing while it probes or checks (a
+    /// torrent's check counts the bytes it reads, gigabytes in seconds, and its figure after it
+    /// is what is really there): the measurement starts again from the figure after it, like
+    /// [`Arrivals`]; and from a figure that went back (started over).
+    pub(crate) fn take(&mut self, state: State, downloaded: u64, now: Instant) {
+        let last = self.looks.back().copied();
+        if matches!(state, State::Probing | State::Verifying)
+            || last.is_none_or(|(_, d)| downloaded < d)
+        {
+            *self = Speed::new(now, downloaded);
+            return;
+        }
+        if last.is_some_and(|(at, _)| now.saturating_duration_since(at) < SPEED_LOOK) {
+            return;
+        }
+        self.looks.push_back((now, downloaded));
+        // One look from before the stretch stays, to measure all of it.
+        while self.looks.len() > 2 && now.saturating_duration_since(self.looks[1].0) >= SPEED_OVER {
+            self.looks.pop_front();
+        }
+        let (at, from) = self.looks[0];
+        let secs = now.saturating_duration_since(at).as_secs_f64();
+        self.rate = downloaded.saturating_sub(from) as f64 / secs;
     }
 }
 
@@ -229,6 +244,14 @@ impl Item {
         {
             spec.saved = Some(saved);
         }
+        // The files of a ZIP that are whole: a later run leaves them, and Delete with its files
+        // takes them.
+        if let (Job::Zip(run), Some(zip)) = (&live.dl, self.zip.as_mut()) {
+            let saved = run.take_saved();
+            let list = self.written_files.get_or_insert_with(Vec::new);
+            list.extend(saved.iter().map(|(_, p)| p.clone()));
+            zip.keep(saved);
+        }
         // The service's id for a torrent sent to it (#44), kept to continue after a restart.
         if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut()) {
             spec.transfer = r.transfer().or(spec.transfer.take());
@@ -267,7 +290,7 @@ impl Item {
                 }
             }
         }
-        live.measure(s.state, s.downloaded, Instant::now());
+        live.speed.take(s.state, s.downloaded, Instant::now());
         let seen = live.seen;
         for e in s.events.iter().filter(|e| e.seq > seen) {
             let at =

@@ -147,7 +147,7 @@ open at once; more wait their turn and open as you answer the others.
 - **Description** — a note of your own. It shows in the list's **Description** column and Find can search it.
 - **Server** — where the server is: its country's flag and name, and how long a round trip to it takes. See [Where the server is](connections-and-speed.md#where-the-server-is). It stays blank when the browser handed the download over with its name and size, since DDM didn't need to ask the server.
 - **Files...** (under **Web page**, when the address is a page and not a file) — reads the page and lists the files it links to in [Link grabber](link-grabber.md), to tick the ones you want. Choose **Start Download** instead to save the page itself.
-- **Preview** (under the size, for a ZIP archive: also `.epub`, `.apk`, `.jar`, `.cbz` and other files that are ZIPs inside) — lists the files in the archive before it downloads: each one's folder, size and date, how many there are and how much they take unpacked. DDM reads only the archive's list from the end of the file, which takes a moment however large it is. A server that only sends whole files says so (a small archive is still read whole).
+- **Preview** (under the size, for a ZIP archive: also `.epub`, `.apk`, `.jar`, `.cbz` and other files that are ZIPs inside) — lists the files in the archive before it downloads: each one's folder, size and date, how many there are and how much they take unpacked. DDM reads only the archive's list from the end of the file, which takes a moment however large it is. A server that only sends whole files says so (a small archive is still read whole). To get only some of the files, tick them there (a folder's box ticks all that is in it) and press **Download ticked files**: they come without the rest of the archive, unpacked and checked, into a folder of the archive's name. Files a password locks need the whole archive.
 
 ![Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons](images/help/download-file-info.webp)
 *1 the category, 2 where the file goes, 3 start now, 4 or put it in a queue.*
@@ -216,6 +216,16 @@ The downloads join the **Main download queue**, ready to start (**Start** starts
 **Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**), or the address of a web page or a folder, whose links or files DDM then lists. See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
 
 To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import. **To the clipboard** copies the addresses instead. With several downloads selected, only theirs are exported.
+
+## Go on with a download on another computer
+
+A download stopped part-way can be taken to another computer, with what has been downloaded so far:
+
+1. Stop it, right-click it and choose **Export unfinished download...** (or **Tasks → Export → Unfinished download...**). DDM saves one file, `<name>.ddmpack`.
+2. Copy that file to the other computer.
+3. There, choose **Tasks → Import → Unfinished download...**, pick the file, then the folder to download to. The download is in the list, stopped; **Resume Download** goes on from where it was.
+
+Passwords and the browser's sign-ins aren't in the file. When the site needs them, or the link has expired, see [Resume a broken download](guide-resume-broken-download.md). The download stays on the first computer too, until you delete it. Videos from video sites, galleries and torrents can't be taken along this way.
 
 ## When the address is already in the list
 

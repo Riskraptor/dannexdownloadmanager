@@ -581,3 +581,141 @@ fn damage_is_not_called_a_wrong_password() {
     let r = run(&a, &dest, Some("another"), Subfolder::Never).0;
     assert!(matches!(r, Err(Error::WrongPassword)), "{r:?}");
 }
+
+/// A ZIP is tested file by file: which of them is damaged, and where; and mended with those
+/// bytes of the same archive from elsewhere, never with another's.
+#[test]
+fn a_damaged_zip_says_where_and_is_mended() {
+    use std::io::Cursor;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.zip");
+    let (one, two, three) = (vec![1u8; 9000], vec![2u8; 70_000], b"three".to_vec());
+    zip_of(
+        &path,
+        &[("one.bin", &one), ("two.bin", &two), ("three.txt", &three)],
+        None,
+    );
+    assert_eq!(check(&path, None, None).unwrap(), Checked::Whole);
+    let whole = std::fs::read(&path).unwrap();
+    let find = |name: &[u8]| whole.windows(name.len()).position(|w| w == name).unwrap();
+
+    // The second file's data is hit, in the middle.
+    let mut hurt = whole.clone();
+    let at = find(b"two.bin") + 7 + 20;
+    for b in &mut hurt[at..at + 8] {
+        *b ^= 0x5A;
+    }
+    std::fs::write(&path, &hurt).unwrap();
+    let Checked::Damaged(parts) = check(&path, None, None).unwrap() else {
+        panic!("damaged");
+    };
+    assert_eq!(parts.len(), 1);
+    assert_eq!(parts[0].name, "two.bin");
+    assert_eq!(parts[0].start as usize, find(b"two.bin") - 30);
+    assert_eq!(parts[0].end as usize, find(b"three.txt") - 30);
+
+    // Another archive, then a copy as damaged as this one: neither mends it.
+    let other = dir.path().join("b.zip");
+    zip_of(&other, &[("one.bin", &two)], None);
+    let mut other = Cursor::new(std::fs::read(&other).unwrap());
+    assert_eq!(
+        mend(&path, &mut other, &parts, None).unwrap(),
+        Mended::Another
+    );
+    let mut longer = whole.clone();
+    let last = longer.len() - 30;
+    longer[last] ^= 1;
+    assert_eq!(
+        mend(&path, &mut Cursor::new(longer), &parts, None).unwrap(),
+        Mended::Another
+    );
+    assert_eq!(
+        mend(&path, &mut Cursor::new(hurt.clone()), &parts, None).unwrap(),
+        Mended::Same
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), hurt, "left as it was");
+
+    assert_eq!(
+        mend(&path, &mut Cursor::new(whole.clone()), &parts, None).unwrap(),
+        Mended::Changed
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), whole);
+    assert_eq!(check(&path, None, None).unwrap(), Checked::Whole);
+
+    // Locked files aren't tested; a file that isn't an archive at all is damaged.
+    zip_of(&path, &[("one.bin", &one)], Some("secret"));
+    assert_eq!(check(&path, None, None).unwrap(), Checked::Untested);
+    std::fs::write(&path, b"<html>an error page</html>").unwrap();
+    assert_eq!(
+        check(&path, None, None).unwrap(),
+        Checked::Damaged(Vec::new())
+    );
+}
+
+/// Files picked out of a ZIP: those alone, each at its path, a name taken already numbered, and
+/// only from the archive that was listed.
+#[test]
+fn some_files_come_out_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.zip");
+    let big = vec![7u8; 100_000];
+    zip_of(
+        &path,
+        &[
+            ("docs/read me.txt", b"hello"),
+            ("big.bin", &big),
+            ("docs/other.txt", b"not this one"),
+        ],
+        None,
+    );
+    let bytes = std::fs::read(&path).unwrap();
+    let find = |name: &[u8]| bytes.windows(name.len()).position(|w| w == name).unwrap() as u64;
+    let want = |name: &str, size| Wanted {
+        name: name.into(),
+        at: find(name.as_bytes()) - 30,
+        size,
+    };
+    let wanted = [
+        want("big.bin", big.len() as u64),
+        want("docs/read me.txt", 5),
+    ];
+    let dest = dir.path().join("out");
+    std::fs::create_dir_all(&dest).unwrap();
+    std::fs::write(dest.join("big.bin"), b"someone else's").unwrap();
+    let (mut placed, mut unpacked, mut read) = (Vec::new(), 0, Vec::new());
+    let mut on = |s: Step<'_>| match s {
+        Step::Placed { which, path } => placed.push((which, path.to_path_buf())),
+        Step::Unpacked(n) => unpacked += n,
+        Step::Reading { which, until } => read.push((which, until)),
+    };
+    let open = || std::fs::File::open(&path).unwrap();
+    pick(open(), &wanted, &dest, None, &mut on).unwrap();
+    assert_eq!(
+        placed,
+        [
+            (1, dest.join("docs").join("read me.txt")),
+            (0, dest.join("big (1).bin")),
+        ]
+    );
+    // Beside each other in the archive: one piece of it, up to the file not wanted.
+    let end = find(b"docs/other.txt") - 30;
+    assert_eq!(read, [(1, end), (0, end)]);
+    assert_eq!(unpacked, 5 + big.len() as u64);
+    assert_eq!(std::fs::read(&placed[0].1).unwrap(), b"hello");
+    assert_eq!(std::fs::read(&placed[1].1).unwrap(), big);
+    assert!(!dest.join("docs").join("other.txt").exists());
+    no_staging(&dest);
+
+    // Another size, another place, a name that would leave the folder.
+    let mut bad = wanted[1].clone();
+    bad.size = 6;
+    assert!(pick(open(), &[bad], &dest, None, &mut |_| {}).is_err());
+    let mut bad = wanted[1].clone();
+    bad.at += 1;
+    assert!(pick(open(), &[bad], &dest, None, &mut |_| {}).is_err());
+    let mut bad = wanted[1].clone();
+    bad.name = "../out.txt".into();
+    assert!(pick(open(), &[bad], &dest, None, &mut |_| {}).is_err());
+    assert!(!dir.path().join("out.txt").exists());
+    no_staging(&dest);
+}

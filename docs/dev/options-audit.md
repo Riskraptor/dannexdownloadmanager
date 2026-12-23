@@ -97,7 +97,7 @@ menu, **Tray** the tray icon's menu. "Each start" readers are noted; everything 
 | `change_folder_on_last` | O → Save to | Download File Info, Add Metalink, Add torrent | by reading; `/p` no longer changes it (fixed) |
 | `set_creation_date` | O → Save to | engine `server_time` | engine plan tests |
 | `temp_dir` | O → Save to | `naming::set_temp_dir` each frame | engine naming tests |
-| `extract_auto`, `extract_delete`, `extract_subfolder` | O → Archives | `extractq.rs` per archive (`extract_into`), Link grabber packages | `extractq` tests |
+| `extract_auto`, `extract_delete`, `extract_subfolder`, `archive_passwords_keep`, `archive_test` | O → Archives | `extractq.rs` per archive (`extract_into`), Link grabber packages | `extractq` tests |
 | `grabber_check`, `grabber_hide_pages` | O → Archives | Link grabber as links arrive | by reading |
 | `after` | Save to → Convert and send... | `app/after_cmds.rs` as downloads finish | `after` tests |
 | `sounds` | O → Sounds | `event_sound` at each event (complete, failed, queue started, queue stopped) | by reading (the log line `sound: …`) |
@@ -144,7 +144,7 @@ with its own fresh reading, so a stale copy in the extension can't take a file O
 | `url_history`, `folder_history`, `video_subs` | remembered as used | Add URL, Download File Info, Download video | `settings::tests::history_keeps_each_entry_once_newest_first` |
 | `phone_files`, `phone_files_last`, `phone_folders` | O → Remote → Phones | `app/phone_files.rs` | out of this audit (being changed) |
 | `search.*` | Torrent search | `search.rs` | out of this audit (being changed) |
-| `language_asked`, `helpers_asked`, `extension_never_ask`, `notes_seen`, `phone_card_shown`, `update_checked`, `minimize_default_off` | not settings: what DDM asked or showed once | their windows | `settings::tests::a_settings_file_from_2_0_reads_as_it_was_saved` |
+| `language_asked`, `helpers_asked`, `extension_never_ask`, `notes_seen`, `files_told`, `seven_zip_quiet`, `phone_card_shown`, `update_checked`, `minimize_default_off` | not settings: what DDM asked or showed once | their windows | `settings::tests::a_settings_file_from_2_0_reads_as_it_was_saved` |
 
 ### Properties of a download
 

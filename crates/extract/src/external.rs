@@ -110,6 +110,37 @@ pub fn extract(
     Ok(())
 }
 
+/// 7-Zip's own test of `archive`: every file in it read and compared with its checksum, nothing
+/// written. It doesn't say where the damage is.
+pub fn test(
+    tool: &Path,
+    archive: &Path,
+    cancel: Option<&AtomicBool>,
+) -> Result<crate::Checked, Error> {
+    let archive = std::path::absolute(archive)?;
+    let mut cmd = program(tool, false);
+    // An empty password: it fails at once on an encrypted archive instead of asking.
+    cmd.args(["t", "-y", "-bso0", "-bsp0", "-sccUTF-8", "-p", "--"])
+        .arg(&archive);
+    // In its own folder, never the one DDM was started in.
+    if let Some(own) = tool.parent().filter(|d| d.is_absolute()) {
+        cmd.current_dir(own);
+    }
+    tracing::info!("check: {} t {}", tool.display(), archive.display());
+    let (status, errors) = supervise::run(cmd, None, cancel, &mut || Ok(()))?;
+    if status.success() {
+        return Ok(crate::Checked::Whole);
+    }
+    match why(&errors.to_lowercase(), false) {
+        Error::NeedsPassword | Error::WrongPassword => Ok(crate::Checked::Untested),
+        Error::Damaged(why) => {
+            tracing::info!("check: {why}");
+            Ok(crate::Checked::Damaged(Vec::new()))
+        }
+        e => Err(e),
+    }
+}
+
 /// Why 7-Zip failed, from its error output (in lower case).
 fn why(errors: &str, password: bool) -> Error {
     if errors.contains("wrong password") || errors.contains("encrypted") {

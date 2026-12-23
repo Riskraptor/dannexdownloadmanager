@@ -94,6 +94,7 @@ On Windows, DDM draws its windows with Direct3D 12; on Linux and macOS, with Ope
 ## The setup or DDM won't start
 
 - If Windows says **Windows protected your PC**, click **More info**, check that the file is `DannexDownloadManager-<version>-setup.exe` from the [Releases](https://github.com/Riskraptor/dannexdownloadmanager/releases) page, then click **Run anyway**.
+- **DDM says some of its files are missing or damaged:** an antivirus program may have taken them away, or an update was cut short. Without them browsers may not reach DDM. Download the setup again and install it over this copy: your downloads and settings stay.
 - DDM runs only once. Starting it again brings the running copy's window to the front. If nothing appears, look for DDM's icon in the notification area.
 - **Linux, from the AppImage or the tar.gz:** if the system lacks a library DDM's window needs (such as `libxkbcommon-x11`), DDM names it on the terminal and in a message box, with the command that installs it (`sudo apt install libxkbcommon-x11-0`, or your distribution's). The .deb and .rpm bring these libraries themselves. In a Wayland session DDM opens its window on Wayland instead.
 - **Linux, the first start is slow:** DDM looks up the system's fonts for every script once, all together, while it starts (fontconfig); a first start on a busy computer can take a few seconds more. Install your distribution's Noto fonts if some scripts or symbols show as boxes.

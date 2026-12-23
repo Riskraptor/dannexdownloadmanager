@@ -97,6 +97,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   (Options > Connection; off until you turn it on). The progress window shows what each one
   brings, and each can have its own speed limit and data allowance.
 - **Command line: `get --networks`** downloads over the connections you name.
+- **Speed and time left hold steady** instead of jumping with every pause of a connection, and the
+  progress bar no longer moves faster while the mouse is over it.
 - **The last parts of a file are shared out by each connection's speed,** and a connection that
   goes silent no longer holds up the end.
 - **Why doesn't it connect?** Right-click a download that failed: DDM looks for what keeps it from
@@ -158,6 +160,14 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Archives' passwords are remembered** for the next ones (Options > Archives turns it off and
   forgets them). An archive whose folder is there already is extracted beside it, and right-click >
   Stop extracting ends one.
+- **Single files out of a ZIP.** Preview in Download File Info has a box at each file now:
+  **Download ticked files** gets those alone, unpacked, without the rest of the archive.
+- **Finished archives are tested.** The damaged part of a ZIP is downloaded again by itself, not
+  the whole file, and an archive that stays damaged says so (Options > Archives).
+- **An unfinished download can go on at another computer:** right-click > Export unfinished
+  download..., then Tasks > Import > Unfinished download... there.
+- The window that says 7-Zip is needed can be told not to come back, and on Linux it names the
+  package to install.
 - Fixed: archives are unpacked more safely, 7z and RAR ones too, and one odd name in an archive no
   longer stops the rest.
 - Fixed: a file moved to another drive has its own name there only once it is whole.
@@ -176,10 +186,13 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 - **When the graphics driver stops, DDM draws another way and goes on,** with your downloads,
   instead of closing. It says so once, and tries a new driver again.
+- **DDM says when some of its own files are missing** or damaged, as after an antivirus program took
+  one away.
 - Fixed: DDM could stop answering for good when Explorer started again.
 - Fixed: on a busy Linux computer, opening a window could end DDM, and a font it can't draw with
   could keep it from starting.
-- Fixed: a slow disk or a browser that didn't answer could hold DDM's window.
+- Fixed: a slow disk (a file, a sound or a font read from it) or a browser that didn't answer could
+  hold DDM's window.
 - Fixed: when two things failed at the same moment, DDM told you only one of them.
 - Fixed: the log stayed empty after the disk refused it once. It now says why a download failed,
   without addresses or names.

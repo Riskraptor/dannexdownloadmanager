@@ -335,6 +335,7 @@ impl FileInfo {
                 } else {
                     fault.map(str::to_owned)
                 };
+                self.blocked = blocked.is_some();
                 let (later_kind, start_kind) = if blocked.is_some() {
                     (ButtonKind::Disabled, ButtonKind::Disabled)
                 } else {

@@ -42,6 +42,7 @@ impl App {
         self.lan_catalog();
         self.poll_moves();
         self.poll_dragged_out();
+        self.poll_carried(ctx);
         self.poll_numbering();
         self.poll_torrent_checks();
         // Torrents the debrid service was asked about (#44): through it, or to peers.
@@ -65,6 +66,7 @@ impl App {
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();
         if !self.moving.is_empty()
+            || self.carrying.busy()
             || !self.renaming.is_empty()
             || !self.renaming_torrents.is_empty()
             || !self.deferred_torrent_queue.is_empty()
@@ -157,6 +159,10 @@ impl App {
         self.auto_resume_tick(now, ctx);
         for id in &finished {
             self.release_link(*id);
+            // Another file than the one tested before.
+            if let Some(i) = self.item(*id) {
+                i.damaged = false;
+            }
             self.failures.remove(id);
             self.auto_resume.forget(*id);
             // A deferred rename runs beside the window (#743): its answer does these then.
@@ -181,6 +187,7 @@ impl App {
         if self.extracts.poll(&mut self.items, ctx) {
             self.dirty = true;
         }
+        self.archives_tested();
         if let Some(password) = self.extracts.opened_with() {
             self.settings.keep_archive_password(&password);
         }

@@ -436,6 +436,8 @@ pub struct Settings {
     /// The version whose What's new note was shown, or decided against, last (notes.rs; empty
     /// before the first: a version before the note): a newer one shows its note once.
     pub notes_seen: String,
+    /// DDM's own files it last said are missing or damaged (ownfiles.rs), a line each.
+    pub files_told: String,
     /// Dannex for Android's card (its QR code, in the main window's corner) was shown once.
     pub phone_card_shown: bool,
     /// The user's categories (D-021), after IDM's and Torrents.
@@ -501,6 +503,12 @@ pub struct Settings {
     /// Into a folder named after the archive: 0 when it holds several things at its top (smart),
     /// 1 always, 2 never.
     pub extract_subfolder: u8,
+    /// An archive that isn't extracted is tested when its download completes, and the damaged
+    /// parts of a ZIP are downloaded again. On.
+    pub archive_test: bool,
+    /// The note that 7-Zip is needed stays away when an archive was to be extracted by itself
+    /// (its "Don't show this again").
+    pub seven_zip_quiet: bool,
     /// The passwords that opened archives are kept, and tried first on the next ones. On.
     pub archive_passwords_keep: bool,
     /// Them, the last one first, a line each: one secret, kept as the sign-ins are.

@@ -25,6 +25,10 @@ pub(super) const GLIDE_MIN: f64 = 0.05;
 
 pub(super) const GLIDE_MAX: f64 = 0.5;
 
+/// New figures are taken at the app's own pace (seconds, a little under [`APP_FRAME`]), not at
+/// every frame something else draws: with the mouse moving over the window the bar ran faster.
+pub(super) const GLIDE_BEAT: f64 = 0.2;
+
 /// Figures that moved this recently (seconds) keep the frames coming, so the next one is drawn
 /// as it comes, not at the app's next quarter second.
 pub(super) const GLIDE_HOLD: f64 = 1.0;
@@ -86,6 +90,7 @@ impl Glide {
         segments: &[(u64, u64)],
         finished: bool,
     ) -> Drawn {
+        let early = self.seen && done >= self.done && now - self.at < GLIDE_BEAT;
         if !self.seen || finished {
             self.seen = true;
             self.at = now;
@@ -95,7 +100,7 @@ impl Glide {
             self.from_segments = segments.iter().map(|&(_, d)| d as f64).collect();
             self.done = done;
             self.segments = segments.to_vec();
-        } else if done != self.done || segments != self.segments.as_slice() {
+        } else if !early && (done != self.done || segments != self.segments.as_slice()) {
             // Off from where it is drawn now; a part whose figure went below that, at once.
             let u = self.part(now);
             let at = |from: f64, to: u64| from + (to as f64 - from) * u;
@@ -160,7 +165,7 @@ pub(super) fn glide_frame(
 
 #[cfg(test)]
 mod glide_tests {
-    use super::{GLIDE_HOLD, GLIDE_MAX, Glide, glide_frame};
+    use super::{GLIDE_BEAT, GLIDE_HOLD, GLIDE_MAX, Glide, glide_frame};
 
     /// Figures every quarter second (`delta` bytes more each), read by frames every 40 ms that
     /// don't fall on them, as the app reads them: (time, the figure, what is drawn) a frame.
@@ -199,6 +204,24 @@ mod glide_tests {
             }
             last = drawn;
         }
+    }
+
+    /// The mouse moving over the window draws it many times more, each time with a newer figure:
+    /// the bar takes them at the app's own pace all the same.
+    #[test]
+    fn the_mouse_doesnt_hurry_the_bar() {
+        let mut g = Glide::default();
+        let mut taken = Vec::new();
+        for k in 0..500 {
+            let now = f64::from(k) * 0.008;
+            let figure = (now * 2e6) as u64;
+            g.step(now, figure, &[(0, figure)], false);
+            if taken.last() != Some(&g.at) {
+                taken.push(g.at);
+            }
+        }
+        assert!((16..=21).contains(&taken.len()), "{}", taken.len());
+        assert!(taken.windows(2).all(|w| w[1] - w[0] >= GLIDE_BEAT));
     }
 
     /// A figure below what is drawn (the download started over) is drawn at once.

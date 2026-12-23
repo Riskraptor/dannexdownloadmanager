@@ -8,7 +8,7 @@
 pub(crate) const TAIL: u64 = 22 + 0xFFFF;
 /// The largest central directory read (about a quarter of a million files): a larger one, or a
 /// broken size, isn't fetched.
-pub(crate) const MAX_DIRECTORY: u64 = 32 << 20;
+pub const MAX_DIRECTORY: u64 = 32 << 20;
 /// The most entries listed (the window lists what it can show, not millions).
 pub(crate) const MAX_ENTRIES: usize = 250_000;
 /// The ZIP64 end record's length, as fetched when it lies before the tail.
@@ -27,6 +27,8 @@ pub(crate) struct Entry {
     pub size: u64,
     /// What it takes in the archive (compressed).
     pub packed: u64,
+    /// Where it starts in the archive: some files can be fetched without the rest.
+    pub at: u64,
     pub folder: bool,
     /// Encrypted: a password opens it.
     pub locked: bool,
@@ -182,11 +184,13 @@ fn entry_at(dir: &[u8], at: usize) -> Option<(Entry, usize)> {
     let name_at = at + 46;
     let raw = dir.get(name_at..name_at + name_len)?;
     let extra = dir.get(name_at + name_len..name_at + name_len + extra_len)?;
+    let mut place = u64::from(u32_at(dir, at + 42)?);
     let next = name_at + name_len + extra_len + comment_len;
     if next > dir.len() {
         return None;
     }
-    // ZIP64's sizes, in its extra field, for those the header left at 0xFFFFFFFF (in order).
+    // ZIP64's sizes and place, in its extra field, for those the header left at 0xFFFFFFFF (in
+    // order).
     let mut i = 0;
     while i + 4 <= extra.len() {
         let (id, len) = (u16_at(extra, i)?, u16_at(extra, i + 2)? as usize);
@@ -199,6 +203,10 @@ fn entry_at(dir: &[u8], at: usize) -> Option<(Entry, usize)> {
             }
             if packed == 0xFFFF_FFFF {
                 packed = u64_at(body, k).unwrap_or(packed);
+                k += 8;
+            }
+            if place == 0xFFFF_FFFF {
+                place = u64_at(body, k).unwrap_or(place);
             }
         }
         i += 4 + len;
@@ -210,6 +218,7 @@ fn entry_at(dir: &[u8], at: usize) -> Option<(Entry, usize)> {
             name,
             size,
             packed,
+            at: place,
             folder,
             locked: flags & 1 != 0,
             modified: dos_time(date, time),

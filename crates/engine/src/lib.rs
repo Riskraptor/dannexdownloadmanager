@@ -2,6 +2,7 @@
 
 pub mod agent;
 mod browserlike;
+pub mod carry;
 pub mod cookies;
 pub mod disk;
 pub mod dns;
@@ -18,6 +19,7 @@ pub mod networks;
 pub mod pac;
 pub mod planner;
 pub mod relocate;
+pub mod remote;
 pub mod server;
 pub mod sharing;
 pub mod sites;

@@ -42,29 +42,45 @@ mod size_tests {
     fn a_check_is_no_speed() {
         let t0 = Instant::now();
         let at = |ms: u64| t0 + std::time::Duration::from_millis(ms);
-        let (mut rate, mut sample) = (0.0, (t0, 0u64));
-        crate::model::live::measure(&mut rate, &mut sample, State::Verifying, 500 << 20, at(500));
-        crate::model::live::measure(
-            &mut rate,
-            &mut sample,
-            State::Verifying,
-            2600 << 20,
-            at(1000),
-        );
-        assert_eq!(rate, 0.0, "checking reads, it doesn't download");
+        let mut speed = Speed::new(t0, 0);
+        speed.take(State::Verifying, 500 << 20, at(500));
+        speed.take(State::Verifying, 2600 << 20, at(1000));
+        assert_eq!(speed.rate, 0.0, "checking reads, it doesn't download");
         // Checked: the figure is what is there (nothing); still no speed.
-        crate::model::live::measure(&mut rate, &mut sample, State::Downloading, 0, at(1500));
-        crate::model::live::measure(&mut rate, &mut sample, State::Downloading, 0, at(2000));
-        assert_eq!(rate, 0.0);
-        // Then a piece comes: 1 MiB in a second.
-        crate::model::live::measure(
-            &mut rate,
-            &mut sample,
-            State::Downloading,
-            1 << 20,
-            at(3000),
-        );
-        assert!((rate - f64::from(1u32 << 20)).abs() < 1.0, "{rate}");
+        speed.take(State::Downloading, 0, at(1500));
+        speed.take(State::Downloading, 0, at(2000));
+        assert_eq!(speed.rate, 0.0);
+        // Then a piece comes: 1 MiB in the second and a half since.
+        speed.take(State::Downloading, 1 << 20, at(3000));
+        assert!((speed.rate - f64::from(1u32 << 20) / 1.5).abs() < 1.0);
+    }
+
+    /// The speed is the mean of the last seconds: bytes that come in bursts, a second of each
+    /// two, don't make it (nor the time left) jump, and it falls to nothing once none come.
+    #[test]
+    fn the_speed_holds_still_through_bursts() {
+        let t0 = Instant::now();
+        let at = |ms: u64| t0 + std::time::Duration::from_millis(ms);
+        let mut speed = Speed::new(t0, 0);
+        let mut got = 0;
+        for look in 1..=40u64 {
+            if (look / 2) % 2 == 0 {
+                got += 1_000_000;
+            }
+            speed.take(State::Downloading, got, at(look * 500));
+            if look > 10 {
+                let off = speed.rate / 1_000_000.0;
+                assert!((0.7..=1.3).contains(&off), "{off} at look {look}");
+            }
+        }
+        for look in 41..=51 {
+            speed.take(State::Downloading, got, at(look * 500));
+        }
+        assert_eq!(speed.rate, 0.0, "none came for five seconds");
+        // Started over: measured again from there.
+        speed.take(State::Downloading, 10, at(26_000));
+        speed.take(State::Downloading, 500_010, at(26_500));
+        assert_eq!(speed.rate, 1_000_000.0);
     }
 
     /// The bytes counted as come (statistics, speed graphs) are the figures past where the run

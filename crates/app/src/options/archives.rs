@@ -16,7 +16,7 @@ impl OptionsDialog {
         group(ui, o, 16.0, 92.0, 392.0, 220.0, "Archives");
         winui::checkbox_light(
             ui,
-            o + vec2(30.0, 110.0),
+            o + vec2(30.0, 108.0),
             &mut s.extract_auto,
             // i18n: Options → Archives check box (a split archive in Link grabber has its own "Extract when done")
             "Extract archives when their download completes",
@@ -24,7 +24,7 @@ impl OptionsDialog {
         );
         winui::checkbox_light(
             ui,
-            o + vec2(30.0, 134.0),
+            o + vec2(30.0, 130.0),
             &mut s.extract_delete,
             if cfg!(windows) {
                 // i18n: Options → Archives check box
@@ -37,16 +37,24 @@ impl OptionsDialog {
         );
         winui::checkbox_light(
             ui,
-            o + vec2(30.0, 158.0),
+            o + vec2(30.0, 152.0),
             &mut s.archive_passwords_keep,
             // i18n: Options → Archives check box: the passwords typed for locked archives are kept and tried on the next ones; unticked, the ones kept are forgotten
             "Keep the passwords that open archives, and try them first",
             true,
         );
+        winui::checkbox_light(
+            ui,
+            o + vec2(30.0, 174.0),
+            &mut s.archive_test,
+            // i18n: Options → Archives check box: an archive downloaded is read through, to see that nothing in it is damaged; the damaged parts of a ZIP are downloaded again by themselves
+            "Test finished archives, and get a ZIP's damaged parts again",
+            true,
+        );
         text(
             &p,
             o.x + 30.0,
-            o.y + 198.0,
+            o.y + 204.0,
             // i18n: Options → Archives: a label before the list of where extracted files go
             crate::i18n::t("What an archive holds goes:"),
             LIGHT_TEXT(),
@@ -61,7 +69,7 @@ impl OptionsDialog {
         ];
         if let Some(i) = winui::combo_light(
             ui,
-            r(o, 30.0, 205.0, 364.0, 21.0),
+            r(o, 30.0, 210.0, 364.0, 21.0),
             &INTO,
             s.extract_subfolder.min(2) as usize,
             true,

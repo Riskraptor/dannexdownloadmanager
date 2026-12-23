@@ -11,7 +11,9 @@
 //!
 //! Portable, no unsafe, no UI and no words: errors are an enum the app words.
 
+mod check;
 mod external;
+mod pick;
 pub mod safe;
 mod single;
 mod supervise;
@@ -22,7 +24,9 @@ mod zip_fmt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
+pub use check::{Checked, Mended, Part, check, mend};
 pub use external::find_7zip;
+pub use pick::{Step, Wanted, pick, takes_name};
 pub use safe::Limits;
 pub use volumes::{Volume, VolumeKind, volume_key};
 

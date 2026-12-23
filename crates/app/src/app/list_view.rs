@@ -247,9 +247,8 @@ impl App {
                 it.size.map_or(String::new(), |s| {
                     model::approx_size(model::size(s), it.size_approx)
                 }),
-                if extracts.extracting(it.id) {
-                    // i18n: a download's status: its archive is being extracted (#37)
-                    crate::i18n::t("Extracting...").to_owned()
+                if let Some(s) = extracts.status(it.id) {
+                    s.to_owned()
                 } else if let Some(s) = crate::refresh::status(it.id) {
                     // Refresh download address: waiting for (or looking for) a new address.
                     s

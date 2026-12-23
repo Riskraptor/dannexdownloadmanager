@@ -35,6 +35,15 @@ fn put64(b: &mut Vec<u8>, v: u64) {
     b.extend_from_slice(&v.to_le_bytes());
 }
 
+/// The check value ZIP keeps of a file's contents.
+fn crc32(data: &[u8]) -> u32 {
+    !data.iter().fold(!0u32, |crc, b| {
+        (0..8).fold(crc ^ u32::from(*b), |c, _| {
+            (c >> 1) ^ (0xEDB8_8320 & (c & 1).wrapping_neg())
+        })
+    })
+}
+
 /// A stored ZIP archive of `entries` up to its central directory, and where that starts and how
 /// long it is (the end record is the caller's: [`end_record`], or a ZIP64 one).
 fn body(entries: &[E]) -> (Vec<u8>, u64, u64) {
@@ -48,7 +57,7 @@ fn body(entries: &[E]) -> (Vec<u8>, u64, u64) {
         put16(&mut out, 0);
         put16(&mut out, TIME);
         put16(&mut out, DATE);
-        put32(&mut out, 0);
+        put32(&mut out, crc32(&x.data));
         put32(&mut out, x.data.len() as u32);
         put32(&mut out, x.data.len() as u32);
         put16(&mut out, x.name.len() as u16);
@@ -65,7 +74,7 @@ fn body(entries: &[E]) -> (Vec<u8>, u64, u64) {
         put16(&mut out, 0);
         put16(&mut out, TIME);
         put16(&mut out, DATE);
-        put32(&mut out, 0);
+        put32(&mut out, crc32(&x.data));
         put32(&mut out, x.data.len() as u32);
         put32(&mut out, x.data.len() as u32);
         put16(&mut out, x.name.len() as u16);
@@ -175,6 +184,10 @@ fn the_list_has_each_entry_its_size_date_and_folders() {
     );
     assert!(list[1].folder && !list[0].folder);
     assert_eq!((list[2].size, list[2].packed), (300, 300));
+    // Where each starts in the archive: a header's mark there.
+    for e in &list {
+        assert_eq!(bytes[e.at as usize..][..4], 0x0403_4b50u32.to_le_bytes());
+    }
     assert!(list[3].locked && !list[2].locked);
     let when = chrono::NaiveDate::from_ymd_opt(2026, 12, 5)
         .unwrap()
@@ -255,7 +268,7 @@ async fn list_of(server: &mdm_labserver::LabServer, path: &str) -> Result<usize,
     let url = url::Url::parse(&server.url(path)).unwrap();
     preview::list(&reqwest::Client::new(), &url, &Default::default())
         .await
-        .map(|l| l.len())
+        .map(|l| l.entries.len())
 }
 
 #[tokio::test]
@@ -372,4 +385,222 @@ fn a_name_that_cannot_be_is_said_as_it_is_typed() {
     } else {
         assert_eq!(fault(&dir.join("what?.zip")), None);
     }
+}
+
+/// An archive of a folder of two files, a large one, one a password locks and one whose name
+/// leaves the folder.
+fn holiday() -> (Vec<u8>, Vec<u8>) {
+    let film: Vec<u8> = (0..700_000u32)
+        .map(|i| (i.wrapping_mul(2_654_435_761) >> 24) as u8)
+        .collect();
+    let mut locked = e("photos/secret.jpg", b"secret");
+    locked.flags = 1;
+    let bytes = zip(
+        &[
+            e("photos/", b""),
+            e("photos/beach.jpg", b"the beach"),
+            e("film.bin", &film),
+            e("photos/hills.jpg", b"the hills"),
+            locked,
+            e("../outside.txt", b"out"),
+        ],
+        b"",
+    );
+    (bytes, film)
+}
+
+/// A folder's box ticks every file in it that can come by itself; the others have none.
+#[test]
+fn the_files_to_download_are_ticked() {
+    let (bytes, _) = holiday();
+    let list = listed(&bytes).unwrap();
+    let can: Vec<bool> = list.iter().map(preview::pickable).collect();
+    assert_eq!(can, [false, true, true, true, false, false]);
+    let mut t = preview::Ticks::new(&list);
+    let picked = |t: &preview::Ticks| -> Vec<String> {
+        let p = t.pick(&list, 9);
+        assert_eq!(p.archive, 9);
+        p.files.into_iter().map(|f| f.name).collect()
+    };
+    assert_eq!(t.folder(&list[0]), Some((0, 2)));
+    assert!(picked(&t).is_empty());
+    t.toggle(&list, 1);
+    assert_eq!(t.folder(&list[0]), Some((1, 2)));
+    // The folder partly ticked: the rest of it too, then none of it.
+    t.toggle(&list, 0);
+    assert_eq!(picked(&t), ["photos/beach.jpg", "photos/hills.jpg"]);
+    t.toggle(&list, 0);
+    assert!(picked(&t).is_empty());
+    for k in [2, 4, 5, 99] {
+        t.toggle(&list, k);
+    }
+    assert_eq!(picked(&t), ["film.bin"]);
+}
+
+/// The window: a file's box clicked, then Enter, downloads it; before that Enter only closes.
+#[test]
+fn the_preview_hands_over_what_is_ticked() {
+    use std::sync::{Arc, Mutex};
+    type Events = Arc<Mutex<std::collections::VecDeque<Vec<egui::Event>>>>;
+    let script: Events = Default::default();
+    let frames = script.clone();
+    egui::Context::set_immediate_viewport_renderer(move |ctx, viewport| {
+        let input = egui::RawInput {
+            viewport_id: viewport.ids.this,
+            events: frames.lock().unwrap().pop_front().unwrap_or_default(),
+            viewports: std::iter::once((viewport.ids.this, egui::ViewportInfo::default()))
+                .collect(),
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(540.0, 330.0),
+            )),
+            ..Default::default()
+        };
+        let mut ui_cb = viewport.viewport_ui_cb;
+        let mut out = ctx.run_ui(input, |ui| ui_cb(ui));
+        out.textures_delta.clear();
+    });
+    let enter = || {
+        vec![egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Default::default(),
+        }]
+    };
+    // The second row's box: under the header (52 + 1 + 20), a row further down.
+    let at = egui::pos2(12.0 + 2.0 + 12.0, 73.0 + 18.0 + 9.0);
+    let button = |pressed| {
+        vec![egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Default::default(),
+        }]
+    };
+    let answer = |parts_of: Option<u64>, events: Vec<Vec<egui::Event>>| {
+        *script.lock().unwrap() = events.into();
+        let ctx = egui::Context::default();
+        ctx.set_embed_viewports(false);
+        let entries = listed(&holiday().0).unwrap();
+        let mut p = preview::Preview::of(preview::Contents { entries, parts_of });
+        let mut said = None;
+        for _ in 0..12 {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                if said.is_none() {
+                    match p.show(ui.ctx()) {
+                        preview::Previewed::Open => {}
+                        preview::Previewed::Closed => said = Some(Vec::new()),
+                        preview::Previewed::Picked(pick) => said = Some(pick.files),
+                    }
+                }
+            });
+            out.textures_delta.clear();
+        }
+        said.expect("Enter answers")
+    };
+    let clicked = || {
+        vec![
+            vec![],
+            vec![egui::Event::PointerMoved(at)],
+            button(true),
+            button(false),
+            vec![],
+            enter(),
+        ]
+    };
+    let ticked = answer(Some(1 << 20), clicked());
+    assert_eq!(ticked.len(), 1);
+    assert_eq!(ticked[0].name, "photos/beach.jpg");
+    assert!(answer(Some(1 << 20), vec![vec![], enter()]).is_empty());
+    // A server that only sends whole files: nothing to tick.
+    assert!(answer(None, clicked()).is_empty());
+}
+
+/// The files ticked, downloaded without the rest of the archive: into a folder of its name
+/// nobody else has, whole and only once; another archive at the address is said.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ticked_files_come_without_the_rest() {
+    use crate::model::{Category, Item, Job, Live, Status};
+    use crate::zippick::{Ask, Run, ZipPick};
+    let (bytes, film) = holiday();
+    let (server, _dir) = serve(&[("holiday.zip", bytes.clone())]).await;
+    let url = url::Url::parse(&server.url("/files/holiday.zip")).unwrap();
+    let contents = preview::list(&reqwest::Client::new(), &url, &Default::default())
+        .await
+        .unwrap();
+    assert_eq!(contents.parts_of, Some(bytes.len() as u64));
+    let mut t = preview::Ticks::new(&contents.entries);
+    t.toggle(&contents.entries, 0);
+    t.toggle(&contents.entries, 2);
+    let pick = t.pick(&contents.entries, bytes.len() as u64);
+    assert_eq!(pick.packed(), 18 + film.len() as u64);
+
+    let place = tempfile::tempdir().unwrap();
+    let folder = place.path().join("holiday");
+    std::fs::create_dir(&folder).unwrap();
+    let rt = tokio::runtime::Handle::current();
+    // Run `item`'s download to its end, as the app does.
+    let run = async |item: &mut Item, fresh: bool| {
+        let ask = Ask {
+            url: item.url.clone(),
+            headers: Default::default(),
+            opts: Default::default(),
+            pick: item.zip.clone().unwrap(),
+            folder: item.dest.clone(),
+            fresh,
+            making: Box::new(|_| {}),
+        };
+        let run = Run::start(rt.clone(), ask, egui::Context::default());
+        item.live = Some(Live::new(Job::Zip(run), item.downloaded));
+        for _ in 0..1_000 {
+            if item.poll() {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("it never ended: {:?}", item.snap);
+    };
+    let row = |pick: ZipPick| {
+        let mut item = Item::new(1, url.clone(), folder.clone(), Category::General);
+        item.zip = Some(pick);
+        item.number_at_start = true;
+        item
+    };
+    let mut item = row(pick.clone());
+    run(&mut item, true).await;
+    assert_eq!((item.status, &item.error), (Status::Complete, &None));
+    // The folder there before isn't its own.
+    let own = place.path().join("holiday (1)");
+    assert_eq!((&item.dest, item.number_at_start), (&own, false));
+    assert_eq!(item.file_name, "holiday (1)");
+    assert_eq!(std::fs::read(own.join("film.bin")).unwrap(), film);
+    let beach = own.join("photos").join("beach.jpg");
+    assert_eq!(std::fs::read(&beach).unwrap(), b"the beach");
+    assert!(own.join("photos").join("hills.jpg").is_file());
+    assert_eq!(item.written_files.as_ref().unwrap().len(), 3);
+    assert_eq!(std::fs::read_dir(&own).unwrap().count(), 2);
+    assert_eq!(item.size, Some(pick.packed()));
+    // It stays in the list as it is, its files known.
+    let saved: Item =
+        serde_json::from_str(&serde_json::to_string(&item.saved_copy()).unwrap()).unwrap();
+    assert_eq!(saved.zip, item.zip);
+    assert!(saved.into_folder() && saved.can_start());
+    // It has its own way to its server: no networks or connections to choose for it.
+    assert!(!saved.is_engine_file());
+
+    // Started again: the one deleted since comes, the others stay as they are.
+    std::fs::remove_file(&beach).unwrap();
+    std::fs::write(own.join("film.bin"), b"mine now").unwrap();
+    run(&mut item, false).await;
+    assert_eq!(item.status, Status::Complete);
+    assert_eq!(std::fs::read(&beach).unwrap(), b"the beach");
+    assert_eq!(std::fs::read(own.join("film.bin")).unwrap(), b"mine now");
+
+    // Another archive there now: said, and no empty folder left.
+    let mut other = row(ZipPick { archive: 5, ..pick });
+    run(&mut other, true).await;
+    assert_eq!(other.status, Status::Error);
+    assert!(!place.path().join("holiday (2)").exists());
 }

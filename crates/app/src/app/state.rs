@@ -308,6 +308,8 @@ pub struct App {
     pub(super) save_failed: Option<String>,
     /// Finished files being moved (Move/Rename, Properties → Move): where to, and the answer.
     pub(super) moving: Vec<(u64, PathBuf, MoveDone)>,
+    /// Unfinished downloads written to a file for another computer, or read from one.
+    pub(super) carrying: carry_cmds::Carrying,
     /// Those of them started meanwhile, and whether their window shows: they start once there.
     pub(super) start_moved: HashMap<u64, bool>,
     /// Finished torrents whose deferred rename is running asynchronously through `torrent_host`:
@@ -873,6 +875,7 @@ impl App {
             notice: None,
             save_failed: None,
             moving: Vec::new(),
+            carrying: Default::default(),
             start_moved: HashMap::new(),
             renaming_torrents: Vec::new(),
             deferred_torrent_queue,

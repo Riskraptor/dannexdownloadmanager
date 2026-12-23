@@ -4,18 +4,21 @@
 
 use super::*;
 
-/// Play a .wav file without waiting (Options → Sounds).
+/// Play a .wav file without waiting (Options → Sounds): on a thread of its own, as Windows reads
+/// the file before it returns, and a network folder or a sleeping disk held the window.
 pub fn play_sound(file: &str) {
     use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
     let wide: Vec<u16> = file.encode_utf16().chain(Some(0)).collect();
-    // SAFETY: a NUL-terminated path; SND_ASYNC copies what it needs before returning.
-    unsafe {
-        PlaySoundW(
-            wide.as_ptr(),
-            std::ptr::null_mut(),
-            SND_FILENAME | SND_ASYNC | SND_NODEFAULT,
-        );
-    }
+    crate::launch::spawn("sound", move || {
+        // SAFETY: a NUL-terminated path; SND_ASYNC copies what it needs before returning.
+        unsafe {
+            PlaySoundW(
+                wide.as_ptr(),
+                std::ptr::null_mut(),
+                SND_FILENAME | SND_ASYNC | SND_NODEFAULT,
+            );
+        }
+    });
 }
 
 /// Windows' own "Open with" for `path` (the list's and Download complete's Open with...): the

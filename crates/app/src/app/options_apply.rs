@@ -101,16 +101,16 @@ impl App {
         let Some(i) = self.items.iter().find(|i| i.id == id) else {
             return;
         };
-        let name = i
-            .dest
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        if i.status != Status::Complete
-            || i.torrent.is_some()
-            || i.gallery.is_some()
-            || !crate::viruscheck::applies(&self.settings, &name)
-        {
+        let applies = |p: &std::path::Path| {
+            let name = p.file_name().unwrap_or_default().to_string_lossy();
+            crate::viruscheck::applies(&self.settings, &name)
+        };
+        // Files out of a ZIP: their folder, when one of them is of a type that is checked.
+        let checked = match (&i.zip, &i.written_files) {
+            (Some(_), Some(files)) => files.iter().any(|f| applies(f)),
+            _ => applies(&i.dest),
+        };
+        if i.status != Status::Complete || i.torrent.is_some() || i.gallery.is_some() || !checked {
             return;
         }
         crate::viruscheck::start(

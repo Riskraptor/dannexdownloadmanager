@@ -183,10 +183,10 @@ pub fn build_renamed_file_name(current_name: &str, desired_stem: &str, is_dir: b
     format!("{base}{real_ext}")
 }
 
-/// Whether `item`'s destination stands for a folder (multi-file torrent, gallery, multi-file
-/// debrid transfer) rather than a single file.
+/// Whether `item`'s destination stands for a folder (multi-file torrent, gallery, some of a ZIP's
+/// files, multi-file debrid transfer) rather than a single file.
 pub fn is_folder_target(item: &Item) -> bool {
-    item.gallery.is_some()
+    item.into_folder()
         || item.torrent.as_ref().is_some_and(|t| t.folder == item.dest)
         || item.dest.is_dir()
 }

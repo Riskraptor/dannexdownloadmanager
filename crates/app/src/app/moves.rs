@@ -84,9 +84,15 @@ impl App {
         }
     }
 
+    /// Whether download `id`'s files are on their way to another place, or being written to or
+    /// read from a file for another computer.
+    pub(super) fn waits_for_files(&self, id: u64) -> bool {
+        self.moving.iter().any(|(m, ..)| *m == id) || self.carrying.has(id)
+    }
+
     /// Whether download `id`, to be started, waits for its data to be in its new folder.
     pub(super) fn waits_for_move(&mut self, id: u64, show: bool) -> bool {
-        let moving = self.moving.iter().any(|(m, ..)| *m == id);
+        let moving = self.waits_for_files(id);
         if moving {
             self.start_moved.insert(id, show);
         }
@@ -313,6 +319,9 @@ pub(super) fn take_place(item: &mut Item, target: PathBuf) {
                 *p = target.join(rel);
             }
         }
+    }
+    if let Some(zip) = item.zip.as_mut() {
+        zip.moved(&old_dest, &target);
     }
     item.dest = target;
 }

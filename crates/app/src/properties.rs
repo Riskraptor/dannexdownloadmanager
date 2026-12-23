@@ -87,7 +87,7 @@ pub fn server_line(item: &Item) -> Option<ServerLine> {
         Some(ServerLine::Peers)
     } else if item.ed2k.is_some() {
         Some(ServerLine::Ed2k(crate::ed2k::item_server_line(item)))
-    } else if item.video.is_some() || item.gallery.is_some() {
+    } else if item.video.is_some() || item.into_folder() {
         Some(ServerLine::Site(site()))
     } else {
         seen.map(ServerLine::Seen)
