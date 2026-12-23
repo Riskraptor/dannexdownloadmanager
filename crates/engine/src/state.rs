@@ -172,6 +172,10 @@ pub struct Validators {
     /// which names one copy, isn't sent: each answer's own are looked at instead.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub copies: Vec<CopyTag>,
+    /// The server's own time (`Date`) of the answer they are from: a copy changed after it is a
+    /// new version of the file (`replaced_since`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub answered: Option<String>,
 }
 
 /// What an answer says its copy of the file is: its ETag and Last-Modified as sent.
@@ -208,11 +212,16 @@ impl Validators {
         let last_modified = last_modified
             .filter(|lm| is_strong_date(lm, date))
             .map(str::to_owned);
+        // Nothing that tells the file's version: its time says nothing either.
+        let told = etag.is_some() || last_modified.is_some();
         Validators {
             etag_host: etag.as_ref().and(host.map(str::to_owned)),
             etag,
             last_modified,
             copies: Vec::new(),
+            answered: date
+                .filter(|d| told && httpdate::parse_http_date(d).is_ok())
+                .map(str::to_owned),
         }
     }
 
@@ -237,6 +246,21 @@ impl Validators {
             && same(&self.etag, &theirs.etag)
             && same(&self.last_modified, &theirs.modified);
         own || self.copies.contains(theirs) || self.copies.len() >= MOST_COPIES
+    }
+
+    /// Whether the copy that says `theirs`, in an answer of `date`, was put on the site after the
+    /// download began: the file was replaced. Never told from a few of its bytes: a disk image or
+    /// a database made anew has the length and most of the bytes it had. All times are the site's,
+    /// whatever this computer's clock says. A server that gives every answer the time it is as the
+    /// file's says nothing by it.
+    pub(crate) fn replaced_since(&self, theirs: &CopyTag, date: Option<&str>) -> bool {
+        let Some(modified) = theirs.modified.as_deref() else {
+            return false;
+        };
+        let time = |v: &str| httpdate::parse_http_date(v).ok();
+        let began = self.answered.as_deref().and_then(time);
+        let later = began.zip(time(modified)).is_some_and(|(b, at)| at > b);
+        later && is_strong_date(modified, date)
     }
 
     /// Copies whose bytes are the file's.
@@ -513,6 +537,28 @@ mod tests {
             let no_date = Validators::from_response(Some(etag), Some(LM), Some(LM), Some("h"));
             assert_eq!(no_date, Validators::default(), "{etag}");
         }
+    }
+
+    /// Another server's copy has any date up to the download's start; a later one is a new file.
+    #[test]
+    fn a_copy_made_after_the_start_is_a_new_version() {
+        const AFTER: &str = "Wed, 21 Oct 2015 07:28:02 GMT";
+        const NOW: Option<&str> = Some("Wed, 21 Oct 2015 09:00:00 GMT");
+        let copy = |modified: Option<&str>| CopyTag {
+            etag: Some("\"b\"".into()),
+            modified: modified.map(str::to_owned),
+        };
+        let v = Validators::from_response(Some("\"a\""), Some(LM), Some(LATER), Some("h"));
+        assert!(v.replaced_since(&copy(Some(AFTER)), NOW));
+        for old in [Some(LM), Some(LATER), None, Some("yesterday")] {
+            assert!(!v.replaced_since(&copy(old), NOW), "{old:?}");
+        }
+        // Each answer's own time given as the file's: nothing to go by.
+        assert!(!v.replaced_since(&copy(NOW), NOW) && !v.replaced_since(&copy(NOW), None));
+        // Kept for a resume; a state from before has no time to go by.
+        let back: Validators = serde_json::from_str(&serde_json::to_string(&v).unwrap()).unwrap();
+        assert_eq!(back, v);
+        assert!(!Validators::default().replaced_since(&copy(Some(AFTER)), NOW));
     }
 
     #[test]

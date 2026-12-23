@@ -480,7 +480,7 @@ async fn part_of(
             };
             if !known {
                 drop(body);
-                prove(ctx, id, target, theirs).await?;
+                prove(ctx, id, target, &head.headers).await?;
                 return Ok(None);
             }
         }
@@ -506,7 +506,7 @@ async fn part_of(
                 drop(body);
                 match differs {
                     Differs::Tag => {
-                        prove(ctx, id, target, tag_of(&head.headers)).await?;
+                        prove(ctx, id, target, &head.headers).await?;
                         return Ok(None);
                     }
                     Differs::Length => return Err(Error::FileChanged),

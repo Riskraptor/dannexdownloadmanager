@@ -7,7 +7,8 @@
 //! that are on disk already are asked of the server again and compared. Equal bytes: that copy's
 //! date and ETag are noted beside the file's own (`Validators::copies`, kept for a resume) and the
 //! download goes on with all of them; from then on each answer's own date and ETag are looked at,
-//! as `If-Range` can name one only. Different bytes: the file changed.
+//! as `If-Range` can name one only. Different bytes, or a date after the download's start: the file
+//! changed.
 
 use super::*;
 
@@ -50,19 +51,26 @@ pub(super) fn differs(v: &Validators, held: bool, size: u64, head: &Head) -> Dif
     }
 }
 
-/// Compares the copy of the file that answered as `theirs` with the bytes on disk. Ok: the same
+/// Compares the copy of the file whose answer had `headers` with the bytes on disk. Ok: the same
 /// file, noted. `FileChanged`: its bytes differ. With nothing on disk yet, an error that asks
 /// again a little later.
 pub(super) async fn prove(
     ctx: &Ctx,
     id: WorkerId,
     target: &Target,
-    theirs: CopyTag,
+    headers: &HeaderMap,
 ) -> Result<(), Error> {
+    let theirs = tag_of(headers);
     // One connection at a time: the others find the copy noted.
     let _one = cancellable(&ctx.cancel, async { Ok(ctx.comparing.lock().await) }).await?;
-    if ctx.validators.lock().unwrap().knows(&theirs) {
-        return Ok(());
+    {
+        let v = ctx.validators.lock().unwrap();
+        if v.knows(&theirs) {
+            return Ok(());
+        }
+        if v.replaced_since(&theirs, header_str(headers, header::DATE)) {
+            return Err(Error::FileChanged);
+        }
     }
     let places = {
         let foreign = ctx.sources.foreign_ranges();
