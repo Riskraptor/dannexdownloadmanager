@@ -53,10 +53,12 @@ this address always gives the newest:
 
 The app looks there once a day (Settings → About, "Look for updates") and offers the new one.
 
-Sizes of 2.1.0's release build: the universal APK 42.6 MB; one per processor 12.9 MB
-(armeabi-v7a) to 14.8 MB (x86). Most of it is native: libtorrent (13 to 16 MB a processor)
+Sizes of 2.5's release build: the universal APK about 86 MB; one per processor about 32 MB
+(armeabi-v7a) to 34.5 MB (arm64-v8a). Most of it is native: libtorrent (13 to 16 MB a processor)
 and the iroh tunnel (5.5 to 10.5 MB), compressed in the APK and unpacked at install for the
-phone's own processor only.
+phone's own processor only. The video tools the phone looks pages up and saves videos with add
+12.4 to 13.5 MB to each processor's APK (5.6 MB of it the same for all, kept once) and 35.5 MB
+to the universal one.
 
 Screens, taken on a Galaxy S23 Ultra (Android 17, One UI 9): on the website's
 [Android page](https://dannex.kavangi.co.ke/android.html).

@@ -247,7 +247,7 @@ abstract class PackVideoTools : DefaultTask() {
     @get:OutputDirectory
     abstract val out: DirectoryProperty
 
-    /** What is the same for all of them, once: assets (the APK for every processor is 17 MB smaller for it). */
+    /** What is the same for all of them, once: assets (5.6 MB in an APK; the universal one is 17 MB smaller for it). */
     @get:OutputDirectory
     abstract val shared: DirectoryProperty
 
