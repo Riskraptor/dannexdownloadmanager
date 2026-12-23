@@ -558,10 +558,10 @@ impl Item {
             // and jumped as each one was checked.
             Some(Live {
                 dl: Job::Torrent(run),
-                rate,
+                speed,
                 ..
-            }) => run.receiving().unwrap_or(*rate),
-            Some(l) => l.rate,
+            }) => run.receiving().unwrap_or(speed.rate),
+            Some(l) => l.speed.rate,
             None => 0.0,
         }
     }
