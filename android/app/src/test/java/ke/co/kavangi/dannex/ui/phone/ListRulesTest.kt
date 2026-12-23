@@ -5,6 +5,7 @@ import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.ListSort
 import ke.co.kavangi.dannex.downloads.Live
 import ke.co.kavangi.dannex.downloads.Segment
+import ke.co.kavangi.dannex.ui.joinParts
 import ke.co.kavangi.dannex.ui.shots.FakeData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,6 +35,19 @@ class ListRulesTest {
         assertEquals("a paper and two archives, the disk image among them", 3, c[Filter.DOCUMENTS])
         // Unfinished and finished are everything there is.
         assertEquals(c[Filter.ALL], c[Filter.UNFINISHED]!! + c[Filter.DONE]!!)
+        // While searching, what the search finds.
+        val found = counts(FakeData.downloads, "bunny")
+        assertEquals(1, found[Filter.ALL])
+        assertEquals(1, found[Filter.VIDEOS])
+        assertEquals(0, found[Filter.DOCUMENTS])
+    }
+
+    @Test
+    fun a_lines_parts_keep_their_figures_beside_their_units() {
+        val n = '\u00A0'
+        assertEquals("3${n}downloading$n· 899${n}MB of 11${n}GB$n· 30${n}min left", listOf("3 downloading", "", "899 MB of 11 GB", "30 min left").joinParts())
+        // Any language's digits.
+        assertEquals("\u0663${n}\u0642", listOf("\u0663 \u0642").joinParts())
     }
 
     @Test

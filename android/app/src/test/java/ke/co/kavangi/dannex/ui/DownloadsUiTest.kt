@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import ke.co.kavangi.dannex.data.QueueEntity
 import ke.co.kavangi.dannex.data.ThemeChoice
 import ke.co.kavangi.dannex.downloads.Look
+import ke.co.kavangi.dannex.queues.Standing
 import ke.co.kavangi.dannex.ui.oneui.LocalReducedMotion
 import ke.co.kavangi.dannex.ui.phone.AddSeveralPage
 import ke.co.kavangi.dannex.ui.phone.DownloadActs
@@ -29,6 +30,7 @@ import ke.co.kavangi.dannex.ui.phone.Found
 import ke.co.kavangi.dannex.ui.phone.ListChips
 import ke.co.kavangi.dannex.ui.phone.NowPanel
 import ke.co.kavangi.dannex.ui.queues.QueueCard
+import ke.co.kavangi.dannex.ui.queues.QueueHero
 import ke.co.kavangi.dannex.ui.queues.QueueRulesPart
 import ke.co.kavangi.dannex.ui.shots.FakeQueues
 import ke.co.kavangi.dannex.ui.theme.DdmTheme
@@ -170,5 +172,15 @@ class DownloadsUiTest {
         rule.onNodeWithText("a.mp4").performClick()
         rule.onNodeWithText("b.mp4").performClick()
         rule.onNodeWithTag("several-go").assertIsNotEnabled()
+        // Nothing ticked: no "0 files" on the button.
+        rule.onNodeWithText("Download").assertIsNotEnabled()
+    }
+
+    @Test
+    fun a_stopped_queue_says_so_large_and_when_it_opens_again_below() {
+        val stopped = FakeQueues.views.last().copy(standing = Standing.Stopped(System.currentTimeMillis() + 3_600_000))
+        set { QueueHero(stopped, rememberFormats()) {} }
+        rule.onNodeWithText("Stopped").assertExists()
+        rule.onNodeWithText("Starts at", substring = true).assertExists()
     }
 }

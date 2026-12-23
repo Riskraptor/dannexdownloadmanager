@@ -183,6 +183,8 @@ internal fun AddSeveralPage(
                     placeholder = { Text(stringResource(R.string.add_several_hint)) },
                     minLines = 4,
                     maxLines = 8,
+                    // Addresses, read left to right in every language.
+                    textStyle = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     shape = MaterialTheme.shapes.large,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -214,7 +216,7 @@ internal fun AddSeveralPage(
         // The one thing to do, always in reach above the keyboard.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(c.page).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             PillButton(
-                if (busy) stringResource(R.string.adding) else pluralStringResource(R.plurals.action_download_count, chosen.size, chosen.size),
+                if (busy) stringResource(R.string.adding) else if (chosen.isEmpty()) stringResource(R.string.action_download) else pluralStringResource(R.plurals.action_download_count, chosen.size, chosen.size),
                 Readable.testTag("several-go"), enabled = chosen.isNotEmpty() && !busy, icon = Icons.Rounded.Download, onClick = onAdd,
             )
         }
@@ -254,7 +256,7 @@ private fun FoundRow(f: Found, fmt: Formats, onTick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(f.look.name, style = MaterialTheme.typography.titleSmall, color = if (bad) c.textSecondary else c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                listOf(line, hostOf(f.url)).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = if (bad) c.bad else c.textSecondary,
+                listOf(line, hostOf(f.url).let { if (it.isEmpty()) it else ke.co.kavangi.dannex.ui.ltr(it) }).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = if (bad) c.bad else c.textSecondary,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }

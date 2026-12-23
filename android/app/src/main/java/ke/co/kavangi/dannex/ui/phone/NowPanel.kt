@@ -48,6 +48,7 @@ import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Formats
 import ke.co.kavangi.dannex.queues.label
 import ke.co.kavangi.dannex.queues.words
+import ke.co.kavangi.dannex.ui.joinParts
 import ke.co.kavangi.dannex.ui.oneui.CometProgress
 import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.Readable
@@ -100,7 +101,7 @@ fun NowPanel(
         rests != null -> listOfNotNull(
             pluralStringResource(R.plurals.files_count, rests.files, rests.files),
             if (ui.nextSize > 0) fmt.size(ui.nextSize) else null,
-        ).joinToString(" · ")
+        ).joinParts()
         open -> jointLine(t, fmt)
         else -> stringResource(R.string.now_done_text)
     }
@@ -169,7 +170,7 @@ internal fun jointLine(t: Totals, fmt: Formats): String = listOfNotNull(
     if (t.failed > 0) pluralStringResource(R.plurals.failed_count, t.failed, t.failed) else null,
     if (t.size > 0) stringResource(R.string.done_of, fmt.size(t.done), fmt.size(t.size)) else null,
     if (t.running > 0) fmt.timeLeft(t.size, t.done, t.speed) else null,
-).joinToString(" · ")
+).joinParts()
 
 /** A few stars at the far end, as on DDM's icon. */
 internal fun Modifier.stars(c: DdmColors): Modifier = drawBehind {

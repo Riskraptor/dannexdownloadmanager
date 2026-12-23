@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -142,6 +143,7 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, nav: PhoneNav) {
     val setup = settled(computers.isEmpty() && settings.welcomeDone && !settings.setupHidden, 900) && selected.isEmpty()
     val fmt = rememberFormats()
     val context = LocalContext.current
+    val res = LocalResources.current
     val list = rememberLazyListState()
     // A finished download's sheet; on wide screens the download beside the list.
     var sheet by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -189,14 +191,14 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, nav: PhoneNav) {
     // What was taken off, here or on a download's page: said, with its Undo.
     val undo = stringResource(R.string.action_undo)
     fun sayGone(count: Int, title: String, back: () -> Unit) = snacks.show(
-        if (count == 1) context.getString(R.string.swipe_removed, title) else context.resources.getQuantityString(R.plurals.removed_count, count, count), undo, back,
+        if (count == 1) res.getString(R.string.swipe_removed, title) else res.getQuantityString(R.plurals.removed_count, count, count), undo, back,
     )
     LaunchedEffect(Unit) { vm.gone.collect { sayGone(it.what.size, it.what.first().title, it.undo) } }
     LaunchedEffect(Unit) { vm.said.collect { if (it.isNotEmpty()) snacks.show(it) } }
 
     val subtitle = when {
-        ui.totals.running > 0 -> pluralStringResource(R.plurals.running_count, ui.totals.running, ui.totals.running) + " · " + fmt.speed(ui.totals.speed)
-        ui.all > 0 -> pluralStringResource(R.plurals.items_count, ui.all, ui.all)
+        // The night band under the title says what moves and how much, the chips how many of each: nothing to add.
+        ui.all > 0 -> null
         !ui.loaded -> null
         else -> stringResource(R.string.phone_subtitle_empty)
     }

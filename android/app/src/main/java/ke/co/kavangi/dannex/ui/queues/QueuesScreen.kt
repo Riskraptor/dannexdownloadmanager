@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -107,7 +108,8 @@ fun QueuesScreen(onBack: () -> Unit, openQueue: (Long) -> Unit) {
         onDone = { order?.let(::keep) },
     )
     val undo = stringResource(R.string.action_undo)
-    LaunchedEffect(Unit) { vm.removed.collect { snacks.show(context.getString(R.string.queue_removed, it.queue.label(context)), undo, it.undo) } }
+    val res = LocalResources.current
+    LaunchedEffect(Unit) { vm.removed.collect { snacks.show(res.getString(R.string.queue_removed, it.queue.label(context)), undo, it.undo) } }
     val late = all.any { it.q.timed } && !rememberExactAlarms()
 
     Box(Modifier.fillMaxSize()) {
@@ -213,8 +215,11 @@ internal fun QueueCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(q.label(context), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
+                val lead = MaterialTheme.typography.bodyMedium.lineHeight
+                val line = if (lead.isSp) with(androidx.compose.ui.platform.LocalDensity.current) { lead.toDp() } else 20.dp
+                Row(verticalAlignment = Alignment.Top) {
+                    // Beside the first line when the words take two.
+                    Box(Modifier.padding(top = (line - 8.dp) / 2).size(8.dp).clip(CircleShape).background(dot))
                     Spacer(Modifier.width(8.dp))
                     Text(v.standing.words(context, fmt, q.timed), style = MaterialTheme.typography.bodyMedium, color = tint)
                 }
@@ -228,12 +233,11 @@ internal fun QueueCard(
                 Text(queueHours(q, fmt), style = Ddm.figures, color = c.text)
             }
         }
-        Spacer(Modifier.height(10.dp))
+        val terms = queueTerms(q, fmt)
+        if (terms != null) Text(terms, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(top = 10.dp, end = 12.dp))
+        Spacer(Modifier.height(if (terms != null) 4.dp else 10.dp))
         Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(queueLoad(v, fmt), style = Ddm.figures, color = if (v.items.isEmpty()) c.textSecondary else c.text)
-                queueTerms(q, fmt)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) }
-            }
+            Text(queueLoad(v, fmt), style = Ddm.figures, color = if (v.items.isEmpty()) c.textSecondary else c.text, modifier = Modifier.weight(1f).padding(end = 10.dp))
             RunButton(v.open, onRun)
         }
     }

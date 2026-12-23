@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -73,6 +74,7 @@ import ke.co.kavangi.dannex.ui.phone.Pictures
 import ke.co.kavangi.dannex.ui.phone.SortRows
 import ke.co.kavangi.dannex.ui.phone.TorrentRow
 import ke.co.kavangi.dannex.ui.phone.byDay
+import ke.co.kavangi.dannex.ui.phone.counts
 import ke.co.kavangi.dannex.ui.phone.downloadLine
 import ke.co.kavangi.dannex.ui.phone.matches
 import ke.co.kavangi.dannex.ui.phone.selectionActions
@@ -125,8 +127,8 @@ class DownloadsShotsTest {
     /** The words of a failure as the app has them (the real ones are asked of the running app). */
     @Composable
     private fun problems(): (String?) -> String {
-        val context = LocalContext.current
-        return { code -> context.getString(if (code == Problem.GONE.code) R.string.problem_gone else R.string.problem_network) }
+        val res = LocalResources.current
+        return { code -> res.getString(if (code == Problem.GONE.code) R.string.problem_gone else R.string.problem_network) }
     }
 
     @Composable
@@ -138,11 +140,7 @@ class DownloadsShotsTest {
         CompositionLocalProvider(LocalPictures provides pictures) {
             LargeTitleScreen(
                 title = if (ticked.isEmpty()) stringResource(R.string.phone_title) else pluralStringResource(R.plurals.selected_count, ticked.size, ticked.size),
-                subtitle = when {
-                    ticked.isNotEmpty() -> null
-                    ui.totals.running > 0 -> pluralStringResource(R.plurals.running_count, ui.totals.running, ui.totals.running) + " · " + fmt.speed(ui.totals.speed)
-                    else -> pluralStringResource(R.plurals.items_count, ui.all, ui.all)
-                },
+                subtitle = null,
                 subScreen = false,
                 navigation = if (ticked.isNotEmpty()) ({ ActionIcon(Icons.Rounded.Close, "x") {} }) else null,
                 actions = {
@@ -208,11 +206,11 @@ class DownloadsShotsTest {
 
     @Test fun downloads_search() = rule.shoot("queues", "downloads-search", looks = listOf(Look.LIGHT, Look.RTL)) {
         val found = FakeQueues.downloads.filter { matches(it, "bl 4k") }
-        List(FakeQueues.ui().copy(entries = found, query = "bl 4k"), searching = true)
+        List(FakeQueues.ui().copy(entries = found, query = "bl 4k", counts = counts(FakeQueues.downloads, "bl 4k")), searching = true)
     }
 
     @Test fun downloads_search_nothing() = rule.shoot("queues", "downloads-search-nothing", looks = listOf(Look.DARK, Look.LONG)) {
-        List(FakeQueues.ui().copy(entries = emptyList(), query = "zeppelin"), searching = true)
+        List(FakeQueues.ui().copy(entries = emptyList(), query = "zeppelin", counts = counts(FakeQueues.downloads, "zeppelin")), searching = true)
     }
 
     @Test fun downloads_by_size() = rule.shoot("queues", "downloads-by-size", looks = listOf(Look.LIGHT)) {
@@ -224,7 +222,7 @@ class DownloadsShotsTest {
     @Composable
     private fun Page(e: Entry.Download, speeds: List<Long> = emptyList(), queue: String? = "Night") {
         val fmt = rememberFormats()
-        val rest = stringResource(R.string.queue_starts_at, "01:00")
+        val rest = stringResource(R.string.queue_starts_at, fmt.timeOfDay(60))
         CompositionLocalProvider(LocalPictures provides pictures) {
             LargeTitleScreen(
                 title = stringResource(R.string.download_page_title), navigation = { BackButton {} }, actions = { ActionIcon(Icons.Rounded.MoreVert, "x") {} },
@@ -249,7 +247,7 @@ class DownloadsShotsTest {
     @Composable
     private fun Menu(e: Entry.Download) {
         val fmt = rememberFormats()
-        val line = downloadLine(e, fmt, problems(), stringResource(R.string.queue_starts_at, "01:00"))
+        val line = downloadLine(e, fmt, problems(), stringResource(R.string.queue_starts_at, fmt.timeOfDay(60)))
         CompositionLocalProvider(LocalPictures provides pictures) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.BottomCenter) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(Ddm.colors.raised).padding(top = 24.dp, bottom = 16.dp)) {

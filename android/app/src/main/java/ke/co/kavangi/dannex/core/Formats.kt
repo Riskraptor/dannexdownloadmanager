@@ -101,6 +101,12 @@ class Formats(private val context: Context) {
         val pattern = android.text.format.DateFormat.getBestDateTimePattern(latin, if (sameYear) "dMMM" else "dMMMy")
         return context.getString(R.string.moment_day_time, java.text.SimpleDateFormat(pattern, latin).format(then.time), hour(at))
     }
+
+    /** A moment in full, as a download's page writes it: its date with the year, and its time. */
+    fun date(at: Long): String {
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(latin, "dMMMy")
+        return context.getString(R.string.moment_day_time, java.text.SimpleDateFormat(pattern, latin).format(java.util.Date(at)), hour(at))
+    }
 }
 
 /** The arithmetic of [Formats], without Android: tested on its own. */

@@ -68,7 +68,7 @@ fun typeLetters(name: String): String? = when (MediaKinds.kind(name)) {
 
 /** A file's kind as a tile lit from above in its colour (a check on DDM's blue when ticked): its icon, or its type's letters. */
 @Composable
-fun KindIcon(name: String, torrent: Boolean = false, selected: Boolean = false, size: Dp = 48.dp) {
+fun KindIcon(name: String, torrent: Boolean = false, selected: Boolean = false, size: Dp = 48.dp, onSky: Boolean = false) {
     val c = Ddm.colors
     val (icon, tint) = kindLook(name, torrent)
     val shape = RoundedCornerShape(size * 0.3f)
@@ -78,9 +78,11 @@ fun KindIcon(name: String, torrent: Boolean = false, selected: Boolean = false, 
         }
         return
     }
-    val top = tint.copy(alpha = if (c.dark) 0.34f else 0.20f)
-    val bottom = tint.copy(alpha = if (c.dark) 0.14f else 0.08f)
-    val ink = if (c.dark) lerp(tint, Color.White, 0.18f) else lerp(tint, Color.Black, 0.12f)
+    // On the night band ([onSky]) it is drawn as on a dark page, whatever the look.
+    val dark = c.dark || onSky
+    val top = tint.copy(alpha = if (dark) 0.34f else 0.20f)
+    val bottom = tint.copy(alpha = if (dark) 0.14f else 0.08f)
+    val ink = if (dark) lerp(tint, Color.White, 0.18f) else lerp(tint, Color.Black, 0.12f)
     Box(
         Modifier.size(size).clip(shape).background(Brush.verticalGradient(listOf(top, bottom))),
         contentAlignment = Alignment.Center,
@@ -92,7 +94,7 @@ fun KindIcon(name: String, torrent: Boolean = false, selected: Boolean = false, 
             // Part of the drawing, not text to read: the same size whatever the phone's text size, and not said.
             val letter = with(LocalDensity.current) { (size * if (letters.length > 3) 0.32f else 0.38f).toSp() }
             Text(
-                letters, style = TextStyle(fontFamily = Condensed, fontSize = letter, color = if (c.dark) ink else lerp(tint, Color.Black, 0.28f)),
+                letters, style = TextStyle(fontFamily = Condensed, fontSize = letter, color = if (dark) ink else lerp(tint, Color.Black, 0.28f)),
                 maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics {},
             )
         }
@@ -101,14 +103,14 @@ fun KindIcon(name: String, torrent: Boolean = false, selected: Boolean = false, 
 
 /** A download's tile: the finished video's, picture's or song's own picture, else its kind. */
 @Composable
-fun FileTile(d: DownloadEntity, selected: Boolean = false, size: Dp = 48.dp) {
+fun FileTile(d: DownloadEntity, selected: Boolean = false, size: Dp = 48.dp, onSky: Boolean = false) {
     val context = LocalContext.current
     val pictures = LocalPictures.current
     val px = with(LocalDensity.current) { size.roundToPx() }
     val picture by produceState<ImageBitmap?>(pictures.known(d, px), d.id, d.state, d.fileName, px) { value = pictures.known(d, px) ?: pictures.of(context, d, px) }
     val own = picture
     if (selected || own == null) {
-        KindIcon(d.fileName, selected = selected, size = size)
+        KindIcon(d.fileName, selected = selected, size = size, onSky = onSky)
     } else {
         Image(own, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)))
     }

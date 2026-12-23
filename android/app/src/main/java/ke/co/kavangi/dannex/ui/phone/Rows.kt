@@ -46,6 +46,7 @@ import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.downloads.Hold
 import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.torrent.TorrentPhase
+import ke.co.kavangi.dannex.ui.joinParts
 import ke.co.kavangi.dannex.ui.oneui.CometProgress
 import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.spark
@@ -65,7 +66,7 @@ fun downloadLine(e: Entry.Download, fmt: Formats, problem: (String?) -> String, 
     return when (d.state) {
         DownloadState.DONE -> listOfNotNull(
             fmt.size(d.size.coerceAtLeast(d.done)), d.finishedAt?.let { stringResource(R.string.finished_at, fmt.moment(it)) } ?: stringResource(R.string.status_complete),
-        ).joinToString(" · ") to null
+        ).joinParts() to null
         DownloadState.RUNNING -> {
             val parts = mutableListOf<String>()
             if (size > 0) parts += fmt.percent(done, size)
@@ -76,7 +77,7 @@ fun downloadLine(e: Entry.Download, fmt: Formats, problem: (String?) -> String, 
             } else {
                 parts += stringResource(R.string.status_connecting)
             }
-            parts.joinToString(" · ") to null
+            parts.joinParts() to null
         }
         DownloadState.QUEUED -> (
             if (d.error != null) stringResource(R.string.status_retrying, problem(d.error))
@@ -251,7 +252,8 @@ fun TorrentRow(e: Entry.Torrent, fmt: Formats, selected: Boolean, onToggle: () -
     val c = Ddm.colors
     val t = e.t
     val phase = phaseText(t.phase)
-    val parts = mutableListOf(phase)
+    // Its bar and its speed say that it downloads: the word only for the other phases.
+    val parts = if (t.phase == TorrentPhase.DOWNLOADING) mutableListOf() else mutableListOf(phase)
     if (t.size > 0 && t.phase != TorrentPhase.COMPLETE) parts += fmt.percent(t.done, t.size)
     if (t.size > 0) parts += if (t.phase == TorrentPhase.COMPLETE || t.phase == TorrentPhase.SEEDING) fmt.size(t.size)
     else stringResource(R.string.done_of, fmt.size(t.done), fmt.size(t.size))
@@ -284,7 +286,7 @@ fun TorrentRow(e: Entry.Torrent, fmt: Formats, selected: Boolean, onToggle: () -
             }
             ReadingLine(
                 Reading(
-                    if (t.phase == TorrentPhase.ERROR) t.error ?: phase else parts.joinToString(" · "),
+                    if (t.phase == TorrentPhase.ERROR) t.error ?: phase else parts.joinParts(),
                     pace,
                     when (t.phase) {
                         TorrentPhase.ERROR -> c.bad

@@ -182,10 +182,14 @@ internal fun QueueHero(v: QueueView, fmt: Formats, onRun: () -> Unit) {
         Readable.padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(26.dp)).background(c.skyBrush()).stars(c).testTag("queue-hero")
             .neverShrink(v.q.id).padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 18.dp),
     ) {
+        // Stopped by the person: that, large; when it opens again goes with what waits.
+        val stopped = v.standing as? ke.co.kavangi.dannex.queues.Standing.Stopped
+        val head = if (stopped != null) stringResource(R.string.queue_stopped) else v.standing.words(context, fmt, v.q.timed)
+        val load = listOfNotNull(stopped?.opens?.let { ke.co.kavangi.dannex.queues.startsText(context, fmt, it, System.currentTimeMillis()) }, queueLoad(v, fmt)).joinToString(" · ")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(v.standing.words(context, fmt, v.q.timed), style = MaterialTheme.typography.headlineMedium, color = c.onSky)
-                Text(queueLoad(v, fmt), style = Ddm.figures, color = c.onSkySecondary)
+                Text(head, style = MaterialTheme.typography.headlineMedium, color = c.onSky)
+                Text(load, style = Ddm.figures, color = c.onSkySecondary)
             }
             SkyButton(
                 if (v.open) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, stringResource(if (v.open) R.string.action_stop else R.string.action_start_now),

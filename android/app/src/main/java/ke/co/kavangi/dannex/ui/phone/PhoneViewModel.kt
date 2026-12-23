@@ -143,7 +143,7 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
         PhoneUi(
             entries = entries,
             all = all.size,
-            counts = counts(all),
+            counts = counts(all, want.query),
             totals = totals,
             filter = want.filter,
             query = want.query,

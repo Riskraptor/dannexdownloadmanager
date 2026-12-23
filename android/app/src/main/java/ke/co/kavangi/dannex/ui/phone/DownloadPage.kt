@@ -64,8 +64,6 @@ import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import ke.co.kavangi.dannex.ui.theme.skyBrush
 import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
 
 /** What the page says about a download besides its row: words that need the app around it. */
 data class DownloadFacts(
@@ -168,7 +166,7 @@ private fun DownloadHero(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
             .neverShrink(d.id).padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 20.dp),
     ) {
         Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FileTile(d, size = 44.dp)
+            FileTile(d, size = 44.dp, onSky = true)
             Spacer(Modifier.width(14.dp))
             Text(d.fileName, style = MaterialTheme.typography.titleMedium, color = c.onSky, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
@@ -205,7 +203,9 @@ private fun DownloadHero(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
             if (!done && amounts.isNotEmpty()) Text(amounts, style = Ddm.figures, color = c.onSkySecondary)
             if (why != null) Text(why, style = MaterialTheme.typography.bodyMedium, color = if (d.state == DownloadState.ERROR) c.amber else c.onSkySecondary)
             if (!done) {
-                val parts = e.live?.parts?.takeIf { it.isNotEmpty() } ?: remember(d.segments) { runCatching { Segments.decode(d.segments) }.getOrDefault(emptyList()) }
+                val kept = e.live?.parts?.takeIf { it.isNotEmpty() } ?: remember(d.segments) { runCatching { Segments.decode(d.segments) }.getOrDefault(emptyList()) }
+                // No parts kept (one connection, or a download from before): what it has, as one stretch from the start.
+                val parts = kept.ifEmpty { if (e.have > 0) listOf(ke.co.kavangi.dannex.downloads.Segment(0, e.size - 1, e.have)) else emptyList() }
                 val many = e.live?.connections ?: 0
                 val said = if (running && many > 0) pluralStringResource(R.plurals.connections_count, many, many) else stringResource(stateWord(d))
                 Spacer(Modifier.height(10.dp))
@@ -257,7 +257,7 @@ private fun DownloadCard(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
         add {
             OneRow(
                 stringResource(R.string.info_saved_in),
-                summary = if (facts.moving) stringResource(R.string.moving) else savedIn(d),
+                summary = if (facts.moving) stringResource(R.string.moving) else ltr(savedIn(d)),
                 trailing = if (facts.moving) null else ({ Text(stringResource(R.string.action_move), style = MaterialTheme.typography.labelLarge, color = c.accent) }),
                 onClick = if (facts.moving) null else ({ acts.move(d) }),
             )
@@ -304,10 +304,9 @@ private fun DownloadCard(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
                 add { OneRow(stringResource(R.string.info_page), summary = ltr(page).let { if (it.length > 160) it.take(150) + "…" else it }, onClick = { openPage(page) }) }
             }
         }
-        val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-        add { OneRow(stringResource(R.string.info_added), summary = date.format(Date(d.addedAt))) }
+        add { OneRow(stringResource(R.string.info_added), summary = fmt.date(d.addedAt)) }
         if (done) {
-            d.finishedAt?.let { at -> add { OneRow(stringResource(R.string.info_finished), summary = date.format(Date(at))) } }
+            d.finishedAt?.let { at -> add { OneRow(stringResource(R.string.info_finished), summary = fmt.date(at)) } }
             add { OneRow(stringResource(R.string.action_checksum), summary = stringResource(R.string.checksum_summary), onClick = { acts.checksum(d) }) }
         }
     }

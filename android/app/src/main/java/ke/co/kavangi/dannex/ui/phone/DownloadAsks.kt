@@ -40,6 +40,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -106,6 +107,7 @@ class DownloadAsks internal constructor(private val pickFolder: (DownloadEntity)
 @Composable
 fun rememberDownloadAsks(vm: PhoneViewModel, snacks: SnackState, queues: List<QueueEntity>, onRemoved: () -> Unit = {}): DownloadAsks {
     val context = LocalContext.current
+    val res = LocalResources.current
     val haptics = LocalHapticFeedback.current
     var moving by rememberSaveable { mutableLongStateOf(0L) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -117,7 +119,7 @@ fun rememberDownloadAsks(vm: PhoneViewModel, snacks: SnackState, queues: List<Qu
         }
         vm.moveTo(id, uri.toString()) { why ->
             haptics.performHapticFeedback(if (why == null) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
-            snacks.show(context.getString(if (why == null) R.string.move_done else notMovedText(why)))
+            snacks.show(res.getString(if (why == null) R.string.move_done else notMovedText(why)))
         }
     }
     val asks = remember(vm) {

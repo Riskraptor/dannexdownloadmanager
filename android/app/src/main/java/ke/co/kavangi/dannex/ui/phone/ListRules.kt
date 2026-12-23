@@ -99,8 +99,11 @@ enum class Filter {
 
 private fun kindOf(e: Entry): MediaKinds.Kind? = (e as? Entry.Download)?.let { MediaKinds.kind(it.d.fileName) }
 
-/** How many rows each chip has. */
-fun counts(entries: List<Entry>): Map<Filter, Int> = Filter.entries.associateWith { f -> entries.count(f::takes) }
+/** How many rows each chip has, of those the search finds ([query]). */
+fun counts(entries: List<Entry>, query: String = ""): Map<Filter, Int> {
+    val found = if (query.isBlank()) entries else entries.filter { matches(it, query) }
+    return Filter.entries.associateWith { f -> found.count(f::takes) }
+}
 
 /** Whether [e] answers the search [words]: each of them in its name or its address's site. */
 fun matches(e: Entry, words: String): Boolean {
