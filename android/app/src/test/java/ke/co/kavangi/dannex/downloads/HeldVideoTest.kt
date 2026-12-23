@@ -48,7 +48,9 @@ class HeldVideoTest {
     private val net = MutableStateFlow(wifi)
 
     @Before
-    fun up() = WorkManagerTestInitHelper.initializeTestWorkManager(context)
+    fun up() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+    }
 
     @After
     fun down() {

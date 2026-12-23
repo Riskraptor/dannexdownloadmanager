@@ -48,13 +48,14 @@ class PageLooks(private val desk: VideoDesk) {
 
     private fun lookOf(url: String, l: Looked): Look = when (l) {
         is Looked.Video -> pick(l).let { p ->
-            if (p.choice == null) Look(Look.State.BAD, l.video.title, problem = Problem.NO_JOIN) else Look(Look.State.VIDEO, l.video.title, sizeOf(p), live = l.video.live)
+            val title = l.video.title.ifBlank { shown(url) }
+            if (p.choice == null) Look(Look.State.BAD, title, problem = Problem.NO_JOIN) else Look(Look.State.VIDEO, title, sizeOf(p), live = l.video.live)
         }
         is Looked.Post -> l.videos.map(::pick).filter { it.choice != null }.let { picks ->
             when {
                 picks.isEmpty() -> Look(Look.State.BAD, l.title.ifBlank { shown(url) }, problem = Problem.NO_VIDEO)
-                picks.size == 1 -> Look(Look.State.VIDEO, picks[0].video.title, sizeOf(picks[0]), live = picks[0].video.live)
-                else -> Look(Look.State.VIDEO, l.title.ifBlank { shown(url) }, picks.sumOf { sizeOf(it).coerceAtLeast(0) }.takeIf { s -> s > 0 } ?: -1, count = picks.size)
+                picks.size == 1 -> Look(Look.State.VIDEO, picks[0].video.title.ifBlank { shown(url) }, sizeOf(picks[0]), live = picks[0].video.live)
+                else -> Look(Look.State.VIDEO, l.title.ifBlank { shown(url) }, picks.sumOf { sizeOf(it).coerceAtLeast(0L) }.takeIf { s -> s > 0 } ?: -1L, count = picks.size)
             }
         }
         is Looked.Many -> Look(Look.State.LIST, l.list.title.ifBlank { shown(url) }, count = l.list.total.coerceAtLeast(0))
@@ -63,7 +64,7 @@ class PageLooks(private val desk: VideoDesk) {
 
     private fun pick(v: Looked.Video) = Pick(v.video, v.offer, desk.usual(v.video, v.offer), desk.usualSubtitles(v.video, v.offer)) { code -> desk.offer(v.video, code) }
 
-    private fun sizeOf(p: Pick): Long = if (p.video.live) -1 else p.size.takeIf { it > 0 } ?: -1
+    private fun sizeOf(p: Pick): Long = if (p.video.live) -1L else p.size.takeIf { it > 0 } ?: -1L
 
     /**
      * [url] saved with the usual choice (each of a post's videos) into [queue] and [folderUri]:
