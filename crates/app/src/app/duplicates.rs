@@ -191,7 +191,10 @@ impl App {
             self.dirty = true;
         }
         let (page, selector, take) = (add.page.clone(), add.selector.clone(), add.take.clone());
-        let step = self.duplicate_of(|i| same_video(i, &page, &selector) && same_sound(i, &take));
+        let name = add.dest.file_name().unwrap_or_default();
+        let name = name.to_string_lossy().into_owned();
+        let step =
+            self.duplicate_of(|i| same_video(i, &page, &selector, &name) && same_sound(i, &take));
         match video_route(step, add) {
             VideoRoute::Add(add) => self.add_video(*add),
             VideoRoute::Wait(pending) => {
@@ -414,7 +417,7 @@ pub(super) fn other_file(item: &Item, given: &ipc::Command) -> bool {
 
 /// Whether two names are one file's: in any case, and but for the number one was given where the
 /// other was taken ("a (1).zip").
-fn same_name(a: &str, b: &str) -> bool {
+pub(super) fn same_name(a: &str, b: &str) -> bool {
     let plain = |name: &str| {
         let path = std::path::Path::new(name);
         let part = |p: Option<&std::ffi::OsStr>| {
