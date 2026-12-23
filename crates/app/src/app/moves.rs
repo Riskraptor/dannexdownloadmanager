@@ -314,5 +314,8 @@ pub(super) fn take_place(item: &mut Item, target: PathBuf) {
             }
         }
     }
+    if let Some(zip) = item.zip.as_mut() {
+        zip.moved(&old_dest, &target);
+    }
     item.dest = target;
 }

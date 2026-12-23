@@ -173,7 +173,7 @@ impl App {
             .filter(|i| {
                 i.status == Status::Complete
                     && i.live.is_none()
-                    && i.gallery.is_none()
+                    && !i.into_folder()
                     && i.torrent.is_none()
                     && i.remote.is_none()
             })

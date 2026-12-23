@@ -120,10 +120,11 @@ impl App {
             .and_then(|b| b.browser.clone())
             .or_else(|| item.context.from_browser.clone())
             .filter(|b| !b.trim().is_empty());
+        let (name, size) = item.on_server();
         let wait = Wait {
             id,
-            file: item.file_name.clone(),
-            size: item.size,
+            file: name,
+            size,
             validators: None,
             page: page.clone(),
             browser,
@@ -687,7 +688,7 @@ impl App {
                         let open = self.refreshing.waits.get(ask.id).is_some_and(Wait::open);
                         tracing::info!("refresh: another size: {answer:?}");
                         if answer == refresh::SizeAnswer::UseIt && open {
-                            if let Some(item) = self.item(ask.id) {
+                            if let Some(item) = self.item(ask.id).filter(|i| !i.into_folder()) {
                                 item.size = Some(ask.dialog.theirs);
                             }
                             let (url, context, from) =

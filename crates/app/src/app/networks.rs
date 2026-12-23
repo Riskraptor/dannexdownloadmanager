@@ -52,7 +52,7 @@ impl Nets {
     pub(super) fn shown(&self, item: &Item) -> Option<nets::Shown> {
         let file = item.video.is_none()
             && item.torrent.is_none()
-            && item.gallery.is_none()
+            && !item.into_folder()
             && item.ed2k.is_none()
             && item.remote.is_none();
         if !file {

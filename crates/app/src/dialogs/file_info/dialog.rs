@@ -330,6 +330,7 @@ impl FileInfo {
                 } else {
                     None
                 };
+                self.blocked = blocked.is_some();
                 let (later_kind, start_kind) = if blocked.is_some() {
                     (ButtonKind::Disabled, ButtonKind::Disabled)
                 } else {

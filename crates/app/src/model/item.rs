@@ -74,6 +74,10 @@ pub struct Item {
     /// the folder its files go into.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gallery: Option<GallerySpec>,
+    /// Some of a ZIP's files, without the rest of it (Download File Info's Preview): its `url` is
+    /// the archive's, `dest` the folder they go into, its size what they take in the archive.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zip: Option<crate::zippick::ZipPick>,
     /// The event log: (unix seconds, what happened), oldest first, the last `LOG` entries.
     #[serde(default)]
     pub log: Vec<(i64, String)>,
@@ -184,7 +188,7 @@ pub struct Item {
     /// web once any deferred rename in `App::poll` has moved them to their final names.
     #[serde(skip)]
     pub(crate) pending_mark: Option<PendingMark>,
-    /// Files known to belong to a finished gallery or debrid folder download, kept across
+    /// Files known to belong to a gallery, some of a ZIP's, or debrid folder download, kept across
     /// restarts so a requeued or resumed folder rename still checks for untracked files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) written_files: Option<Vec<PathBuf>>,
@@ -315,6 +319,7 @@ impl Item {
         c.torrent.clone_from(&self.torrent);
         c.ed2k.clone_from(&self.ed2k);
         c.gallery.clone_from(&self.gallery);
+        c.zip.clone_from(&self.zip);
         c.remote.clone_from(&self.remote);
         c.preexisting_folder = self.preexisting_folder;
         c.written_files.clone_from(&self.written_files);
@@ -352,6 +357,7 @@ impl Item {
             torrent: None,
             ed2k: None,
             gallery: None,
+            zip: None,
             log: Vec::new(),
             name_from_url: false,
             number_at_start: false,
@@ -495,15 +501,40 @@ impl Item {
         }
     }
 
+    /// It saves its files into a folder of its own ([`Item::dest`]), not one file: a gallery's,
+    /// or some of a ZIP's.
+    pub fn into_folder(&self) -> bool {
+        self.gallery.is_some() || self.zip.is_some()
+    }
+
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and
-    /// those gallery-dl downloads itself.
+    /// those gallery-dl downloads itself. The files picked out of a ZIP the same way.
     pub fn gallery_files(&self) -> Option<mdm_tools::gallery::Files> {
-        match &self.live {
-            Some(Live {
-                dl: Job::Gallery { job, .. },
-                ..
-            }) => Some(job.files()),
+        match (&self.live, &self.zip) {
+            (
+                Some(Live {
+                    dl: Job::Gallery { job, .. },
+                    ..
+                }),
+                _,
+            ) => Some(job.files()),
+            (Some(_), Some(zip)) => Some(mdm_tools::gallery::Files {
+                done: zip.files.iter().filter(|f| f.saved.is_some()).count() as u64,
+                listed: Some(zip.files.len() as u64),
+                ..Default::default()
+            }),
             _ => None,
+        }
+    }
+
+    /// The name and size its file has on its server: another address of it has the same.
+    pub fn on_server(&self) -> (String, Option<u64>) {
+        match &self.zip {
+            Some(zip) => (
+                mdm_engine::naming::file_name(None, &self.url),
+                Some(zip.archive),
+            ),
+            None => (self.file_name.clone(), self.size),
         }
     }
 
@@ -511,11 +542,11 @@ impl Item {
     /// once whole, under the same name ([`Item::replaces`]); a row already being redownloaded
     /// (stopped, or failed) keeps replacing the same file. Any other row replaces nothing: a
     /// file at its place isn't its own (the engine writes it there only once complete). A
-    /// gallery's or a debrid torrent's folder isn't one file: theirs fetch what isn't there. An
+    /// gallery's, a ZIP's or a debrid torrent's folder isn't one file: theirs fetch what isn't there. An
     /// eD2k file's new copy is saved beside it (mdm-ed2k never writes over a file).
     pub fn start_over(&mut self) {
         if self.status == Status::Complete
-            && self.gallery.is_none()
+            && !self.into_folder()
             && self.remote.is_none()
             && self.ed2k.is_none()
         {
@@ -527,13 +558,13 @@ impl Item {
     }
 
     /// Resume / Download Now may start it: not running, and not finished (a gallery finished
-    /// may start again: it fetches the files not there yet, #58).
+    /// may start again: it fetches the files not there yet, #58; so may some of a ZIP's).
     pub fn can_start(&self) -> bool {
         self.live.is_none()
             && (matches!(
                 self.status,
                 Status::Queued | Status::Stopped | Status::Error
-            ) || (self.status == Status::Complete && self.gallery.is_some()))
+            ) || (self.status == Status::Complete && self.into_folder()))
     }
 
     /// Partly downloaded, its data can go along to another folder (`mdm_engine::relocate`): one
@@ -542,7 +573,7 @@ impl Item {
     pub fn data_can_move(&self) -> bool {
         self.live.is_none()
             && self.video.is_none()
-            && self.gallery.is_none()
+            && !self.into_folder()
             && self.torrent.is_none()
             && self.remote.is_none()
     }

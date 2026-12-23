@@ -63,7 +63,7 @@ pub fn offered(item: &Item) -> bool {
         && matches!(item.url.scheme(), "http" | "https")
         && item.video.is_none()
         && item.torrent.is_none()
-        && item.gallery.is_none()
+        && !item.into_folder()
         && item.remote.is_none()
 }
 

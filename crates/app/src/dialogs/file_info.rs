@@ -17,7 +17,8 @@ mod zipdir;
 pub(super) use self::lookups::*;
 pub(crate) use self::place::*;
 pub(crate) use self::preview::Preview;
-use self::preview::preview_id;
+use self::preview::{Previewed, preview_id};
+pub use self::zipdir::MAX_DIRECTORY as MAX_ZIP_LIST;
 
 // ---- Download File Info (client 570 × 208) -------------------------------------------------
 
@@ -123,6 +124,11 @@ pub struct FileInfo {
     pub opened: std::time::Instant,
     /// Preview's window: a ZIP archive's files, read from its end before it downloads.
     pub(super) preview: Option<Preview>,
+    /// Some of the archive's files ticked in Preview: they are downloaded (`Start::Now`) instead
+    /// of the archive, into a folder of its name beside where it would go.
+    pub zip_pick: Option<crate::zippick::ZipPick>,
+    /// Why Start is greyed, if it is: no download starts from Preview either.
+    pub(super) blocked: bool,
     /// Which of the open Download File Info windows this is (one per download handed over, as
     /// IDM's): its window's id and title come from it ([`file_info_id`]). The app sets it.
     pub slot: usize,
@@ -282,6 +288,8 @@ impl FileInfo {
             preview: None,
             page: None,
             page_links: None,
+            zip_pick: None,
+            blocked: false,
             slot: 0,
         }
     }
@@ -428,11 +436,22 @@ impl FileInfo {
             .unwrap_or_default();
         let out = self.dialog(ctx, icons);
         // Preview's window, beside the dialog while it is open (it goes with it).
-        if let Some(preview) = &mut self.preview
-            && !preview.show(ctx)
-        {
+        let shown = self.preview.as_mut().map(|p| p.show(ctx));
+        if matches!(shown, Some(Previewed::Closed)) {
             self.preview = None;
         }
+        let out = match (out, shown) {
+            (Outcome::Open, Some(Previewed::Picked(pick))) if !self.blocked => {
+                self.zip_pick = Some(pick);
+                Outcome::Done(Start::Now)
+            }
+            // Start or Download Later, pressed here: the archive.
+            (Outcome::Done(start), _) => {
+                self.zip_pick = None;
+                Outcome::Done(start)
+            }
+            (out, _) => out,
+        };
         let out = ensure_folder(ctx, &mut self.asking, out, &folder);
         // A name of the person's own that is taken: replaced, or both kept. DDM's names are
         // numbered as they are given.

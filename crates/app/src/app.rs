@@ -124,6 +124,7 @@ mod watch_cmds;
 mod when_done;
 mod why_slow;
 mod windows;
+mod zip_cmds;
 
 // The types and helpers the modules share: each module takes them, and this module's imports,
 // with `use super::*`.

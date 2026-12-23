@@ -367,9 +367,18 @@ impl App {
                         self.show_import(found, source);
                     }
                 }
-                Outcome::Done(start) => match fi.early {
-                    Some(id) => self.adopt_early(&fi, id, start),
-                    None => self.add(&mut fi, start),
+                Outcome::Done(start) => match (fi.zip_pick.take(), fi.early) {
+                    // Some of its files only: the archive that had started coming goes.
+                    (Some(pick), early) => {
+                        if let Some(id) = early {
+                            self.stop(id);
+                            self.after_stop.push((id, None));
+                            self.held_finished.retain(|h| *h != id);
+                        }
+                        self.add_zip_pick(&fi, pick);
+                    }
+                    (None, Some(id)) => self.adopt_early(&fi, id, start),
+                    (None, None) => self.add(&mut fi, start),
                 },
             }
         }

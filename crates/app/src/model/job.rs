@@ -4,7 +4,8 @@
 use super::*;
 
 /// What runs a download: the engine (a file), yt-dlp (a video from a page), gallery-dl (an
-/// image gallery, #58), librqbit (a torrent), or mdm-ed2k (an eD2k link's file).
+/// image gallery, #58), librqbit (a torrent), mdm-ed2k (an eD2k link's file), or zippick (some
+/// of a ZIP's files).
 pub enum Job {
     File(Download),
     Video {
@@ -19,6 +20,7 @@ pub enum Job {
     /// A torrent through a debrid account, then its files over HTTP (#44).
     Remote(mdm_debrid::torrents::RemoteTorrent),
     Ed2k(crate::ed2k::Run),
+    Zip(crate::zippick::Run),
 }
 
 /// A torrent sent to a debrid account (#44).
@@ -125,6 +127,7 @@ impl Job {
             Job::File(d) => d.snapshot(),
             Job::Torrent(t) => t.snapshot(),
             Job::Ed2k(e) => e.snapshot(),
+            Job::Zip(z) => z.snapshot(),
             Job::Remote(r) => r.snapshot(),
             Job::Video { job, url } => tool_snapshot(job.progress(), url),
             Job::Gallery { job, url } => tool_snapshot(job.progress(), url),
@@ -138,6 +141,7 @@ impl Job {
             Job::Gallery { job, .. } => job.stop(),
             Job::Torrent(t) => t.cancel(),
             Job::Ed2k(e) => e.cancel(),
+            Job::Zip(z) => z.cancel(),
             Job::Remote(r) => r.cancel(),
         }
     }
@@ -165,6 +169,7 @@ impl Job {
             Job::File(d) => d.set_speed_limit(rate),
             Job::Torrent(t) => t.set_speed_limit(rate),
             Job::Ed2k(e) => e.set_speed_limit(rate),
+            Job::Zip(z) => z.set_speed_limit(rate),
             Job::Remote(r) => r.set_speed_limit(rate),
             Job::Video { job, .. } => job.set_speed_limit(rate),
             Job::Gallery { job, .. } => job.set_speed_limit(rate),
@@ -184,6 +189,7 @@ impl Job {
             Job::File(d) => d.speed_limit(),
             Job::Torrent(t) => t.speed_limit(),
             Job::Ed2k(e) => e.speed_limit(),
+            Job::Zip(z) => z.speed_limit(),
             Job::Video { job, .. } => job.speed_limit(),
             Job::Gallery { job, .. } => job.speed_limit(),
             Job::Remote(_) => None,

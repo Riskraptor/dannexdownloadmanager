@@ -135,6 +135,7 @@ mod win32;
 mod winui;
 #[cfg(any(target_os = "linux", test))]
 mod xdgicons;
+mod zippick;
 
 /// The main window's title (dialogs find their owner by it).
 pub const MAIN_TITLE: &str = concat!("Dannex Download Manager ", env!("CARGO_PKG_VERSION"));

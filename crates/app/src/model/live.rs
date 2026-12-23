@@ -204,6 +204,14 @@ impl Item {
         {
             spec.saved = Some(saved);
         }
+        // The files of a ZIP that are whole: a later run leaves them, and Delete with its files
+        // takes them.
+        if let (Job::Zip(run), Some(zip)) = (&live.dl, self.zip.as_mut()) {
+            let saved = run.take_saved();
+            let list = self.written_files.get_or_insert_with(Vec::new);
+            list.extend(saved.iter().map(|(_, p)| p.clone()));
+            zip.keep(saved);
+        }
         // The service's id for a torrent sent to it (#44), kept to continue after a restart.
         if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut())
             && spec.transfer.is_none()

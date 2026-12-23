@@ -96,6 +96,15 @@ pub struct RequestParts {
     pub opts: Options,
 }
 
+/// How Download File Info's download came to DDM, for its log.
+pub(super) fn came_by(fi: &FileInfo) -> &'static str {
+    if fi.context.referer.is_some() || fi.context.cookies.is_some() {
+        crate::i18n::mark("from the browser")
+    } else {
+        crate::i18n::mark("with Add URL")
+    }
+}
+
 impl App {
     // ---- actions ---------------------------------------------------------------------------
 
@@ -114,11 +123,7 @@ impl App {
             fi.size(),
             fi.login.clone(),
             fi.context.clone(),
-            if fi.context.referer.is_some() || fi.context.cookies.is_some() {
-                crate::i18n::mark("from the browser")
-            } else {
-                crate::i18n::mark("with Add URL")
-            },
+            came_by(fi),
         );
         self.name_guessed(id, fi.name_guessed());
         self.set_direct(id, fi.direct);
@@ -176,11 +181,7 @@ impl App {
             fi.size(),
             fi.login.clone(),
             fi.context.clone(),
-            if fi.context.referer.is_some() || fi.context.cookies.is_some() {
-                crate::i18n::mark("from the browser")
-            } else {
-                crate::i18n::mark("with Add URL")
-            },
+            came_by(fi),
         );
         self.set_direct(id, fi.direct);
         self.set_networks(id, fi.networks.as_ref());
@@ -510,7 +511,7 @@ impl App {
         let rt = self.rt.clone();
         let Some(item) = self.item(id) else { return };
         // A finished gallery may start again: it fetches the files not there yet (#58).
-        if item.live.is_some() || (item.status == Status::Complete && item.gallery.is_none()) {
+        if item.live.is_some() || (item.status == Status::Complete && !item.into_folder()) {
             return;
         }
         if self.waits_for_move(id, show) {
@@ -596,6 +597,11 @@ impl App {
         let kept = self.kept_answers.remove(&id);
         // The file's own remembered limit, else the Speed Limiter's.
         opts.speed_limit = own_limit.or(self.settings.speed_limit());
+        // Some of a ZIP's files, without the rest of it.
+        if self.item(id).is_some_and(|i| i.zip.is_some()) {
+            self.start_zip(id, show, url, headers, opts);
+            return;
+        }
         opts.checksum = checksum;
         opts.mirrors = mirrors;
         opts.pieces = self

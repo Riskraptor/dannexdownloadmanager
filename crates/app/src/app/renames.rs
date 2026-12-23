@@ -76,7 +76,7 @@ impl App {
             i.dest.hash(&mut h);
             i.file_name.hash(&mut h);
             (i.status == Status::Complete).hash(&mut h);
-            i.gallery.is_some().hash(&mut h);
+            i.into_folder().hash(&mut h);
             i.preexisting_folder.hash(&mut h);
             if let Some(t) = &i.torrent {
                 t.folder.hash(&mut h);
