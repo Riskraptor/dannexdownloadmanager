@@ -153,7 +153,9 @@ impl SubsAsked {
             ..Default::default()
         };
         for lang in &wish.langs {
-            match crate::resolve::sub_for(lang, &uploaders, &automatic, spoken) {
+            let one = crate::resolve::sub_for(lang, &uploaders, &automatic, spoken);
+            // (A translation among the uploader's own comes when those are wanted.)
+            match one.filter(|c| wish.automatic || !c.translated) {
                 Some(c) => {
                     found.automatic |= c.automatic;
                     found.with_uploaders |= !c.automatic;

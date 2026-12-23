@@ -193,6 +193,18 @@ fn wanted_languages_on_each_video() {
     // One page's own codes are asked for as they are.
     let h = SubsAsked::default().on(&["-f".into()], &info);
     assert!(h.ours == ["-f"] && h.missing.is_empty());
+    // A translation a page lists with the uploader's own: among those then, when they are wanted.
+    let info = serde_json::json!({"subtitles": {
+        "fr": [{"url": tt("lang=fr")}],
+        "hr": [{"url": tt("lang=fr&tlang=hr")}],
+    }});
+    for (automatic, langs, missing) in [(true, "fr,hr", 0), (false, "fr", 1)] {
+        let h = asked(&["fr", "hr"], automatic).on(&["-f".into(), "b".into()], &info);
+        let ours = h.ours.join(" ");
+        let want = format!(" --write-subs --sub-langs {langs} ");
+        assert!(ours.contains(&want) && !ours.contains("auto"), "{ours}");
+        assert_eq!(h.missing.len(), missing, "{automatic}");
+    }
 }
 
 /// A site that refuses its translations again and again is asked less and less: a third refusal

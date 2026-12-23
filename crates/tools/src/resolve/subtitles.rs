@@ -159,7 +159,8 @@ fn rank(wanted: &str, tag: &str) -> Option<u8> {
 /// The subtitles of a video that answer for `wanted` (a language's code, DDM's or a site's),
 /// each video listing its own: the uploader's, else the site's captions of the language spoken,
 /// else its machine translation, one made from the uploader's words before one made from
-/// speech. None: the video has nothing in that language.
+/// speech (a page's player may name translations among the uploader's). None: the video has
+/// nothing in that language.
 pub fn sub_for(
     wanted: &str,
     uploaders: &[Track],
@@ -178,6 +179,7 @@ pub fn sub_for(
     best(uploaders, false)
         .map(|t| SubChoice::of(&t, false))
         .or_else(|| best(automatic, false).map(|t| SubChoice::of(&t, true)))
+        .or_else(|| best(uploaders, true).map(|t| SubChoice::of(&t, false)))
         .or_else(|| best(automatic, true).map(|t| SubChoice::of(&t, true)))
 }
 

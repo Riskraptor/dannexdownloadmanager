@@ -634,6 +634,18 @@ fn a_wanted_language_in_each_videos_own_list() {
         }),
     );
     assert_eq!(found(&v, "fr"), Some(("fr".into(), true, false)));
+    // A page's player that lists a translation beside the uploader's own, which comes first.
+    let v = page(
+        serde_json::json!({
+            "fr": one("lang=fr", "French"),
+            "hr": one("lang=fr&tlang=hr", "Croatian"),
+            "en": one("lang=en", "English"),
+            "en-fr": one("lang=fr&tlang=en", "English from French"),
+        }),
+        serde_json::json!({}),
+    );
+    assert_eq!(found(&v, "hr"), Some(("hr".into(), false, true)));
+    assert_eq!(found(&v, "en"), Some(("en".into(), false, false)));
     // A page can't slip a pattern or an option in as a language's code.
     let v = page(
         serde_json::json!({"en.*": one("lang=en", "x"), "-en": one("lang=en", "x"), "all": one("", "x")}),

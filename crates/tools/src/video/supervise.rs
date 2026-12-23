@@ -758,7 +758,7 @@ pub(super) fn attempt(
                 // The streams are in place: what is left is joining them.
                 progress.lock().unwrap().finishing = true;
                 if let Some(done) = finished(&chosen, &plan, ours, extras, after, progress) {
-                    return without(done, missing, progress);
+                    return without(done, missing);
                 }
             }
             Engined::Helper(why) => {
@@ -875,26 +875,16 @@ pub(super) fn attempt(
     .run(&ran.warnings);
     if words {
         *extras = Extras::default();
-        return without(
-            ended_alone(ours, problems, !missing.is_empty()),
-            missing,
-            progress,
-        );
+        return without(ended_alone(ours, problems, !missing.is_empty()), missing);
     }
-    without(Attempt::Done(video, problems, quality), missing, progress)
+    without(Attempt::Done(video, problems, quality), missing)
 }
 
-/// `done`, the video saved without the languages `missing` from it.
-fn without(done: Attempt, missing: Vec<SubProblem>, progress: &Mutex<Progress>) -> Attempt {
+/// `done`, the video saved without the languages `missing` from it (said by whoever shows it).
+fn without(done: Attempt, missing: Vec<SubProblem>) -> Attempt {
     let Attempt::Done(video, mut problems, quality) = done else {
         return done;
     };
-    for m in &missing {
-        note(
-            progress,
-            format!("This video has no subtitles in {}", m.name),
-        );
-    }
     problems.extend(missing);
     Attempt::Done(video, problems, quality)
 }
