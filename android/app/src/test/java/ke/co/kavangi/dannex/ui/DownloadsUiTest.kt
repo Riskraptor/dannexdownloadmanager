@@ -205,6 +205,32 @@ class DownloadsUiTest {
     }
 
     @Test
+    fun a_video_page_is_ticked_with_the_files_and_a_list_is_opened_instead() {
+        var left by mutableStateOf(emptySet<String>())
+        var opened: String? = null
+        val looks = mapOf(
+            "https://example.org/a.mp4" to Look(Look.State.READY, "a.mp4", 700),
+            "https://video.example.org/w/1" to Look(Look.State.VIDEO, "Sintel", 214_000_000),
+            "https://video.example.org/c/open" to Look(Look.State.LIST, "Open movies", count = 13),
+        )
+        set {
+            AddSeveralPage(
+                "three links", {}, {}, looks.map { (u, l) -> Found(u, l, l.usable && u !in left) }, rememberFormats(), onTick = { left = left + it.url },
+                queue = "Night", onQueue = {}, folder = "Downloads", onFolder = {}, busy = false, onBack = {}, onOpen = { opened = it.url }, onAdd = {},
+            )
+        }
+        rule.onNodeWithText("Download 2 files").assertIsEnabled()
+        rule.onNodeWithText("Video ·", substring = true).assertExists()
+        rule.onNodeWithText("13 videos · tap to choose", substring = true).assertExists()
+        rule.onNodeWithText("Open movies").performClick()
+        assertEquals("its own sheet", "https://video.example.org/c/open", opened)
+        assertEquals("a list is never ticked", emptySet<String>(), left)
+        rule.onNodeWithText("Sintel").performClick()
+        assertEquals(setOf("https://video.example.org/w/1"), left)
+        rule.onNodeWithText("Download 1 file").assertIsEnabled()
+    }
+
+    @Test
     fun a_stopped_queue_says_so_large_and_when_it_opens_again_below() {
         val stopped = FakeQueues.views.last().copy(standing = Standing.Stopped(System.currentTimeMillis() + 3_600_000))
         set { QueueHero(stopped, rememberFormats()) {} }

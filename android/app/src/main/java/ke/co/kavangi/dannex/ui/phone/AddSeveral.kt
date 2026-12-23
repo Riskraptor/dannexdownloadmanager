@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,10 +22,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -71,6 +74,8 @@ import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.rememberPhoneAsks
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.video.VideoSheet
+import ke.co.kavangi.dannex.video.PageRef
 import kotlinx.coroutines.delay
 
 /** One of the addresses found in what was pasted. */
@@ -80,8 +85,9 @@ data class Found(val url: String, val look: Look, val ticked: Boolean)
 private const val TYPING_MS = 450L
 
 /**
- * Many downloads at once: links pasted in any text, each found, named and sized by its server,
- * ticked or not, then all added together to one queue and folder.
+ * Many downloads at once: links pasted in any text, each found, named and sized by its server
+ * (a video's page by the phone, which looks at it), ticked or not, then all added together to
+ * one queue and folder. A playlist or a channel is opened on its own sheet instead.
  */
 @Composable
 fun AddSeveral(onBack: () -> Unit) {
@@ -102,6 +108,8 @@ fun AddSeveral(onBack: () -> Unit) {
     var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    // A playlist or a channel, opened to choose from it.
+    var opened by remember { mutableStateOf<String?>(null) }
 
     // Several links on the clipboard are what the person came for (unless Settings says not to look).
     LaunchedEffect(Unit) {
@@ -136,6 +144,7 @@ fun AddSeveral(onBack: () -> Unit) {
         onFolder = { runCatching { pickFolder.launch(null) } },
         busy = busy,
         onBack = onBack,
+        onOpen = { opened = it.url },
     ) {
         asks {
             busy = true
@@ -143,6 +152,7 @@ fun AddSeveral(onBack: () -> Unit) {
         }
     }
     if (choosing) QueueChoice(listOf(queue), queues, { choosing = false }) { queue = it }
+    opened?.let { VideoSheet(PageRef(it), folderUri = folder, queue = queue) { opened = null } }
 }
 
 private fun clip(context: Context): String =
@@ -163,6 +173,8 @@ internal fun AddSeveralPage(
     onFolder: () -> Unit,
     busy: Boolean,
     onBack: () -> Unit,
+    /** A list's row tapped: its own sheet. */
+    onOpen: (Found) -> Unit = {},
     onAdd: () -> Unit,
 ) {
     val c = Ddm.colors
@@ -200,7 +212,7 @@ internal fun AddSeveralPage(
                     SectionHeader(if (size > 0) words + " · " + fmt.size(size) else words)
                 }
                 itemsIndexed(found, key = { _, f -> f.url }, contentType = { _, _ -> "found" }) { i, f ->
-                    CardSegment(i, found.size, Modifier.animateItem()) { FoundRow(f, fmt) { onTick(f) } }
+                    CardSegment(i, found.size, Modifier.animateItem()) { FoundRow(f, fmt, onOpen = { onOpen(f) }) { onTick(f) } }
                 }
                 item(key = "where") {
                     Column(Modifier.padding(top = 14.dp)) {
@@ -223,11 +235,14 @@ internal fun AddSeveralPage(
     }
 }
 
-/** An address found: its file's type, name and size, and whether it is taken. */
+/** An address found: its file's type, name and size, and whether it is taken; a list's, a way into it. */
 @Composable
-private fun FoundRow(f: Found, fmt: Formats, onTick: () -> Unit) {
+private fun FoundRow(f: Found, fmt: Formats, onOpen: () -> Unit, onTick: () -> Unit) {
     val c = Ddm.colors
-    val bad = !f.look.usable
+    val list = f.look.state == Look.State.LIST
+    // A list isn't one that can't be had: it is chosen from on its own sheet.
+    val bad = !f.look.usable && !list
+    val video = list || f.look.state == Look.State.VIDEO || f.look.live
     val line = when (f.look.state) {
         Look.State.LOOKING -> stringResource(R.string.look_looking)
         Look.State.MAGNET -> stringResource(R.string.look_magnet)
@@ -237,9 +252,26 @@ private fun FoundRow(f: Found, fmt: Formats, onTick: () -> Unit) {
                 Problem.GONE -> R.string.look_gone
                 Problem.DENIED -> R.string.look_denied
                 null -> R.string.look_unknown
+                // A video's page the phone looked at.
+                Problem.SIGN_IN -> R.string.problem_sign_in
+                Problem.PROTECTED -> R.string.problem_protected
+                Problem.NO_VIDEO -> R.string.look_no_video
+                Problem.NO_JOIN -> R.string.look_no_join
+                Problem.SITE_BUSY -> R.string.problem_site_busy
+                Problem.NETWORK -> R.string.look_no_answer
                 else -> R.string.problem_server
             },
         )
+        Look.State.VIDEO -> listOfNotNull(
+            if (f.look.count > 1) pluralStringResource(R.plurals.video_count, f.look.count, fmt.count(f.look.count.toLong())) else stringResource(R.string.look_video),
+            if (f.look.live) stringResource(R.string.look_live) else null,
+            f.look.size.takeIf { it >= 0 }?.let { fmt.size(it) },
+        ).joinToString(" · ")
+        Look.State.LIST -> listOfNotNull(
+            stringResource(R.string.look_list),
+            if (f.look.count > 0) pluralStringResource(R.plurals.video_count, f.look.count, fmt.count(f.look.count.toLong())) else null,
+            stringResource(R.string.look_list_open),
+        ).joinToString(" · ")
         Look.State.READY -> when {
             f.look.problem != null -> stringResource(R.string.look_no_answer)
             f.look.size >= 0 -> fmt.size(f.look.size)
@@ -247,11 +279,13 @@ private fun FoundRow(f: Found, fmt: Formats, onTick: () -> Unit) {
         }
     }
     Row(
-        Modifier.fillMaxWidth().toggleable(value = f.ticked, enabled = !bad, role = Role.Checkbox) { onTick() }
+        Modifier.fillMaxWidth()
+            .then(if (list) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier.toggleable(value = f.ticked, enabled = !bad, role = Role.Checkbox) { onTick() })
             .heightIn(min = 64.dp).padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KindIcon(f.look.name, torrent = f.look.state == Look.State.MAGNET, size = 40.dp)
+        // A video's title has no ending to tell its kind by.
+        KindIcon(if (video) "video.mp4" else f.look.name, torrent = f.look.state == Look.State.MAGNET, size = 40.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(f.look.name, style = MaterialTheme.typography.titleSmall, color = if (bad) c.textSecondary else c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -260,10 +294,14 @@ private fun FoundRow(f: Found, fmt: Formats, onTick: () -> Unit) {
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
-        Checkbox(
-            checked = f.ticked, onCheckedChange = null, enabled = !bad, modifier = Modifier.padding(12.dp),
-            colors = CheckboxDefaults.colors(checkedColor = c.accent, checkmarkColor = c.onAccent),
-        )
+        if (list) {
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = c.textSecondary, modifier = Modifier.padding(12.dp))
+        } else {
+            Checkbox(
+                checked = f.ticked, onCheckedChange = null, enabled = !bad, modifier = Modifier.padding(12.dp),
+                colors = CheckboxDefaults.colors(checkedColor = c.accent, checkmarkColor = c.onAccent),
+            )
+        }
     }
 }
 

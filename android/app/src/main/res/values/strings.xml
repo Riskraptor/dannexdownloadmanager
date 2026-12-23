@@ -1869,6 +1869,18 @@
     <string name="look_unknown">Not a link to a file</string>
     <string name="look_no_answer">The server didn\'t answer yet</string>
     <string name="look_no_size">Size not known</string>
+    <!-- A pasted link to a video's page that DDM looked at; its size follows (Video · 214 MB). -->
+    <string name="look_video">Video</string>
+    <!-- After look_video: a broadcast that is on now, recorded from when it is added. -->
+    <string name="look_live">Live, recorded</string>
+    <!-- A pasted link to a playlist or a channel: not added with the others (Playlist or channel · 13 videos · tap to choose). -->
+    <string name="look_list">Playlist or channel</string>
+    <!-- After look_list: tapping the row opens it to choose its videos. -->
+    <string name="look_list_open">tap to choose</string>
+    <!-- A pasted video page on which DDM found no video. -->
+    <string name="look_no_video">No video found on this page</string>
+    <!-- A pasted video page whose picture and sound the phone can't put into one file. -->
+    <string name="look_no_join">This phone can\'t save this video</string>
     <!-- Said once several downloads were added. -->
     <plurals name="added_count">
         <item quantity="one">%1$d download added.</item>

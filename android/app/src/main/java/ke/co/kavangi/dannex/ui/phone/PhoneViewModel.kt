@@ -327,15 +327,19 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
     /** What the servers said about the addresses to be added, as it comes in. */
     val looks: StateFlow<Map<String, Look>> = _looks
 
-    fun firstLook(url: String): Look = looker.first(url)
+    /** Video pages among them: looked at by the phone, not asked of their servers. */
+    private val pages by lazy { PageLooks(g.video) }
+
+    fun firstLook(url: String): Look = if (pages.takes(url)) pages.first(url) else looker.first(url)
 
     /** Ask about each of [urls] not asked about yet. */
     fun look(urls: List<String>) {
         for (u in urls) {
             if (u in _looks.value) continue
-            _looks.update { it + (u to looker.first(u)) }
+            val page = pages.takes(u)
+            _looks.update { it + (u to if (page) pages.first(u) else looker.first(u)) }
             viewModelScope.launch {
-                val l = looker.look(u)
+                val l = if (page) pages.look(u) else looker.look(u)
                 _looks.update { it + (u to l) }
             }
         }
@@ -352,6 +356,13 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
             }
             // Many at once are never asked about one by one: a name that is taken is numbered.
             val taken = g.settings.flow.value.duplicates.takeIf { it != Duplicates.ASK } ?: Duplicates.RENAME
+            // A video's page: saved with the usual choice, as one tap on its sheet saves it.
+            if (pages.takes(u)) {
+                val added = pages.save(u, queue, tree, taken)
+                new += added.count { it is Added.New }
+                there += added.count { it !is Added.New }
+                continue
+            }
             if (g.downloads.add(u, queueId = queue, folderUri = tree, duplicates = taken) is Added.New) new++ else there++
         }
         val r = context.resources

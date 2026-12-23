@@ -23,6 +23,10 @@ data class Look(
     /** Its size; -1 when the server doesn't say. */
     val size: Long = -1,
     val problem: Problem? = null,
+    /** Of a post, its videos; of a list, its videos when it says (0: one, or not told). */
+    val count: Int = 0,
+    /** A broadcast that is on now: recorded. */
+    val live: Boolean = false,
 ) {
     enum class State {
         LOOKING,
@@ -36,10 +40,16 @@ data class Look(
 
         /** It can't be downloaded: [problem] says why; null: the phone doesn't know this kind of address. */
         BAD,
+
+        /** A video's page (or a post's) the phone looked at: [name] its title, [size] the usual choice's; saved as that. */
+        VIDEO,
+
+        /** A playlist or a channel: never ticked, opened on its own to choose from it. */
+        LIST,
     }
 
     /** Worth adding. A server that didn't answer may answer later: the download then tries again as any. */
-    val usable: Boolean get() = state == State.LOOKING || state == State.READY || state == State.MAGNET
+    val usable: Boolean get() = state == State.LOOKING || state == State.READY || state == State.MAGNET || state == State.VIDEO
 }
 
 /**

@@ -285,6 +285,26 @@ class DownloadsShotsTest {
         )
     }
 
+    /** Video pages among the links: looked at by the phone (one still being looked at), a channel to open on its own. */
+    @Test fun add_several_videos() = rule.shoot("queues", "add-several-videos") {
+        val fmt = rememberFormats()
+        fun found(url: String, look: Answer) = Found(url, look, look.usable)
+        AddSeveralPage(
+            text = "https://video.example.org/w/1\nhttps://video.example.org/w/2\nhttps://video.example.org/live/3\nhttps://video.example.org/c/blender",
+            onText = {}, onPaste = {},
+            found = listOf(
+                found("https://video.example.org/w/1", Answer(Answer.State.VIDEO, "Sintel, the third open movie by the Blender Foundation", 214_000_000)),
+                found("https://social.example.org/p/5", Answer(Answer.State.VIDEO, "Weekend in the hills", 19_200_000, count = 3)),
+                found("https://video.example.org/live/3", Answer(Answer.State.VIDEO, "Jazz from the harbour, live", live = true)),
+                found("https://video.example.org/w/4", Answer(Answer.State.LOOKING, "video.example.org/w/4")),
+                found("https://download.example.org/open-movies/Sintel_4K.mkv", Answer(Answer.State.READY, "Sintel_4K.mkv", 1_900L shl 20)),
+                found("https://video.example.org/c/blender", Answer(Answer.State.LIST, "Blender Foundation", count = 13)),
+                found("https://video.example.org/w/9", Answer(Answer.State.BAD, "video.example.org/w/9", problem = Problem.SIGN_IN)),
+            ),
+            fmt = fmt, onTick = {}, queue = "Night", onQueue = {}, folder = stringResource(R.string.folder_use_default), onFolder = {}, busy = false, onBack = {}, onAdd = {},
+        )
+    }
+
     @Test fun add_several_empty() = rule.shoot("queues", "add-several-empty", looks = listOf(Look.LIGHT)) {
         AddSeveralPage("", {}, {}, emptyList(), rememberFormats(), {}, "", {}, "", {}, busy = false, onBack = {}, onAdd = {})
     }
