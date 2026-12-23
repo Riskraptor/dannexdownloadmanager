@@ -67,6 +67,8 @@ network within seconds and go on from the byte they were at.
 **Download/Dannex** on the phone, or the folders you choose in **Settings → Saving files**, a memory
 card's included.
 
+- **The same file again**: the new one is numbered, `film (1).mp4`, also when the first is from before
+  you installed DDM again (Android no longer shows DDM that file, but keeps its name).
 - **No room**: said before the download begins, or when the phone fills up meanwhile. It waits and
   goes on by itself once there is room.
 - **The memory card is taken out**, or DDM may no longer write in the folder: the download waits

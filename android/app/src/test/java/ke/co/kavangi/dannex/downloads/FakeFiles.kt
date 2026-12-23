@@ -38,7 +38,7 @@ class FakeFiles : DownloadFiles {
 
     override fun partExists(item: DownloadEntity) = !gone && partFile(File(item.dir), item.fileName).exists()
 
-    override fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, DownloadFiles.Part> {
+    override fun openPart(item: DownloadEntity, fresh: Boolean, inUse: Set<String>): Pair<DownloadEntity, DownloadFiles.Part> {
         openFails?.let { throw it }
         val f = partFile(File(item.dir), item.fileName)
         if (fresh) f.delete()

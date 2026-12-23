@@ -20,6 +20,7 @@ import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.naming.Naming
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import kotlin.coroutines.resume
@@ -177,13 +178,11 @@ class Storage(
         context.contentResolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.moveToFirst() } == true
     }.getOrDefault(false)
 
-    override fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, DownloadFiles.Part> {
+    override fun openPart(item: DownloadEntity, fresh: Boolean, inUse: Set<String>): Pair<DownloadEntity, DownloadFiles.Part> {
         val tree = item.treeUri
         if (tree == null) {
-            val f = partFile(File(item.dir).apply { mkdirs() }, item.fileName)
-            if (fresh) f.delete()
-            val raf = RandomAccessFile(f, "rw")
-            return item.copy(partUri = null) to DownloadFiles.Part(raf.channel, raf, raf.fd)
+            val (name, raf) = openFile(File(item.dir).apply { mkdirs() }, item.fileName, fresh, inUse)
+            return item.copy(partUri = null, fileName = name) to DownloadFiles.Part(raf.channel, raf, raf.fd)
         }
         var doc = item.partUri?.toUri()
         if (fresh && doc != null) {
@@ -198,6 +197,28 @@ class Storage(
         val pfd = context.contentResolver.openFileDescriptor(doc, "rw") ?: throw java.io.IOException("the folder's file didn't open")
         val out = FileOutputStream(pfd.fileDescriptor)
         return item.copy(partUri = doc.toString()) to DownloadFiles.Part(out.channel, java.io.Closeable { out.close(); pfd.close() }, pfd.fileDescriptor)
+    }
+
+    /**
+     * [name]'s part opened in [dir], and the name it got. Android refuses some names in a folder
+     * that takes every other: one whose file another app made, or DDM itself before it was
+     * installed again, and one whose file was deleted while its list of files still has it. A new
+     * download is numbered on then, rather than stopped.
+     */
+    private fun openFile(dir: File, name: String, fresh: Boolean, inUse: Set<String>): Pair<String, RandomAccessFile> {
+        val refused = mutableSetOf<String>()
+        var own = name
+        while (true) {
+            val part = partFile(dir, own)
+            if (fresh) part.delete()
+            try {
+                return own to RandomAccessFile(part, "rw")
+            } catch (e: FileNotFoundException) {
+                if (!fresh || refused.size >= MAX_REFUSED || !writable(dir)) throw e
+            }
+            refused += own.lowercase()
+            own = uniqueName(dir, name, inUse + refused)
+        }
     }
 
     override fun deletePart(item: DownloadEntity) {
@@ -246,8 +267,11 @@ class Storage(
     override fun uniqueName(dir: File, name: String, inUse: Set<String>, own: String?): String {
         // This download's own part file doesn't take its name.
         val there = (dir.list() ?: emptyArray()).map { it.lowercase() }.toSet() - setOfNotNull(own?.lowercase())
+        // Android doesn't list files that another app made here, or DDM itself before it was
+        // installed again, though their names are taken: each name is asked for as well.
+        fun hidden(n: String) = !n.equals(own, ignoreCase = true) && File(dir, n).exists()
         return Naming.unique(Naming.clamp(name, Naming.MAX_NAME - PART.length)) { n ->
-            n in there || n in inUse || "$n$PART".lowercase() in there
+            n in there || n in inUse || "$n$PART".lowercase() in there || hidden(n) || hidden("$n$PART")
         }
     }
 
@@ -281,11 +305,12 @@ class Storage(
     }
 
     /** [src] moved into [dir] under [item]'s name (replacing, or numbered on), or null when [dir] takes no file. */
-    private fun place(src: File, dir: File, item: DownloadEntity, inUse: Set<String>): File? {
+    internal fun place(src: File, dir: File, item: DownloadEntity, inUse: Set<String>): File? {
         if (!dir.exists() && !dir.mkdirs()) return null
         val name = if (item.replace) Naming.clamp(item.fileName, Naming.MAX_NAME - PART.length) else uniqueName(dir, item.fileName, inUse, own = src.name)
-        val dest = File(dir, name)
-        if (item.replace && dest.exists() && dest != src) dest.delete()
+        var dest = File(dir, name)
+        // One that Android doesn't let DDM delete (another app's) stays; the new file is numbered on.
+        if (item.replace && dest.exists() && dest != src && !dest.delete()) dest = File(dir, uniqueName(dir, item.fileName, inUse, own = src.name))
         if (src.renameTo(dest)) return dest
         return runCatching {
             src.copyTo(dest, overwrite = item.replace)
@@ -495,6 +520,9 @@ class Storage(
 
         /** The part file's suffix, as the desktop's (`.ddm.part`). */
         const val PART = ".ddm.part"
+
+        /** Names tried for a new part before the folder itself is taken to refuse it. */
+        private const val MAX_REFUSED = 20
 
         fun kindOf(name: String): String = when (MediaKinds.kind(name)) {
             MediaKinds.Kind.VIDEO -> "video"
