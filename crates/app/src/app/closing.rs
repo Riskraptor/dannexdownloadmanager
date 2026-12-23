@@ -80,7 +80,9 @@ impl App {
         for l in self.items.iter().filter_map(|i| i.live.as_ref()) {
             use model::Job;
             match &l.dl {
-                Job::File(_) | Job::Video { .. } | Job::Gallery { .. } => l.dl.cancel(),
+                Job::File(_) | Job::Video { .. } | Job::Gallery { .. } | Job::Zip(_) => {
+                    l.dl.cancel();
+                }
                 Job::Torrent(_) | Job::Remote(_) | Job::Ed2k(_) => {}
             }
         }
