@@ -281,7 +281,7 @@ class Downloads(
             connections = connections,
             inUse = { dir -> dao.namesInUse(dir).map { it.lowercase() }.toSet() },
             report = { live -> _live.update { it + (item.id to live) } },
-            persist = { dao.upsert(it.copy(state = DownloadState.RUNNING)) },
+            persist = { dao.upsert(it.copy(state = DownloadState.RUNNING, error = null)) },
             moves = moves::count,
             allowed = { hold(item) == null },
         )
