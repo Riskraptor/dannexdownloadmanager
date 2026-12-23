@@ -33,6 +33,7 @@ impl App {
         if !self.hidden {
             let folders = self.folders_saved_in();
             self.ask_beside(move || Beside::NoSaving(cant_save(folders)));
+            self.ask_beside(|| Beside::OwnFiles(crate::ownfiles::wrong()));
         }
         let now = chrono::Utc::now().timestamp();
         if was.go_on(now) {
@@ -74,6 +75,36 @@ impl App {
             }
         }
         folders
+    }
+
+    /// Files of DDM's own are missing or damaged: said once, and again when others are.
+    pub(super) fn own_files_wrong(&mut self, wrong: &[PathBuf]) {
+        let names: Vec<String> = wrong.iter().map(|f| f.display().to_string()).collect();
+        let now = names.join("\n");
+        if now == self.settings.files_told {
+            return;
+        }
+        self.settings.files_told = now;
+        self.dirty = true;
+        if names.is_empty() {
+            return;
+        }
+        tracing::warn!("files of DDM's own are missing or damaged: {names:?}");
+        let shown: Vec<String> = names.iter().map(|n| crate::i18n::ltr(n)).collect();
+        dialogs::tell(
+            // i18n: title of the message at start when some of the files DDM was installed with are gone
+            crate::i18n::mark("DDM's files"),
+            crate::i18n::fmt(
+                // i18n: message at start; {files} = the paths of the files, one per line; {site} = the address of DDM's website
+                crate::i18n::t(
+                    "Some of the files DDM was installed with are missing or damaged:\n{files}\n\nAn antivirus program may have taken them away, or an update was cut short. Download DDM from {site} and install it again: your downloads and settings stay.",
+                ),
+                &[
+                    ("files", &shown.join("\n")),
+                    ("site", &crate::i18n::ltr(crate::help::SITE)),
+                ],
+            ),
+        );
     }
 
     /// A folder downloads go to takes no files: said at start, with another one to choose, not

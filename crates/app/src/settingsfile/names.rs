@@ -420,6 +420,7 @@ pub const STAYS: &[(&str, &str)] = &[
     ("minimize_default_off", "an old list's change of default"),
     ("phone_card_shown", "shown once on each computer"),
     ("notes_seen", "shown once on each computer"),
+    ("files_told", "this computer's own files of DDM"),
     ("update_checked", "when this copy looked last"),
     ("complete_later", "this computer's finished downloads"),
 ];

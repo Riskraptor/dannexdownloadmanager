@@ -192,6 +192,7 @@ impl Default for Settings {
             update_check: true,
             update_checked: 0,
             notes_seen: String::new(),
+            files_told: String::new(),
             phone_card_shown: false,
             custom_categories: Vec::new(),
             builtin_categories: Vec::new(),

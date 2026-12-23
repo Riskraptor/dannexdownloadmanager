@@ -59,6 +59,8 @@ pub(super) enum Beside {
     Progress(Vec<store::Found>),
     /// A folder downloads go to that takes no files, looked for at start, and why.
     NoSaving(Option<(Category, PathBuf, String)>),
+    /// DDM's own files that are missing or damaged, looked for at start.
+    OwnFiles(Vec<PathBuf>),
     /// The copies there are of the list (`store::earlier`).
     ListCopies(Vec<store::Earlier>),
     /// The downloads of the copy chosen (None: it can't be read).
@@ -196,6 +198,7 @@ impl App {
                 }
                 Beside::Progress(found) => self.progress_found(found),
                 Beside::NoSaving(trouble) => self.no_saving(trouble),
+                Beside::OwnFiles(wrong) => self.own_files_wrong(&wrong),
                 Beside::ListCopies(copies) => {
                     if let Some(d) = &mut self.list_copies {
                         d.found(copies);

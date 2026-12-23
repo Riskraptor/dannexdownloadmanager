@@ -422,6 +422,8 @@ pub struct Settings {
     /// The version whose What's new note was shown, or decided against, last (notes.rs; empty
     /// before the first: a version before the note): a newer one shows its note once.
     pub notes_seen: String,
+    /// DDM's own files it last said are missing or damaged (ownfiles.rs), a line each.
+    pub files_told: String,
     /// Dannex for Android's card (its QR code, in the main window's corner) was shown once.
     pub phone_card_shown: bool,
     /// The user's categories (D-021), after IDM's and Torrents.

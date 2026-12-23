@@ -71,6 +71,7 @@ mod networks;
 mod notes;
 mod notify;
 mod options;
+mod ownfiles;
 mod pacfetch;
 mod palette;
 mod phones;
