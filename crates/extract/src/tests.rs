@@ -582,6 +582,76 @@ fn damage_is_not_called_a_wrong_password() {
     assert!(matches!(r, Err(Error::WrongPassword)), "{r:?}");
 }
 
+/// A ZIP is tested file by file: which of them is damaged, and where; and mended with those
+/// bytes of the same archive from elsewhere, never with another's.
+#[test]
+fn a_damaged_zip_says_where_and_is_mended() {
+    use std::io::Cursor;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.zip");
+    let (one, two, three) = (vec![1u8; 9000], vec![2u8; 70_000], b"three".to_vec());
+    zip_of(
+        &path,
+        &[("one.bin", &one), ("two.bin", &two), ("three.txt", &three)],
+        None,
+    );
+    assert_eq!(check(&path, None, None).unwrap(), Checked::Whole);
+    let whole = std::fs::read(&path).unwrap();
+    let find = |name: &[u8]| whole.windows(name.len()).position(|w| w == name).unwrap();
+
+    // The second file's data is hit, in the middle.
+    let mut hurt = whole.clone();
+    let at = find(b"two.bin") + 7 + 20;
+    for b in &mut hurt[at..at + 8] {
+        *b ^= 0x5A;
+    }
+    std::fs::write(&path, &hurt).unwrap();
+    let Checked::Damaged(parts) = check(&path, None, None).unwrap() else {
+        panic!("damaged");
+    };
+    assert_eq!(parts.len(), 1);
+    assert_eq!(parts[0].name, "two.bin");
+    assert_eq!(parts[0].start as usize, find(b"two.bin") - 30);
+    assert_eq!(parts[0].end as usize, find(b"three.txt") - 30);
+
+    // Another archive, then a copy as damaged as this one: neither mends it.
+    let other = dir.path().join("b.zip");
+    zip_of(&other, &[("one.bin", &two)], None);
+    let mut other = Cursor::new(std::fs::read(&other).unwrap());
+    assert_eq!(
+        mend(&path, &mut other, &parts, None).unwrap(),
+        Mended::Another
+    );
+    let mut longer = whole.clone();
+    let last = longer.len() - 30;
+    longer[last] ^= 1;
+    assert_eq!(
+        mend(&path, &mut Cursor::new(longer), &parts, None).unwrap(),
+        Mended::Another
+    );
+    assert_eq!(
+        mend(&path, &mut Cursor::new(hurt.clone()), &parts, None).unwrap(),
+        Mended::Same
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), hurt, "left as it was");
+
+    assert_eq!(
+        mend(&path, &mut Cursor::new(whole.clone()), &parts, None).unwrap(),
+        Mended::Changed
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), whole);
+    assert_eq!(check(&path, None, None).unwrap(), Checked::Whole);
+
+    // Locked files aren't tested; a file that isn't an archive at all is damaged.
+    zip_of(&path, &[("one.bin", &one)], Some("secret"));
+    assert_eq!(check(&path, None, None).unwrap(), Checked::Untested);
+    std::fs::write(&path, b"<html>an error page</html>").unwrap();
+    assert_eq!(
+        check(&path, None, None).unwrap(),
+        Checked::Damaged(Vec::new())
+    );
+}
+
 /// Files picked out of a ZIP: those alone, each at its path, a name taken already numbered, and
 /// only from the archive that was listed.
 #[test]
