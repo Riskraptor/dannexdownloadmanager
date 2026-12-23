@@ -129,8 +129,9 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
 
 impl Job {
     /// The engine's view, or one made from yt-dlp's progress (one segment, no connections).
+    /// Ended, its connections are closed.
     pub fn snapshot(&self) -> mdm_engine::Snapshot {
-        match self {
+        let snap = match self {
             Job::File(d) => d.snapshot(),
             Job::Torrent(t) => t.snapshot(),
             Job::Ed2k(e) => e.snapshot(),
@@ -138,7 +139,8 @@ impl Job {
             Job::Remote(r) => r.snapshot(),
             Job::Video { job, url } => tool_snapshot(job.progress(), url),
             Job::Gallery { job, url } => tool_snapshot(job.progress(), url),
-        }
+        };
+        snap.settled()
     }
 
     pub fn cancel(&self) {
