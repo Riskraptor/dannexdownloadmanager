@@ -153,6 +153,9 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
     }
 
     private val tracks = LinkedHashMap<Int, Track>()
+
+    /** The numbers of the packets a TS's pictures come in, from its first MB ([readHead]). */
+    private var picturePids: Set<Int> = emptySet()
     private var known = false
     private var seekMap: SeekMap? = null
     private var ended = false
@@ -183,9 +186,13 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
 
     private companion object {
         const val TS_PACKET = 188
+        const val SYNC: Byte = 0x47
 
-        /** A picture's frame begun: no time, no length, nothing more. */
-        val EMPTY_START = byteArrayOf(0, 0, 1, 0xe0.toByte(), 0, 0, 0x80.toByte(), 0, 0)
+        /**
+         * A picture's frame begun: no time, no length, and one byte of header room holding 0, the
+         * byte it is read over (see [closing]).
+         */
+        val EMPTY_START = byteArrayOf(0, 0, 1, 0xe0.toByte(), 0, 0, 0x80.toByte(), 0, 1, 0)
     }
 
     private fun extractorFor(): Extractor = when (kind) {
@@ -195,7 +202,7 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
             TimestampAdjuster(TimestampAdjuster.MODE_NO_OFFSET),
             DefaultTsPayloadReaderFactory(
                 // Frames told apart by their own headers only where nothing else marks them: where something does, each would come twice.
-                (if (delimited()) 0 else DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS) or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+                (if (readHead()) 0 else DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS) or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
                     DefaultTsPayloadReaderFactory.FLAG_IGNORE_SPLICE_INFO_STREAM,
             ),
             TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES,
@@ -213,16 +220,36 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
         Kind.AC3, Kind.UNKNOWN -> throw NotMedia("not a kind of media DDM takes apart")
     }
 
-    /** Whether a stream of packets marks where each H.264 frame begins (an access unit delimiter). */
-    private fun delimited(): Boolean = reel.open(0).use { s ->
+    /**
+     * Reads a stream of packets' first MB: whether it marks where each H.264 frame begins (an
+     * access unit delimiter), and the numbers of the packets its pictures come in ([picturePids]).
+     */
+    private fun readHead(): Boolean {
         val b = ByteArray(1 shl 20)
-        var n = 0
-        while (n < b.size) {
-            val k = s.read(b, n, b.size - n)
-            if (k < 0) break
-            n += k
+        val n = reel.open(0).use { s ->
+            var got = 0
+            while (got < b.size) {
+                val k = s.read(b, got, b.size - got)
+                if (k < 0) break
+                got += k
+            }
+            got
         }
-        (0 until n - 4).any { i -> b[i + 2].toInt() == 1 && b[i].toInt() == 0 && b[i + 1].toInt() == 0 && b[i + 3].toInt() == 9 && b[i + 4].toInt() and 0x1f == 0x10 }
+        val pids = HashSet<Int>()
+        var p = (0 until minOf(n, TS_PACKET)).firstOrNull { i -> b[i] == SYNC && (i + TS_PACKET >= n || b[i + TS_PACKET] == SYNC) } ?: n
+        while (p + TS_PACKET <= n && b[p] == SYNC) {
+            val fields = b[p + 3].toInt() shr 4 and 3
+            if (b[p + 1].toInt() and 0x40 != 0 && fields and 1 != 0) {
+                // The start of a frame of a picture (00 00 01 E0-EF), after the packet's own fields if any.
+                val at = p + 4 + if (fields and 2 != 0) 1 + (b[p + 4].toInt() and 0xff) else 0
+                if (at + 4 <= p + TS_PACKET && b[at].toInt() == 0 && b[at + 1].toInt() == 0 && b[at + 2].toInt() == 1 && b[at + 3].toInt() and 0xf0 == 0xe0) {
+                    pids += (b[p + 1].toInt() and 0x1f shl 8) or (b[p + 2].toInt() and 0xff)
+                }
+            }
+            p += TS_PACKET
+        }
+        picturePids = pids
+        return (0 until n - 4).any { i -> b[i + 2].toInt() == 1 && b[i].toInt() == 0 && b[i + 1].toInt() == 0 && b[i + 3].toInt() == 9 && b[i + 4].toInt() and 0x1f == 0x10 }
     }
 
     private fun reopen(at: Long) {
@@ -247,17 +274,19 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
 
     /**
      * After a broadcast's last packet: one more for each picture, beginning the next of its frames
-     * and holding nothing. Media3's reader, read as a list's pieces, ends a picture only when the
-     * next begins (at the very end it doesn't, once a time came with it): without this every
-     * stretch would lose its last frame.
+     * and holding nothing. Media3's reader, read as a list's pieces, hands a picture's last frame on
+     * at the very end only if the header it read last still reads as one; the frame's time, read
+     * into the same room, spoils it. This header has no time, and its one byte of header room is
+     * read over its first byte with the same 0. Without it every stretch would lose its last frame.
+     * (Its track numbers are no help here: read as a list's pieces, Media3 numbers a track by its
+     * kind, not by its packets.)
      */
     private fun closing(): ByteArray {
         val out = java.io.ByteArrayOutputStream()
-        // A track's number is its packets' (TsExtractor numbers them so).
-        for ((pid, t) in tracks) {
-            if (t.type != C.TRACK_TYPE_VIDEO || pid !in 0x10 until 0x1fff) continue
+        for (pid in picturePids) {
+            if (pid !in 0x10 until 0x1fff) continue
             val p = ByteArray(TS_PACKET) { 0xff.toByte() }
-            p[0] = 0x47
+            p[0] = SYNC
             p[1] = (0x40 or (pid shr 8)).toByte()
             p[2] = pid.toByte()
             // Room filled up to the beginning of the frame: nothing of it is read as a picture.
