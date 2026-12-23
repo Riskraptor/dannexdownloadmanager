@@ -216,6 +216,10 @@ pub const NAMES: &[Named] = &[
     n(DOWNLOADS, "list_numbers", mark("Number the files by their place in the list"), Switch),
     // i18n: a setting's name: the subtitles chosen last with a video
     n(DOWNLOADS, "video_subs", mark("The subtitles chosen last"), Whole),
+    // i18n: a setting's name: the language chosen last for a video that can be heard in several
+    n(DOWNLOADS, "video_sounds", mark("The languages of the sound chosen last"), Whole),
+    // i18n: a setting's name: a song saved from a video gets the video's picture as its cover
+    n(DOWNLOADS, "song_covers", mark("The video's picture as a song's cover"), Switch),
     // (Any other number is shown as it is.)
     n(DOWNLOADS, "retry_failed", mark("When a download fails, try again"), Choice(&[
         ("null", mark("Until it works")), ("0", mark("Never")),

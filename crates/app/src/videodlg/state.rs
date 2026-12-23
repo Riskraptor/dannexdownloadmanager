@@ -78,6 +78,32 @@ impl VideoDialog {
             exact_cut: false,
             mark: None,
             live_start: false,
+            behind: 0,
+        }
+    }
+
+    /// `n` other videos wait for this window to close.
+    pub fn set_behind(&mut self, n: usize) {
+        self.behind = n;
+    }
+
+    /// Those that wait, said at the right of the line at `y`, no nearer than `near`: a video
+    /// clicked in the browser while this window is open isn't lost.
+    pub(super) fn waiting_note(&self, ui: &Ui, o: Pos2, y: f32, near: f32) {
+        if self.behind == 0 {
+            return;
+        }
+        // i18n: in Download video, at its top right: {n} other videos were clicked in the browser meanwhile; each opens in this window once this one is answered
+        let note = crate::i18n::tn(
+            self.behind as u64,
+            "{n} more video is waiting",
+            "{n} more videos are waiting",
+        );
+        let (p, right) = (ui.painter(), o.x + 489.0);
+        let (drawn, cut) =
+            winui::text_right_within(p, right, o.y + y, &note, winui::MUTED(), o.x + near);
+        if cut {
+            winui::full_on_hover(ui, drawn, "video-behind", &note);
         }
     }
 
@@ -628,6 +654,9 @@ impl VideoDialog {
         if let Some((_, choices)) = self.video.as_mut().filter(|_| !more.is_empty()) {
             self.chosen = choices.len();
             choices.extend(more);
+            // The list shows 8 rows: that more came is seen.
+            self.rows
+                .show_row((self.chosen + 3).min(choices.len() - 1), 8);
             self.name_from_choice();
         }
     }

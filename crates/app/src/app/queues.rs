@@ -103,7 +103,6 @@ impl App {
         }
     }
 
-    /// How a queue sees one of its downloads.
     /// Every download's standing for the queues, by id.
     pub(super) fn members(&self, now: Instant) -> std::collections::HashMap<u64, Member> {
         self.items
@@ -112,6 +111,7 @@ impl App {
             .collect()
     }
 
+    /// How a queue sees one of its downloads.
     pub(super) fn member_of(&self, i: &Item, now: Instant) -> Member {
         let id = i.id;
         // Waiting for the network, or for its new address: left alone until it may go (the queue

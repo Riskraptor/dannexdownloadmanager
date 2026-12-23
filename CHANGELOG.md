@@ -90,6 +90,28 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   they are published.
 - **Subtitles in the languages you choose, for every video of a list,** the uploader's or the
   site's automatic ones, beside the file or inside it. DDM says which videos have none.
+- **A channel's Shorts and live streams** are offered beside its videos, and a playlist that stops
+  halfway says why.
+- **More kinds of picture to choose from.** One that plays on TVs and older phones too, and behind
+  **More choices...** every kind the page has: HDR, 50 or 60 pictures a second, MKV, the picture
+  without its sound. A dubbed video has a **Sound** list: one language, or several in one file.
+- **Chapters are kept in the file,** or saved as one file each. A song gets the video's picture as its
+  cover, and its name and artist.
+- **Subtitles alone** can be saved, and a stream's own subtitles are offered.
+- **A long stream is ready as its last piece comes,** and can be kept as TS.
+- **A live recording is never lost.** What came before a stop, a crash or a lost connection is joined
+  with the rest. A broadcast that breaks off or stalls is recorded on by itself, and DDM says where
+  the gap is. A recording of the sound alone stays sound.
+- **Another video clicked while Download video is open** brings that window up, which says how many
+  wait. Before, nothing seemed to happen.
+- Fixed: streams with a missing piece or a compressed key, sites that turn programs away, and videos
+  given only in small pieces or after a wait.
+- Fixed: videos behind an antivirus' or a company's certificate, or a proxy's configuration script.
+- Fixed: some YouTube videos needed a program that isn't on every computer. DDM gets what it needs by
+  itself.
+- Fixed: on Linux and macOS, Pause now stops all of a video's download.
+- Fixed: the same stream opened from a second tab was downloaded twice, and adding a playlist to a
+  queue started the downloads you had paused in it.
 
 ### Downloads and the network
 

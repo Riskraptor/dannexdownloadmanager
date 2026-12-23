@@ -487,3 +487,38 @@ fn only_downloads_whose_file_is_gone_are_taken_off() {
     let items = [missing, found, again];
     assert_eq!(still_missing(&items, vec![2, 4, 5, 6]), [2]);
 }
+
+/// Videos clicked while Download video is open wait in their order, a page once: clicked again it
+/// changes nothing, its quality chosen meanwhile is what opens.
+#[test]
+fn videos_clicked_while_the_window_is_open_wait_once_each() {
+    use crate::app::video_cmds::{VideoPages, wait_behind};
+    let mut waiting = VideoPages::default();
+    let mut click = |page: &str, from: &str| {
+        let cmd = ipc::Command {
+            video_title: Some(from.into()),
+            ..Default::default()
+        };
+        wait_behind(
+            &mut waiting,
+            format!("https://videos.test/{page}"),
+            cmd,
+            None,
+        );
+    };
+    for (page, from) in [("b", "first"), ("c", "first"), ("b", "again")] {
+        click(page, from);
+    }
+    let left: Vec<(&str, Option<&str>)> = waiting
+        .iter()
+        .map(|(page, cmd, _)| (page.as_str(), cmd.video_title.as_deref()))
+        .collect();
+    let first = Some("first");
+    assert_eq!(
+        left,
+        [
+            ("https://videos.test/b", first),
+            ("https://videos.test/c", first)
+        ]
+    );
+}

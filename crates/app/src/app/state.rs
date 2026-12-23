@@ -154,8 +154,7 @@ pub struct App {
     /// File Info and Add torrent: never one replacing another).
     /// A quality chosen in the browser's menu waits with its look-up (it opens as that choice,
     /// nothing looked up again).
-    pub(super) video_waiting:
-        std::collections::VecDeque<(String, ipc::Command, Option<Box<crate::videolookup::Pick>>)>,
+    pub(super) video_waiting: super::video_cmds::VideoPages,
     /// Videos ticked in Link grabber, for Download video, with its "Save all to" folder: each
     /// lot opens in it when it is free.
     pub(super) grabbed_videos:

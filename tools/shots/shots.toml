@@ -655,7 +655,7 @@ take = "options:general"
 crop = { around = ["Take downloads from web browsers", "List:Take downloads from these browsers", "Add browser..."], pad = [20, 6] }
 ring = ["Test browser integration..."]
 alt = "Options, General with Test browser integration..."
-caption = "Test browser integration... says whether the browser reaches DDM."
+caption = "Test browser integration... says which browsers have the extension, and which are connected now."
 
 # ---- The website (dannex.kavangi.co.ke) ------------------------------------------------------
 # Pictures the site's own pages show (tools/website/build.py), not a help page: `page` names the

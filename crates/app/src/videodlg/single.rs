@@ -96,13 +96,9 @@ impl VideoDialog {
         }
 
         label(ui, 74.0, labels[2]);
-        text(
-            &p,
-            o.x + bx,
-            o.y + 74.0,
-            &self.category().shown(),
-            winui::TEXT(),
-        );
+        let category = self.category().shown();
+        text(&p, o.x + bx, o.y + 74.0, &category, winui::TEXT());
+        self.waiting_note(ui, o, 74.0, bx + winui::text_width(&p, &category) + 12.0);
 
         label(ui, 101.0, labels[3]);
         winui::edit(

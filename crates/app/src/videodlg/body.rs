@@ -28,13 +28,9 @@ impl VideoDialog {
         // look up with, and nothing offered, until the answer comes.
         let known = self.tools.is_some();
         let (_, ytdlp, ffmpeg) = self.tools.clone().unwrap_or_default();
-        text(
-            &p,
-            o.x + 11.0,
-            o.y + 21.0,
-            crate::i18n::t("Page address"),
-            winui::TEXT(),
-        );
+        let title = crate::i18n::t("Page address");
+        text(&p, o.x + 11.0, o.y + 21.0, title, winui::TEXT());
+        self.waiting_note(ui, o, 21.0, 11.0 + winui::text_width(&p, title) + 12.0);
         // Look up is as wide as its label in this language (#172); the address ends 8 px before.
         let look_row = roomy(&p, [("Look up", 90.0)], 160.0, 478.0);
         let (look_x, look_w) = winui::buttons_to_right(&p, 489.0, 8.0, &look_row, 160.0)[0];

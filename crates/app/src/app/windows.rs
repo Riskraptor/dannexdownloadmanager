@@ -275,6 +275,18 @@ impl App {
                     }
                 }
             }
+            // The sample video, two more clicked in the browser meanwhile.
+            "video-waiting" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample();
+                }
+                for n in 2..4 {
+                    let page = format!("https://example.com/watch/{n}");
+                    let (waiting, cmd) = (&mut self.video_waiting, Default::default());
+                    super::video_cmds::wait_behind(waiting, page, cmd, None);
+                }
+            }
             // The sample page being looked up, never answered (the choices to come, as bones).
             "video-looking" => {
                 self.run(Cmd::VideoPage, None, ctx);

@@ -253,7 +253,10 @@ impl App {
                 self.video_dlg = Some(self.grabbed_dialog(videos, folder));
             }
         }
+        let grabbed = self.grabbed_videos.iter().map(|(v, _)| v.videos.len());
+        let behind = self.video_waiting.len() + grabbed.sum::<usize>();
         if let Some(v) = &mut self.video_dlg {
+            v.set_behind(behind);
             match v.show(ctx, &self.rt) {
                 Outcome::Open => {}
                 Outcome::Closed => {

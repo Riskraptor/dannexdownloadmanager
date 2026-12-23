@@ -40,24 +40,45 @@ pub(super) enum VideoGoes {
     MainQueue,
 }
 
+/// Videos' pages waiting for Download video to close (`App::video_waiting`): the page, the
+/// browser's request, the quality chosen in its menu with its look-up.
+pub(super) type VideoPages =
+    std::collections::VecDeque<(String, ipc::Command, Option<Box<crate::videolookup::Pick>>)>;
+
+/// `page`, handed over while Download video is open for another, waits its turn. The latest choice
+/// for a page takes the place of what waits for it; the page alone changes nothing there.
+pub(super) fn wait_behind(
+    waiting: &mut VideoPages,
+    page: String,
+    cmd: ipc::Command,
+    pick: Option<Box<crate::videolookup::Pick>>,
+) {
+    match waiting.iter_mut().find(|(p, _, _)| *p == page) {
+        Some(same) if pick.is_some() => *same = (page, cmd, pick),
+        Some(_) => {}
+        None => {
+            waiting.push_back((page, cmd, pick));
+            tracing::info!(
+                "Download video is open: a page waits ({} waiting)",
+                waiting.len()
+            );
+        }
+    }
+}
+
 impl App {
     /// Download video from a page, opened for a page (looked up at once) or from the menu: Save
     /// to is the Video category's folder, the Music category's while a sound-only choice is
     /// chosen (#611; not when the user deleted Music).
     /// Download video for `page`, the browser's button over a video (`cmd` its request): one
     /// window at a time, as Download File Info and Add torrent. A page handed over while it is
-    /// open waits its turn (`video_waiting`), never taking the open window's place; the same
-    /// page clicked again brings the open window up.
+    /// open waits its turn (`video_waiting`), never taking the open window's place. That window
+    /// comes up either way, and says how many wait: a click is never without an answer.
     pub(super) fn open_video_page(&mut self, page: String, cmd: ipc::Command) {
         if let Some(open) = &self.video_dlg {
-            if open.opened_for(&page) {
-                dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("video-page"));
-            } else if !self.video_waiting.iter().any(|(p, _, _)| *p == page) {
-                tracing::info!(
-                    "Download video is open: a page waits ({} waiting)",
-                    self.video_waiting.len() + 1
-                );
-                self.video_waiting.push_back((page, cmd, None));
+            dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("video-page"));
+            if !open.opened_for(&page) {
+                wait_behind(&mut self.video_waiting, page, cmd, None);
             }
             return;
         }
@@ -283,15 +304,7 @@ impl App {
             Some(open) if !open.opened_for(p.address()) => {
                 dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("video-page"));
                 let (page, cmd) = (p.address().to_owned(), p.context().clone());
-                if let Some(w) = self.video_waiting.iter_mut().find(|(w, _, _)| *w == page) {
-                    *w = (page, cmd, Some(Box::new(p)));
-                } else {
-                    tracing::info!(
-                        "Download video is open: a choice waits ({} waiting)",
-                        self.video_waiting.len() + 1
-                    );
-                    self.video_waiting.push_back((page, cmd, Some(Box::new(p))));
-                }
+                wait_behind(&mut self.video_waiting, page, cmd, Some(Box::new(p)));
                 return;
             }
             Some(_) => dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("video-page")),

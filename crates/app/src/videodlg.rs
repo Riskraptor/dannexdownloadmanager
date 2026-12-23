@@ -177,6 +177,8 @@ pub struct VideoDialog {
     mark: Option<String>,
     /// A live broadcast: recorded from its start, not from now.
     live_start: bool,
+    /// How many other videos wait for this window to close.
+    behind: usize,
 }
 
 /// What is installed in the tools folder: (folder, yt-dlp, ffmpeg).
