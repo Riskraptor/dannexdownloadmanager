@@ -299,6 +299,7 @@ class DownloadsShotsTest {
                 found("https://video.example.org/w/4", Answer(Answer.State.LOOKING, "video.example.org/w/4")),
                 found("https://download.example.org/open-movies/Sintel_4K.mkv", Answer(Answer.State.READY, "Sintel_4K.mkv", 1_900L shl 20)),
                 found("https://video.example.org/c/blender", Answer(Answer.State.LIST, "Blender Foundation", count = 13)),
+                found("https://video.example.org/w/8", Answer(Answer.State.BAD, "video.example.org/w/8", problem = Problem.NETWORK, again = true)),
                 found("https://video.example.org/w/9", Answer(Answer.State.BAD, "video.example.org/w/9", problem = Problem.SIGN_IN)),
             ),
             fmt = fmt, onTick = {}, queue = "Night", onQueue = {}, folder = stringResource(R.string.folder_use_default), onFolder = {}, busy = false, onBack = {}, onAdd = {},
