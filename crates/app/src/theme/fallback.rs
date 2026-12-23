@@ -1,6 +1,10 @@
 //! The fonts for scripts outside the interface language (a file name in Bangla, a page title in
 //! Japanese) and for emoji, loaded the first time a character of theirs is drawn.
 
+use std::collections::BTreeMap;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
+
 #[cfg(not(any(windows, target_os = "macos")))]
 use super::{fc_ask, fc_next_best};
 #[cfg(any(windows, target_os = "macos"))]
@@ -13,7 +17,16 @@ use super::{font_dir, font_path, read_font};
 ///
 /// Windows and macOS: the blocks below name the system's font for each script. Linux: fontconfig
 /// is asked for a font that has the character (`:charset=`), one question per Unicode block.
-pub(super) struct ScriptFallback;
+pub(super) struct ScriptFallback {
+    /// Whose text is drawn again when a font comes late.
+    ctx: egui::Context,
+}
+
+impl ScriptFallback {
+    pub(super) fn new(ctx: &egui::Context) -> Self {
+        ScriptFallback { ctx: ctx.clone() }
+    }
+}
 
 /// One script's fonts on demand: a key, its code points, the files to try (in order).
 #[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
@@ -262,11 +275,56 @@ pub(super) fn fallback_entry(
         .find(|f| f.ranges.iter().any(|&(a, b)| (a..=b).contains(&cp)))
 }
 
-/// The bytes of the font for `c`, loaded once per font, shared by every family that asks.
-fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
-    use std::collections::HashMap;
-    use std::sync::Mutex;
-    static LOADED: Mutex<Option<HashMap<String, Option<egui::FontData>>>> = Mutex::new(None);
+/// How long a pass waits for a font: most are there in a third of it, and the text is drawn right
+/// the first time. A disk that sleeps, or a busy fontconfig, held the window for as long as it
+/// took.
+const PATIENCE: Duration = if cfg!(test) {
+    Duration::from_secs(20)
+} else {
+    Duration::from_millis(75)
+};
+
+/// A font on its way from the disk, read on a thread of its own.
+#[derive(Default)]
+struct Coming {
+    font: Mutex<Font>,
+    came: Condvar,
+}
+
+#[derive(Default)]
+struct Font {
+    /// Once it was read: none when this computer has none.
+    read: Option<Option<egui::FontData>>,
+    /// Text was drawn without it.
+    late: bool,
+}
+
+impl Coming {
+    /// It was read. True: text was drawn without it, to be drawn again.
+    fn put(&self, font: Option<egui::FontData>) -> bool {
+        let mut f = self.font.lock().unwrap_or_else(|e| e.into_inner());
+        f.read = Some(font);
+        self.came.notify_all();
+        f.late
+    }
+
+    /// The font, waited for once, at most `patience`.
+    fn get(&self, patience: Duration) -> Option<egui::FontData> {
+        let f = self.font.lock().unwrap_or_else(|e| e.into_inner());
+        let patience = if f.late { Duration::ZERO } else { patience };
+        let (mut f, _) = self
+            .came
+            .wait_timeout_while(f, patience, |f| f.read.is_none())
+            .unwrap_or_else(|e| e.into_inner());
+        f.late |= f.read.is_none();
+        f.read.clone().flatten()
+    }
+}
+
+/// The font for `c`, read once per font, shared by every family that asks; none yet when it takes
+/// long: `ctx` draws its text again once it is there.
+fn fallback_font(ctx: &egui::Context, c: char) -> Option<(String, egui::FontData)> {
+    static ASKED: Mutex<BTreeMap<String, Arc<Coming>>> = Mutex::new(BTreeMap::new());
 
     #[cfg(any(windows, target_os = "macos"))]
     let (key, files): (String, Vec<std::path::PathBuf>) = {
@@ -281,34 +339,49 @@ fn fallback_font(c: char) -> Option<(String, egui::FontData)> {
     #[cfg(not(any(windows, target_os = "macos")))]
     let key = format!("fallback:{:x}", (c as u32) >> 8);
 
-    let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
-    let loaded = loaded.get_or_insert_with(HashMap::new);
-    let font = loaded
-        .entry(key.clone())
-        .or_insert_with(|| {
-            #[cfg(any(windows, target_os = "macos"))]
-            let bytes = files.iter().find_map(|f| read_font(f))?;
-            #[cfg(not(any(windows, target_os = "macos")))]
-            let bytes = fc_lookup(&format!(":charset={:x}", c as u32))?;
-            let mut tweak = egui::FontTweak::default();
-            tweak.set_baseline_fallback(true);
-            #[cfg(windows)]
-            {
-                tweak.hinting_target =
-                    egui::epaint::text::HintingTarget::Smooth(egui::epaint::text::SmoothHinting {
-                        light: false,
-                        symmetric_rendering: false,
-                        preserve_linear_metrics: false,
-                    });
-                tweak.subpixel_binning = Some(false);
-            }
-            let index = super::regular_face(&bytes);
-            let mut font = egui::FontData::from_owned(bytes).tweak(tweak);
-            font.index = index;
-            Some(font)
-        })
-        .clone()?;
-    Some((key, font))
+    let read = move || {
+        #[cfg(any(windows, target_os = "macos"))]
+        let bytes = files.iter().find_map(|f| read_font(f))?;
+        #[cfg(not(any(windows, target_os = "macos")))]
+        let bytes = fc_lookup(&format!(":charset={:x}", c as u32))?;
+        let mut tweak = egui::FontTweak::default();
+        tweak.set_baseline_fallback(true);
+        #[cfg(windows)]
+        {
+            tweak.hinting_target =
+                egui::epaint::text::HintingTarget::Smooth(egui::epaint::text::SmoothHinting {
+                    light: false,
+                    symmetric_rendering: false,
+                    preserve_linear_metrics: false,
+                });
+            tweak.subpixel_binning = Some(false);
+        }
+        let index = super::regular_face(&bytes);
+        let mut font = egui::FontData::from_owned(bytes).tweak(tweak);
+        font.index = index;
+        Some(font)
+    };
+    let mut asked = ASKED.lock().unwrap_or_else(|e| e.into_inner());
+    let coming = asked.entry(key.clone()).or_insert_with(|| {
+        let coming = Arc::new(Coming::default());
+        let (there, none, ctx) = (coming.clone(), coming.clone(), ctx.clone());
+        crate::launch::spawn_else(
+            "font",
+            move || {
+                if there.put(read()) {
+                    // What egui knows of the characters no font had is forgotten with this.
+                    ctx.set_font_providers(vec![Arc::new(ScriptFallback::new(&ctx))]);
+                }
+            },
+            move || {
+                none.put(None);
+            },
+        );
+        coming
+    });
+    let coming = coming.clone();
+    drop(asked);
+    Some((key, coming.get(PATIENCE)?))
 }
 
 /// The font fontconfig names for one pattern, asked right now (Linux, a character no loaded font
@@ -328,7 +401,7 @@ fn fc_lookup(pattern: &str) -> Option<Vec<u8>> {
 impl egui::FontProvider for ScriptFallback {
     fn font_for(&self, request: &egui::FallbackRequest<'_>) -> Option<egui::FontInsert> {
         let c = request.cluster.chars().next()?;
-        let (key, data) = fallback_font(c)?;
+        let (key, data) = fallback_font(&self.ctx, c)?;
         Some(egui::FontInsert::new(&key, data, Vec::new()))
     }
 }
@@ -336,5 +409,36 @@ impl egui::FontProvider for ScriptFallback {
 /// Tell the text system where the scripts outside the interface language come from, once.
 pub(super) fn add_script_fallback(ctx: &egui::Context) {
     static ADDED: std::sync::Once = std::sync::Once::new();
-    ADDED.call_once(|| ctx.add_font_provider(std::sync::Arc::new(ScriptFallback)));
+    ADDED.call_once(|| ctx.add_font_provider(Arc::new(ScriptFallback::new(ctx))));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A font that takes long is waited for once, a moment, and its text drawn again when it
+    /// comes; one that is there in time asks for nothing more.
+    #[test]
+    fn a_font_that_takes_long_holds_nothing_up() {
+        let (soon, long) = (Duration::from_millis(30), Duration::from_secs(60));
+        let font = || Some(egui::FontData::from_static(b"a font"));
+        let slow = Coming::default();
+        let start = std::time::Instant::now();
+        assert!(slow.get(soon).is_none());
+        assert!(slow.get(long).is_none());
+        assert!(start.elapsed() < long / 2, "waited for again");
+        assert!(slow.put(font()), "its text is drawn again");
+        assert!(slow.get(soon).is_some());
+
+        let quick = Arc::new(Coming::default());
+        let reading = quick.clone();
+        let reader = std::thread::spawn(move || reading.put(font()));
+        assert!(quick.get(long).is_some());
+        assert!(!reader.join().unwrap(), "nothing was drawn without it");
+        // None on this computer: the same, without a font.
+        let none = Coming::default();
+        assert!(!none.put(None));
+        assert!(none.get(long).is_none());
+        assert!(start.elapsed() < long / 2);
+    }
 }

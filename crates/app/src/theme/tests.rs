@@ -79,7 +79,9 @@ mod glyph_tests {
         use egui::epaint::text::{Fonts, TextOptions};
         use egui::{FontFamily, FontId};
         let mut fonts = Fonts::new(TextOptions::default(), egui::FontDefinitions::default())
-            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback::new(
+                &egui::Context::default(),
+            ))]);
         let id = FontId::new(13.0, FontFamily::Proportional);
         for text in [
             "\u{09AC}\u{09BE}\u{0982}\u{09B2}\u{09BE}", // Bangla
@@ -119,8 +121,9 @@ mod glyph_tests {
         for c in newer.chars() {
             assert!(!without.has_glyph(&id, c), "{c:?} was a box");
         }
-        let mut fonts = Fonts::new(TextOptions::default(), defs)
-            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+        let mut fonts = Fonts::new(TextOptions::default(), defs).with_font_providers(vec![
+            std::sync::Arc::new(super::ScriptFallback::new(&egui::Context::default())),
+        ]);
         assert!(fonts.has_glyphs(&id, newer));
         for c in newer.chars() {
             let font = super::fallback_entry(super::FALLBACK_FONTS, c).unwrap();
@@ -174,7 +177,9 @@ mod glyph_tests {
         use egui::epaint::text::{Fonts, TextOptions};
         use egui::{FontFamily, FontId};
         let mut fonts = Fonts::new(TextOptions::default(), egui::FontDefinitions::default())
-            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback::new(
+                &egui::Context::default(),
+            ))]);
         let id = FontId::new(13.0, FontFamily::Proportional);
         for text in OTHER_SCRIPTS {
             assert!(fonts.has_glyphs(&id, text), "no font for {text}");
@@ -189,7 +194,9 @@ mod glyph_tests {
         use egui::epaint::text::{Fonts, TextOptions};
         use egui::{FontFamily, FontId};
         let mut fonts = Fonts::new(TextOptions::default(), egui::FontDefinitions::default())
-            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback)]);
+            .with_font_providers(vec![std::sync::Arc::new(super::ScriptFallback::new(
+                &egui::Context::default(),
+            ))]);
         let id = FontId::new(13.0, FontFamily::Proportional);
         for (script, text) in [
             ("Thaana", "\u{078B}\u{07A8}\u{0788}\u{07AC}\u{0780}\u{07A8}"),
