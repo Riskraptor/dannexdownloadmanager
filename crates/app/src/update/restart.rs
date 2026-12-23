@@ -2,11 +2,19 @@
 //! downloads to continue), the old copy gone in time, the new one waiting for it, and what an
 //! update set aside removed.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
+use mdm_tools::update::{Retry, retry_io};
+
 use super::{EXIT_GRACE, LOCK_WAIT, folder};
+
+/// How long the old copy's programs are tried again for: past [`EXIT_GRACE`], when it is gone.
+const OLD_PROGRAMS: Retry = Retry {
+    tries: 70,
+    wait: Duration::from_millis(500),
+};
 
 /// What the copy that closes for an update leaves the next start: which version was going in,
 /// and the downloads to continue. Written just before the new copy (or the setup) starts.
@@ -155,10 +163,12 @@ pub fn tidy() {
     let Ok(exe) = std::env::current_exe() else {
         return;
     };
+    let mut held = Vec::new();
     if let Some(dir) = exe.parent() {
         // The old files an update cut off half-way set aside go back before the rest goes.
         if super::cut::put_back(dir) {
             mdm_tools::update::remove_old(dir);
+            held = replaced_programs(dir);
         }
         #[cfg(windows)]
         right_version(dir);
@@ -179,6 +189,57 @@ pub fn tidy() {
             } else {
                 std::fs::remove_file(&path)
             };
+        }
+    }
+    remove_held(&held, OLD_PROGRAMS);
+}
+
+/// DDM's own programs an update set aside that are still in `dir`. Only those names: a
+/// portable copy's folder holds its owner's files too, and an `.old` of theirs isn't DDM's.
+fn replaced_programs(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(own_program)
+                && p.is_file()
+        })
+        .collect()
+}
+
+/// A name an update gives one of DDM's programs it sets aside: `dannexdownloadmanager.exe.old`,
+/// `…-nmhost`, `…-cli`, `…-mcp`, with no `.exe` on Linux and macOS, `.1.old`… when one was taken.
+fn own_program(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".old") else {
+        return false;
+    };
+    let stem = match stem.rsplit_once('.') {
+        Some((s, n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => s,
+        _ => stem,
+    };
+    let stem = stem.strip_suffix(".exe").unwrap_or(stem);
+    matches!(
+        stem,
+        "dannexdownloadmanager"
+            | "dannexdownloadmanager-nmhost"
+            | "dannexdownloadmanager-cli"
+            | "dannexdownloadmanager-mcp"
+    )
+}
+
+/// Replaced programs that still ran when the new copy started (the old one closing, its crash
+/// monitor) go as soon as they end, not at the next start: Windows removes no program that runs.
+/// Only the ones found at this start: what another update sets aside meanwhile is its own.
+fn remove_held(files: &[PathBuf], retry: Retry) {
+    for file in files {
+        match retry_io(|| std::fs::remove_file(file), retry) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => tracing::warn!("update: {} stays until the next start: {e}", file.display()),
         }
     }
 }
@@ -222,6 +283,67 @@ mod tests {
         assert!(old.resume.is_empty());
         // The old copy is gone before the new one stops waiting for it.
         assert!(LOCK_WAIT > EXIT_GRACE + Duration::from_secs(10));
+    }
+
+    /// The old program still runs as the new copy starts: it goes once it ends, not at the next
+    /// start (it stayed beside the new one, as large, until then).
+    #[cfg(windows)]
+    #[test]
+    fn a_replaced_program_goes_once_it_ends() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let old = dir.path().join("dannexdownloadmanager.exe.old");
+        std::fs::write(&old, "old").unwrap();
+        std::fs::write(dir.path().join("dannexdownloadmanager.exe"), "new").unwrap();
+        // Read by others, never removed: as Windows holds a program that runs.
+        let running = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(1)
+            .open(&old)
+            .unwrap();
+        mdm_tools::update::remove_old(dir.path());
+        // A person's own file beside it is no program of DDM's.
+        let mine = dir.path().join("notes.txt.old");
+        std::fs::write(&mine, "mine").unwrap();
+        let held = replaced_programs(dir.path());
+        assert_eq!(held, std::slice::from_ref(&old));
+        let ends = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(200));
+            drop(running);
+        });
+        let retry = Retry {
+            tries: 200,
+            wait: Duration::from_millis(20),
+        };
+        remove_held(&held, retry);
+        ends.join().unwrap();
+        assert!(!old.exists());
+        assert!(mine.exists());
+        assert!(dir.path().join("dannexdownloadmanager.exe").exists());
+    }
+
+    /// The names an update gives DDM's programs it sets aside, and nothing else.
+    #[test]
+    fn only_ddms_own_programs_are_taken_for_replaced() {
+        for name in [
+            "dannexdownloadmanager.exe.old",
+            "dannexdownloadmanager-nmhost.exe.old",
+            "dannexdownloadmanager-cli.exe.2.old",
+            "dannexdownloadmanager-mcp.old",
+            "dannexdownloadmanager.1.old",
+        ] {
+            assert!(own_program(name), "{name}");
+        }
+        for name in [
+            "dannexdownloadmanager.exe",
+            "notes.txt.old",
+            "dannexdownloadmanager-player.exe.old",
+            "my-dannexdownloadmanager.exe.old",
+            "dannexdownloadmanager.exe..old",
+            "dannexdownloadmanager.exe.x.old",
+        ] {
+            assert!(!own_program(name), "{name}");
+        }
     }
 
     /// The update folder keeps a newer version's file for the next try, and nothing else.
