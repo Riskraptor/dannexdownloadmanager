@@ -105,13 +105,16 @@ fn built_in_themes_meet_wcag_contrast() {
             ];
             for (what, fg, bg) in pairs {
                 let r = contrast(fg, bg);
-                // The classic look keeps today's pixels: its dark grey notes on the dark
-                // window are 4.42:1 (#a0a0a0 on #393939), reported for its own fix.
-                if t.id == "classic" && p.dark && what == "muted / window" {
-                    assert!(r >= 4.4, "{} {}: {what} {r:.2}", t.id, p.dark);
-                    continue;
-                }
                 assert!(r >= min, "{} {}: {what} {r:.2}", t.id, p.dark);
+            }
+            for (what, fg) in [
+                ("error", p.error),
+                ("error.strong", p.error_strong),
+                ("warning", p.warning),
+                ("success", p.success),
+            ] {
+                let r = contrast(fg, p.window);
+                assert!(r >= 4.5, "{} {}: {what} {r:.2}", t.id, p.dark);
             }
             let r = contrast(p.link, p.window);
             assert!(r >= 4.5, "{} {}: link {r:.2}", t.id, p.dark);

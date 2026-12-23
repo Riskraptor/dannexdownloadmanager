@@ -295,6 +295,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: after DDM was ended by force or the power went, a download that went on showed no speed in
   its graph, its average and Statistics until it had caught up with where it was.
 - Fixed: a paused download's window went on saying "Receiving data..." for each connection.
+- Fixed: in the dark default look, orange texts such as the note in **Options > Accounts** and a file
+  to be careful with were too dark to read easily.
 - Fixed: the times in **Subscriptions** and **RSS feeds** follow the clock chosen in **Options >
   Regional**, and **Language**'s search box no longer covers its introduction in some languages.
 - Fixed: the Categories pane put up a scroll bar under its tree when every name fitted, such as
