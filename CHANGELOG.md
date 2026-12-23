@@ -70,6 +70,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Changing the sound track or the subtitles while a film streams no longer stops everything.** A
   subtitle file that comes slowly no longer holds up the other buttons, and the player starts again
   as soon as it has enough, rather than after a fixed wait.
+- **A film resumed in its middle plays on sooner:** the short stop after its first picture is no
+  longer taken for a slow network.
 - **Waiting is shown, and says for what:** opening, finding the place, changing the sound, or the
   network, with how fast the film comes.
 - **The next episode** is offered at an episode's end, and the sound and subtitles chosen for one
@@ -128,6 +130,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   thrown away over a wrong checksum from its server.
 - Fixed: a fast download to a slow disk stood still for seconds at a time, and Pause waited for all
   of it to be written.
+- Fixed: a file replaced on its site while it downloaded could be put together from its old and its
+  new version.
 - Fixed: a torrent through a debrid account fetched every file instead of the ticked ones, or none.
 - Fixed: file names with `%20` in them, cut inside a word, or left empty.
 - Fixed: a link made for IPv4 was refused over IPv6, and the other way round. DDM asks over the other
