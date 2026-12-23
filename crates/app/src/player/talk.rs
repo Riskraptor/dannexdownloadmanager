@@ -254,7 +254,9 @@ impl<'a> Talk<'a> {
         if first || self.opening.is_some() {
             return None;
         }
-        let mut r = String::new();
+        // Nor what DDM shows itself. Its file is all there already, so the player reads nothing
+        // again for it: a film that has just started still waits for its start, not for this (the
+        // short wait of a change made it stop twice, 2026-12-23).
         let own = what == Cause::Subtitles
             && self
                 .given
@@ -262,19 +264,17 @@ impl<'a> Talk<'a> {
                 .take()
                 .is_some_and(|at| now.duration_since(at) <= OWN_CHANGE);
         let starts = |at| now.duration_since(at) < STARTS_WITH;
-        if !own && self.opened.is_some_and(starts) {
+        if own || self.opened.is_some_and(starts) {
             return None;
         }
-        if !own {
-            if what == Cause::Subtitles {
-                self.given.chosen = true;
-            }
-            r.push_str(&self.ask_tracks(what));
+        if what == Cause::Subtitles {
+            self.given.chosen = true;
         }
+        let mut r = self.ask_tracks(what);
         self.heard.measured.changes += 1;
         let wait = self.patience.asked(what, now);
         r.extend(self.set_wait(wait));
-        (!r.is_empty()).then_some(r)
+        Some(r)
     }
 
     /// Its data ran out (`paused`), or came again.

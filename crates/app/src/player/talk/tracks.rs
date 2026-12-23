@@ -80,12 +80,8 @@ mod tests {
         assert_eq!(group_of(&e("Sintel.2010.mkv", "t:b:0")), "t:b:0");
     }
 
-    /// What a film starts with isn't the person's choice, however soon it starts: the player's
-    /// first word of its tracks comes after its picture then. Its subtitles come by themselves,
-    /// and the show isn't remembered as wanting none; what the person changes later is kept.
-    #[test]
-    fn what_a_film_starts_with_is_not_chosen() {
-        let plan = Plan {
+    fn night_garden() -> Plan {
+        Plan {
             item: 0,
             label: "Night Garden".to_owned(),
             entries: vec![Entry {
@@ -99,7 +95,53 @@ mod tests {
             torrent: None,
             watch: None,
             remote: None,
-        };
+        }
+    }
+
+    /// The subtitles DDM shows itself at a film's first picture are nobody's change: the stop
+    /// after them is still the film's start, with the usual wait.
+    #[test]
+    fn its_own_subtitles_are_no_change() {
+        let plan = night_garden();
+        let targets = ["film".to_owned()];
+        let subs = [Vec::new()];
+        let mut mem = memory::Memory::default();
+        let (picks, _picked) = tokio::sync::mpsc::unbounded_channel();
+        let mut t = Talk::new(
+            &plan,
+            &[],
+            &targets,
+            &subs,
+            &mut mem,
+            Tuning::default(),
+            std::time::Instant::now(),
+            None,
+            memory::Tracks::default(),
+        );
+        let says = |t: &mut Talk<'_>, id, v| t.heard_now(ipc::Msg::Property(id, v), &picks);
+        says(&mut t, PLAYING, json!("film"));
+        says(&mut t, SOUND, json!(1));
+        says(&mut t, SUBTITLES, json!(1));
+        says(&mut t, POSITION, json!(60.0));
+        says(&mut t, POSITION, json!(60.1));
+        t.opened = std::time::Instant::now().checked_sub(STARTS_WITH * 2);
+        t.given.own = Some(std::time::Instant::now());
+        assert_eq!(says(&mut t, SUBTITLES, json!(3)), None);
+        says(&mut t, PAUSED_FOR_CACHE, json!(true));
+        assert_eq!(t.patience.waits_for(), Some(Cause::Start));
+        says(&mut t, PAUSED_FOR_CACHE, json!(false));
+        assert_eq!((t.heard.measured.changes, t.heard.measured.stalls), (0, 0));
+        // The person's own, later.
+        assert!(says(&mut t, SUBTITLES, json!(1)).is_some());
+        assert_eq!(t.heard.measured.changes, 1);
+    }
+
+    /// What a film starts with isn't the person's choice, however soon it starts: the player's
+    /// first word of its tracks comes after its picture then. Its subtitles come by themselves,
+    /// and the show isn't remembered as wanting none; what the person changes later is kept.
+    #[test]
+    fn what_a_film_starts_with_is_not_chosen() {
+        let plan = night_garden();
         let targets = ["film".to_owned()];
         let subs = [Vec::new()];
         let mut mem = memory::Memory::default();
