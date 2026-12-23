@@ -214,6 +214,8 @@ impl Default for Settings {
             video_subs: Default::default(),
             preferred_subs: Default::default(),
             list_numbers: true,
+            song_covers: true,
+            video_sounds: Vec::new(),
             video_cookies: String::new(),
             video_cookies_profile: String::new(),
             extract_auto: false,

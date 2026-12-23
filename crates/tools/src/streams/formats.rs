@@ -11,7 +11,8 @@ fn number(v: &Value, key: &str) -> Option<u64> {
     let n = v.get(key)?;
     n.as_u64()
         .or_else(|| n.as_f64().filter(|f| *f >= 0.0).map(|f| f as u64))
-        .filter(|n| *n > 0)
+        // No file is that large: a site's odd number, which would break the sums made with it.
+        .filter(|n| (1..=1 << 53).contains(n))
 }
 
 /// Python's `os.path.splitext` on a file name: (`a.b`, `.mp4`) of `a.b.mp4`; a name made of a
@@ -197,6 +198,7 @@ fn stream(f: &Value, path: PathBuf) -> Result<Stream, Helper> {
         url,
         headers: headers_of(f),
         browser: None,
+        available_at: number(f, "available_at"),
         kind,
     })
 }

@@ -511,6 +511,17 @@ impl Item {
         }
     }
 
+    /// How long the site has this running video wait before it gives it out (none: not at all).
+    pub fn video_waits_for(&self) -> Option<std::time::Duration> {
+        match &self.live {
+            Some(Live {
+                dl: Job::Video { job, .. },
+                ..
+            }) => job.waits_for(),
+            _ => None,
+        }
+    }
+
     /// A live broadcast this download records: for how long so far (none for any other, and
     /// once it is being kept).
     pub fn recording_for(&self) -> Option<std::time::Duration> {
@@ -534,6 +545,17 @@ impl Item {
     /// or some of a ZIP's.
     pub fn into_folder(&self) -> bool {
         self.gallery.is_some() || self.zip.is_some()
+    }
+
+    /// How that recording goes: the gaps in it, and whether it waits for the broadcast.
+    pub fn on_air(&self) -> mdm_tools::video::OnAir {
+        match &self.live {
+            Some(Live {
+                dl: Job::Video { job, .. },
+                ..
+            }) => job.on_air(),
+            _ => Default::default(),
+        }
     }
 
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and

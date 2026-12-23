@@ -72,8 +72,13 @@ async fn way_of(settings: &Settings) -> mdm_cli::Way {
     };
     crate::settings::share_route(route.clone());
     // While the adapter isn't there nothing is sent, not for the script either.
-    if settings.proxy_mode == 2 && !matches!(route, mdm_engine::Route::Down { .. }) {
-        crate::pacfetch::fetch_now(&settings.proxy_script).await;
+    if !matches!(route, mdm_engine::Route::Down { .. }) {
+        if settings.proxy_mode == 2 {
+            crate::pacfetch::fetch_now(&settings.proxy_script).await;
+        }
+        if settings.uses_system_proxy() {
+            crate::pacfetch::fetch_system_now().await;
+        }
     }
     mdm_cli::Way {
         route,
@@ -91,6 +96,9 @@ pub async fn options_for(settings: &Settings, url: &url::Url) -> mdm_engine::Opt
     crate::settings::share_route(route.clone());
     if settings.proxy_mode == 2 {
         crate::pacfetch::fetch_now(&settings.proxy_script).await;
+    }
+    if settings.uses_system_proxy() {
+        crate::pacfetch::fetch_system_now().await;
     }
     mdm_engine::Options {
         route,

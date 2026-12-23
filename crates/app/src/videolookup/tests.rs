@@ -223,7 +223,7 @@ fn a_second_click_shares_the_first_look_up() {
     assert_eq!(l.running.load(Ordering::SeqCst), RUNNING, "no place taken");
     assert_eq!(l.poll(&second, later), pending(&second, false));
     answered(&first, STREAM);
-    first.info.fill(STREAM.as_bytes().to_vec(), false);
+    first.info.fill(STREAM.as_bytes().to_vec(), None);
     let (a, b) = (l.poll(&first.token, later), l.poll(&second, later));
     assert_eq!(
         (a.state.as_str(), b.state.as_str()),
@@ -428,7 +428,7 @@ fn the_two_readings_run_at_once() {
             Ok(Looked::Video(video(title))),
             Some(mdm_tools::proc::LookedUp {
                 json: STREAM.as_bytes().to_vec(),
-                without_cookies: false,
+                without_cookies: None,
             }),
         )
     };

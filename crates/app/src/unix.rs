@@ -31,6 +31,7 @@ mod own_windows;
 mod player;
 mod power;
 mod process;
+mod proxy;
 #[cfg(target_os = "macos")]
 mod reopen;
 mod screens;
@@ -67,6 +68,7 @@ pub use self::own_windows::*;
 pub use self::player::*;
 pub use self::power::*;
 pub use self::process::*;
+pub use self::proxy::*;
 #[cfg(target_os = "macos")]
 pub use self::reopen::*;
 pub use self::screens::*;

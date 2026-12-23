@@ -16,6 +16,10 @@ impl App {
         if self.settings.proxy_mode == 2 {
             crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
         }
+        // The system's own script too (proxy programs set one).
+        if self.settings.uses_system_proxy() {
+            crate::pacfetch::tick_system(&self.rt);
+        }
         crate::settings::share_net(&self.settings, self.route.clone());
         self.torrent_host
             .set_config(crate::torrents::wanted_config(&self.settings));

@@ -31,7 +31,7 @@ pub(crate) fn attributes(s: &str) -> HashMap<String, String> {
 /// An IV as the playlist writes it (`0x` and up to 32 hex digits), right-aligned in 16 bytes.
 pub(crate) fn iv_of(s: &str) -> Option<[u8; 16]> {
     let hex = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if hex.is_empty() || hex.len() > 32 {
+    if hex.is_empty() || hex.len() > 32 || !hex.is_ascii() {
         return None;
     }
     let padded = format!("{hex:0>32}");
@@ -78,6 +78,7 @@ pub fn hls(
     let mut key: Option<(Url, Option<[u8; 16]>)> = None;
     let mut range: Option<(u64, u64)> = None;
     let mut range_end = 0u64;
+    let mut ms: Option<u32> = None;
     let mut ended = false;
     let join = |uri: &str| base.join(uri).ok();
     let key_for = |key: &Option<(Url, Option<[u8; 16]>)>, sequence: u64| {
@@ -93,6 +94,7 @@ pub fn hls(
                 url: with_query(url, extra_query),
                 range: range.take(),
                 key: key_for(&key, sequence),
+                ms: ms.take(),
             });
             sequence += 1;
         } else if let Some(v) = line.strip_prefix("#EXT-X-MEDIA-SEQUENCE:") {
@@ -122,12 +124,23 @@ pub fn hls(
                 url: with_query(url, extra_query),
                 range: part,
                 key: key_for(&key, sequence),
+                ms: None,
             });
         } else if let Some(v) = line.strip_prefix("#EXT-X-BYTERANGE:") {
             if let Some(r) = byte_range(v, range_end) {
+                // (`byte_range` checks that it has an end.)
                 range_end = r.0 + r.1;
                 range = Some(r);
             }
+        } else if let Some(v) = line.strip_prefix("#EXTINF:") {
+            // Seconds, then a title ("9.009,"); nonsense says nothing.
+            let secs = v
+                .split(',')
+                .next()
+                .and_then(|s| s.trim().parse::<f64>().ok());
+            ms = secs
+                .filter(|s| (0.0..86_400.0).contains(s))
+                .map(|s| (s * 1000.0).round() as u32);
         } else if line.starts_with("#EXT-X-ENDLIST") {
             ended = true;
         } else if line.starts_with("#EXT-X-STREAM-INF") {
@@ -143,13 +156,15 @@ pub fn hls(
     Ok(pieces)
 }
 
-/// `<length>[@<offset>]`: (offset, length), the offset `after` when left out.
+/// `<length>[@<offset>]`: (offset, length), the offset `after` when left out. None for one that
+/// ends past any file.
 pub(crate) fn byte_range(s: &str, after: u64) -> Option<(u64, u64)> {
     let (len, at) = match s.trim().split_once('@') {
         Some((l, o)) => (l.trim().parse().ok()?, o.trim().parse().ok()?),
         None => (s.trim().parse().ok()?, after),
     };
-    Some((at, len))
+    let (at, len): (u64, u64) = (at, len);
+    at.checked_add(len).map(|_| (at, len))
 }
 
 /// A DASH format's pieces from yt-dlp (`fragments`, each its `url`, or a `path` from
@@ -176,7 +191,7 @@ pub fn dash(format: &Value) -> Option<Vec<Piece>> {
                 (None, Some(r)) => {
                     let (a, b) = r.split_once('-')?;
                     let (a, b): (u64, u64) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
-                    Some((a, b.checked_sub(a)? + 1))
+                    Some((a, b.checked_sub(a)?.checked_add(1)?))
                 }
                 (None, None) => None,
             };
@@ -184,6 +199,7 @@ pub fn dash(format: &Value) -> Option<Vec<Piece>> {
                 url,
                 range,
                 key: None,
+                ms: None,
             })
         })
         .collect();

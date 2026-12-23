@@ -47,10 +47,22 @@ pub struct Take {
     /// A live broadcast, recorded from here until it ends or Stop keeps what came.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub live: Option<LiveFrom>,
+    /// The languages its sound is wanted in, as the site writes them (`de-DE`), of a video that
+    /// has several; several go into one file. Empty: the usual one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sounds: Vec<String>,
+    /// One file per chapter too, in a folder beside the whole one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub per_chapter: bool,
 }
 
 impl Take {
-    /// The whole video, as before.
+    /// Nothing but the whole video as the site gives it: nothing to save with the download.
+    pub fn is_plain(&self) -> bool {
+        *self == Take::default()
+    }
+
+    /// The whole video.
     pub fn is_whole(&self) -> bool {
         self.section.is_none() && self.live.is_none()
     }
@@ -58,6 +70,11 @@ impl Take {
     /// yt-dlp downloads it itself, not DDM's engine (which takes whole streams only).
     pub fn by_ytdlp(&self) -> bool {
         !self.is_whole()
+    }
+
+    /// What choosing the formats needs besides a selector: several sounds in one file.
+    pub fn choosing(&self) -> Option<&'static str> {
+        (self.sounds.len() > 1).then_some("--audio-multistreams")
     }
 
     /// yt-dlp's arguments for it.
@@ -73,6 +90,7 @@ impl Take {
         if self.live == Some(LiveFrom::Start) {
             out.push("--live-from-start".into());
         }
+        out.extend(self.choosing().map(String::from));
         out
     }
 

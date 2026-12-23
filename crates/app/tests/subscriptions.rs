@@ -75,6 +75,8 @@ fn a_podcast_followed_in_the_app() {
             .to_string(),
     )
     .unwrap();
+    // Not the player, which the app would fetch by itself.
+    mdm_tools::mpv::set_wanted(&data.join("tools"), false).unwrap();
     // One more episode every 20 s after the feed is first asked for.
     let feed = lab.url("/podcast/feed.xml?upto=2&grow=20&size=96K");
     let subs = serde_json::json!({

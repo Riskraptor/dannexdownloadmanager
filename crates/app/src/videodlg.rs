@@ -44,6 +44,12 @@ pub struct VideoAdd {
     /// The Subtitles choice to remember for the next video (settings.video_subs); none when
     /// the page had no subtitles to choose from (the last real choice stays).
     pub remember: Option<Subs>,
+    /// "The video's picture as the song's cover" as left, remembered for every song; none when
+    /// it wasn't offered.
+    pub covers: Option<bool>,
+    /// The languages its sound was chosen in, remembered for the next video that has several;
+    /// none when this one hasn't.
+    pub heard: Option<Vec<String>>,
     /// The browser's quality menu's look-up the choice was made from, for the download's first
     /// run (videolookup.rs); none from this window, whose download looks the page up itself.
     pub preloaded: Option<Preloaded>,
@@ -125,6 +131,16 @@ pub struct VideoDialog {
     open_subs: bool,
     /// Put the subtitles into the video rather than beside it.
     embed: bool,
+    /// With the sound alone: the song gets the video's picture as its cover.
+    covers: bool,
+    /// The kinds of picture left out of the list, behind its last row ("More choices...").
+    more: Vec<Choice>,
+    /// The languages the video can be heard in, when there are several.
+    sound_pick: self::sound::SoundPick,
+    /// One file per chapter too.
+    per_chapter: bool,
+    /// Those chosen last time.
+    liked_sounds: Vec<String>,
     /// The subtitles ticked at first in each video looked up: the preferred languages.
     pref: Subs,
     /// "More languages..." of the Subtitles list: every language the site translates this
@@ -212,6 +228,7 @@ mod buttons;
 mod lookup;
 mod part;
 mod single;
+mod sound;
 mod state;
 mod whole;
 mod words;

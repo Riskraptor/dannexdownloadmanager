@@ -6,7 +6,8 @@
 //! browser's cookies, Referer, Origin and User-Agent on every request ([`Asked`]). ffmpeg joins
 //! the picture and the sound only where they come as two streams (the menu says so), or makes
 //! the sound an MP3, Opus or FLAC when that is picked; a stream of one is the file it makes,
-//! named for what it holds (MPEG-TS pieces make a `.ts`, fMP4's an `.mp4`).
+//! named for what it holds (MPEG-TS pieces make a `.ts`, fMP4's an `.mp4`). The subtitles the
+//! manifest lists are offered and fetched too ([`captions`]).
 //!
 //! It is DDM's own reading and download, lenient (nothing has to match yt-dlp's list, which it
 //! replaces): what it can't take (a live stream, DRM, several periods) is left to yt-dlp.
@@ -26,6 +27,7 @@ use url::Url;
 use crate::resolve::{Choice, Format, Video};
 
 mod asked;
+mod captions;
 mod dash;
 mod fetch;
 mod finish;
@@ -38,6 +40,7 @@ mod run;
 mod tests;
 
 pub use self::asked::*;
+pub use self::captions::Caption;
 pub use self::fetch::*;
 pub use self::finish::*;
 pub use self::given::*;
@@ -65,6 +68,8 @@ pub struct Read {
     /// Seconds.
     pub duration: Option<f64>,
     pub formats: Vec<DFormat>,
+    /// The subtitles its manifest lists.
+    pub captions: Vec<Caption>,
 }
 
 /// One format DDM read: a picture, a sound, or both, and where its bytes are.

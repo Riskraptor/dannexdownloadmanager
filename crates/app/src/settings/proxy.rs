@@ -25,14 +25,24 @@ impl Settings {
         Some(url.as_str().trim_end_matches('/').to_owned())
     }
 
+    /// Whether downloads may go through the system's proxy: chosen, or until a script or a manual
+    /// proxy's address is there.
+    pub fn uses_system_proxy(&self) -> bool {
+        match self.proxy_mode {
+            1 | 2 => true,
+            3 => self.proxy_host.trim().is_empty(),
+            _ => false,
+        }
+    }
+
     /// Options → Proxy / Socks for the engine. An automatic configuration script (PAC) is run
     /// once it has been fetched (pacfetch.rs); until then, the system's settings.
     pub fn proxy(&self) -> mdm_engine::Proxy {
         use mdm_engine::Proxy;
         match self.proxy_mode {
-            1 => Proxy::System,
+            1 => crate::pacfetch::system(),
             2 => crate::pacfetch::script(&self.proxy_script)
-                .map_or(Proxy::System, |script| Proxy::Pac { script }),
+                .map_or_else(crate::pacfetch::system, |script| Proxy::Pac { script }),
             3 if !self.proxy_host.trim().is_empty() => {
                 let host = self.proxy_host.trim();
                 let url = if host.contains("://") {
@@ -53,7 +63,7 @@ impl Settings {
                 }
             }
             // A manual proxy without its address: the system's, as until a script has come.
-            3 => Proxy::System,
+            3 => crate::pacfetch::system(),
             // "No proxy": straight to the server, whatever the system's settings say.
             _ => Proxy::None,
         }

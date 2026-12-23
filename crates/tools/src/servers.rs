@@ -210,6 +210,25 @@ pub fn unreachable_in(message: &str) -> BTreeSet<String> {
         .collect()
 }
 
+/// The server ended a connection half-way, in yt-dlp's words (its own tries used up): as good as
+/// a connection lost, it is gone on with.
+pub fn cut_off(message: &str) -> bool {
+    let lower = message.to_ascii_lowercase();
+    [
+        "incompleteread",
+        "more expected",
+        "connection aborted",
+        "connection reset",
+        "forcibly closed",
+        "remote end closed",
+        "remotedisconnected",
+        "eof occurred in violation",
+        "the read operation timed out",
+    ]
+    .iter()
+    .any(|w| lower.contains(w))
+}
+
 /// yt-dlp couldn't find the chosen format among the ones the page (or our edit of it) offers.
 pub fn format_unavailable(message: &str) -> bool {
     message.contains("Requested format is not available")

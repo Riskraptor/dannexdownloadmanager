@@ -19,7 +19,8 @@ pub(super) const SUBTITLES: [&str; 10] = [
 /// `<ext>.part-Frag<N>[.part]`, each also for one stream of a merged choice as `f<id>.<ext>…`,
 /// that stream once whole, `f<id>.<ext>`, and a merge's `temp.<ext>`; DDM's engine's part file
 /// and resume state for such a stream, `f<id>.<ext>.ddm.part` and `.ddm.json`, #769, also under
-/// their former names, `.mdm.part` and `.mdm.json`); with `outputs`, also the finished file
+/// their former names, `.mdm.part` and `.mdm.json`; and an earlier run's of a live recording,
+/// `recording<N>.` before one of these); with `outputs`, also the finished file
 /// (`<ext>`) and its subtitles (`<language>.<srt|vtt…>`). Nothing else: another download's files
 /// (DDM's own `.ddm.part`), a file merely named alike.
 pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
@@ -47,6 +48,12 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
         s.strip_prefix("part-frag")
             .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
     };
+    // What an earlier run of a live recording left, put aside (recorded.rs).
+    if let Some((first, tail)) = rest.split_once('.')
+        && recorded::session(first).is_some()
+    {
+        return yt_dlp_leftover(tail, false);
+    }
     let parts: Vec<&str> = rest.split('.').collect();
     // An unfinished file: `<ext>` then `part`, `ytdl`, `part-frag<N>` or `part-frag<N>.part`.
     let unfinished = |p: &[&str]| match p {
@@ -57,6 +64,8 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
     };
     let working = match parts.as_slice() {
         ["temp", ext] => media(ext),
+        // A recording's file being made (recorded.rs), its DDM closed meanwhile.
+        [made, ext] if made.starts_with("ddm-recording") => media(ext) || *ext == "txt",
         [f, ext] if format(f) => media(ext),
         [f, ext, "ddm" | "mdm", "part" | "json"] if format(f) => media(ext),
         [f, tail @ ..] if format(f) => unfinished(tail),
@@ -154,17 +163,7 @@ pub(super) fn saved_by_name(ours: &[String]) -> Option<PathBuf> {
         "mp4", "mkv", "webm", "mov", "m4v", "m4a", "mp3", "opus", "ogg", "oga", "flac", "wav",
         "aac", "flv", "3gp",
     ];
-    let template = ours
-        .iter()
-        .position(|a| a == "-o")
-        .and_then(|i| ours.get(i + 1))?;
-    let t = Path::new(template);
-    let dir = t.parent()?;
-    let stem = t
-        .file_name()?
-        .to_string_lossy()
-        .strip_suffix(".%(ext)s")?
-        .replace("%%", "%");
+    let (dir, stem) = named_in(ours)?;
     MEDIA
         .iter()
         .map(|ext| dir.join(format!("{stem}.{ext}")))
@@ -175,7 +174,8 @@ pub(super) fn saved_by_name(ours: &[String]) -> Option<PathBuf> {
 /// What a saved file holds when its name says otherwise: an HLS stream's pieces joined as they
 /// came, which only ffmpeg makes into the MP4 they're named for (#569). YouTube's HLS sound is
 /// raw AAC (ADTS frames, each piece led by an ID3 tag with its time): `aac`, which players open.
-/// A video's pieces are an MPEG transport stream: `ts`. A real MP4 (ffmpeg was there, or the
+/// A video's pieces are an MPEG transport stream: `ts`. So does a file whose address is a program
+/// on the server, which says no type (`resolve::mend`). A real MP4 (ffmpeg was there, or the
 /// format came as a file) is none of these.
 pub(super) fn content_ext(head: &[u8]) -> Option<&'static str> {
     // ID3v2 tags first: a 10-byte header, then the tag's size in 7-bit bytes.
@@ -196,7 +196,47 @@ pub(super) fn content_ext(head: &[u8]) -> Option<&'static str> {
     if at == 0 && head.len() > 376 && [0, 188, 376].iter().all(|&i| head[i] == 0x47) {
         return Some("ts");
     }
+    // A file named MP4 because its address didn't say what it is (`play.php?id=7`).
+    if rest.starts_with(&[0x1a, 0x45, 0xdf, 0xa3]) {
+        let webm = rest.iter().take(64).copied().collect::<Vec<u8>>();
+        let webm = webm.windows(4).any(|w| w == b"webm");
+        return Some(if webm { "webm" } else { "mkv" });
+    }
+    if rest.starts_with(b"FLV\x01") {
+        return Some("flv");
+    }
+    if rest.starts_with(b"OggS") {
+        return Some("ogg");
+    }
+    if rest.starts_with(b"RIFF") && rest.get(8..12) == Some(b"AVI ") {
+        return Some("avi");
+    }
     None
+}
+
+/// What the file `f` holds ([`content_ext`]).
+pub(super) fn content_of(f: &Path) -> Option<&'static str> {
+    use std::io::Read;
+    let mut head = Vec::with_capacity(8192);
+    std::fs::File::open(f)
+        .and_then(|file| file.take(8192).read_to_end(&mut head))
+        .ok()?;
+    content_ext(&head)
+}
+
+/// The folder and the name, without its type, that a run's arguments give its file.
+pub(super) fn named_in(ours: &[String]) -> Option<(PathBuf, String)> {
+    let template = ours
+        .iter()
+        .position(|a| a == "-o")
+        .and_then(|i| ours.get(i + 1))?;
+    let t = Path::new(template);
+    let stem = t
+        .file_name()?
+        .to_string_lossy()
+        .strip_suffix(".%(ext)s")?
+        .replace("%%", "%");
+    Some((t.parent()?.to_owned(), stem))
 }
 
 /// `f`, renamed for what it holds when its MP4 name is wrong ([`content_ext`]); as it was
@@ -208,12 +248,7 @@ pub(super) fn named_for_content(f: PathBuf) -> PathBuf {
     if !matches!(named.as_deref(), Some("mp4" | "m4a")) {
         return f;
     }
-    let mut head = Vec::with_capacity(8192);
-    let read = std::fs::File::open(&f).and_then(|file| {
-        use std::io::Read;
-        file.take(8192).read_to_end(&mut head)
-    });
-    let Some(ext) = read.ok().and_then(|_| content_ext(&head)) else {
+    let Some(ext) = content_of(&f) else {
         return f;
     };
     let stem = f

@@ -3,6 +3,7 @@
 //! a retry limit); finished files leave download queues; a queue with nothing left to start or
 //! running stops.
 
+use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
@@ -187,6 +188,15 @@ pub enum Member {
     },
 }
 
+/// Queue `q` is processed from now on: which of its downloads the person `paused` go on. All of
+/// them when the person starts the queue; when it runs for what was just `added` to it (a
+/// playlist, links), only those: what was paused stays paused.
+pub fn wake(q: &Queue, paused: &mut HashSet<u64>, added: Option<&[u64]>) {
+    for id in added.unwrap_or(&q.items) {
+        paused.remove(id);
+    }
+}
+
 /// The ids to start now: in queue order, up to `files_at_once` running at once. Failed files
 /// wait `RETRY_DELAY` and are skipped after `retries` attempts.
 pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<u64> {
@@ -325,6 +335,27 @@ mod tests {
         assert_eq!(to_start(&q(2, &[1, 2, 3]), st, now), vec![2]);
         assert_eq!(to_start(&q(3, &[1, 2, 3]), st, now), vec![2, 3]);
         assert!(to_start(&q(1, &[1, 2, 3]), st, now).is_empty());
+    }
+
+    /// A playlist added to a queue started what the person had paused in it as well.
+    #[test]
+    fn what_is_added_to_a_queue_leaves_its_paused_downloads_paused() {
+        let now = Instant::now();
+        let all = q(9, &[1, 2, 3, 4]);
+        let started = |added: Option<&[u64]>| {
+            let mut paused = HashSet::from([1, 2, 3]);
+            wake(&all, &mut paused, added);
+            let st = |id| {
+                if paused.contains(&id) {
+                    Member::Held
+                } else {
+                    Member::Waiting
+                }
+            };
+            to_start(&all, st, now)
+        };
+        assert_eq!(started(Some(&[3, 4])), vec![3, 4]);
+        assert_eq!(started(None), vec![1, 2, 3, 4], "the person's own start");
     }
 
     /// #341: Stop in a running queue is left alone.

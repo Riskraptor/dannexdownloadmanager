@@ -99,6 +99,39 @@ fn picture(data: &[u8]) -> bool {
         || (data.starts_with(b"RIFF") && data.get(8..12) == Some(b"WEBP"))
 }
 
+/// Whether `data` ends where its media does: a transport stream after a whole packet, an MP4 after
+/// a whole box. True for anything else: nothing tells.
+pub(super) fn ends_whole(data: &[u8]) -> bool {
+    if data.first() == Some(&0x47) && data.len() >= 188 * 2 && media_at(data, 0) {
+        return data.len().is_multiple_of(188);
+    }
+    if data.len() < 8 || !media_at(data, 0) || data.starts_with(b"ID3") || data[0] == 0xff {
+        return true;
+    }
+    let mut at = 0usize;
+    while at < data.len() {
+        let Some(head) = data.get(at..at + 8) else {
+            return false;
+        };
+        let size = match u32::from_be_bytes([head[0], head[1], head[2], head[3]]) {
+            // To the end of the file.
+            0 => return true,
+            // The size after the name, in 8 bytes.
+            1 => match data.get(at + 8..at + 16) {
+                Some(b) => u64::from_be_bytes(b.try_into().expect("8 bytes")),
+                None => return false,
+            },
+            n => u64::from(n),
+        };
+        // Not a box's: something else stands here, which says nothing of where it ends.
+        if size < 8 {
+            return true;
+        }
+        at = at.saturating_add(usize::try_from(size).unwrap_or(usize::MAX));
+    }
+    at == data.len()
+}
+
 /// Whether media starts at `i`: a transport stream's packets (a sync byte every 188 bytes, as
 /// many as there are, at least two), an MP4's box (`ftyp`, `styp`, `moof`, `sidx`, `emsg`,
 /// `moov`, `mdat`, of a size that fits), ADTS sound, or an ID3 tag (HLS sound's pieces start

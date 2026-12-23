@@ -17,11 +17,16 @@ pub enum Failure {
     Expired,
     /// The disk refused (full, removed, no permission).
     Disk,
+    /// A live broadcast couldn't be recorded at all: it wasn't reached, or broke off each time.
+    Broadcast,
     /// ffmpeg couldn't join the picture and the sound, or convert the sound.
     Merge,
     /// The stream's key was refused to DDM (its server wants what only the browser's page has),
     /// even after a fresh list.
     KeyRefused,
+    /// Only the subtitles were wanted, and none came: the video has none in those languages, or
+    /// its site refused them.
+    NoSubtitles,
     /// yt-dlp's own error (its words).
     Tool(String),
 }
@@ -48,6 +53,9 @@ fn status_in(lower: &str) -> Option<u16> {
 pub fn failure_of(text: &str) -> Failure {
     let lower = text.to_ascii_lowercase();
     let status = status_in(&lower);
+    if lower.starts_with("no subtitles came") {
+        return Failure::NoSubtitles;
+    }
     // The page (or the stream asked for again from it) is gone: 404, 410.
     if (lower.contains("unable to download webpage")
         || lower.contains("the page answered")
@@ -62,6 +70,7 @@ pub fn failure_of(text: &str) -> Failure {
         || lower.contains("error sending request")
         || lower.contains("can't connect")
         || lower.contains("connection dropped")
+        || crate::servers::cut_off(&lower)
     {
         return Failure::Network;
     }
@@ -79,6 +88,15 @@ pub fn failure_of(text: &str) -> Failure {
     {
         return Failure::Disk;
     }
+    // ffmpeg downloading a stream for yt-dlp, not joining one: what it said is why.
+    if lower.contains("ffmpeg exited with code") {
+        if status.is_some() {
+            return Failure::Server(status);
+        }
+        if super::on_air::passing(&lower) {
+            return Failure::Network;
+        }
+    }
     if lower.contains("ffmpeg")
         || lower.contains("postprocessing")
         || lower.contains("merg")
@@ -95,6 +113,15 @@ pub fn failure_of(text: &str) -> Failure {
         return Failure::Server(status);
     }
     Failure::Tool(text.to_owned())
+}
+
+/// What failed of a live broadcast's recording: nothing was there to be joined or converted yet,
+/// and nothing is kept that Resume would go on from.
+pub(super) fn failure_of_recording(text: &str) -> Failure {
+    match failure_of(text) {
+        Failure::Merge | Failure::Network | Failure::Server(None) => Failure::Broadcast,
+        other => other,
+    }
 }
 
 #[cfg(test)]
@@ -118,6 +145,12 @@ mod tests {
             Failure::Network
         );
         assert_eq!(
+            failure_of(
+                "yt-dlp failed: [download] Got error: 1048576 bytes read, 9437184 more expected. Giving up after 10 retries"
+            ),
+            Failure::Network
+        );
+        assert_eq!(
             failure_of("piece 3: the piece: the server answered 503"),
             Failure::Server(Some(503))
         );
@@ -131,6 +164,16 @@ mod tests {
             failure_of("the stream's addresses expired, and there is no page to ask"),
             Failure::Expired
         );
+        // A stream ffmpeg downloaded: not "couldn't be joined".
+        let refused =
+            "yt-dlp failed: ffmpeg exited with code 8 (HTTP error 503 Service Unavailable)";
+        assert_eq!(failure_of(refused), Failure::Server(Some(503)));
+        assert_eq!(failure_of_recording(refused), Failure::Server(Some(503)));
+        let silent = "yt-dlp failed: ffmpeg exited with code 4294967158 (Error opening input: Error number -138 occurred)";
+        assert_eq!(failure_of(silent), Failure::Network);
+        for e in [silent, "yt-dlp failed: ffmpeg exited with code 1"] {
+            assert_eq!(failure_of_recording(e), Failure::Broadcast, "{e}");
+        }
         assert!(matches!(
             failure_of("yt-dlp failed: Something new"),
             Failure::Tool(_)

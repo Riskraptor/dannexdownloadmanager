@@ -1,5 +1,5 @@
 //! The finished file of a download's streams: one stream renamed into place, named for what it
-//! holds (whatever its pieces were called); a picture and its sound joined by ffmpeg (into an MP4,
+//! holds (whatever its pieces were called), an fMP4 given its index (`video::with_index`); a picture and its sound joined by ffmpeg (into an MP4,
 //! else an MKV, which takes any codecs); the sound made an MP3, Opus or FLAC by ffmpeg.
 
 use std::sync::atomic::AtomicBool;
@@ -109,6 +109,10 @@ pub fn finish(
             let to = free(&saved.output, &named);
             std::fs::rename(&first.path, &to)
                 .map_err(|e| Unfinished::Failed(format!("Cannot put the file in place: {e}")))?;
+            // One made of fragments (an fMP4 stream) gets the index players move about with.
+            if matches!(named.as_str(), "mp4" | "m4a") {
+                crate::video::with_index(&to, ffmpeg, stop);
+            }
             Ok(to)
         }
         Finish::Merge => {
@@ -181,30 +185,6 @@ pub fn finish(
             let out = crate::resolve::audio_conversion(selector)
                 .ok_or_else(|| Unfinished::Failed("no such conversion".into()))?;
             let source = &first.path;
-            let codec: Vec<String> = match out.format {
-                "mp3" => match out.quality.as_deref() {
-                    Some("0") | None => vec![
-                        "-c:a".into(),
-                        "libmp3lame".into(),
-                        "-q:a".into(),
-                        "0".into(),
-                    ],
-                    Some(k) => vec![
-                        "-c:a".into(),
-                        "libmp3lame".into(),
-                        "-b:a".into(),
-                        k.trim_end_matches(['K', 'k']).to_owned() + "k",
-                    ],
-                },
-                // Opus as it is when it already is; else encoded.
-                "opus" => vec![
-                    "-c:a".into(),
-                    "libopus".into(),
-                    "-b:a".into(),
-                    "160k".into(),
-                ],
-                _ => vec!["-c:a".into(), "flac".into()],
-            };
             let temp = saved.output.with_file_name(format!(
                 "{}.ddm-converting.{}",
                 saved
@@ -219,7 +199,7 @@ pub fn finish(
             cmd.args(["-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i"])
                 .arg(source)
                 .args(["-vn", "-map", "0:a:0"])
-                .args(&codec)
+                .args(out.encoded())
                 .arg(&temp);
             match crate::proc::output_until(cmd, "ffmpeg", Duration::from_secs(3600), Some(stop)) {
                 Ok(_) => {

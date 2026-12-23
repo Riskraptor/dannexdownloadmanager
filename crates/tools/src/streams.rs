@@ -39,11 +39,14 @@ mod in_pieces;
 mod link;
 #[cfg(test)]
 mod tests;
+mod wait;
 
 pub use self::download::*;
 pub use self::engine::*;
 pub use self::formats::*;
+pub(crate) use self::in_pieces::patience;
 pub use self::link::*;
+pub use self::wait::left;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::in_pieces::*;
@@ -65,6 +68,9 @@ pub enum Helper {
     /// Its key's server refused DDM (asked with the format's cookies, after a fresh list):
     /// yt-dlp asks it with the site's cookies for that server.
     KeyRefused,
+    /// Its server refused DDM from the first piece on, the way a browser connects too: yt-dlp asks
+    /// as the page's player would.
+    Refused,
     /// Only a part of the video (`crate::video::Take`): yt-dlp has ffmpeg cut it as it comes.
     Section,
 }
@@ -79,6 +85,7 @@ impl Helper {
             Helper::Protected => "a protected stream".into(),
             Helper::NoAddress => "the page gave no address for it".into(),
             Helper::KeyRefused => "the stream's key was refused to DDM".into(),
+            Helper::Refused => "its server refused DDM".into(),
             Helper::Section => "only a part of the video".into(),
         }
     }
@@ -100,6 +107,9 @@ pub struct Stream {
     /// The browser that played it (a stream DDM read from a page): its cookies for each host
     /// the stream's requests go to (its keys' server's as much as its pieces').
     pub browser: Option<crate::pieces::Browser>,
+    /// When the site gives it out (seconds since 1970): asked for earlier, it is refused
+    /// (`wait`).
+    pub available_at: Option<u64>,
     pub kind: Kind,
 }
 

@@ -38,6 +38,8 @@ use std::time::{Duration, Instant};
 use mdm_tools::chosen::Helper;
 use mdm_tools::update::Progress;
 
+pub mod scripts;
+
 /// The first wait after a failure; each one after doubles it, up to [`WAIT_AT_MOST`].
 const FIRST_WAIT: Duration = Duration::from_secs(15);
 const WAIT_AT_MOST: Duration = Duration::from_secs(10 * 60);
@@ -52,6 +54,11 @@ const FETCH: &str = "MDM_TEST_FETCH";
 /// folder has nothing: each would download some 100 MB it never uses.
 fn fetches(offscreen: bool, asked: bool) -> bool {
     !offscreen || asked
+}
+
+/// [`fetches`], of this copy.
+fn fetches_here() -> bool {
+    fetches(crate::offscreen(), std::env::var_os(FETCH).is_some())
 }
 
 /// What DDM gets by itself: a video helper, or the Dannex Player (`mdm_tools::mpv`) when the
@@ -146,7 +153,8 @@ fn set(change: impl FnOnce(&mut Shared)) {
 /// At every pass of the app's clock: when the helpers as last found (`videodlg::found_tools`,
 /// read beside the window) miss one, the background starts getting it, unless it already is.
 pub fn tick(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
-    if !fetches(crate::offscreen(), std::env::var_os(FETCH).is_some()) {
+    scripts::remember(rt);
+    if !fetches_here() {
         return;
     }
     let Some((Some(dir), ytdlp, ffmpeg)) = crate::videodlg::found_tools(None) else {
@@ -218,7 +226,7 @@ async fn run(dir: PathBuf) {
                 }
                 Err(e) => {
                     tracing::warn!("video helpers: {} could not be downloaded: {e}", h.name());
-                    let why = crate::errors::tools(&e);
+                    let why = crate::errors::part(&e);
                     set(|s| {
                         s.current = None;
                         s.failed = Some((h, why));
@@ -254,6 +262,11 @@ fn wait_after(failures: u32) -> Duration {
 
 fn is_down(route: &mdm_engine::Route) -> bool {
     matches!(route, mdm_engine::Route::Down { .. })
+}
+
+/// Whether the network adapter chosen for DDM isn't there: nothing can be got until it is.
+pub fn offline() -> bool {
+    is_down(&crate::settings::own_route())
 }
 
 /// Until the network is there (the adapter watch says so), or "Try now".
@@ -349,14 +362,22 @@ pub fn gets_ytdlp() -> bool {
 /// The status strip's note while a helper downloads in the background: "Getting ready...", and
 /// how far it is; never its name. None otherwise: waiting for the network, and the end, are quiet.
 pub fn note(ctx: &egui::Context) -> Option<String> {
-    let (_, fraction) = downloading()?;
+    let fraction = match downloading() {
+        Some((_, f)) => f,
+        None => scripts::downloading()?,
+    };
     ctx.request_repaint_after(Duration::from_millis(500));
+    Some(getting_ready(fraction))
+}
+
+/// "Getting ready...", and how far it is, when that is known.
+pub fn getting_ready(fraction: Option<f32>) -> String {
     // i18n: Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
     let msg = crate::i18n::t("Getting ready...");
-    Some(match fraction {
+    match fraction {
         Some(f) => format!("{msg} {}", crate::i18n::percent(f64::from(f), 0)),
         None => msg.to_owned(),
-    })
+    }
 }
 
 /// A video's log line when it waits for yt-dlp (app.rs `start_video`): in general words.

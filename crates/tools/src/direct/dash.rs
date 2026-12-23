@@ -121,7 +121,7 @@ fn inherited_child<'a, 'i>(nodes: &[Node<'a, 'i>], name: &str) -> Option<Node<'a
 fn range_of(s: &str) -> Option<(u64, u64)> {
     let (a, b) = s.split_once('-')?;
     let (a, b): (u64, u64) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
-    Some((a, b.checked_sub(a)? + 1))
+    Some((a, b.checked_sub(a)?.checked_add(1)?))
 }
 
 fn piece(url: Url, range: Option<(u64, u64)>) -> crate::pieces::Piece {
@@ -129,6 +129,7 @@ fn piece(url: Url, range: Option<(u64, u64)>) -> crate::pieces::Piece {
         url,
         range,
         key: None,
+        ms: None,
     }
 }
 
@@ -267,6 +268,7 @@ pub(super) fn read(at: &Url, text: &str) -> Result<Read, Unread> {
         .or_else(|| period.attribute("duration").and_then(iso_seconds))
         .filter(|d| *d > 0.0);
     let mut formats = Vec::new();
+    let mut captions = captions::Found::default();
     for set in children(*period, "AdaptationSet") {
         for rep in children(set, "Representation") {
             let nodes = [mpd, *period, set, rep];
@@ -283,6 +285,17 @@ pub(super) fn read(at: &Url, text: &str) -> Result<Read, Unread> {
             let audio = !video
                 && (mime.starts_with("audio/") || content == "audio" || kinds.is_some_and(|k| k.1));
             if !video && !audio {
+                // Subtitles as one WebVTT file (a BaseURL of its own).
+                if mime == "text/vtt"
+                    && child(rep, "BaseURL").or(child(set, "BaseURL")).is_some()
+                    && let Some(base) = base_of(at, &nodes)
+                    && let Some(Source::File(url)) = source_of(&nodes, &base, "", 0, duration)
+                {
+                    let label = child(set, "Label").and_then(|l| l.text());
+                    let forced = children(set, "Role")
+                        .any(|r| r.attribute("value") == Some("forced-subtitle"));
+                    captions.add(inherited(&nodes, "lang"), label, forced, url, false);
+                }
                 continue;
             }
             // A picture with its sound in the same file says so in its codecs.
@@ -350,5 +363,6 @@ pub(super) fn read(at: &Url, text: &str) -> Result<Read, Unread> {
         title: title_of(at),
         duration,
         formats,
+        captions: captions.done(),
     })
 }

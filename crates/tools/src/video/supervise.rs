@@ -4,7 +4,7 @@
 
 use super::*;
 
-pub(super) type Child = Arc<Mutex<Option<proc::Spawned>>>;
+pub(super) type Child = proc::Kept;
 
 /// How one run of yt-dlp ended.
 pub(super) enum Attempt {
@@ -64,6 +64,11 @@ pub(super) struct Plan {
     pub(super) pick: Pick,
     pub(super) subs: SubsAsked,
     pub(super) expected: Option<u64>,
+    /// Whether the download is a live broadcast's recording: what earlier runs recorded is then
+    /// kept with it.
+    pub(super) recording: Option<Arc<Recording>>,
+    /// What finishes its file.
+    pub(super) after: After,
 }
 
 impl Plan {
@@ -91,9 +96,21 @@ impl Plan {
             });
         }
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
+        // A stream kept in the MPEG-TS its site sends, or put in an MKV.
+        let (selector, file) = crate::resolve::file_of(selector);
+        let sent = file == Some(crate::resolve::File::Sent);
+        let holder = match file {
+            Some(crate::resolve::File::Mkv) => "mkv",
+            _ => "mp4",
+        };
+        // The subtitles alone: any format there is, or none, and none of it downloaded.
+        let words = crate::resolve::subtitles_alone(selector);
+        let selector = if words { "b*" } else { selector };
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
         let format = if convert.is_some() { "ba/b" } else { selector };
+        // In the languages chosen, of a video that has several.
+        let format = &crate::resolve::heard_in(format, &take.sounds);
         // A format that comes as a file before an HLS stream: one request, not thousands of
         // small ones, on YouTube a third of the size, and without ffmpeg the only one saved as
         // a proper file (#569).
@@ -102,9 +119,13 @@ impl Plan {
         let format = crate::resolve::stereo_first(&format);
         // What comes down is the sound as the site has it, not the file the choice's size
         // estimated: the progress follows yt-dlp's own total.
-        let expected = if convert.is_some() { None } else { expected };
+        let expected = expected.filter(|_| convert.is_none() && !words);
         // Subtitles go with a picture only (none for a sound).
         let with_subs = convert.is_none() && !subs.langs.is_empty();
+        let subs = &Subs {
+            embed: subs.embed && !words,
+            ..subs.clone()
+        };
         // How yt-dlp chooses the formats for the engine (#769): the same choice, merge and
         // conversion as the download's run, without downloading.
         let mut choose: Vec<String> = vec![
@@ -114,6 +135,7 @@ impl Plan {
             output.to_string_lossy().into_owned(),
             "--no-playlist".into(),
         ];
+        choose.extend(take.choosing().map(String::from));
         let mut ours: Vec<String> = vec![
             "-f".into(),
             format,
@@ -135,6 +157,9 @@ impl Plan {
             QUALITY.into(),
         ];
         ours.extend(limit_args(rate));
+        if words {
+            ours.extend(["--skip-download".into(), "--ignore-no-formats-error".into()]);
+        }
         // A part of the video, a live broadcast from its start (take.rs).
         ours.extend(take.args());
         // A subtitles-only second run, for the ones a site refuses (#68): the same output name.
@@ -165,9 +190,13 @@ impl Plan {
                 "--ffmpeg-location".into(),
                 dir.to_string_lossy().into_owned(),
                 "--merge-output-format".into(),
-                "mp4".into(),
+                holder.into(),
             ];
             ours.extend(merge.clone());
+            // One file that carries both is put in it too, nothing encoded again.
+            if holder == "mkv" {
+                ours.extend(["--remux-video".into(), holder.into()]);
+            }
             choose.extend(merge);
             retry_base.extend([
                 "--ffmpeg-location".into(),
@@ -197,8 +226,10 @@ impl Plan {
         // The engine's streams are there before yt-dlp's run: it fixes them up all the same
         // (`--fixup force`; by default only what it downloaded itself), as after its own
         // download: a DASH M4A sound, HLS pieces' MPEG-TS in an MP4.
-        if engine {
-            ours.extend(["--fixup".into(), "force".into()]);
+        // Not a stream wanted as it is sent: it is named for what it holds then.
+        if sent || engine {
+            let fix = if sent { "never" } else { "force" };
+            ours.extend(["--fixup".into(), fix.into()]);
         }
         let pick = Pick {
             selector: selector_of(&choose).unwrap_or_default().to_owned(),
@@ -217,6 +248,8 @@ impl Plan {
             pick,
             subs,
             expected,
+            recording: None,
+            after: After::default(),
         })
     }
 }
@@ -269,7 +302,10 @@ pub(super) fn relaxed(selector: &str) -> Option<String> {
 /// - the chosen quality not offered at all (left out by the move, #94) falls back to the nearest
 ///   one below it, said in the log; never the whole download's failure while another quality
 ///   is there;
-/// - no video left at all after the move: once more on the page's own servers, unmoved.
+/// - no video left at all after the move: once more on the page's own servers, unmoved;
+/// - a live broadcast's recording that broke off, or seems over: on_air.rs;
+/// - the site refuses the streams of a page looked up with the browser's cookies (YouTube ties
+///   them to the session): once more without them.
 ///
 /// Whenever it is given up, yt-dlp's whole job is ended (#79).
 #[allow(clippy::too_many_arguments)]
@@ -284,6 +320,8 @@ pub(super) fn supervise(
     subs: &SubsAsked,
     preloaded: Option<Preloaded>,
     engine: Option<&ByEngine>,
+    recording: Option<&Arc<Recording>>,
+    after: &After,
 ) {
     // The first run only: a run after it looks the page up afresh (links expire).
     let mut preloaded = preloaded;
@@ -291,9 +329,15 @@ pub(super) fn supervise(
     let mut dead: std::collections::BTreeSet<String> = Default::default();
     let mut looked_again = false;
     let mut relaxed_to: Option<String> = None;
+    let mut cut_off = 0u32;
     let mut reroute = true;
+    let mut cookies = Cookies::default();
+    let mut extras = Extras::default();
     let mut last = String::from("yt-dlp stopped");
-    for _ in 0..5 {
+    let mut breaks = on_air::Breaks::default();
+    let mut tries = 0;
+    while tries < 5 {
+        tries += 1;
         let page = preloaded.take();
         match attempt(
             exe,
@@ -308,12 +352,34 @@ pub(super) fn supervise(
             reroute,
             page.as_ref(),
             engine,
+            recording,
+            &mut cookies,
+            &mut extras,
+            after,
         ) {
             Attempt::Stopped => return,
             Attempt::Done(f, problems, quality) => {
                 end(child);
+                if let Some(rec) = recording.filter(|r| r.on()) {
+                    if rec.holds_all() {
+                        return ended(rec, f, problems, progress);
+                    }
+                    // Not proof that the broadcast is over (on_air.rs).
+                    rec.finished(f, problems);
+                    last = "it broke off again and again".into();
+                    match breaks.next(rec, None, progress) {
+                        on_air::Next::Again => tries = 0,
+                        on_air::Next::Stopped => return,
+                        _ => break,
+                    }
+                    continue;
+                }
                 // Named for what it holds (#569): HLS pieces joined without ffmpeg.
                 let f = named_for_content(f);
+                progress.lock().unwrap().finishing = true;
+                extras.heard(quality.as_deref());
+                give(&f, &extras, after);
+                per_chapter(&f, &extras, after, progress);
                 if relaxed_to.is_some()
                     && let Some(q) = quality
                 {
@@ -322,7 +388,7 @@ pub(super) fn supervise(
                 // The saved file's own size: a merged video or a converted MP3 isn't the size
                 // of what came down.
                 let saved = std::fs::metadata(&f).ok().map(|m| m.len());
-                let side = side_files(&f);
+                let side = beside(&f, &ours);
                 let mut p = progress.lock().unwrap();
                 if p.state != State::Stopped {
                     p.speed = 0.0;
@@ -339,10 +405,34 @@ pub(super) fn supervise(
             }
             Attempt::Failed { error, rerouted } => {
                 end(child);
+                let error = match recording.filter(|r| r.on()) {
+                    Some(rec) => rec.why(error),
+                    None => error,
+                };
                 let gone: Vec<String> = servers::unreachable_in(&error)
                     .into_iter()
                     .filter(|h| !dead.contains(h))
                     .collect();
+                if let Some(rec) = recording.filter(|r| r.on())
+                    && !servers::format_unavailable(&error)
+                {
+                    if recorded::broadcast_over(&error) {
+                        last = error;
+                        break;
+                    }
+                    let next = breaks.next(rec, Some(&error), progress);
+                    last.clone_from(&error);
+                    match next {
+                        on_air::Next::Again => {
+                            tries = 0;
+                            dead.extend(gone);
+                            continue;
+                        }
+                        on_air::Next::Stopped => return,
+                        on_air::Next::Enough => break,
+                        on_air::Next::Failed => {}
+                    }
+                }
                 // On the page's own servers (no moving any more), an unreachable one is the end:
                 // another look-up would go to it again (live 2026-11-05).
                 if !gone.is_empty() && reroute {
@@ -374,9 +464,24 @@ pub(super) fn supervise(
                         "No video the servers this computer can reach serve is left; trying the page's own servers".into(),
                     );
                     reroute = false;
+                } else if servers::cut_off(&error) && cut_off < CUT_OFF {
+                    cut_off += 1;
+                    note(
+                        progress,
+                        "The connection was cut off; going on with what came".into(),
+                    );
+                    if !pause(CUT_WAIT * cut_off, progress) {
+                        return;
+                    }
                 } else if rerouted && !looked_again {
                     looked_again = true;
                     note(progress, format!("{error}; looking the page up again"));
+                } else if cookies.refused_with(&error, browser) {
+                    cookies.left_out = true;
+                    note(
+                        progress,
+                        format!("{error}; looking the page up again without your sign-in"),
+                    );
                 } else {
                     last = error;
                     break;
@@ -386,14 +491,52 @@ pub(super) fn supervise(
         }
     }
     end(child);
+    // What was recorded of a broadcast is the download, not a failure.
+    let recorded = recording.filter(|r| r.on());
+    if recorded.is_some_and(|rec| over(rec, &last, progress)) {
+        return;
+    }
     let mut p = progress.lock().unwrap();
+    p.finishing = false;
     if p.state != State::Stopped {
         p.speed = 0.0;
-        p.failure = Some(failure_of(&last));
+        p.failure = Some(match recorded {
+            Some(_) => failure_of_recording(&last),
+            None => failure_of(&last),
+        });
         // Its words, details and all, in the download's log; the person reads plain words.
         p.events
             .push((std::time::SystemTime::now(), format!("Failed: {last}")));
         p.state = State::Failed(last);
+    }
+}
+
+/// The browser's cookies in a download's runs.
+#[derive(Default)]
+pub(super) struct Cookies {
+    /// Left out from here on: the site refused them, or they can't be read.
+    left_out: bool,
+    /// This run had its page: a refusal after it is the streams', not the page's (whose look-up
+    /// has tried without them already).
+    page: bool,
+}
+
+impl Cookies {
+    /// Whether `error` is a refusal that may not come without the cookies these runs have.
+    fn refused_with(&self, error: &str, browser: &[String]) -> bool {
+        !self.left_out
+            && self.page
+            && proc::with_cookies(browser, proc::browser_cookies().as_ref())
+            && proc::Cookieless::of(error) == Some(proc::Cookieless::Refused)
+    }
+
+    /// `args` as this run gives them.
+    fn args(&self, args: &[String]) -> Vec<String> {
+        if self.left_out {
+            proc::without_cookies(args)
+        } else {
+            args.to_vec()
+        }
     }
 }
 
@@ -430,7 +573,8 @@ pub(super) fn run(
     // Every line to the end, read as bytes (#79): a line that isn't UTF-8 (a title in a legacy
     // code page) used to end the reading there, while yt-dlp went on; it is read leniently now,
     // and the saved file is also found by its name (`attempt`).
-    let mut reader = BufReader::new(stdout);
+    // (No longer than the helper runs: what it started may keep its output open.)
+    let mut reader = BufReader::new(proc::reading(stdout, proc::has_ended(child)));
     let mut buf = Vec::new();
     loop {
         buf.clear();
@@ -489,16 +633,21 @@ pub(super) fn run(
     }))
 }
 
+/// How often a download whose connection was cut off goes on by itself, and how long it waits
+/// before the first time (twice that before the next).
+const CUT_OFF: u32 = 2;
+const CUT_WAIT: Duration = Duration::from_secs(2);
+
 /// Wait `d`, or less if the download is stopped meanwhile (false then).
 pub(super) fn pause(d: std::time::Duration, progress: &Mutex<Progress>) -> bool {
     let end = std::time::Instant::now() + d;
     while std::time::Instant::now() < end {
-        if progress.lock().unwrap().state == State::Stopped {
+        if progress.lock().unwrap().state != State::Running {
             return false;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    progress.lock().unwrap().state != State::Stopped
+    progress.lock().unwrap().state == State::Running
 }
 
 /// One run: look the page up (or take the quality menu's look-up, `preloaded`), move links off
@@ -520,6 +669,10 @@ pub(super) fn attempt(
     reroute: bool,
     preloaded: Option<&Preloaded>,
     engine: Option<&ByEngine>,
+    recording: Option<&Arc<Recording>>,
+    cookies: &mut Cookies,
+    extras: &mut Extras,
+    after: &After,
 ) -> Attempt {
     let failed = |error: String, rerouted: bool| Attempt::Failed { error, rerouted };
     let t = Instant::now();
@@ -529,20 +682,28 @@ pub(super) fn attempt(
         Some(page) => Ok(page),
         // Stopped while waiting for it: nothing more to do.
         None if progress.lock().unwrap().state == State::Stopped => return Attempt::Stopped,
-        None => look_up(exe, url, browser),
+        None => look_up(exe, url, &cookies.args(browser)),
     };
+    cookies.page = page.is_ok();
     let mut info = match page {
         Ok((v, without_cookies)) => {
-            if without_cookies {
-                note(
-                    progress,
-                    "The site offered no format with the browser's cookies; looked the page up without them".into(),
-                );
+            if let Some(why) = without_cookies {
+                if let Some(text) = why.note() {
+                    note(progress, text.into());
+                }
+                cookies.left_out |= why.for_all();
             }
             v
         }
         Err(e) => return failed(e, false),
     };
+    if let Some(rec) = recording {
+        if rec.is_over(&info, after.engine.as_ref()) {
+            return failed(on_air::OVER.into(), false);
+        }
+        rec.page(&info);
+    }
+    *extras = Extras::of(&info, after.section);
     tracing::info!(
         "start time: video: page at hand in {} ms ({})",
         t.elapsed().as_millis(),
@@ -569,11 +730,16 @@ pub(super) fn attempt(
         rerouted = !changed.is_empty();
     }
     // Languages wanted on any video: what this one has of them.
+    let browser = cookies.args(browser);
+    let browser = browser.as_slice();
     let SubsHere {
         ours,
-        retry,
+        mut retry,
         missing,
-    } = subs.on(ours, &info);
+    } = subs.on(&cookies.args(ours), &info);
+    if let Some(r) = &mut retry {
+        r.base = cookies.args(&r.base);
+    }
     let ours = ours.as_slice();
     // Written only once yt-dlp is to read it.
     let mut file = InfoFile::new();
@@ -591,10 +757,8 @@ pub(super) fn attempt(
                 by_engine = true;
                 // The streams are in place: what is left is joining them.
                 progress.lock().unwrap().finishing = true;
-                if let Some(done) =
-                    finished(&chosen, &plan, ours, e.ffmpeg.as_deref(), &e.stop, progress)
-                {
-                    return without(done, missing, progress);
+                if let Some(done) = finished(&chosen, &plan, ours, extras, after, progress) {
+                    return without(done, missing);
                 }
             }
             Engined::Helper(why) => {
@@ -605,6 +769,9 @@ pub(super) fn attempt(
                         why.english()
                     ),
                 );
+                if let Some(rec) = recording.filter(|_| why == crate::streams::Helper::Live) {
+                    rec.turn_on();
+                }
                 progress.lock().unwrap().helper = Some(why);
             }
             Engined::Stopped => return Attempt::Stopped,
@@ -640,6 +807,14 @@ pub(super) fn attempt(
     };
     // Held while the run fetches them, not for as long as a whole video takes.
     let turn = turn.filter(|_| by_engine);
+    // Before each run: it would record over what an earlier one left.
+    if let Some(rec) = recording.filter(|r| r.on()) {
+        ours = match rec.begin_run(ours, &info) {
+            Ok(Some(ours)) => ours,
+            Ok(None) => return Attempt::Stopped,
+            Err(e) => return failed(e, false),
+        };
+    }
     let ours = ours.as_slice();
     let t = Instant::now();
     let ran = match run(exe, ours, &file, progress, child, meter) {
@@ -655,7 +830,15 @@ pub(super) fn attempt(
         );
     }
     let quality = ran.quality.clone();
+    if let Some(rec) = recording {
+        rec.took(quality.as_deref());
+    }
+    let words = alone(ours);
     let video = match (&ran.status, ran.saved) {
+        (Ok(s), _) if s.success() && words => match named_in(ours) {
+            Some((dir, stem)) => dir.join(format!("{stem}.srt")),
+            None => return failed("its file has no name".into(), rerouted),
+        },
         // `--ignore-errors` (subtitles asked) lets yt-dlp end well with no file: the file
         // itself is the proof.
         (Ok(s), Some(f)) if s.success() && f.is_file() => f,
@@ -690,20 +873,18 @@ pub(super) fn attempt(
         skipped: &skipped,
     }
     .run(&ran.warnings);
-    without(Attempt::Done(video, problems, quality), missing, progress)
+    if words {
+        *extras = Extras::default();
+        return without(ended_alone(ours, problems, !missing.is_empty()), missing);
+    }
+    without(Attempt::Done(video, problems, quality), missing)
 }
 
-/// `done`, the video saved without the languages `missing` from it.
-fn without(done: Attempt, missing: Vec<SubProblem>, progress: &Mutex<Progress>) -> Attempt {
+/// `done`, the video saved without the languages `missing` from it (said by whoever shows it).
+fn without(done: Attempt, missing: Vec<SubProblem>) -> Attempt {
     let Attempt::Done(video, mut problems, quality) = done else {
         return done;
     };
-    for m in &missing {
-        note(
-            progress,
-            format!("This video has no subtitles in {}", m.name),
-        );
-    }
     problems.extend(missing);
     Attempt::Done(video, problems, quality)
 }
@@ -767,6 +948,8 @@ pub(super) fn run_job(
             &plan.subs,
             preloaded,
             by_engine.as_ref(),
+            plan.recording.as_ref(),
+            &plan.after,
         )
     });
     if std::panic::catch_unwind(supervised).is_err() {

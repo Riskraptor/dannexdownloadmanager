@@ -21,6 +21,7 @@ pub mod post;
 pub mod proc;
 pub mod relay;
 pub mod resolve;
+pub mod scripts;
 pub mod servers;
 pub mod shipped;
 pub mod streams;
@@ -398,6 +399,31 @@ pub async fn install_latest(
     return folder::put_folder(dir, &release.tag_name, &program, &exe_url);
     #[cfg(not(any(windows, target_os = "macos")))]
     put(dir, "yt-dlp", &release.tag_name, asset, &program, &exe_url)
+}
+
+/// DDM's own yt-dlp in place of the system's, where that is the one used and is older than the
+/// newest release: a package manager may be months behind a site's change. DDM's own then wins
+/// ([`installed`]). None: another copy is the one used, or the system's is as new.
+pub async fn install_over_old_system_copy(
+    dir: &Path,
+    net: &mdm_engine::Options,
+) -> Result<Option<Installed>, Error> {
+    let Some(system) = installed(dir).filter(Installed::is_system) else {
+        return Ok(None);
+    };
+    let says = tokio::task::spawn_blocking(move || {
+        chosen::ask(chosen::Helper::YtDlp, &system.exe).map(|i| i.version)
+    });
+    let has = says.await.map_err(std::io::Error::other)??;
+    let newest = latest_ytdlp(&release_client(net, LATEST_PAGE)?).await?;
+    if !newer(&newest.tag_name, &has) {
+        return Ok(None);
+    }
+    tracing::info!(
+        "yt-dlp: the system's {has} is older than {}",
+        newest.tag_name
+    );
+    install_latest(dir, net, None).await.map(Some)
 }
 
 /// yt-dlp's newest release: the version its release page's address names, its files at their

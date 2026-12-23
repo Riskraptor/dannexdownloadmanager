@@ -304,6 +304,17 @@ impl App {
                     v.show_sample_live();
                 }
             }
+            // A video of every kind of picture, heard in three languages; `video-kinds:more`: the
+            // kinds shown.
+            "video-kinds" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_dubbed();
+                    if tab == "more" {
+                        v.show_more();
+                    }
+                }
+            }
             // A sample playlist (#69), its quality by its place in the list: `video-playlist:7`.
             "video-playlist" => {
                 self.run(Cmd::VideoPage, None, ctx);

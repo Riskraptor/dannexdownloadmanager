@@ -255,6 +255,14 @@ alt = "The Subtitles list of the video window, with Put them into the video"
 caption = "Tick the subtitles you want; tick Put them into the video to keep them inside the file."
 
 [[shot]]
+id = "video-kinds"
+page = "video.md"
+under = "Choose the quality"
+take = "video-kinds:more"
+alt = "The video window with every kind of picture listed, the Sound list and One file per chapter too"
+caption = "A dubbed video with chapters, after More choices: every kind of picture, and the language it is heard in."
+
+[[shot]]
 id = "video-part"
 page = "video.md"
 under = "Save part of a video"
@@ -282,7 +290,7 @@ caption = "Give the program this address and the secret."
 id = "video-playlist"
 page = "video.md"
 under = "Playlists and channels"
-take = "video-playlist:7"
+take = "video-playlist:8"
 alt = "The video window listing a playlist's videos, each with its length and a box to tick, and one quality for all"
 caption = "A playlist: every video ticked, one quality for all."
 

@@ -33,6 +33,15 @@ impl Progress {
             }
             // An eD2k download looking for sources or in other clients' queues (crate::ed2k).
             Status::Downloading if let Some(said) = crate::ed2k::item_status(item) => said,
+            // The site's own wait before a video (its address is refused earlier).
+            Status::Downloading if let Some(wait) = item.video_waits_for() => crate::i18n::fmt(
+                // i18n: a video's status: its site gives it out only some seconds from now; {time} counts down (0:07)
+                crate::i18n::t("The site starts it in {time}"),
+                &[(
+                    "time",
+                    &mdm_tools::video::clock(wait.as_secs_f32().ceil() as u64),
+                )],
+            ),
             Status::Downloading => {
                 // A video (yt-dlp) has no engine connections, nor a gallery while gallery-dl
                 // downloads its files itself: data arriving is the sign.
@@ -43,7 +52,9 @@ impl Progress {
                 }) || ((item.video.is_some()
                     || item.torrent.is_some()
                     || item.gallery.is_some())
-                    && item.rate() > 0.0);
+                    && item.rate() > 0.0)
+                    // A live broadcast's bytes reach the disk some seconds at a time.
+                    || item.recording_for().is_some();
                 // A video before its streams: its page read and its formats chosen, no
                 // connection of its own yet (`mdm_tools::video`).
                 let preparing = item.video.is_some()
@@ -253,7 +264,7 @@ impl Progress {
             .or_else(|| item.server.clone());
         // A video yt-dlp downloads itself (#769): why, in that row.
         if let Some(why) = item.video_helper() {
-            let line = helper_line(&why, item.recording_for());
+            let line = helper_line(&why, item.recording_for(), item.on_air());
             fit(ui, "helper", 33.0, 161.0, &line, winui::TEXT());
         } else if let Some(files) = item.gallery_files() {
             // A gallery's files (#769): how many are done.

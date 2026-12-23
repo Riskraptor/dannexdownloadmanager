@@ -81,26 +81,26 @@ pub(super) fn job_checks(me: &Path) {
     assert_eq!(files, ["Talk.mp4"]);
 
     // It falls over mid-way: the failure is told, and what it left running is ended with it
-    // (Windows: the job; elsewhere yt-dlp is one process, so there's no child to leave).
+    // (Windows: its job; elsewhere its process group).
     let (p, _files, out) = download_as(me, "crash", &none, "b", "Talk");
     match &p.state {
         State::Failed(e) => assert!(e.contains("HTTP Error 500"), "{e}"),
         other => panic!("crash: {other:?}"),
     }
-    #[cfg(windows)]
-    {
-        let size = || std::fs::metadata(out.path().join("linger.log")).map_or(0, |m| m.len());
-        std::thread::sleep(Duration::from_millis(800));
-        let after = size();
-        std::thread::sleep(Duration::from_millis(1500));
-        assert_eq!(
-            size(),
-            after,
-            "the helper it left was ended with the download"
-        );
-    }
-    #[cfg(not(windows))]
-    let _ = out;
+    left_nothing_running(out.path());
+
+    // It ends well while something it started keeps its output open (it did for as long as that
+    // ran: the video saved, the download never over): done soon after, and that one ended.
+    let begun = Instant::now();
+    let (p, files, out) = download_as(me, "holds", &none, "b", "Talk");
+    assert!(matches!(p.state, State::Done(_)), "holds: {:?}", p.state);
+    assert_eq!(files, ["Talk.mp4"]);
+    assert!(
+        begun.elapsed() < Duration::from_secs(20),
+        "waited for what it left: {:?}",
+        begun.elapsed()
+    );
+    left_nothing_running(out.path());
 
     // The chosen height isn't offered (a reroute left it out): the nearest below, said so.
     let (p, files, _o) = download_as(
@@ -137,6 +137,17 @@ pub(super) fn job_checks(me: &Path) {
             == "The server rr1---sn-dead.googlevideo.com couldn't be reached; looking the page up again without it"),
         "{log:?}"
     );
+
+    // Cut off in the middle: gone on with by itself; a server that always does so is a network
+    // failure, said after two more tries.
+    let (p, files, _o) = download_as(me, "cut-once", &none, "b", "Talk");
+    assert!(matches!(p.state, State::Done(_)), "cut: {:?}", p.state);
+    assert_eq!(files, ["Talk.mp4"]);
+    let (p, _, out) = download_as(me, "cut-always", &none, "b", "Talk");
+    assert!(matches!(p.state, State::Failed(_)), "cut: {:?}", p.state);
+    assert_eq!(p.failure, Some(mdm_tools::video::Failure::Network));
+    let tries = std::fs::read_to_string(out.path().join("tries.txt")).unwrap();
+    assert_eq!(tries, "3");
 }
 
 /// A2: the download chosen in the browser's quality menu takes the menu's look-up (the page yt-dlp
@@ -185,7 +196,10 @@ pub(super) fn preloaded_checks(me: &Path) {
     let menu_of = |page: &str, label: &str, without_cookies: Option<bool>| {
         let slot = InfoSlot::new(Instant::now());
         match without_cookies {
-            Some(w) => slot.fill(page.as_bytes().to_vec(), w),
+            Some(w) => slot.fill(
+                page.as_bytes().to_vec(),
+                w.then_some(mdm_tools::proc::Cookieless::NoFormat),
+            ),
             None => slot.fail(),
         }
         Some(Preloaded {
@@ -247,5 +261,19 @@ pub(super) fn preloaded_checks(me: &Path) {
             == "The server rr1---sn-dead.googlevideo.com can't be reached; downloading from rr1---sn-alive.googlevideo.com"),
         "{:?}",
         log_of(&p)
+    );
+}
+
+/// What the fake left running (`--linger`, writing into `out`) has ended with the download.
+fn left_nothing_running(out: &Path) {
+    let size = || std::fs::metadata(out.join("linger.log")).map_or(0, |m| m.len());
+    std::thread::sleep(Duration::from_millis(800));
+    let after = size();
+    assert!(after > 0, "it never ran");
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(
+        size(),
+        after,
+        "the helper it left was ended with the download"
     );
 }

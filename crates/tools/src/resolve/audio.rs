@@ -20,6 +20,22 @@ pub struct AudioOut {
     pub quality: Option<String>,
 }
 
+impl AudioOut {
+    /// The joining helper's arguments that encode a sound so.
+    pub(crate) fn encoded(&self) -> Vec<String> {
+        let of = |args: &[&str]| args.iter().map(|a| (*a).to_owned()).collect();
+        match (self.format, self.quality.as_deref()) {
+            ("mp3", Some("0") | None) => of(&["-c:a", "libmp3lame", "-q:a", "0"]),
+            ("mp3", Some(kbps)) => {
+                let kbps = format!("{}k", kbps.trim_end_matches(['K', 'k']));
+                of(&["-c:a", "libmp3lame", "-b:a", &kbps])
+            }
+            ("opus", _) => of(&["-c:a", "libopus", "-b:a", "160k"]),
+            _ => of(&["-c:a", "flac"]),
+        }
+    }
+}
+
 /// The conversion an audio choice's selector asks for (MP3 #32, Opus and FLAC #70); none for a
 /// video or the original sound.
 pub fn audio_conversion(selector: &str) -> Option<AudioOut> {
@@ -80,6 +96,19 @@ pub fn is_audio(c: &Choice) -> bool {
 /// quality (saved in the Music category's folder, #611).
 pub fn sound_only(selector: &str, ext: &str) -> bool {
     selector == "ba" || audio_conversion(selector).is_some() || audio_container(ext)
+}
+
+/// A choice whose file can hold a cover, the video's picture (MP3, M4A, Opus, FLAC).
+pub fn holds_cover(c: &Choice) -> bool {
+    is_audio(c) && cover_in(&c.ext)
+}
+
+/// A song's file type that holds a cover.
+pub fn cover_in(ext: &str) -> bool {
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "mp3" | "m4a" | "opus" | "flac"
+    )
 }
 
 /// A choice whose file can hold subtitles put into it (yt-dlp's `--embed-subs` with SRT).

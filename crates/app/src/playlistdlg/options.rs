@@ -30,6 +30,10 @@ impl PlaylistView {
         let on = !self.sound;
         self.subs
             .show(ui, r(o, bx, 315.0, 200.0, 21.0), on, "playlist-subs");
+        if self.sound && mdm_tools::resolve::cover_in(self.ext) {
+            crate::videodlg::cover_box(ui, o, bx, &mut self.covers, merge);
+            return on;
+        }
         let chosen = on && self.subs.any();
         let mut embed = self.embed && chosen && merge;
         let resp = winui::checkbox_until(

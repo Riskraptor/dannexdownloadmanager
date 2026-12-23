@@ -2,7 +2,9 @@
 //! (From / To) or a live broadcast's start, the subtitles, Save to and the name, Download Now /
 //! Later; a playlist's list.
 
+use super::sound::SOUND_ROW;
 use super::*;
+use crate::autohelpers::getting_ready;
 
 /// A choice's row while the page is looked up: the file's icon, the format, the size.
 const VIDEO_BONES: [crate::loading::Col; 3] = [
@@ -142,14 +144,6 @@ impl VideoDialog {
                     "The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).",
                 )
             });
-        let getting_ready = |fraction: Option<f32>| {
-            // i18n: Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
-            let msg = crate::i18n::t("Getting ready...");
-            match fraction {
-                Some(f) => format!("{msg} {}", crate::i18n::percent(f64::from(f), 0)),
-                None => msg.to_owned(),
-            }
-        };
         // Try again, as wide as its label in this language, and the status line up to 9 px
         // before it (to the window's edge without one).
         let again_at = waiting.map(|_| {
@@ -166,10 +160,15 @@ impl VideoDialog {
             .is_some_and(|(v, _)| ffmpeg.is_none() && mdm_tools::resolve::needs_merging(v));
         // i18n: Download video, when what it needs for videos couldn't be got yet (offline): it comes by itself once online; the Try again button beside it tries at once
         let not_yet = crate::i18n::t("Almost ready: this finishes by itself once you're online.");
+        // Online, and it couldn't be got all the same: what stood in the way.
+        let not_yet = waiting
+            .filter(|_| !crate::autohelpers::offline())
+            .and_then(|t| crate::autohelpers::failed(t.helper()))
+            .map_or_else(|| not_yet.to_owned(), |why| part_failed(&why));
         let merge_note = if !merges {
             None
         } else if waiting == Some(Tool::Ffmpeg) {
-            Some(not_yet.to_owned())
+            Some(not_yet.clone())
         } else if missing == Some(Tool::Ffmpeg) {
             Some(getting_ready(coming.flatten()))
         } else {
@@ -189,13 +188,12 @@ impl VideoDialog {
             );
         } else if self.lookup.is_some() {
             // The choices' rows stand in the list meanwhile (below): no ring here as well.
-            text(
-                &p,
-                o.x + 11.0,
-                line_y,
-                crate::i18n::t("Looking the page up..."),
-                winui::TEXT(),
-            );
+            let msg = match crate::autohelpers::scripts::downloading() {
+                // The page needs a part DDM gets first (`autohelpers::scripts`).
+                Some(fraction) => getting_ready(fraction),
+                None => crate::i18n::t("Looking the page up...").to_owned(),
+            };
+            text(&p, o.x + 11.0, line_y, &msg, winui::TEXT());
         } else if self.list.is_some() {
             // The list draws its own (PlaylistView::middle).
         } else if let Some(msg) = &merge_note {
@@ -227,7 +225,7 @@ impl VideoDialog {
                 &p,
                 o.x + 11.0,
                 line_y,
-                not_yet,
+                &not_yet,
                 winui::MUTED(),
                 o.x + status_right,
                 "video-offer",
@@ -322,21 +320,35 @@ impl VideoDialog {
             list.middle(ui, o, Some(status_right));
         } else {
             // The choices: the shared row list.
-            let list = r(o, 11.0, 94.0, 478.0, 150.0);
+            let sound_row = if self.sound_pick.offered() || self.in_chapters() {
+                SOUND_ROW
+            } else {
+                0.0
+            };
+            let list = r(o, 11.0, 94.0, 478.0, 150.0 - sound_row);
             let mut picked = None;
             let choices = self.video.as_ref().map_or(&[][..], |(_, c)| c.as_slice());
             self.rows.selected = Some(self.chosen).filter(|c| *c < choices.len());
+            // One more row while there are kinds it doesn't show.
+            let more = !self.more.is_empty();
+            // i18n: the last row of Download video's list of qualities: shows every kind of picture the page has (H.264, VP9, AV1, HDR, frames a second)
+            let more_label = crate::i18n::t("More choices...");
             // i18n: what a screen reader calls the list of a video's formats (1080p, 720p, audio only…)
             self.rows.name = crate::i18n::t("Quality");
             let ev = winui::row_list(
                 ui,
                 "video-choices",
                 list,
-                choices.len(),
+                choices.len() + usize::from(more),
                 17.0,
                 &mut self.rows,
                 |ui, clip, i, row, look| {
-                    let c = &choices[i];
+                    let Some(c) = choices.get(i) else {
+                        let x = row.left() + 4.0 + crate::fileicons::INDENT;
+                        text(clip, x, row.top() + 12.0, more_label, look.ink);
+                        look.name = more_label.to_owned();
+                        return;
+                    };
                     // The icon of the file this choice gives, then the format ("1080p mp4, 60
                     // fps", left to right); its size at the trailing edge.
                     let file = format!("video.{}", c.ext);
@@ -378,8 +390,12 @@ impl VideoDialog {
             // icon, its format, its size at the trailing edge.
             let looking = self.lookup.is_some() && choices.is_empty();
             if let Some(i) = picked {
-                self.chosen = i;
-                self.name_from_choice();
+                if i < choices.len() {
+                    self.chosen = i;
+                    self.name_from_choice();
+                } else {
+                    self.show_more();
+                }
             }
             if let Some(alpha) =
                 crate::loading::shown(ui, egui::Id::unique("video-looking"), looking)
@@ -427,8 +443,11 @@ impl VideoDialog {
                 // i18n: Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
                 crate::i18n::t("From")
             },
+            // i18n: Download video: label before the list of languages a video can be heard in (a dubbed one)
+            crate::i18n::t("Sound"),
         ];
-        let widest = labels
+        let heard = self.list.is_none() && self.sound_pick.offered();
+        let widest = labels[..if heard { 5 } else { 4 }]
             .iter()
             .map(|l| winui::text_width(&p, l))
             .fold(0.0, f32::max);
@@ -445,6 +464,22 @@ impl VideoDialog {
                 ("video-label", y as i32),
             );
         };
+        if heard {
+            let one = self.sound_alone();
+            let rc = r(o, bx, 253.0 - SOUND_ROW, 200.0, 21.0);
+            self.sound_pick.show(ui, rc, one);
+            label(ui, 266.0 - SOUND_ROW, labels[4], winui::TEXT());
+        }
+        if self.list.is_none() && self.in_chapters() {
+            // Beside the Sound list, or in its place.
+            let x = if heard { bx + 212.0 } else { bx };
+            self.chapters_box(
+                ui,
+                pos2(o.x + x, o.y + 257.0 - SOUND_ROW),
+                ffmpeg.is_some(),
+                o,
+            );
+        }
         if self.list.is_none() {
             let on = self.part_row(ui, o, bx, ffmpeg.is_some());
             let shade = if on {

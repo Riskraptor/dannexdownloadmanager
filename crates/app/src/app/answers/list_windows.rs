@@ -16,7 +16,7 @@ impl App {
                     if let Some((ids, _)) = self.queue_pick.take()
                         && q < self.queues.len()
                     {
-                        for id in ids {
+                        for &id in &ids {
                             let Some(item) = self.items.iter().find(|i| i.id == id) else {
                                 continue;
                             };
@@ -33,7 +33,7 @@ impl App {
                             }
                         }
                         if start {
-                            self.start_queue(q);
+                            self.start_queue_for(q, &ids);
                         }
                         self.dirty = true;
                     }

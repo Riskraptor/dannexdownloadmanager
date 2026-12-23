@@ -30,6 +30,7 @@ uses your proxy settings:
 
 - **Videos from pages**, DDM's video helper (about 24 MB), looks the page up and finds where the video and its sound come from; DDM downloads them ([How a video comes down](#how-a-video-comes-down)). DDM checks the download against the signature the helper's developers publish before it uses it. On Windows and macOS DDM takes the helper's folder build and unpacks it once, so it starts in about half the time at each look-up and download (the single-program build unpacks itself every time it starts). A copy installed by an earlier DDM keeps working, and the helper's next update replaces it with the folder build.
 - **Joining and converting**, the helper that joins picture and sound (about 80 MB), joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's own package for it: install it with your system's package manager (or Homebrew); DDM's note says which package when it is missing.
+- **YouTube's part** (about 45 MB): YouTube gives its videos' addresses with a script, and this part reads it. DDM downloads it by itself, checked against the checksum its release publishes, the first time you look up a YouTube video and the computer has nothing that does the job. It isn't inside the setup.
 
 The ones that came with DDM are in a `helpers` folder beside the program; the ones DDM
 downloads (a newer video helper, or a tool that was missing) in a `tools` folder in DDM's data
@@ -70,6 +71,19 @@ Already have one of these helpers for another program? Use it instead of a secon
 
 The video then downloads like any other file, with its own row in the list and its progress window.
 
+**For a TV or an older phone.** Some sites send their largest pictures in newer kinds (AV1, VP9, HEVC) that older devices can't play. Where that is so, the list has one more row for the best picture every device plays: *1080p MP4, plays on TVs and older phones too*.
+
+**More choices...**, the last row of the list, shows every kind of picture the page has: H.264, HEVC, VP9 or AV1, HDR, 50 or 60 pictures a second. Under them are the largest one as an **MKV**, a file that holds any kind of picture, sound and subtitles, the picture **without sound**, and the **subtitles only**, in the languages ticked in the Subtitles list. Where a site sends its stream as MPEG-TS, each quality can also be saved as the **TS** file it is sent as.
+
+![The video window with every kind of picture listed, the Sound list and One file per chapter too](images/help/video-kinds.webp)
+*A dubbed video with chapters, after More choices: every kind of picture, and the language it is heard in.*
+
+**Sound.** A video that can be heard in several languages (a dubbed one) has a **Sound** list. Tick the language you want, or several: they all go into one file, and the player's sound menu switches between them. DDM remembers your choice for the next such video.
+
+**Chapters.** The chapters a page lists go into the file (MP4, MKV, WebM, MP3, M4A, Opus), so a player shows them in its menu and on its seek bar. For a long talk or an album, tick **One file per chapter too**: besides the whole file, each chapter is saved as a file of its own, numbered and named after it, in a folder beside it. A song starts exactly at its chapter; a picture starts at the keyframe just before it.
+
+**A song's cover.** With the sound alone, **The video's picture as its cover** puts the picture the site shows for the video into the song's file (MP3, M4A, Opus or FLAC). When the page names the song and its artist, the file gets those too. DDM remembers whether you want covers.
+
 ### From the Download video button in your browser
 
 The browser extension's **Download video** button over a video opens the same qualities in a menu over the page ([Browser integration](browser-integration.md)). Looking a video up takes a few seconds, so the menu doesn't wait for it when the page already says what it holds:
@@ -102,6 +116,8 @@ A stream in pieces comes down even when the site and the network make it hard:
 - **The network gone for a while.** A piece that fails for a network reason (no connection, a connection dropped, no answer) is tried again, longer and longer apart (up to 30 seconds), for as long as the network is down, and the other pieces go on meanwhile. The download's log says **waiting for the network to come back** once, and **The network is back** when it is. Only after half an hour with no byte at all does DDM stop, saying so, with every piece kept.
 - **Pieces that pretend to be something else.** Some sites name their pieces like pictures (`s_200.jpg`) and serve them as pictures (`image/jpeg`), as web pages (`.html`), even behind a real picture's first bytes, often from another server than the page's. DDM takes each piece by what it holds, not by its name or its type, and a web page sent in place of a piece ("Access denied") is never saved as one: it is asked for again.
 - **Resume goes on with the stream it had.** Stopped, after DDM was closed, or after the computer slept, a stream continues from the pieces on disk with the very stream it had: the same pieces' addresses and the same key, kept beside them (never the browser's cookies). Neither the page nor the playlist is asked again unless the pieces' addresses have died; then DDM asks the stream's playlist, then the stream again, and only then the page.
+- **A site that turns programs away.** A piece or a playlist refused to DDM is asked for again the way a browser connects, as a download is. DDM solves no check: a site that wants one answered still refuses.
+- **A piece that isn't there.** When a piece is gone from its server for good, while the server still has the others, the video is saved without those few seconds, and the download's log says so. When more than a few are gone (one in a hundred of a long video), the download fails and says so.
 - **A page that is gone.** Some sites' player pages work once (the next visit answers "not found"). When a stream's addresses have expired and its page is gone, the download says so in plain words, keeps every piece, and goes on from them as soon as you give it a new link: open the video's page again in your browser, and give its address (or the stream's) to **Refresh download address** (right-click the download).
 
 Then DDM finishes the file: it joins the video and its sound into one MP4, saves or embeds the subtitles, and converts the sound for an MP3, Opus or FLAC choice.
@@ -118,7 +134,7 @@ For those, a new speed limit starts the download again with it, from where it wa
 
 ## Subtitles
 
-When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of the automatic ones, those in the language spoken, in your preferred languages, in English and in your interface language are listed.
+When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of the automatic ones, those in the language spoken, in your preferred languages, in English and in your interface language are listed. For a video DDM takes straight from its player's stream, they are the ones the player's own menu shows, when the stream lists them.
 
 On YouTube the automatic captions come in more than a hundred other languages too, translated by YouTube from the language spoken: *Croatian (auto-translated from French)*. They are listed after the real ones; **More languages...** at the end of the list shows them all, with a search box that finds a language by its own name or by its name in yours.
 
@@ -160,7 +176,7 @@ When the page is a live broadcast going on now, the window offers where its reco
 - **From now** records from the moment you click **Download Now**.
 - **From the start** records the broadcast from its beginning, as far back as the site keeps it (YouTube keeps a live broadcast from its start for a while; on a site that doesn't, it records from now).
 
-While it records, the progress window says so with how long it has been recording ("Recording the live broadcast: 0:12:34"), and the list shows how much has come. It goes on until the broadcast ends, then the file is saved as usual. **Stop** ends the recording whenever you like and keeps what came as a file that plays: with the joining and converting helper, an MP4; without it, the recording as it came (a `.ts` file, which VLC and MPV play). A recording can't be taken up again where it stopped: start it again and it records anew, under another name. A new speed limit doesn't restart a recording.
+While it records, the progress window says so with how long it has been recording ("Recording the live broadcast: 0:12:34"), and the list shows how much has come. It goes on until the broadcast ends, then the file is saved as usual. When the connection drops, or nothing more comes for a minute and a half, Dannex goes on by itself as soon as it can, for up to half an hour, and the window says that it waits and how many gaps the recording has; a few seconds may be missing at a gap, or be there twice. If the broadcast doesn't come back, what was recorded becomes the file, and the download's log says that it ended early and why. **Stop** ends the recording whenever you like and keeps what came as a file that plays: with the joining and converting helper, an MP4; without it, the recording as it came (a `.ts` file, which VLC and MPV play). When you chose only the sound (MP3, Opus, FLAC or the original), you get that file and no picture; if it can't be made, everything that came is kept and the download's log says so. When DDM is closed, what was recorded is kept: **Resume** records on from that moment, and the parts are joined into one file at the end. When the broadcast is over by then, what was recorded becomes the file. A new speed limit doesn't restart a recording.
 
 From the command line, `video-get URL` records a live broadcast from now, `--live-from-start` from its start; **Ctrl+C** stops it and keeps what came.
 

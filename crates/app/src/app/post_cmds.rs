@@ -508,7 +508,7 @@ impl App {
         self.selection.set(first);
         if add.start_now {
             self.queues[0].items.extend(ids.iter().copied());
-            self.start_queue(0);
+            self.start_queue_for(0, &ids);
         } else {
             self.queue_later(ids.clone(), self.settings.queue_panel_later);
         }

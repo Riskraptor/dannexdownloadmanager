@@ -86,13 +86,20 @@ const FRAME_TICKS: u64 = 1024 * 90_000 / RATE as u64;
 /// before (with a PCR), then null packets with seeded payloads, so every segment of every track
 /// differs. Continuity counters go on from the segment before, as in one stream cut in pieces.
 pub(crate) fn ts_segment(track: usize, index: u32, len: usize) -> Vec<u8> {
+    ts_of(track, index, len, 0)
+}
+
+/// [`ts_segment`] with `more` bytes after each frame's sound, which players pass over: a sound
+/// that weighs something, as a real one does (a recording is written to the disk in blocks).
+pub(crate) fn ts_of(track: usize, index: u32, len: usize, more: usize) -> Vec<u8> {
     let pts = u64::from(index) * u64::from(FRAMES) * FRAME_TICKS;
     let mut pes = vec![0x00, 0x00, 0x01, 0xc0, 0, 0, 0x80, 0x80, 5];
     pes.extend(timestamp(0x2, pts));
-    let frame_len = 7 + SILENCE.len();
+    let frame_len = 7 + SILENCE.len() + more;
     for _ in 0..FRAMES {
         pes.extend(adts_header(frame_len));
         pes.extend(SILENCE);
+        pes.resize(pes.len() + more, 0);
     }
     let pes_len = u16::try_from(pes.len() - 6).expect("a PES fits its length field");
     pes[4..6].copy_from_slice(&pes_len.to_be_bytes());
@@ -105,7 +112,7 @@ pub(crate) fn ts_segment(track: usize, index: u32, len: usize) -> Vec<u8> {
     let mut rest = &pes[..];
     let mut n = 0;
     while !rest.is_empty() {
-        let counter = (cc(audio_packets) + n as u8) & 15;
+        let counter = ((usize::from(cc(audio_packets)) + n) % 16) as u8;
         let (packet, used) = pes_packet(n == 0, counter, (n == 0).then_some(pts), rest);
         out.extend(packet);
         rest = &rest[used..];

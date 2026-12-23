@@ -11,19 +11,23 @@ use crate::proc::{self, ProcError};
 mod audio;
 mod captions;
 mod info;
+mod kinds;
 mod lookup;
 mod offer;
 mod select;
 mod subtitles;
 #[cfg(test)]
 mod tests;
+mod types;
 
 pub use self::audio::*;
 pub use self::info::*;
+pub use self::kinds::*;
 pub use self::lookup::*;
 pub use self::offer::*;
 pub use self::select::*;
 pub use self::subtitles::*;
+pub(crate) use self::types::mend;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Video {
@@ -44,6 +48,8 @@ pub struct Video {
     /// a stream's address (`direct`): its title is the page's `<title>` or the address's name,
     /// not the video's or the song's, which the browser's player knows.
     pub generic: bool,
+    /// How many chapters its page lists; none for fewer than two.
+    pub chapters: usize,
     /// A live broadcast going on now (yt-dlp's `is_live`): recorded, from its start or from now
     /// (`video::Take::live`), not downloaded to an end it doesn't have yet.
     pub live: bool,
@@ -85,6 +91,14 @@ pub struct Format {
     /// The sound's channels when the site says (yt-dlp's `audio_channels`): 2 for stereo, 6 for
     /// YouTube's 5.1 tracks ([`stereo_first`]).
     pub channels: Option<u32>,
+    /// What the picture and the sound are coded as, when the site says (`avc1.640028`,
+    /// `mp4a.40.2`); none for what isn't there.
+    pub vcodec: Option<String>,
+    pub acodec: Option<String>,
+    /// The picture has a high dynamic range (yt-dlp's `dynamic_range`: HDR10, HLG, DV...).
+    pub hdr: bool,
+    /// The language spoken in the sound, when the site says (a dubbed video's tracks).
+    pub language: Option<String>,
 }
 
 /// One line of the choice list: what to show and what to ask yt-dlp for.
@@ -114,7 +128,11 @@ impl Choice {
             .strip_prefix("bv*[height=")
             .or_else(|| s.strip_prefix("b[height="))
             .and_then(|rest| rest.split(']').next())
-            .and_then(|h| h.parse::<u32>().ok());
+            .and_then(|h| h.parse::<u32>().ok())
+            // (Not one that asks for more than its height: `kinds`.)
+            .filter(|h| {
+                s == format!("bv*[height={h}]+ba/b[height={h}]") || s == format!("b[height={h}]")
+            });
         if let Some(h) = height {
             return Some(format!("v{h}"));
         }

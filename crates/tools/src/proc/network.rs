@@ -50,6 +50,12 @@ pub fn set_proxy(proxy: mdm_engine::Proxy) {
     }
 }
 
+/// Whether the proxy of a run may depend on the address it is for (the system's too: it has its
+/// exceptions).
+pub(super) fn proxy_by_address() -> bool {
+    *PROXY.read().unwrap() != mdm_engine::Proxy::None
+}
+
 /// How the proxy for a helper's run is given to it. A login is never put on the command line,
 /// where other programs can read it (the cookies neither): only in the environment.
 #[derive(Debug, PartialEq, Eq)]
@@ -160,7 +166,7 @@ pub(super) fn give_proxy(cmd: &mut Command, helper: Helper, given: ProxyGiven) -
         // `*`: what keeps the helpers, and what they start, from the system's setting too.
         ProxyGiven::Direct => {
             forget(cmd);
-            cmd.env("NO_PROXY", "*");
+            cmd.env("NO_PROXY", "*").env("no_proxy", "*");
             match helper {
                 Helper::YtDlp => vec!["--proxy".into(), String::new()],
                 Helper::GalleryDl => Vec::new(),
@@ -195,6 +201,28 @@ fn relay() -> Result<Arc<crate::relay::Relay>, ProcError> {
 pub(super) enum Helper {
     YtDlp,
     GalleryDl,
+}
+
+/// Where yt-dlp takes what ffmpeg is told before each address it reads (`--downloader-args`).
+pub(crate) const FFMPEG_INPUT: &str = "ffmpeg_i:";
+
+/// `route` ([`through_adapter`]) for a run with the arguments `ours`. yt-dlp keeps one list for
+/// each place of ffmpeg's arguments, the last it is given: what `ours` says there goes into the
+/// route's, which would take its place. The route's come last: nothing undoes them.
+pub(super) fn beside(route: Vec<String>, ours: &[String]) -> Vec<String> {
+    let told = ours
+        .windows(2)
+        .filter(|w| w[0] == "--downloader-args")
+        .filter_map(|w| w[1].strip_prefix(FFMPEG_INPUT))
+        .next_back();
+    let Some(told) = told else { return route };
+    route
+        .into_iter()
+        .map(|a| match a.strip_prefix(FFMPEG_INPUT) {
+            Some(own) => format!("{FFMPEG_INPUT}{told} {own}"),
+            None => a,
+        })
+        .collect()
 }
 
 /// A helper and the chosen adapter (#35): nothing to do when there's none; refused while it is
@@ -239,12 +267,37 @@ pub(super) fn through_adapter(
                     "--downloader".into(),
                     "ftp:ffmpeg".into(),
                     "--downloader-args".into(),
-                    format!("ffmpeg_i:-protocol_whitelist {FFMPEG_PROTOCOLS}"),
+                    format!("{FFMPEG_INPUT}-protocol_whitelist {FFMPEG_PROTOCOLS}"),
                     "--break-match-filters".into(),
                     "protocol!*=?rtsp & protocol!*=?mms".into(),
                 ],
                 Helper::GalleryDl => vec!["--proxy".into(), url],
             })
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What a recording tells ffmpeg and what keeps it on the chosen adapter are one argument: given
+    /// twice, yt-dlp would drop the first.
+    #[test]
+    fn a_recordings_options_go_with_the_adapters() {
+        let args = |s: &str| s.split('|').map(String::from).collect::<Vec<_>>();
+        let route =
+            args("--proxy|http://127.0.0.1:1|--downloader-args|ffmpeg_i:-protocol_whitelist http");
+        assert_eq!(beside(route.clone(), &args("-f|b")), route);
+        let ours = args(
+            "--downloader-args|ffmpeg:-loglevel error|--downloader-args|ffmpeg_i:-rw_timeout 1",
+        );
+        assert_eq!(
+            beside(route, &ours),
+            args(
+                "--proxy|http://127.0.0.1:1|--downloader-args|ffmpeg_i:-rw_timeout 1 -protocol_whitelist http"
+            )
+        );
+        assert!(beside(Vec::new(), &ours).is_empty());
     }
 }

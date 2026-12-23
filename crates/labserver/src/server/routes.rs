@@ -60,10 +60,13 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         .route("/3/tv/{id}/season/{n}", get(crate::films::season))
         .route("/t/p/{size}/{name}", get(crate::films::picture))
         // A channel, its playlists, their videos and captions (`lists`).
+        .route("/on-air/{name}/{file}", get(crate::on_air::file))
         .route("/lists/channel", get(crate::lists::channel))
         .route("/lists/playlist", get(crate::lists::playlist))
         .route("/lists/watch", get(crate::lists::watch))
-        .route("/lists/captions", get(crate::lists::captions))
+        .route("/lists/captions.vtt", get(crate::lists::captions))
+        .route("/lists/captions.srt", get(crate::lists::captions))
+        .route("/lists/cover.png", get(crate::lists::cover))
         // A file host's download page with a fresh signed link (Refresh download address).
         .route("/fresh", get(fresh))
         .route_layer(axum::middleware::from_fn_with_state(

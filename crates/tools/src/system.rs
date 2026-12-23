@@ -16,12 +16,36 @@ pub(crate) fn installed(name: &str) -> Option<Installed> {
     let path = std::env::var_os("PATH").unwrap_or_default();
     find_in(
         name,
-        std::env::split_paths(&path).chain(PACKAGE_DIRS.map(PathBuf::from)),
+        std::env::split_paths(&path)
+            .chain(PACKAGE_DIRS.map(PathBuf::from))
+            .chain(of_this_user(std::env::var_os("HOME").map(PathBuf::from))),
     )
     .map(|exe| Installed {
         version: crate::SYSTEM.into(),
         exe,
     })
+}
+
+/// Where `pip install --user` puts programs: `~/.local/bin`, and on macOS
+/// `~/Library/Python/<version>/bin`, the newest version first. The shell's own files put them on
+/// PATH, which an app opened from the Dock or a menu never reads.
+fn of_this_user(home: Option<PathBuf>) -> Vec<PathBuf> {
+    let Some(home) = home.filter(|h| h.is_absolute()) else {
+        return Vec::new();
+    };
+    let version = |dir: &Path| -> Vec<u64> {
+        let name = dir.file_name().unwrap_or_default().to_string_lossy();
+        name.split('.').filter_map(|n| n.parse().ok()).collect()
+    };
+    let mut pythons: Vec<PathBuf> = std::fs::read_dir(home.join("Library/Python"))
+        .into_iter()
+        .flatten()
+        .filter_map(|e| Some(e.ok()?.path()))
+        .collect();
+    pythons.sort_by_key(|dir| std::cmp::Reverse(version(dir)));
+    std::iter::once(home.join(".local/bin"))
+        .chain(pythons.into_iter().map(|dir| dir.join("bin")))
+        .collect()
 }
 
 fn find_in(name: &str, dirs: impl IntoIterator<Item = PathBuf>) -> Option<PathBuf> {
@@ -53,6 +77,32 @@ mod tests {
         std::fs::remove_file(&exe).unwrap();
         std::fs::create_dir(&exe).unwrap();
         assert_eq!(find_in("yt-dlp", [root.path().to_owned()]), None);
+    }
+
+    /// `pip install --user`'s programs, the newest Python's first.
+    #[test]
+    fn this_users_own_programs_are_found() {
+        let home = tempfile::tempdir().unwrap();
+        for v in ["3.9", "3.14", "3.12"] {
+            std::fs::create_dir_all(home.path().join("Library/Python").join(v).join("bin"))
+                .unwrap();
+        }
+        let dirs = of_this_user(Some(home.path().to_owned()));
+        let python = |v: &str| home.path().join("Library/Python").join(v).join("bin");
+        assert_eq!(
+            dirs,
+            [
+                home.path().join(".local/bin"),
+                python("3.14"),
+                python("3.12"),
+                python("3.9")
+            ]
+        );
+        let exe = python("3.12").join("yt-dlp");
+        std::fs::write(&exe, b"x").unwrap();
+        std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(find_in("yt-dlp", dirs), Some(exe));
+        assert!(of_this_user(None).is_empty());
     }
 
     #[test]

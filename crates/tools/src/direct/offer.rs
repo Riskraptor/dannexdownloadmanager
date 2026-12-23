@@ -34,9 +34,13 @@ impl Read {
                     // DDM joins the pieces itself: no ffmpeg needed for one stream.
                     hls: false,
                     channels: None,
+                    vcodec: None,
+                    acodec: None,
+                    hdr: false,
+                    language: None,
                 })
                 .collect(),
-            subtitles: Vec::new(),
+            subtitles: self.captions.iter().map(Caption::track).collect(),
             automatic: Vec::new(),
             language: None,
             direct: false,
@@ -44,6 +48,7 @@ impl Read {
             // names it, as a generic page's (`page_title`), whether the stream was the player's
             // own or one the page's data named.
             generic: true,
+            chapters: 0,
         }
     }
 
@@ -99,6 +104,25 @@ impl Read {
                     },
                 );
             }
+        }
+        out
+    }
+
+    /// What the window's list offers: [`Read::choices`], and beside each quality that comes as
+    /// MPEG-TS the same pieces in an MP4 (the browser's menu has one row for a quality).
+    pub fn window_choices(&self, merge: bool) -> Vec<Choice> {
+        let mut out = Vec::new();
+        for c in self.choices(merge) {
+            let quality = c.key().is_some_and(|k| k.starts_with('v'));
+            let mp4 = (merge && quality && c.ext == "ts").then(|| Choice {
+                label: c.label.replacen("TS", "MP4", 1),
+                selector: format!("{AS_MP4}{}", c.selector),
+                ext: "mp4".into(),
+                size: c.size,
+                approx: c.size.is_some(),
+            });
+            out.push(c);
+            out.extend(mp4);
         }
         out
     }

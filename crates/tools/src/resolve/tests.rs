@@ -28,6 +28,39 @@ fn a_negative_size_is_no_size() {
     assert_eq!(v.formats[1].size, Some(2964839055));
 }
 
+/// A field with an odd value is unknown, and the rest of the page is read all the same.
+#[test]
+fn one_odd_value_never_loses_the_page() {
+    let page = br#"{"title": "Clip", "direct": null, "duration": "long", "language": 7,
+            "subtitles": [], "is_live": "no", "formats": [
+            {"format_id": "1", "ext": "mp4", "height": "tall", "fps": null, "tbr": {}},
+            {"ext": "mp4"}, 5,
+            {"format_id": "2", "ext": "mp4", "height": 720, "filesize": 1e300}]}"#;
+    let v = parse(page).expect("a video");
+    assert!(!v.direct && !v.live && v.duration.is_none());
+    let ids: Vec<&str> = v.formats.iter().map(|f| f.id.as_str()).collect();
+    assert_eq!(ids, ["1", "2"]);
+    assert_eq!((v.formats[1].height, v.formats[1].size), (Some(720), None));
+}
+
+/// The address of a video's own file: that one file is offered, also when the address is a
+/// program's on the server.
+#[test]
+fn a_files_own_address_is_offered() {
+    let page = br#"{"title": "Clip", "direct": true, "ext": "unknown_video", "format_id": "0",
+            "url": "https://a.test/play.php?id=1", "filesize": 5000, "formats": []}"#;
+    let v = parse(page).expect("a video");
+    let c = choices(&v, false);
+    assert_eq!(c.len(), 1);
+    assert_eq!(
+        (c[0].label.as_str(), c[0].selector.as_str(), c[0].size),
+        ("MP4", "0", Some(5000))
+    );
+    // A page with nothing to download has no format of its own.
+    let none = br#"{"title": "Clip", "ext": "mp4", "format_id": "0", "formats": []}"#;
+    assert!(parse(none).expect("a page").formats.is_empty());
+}
+
 #[test]
 fn a_streams_variants_by_bitrate() {
     let fmt = |id: &str, tbr: f64| Format {
@@ -42,6 +75,10 @@ fn a_streams_variants_by_bitrate() {
         tbr: Some(tbr),
         hls: false,
         channels: None,
+        vcodec: None,
+        acodec: None,
+        hdr: false,
+        language: None,
     };
     let v = Video {
         title: "t".into(),
@@ -56,6 +93,7 @@ fn a_streams_variants_by_bitrate() {
         language: None,
         direct: false,
         generic: false,
+        chapters: 0,
         live: false,
     };
     let labels: Vec<String> = choices(&v, true)
@@ -267,7 +305,7 @@ fn live_look_up_with_cookies() {
         .filter_map(|f| f.height)
         .collect();
     println!(
-        "without_cookies: {}, {} formats, video heights {heights:?}",
+        "without_cookies: {:?}, {} formats, video heights {heights:?}",
         out.without_cookies,
         v.formats.len()
     );
@@ -596,6 +634,18 @@ fn a_wanted_language_in_each_videos_own_list() {
         }),
     );
     assert_eq!(found(&v, "fr"), Some(("fr".into(), true, false)));
+    // A page's player that lists a translation beside the uploader's own, which comes first.
+    let v = page(
+        serde_json::json!({
+            "fr": one("lang=fr", "French"),
+            "hr": one("lang=fr&tlang=hr", "Croatian"),
+            "en": one("lang=en", "English"),
+            "en-fr": one("lang=fr&tlang=en", "English from French"),
+        }),
+        serde_json::json!({}),
+    );
+    assert_eq!(found(&v, "hr"), Some(("hr".into(), false, true)));
+    assert_eq!(found(&v, "en"), Some(("en".into(), false, false)));
     // A page can't slip a pattern or an option in as a language's code.
     let v = page(
         serde_json::json!({"en.*": one("lang=en", "x"), "-en": one("lang=en", "x"), "all": one("", "x")}),
@@ -647,10 +697,19 @@ fn a_channel_says_which_lists_it_has() {
     let l = list(
         r#"{"_type": "playlist", "title": "NASA", "channel": " NASA ", "channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ",
             "playlist_count": 3, "webpage_url": "https://www.youtube.com/@NASA", "entries": [
-            {"_type": "url", "url": "https://www.youtube.com/@NASA/videos"}, null,
-            {"_type": "url", "url": "https://www.youtube.com/@NASA/streams"}]}"#,
+            {"_type": "playlist", "title": "NASA - Videos", "webpage_url": "https://www.youtube.com/@NASA/videos",
+             "entries": [{"_type": "url", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}]}, null,
+            {"_type": "playlist", "title": "NASA - Live", "webpage_url": "https://www.youtube.com/@NASA/streams",
+             "entries": []}]}"#,
     );
     assert_eq!(l.tabs, [Tab::Videos, Tab::Streams]);
+    // Its lists as addresses still to be read, the same.
+    let addresses = list(
+        r#"{"_type": "playlist", "title": "NASA", "webpage_url": "https://www.youtube.com/@NASA", "entries": [
+            {"_type": "url", "url": "https://www.youtube.com/@NASA/videos"},
+            {"_type": "url", "url": "https://www.youtube.com/@NASA/shorts"}]}"#,
+    );
+    assert_eq!(addresses.tabs, [Tab::Videos, Tab::Shorts]);
     assert_eq!((l.total, l.channel.as_deref()), (None, Some("NASA")));
     assert!(l.channel_id.is_some());
     let one = list(

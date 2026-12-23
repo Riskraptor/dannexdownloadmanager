@@ -153,7 +153,9 @@ impl SubsAsked {
             ..Default::default()
         };
         for lang in &wish.langs {
-            match crate::resolve::sub_for(lang, &uploaders, &automatic, spoken) {
+            let one = crate::resolve::sub_for(lang, &uploaders, &automatic, spoken);
+            // (A translation among the uploader's own comes when those are wanted.)
+            match one.filter(|c| wish.automatic || !c.translated) {
                 Some(c) => {
                     found.automatic |= c.automatic;
                     found.with_uploaders |= !c.automatic;
@@ -448,6 +450,50 @@ pub(super) fn side_files(video: &Path) -> Vec<PathBuf> {
         .collect();
     out.sort();
     out
+}
+
+/// A run for the subtitles alone (`resolve::subtitles_alone`).
+pub(super) fn alone(ours: &[String]) -> bool {
+    ours.iter().any(|a| a == "--skip-download")
+}
+
+/// The subtitle files a run for them alone left, those of the languages asked for first.
+pub(super) fn left_alone(ours: &[String]) -> Vec<PathBuf> {
+    let Some((dir, stem)) = named_in(ours) else {
+        return Vec::new();
+    };
+    let mut files = side_files(&dir.join(format!("{stem}.srt")));
+    let codes = asked_codes(ours);
+    files.sort_by_key(|f| {
+        let name = f.file_stem().unwrap_or_default().to_string_lossy();
+        let code = name.get(stem.len() + 1..).unwrap_or("");
+        codes.iter().position(|c| *c == code).unwrap_or(usize::MAX)
+    });
+    files
+}
+
+/// What such a run ends as: its first file is the download; with none, why there is none.
+pub(super) fn ended_alone(ours: &[String], problems: Vec<SubProblem>, none: bool) -> Attempt {
+    if let Some(first) = left_alone(ours).into_iter().next() {
+        return Attempt::Done(first, problems, None);
+    }
+    let why = match problems.first() {
+        Some(p) if !none => english(&p.reason),
+        _ => "it has none in the languages chosen".to_owned(),
+    };
+    Attempt::Failed {
+        error: format!("no subtitles came: {why}"),
+        rerouted: false,
+    }
+}
+
+/// What is saved beside `f`, the file a run with `ours` made: its subtitles, or, for a run for
+/// those alone, the other ones.
+pub(super) fn beside(f: &Path, ours: &[String]) -> Vec<PathBuf> {
+    match alone(ours) {
+        true => left_alone(ours).into_iter().filter(|o| o != f).collect(),
+        false => side_files(f),
+    }
 }
 
 /// A subtitle refusal in the log's words.

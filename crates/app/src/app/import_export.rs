@@ -129,7 +129,7 @@ impl App {
         self.number_beside(&added);
         self.dirty = true;
         if add.start_now && !added.is_empty() {
-            self.start_queue(0);
+            self.start_queue_for(0, &added);
         }
     }
 
@@ -583,7 +583,7 @@ impl App {
         self.dirty = true;
         // Download now runs the queue (its files at once, as the Scheduler sets).
         if start && !added.is_empty() {
-            self.start_queue(queue);
+            self.start_queue_for(queue, &added);
         }
         // The videos' pages: Download video, which asks their quality and subtitles once.
         if !picked.videos.videos.is_empty() {

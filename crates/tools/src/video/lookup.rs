@@ -91,7 +91,7 @@ impl SlotInner {
 
 pub(super) enum Info {
     Pending,
-    Ready(Arc<Vec<u8>>, bool),
+    Ready(Arc<Vec<u8>>, Option<proc::Cookieless>),
     Failed,
 }
 
@@ -127,7 +127,7 @@ impl InfoSlot {
     /// yt-dlp answered with `json` (`without_cookies`: as `proc::LookedUp` says). Bigger than
     /// [`INFO_MAX`]: as if it had failed; the oldest others are let go past [`INFO_TOTAL`]. Only
     /// a look-up still pending takes it.
-    pub fn fill(&self, json: Vec<u8>, without_cookies: bool) {
+    pub fn fill(&self, json: Vec<u8>, without_cookies: Option<proc::Cookieless>) {
         let len = json.len();
         {
             let mut info = self.info();
@@ -171,7 +171,7 @@ impl InfoSlot {
         &self,
         until: Instant,
         stopped: impl Fn() -> bool,
-    ) -> Option<(Arc<Vec<u8>>, bool)> {
+    ) -> Option<(Arc<Vec<u8>>, Option<proc::Cookieless>)> {
         let mut info = self.info();
         loop {
             match &*info {
@@ -227,6 +227,13 @@ pub(super) fn offered(
         .any(|c| c.selector == selector && c.label == label)
         .then(|| serde_json::from_slice(json).ok())
         .flatten()
+        .map(typed)
+}
+
+/// A looked-up page whose formats have their files' types (`resolve::mend`).
+fn typed(mut page: serde_json::Value) -> serde_json::Value {
+    crate::resolve::mend(&mut page);
+    page
 }
 
 /// A private file for the looked-up page (its links are signed; removed when the run ends).
@@ -288,7 +295,7 @@ pub(super) fn look_up(
     exe: &Path,
     url: &str,
     browser: &[String],
-) -> Result<(serde_json::Value, bool), String> {
+) -> Result<(serde_json::Value, Option<proc::Cookieless>), String> {
     let mut args: Vec<String> = ["-J", "--no-playlist", "--no-warnings"]
         .map(String::from)
         .to_vec();
@@ -303,7 +310,7 @@ pub(super) fn look_up(
     } else {
         info
     };
-    Ok((info, out.without_cookies))
+    Ok((typed(info), out.without_cookies))
 }
 
 /// The page as the quality menu's look-up read it (`preloaded`), once yt-dlp has answered there
@@ -312,7 +319,7 @@ pub(super) fn look_up(
 pub(super) fn preloaded_page(
     preloaded: &Preloaded,
     progress: &Mutex<Progress>,
-) -> Option<(serde_json::Value, bool)> {
+) -> Option<(serde_json::Value, Option<proc::Cookieless>)> {
     let until = preloaded.slot.born() + LOOKUP_WAIT;
     let stopped = || progress.lock().unwrap().state == State::Stopped;
     let (json, without_cookies) = preloaded.slot.wait(until, stopped)?;
@@ -412,6 +419,6 @@ pub(crate) fn look_up_page(
     exe: &Path,
     url: &str,
     browser: &[String],
-) -> Result<(serde_json::Value, bool), String> {
+) -> Result<(serde_json::Value, Option<proc::Cookieless>), String> {
     look_up(exe, url, browser)
 }

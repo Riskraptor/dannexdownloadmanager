@@ -79,12 +79,15 @@ fn the_menus_look_up_serves_its_own_choice_only() {
     let filler = slot.clone();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(100));
-        filler.fill(page.to_vec(), true);
+        filler.fill(page.to_vec(), Some(proc::Cookieless::NoFormat));
     });
     let (json, without) = slot
         .wait(Instant::now() + Duration::from_secs(10), || false)
         .unwrap();
-    assert_eq!((json.as_slice(), without), (page, true));
+    assert_eq!(
+        (json.as_slice(), without),
+        (page, Some(proc::Cookieless::NoFormat))
+    );
     slot.fail();
     assert!(slot.wait(Instant::now(), || false).is_some(), "kept");
     assert_eq!(format!("{slot:?}"), "InfoSlot");
@@ -108,7 +111,7 @@ fn the_menus_look_up_serves_its_own_choice_only() {
     assert!(!pending.pending());
 
     let big = InfoSlot::new(Instant::now());
-    big.fill(vec![b' '; INFO_MAX + 1], false);
+    big.fill(vec![b' '; INFO_MAX + 1], None);
     assert!(!big.pending());
     assert!(
         big.wait(Instant::now() + Duration::from_secs(1), || false)
@@ -124,7 +127,7 @@ fn look_ups_kept_have_a_budget_together() {
     let now = Instant::now();
     let kept = |n: usize| {
         let slot = InfoSlot::counted_in(now, pool.clone());
-        slot.fill(vec![b' '; n], false);
+        slot.fill(vec![b' '; n], None);
         slot
     };
     let has = |s: &InfoSlot| s.wait(Instant::now(), || false).is_some();

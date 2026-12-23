@@ -3,7 +3,6 @@
 //! ([`look_streaming`]): a post's photos need not wait for its videos, nor its videos for its
 //! photos.
 
-use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
@@ -423,56 +422,11 @@ fn gallery_look(
         args.extend(["--cookies-from-browser".into(), c.spec()]);
     }
     let cmd = proc::gallery_dl(tool, &args, url).map_err(|e| e.to_string())?;
-    let (json, failure) = output_kept(cmd, "gallery-dl", LOOK_TIMEOUT, stop);
+    let (json, failure) = proc::output_kept(cmd, "gallery-dl", LOOK_TIMEOUT, Some(stop), None);
     let files = files_of(&json);
     match failure {
         // Its list as far as it got (an error after some files: those files).
         Some(e) if files.items.is_empty() && files.errors.is_empty() => Err(e.to_string()),
         _ => Ok(files),
-    }
-}
-
-/// Run `cmd` to its end within `timeout` (killed on timeout or when `stop` is set): its whole
-/// stdout, and how it failed when it did: gallery-dl prints what it listed before an error.
-fn output_kept(
-    cmd: std::process::Command,
-    name: &str,
-    timeout: Duration,
-    stop: &AtomicBool,
-) -> (Vec<u8>, Option<ProcError>) {
-    let mut s = match proc::spawn(cmd, name) {
-        Ok(s) => s,
-        Err(e) => return (Vec::new(), Some(e)),
-    };
-    let Some(mut out) = s.child.stdout.take() else {
-        s.kill();
-        return (Vec::new(), Some(ProcError::Timeout(name.to_owned())));
-    };
-    let reader = std::thread::spawn(move || {
-        let mut buf = Vec::new();
-        let _ = out.read_to_end(&mut buf);
-        buf
-    });
-    let deadline = Instant::now() + timeout;
-    loop {
-        match s.child.try_wait() {
-            Ok(Some(status)) => {
-                let stdout = reader.join().unwrap_or_default();
-                let failure = (!status.success()).then(|| s.failure());
-                return (stdout, failure);
-            }
-            Ok(None) if Instant::now() >= deadline || stop.load(Ordering::SeqCst) => {
-                s.kill();
-                let _ = s.child.wait();
-                let why = if stop.load(Ordering::SeqCst) {
-                    ProcError::Stopped(name.to_owned())
-                } else {
-                    ProcError::Timeout(name.to_owned())
-                };
-                return (Vec::new(), Some(why));
-            }
-            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
-            Err(e) => return (Vec::new(), Some(ProcError::Start(name.to_owned(), e))),
-        }
     }
 }

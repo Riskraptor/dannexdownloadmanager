@@ -2,23 +2,68 @@
 //! and Stop keeping what came as a file that plays. yt-dlp records a live broadcast into
 //! `<stem>.<ext>.part` (an MPEG transport stream: ffmpeg writes a live HLS one so, playable as it
 //! grows) or, from its start, a picture's and a sound's parts (`<stem>.f<id>.<ext>.part`) it
-//! merges at the end. Stopped, yt-dlp never gets there: DDM makes the file itself, ffmpeg putting
-//! the parts in an MP4 without encoding anything; without ffmpeg, the largest part is kept, named
-//! for what it holds.
+//! merges at the end. Stopped, yt-dlp never gets there: DDM makes the file itself, as it does of
+//! what several runs recorded (recorded.rs).
 
+use super::recorded::{
+    ARGS, Holds, Kept, Runs, bytes, finished_aside, keep, put_aside, unconverted,
+};
 use super::*;
 
-/// A recording under way.
+/// A job as the recording of a live broadcast: from its start when one was asked for
+/// ([`Take::live`]), or once its page turns out to be one.
 pub(super) struct Recording {
-    pub(super) since: Instant,
-    pub(super) ffmpeg: Option<PathBuf>,
+    /// It is one.
+    on: AtomicBool,
+    progress: Arc<Mutex<Progress>>,
+    since: Mutex<Instant>,
+    ffmpeg: Option<PathBuf>,
+    /// What its choice saves: all of it, or the sound alone.
+    holds: Mutex<Holds>,
     /// Where it goes (folder, stem), once known.
-    pub(super) place: Mutex<Option<(PathBuf, String)>>,
+    place: Mutex<Option<(PathBuf, String)>>,
     /// Stop asked to keep it: the file is being made.
     pub(super) keeping: AtomicBool,
     /// The job's run is over (its thread let go of [`Ran`]): nothing more of it can touch the
     /// download's state, so keeping may begin.
     over: Arc<AtomicBool>,
+    /// Its file is on the disk, if still empty: it records.
+    begun: AtomicBool,
+    /// The last run holds all of the broadcast: recorded from its start, or put online whole once
+    /// it was over.
+    holds_all: AtomicBool,
+    /// DDM went on with it by itself after a run ended ([`on_air`]).
+    went_on: AtomicBool,
+    /// The file the last run finished though nothing says yet that the broadcast is over, and the
+    /// subtitles that didn't come with it.
+    finished: Mutex<Option<PathBuf>>,
+    problems: Mutex<Vec<SubProblem>>,
+    /// The formats the last run recorded (`137+251 1920x1080`).
+    took: Mutex<String>,
+    /// When the last run began, and how much was recorded by then.
+    run: Mutex<Option<(Instant, u64)>>,
+    /// Broken off: since when, and how much was recorded by then. None once more comes.
+    broken: Mutex<Option<(Instant, u64)>>,
+    /// How much is recorded, and since when it is that much.
+    grew: Mutex<(u64, Instant)>,
+    /// The last run was ended for nothing more coming of it ([`on_air::still`]).
+    stood: AtomicBool,
+    /// The helper that records, for ending it then.
+    child: Child,
+    /// How often it broke off and went on.
+    gaps: std::sync::atomic::AtomicU32,
+    /// What it was kept as. Held while that is made: the end of the broadcast and a Stop at the
+    /// same moment make it once.
+    kept: Mutex<Option<Kept>>,
+}
+
+/// How a live broadcast's recording goes ([`VideoJob::on_air`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OnAir {
+    /// How often it broke off and went on.
+    pub gaps: u32,
+    /// It waits for the broadcast to be back.
+    pub waiting: bool,
 }
 
 /// Held by a job's run thread: dropped (however the run ends), the run is over.
@@ -31,14 +76,62 @@ impl Drop for Ran {
 }
 
 impl Recording {
-    pub(super) fn new(ffmpeg: Option<&Path>) -> Arc<Recording> {
-        Arc::new(Recording {
-            since: Instant::now(),
+    /// `from`: a live broadcast was asked for, recorded from there; `selector`: the choice made.
+    pub(super) fn new(
+        ffmpeg: Option<&Path>,
+        selector: &str,
+        from: Option<LiveFrom>,
+        progress: Arc<Mutex<Progress>>,
+        child: Child,
+    ) -> Arc<Recording> {
+        let rec = Arc::new(Recording {
+            on: AtomicBool::new(false),
+            progress,
+            since: Mutex::new(Instant::now()),
             ffmpeg: ffmpeg.map(Path::to_owned),
+            holds: Mutex::new(Holds::of(selector, "")),
             place: Mutex::new(None),
             keeping: AtomicBool::new(false),
             over: Arc::new(AtomicBool::new(false)),
-        })
+            begun: AtomicBool::new(false),
+            holds_all: AtomicBool::new(from == Some(LiveFrom::Start)),
+            went_on: AtomicBool::new(false),
+            finished: Mutex::new(None),
+            problems: Mutex::default(),
+            took: Mutex::default(),
+            run: Mutex::new(None),
+            broken: Mutex::new(None),
+            grew: Mutex::new((0, Instant::now())),
+            stood: AtomicBool::new(false),
+            child,
+            gaps: Default::default(),
+            kept: Mutex::new(None),
+        });
+        if from.is_some() {
+            rec.turn_on();
+        }
+        rec
+    }
+
+    /// Whether the download is a live broadcast's recording.
+    pub(super) fn on(&self) -> bool {
+        self.on.load(Ordering::SeqCst)
+    }
+
+    /// The download is a live broadcast: Stop keeps what came from now on.
+    pub(super) fn turn_on(self: &Arc<Self>) {
+        if !self.on.swap(true, Ordering::SeqCst) {
+            let mut p = self.progress.lock().unwrap_or_else(|p| p.into_inner());
+            p.helper = Some(crate::streams::Helper::Live);
+            drop(p);
+            self.follow();
+        }
+    }
+
+    /// For how long it has recorded. None: nothing on the disk yet.
+    pub(super) fn running_for(&self) -> Option<Duration> {
+        let since = *self.since.lock().unwrap_or_else(|p| p.into_inner());
+        self.begun.load(Ordering::SeqCst).then(|| since.elapsed())
     }
 
     /// For the job's run thread to hold while it runs.
@@ -46,9 +139,221 @@ impl Recording {
         Ran(self.over.clone())
     }
 
-    pub(super) fn set_place(&self, dir: &Path, stem: &str) {
+    /// It goes to `dir/<stem>.<ext>` (`ext` empty: not said).
+    pub(super) fn set_place(&self, dir: &Path, stem: &str, ext: &str) {
+        let mut holds = self.holds.lock().unwrap_or_else(|p| p.into_inner());
+        if *holds == Holds::All {
+            *holds = Holds::of("", ext);
+        }
+        drop(holds);
         *self.place.lock().unwrap_or_else(|p| p.into_inner()) =
             Some((dir.to_owned(), stem.to_owned()));
+    }
+
+    /// Before a run of yt-dlp with `ours` on the page `info`: what an earlier one recorded is put
+    /// aside ([`put_aside`], [`finished_aside`]). The arguments for this one: it doesn't hang on
+    /// a request ([`on_air::steady`]), and DDM finishes its file ([`ARGS`], [`unconverted`]; not
+    /// without ffmpeg). None: stopped while its page was looked up, and its parts are being made
+    /// into its file, or were.
+    pub(super) fn begin_run(
+        &self,
+        ours: Vec<String>,
+        info: &Value,
+    ) -> Result<Option<Vec<String>>, String> {
+        if self.progress.lock().unwrap().state != State::Running {
+            return Ok(None);
+        }
+        // What is put aside isn't taken for more recorded ([`Recording::follow`]).
+        let mut broken = locked(&self.broken);
+        if let Some((dir, stem)) = self.place() {
+            let mut finished = locked(&self.finished);
+            let mut aside = 0;
+            if let Some(file) = finished.as_ref().filter(|f| f.is_file()) {
+                finished_aside(&dir, &stem, file)?;
+                aside += 1;
+            }
+            *finished = None;
+            drop(finished);
+            aside += put_aside(&dir, &stem)?;
+            if aside > 0 {
+                note(
+                    &self.progress,
+                    "What was recorded before is kept, and joined with the rest at the end".into(),
+                );
+            }
+        }
+        let held = self.held();
+        if let Some((_, had)) = broken.as_mut() {
+            *had = held;
+        }
+        drop(broken);
+        self.stood.store(false, Ordering::SeqCst);
+        *locked(&self.run) = Some((Instant::now(), held));
+        let mut ours = ours;
+        ours.extend(on_air::steady(info));
+        if self.ffmpeg.is_none() {
+            return Ok(Some(ours));
+        }
+        let mut ours = unconverted(ours);
+        ours.extend(ARGS.map(String::from));
+        Ok(Some(ours))
+    }
+
+    /// All that is recorded so far, in bytes.
+    fn held(&self) -> u64 {
+        let parts = self.place().and_then(|(dir, stem)| bytes(&dir, &stem));
+        let finished = locked(&self.finished)
+            .as_ref()
+            .and_then(|f| std::fs::metadata(f).ok());
+        parts.unwrap_or(0) + finished.map_or(0, |m| m.len())
+    }
+
+    /// A run ended well, its file `file`: kept as it is until the page says whether the
+    /// broadcast is over.
+    pub(super) fn finished(&self, file: PathBuf, problems: Vec<SubProblem>) {
+        *locked(&self.finished) = Some(file);
+        locked(&self.problems).extend(problems);
+    }
+
+    /// The subtitles that didn't come with it.
+    pub(super) fn problems(&self) -> Vec<SubProblem> {
+        locked(&self.problems).clone()
+    }
+
+    /// The formats a run recorded.
+    pub(super) fn took(&self, formats: Option<&str>) {
+        if let Some(f) = formats {
+            *locked(&self.took) = f.to_owned();
+        }
+    }
+
+    /// For how long the last run recorded (zero: nothing came), and whether anything is
+    /// recorded, by it or before.
+    pub(super) fn last_run(&self) -> (Duration, bool) {
+        let held = self.held();
+        let grew = *locked(&self.grew);
+        let ran = locked(&self.run)
+            .take()
+            .filter(|(_, had)| held > *had)
+            .map_or(Duration::ZERO, |(began, _)| match grew.0 == held {
+                // Not the time it stood still.
+                true => grew.1.saturating_duration_since(began),
+                false => began.elapsed(),
+            });
+        (ran, held > 0)
+    }
+
+    /// Why the last run ended: its own `error`, or that DDM ended it ([`Recording::watch`]).
+    pub(super) fn why(&self, error: String) -> String {
+        if self.stood.swap(false, Ordering::SeqCst) {
+            return format!("{} {} s", on_air::NOTHING_CAME, on_air::still().as_secs());
+        }
+        error
+    }
+
+    /// `held` is recorded now. A run nothing more comes of, though its broadcast is on the air
+    /// (its pieces refused one after another, a connection that hangs where the helper has no
+    /// time-out for it), is ended, and the broadcast looked up again as after any other trouble.
+    /// Not one recorded from its start: it waits for pieces while the broadcast ends.
+    fn watch(&self, held: u64, finishing: bool) {
+        let since = {
+            let mut grew = locked(&self.grew);
+            if grew.0 != held {
+                *grew = (held, Instant::now());
+            }
+            grew.1
+        };
+        let Some((began, _)) = *locked(&self.run) else {
+            return;
+        };
+        if finishing || self.holds_all() || since.max(began).elapsed() < on_air::still() {
+            return;
+        }
+        if let Some(run) = locked(&self.child).as_mut()
+            && !self.stood.swap(true, Ordering::SeqCst)
+        {
+            run.kill();
+        }
+    }
+
+    /// Its broadcast broke off, and DDM goes on with it by itself.
+    pub(super) fn broke_off(&self) {
+        self.went_on.store(true, Ordering::SeqCst);
+        let held = self.held();
+        let grew = *locked(&self.grew);
+        let since = if grew.0 == held {
+            grew.1
+        } else {
+            Instant::now()
+        };
+        locked(&self.broken).get_or_insert((since, held));
+    }
+
+    /// Whether DDM went on with it by itself.
+    pub(super) fn went_on(&self) -> bool {
+        self.went_on.load(Ordering::SeqCst)
+    }
+
+    /// Whether the last run holds all of the broadcast ([`Runs::LastHoldsAll`]).
+    pub(super) fn holds_all(&self) -> bool {
+        self.holds_all.load(Ordering::SeqCst)
+    }
+
+    /// How it goes.
+    pub(super) fn on_air(&self) -> OnAir {
+        OnAir {
+            gaps: self.gaps.load(Ordering::SeqCst),
+            waiting: locked(&self.broken).is_some(),
+        }
+    }
+
+    /// Whether a broadcast DDM goes on with by itself is over after all: its page `info` says so,
+    /// or the list of pieces recorded does ([`on_air::closed`]). What it put online then is
+    /// another download, not the rest of this one.
+    pub(super) fn is_over(&self, info: &Value, engine: Option<&crate::streams::Engine>) -> bool {
+        if !self.went_on() || self.holds_all() {
+            return false;
+        }
+        let took = locked(&self.took).clone();
+        !crate::streams::is_live(info) || engine.is_some_and(|e| on_air::closed(info, &took, e))
+    }
+
+    /// The page as this run looked it up: a broadcast on the air is recorded however the download
+    /// was started; one that is over is there whole, if at all.
+    pub(super) fn page(self: &Arc<Self>, info: &serde_json::Value) {
+        let live = info.get("is_live").and_then(|l| l.as_bool());
+        let status = info.get("live_status").and_then(|s| s.as_str());
+        let part = self.progress.lock().unwrap().helper == Some(crate::streams::Helper::Section);
+        if (live == Some(true) || status == Some("is_live")) && !part {
+            self.turn_on();
+        } else if live == Some(false)
+            || matches!(status, Some("was_live" | "post_live" | "not_live"))
+        {
+            self.holds_all.store(true, Ordering::SeqCst);
+        }
+    }
+
+    /// What was recorded made into its file ([`keep`]); `ended`: the one yt-dlp made as the
+    /// broadcast ended.
+    pub(super) fn keep(&self, ended: Option<PathBuf>) -> Result<Kept, String> {
+        let mut made = self.kept.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(kept) = made.clone() {
+            return Ok(kept);
+        }
+        let Some((dir, stem)) = self.place() else {
+            return Err("nothing was recorded".to_owned());
+        };
+        let how = if self.holds_all.load(Ordering::SeqCst) {
+            Runs::LastHoldsAll
+        } else {
+            Runs::Follow
+        };
+        let holds = self.holds.lock().unwrap_or_else(|p| p.into_inner()).clone();
+        // The file a run finished, not recorded on since.
+        let ended = ended.or_else(|| locked(&self.finished).clone().filter(|f| f.is_file()));
+        let kept = keep(&dir, &stem, self.ffmpeg.as_deref(), ended, how, &holds)?;
+        *made = Some(kept.clone());
+        Ok(kept)
     }
 
     fn place(&self) -> Option<(PathBuf, String)> {
@@ -57,26 +362,54 @@ impl Recording {
 
     /// While it records: the recorded bytes on the disk as the download's progress, yt-dlp's own
     /// count being ffmpeg's (often none). Ends with the run.
-    pub(super) fn follow(self: &Arc<Self>, progress: Arc<Mutex<Progress>>) {
-        let rec = self.clone();
+    fn follow(self: &Arc<Self>) {
+        let (rec, progress) = (self.clone(), self.progress.clone());
         std::thread::spawn(move || {
             loop {
                 std::thread::sleep(Duration::from_millis(700));
                 if rec.keeping.load(Ordering::SeqCst) {
                     return;
                 }
-                let on_disk = rec
-                    .place()
-                    .map(|(dir, stem)| recorded(&dir, &stem).iter().map(|(_, n)| n).sum::<u64>());
+                let on_disk = rec.place().and_then(|(dir, stem)| bytes(&dir, &stem));
+                if on_disk.is_some() && !rec.begun.swap(true, Ordering::SeqCst) {
+                    *rec.since.lock().unwrap_or_else(|p| p.into_inner()) = Instant::now();
+                }
+                // Broken off, and more comes again. (Counted under the lock: what a new run puts
+                // aside meanwhile isn't more.)
+                let (held, back) = {
+                    let mut broken = locked(&rec.broken);
+                    let held = rec.held();
+                    let back = broken.filter(|(_, had)| held > *had);
+                    let gap = back.filter(|(_, had)| *had > 0);
+                    if gap.is_some() {
+                        rec.gaps.fetch_add(1, Ordering::SeqCst);
+                    }
+                    if back.is_some() {
+                        *broken = None;
+                    }
+                    (held, gap)
+                };
                 let mut p = progress.lock().unwrap_or_else(|e| e.into_inner());
                 if p.state != State::Running {
                     return;
+                }
+                if let Some((since, _)) = back {
+                    p.events.push((
+                        std::time::SystemTime::now(),
+                        format!(
+                            "Recording again after {} s: some of that time may be missing there, or a few seconds be there twice",
+                            since.elapsed().as_secs().max(1)
+                        ),
+                    ));
                 }
                 if let Some(n) = on_disk
                     && n > p.downloaded
                 {
                     p.downloaded = n;
                 }
+                let finishing = p.finishing;
+                drop(p);
+                rec.watch(held, finishing);
             }
         });
     }
@@ -84,9 +417,9 @@ impl Recording {
     /// Stop: yt-dlp is ended (by the caller), then the parts it recorded become one file that
     /// plays ([`keep`]), on a thread of its own: the download ends Done with it, or Failed when
     /// nothing came. Its progress says "finishing" meanwhile (`VideoJob::progress`).
-    pub(super) fn keep_on_stop(self: &Arc<Self>, progress: Arc<Mutex<Progress>>, child: Child) {
+    pub(super) fn keep_on_stop(self: &Arc<Self>, child: Child) {
         self.keeping.store(true, Ordering::SeqCst);
-        let rec = self.clone();
+        let (rec, progress) = (self.clone(), self.progress.clone());
         std::thread::spawn(move || {
             // The run sees the stop and ends first: it must not take the download's end for a
             // failure of its own. Then yt-dlp and the ffmpeg it started let go of the parts.
@@ -104,28 +437,24 @@ impl Recording {
             {
                 std::thread::sleep(Duration::from_millis(100));
             }
-            let kept = match rec.place() {
-                Some((dir, stem)) => keep(&dir, &stem, rec.ffmpeg.as_deref()),
-                None => Err("nothing was recorded".to_owned()),
-            };
+            let kept = rec.keep(None);
             let mut p = progress.lock().unwrap_or_else(|e| e.into_inner());
             p.speed = 0.0;
             p.finishing = false;
             match kept {
-                Ok(f) => {
-                    let len = std::fs::metadata(&f).map_or(p.downloaded, |m| m.len());
+                Ok(kept) => {
+                    let after =
+                        crate::video::clock(rec.running_for().unwrap_or_default().as_secs());
+                    let how = if kept.as_it_was {
+                        "; in the broadcast's own quality"
+                    } else {
+                        ""
+                    };
                     p.events.push((
                         std::time::SystemTime::now(),
-                        format!(
-                            "Recording stopped after {}; kept as it was",
-                            crate::video::clock(rec.since.elapsed().as_secs())
-                        ),
+                        format!("Recording stopped after {after}{how}"),
                     ));
-                    p.total = Some(len);
-                    p.exact = Some(true);
-                    p.downloaded = len;
-                    p.side_files = side_files(&f);
-                    p.state = State::Done(f);
+                    done(&mut p, kept);
                 }
                 Err(e) => {
                     p.events
@@ -139,154 +468,76 @@ impl Recording {
     }
 }
 
-/// The parts yt-dlp is recording (or recorded) for `<stem>` in `dir`, with their sizes, largest
-/// first: its `.part` files of a media type, not a piece being fetched (`.part-Frag<N>`), its
-/// resume notes, or DDM's own files.
-pub(super) fn recorded(dir: &Path, stem: &str) -> Vec<(PathBuf, u64)> {
-    let mut parts: Vec<(PathBuf, u64)> = own_files(dir, stem, false)
-        .into_iter()
-        .filter(|p| {
-            let name = p.to_string_lossy().to_lowercase();
-            name.ends_with(".part") && !name.contains(".part-frag") && !name.contains(".ddm.")
-        })
-        .filter_map(|p| {
-            let len = std::fs::metadata(&p).ok()?.len();
-            (len > 0).then_some((p, len))
-        })
-        .collect();
-    parts.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    parts
+/// What a lock holds, whatever became of the thread that held it.
+fn locked<T>(of: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    of.lock().unwrap_or_else(|p| p.into_inner())
 }
 
-/// A name in `dir` no file has: `<stem>.<ext>`, else `<stem> (2).<ext>`…
-fn free_name(dir: &Path, stem: &str, ext: &str) -> PathBuf {
-    (1..1000)
-        .map(|n| match n {
-            1 => dir.join(format!("{stem}.{ext}")),
-            n => dir.join(format!("{stem} ({n}).{ext}")),
-        })
-        .find(|p| !p.exists())
-        .unwrap_or_else(|| dir.join(format!("{stem}.recorded.{ext}")))
-}
-
-/// What a stopped recording of `<stem>` in `dir` left, made into one file that plays: with
-/// `ffmpeg`, its parts (a picture's and a sound's, or one stream) put in an MP4 as they are;
-/// without it (or if ffmpeg fails on them), the largest part renamed for what it holds. Its
-/// pieces still being fetched are removed.
-pub(super) fn keep(dir: &Path, stem: &str, ffmpeg: Option<&Path>) -> Result<PathBuf, String> {
-    let parts = recorded(dir, stem);
-    if parts.is_empty() {
-        return Err("nothing was recorded".into());
-    }
-    let pieces: Vec<PathBuf> = own_files(dir, stem, false)
-        .into_iter()
-        .filter(|p| {
-            let n = p.to_string_lossy().to_lowercase();
-            n.contains(".part-frag") || n.ends_with(".ytdl")
-        })
-        .collect();
-    let tidy = || {
-        for p in &pieces {
-            let _ = std::fs::remove_file(p);
+/// A broadcast recorded from its start that ended by itself, saved by yt-dlp as `file`: checked,
+/// and what earlier runs recorded kept beside it.
+pub(super) fn ended(
+    rec: &Recording,
+    file: PathBuf,
+    problems: Vec<SubProblem>,
+    progress: &Mutex<Progress>,
+) {
+    progress.lock().unwrap().finishing = true;
+    let kept = rec.keep(Some(file.clone())).unwrap_or_else(|e| {
+        note(progress, e);
+        Kept {
+            file,
+            ..Default::default()
         }
+    });
+    let mut p = progress.lock().unwrap();
+    if p.state != State::Stopped {
+        p.sub_problems = problems;
+        done(&mut p, kept);
+    }
+}
+
+/// The recording `rec` is over (`last`: why): what was recorded is the download, not a failure.
+/// Whether there was something.
+pub(super) fn over(rec: &Recording, last: &str, progress: &Mutex<Progress>) -> bool {
+    let over = super::recorded::broadcast_over(last);
+    if !over && !rec.went_on() {
+        return false;
+    }
+    {
+        let mut p = progress.lock().unwrap();
+        if p.state == State::Stopped {
+            return true;
+        }
+        p.finishing = true;
+    }
+    let Ok(kept) = rec.keep(None) else {
+        return false;
     };
-    if let Some(ffmpeg) = ffmpeg {
-        let temp = dir.join(format!("{stem}.ddm-recording.mp4"));
-        let mut cmd = std::process::Command::new(ffmpeg);
-        cmd.stdin(std::process::Stdio::null());
-        cmd.args(["-hide_banner", "-nostdin", "-loglevel", "error", "-y"]);
-        for (p, _) in &parts {
-            cmd.arg("-i").arg(p);
-        }
-        for i in 0..parts.len() {
-            cmd.args(["-map", &i.to_string()]);
-        }
-        // A transport stream's ADTS sound in an MP4 (ffmpeg would refuse it otherwise).
-        cmd.args(["-c", "copy", "-bsf:a", "aac_adtstoasc"])
-            .arg(&temp);
-        let made = proc::output(cmd, "ffmpeg", Duration::from_secs(3600))
-            .is_ok_and(|_| std::fs::metadata(&temp).is_ok_and(|m| m.len() > 0));
-        if made {
-            let to = free_name(dir, stem, "mp4");
-            if std::fs::rename(&temp, &to).is_ok() {
-                for (p, _) in &parts {
-                    let _ = std::fs::remove_file(p);
-                }
-                tidy();
-                return Ok(to);
-            }
-        }
-        let _ = std::fs::remove_file(&temp);
+    let why = match (over, last) {
+        (true, on_air::OVER) => "The broadcast is over".to_owned(),
+        (true, _) => format!("The broadcast is over: {last}"),
+        _ => format!("The recording ended early, the broadcast didn't come back: {last}"),
+    };
+    note(progress, why);
+    let mut p = progress.lock().unwrap();
+    if p.state != State::Stopped {
+        p.sub_problems = rec.problems();
+        done(&mut p, kept);
     }
-    // The largest part (the picture's, when there are two) under its own name, `.part` taken off;
-    // a transport stream named as one (`named_for_content`).
-    let (biggest, _) = &parts[0];
-    let name = biggest
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    let inner = name.strip_suffix(".part").unwrap_or(&name);
-    let ext = inner
-        .rsplit_once('.')
-        .map_or("mp4", |(_, e)| e)
-        .to_ascii_lowercase();
-    let to = free_name(dir, stem, &ext);
-    // Windows: a part still held a moment after its program ended.
-    let mut renamed = Err(std::io::Error::other("not tried"));
-    for _ in 0..20 {
-        renamed = std::fs::rename(biggest, &to);
-        if renamed.is_ok() {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(250));
-    }
-    renamed.map_err(|e| format!("Cannot keep the recording: {e}"))?;
-    tidy();
-    Ok(named_for_content(to))
+    true
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Without ffmpeg, a recording from its start (a picture's and a sound's parts) keeps the
-    /// picture's, named for what it holds; the piece being fetched goes, another stem's files
-    /// and a finished file of the same name stay.
-    #[test]
-    fn a_stopped_recording_keeps_its_largest_part() {
-        let dir = tempfile::tempdir().unwrap();
-        let d = dir.path();
-        let mut ts = vec![0u8; 188 * 4];
-        for i in 0..4 {
-            ts[i * 188] = 0x47;
-        }
-        std::fs::write(d.join("Live.f299.mp4.part"), &ts).unwrap();
-        std::fs::write(d.join("Live.f140.m4a.part"), [1u8; 100]).unwrap();
-        std::fs::write(d.join("Live.f299.mp4.part-Frag12"), [2u8; 10]).unwrap();
-        std::fs::write(d.join("Other.mp4.part"), [3u8; 999]).unwrap();
-        std::fs::write(d.join("Live.mp4"), [4u8; 5]).unwrap();
-        assert_eq!(
-            recorded(d, "Live")
-                .iter()
-                .map(|(p, n)| (p.file_name().unwrap().to_string_lossy().into_owned(), *n))
-                .collect::<Vec<_>>(),
-            [
-                ("Live.f299.mp4.part".to_owned(), 752),
-                ("Live.f140.m4a.part".to_owned(), 100)
-            ]
-        );
-        let kept = keep(d, "Live", None).unwrap();
-        assert_eq!(kept.file_name().unwrap(), "Live (2).ts");
-        assert_eq!(std::fs::read(&kept).unwrap(), ts);
-        assert!(!d.join("Live.f299.mp4.part-Frag12").exists());
-        assert!(d.join("Other.mp4.part").exists());
-        assert_eq!(std::fs::read(d.join("Live.mp4")).unwrap(), [4u8; 5]);
-        // Nothing recorded yet: said so.
-        let empty = tempfile::tempdir().unwrap();
-        assert_eq!(
-            keep(empty.path(), "Live", None),
-            Err("nothing was recorded".to_owned())
-        );
-    }
+/// The download ends with the recording it `kept`.
+pub(super) fn done(p: &mut Progress, kept: Kept) {
+    let now = std::time::SystemTime::now();
+    p.events.extend(kept.notes.into_iter().map(|n| (now, n)));
+    let len = std::fs::metadata(&kept.file).map_or(p.downloaded, |m| m.len());
+    p.speed = 0.0;
+    p.finishing = false;
+    p.total = Some(len);
+    p.exact = Some(true);
+    p.downloaded = len;
+    p.side_files = side_files(&kept.file);
+    p.side_files.extend(kept.beside);
+    p.state = State::Done(kept.file);
 }

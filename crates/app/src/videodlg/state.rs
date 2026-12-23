@@ -57,6 +57,11 @@ impl VideoDialog {
             sub_picks: Vec::new(),
             open_subs: false,
             embed: false,
+            covers: true,
+            more: Vec::new(),
+            sound_pick: Default::default(),
+            per_chapter: false,
+            liked_sounds: Vec::new(),
             pref: Subs::default(),
             more_subs: None,
             translated: Vec::new(),
@@ -74,6 +79,18 @@ impl VideoDialog {
             mark: None,
             live_start: false,
         }
+    }
+
+    /// Songs get the video's picture as their cover, or don't, as last time.
+    pub fn with_covers(mut self, on: bool) -> Self {
+        self.covers = on;
+        self
+    }
+
+    /// The languages chosen for the last video heard in several, ticked in the next.
+    pub fn with_sounds(mut self, liked: Vec<String>) -> Self {
+        self.liked_sounds = liked;
+        self
     }
 
     /// What a playlist's list opens with: the subtitles preferred, its files numbered or not,
@@ -261,10 +278,21 @@ impl VideoDialog {
             v.title = title.to_owned();
         }
         // A stream DDM read: its own choices (a TS stream named as one).
-        let choices = match &self.direct {
-            Some(r) => r.choices(merge),
-            None => mdm_tools::resolve::choices(&v, merge),
+        let mut choices = match &self.direct {
+            Some(r) => r.window_choices(merge),
+            None => mdm_tools::resolve::window_choices(&v, merge),
         };
+        self.more = match &self.direct {
+            Some(_) => Vec::new(),
+            None => mdm_tools::resolve::more(&v, merge),
+        };
+        // Nothing to look for behind "More choices..." but the subtitles alone: in the list.
+        let alone = |c: &Choice| mdm_tools::resolve::subtitles_alone(&c.selector);
+        if !choices.is_empty() && self.more.iter().all(alone) {
+            choices.append(&mut self.more);
+        }
+        let sounds = mdm_tools::resolve::sounds(&v);
+        self.sound_pick = super::sound::SoundPick::new(sounds, &self.liked_sounds);
         self.chosen = 0;
         self.rows = Default::default();
         self.error = choices
@@ -570,7 +598,10 @@ impl VideoDialog {
             start_now,
             context: self.context(),
             subs: subs_for_choice(c, &chosen),
-            remember: (!self.subs.is_empty()).then_some(chosen),
+            // (Not what the subtitles alone took, one language at least.)
+            remember: (!self.subs.is_empty() && !self.words_alone()).then_some(chosen),
+            covers: mdm_tools::resolve::holds_cover(c).then_some(self.covers),
+            heard: self.sound_pick.liked(),
             // The menu's look-up, for the page and quality it was made for.
             preloaded: self
                 .preloaded
@@ -589,6 +620,16 @@ impl VideoDialog {
                 .filter(|_| self.page.trim() == self.looked_up),
             take,
         })))
+    }
+
+    /// "More choices...": every kind of picture the page has, under the list's own.
+    pub(crate) fn show_more(&mut self) {
+        let more = std::mem::take(&mut self.more);
+        if let Some((_, choices)) = self.video.as_mut().filter(|_| !more.is_empty()) {
+            self.chosen = choices.len();
+            choices.extend(more);
+            self.name_from_choice();
+        }
     }
 
     /// Chooses the quality on row `row`, as a click on it does.
@@ -671,6 +712,7 @@ impl VideoDialog {
             // The part's mark goes on the new name (`follow_mark`).
             self.mark = None;
         }
+        self.tick_for_words();
         self.follow_sound();
     }
 }

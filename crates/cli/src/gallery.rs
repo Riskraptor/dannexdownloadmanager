@@ -61,7 +61,8 @@ impl GalleryGet {
             anyhow::bail!("DDM can't read a gallery at this address");
         }
         let name = mdm_tools::gallery::name_of(&url::Url::parse(&url)?);
-        let folder = output.join(name);
+        // (Whole: the helper, which runs in a folder of DDM's, names the files by it.)
+        let folder = mdm_tools::proc::absolute(&output.join(name));
         let ask = mdm_tools::gallery::Ask { limit, rate: None };
         // DDM's engine downloads the files gallery-dl lists (#769), as `get` downloads one.
         let job = mdm_tools::gallery::GalleryJob::start(

@@ -108,6 +108,10 @@ fn why_a_video_cant_be_had_in_plain_words() {
             "ERROR: [youtube] abc: Requested format is not available. Use --list-formats for a list of available formats",
             "can't read this video yet",
         ),
+        (
+            "ERROR: [youtube] abc: The page needs to be reloaded.",
+            "can't read this video yet",
+        ),
     ];
     for (e, want) in cases {
         let text = said(e, false);
@@ -132,6 +136,7 @@ fn why_a_video_cant_be_had_in_plain_words() {
     assert!(lookup_error(age, false, Some(&firefox)).contains("wasn't enough"));
     // The tools may be too old for these: the look-up updates them and tries again.
     assert!(tools_outdated(cases[11].0) && tools_outdated(cases[12].0));
+    assert!(tools_outdated(cases[13].0));
     assert!(!tools_outdated(cases[0].0) && !tools_outdated(age));
 }
 
@@ -478,6 +483,7 @@ fn the_quality_menu_adds_what_the_window_would() {
         title: "master".into(),
         duration: None,
         formats: Vec::new(),
+        captions: Vec::new(),
     };
     assert_eq!(
         page_title(&with_title, &read.video(), page),
@@ -672,8 +678,8 @@ fn a_playlist_as_sound_saves_in_music() {
         Some(VideoOut::Many(add)) => (add.folder.parent().unwrap().to_owned(), add.how.category),
         _ => panic!("a playlist is added"),
     };
-    // "Audio only, original" (7), then "Up to 1080p" (3).
-    for (pick, folder, category) in [("7", music, Category::Music), ("3", video, Category::Video)] {
+    // "Audio only, original" (8), then "Up to 1080p" (3).
+    for (pick, folder, category) in [("8", music, Category::Music), ("3", video, Category::Video)] {
         let mut d = looked_up(true);
         d.show_sample_list(pick);
         // As each frame of the window does.
@@ -790,7 +796,7 @@ fn take_of(start: u64, end: u64, exact: bool) -> mdm_tools::video::Take {
             end: Some(end),
         }),
         exact,
-        live: None,
+        ..Default::default()
     }
 }
 
@@ -812,6 +818,102 @@ fn a_live_broadcast_and_where_its_recording_begins() {
     d.show_sample();
     assert_eq!(d.take().unwrap().live, None);
     assert!(!d.live_start);
+}
+
+/// With the sound alone, the song's cover is asked for and the answer handed on; a film says
+/// nothing of it.
+#[test]
+fn a_songs_cover_is_chosen_with_it() {
+    let covers = |d: &VideoDialog| match d.added() {
+        Some(VideoOut::One(add)) => add.covers,
+        _ => panic!("a video is added"),
+    };
+    let mut d = looked_up(true);
+    let (song, film) = rows(&d);
+    choose(&mut d, film);
+    assert_eq!(covers(&d), None);
+    choose(&mut d, song);
+    assert_eq!(covers(&d), Some(true));
+    let mut d = d.with_covers(false);
+    choose(&mut d, song);
+    assert_eq!(covers(&d), Some(false));
+}
+
+/// "More choices..." shows every kind of picture, the first of them chosen, and is gone then;
+/// one for televisions is among the sizes from the start.
+#[test]
+fn more_qualities_come_under_the_list() {
+    let mut d = VideoDialog::blank(PathBuf::from("Videos"));
+    d.show_sample_dubbed();
+    let short = d.video.as_ref().unwrap().1.len();
+    let labels = |d: &VideoDialog| -> Vec<String> {
+        let all = &d.video.as_ref().unwrap().1;
+        all.iter().map(|c| choice_label(&c.label)).collect()
+    };
+    let tv = choice_label(&format!("{} 1080p MP4", mdm_tools::resolve::COMPATIBLE));
+    assert!(labels(&d).contains(&tv), "{:?}", labels(&d));
+    assert!(!d.more.is_empty());
+    d.show_more();
+    assert_eq!(d.chosen, short);
+    assert!(labels(&d)[short].contains("2160p 60fps HDR AV1 MP4"));
+    assert!(d.more.is_empty());
+    d.show_more();
+    assert_eq!(d.chosen, short, "once");
+}
+
+/// The subtitles alone can be asked for: one language at least is ticked then, and what was
+/// ticked for it isn't remembered for the next video.
+#[test]
+fn the_subtitles_alone_are_a_choice() {
+    let mut d = VideoDialog::blank(PathBuf::from("Videos"));
+    d.show_sample();
+    d.show_more();
+    let rows = &d.video.as_ref().unwrap().1;
+    let row = rows.len() - 1;
+    assert_eq!(choice_label(&rows[row].label), "Subtitles only");
+    d.sub_picks.clear();
+    choose(&mut d, row);
+    let Some(VideoOut::One(add)) = d.added() else {
+        panic!("the subtitles are added")
+    };
+    assert!(!add.subs.langs.is_empty());
+    assert!(add.remember.is_none());
+    assert!(add.take.is_whole());
+    assert!(d.name.ends_with(".srt"), "{}", d.name);
+}
+
+/// A dubbed video is downloaded in the language chosen last time, and the choice goes with it.
+#[test]
+fn a_dubbed_video_is_heard_in_the_language_chosen() {
+    let add = |d: &VideoDialog| match d.added() {
+        Some(VideoOut::One(add)) => (add.take.sounds.clone(), add.heard.clone()),
+        _ => panic!("a video is added"),
+    };
+    let blank = || VideoDialog::blank(PathBuf::from("Videos"));
+    let mut d = blank();
+    d.show_sample_dubbed();
+    assert_eq!(add(&d), (vec![], Some(vec![])), "the usual one");
+    let mut d = blank().with_sounds(vec!["fr".into()]);
+    d.show_sample_dubbed();
+    let french = vec!["fr-FR".to_owned()];
+    assert_eq!(add(&d), (french.clone(), Some(french)));
+    // One heard in one language alone: the last choice isn't touched.
+    let mut d = blank().with_sounds(vec!["fr".into()]);
+    d.show_sample();
+    assert_eq!(add(&d), (vec![], None));
+}
+
+/// A video with chapters can be saved as a file for each of them too; another isn't asked.
+#[test]
+fn a_video_with_chapters_is_offered_in_files() {
+    let asked = |d: &VideoDialog| d.take().unwrap().per_chapter;
+    let mut d = VideoDialog::blank(PathBuf::from("Videos"));
+    d.show_sample_dubbed();
+    assert!(d.in_chapters() && !asked(&d), "not unless it is ticked");
+    d.per_chapter = true;
+    assert!(asked(&d));
+    d.show_sample();
+    assert!(!d.in_chapters() && !asked(&d));
 }
 
 /// The part's mark replaces the last one before the extension, and only that.
@@ -854,6 +956,23 @@ fn only_sabr_offered_is_said_plainly() {
     assert_eq!(sabr_lookup_error(none, None), None);
     let other = "ERROR: [youtube] aqz-KE-bpKQ: Video unavailable";
     assert_eq!(sabr_lookup_error(other, Some(&facts(true))), None);
+}
+
+/// A look-up that found no picture is made again once what reads the page's scripts is there;
+/// one that did, a broadcast, a playlist and any other failure aren't.
+#[test]
+fn a_look_up_without_a_picture_is_made_again() {
+    let none = |e: &str| super::words::no_format(e);
+    assert!(none(
+        "ERROR: [youtube] aqz-KE-bpKQ: Requested format is not available"
+    ));
+    assert!(none("WARNING: Only images are available for download."));
+    assert!(!none("ERROR: [youtube] aqz-KE-bpKQ: Video unavailable"));
+    assert!(!none("ERROR: unable to download webpage: HTTP Error 404"));
+    // Only the sites whose pages need it.
+    assert!(!crate::autohelpers::scripts::missing_for(
+        "https://video.example/watch?v=1"
+    ));
 }
 
 /// The stream read beside yt-dlp's look-up: the first HLS or DASH stream the page's own data

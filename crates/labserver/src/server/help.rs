@@ -17,6 +17,9 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
     digest=sha256  Digest: SHA-256=... of the whole file (RFC 3230)
     describedby=URL  Link: <URL>; rel=describedby; type="application/metalink4+xml"
     expires=UNIXMS 403 after that time (what /redirect?ttl_ms= adds)
+    opens=UNIXMS   403 before that time (a link a site gives out ahead of time)
+    most=SIZE      403 unless the request has a Range of SIZE bytes at most (a server that gives
+                   its files out in small pieces only)
     uses=N         403 once this path and query has served N requests (what /redirect?uses= adds,
                    with a link= of its own)
     budget=SIZE    a signed link that expires once this path and query has served SIZE bytes in
@@ -190,7 +193,11 @@ GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (
     answer only Authorization: Bearer TOKEN, which the page's player sends), key_player=1 (the
     key answers only X-Tube-Player: lab, which the page's player sends with its key requests,
     once for each read of video.m3u8), key_elsewhere=1 (key.bin answers no one, the page's
-    player asks for the key at kk.bin) (src/tube.rs)
+    player asks for the key at kk.bin), gone=N,N (those pieces 404 for ever), guard=1|plain|all
+    (the pieces, or the playlists too, only for a browser's request), gzip=key|quiet|list|pieces
+    (sent compressed unasked), file=1|whole|short (parts of one file, all.ts; its server ignores
+    ranges; each part's first answer half of it), cut=N (piece N's first answer stops in the
+    middle, no length said) (src/tube.rs)
 GET /catch/sw?manifest=PATH  a player whose requests go through the page's service worker
     (/catch/sw.js): the browser sees them with no tab
 GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)
@@ -210,9 +217,17 @@ GET /lists/channel?playlists=K&videos=N   a feed of K playlists (3), each of N v
 GET /lists/playlist?id=P&videos=N   a feed of its videos, in order
 GET /lists/watch?v=P-I   a video's page: /media/clip.mp4 with French captions and their
     translations into hr and en
-GET /lists/captions?v=P-I&lang=fr[&tlang=hr][&fmt=srt]   the captions; a translation is refused
+GET /lists/cover.png   a video's picture (8 by 8, blue)
+GET /lists/captions.vtt?v=P-I&lang=fr[&tlang=hr][&fmt=srt]   the captions; a translation is refused
     (429) the first refuse=R times (1, or always), player=1: always but to pot=lab-player
-    (refuse= and player= on any of the pages are handed on to the addresses it names)
+    (refuse=, player= and subs=srt, captions as SubRip, on any of the pages are handed on to
+    the addresses it names)
+
+ON AIR  a live broadcast (src/on_air.rs)
+GET /on-air/NAME/live.m3u8   a list of pieces (4 s of real MPEG-TS, silence) that moves on with the
+    clock; each NAME a broadcast of its own. end=SECS: over after so long. at=N&times=K&how=H:
+    the Nth time it is asked for and K-1 after (0: for good) it isn't given: hang, drop, or a
+    status (503)
 
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and

@@ -115,6 +115,9 @@ impl App {
             self.settings.list_numbers = numbers;
             self.dirty = true;
         }
+        if let Some(covers) = add.covers {
+            self.keep_song_covers(covers);
+        }
         if add.follow {
             self.follow_lists(&add);
         }
@@ -250,7 +253,7 @@ impl App {
         }
         if add.how.start_now {
             self.queues[0].items.extend(ids.iter().copied());
-            self.start_queue(0);
+            self.start_queue_for(0, &ids);
         } else if add.select {
             self.queue_later(ids.clone(), self.settings.queue_panel_later);
         } else {
@@ -376,7 +379,7 @@ impl App {
         match Listing::start(&tool.exe, &page, &browser, next, None) {
             Ok(listing) => self.lists.reading = Some((id, listing)),
             Err(e) => {
-                let why = mdm_tools::words::own(&e.to_string()).into_owned();
+                let why = crate::playlistdlg::stopped_for(&e.to_string());
                 self.lists.store.broke_off(id, next, &why, now);
                 self.lists.dirty = true;
             }
@@ -392,7 +395,7 @@ impl App {
         let last = entries.last().map(|e| e.index);
         match &p.error {
             Some(e) => {
-                let why = mdm_tools::words::own(e).into_owned();
+                let why = crate::playlistdlg::stopped_for(e);
                 tracing::info!("a list broke off after {} videos: {why}", entries.len());
                 let next = last.map_or(job.next, |i| i + 1);
                 self.lists.store.broke_off(id, next, &why, unix_now());

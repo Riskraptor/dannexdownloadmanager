@@ -329,10 +329,14 @@ pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
         F::Expired => t("The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.").to_owned(),
         // i18n: a video's download failed: the disk refused its pieces (full, removed, no permission)
         F::Disk => t("The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.").to_owned(),
+        // i18n: the recording of a live broadcast failed with nothing recorded: it wasn't reached, or broke off each time
+        F::Broadcast => t("The live broadcast couldn't be recorded: it can't be reached, or it broke off each time. Check that it is still on the air, then Resume.").to_owned(),
         // i18n: a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
         F::Merge => t("The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.").to_owned(),
         // i18n: a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
         F::KeyRefused => t("The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.").to_owned(),
+        // i18n: a download of a video's subtitles alone failed: the video has none in the languages chosen, or its site refused to give them
+        F::NoSubtitles => t("No subtitles came: the video has none in these languages, or its site refuses them just now. Try other languages, or again later.").to_owned(),
         F::Tool(e) => crate::videodlg::plain_lookup_error(e, false, None, url.as_str()),
     }
 }
@@ -448,6 +452,33 @@ pub fn certificate(host: &str, fault: &CertFault) -> String {
         }
     };
     fmt(text, &[("server", &ltr(host))])
+}
+
+/// Why a part DDM gets by itself for videos couldn't be downloaded: which server, what went
+/// wrong, what to look at. Any other trouble (the disk, a release that isn't right) as [`tools`].
+pub fn part(e: &mdm_tools::Error) -> String {
+    use mdm_tools::Error as E;
+    let server = match e {
+        E::Http(h) if h.status().is_none() => h.url().and_then(|u| u.host_str()),
+        E::Download(mdm_engine::Error::Http(h)) => h.url().and_then(|u| u.host_str()),
+        _ => None,
+    };
+    let unreachable = match e {
+        E::Http(h) => h.status().is_none(),
+        E::Download(d) => d.network_lost(),
+        _ => false,
+    };
+    if !unreachable {
+        return tools(e);
+    }
+    let server = server.unwrap_or("github.com");
+    fmt(
+        // i18n: a part DDM needs for videos couldn't be downloaded; {reason} = what went wrong ("cannot connect to github.com"), {server} = the server it comes from (github.com)
+        t(
+            "{reason}. Check the connection, and that no firewall, antivirus or proxy blocks {server}.",
+        ),
+        &[("reason", &tools(e)), ("server", &ltr(server))],
+    )
 }
 
 /// A network error in words a user can act on, with the server's name (a redirect may have led to
@@ -589,6 +620,21 @@ mod tests {
             );
         }
         assert!(video(&F::Server(Some(503)), &url).contains("503"));
+    }
+
+    /// A part that couldn't be downloaded: the server and what to look at; the disk's trouble as
+    /// it is.
+    #[test]
+    fn a_part_that_didnt_come_says_where_from() {
+        let lost = mdm_tools::Error::Download(Error::ShortBody);
+        let said = part(&lost);
+        assert!(
+            said.contains("github.com") && said.contains("firewall"),
+            "{said}"
+        );
+        let disk = mdm_tools::Error::Io(std::io::Error::other("no room"));
+        assert_eq!(part(&disk), tools(&disk));
+        assert!(!part(&mdm_tools::Error::BadChecksum).contains("github.com"));
     }
 
     #[test]

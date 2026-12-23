@@ -73,7 +73,7 @@ pub(super) fn take_checks(me: &Path) {
             end: Some(150),
         }),
         exact: true,
-        live: None,
+        ..Default::default()
     };
     let job = start(&exe, &rt, out.path(), &part, Some(me));
     let p = wait_end(&job, 60);
@@ -134,6 +134,65 @@ pub(super) fn take_checks(me: &Path) {
     );
     assert!(!out.path().join("args.txt").exists());
 
+    // Several sounds in one file, each by its language; and a stream kept as its site sends it,
+    // which nothing repairs.
+    let asked = |selector: &str, take: &Take| {
+        let out = tempfile::tempdir().unwrap();
+        let job = VideoJob::start_with(
+            &exe,
+            "https://video.example/talk",
+            selector,
+            out.path(),
+            "Talk",
+            None,
+            Some(me),
+            None,
+            &Default::default(),
+            &Subs::default(),
+            None,
+            None,
+            take,
+        )
+        .expect("started");
+        let p = wait_end(&job, 60);
+        assert!(matches!(p.state, State::Done(_)), "{p:?}");
+        args_in(out.path())
+    };
+    let after = |args: &[String], name: &str| {
+        let at = args.iter().position(|a| a == name);
+        at.and_then(|i| args.get(i + 1)).cloned()
+    };
+    let dubbed = Take {
+        sounds: vec!["de-DE".into(), "fr".into()],
+        ..Default::default()
+    };
+    let args = asked("bv*+ba/b", &dubbed);
+    assert!(args.iter().any(|a| a == "--audio-multistreams"), "{args:?}");
+    let format = after(&args, "-f").unwrap();
+    assert!(
+        format.contains("+ba[language=de-DE]+ba[language=fr]") && format.ends_with("/b"),
+        "{format}"
+    );
+    let args = asked("ts:b[height=720][protocol^=m3u8]", &Take::default());
+    let format = after(&args, "-f").unwrap();
+    assert!(!format.contains("ts:"), "{format}");
+    assert_eq!(after(&args, "--fixup").as_deref(), Some("never"));
+    let args = asked("mkv:b[height=720]", &Take::default());
+    assert!(!after(&args, "-f").unwrap().contains("mkv"), "{args:?}");
+    assert_eq!(
+        after(&args, "--merge-output-format").as_deref(),
+        Some("mkv")
+    );
+    assert_eq!(after(&args, "--remux-video").as_deref(), Some("mkv"));
+    let args = asked("b[height=720]", &Take::default());
+    assert_eq!(
+        after(&args, "--merge-output-format").as_deref(),
+        Some("mp4")
+    );
+    assert_eq!(after(&args, "--remux-video"), None);
+    assert_eq!(after(&args, "--fixup"), None);
+    assert!(!args.iter().any(|a| a == "--audio-multistreams"));
+
     // A live broadcast from its start: `--live-from-start`, recorded until Stop, which keeps
     // what came as a file that plays (here the transport stream, named as one: no ffmpeg).
     let out = tempfile::tempdir().unwrap();
@@ -145,7 +204,7 @@ pub(super) fn take_checks(me: &Path) {
     let job = start(&exe, &rt, out.path(), &live, None);
     assert!(job.is_recording());
     let end = Instant::now() + Duration::from_secs(60);
-    while job.progress().downloaded < 188 * 16 * 5 {
+    while job.progress().downloaded < 188 * 16 * 5 || job.recording_for().is_none() {
         assert!(
             Instant::now() < end,
             "nothing recorded: {:?}",

@@ -44,13 +44,31 @@ pub(super) fn list_checks(me: &Path) {
     let (args, _file) = cookies.args(page).unwrap();
     let out =
         mdm_tools::proc::look_up(&exe, &["-J".to_owned()], page, Duration::from_secs(30)).unwrap();
-    assert!(!out.without_cookies, "no cookies, so nothing to retry");
+    assert!(
+        out.without_cookies.is_none(),
+        "no cookies, so nothing to retry"
+    );
     let first = ["-J".to_owned()]
         .into_iter()
         .chain(args)
         .collect::<Vec<_>>();
     let out = mdm_tools::proc::look_up(&exe, &first, page, Duration::from_secs(30)).unwrap();
-    assert!(out.without_cookies, "the second look-up, without them");
+    use mdm_tools::proc::Cookieless;
+    assert_eq!(
+        out.without_cookies,
+        Some(Cookieless::NoFormat),
+        "the second look-up, without them"
+    );
+    // Refused with them, or not readable: once more without them too.
+    for (page, why) in [
+        ("robots", Cookieless::Refused),
+        ("refused", Cookieless::Refused),
+        ("unreadable", Cookieless::Unreadable),
+    ] {
+        let page = format!("https://cookies.example/{page}");
+        let out = mdm_tools::proc::look_up(&exe, &first, &page, Duration::from_secs(30)).unwrap();
+        assert_eq!(out.without_cookies, Some(why), "{page}");
+    }
 
     // Six thousand, whole: all of them, in order, the private ones marked.
     let t = Instant::now();
@@ -84,6 +102,34 @@ pub(super) fn list_checks(me: &Path) {
     let p = wait(&l);
     let rest = l.entries_from(0);
     assert_eq!((rest.len(), rest[0].index, p.error), (180, 121, None));
+
+    // A page that came without its videos: the helper only warns and ends well, and why the
+    // list stops there is told all the same.
+    let url = "https://list.example/playlist/300?lost=121";
+    let l = Listing::start(&exe, url, &none, 1, None).unwrap();
+    let p = wait(&l);
+    assert_eq!((l.entries_from(0).len(), p.total), (120, Some(300)));
+    let why = p.error.as_deref().unwrap_or("");
+    assert!(why.contains("Incomplete data received. Giving up"), "{p:?}");
+    let l = Listing::start(&exe, url, &none, 121, None).unwrap();
+    assert_eq!((wait(&l).error, l.entries_from(0).len()), (None, 180));
+    // Videos the site counts but keeps to itself: the list's own end, nothing broke off; nor did
+    // it when the pages asked for were all there.
+    let l = Listing::start(
+        &exe,
+        "https://list.example/playlist/300?hidden=299",
+        &none,
+        1,
+        None,
+    );
+    let l = l.unwrap();
+    let p = wait(&l);
+    assert_eq!(
+        (l.entries_from(0).len(), p.total, p.error),
+        (298, Some(300), None)
+    );
+    let l = Listing::start(&exe, url, &none, 1, Some(120)).unwrap();
+    assert_eq!((wait(&l).error, l.entries_from(0).len()), (None, 120));
 
     // Stopped part-way: what was listed stays, and it's done at once.
     let l = Listing::start(&exe, "https://list.example/playlist/20000", &none, 1, None).unwrap();

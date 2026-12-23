@@ -27,8 +27,8 @@ impl VideoDialog {
                 ..Default::default()
             });
         }
-        // A stream DDM reads itself is saved whole.
-        if self.direct.is_some() {
+        // A stream DDM reads itself is saved whole, and so are the subtitles alone.
+        if self.direct.is_some() || self.words_alone() {
             return Ok(Take::default());
         }
         let section = mdm_tools::video::section(&self.part_from, &self.part_to, v.duration)?;
@@ -36,7 +36,53 @@ impl VideoDialog {
             exact: self.exact_cut && section.is_some(),
             section,
             live: None,
+            sounds: self.sound_pick.asked(self.sound_alone()),
+            per_chapter: self.per_chapter && self.in_chapters(),
         })
+    }
+
+    /// The video has chapters: it can be saved as a file for each of them as well.
+    pub(super) fn in_chapters(&self) -> bool {
+        self.direct.is_none()
+            && (self.video.as_ref()).is_some_and(|(v, _)| v.chapters > 0 && !v.live)
+    }
+
+    /// "One file per chapter too", at `at` of the window that starts at `o`.
+    pub(super) fn chapters_box(&mut self, ui: &mut Ui, at: Pos2, ffmpeg: bool, o: Pos2) {
+        let mut on = self.per_chapter && ffmpeg;
+        let resp = winui::checkbox_until(
+            ui,
+            at,
+            &mut on,
+            // i18n: checkbox in Download video, for a video with chapters (an album, a long talk): besides the whole file, each chapter is saved as a file of its own, in a folder beside it
+            "One file per chapter too",
+            ffmpeg,
+            Some(o.x + 489.0),
+        );
+        winui::why_disabled(resp, !ffmpeg, "This needs the video converter");
+        if ffmpeg {
+            self.per_chapter = on;
+        }
+    }
+
+    /// The choice made saves only the subtitles.
+    pub(super) fn words_alone(&self) -> bool {
+        let choice = self.video.as_ref().and_then(|(_, c)| c.get(self.chosen));
+        choice.is_some_and(|c| mdm_tools::resolve::subtitles_alone(&c.selector))
+    }
+
+    /// With the subtitles alone chosen, one language at least is ticked: the first listed, when
+    /// none is.
+    pub(super) fn tick_for_words(&mut self) {
+        if self.words_alone() && self.sub_picks.is_empty() && !self.subs.is_empty() {
+            self.sub_picks = vec![1 + usize::from(all_offered(&self.subs))];
+        }
+    }
+
+    /// The choice made saves only the sound.
+    pub(super) fn sound_alone(&self) -> bool {
+        let choice = self.video.as_ref().and_then(|(_, c)| c.get(self.chosen));
+        choice.is_some_and(mdm_tools::resolve::is_audio)
     }
 
     /// From / To as a new video's: its start and its end (the whole of it).
@@ -167,6 +213,30 @@ impl VideoDialog {
             self.exact_cut = true;
         }
         self.follow_mark();
+    }
+
+    /// A video of every kind of picture, heard in three languages (`/show video-kinds`;
+    /// `video-kinds:more`: the kinds shown).
+    pub fn show_sample_dubbed(&mut self) {
+        const SAMPLE: &str = r#"{"title": "A walk around the old harbour", "duration": 754,
+            "chapters": [{"start_time": 0, "end_time": 212, "title": "The quay"}, {"start_time": 212, "end_time": 754, "title": "The lighthouse"}], "formats": [
+            {"format_id": "140-0", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "language": "fr-FR", "filesize": 12200000},
+            {"format_id": "140-1", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "language": "de-DE", "filesize": 12200000},
+            {"format_id": "140-2", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "language": "en", "filesize": 12200000},
+            {"format_id": "251", "ext": "webm", "vcodec": "none", "acodec": "opus", "language": "en", "filesize": 11900000},
+            {"format_id": "134", "ext": "mp4", "height": 360, "fps": 30, "vcodec": "avc1.4d401e", "acodec": "none", "filesize": 31000000},
+            {"format_id": "136", "ext": "mp4", "height": 720, "fps": 30, "vcodec": "avc1.4d401f", "acodec": "none", "filesize": 98000000},
+            {"format_id": "137", "ext": "mp4", "height": 1080, "fps": 30, "vcodec": "avc1.640028", "acodec": "none", "filesize": 214000000},
+            {"format_id": "248", "ext": "webm", "height": 1080, "fps": 30, "vcodec": "vp9", "acodec": "none", "filesize": 143000000},
+            {"format_id": "399", "ext": "mp4", "height": 1080, "fps": 30, "vcodec": "av01.0.08M.08", "acodec": "none", "filesize": 112000000},
+            {"format_id": "315", "ext": "webm", "height": 2160, "fps": 60, "vcodec": "vp9", "acodec": "none", "filesize": 1420000000},
+            {"format_id": "701", "ext": "mp4", "height": 2160, "fps": 60, "vcodec": "av01.0.13M.10", "acodec": "none", "dynamic_range": "HDR10", "filesize": 1130000000}]}"#;
+        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+            self.page = "https://video.example/harbour".into();
+            self.looked_up = self.page.clone();
+            self.auto_look = false;
+            self.set_video_with(v, true);
+        }
     }
 
     /// A live broadcast looked up, recorded from its start (`/show video-live`).

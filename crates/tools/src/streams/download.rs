@@ -58,10 +58,20 @@ struct Wait<'a> {
 
 /// Whether `url` answers a stream's request (`headers`, its first byte) within [`PROBE`].
 fn answers(engine: &Engine, url: &Url, headers: &[(String, String)]) -> bool {
+    asked_for(engine, url, headers, 1).is_some_and(|s| s.is_success())
+}
+
+/// What `url` answers, within [`PROBE`], when its first `len` bytes are asked for.
+fn asked_for(
+    engine: &Engine,
+    url: &Url,
+    headers: &[(String, String)],
+    len: u64,
+) -> Option<reqwest::StatusCode> {
     let mut asked = header_map(headers);
     asked.insert(
         reqwest::header::RANGE,
-        HeaderValue::from_static("bytes=0-0"),
+        HeaderValue::from_str(&format!("bytes=0-{}", len - 1)).ok()?,
     );
     // The person's own cookies for it (Options → Sites Logins), as the download would send.
     if let Some(jar) = &engine.opts.cookies {
@@ -69,16 +79,49 @@ fn answers(engine: &Engine, url: &Url, headers: &[(String, String)]) -> bool {
     }
     // The client is made inside the engine's runtime, as its connections need.
     engine.handle.block_on(async {
-        let Ok(client) = mdm_engine::http_client(&engine.opts, url) else {
-            return false;
-        };
+        let client = mdm_engine::http_client(&engine.opts, url).ok()?;
         let sent = client.get(url.clone()).headers(asked).send();
         tokio::time::timeout(PROBE, sent)
             .await
             .ok()
             .and_then(Result::ok)
-            .is_some_and(|r| r.status().is_success())
+            .map(|r| r.status())
     })
+}
+
+/// The size a server that refuses a whole file is asked for at a time: some give theirs out in
+/// small pieces only (Bilibili's, as their own player asks).
+const PIECE: u64 = 1 << 20;
+
+/// The servers found so, for the rest of the session: asked so from the start.
+static SMALL: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// A server's name and port.
+fn server(url: &Url) -> String {
+    let port = url.port_or_known_default().unwrap_or_default();
+    format!("{}:{port}", url.host_str().unwrap_or("?"))
+}
+
+fn small(url: &Url) -> bool {
+    let known = SMALL.lock().unwrap_or_else(|e| e.into_inner());
+    known.contains(&server(url))
+}
+
+fn remember_small(url: &Url) {
+    let (mut known, server) = (SMALL.lock().unwrap_or_else(|e| e.into_inner()), server(url));
+    if !known.contains(&server) {
+        // (A site has a handful of them.)
+        if known.len() >= 100 {
+            known.remove(0);
+        }
+        known.push(server);
+    }
+}
+
+/// Whether `e` is a server's refusal, which may be of the whole file only.
+fn refusal(e: &mdm_engine::Error) -> bool {
+    use mdm_engine::Error as E;
+    matches!(e, E::BotCheck | E::LinkExpired) || matches!(e, E::Status(s) if s.as_u16() == 403)
 }
 
 /// How following a stream's engine download ended.
@@ -123,6 +166,9 @@ pub fn fetch(
         if let Some(dir) = s.path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
+        if !wait::until(s.available_at, &plan.label(i), report) {
+            return Fetched::Stopped;
+        }
         if matches!(s.kind, Kind::Hls { .. } | Kind::Dash(_)) {
             match fetch_pieces(plan, i, &mut known, engine, relink, current, report) {
                 Fetched::Done => continue,
@@ -139,6 +185,15 @@ pub fn fetch(
         if let Some(alt) = stand_in {
             let _ = stream.url.set_host(Some(&alt));
         }
+        if matches!(stream.kind, Kind::File { chunk: None }) && small(&stream.url) {
+            stream.kind = Kind::File { chunk: Some(PIECE) };
+        }
+        // What the engine began without keeping a state of it goes; a state is gone on from.
+        let tidy = || {
+            if !mdm_engine::state::state_path(&s.path).exists() {
+                mdm_engine::naming::remove_files_of(&s.path);
+            }
+        };
         let mut tried: Vec<String> = stream
             .url
             .host_str()
@@ -171,13 +226,28 @@ pub fn fetch(
             let (got, early) = match ended {
                 Ok(()) => break,
                 Err(Ended::Other(out)) => return out,
+                // Refused as a whole: asked for a small piece of itself, a server that gives it
+                // out so answers, and the stream comes in such pieces.
+                Err(Ended::Refused(e)) => {
+                    if asked_for(engine, &stream.url, &stream.headers, PIECE)
+                        != Some(reqwest::StatusCode::PARTIAL_CONTENT)
+                    {
+                        return Fetched::Failed(e);
+                    }
+                    report.note(format!(
+                        "{}{} gives it out in small pieces only; asking for one at a time",
+                        plan.label(i),
+                        stream.url.host_str().unwrap_or("?")
+                    ));
+                    remember_small(&stream.url);
+                    stream.kind = Kind::File { chunk: Some(PIECE) };
+                    tidy();
+                    continue;
+                }
                 Err(Ended::Stalled { .. }) if report.stopped() => return Fetched::Stopped,
                 Err(Ended::Stalled { got, early }) => (got, early),
             };
-            // What the engine began without keeping a state of it goes; a state is gone on from.
-            if !mdm_engine::state::state_path(&s.path).exists() {
-                mdm_engine::naming::remove_files_of(&s.path);
-            }
+            tidy();
             let host = stream.url.host_str().unwrap_or("?").to_owned();
             let secs = if early { HEDGE } else { limit }.as_secs_f32();
             let alternatives = crate::servers::alternatives_of(&stream.url);
@@ -253,6 +323,9 @@ pub fn fetch(
             ));
             match relink(&s.format_id).map(|f| stream_of(&f)) {
                 Ok(Some(fresh)) => {
+                    if !wait::until(fresh.available_at, &plan.label(i), report) {
+                        return Fetched::Stopped;
+                    }
                     stream.url = fresh.url;
                     stream.headers = fresh.headers;
                     tried = stream
@@ -282,6 +355,8 @@ enum Ended {
         got: bool,
         early: bool,
     },
+    /// Its server refused the whole file (why): perhaps not a piece of it.
+    Refused(String),
     Other(Fetched),
 }
 
@@ -368,6 +443,7 @@ fn fetch_file(
         (DlState::Cancelled, _) | (_, Some(Err(mdm_engine::Error::Cancelled))) => {
             Err(Ended::Other(Fetched::Stopped))
         }
+        (_, Some(Err(e))) if chunk.is_none() && refusal(&e) => Err(Ended::Refused(e.to_string())),
         (_, Some(Err(e))) => Err(Ended::Other(Fetched::Failed(e.to_string()))),
         (_, _) => Err(Ended::Other(Fetched::Failed("the engine stopped".into()))),
     }

@@ -20,6 +20,8 @@ fn choice(slot: &InfoSlot) -> crate::videodlg::VideoAdd {
         context: Default::default(),
         subs: Default::default(),
         remember: None,
+        covers: None,
+        heard: None,
         preloaded: Some(Preloaded {
             slot: slot.clone(),
             selector: SELECTOR.into(),
@@ -69,6 +71,32 @@ fn a_video_is_a_duplicate_in_the_same_quality_only() {
     ));
     let other = url::Url::parse("https://videos.test/watch?v=2").unwrap();
     assert!(!same_video(&item, &other, SELECTOR));
+}
+
+/// A stream's address is signed anew each time its page is opened: picked again from a second
+/// tab, it is the same download; another file, piece of it or server isn't.
+#[test]
+fn a_stream_signed_anew_is_the_same_video() {
+    let at = |u: &str| url::Url::parse(u).unwrap();
+    let first = at("https://cdn.test/v/talk.m3u8?id=7&token=aa11&expires=1800000000");
+    let mut item = Item::new(1, first, PathBuf::from("Talk.mp4"), Category::Video);
+    item.video = Some(model::VideoSpec {
+        selector: SELECTOR.into(),
+        subs: Default::default(),
+        ..Default::default()
+    });
+    let same = |u: &str| same_video(&item, &at(u), SELECTOR);
+    assert!(same(
+        "https://cdn.test/v/talk.m3u8?id=7&token=bb22&expires=1800009999"
+    ));
+    assert!(same("https://cdn.test/v/talk.m3u8?id=7"));
+    for other in [
+        "https://cdn.test/v/talk.m3u8?id=8&token=aa11&expires=1800000000",
+        "https://cdn.test/v/other.m3u8?id=7&token=aa11&expires=1800000000",
+        "https://other.test/v/talk.m3u8?id=7&token=aa11&expires=1800000000",
+    ] {
+        assert!(!same(other), "{other}");
+    }
 }
 
 /// Each Options answer for a video (the quality menu's look-up with it), where it goes:

@@ -88,6 +88,9 @@ pub enum Fetched {
 pub trait Report {
     fn progress(&self, downloaded: u64, total: Option<u64>, exact: bool, speed: f64, view: View);
     fn note(&self, text: String);
+    /// The site gives the stream out at this moment (seconds since 1970), waited for. None: the
+    /// wait is over.
+    fn waits(&self, until: Option<u64>);
     fn stopped(&self) -> bool;
 }
 

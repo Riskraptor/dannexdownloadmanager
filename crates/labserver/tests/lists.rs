@@ -42,12 +42,20 @@ async fn a_channel_leads_to_its_playlists_and_their_videos() {
         [429, 429, 200]
     );
     assert!(answers[2].1.starts_with("WEBVTT") && answers[2].1.contains("Film 2-3, in hr"));
+    // As SubRip files, for who asks for them.
+    let (_, page) = get(&at("/lists/watch?v=2-3&subs=srt")).await;
+    let spoken = named(&page, "label=\"French\" src=\"", "\"");
+    assert!(spoken[0].starts_with("/lists/captions.srt?"), "{spoken:?}");
+    assert!(
+        (get(&at(&spoken[0])).await.1).starts_with("1\n00:00:01,000 --> "),
+        "SubRip"
+    );
 }
 
 #[tokio::test]
 async fn a_translation_is_given_to_the_player_s_own_request() {
     let lab = LabServer::start(Default::default()).await.unwrap();
-    let own = lab.url("/lists/captions?v=p-1&lang=fr&player=1&fmt=srt");
+    let own = lab.url("/lists/captions.vtt?v=p-1&lang=fr&player=1&fmt=srt");
     // What is spoken: given to anyone.
     let (status, text) = get(&own).await;
     assert_eq!(status, 200);

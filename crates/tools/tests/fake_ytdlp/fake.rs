@@ -122,15 +122,23 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     {
         return fake_channel(tab);
     }
-    // #352: yt-dlp's answer when the cookies leave it nothing to offer.
-    if args
-        .last()
-        .is_some_and(|u| u == "https://cookies.example/none")
-        && has("--cookies")
-    {
-        eprintln!(
-            "ERROR: [youtube] abc: Requested format is not available. Use --list-formats for a list of available formats"
-        );
+    // #352: yt-dlp's answers when the cookies leave it nothing to offer, when the site refuses
+    // them and when they can't be read.
+    let with_cookies = match args.last().map(String::as_str) {
+        Some("https://cookies.example/none") => Some(
+            "[youtube] abc: Requested format is not available. Use --list-formats for a list of available formats",
+        ),
+        Some("https://cookies.example/robots") => {
+            Some("[youtube] abc: Sign in to confirm you're not a bot.")
+        }
+        Some("https://cookies.example/refused") => {
+            Some("[generic] Unable to download webpage: HTTP Error 403: Forbidden")
+        }
+        Some("https://cookies.example/unreadable") => Some("Could not copy Chrome cookie database"),
+        _ => None,
+    };
+    if let Some(error) = with_cookies.filter(|_| has("--cookies")) {
+        eprintln!("ERROR: {error}");
         return ExitCode::FAILURE;
     }
     let home = std::env::current_exe()
@@ -146,7 +154,11 @@ pub(super) fn fake_ytdlp() -> ExitCode {
             .unwrap_or(0);
         let _ = std::fs::write(&file, (n + 1).to_string());
         // #769: a page of the test's, its links signed for a little while from now.
-        match std::fs::read_to_string(home.join("page.json")) {
+        // One for a look-up with cookies, when the test has it.
+        let page = Some(home.join("page-cookies.json"))
+            .filter(|p| has("--cookies") && p.is_file())
+            .unwrap_or_else(|| home.join("page.json"));
+        match std::fs::read_to_string(page) {
             Ok(page) => {
                 let ms = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
@@ -170,6 +182,14 @@ pub(super) fn fake_ytdlp() -> ExitCode {
                     .is_some_and(|u| u == "https://video.example/uploaders") =>
             {
                 println!("{UPLOADERS_PAGE}")
+            }
+            // On the air, whatever the download was started as.
+            Err(_)
+                if args
+                    .last()
+                    .is_some_and(|u| u == "https://video.example/on-air") =>
+            {
+                println!("{}", PAGE.replacen('{', r#"{"is_live": true, "#, 1))
             }
             Err(_) => println!("{PAGE}"),
         }
@@ -223,16 +243,64 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     }
     println!("MDMP 1024 4096 NA 1000 18");
     println!("MDMQ 18 640x360");
+    // The server ends the connection half-way, more often than yt-dlp tries again.
+    if mode == "cut-once" && tried == 0 || mode == "cut-always" {
+        eprintln!(
+            "ERROR: [download] Got error: 1024 bytes read, 3072 more expected. Giving up after 10 retries"
+        );
+        return ExitCode::FAILURE;
+    }
     // A live broadcast recorded as ffmpeg records one for yt-dlp: a transport stream growing in
-    // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test.
-    if mode == "live" {
+    // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test; begun
+    // anew by each run, over what was there. `live-drops`: the connection is lost after
+    // a while; `live-ends`: the run ends then, well; `live-over`: the broadcast has ended
+    // already; `live-refused`: nothing can be recorded; `live-still`: it runs on, but nothing
+    // more comes after a while. `-once`: the first run only, the next
+    // records on; `live-lost`: the first breaks off, and the broadcast is never reached again.
+    if let Some(how) = mode.strip_prefix("live") {
         use std::io::Write;
+        let how = match how.strip_suffix("-once") {
+            Some(how) if tried == 0 => how,
+            Some(_) => "",
+            None => how,
+        };
+        if how == "-refused" {
+            eprintln!("ERROR: ffmpeg exited with code 8");
+            return ExitCode::FAILURE;
+        }
+        if how == "-lost" && tried > 0 {
+            eprintln!("[in#0 @ 0000000000796d80] Error opening input: Error number -138 occurred");
+            eprintln!("ERROR: ffmpeg exited with code 4294967158");
+            return ExitCode::FAILURE;
+        }
+        if how == "-over" {
+            eprintln!("ERROR: [video] talk: This live event has ended.");
+            return ExitCode::FAILURE;
+        }
+        println!("MDMQ 18 640x360");
         let part = template.replace("%(ext)s", "mp4.part").replace("%%", "%");
         let mut packet = [0u8; 188];
         packet[0] = 0x47;
+        // Whose recording it is.
+        packet[4] = tried as u8 + 1;
+        let _ = std::fs::File::create(&part);
         let end = Instant::now() + Duration::from_secs(60);
         let mut written = 0u64;
         while Instant::now() < end {
+            if !how.is_empty() && written >= 20 * 188 * 16 {
+                if how == "-still" {
+                    std::thread::sleep(Duration::from_millis(100));
+                    continue;
+                }
+                if how == "-ends" {
+                    let file = part.trim_end_matches(".part");
+                    std::fs::rename(&part, file).unwrap();
+                    println!("MDMF {file}");
+                    return ExitCode::SUCCESS;
+                }
+                eprintln!("ERROR: unable to download video data: Connection reset by peer");
+                return ExitCode::FAILURE;
+            }
             if let Ok(mut f) = std::fs::OpenOptions::new()
                 .create(true)
                 .append(true)
@@ -258,6 +326,14 @@ pub(super) fn fake_ytdlp() -> ExitCode {
         std::thread::sleep(Duration::from_millis(500));
         eprintln!("ERROR: unable to download video data: HTTP Error 500");
         return ExitCode::FAILURE;
+    }
+    // It ends well, but something it started keeps its output open.
+    if mode == "holds" {
+        let me = std::env::current_exe().unwrap();
+        let _ = Command::new(me)
+            .args(["--linger", &dir.join("linger.log").to_string_lossy()])
+            .stdin(std::process::Stdio::null())
+            .spawn();
     }
     // #79: lines that aren't UTF-8, before and as the final path (a legacy code page).
     if mode == "odd-lines" {
@@ -400,10 +476,12 @@ fn fake_channel(tab: &str) -> ExitCode {
     match tab {
         "" => {
             let page = "https://www.youtube.com/@ddm-fake";
-            let tabs = [
-                entry(&format!("{page}/videos"), "Videos"),
-                entry(&format!("{page}/shorts"), "Shorts"),
-            ];
+            // Each a list within the list, as YouTube's channels come.
+            let tabs = ["videos", "shorts"].map(|t| {
+                format!(
+                    r#"{{"_type": "playlist", "title": "A fake channel - {t}", "webpage_url": "{page}/{t}", "entries": []}}"#
+                )
+            });
             println!(
                 r#"{{"_type": "playlist", "title": "A fake channel", "channel": "A fake channel", "channel_id": "UC0123456789abcdefghijkl", "playlist_count": 2, "webpage_url": "{page}", "entries": [{}]}}"#,
                 tabs.join(", ")
@@ -428,10 +506,15 @@ fn fake_channel(tab: &str) -> ExitCode {
 fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
     let (kind, n) = list.split_once('/').unwrap_or((list, "0"));
     // `?fail=<i>`: the site stops answering at entry i (on a listing from the start only: listed
-    // again from there, as after a pause, it goes on).
-    let (n, fail) = match n.split_once("?fail=") {
-        Some((n, f)) => (n, f.parse::<u64>().ok()),
-        None => (n, None),
+    // again from there, as after a pause, it goes on). `?lost=<i>`: its page from entry i comes
+    // without videos, there too, of which yt-dlp only warns. `?hidden=<i>`: it lists none from
+    // entry i on, and says nothing.
+    let (n, way, at) = match n
+        .split_once('?')
+        .and_then(|(n, q)| Some((n, q.split_once('=')?)))
+    {
+        Some((n, (way, at))) => (n, way, at.parse::<u64>().ok()),
+        None => (n, "", None),
     };
     let n: u64 = n.parse().unwrap_or(0);
     let count = if kind == "playlist" {
@@ -449,7 +532,21 @@ fn fake_list(list: &str, whole: bool, items: Option<String>) -> ExitCode {
         .map(|(a, b)| (a.parse().unwrap_or(1), b.parse().unwrap_or(n)))
         .unwrap_or((1, n));
     for i in from..=to.min(n) {
-        if fail == Some(i) && from == 1 {
+        if way == "hidden" && at == Some(i) {
+            return ExitCode::SUCCESS;
+        }
+        if way == "lost" && at == Some(i) && from == 1 {
+            // Its warnings as it gives them, none when told not to.
+            if !std::env::args().any(|a| a == "--no-warnings") {
+                let said = "WARNING: [youtube:tab] Incomplete data received.";
+                for n in 1..=3 {
+                    eprintln!("{said} Retrying ({n}/3)...");
+                }
+                eprintln!("{said} Giving up after 3 retries");
+            }
+            return ExitCode::SUCCESS;
+        }
+        if way == "fail" && at == Some(i) && from == 1 {
             eprintln!(
                 "ERROR: [youtube:tab] Unable to download API page: HTTP Error 429: Too Many Requests"
             );

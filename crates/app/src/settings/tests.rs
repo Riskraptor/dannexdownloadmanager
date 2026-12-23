@@ -515,6 +515,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     written["sites"] = json!([{ "site": "example.com", "connections": 4, "user_agent": "Own/1.0",
         "headers": "", "proxy": "None", "proxy_address": "" }]);
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
+    written["video_sounds"] = json!(["hr"]);
     written["films_ask"] = json!("always");
     written["watch_after"] = json!("saved");
     written["nets_own"] = json!([{ "id": "lan-1", "called": "Office", "limit_on": true }]);

@@ -17,6 +17,44 @@ pub fn browser_label(name: &str) -> &'static str {
     }
 }
 
+/// Whether yt-dlp's `e` says the page gave it no video it could download.
+pub(super) fn no_format(e: &str) -> bool {
+    let lower = e.to_ascii_lowercase();
+    mdm_tools::servers::format_unavailable(e)
+        || lower.contains("no video formats found")
+        || lower.contains("only images are available")
+        || lower.contains("forcing sabr")
+}
+
+/// A part DDM gets by itself couldn't be got (`why`, a sentence): said in Download video, beside
+/// Try again.
+pub(super) fn part_failed(why: &str) -> String {
+    crate::i18n::fmt(
+        // i18n: Download video, when a part DDM needs for videos couldn't be downloaded; {reason} = why and what to look at, a sentence or two ("github.com: cannot connect to the server. Check the connection, ...")
+        crate::i18n::t("DDM isn't ready for videos yet. {reason}"),
+        &[("reason", why)],
+    )
+}
+
+/// A YouTube look-up that found no video because nothing here reads its page's scripts
+/// (`mdm_tools::scripts`): DDM is getting what does, or why it couldn't (`failed`).
+fn scripts_error(failed: Option<String>) -> String {
+    match failed {
+        Some(why) => crate::i18n::fmt(
+            // i18n: the Download video window, the browser's quality menu and a video's download: YouTube's videos need a small program DDM downloads once ("part"), and that download failed; {reason} = why, a sentence
+            crate::i18n::t(
+                "YouTube's videos need one more part of DDM, which couldn't be downloaded. {reason}",
+            ),
+            &[("reason", why.as_str())],
+        ),
+        // i18n: the Download video window, the browser's quality menu and a video's download: YouTube's videos need a small program DDM downloads once ("part"); it has begun by itself
+        None => crate::i18n::t(
+            "YouTube's videos need one more part of DDM, which is being downloaded now. Try again in a minute.",
+        )
+        .to_owned(),
+    }
+}
+
 /// A YouTube look-up's failure `e` said plainly when the watch page found the video offered
 /// only through YouTube's own streaming protocol (SABR, `YouTubeFacts::sabr`) and yt-dlp found
 /// no format it could download: what it is, not a general "couldn't read". None for any other
@@ -28,12 +66,7 @@ pub(crate) fn sabr_lookup_error(
     if !youtube.is_some_and(|y| y.sabr) {
         return None;
     }
-    let lower = e.to_ascii_lowercase();
-    let no_format = mdm_tools::servers::format_unavailable(e)
-        || lower.contains("no video formats found")
-        || lower.contains("only images are available")
-        || lower.contains("forcing sabr");
-    if !no_format {
+    if !no_format(e) {
         return None;
     }
     tracing::info!("video: YouTube offers it only through SABR, and yt-dlp found no format: {e}");
@@ -56,6 +89,11 @@ pub(crate) fn plain_lookup_error(
     store: Option<&mdm_tools::proc::BrowserCookies>,
     page: &str,
 ) -> String {
+    if no_format(e) && crate::autohelpers::scripts::missing_for(page) {
+        tracing::info!("video: nothing here reads the page's scripts: {e}");
+        crate::autohelpers::scripts::later();
+        return scripts_error(crate::autohelpers::scripts::failed());
+    }
     let said = lookup_error_at(e, sent, store, page);
     if said != e {
         return said;
@@ -306,6 +344,7 @@ pub(crate) fn tools_outdated(e: &str) -> bool {
         "failed to extract any player response",
         "confirm you are on the latest version",
         "requested format is not available",
+        "the page needs to be reloaded",
     ]
     .iter()
     .any(|w| lower.contains(w))
@@ -320,6 +359,24 @@ pub(crate) fn choice_label(label: &str) -> String {
             crate::i18n::t("Audio only, original {type}"),
             &[("type", &crate::i18n::ltr(kind.trim()))],
         );
+    }
+    if let Some(kind) = label.strip_prefix(mdm_tools::resolve::COMPATIBLE) {
+        return crate::i18n::fmt(
+            // i18n: a choice in the Download video window: the quality that plays where the others may not, on televisions and older phones; {type} is "1080p MP4"
+            crate::i18n::t("{type}, plays on TVs and older phones too"),
+            &[("type", &crate::i18n::ltr(kind.trim()))],
+        );
+    }
+    if let Some(kind) = label.strip_prefix(mdm_tools::resolve::PICTURE_ONLY) {
+        return crate::i18n::fmt(
+            // i18n: a choice in the Download video window's list of qualities: the picture alone; {type} is "1080p MP4"
+            crate::i18n::t("{type}, without sound"),
+            &[("type", &crate::i18n::ltr(kind.trim()))],
+        );
+    }
+    if label == mdm_tools::resolve::SUBTITLES_ONLY {
+        // i18n: a choice in the Download video window's list of qualities: no video and no sound, the subtitles ticked below alone
+        return crate::i18n::t("Subtitles only").to_owned();
     }
     match label.strip_prefix(mdm_tools::resolve::AUDIO_ONLY) {
         Some(kind) => crate::i18n::fmt(

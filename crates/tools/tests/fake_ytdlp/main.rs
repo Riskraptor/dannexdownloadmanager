@@ -3,8 +3,9 @@
 //! 'en': HTTP Error 429: Too Many Requests`. Without `--ignore-errors` the fake fails the whole
 //! run, as yt-dlp does; with it, it warns and saves the video.
 //!
-//! One program, three roles (no test harness, `harness = false`):
+//! One program, four roles (no test harness, `harness = false`):
 //! - run as `fake-ytdlp[.exe]` (a copy of itself): it is yt-dlp;
+//! - run as `ffmpeg[.exe]` (another): it is ffmpeg, for a recording's file (recording.rs);
 //! - run with `MDM_SUBS_RETRY_SECS` set (the retry's pause, shortened): it runs the checks;
 //! - run plainly (`cargo test`): it runs itself again with that variable, the way to set it
 //!   without touching its own environment.
@@ -22,21 +23,25 @@ use std::time::{Duration, Instant};
 use mdm_tools::video::{State, SubReason, Subs, VideoJob};
 
 mod engine;
+mod extras;
 mod fake;
 mod harness;
 mod job;
 mod list;
 mod pieces;
+mod recording;
 mod start;
 mod subtitles;
 mod take;
 
 use self::engine::*;
+use self::extras::*;
 use self::fake::*;
 use self::harness::*;
 use self::job::*;
 use self::list::*;
 use self::pieces::*;
+use self::recording::*;
 use self::start::*;
 use self::subtitles::*;
 use self::take::*;
@@ -47,6 +52,9 @@ fn main() -> ExitCode {
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
     }
+    if name.as_deref() == Some("ffmpeg") {
+        return fake_ffmpeg();
+    }
     if listed("fake_ytdlp") {
         return ExitCode::SUCCESS;
     }
@@ -54,6 +62,7 @@ fn main() -> ExitCode {
         checks(&me);
         translation_checks(&me);
         wanted_checks(&me);
+        alone_checks(&me);
         job_checks(&me);
         begin_checks(&me);
         list_checks(&me);
@@ -61,11 +70,15 @@ fn main() -> ExitCode {
         engine_checks(&me);
         start_checks(&me);
         take_checks(&me);
+        recording_checks(&me);
+        extras_checks(&me);
         println!("fake_ytdlp: ok");
         return ExitCode::SUCCESS;
     }
     let status = Command::new(&me)
         .env("MDM_SUBS_RETRY_SECS", "1")
+        // How long a recording waits for its broadcast to be back (30 minutes).
+        .env("MDM_PIECES_PATIENCE_S", "8")
         .status()
         .expect("run the checks");
     if status.success() {

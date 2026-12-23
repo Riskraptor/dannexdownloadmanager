@@ -49,6 +49,7 @@ pub fn share_net(s: &Settings, route: mdm_engine::Route) {
     share_proxy(s.proxy());
     share_dns(s.dns());
     share_video_cookies(s);
+    share_song_covers(s);
     share_site_cookies(s);
 }
 
@@ -63,6 +64,11 @@ impl Settings {
 /// Keep every yt-dlp run on Options' cookies for video sites (cheap when they didn't change).
 pub fn share_video_cookies(s: &Settings) {
     mdm_tools::proc::set_browser_cookies(s.video_cookies());
+}
+
+/// Keep the videos saved as songs on the choice whether they get a cover.
+pub fn share_song_covers(s: &Settings) {
+    mdm_tools::video::covers(s.song_covers);
 }
 
 /// The network adapter DDM's connections go through now (#35).

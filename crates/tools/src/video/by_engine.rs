@@ -15,10 +15,6 @@ pub(crate) struct ByEngine {
     pub(super) convert: Option<String>,
     /// When the download was asked for: the log's "start time:" lines count from it.
     pub(super) born: Instant,
-    /// ffmpeg, which joins a picture and its sound (`finish`).
-    pub(super) ffmpeg: Option<PathBuf>,
-    /// The download's Stop: a join under way ends with it.
-    pub(super) stop: Arc<AtomicBool>,
 }
 
 /// How the engine's part of a run ended.
@@ -56,6 +52,10 @@ impl crate::streams::Report for Reporter<'_> {
         note(self.0, text);
     }
 
+    fn waits(&self, until: Option<u64>) {
+        self.0.lock().unwrap().waits = until;
+    }
+
     fn stopped(&self) -> bool {
         self.0.lock().unwrap().state == State::Stopped
     }
@@ -91,6 +91,10 @@ impl crate::streams::Report for FirstBytes<'_> {
         self.inner.note(text);
     }
 
+    fn waits(&self, until: Option<u64>) {
+        self.inner.waits(until);
+    }
+
     fn stopped(&self) -> bool {
         self.inner.stopped()
     }
@@ -120,7 +124,11 @@ impl ByEngine {
         let Ok(page) = url::Url::parse(url) else {
             return (Engined::Failed("not a web address".into()), false);
         };
-        let choose = with_selector(&self.choose, selector);
+        let mut choose = with_selector(&self.choose, selector);
+        // The run leaves the browser's cookies out (`Cookies`): so does choosing.
+        if browser.iter().any(|a| a == proc::NO_COOKIES) {
+            choose = proc::without_cookies(&choose);
+        }
         let pick = self.pick.with(selector);
         let mut rerouted = false;
         loop {
@@ -139,10 +147,10 @@ impl ByEngine {
                 let mut p = progress.lock().unwrap();
                 p.helper = None;
                 // Kept with the download: a later run goes on with these streams.
-                p.saved = Some(crate::direct::Saved::of_plan(
-                    &plan,
-                    self.convert.as_deref(),
-                ));
+                p.saved = Some(crate::direct::Saved {
+                    extras: Extras::of(info, None),
+                    ..crate::direct::Saved::of_plan(&plan, self.convert.as_deref())
+                });
                 if let Some(total) = plan.total() {
                     p.total = Some(total);
                     p.exact = Some(plan.streams.iter().all(|s| s.exact));

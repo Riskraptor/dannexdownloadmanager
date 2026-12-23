@@ -41,12 +41,12 @@ pub(super) fn engine_checks(me: &Path) {
         v.extend(a);
         v
     };
-    let start = |tools: &Path, out: &Path, connections: u32| {
+    let start_as = |tools: &Path, out: &Path, selector: &str, connections: u32| {
         let exe = fake_in(me, tools);
         VideoJob::start(
             &exe,
             "https://video.example/talk",
-            "bv*+ba/b",
+            selector,
             out,
             "Talk",
             None,
@@ -58,6 +58,9 @@ pub(super) fn engine_checks(me: &Path) {
         )
         .expect("started")
     };
+    let start =
+        |tools: &Path, out: &Path, connections: u32| start_as(tools, out, "bv*+ba/b", connections);
+    let start_with = |tools: &Path, out: &Path, selector: &str| start_as(tools, out, selector, 2);
     let wait = |job: &VideoJob| {
         let end = Instant::now() + Duration::from_secs(120);
         let mut most_connections = 0;
@@ -190,6 +193,137 @@ pub(super) fn engine_checks(me: &Path) {
             .any(|t| t == "Looking the page up again for format 137"),
         "{log:?}"
     );
+
+    // Addresses the site refuses to the browser's session (YouTube's, at times), while the same
+    // page without its cookies has good ones: once more without them, and said.
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let good = page("/gen/3M/v.mp4?seed=1", "/gen/1M/a.m4a?seed=2", "https");
+    let refused = page(
+        "/gen/3M/v.mp4?seed=1&expires=1",
+        "/gen/1M/a.m4a?seed=2&expires=1",
+        "https",
+    );
+    std::fs::write(tools.path().join("page.json"), good).unwrap();
+    std::fs::write(tools.path().join("page-cookies.json"), refused).unwrap();
+    let signed_in = mdm_tools::proc::FromBrowser {
+        cookies: Some("session=1".into()),
+        ..Default::default()
+    };
+    let job = VideoJob::start(
+        &fake_in(me, tools.path()),
+        "https://video.example/talk",
+        "bv*+ba/b",
+        out.path(),
+        "Talk",
+        None,
+        None,
+        None,
+        &signed_in,
+        &Subs::default(),
+        Some(engine(2)),
+    )
+    .expect("started");
+    let (p, _) = wait(&job);
+    let log = log_of(&p);
+    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+    assert!(
+        std::fs::read(out.path().join("Talk.mp4")).unwrap() == expected(),
+        "the page's without cookies"
+    );
+    assert_eq!(
+        log.iter()
+            .filter(|t| t.ends_with("looking the page up again without your sign-in"))
+            .count(),
+        1,
+        "{log:?}"
+    );
+
+    // Addresses good only in three seconds, as the page says (`available_at`): waited for, the
+    // seconds left said meanwhile, and not one request refused.
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let opens = 3 + std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let soon = page(
+        &format!("/gen/3M/v.mp4?seed=1&opens={opens}000"),
+        &format!("/gen/1M/a.m4a?seed=2&opens={opens}000"),
+        "https",
+    )
+    .replace(
+        r#""protocol":"#,
+        &format!(r#""available_at": {opens}, "protocol":"#),
+    );
+    std::fs::write(tools.path().join("page.json"), soon).unwrap();
+    lab.clear_log();
+    let job = start(tools.path(), out.path(), 2);
+    let mut waited = Duration::ZERO;
+    while job.progress().state == State::Running && job.progress().downloaded == 0 {
+        waited = waited.max(job.waits_for().unwrap_or_default());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let (p, _) = wait(&job);
+    let log = log_of(&p);
+    assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+    assert!(waited > Duration::ZERO && job.waits_for().is_none());
+    assert!(
+        std::fs::read(out.path().join("Talk.mp4")).unwrap() == expected(),
+        "whole once the site gives it out"
+    );
+    rt.block_on(lab.settled());
+    assert!(
+        lab.log().iter().all(|e| e.status < 400),
+        "asked too early: {log:?}"
+    );
+
+    // A file whose address is a program on the server: saved as the video it is, not as "php".
+    for (ext, formats) in [("unknown_video", "[]"), ("php", "null")] {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let file = format!(
+            r#"{{"id": "talk", "title": "Talk", "ext": "{ext}", "format_id": "0", "direct": true,
+                "protocol": "http", "url": "{}", "formats": {formats}}}"#,
+            lab.url("/gen/1M/play.php?seed=2")
+        );
+        std::fs::write(tools.path().join("page.json"), file).unwrap();
+        let job = start_with(tools.path(), out.path(), "0");
+        let (p, _) = wait(&job);
+        assert_eq!(
+            p.state,
+            State::Done(out.path().join("Talk.mp4")),
+            "{ext}: {:?}",
+            log_of(&p)
+        );
+        assert_eq!(
+            std::fs::metadata(out.path().join("Talk.mp4"))
+                .unwrap()
+                .len(),
+            A
+        );
+    }
+
+    // Servers that refuse a whole file and give it out in small pieces only: found so, said once,
+    // and asked so from the start the next time.
+    let small = page(
+        "/gen/3M/v.mp4?seed=1&most=1M",
+        "/gen/1M/a.m4a?seed=2&most=1M",
+        "https",
+    )
+    .replace(r#"{"http_chunk_size": 524288}"#, "{}");
+    for first in [true, false] {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(tools.path().join("page.json"), &small).unwrap();
+        lab.clear_log();
+        let job = start(tools.path(), out.path(), 2);
+        let (p, _) = wait(&job);
+        let log = log_of(&p);
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert!(std::fs::read(out.path().join("Talk.mp4")).unwrap() == expected());
+        let said = log.iter().filter(|t| t.contains("small pieces only"));
+        assert_eq!(said.count(), usize::from(first), "{log:?}");
+        rt.block_on(lab.settled());
+        let refused = lab.log().iter().any(|e| e.status == 403);
+        assert_eq!(refused, first, "{log:?}");
+    }
 
     // A protocol the engine doesn't speak: yt-dlp downloads the choice itself, and says why.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());

@@ -26,6 +26,8 @@ pub struct DirectStart {
     pub engine: crate::streams::Engine,
     /// The size the choice was shown with.
     pub expected: Option<u64>,
+    /// The subtitles wanted, of those its manifest lists.
+    pub subs: Subs,
 }
 
 impl VideoJob {
@@ -35,7 +37,7 @@ impl VideoJob {
         s: DirectStart,
         place: impl FnOnce() -> PathBuf + Send + 'static,
     ) -> VideoJob {
-        let job = VideoJob::running(false, Some(&s.engine), &Take::default(), None);
+        let job = VideoJob::running(false, Some(&s.engine), "", &Take::default(), None);
         let (progress, current, stop) =
             (job.progress.clone(), job.current.clone(), job.stop.clone());
         progress.lock().unwrap().total = s.expected;
@@ -98,6 +100,8 @@ fn direct(
         }),
         first: first.clone(),
     };
+    // The languages wanted that the stream has nothing in.
+    let mut missing = Vec::new();
     // What an earlier run of this download kept, when it began on the disk: gone on with.
     let saved = match s
         .saved
@@ -143,6 +147,7 @@ fn direct(
                     s.selector
                 ));
             };
+            (k.captions, missing) = captions::chosen(&s.subs, &read.captions);
             // The pieces as the reading read them (DASH's, an HLS playlist's), for the streams'
             // first run: nothing asked twice.
             for st in &mut k.streams {
@@ -184,6 +189,15 @@ fn direct(
         format!("Read by DDM itself: {streams} stream(s), {how}"),
     );
     let relink = crate::direct::relinker(again);
+    // Its subtitles come beside its pieces, and are waited for before its file is made: a stop
+    // then leaves the pieces to go on with.
+    let coming = std::cell::RefCell::new(captions::ask(
+        saved.captions.clone(),
+        saved.manifest.clone().unwrap_or(s.manifest.clone()),
+        s.asked.clone(),
+        &s.engine,
+    ));
+    let had = std::cell::RefCell::new(None);
     let ran = crate::direct::run_saved(
         &saved,
         &s.engine,
@@ -191,9 +205,29 @@ fn direct(
         &relink,
         s.ffmpeg.as_deref(),
         &Reporter(progress),
-        &|| progress.lock().unwrap().finishing = true,
+        &|| {
+            progress.lock().unwrap().finishing = true;
+            if let Some(c) = coming.take() {
+                had.replace(c.wait(&s.engine.handle, stop));
+            }
+        },
         stop,
     );
+    if let Ran::Done(f) = &ran {
+        let mut end = captions::Ended::default();
+        if !saved.captions.is_empty() {
+            end = captions::give_to(f, had.take(), s.subs.embed, s.ffmpeg.as_deref(), stop);
+        }
+        for m in &missing {
+            end.notes
+                .push(format!("No subtitles in {}: the stream lists none", m.code));
+        }
+        end.notes.into_iter().for_each(|n| note(progress, n));
+        let mut p = progress.lock().unwrap();
+        p.side_files = end.beside;
+        p.sub_problems = end.problems;
+        p.sub_problems.extend(missing);
+    }
     end_with(ran, progress);
 }
 
@@ -228,6 +262,14 @@ fn end_with(ran: Ran, progress: &Mutex<Progress>) {
                 .push((std::time::SystemTime::now(), format!("Failed: {e}")));
             p.state = State::Failed(e);
         }
+        // Its server's refusal, said as any server's error is.
+        Ran::Helper(crate::streams::Helper::Refused) => {
+            let e = "the server answered 403: it refuses DDM".to_owned();
+            p.failure = Some(failure_of(&e));
+            p.events
+                .push((std::time::SystemTime::now(), format!("Failed: {e}")));
+            p.state = State::Failed(e);
+        }
         Ran::Helper(h) => {
             let e = format!("DDM's own downloader can't take it: {}", h.english());
             p.failure = Some(Failure::Tool(e.clone()));
@@ -254,10 +296,9 @@ pub(super) fn kept_first(
     url: &str,
     browser: &[String],
     choose: &[String],
-    ffmpeg: Option<&Path>,
     by_engine: &ByEngine,
     progress: &Mutex<Progress>,
-    stop: &AtomicBool,
+    after: &After,
 ) -> bool {
     if !saved.begun() || !saved.in_pieces() || !same_place(&saved.output, dest) {
         return false;
@@ -293,11 +334,15 @@ pub(super) fn kept_first(
         &by_engine.engine,
         &by_engine.current,
         &relink,
-        ffmpeg,
+        after.ffmpeg.as_deref(),
         &Reporter(progress),
         &|| progress.lock().unwrap().finishing = true,
-        stop,
+        &after.stop,
     );
+    if let Ran::Done(f) = &ran {
+        give(f, &saved.extras, after);
+        per_chapter(f, &saved.extras, after, progress);
+    }
     match ran {
         Ran::Failed(e)
             if !matches!(

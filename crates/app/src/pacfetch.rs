@@ -9,6 +9,12 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+/// How often the system is asked for its own script's address ([`system`]): set by a proxy
+/// program as it starts, taken away as it ends.
+const SYSTEM_EVERY: Duration = Duration::from_secs(15);
+/// The system's own script's address, and when it was last asked for.
+static SYSTEM: Mutex<(Option<Instant>, Option<String>)> = Mutex::new((None, None));
+
 static SCRIPTS: Mutex<Option<HashMap<String, Arc<str>>>> = Mutex::new(None);
 /// When each address was last asked for (its fetch started).
 static ASKED: Mutex<Option<HashMap<String, Instant>>> = Mutex::new(None);
@@ -27,6 +33,95 @@ pub fn script(address: &str) -> Option<Arc<str>> {
         .unwrap()
         .as_ref()
         .and_then(|m| m.get(address.trim()).cloned())
+}
+
+/// The system's proxy: its own configuration script when it has one that arrived (Windows'
+/// "Use setup script", which proxy programs set; macOS's and GNOME's automatic proxy), run as the
+/// person's own is; else its other settings, which the engine reads.
+pub fn system() -> mdm_engine::Proxy {
+    system_with(
+        SYSTEM
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .1
+            .as_deref(),
+    )
+}
+
+/// [`system`], whose own script is at `address`.
+fn system_with(address: Option<&str>) -> mdm_engine::Proxy {
+    address
+        .and_then(script)
+        .map_or(mdm_engine::Proxy::System, |script| mdm_engine::Proxy::Pac {
+            script,
+        })
+}
+
+/// Each frame while the system's proxy is used: its script's address asked for now and then,
+/// beside the window, and the script fetched as [`tick`] does.
+pub fn tick_system(rt: &tokio::runtime::Handle) {
+    let address = {
+        let mut system = SYSTEM.lock().unwrap_or_else(|e| e.into_inner());
+        if system.0.is_none_or(|at| at.elapsed() >= SYSTEM_EVERY) {
+            system.0 = Some(Instant::now());
+            crate::launch::blocking(rt, look_at_system);
+        }
+        system.1.clone()
+    };
+    if let Some(address) = address {
+        tick(&address, rt);
+    }
+}
+
+/// [`tick_system`] for the command line's one download, which starts at once.
+pub async fn fetch_system_now() {
+    let _ = tokio::task::spawn_blocking(look_at_system).await;
+    let address = SYSTEM.lock().unwrap_or_else(|e| e.into_inner()).1.clone();
+    if let Some(address) = address {
+        fetch_now(&address).await;
+    }
+}
+
+/// Ask the system for its script's address (the registry, or a program of the system's).
+fn look_at_system() {
+    #[cfg(windows)]
+    let found = crate::win32::proxy_script();
+    #[cfg(not(windows))]
+    let found = crate::unix::proxy_script();
+    SYSTEM.lock().unwrap_or_else(|e| e.into_inner()).1 =
+        found.map(|a| a.trim().to_owned()).filter(|a| !a.is_empty());
+}
+
+/// The script's address in what macOS's `scutil --proxy` prints, when it is on.
+#[cfg(any(target_os = "macos", test))]
+pub fn scutil_script(said: &str) -> Option<String> {
+    let value = |name: &str| {
+        said.lines().find_map(|l| {
+            let (key, value) = l.split_once(" : ")?;
+            (key.trim() == name).then(|| value.trim().to_owned())
+        })
+    };
+    (value("ProxyAutoConfigEnable")? == "1")
+        .then(|| value("ProxyAutoConfigURLString"))
+        .flatten()
+}
+
+/// The script's address in what GNOME's `gsettings list-recursively org.gnome.system.proxy`
+/// prints, when its proxy is the automatic one.
+#[cfg(any(target_os = "linux", test))]
+pub fn gsettings_script(said: &str) -> Option<String> {
+    let value = |name: &str| {
+        said.lines().find_map(|l| {
+            let mut words = l.splitn(3, ' ');
+            (words.next() == Some("org.gnome.system.proxy") && words.next() == Some(name))
+                .then(|| words.next().unwrap_or_default().trim().trim_matches('\''))
+        })
+    };
+    (value("mode")? == "auto")
+        .then(|| value("autoconfig-url"))
+        .flatten()
+        .filter(|a| !a.is_empty())
+        .map(str::to_owned)
 }
 
 /// Is the script to be asked for (again) now? Never asked: yes; else after [`RETRY`] while it
@@ -166,6 +261,49 @@ mod tests {
         assert!(due(false, Some(t), t + RETRY));
         assert!(!due(true, Some(t), t + RETRY));
         assert!(due(true, Some(t), t + REFRESH));
+    }
+
+    /// The system's own script: on, off, and without an address.
+    #[test]
+    fn the_system_s_script_is_read_from_what_it_says() {
+        let mac = "<dictionary> {\n  HTTPEnable : 0\n  ProxyAutoConfigEnable : 1\n  \
+                   ProxyAutoConfigURLString : http://127.0.0.1:7890/proxy.pac\n}\n";
+        let address = Some("http://127.0.0.1:7890/proxy.pac".to_owned());
+        assert_eq!(scutil_script(mac), address);
+        assert_eq!(
+            scutil_script(&mac.replace("ConfigEnable : 1", "ConfigEnable : 0")),
+            None
+        );
+        assert_eq!(scutil_script("<dictionary> {\n}\n"), None);
+        let gnome = "org.gnome.system.proxy autoconfig-url 'http://127.0.0.1:7890/proxy.pac'\n\
+                     org.gnome.system.proxy mode 'auto'\n\
+                     org.gnome.system.proxy.http port 0\n";
+        assert_eq!(gsettings_script(gnome), address);
+        assert_eq!(gsettings_script(&gnome.replace("'auto'", "'none'")), None);
+        assert_eq!(
+            gsettings_script(&gnome.replace("http://127.0.0.1:7890/proxy.pac", "")),
+            None
+        );
+    }
+
+    /// The system's script, once it has arrived, is the system's proxy.
+    #[test]
+    fn the_system_s_script_is_followed() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("system.pac");
+        std::fs::write(
+            &file,
+            "function FindProxyForURL(u, h) { return \"PROXY 127.0.0.1:7890\"; }",
+        )
+        .unwrap();
+        let address = file.display().to_string();
+        let system = || system_with(Some(&address));
+        assert_eq!(system(), mdm_engine::Proxy::System, "not there yet");
+        tokio::runtime::Runtime::new()
+            .unwrap()
+            .block_on(fetch_now(&address));
+        assert!(matches!(system(), mdm_engine::Proxy::Pac { script } if script.contains("7890")));
+        assert_eq!(system_with(None), mdm_engine::Proxy::System);
     }
 
     /// A script that wasn't there when first asked for (a file not written yet, a server not

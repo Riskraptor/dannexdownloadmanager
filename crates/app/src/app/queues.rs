@@ -51,21 +51,27 @@ impl App {
         }
     }
 
+    /// Queue `q` started by the person: all of it, what was paused in it too.
     pub(super) fn start_queue(&mut self, q: usize) {
-        self.run_queue(q);
+        self.run_queue(q, None);
+        self.tick_queues();
+    }
+
+    /// Queue `q` started for the downloads `added` to it just now (a playlist, links, a
+    /// subscription's news): what else the person paused in it stays paused.
+    pub(super) fn start_queue_for(&mut self, q: usize, added: &[u64]) {
+        self.run_queue(q, Some(added));
         self.tick_queues();
     }
 
     /// Queue `q` is started anew, by hand or by its schedule: it takes up the downloads stopped by
-    /// hand too.
-    fn run_queue(&mut self, q: usize) {
+    /// hand too, or only those `added` to it just now ([`queue::wake`]).
+    fn run_queue(&mut self, q: usize, added: Option<&[u64]>) {
         if !self.queues[q].running {
             self.sound(2);
         }
         self.queues[q].run();
-        for id in &self.queues[q].items {
-            self.stopped_by_hand.remove(id);
-        }
+        queue::wake(&self.queues[q], &mut self.stopped_by_hand, added);
     }
 
     /// Download `id`, stopped by hand, is started again: the queue that ended because of it goes
@@ -156,7 +162,7 @@ impl App {
                     )
                     && !self.queues[q].running
                 {
-                    self.run_queue(q);
+                    self.run_queue(q, None);
                 }
                 if let Some(t) = sch.stop_at
                     && queue::crossed(t, prev, now).is_some()

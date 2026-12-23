@@ -27,6 +27,7 @@ mod channel;
 mod options;
 mod picks;
 mod rows;
+mod words;
 
 #[cfg(test)]
 mod tests;
@@ -34,6 +35,7 @@ mod tests;
 use channel::Channel;
 pub(crate) use picks::{DEFAULT_PICK, picks};
 pub(crate) use rows::first_only;
+pub(crate) use words::stopped_for;
 
 /// Adding more than this many downloads at once is asked first.
 pub const CONFIRM_ABOVE: usize = 500;
@@ -82,6 +84,8 @@ pub struct PlaylistAdd {
     pub numbers: Option<u64>,
     /// "Number the files" as left, to be remembered; None: it wasn't offered.
     pub numbers_chosen: Option<bool>,
+    /// "The video's picture as its cover" as left, the same way.
+    pub covers: Option<bool>,
     /// Where they go: Save to, then a folder named after the list.
     pub folder: PathBuf,
     pub how: How,
@@ -97,6 +101,7 @@ pub struct PlaylistAdd {
 pub struct Start {
     pub subs: mdm_tools::video::Subs,
     pub numbers: bool,
+    pub covers: bool,
     pub downloaded: Downloaded,
 }
 
@@ -141,6 +146,8 @@ pub struct PlaylistView {
     /// The subtitles go into the videos, not beside them.
     embed: bool,
     numbers: bool,
+    /// With the sound alone: the songs get their videos' pictures as covers.
+    covers: bool,
     follow: bool,
     error: Option<String>,
     confirm: Option<(Confirm, bool)>,
@@ -196,6 +203,7 @@ impl PlaylistView {
             subs: SubsPick::new(&start.subs, true),
             embed: start.subs.embed,
             numbers: start.numbers,
+            covers: start.covers,
             follow: false,
             error: None,
             confirm: None,
@@ -241,6 +249,7 @@ impl PlaylistView {
             Default::default(),
             Start {
                 numbers: true,
+                covers: true,
                 ..Default::default()
             },
         );
@@ -298,7 +307,7 @@ impl PlaylistView {
                 self.more = false;
                 self.error = None;
             }
-            Err(e) => self.error = Some(mdm_tools::words::own(&e.to_string()).into_owned()),
+            Err(e) => self.error = Some(stopped_for(&e.to_string())),
         }
     }
 
@@ -355,10 +364,10 @@ impl PlaylistView {
                     crate::i18n::t("Listing stopped after {n} videos: {error}"),
                     &[
                         ("n", &crate::i18n::integer(n as u64)),
-                        ("error", &mdm_tools::words::own(&e)),
+                        ("error", &stopped_for(&e)),
                     ],
                 )),
-                Some(e) => Some(mdm_tools::words::own(&e).into_owned()),
+                Some(e) => Some(stopped_for(&e)),
                 // i18n: in Download video, a playlist or channel that lists no video
                 None if n == 0 => Some(crate::i18n::t("This list has no videos").into()),
                 None => None,
@@ -588,6 +597,8 @@ impl PlaylistView {
             lists: self.whole_lists(ticked().filter(|e| e.list), &folder),
             numbers: numbers.then(|| self.total.unwrap_or(0).max(last)),
             numbers_chosen: self.numbers_offered().then_some(self.numbers),
+            covers: (pick.sound_only() && mdm_tools::resolve::cover_in(pick.ext))
+                .then_some(self.covers),
             folder,
             how: How {
                 selector: pick.selector.clone(),

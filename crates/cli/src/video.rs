@@ -131,6 +131,8 @@ impl VideoGet {
             exact_cut,
             live_from_start,
         } = self;
+        // Whole: the helpers run in a folder of DDM's.
+        let output = mdm_tools::proc::absolute(&output);
         // The part's times, checked before anything is looked up.
         let section = match section.as_deref() {
             Some(range) => mdm_tools::video::parse_range(range)
@@ -173,6 +175,7 @@ impl VideoGet {
             } else {
                 mdm_tools::video::LiveFrom::Now
             }),
+            ..Default::default()
         };
         // A stem no file in the folder has, whatever the extension: yt-dlp takes any
         // `<stem>.*` there as its own (#32). The extension only sizes the name.
@@ -230,8 +233,13 @@ impl VideoGet {
                     "speed": p.speed as u64,
                 }));
             } else if let Some(for_) = job.recording_for() {
+                let waits = if job.on_air().waiting {
+                    " (waiting for the broadcast)"
+                } else {
+                    ""
+                };
                 eprint!(
-                    "\rrecording {}  {} bytes      ",
+                    "\rrecording {}  {} bytes{waits}      ",
                     mdm_tools::video::clock(for_.as_secs()),
                     p.downloaded
                 );

@@ -341,9 +341,94 @@ fn yt_dlp_runs_through_the_settings_proxy() {
         Some("http://me:secret@127.0.0.1:10808/")
     );
     set_proxy(Proxy::None);
-    let none = args_of(&ytdlp(exe, &[], &["-J".into()], url).unwrap());
-    let at = none.iter().position(|a| a == "--proxy").expect("--proxy");
-    assert_eq!(none[at + 1], "", "straight to the server");
+    // No proxy: said so, as the helper would take the system's by itself.
+    let direct = ytdlp(exe, &[], &["-J".into()], url).unwrap();
+    let args = args_of(&direct);
+    let at = args.iter().position(|a| a == "--proxy").expect("--proxy");
+    assert_eq!(args[at + 1], "");
+    let var = |name: &str| {
+        direct
+            .get_envs()
+            .find(|(k, _)| *k == name)
+            .map(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
+    };
+    assert_eq!(var("NO_PROXY"), Some(Some("*".to_owned())));
+    if !cfg!(windows) {
+        assert_eq!(var("HTTPS_PROXY"), Some(None), "taken away");
+    }
+    // Working from a looked-up page, a configuration script is asked about that page: it used
+    // to be asked about none, and the video went straight to its site.
+    let dir = tempfile::tempdir().unwrap();
+    let info = dir.path().join("page.json");
+    std::fs::write(
+        &info,
+        r#"{"id": "x", "webpage_url": "https://www.youtube.com/watch?v=x"}"#,
+    )
+    .unwrap();
+    set_proxy(Proxy::Pac {
+        script: std::sync::Arc::from(
+            "function FindProxyForURL(u, h) {
+                return h == 'www.youtube.com' ? 'PROXY 10.0.0.1:3128' : 'DIRECT';
+            }",
+        ),
+    });
+    let args = args_of(&ytdlp_info(exe, &[], &[], &info).unwrap());
+    let at = args.iter().position(|a| a == "--proxy").expect("--proxy");
+    assert_eq!(args[at + 1], "http://10.0.0.1:3128");
+    set_proxy(Proxy::System);
+}
+
+/// A look-up gives a silent site 10 seconds, unless it was told how long.
+#[test]
+fn a_silent_site_is_not_waited_for_long() {
+    let own = ["--socket-timeout", "60"].map(String::from);
+    assert_eq!(answering(&own), own);
+    assert_eq!(
+        answering(&["-J".to_owned()]),
+        ["-J", "--socket-timeout", "10"]
+    );
+}
+
+/// What a helper started keeps its output open: what the helper said is had all the same, two
+/// seconds after it ended, and its child ends.
+#[test]
+fn an_output_held_open_is_not_waited_for() {
+    let mut cmd = if cfg!(windows) {
+        let mut cmd = Command::new("cmd");
+        cmd.args(["/C", "echo said& start /B ping -n 30 127.0.0.1"]);
+        cmd
+    } else {
+        let mut cmd = Command::new("/bin/sh");
+        cmd.args(["-c", "echo said; sleep 30 &"]);
+        cmd
+    };
+    cmd.stdin(Stdio::null());
+    let begun = Instant::now();
+    let out = output(cmd, "holder", Duration::from_secs(25)).unwrap();
+    assert!(String::from_utf8_lossy(&out).starts_with("said"));
+    assert!(begun.elapsed() < Duration::from_secs(20), "waited for it");
+}
+
+/// Only folders that name one place are looked through for programs: an empty or relative entry
+/// means whatever folder a program happens to run in.
+#[test]
+fn a_relative_path_entry_is_left_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = std::env::join_paths([
+        PathBuf::from("."),
+        PathBuf::new(),
+        PathBuf::from("src"),
+        dir.path().to_owned(),
+    ])
+    .unwrap();
+    let dirs = usable_dirs(&path);
+    assert_eq!(dirs[0], without_links(dir.path()));
+    assert!(dirs.iter().all(|d| d.is_absolute()), "{dirs:?}");
+}
+
+/// `dir` as a helper is given it (Windows: the folder a junction leads to).
+fn without_links(dir: &Path) -> PathBuf {
+    usable_dirs(dir.as_os_str()).remove(0)
 }
 
 #[test]
@@ -353,13 +438,63 @@ fn a_403_look_up_tries_browser_and_generic_impersonation() {
         "--referer".to_owned(),
         "https://example.test/".to_owned(),
     ];
-    let browser = browser_impersonation(&ours);
+    let browser = browser_impersonation(&ours, "chrome");
     assert!(browser.contains(&"--impersonate".to_owned()));
     assert!(browser.contains(&"chrome".to_owned()));
     let generic = generic_impersonation(&browser);
     assert!(generic.contains(&"--extractor-args".to_owned()));
     assert!(generic.contains(&"generic:impersonate".to_owned()));
     assert_eq!(&browser[..ours.len()], ours.as_slice());
+}
+
+/// A page that refuses a program was asked as one browser only.
+#[test]
+fn a_refused_page_is_asked_as_other_browsers_too() {
+    let failed = |message: &str| ProcError::Failed {
+        tool: "yt-dlp".into(),
+        message: message.into(),
+    };
+    // The browsers asked as, in turn, until `answer` gives the page, and what came of it.
+    let asked = |ours: &[&str], answer: &dyn Fn(&str) -> Result<Vec<u8>, ProcError>| {
+        let ours: Vec<String> = ours.iter().map(|s| s.to_string()).collect();
+        let seen = std::cell::RefCell::new(Vec::new());
+        let run = |args: &[String]| {
+            let at = args.iter().position(|a| a == "--impersonate").unwrap();
+            let any = args.iter().any(|a| a == "generic:impersonate");
+            seen.borrow_mut()
+                .push(format!("{}{}", args[at + 1], if any { "+" } else { "" }));
+            answer(&args[at + 1])
+        };
+        let res = refusal_fallback(run, &ours, failed("HTTP Error 403: Forbidden"));
+        (seen.into_inner(), res.map(|l| l.json))
+    };
+    let refused = || Err(failed("HTTP Error 403: Forbidden"));
+
+    let (seen, res) = asked(&["-J"], &|b| match b {
+        "firefox" => Ok(b"{}".to_vec()),
+        _ => refused(),
+    });
+    assert_eq!(seen, ["chrome", "chrome+", "safari+", "firefox+"]);
+    assert_eq!(res.unwrap(), b"{}");
+    // Refused as each of them: the first refusal is the one told.
+    let (seen, res) = asked(&["-J"], &|_| refused());
+    assert_eq!(seen.len(), 4);
+    assert!(res.unwrap_err().to_string().contains("403"));
+    // Let in, with nothing there: no other browser finds more.
+    let (seen, _) = asked(&["-J"], &|_| Err(failed("no video on the page")));
+    assert_eq!(seen, ["chrome", "chrome+"]);
+    // One yt-dlp doesn't know is passed over.
+    let (seen, _) = asked(&["-J"], &|b| match b {
+        "safari" => Err(failed("Impersonate target \"safari\" is not available")),
+        _ => refused(),
+    });
+    assert_eq!(seen.last().map(String::as_str), Some("firefox+"));
+    // The person's own choice of browser, and a stop, end it there.
+    let (seen, _) = asked(&["--impersonate", "edge"], &|_| refused());
+    assert_eq!(seen, ["edge", "edge+"]);
+    let (seen, res) = asked(&["-J"], &|_| Err(ProcError::Stopped("yt-dlp".into())));
+    assert_eq!(seen, ["chrome"]);
+    assert!(matches!(res, Err(ProcError::Stopped(_))));
 }
 
 fn yt(chosen: Option<&BrowserCookies>, ours: &[&str]) -> Vec<String> {
@@ -626,8 +761,49 @@ fn a_look_up_without_cookies_keeps_the_rest() {
     assert!(with_cookies(&ours, None));
     assert!(with_cookies(&["-J".to_owned()], Some(&firefox)));
     assert!(!with_cookies(&["-J".to_owned()], None));
+    // Said once, however often it is asked; the chosen browser's aren't there then.
+    let bare = without_cookies(&ours);
+    assert_eq!(without_cookies(&bare), bare);
+    assert!(!with_cookies(&bare, Some(&firefox)));
     // Told so, the chosen browser's cookies aren't read either.
     assert_eq!(yt(Some(&firefox), &["-J", NO_COOKIES]), ["-J", NO_COOKIES]);
+}
+
+/// What is worth a second try without the cookies.
+#[test]
+fn a_refusal_is_tried_without_the_cookies() {
+    use Cookieless::*;
+    for (error, why) in [
+        (
+            "[youtube] x: Requested format is not available.",
+            Some(NoFormat),
+        ),
+        (
+            "[youtube] x: Sign in to confirm you're not a bot.",
+            Some(Refused),
+        ),
+        (
+            "unable to download video data: HTTP Error 403: Forbidden",
+            Some(Refused),
+        ),
+        ("the server answered 403 Forbidden", Some(Refused)),
+        (
+            "could not find chrome cookies database in \"C:\\x\"",
+            Some(Unreadable),
+        ),
+        // Nothing had been sent: the same question again would get the same answer.
+        (
+            "[youtube] x: Sign in to confirm you're not a bot. (failed to decrypt cookie)",
+            None,
+        ),
+        (
+            "[youtube] x: Private video. Sign in if you've been granted access",
+            None,
+        ),
+        ("HTTP Error 404: Not Found", None),
+    ] {
+        assert_eq!(Cookieless::of(error), why, "{error}");
+    }
 }
 
 /// #229: why the browser's cookies didn't help stays on the failure's message.
@@ -696,6 +872,11 @@ fn fixed_arguments_come_last_and_the_url_after_the_separator() {
         if let Some(i) = args.iter().position(|a| a == own) {
             args.drain(i..=i + 1);
         }
+    }
+    // The system's certificates, where they can be given (roots.rs).
+    if let Some(i) = args.iter().position(|a| a == "--compat-options") {
+        assert_eq!(args[i + 1], "no-certifi");
+        args.drain(i..=i + 1);
     }
     assert_eq!(
         args,

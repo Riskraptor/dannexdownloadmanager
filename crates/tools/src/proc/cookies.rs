@@ -102,18 +102,76 @@ pub(super) fn browser_cookie_args(args: &[String], chosen: Option<&BrowserCookie
     }
 }
 
+/// Why a page was looked up without the browser's cookies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cookieless {
+    /// The browser's page was signed out: its own session was used, nothing to carry.
+    SignedOut,
+    /// They left no format to choose (#352).
+    NoFormat,
+    /// The site refused what came with them: a 403, or its check for robots, while the same
+    /// address without them is served.
+    Refused,
+    /// The browser's cookies couldn't be read (its store locked, encrypted or not found): yt-dlp
+    /// gives up before it asks the site anything.
+    Unreadable,
+}
+
+impl Cookieless {
+    /// What a run with cookies that ended with `error` may be tried again without them for.
+    pub fn of(error: &str) -> Option<Self> {
+        let lower = error.to_ascii_lowercase();
+        let robots = lower.contains("not a bot");
+        if crate::servers::format_unavailable(error) {
+            Some(Cookieless::NoFormat)
+        } else if cookie_trouble(error) {
+            // With the site's own refusal beside it, no cookies had reached the site: asking
+            // without them would be the same question.
+            (!robots && !refused(&lower)).then_some(Cookieless::Unreadable)
+        } else {
+            (robots || refused(&lower)).then_some(Cookieless::Refused)
+        }
+    }
+
+    /// The line of a download's log.
+    pub fn note(self) -> Option<&'static str> {
+        match self {
+            Cookieless::SignedOut => None,
+            Cookieless::NoFormat => Some(
+                "The site offered no format with the browser's cookies; looked the page up without them",
+            ),
+            Cookieless::Refused => {
+                Some("The site refused the browser's cookies; downloading without your sign-in")
+            }
+            Cookieless::Unreadable => {
+                Some("The browser's cookies couldn't be read; downloading without your sign-in")
+            }
+        }
+    }
+
+    /// Whether the download goes without them too, not the look-up alone.
+    pub fn for_all(self) -> bool {
+        matches!(self, Cookieless::Refused | Cookieless::Unreadable)
+    }
+}
+
+/// `lower` (an error, in lowercase) says the site answered 403.
+fn refused(lower: &str) -> bool {
+    lower.contains("403") || lower.contains("forbidden")
+}
+
 /// yt-dlp's "no cookies from any browser": a run told this gets none of the chosen browser's.
-pub(super) const NO_COOKIES: &str = "--no-cookies-from-browser";
+pub(crate) const NO_COOKIES: &str = "--no-cookies-from-browser";
 
 /// `ours` for a look-up without cookies (#352): the cookie file taken out, the browser's store
 /// refused.
-pub(super) fn without_cookies(ours: &[String]) -> Vec<String> {
+pub(crate) fn without_cookies(ours: &[String]) -> Vec<String> {
     let mut out = Vec::with_capacity(ours.len() + 1);
     let mut args = ours.iter();
     while let Some(a) = args.next() {
         if a == "--cookies" || a == "--cookies-from-browser" {
             args.next();
-        } else {
+        } else if a != NO_COOKIES {
             out.push(a.clone());
         }
     }
@@ -122,11 +180,9 @@ pub(super) fn without_cookies(ours: &[String]) -> Vec<String> {
 }
 
 /// Does a run with arguments `ours` have cookies (its own, or the chosen browser's)?
-pub(super) fn with_cookies(ours: &[String], chosen: Option<&BrowserCookies>) -> bool {
-    chosen.is_some()
-        || ours
-            .iter()
-            .any(|a| a == "--cookies" || a == "--cookies-from-browser")
+pub(crate) fn with_cookies(ours: &[String], chosen: Option<&BrowserCookies>) -> bool {
+    let has = |name: &str| ours.iter().any(|a| a == name);
+    has("--cookies") || has("--cookies-from-browser") || (chosen.is_some() && !has(NO_COOKIES))
 }
 
 /// Does yt-dlp's `WARNING:` (or `ERROR:`) line say it couldn't read the browser's cookies?

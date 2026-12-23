@@ -18,6 +18,8 @@ const MORE: [&str; 8] = [
     "--download-sections",
     "--live-from-start",
 ];
+/// Only of a choice that is one file already: yt-dlp's run puts it in another container.
+const ANOTHER: &str = "--remux-video";
 
 fn text<'a>(f: &'a Value, key: &str) -> Option<&'a str> {
     f.get(key).and_then(Value::as_str)
@@ -72,8 +74,11 @@ pub(super) fn plain(chosen: &Value, plan: &crate::streams::Plan, ours: &[String]
             let plain_file = matches!(text(chosen, "protocol"), Some("http" | "https"))
                 && !(text(chosen, "ext") == Some("m4a")
                     && text(chosen, "container") == Some("m4a_dash"));
-            (plain_file && s.path == plan.output && s.path.is_file())
-                .then(|| Plain::One(s.path.clone()))
+            (plain_file
+                && !ours.iter().any(|a| a == ANOTHER)
+                && s.path == plan.output
+                && s.path.is_file())
+            .then(|| Plain::One(s.path.clone()))
         }
         Some(fs) => {
             // yt-dlp's merger adds `aac_adtstoasc` for an HLS sound: its run does that one.
@@ -94,7 +99,7 @@ pub(super) fn plain(chosen: &Value, plan: &crate::streams::Plan, ours: &[String]
 }
 
 /// `dir/<stem>.temp.<ext>` for `dir/<stem>.<ext>`: where yt-dlp's merger writes first.
-fn temp_of(output: &Path) -> PathBuf {
+pub(super) fn temp_of(output: &Path) -> PathBuf {
     let stem = output.file_stem().unwrap_or_default().to_string_lossy();
     match output.extension() {
         Some(ext) => output.with_file_name(format!("{stem}.temp.{}", ext.to_string_lossy())),
@@ -104,11 +109,13 @@ fn temp_of(output: &Path) -> PathBuf {
 
 /// Join `chosen`'s picture and sound (in `plan`'s files) into `plan.output` as yt-dlp's merger
 /// does: each stream copied as it is, the picture's first video track and the sound's first
-/// audio track, the MP4's index at its start; the streams' files go once it is made.
+/// audio track, the MP4's index at its start; the streams' files go once it is made. The page's
+/// `chapters` go in with them.
 fn merge(
     ffmpeg: &Path,
     chosen: &Value,
     plan: &crate::streams::Plan,
+    chapters: Option<&Path>,
     stop: &AtomicBool,
 ) -> Result<(), Result<String, ()>> {
     let fs = chosen
@@ -122,6 +129,9 @@ fn merge(
     for s in &plan.streams {
         cmd.arg("-i").arg(&s.path);
     }
+    if let Some(c) = chapters {
+        cmd.args(["-f", "ffmetadata", "-i"]).arg(c);
+    }
     cmd.args(["-c", "copy"]);
     for (i, f) in fs.iter().enumerate() {
         if text(f, "acodec") != Some("none") {
@@ -130,6 +140,10 @@ fn merge(
         if text(f, "vcodec") != Some("none") {
             cmd.args(["-map", &format!("{i}:v:0")]);
         }
+    }
+    if chapters.is_some() {
+        let n = plan.streams.len().to_string();
+        cmd.args(["-map_metadata", "0", "-map_chapters", &n]);
     }
     cmd.args(["-movflags", "+faststart"]).arg(&temp);
     match crate::proc::output_until(cmd, "ffmpeg", Duration::from_secs(3600), Some(stop)) {
@@ -153,24 +167,30 @@ fn merge(
     Ok(())
 }
 
-/// The run's file made by DDM ([`plain`]), the engine's streams in place: Some(the attempt's
+/// The run's file made by DDM ([`plain`]), what its page gives it (`extras`) as far as it goes in
+/// along the way, the engine's streams in place: Some(the attempt's
 /// end), or None when yt-dlp's run is to make it (it can't be made plainly, or DDM's join
 /// failed: yt-dlp's run tries it again its own way and says why if it fails too).
 pub(super) fn finished(
     chosen: &Value,
     plan: &crate::streams::Plan,
     ours: &[String],
-    ffmpeg: Option<&Path>,
-    stop: &AtomicBool,
+    extras: &mut Extras,
+    after: &After,
     progress: &Mutex<Progress>,
 ) -> Option<Attempt> {
     let t = Instant::now();
     match plain(chosen, plan, ours)? {
+        // (Its index, if it has none, is given with every finished file's: supervise.rs.)
         Plain::One(f) => Some(Attempt::Done(f, Vec::new(), Some(quality(chosen)))),
         Plain::Merge => {
-            let ffmpeg = ffmpeg?;
-            match merge(ffmpeg, chosen, plan, stop) {
+            let ffmpeg = after.ffmpeg.as_deref()?;
+            let chapters = extras.chapters_file();
+            let chapters = chapters.as_ref().map(|c| c.0.as_path());
+            match merge(ffmpeg, chosen, plan, chapters, &after.stop) {
                 Ok(()) => {
+                    // In it already: no second pass for them.
+                    extras.inside = chapters.is_some();
                     tracing::info!(
                         "start time: video: picture and sound joined by DDM in {} ms",
                         t.elapsed().as_millis()
@@ -233,6 +253,9 @@ mod tests {
         for more in ["--sub-langs", "-x", "--embed-subs"] {
             assert!(plain(&c, &plan, &[more.to_owned()]).is_none(), "{more}");
         }
+        // An MKV is joined as an MP4 is.
+        let mkv = [ANOTHER.to_owned(), "mkv".to_owned()];
+        assert!(matches!(plain(&c, &plan, &mkv), Some(Plain::Merge)));
         // An HLS sound: yt-dlp's merger fixes its ADTS frames.
         let mut hls = c.clone();
         hls["requested_formats"][1]["protocol"] = "m3u8_native".into();
@@ -253,6 +276,8 @@ mod tests {
         });
         let plan = plan_of(dir.path(), &one);
         assert!(matches!(plain(&one, &plan, &[]), Some(Plain::One(f)) if f == plan.output));
+        // To be an MKV: the helper's run puts it in one.
+        assert!(plain(&one, &plan, &[ANOTHER.to_owned(), "mkv".to_owned()]).is_none());
         // YouTube's DASH M4A sound: yt-dlp rewrites its container.
         let m4a = serde_json::json!({
             "format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2",

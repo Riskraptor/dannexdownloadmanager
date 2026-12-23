@@ -67,7 +67,7 @@ impl Unlocker for StreamLink {
         &'a self,
         _url: &'a Url,
         note: &'a (dyn Fn(String, Option<f32>) + Send + Sync),
-        _cancel: &'a CancellationToken,
+        cancel: &'a CancellationToken,
     ) -> BoxFuture<'a, Result<Option<Unlocked>, ServiceFault>> {
         Box::pin(async move {
             if let Some(u) = self.first.lock().unwrap().take() {
@@ -82,7 +82,12 @@ impl Unlocker for StreamLink {
                 .await
                 .map_err(|_| ServiceFault::Other("the look-up stopped".into()))?;
             match got.map(|f| stream_of(&f)) {
-                Ok(Some(s)) => Ok(Some(unlocked(s.url, &s.headers, self.size))),
+                Ok(Some(s)) => {
+                    if let Some(wait) = left(s.available_at) {
+                        let _ = tokio::time::timeout(wait, cancel.cancelled()).await;
+                    }
+                    Ok(Some(unlocked(s.url, &s.headers, self.size)))
+                }
                 Ok(None) => Err(ServiceFault::Other(format!(
                     "the page gave no address for format {}",
                     self.format_id

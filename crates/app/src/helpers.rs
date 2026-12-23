@@ -44,6 +44,15 @@ fn label(h: Helper) -> &'static str {
     }
 }
 
+/// Whether DDM has a copy of its own of `h` for this system.
+fn has_own(h: Helper) -> bool {
+    match h {
+        Helper::YtDlp => true,
+        Helper::GalleryDl => mdm_tools::gallery::asset().is_some(),
+        Helper::Ffmpeg => mdm_tools::needed::installs_ffmpeg(),
+    }
+}
+
 /// A check's answer, once it has one (Err: why the program wasn't taken, in words).
 type Answer = Arc<Mutex<Option<Result<(), String>>>>;
 
@@ -71,9 +80,10 @@ impl Programs {
         ];
     }
 
-    /// DDM's own yt-dlp or gallery-dl in place of the system's (#452, #571): downloaded and
-    /// checked as usual, from then on the one used (`mdm_tools::installed`,
-    /// `mdm_tools::gallery::installed`). It goes on if the window is closed.
+    /// DDM's own copy of a helper in place of the system's (#452, #571), or of one that isn't
+    /// there any more (deleted, taken away by an antivirus): downloaded and checked as usual, from
+    /// then on the one used (`mdm_tools::installed`, `mdm_tools::gallery::installed`). It goes on
+    /// if the window is closed.
     fn install_own(
         &mut self,
         h: Helper,
@@ -85,11 +95,8 @@ impl Programs {
         let (out, wake) = (slot.clone(), ctx.clone());
         let net = crate::settings::own_net();
         rt.spawn(async move {
-            let res = match h {
-                Helper::GalleryDl => mdm_tools::gallery::install_latest(&dir, &net, None).await,
-                _ => mdm_tools::install_latest(&dir, &net, None).await,
-            };
-            *out.lock().unwrap() = Some(res.map(|_| ()).map_err(|e| crate::errors::tools(&e)));
+            let res = mdm_tools::needed::install(h, &dir, &net, None).await;
+            *out.lock().unwrap() = Some(res.map(|_| ()).map_err(|e| crate::errors::part(&e)));
             wake.request_repaint();
         });
         self.installing = Some((h, slot));
@@ -171,12 +178,10 @@ impl Programs {
             let downloading = self.installing.as_ref().is_some_and(|(i, _)| *i == h);
             // The system's yt-dlp or gallery-dl may be old: DDM's own copy can replace it (#452,
             // #571), where DDM has one for this system (gallery-dl: none on macOS).
-            let replaceable = match h {
-                Helper::YtDlp => true,
-                Helper::GalleryDl => mdm_tools::gallery::asset().is_some(),
-                Helper::Ffmpeg => false,
-            };
+            let replaceable = has_own(h);
             let system = replaceable && found.is_some_and(mdm_tools::Installed::is_system);
+            // None there: the same button gets DDM's own.
+            let missing = replaceable && found.is_none() && !mine && self.dir.is_some();
             let status = match (too_old, found) {
                 _ if downloading => {
                     // i18n: Video helpers: DDM's own copy of this helper is being downloaded
@@ -270,7 +275,7 @@ impl Programs {
                 r(o, own_at.0, y - o.y + 46.0, own_at.1, 21.0),
                 // i18n: Video helpers: button: go back to the copy DDM downloads and checks itself
                 "Use DDM's own copy",
-                if (mine || system) && !busy {
+                if (mine || system || missing) && !busy {
                     ButtonKind::Normal
                 } else {
                     ButtonKind::Disabled

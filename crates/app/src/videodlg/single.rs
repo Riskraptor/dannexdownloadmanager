@@ -67,12 +67,12 @@ impl VideoDialog {
                     .map(|c| match c.size {
                         Some(s) => format!(
                             "{}  ({})",
-                            c.label,
+                            choice_label(&c.label),
                             crate::model::approx_size(crate::dialogs::dialog_size(s), c.approx)
                         ),
-                        None => c.label.clone(),
+                        None => choice_label(&c.label),
                     })
-                    .collect()
+                    .collect::<Vec<_>>()
             })
             .unwrap_or_default();
         // Still finding the video: said where its quality will be.
@@ -258,6 +258,11 @@ impl VideoDialog {
             self.open_languages();
         } else if let Some(i) = clicked {
             self.sub_picks = toggled(&self.sub_picks, i, all_offered(&self.subs));
+            self.tick_for_words();
+        }
+        if choice.as_ref().is_some_and(mdm_tools::resolve::holds_cover) {
+            cover_box(ui, o, bx, &mut self.covers, ffmpeg);
+            return on;
         }
         let chosen = on && !self.sub_picks.is_empty();
         let holds = choice
@@ -345,6 +350,25 @@ impl VideoDialog {
         }
         self.sub_picks.sort_unstable();
         self.sub_picks.dedup();
+    }
+}
+
+/// With the sound alone, in the place of "Put them into the video": the song's cover. For a video
+/// as for a whole list; `on` is remembered.
+pub(crate) fn cover_box(ui: &mut Ui, o: Pos2, bx: f32, on: &mut bool, ffmpeg: bool) {
+    let mut shown = *on && ffmpeg;
+    let resp = winui::checkbox_until(
+        ui,
+        pos2(o.x + bx + 212.0, o.y + 319.0),
+        &mut shown,
+        // i18n: checkbox in Download video when only the sound is saved: the picture the site shows for the video goes into the song's file, as its cover
+        "The video's picture as its cover",
+        ffmpeg,
+        Some(o.x + 489.0),
+    );
+    winui::why_disabled(resp, !ffmpeg, "This needs the video converter");
+    if ffmpeg {
+        *on = shown;
     }
 }
 

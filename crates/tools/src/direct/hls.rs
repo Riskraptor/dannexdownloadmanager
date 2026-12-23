@@ -110,6 +110,7 @@ pub(super) async fn read(
                 source: Source::Playlist(at.clone()),
                 listed: crate::pieces::hls(text, at, None, None).ok(),
             }],
+            captions: Vec::new(),
         });
     }
     let join = |u: &str| {
@@ -117,6 +118,7 @@ pub(super) async fn read(
             .ok()
             .filter(|u| matches!(u.scheme(), "http" | "https"))
     };
+    let captions = captions::of_hls(&lines, at);
     let mut sounds: Vec<DFormat> = Vec::new();
     // Each group's renditions: whether its first one has a playlist of its own.
     let mut own_playlist: std::collections::HashMap<String, bool> = Default::default();
@@ -266,5 +268,6 @@ pub(super) async fn read(
         title,
         duration,
         formats,
+        captions,
     })
 }

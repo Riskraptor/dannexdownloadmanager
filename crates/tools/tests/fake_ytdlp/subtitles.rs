@@ -153,3 +153,37 @@ pub(super) fn wanted_checks(me: &Path) {
     assert_eq!(files, ["Talk.de-AT.srt", "Talk.mp4"]);
     assert_eq!(p.sub_problems[0].name, "Russian");
 }
+
+/// The subtitles alone: no video comes, the first language asked for is the download and the
+/// others are beside it; with none to be had, the download says so.
+pub(super) fn alone_checks(me: &Path) {
+    let subs = |langs: &[&str]| Subs {
+        langs: langs.iter().map(|l| l.to_string()).collect(),
+        automatic: true,
+        ..Default::default()
+    };
+    let (p, files, out) = download_as(me, "give", &subs(&["ru", "en"]), "subs:", "Talk");
+    assert_eq!(p.state, State::Done(out.path().join("Talk.ru.srt")));
+    assert_eq!(files, ["Talk.en.srt", "Talk.ru.srt"]);
+    assert_eq!(p.side_files, [out.path().join("Talk.en.srt")]);
+    let args = std::fs::read_to_string(out.path().join("args.txt")).unwrap();
+    assert!(args.lines().any(|a| a == "--skip-download"), "{args}");
+
+    // One refused: the other is the download, and it is told.
+    let (p, files, out) = download_as(me, "refuse-always", &subs(&["en", "ru"]), "subs:", "Talk");
+    assert_eq!(p.state, State::Done(out.path().join("Talk.ru.srt")));
+    assert_eq!(files, ["Talk.ru.srt"]);
+    assert_eq!(p.sub_problems.len(), 1, "{:?}", p.sub_problems);
+
+    // Refused, and nothing else asked for: never "saved".
+    let (p, files, _out) = download_as(me, "refuse-always", &subs(&["en"]), "subs:", "Talk");
+    assert!(matches!(p.state, State::Failed(_)), "{:?}", p.state);
+    assert_eq!(p.failure, Some(mdm_tools::video::Failure::NoSubtitles));
+    assert!(files.is_empty(), "{files:?}");
+
+    // Languages wanted on any video, of which this one has none.
+    let wanted = Subs::wanted(&["ja".to_owned()], true, false);
+    let (p, files, _out) = download_as(me, "give", &wanted, "subs:", "Talk");
+    assert_eq!(p.failure, Some(mdm_tools::video::Failure::NoSubtitles));
+    assert!(files.is_empty(), "{files:?}");
+}

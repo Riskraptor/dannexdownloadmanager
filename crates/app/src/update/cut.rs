@@ -119,7 +119,7 @@ pub(super) fn put_back(dir: &Path) -> bool {
         for (file, there) in note.files.iter().rev() {
             let to = dir.join(file);
             let ok = match ours(file) {
-                Some(old) => back(&dir.join(old), &to),
+                Some(old) => back(dir, &dir.join(old), &to),
                 // Never set aside: still the old one, or one the old version hadn't.
                 None => {
                     if !there {
@@ -140,10 +140,11 @@ pub(super) fn put_back(dir: &Path) -> bool {
     held.is_none()
 }
 
-/// `old` back as `to`. The new file there may run already (the browsers' helper): renamed aside,
+/// `old` back as `to`, in `dir`. The new file there may run already (the browsers' helper): renamed aside,
 /// which Windows allows, and removed with the rest at a later start.
-fn back(old: &Path, to: &Path) -> std::io::Result<()> {
-    let moved = to.symlink_metadata().is_ok().then(|| tools::aside_name(to));
+fn back(dir: &Path, old: &Path, to: &Path) -> std::io::Result<()> {
+    let there = to.symlink_metadata().is_ok();
+    let moved = there.then(|| tools::set_aside(dir, to));
     if let Some(aside) = &moved {
         tools::retry_io(|| std::fs::rename(to, aside), tools::RETRY)?;
     }
@@ -191,7 +192,7 @@ mod tests {
         for f in &files {
             let to = dir.join(f);
             if to.exists() {
-                moves.push((to.clone(), tools::aside_name(&to)));
+                moves.push((to.clone(), tools::set_aside(dir, &to)));
             }
             moves.push((new.join(f), to));
         }
@@ -213,7 +214,8 @@ mod tests {
             copy(&dir, "old");
             std::fs::create_dir_all(dir.join("data")).unwrap();
             std::fs::write(dir.join("data/downloads.json"), "mine").unwrap();
-            std::fs::write(dir.join("helper.exe.old"), "older").unwrap();
+            let older = tools::set_aside(&dir, &dir.join("helper.exe"));
+            std::fs::write(older, "older").unwrap();
             cut_after(steps, &new, &dir);
             if !dir.join(EXE).exists() {
                 // Between the program's two renames nothing can start; the moment is not seen.

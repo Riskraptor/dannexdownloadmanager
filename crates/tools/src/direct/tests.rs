@@ -179,6 +179,7 @@ fn choices_take_the_formats_yt_dlp_would() {
             format("hls-360p", Some(360), true, true, None),
             format("hls-720p", Some(720), true, false, Some("aud")),
         ],
+        captions: Vec::new(),
     };
     let p = read.pick("bv*[height=720]+ba/b[height=720]").unwrap();
     let ids: Vec<&str> = p.formats.iter().map(|f| f.id.as_str()).collect();
@@ -241,6 +242,7 @@ fn a_single_ts_stream_is_offered_as_ts_and_as_mp4() {
         title: "9f86d081".into(),
         duration: Some(16.0),
         formats: vec![format("hls-0", Some(180), true, true, None)],
+        captions: Vec::new(),
     };
     // The videos (the sound made an MP3, Opus or FLAC follows them).
     let rows: Vec<(String, String, String)> = read
@@ -299,6 +301,28 @@ fn a_single_ts_stream_is_offered_as_ts_and_as_mp4() {
             .all(|c| !c.selector.starts_with(AS_MP4))
     );
     assert!(read.pick(&format!("{AS_MP4}nothing")).is_none());
+    // In the window each of them has an MP4 beside it.
+    let videos = |merge: bool| -> Vec<(String, Option<Finish>)> {
+        two.window_choices(merge)
+            .iter()
+            .filter(|c| c.ext == "ts" || c.ext == "mp4")
+            .map(|c| (c.label.clone(), two.pick(&c.selector).map(|p| p.finish)))
+            .collect()
+    };
+    let row = |label: &str, finish| (label.to_owned(), Some(finish));
+    assert_eq!(
+        videos(true),
+        [
+            row("720p TS", Finish::One),
+            row("720p MP4", Finish::Remux),
+            row("360p TS", Finish::One),
+            row("360p MP4", Finish::Remux),
+        ]
+    );
+    assert_eq!(
+        videos(false),
+        [row("720p TS", Finish::One), row("360p TS", Finish::One)]
+    );
 }
 
 #[test]
@@ -440,4 +464,46 @@ fn a_playlist_the_page_read_is_read_from_what_it_gave() {
     assert_eq!(base.as_str(), "https://lab.example/moved/master.m3u8");
     assert_eq!(got, text);
     assert!(given_text(&url("https://lab.example/page.html")).is_none());
+}
+
+/// The subtitles a DASH manifest lists as files of their own are offered by their labels.
+#[test]
+fn a_dash_manifest_s_subtitles_are_offered() {
+    let mpd = r#"<MPD mediaPresentationDuration="PT10S"><Period>
+        <AdaptationSet mimeType="video/mp4" codecs="avc1.4d401f,mp4a.40.2">
+          <Representation id="v" bandwidth="900000" height="720"><BaseURL>v.mp4</BaseURL></Representation>
+        </AdaptationSet>
+        <AdaptationSet mimeType="text/vtt" lang="pt-BR"><Label>Brasileiro</Label>
+          <Representation id="s1" bandwidth="1"><BaseURL>subs/pt.vtt</BaseURL></Representation>
+        </AdaptationSet>
+        <AdaptationSet mimeType="text/vtt" lang="en">
+          <Role schemeIdUri="urn:mpeg:dash:role:2011" value="forced-subtitle"/>
+          <Representation id="s2" bandwidth="1"><BaseURL>subs/en.vtt</BaseURL></Representation>
+        </AdaptationSet>
+        <AdaptationSet mimeType="application/ttml+xml" lang="de">
+          <Representation id="s3" bandwidth="1"><BaseURL>subs/de.ttml</BaseURL></Representation>
+        </AdaptationSet>
+      </Period></MPD>"#;
+    let read = dash::read(&url("https://v.example/a/m.mpd"), mpd).unwrap();
+    let found: Vec<(&str, &str, &str, bool)> = (read.captions.iter())
+        .map(|c| (c.code.as_str(), c.name.as_str(), c.url.as_str(), c.listed))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            (
+                "pt-BR",
+                "Brasileiro",
+                "https://v.example/a/subs/pt.vtt",
+                false
+            ),
+            (
+                "en-forced",
+                "en-forced",
+                "https://v.example/a/subs/en.vtt",
+                false
+            ),
+        ]
+    );
+    assert_eq!(read.formats.len(), 1);
 }

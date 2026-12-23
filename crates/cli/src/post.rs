@@ -133,6 +133,8 @@ impl PostGet {
         let ytdlp = mdm_tools::installed(&dir).map(|t| t.exe);
         let n = post.items.len();
         // Several: a folder of the post's own, as the window makes it.
+        // (Whole: the helpers run in a folder of DDM's.)
+        let output = mdm_tools::proc::absolute(&output);
         let folder = if n > 1 {
             output.join(post.name())
         } else {
