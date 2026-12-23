@@ -231,6 +231,30 @@ class DownloadsUiTest {
     }
 
     @Test
+    fun a_page_the_network_kept_from_being_looked_at_is_tapped_to_look_again_and_a_signed_in_one_isnt() {
+        val again = mutableListOf<String>()
+        val ticked = mutableListOf<String>()
+        val looks = mapOf(
+            "https://video.example.org/w/1" to Look(Look.State.BAD, "video.example.org/w/1", problem = Problem.NETWORK, again = true),
+            "https://video.example.org/w/2" to Look(Look.State.BAD, "video.example.org/w/2", problem = Problem.SIGN_IN),
+        )
+        set {
+            AddSeveralPage(
+                "two links", {}, {}, looks.map { (u, l) -> Found(u, l, false) }, rememberFormats(), onTick = { ticked += it.url },
+                queue = "Main", onQueue = {}, folder = "Downloads", onFolder = {}, busy = false, onBack = {}, onAgain = { again += it.url }, onAdd = {},
+            )
+        }
+        rule.onNodeWithText("The server didn't answer yet · tap to look again", substring = true).assertExists()
+        rule.onNodeWithText("video.example.org/w/1").performClick()
+        assertEquals(listOf("https://video.example.org/w/1"), again)
+        rule.onNodeWithText("signed in", substring = true).assertExists()
+        rule.onNodeWithText("tap to look again", substring = true).assertExists()
+        rule.onNodeWithText("video.example.org/w/2").performClick()
+        assertEquals("a page that won't pass isn't asked again", listOf("https://video.example.org/w/1"), again)
+        assertFalse("nor ticked", ticked.isNotEmpty())
+    }
+
+    @Test
     fun a_stopped_queue_says_so_large_and_when_it_opens_again_below() {
         val stopped = FakeQueues.views.last().copy(standing = Standing.Stopped(System.currentTimeMillis() + 3_600_000))
         set { QueueHero(stopped, rememberFormats()) {} }

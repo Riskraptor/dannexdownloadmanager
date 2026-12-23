@@ -1879,6 +1879,8 @@
     <string name="look_list_open">tap to choose</string>
     <!-- A pasted video page on which DDM found no video. -->
     <string name="look_no_video">No video found on this page</string>
+    <!-- After why a pasted page couldn't be looked at (no network, a busy site): tapping the row looks at it again. -->
+    <string name="look_again">tap to look again</string>
     <!-- A pasted video page whose picture and sound the phone can't put into one file. -->
     <string name="look_no_join">This phone can\'t save this video</string>
     <!-- Said once several downloads were added. -->

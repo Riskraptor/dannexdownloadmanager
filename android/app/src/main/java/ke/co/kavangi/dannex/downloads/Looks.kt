@@ -27,6 +27,8 @@ data class Look(
     val count: Int = 0,
     /** A broadcast that is on now: recorded. */
     val live: Boolean = false,
+    /** It failed for a while only (no network, a busy site): looked at again on a tap, and when the network is back. */
+    val again: Boolean = false,
 ) {
     enum class State {
         LOOKING,

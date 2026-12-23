@@ -345,6 +345,18 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
         }
     }
 
+    /** [urls] whose look failed for a while only (no network, a busy site): looked at once more. */
+    fun lookAgain(urls: Collection<String>) {
+        for (u in urls) {
+            if (_looks.value[u]?.again != true) continue
+            _looks.update { it + (u to pages.first(u)) }
+            viewModelScope.launch {
+                val l = pages.look(u)
+                _looks.update { it + (u to l) }
+            }
+        }
+    }
+
     /** Download every one of [urls], in their order, into queue [queue] and folder [tree]; what came of it is [said] on the list. */
     fun addSeveral(context: Context, urls: List<String>, queue: Long, tree: String?, done: () -> Unit) = g.scope.launch {
         var new = 0

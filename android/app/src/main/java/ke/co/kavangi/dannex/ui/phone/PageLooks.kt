@@ -41,9 +41,15 @@ class PageLooks(private val desk: VideoDesk) {
         return if (before.state == Look.State.LOOKING) lookOf(url, looked(url)) else before
     }
 
-    /** Who asks for the same page meanwhile waits for that answer, and holds no turn while waiting. */
+    /** A failure that may pass by itself (no network, a slow or busy site), as its row says it: never one that won't (sign-in, protection, no video). */
+    private fun passes(l: Looked) = l is Looked.Failed && VideoTransfers.problemOf(l.why).let { it == Problem.NETWORK || it == Problem.SITE_BUSY }
+
+    /**
+     * Who asks for the same page meanwhile waits for that answer, and holds no turn while waiting.
+     * A failure that passes (no network, a busy site) isn't kept: the next look asks again.
+     */
     private suspend fun looked(url: String): Looked = asking.getOrPut(url) { Mutex() }.withLock {
-        known[url] ?: turn.withPermit { desk.look(PageRef(url)) }.also { known[url] = it }
+        known[url] ?: turn.withPermit { desk.look(PageRef(url)) }.also { if (!passes(it)) known[url] = it }
     }
 
     private fun lookOf(url: String, l: Looked): Look = when (l) {
@@ -59,7 +65,7 @@ class PageLooks(private val desk: VideoDesk) {
             }
         }
         is Looked.Many -> Look(Look.State.LIST, l.list.title.ifBlank { shown(url) }, count = l.list.total.coerceAtLeast(0))
-        is Looked.Failed -> Look(Look.State.BAD, shown(url), problem = VideoTransfers.problemOf(l.why))
+        is Looked.Failed -> Look(Look.State.BAD, shown(url), problem = VideoTransfers.problemOf(l.why), again = passes(l))
     }
 
     private fun pick(v: Looked.Video) = Pick(v.video, v.offer, desk.usual(v.video, v.offer), desk.usualSubtitles(v.video, v.offer)) { code -> desk.offer(v.video, code) }

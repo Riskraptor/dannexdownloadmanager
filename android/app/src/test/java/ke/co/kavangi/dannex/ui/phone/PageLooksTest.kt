@@ -4,6 +4,8 @@ import ke.co.kavangi.dannex.data.Duplicates
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.downloads.Added
 import ke.co.kavangi.dannex.downloads.Look
+import ke.co.kavangi.dannex.downloads.Problem
+import ke.co.kavangi.dannex.video.LookFailed
 import ke.co.kavangi.dannex.video.Looker
 import ke.co.kavangi.dannex.video.NewVideo
 import ke.co.kavangi.dannex.video.PageAnswer
@@ -15,6 +17,7 @@ import ke.co.kavangi.dannex.video.Remembered
 import ke.co.kavangi.dannex.video.ToolHome
 import ke.co.kavangi.dannex.video.Tools
 import ke.co.kavangi.dannex.video.VideoDesk
+import ke.co.kavangi.dannex.video.Why
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -111,6 +114,36 @@ class PageLooksTest {
         assertEquals(3, l.count)
         assertTrue("not hundreds of downloads by surprise", p.save(list, 1, null, Duplicates.RENAME).isEmpty())
         assertTrue(added.isEmpty())
+    }
+
+    @Test
+    fun a_page_the_network_kept_from_being_looked_at_is_looked_at_again() = runBlocking {
+        val p = pages()
+        var tries = 0
+        answer = { if (tries++ == 0) throw LookFailed(Why.NETWORK) else video(it) }
+        val failed = p.look(talk)
+        assertEquals(Look.State.BAD, failed.state)
+        assertEquals(Problem.NETWORK, failed.problem)
+        assertTrue("its row offers to look again", failed.again)
+        assertEquals("not kept: asked again", Look.State.LOOKING, p.first(talk).state)
+        val l = p.look(talk)
+        assertEquals(Look.State.VIDEO, l.state)
+        assertEquals("A Talk", l.name)
+        assertFalse(l.again)
+        assertEquals(listOf(talk, talk), asked.toList())
+    }
+
+    @Test
+    fun a_page_only_for_people_signed_in_is_asked_once() = runBlocking {
+        val p = pages()
+        answer = { throw LookFailed(Why.SIGN_IN) }
+        val l = p.look(talk)
+        assertEquals(Look.State.BAD, l.state)
+        assertEquals(Problem.SIGN_IN, l.problem)
+        assertFalse("no second try offered", l.again)
+        assertEquals(Look.State.BAD, p.look(talk).state)
+        assertEquals(Look.State.BAD, p.first(talk).state)
+        assertEquals(1, asked.size)
     }
 
     @Test

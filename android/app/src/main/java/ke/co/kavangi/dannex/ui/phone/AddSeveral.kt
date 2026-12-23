@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -120,6 +121,11 @@ fun AddSeveral(onBack: () -> Unit) {
         urls = Links.all(text)
         vm.look(urls)
     }
+    // The network back while this is open: pages it kept from being looked at are looked at again.
+    val online by g.network.state.collectAsStateWithLifecycle()
+    LaunchedEffect(online.connected) {
+        if (online.connected) vm.lookAgain(vm.looks.value.filterValues { it.again }.keys)
+    }
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         runCatching {
@@ -145,6 +151,7 @@ fun AddSeveral(onBack: () -> Unit) {
         busy = busy,
         onBack = onBack,
         onOpen = { opened = it.url },
+        onAgain = { vm.lookAgain(listOf(it.url)) },
     ) {
         asks {
             busy = true
@@ -175,6 +182,8 @@ internal fun AddSeveralPage(
     onBack: () -> Unit,
     /** A list's row tapped: its own sheet. */
     onOpen: (Found) -> Unit = {},
+    /** A row whose look failed for a while only, tapped: looked at again. */
+    onAgain: (Found) -> Unit = {},
     onAdd: () -> Unit,
 ) {
     val c = Ddm.colors
@@ -212,7 +221,7 @@ internal fun AddSeveralPage(
                     SectionHeader(if (size > 0) words + " · " + fmt.size(size) else words)
                 }
                 itemsIndexed(found, key = { _, f -> f.url }, contentType = { _, _ -> "found" }) { i, f ->
-                    CardSegment(i, found.size, Modifier.animateItem()) { FoundRow(f, fmt, onOpen = { onOpen(f) }) { onTick(f) } }
+                    CardSegment(i, found.size, Modifier.animateItem()) { FoundRow(f, fmt, onOpen = { onOpen(f) }, onAgain = { onAgain(f) }) { onTick(f) } }
                 }
                 item(key = "where") {
                     Column(Modifier.padding(top = 14.dp)) {
@@ -237,9 +246,11 @@ internal fun AddSeveralPage(
 
 /** An address found: its file's type, name and size, and whether it is taken; a list's, a way into it. */
 @Composable
-private fun FoundRow(f: Found, fmt: Formats, onOpen: () -> Unit, onTick: () -> Unit) {
+private fun FoundRow(f: Found, fmt: Formats, onOpen: () -> Unit, onAgain: () -> Unit, onTick: () -> Unit) {
     val c = Ddm.colors
     val list = f.look.state == Look.State.LIST
+    // A page that couldn't be looked at for a while only: a tap looks again.
+    val again = f.look.state == Look.State.BAD && f.look.again
     // A list isn't one that can't be had: it is chosen from on its own sheet.
     val bad = !f.look.usable && !list
     val video = list || f.look.state == Look.State.VIDEO || f.look.live
@@ -261,7 +272,7 @@ private fun FoundRow(f: Found, fmt: Formats, onOpen: () -> Unit, onTick: () -> U
                 Problem.NETWORK -> R.string.look_no_answer
                 else -> R.string.problem_server
             },
-        )
+        ).let { if (again) it + " · " + stringResource(R.string.look_again) else it }
         Look.State.VIDEO -> listOfNotNull(
             if (f.look.count > 1) pluralStringResource(R.plurals.video_count, f.look.count, fmt.count(f.look.count.toLong())) else stringResource(R.string.look_video),
             if (f.look.live) stringResource(R.string.look_live) else null,
@@ -280,7 +291,13 @@ private fun FoundRow(f: Found, fmt: Formats, onOpen: () -> Unit, onTick: () -> U
     }
     Row(
         Modifier.fillMaxWidth()
-            .then(if (list) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier.toggleable(value = f.ticked, enabled = !bad, role = Role.Checkbox) { onTick() })
+            .then(
+                when {
+                    list -> Modifier.clickable(role = Role.Button, onClick = onOpen)
+                    again -> Modifier.clickable(role = Role.Button, onClick = onAgain)
+                    else -> Modifier.toggleable(value = f.ticked, enabled = !bad, role = Role.Checkbox) { onTick() }
+                },
+            )
             .heightIn(min = 64.dp).padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -296,6 +313,8 @@ private fun FoundRow(f: Found, fmt: Formats, onOpen: () -> Unit, onTick: () -> U
         }
         if (list) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = c.textSecondary, modifier = Modifier.padding(12.dp))
+        } else if (again) {
+            Icon(Icons.Rounded.Replay, contentDescription = null, tint = c.textSecondary, modifier = Modifier.padding(12.dp))
         } else {
             Checkbox(
                 checked = f.ticked, onCheckedChange = null, enabled = !bad, modifier = Modifier.padding(12.dp),
