@@ -56,6 +56,12 @@ impl crate::streams::Report for Reporter<'_> {
         self.0.lock().unwrap().waits = until;
     }
 
+    fn missing(&self, ms: u64) {
+        // The picture's and its sound's: mostly the same seconds.
+        let mut p = self.0.lock().unwrap();
+        p.missing = Some(p.missing.unwrap_or(0).max(ms));
+    }
+
     fn stopped(&self) -> bool {
         self.0.lock().unwrap().state == State::Stopped
     }
@@ -93,6 +99,10 @@ impl crate::streams::Report for FirstBytes<'_> {
 
     fn waits(&self, until: Option<u64>) {
         self.inner.waits(until);
+    }
+
+    fn missing(&self, ms: u64) {
+        self.inner.missing(ms);
     }
 
     fn stopped(&self) -> bool {
@@ -215,6 +225,7 @@ impl ByEngine {
                     for s in &plan.streams {
                         let _ = std::fs::remove_dir_all(crate::pieces::folder(&s.path));
                     }
+                    progress.lock().unwrap().missing = None;
                     Engined::Helper(why)
                 }
             };

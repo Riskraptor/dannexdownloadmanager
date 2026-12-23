@@ -105,7 +105,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Another video clicked while Download video is open** brings that window up, which says how many
   wait. Before, nothing seemed to happen.
 - Fixed: streams with a missing piece or a compressed key, sites that turn programs away, and videos
-  given only in small pieces or after a wait.
+  given only in small pieces or after a wait. A video saved with a gap says so when it is complete.
 - Fixed: videos behind an antivirus' or a company's certificate, or a proxy's configuration script.
 - Fixed: some YouTube videos needed a program that isn't on every computer. DDM gets what it needs by
   itself.

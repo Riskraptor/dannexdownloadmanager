@@ -227,6 +227,21 @@ impl Job {
     }
 }
 
+/// A video saved without some of it, `ms` milliseconds (0: not known), in the interface language.
+pub fn gap_notice(ms: u64) -> String {
+    if ms == 0 {
+        // i18n: after a video download, when the site doesn't have a small part of the video any more (its log says where the gap is)
+        return crate::i18n::t("A little of this video is missing: its site no longer has it.")
+            .to_owned();
+    }
+    crate::i18n::tn(
+        ms.div_ceil(1000),
+        // i18n: after a video download, when the site doesn't have a small part of the video any more (its log says where the gap is)
+        "{n} second of this video is missing: its site no longer has it.",
+        "{n} seconds of this video are missing: its site no longer has them.",
+    )
+}
+
 /// A subtitle language a video came without, in the interface language (#68).
 pub fn sub_notice(p: &mdm_tools::video::SubProblem, site: &str) -> String {
     use mdm_tools::video::SubReason;
@@ -325,6 +340,7 @@ mod tests {
             events: Vec::new(),
             side_files: Vec::new(),
             sub_problems: Vec::new(),
+            missing: None,
             engine: None,
             helper: None,
             place: None,

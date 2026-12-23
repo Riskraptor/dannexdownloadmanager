@@ -243,6 +243,7 @@ fn running() -> Progress {
         events: Vec::new(),
         side_files: Vec::new(),
         sub_problems: Vec::new(),
+        missing: None,
         engine: None,
         helper: None,
         place: None,

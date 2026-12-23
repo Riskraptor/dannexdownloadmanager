@@ -326,6 +326,9 @@ pub(super) fn fetch_pieces(
     match ended {
         Ok(E::Done(size)) => {
             known[i] = Some(size);
+            if let Some(ms) = shared.missing() {
+                report.missing(ms);
+            }
             report.note(format!(
                 "{label}{n} pieces joined into {}",
                 s.path.display()

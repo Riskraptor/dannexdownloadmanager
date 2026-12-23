@@ -357,13 +357,16 @@ impl Item {
                     && matches!(url.scheme(), "http" | "https")
                 {
                     let done = job.progress();
-                    // The subtitles the site wouldn't give: said in the log and the Download
-                    // complete window (the video is saved all the same).
+                    // What the site no longer has of it, and the subtitles it wouldn't give:
+                    // said in the log and the Download complete window (the video is saved all
+                    // the same).
                     let site = url.host_str().unwrap_or("").trim_start_matches("www.");
+                    let subs = done.sub_problems.iter().map(|p| sub_notice(p, site));
                     notices = done
-                        .sub_problems
-                        .iter()
-                        .map(|p| sub_notice(p, site))
+                        .missing
+                        .map(gap_notice)
+                        .into_iter()
+                        .chain(subs)
                         .collect();
                     // A whole playlist says it once, at its end (one that came beside the
                     // video is there).

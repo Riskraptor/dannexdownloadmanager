@@ -445,6 +445,7 @@ pub async fn download(job: Job) -> Ended {
         let pieces = run.pieces.lock().unwrap();
         if let Some(said) = q.gone.said(&pieces) {
             shared.note(said);
+            *shared.missing.lock().unwrap() = Some(q.gone.long(&pieces).unwrap_or(0));
         }
         q.gone.left_out()
     };
