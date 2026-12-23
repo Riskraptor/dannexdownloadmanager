@@ -255,9 +255,16 @@ fn days(ui: &Ui, o: Pos2, s: &Stats, today: NaiveDate) {
     group(ui, o, 12.0, 100.0, 536.0, 192.0, caption);
     let days = s.last_days(today, DAYS);
     let most = days.iter().map(|(_, t)| t.bytes).max().unwrap_or(0);
-    // The chart: x 70..538, y 126..262 (English), the axis' sizes left of it, the busiest day
-    // over its end.
-    let (cx, cy, cw, ch) = (70.0, 126.0, 468.0, 136.0);
+    // The axis: the top line's size and the middle one's, ending before the chart.
+    let scale = speedgraph::nice_ceil(most.max(1) as f64 * 1.05);
+    let sizes = [1.0, 0.5].map(|frac| speedgraph::size_short(scale * frac));
+    let widest = sizes.iter().map(|s| winui::text_width(p, s));
+    let widest = widest.fold(0.0, f32::max);
+    // The chart: x 70..538, y 126..262 (English), starting later where the units are long words;
+    // the busiest day over its end.
+    let (cy, ch) = (126.0, 136.0);
+    let cx = (20.0 + widest + 6.0).ceil().max(70.0);
+    let cw = 538.0 - cx;
     if let Some((day, t)) = days
         .iter()
         .filter(|(_, t)| t.bytes > 0)
@@ -297,16 +304,8 @@ fn days(ui: &Ui, o: Pos2, s: &Stats, today: NaiveDate) {
         let none = crate::i18n::t("Nothing downloaded in the last 30 days");
         note_centred(p, o, cx, cx + cw, cy + ch / 2.0 + 4.0, none);
     } else {
-        let scale = speedgraph::nice_ceil(most as f64 * 1.05);
-        // The axis: the top line's size and the middle one's, ending before the chart.
-        for (frac, y) in [(1.0, cy + 1.0), (0.5, cy + ch / 2.0)] {
-            winui::text_right(
-                p,
-                o.x + cx - 6.0,
-                o.y + y + 4.0,
-                &speedgraph::size_short(scale * frac),
-                winui::MUTED(),
-            );
+        for (size, y) in sizes.iter().zip([cy + 1.0, cy + ch / 2.0]) {
+            winui::text_right(p, o.x + cx - 6.0, o.y + y + 4.0, size, winui::MUTED());
         }
         let slot = cw / DAYS as f32;
         let bar = (slot - 4.0).max(2.0).floor();

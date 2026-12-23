@@ -28,9 +28,10 @@ pub(crate) fn picks(merge: bool) -> Vec<Pick> {
     for h in HEIGHTS {
         out.push(Pick {
             label: crate::i18n::fmt(
-                // i18n: a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
-                crate::i18n::t("Up to {height}p"),
-                &[("height", &h.to_string())],
+                // i18n: a quality in Download video for a whole playlist: each video at this quality or the nearest below; {quality} is 1080p, 720p...
+                crate::i18n::t("Up to {quality}"),
+                // One value, its p too: left out of it, Arabic showed "p1080".
+                &[("quality", &format!("{h}p"))],
             ),
             selector: if merge {
                 format!("bv*[height<={h}]+ba/b[height<={h}]")
