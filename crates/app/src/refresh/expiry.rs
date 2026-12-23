@@ -6,7 +6,7 @@ use url::Url;
 use crate::model::{Item, Status};
 
 /// Whether a run that ended on `failure` ended on an expired link: the server refused it (403),
-/// no longer has it (404, 410), or sent a web page instead of the file, or the redirected address
+/// no longer has it (404, 410), or sent a web page or a message instead of the file, or the redirected address
 /// stopped working ([`mdm_engine::Error::LinkExpired`]); or `url` is a signed address whose time
 /// was up at `now` (unix seconds) whatever the failure said.
 pub fn expired(failure: Option<&mdm_engine::Error>, url: &Url, now: i64) -> bool {
@@ -16,7 +16,7 @@ pub fn expired(failure: Option<&mdm_engine::Error>, url: &Url, now: i64) -> bool
     };
     let by_failure = match failure {
         Error::Status(s) => matches!(s.as_u16(), 403 | 404 | 410),
-        Error::LinkExpired | Error::GotWebPage => true,
+        Error::LinkExpired | Error::GotWebPage | Error::GotMessage(_) => true,
         _ => false,
     };
     by_failure || signed_expiry(url).is_some_and(|end| end <= now)

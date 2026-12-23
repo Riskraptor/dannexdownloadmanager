@@ -14,8 +14,10 @@ use super::*;
 /// the transfer took (`forced_gap`), at most `SYNC_GAP_MAX`: at most a tenth of the time goes
 /// to flushing, and on a fast disk (a flush of a few milliseconds) nothing changes. What it
 /// gives up: after a power cut or a crash the bytes since the last flush are downloaded again,
-/// so on a slow disk up to `SYNC_GAP_MAX` of them (at 1 Gbit/s about 7 GB) instead of about 2 s
-/// of them. The saved positions still never claim bytes that weren't flushed.
+/// so on a slow disk up to `SYNC_GAP_MAX` of them instead of about 2 s of them. The saved
+/// positions still never claim bytes that weren't flushed. Where a flush takes as long as its
+/// bytes need, waiting only makes the next one longer (past the first GB a hard disk stood still
+/// for most of a minute): there it comes once about a second's work waits (`DiskPace`).
 pub(super) const SYNC_BYTES_MAX: u64 = 64 << 20;
 
 pub(super) const SYNC_BYTES_MIN: u64 = 1 << 20;
@@ -29,13 +31,20 @@ pub(super) struct Synced {
     pub(super) at: std::time::Instant,
     pub(super) bytes: u64,
     pub(super) took: Duration,
+    /// What its flushes so far say of the disk.
+    pub(super) disk: DiskPace,
 }
 
 impl Synced {
     /// Is a flush due with `bytes` on disk now, `elapsed` since the last one ended?
     pub(super) fn due(&self, bytes: u64, size: u64, elapsed: Duration) -> bool {
-        elapsed >= flush_gap(self.took)
-            && (bytes >= self.bytes.saturating_add(sync_bytes(size)) || elapsed >= SYNC_EVERY)
+        let more = bytes >= self.bytes.saturating_add(sync_bytes(size)) || elapsed >= SYNC_EVERY;
+        self.behind(bytes) || elapsed >= flush_gap(self.took) && more
+    }
+
+    /// With `bytes` written, as much waits for the disk as should.
+    pub(super) fn behind(&self, bytes: u64) -> bool {
+        bytes.saturating_sub(self.bytes) >= self.disk.most_waiting()
     }
 }
 
@@ -94,6 +103,8 @@ pub(super) async fn run_resume(
     // The headers given for the address the user gave (a search for other servers walks its
     // redirects again with them).
     let headers_given = headers.clone();
+    // The site refused the other of IPv4 and IPv6.
+    opts.family = opts.family.or(saved.family);
     if saved.asked_as_own && opts.agent_fallback.is_some() {
         Asked::Own.apply(&mut opts);
     } else if saved.asked_as_mdm {
@@ -152,9 +163,10 @@ pub(super) async fn run_resume(
         true => None,
         false => nets::begin(&mut opts, &saved.url, false, &shared, &cancel).await?,
     };
+    read_by_site(&mut opts, &saved.url);
     let client = client(&opts, &saved.url, &as_get, &seen)?;
     // Only the browser-like connection got past the site's bot check (#668): it goes on with
-    // it, on one connection, at the address it had (DDM's own connection would be refused).
+    // it, at the address it had (DDM's own connection would be refused).
     let browser = match saved.browser_like && crate::browserlike::AVAILABLE {
         true => Some(Arc::new(crate::browserlike::Browser::new(
             &opts,
@@ -164,7 +176,6 @@ pub(super) async fn run_resume(
         false => None,
     };
     if browser.is_some() {
-        opts.max_connections = 1;
         shared.event("Going on the way a browser connects, as the site's bot check asked");
     }
     // Through a service account (#44), the service is asked for today's link even when the
@@ -268,7 +279,10 @@ pub(super) async fn run_resume(
     };
     let file = Arc::new(file);
     let (dest, size) = (saved.dest.clone(), saved.size);
-    let checksum = opts.checksum.clone().or_else(|| saved.checksum.clone());
+    let mut checksum = Expected::of(opts.checksum.as_ref(), || saved.checksum.clone());
+    if let Some(c) = &mut checksum {
+        c.servers &= saved.servers_checksum;
+    }
     let web_page_ok = expects_web_page(&dest, saved.content_type.as_deref());
     let lanes = lanes_for(
         &opts,
@@ -298,9 +312,10 @@ pub(super) async fn run_resume(
             }
             v
         })),
+        comparing: Default::default(),
         // A POST's ranges may never have been tried (it came on one connection): one
-        // connection asks first, the others follow its 206.
-        wait_for_ranges: post.is_some() && ftp.is_none(),
+        // connection asks first, the others follow its 206. So at a site that checks for browsers.
+        wait_for_ranges: (post.is_some() || browser.is_some()) && ftp.is_none(),
         target: Arc::new(Mutex::new(Target {
             client: client.clone(),
             url: url.clone(),
@@ -439,6 +454,7 @@ pub(super) async fn whole_again(
         ctx.opts.site_agent(),
         // A web page in the file's place is refused, as a range answer's would be.
         !ctx.web_page_ok,
+        shared.seen.get_or_init(Default::default),
         cancel,
     )
     .await?;
@@ -446,8 +462,10 @@ pub(super) async fn whole_again(
     if !same_file(ctx, &head) {
         return Err(Error::FileChanged);
     }
-    let got = single_stream(Body::Http(resp), &ctx.file, shared, &ctx.opts, cancel).await?;
-    if got != ctx.size {
+    // Its length is the file's: not compressed for the way, and it says where it ends.
+    let body = Body::Http(resp);
+    let came = single_stream(body, None, &ctx.file, shared, &ctx.opts, cancel).await?;
+    if came.size != ctx.size {
         return Err(Error::ShortBody);
     }
     Ok(())
@@ -485,9 +503,19 @@ pub(super) async fn refresh_final_url(
         None => (origin.clone(), headers.clone()),
     };
     asked.insert(header::RANGE, HeaderValue::from_static("bytes=0-0"));
-    let (resp, mut headers, _) = get(client, target, asked, jar, post, site_agent, false, cancel)
-        .await
-        .ok()?;
+    let (resp, mut headers, _) = get(
+        client,
+        target,
+        asked,
+        jar,
+        post,
+        site_agent,
+        false,
+        shared.seen.get_or_init(Default::default),
+        cancel,
+    )
+    .await
+    .ok()?;
     headers.remove(header::RANGE);
     if resp.status() != StatusCode::PARTIAL_CONTENT {
         return None;
@@ -532,19 +560,15 @@ pub(super) async fn save_state(
             saved.final_url = final_url;
             saved.final_get = final_get;
             let s = saved.clone();
-            tokio::task::spawn_blocking(move || s.write(&path))
-                .await
-                .expect("state writer panicked")?;
+            beside(move || s.write(&path)).await??;
         }
         return Ok(());
     }
     if segments == saved.segments && !meta_changed && path.exists() {
         // Nothing new since the last write.
-        *synced = Synced {
-            at: std::time::Instant::now(),
-            bytes,
-            took: Duration::ZERO,
-        };
+        synced.at = std::time::Instant::now();
+        synced.bytes = bytes;
+        synced.took = Duration::ZERO;
         return Ok(());
     }
     let mut s = saved.clone();
@@ -560,22 +584,27 @@ pub(super) async fn save_state(
     };
     ctx.shared.flushing.store(true, Ordering::Release);
     let began = std::time::Instant::now();
-    let done = tokio::task::spawn_blocking(move || {
+    let done = beside(move || {
         if let Some(slow) = slow {
             let _writes_wait = slow.gate.write().unwrap();
             std::thread::sleep(slow.takes);
         }
         s.save(&path, segments, &file).map(|()| s)
     })
-    .await
-    .expect("state writer panicked");
+    .await;
     ctx.shared.flushing.store(false, Ordering::Release);
-    *saved = done?;
-    *synced = Synced {
-        at: std::time::Instant::now(),
-        bytes,
-        took: forced_gap(force, began.elapsed()),
-    };
+    *saved = done??;
+    let took = began.elapsed();
+    if !force {
+        synced
+            .disk
+            .flushed(bytes.saturating_sub(synced.bytes), took);
+    } else if bytes == 0 {
+        synced.disk.started(took);
+    }
+    synced.at = std::time::Instant::now();
+    synced.bytes = bytes;
+    synced.took = forced_gap(force, took);
     Ok(())
 }
 

@@ -82,13 +82,15 @@ fn wait_log(app: &mut Child, data: &Path, line: &str, wait: Duration) {
 }
 
 /// No update check, no first-start questions, English, the automation API on, the clipboard
-/// monitor off (a waiting download watches it anyway); `more` on top.
+/// monitor off (a waiting download watches it anyway), a failed download left as it is (DDM
+/// looks for a new link by itself only where failed downloads are tried again); `more` on top.
 fn settings(more: serde_json::Value) -> serde_json::Value {
     let mut s = serde_json::json!({
         "language": "en", "update_check": false, "helpers_asked": true, "language_asked": true,
         "extension_never_ask": true, "clipboard_autostart": false, "automation_api": true,
         "show_complete": false, "torrent_dht": false, "torrent_lsd": false,
         "torrent_upnp": false, "torrent_incoming": false, "phone_card_shown": true,
+        "retry_failed": 0,
     });
     if let (Some(s), Some(more)) = (s.as_object_mut(), more.as_object()) {
         s.extend(more.clone());
@@ -278,6 +280,67 @@ async fn blocking(body: impl FnOnce() + Send + 'static) {
     }
 }
 
+/// The old link expires after 1 MB of the 4 MB file, and nobody is there: DDM finds the fresh
+/// link on the page by itself and goes on from where it was. One whose page has no link of the
+/// file stays failed, its page not asked again.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "runs the real app (without a window); run with --ignored"]
+async fn a_link_that_ran_out_is_replaced_by_itself() {
+    let lab = LabServer::start(Config::default()).await.unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let files = dir.path().join("files");
+    let page = lab.url("/fresh?file=/gen/4M/lab.bin&budget=16M");
+    let old = lab.url("/gen/4M/lab.bin?budget=1M&link=old&rate=2M");
+    let other_page = lab.url("/fresh?file=/gen/2M/something-else.zip&budget=16M");
+    let lost = lab.url("/gen/4M/lost.bin?budget=1M&link=lost&rate=2M");
+    let data = data_with(
+        dir.path(),
+        &[
+            item(1, &old, "lab.bin", &files, &page),
+            item(2, &lost, "lost.bin", &files, &other_page),
+        ],
+        serde_json::json!({ "retry_failed": null }),
+    );
+    let lab = std::sync::Arc::new(lab);
+    let l = lab.clone();
+    blocking(move || {
+        let mut app = headless(&data, &files, &[]);
+        assert!(cli(&data, &["start", "1"]).status.success());
+        wait_until(
+            &mut app,
+            &data,
+            "the download complete",
+            Duration::from_secs(90),
+            || download(&data, 1)["status"] == "Complete",
+        );
+        assert!(
+            whole(&files.join("lab.bin"), 4 * MB),
+            "the file is whole and right"
+        );
+        let fresh = sent_for(&l.log(), "budget=16M");
+        assert!(
+            fresh > 0 && fresh <= 3 * MB + 256 * 1024,
+            "the new link served the rest only: {fresh} bytes"
+        );
+        assert!(cli(&data, &["start", "2"]).status.success());
+        wait_log(
+            &mut app,
+            &data,
+            "no new link found by itself",
+            Duration::from_secs(60),
+        );
+        std::thread::sleep(Duration::from_secs(3));
+        assert_eq!(download(&data, 2)["status"], "Error");
+        assert_eq!(
+            log(&data).matches("no new link found by itself").count(),
+            1,
+            "looked for once"
+        );
+        quit(&mut app, &data);
+    })
+    .await;
+}
+
 /// The old link expires after 1 MB of the 4 MB file (403 from then on); Refresh download
 /// address looks on the page it came from by itself, takes the fresh link there (the same name,
 /// its server says the same size) and goes on from where it was: the new link serves the rest,
@@ -345,7 +408,7 @@ async fn the_new_link_is_found_on_the_page_by_itself() {
             1,
             "said once: {events:?}"
         );
-        assert!(log(&data).contains("refresh: lab.bin: new address taken from its page"));
+        assert!(log(&data).contains("refresh: \"lab.bin\": new address taken from its page"));
     })
     .await;
 }

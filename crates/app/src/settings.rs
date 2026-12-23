@@ -19,6 +19,7 @@ mod proxy;
 pub(crate) mod sealed;
 mod sealed_logins;
 mod site_cookies;
+mod sites;
 #[cfg(test)]
 pub(crate) mod tests;
 mod torrents;
@@ -32,6 +33,7 @@ pub use self::history::*;
 use self::migrate::automatic_agent;
 pub use self::own_net::*;
 pub use self::site_cookies::*;
+pub use self::sites::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -239,17 +241,29 @@ pub struct Settings {
     /// "If a duplicate download link is added": 0 ask, 1 numbered name, 2 overwrite,
     /// 3 complete → show the complete dialog, else resume.
     pub duplicate_action: u8,
+    /// Downloads → "When a download fails, try again": this many times, 0 never, None for as long
+    /// as it takes (autoresume.rs). A queue's downloads go by the queue's own number.
+    pub retry_failed: Option<u32>,
     /// "User-Agent for manually added downloads": the user's, or empty for the automatic one
     /// (the default browser's, #668: `mdm_engine::agent::automatic`). Saved before #668 as
     /// Internet Explorer 11's, the default then: read as empty (`own_user_agent`), which an older
     /// DDM reads as its default again.
     #[serde(deserialize_with = "automatic_agent")]
     pub user_agent: String,
-    /// Connection: per-server connection limits (server, number).
+    /// Connection: the sites with settings of their own (settings/sites.rs).
+    pub sites: Vec<Site>,
+    /// Connection's Exceptions of a list from before those (server, number): read, and moved
+    /// into them as the list loads (`exceptions_into_sites`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub conn_exceptions: Vec<(String, u32)>,
-    /// Proxy / Socks: 0 none, 1 system, 2 automatic script, 3 manual.
-    pub proxy_from_browser: bool,
+    /// Proxy / Socks: 0 none (straight to the server), 1 system, 2 automatic script, 3 manual.
     pub proxy_mode: u8,
+    /// The settings were saved once "No proxy" meant a direct connection. In a list from before
+    /// (false here) it meant the system's proxy while `proxy_from_browser` was on: it becomes
+    /// "Use system settings" once, as the list loads (`keep_the_system_proxy`).
+    #[serde(default)]
+    pub no_proxy_direct: bool,
+    pub proxy_from_browser: bool,
     pub proxy_script: String,
     pub proxy_host: String,
     pub proxy_port: String,

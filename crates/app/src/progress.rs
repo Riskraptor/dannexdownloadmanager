@@ -184,6 +184,14 @@ pub struct Progress {
     /// This download's speed second by second, for its speed graph (set by the app each frame;
     /// none before it has run in this session).
     pub speed: Option<crate::speedgraph::History>,
+    /// How many connections it may open (set by the app each frame; None: it has no such
+    /// number).
+    pub connections: Option<Connections>,
+    /// The Speed Limiter tab's box for them, the number it was written from, and a change to
+    /// report (`Action::Connections`).
+    conns_text: String,
+    conns_of: u32,
+    pending_conns: Option<u32>,
     /// The internet connections it goes over at once, or may (set by the app each frame; None:
     /// the usual way, over one).
     pub nets: Option<crate::networks::Shown>,
@@ -218,6 +226,17 @@ pub struct Progress {
     pub rename_guard: Option<(u64, crate::launch::Asked<u64, Option<&'static str>>)>,
 }
 
+/// How many connections a download may open to its server: now, as Options says, and the most
+/// Options lets it have.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Connections {
+    pub now: u32,
+    pub usual: u32,
+    pub most: u32,
+    /// Its server sends the file over one connection only.
+    pub one: bool,
+}
+
 pub enum Action {
     None,
     Pause,
@@ -237,6 +256,8 @@ pub enum Action {
     /// Set this download's speed limit (bytes/s, None = off).
     /// This download's limit (None: unlimited); `true`: remember it for the file.
     Limit(Option<u64>, bool),
+    /// How many connections this download may open from now on, kept with it.
+    Connections(u32),
     /// A torrent's own upload limit (bytes/s, None: off), kept with it (`TorrentSpec`).
     UploadLimit(Option<u64>),
     /// A torrent's own sharing once finished, kept with it (`TorrentSpec::share`).
@@ -287,6 +308,10 @@ impl Progress {
             on_taskbar: false,
             main_shown: true,
             speed: None,
+            connections: None,
+            conns_text: String::new(),
+            conns_of: 0,
+            pending_conns: None,
             nets: None,
             net_rows: winui::RowList::default(),
             pending_net: None,

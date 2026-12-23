@@ -35,7 +35,7 @@ impl GalleryGet {
             connections,
             adapter,
         } = self;
-        let route = hold(app, adapter.as_deref())?;
+        let way = hold(app, adapter.as_deref()).await?;
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
         // A gallery-dl of the person's too old for DDM is passed over (#236), said plainly.
         let old = mdm_tools::gallery::chosen_too_old(&dir).map(|old| {
@@ -70,7 +70,7 @@ impl GalleryGet {
             &folder,
             &ask,
             &Default::default(),
-            Some(video_engine(connections, route)),
+            Some(video_engine(connections, &way)),
         )?;
         let p = loop {
             let p = job.progress();

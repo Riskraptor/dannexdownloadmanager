@@ -345,3 +345,31 @@ fn the_summary_counts_files_folders_and_sizes() {
         "{s}"
     );
 }
+
+/// A name that can't be is said in the window, not by the download once it has started.
+#[test]
+fn a_name_that_cannot_be_is_said_as_it_is_typed() {
+    use super::place::fault;
+    let root = if cfg!(windows) { r"C:\" } else { "/" };
+    let dir = std::path::Path::new(root).join("dl");
+    assert_eq!(fault(&dir.join("report.pdf")), None);
+    // DDM's own names may be longer than what the Rename box takes.
+    assert_eq!(fault(&dir.join("n".repeat(220) + ".zip")), None);
+    let long = fault(&dir.join("n".repeat(300) + ".zip"));
+    assert_eq!(long, Some("The name is too long"));
+    if cfg!(windows) {
+        let deep = dir.join("d".repeat(240));
+        assert_eq!(
+            fault(&deep.join("a.zip")),
+            Some("The folder's path is too long")
+        );
+        let wrong = fault(&dir.join("what?.zip"));
+        assert_eq!(wrong, Some("This character is not allowed in a file name"));
+        assert_eq!(
+            fault(&dir.join("con.txt")),
+            Some("This name is reserved by Windows")
+        );
+    } else {
+        assert_eq!(fault(&dir.join("what?.zip")), None);
+    }
+}

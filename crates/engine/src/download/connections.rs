@@ -7,6 +7,9 @@ use super::*;
 pub(super) struct Ctx {
     /// The file's version; each range request's `If-Range` is chosen from them.
     pub(super) validators: Arc<Mutex<Validators>>,
+    /// Held while another of the site's copies of the file is compared with the bytes on disk
+    /// (`prove`).
+    pub(super) comparing: Arc<tokio::sync::Mutex<()>>,
     /// Where ranges come from now (after redirects); switched when it expires.
     pub(super) target: Arc<Mutex<Target>>,
     /// The servers ranges come from: the main address (`target`), a verified Metalink's
@@ -63,17 +66,35 @@ pub(super) struct Ctx {
 /// An answer's body coming in: an HTTP response, or an FTP transfer.
 pub(crate) enum Body {
     Http(Response),
+    /// An HTTP response whose first bytes were looked at (`Body::peek`): they come first.
+    Looked(Looked),
     Ftp(crate::ftp::Transfer),
     /// An answer to the browser-like connection (#668, `crate::browserlike`).
     #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
     Browser(crate::browserlike::Stream),
 }
 
+/// An HTTP response with its first bytes held, and what it said of itself before they were taken
+/// from it.
+pub(crate) struct Looked {
+    first: Option<Bytes>,
+    rest: Response,
+    len: Option<u64>,
+}
+
+/// How long an answer's first bytes are waited for, to look at them: they follow its headers at
+/// once, except where the server makes the file as it goes. The download then goes on unlooked.
+const PEEK_WAIT: Duration = Duration::from_millis(500);
+
 impl Body {
     /// The next bytes; None at the end.
     pub(super) async fn chunk(&mut self) -> Result<Option<bytes::Bytes>, Error> {
         match self {
             Body::Http(r) => Ok(r.chunk().await?),
+            Body::Looked(l) => match l.first.take() {
+                Some(b) => Ok(Some(b)),
+                None => Ok(l.rest.chunk().await?),
+            },
             Body::Ftp(t) => t.chunk().await,
             Body::Browser(b) => b.chunk().await,
         }
@@ -83,8 +104,56 @@ impl Body {
     pub(super) fn len(&self) -> Option<u64> {
         match self {
             Body::Http(r) => r.content_length(),
+            Body::Looked(l) => l.len,
             Body::Ftp(t) => t.expected(),
             Body::Browser(b) => b.len(),
+        }
+    }
+
+    /// The body with its first bytes, which stay in it: None when there are none, or they don't
+    /// come within `PEEK_WAIT`. An FTP transfer isn't looked at.
+    pub(super) async fn peek(
+        self,
+        cancel: &CancellationToken,
+    ) -> Result<(Body, Option<Bytes>), Error> {
+        match self {
+            Body::Http(mut rest) => {
+                let len = rest.content_length();
+                let first = cancellable(cancel, async {
+                    // Nothing is lost when the wait ends first: the bytes stay in the response.
+                    match tokio::time::timeout(PEEK_WAIT, rest.chunk()).await {
+                        Ok(chunk) => Ok(chunk?),
+                        Err(_) => Ok(None),
+                    }
+                })
+                .await?;
+                let body = Body::Looked(Looked {
+                    first: first.clone(),
+                    rest,
+                    len,
+                });
+                Ok((body, first))
+            }
+            Body::Looked(l) => {
+                let first = l.first.clone();
+                Ok((Body::Looked(l), first))
+            }
+            Body::Browser(mut b) => {
+                let first = cancellable(cancel, b.peek(PEEK_WAIT)).await?;
+                Ok((Body::Browser(b), first))
+            }
+            ftp @ Body::Ftp(_) => Ok((ftp, None)),
+        }
+    }
+
+    /// Whether the answer says where it ends (`single::tells_its_end`); FTP's server does as the
+    /// transfer ends (`done`).
+    pub(super) fn tells_its_end(&self) -> bool {
+        match self {
+            Body::Http(r) => tells_its_end(r.version(), r.headers(), r.content_length()),
+            Body::Looked(l) => tells_its_end(l.rest.version(), l.rest.headers(), l.len),
+            Body::Ftp(_) => true,
+            Body::Browser(b) => b.tells_its_end(),
         }
     }
 
@@ -94,7 +163,7 @@ impl Body {
     pub(super) async fn done(self, at_end: bool) -> bool {
         match self {
             // Read the end of the body so the connection goes back to the pool.
-            Body::Http(mut r) => {
+            Body::Http(mut r) | Body::Looked(Looked { rest: mut r, .. }) => {
                 if !at_end {
                     let _ = r.chunk().await;
                 }
@@ -115,6 +184,8 @@ pub(crate) struct Head {
     pub(crate) headers: HeaderMap,
     /// Where the answer came from, its redirects followed.
     pub(crate) url: Url,
+    /// The file's bytes it brings, when it says. Not a compressed answer's length (`coding`),
+    /// which is what comes, not what the file is.
     pub(crate) len: Option<u64>,
 }
 
@@ -124,7 +195,9 @@ impl Head {
             status: resp.status(),
             headers: resp.headers().clone(),
             url: resp.url().clone(),
-            len: resp.content_length(),
+            len: resp
+                .content_length()
+                .filter(|_| coding(resp.headers(), resp.url()).is_none()),
         }
     }
 }
@@ -136,10 +209,10 @@ impl Ctx {
 
     /// The table of learned connection caps: the options' (shared with other downloads), else
     /// this download's own.
-    pub(super) fn host_limits(&self) -> &crate::hosts::HostLimits {
+    pub(super) fn host_limits(&self) -> &Arc<crate::hosts::HostLimits> {
         self.opts
             .host_limits
-            .as_deref()
+            .as_ref()
             .unwrap_or(&self.shared.own_limits)
     }
 
@@ -149,6 +222,7 @@ impl Ctx {
     pub(super) fn again(&self, cancel: CancellationToken) -> Ctx {
         Ctx {
             validators: Arc::new(Mutex::new(self.validators.lock().unwrap().clone())),
+            comparing: Default::default(),
             target: Arc::new(Mutex::new(self.target())),
             sources: self.sources.clone(),
             origin: self.origin.clone(),
@@ -243,8 +317,9 @@ pub(super) async fn segmented(
     let path = ctx.state_file.clone();
     let mut synced = Synced {
         at: std::time::Instant::now(),
-        bytes: 0,
+        bytes: ctx.shared.with_planner(|p| p.downloaded()),
         took: Duration::ZERO,
+        disk: DiskPace::default(),
     };
     save_state(&ctx, &mut saved, &path, &mut synced, true).await?;
     // Offered to the other DDMs on the home network while its connections run (LAN Boost).
@@ -257,14 +332,22 @@ pub(super) async fn segmented(
         // stale state file next to a finished or already resumed download (#106).
         let stop = CancellationToken::new();
         let saver = async {
+            let mut tick = tokio::time::Instant::now() + interval;
             loop {
                 tokio::select! {
-                    () = tokio::time::sleep(interval) => {}
+                    () = tokio::time::sleep(interval.min(LOOK_AT_DISK)) => {}
                     () = stop.cancelled() => return None,
+                }
+                // Sooner than the next save when much waits for the disk: a fast line brings a
+                // hard disk seconds of work between two saves.
+                let written = ctx.shared.with_planner(|p| p.downloaded());
+                if tokio::time::Instant::now() < tick && !synced.behind(written) {
+                    continue;
                 }
                 if let Err(e) = save_state(&ctx, &mut saved, &path, &mut synced, false).await {
                     return Some(e);
                 }
+                tick = tokio::time::Instant::now() + interval;
             }
         };
         let supervisor = supervise(ctx.clone(), first);
@@ -301,6 +384,9 @@ pub(super) async fn segmented(
     result
 }
 
+/// How often the bytes waiting for the disk are looked at between two saves.
+const LOOK_AT_DISK: Duration = Duration::from_millis(250);
+
 /// The connections running, each answering with its number.
 pub(super) type Workers = JoinSet<(WorkerId, Result<(), Error>)>;
 
@@ -315,6 +401,10 @@ fn spawn_worker(set: &mut Workers, ctx: &Arc<Ctx>, id: WorkerId, first: Option<B
 /// ones opened so got nothing, up to [`REFILL_MOST`].
 pub(super) const REFILL_FIRST: Duration = Duration::from_secs(2);
 pub(super) const REFILL_MOST: Duration = Duration::from_secs(120);
+
+/// How long a download started with fewer connections, because its server turned some away
+/// before, goes on before it tries one more.
+const LIMIT_AGAIN: Duration = Duration::from_secs(10);
 
 /// Connections opened again after others ended before the download did (`supervise`): when the
 /// next are, those opened last, how long the wait after them is, and how many a round opens
@@ -365,18 +455,6 @@ impl Refill {
     }
 }
 
-/// How many connections the download should have now: those it wants (`wanted`, with its other
-/// servers'), no more than the server is known to allow, plus `step` above that when it was
-/// learned (a cap learned while the server was busy, or a server whose limit went up, comes back;
-/// a real limit refuses them again, and the next try waits longer).
-fn refill_target(ctx: &Ctx, wanted: u32, step: u32) -> u32 {
-    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-    match ctx.host_limits().cap(&host) {
-        Some(cap) if cap < wanted => (cap + step).min(wanted),
-        _ => wanted,
-    }
-}
-
 /// Run connections until the planner is complete. Respawns a connection when work is left
 /// and none is running (e.g. the others retired), and opens again those that ended before the
 /// download (`Refill`): a network blip, a server that cut connections or turned extra ones away
@@ -394,39 +472,60 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
         spawn_worker(&mut set, &ctx, 0, Some(body));
         next_id = 1;
     }
-    // No more connections than the host is known to allow.
-    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-    let learned = ctx.host_limits().cap(&host);
-    let wanted = ctx.opts.connections();
-    if let Some(cap) = learned.filter(|c| *c < wanted) {
-        ctx.shared
-            .event(format!("{host} allows {cap} connection(s) (learned)"));
+    // No more connections than the host is known to allow, beside the other downloads'.
+    let host = ctx.host();
+    let others = ctx.host_limits().others(&host, ctx.shared.number());
+    ctx.shared.asked.begin();
+    let mut wanted = ctx.connections();
+    let max = ctx.may_have(wanted, 0);
+    if let Some(cap) = ctx.host_limits().cap(&host).filter(|_| max < wanted) {
+        let theirs = match others {
+            0 => String::new(),
+            n => format!(", {n} of them in use by other downloads"),
+        };
+        ctx.shared.event(format!(
+            "{host} allows {cap} connection(s) (learned){theirs}"
+        ));
     }
-    let max = learned.map_or(wanted, |c| c.min(wanted));
     // Several servers: the main one takes no more than it allows, the others the rest.
-    if let Some(cap) = learned {
-        ctx.sources.main().cap.store(cap, Ordering::Relaxed);
+    if max < wanted {
+        ctx.sources.main().cap.store(max, Ordering::Relaxed);
     }
     // A small file starts with fewer connections (one per INITIAL_PIECE): opened all at once
     // they would cut it into slivers and fetch some twice (benchmark 2026-10-30: 256 KiB took
     // 13-19 requests; IDM, which ramps up in waves, took 4). Later splits still go down to
     // `min_split` as connections free up.
-    let size = ctx.shared.with_planner(|p| p.size());
-    let by_size = u32::try_from(size.div_ceil(INITIAL_PIECE)).unwrap_or(u32::MAX);
-    let by_size = by_size.max(1);
+    let (size, left, parts) = ctx
+        .shared
+        .with_planner(|p| (p.size(), p.size() - p.downloaded(), p.parts_left()));
+    // A resume counts what is left, and a connection for each part of it.
+    let by_size = u32::try_from(left.div_ceil(INITIAL_PIECE).max(parts as u64));
+    let by_size = by_size.unwrap_or(u32::MAX).max(1);
     let mut max = max.min(by_size).max(1);
     // With other servers in, as many as they and the main one allow together.
-    let wanted_now = |ctx: &Ctx| ctx.sources.workers(wanted).min(by_size).max(1);
+    let wanted_now = |ctx: &Ctx, wanted: u32| {
+        let most = match ctx.sources.is_multi() {
+            true => ctx.sources.workers(wanted),
+            false => wanted,
+        };
+        most.min(by_size).max(1)
+    };
     if ctx.sources.is_multi() {
-        max = max.max(wanted_now(&ctx));
+        max = max.max(wanted_now(&ctx, wanted));
     }
+    // Those told to end (`Number::leave`) count no more.
+    let running = |ctx: &Ctx, set: &Workers| {
+        let all = set.len() as u32;
+        all.saturating_sub(ctx.shared.asked.leaving())
+    };
     // A POST the server hasn't shown to take ranges: one connection, until a 206 says the
     // others may follow (a second POST may do the form's work twice). A GET whose first answer
     // didn't offer ranges (no `Accept-Ranges: bytes`): one range request beside it first, not
     // all of them at once, each answered with the whole file until it is dropped (Cloudflare's
     // speed test, 2026-11-27: 7 such answers competed with the first one at the start).
     let mut held = ctx.wait_for_ranges;
-    let first_wave = if ctx.target().post.is_some() { 1 } else { 2 };
+    let alone = ctx.target().post.is_some() || (ctx.browser.is_some() && next_id == 0);
+    let first_wave = if alone { 1 } else { 2 };
     // A small file: the first connection alone until its pace is known (`ramp`). Not with
     // several servers (a Metalink's): each is tried from the start (and one that fails is
     // left out, `Sources::drop_source`) whatever the file's size.
@@ -438,12 +537,27 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
         (false, Some(_)) => 1,
         (false, None) => max,
     };
+    // Opened together, they share what is left equally, each asking for its own part alone.
+    if ramp.is_none() {
+        ctx.shared
+            .with_planner(|p| p.share(max as usize, 0, INITIAL_PIECE));
+    }
     while next_id < first_count {
         spawn_worker(&mut set, &ctx, next_id, None);
         next_id += 1;
     }
     let mut last_err = None;
     let mut refill = Refill::default();
+    // Held back by what the host allowed before, or by the other downloads there: looked at
+    // again in a while, as limits go up and downloads end.
+    if ramp.is_none() && !ctx.sources.is_multi() && max < wanted.min(by_size) {
+        let soon = if others > 0 {
+            REFILL_FIRST
+        } else {
+            LIMIT_AGAIN
+        };
+        refill.at = Some(started + soon);
+    }
     loop {
         let far = started + Duration::from_secs(86_400);
         let joined = tokio::select! {
@@ -463,10 +577,15 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 let Some(want) = ramp.as_mut().and_then(|r| r.look(&ctx, max)) else {
                     continue; // it looks again
                 };
-                ramp = None;
+                let pace = ramp.take().map_or(0.0, |r| r.pace);
                 let more = want.saturating_sub(set.len() as u32);
                 if more > 0 {
                     ctx.shared.event(format!("Opening {more} more connection(s)"));
+                    // Equal shares of what is left, the first connection's larger by what it
+                    // receives while the others' requests wait.
+                    let head = (pace * ctx.ttfb.as_secs_f64()) as u64;
+                    ctx.shared
+                        .with_planner(|p| p.share(want as usize, head, INITIAL_PIECE));
                 }
                 for _ in 0..more {
                     spawn_worker(&mut set, &ctx, next_id, None);
@@ -476,12 +595,37 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             }
             // Another server came in (`crate::sources`): the connections it makes room for.
             () = ctx.sources.changed.notified(), if !held => {
-                max = max.max(wanted_now(&ctx));
+                max = max.max(wanted_now(&ctx, wanted));
                 if ramp.is_none() {
-                    while (set.len() as u32) < max {
+                    while running(&ctx, &set) < max {
                         spawn_worker(&mut set, &ctx, next_id, None);
                         next_id += 1;
                     }
+                }
+                continue;
+            }
+            // Another number of connections was chosen (`Download::set_connections`).
+            () = ctx.shared.asked.changed.notified() => {
+                let now = ctx.connections();
+                if now == wanted {
+                    continue;
+                }
+                ctx.shared
+                    .event(format!("At most {now} connection(s) from now on, {wanted} before"));
+                wanted = now;
+                let main = ctx.may_have(now, 0);
+                ctx.sources.main().cap.store(main, Ordering::Relaxed);
+                let want = wanted_now(&ctx, wanted);
+                max = match ctx.sources.is_multi() {
+                    true => want,
+                    false => ctx.may_have(want, 0),
+                };
+                let on = running(&ctx, &set);
+                if on > want {
+                    ctx.let_go(on - want);
+                } else if on < want {
+                    // Opened at once, as those that ended are opened again.
+                    refill.at = Some(tokio::time::Instant::now());
                 }
                 continue;
             }
@@ -495,15 +639,11 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                     ctx.shared.conn(id, |c| got = c.downloaded);
                     got
                 });
-                let wanted = if ctx.sources.is_multi() {
-                    wanted_now(&ctx)
-                } else {
-                    wanted.min(by_size).max(1)
-                };
-                let room = refill_target(&ctx, wanted, refill.step)
-                    .saturating_sub(set.len() as u32);
+                let wanted = wanted_now(&ctx, wanted);
+                let on = running(&ctx, &set);
+                let room = ctx.may_have(wanted, refill.step).saturating_sub(on);
                 if room > 0 && !ctx.shared.with_planner(|p| p.is_complete()) {
-                    ctx.shared.event(format!("Opening {room} connection(s) again"));
+                    ctx.shared.event(format!("Opening {room} more connection(s)"));
                     for _ in 0..room {
                         refill.opened.push(next_id);
                         spawn_worker(&mut set, &ctx, next_id, None);
@@ -512,13 +652,14 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 }
                 // Fewer than it wants: another round after the wait (more above a learned cap each
                 // time they are taken, until the server's real limit or what it wants).
-                if (set.len() as u32) < wanted {
+                if running(&ctx, &set) < wanted {
                     refill.at = Some(tokio::time::Instant::now() + refill.wait);
                 }
                 continue;
             }
         };
         let (id, ended) = joined.expect("worker panicked");
+        ctx.shared.asked.ended(id);
         match ended {
             Err(e) if e.is_fatal() => {
                 stop_connections(&ctx, &mut set).await;
@@ -571,6 +712,8 @@ pub(super) struct Ramp {
     every: Duration,
     /// It said one connection is enough (told once).
     told: bool,
+    /// The first connection's pace when the others were decided on, bytes/s; 0 unknown.
+    pub(super) pace: f64,
 }
 
 /// The looks a `Ramp` keeps, the first and the latest (it looks every 25-200 ms while one
@@ -585,6 +728,7 @@ impl Ramp {
             seen: Vec::new(),
             every: look / 2,
             told: false,
+            pace: 0.0,
         }
     }
 
@@ -616,6 +760,7 @@ impl Ramp {
         self.seen.push((now, got));
         let want = ramp(max, ctx.size - got, received, over, ctx.ttfb);
         if want > 1 {
+            self.pace = received as f64 / over.as_secs_f64().max(1e-3);
             return Some(want);
         }
         if !self.told {

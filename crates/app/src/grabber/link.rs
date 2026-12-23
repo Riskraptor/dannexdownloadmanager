@@ -269,6 +269,8 @@ pub struct Link {
     pub(super) named: bool,
     pub size: Option<u64>,
     pub state: LinkState,
+    /// A folder being read for its files (pages.rs): not looked up, and gone once they are here.
+    pub(super) folder: bool,
     pub on: bool,
     /// Ticked or unticked by hand: what the window would tick by itself no longer applies.
     pub(super) touched: bool,
@@ -310,18 +312,29 @@ impl Link {
 
 impl Link {
     pub(super) fn new(found: Imported, url: Url, site: usize, known: bool) -> Link {
-        let video = super::videos::key(&url);
+        let inside = found.inside.as_ref();
+        let video = super::videos::key(&url).filter(|_| inside.is_none());
         let torrent = torrent_name(&url);
-        let state = match torrent {
-            Some(_) => LinkState::Torrent,
-            None => LinkState::Unchecked,
+        let state = match (&torrent, inside) {
+            (Some(_), _) => LinkState::Torrent,
+            // What its folder's list says is all there is to know.
+            (None, Some(f)) if !f.ask => LinkState::Online,
+            _ => LinkState::Unchecked,
         };
-        // The list it came from may name its file.
-        let listed = found.name.clone().filter(|_| video.is_none());
-        let named = listed.is_some() && torrent.is_none();
+        let size = inside.and_then(|f| f.size);
+        // The list it came from, or its folder's, may name its file.
+        let listed = match inside {
+            Some(f) => Some((f.name.clone(), f.named)),
+            None => found
+                .name
+                .clone()
+                .filter(|_| video.is_none())
+                .map(|n| (n, true)),
+        };
+        let named = torrent.is_none() && listed.as_ref().is_some_and(|(_, named)| *named);
         let name = match &video {
             Some(key) => super::videos::name(&found.text, key),
-            None => torrent.or(listed).unwrap_or_else(|| {
+            None => torrent.or(listed.map(|(name, _)| name)).unwrap_or_else(|| {
                 mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
             }),
         };
@@ -331,8 +344,9 @@ impl Link {
             url,
             name,
             named,
-            size: None,
+            size,
             state,
+            folder: false,
             on: !known,
             touched: false,
             known,
@@ -384,6 +398,8 @@ impl Link {
         }
         match self.state {
             LinkState::Page => true,
+            // A folder's list has files, whatever they are called.
+            _ if self.found.inside.is_some() => false,
             LinkState::Online => self.page_named,
             LinkState::Torrent => false,
             _ => !self.file_named,
@@ -410,9 +426,20 @@ impl Link {
         self.file_named
     }
 
+    /// The folders a folder's file is in, as one line; empty for any other link.
+    pub(super) fn folders(&self) -> String {
+        (self.found.inside.as_ref()).map_or_else(String::new, |f| f.folders.join("/"))
+    }
+
+    /// Whether it is looked up at all, now or before.
+    pub(super) fn looked_up(&self) -> bool {
+        let told = self.found.inside.as_ref().is_some_and(|f| !f.ask);
+        !(self.known || self.removed || self.folder || told || self.video())
+    }
+
     /// Waiting for its look-up (a video's page has none here: Download video looks it up).
     pub(super) fn waits(&self) -> bool {
-        self.state == LinkState::Unchecked && !self.known && !self.removed && !self.video()
+        self.state == LinkState::Unchecked && self.looked_up()
     }
 
     pub(super) fn renamed(&mut self) {
@@ -444,10 +471,12 @@ impl Link {
                 self.state = LinkState::Online;
                 self.size = info.size;
                 self.landed = Some(address_key(&info.final_url));
-                // A name the list gave stays.
-                let name = match self.found.name {
-                    Some(_) => self.name.clone(),
-                    None => better_name(&self.name, &info),
+                // A name its list or its folder gave stays.
+                let listed = self.found.name.is_some()
+                    || self.found.inside.as_ref().is_some_and(|f| f.named);
+                let name = match listed {
+                    true => self.name.clone(),
+                    false => better_name(&self.name, &info),
                 };
                 self.named = true;
                 if name != self.name {
@@ -518,7 +547,7 @@ pub fn short_texts() -> impl Iterator<Item = String> {
 pub fn state_of(e: &mdm_engine::Error) -> LinkState {
     use mdm_engine::{Error as E, Refusal};
     let short = match e {
-        E::GotWebPage => return LinkState::Page,
+        E::GotWebPage | E::GotMessage(_) => return LinkState::Page,
         E::Throttled(..) => return LinkState::Busy,
         E::Status(s) => match s.as_u16() {
             404 | 410 => return LinkState::Offline(s.as_u16()),

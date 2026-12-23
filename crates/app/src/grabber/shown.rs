@@ -104,7 +104,8 @@ impl Grabber {
                     }
                 }
                 if of.is_none() && l.file_named && l.size.is_some() {
-                    let key = l.name.to_lowercase();
+                    // Two folders' files of one name are two files.
+                    let key = format!("{}\n{}", l.folders(), l.name.to_lowercase());
                     match named.get(&key) {
                         Some(&j) if self.links[j].size == l.size => of = Some(j),
                         Some(_) => {}
@@ -130,8 +131,9 @@ impl Grabber {
             }
             if let Some(v) = &l.volume {
                 let key = format!(
-                    "{}\n{:?}\n{}",
+                    "{}\n{}\n{:?}\n{}",
                     l.url.host_str().unwrap_or_default().to_ascii_lowercase(),
+                    l.folders(),
                     v.kind,
                     v.base.to_lowercase()
                 );

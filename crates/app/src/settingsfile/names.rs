@@ -57,6 +57,13 @@ const SCHEDULER: &str = mark("Scheduler");
 const LIMITER: &str = mark("Speed Limiter");
 const STATISTICS: &str = mark("Statistics");
 
+/// Apart: a choice within [`NAMES`] keeps what follows it from lasting as long as it must.
+const BINNED: &str = if cfg!(windows) {
+    mark("Then move the archives to the Recycle Bin")
+} else {
+    mark("Then move the archives to the Trash")
+};
+
 const KB_S: &str = mark("KBytes/sec");
 
 const fn n(page: &'static str, key: &'static str, name: &'static str, kind: Kind) -> Named {
@@ -209,12 +216,16 @@ pub const NAMES: &[Named] = &[
     n(DOWNLOADS, "list_numbers", mark("Number the files by their place in the list"), Switch),
     // i18n: a setting's name: the subtitles chosen last with a video
     n(DOWNLOADS, "video_subs", mark("The subtitles chosen last"), Whole),
+    // (Any other number is shown as it is.)
+    n(DOWNLOADS, "retry_failed", mark("When a download fails, try again"), Choice(&[
+        ("null", mark("Until it works")), ("0", mark("Never")),
+    ])),
     // Options → Connection, the network.
     n(CONNECTION, "max_connections", mark("Connections per download"), Number("")),
     // i18n: a setting's name: more than 32 connections to a download are allowed
     n(CONNECTION, "many_connections", mark("Allow more than 32 connections"), Switch),
-    // i18n: a setting's name: how many connections some servers get
-    n(CONNECTION, "conn_exceptions", mark("Connections for some servers"), List),
+    // Their headers and proxies can hold a key or a password.
+    n(CONNECTION, "sites", mark("Sites with settings of their own:"), Secret),
     n(CONNECTION, "multi_source", mark("Use other servers with the same file"), Switch),
     n(CONNECTION, "net_leave_room", mark("Leave room for other apps"), Switch),
     n(CONNECTION, "net_metered_hold", mark("On a metered connection, hold files over"), Switch),
@@ -277,11 +288,7 @@ pub const NAMES: &[Named] = &[
     n(ACCOUNTS, "debrid_cached", mark("Take torrents the service already has from it (they start at once)"), Switch),
     // Options → Archives, Link grabber.
     n(ARCHIVES, "extract_auto", mark("Extract archives when their download completes"), Switch),
-    n(ARCHIVES, "extract_delete", if cfg!(windows) {
-        mark("Then move the archives to the Recycle Bin")
-    } else {
-        mark("Then move the archives to the Trash")
-    }, Switch),
+    n(ARCHIVES, "extract_delete", BINNED, Switch),
     n(ARCHIVES, "archive_passwords_keep", mark("Keep the passwords that open archives, and try them first"), Switch),
     // i18n: a setting's name: the passwords that opened archives, kept for the next ones
     n(ARCHIVES, "archive_passwords", mark("The passwords kept for archives"), Secret),
@@ -417,6 +424,8 @@ pub const STAYS: &[(&str, &str)] = &[
     ("helpers_asked", "asked once on each computer"),
     ("extension_never_ask", "asked on each computer"),
     ("minimize_default_off", "an old list's change of default"),
+    ("no_proxy_direct", "an old list's change of default"),
+    ("conn_exceptions", "an old list's, kept among the sites"),
     ("phone_card_shown", "shown once on each computer"),
     ("notes_seen", "shown once on each computer"),
     ("update_checked", "when this copy looked last"),

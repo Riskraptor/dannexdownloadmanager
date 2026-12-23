@@ -13,8 +13,7 @@ const SHOW: Duration = Duration::from_millis(500);
 /// `progress` line per tick (`SHOW`) and one at the end, then `done` or `paused`.
 pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
     let started = Instant::now();
-    let mut last = (Instant::now(), 0u64);
-    let mut speed = 0.0;
+    let mut pace = Pace::default();
     let mut tick = tokio::time::interval(POLL);
     let mut shown: Option<Instant> = None;
     loop {
@@ -36,14 +35,7 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
             continue;
         }
         shown = Some(Instant::now());
-        let dt = last.0.elapsed().as_secs_f64().max(1e-3);
-        let inst = s.downloaded.saturating_sub(last.1) as f64 / dt;
-        speed = if speed == 0.0 {
-            inst
-        } else {
-            0.7 * speed + 0.3 * inst
-        };
-        last = (Instant::now(), s.downloaded);
+        let speed = pace.at(Instant::now(), s.downloaded);
         let active = s
             .connections
             .iter()
@@ -56,7 +48,7 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
                 "event": "progress",
                 "downloaded": s.downloaded,
                 "size": s.size,
-                "speed": speed as u64,
+                "speed": speed,
                 "connections": active,
                 "segments": s.segments.len(),
             });
@@ -72,7 +64,7 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
                 "\r{pct}{} / {}  {}/s  conns {active}  segs {}   ",
                 mb(s.downloaded),
                 s.size.map_or("?".into(), mb),
-                mb(speed as u64),
+                mb(speed),
                 s.segments.len()
             );
             for n in over.iter().filter(|n| n.downloaded > 0) {
@@ -88,6 +80,7 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
         println!();
     }
     let file = dl.snapshot().file;
+    let doubt = dl.doubt();
     let brought: Vec<String> = dl
         .networks()
         .map(|n| n.list)
@@ -101,7 +94,8 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
             let secs = started.elapsed().as_secs_f64();
             if json {
                 emit(
-                    json!({ "event": "done", "path": out.path, "size": out.size, "seconds": secs }),
+                    json!({ "event": "done", "path": out.path, "size": out.size, "seconds": secs,
+                            "doubt": doubt }),
                 );
             } else {
                 println!(
@@ -111,6 +105,15 @@ pub(super) async fn watch(dl: Download, json: bool) -> anyhow::Result<()> {
                 );
                 if !brought.is_empty() {
                     println!("over {}", brought.join(", "));
+                }
+                match doubt {
+                    Some(mdm_engine::Doubt::Size) => println!(
+                        "the server never said how long the file is: whether all of it came can't be told"
+                    ),
+                    Some(mdm_engine::Doubt::Checksum) => {
+                        println!("the checksum the server sent isn't the file's")
+                    }
+                    None => {}
                 }
             }
             Ok(())
@@ -151,6 +154,64 @@ fn network(n: &mdm_engine::NetworkView) -> serde_json::Value {
     })
 }
 
-fn mb(b: u64) -> String {
-    format!("{:.2} MB", b as f64 / (1 << 20) as f64)
+/// The download's speed from what it had at each look. What was there at the first one (a
+/// download that goes on) wasn't received now.
+#[derive(Default)]
+struct Pace {
+    last: Option<(Instant, u64)>,
+    speed: f64,
+}
+
+impl Pace {
+    /// Bytes a second, `downloaded` of them there at `now`.
+    fn at(&mut self, now: Instant, downloaded: u64) -> u64 {
+        if let Some((then, had)) = self.last {
+            let passed = now.duration_since(then).as_secs_f64().max(1e-3);
+            let speed = downloaded.saturating_sub(had) as f64 / passed;
+            self.speed = if self.speed == 0.0 {
+                speed
+            } else {
+                0.7 * self.speed + 0.3 * speed
+            };
+        }
+        self.last = Some((now, downloaded));
+        self.speed as u64
+    }
+}
+
+/// A size for people to read: MB, but what would be less than a tenth of one in KB.
+pub(super) fn mb(b: u64) -> String {
+    let (kb, mb) = (b as f64 / 1024.0, b as f64 / (1 << 20) as f64);
+    if b > 0 && mb < 0.1 {
+        format!("{kb:.1} KB")
+    } else {
+        format!("{mb:.2} MB")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A download of 900 MB taken up again went "at 1800 MB/s" for its first half second.
+    #[test]
+    fn what_was_there_before_isnt_speed() {
+        let start = Instant::now();
+        let at = |s: f64| start + Duration::from_secs_f64(s);
+        let mut pace = Pace::default();
+        assert_eq!(pace.at(at(0.0), 900 << 20), 0);
+        assert_eq!(pace.at(at(0.5), 901 << 20), 2 << 20);
+        assert_eq!(pace.at(at(1.0), 902 << 20), 2 << 20);
+        let mut new = Pace::default();
+        new.at(at(0.0), 0);
+        assert_eq!(new.at(at(0.5), 1 << 20), 2 << 20);
+    }
+
+    #[test]
+    fn a_small_size_is_never_none() {
+        assert_eq!(mb(0), "0.00 MB");
+        assert_eq!(mb(3 * 1024), "3.0 KB");
+        assert_eq!(mb(300 * 1024), "0.29 MB");
+        assert_eq!(mb(5 << 20), "5.00 MB");
+    }
 }

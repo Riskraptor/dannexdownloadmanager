@@ -292,7 +292,7 @@ impl App {
             Cmd::WhenAllDone(choice) => self.choose_when_done(choice),
             Cmd::Stop => {
                 for id in many {
-                    if self.item(id).is_some_and(|i| i.live.is_some()) {
+                    if self.item(id).is_some_and(|i| i.can_stop()) {
                         self.stop_by_hand(id);
                     }
                 }
@@ -879,7 +879,7 @@ impl App {
             }
             Cmd::SearchNode(c) => self.search_node_cmd(c),
             Cmd::LinkGrabber => {
-                self.show_import(Vec::new(), String::new());
+                self.show_import(Vec::new(), String::new(), false);
                 dialogs::raise(ctx, dialogs::dialog_viewport("grabber"));
             }
             Cmd::Redownload => {

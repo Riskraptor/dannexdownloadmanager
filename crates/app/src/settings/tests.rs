@@ -400,12 +400,13 @@ fn connection_exceptions_and_proxy() {
         conn_exceptions: vec![("ftp.slow.org".into(), 1)],
         ..Settings::default()
     };
+    s.exceptions_into_sites();
     let url = |u: &str| url::Url::parse(u).unwrap();
     assert_eq!(s.connections_for(&url("ftp://ftp.slow.org/a")), 1);
     assert_eq!(s.connections_for(&url("https://fast.org/a")), 8);
     // Beyond 32 only once allowed (issue #12), and never beyond 128.
     s.max_connections = 100;
-    s.conn_exceptions.push(("big.org".into(), 500));
+    s.site_mut("big.org").connections = 500;
     assert_eq!(s.connections_for(&url("https://fast.org/a")), 32);
     assert_eq!(s.connections_for(&url("https://big.org/a")), 32);
     s.many_connections = true;
@@ -418,10 +419,11 @@ fn connection_exceptions_and_proxy() {
     assert_eq!(old.video_cookies(), None);
     assert_eq!(Settings::default().video_cookies(), None);
     assert_eq!(old.connections_for(&url("https://fast.org/a")), 32);
-    // IDM's default: no proxy, but "use the browser's proxy" ticked — the browser's is
-    // Windows' (none set there: direct).
+    // By default the system's proxy, as browsers (none set there: direct). "No proxy" is
+    // direct, also while downloads from the browser go through the browser's.
     assert_eq!(s.proxy(), mdm_engine::Proxy::System);
-    s.proxy_from_browser = false;
+    s.proxy_mode = 0;
+    assert!(s.proxy_from_browser);
     assert_eq!(s.proxy(), mdm_engine::Proxy::None);
     s.proxy_mode = 3;
     s.proxy_host = "10.0.0.1".into();
@@ -468,7 +470,6 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     // their own.
     let mut written = json!({
         "window": [10, 20, 800, 600],
-        "window_pixels": [15, 30],
         "view": "All",
         "renderer": "opengl",
         "list_font": "large",
@@ -508,7 +509,11 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
         "ed2k_servers": ["203.0.113.5:4661"],
     });
     // Apart: one more entry above passes the macro's recursion limit.
+    written["retry_failed"] = json!(3);
+    written["window_pixels"] = json!([15, 30]);
     written["preferred_subs"] = json!({ "langs": ["hr"], "automatic": true, "wanted": true });
+    written["sites"] = json!([{ "site": "example.com", "connections": 4, "user_agent": "Own/1.0",
+        "headers": "", "proxy": "None", "proxy_address": "" }]);
     written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
     written["films_ask"] = json!("always");
     written["watch_after"] = json!("saved");

@@ -35,10 +35,14 @@ use hickory_resolver::net::runtime::iocompat::AsyncIoTokioAsStd;
 use hickory_resolver::net::runtime::{
     RuntimeProvider, TokioHandle, TokioRuntimeProvider, TokioTime,
 };
-use reqwest::dns::{Addrs, Name, Resolve, Resolving};
+use reqwest::dns::Resolve;
 use tokio::task::JoinSet;
 
 use crate::net::Route;
+
+mod resolver;
+
+pub(crate) use self::resolver::Resolver;
 
 /// hickory's resolver, its connections opened through the chosen adapter.
 type DnsResolver = hickory_resolver::Resolver<Through>;
@@ -144,9 +148,21 @@ pub enum DnsError {
     /// The choice itself is wrong (an address that isn't one).
     #[error("{dns}: {why}")]
     Setup { dns: String, why: String },
+    /// The system's DNS has no address for it; `why`: its words, none when it didn't answer in
+    /// time.
+    #[error("the address of {host} could not be found{}", in_brackets(.why))]
+    System { host: String, why: String },
     /// The chosen network adapter is down, or can't reach any address found (#35).
     #[error(transparent)]
     Adapter(#[from] crate::net::NetError),
+}
+
+fn in_brackets(why: &str) -> String {
+    if why.is_empty() {
+        String::new()
+    } else {
+        format!(" ({why})")
+    }
 }
 
 /// How a preset is asked.
@@ -314,6 +330,12 @@ fn local_name(host: &str) -> bool {
             .any(|tld| host == *tld || host.ends_with(&format!(".{tld}")))
 }
 
+/// How long a name may take to be found: less than half the time a connection has to open
+/// (`Options::connect_timeout`, 30 s), so that one that can't be is told as that, not as a server
+/// that "did not answer in time", also when the system's DNS is asked after the chosen one.
+/// Windows gives up by itself after about 12 s when none of its DNS servers answers.
+const ANSWER: Duration = Duration::from_secs(13);
+
 /// How long one server gets to answer, and how many tries.
 const DNS_TIMEOUT: Duration = Duration::from_secs(4);
 
@@ -444,7 +466,11 @@ async fn build(
         }
         return Err(setup("no server given".into()));
     }
-    let tls = crate::ftp::client_config(extra_roots).map_err(|e| setup(e.to_string()))?;
+    let tls = crate::tls::config(crate::tls::Trust {
+        extra: extra_roots,
+        ..Default::default()
+    })
+    .map_err(|e| setup(e.to_string()))?;
     let mut builder = DnsResolver::builder_with_config(
         ResolverConfig::from_name_servers(servers),
         Through {
@@ -471,7 +497,20 @@ async fn ask(
     host: &str,
     port: u16,
 ) -> Result<Vec<IpAddr>, DnsError> {
-    match resolver.lookup_ip(host).await {
+    let unreachable = |why: String| DnsError::Unreachable {
+        dns: choice.label.clone(),
+        host: host.to_owned(),
+        why,
+    };
+    let asked = tokio::time::timeout(ANSWER, resolver.lookup_ip(host));
+    let Ok(answer) = asked.await else {
+        return if choice.fallback {
+            system(host, port).await
+        } else {
+            Err(unreachable("no answer in time".into()))
+        };
+    };
+    match answer {
         Ok(found) => {
             let ips: Vec<IpAddr> = found.iter().collect();
             if ips.is_empty() {
@@ -487,35 +526,28 @@ async fn ask(
             dns: choice.label.clone(),
             host: host.to_owned(),
         }),
-        Err(_) if choice.fallback => {
-            system(host, port)
-                .await
-                .map_err(|why| DnsError::Unreachable {
-                    dns: choice.label.clone(),
-                    host: host.to_owned(),
-                    why,
-                })
-        }
-        Err(e) => Err(DnsError::Unreachable {
-            dns: choice.label.clone(),
-            host: host.to_owned(),
-            why: e.to_string(),
-        }),
+        Err(_) if choice.fallback => system(host, port).await,
+        Err(e) => Err(unreachable(e.to_string())),
     }
 }
 
-async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, String> {
-    Ok(tokio::net::lookup_host((host, port))
-        .await
-        .map_err(|e| e.to_string())?
-        .map(|a| a.ip())
-        .collect())
+/// The system's addresses for `host`.
+async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, DnsError> {
+    let failed = |why: String| DnsError::System {
+        host: host.to_owned(),
+        why,
+    };
+    match tokio::time::timeout(ANSWER, tokio::net::lookup_host((host, port))).await {
+        Ok(Ok(found)) => Ok(found.map(|a| a.ip()).collect()),
+        Ok(Err(e)) => Err(failed(crate::download::strip_os_error_code(&e.to_string()))),
+        Err(_) => Err(failed(String::new())),
+    }
 }
 
 /// The resolver for a reqwest client outside the engine (release lists, the update check), so it
 /// follows `choice` and `route` as downloads do (see `net::client_builder`).
 pub fn client_resolver(choice: &DnsChoice, route: &Route) -> Arc<dyn Resolve> {
-    Arc::new(Resolver::new(&[], 443, choice, &[], route, None))
+    Arc::new(Resolver::new(&[], 443, choice, &[], route))
 }
 
 /// `host`'s addresses as `choice` finds them, those `route` can reach (FTP, and anything outside
@@ -538,13 +570,7 @@ pub async fn lookup(
         .into());
     }
     let found = if choice.is_system() || local_name(host) {
-        system(host, port)
-            .await
-            .map_err(|why| DnsError::Unreachable {
-                dns: "the system's DNS".into(),
-                host: host.to_owned(),
-                why,
-            })?
+        system(host, port).await?
     } else {
         let resolver = build(choice, extra_roots, route).await?;
         ask(&resolver, choice, host, port).await?
@@ -567,15 +593,7 @@ pub(crate) async fn through(
     extra_roots: &[Vec<u8>],
     route: &Route,
 ) -> (Result<Vec<IpAddr>, DnsError>, bool) {
-    let by_system = async || {
-        system(host, port)
-            .await
-            .map_err(|why| DnsError::Unreachable {
-                dns: "the system's DNS".into(),
-                host: host.to_owned(),
-                why,
-            })
-    };
+    let by_system = async || system(host, port).await;
     if local_name(host) {
         return (by_system().await, false);
     }
@@ -632,13 +650,7 @@ pub async fn test(
     };
     let started = Instant::now();
     let ips = if strict.is_system() {
-        system(host, 443)
-            .await
-            .map_err(|why| DnsError::Unreachable {
-                dns: "the system's DNS".into(),
-                host: host.to_owned(),
-                why,
-            })?
+        system(host, 443).await?
     } else {
         let resolver = build(&strict, extra_roots, route).await?;
         ask(&resolver, &strict, host, 443).await?
@@ -652,108 +664,6 @@ const STAGGER: Duration = Duration::from_millis(250);
 const RACE_BUDGET: Duration = Duration::from_secs(3);
 /// How long a winner is preferred without racing again.
 const REMEMBER: Duration = Duration::from_secs(300);
-
-pub(crate) struct Resolver {
-    /// Fixed addresses for host names, like hosts-file entries (`Options::hosts`).
-    hosts: HashMap<String, Vec<IpAddr>>,
-    /// The port the race connects to: the download's (redirects usually keep the scheme).
-    port: u16,
-    /// The chosen DNS, and its resolver once the first lookup made it (shared by the client's
-    /// connections, so its cache serves all of them).
-    dns: Arc<Chosen>,
-}
-
-struct Chosen {
-    choice: DnsChoice,
-    extra_roots: Vec<Vec<u8>>,
-    /// The network adapter connections go through (#35): the DNS is asked through it, the race
-    /// connects through it, and only addresses it can reach are handed on.
-    route: Route,
-    /// The network the download's first request goes over, of several (`crate::networks`): names
-    /// are asked as its other connections ask them.
-    link: Option<Arc<crate::networks::Link>>,
-    resolver: tokio::sync::OnceCell<Result<DnsResolver, DnsError>>,
-}
-
-impl Resolver {
-    pub(crate) fn new(
-        hosts: &[(String, Vec<IpAddr>)],
-        port: u16,
-        dns: &DnsChoice,
-        extra_roots: &[Vec<u8>],
-        route: &Route,
-        link: Option<&Arc<crate::networks::Link>>,
-    ) -> Self {
-        Resolver {
-            hosts: hosts
-                .iter()
-                .map(|(h, ips)| (h.to_ascii_lowercase(), ips.clone()))
-                .collect(),
-            port,
-            dns: Arc::new(Chosen {
-                choice: dns.clone(),
-                extra_roots: extra_roots.to_vec(),
-                route: route.clone(),
-                link: link.cloned(),
-                resolver: tokio::sync::OnceCell::new(),
-            }),
-        }
-    }
-}
-
-impl Resolve for Resolver {
-    fn resolve(&self, name: Name) -> Resolving {
-        let host = name.as_str().to_ascii_lowercase();
-        let fixed = self.hosts.get(&host).cloned();
-        let port = self.port;
-        let dns = self.dns.clone();
-        Box::pin(async move {
-            // Its time is left out of the connection's (#140, `server::dns_spent`).
-            let started = std::time::Instant::now();
-            let found: Result<Addrs, Box<dyn std::error::Error + Send + Sync>> = async {
-                if let Route::Down { label } = &dns.route {
-                    return Err(Box::new(DnsError::from(crate::net::NetError::Down {
-                        label: label.clone(),
-                    }))
-                        as Box<dyn std::error::Error + Send + Sync>);
-                }
-                let ips: Vec<IpAddr> = match fixed {
-                    Some(ips) => ips,
-                    None if let Some(link) = &dns.link => {
-                        link.look_up(&dns.choice, &host, port, &dns.extra_roots, &dns.route)
-                            .await?
-                    }
-                    None if dns.choice.is_system() || local_name(&host) => {
-                        tokio::net::lookup_host((host.as_str(), port))
-                            .await?
-                            .map(|a| a.ip())
-                            .collect()
-                    }
-                    None => {
-                        let resolver = dns
-                            .resolver
-                            .get_or_init(|| build(&dns.choice, &dns.extra_roots, &dns.route))
-                            .await
-                            .as_ref()
-                            .map_err(|e| {
-                                Box::new(e.clone()) as Box<dyn std::error::Error + Send + Sync>
-                            })?;
-                        ask(resolver, &dns.choice, &host, port).await?
-                    }
-                };
-                // An address of the family the adapter lacks would be connected unbound (#35).
-                let ips = reachable(ips, &dns.route)?;
-                let ips = reachable_first(&host, ips, port, &dns.route).await;
-                // Port 0: reqwest then uses the URL's port (a non-zero port here would win).
-                let addrs: Addrs = Box::new(ips.into_iter().map(|ip| SocketAddr::new(ip, 0)));
-                Ok(addrs)
-            }
-            .await;
-            crate::server::dns_spent(started.elapsed());
-            found
-        })
-    }
-}
 
 /// The address of each host that answered first, by the route it was asked through: what one
 /// network reaches best (or at all) says nothing about another.

@@ -145,7 +145,7 @@ pub struct Board {
     links: RwLock<Vec<Arc<Link>>>,
     /// How many connections a server takes from each network's address, as learned
     /// ([`Board::key`]): a server that allows two per address allows two on each.
-    pub(crate) caps: HostLimits,
+    pub(crate) caps: Arc<HostLimits>,
     /// The address that last answered, by network and server.
     good: Mutex<HashMap<(String, String), (IpAddr, Instant)>>,
     /// Goes up when the computer woke: timings from before say nothing now.

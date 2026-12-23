@@ -171,8 +171,9 @@ impl Lane {
         self.proven |= self.want >= each;
     }
 
-    /// How many connections it may have now, with `on` and the server taking `cap` from it.
-    pub(super) fn may_have(&self, on: u32, cap: Option<u32>, now: Clock) -> u32 {
+    /// How many connections it may have now, at most `each`, with `on` and the server taking
+    /// `cap` from it.
+    pub(super) fn may_have(&self, on: u32, each: u32, cap: Option<u32>, now: Clock) -> u32 {
         if !self.doing.usable() || now < self.next_try {
             return on;
         }
@@ -184,7 +185,7 @@ impl Lane {
             Some(cap) => cap,
             None => u32::MAX,
         };
-        let want = self.want.min(cap).max(1);
+        let want = self.want.min(cap).min(each).max(1);
         match self.resting {
             true if now < self.rest_until => on,
             true => want.min(on + 1),

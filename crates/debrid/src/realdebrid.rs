@@ -118,7 +118,8 @@ pub(crate) fn fault(status: u16, body: &[u8], retry_after: Option<u64>) -> Fault
         (Some(18 | 23 | 36), _) => F::LimitReached,
         (Some(21), _) => F::TooManyActive,
         (Some(22), _) => F::IpRefused,
-        (Some(24), _) | (None, 503) => F::FileUnavailable,
+        // 7: no such torrent (or link) at the service.
+        (Some(7 | 24), _) => F::FileUnavailable,
         (Some(28 | 35), _) => F::FileRefused,
         (Some(5 | 34), _) | (None, 429) => {
             F::TooManyRequests(retry_after.map(std::time::Duration::from_secs))
@@ -247,12 +248,13 @@ pub(crate) async fn add_magnet(http: &Http, token: &str, magnet: &str) -> Result
     Ok(a.id)
 }
 
-/// `GET torrents/info/{id}`; a torrent waiting for its files to be chosen gets all of them
-/// (`POST torrents/selectFiles/{id}`, `files=all`).
+/// `GET torrents/info/{id}`; a torrent waiting for its files to be chosen gets `wanted`'s, or all
+/// of them (`POST torrents/selectFiles/{id}`, `files`: their ids, or `all`).
 pub(crate) async fn torrent_status(
     http: &Http,
     token: &str,
     id: &str,
+    wanted: Option<&[crate::torrents::Wanted]>,
 ) -> Result<crate::torrents::Status, Fault> {
     let id = crate::plain_id(id)?;
     let rest = &http.services.rd.rest;
@@ -262,8 +264,10 @@ pub(crate) async fn torrent_status(
         let url = rest
             .join(&format!("torrents/selectFiles/{id}"))
             .expect("relative");
+        let files = chosen(wanted, &info.files);
         http.empty(
-            http.post_form(&url, &[("files", "all")]).bearer_auth(token),
+            http.post_form(&url, &[("files", files.as_str())])
+                .bearer_auth(token),
             fault,
         )
         .await?;
@@ -273,6 +277,21 @@ pub(crate) async fn torrent_status(
         });
     }
     Ok(crate::torrents::rd_status(info))
+}
+
+/// What `selectFiles` is asked for: the ids of `wanted`'s files, or all.
+fn chosen(wanted: Option<&[crate::torrents::Wanted]>, files: &[crate::torrents::RdFile]) -> String {
+    let there: Vec<(&str, u64)> = files.iter().map(|f| (f.path.as_str(), f.bytes)).collect();
+    let ids: Vec<String> = wanted
+        .map(|w| crate::torrents::pick(w, &there))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|i| files[i].id.to_string())
+        .collect();
+    match ids.is_empty() {
+        true => "all".to_owned(),
+        false => ids.join(","),
+    }
 }
 
 /// `DELETE torrents/delete/{id}` (204).
@@ -333,6 +352,8 @@ mod tests {
             Fault::Service(F::TooManyRequests(Some(std::time::Duration::from_secs(30))))
         );
         assert_eq!(f(500, "not json"), Fault::Service(F::ServiceDown));
+        // Under maintenance, nothing is said of the file.
+        assert_eq!(f(503, "<html>"), Fault::Service(F::ServiceDown));
         assert_eq!(
             f(400, r#"{"error":"something new"}"#),
             Fault::Service(F::Other("something new".into()))

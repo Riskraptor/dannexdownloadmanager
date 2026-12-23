@@ -3,7 +3,8 @@
 //! Extending a file with `set_len` and then writing far into it makes NTFS zero-fill everything
 //! before the write, synchronously: one 1 MiB write at 2 GiB took 4.3 s on the user's D: drive
 //! (and doubles the bytes written). The planner writes at the middle of the file within the
-//! first second, so every large download paid it. A sparse file has no such fill. Elsewhere
+//! first second, so every large download paid it. A sparse file has no such fill. Linux's own
+//! driver for such a drive (ntfs3) fills as well, and is told the same its way. Elsewhere
 //! (`ftruncate` already makes sparse files) this is a no-op.
 //!
 //! The engine's unsafe code: one `DeviceIoControl` and one `GetCompressedFileSizeW` call here, and the free-space probe's calls in `crate::disk`: two on Windows,
@@ -77,7 +78,33 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod imp {
+    use rustix::fs::{XattrFlags, fgetxattr, fsetxattr};
+
+    /// An NTFS file's attributes, in this computer's byte order (the kernel's documentation,
+    /// filesystems/ntfs3): set on an empty file, this one makes it sparse. ntfs-3g, the older
+    /// driver, knows the name too, and makes its files sparse by itself.
+    const ATTRIBUTES: &str = "system.ntfs_attrib";
+    const SPARSE: u32 = 0x200;
+
+    /// Marks it only: the driver takes a full file's mark off no more, which costs nothing (its
+    /// every byte has its place by then).
+    pub fn set(file: &std::fs::File, sparse: bool) -> bool {
+        let mut now = [0; 4];
+        sparse
+            && fgetxattr(file, ATTRIBUTES, &mut now[..]) == Ok(now.len())
+            && fsetxattr(
+                file,
+                ATTRIBUTES,
+                &(u32::from_ne_bytes(now) | SPARSE).to_ne_bytes(),
+                XattrFlags::empty(),
+            )
+            .is_ok()
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     pub fn set(_: &std::fs::File, _: bool) -> bool {
         false

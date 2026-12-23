@@ -70,6 +70,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Changing the sound track or the subtitles while a film streams no longer stops everything.** A
   subtitle file that comes slowly no longer holds up the other buttons, and the player starts again
   as soon as it has enough, rather than after a fixed wait.
+- **A film resumed in its middle plays on sooner:** the short stop after its first picture is no
+  longer taken for a slow network.
 - **Waiting is shown, and says for what:** opening, finding the place, changing the sound, or the
   network, with how fast the film comes.
 - **The next episode** is offered at an episode's end, and the sound and subtitles chosen for one
@@ -97,12 +99,43 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Command line: `get --networks`** downloads over the connections you name.
 - **The last parts of a file are shared out by each connection's speed,** and a connection that
   goes silent no longer holds up the end.
+- **Why doesn't it connect?** Right-click a download that failed: DDM looks for what keeps it from
+  its server (the network, a sign-in page, a proxy, a VPN, the firewall, the clock, the server or
+  its certificate) and offers the button that mends it.
+- **A server that is down is waited for,** for about a day, asked less and less often. A site that
+  takes DDM for a robot is left alone for a while, all its downloads with it. Options > Downloads
+  says how often a failed download tries again.
+- **Sites with settings of their own** (Options > Connection): connections, User-Agent, headers and
+  proxy. A server with a certificate of its own, such as your NAS, can be allowed by its
+  fingerprint, for that very certificate alone.
+- **A running download's number of connections can be changed,** and a stopped one's request
+  (User-Agent, headers, sign-in) and other addresses of the same file.
+- **Link grabber lists whole folders to tick:** an FTP server's, "Index of" pages, Google Drive,
+  GitHub releases and Hugging Face. It also reads the links of a page you paste.
+- **Pause all downloads of one site** from the right-click menu. A radio station's stream, which
+  never ends, can be stopped and kept.
+- **No proxy connects straight to the server,** also when Windows has a proxy set, and **Use system
+  settings** follows Windows' own.
+- **A link that ran out is looked for again on its page** by itself, and the download goes on.
+  WeTransfer links download the file behind their page.
+- **Command line:** it goes out as Options say, `--proxy` sets another way for one command, and
+  videos come in their best quality.
 - **The network adapter you chose holds from DDM's first moment,** for everything DDM sends:
   torrent search, eD2k, trackers, the command line and crash reports too. Reaching DDM from
   anywhere is off while an adapter is chosen.
 - **Sending many files to a phone, selecting thousands of downloads, a torrent's long file list and
   adding torrents no longer hold DDM's window.** A thousand small files reach a phone in a
   fraction of a second instead of a minute.
+- Fixed: a page, a message or a file cut short was listed as a complete download, and a good file was
+  thrown away over a wrong checksum from its server.
+- Fixed: a fast download to a slow disk stood still for seconds at a time, and Pause waited for all
+  of it to be written.
+- Fixed: a file replaced on its site while it downloaded could be put together from its old and its
+  new version.
+- Fixed: a torrent through a debrid account fetched every file instead of the ticked ones, or none.
+- Fixed: file names with `%20` in them, cut inside a word, or left empty.
+- Fixed: a link made for IPv4 was refused over IPv6, and the other way round. DDM asks over the other
+  one.
 - Files sent from a phone are checked as downloads are, crash reports leave names and addresses
   out, downloads an AI assistant starts stay in your download folders, and aria2 programs on the
   network need a longer secret.
@@ -213,17 +246,25 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - A drop-down's list starts at its box, its choices right under the box's own text and as wide as
   the box, in right-to-left languages too: they were 33 px beside it. A thin bar marks the choice,
   and a list with no room under its box opens above it instead of over it.
+- Fixed: in Download File Info, **Category** stood above the line of its box, and in a download's
+  window the caption of the connections' bar was beside its middle.
+- Fixed: a screen reader called the drop-down after **When done, turn off the computer** by the next
+  line's name.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
   own animation, as other windows do, and **Minimize to the notification area** works from the
   theme's own title bar too.
 - Fixed on Windows: a window left off the screen when a monitor is unplugged, a laptop leaves its
   dock or the resolution gets smaller comes back onto one while DDM runs, and returns to its place
   when the monitor does. Windows still in reach don't move.
-- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together in DDM's windows.
+- Fixed on Windows at 125 %: i, l and the Turkish dotless i ran together with the letter after them
+  in DDM's windows.
 - Fixed: two of the Scheduler's check boxes and two of its lines were a pixel beside the others.
 - Fixed on Windows: with a style theme, a window opened from DDM's main window (About, Delete) had a
   taskbar button of its own and could end up behind it, and as it closed the keyboard could go to
   another program. It belongs to the main window now, as with the other themes.
+- Fixed on Windows: after DDM was minimized and brought back with one of its windows open (About,
+  Delete, Options), closing that window left the keyboard with the taskbar. It goes back to the
+  window it was opened from.
 - Fixed on Windows: emoji from 2017 and later in a file's name were boxes.
 - Fixed on Windows: DDM's window no longer stops while Windows takes its time to say whether it is
   in light or dark mode, and a new mode, accent or contrast theme shows at once, also when DDM is

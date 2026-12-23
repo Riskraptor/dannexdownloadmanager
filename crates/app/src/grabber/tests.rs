@@ -1,9 +1,11 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::link::{Answer, better_name, file_like};
 use super::lookup::{CHECKS, CHECKS_PER_HOST};
 use super::shown::natural;
 use super::*;
+
+mod pages;
 
 fn link(url: &str, referer: Option<&str>) -> Imported {
     Imported {

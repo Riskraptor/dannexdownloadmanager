@@ -15,7 +15,7 @@ const CONNECT_MOST: Duration = Duration::from_secs(10);
 
 /// The networks of a download, shared by its supervisor and its connections.
 pub(in crate::download) struct Nets {
-    pub(super) choice: Choice,
+    pub(in crate::download) choice: Choice,
     /// The network its first request went over: the one opened fully from the start.
     pub(super) main: String,
     /// A connection's first bytes, or a slow disk: the supervisor looks again.
@@ -122,11 +122,10 @@ enum Way {
 
 /// One network of a download while it stays connected as it is.
 pub(in crate::download) struct Net {
-    pub(super) link: Arc<Link>,
+    pub(in crate::download) link: Arc<Link>,
     binding: Arc<Binding>,
     way: Way,
     /// As `Shared`'s of the same names, for this network alone.
-    best_speed: std::sync::atomic::AtomicU64,
     range_ttfb: std::sync::atomic::AtomicU64,
     pub(super) got: std::sync::atomic::AtomicU64,
     /// What one of its connections receives (a running average), bytes/s; 0 unknown.
@@ -160,7 +159,6 @@ impl Net {
             link,
             binding,
             way,
-            best_speed: Default::default(),
             range_ttfb: u64::MAX.into(),
             got: Default::default(),
             each: Default::default(),
@@ -196,6 +194,7 @@ impl Ctx {
     pub(super) fn on_net(&self, net: &Arc<Net>, cancel: CancellationToken) -> Ctx {
         Ctx {
             validators: self.validators.clone(),
+            comparing: self.comparing.clone(),
             target: self.target.clone(),
             sources: self.sources.clone(),
             origin: self.origin.clone(),
@@ -251,7 +250,10 @@ impl Ctx {
                 })
                 .await
             }
-            Way::Proxied(lanes) => Ok(lanes.client(id).execute(req.build()?).await?),
+            Way::Proxied(lanes) => {
+                lanes.at_least(self.connections());
+                Ok(lanes.client(id).execute(req.build()?).await?)
+            }
             Way::Ftp(_) => Ok(req.send().await?),
         }
     }
@@ -259,6 +261,7 @@ impl Ctx {
     /// Connection `id`'s next request opens a new connection (`Lanes::renew`).
     pub(in crate::download) fn renew(&self, id: WorkerId) {
         match self.net.as_ref().map(|n| &n.way) {
+            None if let Some(b) = &self.browser => b.renew(id),
             None => self.lanes.renew(id),
             Some(Way::Straight(_, held)) => {
                 held.lock().unwrap().remove(&id);
@@ -290,21 +293,13 @@ impl Ctx {
 
     /// The most connections the download may have, its networks together.
     pub(in crate::download) fn most_connections(&self) -> u32 {
-        let each = self.opts.connections();
+        let each = self.connections();
         match &self.nets {
             None => each,
             Some(nets) => {
                 let networks = nets.notes.lock().unwrap().links.len().max(1) as u32;
                 each.saturating_mul(networks)
             }
-        }
-    }
-
-    /// `Shared::best_speed`, or its network's.
-    pub(in crate::download) fn best_speed(&self) -> &std::sync::atomic::AtomicU64 {
-        match &self.net {
-            None => &self.shared.best_speed,
-            Some(net) => &net.best_speed,
         }
     }
 
@@ -333,21 +328,11 @@ impl Ctx {
         }
     }
 
-    /// A connection's first bytes of a part: how many its server takes at once, at least, and
-    /// over several networks the sign to open more.
+    /// A connection's first bytes of a part: over several networks, the sign to open more.
     pub(in crate::download) fn first_bytes(&self) {
-        let host = self.target().url.host_str().unwrap_or("").to_owned();
-        let Some((nets, net)) = self.nets.as_ref().zip(self.net.as_ref()) else {
-            let now = self.shared.with_planner(|p| p.receiving_workers()) as u32;
-            self.host_limits().working(&host, now);
-            return;
-        };
-        let now = self.receiving_on(nets, &net.link);
-        let board = nets.choice.board();
-        board
-            .caps
-            .working(&crate::networks::Board::key(&host, &net.link), now);
-        nets.nudge.notify_one();
+        if let Some(nets) = &self.nets {
+            nets.nudge.notify_one();
+        }
     }
 
     /// The connections receiving on `link`.
@@ -363,11 +348,12 @@ impl Ctx {
             .count() as u32
     }
 
-    /// Connection `id` receives at `speed` after `on_net`: over several networks the planner
-    /// splits by it, and its network's connections are expected to do as much.
-    pub(in crate::download) fn going_at(&self, id: WorkerId, speed: u64, on_net: Duration) {
+    /// Connection `id` receives as `look` says: over several networks the planner splits by it,
+    /// and its network's connections are expected to do as much.
+    pub(in crate::download) fn going_at(&self, id: WorkerId, look: &Look) {
         let Some(net) = &self.net else { return };
-        if on_net < MEASURE_AFTER || speed == 0 {
+        let speed = look.speed;
+        if look.over < MEASURE_AFTER || !look.sound || speed == 0 {
             return;
         }
         self.shared.with_planner(|p| p.set_speed(id, speed));
@@ -400,10 +386,15 @@ impl Ctx {
         }
     }
 
-    /// A write kept the connection waiting for `waited`: over several networks, which can
-    /// together outrun a disk, the supervisor opens fewer connections for a while.
+    /// A write kept the connection waiting for `waited`: no connection is judged for a moment
+    /// (`Ctx::disk_behind`); over several networks, which can together outrun a disk, the
+    /// supervisor opens fewer connections for a while.
     pub(in crate::download) fn disk_took(&self, waited: Duration) {
-        if waited < SLOW_DISK || self.shared.flushing.load(Ordering::Acquire) {
+        if waited < SLOW_DISK {
+            return;
+        }
+        *self.shared.disk_late.lock().unwrap() = Some(std::time::Instant::now());
+        if self.shared.flushing.load(Ordering::Acquire) {
             return;
         }
         if let Some(nets) = self.nets.as_ref().filter(|_| self.net.is_some()) {
@@ -412,6 +403,3 @@ impl Ctx {
         }
     }
 }
-
-/// A write this late says the disk can't keep up with the networks.
-const SLOW_DISK: Duration = Duration::from_millis(500);

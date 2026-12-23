@@ -3,18 +3,15 @@
 
 use super::*;
 
-/// How the helpers are fetched: as the app fetches them, through `route`.
-fn net(route: mdm_engine::Route) -> Options {
-    Options {
-        route,
-        ..mdm_tools::net(Proxy::System)
-    }
+/// How the helpers are fetched: as the app fetches them, through Options' proxy, DNS and adapter.
+fn net(way: &Way) -> Options {
+    way.options(mdm_tools::net(way.proxy.clone()))
 }
 
 /// `install-video-helper`.
-pub(super) async fn ytdlp(json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
+pub(super) async fn ytdlp(json: bool, way: &Way) -> anyhow::Result<()> {
     let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-    let i = mdm_tools::install_latest(&dir, &net(route), None).await?;
+    let i = mdm_tools::install_latest(&dir, &net(way), None).await?;
     if json {
         emit(json!({ "tool": "video-helper", "version": i.version, "path": i.exe }));
     } else {
@@ -28,9 +25,9 @@ pub(super) async fn ytdlp(json: bool, route: mdm_engine::Route) -> anyhow::Resul
 }
 
 /// `install-join-helper`.
-pub(super) async fn ffmpeg(json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
+pub(super) async fn ffmpeg(json: bool, way: &Way) -> anyhow::Result<()> {
     let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-    let i = mdm_tools::ffmpeg::install_latest(&dir, &net(route), None).await?;
+    let i = mdm_tools::ffmpeg::install_latest(&dir, &net(way), None).await?;
     if json {
         emit(json!({ "tool": "join-helper", "version": i.version, "path": i.exe }));
     } else {
@@ -44,9 +41,9 @@ pub(super) async fn ffmpeg(json: bool, route: mdm_engine::Route) -> anyhow::Resu
 }
 
 /// `install-gallery-helper`.
-pub(super) async fn gallery_dl(json: bool, route: mdm_engine::Route) -> anyhow::Result<()> {
+pub(super) async fn gallery_dl(json: bool, way: &Way) -> anyhow::Result<()> {
     let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-    let i = mdm_tools::gallery::install_latest(&dir, &net(route), None).await?;
+    let i = mdm_tools::gallery::install_latest(&dir, &net(way), None).await?;
     if json {
         emit(json!({ "tool": "gallery-helper", "version": i.version, "path": i.exe }));
     } else {

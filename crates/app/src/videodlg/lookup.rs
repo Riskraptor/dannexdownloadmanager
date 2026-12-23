@@ -7,7 +7,8 @@ use super::*;
 /// stops working. Once per session, when the video window opens and yt-dlp is installed, the
 /// newest release is fetched in the background (mdm_tools::install_latest: signed by yt-dlp's
 /// developers, never older, switched atomically, the previous version kept). Quiet: a failure
-/// leaves the installed version in use. A system copy is left to its package manager.
+/// leaves the installed version in use. A system copy is left to its package manager. Not on a
+/// metered connection.
 pub fn refresh_ytdlp(rt: &tokio::runtime::Handle) {
     use std::sync::atomic::{AtomicBool, Ordering};
     static DONE: AtomicBool = AtomicBool::new(false);
@@ -25,6 +26,13 @@ pub fn refresh_ytdlp(rt: &tokio::runtime::Handle) {
             .await
             .unwrap_or(false);
         if !refreshable {
+            DONE.store(false, Ordering::SeqCst);
+            // Missing, it is wanted now, whatever the connection costs.
+            crate::autohelpers::nudge();
+            return;
+        }
+        // Paid for by the amount: a later look asks again, and one that fails gets it even so.
+        if crate::network::own_downloads_wait() {
             DONE.store(false, Ordering::SeqCst);
             return;
         }

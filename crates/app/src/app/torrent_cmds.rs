@@ -272,7 +272,7 @@ impl App {
             let dir = self
                 .settings
                 .category_dir(Category::Torrents, &self.downloads);
-            self.add_remote_torrent(magnet, dir, Category::Torrents, true, None);
+            self.add_remote_torrent(magnet, dir, Category::Torrents, true, None, None);
             self.show_window(ctx);
             return;
         }
@@ -324,7 +324,8 @@ impl App {
     /// A torrent through the debrid account (#44): a row whose files come over HTTP once the
     /// service has them, into `dir` (a torrent of several files in a folder of its own there).
     /// `preexisting`: whether its folder already held files, when that was asked beside the
-    /// window before; else it is asked there now (`TorrentChecked::Added`, #743).
+    /// window before; else it is asked there now (`TorrentChecked::Added`, #743). `wanted`: the
+    /// files ticked of several (`ticked`).
     pub(super) fn add_remote_torrent(
         &mut self,
         magnet: url::Url,
@@ -332,6 +333,7 @@ impl App {
         category: Category,
         start_now: bool,
         preexisting: Option<bool>,
+        wanted: Option<Vec<(String, u64)>>,
     ) {
         let Some((account, service)) = self.torrent_account() else {
             return;
@@ -341,6 +343,7 @@ impl App {
             service,
             transfer: None,
             cached: false,
+            wanted,
         };
         self.add_remote_torrent_at(through, magnet, dir, category, start_now, preexisting);
     }
@@ -361,6 +364,7 @@ impl App {
             service,
             transfer,
             cached,
+            wanted,
         } = through;
         let target = dir.join(remote_torrent_name(&magnet));
         let id = self.push_item(
@@ -400,6 +404,8 @@ impl App {
                 transfer,
                 folder: dir,
                 cached,
+                wanted,
+                written: Some(Vec::new()),
             });
         }
         self.selection.set(id);
@@ -435,6 +441,12 @@ impl App {
                 magnet: url,
                 transfer: spec.transfer.clone(),
                 folder: spec.folder.clone(),
+                wanted: spec.wanted.map(|w| {
+                    w.into_iter()
+                        .map(|(path, size)| mdm_debrid::torrents::Wanted { path, size })
+                        .collect()
+                }),
+                written: spec.written,
                 net,
                 poll: std::time::Duration::from_secs(5),
             },
@@ -458,7 +470,7 @@ impl App {
     }
 
     /// Add torrent → Download Now / Later. Through the debrid account when torrents go there
-    /// (#44): the .torrent's magnet link (its hash, name and trackers), all its files. Its
+    /// (#44): the .torrent's magnet link (its hash, name and trackers), with the files ticked. Its
     /// folder is looked at beside the window first (a big folder, or a drive that sleeps), then
     /// it is added (`poll_torrent_checks`).
     pub(super) fn add_torrent(&mut self, add: crate::torrentdlg::TorrentAdd) {
@@ -485,6 +497,7 @@ impl App {
                 add.category,
                 add.start_now,
                 preexisting,
+                ticked(&add),
             );
             // The service names its folder, or its one file: the name chosen comes once it is
             // all there.
@@ -844,6 +857,22 @@ impl App {
 /// The magnet link a torrent goes to a debrid account with (#44): its hash, name and trackers.
 pub(super) fn remote_torrent_magnet(meta: &mdm_torrent::Meta) -> Option<url::Url> {
     mdm_torrent::magnet_link(&meta.torrent).and_then(|m| url::Url::parse(&m).ok())
+}
+
+/// The files ticked in Add torrent, as a debrid service is asked for them (their paths in the
+/// torrent, their sizes); None: all of them.
+fn ticked(add: &crate::torrentdlg::TorrentAdd) -> Option<Vec<(String, u64)>> {
+    if super::torrent_cache::every_file(add) {
+        return None;
+    }
+    let chosen = crate::torrents::chosen_set(add.files.as_deref())?;
+    let files = add.meta.files.iter().enumerate();
+    let ticked = files.filter(|(i, f)| !f.padding && chosen.contains(i));
+    Some(
+        ticked
+            .map(|(_, f)| (f.path.to_string_lossy().replace('\\', "/"), f.size))
+            .collect(),
+    )
 }
 
 /// The name of a torrent's place in its folder through a debrid account (#44): the magnet's.

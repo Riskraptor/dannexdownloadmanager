@@ -151,6 +151,21 @@ pub(super) fn size_after(
     }
 }
 
+/// What can't be vouched for in a finished file, as the Download complete window says it.
+fn doubt_notice(doubt: Doubt) -> String {
+    match doubt {
+        // i18n: the Download complete window and the event log: the file is saved, but may be cut short; DDM can't tell
+        Doubt::Size => crate::i18n::t(
+            "The server didn't say how long the file is, so DDM can't tell whether all of it came.",
+        ),
+        // i18n: the Download complete window and the event log: the file is saved, but the server sent a checksum with it that belongs to other contents
+        Doubt::Checksum => crate::i18n::t(
+            "The checksum the server sent isn't the file's. Servers sometimes get it wrong; if the file doesn't open, download it again.",
+        ),
+    }
+    .to_owned()
+}
+
 impl Item {
     /// Pull the engine's snapshot into the row. Returns true when the download just ended.
     pub fn poll(&mut self) -> bool {
@@ -190,10 +205,11 @@ impl Item {
             spec.saved = Some(saved);
         }
         // The service's id for a torrent sent to it (#44), kept to continue after a restart.
-        if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut())
-            && spec.transfer.is_none()
-        {
-            spec.transfer = r.transfer();
+        if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut()) {
+            spec.transfer = r.transfer().or(spec.transfer.take());
+            if let Some(w) = r.written(spec.written.as_deref()) {
+                spec.written = Some(w);
+            }
         }
         if let Some(server) = &s.server {
             self.server = Some(crate::whereis::Seen::from(server));
@@ -362,6 +378,13 @@ impl Item {
                             list.push(p);
                         }
                     }
+                }
+                // A file that can't be vouched for (a server that never said its length, or got
+                // its checksum wrong): kept, and said.
+                self.doubt = None;
+                if status == Status::Complete {
+                    self.doubt = self.live.as_ref().and_then(|l| l.dl.doubt());
+                    notices.extend(self.doubt.map(doubt_notice));
                 }
                 for n in &notices {
                     self.note(n.clone());

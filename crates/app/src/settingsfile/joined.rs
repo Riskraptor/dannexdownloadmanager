@@ -12,8 +12,8 @@ enum By {
 
 fn by(key: &str) -> Option<By> {
     Some(match key {
-        "site_logins" | "conn_exceptions" | "category_dirs" => By::First,
-        "site_cookies" => By::Field("site"),
+        "site_logins" | "category_dirs" => By::First,
+        "sites" | "site_cookies" => By::Field("site"),
         "search_indexers" => By::Field("url"),
         "builtin_categories" => By::Field("category"),
         "theme_looks" => By::Field("theme"),

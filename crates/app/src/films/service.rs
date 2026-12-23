@@ -160,6 +160,12 @@ fn start(
     if running.as_ref().is_some_and(|r| r.service == service) {
         return;
     }
+    // The same folder goes on with its handle, which knows what was forgotten.
+    let before = running.as_ref().and_then(|r| r.kept.clone());
+    let kept = match (before, kept) {
+        (Some(b), Some(k)) if b.same_folder(&k) => Some(b),
+        (_, k) => k,
+    };
     if let Some(k) = kept.clone() {
         crate::launch::blocking(rt, move || k.tidy(ROOM));
     }
@@ -187,9 +193,11 @@ pub fn forget_all() {
         r.answers.clear();
         r.pictures = Pictures::default();
         r.generation += 1;
-        if let Some(k) = r.kept.clone() {
+        // Nothing of it is read again from now on, however long the disk takes.
+        if let Some(k) = r.kept.take().map(|k| k.forget()) {
+            r.kept = Some(k.clone());
             crate::launch::blocking(&r.rt, move || {
-                if let Err(e) = k.clear() {
+                if let Err(e) = k.settle() {
                     tracing::warn!("films: what was looked up couldn't all be removed: {e}");
                 }
             });

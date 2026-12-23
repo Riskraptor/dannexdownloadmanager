@@ -49,6 +49,11 @@ pub struct FtpConfig {
     pub rest: bool,
     /// `SIZE` works (and `FEAT` says so); false: `502`, a server that never says a file's size.
     pub size: bool,
+    /// Files in folders besides `/gen`'s: each one's path (`pub/a/b.iso`) and size (seed 0).
+    /// With any, the server has folders to enter (`CWD`) and to list (`LIST`).
+    pub tree: Vec<(String, u64)>,
+    /// `MLSD` works too (and `FEAT` says so, as `MLST`).
+    pub mlsd: bool,
 }
 
 impl Default for FtpConfig {
@@ -63,6 +68,8 @@ impl Default for FtpConfig {
             max_sessions: None,
             rest: true,
             size: true,
+            tree: Vec::new(),
+            mlsd: false,
         }
     }
 }
@@ -214,8 +221,56 @@ pub(crate) fn certificate() -> Result<(rustls::ServerConfig, Vec<u8>), String> {
     Ok((config, ca.der().to_vec()))
 }
 
-/// `/gen/{size}[/s{seed}][/{name}]` → (seed, size).
-fn file_of(path: &str) -> Option<(u64, u64)> {
+/// A path in the `tree` as its folders and name, whatever slashes it is written with.
+fn parts(path: &str) -> Vec<&str> {
+    path.split('/').filter(|p| !p.is_empty()).collect()
+}
+
+/// What is in the folder `at` of the `tree`: the folders in it, and its files with their sizes.
+/// None: there is no such folder.
+fn folder(tree: &[(String, u64)], at: &str) -> Option<Vec<(String, Option<u64>)>> {
+    let at = parts(at);
+    let mut found: Vec<(String, Option<u64>)> = Vec::new();
+    for (path, size) in tree {
+        let path = parts(path);
+        let Some([name, rest @ ..]) = path.strip_prefix(at.as_slice()) else {
+            continue;
+        };
+        let entry = ((*name).to_owned(), rest.is_empty().then_some(*size));
+        if !found.contains(&entry) {
+            found.push(entry);
+        }
+    }
+    (!found.is_empty() || at.is_empty()).then_some(found)
+}
+
+/// A folder's list as `LIST` gives it on Unix, or as `MLSD` does.
+fn listing(entries: &[(String, Option<u64>)], machine: bool) -> String {
+    let mut out = String::new();
+    if machine {
+        out.push_str("type=cdir;modify=20260921141320; .\r\n");
+        out.push_str("type=pdir;modify=20260921141320; ..\r\n");
+    } else {
+        out.push_str("total 12\r\n");
+    }
+    for (name, size) in entries {
+        out.push_str(&match (machine, size) {
+            (true, Some(n)) => format!("type=file;size={n};modify=20260921141320; {name}"),
+            (true, None) => format!("type=dir;modify=20260921141320; {name}"),
+            (false, Some(n)) => format!("-rw-r--r--   1 ddm  ddm  {n:>10} Sep 21  2026 {name}"),
+            (false, None) => format!("drwxr-xr-x   2 ddm  ddm        4096 Sep 21  2026 {name}"),
+        });
+        out.push_str("\r\n");
+    }
+    out
+}
+
+/// The (seed, size) of a file: the `tree`'s, else `/gen/{size}[/s{seed}][/{name}]`'s.
+fn file_of(path: &str, tree: &[(String, u64)]) -> Option<(u64, u64)> {
+    let asked = parts(path);
+    if let Some((_, size)) = tree.iter().find(|(p, _)| parts(p) == asked) {
+        return Some((0, *size));
+    }
     let mut parts = path.trim_start_matches('/').split('/');
     if parts.next()? != "gen" {
         return None;
@@ -236,6 +291,32 @@ enum Data {
     Active(SocketAddr),
 }
 
+impl Data {
+    async fn open(self) -> io::Result<TcpStream> {
+        match self {
+            Data::Passive(l) => l.accept().await.map(|(c, _)| c),
+            Data::Active(a) => TcpStream::connect(a).await,
+            Data::None => Err(io::Error::other("no data connection")),
+        }
+    }
+}
+
+/// `text` sent over the data connection `data`, encrypted with `tls`; closed after.
+async fn send_text(data: Data, tls: Option<&TlsAcceptor>, text: &str) -> io::Result<()> {
+    let mut conn = data.open().await?;
+    match tls {
+        Some(acceptor) => {
+            let mut conn = acceptor.accept(conn).await?;
+            conn.write_all(text.as_bytes()).await?;
+            conn.shutdown().await
+        }
+        None => {
+            conn.write_all(text.as_bytes()).await?;
+            conn.shutdown().await
+        }
+    }
+}
+
 /// One session's state, kept across the switch to TLS.
 struct Session {
     user: String,
@@ -248,6 +329,8 @@ struct Session {
     protect: bool,
     /// Sends at `slow_rate` (`slow_every`).
     slow: bool,
+    /// The folder of the `tree` it is in.
+    at: String,
 }
 
 /// Counts an open session while it lives.
@@ -277,6 +360,7 @@ async fn serve(mut sock: TcpStream, sh: Arc<Shared>, slow: bool) {
         secure: false,
         protect: false,
         slow,
+        at: "/".to_owned(),
     };
     let acceptor = sh.tls.as_ref().map(|(a, _)| a.clone());
     match (sh.config.tls, acceptor) {
@@ -367,7 +451,12 @@ where
                 },
                 "SYST" => reply(215, "UNIX Type: L8"),
                 "FEAT" => format!(
-                    "211-Features:\r\n{} MDTM\r\n{} EPSV\r\n{}211 End\r\n",
+                    "211-Features:\r\n{}{} MDTM\r\n{} EPSV\r\n{}211 End\r\n",
+                    if config.mlsd {
+                        " MLST type*;size*;modify*;\r\n"
+                    } else {
+                        ""
+                    },
                     if config.size { " SIZE\r\n" } else { "" },
                     if config.rest { " REST STREAM\r\n" } else { "" },
                     if sh.tls.is_some() {
@@ -377,14 +466,41 @@ where
                     },
                 ),
                 "TYPE" | "OPTS" | "NOOP" | "MODE" | "STRU" => reply(200, "OK"),
-                "PWD" => reply(257, "\"/\""),
-                "CWD" => reply(250, "OK"),
+                "PWD" => reply(257, &format!("\"{}\"", s.at.replace('"', "\"\""))),
+                "CWD" if config.tree.is_empty() => reply(250, "OK"),
+                "CWD" => {
+                    let to = match arg.starts_with('/') {
+                        true => arg,
+                        false => format!("{}/{arg}", s.at.trim_end_matches('/')),
+                    };
+                    match folder(&config.tree, &to) {
+                        Some(_) => {
+                            s.at = format!("/{}", parts(&to).join("/"));
+                            reply(250, "OK")
+                        }
+                        None => reply(550, "No such folder"),
+                    }
+                }
+                "LIST" | "MLSD" if verb == "LIST" || config.mlsd => {
+                    let found = folder(&config.tree, &s.at).unwrap_or_default();
+                    let list = listing(&found, verb == "MLSD");
+                    let data = std::mem::replace(&mut s.data, Data::None);
+                    let tls = sh.tls.as_ref().filter(|_| s.protect).map(|(a, _)| a);
+                    let opening = reply(150, "Here comes the list");
+                    if write.write_all(opening.as_bytes()).await.is_err() {
+                        return None;
+                    }
+                    match send_text(data, tls, &list).await {
+                        Ok(()) => reply(226, "Folder sent"),
+                        Err(_) => reply(425, "Can't open data connection"),
+                    }
+                }
                 "SIZE" if !config.size => reply(502, "SIZE not implemented"),
-                "SIZE" => match file_of(&arg) {
+                "SIZE" => match file_of(&arg, &config.tree) {
                     Some((_, size)) => reply(213, &size.to_string()),
                     None => reply(550, "No such file"),
                 },
-                "MDTM" => match file_of(&arg) {
+                "MDTM" => match file_of(&arg, &config.tree) {
                     Some(_) => reply(213, &sh.modified.lock().unwrap().clone()),
                     None => reply(550, "No such file"),
                 },
@@ -443,17 +559,13 @@ where
                     }
                 }
                 "RETR" => {
-                    let Some((seed, size)) = file_of(&arg) else {
+                    let Some((seed, size)) = file_of(&arg, &config.tree) else {
                         let _ = write.write_all(reply(550, "No such file").as_bytes()).await;
                         continue;
                     };
                     let from = std::mem::take(&mut s.rest).min(size);
-                    let conn = match std::mem::replace(&mut s.data, Data::None) {
-                        Data::Passive(l) => l.accept().await.map(|(c, _)| c),
-                        Data::Active(a) => TcpStream::connect(a).await,
-                        Data::None => Err(io::Error::other("no data connection")),
-                    };
-                    let Ok(conn) = conn else {
+                    let data = std::mem::replace(&mut s.data, Data::None);
+                    let Ok(conn) = data.open().await else {
                         let _ = write
                             .write_all(reply(425, "Can't open data connection").as_bytes())
                             .await;
@@ -534,9 +646,26 @@ mod tests {
 
     #[test]
     fn paths_name_files() {
-        assert_eq!(file_of("/gen/64K/a.bin"), Some((0, 64 << 10)));
-        assert_eq!(file_of("gen/2M/s7/b.iso"), Some((7, 2 << 20)));
-        assert_eq!(file_of("/other/1K"), None);
+        assert_eq!(file_of("/gen/64K/a.bin", &[]), Some((0, 64 << 10)));
+        assert_eq!(file_of("gen/2M/s7/b.iso", &[]), Some((7, 2 << 20)));
+        assert_eq!(file_of("/other/1K", &[]), None);
+        let tree = [("pub/a.iso".to_owned(), 9)];
+        assert_eq!(file_of("/pub/a.iso", &tree), Some((0, 9)));
+        assert_eq!(file_of("/pub", &tree), None);
+    }
+
+    #[test]
+    fn folders_list_what_is_in_them() {
+        let tree = [("pub/a.iso", 9), ("pub/old/b.iso", 8), ("pub/old/c.iso", 7)];
+        let tree = tree.map(|(path, n)| (path.to_owned(), n));
+        let names = |at| {
+            let found = folder(&tree, at)?;
+            Some(found.into_iter().map(|(n, _)| n).collect::<Vec<_>>())
+        };
+        assert_eq!(names("/").unwrap(), ["pub"]);
+        assert_eq!(names("/pub/").unwrap(), ["a.iso", "old"]);
+        assert_eq!(names("pub/old").unwrap(), ["b.iso", "c.iso"]);
+        assert_eq!((names("/pub/a.iso"), names("/none")), (None, None));
     }
 
     #[test]

@@ -41,7 +41,7 @@ pub(in crate::chrome) fn menu_size<C>(
     entries: &[MenuEntry<C>],
     hint: &dyn Fn(&C) -> Option<&'static str>,
 ) -> egui::Vec2 {
-    let [widest, rows] = content(ctx, entries, hint);
+    let [widest, rows] = content(ctx, menu_width, entries, hint);
     let has_sub = entries.iter().any(|e| matches!(e, MenuEntry::Sub(..)));
     vec2(
         38.0 + widest + if has_sub { 48.0 } else { 30.0 },
@@ -49,14 +49,16 @@ pub(in crate::chrome) fn menu_size<C>(
     )
 }
 
-/// The width of the longest of `entries`' texts, and the height of them all.
+/// The width of the longest of `entries`' texts as `text` measures them ([`menu_width`]), and the
+/// height of them all.
 pub(in crate::chrome) fn content<C>(
     ctx: &egui::Context,
+    text: fn(&egui::Painter, &str) -> f32,
     entries: &[MenuEntry<C>],
     hint: &dyn Fn(&C) -> Option<&'static str>,
 ) -> [f32; 2] {
     let painter = ctx.layer_painter(egui::LayerId::background());
-    let width = |t: &str| menu_width(&painter, t);
+    let width = |t: &str| text(&painter, t);
     let widest = entries
         .iter()
         .filter_map(|e| match e {

@@ -33,6 +33,14 @@ pub trait Unlocker: Send + Sync + std::fmt::Debug {
     fn noted(&self, u: &Unlocked) -> String {
         note_unlocked(self.name(), u)
     }
+
+    /// `fault` as the download's error.
+    fn refusal(&self, fault: ServiceFault) -> crate::Refusal {
+        crate::Refusal::Service {
+            service: self.name().to_owned(),
+            fault,
+        }
+    }
 }
 
 /// A service's direct link for a file.
@@ -84,6 +92,8 @@ pub enum ServiceFault {
     /// A torrent the service can't get (#44): nobody shares it any more, or its magnet link
     /// can't be read.
     TorrentUnavailable,
+    /// A torrent the service calls ready, with no files to give for it.
+    NoFiles,
     /// A torrent's file whose name can't be written safely in its folder (it climbs out of it,
     /// `../`): nothing is written.
     UnsafeName(String),
@@ -123,6 +133,7 @@ impl std::fmt::Display for ServiceFault {
             ServiceFault::TorrentUnavailable => {
                 "the torrent can't be downloaded (nobody shares it, or its link can't be read)"
             }
+            ServiceFault::NoFiles => "it says the torrent is ready, but gives no files for it",
             ServiceFault::UnsafeName(n) => {
                 return write!(f, "a file's name can't be written safely: {n}");
             }

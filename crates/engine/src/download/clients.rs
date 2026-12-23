@@ -61,8 +61,10 @@ pub(super) const REFRESH_EVERY: Duration = Duration::from_secs(120);
 /// Connection `id` uses lane `id % count`. A lane whose connection was too slow or went silent
 /// is renewed (`renew`): its next request opens a new connection, as over HTTP/1.1 (on HTTP/2 a
 /// new request would otherwise go to the same stuck connection).
+///
+/// One lane is the first request's own client (`single`), until more are wanted (`at_least`).
 pub(super) struct Lanes {
-    pub(super) count: u32,
+    count: std::sync::atomic::AtomicU32,
     pub(super) clients: Mutex<std::collections::HashMap<u32, Client>>,
     /// Makes a lane's client (as `client` would, sharing one resolver); None: every connection
     /// on `single`.
@@ -75,7 +77,7 @@ impl Lanes {
     /// Every connection on `client` (FTP, the browser-like connection, a single connection).
     pub(super) fn single(client: Client) -> Lanes {
         Lanes {
-            count: 1,
+            count: 1.into(),
             clients: Default::default(),
             make: None,
             single: client,
@@ -83,27 +85,41 @@ impl Lanes {
     }
 
     /// `count` lanes for an HTTP download, each made by `make` when first used; `fallback` if
-    /// one can't be made.
+    /// one can't be made, or while there is only one.
     pub(super) fn new(
         count: u32,
         fallback: Client,
         make: impl Fn() -> Result<Client, Error> + Send + Sync + 'static,
     ) -> Lanes {
         Lanes {
-            count: count.max(1),
+            count: count.max(1).into(),
             clients: Default::default(),
             make: Some(Box::new(make)),
             single: fallback,
         }
     }
 
+    /// More connections are wanted than there were lanes for: a lane for each.
+    pub(super) fn at_least(&self, count: u32) {
+        if self.make.is_some() {
+            self.count.fetch_max(count, Ordering::Relaxed);
+        }
+    }
+
+    /// Makes a lane's client, when each connection has one of its own.
+    #[allow(clippy::type_complexity)]
+    fn own(&self) -> Option<&(dyn Fn() -> Result<Client, Error> + Send + Sync)> {
+        let several = self.count.load(Ordering::Relaxed) > 1;
+        self.make.as_deref().filter(|_| several)
+    }
+
     pub(super) fn lane(&self, id: WorkerId) -> u32 {
-        id % self.count
+        id % self.count.load(Ordering::Relaxed)
     }
 
     /// Connection `id`'s client.
     pub(super) fn client(&self, id: WorkerId) -> Client {
-        let Some(make) = &self.make else {
+        let Some(make) = self.own() else {
             return self.single.clone();
         };
         let lane = self.lane(id);
@@ -123,13 +139,13 @@ impl Lanes {
 
     /// Whether the lanes time their own silence (their clients have no read timeout).
     pub(super) fn timed_here(&self) -> bool {
-        self.make.is_some()
+        self.own().is_some()
     }
 
     /// Connection `id`'s next request opens a new connection: its lane gets a new client (the
     /// old one's connection closes once its last answer is dropped).
     pub(super) fn renew(&self, id: WorkerId) {
-        let Some(make) = &self.make else { return };
+        let Some(make) = self.own() else { return };
         if let Ok(c) = make() {
             self.clients.lock().unwrap().insert(self.lane(id), c);
         }
@@ -180,10 +196,11 @@ pub(super) fn get_policy(jar: Option<Arc<crate::cookies::Jar>>) -> reqwest::redi
     })
 }
 
-/// A redirect from `from` to another host that the person's own cookies (`jar`) apply to: left
-/// by the client's policy (`get_policy`) and followed by `get`, which sends them there.
+/// A redirect from `from` to another host that the person's own cookies and headers (`jar`)
+/// apply to, or that must not get the old one's: left by the client's policy (`get_policy`) and
+/// followed by `get`, which sends each server its own.
 pub(super) fn jar_hop(jar: Option<&crate::cookies::Jar>, from: &Url, to: &Url) -> bool {
-    from.host_str() != to.host_str() && jar.is_some_and(|j| j.has_for(to))
+    jar.is_some_and(|j| j.changes(from, to))
 }
 
 /// The body a POST download sends to an address reached with or without a redirect to a GET
@@ -219,6 +236,11 @@ pub(super) fn build(
     {
         headers.insert(header::USER_AGENT, HeaderValue::from_static(site));
     }
+    // The file's bytes as they are: a server that compresses them on the way gives no size and
+    // takes no ranges (and one that does all the same is undone, `coded`).
+    headers
+        .entry(header::ACCEPT_ENCODING)
+        .or_insert(HeaderValue::from_static("identity"));
     let req = match post {
         Some(body) => client.post(url).body(body.clone()),
         None => client.get(url),
@@ -289,19 +311,12 @@ pub(super) fn client(
 /// chosen in Options (over HTTPS, over TLS) is set up and asked once for all its connections.
 pub(super) fn resolver_for(opts: &Options, url: &Url) -> Arc<dns::Resolver> {
     let port = url.port_or_known_default().unwrap_or(443);
-    Arc::new(dns::Resolver::new(
-        &opts.hosts,
-        port,
-        &opts.dns,
-        &opts.extra_roots,
-        &opts.route,
-        opts.link.as_ref(),
-    ))
+    Arc::new(dns::Resolver::of(opts, port, &opts.route))
 }
 
 /// The lanes of a download whose ranges come from `url` (`Lanes`): clients made as `first` (the
 /// first request's) was, sharing a resolver, without a read timeout of their own. One lane only,
-/// on `first`, for the browser-like connection or a single connection.
+/// on `first`, for the browser-like connection, or for a single connection while it is one.
 pub(super) fn lanes_for(
     opts: &Options,
     url: &Url,
@@ -310,13 +325,14 @@ pub(super) fn lanes_for(
     first: Client,
     browser_like: bool,
 ) -> Lanes {
-    if browser_like || opts.connections() == 1 {
+    if browser_like {
         return Lanes::single(first);
     }
     let (opts, url, as_get, seen) = (opts.clone(), url.clone(), as_get.clone(), seen.clone());
-    let resolver = resolver_for(&opts, &url);
+    let resolver = std::sync::OnceLock::new();
     Lanes::new(opts.connections(), first, move || {
-        client_with(&opts, &url, &as_get, &seen, true, Some(resolver.clone()))
+        let resolver = resolver.get_or_init(|| resolver_for(&opts, &url)).clone();
+        client_with(&opts, &url, &as_get, &seen, true, Some(resolver))
     })
 }
 
@@ -335,17 +351,12 @@ pub(super) fn client_with(
     // An IP address in the URL never reaches the resolver, which drops what the chosen adapter
     // can't reach (#35): check it here.
     net::check_url(route, url)?;
-    let mut builder = Client::builder();
-    let certs = |ders: &[Vec<u8>]| -> Vec<reqwest::Certificate> {
-        ders.iter()
-            .filter_map(|der| reqwest::Certificate::from_der(der).ok())
-            .collect()
-    };
-    if !opts.trust_only.is_empty() {
-        builder = builder.tls_certs_only(certs(&opts.trust_only));
-    } else if !opts.extra_roots.is_empty() {
-        builder = builder.tls_certs_merge(certs(&opts.extra_roots));
-    }
+    let tls = crate::tls::web_config(crate::tls::Trust::of(opts));
+    let tls = tls.map_err(|e| Error::Net {
+        kind: NetKind::Tls,
+        cause: e.to_string(),
+    })?;
+    let builder = Client::builder().tls_backend_preconfigured(tls);
     // With an adapter chosen, the system's proxy is looked up now, so that it can be checked
     // (and a proxy on this computer recognised) like the others.
     let system = match (&opts.proxy, route.is_any()) {
@@ -378,10 +389,9 @@ pub(super) fn client_with(
             builder.no_proxy().proxy(reqwest::Proxy::all(&proxy)?)
         }
         (Proxy::System, Some(None)) => builder.no_proxy(),
-        // reqwest reads the system's proxy by default.
         (Proxy::System, None) => {
             proxied = net::system_proxy(url).is_some();
-            builder
+            net::through_system_proxy(builder)
         }
         (
             Proxy::Manual {
@@ -421,8 +431,8 @@ pub(super) fn client_with(
                     crate::pac::Route::Proxy(p) => reqwest::Proxy::all(&p).ok().map(|_| Some(p)),
                 })
             });
-            // No usable answer: the system's proxy, as reqwest reads it (with an adapter
-            // chosen, looked up now to be checked).
+            // No usable answer: the system's proxy (with an adapter chosen, looked up now to be
+            // checked).
             let first = match first {
                 None if !route.is_any() => Some(net::system_proxy(url)),
                 other => other,
@@ -436,7 +446,7 @@ pub(super) fn client_with(
                 Some(None) => builder.no_proxy(),
                 None => {
                     proxied = net::system_proxy(url).is_some();
-                    builder
+                    net::through_system_proxy(builder)
                 }
             }
         }
@@ -446,7 +456,7 @@ pub(super) fn client_with(
     let to_this_computer = through_local_proxy
         || (net::is_this_computer(url.host_str().unwrap_or_default())
             && !matches!(opts.proxy, Proxy::Manual { .. } | Proxy::Pac { .. }));
-    let builder = net::bind_client(builder, route, to_this_computer)?;
+    let builder = net::hold(builder, route, to_this_computer)?;
     let inner = match opts.post {
         Some(_) => as_get.policy(),
         None => get_policy(opts.cookies.clone()),

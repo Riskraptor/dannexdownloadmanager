@@ -118,7 +118,7 @@ impl App {
                 .collect();
             // i18n: in Import, where the addresses came from: a page in the browser
             let source = crate::i18n::t("Links from the browser").to_owned();
-            self.show_import(found, source);
+            self.show_import(found, source, false);
             return;
         }
         // The browser's toolbar button: this site's downloads stay with the browser.
@@ -241,6 +241,15 @@ impl App {
             self.open_video_page(url.to_string(), cmd);
             return;
         }
+        // A folder of files (an FTP folder, a shared Google Drive folder, a release's files): its
+        // files listed to tick in Link grabber, never its page as a file.
+        if !(self.headless || cmd.silent || cmd.later || cmd.assistant)
+            && cmd.mime.is_none()
+            && crate::grabber::is_folder(&url)
+        {
+            self.open_folder(&url, &cmd);
+            return;
+        }
         // A download waits for a new address (Refresh download address): this one is looked at
         // first, and may be its new address (refreshing.rs).
         let from = if cmd.referer.is_some() || cmd.cookies.is_some() {
@@ -320,7 +329,9 @@ impl App {
         }
         let ask = crate::handback::Ask::of(item);
         self.stopped_by_hand.insert(id);
+        self.auto_resume.forget(id);
         let Some(item) = self.item(id) else { return };
+        item.retry = None;
         // i18n: event log entry, past tense: "Download with the browser" opened the download's address in the web browser, which downloads the file itself (the site lets only browsers through)
         item.note(crate::i18n::t(
             "Opened in the browser, which downloads it itself",

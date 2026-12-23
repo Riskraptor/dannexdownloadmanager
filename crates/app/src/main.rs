@@ -100,6 +100,7 @@ mod settings;
 mod settingsdlg;
 mod settingsfile;
 mod sitegrabdlg;
+mod siterest;
 mod smallwin;
 mod space;
 mod speedgraph;

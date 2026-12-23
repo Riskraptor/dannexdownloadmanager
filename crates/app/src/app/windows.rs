@@ -96,7 +96,7 @@ impl App {
             // and its screenshots: nothing asked of the network.
             "grabber-many" => {
                 let n = tab.parse().unwrap_or(2000);
-                self.show_import(Vec::new(), String::new());
+                self.show_import(Vec::new(), String::new(), false);
                 if let Some(g) = &mut self.grabber {
                     g.look_up = false;
                     g.many(n);
@@ -540,11 +540,12 @@ impl App {
                 ctx.request_ui_pass(egui::ViewportId::ROOT);
             }
             "grabber" => {
-                self.show_import(Vec::new(), String::new());
+                self.show_import(Vec::new(), String::new(), false);
                 if let Some(g) = &mut self.grabber {
                     match tab {
                         "videos" => g.sample_videos(),
                         "pages" => g.sample_pages(),
+                        "folder" => g.sample_folder(),
                         _ => g.sample(),
                     }
                 }
@@ -599,7 +600,8 @@ impl App {
                     }
                 }
             }
-            // The network's windows (app/why_slow.rs): why-slow, cap-ask, wait-ask, cap-notice.
+            // The network's windows (app/why_slow.rs): why-slow, cert-ask, cap-ask, wait-ask,
+            // cap-notice.
             _ => self.show_network(window, tab),
         }
     }
@@ -626,6 +628,9 @@ impl App {
         item.description = c.description;
         item.login = c.login;
         item.context.referer = c.referer;
+        if let Some(request) = c.request {
+            request.apply(item);
+        }
         // "Through …" changed (#44): the next start goes the new way. The service's link is
         // dropped from the resume state: directly, it continues from the host's own address;
         // through the account, from a new link the service gives. The size and validators

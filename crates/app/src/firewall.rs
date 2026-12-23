@@ -155,6 +155,32 @@ pub fn inbound(
     }
 }
 
+/// Whether one of `rules` keeps `exe` from going out. None does by default: such a rule was
+/// made by somebody, or by a program that shuts others out.
+pub fn outbound_blocked(rules: &[Rule], exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+    rules
+        .iter()
+        .any(|r| r.active && !r.inbound && !r.allow && same_program(&r.app, exe, env))
+}
+
+/// Whether the system's firewall has a rule that keeps this program from going out; false where
+/// it can't be told ([`now`]).
+pub fn stops_out() -> bool {
+    #[cfg(windows)]
+    {
+        let read = (std::env::current_exe().ok()).zip(crate::win32::firewall_rules());
+        read.is_some_and(|(exe, read)| {
+            let rules: Vec<Rule> = read.rules.iter().filter_map(|l| parse_rule(l)).collect();
+            outbound_blocked(&rules, &exe, &|k: &str| std::env::var(k).ok())
+        })
+    }
+    // Linux and macOS: as for [`now`].
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 /// What the firewall does to DDM on private and on public networks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Firewall {
@@ -252,6 +278,20 @@ mod tests {
             inbound(&both, exe, Profile::Public, true, true, &env),
             Inbound::AllBlocked
         );
+    }
+
+    /// What keeps DDM from going out: a block rule of its own program, in force.
+    #[test]
+    fn a_rule_that_shuts_ddm_in() {
+        let exe = Path::new(EXE);
+        let shut = |line: String| outbound_blocked(&rules(&[&line]), exe, &env);
+        let r = |what: &str| format!("v2.30|{what}|App={EXE}|");
+        assert!(shut(r("Action=Block|Active=TRUE|Dir=Out")));
+        assert!(!shut(r("Action=Block|Active=FALSE|Dir=Out")));
+        assert!(!shut(r("Action=Block|Active=TRUE|Dir=In")));
+        assert!(!shut(r("Action=Allow|Active=TRUE|Dir=Out")));
+        let other = r"v2.30|Action=Block|Active=TRUE|Dir=Out|App=C:\Other\x.exe|";
+        assert!(!shut(other.to_owned()));
     }
 
     /// Paths as the firewall writes them: any case, an environment variable, no profile (all).

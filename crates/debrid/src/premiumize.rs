@@ -168,6 +168,9 @@ pub(crate) async fn create(http: &Http, key: &str, magnet: &str) -> Result<Strin
     }
 }
 
+/// Most folders a torrent's files are read from, each a request of its own.
+const MOST_FOLDERS: usize = 5_000;
+
 /// `GET transfer/list`, then for a finished one `item/details` (one file) or `folder/list`,
 /// walked (several).
 pub(crate) async fn transfer_status(
@@ -219,13 +222,18 @@ pub(crate) async fn transfer_status(
             #[serde(default)]
             content: Vec<Item>,
         }
-        // Breadth first, a folder's path before its files'; at most 64 folders.
+        // Each folder's path before its files'. One more folder than any torrent has is an error,
+        // not files left out.
         let mut todo = vec![(folder.to_owned(), String::new())];
-        let mut seen = 0;
+        let mut seen = std::collections::HashSet::new();
         while let Some((fid, prefix)) = todo.pop() {
-            seen += 1;
-            if seen > 64 {
-                break;
+            if !seen.insert(fid.clone()) {
+                continue; // a folder within itself
+            }
+            if seen.len() > MOST_FOLDERS {
+                return Err(Fault::Service(mdm_engine::ServiceFault::Other(format!(
+                    "the torrent has more than {MOST_FOLDERS} folders"
+                ))));
             }
             let mut url = http.services.pm.join("folder/list").expect("relative");
             url.query_pairs_mut()

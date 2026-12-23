@@ -85,14 +85,14 @@ impl mdm_engine::Unlocker for Service {
 
 struct Fake {
     broken: bool,
-    /// Options' network adapter.
-    route: mdm_engine::Route,
+    /// Options' network adapter, proxy and DNS.
+    way: Way,
 }
 
 fn fake(broken: bool) -> Fake {
     Fake {
         broken,
-        route: Default::default(),
+        way: Way::default(),
     }
 }
 
@@ -133,8 +133,8 @@ impl FromApp for Fake {
         })
     }
 
-    fn route(&self) -> mdm_engine::Route {
-        self.route.clone()
+    fn way(&self) -> Pending<'_, Way> {
+        Box::pin(async { self.way.clone() })
     }
 
     /// Torrent settings with the DHT off and a port set (broken: they can't be met).
@@ -180,7 +180,8 @@ fn torrents_keep_to_the_apps_settings() {
 
 /// `get` and `resume` start from the app's Options (its proxy, DNS and User-Agent), the command
 /// line's connections over them; without the app (the plain library) or its settings, the
-/// engine's defaults with DDM's former User-Agent to fall back on.
+/// engine's defaults through the system's proxy, as Options start with, and DDM's former
+/// User-Agent to fall back on.
 #[tokio::test]
 async fn downloads_take_the_apps_proxy_dns_and_user_agent() {
     let url: url::Url = "http://files.test/a.zip".parse().unwrap();
@@ -200,7 +201,7 @@ async fn downloads_take_the_apps_proxy_dns_and_user_agent() {
         app_options(Some(&fake(true)), &url, 5).await,
     ] {
         assert_eq!(o.max_connections, 5);
-        assert!(matches!(o.proxy, Proxy::None));
+        assert!(matches!(o.proxy, Proxy::System));
         assert_eq!(o.dns, mdm_engine::DnsChoice::default());
         assert!(o.automatic_agent);
         assert_eq!(
@@ -225,6 +226,89 @@ fn dns_and_adapter_are_the_apps_unless_given() {
         panic!("get --dns system");
     };
     assert_eq!(dns, Some(mdm_engine::DnsChoice::default()));
+}
+
+/// `--proxy` is this command's way over Options' own, for every command that asks servers
+/// itself; its login's password comes from a variable, which other programs can't read.
+#[tokio::test]
+async fn a_proxy_for_one_command() {
+    let parse = |a: &[&str]| Cli::try_parse_from(std::iter::once(NAME).chain(a.iter().copied()));
+    let get = ["get", "http://files.test/a.zip"];
+    assert!(parse(&get).ok().unwrap().proxy.is_none());
+    for (typed, proxy) in [("none", Proxy::None), ("System", Proxy::System)] {
+        let cli = parse(&["--proxy", typed, get[0], get[1]]).ok().unwrap();
+        assert_eq!(cli.proxy, Some(proxy));
+    }
+    assert!(parse(&[get[0], get[1], "--proxy", "gopher://proxy.test"]).is_err());
+    assert!(parse(&[get[0], get[1], "--proxy", ""]).is_err());
+
+    let manual = |typed: &str, password: Option<&str>| match way::proxy_from(
+        typed,
+        password.map(str::to_owned),
+    )
+    .unwrap()
+    {
+        Proxy::Manual { url, login, .. } => (url, login),
+        other => panic!("{other:?}"),
+    };
+    let login = |name: &str, password: &str| Some((name.to_owned(), password.to_owned()));
+    assert_eq!(
+        manual("proxy.test:3128", Some("secret")),
+        ("http://proxy.test:3128".to_owned(), None),
+        "no login, no password"
+    );
+    assert_eq!(
+        manual("socks5://ann@proxy.test:1080", Some("secret")).1,
+        login("ann", "secret")
+    );
+    assert_eq!(
+        manual("socks5://ann:own@proxy.test:1080", Some("secret")).1,
+        login("ann", "own")
+    );
+
+    // Over the app's Options, and without them.
+    let url: url::Url = "http://files.test/a.zip".parse().unwrap();
+    let app = fake(false);
+    for app in [Some(&app as &dyn FromApp), None] {
+        let through = Through {
+            app,
+            proxy: Proxy::None,
+        };
+        let o = app_options(Some(&through), &url, 5).await;
+        assert_eq!((o.proxy, o.max_connections), (Proxy::None, 5));
+        let kept = if app.is_some() { "Quad9" } else { "" };
+        assert_eq!(o.dns.label, kept, "the rest stays as Options say");
+        assert_eq!(through.way().await.proxy, Proxy::None);
+    }
+    let own = Way {
+        proxy: Proxy::None,
+        ..Way::default()
+    };
+    assert_eq!(own.options(opts(3)).proxy, Proxy::None);
+    assert_eq!(Way::default().options(opts(3)).proxy, Proxy::System);
+
+    // Torrents and eD2k files keep to Options.
+    let takes = |a: &[&str]| parse(a).ok().unwrap().cmd.takes_a_proxy();
+    let ed2k = "ed2k://|file|a.iso|10|0123456789ABCDEF0123456789ABCDEF|/";
+    assert!(takes(&get) && takes(&["video-info", "http://v.test/1"]));
+    assert!(takes(&["install-video-helper"]));
+    assert!(!takes(&["get", ed2k]) && !takes(&["torrent-info", "a.torrent"]));
+    assert!(!takes(&["status"]));
+}
+
+/// A list's videos are counted from 1: 0 is told, not guessed at.
+#[test]
+fn a_lists_videos_are_counted_from_one() {
+    let list = "https://video.example/list";
+    let parse = |a: &[&str]| {
+        let all = [NAME, "playlist-info", list];
+        Cli::try_parse_from(all.iter().chain(a).copied())
+    };
+    for zero in ["--from", "--count"] {
+        let e = parse(&[zero, "0"]).err().unwrap().to_string();
+        assert!(e.contains("counted from 1"), "{e}");
+    }
+    assert!(parse(&["--from", "1", "--count", "2"]).is_ok());
 }
 
 /// `--networks` takes names separated by commas, or none (those ticked in Options); one adapter
@@ -307,8 +391,11 @@ fn the_launcher_flag_starts_the_command_line() {
 #[tokio::test]
 async fn no_command_goes_around_the_apps_network_adapter() {
     let app = Fake {
-        route: mdm_engine::Route::Down {
-            label: "Lab adapter".into(),
+        way: Way {
+            route: mdm_engine::Route::Down {
+                label: "Lab adapter".into(),
+            },
+            ..Way::default()
         },
         ..fake(false)
     };

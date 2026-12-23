@@ -105,6 +105,16 @@ impl Grabber {
         }
     }
 
+    /// Link `i` is looked up after all, like any other.
+    pub(super) fn look_up_again(&mut self, i: usize) {
+        if let Some(l) = self.links.get_mut(i) {
+            l.folder = false;
+            l.state = super::LinkState::Unchecked;
+            self.lookups.cursors = [0; 2];
+            self.changed();
+        }
+    }
+
     /// Where a look-up sends its answer (the link's index, and what the server said).
     pub fn answers(&self) -> Sender<(usize, Answer)> {
         self.lookups.answers.0.clone()
@@ -113,9 +123,7 @@ impl Grabber {
     /// How many links are looked up in all (none in the list already, none taken out, no
     /// video's page), and how many have answered.
     pub fn look_ups(&self) -> (usize, usize) {
-        let all = (self.links.iter())
-            .filter(|l| !l.known && !l.removed && !l.video())
-            .count();
+        let all = self.links.iter().filter(|l| l.looked_up()).count();
         (self.lookups.looked.min(all), all)
     }
 
@@ -141,6 +149,8 @@ impl Grabber {
             }
             self.lookups.looked += 1;
             l.answer(answer);
+            self.name_by_words(i);
+            self.looked_at_page(i);
         }
         if any {
             // A new name may be another file's place on the disk.

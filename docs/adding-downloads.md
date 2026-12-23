@@ -83,8 +83,25 @@ can't open, gets **no access**.
 **The video button over a Drive video** downloads the original file, not one of the player's
 smaller copies.
 
-**Folders** aren't downloaded yet: a folder's link gets **this is a Google Drive folder, not a
-file**. Open the folder in the browser and download its files from there.
+**Folders.** A folder that everyone with its link may open has its files listed in
+[Link grabber](link-grabber.md#where-links-come-from), those in the folders inside it too: tick
+the ones you want, and they keep their folders. One that isn't shared with everyone gets **this is
+a Google Drive folder, not a file**: open it in the browser and download its files from there.
+
+## Whole folders: FTP, GitHub releases, Hugging Face
+
+The address of an FTP server's folder (`ftp://ftp.example.org/pub/`), of a GitHub project's
+releases or of a model or dataset on Hugging Face opens [Link grabber](link-grabber.md) with the
+files there to tick, each with its size and, where the site gives one, its checksum. An "Index of"
+page is listed the same way when you paste its address in Link grabber.
+
+## WeTransfer links
+
+Paste a WeTransfer link as it is, the long one (`https://wetransfer.com/downloads/…`) or the short
+one (`https://we.tl/t-…`): DDM downloads what its **Download** button gives, one file as it is or
+several in one `.zip`, with its name and size, and can resume it. A transfer that is over gets
+**the file is gone or unavailable**. One with a password is asked for on its page: open the link
+in your browser and download from there.
 
 ## Metalinks
 
@@ -124,7 +141,7 @@ open at once; more wait their turn and open as you answer the others.
 
 - **URL** — the address.
 - **Category** — chosen from the file's type (Compressed, Documents, Music, Programs, Video or General). Each category has its own folder. **+** beside it makes a new category.
-- **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose the folder and the name in the system's Save window with **...**. A name you typed that another file has already is asked about: **Replace** puts the new file in its place once it is whole, **Keep both** gives the new one a number.
+- **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose the folder and the name in the system's Save window with **...**. A name you typed that another file has already is asked about: **Replace** puts the new file in its place once it is whole, **Keep both** gives the new one a number. A name or a folder too long for the system, or a character Windows takes in no name, is marked as you type, and **Start Download** says why it waits.
 - **Always save … files to this folder** — tick it to make the folder you typed the category's folder from now on.
 - Under the file's size: the free space on the drive it goes to. In red when the file won't fit there beside the downloads already on their way to that drive (**Won't fit**), or when DDM can't write in that folder (**Can't save here**); the mouse over it shows the whole reason.
 - **Description** — a note of your own. It shows in the list's **Description** column and Find can search it.
@@ -196,7 +213,7 @@ The downloads join the **Main download queue**, ready to start (**Start** starts
 
 **Tasks → Import → From the clipboard** lists the links in whatever text you copied.
 
-**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**). See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
+**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**), or the address of a web page or a folder, whose links or files DDM then lists. See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
 
 To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import. **To the clipboard** copies the addresses instead. With several downloads selected, only theirs are exported.
 

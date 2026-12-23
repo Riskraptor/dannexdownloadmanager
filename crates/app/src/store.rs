@@ -148,9 +148,12 @@ pub fn settings_only() -> Option<Settings> {
     let read = |p: &Path| {
         let bytes = std::fs::read(p).ok()?;
         let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
-        serde_json::from_slice::<Only>(json)
-            .ok()
-            .map(|o| o.settings)
+        serde_json::from_slice::<Only>(json).ok().map(|mut o| {
+            // As the app reads them (`load_from`), where it matters away from its window.
+            o.settings.keep_the_system_proxy();
+            o.settings.exceptions_into_sites();
+            o.settings
+        })
     };
     read(&p).or_else(|| {
         [

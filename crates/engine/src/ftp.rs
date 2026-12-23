@@ -24,16 +24,21 @@ use base64::Engine;
 use bytes::{Bytes, BytesMut};
 use percent_encoding::percent_decode_str;
 use reqwest::header::{AUTHORIZATION, HeaderMap};
-use rustls::pki_types::CertificateDer;
 use suppaftp::tokio::{
     AsyncRustlsConnector, AsyncRustlsFtpStream, AsyncRustlsStream, TransferStream,
 };
-use suppaftp::types::FileType;
+use suppaftp::types::{Features, FileType};
 use suppaftp::{FtpError, Mode, Status};
 use tokio::io::AsyncReadExt;
 use url::{Host, Url};
 
+use crate::dns::DnsError;
 use crate::download::{Error, NetKind, Options};
+use crate::tls::fault::CertFault;
+
+mod folder;
+
+pub use folder::{Listed, Listing, list_folder, names_folder};
 
 type Session = AsyncRustlsFtpStream;
 
@@ -130,7 +135,7 @@ impl Site {
         let raw = raw.rsplit_once(";type=").map_or(raw, |(p, _)| p);
         let tls = match security {
             Security::Plain => None,
-            _ => Some(connector(&opts.extra_roots)?),
+            _ => Some(connector(opts)?),
         };
         Ok(Site {
             host,
@@ -203,7 +208,15 @@ impl Site {
             match tokio::time::timeout(self.connect_timeout, self.open(addr)).await {
                 Ok(Ok(s)) => return Ok(s),
                 // Another address may answer; a refusal from the server itself won't change.
-                Ok(Err(e @ Error::Net { .. })) => last = e,
+                Ok(Err(Error::Net { kind, cause })) => {
+                    last = match CertFault::said(&cause) {
+                        Some(fault) if kind == NetKind::Tls => Error::Certificate {
+                            host: self.host.clone(),
+                            fault,
+                        },
+                        _ => Error::Net { kind, cause },
+                    }
+                }
                 Ok(Err(e)) => return Err(e),
                 Err(_) => last = net(NetKind::Timeout, ""),
             }
@@ -237,7 +250,10 @@ impl Site {
         )
         .await
         .map_err(|_| net(NetKind::Timeout, ""))?
-        .map_err(|e| net(NetKind::Connect, &e.to_string()))?;
+        .map_err(|e| match e {
+            DnsError::Adapter(e) => net(NetKind::Connect, &e.to_string()),
+            e => Error::Name(e),
+        })?;
         Ok(found
             .into_iter()
             .map(|ip| SocketAddr::new(ip, self.port))
@@ -320,26 +336,22 @@ impl Site {
         s
     }
 
-    /// What the server says about the file, on `s`.
-    async fn facts(&self, s: &mut Session) -> Result<Facts, Error> {
-        let lost = |e| failure(e, NetKind::Lost);
-        // Not every server has FEAT; without it, nothing is assumed.
+    /// What the server on `s` says it can do, taken up where it changes how it is asked. Not
+    /// every server has `FEAT`; without it, nothing is assumed.
+    async fn features(&self, s: &mut Session) -> Features {
         let features = s.feat().await.unwrap_or_default();
-        let has = |name: &str, value: Option<&str>| {
-            features.iter().any(|(k, v)| {
-                k.eq_ignore_ascii_case(name)
-                    && value.is_none_or(|want| {
-                        v.as_deref().is_some_and(|v| {
-                            v.split_whitespace().any(|w| w.eq_ignore_ascii_case(want))
-                        })
-                    })
-            })
-        };
-        if has("EPSV", None) && self.passive {
+        if has(&features, "EPSV", None) && self.passive {
             self.epsv.store(true, Ordering::Relaxed);
             s.set_mode(Mode::ExtendedPassive);
         }
-        let rest = has("REST", Some("STREAM"));
+        features
+    }
+
+    /// What the server says about the file, on `s`.
+    async fn facts(&self, s: &mut Session) -> Result<Facts, Error> {
+        let lost = |e| failure(e, NetKind::Lost);
+        let features = self.features(s).await;
+        let rest = has(&features, "REST", Some("STREAM"));
         let size = match s.size(&self.path).await {
             Ok(n) => Some(n as u64),
             // A missing file is said now, not after a RETR.
@@ -427,6 +439,17 @@ impl Site {
     }
 }
 
+/// Whether `features` lists `name` (with `value` among what it says of it).
+fn has(features: &Features, name: &str, value: Option<&str>) -> bool {
+    features.iter().any(|(k, v)| {
+        k.eq_ignore_ascii_case(name)
+            && value.is_none_or(|want| {
+                v.as_deref()
+                    .is_some_and(|v| v.split_whitespace().any(|w| w.eq_ignore_ascii_case(want)))
+            })
+    })
+}
+
 /// `REST from` (when not 0) and `RETR path`.
 async fn retr(
     s: &mut Session,
@@ -490,36 +513,14 @@ impl Transfer {
     }
 }
 
-/// The client configuration for FTPS: the system's verifier (as reqwest uses for HTTPS), with
-/// `extra` certificates also trusted.
-fn connector(extra: &[Vec<u8>]) -> Result<tokio_rustls::TlsConnector, Error> {
-    let config = client_config(extra).map_err(|e| net(NetKind::Tls, &e.to_string()))?;
+/// The check of FTPS servers (`crate::tls`).
+fn connector(opts: &Options) -> Result<tokio_rustls::TlsConnector, Error> {
+    let trust = crate::tls::Trust {
+        only: &[],
+        ..crate::tls::Trust::of(opts)
+    };
+    let config = crate::tls::config(trust).map_err(|e| net(NetKind::Tls, &e.to_string()))?;
     Ok(tokio_rustls::TlsConnector::from(Arc::new(config)))
-}
-
-/// DDM's own TLS client configuration (FTPS, DNS over TLS and HTTPS): the system's verifier, as
-/// reqwest uses for HTTPS, with `extra` certificates also trusted (the tests' own CA). On a
-/// system without certificates, one that refuses every server, saying why (#264): the DNS
-/// setting that holds it may still use plain DNS, and FTP stays plain FTP.
-pub(crate) fn client_config(extra: &[Vec<u8>]) -> Result<rustls::ClientConfig, rustls::Error> {
-    use rustls_platform_verifier::Verifier;
-    if extra.is_empty() && !crate::tls::system_has_roots() {
-        return Ok(crate::tls::no_roots_config());
-    }
-    let provider = crate::tls::provider();
-    let verifier = if extra.is_empty() {
-        Verifier::new(provider.clone())
-    } else {
-        Verifier::new_with_extra_roots(
-            extra.iter().map(|c| CertificateDer::from(c.clone())),
-            provider.clone(),
-        )
-    }?;
-    Ok(rustls::ClientConfig::builder_with_provider(provider)
-        .with_safe_default_protocol_versions()?
-        .dangerous()
-        .with_custom_certificate_verifier(Arc::new(verifier))
-        .with_no_client_auth())
 }
 
 /// The login an `Authorization: Basic` header carries.

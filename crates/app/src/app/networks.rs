@@ -50,12 +50,7 @@ impl Nets {
 
     /// Download `item`'s networks for its progress window; None: it goes the usual way.
     pub(super) fn shown(&self, item: &Item) -> Option<nets::Shown> {
-        let file = item.video.is_none()
-            && item.torrent.is_none()
-            && item.gallery.is_none()
-            && item.ed2k.is_none()
-            && item.remote.is_none();
-        if !file {
+        if !item.is_engine_file() {
             return None;
         }
         if let Some(now) = item.live.as_ref().and_then(|l| l.dl.networks()) {
@@ -263,11 +258,44 @@ impl App {
         self.networks_follow();
     }
 
+    /// Download `id` may open `n` connections from now on, and whenever it goes on; what Options
+    /// says is not kept as its own.
+    pub(super) fn set_connections(&mut self, id: u64, n: u32) {
+        let most = self.settings.connection_limit();
+        let Some(url) = self.item(id).map(|i| i.url.clone()) else {
+            return;
+        };
+        let usual = self.settings.connections_for(&url);
+        let Some(item) = self.item(id) else { return };
+        let n = n.clamp(1, most);
+        item.connections = (n != usual).then_some(n);
+        if let Some(l) = &item.live {
+            l.dl.set_connections(n);
+        }
+        self.dirty = true;
+    }
+
     /// The connection downloads use is metered: with several, all of those DDM itself picked.
     pub(super) fn metered_now(&self) -> bool {
         let several = self.nets.plan.metered();
         several.unwrap_or_else(|| self.net.cost().metered())
     }
+}
+
+/// How many connections download `item` may open, for its progress window; None: not a file
+/// DDM's engine fetches, or one that is here.
+pub(super) fn connections_shown(s: &Settings, item: &Item) -> Option<progress::Connections> {
+    if !item.is_engine_file() || item.status == Status::Complete {
+        return None;
+    }
+    let most = s.connection_limit();
+    let usual = s.connections_for(&item.url);
+    Some(progress::Connections {
+        now: item.connections.map_or(usual, |n| n.clamp(1, most)),
+        usual,
+        most,
+        one: item.resumable == Some(false),
+    })
 }
 
 /// The networks a download goes over: its own choice, else those ticked in Options; only the
@@ -320,5 +348,30 @@ mod tests {
         vpn.all[0].main = false;
         vpn.all.extend(nets::test_list("Tunnel=127.0.0.4,vpn,main"));
         assert_eq!(picks(&plan(&vpn), Some(&own)), ["test:tunnel"]);
+    }
+    /// The number shown is the download's own, else Options' for its site, within what Options
+    /// lets any download have; a finished file and a torrent have none.
+    #[test]
+    fn a_download_shows_the_connections_it_may_open() {
+        let mut s = Settings::default();
+        let url = url::Url::parse("https://files.test/a.zip").unwrap();
+        let mut item = Item::new(1, url, "a.zip".into(), Category::Compressed);
+        let shown = |s: &Settings, i: &Item| connections_shown(s, i).map(|c| (c.now, c.usual));
+        assert_eq!(shown(&s, &item), Some((8, 8)));
+        item.connections = Some(100);
+        assert_eq!(shown(&s, &item), Some((32, 8)));
+        s.many_connections = true;
+        s.site_mut("files.test").connections = 3;
+        assert_eq!(shown(&s, &item), Some((100, 3)));
+        // It is kept with the download, and a list from before has none.
+        let saved = serde_json::to_value(item.saved_copy()).unwrap();
+        assert_eq!(saved["connections"], 100);
+        item.connections = None;
+        let saved = serde_json::to_value(item.saved_copy()).unwrap();
+        assert!(saved.get("connections").is_none());
+        item.resumable = Some(false);
+        assert!(connections_shown(&s, &item).unwrap().one);
+        item.status = Status::Complete;
+        assert_eq!(shown(&s, &item), None);
     }
 }

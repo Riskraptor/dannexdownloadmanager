@@ -9,7 +9,7 @@ use super::*;
 pub(super) struct Get {
     /// The address to download (http, https or ftp), or an eD2k file's link
     /// ("ed2k://|file|<name>|<size>|<hash>|/").
-    url: String,
+    pub(super) url: String,
     /// Folder to save into (name from the server), or a file path ending in a name.
     #[arg(short, long, default_value = ".")]
     output: PathBuf,
@@ -84,7 +84,7 @@ impl Get {
         } = self;
         if mdm_ed2k::link::is_ed2k(&url) {
             let args = Ed2kArgs {
-                route: hold(app, adapter.as_deref())?,
+                route: hold(app, adapter.as_deref()).await?.route,
                 dns,
                 link: url,
                 output,
@@ -173,7 +173,7 @@ impl Resume {
 
 /// The options a download of `url` starts with: the app's own downloads' (its proxy, its DNS,
 /// its network adapter and its User-Agent, from its settings), else the engine's defaults
-/// ([`opts`]); `connections` as the command line says.
+/// through the system's proxy ([`opts`]); `connections` as the command line says.
 pub(super) async fn app_options(
     app: Option<&dyn FromApp>,
     url: &url::Url,
@@ -218,11 +218,12 @@ pub(super) async fn through_account(
     Ok(opts)
 }
 
-/// A download's options: the app's defaults (the default browser's User-Agent, #668, and DDM's
-/// former one once if a site refuses it, #372).
+/// A download's options: the app's defaults (the system's proxy; the default browser's
+/// User-Agent, #668, and DDM's former one once if a site refuses it, #372).
 pub(super) fn opts(connections: u32) -> Options {
     Options {
         max_connections: connections,
+        proxy: Proxy::System,
         agent_fallback: Some(mdm_engine::agent::IE11_USER_AGENT.to_owned()),
         ..Options::default()
     }

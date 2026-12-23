@@ -9,6 +9,7 @@
 //!   downloaded by day and site (`network.json`).
 //! - `gate`: which downloads wait, and why.
 //! - `diagnose` and `sample`: "Why is it slow?", from the engine's measurements.
+//! - `connect`: its other half for a download that receives nothing, "Why doesn't it connect?".
 //! - `why` and `asks`: their windows.
 //!
 //! The app's side (holding and releasing downloads, the probe's targets, the limit) is
@@ -17,6 +18,7 @@
 
 mod asks;
 mod backoff;
+pub mod connect;
 mod diagnose;
 mod gate;
 mod metered;
@@ -34,7 +36,7 @@ use serde::{Deserialize, Serialize};
 
 pub use self::asks::{CapAsk, CapNotice};
 pub use self::backoff::{Controller, Input, TARGET_ACTIVE, TARGET_AWAY, Yielding, lower};
-pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm, Wifi};
+pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm, SystemPage, Wifi};
 pub use self::gate::{Item as GateItem, Now as GateNow, Reason, hold};
 pub use self::metered::{CAN_TELL, Known, Watch};
 // A connection's cost, read where DDM can tell it (Windows, Linux: win32/netcost, unix/netcost).
@@ -138,13 +140,13 @@ pub struct Network {
     pub totals: std::collections::VecDeque<(std::time::Instant, f64)>,
     /// Since when each running download runs.
     pub running_since: HashMap<u64, std::time::Instant>,
-    /// Downloads stopped to start again (more connections, "Why is it slow?"'s fix).
-    pub restart: Vec<u64>,
     pub why: Option<WhyWindow>,
     /// Downloads whose cap question waits its turn, the one asked, the cap's note.
     pub asks: std::collections::VecDeque<u64>,
     pub ask: Option<CapAsk>,
     pub notice: Option<CapNotice>,
+    /// A server's certificate, to allow or not.
+    pub certificate: Option<connect::certificate::CertAsk>,
     /// The cap last told reached, and on which day (told once a cycle).
     pub told: Option<(Cap, chrono::NaiveDate)>,
 }
@@ -165,6 +167,8 @@ impl Network {
 #[derive(Clone, Debug, Default)]
 pub struct Status {
     pub cost: Known,
+    /// The connection is metered, and big downloads wait on such a one (Options → Connection).
+    pub own_wait: bool,
     /// The downloads waiting, and why.
     pub held: HashMap<u64, Reason>,
     /// DDM yields now: its limit, and the delay that set it.
@@ -188,6 +192,12 @@ static WHY: Mutex<Vec<u64>> = Mutex::new(Vec::new());
 /// The network side's last word.
 pub fn status() -> Status {
     STATUS.lock().unwrap().clone().unwrap_or_default()
+}
+
+/// Whether what DDM gets for itself, with nobody waiting for it (its helpers, newer ones of
+/// them), waits now: the data is paid for by the amount.
+pub fn own_downloads_wait() -> bool {
+    STATUS.lock().unwrap().as_ref().is_some_and(|s| s.own_wait)
 }
 
 pub(crate) fn publish(s: Status) {

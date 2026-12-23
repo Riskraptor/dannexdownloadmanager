@@ -56,7 +56,7 @@ How DDM knows:
 
 Two more tabs:
 
-- **Speed Limiter** — a limit for this download only. See below.
+- **Speed Limiter** — a speed limit, and a number of connections, for this download only. See below.
 - **When done** — shows where the file will be saved. Untick **Show the Download complete window** to skip the **Download complete** box for this file only.
 
 **Hide tab** takes a tab off this download's window and goes back to **Download status**. To bring the tabs back, right-click the tab row and choose **Show hidden tabs**; closing the window and opening it again brings them back too.
@@ -69,6 +69,15 @@ When several downloads finish together (a playlist, files you started at once), 
 
 Tick **Don't show this again** to stop seeing it. It can be turned back on in **Options → Downloads → Show the Download complete window**.
 
+## Is it the file, and all of it?
+
+Servers sometimes send something else under a file's name, or only a part of it. DDM looks:
+
+- **A web page or a message in the file's place** ("this link has expired"), for a film, an archive, a program or another kind of file that is never text, is an error that shows the site's own words. It is not saved as the file.
+- **A file the server compressed on the way** is saved unpacked, as it is on the server, also when the server does so without being asked. An archive that is itself compressed (`backup.tar.gz`) stays as it is.
+- **No size.** When a server doesn't say how long a file is, a connection cut half-way looks like the file's end. DDM asks the server afterwards; when it can't confirm the size, the download says **Complete, size not confirmed**.
+- **The checksum the server sends.** When a server sends one with the file and it isn't the file's, the download says **Complete, checksum differs**, and the file is kept: servers often get it wrong. A checksum you give yourself ([**Verify checksum**](download-list.md#opening-a-download)), or one from a list DDM read, is stricter: the download fails when the file doesn't match.
+
 ## How DDM uses connections
 
 DDM splits a file into parts and downloads them over several connections at once:
@@ -76,24 +85,53 @@ DDM splits a file into parts and downloads them over several connections at once
 - It uses **8 connections** by default. You can set 1 to 32 in **Options → Connection → Each download uses up to**, or up to 128 after ticking **Allow more than 32 connections** there. More connections help only when the server sends each one at a limited speed and allows that many from one address; most servers allow far fewer.
 - A small file (up to 16 MB) starts on one connection. A moment later DDM opens the others, unless that one would finish before another could even start: some servers take a second or more to answer each new connection.
 - Each connection is a connection of its own to the server, also with servers that speak HTTP/2 (GitHub's and Google's, for two), which could otherwise carry all of them over one.
-- When a connection finishes its part, it takes over half of the largest part still left, so no connection sits idle while another one is still working. Near the end, a part so small that it would arrive sooner on the connection that has it than on a new request is left to that connection.
-- A connection that is far slower than the others is dropped and opened again. So is one that stops receiving for a few seconds while the others go on, instead of waiting for the server.
-- Some servers allow only a few connections, and answer the others with *429 Too Many Requests* or *503 Service Unavailable*. DDM notices this and stops asking that server for more. What it has learned shows in **Options → Connection** under **Exceptions**, marked **(auto)**. Now and then it tries one more: a server that was only busy for a while gets every connection back, one at a time.
+- A download's connections share the file equally when it starts or is resumed. When a connection finishes its part, it takes over a share of the part that would be ready last, as much as both can finish together at the speed each one has, so no connection sits idle and a slow one doesn't hold the file up. Near the end, a part so small that it would arrive sooner on the connection that has it than on a new request is left to that connection.
+- A connection that is far slower than the others beside it is dropped and opened again. When that doesn't make it faster, DDM leaves it alone for a while; the only connection is never dropped for being slow. One that stops receiving for a few seconds while the others go on is opened again too, instead of waiting for the server.
+- Some servers allow only a few connections, and answer the others with *429 Too Many Requests* or *503 Service Unavailable*. DDM notices this and stops asking that server for more. What it has learned shows in **Options → Connection**, in the list of sites, marked **(auto)**. Now and then it tries one more: a server that was only busy for a while gets every connection back, one at a time.
+- A limit DDM has learned, or the number you set for a site, counts the connections of every download from that site together: the second of two downloads from a server that allows four gets what the first leaves. A download a server turns away because others have all its connections waits its turn, instead of failing.
+- A site that refuses a download over IPv6 is asked once more over IPv4, and the other way round: some links work only for the kind of address your browser had. What worked is remembered for the site.
 - Connections that gave up during a network break (a Wi-Fi hiccup, a server restarting) are opened again a few seconds later, so the rest of the download never stays on fewer connections. A break teaches DDM no limit: only a server that answers "too many" or turns a connection away does.
-- You can set a number for a server yourself: **Options → Connection → New**, then type the server's name and the number of connections.
+- You can change the number for one download while it runs: the **Speed Limiter** tab of its progress window, **Connections to the server**. More connections open beside those it has; with fewer, the slowest end and the others take over their parts. Nothing is downloaded again, and the number is kept for that download when it is stopped and resumed. Clear the box to go back to what Options says.
+- You can set a number for a site yourself, and its own User-Agent, proxy and headers: [**Options → Connection → New**](options.md#connection).
 
 Each connection writes straight into the file's place in a part file, which waits in DDM's own temporary folder (or the one you chose in **Options → Save to**). When every part is done, DDM checks the size and moves the file into its folder. There is no joining step at the end.
+
+When the internet is faster than the disk (a busy hard disk, a slow USB stick), the connections wait for the disk instead of filling the memory, and none of them is taken for a slow one meanwhile. A pause is answered without waiting until everything received is on the disk: what isn't yet is downloaded again when you resume.
 
 ## Why is it slow?
 
 Right-click a running download and choose **Why is it slow?** (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:
 
 - **Its own limits**: the Speed Limiter, the limit for all downloads together, or **Leave room for other apps** while a call or a game uses the line.
-- **The server**: it allows only a few connections, it sends the file over one connection (no parts), it limits each connection (more connections help: **Use 16 connections**), or it gives this download no more however many connections ask.
+- **The server**: it allows only a few connections, it sends the file over one connection (no parts), it limits each connection (more connections help: **Use 16 connections** opens them at once, and is kept for the site), or it gives this download no more however many connections ask.
 - **Your line or your Wi-Fi**: all downloads together get about the most your connection has given lately. On Wi-Fi, DDM also reads the signal and the link's rate: a weak signal, or a link already half used, is named as such.
 - **Finding the server takes long**: looking up the server's address took a second or more, and every new connection waits for it. **DNS settings...** opens the choice of DNS server.
 - **A proxy**: everything goes through your proxy, which may be what holds the speed. **Proxy settings...** opens them.
 - **Your disk**, when the connections spend a quarter of their time or more waiting for it; **few peers** for a torrent; connections that keep dropping.
+
+## Why doesn't it connect?
+
+For a download that can't reach its server, the same menu item (and the link in its progress window) reads **Why doesn't it connect?** DDM asks a few places once, at most a few seconds each, and names the cause, with a button that opens the right settings where there is one:
+
+- **This computer**: no network, the network adapter chosen in Options is off, an outbound rule of Windows' firewall against DDM, or another program (an antivirus, a firewall) that stops DDM while the system itself gets through.
+- **The network**: a Wi-Fi that wants a sign-in first, a router without internet, a VPN that lets nothing back.
+- **Your proxy**: it doesn't answer, it asks for a login, or it reaches nothing.
+- **The DNS server**: it finds no names while the internet is there, or says this server doesn't exist.
+- **The certificate**: this computer's clock is wrong, an antivirus or a company's network looks into secure connections (DDM names who signed the certificate), or the server's own is out of date, another site's, or from an unknown issuer (see [below](#a-server-with-its-own-certificate)).
+- **The server**: everything else works, and it refuses or doesn't answer.
+
+What it asks, and only when you open this window: the download's server (a connection, and the headers of its front page, never the file), the small test page your system itself uses to see whether there is internet (`www.msftconnecttest.com` on Windows, `captive.apple.com` on macOS, `nmcheck.gnome.org` on Linux), and only if neither opens, a connection to the public DNS servers offered in Options, with nothing sent. When a certificate comes from an unknown issuer, `github.com`'s is looked at beside it, to see whether the same one signs every site. Nothing is changed by itself, and DDM can't tell the name of the antivirus or firewall that stops it.
+
+### A server with its own certificate
+
+A storage box at home, or a company's server, often has a certificate it made itself: nobody your computer knows vouches for it, and DDM refuses it as browsers do. When the server is yours, or its owner told you the certificate's fingerprint, you can allow it:
+
+1. Right-click the failed download and choose **Why doesn't it connect?**, then **Look at the certificate...**
+2. Compare the **SHA-256** fingerprint with the one you know, and click **Allow it**. The download goes on.
+
+DDM then takes that very certificate, from that server and no other. When the server shows another one, DDM refuses it and says in red that it isn't the one you allowed. A certificate its issuer took back, or one marked as untrusted on your computer, can't be allowed, and there is no switch that turns the checks off. To forget an allowed certificate, open **Options → Connection**, select the site, click **Edit** and untick **Take its certificate**.
+
+This is for files over HTTPS that DDM downloads itself. Videos, galleries and torrents' trackers keep to your system's certificates, and a certificate behind a proxy can't be looked at.
 
 ## Resuming
 
@@ -103,8 +141,25 @@ A download resumes where it stopped: after you stop it, after the connection dro
 - To continue a stopped download, select it and click **Resume** on the toolbar (or **File → Download Now**).
 - Before continuing, DDM checks that the file on the server is still the same. If it changed, the download stops with **the file changed on the server**. Use **Redownload** to start again from the beginning.
 - If **Can resume** is **No**, the server can't send a file in parts. DDM then downloads it over one connection, and a download that stops has to start over.
+- A file whose length the server doesn't say may have no end at all, as a radio station's stream. **Stop and keep what has come**, beside **Can resume** in the progress window, ends it there and keeps it as the finished file.
 
 [Resume a broken download](guide-resume-broken-download.md) covers expired links too.
+
+## When a download fails
+
+A download that failed on something that passes starts again by itself, from where it stopped:
+
+| What failed | When it tries again |
+| --- | --- |
+| The network: no connection, or one that went quiet | After 5 seconds, then every half minute, after an hour every 2 minutes; at once when the network is back |
+| The server is down or too busy (it answers 429, 502, 503, 504, or 520 to 530) | After half a minute, then 1, 2, 5 and 10 minutes, for about a day. When the server says how long to wait, DDM waits that long, up to an hour |
+| The site's bot check turned DDM away | All downloads of that site wait 2 minutes, then 5, 15 and 30. When the wait is over one of them goes first, and the others follow once the site lets it through. After about a night they stay failed |
+
+The **Status** column counts down to the next try (**Again in 1 min 25 sec**), and the download's progress window says what it waits for. **Resume Download** tries at once; **Stop Download** ends the waiting. A download the bot check turned away can also go to your browser meanwhile: right-click it → **Download with the browser**.
+
+A link that ran out is looked for again on the page the download came from, once; with a new link found there the download goes on (see [When the link has expired](guide-resume-broken-download.md#when-the-link-has-expired)).
+
+Anything else stays failed until you start it again: a file that isn't there, a wrong password, a full disk. How often DDM tries is in **Options → Downloads → When a download fails, try again**. Downloads in a running queue are tried again every 30 seconds, as often as the queue's own settings say.
 
 ## Several internet connections at once
 

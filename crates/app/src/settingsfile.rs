@@ -26,7 +26,7 @@ pub const FILE_NAME: &str = "ddm-settings.json";
 
 /// The settings that let other devices or programs in, run a program, or send what is downloaded
 /// another way: shown like the others, never ticked by themselves. A file may come from anyone.
-const ASK_FIRST: [&str; 20] = [
+const ASK_FIRST: [&str; 21] = [
     "automation_api",
     "remote_on",
     "remote_anywhere",
@@ -40,6 +40,7 @@ const ASK_FIRST: [&str; 20] = [
     "proxy_script",
     "proxy_host",
     "proxy_port",
+    "sites",
     "dns_mode",
     "dns_provider",
     "dns_servers",

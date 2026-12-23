@@ -12,6 +12,8 @@ pub(super) enum NetCmd {
     WhySlow,
     /// Right-click → Download anyway (a download waiting for the network).
     Anyway,
+    /// Right-click → Pause all from this site.
+    PauseSite,
     /// Right-click → Wait for cheap hours (a check item).
     Cheap,
     /// Downloads → Speed Limiter → Leave room for other apps (a check item).
@@ -44,7 +46,6 @@ impl App {
         self.net.ticked = Some(Instant::now());
         self.track_running();
         self.weigh_holds();
-        self.restart_tick();
         self.aim_probe();
         let today = crate::clock::now().date_naive();
         if self
@@ -323,21 +324,6 @@ impl App {
         ))
     }
 
-    /// Downloads stopped to start again with their new connections, once they have stopped.
-    fn restart_tick(&mut self) {
-        let ready: Vec<u64> = self
-            .net
-            .restart
-            .iter()
-            .copied()
-            .filter(|id| self.items.iter().any(|i| i.id == *id && i.live.is_none()))
-            .collect();
-        self.net.restart.retain(|id| !ready.contains(id));
-        for id in ready {
-            self.start(id, false);
-        }
-    }
-
     /// Download anyway: download `id` never waits for the network again.
     pub(super) fn download_anyway(&mut self, id: u64) {
         let store = self.net.store();
@@ -523,6 +509,7 @@ impl App {
         let saved = &self.net.store().saved;
         net::publish(net::Status {
             cost,
+            own_wait: cost.metered() && self.settings.network.metered_hold,
             held: holds,
             yielding,
             queue,

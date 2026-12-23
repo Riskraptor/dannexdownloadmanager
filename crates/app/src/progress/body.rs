@@ -231,13 +231,16 @@ impl Progress {
         if self.details && item.torrent.is_some() {
             self.torrent_details(ui, &p, lower + vec2(0.0, torrent_drop(item)), item);
         } else if self.details {
+            // i18n: progress window: caption over the bar showing where each connection started in the file and how far it has got
+            let caption = crate::i18n::t("Each connection's part of the file");
+            // Over the middle of the bar (17 to 529), however long its translation is.
+            let beside = ((512.0 - winui::text_width(&p, caption)) / 2.0).max(0.0);
             winui::text_in_window(
                 ui,
                 &p,
-                lower.x + 137.0,
+                lower.x + 17.0 + beside.round(),
                 lower.y + 242.0,
-                // i18n: progress window: caption over the bar showing where each connection started in the file and how far it has got
-                crate::i18n::t("Each connection's part of the file"),
+                caption,
                 winui::TEXT(),
             );
             segment_bar(&p, lower, item, drawn.1, self.nets.as_ref());

@@ -60,6 +60,10 @@ pub struct Options {
     /// Options → Proxy / Socks → Network adapter (#35): the adapter every connection goes
     /// through, or none at all.
     pub route: crate::net::Route,
+    /// Over IPv4 or IPv6 only, where the server has both: what a site took that refused the other
+    /// (`crate::family`). Set by the engine.
+    #[doc(hidden)]
+    pub family: Option<crate::family::Family>,
     /// Several internet connections at once (#12, `crate::networks`): the networks this download
     /// may spread its connections over, each opening as many as `max_connections`. None: the one
     /// way out of `route`. Left aside when a network adapter is chosen (`route`: nothing may go
@@ -113,6 +117,9 @@ pub struct Options {
     /// some: another DDM's own authority, for the connections to that DDM alone (they carry its
     /// pair's token, which no other certificate may get).
     pub trust_only: Vec<Vec<u8>>,
+    /// Certificates the person allowed for a site, whatever the system says of them. Not for the
+    /// browser-like connection, which checks its servers itself.
+    pub allowed: Vec<crate::tls::allowed::Allowed>,
     /// Send every request as POST with this body, the Content-Type coming from the headers (a
     /// browser form's download). Redirects go as in browsers: 301, 302 and 303 turn it into a
     /// GET without the body (and without its Content-Type), 307 and 308 keep both. A POST may
@@ -219,6 +226,38 @@ pub enum Proxy {
     Pac { script: Arc<str> },
 }
 
+impl Proxy {
+    /// A proxy as a person types it: an address with or without its scheme (then an HTTP proxy)
+    /// and login, for every download. None when it isn't one.
+    pub fn read(typed: &str) -> Option<Proxy> {
+        let typed = typed.trim();
+        let whole = if typed.contains("://") {
+            typed.to_owned()
+        } else {
+            format!("http://{typed}")
+        };
+        let mut url = Url::parse(&whole).ok()?;
+        let kinds = ["http", "https", "socks4", "socks4a", "socks5", "socks5h"];
+        if !kinds.contains(&url.scheme()) || url.host_str().is_none_or(str::is_empty) {
+            return None;
+        }
+        let decode = |s: &str| {
+            let decoded = percent_encoding::percent_decode_str(s);
+            decoded.decode_utf8_lossy().into_owned()
+        };
+        let user = decode(url.username());
+        let login = (!user.is_empty()).then(|| (user, decode(url.password().unwrap_or_default())));
+        url.set_username("").ok()?;
+        url.set_password(None).ok()?;
+        Some(Proxy::Manual {
+            url: url.as_str().trim_end_matches('/').to_owned(),
+            login,
+            http: true,
+            https: true,
+        })
+    }
+}
+
 impl Default for Options {
     fn default() -> Self {
         Options {
@@ -238,6 +277,7 @@ impl Default for Options {
             hosts: Vec::new(),
             dns: Default::default(),
             route: Default::default(),
+            family: None,
             networks: None,
             link: None,
             unlocker: None,
@@ -254,6 +294,7 @@ impl Default for Options {
             ftp_passive: true,
             extra_roots: Vec::new(),
             trust_only: Vec::new(),
+            allowed: Vec::new(),
             post: None,
             on_file_created: None,
             expected_type: None,
@@ -281,6 +322,12 @@ impl Options {
     /// automatic one, or DDM's former one (#372's fallback, D-007), as before #668.
     pub(super) fn site_agent(&self) -> bool {
         self.automatic_agent || self.user_agent == crate::agent::IE11_USER_AGENT
+    }
+
+    /// The proxy a download of `url` goes through; None: straight to its server. A proxy script
+    /// is run for it: not for a thread that draws.
+    pub fn proxy_for(&self, url: &Url) -> Option<String> {
+        super::nets::proxy_of(self, url)
     }
 
     /// The connections this download may open: `max_connections` in

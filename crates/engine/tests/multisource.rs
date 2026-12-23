@@ -343,3 +343,38 @@ async fn the_main_address_alone_when_off_small_or_no_mirror_is_good() {
     assert!(!has(&events, "Also downloading"), "{events:?}");
     assert!(has(&events, "its file has another size"), "{events:?}");
 }
+
+/// Addresses the person gave for the file (`sources::Given`): used beside the main one, also when
+/// other servers aren't looked for, once they are seen to have the same file; another version's
+/// is left out and said.
+#[tokio::test]
+async fn given_addresses_are_compared_then_used() {
+    let (main, good, other) = (
+        server("rate=256K").await,
+        server("").await,
+        server("").await,
+    );
+    let given = vec![
+        file(&other, "m1.test", "8M", 98, &[]),
+        file(&good, "m2.test", "8M", 43, &[]),
+    ];
+    let dir = tempfile::tempdir().unwrap();
+    let (res, events) = download(
+        file(&main, "main.test", "8M", 43, &[]),
+        HeaderMap::new(),
+        dir.path(),
+        Options {
+            multi_source: false,
+            finders: vec![std::sync::Arc::new(mdm_engine::sources::Given(given))],
+            ..opts()
+        },
+    )
+    .await;
+    assert_eq!(res.unwrap_or_else(|e| panic!("{e}; {events:?}")), 8 << 20);
+    assert_content(dir.path(), 43, 8 << 20);
+    assert!(has(&events, "it has another file"), "{events:?}");
+    assert_eq!(joined(&events), 1, "{events:?}");
+    tokio::time::timeout(SETTLE, other.settled()).await.unwrap();
+    assert_eq!(transfers(&other.log()), 0, "only the probe asked it");
+    assert!(transfers(&good.log()) > 0);
+}

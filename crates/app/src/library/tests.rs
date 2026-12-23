@@ -690,6 +690,23 @@ fn a_slow_disk_never_holds_a_pass_long() {
     assert_eq!(*disk.dirs.lock().unwrap(), 300);
 }
 
+/// A computer so busy that a pass's time is over before its first read: each pass still reads one,
+/// so the Library fills.
+#[test]
+fn a_pass_out_of_time_still_reads_one() {
+    let disk = FakeDisk::default();
+    let sources = films(&disk, 5);
+    let mut w = Worker::new(None, Box::new(disk.clone())).with_budget(Duration::ZERO);
+    let first = w.pass(vec![Job::Sources(sources)]).expect("one read");
+    assert_eq!(first.media.len(), 1);
+    let mut passes = 1;
+    while w.behind() {
+        w.pass(Vec::new());
+        passes += 1;
+    }
+    assert_eq!((passes, w.snapshot().media.len()), (5, 5));
+}
+
 /// The jobs that piled up while a pass was slow, taken as one: the last list of downloads
 /// only (the others are stale), the player's memory read once, the files looked at once, the
 /// marks and the Library's showing in order.

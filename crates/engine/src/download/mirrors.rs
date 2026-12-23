@@ -55,7 +55,6 @@ pub(super) struct Source {
     /// `speed` comes from this download's transfers, not only a probe.
     pub(super) measured: AtomicBool,
     /// The best one of its connections sustained (shedding a slow connection to it).
-    pub(super) best: std::sync::atomic::AtomicU64,
     /// Its quickest answer, ms (u64::MAX unknown).
     pub(super) setup_ms: std::sync::atomic::AtomicU64,
     pub(super) strikes: std::sync::atomic::AtomicU32,
@@ -87,7 +86,6 @@ impl Source {
             cap: cap.into(),
             speed: Default::default(),
             measured: AtomicBool::new(false),
-            best: Default::default(),
             setup_ms: u64::MAX.into(),
             strikes: Default::default(),
             have: None,
@@ -161,6 +159,16 @@ impl Picked {
     /// The other server (None: the main address), as `request` takes it.
     pub(super) fn mirror(&self) -> Option<&Source> {
         (!self.src.is_main()).then_some(&*self.src)
+    }
+}
+
+impl Source {
+    /// The host it is on.
+    pub(super) fn host(&self, ctx: &Ctx) -> String {
+        match &self.target {
+            Some(t) => t.url.host_str().unwrap_or("").to_owned(),
+            None => ctx.host(),
+        }
     }
 }
 
@@ -783,11 +791,15 @@ pub(super) async fn mirror_request(
 }
 
 /// A full answer that still describes the file being downloaded: the same length and, when the
-/// download has validators, the same one it would send.
+/// download has validators, the same one it would send (one of them, when the site has several
+/// copies of the file).
 pub(super) fn same_file(ctx: &Ctx, resp: &Head) -> bool {
     let host = resp.url.host_str();
     let v = ctx.validators.lock().unwrap();
     let h = &resp.headers;
+    if !v.copies.is_empty() {
+        return resp.len == Some(ctx.size) && v.knows(&tag_of(h));
+    }
     let theirs = match v.if_range(host) {
         None => return resp.len == Some(ctx.size),
         Some(ours) if Some(ours) == v.etag.as_deref() => header_str(h, header::ETAG),

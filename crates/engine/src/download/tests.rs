@@ -66,12 +66,19 @@ fn a_pages_cookies_go_on_with_it() {
 #[test]
 fn a_slow_flush_makes_the_next_one_wait() {
     let s = Duration::from_secs;
-    let at = |took| Synced {
-        at: std::time::Instant::now(),
-        bytes: 0,
-        took,
-    };
     let gb = 1u64 << 30;
+    let at = |took| {
+        // A flush takes as long whatever its size.
+        let mut disk = DiskPace::default();
+        disk.flushed(gb / 16, took);
+        disk.flushed(gb, took);
+        Synced {
+            at: std::time::Instant::now(),
+            bytes: 0,
+            took,
+            disk,
+        }
+    };
     // 3 s for the last flush: not again before 27 s, however many bytes came.
     assert!(!at(s(3)).due(gb, 45 * gb, s(20)));
     assert!(at(s(3)).due(gb, 45 * gb, s(27)));
@@ -92,11 +99,32 @@ fn a_forced_save_does_not_push_the_next_back() {
         at: std::time::Instant::now(),
         bytes: 0,
         took,
+        disk: DiskPace::default(),
     };
     let (slow, tick) = (Duration::from_millis(500), Duration::from_secs(2));
     assert!(at(forced_gap(true, slow)).due(15 << 20, 24 << 20, tick));
     // A save during the transfer still does.
     assert!(!at(forced_gap(false, slow)).due(15 << 20, 24 << 20, tick));
+}
+
+/// Row l.917: a hard disk that takes 100 MB/s, behind a faster line. A flush took as long as its
+/// bytes needed, so waiting nine times as long for the next made that one nine times as long:
+/// within a few GB the disk was a minute behind. It is flushed once a second's work waits.
+#[test]
+fn a_disk_slower_than_the_line_is_never_far_behind() {
+    let mb = 1u64 << 20;
+    let mut disk = DiskPace::default();
+    disk.flushed(50 * mb, Duration::from_millis(500));
+    disk.flushed(100 * mb, Duration::from_secs(1));
+    let synced = Synced {
+        at: std::time::Instant::now(),
+        bytes: 1000 * mb,
+        took: Duration::from_secs(1),
+        disk,
+    };
+    let (soon, size) = (Duration::from_millis(250), 45 << 30);
+    assert!(!synced.due(1099 * mb, size, soon));
+    assert!(synced.due(1101 * mb, size, soon));
 }
 
 #[test]
@@ -130,9 +158,9 @@ async fn network_errors_read_plainly() {
     // Nothing listens on port 1.
     let e = reqwest::get("http://127.0.0.1:1/").await.unwrap_err();
     let msg = Error::from(e).to_string();
-    assert!(msg.starts_with("cannot connect to the server"), "{msg}");
+    assert!(msg.starts_with("cannot connect to 127.0.0.1 ("), "{msg}");
     assert!(
-        !msg.contains("127.0.0.1") && !msg.contains("os error"),
+        !msg.contains("http://") && !msg.contains("os error"),
         "{msg}"
     );
 }

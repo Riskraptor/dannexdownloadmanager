@@ -7,17 +7,17 @@ use super::*;
 pub(super) struct FirstAsk<'a> {
     pub(super) as_get: &'a AsGet,
     pub(super) seen: &'a Arc<crate::server::ServerSeen>,
-    pub(super) expects: bool,
+    pub(super) expects: &'a Expects,
     pub(super) shared: &'a Shared,
     pub(super) cancel: &'a CancellationToken,
 }
 
+/// A first request's answer, looked at (`look`), the headers to go on with where it came from
+/// (`get`), and how long it took to come.
+pub(super) type Answer = (Head, Body, HeaderMap, Duration);
+
 /// A first request's client, its answer (or why not) and the User-Agent it went with.
-pub(super) type FirstAnswer = (
-    Client,
-    Result<((Response, HeaderMap), Duration), Error>,
-    Asked,
-);
+pub(super) type FirstAnswer = (Client, Result<Answer, Error>, Asked);
 
 /// The User-Agent a first request (a download's, a look's) got its answer with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub(super) enum Asked {
     /// `Options::agent_fallback`: the server refused the browser's with 403 (#372).
     Fallback,
     /// DDM's own name (`agent::OWN_USER_AGENT`): the server hung up on the browser's without
-    /// answering (`hung_up`).
+    /// answering (`hung_up`), or serves files only to programs (`sites::wants_programs`).
     Own,
 }
 
@@ -53,41 +53,186 @@ impl Asked {
 }
 
 impl FirstAsk<'_> {
-    /// `first_get` at `url` with its client; asked once more as DDM when the browser's
-    /// User-Agent is refused (#372) or hung up on (`hung_up`); `opts` then goes on with that
-    /// agent, the third value says which.
+    /// The first request at `url` (`as_either`); refused, asked once more over the other of IPv4
+    /// and IPv6 when the server has both. `opts` goes on with what worked.
     pub(super) async fn at(
         &self,
         opts: &mut Options,
         url: &Url,
         headers: &HeaderMap,
     ) -> Result<FirstAnswer, Error> {
-        let (shared, cancel, expects) = (self.shared, self.cancel, self.expects);
-        let client0 = client(opts, url, self.as_get, self.seen)?;
-        match first_get(&client0, url, headers, opts, expects, shared, cancel).await {
-            Err(e) if agent_refused(&e) && opts.agent_fallback.is_some() => {
-                // #372: the rest of the download goes as DDM too.
-                Asked::Fallback.apply(opts);
-                shared.event(
-                    "The server refused the browser's User-Agent; asking as Dannex Download Manager",
-                );
-                let client1 = client(opts, url, self.as_get, self.seen)?;
-                let first = first_get(&client1, url, headers, opts, expects, shared, cancel).await;
-                Ok((client1, first, Asked::Fallback))
-            }
-            Err(e) if hung_up(&e) && opts.agent_fallback.is_some() => {
-                // The rest of the download goes by DDM's own name too.
-                Asked::Own.apply(opts);
-                shared.event(
-                    "The server hung up on the browser's User-Agent without answering; asking \
-                     as Dannex Download Manager",
-                );
-                let client1 = client(opts, url, self.as_get, self.seen)?;
-                let first = first_get(&client1, url, headers, opts, expects, shared, cancel).await;
-                Ok((client1, first, Asked::Own))
-            }
-            first => Ok((client0, first, Asked::Given)),
+        if opts.family.is_none() {
+            opts.family = url.host_str().and_then(crate::family::for_host);
         }
+        let as_given = opts.clone();
+        let refused = self.as_either(opts, url, headers).await?;
+        let Err(e) = &refused.1 else {
+            return Ok(refused);
+        };
+        let Some(family) = other_family(&as_given, self.seen, e, self.cancel).await? else {
+            return Ok(refused);
+        };
+        self.shared
+            .event(format!("The server refused: {e}; asking it over {family}"));
+        let mut over = Options {
+            family: Some(family),
+            ..as_given
+        };
+        match self.as_either(&mut over, url, headers).await? {
+            (_, Err(Error::Cancelled), _) => Err(Error::Cancelled),
+            (_, Err(_), _) => Ok(refused),
+            answered => {
+                remember_family(family, url, self.seen);
+                *opts = over;
+                Ok(answered)
+            }
+        }
+    }
+
+    /// `first_get` at `url` with its client; asked once more as DDM when the browser's
+    /// User-Agent is refused (#372) or hung up on (`hung_up`); `opts` then goes on with that
+    /// agent, the third value says which.
+    async fn as_either(
+        &self,
+        opts: &mut Options,
+        url: &Url,
+        headers: &HeaderMap,
+    ) -> Result<FirstAnswer, Error> {
+        let mut asked = Asked::Given;
+        if opts.agent_fallback.is_some() && sites::wants_programs(url) {
+            asked = Asked::Own;
+            asked.apply(opts);
+        }
+        let client0 = client(opts, url, self.as_get, self.seen)?;
+        let first = self.first_get(&client0, url, headers, opts).await;
+        let Some(name) = first
+            .as_ref()
+            .err()
+            .and_then(|e| other_name(e, opts, self.seen))
+        else {
+            return Ok((client0, first, asked));
+        };
+        // The rest of the download goes by that name too.
+        name.apply(opts);
+        self.shared.event(match first {
+            Err(e) if hung_up(&e) => {
+                "The server hung up on the browser's User-Agent without answering; asking as \
+                 Dannex Download Manager"
+            }
+            _ => "The server refused the browser's User-Agent; asking as Dannex Download Manager",
+        });
+        let client1 = client(opts, url, self.as_get, self.seen)?;
+        let first = self.first_get(&client1, url, headers, opts).await;
+        Ok((client1, first, name))
+    }
+
+    /// The first request of a download, retried as a connection is (`retry_wait`) when it fails
+    /// in a way a later try may not: a server busy at the moment the download starts no longer
+    /// fails the whole download. Its answer is looked at: a page or a message in the file's place
+    /// is an error (`look`). How long it took is the last request's: a waiting page's delay isn't
+    /// the server's time to first byte.
+    async fn first_get(
+        &self,
+        client: &Client,
+        url: &Url,
+        headers: &HeaderMap,
+        opts: &Options,
+    ) -> Result<Answer, Error> {
+        let cancel = self.cancel;
+        let ask = || {
+            // The server that refused: where the redirects led, when they led somewhere.
+            let host = || self.seen.last().unwrap_or_else(|| url.clone());
+            first_try(opts, self.shared, cancel, host, || {
+                get(
+                    client,
+                    url.clone(),
+                    headers.clone(),
+                    opts.cookies.as_deref(),
+                    opts.post.as_ref(),
+                    opts.site_agent(),
+                    self.expects.no_page,
+                    self.seen,
+                    cancel,
+                )
+            })
+        };
+        let ((mut resp, mut headers, mut took), _) = ask().await?;
+        // A video stream's playlist is no file (`playlist`): one that may be is looked into, and
+        // the file asked for again when it isn't (its body went into looking).
+        if opts.streams && opts.post.is_none() {
+            match playlist::looks(resp.url(), resp.headers()) {
+                playlist::Looks::Playlist => return Err(Error::GotStream),
+                playlist::Looks::Maybe => {
+                    let start = read_up_to(resp, playlist::PLAYLIST_PEEK as usize, cancel).await?;
+                    if playlist::is_playlist(&start) {
+                        return Err(Error::GotStream);
+                    }
+                    ((resp, headers, took), _) = ask().await?;
+                }
+                playlist::Looks::File => {}
+            }
+        }
+        let mut head = Head::of(&resp);
+        let (body, _) = look(&mut head, Body::Http(resp), self.expects, cancel).await?;
+        Ok((head, body, headers, took))
+    }
+}
+
+/// The name a request refused with `e` is asked with once more instead of the browser's: DDM's own
+/// where the server hung up (`hung_up`) or is known to serve only programs
+/// (`sites::wants_programs`), else the fallback (#372). None when the User-Agent is the person's.
+/// Never for a form, which the server may have taken, unless it said no.
+pub(super) fn other_name(
+    e: &Error,
+    opts: &Options,
+    seen: &crate::server::ServerSeen,
+) -> Option<Asked> {
+    opts.agent_fallback.as_ref()?;
+    let turned_away = agent_refused(e) || matches!(e, Error::BotCheck | Error::GotWebPage);
+    if opts.post.is_none()
+        && (hung_up(e) || (turned_away && seen.last().is_some_and(|u| sites::wants_programs(&u))))
+    {
+        return Some(Asked::Own);
+    }
+    agent_refused(e).then_some(Asked::Fallback)
+}
+
+/// The other of IPv4 and IPv6 for a request refused with `e`, when the server that refused it (the
+/// last in `seen`) has an address there that answers: some links are signed for the address that
+/// loaded their page, and some hosts block whole networks of one kind (`crate::family`). None for a
+/// download already over a family of its own, and behind a proxy, which chooses for itself.
+pub(super) async fn other_family(
+    opts: &Options,
+    seen: &crate::server::ServerSeen,
+    e: &Error,
+    cancel: &CancellationToken,
+) -> Result<Option<crate::family::Family>, Error> {
+    let refused = matches!(e, Error::Status(s) if matches!(s.as_u16(), 401 | 403));
+    if !refused || opts.family.is_some() || opts.post.is_some() {
+        return Ok(None);
+    }
+    let Some((host, port, ip)) = seen.asked_at() else {
+        return Ok(None);
+    };
+    let than = crate::family::Family::of(ip);
+    let resolver = dns::Resolver::of(opts, port, &opts.route);
+    cancellable(cancel, async {
+        Ok(resolver.other_family(&host, than).await)
+    })
+    .await
+}
+
+/// `family` worked: for the site of `url`, and for the server its redirects led to.
+pub(super) fn remember_family(
+    family: crate::family::Family,
+    url: &Url,
+    seen: &crate::server::ServerSeen,
+) {
+    if let Some(host) = url.host_str() {
+        crate::family::remember(host, family);
+    }
+    if let Some((host, ..)) = seen.asked_at() {
+        crate::family::remember(&host, family);
     }
 }
 
@@ -100,12 +245,18 @@ pub(super) const PAGE_PEEK: usize = 256 << 10;
 /// The longest wait a page asks for before it leads on that is kept.
 pub(super) const PAGE_WAIT: Duration = Duration::from_secs(10);
 
-/// A refusal of the address asked for that the browser's own download got past (#630): 401
-/// and 403 (a token bound to the browser's session), 404 and 410 (a one-time link the browser
-/// already spent, which some servers then forget, others call gone), 412 (FileHippo's answer
-/// to whatever isn't a browser). A site's bot check stays the site's call (#376).
+/// A refusal of the address asked for that the browser's own download got past (#630), so that
+/// where it ended is worth asking: whatever the server says to a one-time link the browser already
+/// spent or to a token bound to the browser's session (401, 403, 404, 410, 412, but as well 400,
+/// 405, 409, 429 or 500: sites differ), the site's bot check, which the browser passed on its way,
+/// and a page or a message in the file's place.
 pub(super) fn link_refused(e: &Error) -> bool {
-    matches!(e, Error::Status(s) if matches!(s.as_u16(), 401 | 403 | 404 | 410 | 412))
+    match e {
+        Error::Status(s) => s.is_client_error() || s.as_u16() == 500,
+        Error::Throttled(s, _) => s.as_u16() == 429,
+        Error::BotCheck | Error::GotWebPage | Error::GotMessage(_) => true,
+        _ => false,
+    }
 }
 
 /// The server closed the connection (or reset it) after the request went, before any answer:
@@ -143,6 +294,16 @@ pub(super) fn hung_up(e: &Error) -> bool {
     false
 }
 
+/// The server never had the request (no connection was made), or says that it didn't take it
+/// (busy): a form may be sent again. After any other failure it may have done already what the
+/// form asks for (an export made, an order placed).
+fn never_taken(e: &Error) -> bool {
+    matches!(
+        e,
+        Error::Throttled(..) | Error::Name(_) | Error::Certificate { .. }
+    ) || matches!(e, Error::Http(h) if h.is_connect())
+}
+
 /// A plain 403, which a browser's User-Agent may have brought on (#372). A site's bot check
 /// isn't asked again as DDM: it gets one try the way a browser connects (`browser_first`).
 pub(super) fn agent_refused(e: &Error) -> bool {
@@ -168,7 +329,7 @@ pub(super) async fn browser_first(
     url: &Url,
     headers: &HeaderMap,
     refused: Error,
-    expects: bool,
+    expects: &Expects,
     shared: &Shared,
     cancel: &CancellationToken,
 ) -> Result<
@@ -198,7 +359,7 @@ pub(super) async fn browser_first(
     };
     let (head, body, headers, took) = asked;
     shared.event(format!(
-        "{host}: the browser-like connection got through; downloading on it, one connection"
+        "{host}: the browser-like connection got through; downloading the way a browser does"
     ));
     Ok((b, head, body, headers, took))
 }
@@ -209,20 +370,17 @@ pub(super) async fn browser_ask(
     opts: &Options,
     url: &Url,
     headers: &HeaderMap,
-    expects: bool,
+    expects: &Expects,
     cancel: &CancellationToken,
-) -> Result<
-    (
-        Arc<crate::browserlike::Browser>,
-        (Head, Body, HeaderMap, Duration),
-    ),
-    Error,
-> {
+) -> Result<(Arc<crate::browserlike::Browser>, Answer), Error> {
     let b = Arc::new(crate::browserlike::Browser::new(opts, url, headers)?);
     let asked = std::time::Instant::now();
-    let (head, body, headers) = b.get(url.clone(), headers.clone(), false, cancel).await?;
+    let (mut head, body, headers) = b
+        .get(0, url.clone(), headers.clone(), false, cancel)
+        .await?;
     let took = asked.elapsed();
-    crate::browserlike::check_first(&head, expects)?;
+    crate::browserlike::check_first(&head, expects.no_page)?;
+    let (body, _) = look(&mut head, body, expects, cancel).await?;
     Ok((b, (head, body, headers, took)))
 }
 
@@ -256,6 +414,7 @@ pub(super) async fn get(
     post: Option<&Bytes>,
     site_agent: bool,
     expects: bool,
+    seen: &crate::server::ServerSeen,
     cancel: &CancellationToken,
 ) -> Result<(Response, HeaderMap, Duration), Error> {
     let (mut url, mut headers) = (url, headers);
@@ -286,6 +445,8 @@ pub(super) async fn get(
         let asked = std::time::Instant::now();
         let resp = cancellable(cancel, async { Ok(req.send().await?) }).await?;
         let took = asked.elapsed();
+        // Who refuses matters too (`other_family`).
+        seen.answered(&resp);
         let from = resp.url().clone();
         // A redirect between a site's own hosts, which the client leaves (`get_policy`): followed
         // here, the user's credentials and the cookies it sets going on.
@@ -335,12 +496,11 @@ pub(super) async fn get(
             jar.attach(&mut headers, &from);
         }
         // A site's page, without a file name, where its file was expected: the site talking
-        // (a page it changed, a wall), never the file.
-        let site_page = post.is_none()
-            && resp.status() == StatusCode::OK
+        // (a page it changed, a wall, a form it didn't take), never the file.
+        let site_page = resp.status() == StatusCode::OK
             && is_web_page(resp.headers())
             && !named(resp.headers())
-            && (sites::expects_file(&from) || expects);
+            && (expects || (post.is_none() && sites::expects_file(&from)));
         // No type said where another kind of file is expected (#533): small, it is looked into.
         let untyped = post.is_none()
             && expects
@@ -523,58 +683,13 @@ pub(crate) fn add_cookies(headers: &mut HeaderMap, cookies: &[String]) {
     }
 }
 
-/// The first request of a download, retried as a connection is (`retry_wait`) when it fails
-/// in a way a later try may not: a server busy at the moment the download starts no longer
-/// fails the whole download. With the answer (and the headers to go on with, `get`), how long its
-/// last request waited for it: a waiting page's delay isn't the server's time to first byte.
-pub(super) async fn first_get(
-    client: &Client,
-    url: &Url,
-    headers: &HeaderMap,
-    opts: &Options,
-    expects: bool,
-    shared: &Shared,
-    cancel: &CancellationToken,
-) -> Result<((Response, HeaderMap), Duration), Error> {
-    let ask = || {
-        first_try(opts, shared, cancel, || {
-            get(
-                client,
-                url.clone(),
-                headers.clone(),
-                opts.cookies.as_deref(),
-                opts.post.as_ref(),
-                opts.site_agent(),
-                expects,
-                cancel,
-            )
-        })
-    };
-    let ((resp, headers, took), _) = ask().await?;
-    // A video stream's playlist is no file (`playlist`): one that may be is looked into, and
-    // the file asked for again when it isn't (its body went into looking).
-    if opts.streams && opts.post.is_none() {
-        match playlist::looks(resp.url(), resp.headers()) {
-            playlist::Looks::Playlist => return Err(Error::GotStream),
-            playlist::Looks::Maybe => {
-                let start = read_up_to(resp, playlist::PLAYLIST_PEEK as usize, cancel).await?;
-                if playlist::is_playlist(&start) {
-                    return Err(Error::GotStream);
-                }
-                let ((resp, headers, took), _) = ask().await?;
-                return Ok(((resp, headers), took));
-            }
-            playlist::Looks::File => {}
-        }
-    }
-    Ok(((resp, headers), took))
-}
-
 /// `attempt` retried as `first_get` does; with its result, how long the try that got it took.
+/// `at`: the address that failed last.
 pub(super) async fn first_try<T, F, Fut>(
     opts: &Options,
     shared: &Shared,
     cancel: &CancellationToken,
+    at: impl Fn() -> Url,
     mut attempt: F,
 ) -> Result<(T, Duration), Error>
 where
@@ -582,13 +697,22 @@ where
     Fut: Future<Output = Result<T, Error>>,
 {
     let mut failures = 0;
+    let mut turn = Turn::default();
     loop {
         let asked = std::time::Instant::now();
         match cancellable(cancel, attempt()).await {
             Ok(got) => return Ok((got, asked.elapsed())),
             // Asked again at once with another User-Agent (`FirstAsk::at`), not this one again.
             Err(e) if hung_up(&e) && opts.agent_fallback.is_some() => return Err(e),
-            Err(e) if e.transient() && failures < opts.max_retries => {
+            Err(e)
+                if e.transient()
+                    && (opts.post.is_none() || never_taken(&e))
+                    && failures < opts.max_retries =>
+            {
+                let host = at().host_str().unwrap_or("").to_owned();
+                if turn.wait((opts, shared, cancel), 0, &host, &e).await? {
+                    continue;
+                }
                 failures += 1;
                 shared.event(format!("Connection 1: {e}; retrying"));
                 shared.conn(0, |c| c.status = ConnStatus::Retrying(e.clone()));

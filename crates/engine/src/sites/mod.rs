@@ -5,6 +5,7 @@
 
 pub mod gdrive;
 mod gofile;
+mod wetransfer;
 
 use url::Url;
 
@@ -74,6 +75,18 @@ pub(crate) fn not_a_file(url: &Url) -> Option<Refusal> {
     gdrive::not_a_file(url).or_else(|| gofile::not_a_file(url))
 }
 
+/// What asks a site for the file behind `url`, when its link is a page whose button does that
+/// (WeTransfer): used as a service account is (`crate::unlock`), with `opts`' connections.
+pub(crate) fn reader(
+    url: &Url,
+    opts: &crate::Options,
+) -> Option<std::sync::Arc<dyn crate::Unlocker>> {
+    wetransfer::is_link(url).then(|| {
+        std::sync::Arc::new(wetransfer::Reader { opts: opts.clone() })
+            as std::sync::Arc<dyn crate::Unlocker>
+    })
+}
+
 /// The address to ask instead of `url`, when `url` is a site's link to a file rather than the
 /// file (a Drive viewer link → its download address). None: ask `url` itself.
 pub(crate) fn rewrite(url: &Url) -> Option<Url> {
@@ -93,10 +106,33 @@ pub(crate) fn refused(asked: &Url, at: &Url, status: u16) -> Option<Refusal> {
     gdrive::refused(asked, at, status)
 }
 
-/// `a` and `b` are one party's hosts (Drive's three): the user's credentials given for one go to
-/// the other, as the browser's own `.google.com` cookies do (see `gdrive::same_party`).
+/// `a` and `b` are one party's hosts (Drive's three, the Internet Archive's): the user's
+/// credentials given for one go to the other, as the browser's own `.google.com` and
+/// `.archive.org` cookies do (see `gdrive::same_party`).
 pub(crate) fn same_party(a: &Url, b: &Url) -> bool {
-    gdrive::same_party(a, b)
+    let archive = |u: &Url| u.port().is_none() && within(u, ARCHIVE);
+    gdrive::same_party(a, b) || (archive(a) && archive(b))
+}
+
+/// The Internet Archive: its pages are at archive.org, the files at a server of its own
+/// (`ia801234.us.archive.org`), which gives one for members only to the cookies of archive.org.
+const ARCHIVE: &str = "archive.org";
+
+/// Sites that give a browser a page in the file's place, to wait on or to check it, and a program
+/// the file at once (looked at 2026-12-19): asked by DDM's own name, whatever browser handed the
+/// download over.
+const FOR_PROGRAMS: [&str; 1] = ["sourceforge.net"];
+
+/// `url` is on one of [`FOR_PROGRAMS`].
+pub(crate) fn wants_programs(url: &Url) -> bool {
+    FOR_PROGRAMS.iter().any(|site| within(url, site))
+}
+
+/// `url` is at `site` or at a name under it.
+fn within(url: &Url, site: &str) -> bool {
+    let host = url.domain().unwrap_or_default();
+    let rest = host.strip_suffix(site);
+    rest.is_some_and(|r| r.is_empty() || r.ends_with('.'))
 }
 
 /// The User-Agent a site's hosts want instead of DDM's default (Drive: a browser's, see
@@ -120,6 +156,36 @@ pub(crate) fn expects_file(at: &Url) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_archives_cookies_stay_with_its_own_hosts() {
+        let same = |a: &str, b: &str| same_party(&Url::parse(a).unwrap(), &Url::parse(b).unwrap());
+        let page = "https://archive.org/download/item/film.mp4";
+        assert!(same(
+            page,
+            "https://ia801234.us.archive.org/1/items/item/film.mp4"
+        ));
+        assert!(same("https://www.archive.org/x", page));
+        for other in [
+            "https://notarchive.org/x",
+            "https://archive.org.example.com/x",
+            "https://archive.org:8443/x",
+            "https://drive.google.com/x",
+        ] {
+            assert!(!same(page, other), "{other}");
+        }
+    }
+
+    #[test]
+    fn programs_are_wanted_only_where_the_table_says() {
+        let wants = |u: &str| wants_programs(&Url::parse(u).unwrap());
+        assert!(wants(
+            "https://sourceforge.net/projects/x/files/x.zip/download"
+        ));
+        assert!(wants("https://downloads.sourceforge.net/project/x/x.zip"));
+        assert!(!wants("https://example.com/sourceforge.net"));
+        assert!(!wants("https://mysourceforge.net/x.zip"));
+    }
 
     /// #346: the check `download::get` makes before asking refuses gofile's page.
     #[test]

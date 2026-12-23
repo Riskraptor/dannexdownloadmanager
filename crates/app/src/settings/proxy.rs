@@ -52,9 +52,9 @@ impl Settings {
                     https: self.proxy_https,
                 }
             }
-            // "Use proxy/socks from a browser's request": browsers use Windows' proxy settings,
-            // so with no proxy of our own so do we (none set there: direct, as before).
-            _ if self.proxy_from_browser => Proxy::System,
+            // A manual proxy without its address: the system's, as until a script has come.
+            3 => Proxy::System,
+            // "No proxy": straight to the server, whatever the system's settings say.
             _ => Proxy::None,
         }
     }

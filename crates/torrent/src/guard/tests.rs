@@ -212,7 +212,7 @@ async fn names_that_lead_to_this_computer_are_not_asked() {
 
 /// With Options' "No proxy/socks" and no Torrent settings proxy, an HTTP tracker is
 /// asked directly, never through a proxy the client would otherwise take (the system's or the
-/// environment's, as reqwest finds them; a proxy given to the builder stands in for them).
+/// environment's; a proxy given to the builder stands in for them).
 /// Without it, that proxy is asked.
 #[tokio::test]
 async fn no_proxy_asks_http_trackers_directly() {
@@ -225,6 +225,7 @@ async fn no_proxy_asks_http_trackers_directly() {
                 vec![LOOPBACK],
             )]))),
             judge: |ip: IpAddr| ip == LOOPBACK,
+            system: |builder| builder,
             ..Guard::new(None, direct)
         };
         let through = reqwest::Proxy::all(format!("http://127.0.0.1:{}", proxy.port)).unwrap();

@@ -109,7 +109,7 @@ async fn first_to_reach(
 
 /// The proxy a download of `url` goes through under `opts` (as `clients::client_with` decides);
 /// None: straight to the server.
-pub(super) fn proxy_of(opts: &Options, url: &Url) -> Option<String> {
+pub(in crate::download) fn proxy_of(opts: &Options, url: &Url) -> Option<String> {
     if crate::ftp::is_ftp(url) {
         return None;
     }

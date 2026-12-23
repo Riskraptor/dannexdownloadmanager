@@ -35,6 +35,13 @@ pub struct RemoteSpec {
     /// from it"): ready at once there.
     #[serde(default)]
     pub cached: bool,
+    /// The files ticked of a torrent of several, by their path in it and their size; None: all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wanted: Option<Vec<(String, u64)>>,
+    /// The files it writes, so that another file of the same name is never taken for one of its
+    /// own; None: added by a Dannex that didn't keep them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub written: Option<Vec<mdm_debrid::torrents::Written>>,
 }
 
 /// A gallery download's choice (#58).
@@ -171,10 +178,33 @@ impl Job {
         }
     }
 
+    /// End a file that comes without its length where it is, and keep it.
+    pub fn keep_what_came(&self) {
+        if let Job::File(d) = self {
+            d.keep_what_came();
+        }
+    }
+
+    /// How many connections a file may open changes while it downloads; the others have ways of
+    /// their own.
+    pub fn set_connections(&self, n: u32) {
+        if let Job::File(d) = self {
+            d.set_connections(n);
+        }
+    }
+
     /// The internet connections a file goes over at once, when it does (crate::networks).
     pub fn networks(&self) -> Option<mdm_engine::Networks> {
         match self {
             Job::File(d) => d.networks(),
+            _ => None,
+        }
+    }
+
+    /// Once it is done: what can't be vouched for in its file, if anything.
+    pub fn doubt(&self) -> Option<mdm_engine::Doubt> {
+        match self {
+            Job::File(d) => d.doubt(),
             _ => None,
         }
     }

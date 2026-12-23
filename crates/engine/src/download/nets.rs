@@ -29,7 +29,7 @@ mod room;
 #[cfg(test)]
 mod tests;
 
-pub(super) use self::begin::begin;
+pub(super) use self::begin::{begin, proxy_of};
 use self::gain::Gain;
 use self::lane::{Doing, Lane, Said, judge};
 pub(super) use self::net::{Net, Nets};
@@ -68,6 +68,8 @@ struct Run {
     next_id: WorkerId,
     /// The networks, in `Notes::links`' order.
     lanes: Vec<Lane>,
+    /// The connections each network may have (`Ctx::connections`).
+    each: u32,
     /// The most connections a file of its size is worth.
     by_size: u32,
     /// A small file's first connection alone until its pace is known (`Ramp`).
@@ -151,6 +153,7 @@ impl Run {
             free: HashMap::new(),
             next_id: 0,
             lanes,
+            each: ctx.connections(),
             by_size: by_size.max(1),
             ramp,
             held,
@@ -229,7 +232,7 @@ impl Run {
             }
             let was = self.lanes[i].doing.usable();
             let is = doing.usable();
-            self.lanes[i].starts(net, doing, now, self.ctx.opts.connections());
+            self.lanes[i].starts(net, doing, now, self.ctx.connections());
             if was != is {
                 let name = link.name();
                 self.ctx.shared.event(match self.lanes[i].doing {
@@ -272,8 +275,19 @@ impl Run {
             let first_goes_on = zero && self.running.contains_key(&0);
             return first_goes_on.then_some(()).ok_or(Error::NoRanges);
         }
-        let each = self.ctx.opts.connections();
+        let each = self.ctx.connections();
+        if each != self.each {
+            self.ctx.shared.event(format!(
+                "At most {each} connection(s) on each network from now on, {} before",
+                self.each
+            ));
+            self.each = each;
+        }
         for i in 0..self.lanes.len() {
+            // Fewer wanted since (`Download::set_connections`): those too many end.
+            for _ in each..self.on_lane(i) {
+                self.stop_on(i);
+            }
             let on = self.on_lane(i);
             let ours = |id: &&WorkerId| self.running.get(id).is_some_and(|r| r.lane == i);
             let got = receiving.iter().filter(ours).count() as u32;
@@ -297,7 +311,7 @@ impl Run {
             let before = total;
             for &i in &turn {
                 let on = self.on_lane(i);
-                let may = self.lanes[i].may_have(on, self.cap(&self.lanes[i]), now);
+                let may = self.lanes[i].may_have(on, each, self.cap(&self.lanes[i]), now);
                 if total < most && on < may {
                     let id = self.number(i);
                     self.spawn(i, id, None);
@@ -323,9 +337,11 @@ impl Run {
         Board::key(target.url.host_str().unwrap_or(""), &lane.link)
     }
 
-    /// How many connections the server takes from that network, if learned.
+    /// How many connections the server takes from that network, if learned: those the other
+    /// downloads have there left out.
     fn cap(&self, lane: &Lane) -> Option<u32> {
-        self.nets.choice.board().caps.cap(&self.key(lane))
+        let who = self.ctx.shared.number();
+        self.nets.choice.board().caps.room(&self.key(lane), who)
     }
 
     /// A number for a new connection on network `lane`: one of its own that ended, so that the
@@ -388,9 +404,13 @@ impl Run {
             // Stopped here, for a reason its network's state says.
             _ => return Ok(()),
         };
-        let others = self
-            .ctx
-            .receiving_on(&self.nets, &self.lanes[was.lane].link);
+        let lane = &self.lanes[was.lane];
+        let mut others = self.ctx.receiving_on(&self.nets, &lane.link);
+        // The server counts what DDM's other downloads have from that address too.
+        if full(&e) {
+            let caps = &self.nets.choice.board().caps;
+            others = others.max(caps.held(&self.key(lane)));
+        }
         self.failed(was.lane, e, now_has > was.had, others, now);
         Ok(())
     }
@@ -414,8 +434,14 @@ impl Run {
                 lane.turned_away += 1;
                 lane.heal_at = now + HEAL;
                 // A server that still counts a connection just closed takes the next one: a
-                // limit is one that holds. In silence, one more has to say so.
-                lane.next_try = now + self.ctx.opts.retry_delay.min(Duration::from_secs(1));
+                // limit is one that holds. In silence, one more has to say so. When the others
+                // are all another download's, it waits longer each time (`turns`).
+                let mine = self.ctx.receiving_on(&self.nets, &lane.link);
+                lane.next_try = now
+                    + match mine {
+                        0 => pause(lane.turned_away - 1),
+                        _ => self.ctx.opts.retry_delay.min(Duration::from_secs(1)),
+                    };
                 let needed = match () {
                     () if e.link_dead() => 1,
                     () if e.refused() => 2,
@@ -511,8 +537,14 @@ impl Run {
 
     /// The latest connection of the network with the most of them stops; its part goes back.
     fn stop_one(&self) {
-        let busiest = (0..self.lanes.len()).max_by_key(|i| self.on_lane(*i));
-        let of = self.running.iter().filter(|(_, r)| Some(r.lane) == busiest);
+        if let Some(busiest) = (0..self.lanes.len()).max_by_key(|i| self.on_lane(*i)) {
+            self.stop_on(busiest);
+        }
+    }
+
+    /// The latest connection of network `lane` stops; its part goes back.
+    fn stop_on(&self, lane: usize) {
+        let of = self.running.iter().filter(|(_, r)| r.lane == lane);
         let last = of
             .filter(|(_, r)| !r.stop.is_cancelled())
             .max_by_key(|(id, _)| **id);
@@ -530,7 +562,7 @@ impl Run {
             .filter(|l| l.doing.usable())
             .count()
             .max(1) as u32;
-        let max = (self.ctx.opts.connections() * ready).min(self.by_size);
+        let max = (self.ctx.connections() * ready).min(self.by_size);
         if let Some(want) = self.ramp.as_mut().and_then(|r| r.look(&self.ctx, max)) {
             self.ramp = None;
             self.by_size = self.by_size.min(want.max(1));

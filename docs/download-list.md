@@ -31,7 +31,7 @@ something, until you show or hide one yourself. **Source**, **State**, **Length*
 | **File Name** | The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or DDM's where the system has none. |
 | **Q** | A queue icon when the download is in a queue. |
 | **Size** | The file's size, when the server told it. |
-| **Status** | How far it is, or **Complete**, **Error** and so on; **Waiting for a new address** while [Refresh download address](guide-resume-broken-download.md#when-the-link-has-expired) waits for the new link to its file. |
+| **Status** | How far it is, or **Complete**, **Error** and so on; **Complete, size not confirmed** or **Complete, checksum differs** when DDM has a doubt about the file ([what they mean](connections-and-speed.md#is-it-the-file-and-all-of-it)); **Waiting for a new address** while [Refresh download address](guide-resume-broken-download.md#when-the-link-has-expired) waits for the new link to its file. |
 | **Length** | How long a finished video or song plays. |
 | **Time left** | While it downloads. |
 | **Transfer rate** | The current speed. |
@@ -151,6 +151,8 @@ for one that failed. Select one to open it or its folder, or to try it again; a 
 
 The right-click menu has everything you can do with a download: **Open**, **Open with...**, **Open folder**, **Move/Rename**, **Redownload**, **Resume Download**, **Stop Download**, **Show progress**, **Refresh download address** (a new link for a download whose link expired: DDM looks on the page it came from, then waits for the link you click there; see [Resume a broken download](guide-resume-broken-download.md#when-the-link-has-expired)), **Verify checksum...**, **Remove**, **Add to queue** and **Properties**. A download a site's bot check turned away also has **Download with the browser** ([Browser integration](browser-integration.md#a-site-that-lets-only-browsers-through)).
 
+When two or more downloads of one web site are running or waiting for their turn, **Pause all from this site** pauses them together; those of other sites go on.
+
 **Redownload** downloads the file again from the start. A finished file is replaced under the same name, as in IDM, not saved again as "name (1)": the old file stays as it is until the new copy is complete, so if the new download fails or you stop it, you still have the old one (resume it later and it still replaces the file). A new download of a name that is already taken in the folder is still saved under the next free name, "name (1)", and never replaces that file.
 
 A finished download whose file was deleted or moved by another program says **File missing** in the list, in fainter text. A file on a drive that is unplugged now isn't called missing. DDM never hands a file that isn't there to Windows: **Open** and **Open folder** ask what to do instead. **Redownload** gets the file again, **Locate...** lets you pick where the file is now (the list then follows it), and **Open folder** opens the folder it was saved in. **Remove** works as usual, with or without **Also delete the files from disk**.
@@ -181,6 +183,7 @@ The web page is the one your browser had open (or where a site grabber project f
 
 - **Move** — move a finished file to another folder. For a download that hasn't started, **Browse...** chooses another folder for it.
 - **Address** — for an unfinished download, you can paste a new address here. See [Resume a broken download](guide-resume-broken-download.md).
+- **Request...** — for an unfinished download that isn't running, change what its server is asked with: the **User-Agent**, the **cookies** and **other headers** (they go to the download's own server only, and are kept until DDM is closed). Use it when a site wants something your browser sent and DDM didn't. Under **Other addresses of the same file** you can type mirrors, one on a line: DDM compares each with the first address and, if the file is the same, downloads parts from it too. One with another version of the file is left out, and the download's log says so.
 - **Open** — open the file.
 
 ![File Properties: the file's name, address, folder, size, status and description](images/help/properties.webp)

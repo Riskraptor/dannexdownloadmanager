@@ -41,6 +41,10 @@ pub struct ResumeState {
     /// The hash the finished file must have (the user's or the server's), if known.
     #[serde(default)]
     pub checksum: Option<crate::verify::Hash>,
+    /// `checksum` is what the server sent beside the file, not the person's: one that isn't the
+    /// file's doesn't fail the download.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub servers_checksum: bool,
     /// The first run got past a refusal by asking with `Options::agent_fallback` instead of the
     /// browser's User-Agent (#372): a resume asks the same way. Saved as `asked_as_ddm`; a state
     /// from Dannex up to 0.6.5 says `asked_as_mdm`.
@@ -55,12 +59,15 @@ pub struct ResumeState {
     /// browser's User-Agent without answering. A resume asks the same way.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub asked_as_own: bool,
+    /// The site gave the file over IPv4 or IPv6 only (`crate::family`): a resume asks it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub family: Option<crate::family::Family>,
     /// A POST download (`Options::post`, its body not stored) whose redirects turned it into
     /// a GET (301, 302, 303): `final_url` is asked with GET.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub final_get: bool,
     /// Only the browser-like connection got past the site's bot check (#668): a resume goes on
-    /// through it, on one connection.
+    /// through it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub browser_like: bool,
     /// Where the part file is when it isn't beside the file (Options → Save to → Temporary
@@ -87,8 +94,10 @@ impl ResumeState {
             segments: Vec::new(),
             content_type: None,
             checksum: None,
+            servers_checksum: false,
             asked_as_mdm: false,
             asked_as_own: false,
+            family: None,
             final_get: false,
             browser_like: false,
             part: None,
@@ -139,9 +148,13 @@ impl ResumeState {
         craft_atomic::atomic_write(path, &json)
     }
 
-    /// Bytes already on disk.
+    /// Bytes already on disk. A part that makes no sense (a damaged file) counts as empty; the
+    /// download then starts over (`Planner::resume`).
     pub fn downloaded(&self) -> u64 {
-        self.segments.iter().map(|s| s.cursor - s.start).sum()
+        let written = |s: &SavedSegment| s.cursor.min(s.end).saturating_sub(s.start);
+        self.segments
+            .iter()
+            .fold(0, |sum, s| sum.saturating_add(written(s)).min(self.size))
     }
 }
 
@@ -154,7 +167,30 @@ pub struct Validators {
     pub etag_host: Option<String>,
     /// Last-Modified, kept only when it is a strong validator (`Date` at least 1 s later).
     pub last_modified: Option<String>,
+    /// What the site's other copies of the file say of themselves, each compared with the bytes on
+    /// disk (the machines of a CDN, each with a date or an ETag of its own). With some, `If-Range`,
+    /// which names one copy, isn't sent: each answer's own are looked at instead.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub copies: Vec<CopyTag>,
+    /// The server's own time (`Date`) of the answer they are from: a copy changed after it is a
+    /// new version of the file (`replaced_since`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub answered: Option<String>,
 }
+
+/// What an answer says its copy of the file is: its ETag and Last-Modified as sent.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CopyTag {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub etag: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified: Option<String>,
+}
+
+/// With this many copies of one file, its dates and ETags say nothing (a server that makes them
+/// up for each answer): its length and the bytes read again at each resume are what is left.
+const MOST_COPIES: usize = 12;
 
 impl Validators {
     /// The validators a response offers. A weak ETag means none at all: the server says its
@@ -176,20 +212,64 @@ impl Validators {
         let last_modified = last_modified
             .filter(|lm| is_strong_date(lm, date))
             .map(str::to_owned);
+        // Nothing that tells the file's version: its time says nothing either.
+        let told = etag.is_some() || last_modified.is_some();
         Validators {
             etag_host: etag.as_ref().and(host.map(str::to_owned)),
             etag,
             last_modified,
+            copies: Vec::new(),
+            answered: date
+                .filter(|d| told && httpdate::parse_http_date(d).is_ok())
+                .map(str::to_owned),
         }
     }
 
     /// The `If-Range` value for a request to `host`: the ETag only to the host that issued it,
-    /// else the date.
+    /// else the date. None when the site has several copies of the file.
     pub fn if_range(&self, host: Option<&str>) -> Option<&str> {
+        if !self.copies.is_empty() {
+            return None;
+        }
         self.etag
             .as_deref()
             .filter(|_| self.etag_host.as_deref() == host)
             .or(self.last_modified.as_deref())
+    }
+
+    /// Whether the copy of the file that says `theirs` is the file's own, or one compared with it.
+    pub(crate) fn knows(&self, theirs: &CopyTag) -> bool {
+        let same = |ours: &Option<String>, theirs: &Option<String>| {
+            ours.is_none() || ours.as_deref() == theirs.as_deref()
+        };
+        let own = (self.etag.is_some() || self.last_modified.is_some())
+            && same(&self.etag, &theirs.etag)
+            && same(&self.last_modified, &theirs.modified);
+        own || self.copies.contains(theirs) || self.copies.len() >= MOST_COPIES
+    }
+
+    /// Whether the copy that says `theirs`, in an answer of `date`, was put on the site after the
+    /// download began: the file was replaced. Never told from a few of its bytes: a disk image or
+    /// a database made anew has the length and most of the bytes it had. All times are the site's,
+    /// whatever this computer's clock says. A server that gives every answer the time it is as the
+    /// file's says nothing by it.
+    pub(crate) fn replaced_since(&self, theirs: &CopyTag, date: Option<&str>) -> bool {
+        let Some(modified) = theirs.modified.as_deref() else {
+            return false;
+        };
+        let time = |v: &str| httpdate::parse_http_date(v).ok();
+        let began = self.answered.as_deref().and_then(time);
+        let later = began.zip(time(modified)).is_some_and(|(b, at)| at > b);
+        later && is_strong_date(modified, date)
+    }
+
+    /// Copies whose bytes are the file's.
+    pub(crate) fn learn(&mut self, copies: impl IntoIterator<Item = CopyTag>) {
+        for c in copies {
+            if !self.copies.contains(&c) && self.copies.len() < MOST_COPIES {
+                self.copies.push(c);
+            }
+        }
     }
 
     /// From the single value older versions stored.
@@ -198,7 +278,7 @@ impl Validators {
             Validators {
                 etag: Some(v.to_owned()),
                 etag_host: host.map(str::to_owned),
-                last_modified: None,
+                ..Validators::default()
             }
         } else {
             Validators {
@@ -423,6 +503,20 @@ mod tests {
         assert_eq!(loaded.downloaded(), 20);
     }
 
+    /// The list shows an unfinished download's size from here before anything checks the file.
+    #[test]
+    fn a_part_that_ends_before_it_starts_counts_as_empty() {
+        let url: Url = "http://x/a.bin".parse().unwrap();
+        let mut s = ResumeState::new(url.clone(), url, "a.bin".into(), 100, Default::default());
+        let part = |start, cursor, end| SavedSegment { start, cursor, end };
+        s.segments = vec![part(0, 10, 50), part(50, 20, 100)];
+        assert_eq!(s.downloaded(), 10);
+        s.segments = vec![part(0, 10, 50), part(50, u64::MAX, 70)];
+        assert_eq!(s.downloaded(), 30);
+        s.segments = vec![part(90, 95, 20), part(0, u64::MAX, u64::MAX)];
+        assert_eq!(s.downloaded(), 100);
+    }
+
     const LM: &str = "Wed, 21 Oct 2015 07:28:00 GMT";
     const LATER: &str = "Wed, 21 Oct 2015 07:28:01 GMT";
 
@@ -443,6 +537,28 @@ mod tests {
             let no_date = Validators::from_response(Some(etag), Some(LM), Some(LM), Some("h"));
             assert_eq!(no_date, Validators::default(), "{etag}");
         }
+    }
+
+    /// Another server's copy has any date up to the download's start; a later one is a new file.
+    #[test]
+    fn a_copy_made_after_the_start_is_a_new_version() {
+        const AFTER: &str = "Wed, 21 Oct 2015 07:28:02 GMT";
+        const NOW: Option<&str> = Some("Wed, 21 Oct 2015 09:00:00 GMT");
+        let copy = |modified: Option<&str>| CopyTag {
+            etag: Some("\"b\"".into()),
+            modified: modified.map(str::to_owned),
+        };
+        let v = Validators::from_response(Some("\"a\""), Some(LM), Some(LATER), Some("h"));
+        assert!(v.replaced_since(&copy(Some(AFTER)), NOW));
+        for old in [Some(LM), Some(LATER), None, Some("yesterday")] {
+            assert!(!v.replaced_since(&copy(old), NOW), "{old:?}");
+        }
+        // Each answer's own time given as the file's: nothing to go by.
+        assert!(!v.replaced_since(&copy(NOW), NOW) && !v.replaced_since(&copy(NOW), None));
+        // Kept for a resume; a state from before has no time to go by.
+        let back: Validators = serde_json::from_str(&serde_json::to_string(&v).unwrap()).unwrap();
+        assert_eq!(back, v);
+        assert!(!Validators::default().replaced_since(&copy(Some(AFTER)), NOW));
     }
 
     #[test]

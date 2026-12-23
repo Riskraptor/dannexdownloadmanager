@@ -294,7 +294,7 @@ impl App {
                 .collect();
             // i18n: in Import, where the addresses came from: dragged onto the window
             let source = crate::i18n::t("Dropped links").to_owned();
-            self.show_import(found, source);
+            self.show_import(found, source, true);
         } else {
             for url in links {
                 self.handle_command(
@@ -448,13 +448,19 @@ impl App {
             ));
             return;
         }
-        self.show_import(found, file);
+        self.show_import(found, file, true);
     }
 
     /// Links to tick before adding (the browser's page links, Import, dropped links): into Link
     /// grabber open already (several dropped lists, a list and links), else a new one; those in
     /// the list already come unticked, marked "In the list" (imported twice, they were doubled).
-    pub(super) fn show_import(&mut self, found: Vec<crate::transfer::Imported>, source: String) {
+    /// `given`: the person gave them, not a page: one that is a web page is read for its links.
+    pub(super) fn show_import(
+        &mut self,
+        found: Vec<crate::transfer::Imported>,
+        source: String,
+        given: bool,
+    ) {
         let mut known: std::collections::HashSet<String> =
             self.items.iter().map(|i| i.url.to_string()).collect();
         // A video's page is written several ways: what tells the video.
@@ -475,6 +481,7 @@ impl App {
             g.row_h = crate::grabber::row_height(s.density);
             g
         });
+        let first = grabber.links.len();
         // The queues as they are now; the one chosen stays.
         let chosen = grabber.queues.get(grabber.queue).cloned();
         grabber.queues = self.queues.iter().map(|q| q.name.clone()).collect();
@@ -483,6 +490,22 @@ impl App {
         grabber.add(found, source, |u| {
             known.contains(u.as_str()) || known.contains(&video(u))
         });
+        if given {
+            grabber.may_read(first);
+        }
+    }
+
+    /// The files of the folder at `url` (handed over with `cmd`) listed in Link grabber.
+    pub(super) fn open_folder(&mut self, url: &url::Url, cmd: &ipc::Command) {
+        let found = crate::transfer::Imported {
+            url: url.to_string(),
+            referer: cmd.referer.clone(),
+            cookies: cmd.cookies.clone(),
+            user_agent: cmd.user_agent.clone(),
+            private: cmd.private,
+            ..Default::default()
+        };
+        self.show_import(vec![found], String::new(), true);
     }
 
     /// Link grabber's ticked links, into the queue chosen there, each to its category's folder (or the
@@ -520,14 +543,19 @@ impl App {
             let Ok(url) = url::Url::parse(l.found.url.trim()) else {
                 continue;
             };
-            let dir = match &picked.folder {
-                Some(dir) => dir.clone(),
-                None => self.settings.category_dir(l.category, &self.downloads),
+            let dir = match (&picked.folder, &l.found.inside) {
+                (Some(dir), _) => dir.clone(),
+                // A folder's files stay together, whatever kind each is.
+                (None, Some(_)) => (self.settings).category_dir(Category::General, &self.downloads),
+                (None, None) => self.settings.category_dir(l.category, &self.downloads),
             };
+            let dir = l.found.under(&dir);
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &l.name);
             let context = l.found.context();
             let d = l.found;
+            // What its folder's list says the file must be is checked once it is in.
+            let hash = d.inside.and_then(|f| f.hash);
             let id = self.push_item(
                 url,
                 dest,
@@ -547,6 +575,9 @@ impl App {
             }
             // A name the server didn't give (not looked up) may still change.
             self.name_guessed(id, !l.named);
+            if let Some(i) = self.items.last_mut().filter(|i| i.id == id) {
+                i.checksum = hash;
+            }
             self.queues[queue].items.push(id);
             added.push(id);
         }
@@ -579,6 +610,7 @@ impl App {
     /// Link grabber's look-ups (Options → Archives → "Look links up"): the next links, each
     /// with its own request (the page's referer and cookies), on the runtime.
     pub(super) fn grabber_checks(&mut self, ctx: &egui::Context) {
+        self.grabber_pages(ctx);
         if !self.settings.grabber_check {
             return;
         }
@@ -607,6 +639,26 @@ impl App {
             if let Some(g) = &mut self.grabber {
                 g.checking(i);
             }
+        }
+    }
+
+    /// The web pages and folders given to Link grabber: the next ones read, and the links of
+    /// those read listed.
+    fn grabber_pages(&mut self, ctx: &egui::Context) {
+        let Some(g) = &mut self.grabber else { return };
+        let answers = g.page_answers();
+        let read = g.take_pages();
+        for (i, url, given) in g.next_pages() {
+            let parts = self.request_parts(&url, None, &given.context(), true);
+            let (out, ctx) = (answers.clone(), ctx.clone());
+            self.rt.spawn(async move {
+                let links = crate::grabber::read_page(url, parts.headers, parts.opts, given).await;
+                let _ = out.send((i, links));
+                ctx.request_repaint();
+            });
+        }
+        for (found, site) in read {
+            self.show_import(found, site, false);
         }
     }
 }

@@ -243,6 +243,7 @@ fn expired_links_are_told_by_the_failure_or_the_address() {
         (Error::Status(StatusCode::GONE), true),
         (Error::LinkExpired, true),
         (Error::GotWebPage, true),
+        (Error::GotMessage("expired".into()), true),
         (Error::Status(StatusCode::UNAUTHORIZED), false),
         (Error::DiskFull, false),
         (Error::BotCheck, false),
@@ -292,6 +293,7 @@ fn wait(id: u64, phase: Phase, now: Instant) -> Wait {
         validators: None,
         page: None,
         browser: None,
+        by_itself: false,
         phase,
         since: now,
     }
@@ -384,6 +386,21 @@ fn the_pages_links_to_the_file() {
             "https://host.test/files/get.php?id=123"
         ]
     );
+}
+
+/// A link a page keeps for its button, in a script: read as the script writes it.
+#[test]
+fn a_link_written_in_the_pages_script() {
+    let page = url("https://host.test/file/abc/setup.exe");
+    let old = url("https://cdn.test/dl/abc/setup.exe?token=old");
+    let html = r#"<script>
+        var ad = "https://ads.test/banner.js", old = 'https://cdn.test/dl/abc/setup.exe?token=old';
+        var file = {"size": 5, "url": "https:\/\/cdn.test\/dl\/xyz\/setup.exe?token=new\u0026x=1"};
+        window.http = "http"; var page = "https://host.test/file/abc/setup.exe";
+        var cut = "https://cdn.test/dl/cut/setup.exe"#;
+    let found = page::links_to(html, &page, &old, "setup.exe");
+    let found: Vec<&str> = found.iter().map(url::Url::as_str).collect();
+    assert_eq!(found, ["https://cdn.test/dl/xyz/setup.exe?token=new&x=1"]);
 }
 
 #[test]

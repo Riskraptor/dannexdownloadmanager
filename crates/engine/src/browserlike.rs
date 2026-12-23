@@ -38,10 +38,15 @@ pub const AVAILABLE: bool = cfg!(feature = "browser-connection");
 #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
 const MAX_REDIRECTS: usize = 20;
 
-/// A browser-like client for one download (`Browser::new`).
+/// A download's browser-like connections (`Browser::new`): a client for each, so that each has a
+/// connection of its own over HTTP/2 too (as `download::Lanes`). The first request's is
+/// connection 0's.
 pub(crate) struct Browser {
     #[cfg(feature = "browser-connection")]
-    client: wreq::Client,
+    clients: std::sync::Mutex<std::collections::HashMap<u32, wreq::Client>>,
+    /// Makes another connection's client, as the first one was made.
+    #[cfg(feature = "browser-connection")]
+    maker: imp::Maker,
     /// The User-Agent its requests carry: the download's own.
     #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
     agent: HeaderValue,
@@ -51,18 +56,28 @@ pub(crate) struct Browser {
     /// redirects may only lead back here.
     #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
     stay_here: bool,
+    /// What the person gives sites (cookies, headers): a redirect's next server gets its own.
+    #[cfg_attr(not(feature = "browser-connection"), allow(dead_code))]
+    jar: Option<std::sync::Arc<crate::cookies::Jar>>,
 }
 
 /// An answer's body coming in through the browser-like connection.
 pub(crate) struct Stream {
     #[cfg(feature = "browser-connection")]
     inner: std::pin::Pin<Box<dyn futures::Stream<Item = wreq::Result<Bytes>> + Send>>,
+    /// Its first bytes, taken to look at them (`peek`): they come first.
+    first: Option<Bytes>,
     len: Option<u64>,
+    /// The answer says where it ends (`download::tells_its_end`).
+    tells_its_end: bool,
 }
 
 impl Stream {
     /// The next bytes; None at the end.
     pub(crate) async fn chunk(&mut self) -> Result<Option<Bytes>, Error> {
+        if let Some(b) = self.first.take() {
+            return Ok(Some(b));
+        }
         #[cfg(feature = "browser-connection")]
         {
             use futures::StreamExt;
@@ -76,9 +91,24 @@ impl Stream {
         Ok(None)
     }
 
+    /// Its first bytes, left in it: None when there are none, or not within `wait`.
+    pub(crate) async fn peek(&mut self, wait: std::time::Duration) -> Result<Option<Bytes>, Error> {
+        if self.first.is_none() {
+            self.first = match tokio::time::timeout(wait, self.chunk()).await {
+                Ok(chunk) => chunk?,
+                Err(_) => None,
+            };
+        }
+        Ok(self.first.clone())
+    }
+
     /// The bytes it will carry, if known.
     pub(crate) fn len(&self) -> Option<u64> {
         self.len
+    }
+
+    pub(crate) fn tells_its_end(&self) -> bool {
+        self.tells_its_end
     }
 }
 
@@ -96,12 +126,15 @@ impl Browser {
             .unwrap_or_else(|| HeaderValue::from_static(crate::agent::IE11_USER_AGENT));
         #[cfg(feature = "browser-connection")]
         {
-            let (client, stay_here) = imp::client(opts, url, agent.to_str().unwrap_or(""))?;
+            let maker = imp::Maker::new(opts, url, agent.to_str().unwrap_or(""))?;
+            let (client, stay_here) = maker.client()?;
             Ok(Browser {
-                client,
+                clients: std::sync::Mutex::new([(0, client)].into()),
+                maker,
                 agent,
                 route: opts.route.clone(),
                 stay_here,
+                jar: opts.cookies.clone(),
             })
         }
         #[cfg(not(feature = "browser-connection"))]
@@ -111,12 +144,33 @@ impl Browser {
         }
     }
 
-    /// `GET url` with `headers` (a `Range` among them for a range: then without compression, as
+    /// Connection `id`'s client.
+    #[cfg(feature = "browser-connection")]
+    fn client(&self, id: u32) -> Result<wreq::Client, Error> {
+        let mut clients = self.clients.lock().unwrap();
+        if let Some(c) = clients.get(&id) {
+            return Ok(c.clone());
+        }
+        let (client, _) = self.maker.client()?;
+        clients.insert(id, client.clone());
+        Ok(client)
+    }
+
+    /// Connection `id`'s next request opens a new connection.
+    pub(crate) fn renew(&self, id: u32) {
+        #[cfg(feature = "browser-connection")]
+        self.clients.lock().unwrap().remove(&id);
+        #[cfg(not(feature = "browser-connection"))]
+        let _ = id;
+    }
+
+    /// On connection `id`, `GET url` with `headers` (a `Range` among them for a range: then without compression, as
     /// browsers ask for ranges), its HTTP redirects followed with the credentials scoped to each
     /// address and the cookies a redirect sets kept for its own site (as `get` does). With the
     /// answer, the headers as they go on at the address it ended at.
     pub(crate) async fn get(
         &self,
+        id: u32,
         url: Url,
         headers: HeaderMap,
         ranged: bool,
@@ -124,11 +178,12 @@ impl Browser {
     ) -> Result<(Head, Body, HeaderMap), Error> {
         #[cfg(feature = "browser-connection")]
         {
-            imp::get(self, url, headers, ranged, cancel).await
+            let client = self.client(id)?;
+            imp::get(self, &client, url, headers, ranged, cancel).await
         }
         #[cfg(not(feature = "browser-connection"))]
         {
-            let _ = (url, headers, ranged, cancel);
+            let _ = (id, url, headers, ranged, cancel);
             Err(Error::BotCheck)
         }
     }
@@ -196,17 +251,42 @@ mod imp {
     use super::{Browser, MAX_REDIRECTS, Stream, net_error};
     use crate::download::{
         Body, Error, Head, Options, Proxy, add_cookies, cancellable, scoped_headers, set_cookies,
+        tells_its_end,
     };
     use crate::net::{self, NetError, Route};
 
     /// How long an idle connection is kept (as the download client's).
     const POOL_IDLE: std::time::Duration = std::time::Duration::from_secs(15);
 
-    /// The client, and whether its connections stay on this computer (unbound).
-    pub(super) fn client(
+    /// What a download's clients are made of; the certificates they trust are read once.
+    pub(super) struct Maker {
+        opts: Options,
+        url: Url,
+        agent: String,
+        trusted: wreq::tls::trust::CertStore,
+    }
+
+    impl Maker {
+        pub(super) fn new(opts: &Options, url: &Url, agent: &str) -> Result<Maker, Error> {
+            Ok(Maker {
+                opts: opts.clone(),
+                url: url.clone(),
+                agent: agent.to_owned(),
+                trusted: cert_store(&opts.extra_roots)?,
+            })
+        }
+
+        /// A client, and whether its connections stay on this computer (unbound).
+        pub(super) fn client(&self) -> Result<(wreq::Client, bool), Error> {
+            client(&self.opts, &self.url, &self.agent, self.trusted.clone())
+        }
+    }
+
+    fn client(
         opts: &Options,
         url: &Url,
         agent: &str,
+        trusted: wreq::tls::trust::CertStore,
     ) -> Result<(wreq::Client, bool), Error> {
         let route = &opts.route;
         net::check_url(route, url)?;
@@ -220,15 +300,8 @@ mod imp {
             .read_timeout(opts.read_timeout)
             .pool_idle_timeout(POOL_IDLE)
             .pool_max_idle_per_host(1)
-            .tls_cert_store(cert_store(&opts.extra_roots)?)
-            .dns_resolver(Arc::new(Dns(crate::dns::Resolver::new(
-                &opts.hosts,
-                port,
-                &opts.dns,
-                &opts.extra_roots,
-                route,
-                opts.link.as_ref(),
-            ))));
+            .tls_cert_store(trusted)
+            .dns_resolver(Arc::new(Dns(crate::dns::Resolver::of(opts, port, route))));
         b = match proxy {
             Some(p) => b.proxy(p),
             None => b.no_proxy(),
@@ -460,6 +533,7 @@ mod imp {
 
     pub(super) async fn get(
         b: &Browser,
+        client: &wreq::Client,
         url: Url,
         headers: HeaderMap,
         range: bool,
@@ -474,8 +548,7 @@ mod imp {
                 }
                 .into());
             }
-            let mut req = b
-                .client
+            let mut req = client
                 .get(url.as_str())
                 .headers(headers.clone())
                 .header(header::USER_AGENT, b.agent.clone());
@@ -506,6 +579,9 @@ mod imp {
                 if same_site && !(url.scheme() == "https" && next.scheme() != "https") {
                     add_cookies(&mut headers, &cookies);
                 }
+                if let Some(jar) = b.jar.as_deref().filter(|j| j.changes(&url, &next)) {
+                    jar.attach(&mut headers, &next);
+                }
                 url = next;
                 continue;
             }
@@ -516,7 +592,9 @@ mod imp {
                 len: resp.content_length(),
             };
             let body = Body::Browser(Stream {
+                first: None,
                 len: head.len,
+                tells_its_end: tells_its_end(resp.version(), &head.headers, head.len),
                 inner: Box::pin(resp.bytes_stream()),
             });
             return Ok((head, body, headers));

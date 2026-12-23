@@ -175,7 +175,12 @@ pub(crate) async fn serve(
         }
     }
 
-    let generation = f.etag_change_every.filter(|k| *k > 0).map_or(0, |k| n / k);
+    let version = f.etag_change_every.filter(|k| *k > 0).map_or(0, |k| n / k);
+    let generation = version + f.copies.filter(|k| *k > 0).map_or(0, |k| n % k);
+    let content_seed = match f.new_bytes {
+        Some(true) => content_seed.wrapping_add(version),
+        _ => content_seed,
+    };
     let etag = match f.etag.as_deref() {
         Some("weak") => Some(format!("W/\"{seed:x}-{size:x}-{generation}\"")),
         Some("per-request") => Some(format!("\"{seed:x}-{size:x}-{generation}-r{n}\"")),

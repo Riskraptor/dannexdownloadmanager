@@ -10,14 +10,8 @@ pub(super) const BATCH: usize = 256 * 1024;
 /// pause keeps what arrived.
 pub(super) const FLUSH_EVERY: Duration = Duration::from_secs(1);
 
-/// While the resume save flushes the part file to the disk (`Shared::flushing`), the connections
-/// keep what they receive in memory, at most this much for the whole download, instead of
-/// waiting on the disk (#361): on NTFS a file's writes wait for its flush, whatever their
-/// handle (measured: 8 connections' writes held for each whole flush, 3-10 s on a slow disk).
-pub(super) const FLUSH_HOLD_MAX: usize = 256 << 20;
-
 /// Shedding a slow connection (`Options::shed_slow`): after `SHED_GRACE` on a response, a
-/// connection under 1/`SHED_RATIO` of the best speed one connection reached, with more than
+/// connection under 1/`SHED_RATIO` of what those beside it get (`should_shed`), with more than
 /// `SHED_LEFT` of work left at its own pace, reconnects. A slow TCP path (or a slow server
 /// slot) rarely survives a new request, and otherwise every free connection can end up stuck
 /// on one (measured: 14 s instead of ~2 s for 32 MiB when every third request was slow).
@@ -83,11 +77,17 @@ pub(super) async fn worker(
     let mut at_last_failure = 0u64;
     // Its last failure was a refusal (503, 429, a refused connect), with nothing received since.
     let mut refused_last = false;
+    // The server turned it away while DDM's other downloads hold its connections.
+    let mut turn = Turn::default();
     loop {
         if ctx.cancel.is_cancelled() {
             return Err(Error::Cancelled);
         }
-        let floor = split_floor(&ctx);
+        // Fewer connections are wanted since (`Download::set_connections`).
+        if ctx.leaves(id) {
+            ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
+            return Ok(());
+        }
         // The server this part comes from (`Sources::pick`): the main address for the first
         // answer; with several, whichever brings the most. None: every one is full.
         let Some(picked) = ctx.sources.pick(id, first.is_some()) else {
@@ -97,7 +97,7 @@ pub(super) async fn worker(
         // Its part: inside what the server holds when it holds only parts of the file
         // (another DDM still downloading it, `take_work`).
         let at = after.take();
-        let (picked, a) = match take_work(&ctx, id, picked, at, floor) {
+        let (picked, a) = match take_work(&ctx, id, picked, at) {
             Work::Go(picked, a) => (picked, a),
             Work::Wait => {
                 after = at;
@@ -164,6 +164,7 @@ pub(super) async fn worker(
             Ok(Some(end)) => {
                 failures = 0;
                 refused_last = false;
+                turn = Turn::default();
                 after = Some(end);
             }
             Ok(None) => {
@@ -202,6 +203,17 @@ pub(super) async fn worker(
                 if matches!(e, Error::MirrorDropped) {
                     continue;
                 }
+                // Given up for another download (`Ctx::gives_way`): back once there is room.
+                if matches!(e, Error::GaveWay) {
+                    if ctx.leaves(id) {
+                        continue; // it ends there
+                    }
+                    let host = picked.src.host(&ctx);
+                    let cap = ctx.host_limits().others(&host, 0);
+                    ctx.shared
+                        .conn(id, |c| c.status = ConnStatus::Retired { host, cap });
+                    return Ok(());
+                }
                 // Over several networks, what a failure says (of the server, of this network) and
                 // when it is tried again is their supervisor's to judge (`nets::supervise`).
                 if ctx.net.is_some() {
@@ -223,6 +235,10 @@ pub(super) async fn worker(
                 let others = working > 0;
                 let mut received = 0;
                 ctx.shared.conn(id, |c| received = c.downloaded);
+                let waits = (&ctx.opts, &*ctx.shared, &ctx.cancel);
+                if !others && turn.wait(waits, id, &picked.src.host(&ctx), &e).await? {
+                    continue;
+                }
                 // A refusal retried (a 503, not a 403) counts as the host's limit only when its
                 // retry, sent at once, is refused too: a limit still holds then, while a server
                 // that turns a request away now and then (busy for a moment) takes the retry.
@@ -232,6 +248,8 @@ pub(super) async fn worker(
                 let refused_again =
                     e.refused() && (e.link_dead() || (refused_last && received == at_last_failure));
                 refused_last = e.refused() && !e.link_dead();
+                // A site that checks for browsers (#668) is taken at its first word.
+                let turned_away = ctx.browser.is_some() && (e.refused() || e.link_dead());
                 // An extra connection refused while others work: the host's connection limit.
                 // Once learned (twice seen), this connection retires instead of retrying — if the
                 // others fill the cap. Below it the server most likely still counts a connection
@@ -240,10 +258,16 @@ pub(super) async fn worker(
                 // Only while others are receiving data (`HostLimits::refused`): with none, the
                 // whole server or the network is gone (#4: a server restarting refused every
                 // connection, and taught a cap of 1 the download then resumed with).
-                if refused_again && others && receiving > 0 {
-                    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-                    if let Some(cap) = ctx.host_limits().refused(&host, receiving as u32)
-                        && working as u32 >= cap
+                if (refused_again || turned_away) && others && receiving > 0 {
+                    let host = ctx.host();
+                    let limits = ctx.host_limits();
+                    // The server counts the other downloads' connections too.
+                    let all = limits.held(&host).max(receiving as u32);
+                    if turned_away {
+                        limits.refused(&host, all);
+                    }
+                    if let Some(cap) = limits.refused(&host, all)
+                        && working as u32 + limits.others(&host, ctx.shared.number()) >= cap
                     {
                         ctx.shared.event(format!(
                             "Connection {}: {host} allows {cap} connection(s) (learned)",
@@ -410,60 +434,36 @@ pub(super) async fn request(
             Err(e) => Err(e),
         };
     }
-    // The main address on this connection's own client (`Lanes`, or its network's: `Ctx::send`).
-    let client = match &ctx.net {
-        None => ctx.lanes.client(id),
-        Some(_) => ctx.lanes.single.clone(),
-    };
+    // Asked again when the answer came from another of the site's copies of the file, once that
+    // copy is proven (`copies`).
+    for _ in 0..COPIES_IN_A_ROW {
+        if let Some(body) = part_of(ctx, id, target, from, to).await? {
+            return Ok(body);
+        }
+    }
+    Err(Error::RangesUnavailable)
+}
+
+/// How many of a site's copies one connection meets and compares before it waits a little, as
+/// after any failure.
+const COPIES_IN_A_ROW: usize = 4;
+
+/// One try of [`request`] at the main address over HTTP. None: the answer came from another of the
+/// site's copies of the file, now known to be the same; asked again, its bytes may be used.
+async fn part_of(
+    ctx: &Ctx,
+    id: WorkerId,
+    target: &Target,
+    from: u64,
+    to: u64,
+) -> Result<Option<Body>, Error> {
     let if_range = ctx
         .validators
         .lock()
         .unwrap()
         .if_range(target.url.host_str())
         .and_then(|v| HeaderValue::from_str(v).ok());
-    let range = format!("bytes={from}-{}", to - 1);
-    let (head, body) = match &ctx.browser {
-        // The browser-like connection's own (#668): its redirects followed as `get` does.
-        Some(b) => {
-            let mut headers = target.headers.clone();
-            headers.insert(header::RANGE, HeaderValue::from_str(&range).expect("ascii"));
-            if let Some(v) = &if_range {
-                headers.insert(header::IF_RANGE, v.clone());
-            }
-            let (head, body, _) = b
-                .get(target.url.clone(), headers, true, &ctx.cancel)
-                .await?;
-            (head, body)
-        }
-        None => {
-            let mut req = build(
-                &client,
-                target.url.clone(),
-                target.post.as_ref(),
-                &target.headers,
-                ctx.opts.site_agent(),
-            )
-            .header(header::RANGE, range);
-            if let Some(v) = &if_range {
-                req = req.header(header::IF_RANGE, v);
-            }
-            let asked = std::time::Instant::now();
-            // A lane's client has no read timeout (`Lanes`): the answer gets as long as one would.
-            let wait = ctx.opts.read_timeout;
-            let resp = cancellable(&ctx.cancel, async {
-                match tokio::time::timeout(wait, ctx.send(id, req)).await {
-                    Ok(sent) => sent,
-                    Err(_) => Err(silent_error()),
-                }
-            })
-            .await?;
-            if resp.status() == StatusCode::PARTIAL_CONTENT {
-                ctx.range_ttfb()
-                    .fetch_min(asked.elapsed().as_millis() as u64, Ordering::Relaxed);
-            }
-            (Head::of(&resp), Body::Http(resp))
-        }
-    };
+    let (head, body) = ask(ctx, id, target, from, to, if_range.as_ref()).await?;
     if head.status.is_success() && !ctx.web_page_ok && is_web_page(&head.headers) {
         return Err(Error::GotWebPage);
     }
@@ -472,23 +472,51 @@ pub(super) async fn request(
             ctx.learn_ranges(true);
             ctx.shared.partial_seen.store(true, Ordering::Relaxed);
             ctx.range_answered.notify_one();
+            // Several copies: no `If-Range` went (it names one), this one is told by its own word.
+            let theirs = tag_of(&head.headers);
+            let known = {
+                let v = ctx.validators.lock().unwrap();
+                v.copies.is_empty() || v.knows(&theirs)
+            };
+            if !known {
+                drop(body);
+                prove(ctx, id, target, &head.headers).await?;
+                return Ok(None);
+            }
         }
         // The same file under another ETag (each CDN node has its own): go on with the date.
         StatusCode::OK if per_node_etag(ctx, if_range.as_ref(), &head) => {
             return Err(Error::RangesUnavailable);
         }
-        // A full body for a ranged request once ranges are known to work: If-Range failed (the
-        // file changed), unless it is still the same file and this answer just lacks the range.
-        StatusCode::OK if ctx.ranges.load(Ordering::SeqCst) == RANGES_YES => {
-            return Err(if same_file(ctx, &head) {
-                Error::RangesUnavailable
-            } else {
-                Error::FileChanged
-            });
-        }
+        // A full body for a ranged request. Either this answer just lacks the range (always so from
+        // a server without ranges), or `If-Range` failed: the file changed, or it is another of the
+        // site's copies of it, whose bytes are compared.
         StatusCode::OK => {
-            ctx.learn_ranges(false);
-            return Err(Error::NoRanges);
+            let ranges = ctx.ranges.load(Ordering::SeqCst) == RANGES_YES;
+            if ranges || ctx.advertised {
+                let differs = {
+                    let v = ctx.validators.lock().unwrap();
+                    differs(
+                        &v,
+                        if_range.is_some() || !v.copies.is_empty(),
+                        ctx.size,
+                        &head,
+                    )
+                };
+                drop(body);
+                match differs {
+                    Differs::Tag => {
+                        prove(ctx, id, target, &head.headers).await?;
+                        return Ok(None);
+                    }
+                    Differs::Length => return Err(Error::FileChanged),
+                    Differs::No if ranges && !same_file(ctx, &head) => {
+                        return Err(Error::FileChanged);
+                    }
+                    Differs::No => {}
+                }
+            }
+            return Err(whole_for_a_part(ctx));
         }
         s if s == StatusCode::TOO_MANY_REQUESTS || s == StatusCode::SERVICE_UNAVAILABLE => {
             return Err(Error::Throttled(s, retry_after(&head.headers)));
@@ -502,7 +530,65 @@ pub(super) async fn request(
             to - 1
         )));
     }
-    Ok(body)
+    Ok(Some(body))
+}
+
+/// The answer of the main address, over HTTP, to a request for `[from, to)`: on the connection's own
+/// client (`Lanes`, or its network's: `Ctx::send`), or the browser-like one.
+pub(super) async fn ask(
+    ctx: &Ctx,
+    id: WorkerId,
+    target: &Target,
+    from: u64,
+    to: u64,
+    if_range: Option<&HeaderValue>,
+) -> Result<(Head, Body), Error> {
+    let range = format!("bytes={from}-{}", to - 1);
+    // The browser-like connection's own (#668): its redirects followed as `get` does.
+    if let Some(b) = &ctx.browser {
+        let mut headers = target.headers.clone();
+        headers.insert(header::RANGE, HeaderValue::from_str(&range).expect("ascii"));
+        if let Some(v) = if_range {
+            headers.insert(header::IF_RANGE, v.clone());
+        }
+        let (head, body, _) = b
+            .get(id, target.url.clone(), headers, true, &ctx.cancel)
+            .await?;
+        return Ok((head, body));
+    }
+    let client = match &ctx.net {
+        None => {
+            ctx.lanes.at_least(ctx.connections());
+            ctx.lanes.client(id)
+        }
+        Some(_) => ctx.lanes.single.clone(),
+    };
+    let mut req = build(
+        &client,
+        target.url.clone(),
+        target.post.as_ref(),
+        &target.headers,
+        ctx.opts.site_agent(),
+    )
+    .header(header::RANGE, range);
+    if let Some(v) = if_range {
+        req = req.header(header::IF_RANGE, v);
+    }
+    let asked = std::time::Instant::now();
+    // A lane's client has no read timeout (`Lanes`): the answer gets as long as one would.
+    let wait = ctx.opts.read_timeout;
+    let resp = cancellable(&ctx.cancel, async {
+        match tokio::time::timeout(wait, ctx.send(id, req)).await {
+            Ok(sent) => sent,
+            Err(_) => Err(silent_error()),
+        }
+    })
+    .await?;
+    if resp.status() == StatusCode::PARTIAL_CONTENT {
+        ctx.range_ttfb()
+            .fetch_min(asked.elapsed().as_millis() as u64, Ordering::Relaxed);
+    }
+    Ok((Head::of(&resp), Body::Http(resp)))
 }
 
 pub(super) fn header_str(h: &HeaderMap, name: header::HeaderName) -> Option<&str> {
@@ -535,17 +621,15 @@ pub(super) async fn receive(
         .map_or(if whole { ctx.size } else { to }, |n| from - verify + n);
     // Written and committed up to `pos`; `buf` holds claimed bytes not yet written.
     let mut pos = from;
-    let mut buf = Vec::with_capacity(BATCH);
+    let mut buf = Waiting::new(&ctx.shared);
     let mut flushed_at = std::time::Instant::now();
-    let started = std::time::Instant::now();
-    // Time spent waiting for the disk (`flush`): a connection isn't slow for that (#361), it
-    // wasn't reading the network then.
-    let mut on_disk = Duration::ZERO;
-    let mut received = 0u64;
-    let mut checked = started;
+    // The first answer may have waited to be read while the download's window was open.
+    let mut meter = Meter::new(whole);
+    let _among_the_others = Receiving(ctx, id);
+    let _of_its_host = ctx.hold(src);
     // When this connection last got a byte (or came back from the disk): a stall's clock; and
     // what the whole download had received then (`Shared::got`).
-    let mut heard = started;
+    let mut heard = flushed_at;
     let mut got_then = ctx.got().load(Ordering::Relaxed);
     let watchdog = tokio::time::sleep(STALL_TICK);
     tokio::pin!(watchdog);
@@ -556,10 +640,7 @@ pub(super) async fn receive(
             loop {
                 tokio::select! {
                     _ = ctx.cancel.cancelled() => {
-                        // Paused or stopped: keep what arrived (it is claimed, so it is ours to
-                        // write).
-                        flush(ctx, id, &mut pos, &mut buf).await?;
-                        return Err(Error::Cancelled);
+                        return stopped(ctx, id, pos, buf).await;
                     }
                     n = &mut chunk => break n,
                     () = &mut watchdog => {
@@ -569,21 +650,25 @@ pub(super) async fn receive(
                         // bytes would otherwise wait here and keep the file from being whole, its
                         // part's rest fetched by another connection meanwhile (`race`).
                         if silent >= STALL_TICK
-                            && !buf.is_empty()
+                            && buf.len() > 0
                             && !ctx.shared.flushing.load(Ordering::Acquire)
                             && let Some(end) = flush(ctx, id, &mut pos, &mut buf).await?
                         {
                             return Ok(Received::Complete(end));
+                        }
+                        if ctx.leaves(id) {
+                            flush(ctx, id, &mut pos, &mut buf).await?;
+                            return Err(Error::GaveWay);
                         }
                         // The read timeout, the waits for the disk left out (`Lanes`).
                         if silent >= ctx.opts.read_timeout && ctx.timed_here() {
                             flush(ctx, id, &mut pos, &mut buf).await?;
                             return Err(silent_error());
                         }
-                        if stalled(ctx, silent, got_then) {
+                        if stalled(ctx, id, silent, got_then, pos + buf.len() > from) {
                             flush(ctx, id, &mut pos, &mut buf).await?;
                             ctx.shared.event(format!(
-                                "Connection {}: no data for {:.1} s while the others receive; \
+                                "Connection {}: no data for {:.1} s while the others went on; \
                                  reconnecting",
                                 id + 1,
                                 silent.as_secs_f64()
@@ -604,9 +689,7 @@ pub(super) async fn receive(
                 if verify > 0 {
                     let k = verify.min(chunk.len() as u64);
                     let (file, at) = (ctx.file.clone(), from - verify);
-                    let disk = tokio::task::spawn_blocking(move || read_at(&file, at, k as usize))
-                        .await
-                        .expect("reader panicked")?;
+                    let disk = beside(move || read_at(&file, at, k as usize)).await??;
                     if disk[..] != chunk[..k as usize] {
                         return Err(Error::FileChanged);
                     }
@@ -634,13 +717,12 @@ pub(super) async fn receive(
                 };
                 tokio::select! {
                     _ = ctx.cancel.cancelled() => {
-                        // Not claimed yet: this chunk isn't ours to keep; what is, is written.
-                        flush(ctx, id, &mut pos, &mut buf).await?;
-                        return Err(Error::Cancelled);
+                        // Not claimed yet: this chunk isn't ours to keep.
+                        return stopped(ctx, id, pos, buf).await;
                     }
                     _ = paid => {}
                 }
-                let at = pos + buf.len() as u64;
+                let at = pos + buf.len();
                 // At its segment's end the answer takes over the segments after it that nothing
                 // has arrived for yet, as far as it runs (`runs_to`), rather than dropping bytes
                 // it is already receiving for a request not yet answered: one the server may
@@ -678,28 +760,34 @@ pub(super) async fn receive(
                 if n < want {
                     refund(want - n);
                 }
-                if received == 0 && n > 0 {
-                    // This connection's first data: tell the host's learned cap how many are
-                    // receiving now.
+                if meter.fresh() && n > 0 {
+                    // This connection's first data.
                     ctx.first_bytes();
+                    note_first(ctx, id, src);
                 }
                 ctx.brought(id, at, n);
-                buf.extend_from_slice(&chunk[..n as usize]);
-                ctx.shared.held.fetch_add(n, Ordering::Relaxed);
-                received += n;
-                if checked.elapsed() >= Duration::from_millis(500) {
-                    checked = std::time::Instant::now();
-                    let on_net = started.elapsed().saturating_sub(on_disk);
-                    let speed = (received as f64 / on_net.as_secs_f64()) as u64;
-                    ctx.shared.conn(id, |c| c.speed = speed);
-                    note_best(ctx, received, on_net);
-                    ctx.going_at(id, speed, on_net);
+                buf.push(&chunk[..n as usize]);
+                meter.got(n);
+                if let Some(look) = meter.due() {
+                    ctx.shared.conn(id, |c| c.speed = look.speed);
+                    note_pace(ctx, id, src, &look);
+                    ctx.going_at(id, &look);
                     // Several servers: this one's pace, and whether it is too slow to keep.
-                    if let Some(stop) = paced(ctx, id, src, speed, received, on_net) {
+                    if let Some(stop) = paced(ctx, id, src, &look) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         return Err(stop);
                     }
-                    if should_shed(ctx, id, src, speed, on_net, pos + buf.len() as u64) {
+                    if ctx.leaves(id) {
+                        flush(ctx, id, &mut pos, &mut buf).await?;
+                        return Err(Error::GaveWay);
+                    }
+                    if ctx.gives_way(src) {
+                        flush(ctx, id, &mut pos, &mut buf).await?;
+                        ctx.shared
+                            .event(format!("Connection {}: {}", id + 1, Error::GaveWay));
+                        return Err(Error::GaveWay);
+                    }
+                    if should_shed(ctx, id, src, &look, pos + buf.len()) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         ctx.shared.event(format!(
                             "Connection {}: {}",
@@ -709,11 +797,13 @@ pub(super) async fn receive(
                         return Err(Error::SlowConnection);
                     }
                 }
-                if !full && buf.len() < hold_cap(ctx) && ctx.shared.flushing.load(Ordering::Acquire)
+                if !full
+                    && ctx.shared.flushing.load(Ordering::Acquire)
+                    && buf.may_grow(ctx.most_connections())
                 {
                     continue; // the disk is busy flushing: this waits in memory (#361)
                 }
-                if buf.len() < BATCH && !full && flushed_at.elapsed() < FLUSH_EVERY {
+                if buf.len() < BATCH as u64 && !full && flushed_at.elapsed() < FLUSH_EVERY {
                     continue;
                 }
                 (false, None)
@@ -724,7 +814,7 @@ pub(super) async fn receive(
         let waiting = std::time::Instant::now();
         let flushed = flush(ctx, id, &mut pos, &mut buf).await?;
         flushed_at = std::time::Instant::now();
-        on_disk += flushed_at - waiting;
+        meter.waited(flushed_at - waiting);
         ctx.shared
             .disk_wait
             .fetch_add((flushed_at - waiting).as_nanos() as u64, Ordering::Relaxed);
@@ -736,7 +826,9 @@ pub(super) async fn receive(
         ctx.disk_took(flushed_at - waiting);
         match flushed {
             Some(end) => {
-                note_best(ctx, received, started.elapsed().saturating_sub(on_disk));
+                if let Some(speed) = meter.ended() {
+                    note_ended(ctx, src, speed);
+                }
                 // A segment another connection shortened leaves an HTTP body far from its end
                 // (dropped); an FTP session is kept either way.
                 if err.is_none() && (pos >= to || matches!(body, Body::Ftp(_))) {
@@ -759,89 +851,53 @@ pub(super) async fn receive(
     }
 }
 
+/// Connection `id` was told to stop (a pause, the download's end): what it holds is written
+/// when that is little and the disk keeps up; else it is thrown away and asked for again, and
+/// the saved state doesn't have it. A pause that first waited until a slow disk had taken all of
+/// it was answered half a minute later.
+async fn stopped(
+    ctx: &Ctx,
+    id: WorkerId,
+    mut pos: u64,
+    mut buf: Waiting,
+) -> Result<Received, Error> {
+    if buf.len() <= BATCH as u64 && !ctx.disk_behind() {
+        flush(ctx, id, &mut pos, &mut buf).await?;
+    }
+    Err(Error::Cancelled)
+}
+
 /// Write the claimed bytes in `buf` at `pos` and commit them. `Some(end)` when the segment is
-/// now complete.
+/// now complete. Told to stop meanwhile, it leaves the rest of them unwritten.
 pub(super) async fn flush(
     ctx: &Ctx,
     id: WorkerId,
     pos: &mut u64,
-    buf: &mut Vec<u8>,
+    buf: &mut Waiting,
 ) -> Result<Option<u64>, Error> {
-    let data = std::mem::replace(buf, Vec::with_capacity(BATCH));
-    let n = data.len() as u64;
-    if n > 0 {
+    let mut data = std::mem::replace(buf, Waiting::new(&ctx.shared));
+    let all = data.len();
+    let mut n = 0;
+    if all > 0 {
         let file = ctx.file.clone();
-        let at = *pos;
+        let (at, stop) = (*pos, ctx.cancel.clone());
         let slow = ctx.opts.slow_flush.clone();
-        let written = tokio::task::spawn_blocking(move || {
+        let (written, data) = beside(move || {
             let _waits_for_flush = slow.as_ref().map(|s| s.gate.read().unwrap());
-            write_all_at(&file, at, &data)
+            (data.write(&file, at, &stop), data)
         })
-        .await
-        .expect("writer panicked");
-        ctx.shared.held.fetch_sub(n, Ordering::Relaxed);
-        written?;
+        .await?;
+        drop(data); // no longer held: `commit` counts it
+        n = written?;
         ctx.sources.note_written(id, at, n);
     }
     *pos += n;
     ctx.shared.conn(id, |c| c.downloaded += n);
-    Ok(ctx.shared.with_planner(|p| p.commit(id, *pos)))
-}
-
-/// Servers without range support: one connection, written in order, under the download's own
-/// limit and those it shares (`Options::shared_limits`). Returns the size.
-pub(super) async fn single_stream(
-    mut body: Body,
-    file: &Arc<File>,
-    shared: &Arc<Shared>,
-    opts: &Options,
-    cancel: &CancellationToken,
-) -> Result<u64, Error> {
-    shared.conn(0, |c| c.status = ConnStatus::Receiving);
-    let expected = body.len();
-    let mut pos = 0u64;
-    loop {
-        let next = tokio::select! {
-            _ = cancel.cancelled() => return Err(Error::Cancelled),
-            n = body.chunk() => n,
-        };
-        let Some(chunk) = next? else { break };
-        // Stop ends a limiter's wait too (under a low limit it is seconds long).
-        let paid = async {
-            shared.limiter.acquire(chunk.len() as u64).await;
-            for l in opts.shared_limits() {
-                l.acquire(chunk.len() as u64).await;
-            }
-        };
-        tokio::select! {
-            _ = cancel.cancelled() => return Err(Error::Cancelled),
-            _ = paid => {}
-        }
-        let (f, at, n) = (file.clone(), pos, chunk.len() as u64);
-        tokio::task::spawn_blocking(move || write_all_at(&f, at, &chunk))
-            .await
-            .expect("writer panicked")?;
-        pos += n;
-        let mut v = shared.view.lock().unwrap();
-        v.downloaded = pos;
-        if let Some(c) = v.connections.first_mut() {
-            c.downloaded = pos;
-        }
+    let end = ctx.shared.with_planner(|p| p.commit(id, *pos));
+    if n < all {
+        return Err(Error::Cancelled);
     }
-    if expected.is_some_and(|e| e != pos) {
-        return Err(Error::ShortBody);
-    }
-    // Its end as the protocol says it: an FTP server that wouldn't say the size (no SIZE) tells
-    // only on its control connection whether the transfer was whole (226) or cut off (426, 451),
-    // the data connection closing the same either way.
-    let whole = tokio::time::timeout(opts.read_timeout, body.done(true))
-        .await
-        .unwrap_or(false);
-    if expected.is_none() && !whole {
-        return Err(Error::ShortBody);
-    }
-    shared.conn(0, |c| c.status = ConnStatus::Finished);
-    Ok(pos)
+    Ok(end)
 }
 
 pub(super) fn read_at(file: &File, mut at: u64, len: usize) -> io::Result<Vec<u8>> {

@@ -25,10 +25,11 @@ use tokio::task::JoinSet;
 use url::Url;
 
 use super::{Board, Link};
-use crate::dns::DnsChoice;
+use crate::dns::{DnsChoice, DnsError};
 use crate::download::{Error, NetKind, Options};
 use crate::net::{Binding, NetError, Route};
 use crate::server::ServerSeen;
+use crate::tls::fault::CertFault;
 
 /// The head start of each address of a server over the next.
 const STAGGER: Duration = Duration::from_millis(250);
@@ -43,6 +44,7 @@ pub(crate) struct Dialer {
     link: Arc<Link>,
     hosts: HashMap<String, Vec<IpAddr>>,
     dns: DnsChoice,
+    family: Option<crate::family::Family>,
     extra_roots: Vec<Vec<u8>>,
     tls: Arc<rustls::ClientConfig>,
     connect_timeout: Duration,
@@ -64,20 +66,7 @@ impl Dialer {
             kind: NetKind::Tls,
             cause: why.to_string(),
         };
-        let mut config = if opts.trust_only.is_empty() {
-            crate::ftp::client_config(&opts.extra_roots).map_err(tls)?
-        } else {
-            let mut roots = rustls::RootCertStore::empty();
-            for der in &opts.trust_only {
-                let _ = roots.add(der.clone().into());
-            }
-            rustls::ClientConfig::builder_with_provider(crate::tls::provider())
-                .with_safe_default_protocol_versions()
-                .map_err(tls)?
-                .with_root_certificates(roots)
-                .with_no_client_auth()
-        };
-        config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
+        let config = crate::tls::web_config(crate::tls::Trust::of(opts)).map_err(tls)?;
         Ok(Arc::new(Dialer {
             board,
             link,
@@ -87,6 +76,7 @@ impl Dialer {
                 .map(|(h, ips)| (h.to_ascii_lowercase(), ips.clone()))
                 .collect(),
             dns: opts.dns.clone(),
+            family: opts.family,
             extra_roots: opts.extra_roots.clone(),
             tls: Arc::new(config),
             connect_timeout: opts.connect_timeout,
@@ -119,7 +109,10 @@ impl Dialer {
                     let found = self
                         .link
                         .look_up(&self.dns, host, port, &self.extra_roots, &route);
-                    let ips = found.await.map_err(|e| lost(e.to_string()))?;
+                    let ips = found.await.map_err(|e| match e {
+                        DnsError::Adapter(e) => lost(e.to_string()),
+                        e => Error::Name(e),
+                    })?;
                     names.insert(host.to_owned(), (ips.clone(), Instant::now()));
                     ips
                 }
@@ -127,6 +120,10 @@ impl Dialer {
         };
         let first = ips.first().copied();
         let kept: Vec<IpAddr> = ips.into_iter().filter(|ip| b.reaches(*ip)).collect();
+        let kept = match self.family {
+            Some(f) => f.among(kept),
+            None => kept,
+        };
         match first {
             Some(ip) if kept.is_empty() => Err(lost(
                 NetError::Family {
@@ -200,13 +197,15 @@ impl Dialer {
             }
             let name =
                 rustls::pki_types::ServerName::try_from(host.trim_matches(['[', ']']).to_owned())
-                    .map_err(|e| secure_error(&e.to_string()))?;
+                    .map_err(|e| secure_error(host, &e.to_string()))?;
             let tls = tokio_rustls::TlsConnector::from(self.tls.clone())
                 .connect(name, tcp)
                 .await
                 .map_err(|e| match e.get_ref() {
                     // rustls' own word; anything else is the network's.
-                    Some(inner) if inner.is::<rustls::Error>() => secure_error(&inner.to_string()),
+                    Some(inner) if inner.is::<rustls::Error>() => {
+                        secure_error(host, &inner.to_string())
+                    }
                     _ => dial_error(&e),
                 })?;
             Ok(Wire::Tls(Box::new(tls)))
@@ -225,9 +224,15 @@ fn lost(cause: String) -> Error {
     }
 }
 
-fn secure_error(cause: &str) -> Error {
+fn secure_error(host: &str, cause: &str) -> Error {
     if cause.contains(crate::tls::NO_ROOTS) {
         return Error::NoCertificates;
+    }
+    if let Some(fault) = CertFault::said(cause) {
+        return Error::Certificate {
+            host: host.to_owned(),
+            fault,
+        };
     }
     Error::Net {
         kind: NetKind::Tls,

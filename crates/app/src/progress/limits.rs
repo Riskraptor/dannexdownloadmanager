@@ -41,9 +41,9 @@ impl Progress {
         };
         text(&p, o.x + 136.0, o.y + 51.0, &rate, winui::TEXT());
         let was_on = self.limiter;
-        // A torrent's upload limit takes the right half (x 290): the download side's captions
-        // stop before it.
-        let torrent = item.torrent.is_some();
+        // A torrent's upload limit, or a file's connections, takes the right half (x 290): the
+        // download side's captions stop before it.
+        let halves = item.torrent.is_some() || self.connections.is_some();
         winui::checkbox_until(
             ui,
             o + vec2(33.0, 64.0),
@@ -51,7 +51,7 @@ impl Progress {
             // i18n: progress window's Speed Limiter tab: checkbox; this download's own speed limit
             "Limit this download's speed",
             true,
-            torrent.then_some(286.0),
+            halves.then_some(286.0),
         );
         let label = if self.limiter {
             winui::TEXT()
@@ -65,7 +65,7 @@ impl Progress {
             o.y + 92.0,
             crate::i18n::t("Maximum download speed:"),
             label,
-            o.x + if torrent { 284.0 } else { 525.0 },
+            o.x + if halves { 284.0 } else { 525.0 },
             ("limit-label", self.id),
         );
         let rate_box = winui::edit_right(
@@ -108,7 +108,13 @@ impl Progress {
         // Its caption is two lines drawn below; a click on them ticks it too.
         winui::caption_click(
             ui,
-            r(o, 51.0, 127.0, if torrent { 240.0 } else { 450.0 }, 27.0),
+            r(
+                o,
+                51.0,
+                127.0,
+                if item.torrent.is_some() { 240.0 } else { 450.0 },
+                27.0,
+            ),
             "remember-limit",
             &mut self.remember,
             true,
@@ -140,7 +146,69 @@ impl Progress {
             self.upload_limit(ui, &p, o);
             self.own_share(ui, o);
         }
+        if let Some(c) = self.connections {
+            self.connections_box(ui, &p, o, c);
+        }
         hide_tab(ui, o)
+    }
+
+    /// How many connections a file may open, right of its speed limit: a number typed applies
+    /// at once and is kept for this download; none, or 0, is what Options says again.
+    fn connections_box(&mut self, ui: &mut Ui, p: &egui::Painter, o: Pos2, c: Connections) {
+        let on = !c.one;
+        let label = if on { winui::TEXT() } else { disabled() };
+        winui::fit(
+            ui,
+            p,
+            o.x + 290.0,
+            o.y + 92.0,
+            // i18n: progress window's Speed Limiter tab: label above the box for the most connections this download opens to its server
+            crate::i18n::t("Connections to the server:"),
+            label,
+            o.x + 525.0,
+            ("conns-label", self.id),
+        );
+        // Changed elsewhere (Options, "Why is it slow?"): the box follows.
+        if self.conns_of != c.now {
+            self.conns_of = c.now;
+            self.conns_text = c.now.to_string();
+        }
+        let resp = winui::edit_right(ui, r(o, 290.0, 100.0, 45.0, 23.0), &mut self.conns_text, on);
+        self.conns_text.retain(|c| c.is_ascii_digit());
+        let typed = resp.lost_focus()
+            || (resp.has_focus() && winui::enter_pressed(ui))
+            || winui::value_set_by_assistive(&resp);
+        let why = if c.one {
+            // i18n: progress window's Speed Limiter tab: why the number of connections is grey
+            crate::i18n::mark("This server sends the file over one connection only")
+        } else {
+            // i18n: progress window's Speed Limiter tab: hover text of the number of connections
+            crate::i18n::mark(
+                "More connections help only when the server limits the speed of each one",
+            )
+        };
+        resp.on_hover_text(crate::i18n::t(why));
+        // i18n: after the box for this download's number of connections: the number Options says ({n}), used when nothing else is chosen
+        let usual = crate::i18n::t("(usually {n})");
+        let usual = crate::i18n::fmt(usual, &[("n", &crate::i18n::integer(u64::from(c.usual)))]);
+        winui::fit(
+            ui,
+            p,
+            o.x + 343.0,
+            o.y + 113.0,
+            &usual,
+            label,
+            o.x + 525.0,
+            ("conns-usual", self.id),
+        );
+        if typed {
+            let n = chosen_connections(&self.conns_text, c);
+            self.conns_text = n.to_string();
+            self.conns_of = n;
+            if n != c.now {
+                self.pending_conns = Some(n);
+            }
+        }
     }
 
     /// A torrent's own upload limit, right of the download one (#39): kept with the torrent,
@@ -325,6 +393,18 @@ impl Progress {
     }
 }
 
+/// The number of connections typed as `text`: at most what Options lets a download have; none, or
+/// 0, is the usual one.
+fn chosen_connections(text: &str, c: Connections) -> u32 {
+    match text.parse::<u32>() {
+        Ok(0) => c.usual,
+        Ok(n) => n.min(c.most),
+        // Empty, or longer than any number.
+        Err(_) if text.is_empty() => c.usual,
+        Err(_) => c.most,
+    }
+}
+
 /// "Hide tab" anchored at the bottom-right corner of the tab pane (`135 + RENAME_DROP`).
 pub(super) fn hide_tab(ui: &mut Ui, o: Pos2) -> bool {
     // A longer translation ("Registerkarte ausblenden") widens it to the left, into the free
@@ -336,4 +416,24 @@ pub(super) fn hide_tab(ui: &mut Ui, o: Pos2) -> bool {
         190.0,
     );
     winui::button(ui, rc, "Hide tab", ButtonKind::Normal, false, None).clicked()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_number_typed_stays_within_options() {
+        let c = Connections {
+            now: 4,
+            usual: 8,
+            most: 32,
+            one: false,
+        };
+        assert_eq!(chosen_connections("12", c), 12);
+        assert_eq!(chosen_connections("500", c), 32);
+        assert_eq!(chosen_connections("99999999999999", c), 32);
+        assert_eq!(chosen_connections("", c), 8);
+        assert_eq!(chosen_connections("0", c), 8);
+    }
 }

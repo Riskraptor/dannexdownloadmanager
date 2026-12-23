@@ -62,8 +62,8 @@ param(
   # eD2k network beside it, whose file's link -Prepare can hand to DDM).
   [string]$ServerArgs = "",
   # DDM doesn't download what it would get by itself in a new data folder, the video helpers and
-  # the player (some 100 MB a run): a program of Windows' stands in for the helpers. Not for
-  # shots that use a video or the player.
+  # the player (some 100 MB a run; without this, MDM_TEST_FETCH has the off-screen copy get them):
+  # a program of Windows' stands in for the helpers. Not for shots that use a video or the player.
   [switch]$NoFetch
 )
 $ErrorActionPreference = "Stop"
@@ -212,6 +212,7 @@ try {
   if ($Zoom -ne 1) { $env:MDM_ZOOM = "$Zoom" } else { Remove-Item Env:MDM_ZOOM -ErrorAction SilentlyContinue }
   $env:MDM_OFFSCREEN = "1"
   if ($At) { $env:MDM_OFFSCREEN_AT = $At }
+  if (-not $NoFetch) { $env:MDM_TEST_FETCH = "1" }
   $app = Start-Process -PassThru $Exe
   Start-Sleep 3
   $main = MainTitle $app.Id
@@ -371,7 +372,7 @@ try {
     # Options with one of its dialogs over it (Download panels, Keys, Add browser...), and
     # Download video with its Helpers: that dialog is the shot (its own window opens first).
     $also = @()
-    if ($what -match '^(options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|logincookies|exception|addresses|lanpair\S*)|video-helpers)$') {
+    if ($what -match '^(options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|networks|login|logincookies|exception|addresses|lanpair\S*)|video-helpers)$') {
       for ($i = 0; $i -lt 50; $i++) {
         $new = @(Titles $app.Id | Where-Object { $before -notcontains $_ })
         if ($new.Count -ge 2) { break }
@@ -421,7 +422,7 @@ try {
   Ours | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
   if ($srv) { Stop-Process -Id $srv.Id -ErrorAction SilentlyContinue }
   if ($dns) { Stop-Process -Id $dns.Id -ErrorAction SilentlyContinue }
-  Remove-Item Env:MDM_DATA_DIR, Env:MDM_ZOOM, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_CRASH_TEST -ErrorAction SilentlyContinue
+  Remove-Item Env:MDM_DATA_DIR, Env:MDM_ZOOM, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_TEST_FETCH, Env:MDM_CRASH_TEST -ErrorAction SilentlyContinue
   # The downloads (a 6 GB file partly fetched) don't stay behind.
   Start-Sleep 1
   Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue

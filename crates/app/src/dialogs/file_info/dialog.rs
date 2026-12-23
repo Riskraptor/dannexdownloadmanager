@@ -99,7 +99,7 @@ impl FileInfo {
                 winui::text_right(
                     &p,
                     o.x + lx,
-                    o.y + 46.0,
+                    o.y + 49.0,
                     crate::i18n::t("Category"),
                     winui::TEXT(),
                 );
@@ -121,7 +121,7 @@ impl FileInfo {
                 winui::text_right(
                     &p,
                     o.x + lx,
-                    o.y + 77.0,
+                    o.y + 76.0,
                     crate::i18n::t("Save As"),
                     winui::TEXT(),
                 );
@@ -135,6 +135,10 @@ impl FileInfo {
                 if save.changed() {
                     self.edited = true;
                     self.typed = true;
+                }
+                let fault = place::fault(&self.dest());
+                if fault.is_some() {
+                    winui::error_frame(&p, save_rc);
                 }
                 // The arrow: the folders saved to before.
                 if winui::combo_arrow(ui, save_rc, "save-as", self.folders_open).clicked()
@@ -168,6 +172,7 @@ impl FileInfo {
                         "save-as-history",
                         save_rc,
                         &shown,
+                        None,
                         crate::i18n::t("No folders yet"),
                         &mut self.folders_open,
                     ) {
@@ -328,7 +333,7 @@ impl FileInfo {
                     // i18n: why Start Download is greyed in Download File Info
                     Some(crate::i18n::mark("Type the file's name in Save As").to_owned())
                 } else {
-                    None
+                    fault.map(str::to_owned)
                 };
                 let (later_kind, start_kind) = if blocked.is_some() {
                     (ButtonKind::Disabled, ButtonKind::Disabled)
@@ -480,6 +485,7 @@ impl FileInfo {
                         "file-info-category",
                         cat_rect,
                         &labels,
+                        all.iter().position(|c| *c == self.category),
                         "",
                         &mut self.category_open,
                     ) && let Some(c) = all.get(i)

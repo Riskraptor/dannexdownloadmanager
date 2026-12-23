@@ -63,7 +63,7 @@ impl OptionsDialog {
         header(ui, o, Icon::PageConnection, "Connections and limits");
         // i18n: Options → Connection: group box: how many connections a download opens to its server
         group(ui, o, 16.0, 102.0, 392.0, 195.0, "Connections per download");
-        // i18n: Options → Connection: label before a number box: the connections each download opens (unless an exception below says otherwise)
+        // i18n: Options → Connection: label before a number box: the connections each download opens (unless a site in the list below has a number of its own)
         let label = crate::i18n::t("Each download uses up to");
         let (rect, cut) = winui::label_into(
             &p,
@@ -106,38 +106,35 @@ impl OptionsDialog {
             if self.conns.parse::<u32>().is_ok_and(|n| n > locked) {
                 self.conns = locked.to_string();
             }
-            for (_, n) in &mut self.s.conn_exceptions {
-                *n = (*n).min(locked);
+            for site in &mut self.s.sites {
+                site.connections = site.connections.min(locked);
             }
         }
         winui::etched_h(&p, o.x + 30.0, o.y + 163.0, 359.0);
-        // i18n: plural noun: label before a list of exceptions
         text(
             &p,
             o.x + 33.0,
             o.y + 180.0,
-            crate::i18n::t("Exceptions:"),
+            // i18n: Options → Connection: over the list of web sites whose downloads have settings of their own (connections, User-Agent, proxy, headers)
+            crate::i18n::t("Sites with settings of their own:"),
             LIGHT_TEXT(),
         );
-        // The user's exceptions, then the caps the engine learned (read-only "(auto)" rows).
+        // The user's sites, then the caps the engine learned (read-only "(auto)" rows).
         let rows: Vec<Vec<String>> = self
             .s
-            .conn_exceptions
+            .sites
             .iter()
-            .map(|(server, n)| vec![server.clone(), n.to_string()])
+            .map(|site| vec![site.site.clone(), site.summary()])
             .chain(
                 self.learned
                     .iter()
                     .filter(|(h, _)| {
-                        !self
-                            .s
-                            .conn_exceptions
-                            .iter()
-                            .any(|(s, _)| s.eq_ignore_ascii_case(h))
+                        let mut own = self.s.sites.iter().filter(|s| s.connections > 0);
+                        !own.any(|s| s.site.eq_ignore_ascii_case(h))
                     })
                     .map(|(h, n)| {
                         // i18n: a number of connections the app learned by itself for a server
-                        let auto = crate::i18n::t("{n} (auto)");
+                        let auto = crate::i18n::t("{n} connections (auto)");
                         vec![
                             h.clone(),
                             crate::i18n::fmt(auto, &[("n", &crate::i18n::integer(u64::from(*n)))]),
@@ -146,7 +143,7 @@ impl OptionsDialog {
             )
             .collect();
         // New, Delete and Edit: one width, as wide as the longest label in this language (#192),
-        // the list ending 8 px before them (its Number column ends at 291).
+        // the list ending 8 px before them (its second column ends at 291).
         let (col_x, col_w) = winui::buttons_to_right(
             &p,
             392.0,
@@ -154,21 +151,15 @@ impl OptionsDialog {
             &[(winui::widest_label(&p, &["New", "Delete", "Edit"]), 73.0)],
             92.0,
         )[0];
-        // The numbers' column as wide as what it holds ("16 (auto)", its title), the server's
-        // keeping its share.
-        let widest = rows
-            .iter()
-            .map(|r| winui::text_width(&p, &r[1]))
-            .fold(winui::text_width(&p, crate::i18n::t("Number")), f32::max);
-        let number = (widest + 14.0).ceil().clamp(50.0, 110.0);
         let (dbl, del_key) = report(
             ui,
             o,
             r(o, 30.0, 184.0, col_x - 8.0 - 30.0, 100.0),
-            // i18n: column titles: the server, and the number of connections allowed to it
             &[
-                (crate::i18n::mark("Server"), 291.0 - number),
-                (crate::i18n::mark("Number"), 291.0),
+                // i18n: column title: the server's name
+                (crate::i18n::mark("Server"), 160.0),
+                // i18n: column title: what the site's downloads have of their own ("4 connections, proxy")
+                (crate::i18n::mark("Its own"), 291.0),
             ],
             &rows,
             &mut self.exc_rows,
@@ -176,10 +167,7 @@ impl OptionsDialog {
             "opt-exceptions",
         );
         // Learned rows can't be edited or deleted (they fade by themselves).
-        let sel = self
-            .exc_rows
-            .selected
-            .filter(|i| *i < self.s.conn_exceptions.len());
+        let sel = self.exc_rows.selected.filter(|i| *i < self.s.sites.len());
         let new = winui::button_light(
             ui,
             r(o, col_x, 195.0, col_w, 21.0),
@@ -203,15 +191,17 @@ impl OptionsDialog {
             winui::button_light(ui, r(o, col_x, 254.0, col_w, 21.0), "Edit", kind, false)
                 .clicked();
         if new {
-            self.sub = Some(Sub::Exception(None, String::new(), "1".into()));
+            let usual = self.s.max_connections;
+            self.sub = Some(Sub::Site(Box::new(SiteEdit::blank(usual))));
         }
         if let Some(i) = sel {
             if del {
-                self.s.conn_exceptions.remove(i);
+                self.s.sites.remove(i);
                 self.exc_rows.selected = None;
             } else if edit || dbl {
-                let (server, n) = self.s.conn_exceptions[i].clone();
-                self.sub = Some(Sub::Exception(Some(i), server, n.to_string()));
+                let site = self.s.sites[i].clone();
+                let edit = SiteEdit::new(Some(i), site, self.s.max_connections);
+                self.sub = Some(Sub::Site(Box::new(edit)));
             }
         }
         // Download limits (shared with the Scheduler's page).

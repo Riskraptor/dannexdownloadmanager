@@ -87,3 +87,19 @@ pub fn cpu_times() -> Option<(u64, u64)> {
     let idle = n[3] + n[4];
     Some((idle, n.iter().sum()))
 }
+
+/// The address of a page of the system's settings (`crate::launch::open_system_page`). Linux:
+/// none, as every desktop has settings of its own and no common way to them. macOS: none for
+/// its firewall, which has no rules for what goes out.
+pub fn system_page(page: crate::network::SystemPage) -> Option<std::ffi::OsString> {
+    use crate::network::SystemPage;
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
+    let name = match page {
+        SystemPage::Network => "network",
+        SystemPage::Clock => "datetime",
+        SystemPage::Firewall => return None,
+    };
+    Some(format!("x-apple.systempreferences:com.apple.preference.{name}").into())
+}

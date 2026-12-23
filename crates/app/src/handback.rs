@@ -33,24 +33,36 @@ pub struct BotCheck {
     /// the browser's next download may start there (a check answered on that page reloads it).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub final_url: Option<String>,
+    /// For a file a form gives (an export): the page the form is on, opened instead of its
+    /// address, which gives nothing without the form.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form_page: Option<String>,
 }
 
 /// The mark a run's end leaves on its row (`failure`: why it failed, if it did): the site's bot
 /// check keeps the browser and the browser's redirect from the browser's request (`context`),
-/// else from the `last` mark (the request isn't kept over a restart); any other end, none.
+/// else from the `last` mark (the request isn't kept over a restart). So does a form that was
+/// answered with a page instead of its file (the form is sent once, never again): the browser
+/// can fill it in anew, on its own page. Any other end, none.
 pub fn after_run(
     last: Option<BotCheck>,
     failure: Option<&mdm_engine::Error>,
     context: &mdm_ipc::Command,
 ) -> Option<BotCheck> {
-    if !matches!(failure, Some(mdm_engine::Error::BotCheck)) {
-        return None;
-    }
-    let last = last.unwrap_or_default();
+    use mdm_engine::Error;
     let given = |s: &Option<String>| s.clone().filter(|s| !s.trim().is_empty());
+    let form_page = match failure {
+        Some(Error::BotCheck) => None,
+        Some(Error::GotWebPage | Error::GotMessage(_)) if context.post.is_some() => {
+            Some(given(&context.referer)?)
+        }
+        _ => return None,
+    };
+    let last = last.unwrap_or_default();
     Some(BotCheck {
         browser: given(&context.from_browser).or(last.browser),
         final_url: given(&context.final_url).or(last.final_url),
+        form_page,
     })
 }
 
@@ -173,8 +185,10 @@ pub fn gate() -> mdm_ipc::Gate {
 /// ([`Ask::of`]); [`open`] does the rest beside the window.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ask {
-    /// The address to open.
+    /// The download's address.
     pub url: String,
+    /// The page its form is on, opened instead (`BotCheck::form_page`).
+    pub form_page: Option<String>,
     /// The browser to open it in, by the names Options lists; none: the system's.
     pub browser: Option<String>,
     /// Where the browser's own download of it had been redirected to, if known.
@@ -194,6 +208,7 @@ impl Ask {
         also.dedup();
         Ask {
             url: item.url.to_string(),
+            form_page: mark.form_page,
             browser: mark.browser.or_else(|| given(&item.context.from_browser)),
             also,
             state: mdm_engine::state::state_path(&item.dest),
@@ -217,7 +232,7 @@ pub fn open(ask: Ask) {
         }
         shared().add(addresses);
         open_in_browser(
-            &ask.url,
+            ask.form_page.as_ref().unwrap_or(&ask.url),
             ask.browser.as_deref(),
             "Download with the browser",
         );
@@ -478,6 +493,17 @@ mod tests {
         );
         let other = mdm_engine::Error::DiskFull;
         assert_eq!(after_run(Some(mark.clone()), Some(&other), &browser), None);
+        // A form answered with a page: the browser opens the form's own page. Any other file's
+        // page is an expired link.
+        let page = mdm_engine::Error::GotWebPage;
+        assert_eq!(after_run(None, Some(&page), &browser), None);
+        let form = mdm_ipc::Command {
+            post: Some("id=1".into()),
+            referer: Some("https://x.test/export".into()),
+            ..browser.clone()
+        };
+        let exported = after_run(None, Some(&page), &form).unwrap();
+        assert_eq!(exported.form_page.as_deref(), Some("https://x.test/export"));
         assert_eq!(after_run(Some(mark), None, &browser), None, "finished");
     }
 
@@ -507,6 +533,7 @@ mod tests {
         item.bot_check = Some(BotCheck {
             browser: Some("Brave Browser".into()),
             final_url: Some("https://cdn.test/a.zip".into()),
+            form_page: None,
         });
         let ask = Ask::of(&item);
         assert_eq!(ask.url, "https://x.test/a.zip");

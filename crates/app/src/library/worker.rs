@@ -16,6 +16,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
@@ -443,7 +444,8 @@ impl Steps {
 }
 
 /// `work` done for each of `items`, in their order, until `deadline` (those not started by then
-/// are None): on a few threads when there are many (a file's header or size is a wait on the
+/// are None, but one is always done: a computer too busy to start in time still gets on): on a
+/// few threads when there are many (a file's header or size is a wait on the
 /// disk, not work for the processor), each in the system's background mode while it reads.
 fn on_threads<T: Sync, R: Send>(
     items: &[T],
@@ -452,10 +454,14 @@ fn on_threads<T: Sync, R: Send>(
 ) -> Vec<Option<R>> {
     const EACH: usize = 64;
     const MOST: usize = 8;
+    let begun = AtomicBool::new(false);
     let part_of = |part: &[T]| -> Vec<Option<R>> {
         in_background(|| {
             part.iter()
-                .map(|i| (Instant::now() < deadline).then(|| work(i)))
+                .map(|i| {
+                    let first = !begun.swap(true, Ordering::Relaxed);
+                    (first || Instant::now() < deadline).then(|| work(i))
+                })
                 .collect()
         })
     };

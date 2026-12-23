@@ -41,6 +41,13 @@ pub struct Faults {
     pub html: Option<bool>,
     /// ETag / Last-Modified change every N requests (resume validation).
     pub etag_change_every: Option<u64>,
+    /// With `etag_change_every`: the file's bytes change too (a new version of it), not only what
+    /// the server says of it.
+    #[serde(deserialize_with = "flag_opt")]
+    pub new_bytes: Option<bool>,
+    /// The file is on this many servers of the site, which answer in turn: the same bytes, each
+    /// server's ETag and Last-Modified its own.
+    pub copies: Option<u64>,
     /// ETag style: `weak` (W/"…"), `per-request` (a new strong ETag on every answer, same file,
     /// same Last-Modified — CDN nodes), `none`. Default: one strong ETag.
     pub etag: Option<String>,
@@ -119,6 +126,8 @@ impl Faults {
             no_range_every: over.no_range_every.or(self.no_range_every),
             html: over.html.or(self.html),
             etag_change_every: over.etag_change_every.or(self.etag_change_every),
+            new_bytes: over.new_bytes.or(self.new_bytes),
+            copies: over.copies.or(self.copies),
             etag: over.etag.clone().or(self.etag.clone()),
             latency_ms: over.latency_ms.or(self.latency_ms),
             range_latency_ms: over.range_latency_ms.or(self.range_latency_ms),

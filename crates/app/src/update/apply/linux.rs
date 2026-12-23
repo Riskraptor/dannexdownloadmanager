@@ -133,7 +133,7 @@ pub(super) fn package(
             std::fs::copy(file, &to).ok().map(|_| to)
         })
         .unwrap_or_else(|| file.to_owned());
-    open::that_detached(&shown).map_err(|e| Failure::ToolFailed(e.to_string()))?;
+    crate::launch::open_now(&shown).map_err(|e| Failure::ToolFailed(e.to_string()))?;
     Ok(Next::Opened)
 }
 

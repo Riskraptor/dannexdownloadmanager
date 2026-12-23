@@ -154,12 +154,13 @@ const morePart = async (session, b) => {
 // Click the button's main part (`x`: where it is, when the caller read it), the pointer on it first
 // as a person's is. The button goes while the pointer rests (video.js, IDLE_MS), and since it was
 // found DDM's windows may have been looked at, for seconds on a busy computer: a click in the same
-// instant as the move that brings it back met the video under it.
-export async function clickMain(session, b, x) {
+// instant as the move that brings it back met the video under it. `shown`: where the button is now,
+// null while it isn't (one in a frame isn't in the page's own document).
+export async function clickMain(session, b, x, shown = () => rect(session, "ddm-video-button")) {
   let i = 0;
   const now = await until("the button, the pointer on it", 5000, async () => {
     await session.mouse((x ?? (await mainPart(session, b))) + (i++ % 2), (b.t + b.b) / 2);
-    return rect(session, "ddm-video-button");
+    return shown();
   });
   await session.mouse(x ?? (await mainPart(session, now)), (now.t + now.b) / 2, "click");
 }

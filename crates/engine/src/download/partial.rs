@@ -21,16 +21,9 @@ pub(super) enum Work {
     Done,
 }
 
-/// Connection `id`'s next part (`after`: where its last one ended; `floor`: the split floor):
-/// from the server it `picked`, inside what that server holds when it holds only parts of the
-/// file; else from another server.
-pub(super) fn take_work(
-    ctx: &Ctx,
-    id: WorkerId,
-    picked: Picked,
-    after: Option<u64>,
-    floor: u64,
-) -> Work {
+/// Connection `id`'s next part (`after`: where its last one ended): from the server it `picked`,
+/// inside what that server holds when it holds only parts of the file; else from another server.
+pub(super) fn take_work(ctx: &Ctx, id: WorkerId, picked: Picked, after: Option<u64>) -> Work {
     // A connection opened for a DDM next door that would be one too many on the internet's
     // servers ends here (the download's own connections go on).
     if !picked.src.peer && ctx.sources.internet_active() > ctx.most_connections() {
@@ -55,20 +48,20 @@ pub(super) fn take_work(
             None if !limited(ctx) => p.src.pace(quickest_answer(ctx)),
             None => None,
         };
-        // One server counts its requests: a split must be worth one.
+        // A split must be worth a request (`worth`); one server counts them, so there half the
+        // wait for its answer too.
         let one_server = ctx.net.is_none() && !ctx.sources.is_multi();
         let gain = pace.filter(|_| one_server).map(|p| p.setup / 2);
+        let gain = gain.unwrap_or_default().max(worth(ctx));
+        let floor = split_floor(ctx, &p.src);
+        // What one connection brings, a speed limit counted in: how long the player's parts are.
+        let quick = p.src.pace(ctx.ttfb).map_or(0, |p| p.speed);
         let held = p.src.holds();
         let a = ctx.shared.with_planner(|pl| {
             pl.set_split_floor(floor);
-            pl.set_play_part(
-                ctx.shared
-                    .best_speed
-                    .load(Ordering::Relaxed)
-                    .saturating_mul(2),
-            );
+            pl.set_play_part(quick.saturating_mul(2));
             pl.set_play_most(share(ctx).map_or(0, |v| v.saturating_mul(2)));
-            pl.set_least_gain(gain.unwrap_or_default());
+            pl.set_least_gain(gain);
             match &held {
                 // Played meanwhile (`Reading::play_from`), the player's next part comes first,
                 // whoever else has it.
@@ -98,7 +91,7 @@ pub(super) fn take_work(
     // internet more connections than the download may open (a DDM next door has its own).
     let index = picked.src.index;
     drop(picked);
-    if ctx.sources.internet_active() < ctx.opts.connections()
+    if ctx.sources.internet_active() < ctx.connections()
         && let Some(other) = ctx.sources.pick_except(id, index)
         && let (Some(a), _) = assign(&other)
     {

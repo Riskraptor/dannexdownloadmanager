@@ -9,6 +9,9 @@
 //! file linked twice shown once; links already in the download list or on the disk marked and
 //! left unticked; a split archive's volumes together under one row with "Extract when done";
 //! videos' pages a kind of their own, for Download video (`videos`); grouped by site on demand.
+//! A web page's own address given here is read, and its links listed (`pages`); a folder's (FTP,
+//! "Index of", a shared folder, a release) lists its files, which keep their folders; a file
+//! whose name says nothing is named by its link's words (`named`).
 //! Built for thousands of links: the rows are made again only when something changed (`shown`),
 //! looked up in parallel (`lookup`), the disk asked beside the window (`disk`, #743).
 //!
@@ -18,6 +21,8 @@
 mod disk;
 mod link;
 mod lookup;
+mod named;
+mod pages;
 mod sample;
 mod search;
 mod shown;
@@ -35,6 +40,7 @@ use crate::model::Category;
 use crate::transfer::Imported;
 
 pub use link::{Kind, Link, LinkState, short_texts, state_of, state_text, state_tip};
+pub use pages::{is_folder, read_page};
 pub use shown::Counts;
 pub use videos::PickedVideos;
 
@@ -135,6 +141,8 @@ pub struct Grabber {
     extract_default: bool,
     /// The addresses here (without a #fragment): a link is added once.
     addresses: HashSet<String>,
+    /// How many links here show each text (lowercase).
+    texts: HashMap<String, usize>,
     /// The videos here, by what tells them apart, and each one's link.
     videos: HashMap<String, usize>,
     /// The page the links are on, when it is a playlist's or a channel's itself; asked for, the
@@ -151,6 +159,7 @@ pub struct Grabber {
     generation: u64,
     shown: shown::Shown,
     lookups: lookup::Lookups,
+    pages: pages::Pages,
     /// Whether links are looked up at all (Options → Archives and Link grabber).
     pub look_up: bool,
     disk: Option<disk::Disk>,
@@ -189,6 +198,7 @@ impl Grabber {
             save_to,
             extract_default: true,
             addresses: HashSet::new(),
+            texts: HashMap::new(),
             videos: HashMap::new(),
             list: None,
             list_asked: None,
@@ -199,6 +209,7 @@ impl Grabber {
             generation: 0,
             shown: shown::Shown::default(),
             lookups: lookup::Lookups::default(),
+            pages: pages::Pages::default(),
             look_up: true,
             disk: None,
             disk_due: false,
@@ -223,6 +234,7 @@ impl Grabber {
     /// one list; one the download list has (`known`) comes unticked; a link here already is not
     /// added again.
     pub fn add(&mut self, found: Vec<Imported>, source: String, known: impl Fn(&Url) -> bool) {
+        let first = self.links.len();
         for d in found {
             let Ok(url) = Url::parse(d.url.trim()) else {
                 continue;
@@ -233,12 +245,19 @@ impl Grabber {
             if self.list.is_none() {
                 self.list = videos::ListPage::of(&d);
             }
-            let site = self.site_index(&url);
+            // A folder's files are grouped by it, as others by their site.
+            let folder = d.inside.as_ref().and_then(|f| f.folders.first());
+            let site = folder.cloned().unwrap_or_else(|| link::site_of(&url));
+            let site = self.site_index(site);
             let known = known(&url);
             let link = Link::new(d, url, site, known);
             if !self.same_video(&link) {
+                *self.texts.entry(link.text().to_lowercase()).or_default() += 1;
                 self.links.push(link);
             }
+        }
+        for i in first..self.links.len() {
+            self.name_by_words(i);
         }
         if !source.is_empty() && !self.source.split(", ").any(|s| s == source) {
             self.source = if self.source.is_empty() {
@@ -251,8 +270,7 @@ impl Grabber {
         self.changed();
     }
 
-    fn site_index(&mut self, url: &Url) -> usize {
-        let name = link::site_of(url);
+    fn site_index(&mut self, name: String) -> usize {
         if let Some(k) = self.sites.iter().position(|s| s.name == name) {
             return k;
         }
@@ -527,7 +545,7 @@ impl Grabber {
     /// links.
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(bool, Picked)> {
         self.tick(Some(ctx));
-        if self.looking() {
+        if self.looking() || self.pages_to_read() > 0 {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
         match crate::grabview::show(self, ctx) {

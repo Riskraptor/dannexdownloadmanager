@@ -1,8 +1,9 @@
 //! Refresh download address by itself, before anyone is asked to click: the page the download
 //! came from is fetched (with its cookies when it is the download's own site), and its links to
 //! a file of the same name are looked at (`probe`), the first whose server confirms the same
-//! size taken. A page that builds its link with a script, or behind a button, has none: then the
-//! person is asked.
+//! size taken. An address of such a file that stands in the page's scripts counts as a link too. A
+//! page that puts its link together only when it runs, or gives it for a button, has none: then
+//! the person is asked.
 
 use std::time::Duration;
 
@@ -16,6 +17,9 @@ const FETCH: Duration = Duration::from_secs(20);
 const PAGE_MAX: usize = 4 * 1024 * 1024;
 /// The page's links looked at, at most (each costs a request).
 const LOOKS: usize = 6;
+/// The addresses read in the page's scripts, at most, and how long one may be.
+const WRITTEN: usize = 5000;
+const ADDRESS_MAX: usize = 4096;
 
 /// `download` asked again with `headers` (the browser's cookies for it now): what its server
 /// says, when it is still `wait`'s file. A link that stopped answering only because its session
@@ -42,7 +46,7 @@ pub async fn look_on_page(
     headers: HeaderMap,
     opts: mdm_engine::Options,
 ) -> Option<(Url, Probed)> {
-    let html = fetch_page(&page, &download, &headers, &opts).await?;
+    let (page, html) = fetch_page(&page, &download, &headers, &opts).await?;
     let candidates = links_to(&html, &page, &download, &wait.name);
     tracing::info!(
         "refresh: {} link(s) to a file named so on {}",
@@ -79,13 +83,14 @@ pub async fn look_on_page(
     None
 }
 
-/// The page's HTML, fetched as the browser would (its cookies only on the download's site).
-async fn fetch_page(
+/// The page's HTML, fetched as the browser would (its cookies only on the download's site), and
+/// where its redirects ended. None when there is none to read (the log says why).
+pub async fn fetch_page(
     page: &Url,
     download: &Url,
     headers: &HeaderMap,
     opts: &mdm_engine::Options,
-) -> Option<String> {
+) -> Option<(Url, String)> {
     let client = mdm_engine::http_client(opts, page).ok()?;
     let mut asked = HeaderMap::new();
     if same_site(page, download)
@@ -129,6 +134,7 @@ async fn fetch_page(
     if !html {
         return None;
     }
+    let at = resp.url().clone();
     let mut body = Vec::new();
     let mut resp = resp;
     while let Ok(Some(chunk)) = resp.chunk().await {
@@ -137,11 +143,33 @@ async fn fetch_page(
             break;
         }
     }
-    Some(String::from_utf8_lossy(&body).into_owned())
+    Some((at, String::from_utf8_lossy(&body).into_owned()))
+}
+
+/// The addresses written out whole in `html`, its scripts' too, as they stand between quotes
+/// (`\/` and `\u0026`, as scripts write `/` and `&`, read).
+fn written_out(html: &str) -> impl Iterator<Item = Url> {
+    html.match_indices("http")
+        .take(WRITTEN)
+        .filter_map(|(at, _)| {
+            let rest = &html[at..];
+            let end = rest
+                .char_indices()
+                .take(ADDRESS_MAX)
+                .find(|(_, c)| c.is_whitespace() || matches!(c, '"' | '\'' | '`' | '<' | '>'))?;
+            let said = rest[..end.0]
+                .replace("\\/", "/")
+                .replace("\\u0026", "&")
+                .replace("&amp;", "&");
+            (said.starts_with("http://") || said.starts_with("https://"))
+                .then(|| Url::parse(said.trim_end_matches('\\')).ok())
+                .flatten()
+        })
 }
 
 /// The links of `html` (the page at `page`) that may be a new link to the file `name`: those
-/// whose address names a file of that name first, then those that name no file at all (a
+/// whose address names a file of that name first (the page's links, then its scripts'
+/// addresses: `written_out`), then those that name no file at all (a
 /// script's, `get.php?id=…`: their server tells the name) on the download's site or the page's;
 /// never the old address itself, each once.
 pub(super) fn links_to(html: &str, page: &Url, download: &Url, name: &str) -> Vec<Url> {
@@ -168,6 +196,17 @@ pub(super) fn links_to(html: &str, page: &Url, download: &Url, name: &str) -> Ve
             && url.query().is_some()
         {
             nameless.push(url);
+        }
+    }
+    for url in written_out(html) {
+        let own = mdm_engine::naming::file_name(None, &url);
+        if url != *download
+            && url != *page
+            && matching::names_a_file(&own)
+            && matching::same_name(&own, name)
+            && !named.contains(&url)
+        {
+            named.push(url);
         }
     }
     named.extend(nameless);

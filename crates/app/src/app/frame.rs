@@ -151,6 +151,7 @@ impl App {
                 queue::requeue_failed(q, id);
             }
             self.schedule_auto_resume(id, now);
+            self.refresh_by_itself(id);
             self.tell_failed(id);
         }
         self.auto_resume_tick(now, ctx);

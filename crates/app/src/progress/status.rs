@@ -66,6 +66,9 @@ impl Progress {
             Status::Stopped => crate::i18n::t("Paused").to_owned(),
             // i18n: a download's status (state it is in, not a command): waiting in a queue
             Status::Queued => crate::i18n::t("Waiting").to_owned(),
+            Status::Error if item.again_in().is_some() => {
+                crate::autoresume::waiting_text(item).unwrap_or_default()
+            }
             Status::Error => crate::i18n::fmt(
                 // i18n: a download's status: it failed, with the reason
                 crate::i18n::t("Error: {error}"),
@@ -182,8 +185,44 @@ impl Progress {
                 pos2(o.x + PAGE_TEXT_RIGHT, o.y + base + 3.0),
             ));
             winui::readable(ui, row, ("status", label), &format!("{caption}: {value}"));
-            // After the speed while it downloads: what holds it back (crate::network).
-            if label == "Transfer rate" && item.status == Status::Downloading && !value.is_empty() {
+            // Stopped, such a file would start again from its beginning: it can be kept instead.
+            if label == "Can resume" && item.has_no_end() {
+                let x = vx + winui::text_width(p, &value).ceil() + 14.0;
+                if winui::link(
+                    ui,
+                    p,
+                    o.x + x,
+                    o.y + base,
+                    // i18n: progress window: link while a file of unknown length downloads (a radio station's stream, for instance); ends the download and keeps what has come as the finished file
+                    "Stop and keep what has come",
+                    &format!("keep-{}", item.id),
+                ) && let Some(live) = &item.live
+                {
+                    live.dl.keep_what_came();
+                }
+            }
+            // In the speed's place when it gets none: what keeps it from its server.
+            if label == "Transfer rate" && item.unconnected() {
+                let x = match value.as_str() {
+                    "" => vx,
+                    v => vx + winui::text_width(p, v).ceil() + 14.0,
+                };
+                if winui::link(
+                    ui,
+                    p,
+                    o.x + x,
+                    o.y + base,
+                    // i18n: progress window: link of a download that can't reach its server; opens the window that says why
+                    "Why doesn't it connect?",
+                    &format!("why-slow-{}", item.id),
+                ) {
+                    crate::network::ask_why(item.id);
+                }
+            } else if label == "Transfer rate"
+                && item.status == Status::Downloading
+                && !value.is_empty()
+            {
+                // After the speed while it downloads: what holds it back (crate::network).
                 let mut x = vx + winui::text_width(p, &value).ceil() + 14.0;
                 // Over several networks: what together makes of it.
                 if let Some((n, times)) = self.nets.as_ref().and_then(|n| n.gain()) {

@@ -184,6 +184,10 @@ fn empty(g: &mut Grabber, ui: &mut Ui, body: Rect) {
         // i18n: Link grabber, while it is empty
         crate::i18n::t("Paste links here (Ctrl+V), or send a page's links from the browser.")
             .to_owned()
+    } else if let Some(reading) = super::reading_text(g) {
+        reading
+    } else if hidden && g.looks_at_given() {
+        crate::i18n::t("Checking...").to_owned()
     } else if hidden {
         // i18n: Link grabber, when all the page's links ({n} of them) are hidden by "Hide web pages"
         let text = crate::i18n::tn(

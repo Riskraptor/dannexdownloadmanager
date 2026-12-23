@@ -298,7 +298,14 @@ impl App {
             "complete" => {
                 self.complete.clear();
                 let mut rows = sample(&self.settings);
-                self.complete.push(Complete::new(rows.remove(0)));
+                let first = if tab == "video" {
+                    let mut video = rows.remove(1);
+                    video.page = Some("https://videos.example.com/watch/harbour-timelapse".into());
+                    video
+                } else {
+                    rows.remove(0)
+                };
+                self.complete.push(Complete::new(first));
                 if tab == "more" {
                     rows.into_iter()
                         .take(3)

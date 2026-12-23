@@ -317,34 +317,25 @@ pub(super) fn another_server(ctx: &Ctx, id: WorkerId, picked: &Picked, e: &Error
     false
 }
 
-/// Connection `id`'s pace on `src` (`speed` after `on_net`, `received` bytes): the planner splits
-/// by it and the server's figures follow it. With several servers, one far slower than the
+/// Connection `id`'s pace on `src`, as `look` says: the planner splits by it and the server's figures follow it. With several servers, one far slower than the
 /// others is left out, and a connection a better server has room for moves there (both
 /// `SlowConnection`: its part goes on from where it is, on the other server). Never under a
 /// speed limit, which slows every connection on purpose.
-pub(super) fn paced(
-    ctx: &Ctx,
-    id: WorkerId,
-    src: &Source,
-    speed: u64,
-    received: u64,
-    on_net: Duration,
-) -> Option<Error> {
+pub(super) fn paced(ctx: &Ctx, id: WorkerId, src: &Source, look: &Look) -> Option<Error> {
     if ctx.net.is_some() || limited(ctx) {
         return None;
     }
-    let measured = on_net >= MEASURE_AFTER;
+    let speed = look.speed;
+    let measured = look.sound && look.over >= MEASURE_AFTER;
     if measured {
         ctx.shared.with_planner(|p| p.set_speed(id, speed));
         src.measure(speed);
-        if received >= 256 * 1024 {
-            src.best.fetch_max(speed, Ordering::Relaxed);
-        }
     }
-    if !ctx.sources.is_multi() {
+    // What a connection does while the disk holds it up says nothing of its server.
+    if !ctx.sources.is_multi() || ctx.disk_behind() {
         return None;
     }
-    if measured && !src.is_main() && on_net >= SHED_GRACE && ctx.sources.too_slow(src.index) {
+    if measured && !src.is_main() && look.over >= SHED_GRACE && ctx.sources.too_slow(src.index) {
         ctx.sources
             .drop_source(src.index, "much slower than the others", &ctx.shared);
         return Some(Error::SlowConnection);
@@ -366,20 +357,19 @@ pub(super) async fn settle(
     saved: &ResumeState,
     cancel: &CancellationToken,
     part: &Path,
-    checksum: Option<&crate::verify::Hash>,
+    checksum: Option<&Expected>,
     pieces: Option<&Arc<crate::verify::Pieces>>,
-) -> Result<
-    (
-        Option<crate::verify::Hash>,
-        Option<Arc<crate::verify::Pieces>>,
-    ),
-    Error,
-> {
+) -> Result<(Option<Expected>, Option<Arc<crate::verify::Pieces>>), Error> {
     let shared = &ctx.shared;
     if ctx.sources.foreign().is_empty() {
         return Ok((checksum.cloned(), pieces.cloned()));
     }
     let (found_hash, found_pieces) = ctx.sources.found.lock().unwrap().clone();
+    // Found with the servers: not the person's word either.
+    let found_hash = found_hash.map(|hash| Expected {
+        hash,
+        servers: true,
+    });
     let pieces = pieces
         .cloned()
         .or(found_pieces)
@@ -392,7 +382,7 @@ pub(super) async fn settle(
         vouched_check(ctx, saved, cancel, part).await?;
         return Ok((None, None));
     };
-    match verify_part(shared, part, Some(&hash)).await {
+    match verify_part(shared, part, Some(&hash.hash)).await {
         Ok(()) => return Ok((None, None)),
         Err(Error::ChecksumMismatch(_)) => {}
         Err(e) => return Err(e),
@@ -401,25 +391,23 @@ pub(super) async fn settle(
     // again from the main address.
     shared.event(format!(
         "The file's {} doesn't match: the other servers' parts come again from the main server",
-        hash.algo.name()
+        hash.hash.algo.name()
     ));
     let ranges = ctx.sources.foreign_ranges();
     ctx.sources
         .only_main("its parts failed the file's checksum", shared);
     refetch(ctx, saved, cancel, &ranges).await?;
-    match (checksum, verify_part(shared, part, Some(&hash)).await) {
-        (_, Ok(())) => Ok((None, None)),
-        // The download's own hash (the user's, the server's): a mismatch fails it, as ever.
-        (Some(_), Err(e)) => Err(e),
+    match (checksum, verify_part(shared, part, Some(&hash.hash)).await) {
         // Only a hash found with the servers: the main server's file stands.
         (None, Err(Error::ChecksumMismatch(_))) => {
             shared.event(
                 "The published checksum doesn't match the main server's file; the file is kept as the main server sent it",
             );
-            Ok((None, None))
         }
-        (None, Err(e)) => Err(e),
+        // The person's fails the download, as ever; the server's own is told.
+        (_, checked) => hash.settle(checked, shared)?,
     }
+    Ok((None, None))
 }
 
 /// Without a hash, after the spot checks: when every other server whose bytes are in the file

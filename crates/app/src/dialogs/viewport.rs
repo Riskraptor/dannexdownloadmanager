@@ -437,7 +437,10 @@ pub(super) fn framed_window<T>(
             d.remove::<bool>(key.with("asked-logged"));
         });
         #[cfg(windows)]
-        ctx.data_mut(|d| d.insert_temp(key.with("owned"), crate::win32::dialog_owned_by_main()));
+        ctx.data_mut(|d| {
+            d.insert_temp(key.with("owned"), crate::win32::dialog_owned_by_main());
+            d.insert_temp(key.with("asked-in"), crate::win32::own_in_front());
+        });
     }
     // One of the person's size opens at the size it was left at, kept while it is open (the
     // window itself follows the pointer).
@@ -655,6 +658,11 @@ pub(super) fn framed_window<T>(
         }
     }
     if !matches!(out, Outcome::Open) {
+        #[cfg(windows)]
+        if asked_in_ddm(ctx, key) && !crate::offscreen() {
+            let from = ctx.data(|d| d.get_temp::<isize>(key.with("asked-in")).unwrap_or(0));
+            crate::win32::give_back(title, from);
+        }
         forget_window(ctx, vid, key);
     }
     out

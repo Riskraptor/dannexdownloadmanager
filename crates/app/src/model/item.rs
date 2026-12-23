@@ -60,6 +60,13 @@ pub struct Item {
     /// added or in its progress window; None: those ticked in Options.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub networks: Option<Vec<String>>,
+    /// How many connections it may open, chosen for it alone (its progress window's Speed Limiter
+    /// tab); None: what Options says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connections: Option<u32>,
+    /// What the person changed in its request (File Properties → Request...).
+    #[serde(default, skip_serializing_if = "OwnRequest::unsaved")]
+    pub request: OwnRequest,
     /// A video from a page, downloaded by yt-dlp (its `url` is the page).
     #[serde(default)]
     pub video: Option<VideoSpec>,
@@ -118,6 +125,10 @@ pub struct Item {
     /// restart, in the same browser.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bot_check: Option<crate::handback::BotCheck>,
+    /// It finished, but its file can't be vouched for (the server never said how long it is, or
+    /// sent a checksum that isn't the file's): the list and Download complete say so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doubt: Option<mdm_engine::Doubt>,
     /// Its last run ended on an expired link (crate::refresh::expired): the progress window
     /// and the error offer Refresh download address. Set and cleared as each run ends; kept, so
     /// it is still offered after a restart.
@@ -144,6 +155,9 @@ pub struct Item {
     /// The session's temporary view while a torrent is being checked; never saved.
     #[serde(skip)]
     pub torrent_check: Option<(u64, u64)>,
+    /// It failed and starts again by itself then (autoresume.rs), and what it waits for.
+    #[serde(skip)]
+    pub retry: Option<(std::time::Instant, crate::autoresume::Why)>,
     /// The engine's last view of this download (segments, connections).
     #[serde(skip)]
     pub snap: Option<mdm_engine::Snapshot>,
@@ -348,6 +362,8 @@ impl Item {
             added: Some(now_stamp()),
             own_limit: None,
             networks: None,
+            connections: None,
+            request: OwnRequest::default(),
             video: None,
             torrent: None,
             ed2k: None,
@@ -362,11 +378,13 @@ impl Item {
             rename_on_complete: None,
             preexisting_folder: false,
             bot_check: None,
+            doubt: None,
             link_expired: false,
             replaces: None,
             provisional: false,
             live: None,
             torrent_check: None,
+            retry: None,
             snap: None,
             login: None,
             context: Default::default(),
@@ -495,6 +513,13 @@ impl Item {
         }
     }
 
+    /// It downloads a file whose end isn't known (the server gave no length; a radio station's
+    /// has none): what has come can be kept as the file.
+    pub fn has_no_end(&self) -> bool {
+        let file = matches!(&self.live, Some(l) if matches!(l.dl, Job::File(_)));
+        file && self.status == Status::Downloading && self.size.is_none() && self.downloaded > 0
+    }
+
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and
     /// those gallery-dl downloads itself.
     pub fn gallery_files(&self) -> Option<mdm_tools::gallery::Files> {
@@ -528,12 +553,57 @@ impl Item {
 
     /// Resume / Download Now may start it: not running, and not finished (a gallery finished
     /// may start again: it fetches the files not there yet, #58).
+    /// It runs, or failed and starts again by itself: Stop is for it.
+    pub fn can_stop(&self) -> bool {
+        self.live.is_some() || self.retry.is_some()
+    }
+
+    /// The time until it starts again by itself, after a failure.
+    pub fn again_in(&self) -> Option<String> {
+        let (at, _) = self.retry.filter(|_| self.live.is_none())?;
+        let left = at.saturating_duration_since(std::time::Instant::now());
+        Some(super::time(left.as_secs_f64().ceil()))
+    }
+
     pub fn can_start(&self) -> bool {
         self.live.is_none()
             && (matches!(
                 self.status,
                 Status::Queued | Status::Stopped | Status::Error
             ) || (self.status == Status::Complete && self.gallery.is_some()))
+    }
+
+    /// Whether it is a file DDM's engine asks its server for: a video, a torrent, a gallery, an
+    /// eD2k link and a phone's file have their own ways.
+    pub fn is_engine_file(&self) -> bool {
+        self.video.is_none()
+            && self.torrent.is_none()
+            && self.gallery.is_none()
+            && self.ed2k.is_none()
+            && self.remote.is_none()
+    }
+
+    /// It doesn't get through to its server: it failed on that, or its connections try again and
+    /// none receives. After a restart what a failed one failed on isn't known: it may have.
+    pub fn unconnected(&self) -> bool {
+        use mdm_engine::download::ConnStatus as C;
+        let concerns = crate::network::connect::concerns;
+        if !self.is_engine_file() {
+            return false;
+        }
+        match (&self.snap, self.status) {
+            (None, Status::Error) => true,
+            (Some(s), Status::Error) => s.failure.as_ref().is_none_or(concerns),
+            (Some(s), Status::Downloading) => {
+                let of = |c: &C| match c {
+                    C::Retrying(e) | C::Failed(e) => concerns(e),
+                    _ => false,
+                };
+                let mut all = s.connections.iter().map(|c| &c.status);
+                !all.clone().any(|c| matches!(c, C::Receiving)) && all.any(of)
+            }
+            _ => false,
+        }
     }
 
     /// Partly downloaded, its data can go along to another folder (`mdm_engine::relocate`): one
@@ -676,11 +746,26 @@ impl Item {
             // i18n: a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
             Status::Complete if self.missing => crate::i18n::t("File missing").into(),
             // A warning stands against its file: said where it is seen before Open.
-            Status::Complete => crate::safety::status_note(self)
-                // i18n: a download's status (state it is in, not a command): finished
-                .unwrap_or_else(|| crate::i18n::t("Complete").into()),
-            // i18n: a download's status (state it is in, not a command): it failed
-            Status::Error => crate::i18n::t("Error").into(),
+            Status::Complete => crate::safety::status_note(self).unwrap_or_else(|| {
+                match self.doubt {
+                    // i18n: a finished download's status in the list, short: the server never said how long the file is, so DDM can't tell whether all of it came
+                    Some(Doubt::Size) => crate::i18n::t("Complete, size not confirmed"),
+                    // i18n: a finished download's status in the list, short: the checksum the server sent with the file isn't the file's (often the server's mistake)
+                    Some(Doubt::Checksum) => crate::i18n::t("Complete, checksum differs"),
+                    // i18n: a download's status (state it is in, not a command): finished
+                    None => crate::i18n::t("Complete"),
+                }
+                .into()
+            }),
+            Status::Error => match self.again_in() {
+                Some(time) => crate::i18n::fmt(
+                    // i18n: the list's Status column, short: the download failed (the network, a server that is down, a site that refused) and starts again by itself; {time} is the time until then, e.g. "1 min 25 sec"
+                    crate::i18n::t("Again in {time}"),
+                    &[("time", &time)],
+                ),
+                // i18n: a download's status (state it is in, not a command): it failed
+                None => crate::i18n::t("Error").into(),
+            },
             // Where IDM leaves the cell blank (nothing yet, or no size to take a share of), it
             // says what the download is doing.
             // i18n: a download's status (state it is in, not a command): waiting in a queue for its turn

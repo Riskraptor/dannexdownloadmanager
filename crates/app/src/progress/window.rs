@@ -296,6 +296,13 @@ impl Progress {
         };
         let action = match action {
             Action::None => self
+                .pending_conns
+                .take()
+                .map_or(Action::None, Action::Connections),
+            a => a,
+        };
+        let action = match action {
+            Action::None => self
                 .pending_share
                 .take()
                 .map_or(Action::None, Action::Share),

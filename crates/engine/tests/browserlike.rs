@@ -92,6 +92,46 @@ async fn a_bot_check_is_passed_the_way_a_browser_connects() {
     );
 }
 
+/// Past the bot check, the file comes over several browser-like connections, each its own; a site
+/// that lets fewer in is taken at its word.
+#[tokio::test]
+async fn its_other_connections_go_the_same_way() {
+    let get = async |faults: &str| {
+        let s = server(faults).await;
+        let dir = tempfile::tempdir().unwrap();
+        let out = Download::start(
+            Request {
+                url: s.url("/gen/6M/several.apk?seed=785").parse().unwrap(),
+                headers: handed_over(),
+                dest: Destination::Dir(dir.path().to_owned()),
+            },
+            Options {
+                max_connections: 6,
+                ..opts()
+            },
+        )
+        .wait()
+        .await
+        .expect("the file comes");
+        same_content(&out.path, 785, 6 << 20);
+        settled_log(&s).await
+    };
+    let log = get("browser_only=1&rate=1M").await;
+    assert!(
+        log[1..].iter().all(|e| e.sec_fetch_mode.is_some()),
+        "{log:?}"
+    );
+    let parts = |log: &[LogEntry]| {
+        let of = log.iter().filter(|e| e.status == 206 && e.bytes_sent > 0);
+        let peers: std::collections::HashSet<_> = of.map(|e| e.peer).collect();
+        peers.len()
+    };
+    assert!(parts(&log) >= 3, "{log:?}");
+    let log = get("browser_only=1&rate=1M&max_conns=2").await;
+    let refused = log.iter().filter(|e| e.status == 503).count();
+    assert!((1..=6).contains(&refused), "{refused}: {log:?}");
+}
+
 #[tokio::test]
 async fn the_user_agent_handed_over_is_the_one_sent() {
     let s = server("browser_only=1").await;
@@ -334,7 +374,8 @@ async fn over_https_the_handshake_itself_is_what_gets_through() {
 }
 
 /// The file's information window looks first (`probe_kept`): its browser-like answer is kept
-/// for the download, so a click costs one refused request and one that gets through, no more.
+/// for the download, so a click costs one refused request and one that gets through, no more (on
+/// one connection: several bring their own parts).
 #[tokio::test]
 async fn a_look_and_its_download_ask_once_more_in_all() {
     let s = server("browser_only=1").await;
@@ -351,7 +392,10 @@ async fn a_look_and_its_download_ask_once_more_in_all() {
             headers: handed_over(),
             dest: Destination::Dir(dir.path().to_owned()),
         },
-        opts(),
+        Options {
+            max_connections: 1,
+            ..opts()
+        },
         kept,
     )
     .wait()

@@ -98,6 +98,6 @@ DDM itself still sends nothing anywhere: the server talks only to the DDM on thi
 |---|---|
 | Dannex Download Manager isn't running | Start DDM. The server can't start it for you. |
 | The automation API is off | Tick **Options → Remote → Automation API** in DDM, or run `dannexdownloadmanager-cli api on` with DDM running. |
-| DDM didn't answer in time | A window in DDM may be waiting for you (a question, **Add torrent**); answer it and ask again. |
+| DDM is too busy to answer | The computer is held up, or a window in DDM is waiting for you (a question, **Add torrent**): answer it. DDM may still do what was asked, so have the assistant look at the list first. |
 | DDM refused the request | DDM's channel file is from an earlier start; restart DDM. |
 | The tools don't show up at all | Check the path in the assistant's settings, and restart the assistant. Started by hand, `dannexdownloadmanager-mcp --help` says what it is. |

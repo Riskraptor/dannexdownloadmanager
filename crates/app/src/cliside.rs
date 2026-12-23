@@ -31,8 +31,8 @@ impl mdm_cli::FromApp for CliSide {
         })
     }
 
-    fn route(&self) -> mdm_engine::Route {
-        crate::store::settings_only().map_or(mdm_engine::Route::Any, |s| chosen_route(&s))
+    fn way(&self) -> mdm_cli::Pending<'_, mdm_cli::Way> {
+        Box::pin(async { way_of(&crate::store::settings_only().unwrap_or_default()).await })
     }
 
     fn torrents(&self, state: std::path::PathBuf) -> Option<Result<mdm_torrent::Config, String>> {
@@ -62,12 +62,24 @@ fn torrents_for(
     })
 }
 
-/// The network adapter `settings` choose, as it is now; `Route::Any` when they choose none.
-fn chosen_route(settings: &Settings) -> mdm_engine::Route {
-    if settings.net_adapter.trim().is_empty() {
-        return mdm_engine::Route::Any;
+/// How `settings` send what isn't one address's download: through the network adapter they
+/// choose, as it is now (`Route::Any` when they choose none), their proxy and their DNS.
+async fn way_of(settings: &Settings) -> mdm_cli::Way {
+    let route = if settings.net_adapter.trim().is_empty() {
+        mdm_engine::Route::Any
+    } else {
+        crate::netwatch::route_now(&settings.net_adapter)
+    };
+    crate::settings::share_route(route.clone());
+    // While the adapter isn't there nothing is sent, not for the script either.
+    if settings.proxy_mode == 2 && !matches!(route, mdm_engine::Route::Down { .. }) {
+        crate::pacfetch::fetch_now(&settings.proxy_script).await;
     }
-    crate::netwatch::route_now(&settings.net_adapter)
+    mdm_cli::Way {
+        route,
+        proxy: settings.proxy(),
+        dns: settings.dns(),
+    }
 }
 
 /// The options the app's own download of `url` starts with under `settings` (none handed over

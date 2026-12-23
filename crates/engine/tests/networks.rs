@@ -284,6 +284,29 @@ async fn a_limit_per_address_holds_for_each_network() {
     );
 }
 
+/// The number of connections chosen while it runs holds for each network: more on both, then
+/// fewer on both, and the file comes whole.
+#[tokio::test]
+async fn the_number_of_connections_changes_on_every_network() {
+    let s = server("rate=512K").await;
+    let (_board, choice) = both();
+    let o = Options {
+        max_connections: 2,
+        ..opts(&choice)
+    };
+    let d = start(&s, &format!("/gen/32M/a.bin?seed={SEED}"), o);
+    let on = |d: &Under, n: u8| d.view(n).map_or(0, |v| v.receiving);
+    let are = |n: usize| move |d: &Under| [2, 3].iter().all(|i| on(d, *i) as usize == n);
+    d.until("two on each", are(2)).await;
+    d.dl.set_connections(5);
+    d.until("five on each", are(5)).await;
+    d.dl.set_connections(1);
+    d.until("one on each", are(1)).await;
+    d.dl.set_connections(6);
+    s.set_faults(Faults::default());
+    d.whole(32 << 20).await;
+}
+
 /// A slow phone beside a fast fibre stays in, without being asked over and over.
 #[tokio::test]
 async fn a_slow_network_is_not_left_out() {
@@ -320,6 +343,8 @@ async fn a_slow_network_is_not_left_out() {
 #[tokio::test]
 async fn a_slow_network_keeps_no_player_waiting() {
     let s = server("").await;
+    // Where the first request, to this computer, can't be held to its network, it comes from here.
+    line(&s, 1, "line=8M");
     line(&s, 2, "line=8M");
     line(&s, 3, "line=128K");
     let (_board, choice) = both();

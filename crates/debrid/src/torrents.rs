@@ -5,7 +5,7 @@
 //!
 //! Each service from its public API documentation (read 2026-11-06):
 //! - Real-Debrid: `torrents/addMagnet`, `torrents/info/{id}`, `torrents/selectFiles/{id}`
-//!   (`files=all`), `torrents/delete/{id}`; the finished torrent's `links` are its own hoster
+//!   (`files=all`, or the ticked ones' ids), `torrents/delete/{id}`; the finished torrent's `links` are its own hoster
 //!   links, unrestricted as any (`unrestrict/link`).
 //! - AllDebrid: `v4/magnet/upload` (`magnets[]`), `v4.1/magnet/status` (`statusCode` 0–3 working,
 //!   4 ready, 5 and up failed), `v4/magnet/files` (`id[]`, a tree of `n`/`s`/`l`/`e`),
@@ -22,13 +22,17 @@ use std::time::Duration;
 
 use mdm_engine::download::{SegmentView, State};
 use mdm_engine::{Destination, Download, ServiceFault, Snapshot};
-use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
 use crate::{Debrid, Fault, ServiceKind, Session, alldebrid, premiumize, realdebrid, torbox};
 
+mod answers;
+mod files;
 mod play;
+pub(crate) use answers::*;
+pub(crate) use files::pick;
+pub use files::{Wanted, Written};
 pub use play::PlayFile;
 
 /// How the service is doing with a torrent.
@@ -84,12 +88,24 @@ impl Session {
         }
     }
 
-    async fn torrent_status(&self, id: &str) -> Result<Status, Fault> {
+    /// How torrent `id` is doing; `wanted`: the files ticked of it (None: all).
+    async fn torrent_status(&self, id: &str, wanted: Option<&[Wanted]>) -> Result<Status, Fault> {
+        let status = self.status_of(id, wanted).await?;
+        Ok(match status {
+            Status::Ready { name, files } => Status::Ready {
+                name,
+                files: files::keep(wanted, files),
+            },
+            s => s,
+        })
+    }
+
+    async fn status_of(&self, id: &str, wanted: Option<&[Wanted]>) -> Result<Status, Fault> {
         match self.account.service {
             ServiceKind::RealDebrid => {
-                self.with_token(
-                    |t| async move { realdebrid::torrent_status(&self.http, &t, id).await },
-                )
+                self.with_token(|t| async move {
+                    realdebrid::torrent_status(&self.http, &t, id, wanted).await
+                })
                 .await
             }
             ServiceKind::AllDebrid => {
@@ -105,7 +121,7 @@ impl Session {
                 match torbox::state(&i) {
                     Some(s) => Ok(s),
                     None => Ok(Status::Ready {
-                        files: torbox::files(&self.http, &key, kind, n, &i).await?,
+                        files: torbox::files(&self.http, &key, kind, n, &i, wanted).await?,
                         name: i.name,
                     }),
                 }
@@ -186,6 +202,13 @@ pub fn safe_path(path: &str) -> Option<PathBuf> {
     (!out.as_os_str().is_empty()).then_some(out)
 }
 
+/// How many times a torrent the service calls ready is asked for its files while it lists none.
+const EMPTY_LISTS: u32 = 24;
+
+/// How many times in a row a service that doesn't answer is asked again, each time after twice
+/// the wait (about ten minutes in all, asked every 5 s).
+const UNANSWERED: u32 = 6;
+
 /// What the app gives a torrent through the service.
 #[derive(Clone, Debug)]
 pub struct Order {
@@ -197,6 +220,11 @@ pub struct Order {
     pub transfer: Option<String>,
     /// Its folder: the files go under it, in their paths.
     pub folder: PathBuf,
+    /// The files ticked of a torrent of several (None: all of them).
+    pub wanted: Option<Vec<Wanted>>,
+    /// The files its earlier runs wrote (`RemoteTorrent::written`). None: it was added before DDM
+    /// kept them, and a file of the right length is taken for its own.
+    pub written: Option<Vec<Written>>,
     /// The downloads' options (connections, proxy, DNS, adapter, speed limit); the unlocker is
     /// set here.
     pub net: mdm_engine::Options,
@@ -223,6 +251,8 @@ struct Shared {
     current: Option<Download>,
     folder: Option<PathBuf>,
     saved_files: Vec<PathBuf>,
+    /// Which file each of the service's goes to, this run's and the earlier ones'.
+    written: Vec<Written>,
     preexisting_folder: bool,
     /// The service's files once it has them (the player's playlist), each one's place on the
     /// disk once it is whole, and the one downloading now.
@@ -256,6 +286,7 @@ impl RemoteTorrent {
         let shared = Arc::new(Mutex::new(Shared {
             state: Some(State::Probing),
             transfer: order.transfer.clone(),
+            written: order.written.clone().unwrap_or_default(),
             ..Default::default()
         }));
         let session = debrid.session(order.account);
@@ -303,23 +334,60 @@ impl RemoteTorrent {
         let service = s.account.service.name();
         let cancelled = || Fault::Service(ServiceFault::Other("cancelled".into()));
         let known = self.shared.lock().unwrap().transfer.clone();
-        let id = match known {
+        let mut sent = known.is_none();
+        let mut id = match known {
             Some(id) => id,
-            None => {
-                let id = s.torrent_add(order.magnet.as_str()).await?;
-                self.note(format!("Sent to {service}"));
-                self.shared.lock().unwrap().transfer = Some(id.clone());
-                id
-            }
+            None => self.send(&s, &order).await?,
         };
         // The service at work: asked every `poll`, the event log told when its word or the
         // percentage (by tens) changes.
         let mut said = String::new();
+        let (mut empty, mut unanswered) = (0, 0);
         let (name, files) = loop {
-            match s.torrent_status(&id).await? {
-                Status::Ready { name, files } => break (name, files),
-                Status::Failed(f) => return Err(Fault::Service(f)),
-                Status::Working { progress, what } => {
+            let mut wait = order.poll;
+            let status = s.torrent_status(&id, order.wanted.as_deref()).await;
+            if status.is_ok() {
+                unanswered = 0;
+            }
+            match status {
+                // Ready, its file list still to come. It stays at the service whatever happens.
+                Ok(Status::Ready { files, .. }) if files.is_empty() => {
+                    empty += 1;
+                    if empty > EMPTY_LISTS {
+                        return Err(Fault::Service(ServiceFault::NoFiles));
+                    }
+                    let line = format!("{service} has the torrent, but lists no files yet");
+                    if line != said {
+                        self.note(line.clone());
+                        said = line;
+                    }
+                }
+                Ok(Status::Ready { name, files }) => break (name, files),
+                // No longer on the account's list (finished once and downloaded again, or taken
+                // off there): it goes there anew.
+                Ok(Status::Failed(ServiceFault::FileUnavailable))
+                | Err(Fault::Service(ServiceFault::FileUnavailable))
+                    if !sent =>
+                {
+                    sent = true;
+                    id = self.send(&s, &order).await?;
+                    continue;
+                }
+                Ok(Status::Failed(f)) => return Err(Fault::Service(f)),
+                // Down or too busy for a moment: the torrent goes on there meanwhile.
+                Err(Fault::Service(f)) if f.retry_wait().is_some() && unanswered < UNANSWERED => {
+                    unanswered += 1;
+                    wait *= 1 << unanswered;
+                    if let ServiceFault::TooManyRequests(Some(asked)) = &f {
+                        wait = wait.max(*asked);
+                    }
+                    self.note(format!(
+                        "{service}: {f}; asking again in {} s",
+                        wait.as_secs().max(1)
+                    ));
+                }
+                Err(e) => return Err(e),
+                Ok(Status::Working { progress, what }) => {
                     self.shared.lock().unwrap().working = Some(progress);
                     let line = match progress {
                         Some(p) => format!(
@@ -335,7 +403,7 @@ impl RemoteTorrent {
                 }
             }
             tokio::select! {
-                _ = tokio::time::sleep(order.poll) => {}
+                _ = tokio::time::sleep(wait) => {}
                 _ = self.cancel.cancelled() => return Err(cancelled()),
             }
         };
@@ -344,6 +412,13 @@ impl RemoteTorrent {
             "{service} has the torrent: {} file(s), downloading them",
             files.len()
         ));
+        if let Some(w) = order.wanted.as_ref().filter(|w| w.len() != files.len()) {
+            self.note(format!(
+                "{} file(s) are ticked; {service} gives {}",
+                w.len(),
+                files.len()
+            ));
+        }
         let total: u64 = files.iter().map(|f| f.size).sum();
         {
             let mut sh = self.shared.lock().unwrap();
@@ -358,9 +433,11 @@ impl RemoteTorrent {
             _ => Some(Arc::new(crate::AccountUnlocker { session: s.clone() })
                 as Arc<dyn mdm_engine::Unlocker>),
         };
-        // As torrent programs do: one file goes into the folder itself, several into a folder
-        // named after the torrent (a path that already starts with that name isn't doubled).
-        let folder = if files.len() == 1 {
+        // As torrent programs do: a torrent of one file goes into the folder itself, one of
+        // several into a folder named after it, whatever was ticked (a path that already starts
+        // with that name isn't doubled).
+        let alone = files.len() == 1 && order.wanted.is_none();
+        let folder = if alone {
             order.folder.clone()
         } else {
             order
@@ -371,17 +448,15 @@ impl RemoteTorrent {
             let t = path.trim_start_matches(['/', '\\']);
             // The one file by its name, whatever folder the service keeps it in (TorBox's
             // `<torrent>/<file>`).
-            if files.len() == 1 {
+            if alone {
                 return t.rsplit(['/', '\\']).next().unwrap_or(t).to_owned();
             }
             match t.split_once(['/', '\\']) {
-                Some((first, rest)) if files.len() > 1 && first.trim() == name.trim() => {
-                    rest.to_owned()
-                }
+                Some((first, rest)) if first.trim() == name.trim() => rest.to_owned(),
                 _ => t.to_owned(),
             }
         };
-        if files.len() > 1
+        if !alone
             && order.transfer.is_none()
             && std::fs::read_dir(&folder).is_ok_and(|mut rd| rd.next().is_some())
         {
@@ -408,20 +483,41 @@ impl RemoteTorrent {
                 None if f.path.trim().is_empty() => PathBuf::new(),
                 None => return Err(Fault::Service(ServiceFault::UnsafeName(f.path.clone()))),
             };
+            let key = files::key(i, f);
+            let recorded = {
+                let sh = self.shared.lock().unwrap();
+                let w = sh.written.iter().find(|w| w.of == key);
+                w.map(|w| w.file.clone())
+            };
+            let mut dest = recorded.clone().unwrap_or(dest);
             // An earlier run's files under their former names (`.mdm.*`) go on as today's.
             if !dest.as_os_str().is_empty() {
                 mdm_engine::state::migrate_legacy(&dest);
             }
-            if !dest.as_os_str().is_empty()
-                && dest.is_file()
+            let there = std::fs::metadata(&dest).ok().filter(|m| m.is_file());
+            if let Some(m) = there
                 && !mdm_engine::state::state_path(&dest).exists()
             {
-                // Done in an earlier run.
-                let mut sh = self.shared.lock().unwrap();
-                sh.done += f.size;
-                sh.paths[i] = Some(dest.clone());
-                sh.saved_files.push(dest);
-                continue;
+                let ours = recorded.is_some() || order.written.is_none();
+                if ours && (f.size == 0 || m.len() == f.size) {
+                    // Done in an earlier run.
+                    let mut sh = self.shared.lock().unwrap();
+                    sh.done += m.len();
+                    sh.paths[i] = Some(dest.clone());
+                    sh.saved_files.push(dest);
+                    continue;
+                }
+                // Another file under this name: it stays, this one gets a number.
+                if let (Some(dir), Some(name)) = (dest.parent(), dest.file_name()) {
+                    let name = name.to_string_lossy().into_owned();
+                    dest = mdm_engine::naming::unique_path(dir, &name);
+                    self.note(format!(
+                        "{name} is another file already: saved with a number"
+                    ));
+                }
+            }
+            if !dest.as_os_str().is_empty() {
+                self.writes(&key, &dest);
             }
             let opts = mdm_engine::Options {
                 unlocker: unlocker.clone(),
@@ -494,9 +590,11 @@ impl RemoteTorrent {
             sh.at = None;
             sh.paths[i] = Some(out.path.clone());
             sh.saved_files.push(out.path.clone());
+            drop(sh);
+            self.writes(&key, &out.path);
             // One file: the download is that file.
-            if files.len() == 1 {
-                sh.folder = Some(out.path);
+            if alone {
+                self.shared.lock().unwrap().folder = Some(out.path);
             }
         }
         // Everything is here: the torrent goes from the account's list (Premiumize: the record
@@ -509,10 +607,38 @@ impl RemoteTorrent {
             )),
         }
         let mut sh = self.shared.lock().unwrap();
-        if files.len() != 1 || sh.folder.is_none() {
-            sh.folder = Some(folder);
+        if sh.folder.is_none() {
+            // The one file done in an earlier run, or the torrent's folder.
+            let one = sh.saved_files.first().filter(|_| alone).cloned();
+            sh.folder = Some(one.unwrap_or(folder));
         }
         Ok(())
+    }
+
+    /// Send the torrent to the service: its id there.
+    async fn send(&self, s: &Session, order: &Order) -> Result<String, Fault> {
+        let id = s.torrent_add(order.magnet.as_str()).await?;
+        self.note(format!("Sent to {}", s.account.service.name()));
+        self.shared.lock().unwrap().transfer = Some(id.clone());
+        Ok(id)
+    }
+
+    /// The service's file `of` goes to `file`.
+    fn writes(&self, of: &str, file: &Path) {
+        let mut sh = self.shared.lock().unwrap();
+        match sh.written.iter_mut().find(|w| w.of == of) {
+            Some(w) => w.file = file.to_owned(),
+            None => sh.written.push(Written {
+                of: of.to_owned(),
+                file: file.to_owned(),
+            }),
+        }
+    }
+
+    /// Where its files go, for the next run ([`Order::written`]): more than `known`, or changed.
+    pub fn written(&self, known: Option<&[Written]>) -> Option<Vec<Written>> {
+        let sh = self.shared.lock().unwrap();
+        (known != Some(sh.written.as_slice())).then(|| sh.written.clone())
     }
 
     /// The files written for this torrent, and the one a stop or a failure cut short: for
@@ -642,174 +768,6 @@ fn request(link: &Url, dest: &Path, folder: &Path) -> mdm_engine::Request {
     }
 }
 
-// ---- each service's answers -------------------------------------------------------------------
-
-/// Real-Debrid's `torrents/info/{id}`.
-#[derive(Debug, Deserialize)]
-pub(crate) struct RdInfo {
-    #[serde(default)]
-    pub filename: String,
-    #[serde(default)]
-    pub status: String,
-    #[serde(default)]
-    pub progress: f64,
-    #[serde(default)]
-    pub files: Vec<RdFile>,
-    #[serde(default)]
-    pub links: Vec<String>,
-}
-
-#[derive(Debug, Deserialize)]
-pub(crate) struct RdFile {
-    #[serde(default)]
-    pub path: String,
-    #[serde(default)]
-    pub bytes: u64,
-    #[serde(default)]
-    pub selected: i64,
-}
-
-/// What Real-Debrid's answer means. `waiting_files_selection` is answered by the caller.
-pub(crate) fn rd_status(i: RdInfo) -> Status {
-    use ServiceFault as F;
-    match i.status.as_str() {
-        "downloaded" => {
-            let chosen: Vec<&RdFile> = i.files.iter().filter(|f| f.selected == 1).collect();
-            // One link per chosen file, in order; otherwise (packed in an archive) the service
-            // names each link's file itself.
-            let files = if chosen.len() == i.links.len() {
-                chosen
-                    .iter()
-                    .zip(&i.links)
-                    .map(|(f, l)| RemoteFile {
-                        path: f.path.clone(),
-                        size: f.bytes,
-                        link: l.clone(),
-                    })
-                    .collect()
-            } else {
-                i.links
-                    .iter()
-                    .map(|l| RemoteFile {
-                        path: String::new(),
-                        size: 0,
-                        link: l.clone(),
-                    })
-                    .collect()
-            };
-            Status::Ready {
-                name: i.filename,
-                files,
-            }
-        }
-        "magnet_error" | "dead" => Status::Failed(F::TorrentUnavailable),
-        "virus" => Status::Failed(F::FileRefused),
-        "error" => Status::Failed(F::ServiceDown),
-        what => Status::Working {
-            progress: Some((i.progress / 100.0) as f32),
-            what: what.replace('_', " "),
-        },
-    }
-}
-
-/// AllDebrid's `magnet/status` entry (v4.1).
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct AdMagnet {
-    #[serde(default)]
-    pub filename: String,
-    #[serde(default)]
-    pub size: u64,
-    #[serde(default)]
-    pub status: String,
-    #[serde(default)]
-    pub status_code: i64,
-    #[serde(default)]
-    pub downloaded: u64,
-}
-
-/// What AllDebrid's `statusCode` means (Ready is completed by `magnet/files`).
-pub(crate) fn ad_status(m: &AdMagnet) -> Option<Status> {
-    use ServiceFault as F;
-    match m.status_code {
-        0..=3 => Some(Status::Working {
-            progress: (m.size > 0).then(|| m.downloaded as f32 / m.size as f32),
-            what: m.status.to_lowercase(),
-        }),
-        4 => None,
-        11 => Some(Status::Failed(F::FileUnavailable)),
-        15 => Some(Status::Failed(F::TorrentUnavailable)),
-        _ => Some(Status::Failed(F::Other(if m.status.is_empty() {
-            format!("error {}", m.status_code)
-        } else {
-            m.status.clone()
-        }))),
-    }
-}
-
-/// AllDebrid's `magnet/files` tree: a folder (`n`, `e`) or a file (`n`, `s`, `l`).
-#[derive(Debug, Deserialize)]
-pub(crate) struct AdNode {
-    #[serde(default)]
-    pub n: String,
-    #[serde(default)]
-    pub s: u64,
-    pub l: Option<String>,
-    #[serde(default)]
-    pub e: Vec<AdNode>,
-}
-
-pub(crate) fn ad_flatten(nodes: &[AdNode], prefix: &str, out: &mut Vec<RemoteFile>) {
-    for n in nodes {
-        let path = if prefix.is_empty() {
-            n.n.clone()
-        } else {
-            format!("{prefix}/{}", n.n)
-        };
-        match &n.l {
-            Some(l) => out.push(RemoteFile {
-                path,
-                size: n.s,
-                link: l.clone(),
-            }),
-            None => ad_flatten(&n.e, &path, out),
-        }
-    }
-}
-
-/// Premiumize's `transfer/list` entry.
-#[derive(Debug, Deserialize)]
-pub(crate) struct PmTransfer {
-    #[serde(default)]
-    pub id: String,
-    #[serde(default)]
-    pub name: String,
-    #[serde(default)]
-    pub status: String,
-    #[serde(default)]
-    pub progress: Option<f64>,
-    #[serde(default)]
-    pub message: Option<String>,
-    pub folder_id: Option<String>,
-    pub file_id: Option<String>,
-}
-
-pub(crate) fn pm_working(t: &PmTransfer) -> Option<Status> {
-    match t.status.as_str() {
-        "finished" | "seeding" => None,
-        "error" | "deleted" | "banned" | "timeout" => Some(Status::Failed(ServiceFault::Other(
-            t.message
-                .clone()
-                .filter(|m| !m.is_empty())
-                .unwrap_or_else(|| t.status.clone()),
-        ))),
-        what => Some(Status::Working {
-            progress: t.progress.map(|p| p as f32),
-            what: what.to_owned(),
-        }),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -837,84 +795,6 @@ mod tests {
         assert!(
             p.components().all(|c| matches!(c, Component::Normal(_))),
             "{p:?}"
-        );
-    }
-
-    #[test]
-    fn real_debrids_documented_states() {
-        let ready: RdInfo = serde_json::from_str(
-            r#"{"id":"T","filename":"Show","hash":"h","bytes":3,"original_bytes":4,"host":"real-debrid.com",
-            "split":2000,"progress":100,"status":"downloaded","added":"2026-11-06T00:00:00.000Z",
-            "files":[{"id":1,"path":"/Show/a.mkv","bytes":2,"selected":1},{"id":2,"path":"/Show/x.nfo","bytes":1,"selected":0},
-            {"id":3,"path":"/Show/b.mkv","bytes":1,"selected":1}],
-            "links":["https://real-debrid.com/d/A","https://real-debrid.com/d/B"],"ended":"2026-11-06T00:00:00.000Z"}"#,
-        )
-        .unwrap();
-        let Status::Ready { name, files } = rd_status(ready) else {
-            panic!("ready")
-        };
-        assert_eq!(name, "Show");
-        assert_eq!(
-            files
-                .iter()
-                .map(|f| (f.path.as_str(), f.link.as_str()))
-                .collect::<Vec<_>>(),
-            vec![
-                ("/Show/a.mkv", "https://real-debrid.com/d/A"),
-                ("/Show/b.mkv", "https://real-debrid.com/d/B")
-            ]
-        );
-        let busy: RdInfo = serde_json::from_str(
-            r#"{"status":"downloading","progress":42.5,"files":[],"links":[]}"#,
-        )
-        .unwrap();
-        assert_eq!(
-            rd_status(busy),
-            Status::Working {
-                progress: Some(0.425),
-                what: "downloading".into()
-            }
-        );
-        let dead: RdInfo = serde_json::from_str(r#"{"status":"dead"}"#).unwrap();
-        assert_eq!(
-            rd_status(dead),
-            Status::Failed(ServiceFault::TorrentUnavailable)
-        );
-    }
-
-    #[test]
-    fn alldebrids_documented_codes_and_tree() {
-        let m = |code, status: &str| AdMagnet {
-            filename: "x".into(),
-            size: 100,
-            status: status.into(),
-            status_code: code,
-            downloaded: 25,
-        };
-        assert_eq!(
-            ad_status(&m(1, "Downloading")),
-            Some(Status::Working {
-                progress: Some(0.25),
-                what: "downloading".into()
-            })
-        );
-        assert_eq!(ad_status(&m(4, "Ready")), None);
-        assert_eq!(
-            ad_status(&m(15, "File not available - no peer")),
-            Some(Status::Failed(ServiceFault::TorrentUnavailable))
-        );
-        let tree: Vec<AdNode> = serde_json::from_str(
-            r#"[{"n":"Show","e":[{"n":"a.mkv","s":2,"l":"https://alldebrid.com/f/A"},{"n":"Sub","e":[{"n":"b.srt","s":1,"l":"https://alldebrid.com/f/B"}]}]}]"#,
-        )
-        .unwrap();
-        let mut files = Vec::new();
-        ad_flatten(&tree, "", &mut files);
-        assert_eq!(
-            files
-                .iter()
-                .map(|f| (f.path.as_str(), f.size))
-                .collect::<Vec<_>>(),
-            vec![("Show/a.mkv", 2), ("Show/Sub/b.srt", 1)]
         );
     }
 }

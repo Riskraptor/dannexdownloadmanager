@@ -236,7 +236,7 @@ fn proxied(cmd: &Command) -> Option<String> {
 
 /// #363: Options -> Proxy / Socks reaches yt-dlp: the address on the command line, a login
 /// only in the environment, never as an argument; a manual proxy only for its ticked
-/// schemes; "no proxy" and a script's DIRECT: nothing added, so yt-dlp's own default stays.
+/// schemes; "no proxy" and a script's DIRECT: straight to the servers.
 #[test]
 fn a_helper_is_given_the_proxy_of_the_settings() {
     use mdm_engine::Proxy;
@@ -249,7 +249,7 @@ fn a_helper_is_given_the_proxy_of_the_settings() {
     let youtube = url::Url::parse("https://www.youtube.com/watch?v=x").unwrap();
     assert_eq!(
         proxy_given(&Proxy::None, Some(&youtube)),
-        ProxyGiven::Nothing
+        ProxyGiven::Direct
     );
     assert_eq!(
         proxy_given(&manual(None, true, true), Some(&youtube)),
@@ -257,7 +257,7 @@ fn a_helper_is_given_the_proxy_of_the_settings() {
     );
     assert_eq!(
         proxy_given(&manual(None, true, false), Some(&youtube)),
-        ProxyGiven::Nothing,
+        ProxyGiven::Direct,
         "https unticked: this https page isn't covered"
     );
     // A login: in the environment, encoded, never an argument.
@@ -280,8 +280,36 @@ fn a_helper_is_given_the_proxy_of_the_settings() {
             &pac("function FindProxyForURL(u,h){return 'DIRECT';}"),
             Some(&youtube)
         ),
-        ProxyGiven::Nothing
+        ProxyGiven::Direct
     );
+}
+
+/// A proxy left in the session's variables (by a developer's tool, usually) is not what the
+/// person chose: never with "No proxy", and on Windows not with the system's settings either.
+#[test]
+fn a_helper_takes_no_proxy_from_stray_variables() {
+    let run = |helper, given| {
+        let mut cmd = Command::new("helper");
+        cmd.env("HTTPS_PROXY", "http://stray.test:1");
+        let args = give_proxy(&mut cmd, helper, given);
+        let env = |name: &str| {
+            let set = cmd.get_envs().find(|(k, _)| k.to_string_lossy() == name);
+            set.and_then(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
+        };
+        (args, env("HTTPS_PROXY"), env("NO_PROXY"))
+    };
+    let all = || Some("*".to_owned());
+    assert_eq!(
+        run(Helper::YtDlp, ProxyGiven::Direct),
+        (vec!["--proxy".into(), String::new()], None, all())
+    );
+    assert_eq!(
+        run(Helper::GalleryDl, ProxyGiven::Direct),
+        (Vec::new(), None, all())
+    );
+    let (args, variable, _) = run(Helper::YtDlp, ProxyGiven::System);
+    assert!(args.is_empty());
+    assert_eq!(variable.is_none(), cfg!(windows));
 }
 
 /// #363, the wiring: the setting reaches a real command line.
@@ -314,7 +342,8 @@ fn yt_dlp_runs_through_the_settings_proxy() {
     );
     set_proxy(Proxy::None);
     let none = args_of(&ytdlp(exe, &[], &["-J".into()], url).unwrap());
-    assert!(!none.iter().any(|a| a == "--proxy"));
+    let at = none.iter().position(|a| a == "--proxy").expect("--proxy");
+    assert_eq!(none[at + 1], "", "straight to the server");
 }
 
 #[test]
@@ -662,8 +691,11 @@ fn fixed_arguments_come_last_and_the_url_after_the_separator() {
         .map(|a| a.to_string_lossy().into_owned())
         .collect();
     // This computer's Node.js or Bun, if it has one (#360); tested on its own below.
-    if let Some(i) = args.iter().position(|a| a == "--js-runtimes") {
-        args.drain(i..=i + 1);
+    // And its system's proxy, when it has one.
+    for own in ["--js-runtimes", "--proxy"] {
+        if let Some(i) = args.iter().position(|a| a == own) {
+            args.drain(i..=i + 1);
+        }
     }
     assert_eq!(
         args,
@@ -767,7 +799,11 @@ fn killing_a_helper_ends_its_children() {
     cmd.arg("/C").arg(&parent);
     let mut s = spawn(cmd, "cmd").unwrap();
     let size = || std::fs::metadata(&marker).map_or(0, |m| m.len());
-    std::thread::sleep(Duration::from_secs(3));
+    // Two programs start for its first line: longer on a machine busy with other tests.
+    let begun = Instant::now();
+    while size() == 0 && begun.elapsed() < Duration::from_secs(30) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
     assert!(size() > 0, "the child runs");
     s.kill();
     std::thread::sleep(Duration::from_millis(1500));

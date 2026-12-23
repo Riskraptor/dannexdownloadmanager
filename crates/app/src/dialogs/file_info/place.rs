@@ -127,6 +127,31 @@ impl SaveAsPlace {
     }
 }
 
+/// Why nothing can be saved as `dest`, for the window to say while it is typed (the download said
+/// so only once it had started): its name or its folder is too long, or Windows takes no file of
+/// that name. None: nothing is wrong with it.
+pub(super) fn fault(dest: &Path) -> Option<&'static str> {
+    use crate::deferred_rename::{RenameError, validate_name};
+    let name = dest.file_name()?.to_string_lossy();
+    if !mdm_engine::naming::path_fits(dest) {
+        let folder = dest.parent().unwrap_or(Path::new(""));
+        return Some(match mdm_engine::naming::fit_name(folder, &name) {
+            Some(_) => crate::progress::why_not(RenameError::TooLong),
+            // i18n: why Start Download is greyed in Download File Info: the folder chosen is so deep that no file's name fits after it
+            None => crate::i18n::mark("The folder's path is too long"),
+        });
+    }
+    // Other systems take these names.
+    if !cfg!(windows) {
+        return None;
+    }
+    match validate_name(&name) {
+        // Longer than what the Rename box takes, but it fits here.
+        Ok(_) | Err(RenameError::TooLong) => None,
+        Err(why) => Some(crate::progress::why_not(why)),
+    }
+}
+
 /// The engine's naming rules on the disk as it is now; on a thread of its own (it may wait).
 pub(in crate::dialogs) fn look(ask: &PlaceAsk) -> Found {
     Found {

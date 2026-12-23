@@ -46,6 +46,8 @@ const SUBTITLES: u64 = 8;
 const CACHE_AHEAD: u64 = 101;
 /// DDM showed subtitles itself this short a time ago: the change the player says is that one.
 const OWN_CHANGE: Duration = Duration::from_secs(3);
+/// The tracks a file starts with may be said just after its picture came: no person is so quick.
+const STARTS_WITH: Duration = Duration::from_millis(300);
 
 /// A conversation with one player.
 pub(super) struct Talk<'a> {
@@ -68,6 +70,10 @@ pub(super) struct Talk<'a> {
     patience: Patience,
     /// A file opened and not shown yet, since.
     opening: Option<std::time::Instant>,
+    /// When the picture of the file opened last came.
+    opened: Option<std::time::Instant>,
+    /// The sound track and the subtitles were said once: how things were as DDM began to listen.
+    said: [bool; 2],
     /// The person went elsewhere in it and it doesn't play there yet, since.
     seeking: Option<std::time::Instant>,
     /// It ran out of data, since.
@@ -117,6 +123,8 @@ impl<'a> Talk<'a> {
             places,
             patience: Patience::new(),
             opening: Some(started),
+            opened: None,
+            said: [false; 2],
             seeking: None,
             dry: None,
             loaded: false,
@@ -239,8 +247,11 @@ impl<'a> Talk<'a> {
     /// The person chose another sound track or other subtitles (`what`): the stop that follows is
     /// that change's, and short.
     fn track_changed(&mut self, what: Cause, now: std::time::Instant) -> Option<String> {
-        // What a file starts with is no change.
-        if self.opening.is_some() {
+        // What a file starts with is no change, nor is what the player answers as DDM begins to
+        // listen: a film that starts at once shows its picture before. Taken for the person's,
+        // its subtitles weren't shown, and the whole show was remembered as wanting none.
+        let first = !std::mem::replace(&mut self.said[usize::from(what == Cause::Sound)], true);
+        if first || self.opening.is_some() {
             return None;
         }
         let mut r = String::new();
@@ -250,6 +261,10 @@ impl<'a> Talk<'a> {
                 .own
                 .take()
                 .is_some_and(|at| now.duration_since(at) <= OWN_CHANGE);
+        let starts = |at| now.duration_since(at) < STARTS_WITH;
+        if !own && self.opened.is_some_and(starts) {
+            return None;
+        }
         if !own {
             if what == Cause::Subtitles {
                 self.given.chosen = true;
@@ -257,7 +272,7 @@ impl<'a> Talk<'a> {
             r.push_str(&self.ask_tracks(what));
         }
         self.heard.measured.changes += 1;
-        let wait = self.patience.asked(what);
+        let wait = self.patience.asked(what, now);
         r.extend(self.set_wait(wait));
         (!r.is_empty()).then_some(r)
     }
@@ -286,6 +301,9 @@ impl<'a> Talk<'a> {
     fn plays_on(&mut self, now: std::time::Instant) {
         match self.patience.plays(now) {
             Some((Cause::Stall, waited)) => self.heard.measured.stalled += waited,
+            Some((Cause::Start, waited)) => {
+                tracing::debug!("player: {waited:?} more to play on after its first picture");
+            }
             Some((cause, waited)) => {
                 let m = &mut self.heard.measured;
                 m.slowest_change = m.slowest_change.max(waited);
@@ -307,7 +325,9 @@ impl<'a> Talk<'a> {
             // The Library's ring for this start goes.
             super::started(self.plan.item);
         }
-        self.opening = None;
+        if self.opening.take().is_some() {
+            self.opened = Some(now);
+        }
         if let Some(since) = self.seeking.take() {
             let m = &mut self.heard.measured;
             m.seeks += 1;
@@ -458,10 +478,13 @@ impl<'a> Talk<'a> {
             ipc::Msg::Property(SOUND, _) => return self.track_changed(Cause::Sound, now),
             ipc::Msg::Property(SUBTITLES, _) => return self.track_changed(Cause::Subtitles, now),
             ipc::Msg::Property(POSITION, Value::Number(n)) => {
-                self.heard.pos = n.as_f64();
-                // It plays: its video is loaded (its own events may have come before DDM was
-                // listening).
-                if self.heard.measured.first_frame.is_none() && self.heard.pos > Some(0.0) {
+                let before = std::mem::replace(&mut self.heard.pos, n.as_f64());
+                // It goes on from the first place it said: its picture shows (its own events may
+                // have come before DDM was listening). That first place alone says nothing: a film
+                // resumed in its middle has it at once, long before a picture.
+                if self.heard.measured.first_frame.is_none()
+                    && before.is_some_and(|b| self.heard.pos > Some(b))
+                {
                     return self.shows(now);
                 }
             }
@@ -486,7 +509,7 @@ impl<'a> Talk<'a> {
             }
             ipc::Msg::Seek if self.opening.is_none() => {
                 self.seeking = Some(now);
-                let wait = self.patience.asked(Cause::Seek);
+                let wait = self.patience.asked(Cause::Seek, now);
                 return self.set_wait(wait);
             }
             ipc::Msg::PlaybackRestart => return self.shows(now),

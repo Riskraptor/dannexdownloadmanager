@@ -29,7 +29,9 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 mod sockets;
+mod system_proxy;
 pub use sockets::{tcp_listen, udp_bind};
+pub use system_proxy::{SystemProxy, system_proxy, system_proxy_set, through_system_proxy};
 
 /// How DDM's connections leave this computer.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
@@ -227,15 +229,6 @@ pub fn check_url(route: &Route, url: &url::Url) -> Result<(), NetError> {
     }
 }
 
-/// The system's proxy for `url` (Windows' or macOS' settings, or the environment's
-/// `HTTPS_PROXY`…), as reqwest would use it; None: straight to the server.
-pub fn system_proxy(url: &url::Url) -> Option<String> {
-    let uri: http::Uri = url.as_str().parse().ok()?;
-    hyper_util::client::proxy::matcher::Matcher::from_system()
-        .intercept(&uri)
-        .map(|i| i.uri().to_string())
-}
-
 /// `builder` with its connections held to `route`: a reqwest client anywhere in DDM goes through
 /// this. `Route::Down` refuses to build one. `to_this_computer`: every connection the client
 /// makes goes to this computer (a local server, or a proxy on it), which isn't bound. On a
@@ -245,13 +238,23 @@ pub fn bind_client(
     route: &Route,
     to_this_computer: bool,
 ) -> Result<reqwest::ClientBuilder, NetError> {
-    let builder = crate::tls::configure(builder);
+    hold(crate::tls::configure(builder), route, to_this_computer)
+}
+
+/// [`bind_client`] for a client with its own check of servers.
+pub(crate) fn hold(
+    builder: reqwest::ClientBuilder,
+    route: &Route,
+    to_this_computer: bool,
+) -> Result<reqwest::ClientBuilder, NetError> {
     match route {
         Route::Any => Ok(builder),
         Route::Down { label } => Err(NetError::Down {
             label: label.clone(),
         }),
-        Route::Bound(_) if to_this_computer => Ok(builder),
+        // Tests' adapters are addresses of this computer, which only Windows binds here (the
+        // others bind a device).
+        Route::Bound(b) if to_this_computer && !(cfg!(windows) && b.loopback_too) => Ok(builder),
         Route::Bound(b) => {
             #[cfg(windows)]
             {
@@ -278,9 +281,9 @@ pub fn bind_client(
 }
 
 /// A client builder for DDM's own requests to `url`'s server (release lists, the update check),
-/// with the chosen DNS and adapter as downloads have them, and the system's proxy (reqwest's
-/// default). With an adapter chosen, that proxy is looked up now and checked; one on this
-/// computer carries the requests unbound.
+/// with the chosen DNS and adapter as downloads have them, and the system's proxy. With an adapter
+/// chosen, that proxy is looked up now and checked; one on this computer carries the requests
+/// unbound.
 pub fn client_builder(
     dns: &crate::dns::DnsChoice,
     route: &Route,
@@ -288,7 +291,7 @@ pub fn client_builder(
 ) -> Result<reqwest::ClientBuilder, NetError> {
     let builder = reqwest::Client::builder().dns_resolver(crate::dns::client_resolver(dns, route));
     if route.is_any() {
-        return Ok(builder);
+        return Ok(crate::tls::configure(through_system_proxy(builder)));
     }
     let url = url::Url::parse(url).map_err(|_| NetError::Down {
         label: route.label().unwrap_or_default().to_owned(),

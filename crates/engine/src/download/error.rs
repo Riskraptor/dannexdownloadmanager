@@ -2,6 +2,8 @@
 //! another try and after how long.
 
 use super::*;
+use crate::dns::DnsError;
+use crate::tls::fault::CertFault;
 
 /// Cloneable (the network and disk errors it wraps are shared), so a snapshot can carry the
 /// failure itself for an interface to word in its own language (`Snapshot::failure`).
@@ -65,6 +67,10 @@ pub enum Error {
     /// A web page (a sign-in wall, an expired link's notice) came instead of the file.
     #[error("the server sent a web page instead of the file (sign-in needed or the link expired?)")]
     GotWebPage,
+    /// A few words of the site's (an error as text or JSON) came instead of a film, an archive,
+    /// a program: what they say, on one line.
+    #[error("the site sent a message instead of the file: {0}")]
+    GotMessage(String),
     /// A video stream's playlist (an HLS playlist, a DASH manifest) came where a file was asked
     /// for (`Options::streams`): DDM downloads it as a video, with its own stream downloader.
     #[error("the address is a video stream's playlist, not a file")]
@@ -86,6 +92,10 @@ pub enum Error {
     /// (not a failure).
     #[error("a mirror failed; asking the next source")]
     MirrorDropped,
+    /// This connection was given up for another of DDM's downloads, which its server takes no
+    /// connection of while this one has several (`download::turns`).
+    #[error("given up for another download from the same server")]
+    GaveWay,
     /// The finished file doesn't have the expected hash; it stays as the part file.
     #[error("the file's {0} checksum doesn't match (the data is kept; redownload it)")]
     ChecksumMismatch(&'static str),
@@ -103,6 +113,12 @@ pub enum Error {
     /// the server with (a minimal Linux without `ca-certificates`, #264).
     #[error("{}", crate::tls::NO_ROOTS)]
     NoCertificates,
+    /// The address of the server's name couldn't be found.
+    #[error(transparent)]
+    Name(DnsError),
+    /// `host`'s certificate was refused, for this: the next try would be too.
+    #[error("{}", .fault.describe(.host))]
+    Certificate { host: String, fault: CertFault },
 }
 
 /// What failed on the network (`Error::Net`).
@@ -123,16 +139,40 @@ impl Error {
     pub fn network_lost(&self) -> bool {
         match self {
             Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
-            Error::ShortBody => true,
+            Error::ShortBody | Error::Name(_) => true,
             Error::Net { kind, .. } => *kind != NetKind::Tls,
             _ => false,
+        }
+    }
+
+    /// The server is down or too busy, or what stands before it can't reach it: a download that
+    /// ended on it can go on once it is up again. Not 500: as often the address's own fault, for
+    /// good.
+    pub fn server_down(&self) -> bool {
+        match self {
+            Error::Throttled(..) => true,
+            Error::Status(s) => down(*s) && *s != StatusCode::INTERNAL_SERVER_ERROR,
+            // Too many sessions, or the service is closing; a local error.
+            Error::FtpReply { code, .. } => matches!(code, 421 | 451),
+            // A debrid service (#44) that is down, busy, or can't reach the file's host now.
+            Error::Refused(Refusal::Service { fault, .. }) => fault.retry_wait().is_some(),
+            _ => false,
+        }
+    }
+
+    /// How long the server asked to be left alone (`Retry-After`).
+    pub fn asked_to_wait(&self) -> Option<Duration> {
+        match self {
+            Error::Throttled(_, after) => *after,
+            Error::Refused(Refusal::Service { fault, .. }) => fault.retry_wait(),
+            _ => None,
         }
     }
 
     /// The address no longer serves this file (or refuses us): retrying won't help.
     pub(super) fn link_dead(&self) -> bool {
         matches!(self, Error::Status(s) if matches!(s.as_u16(), 401 | 403 | 404 | 410 | 416))
-            || matches!(self, Error::GotWebPage | Error::GotStream | Error::LinkExpired | Error::BotCheck)
+            || matches!(self, Error::GotWebPage | Error::GotMessage(_) | Error::GotStream | Error::LinkExpired | Error::BotCheck)
             // A site's refusal; a service's, unless waiting helps (#44).
             || matches!(self, Error::Refused(r) if !matches!(r, Refusal::Service { fault, .. } if fault.retry_wait().is_some()))
             // Login refused; no such file (or no permission); a name the server won't take.
@@ -163,13 +203,13 @@ impl Error {
     }
 
     /// A failure of the first request that a later try may not have: a busy server (429, 503),
-    /// a server error (500, 502, 504), a network that failed to connect or went quiet.
+    /// a server that is down (`down`), a network that failed to connect or went quiet.
     pub(super) fn transient(&self) -> bool {
         match self {
             Error::Throttled(..) => true,
-            Error::Status(s) => matches!(s.as_u16(), 500 | 502 | 504),
+            Error::Status(s) => down(*s),
             Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
-            Error::ShortBody => true,
+            Error::ShortBody | Error::Name(_) => true,
             // Too many sessions; no data connection; transfer aborted; file busy; local error.
             Error::FtpReply { code, .. } => matches!(code, 421 | 425 | 426 | 450 | 451),
             Error::Net { kind, .. } => *kind != NetKind::Tls,
@@ -193,6 +233,12 @@ impl Error {
             _ => false,
         }
     }
+}
+
+/// A server that can't answer now: its own error (500), or the word of a gateway or a delivery
+/// network in front of it that can't reach it (502, 504; 520 to 530, Cloudflare's).
+fn down(s: StatusCode) -> bool {
+    matches!(s.as_u16(), 500 | 502..=504 | 520..=530)
 }
 
 /// Whether a connection's failure is the server's refusal (`ConnectionRefused`, or reset while
@@ -238,7 +284,8 @@ impl From<reqwest::Error> for Error {
         if crate::tls::is_no_roots(&e) {
             return Error::NoCertificates;
         }
-        Error::Http(Arc::new(e))
+        let host = e.url().and_then(|u| u.host_str()).unwrap_or_default();
+        crate::tls::fault::known(&e, host).unwrap_or_else(|| Error::Http(Arc::new(e)))
     }
 }
 
@@ -266,19 +313,21 @@ pub(super) fn retry_wait(opts: &Options, failures: u32, e: &Error) -> Option<Dur
     }
 }
 
-/// A network error in words a user can act on, with its deepest cause ("connection refused",
-/// "dns error: …") but not the address, which the dialog already shows.
+/// A network error in words a user can act on, with the server's name (a redirect may have led to
+/// another than the address shows) and its deepest cause ("connection refused"), but not the whole
+/// address, which the dialog already shows.
 pub(super) fn describe_http(e: &reqwest::Error) -> String {
+    let server = e.url().and_then(|u| u.host_str()).unwrap_or("the server");
     let what = if e.is_timeout() {
-        "the server did not answer in time"
+        format!("{server} did not answer in time")
     } else if e.is_connect() {
-        "cannot connect to the server"
+        format!("cannot connect to {server}")
     } else if e.is_body() || e.is_decode() {
-        "the connection was lost while receiving data"
+        format!("the connection to {server} was lost while receiving data")
     } else if e.is_redirect() {
-        "too many redirects"
+        "too many redirects".to_owned()
     } else {
-        "network error"
+        "network error".to_owned()
     };
     let mut cause = None;
     let mut source = std::error::Error::source(e);
@@ -288,7 +337,7 @@ pub(super) fn describe_http(e: &reqwest::Error) -> String {
     }
     match cause.map(|c| strip_os_error_code(&c)) {
         Some(c) if !c.is_empty() && !c.contains("://") => format!("{what} ({c})"),
-        _ => what.to_owned(),
+        _ => what,
     }
 }
 
@@ -314,4 +363,34 @@ pub(crate) fn strip_os_error_code(s: &str) -> String {
         _ => s,
     };
     s.trim().trim_end_matches('.').to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What a gateway or a delivery network says of a server it can't reach is asked again, by
+    /// the connection first and later by the app; an address that is wrong isn't.
+    #[test]
+    fn a_server_that_is_down_is_asked_again() {
+        let of = |code: u16| {
+            let e = Error::Status(StatusCode::from_u16(code).unwrap());
+            (e.transient(), e.server_down(), e.link_dead())
+        };
+        for code in [502, 504, 520, 521, 522, 523, 524, 525, 526, 530] {
+            assert_eq!(of(code), (true, true, false), "{code}");
+        }
+        assert_eq!(of(500), (true, false, false), "often the address's own");
+        for code in [401, 403, 404, 410] {
+            assert_eq!(of(code), (false, false, true), "{code}");
+        }
+        assert_eq!(of(451), (false, false, false));
+        let busy = Error::Throttled(
+            StatusCode::SERVICE_UNAVAILABLE,
+            Some(Duration::from_secs(90)),
+        );
+        assert!(busy.server_down() && busy.transient());
+        assert_eq!(busy.asked_to_wait(), Some(Duration::from_secs(90)));
+        assert!(!Error::BotCheck.server_down());
+    }
 }

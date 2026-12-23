@@ -173,8 +173,11 @@ impl Download {
             seen: Default::default(),
             planner: Mutex::new(None),
             limiter: Limiter::new(None),
-            best_speed: Default::default(),
+            asked: Default::default(),
+            began: std::time::Instant::now(),
+            side: Default::default(),
             flushing: Default::default(),
+            disk_late: Default::default(),
             held: Default::default(),
             got: Default::default(),
             range_ttfb: std::sync::atomic::AtomicU64::new(u64::MAX),
@@ -182,6 +185,8 @@ impl Download {
             partial_seen: Default::default(),
             disk_wait: Default::default(),
             networks: Default::default(),
+            doubt: Default::default(),
+            enough: CancellationToken::new(),
         });
         let task = tokio::spawn(f(shared.clone(), cancel.clone()));
         Download {
@@ -199,6 +204,14 @@ impl Download {
         self.cancel.cancel();
     }
 
+    /// End a file whose length isn't known (a radio station's stream goes on for ever) where it
+    /// is: what has come is the file. Nothing for a file whose length is known.
+    pub fn keep_what_came(&self) {
+        if self.shared.view.lock().unwrap().size.is_none() {
+            self.shared.enough.cancel();
+        }
+    }
+
     /// Change this download's speed limit (bytes/s, None = unlimited) while it runs.
     pub fn set_speed_limit(&self, rate: Option<u64>) {
         self.shared.limiter.set(rate);
@@ -206,6 +219,13 @@ impl Download {
 
     pub fn speed_limit(&self) -> Option<u64> {
         self.shared.limiter.get()
+    }
+
+    /// Change how many connections this download may open (on each of its networks) while it
+    /// runs: more open beside those there, or the slowest end and the others take over what they
+    /// had left. A server that takes fewer is still not asked for more than it takes.
+    pub fn set_connections(&self, n: u32) {
+        self.shared.asked.choose(n);
     }
 
     /// How long its connections have waited for the disk so far, all together ("Why is it
@@ -218,6 +238,11 @@ impl Download {
     /// and which connection is on which.
     pub fn networks(&self) -> Option<Networks> {
         self.shared.networks.lock().unwrap().clone()
+    }
+
+    /// Once it is done: what can't be vouched for in its file, if anything.
+    pub fn doubt(&self) -> Option<Doubt> {
+        *self.shared.doubt.lock().unwrap()
     }
 
     pub async fn wait(self) -> Result<Outcome, Error> {
@@ -236,12 +261,18 @@ pub(super) struct Shared {
     pub(super) seen: std::sync::OnceLock<Arc<crate::server::ServerSeen>>,
     pub(super) planner: Mutex<Option<Planner>>,
     pub(super) limiter: Limiter,
-    /// The best speed one connection of this download sustained (≥ 1 s), bytes/s: what a good
-    /// connection to this server does, the yardstick for shedding.
-    pub(super) best_speed: std::sync::atomic::AtomicU64,
+    /// How many connections it may open, when that was chosen since it started.
+    pub(super) asked: Number,
+    /// When this run of the download began.
+    pub(super) began: std::time::Instant,
+    /// What its connections go at, side by side: the yardstick for shedding and for how small a
+    /// split may be.
+    pub(super) side: Mutex<Side>,
     /// The resume save is flushing the part file to the disk right now (`save_state`): the
-    /// connections hold what they receive (`hold_cap`).
+    /// connections hold what they receive (`Waiting`).
     pub(super) flushing: std::sync::atomic::AtomicBool,
+    /// When a write last kept a connection waiting (`SLOW_DISK`, `Ctx::disk_behind`).
+    pub(super) disk_late: Mutex<Option<std::time::Instant>>,
     /// Bytes received and claimed but not yet written, in the connections' buffers: shown as
     /// downloaded (they are), but never saved as such.
     pub(super) held: std::sync::atomic::AtomicU64,
@@ -257,15 +288,25 @@ pub(super) struct Shared {
     /// The connection caps this download learns when its options share no table
     /// (`Options::host_limits` None: the command line, DDM's own fetches): a server's refusals
     /// still retire the connections it won't take, instead of each retrying them.
-    pub(super) own_limits: crate::hosts::HostLimits,
+    pub(super) own_limits: Arc<crate::hosts::HostLimits>,
     /// Nanoseconds the connections spent waiting for their writes to the disk, all together
     /// (`Download::disk_wait`).
     pub(super) disk_wait: std::sync::atomic::AtomicU64,
     /// Its networks as last looked at (`Download::networks`).
     pub(super) networks: Mutex<Option<Networks>>,
+    /// What can't be vouched for in the finished file (`Download::doubt`).
+    pub(super) doubt: Mutex<Option<Doubt>>,
+    /// The person has enough of a file without an end (`Download::keep_what_came`).
+    pub(super) enough: CancellationToken,
 }
 
 impl Shared {
+    /// The finished file is kept, but not vouched for: noted, and said in the event log.
+    pub(super) fn doubts(&self, what: Doubt, said: impl Into<String>) {
+        *self.doubt.lock().unwrap() = Some(what);
+        self.event(said);
+    }
+
     pub(super) fn snapshot(&self) -> Snapshot {
         let mut s = self.view.lock().unwrap().clone();
         s.server = self.seen.get().and_then(|seen| seen.get());

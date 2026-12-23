@@ -48,9 +48,7 @@ impl VideoInfo {
         }
         println!("{}", v.title);
         for c in choices {
-            let size = c
-                .size
-                .map_or(String::new(), |s| format!("  ~{} MB", s / 1_000_000));
+            let size = c.size.map_or(String::new(), |s| format!("  ~{}", mb(s)));
             println!("  {}{size}    -f \"{}\"", c.label, c.selector);
         }
         if !subs.is_empty() {
@@ -69,14 +67,16 @@ impl VideoInfo {
 pub(super) struct VideoGet {
     /// The page's address.
     url: String,
-    /// Which quality: a choice's selector from `video-info` (e.g. "b[height=360]"); "b" is
-    /// the best single file; "ba" the sound alone as the site has it (not converted);
+    /// Which quality: a choice's selector from `video-info` (e.g. "b[height=360]"); by default
+    /// the best picture joined with the best sound ("bv*+ba/b"; without the joining and
+    /// converting helper the best single file, "b"); "ba" the sound alone as the site has it
+    /// (not converted);
     /// "mp3:320", "mp3:256", "mp3:192" or "mp3:128" the sound as an MP3 at that bitrate,
     /// "mp3:0" at its best variable one; "opus:" as Opus; "flac:" as FLAC (lossless, but it
     /// can't add quality a lossy source doesn't have). Conversions need the joining and converting
     /// helper.
-    #[arg(short, long, default_value = "b")]
-    format: String,
+    #[arg(short, long)]
+    format: Option<String>,
     /// Folder to save into.
     #[arg(short, long, default_value = ".")]
     output: PathBuf,
@@ -137,13 +137,21 @@ impl VideoGet {
                 .map_err(|e| anyhow::anyhow!("--section {range}: {}", e.english()))?,
             None => None,
         };
-        let route = hold(app, adapter.as_deref())?;
+        let way = hold(app, adapter.as_deref()).await?;
         let subs = subs_arg(&subs, auto_subs, embed_subs);
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
         let tool = mdm_tools::installed(&dir).ok_or_else(|| {
             anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
         })?;
+        let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
         let v = mdm_tools::resolve::resolve(&tool.exe, &url, &Default::default())?;
+        if format.is_none() && ffmpeg.is_none() && only_apart(&v) {
+            anyhow::bail!(
+                "this site keeps the picture and the sound apart: joining them needs \
+                 install-join-helper (or -f for one of them alone)"
+            );
+        }
+        let format = format.unwrap_or_else(|| best(ffmpeg.is_some()).to_owned());
         // The part within the video's length; a live broadcast recorded, from its start or now.
         let section = match section {
             Some(s) => s
@@ -179,7 +187,6 @@ impl VideoGet {
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_else(|| "video".into());
-        let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
         let job = mdm_tools::video::VideoJob::start_with(
             &tool.exe,
             &url,
@@ -193,7 +200,7 @@ impl VideoGet {
             &Default::default(),
             &subs,
             None,
-            Some(video_engine(connections, route)),
+            Some(video_engine(connections, &way)),
             &take,
         )?;
         // A recording: Ctrl+C stops it, and what came is kept.
@@ -325,24 +332,54 @@ fn subs_arg(langs: &str, automatic: bool, embed: bool) -> mdm_tools::video::Subs
     }
 }
 
+/// The selector of a video's best quality, as the app's windows take it: its best picture joined
+/// with its best sound when DDM can join them (most sites keep them apart, some have nothing
+/// else), else the best file with both.
+pub(super) fn best(can_join: bool) -> &'static str {
+    if can_join {
+        mdm_tools::direct::BEST
+    } else {
+        "b"
+    }
+}
+
+/// The site has no file of this video with both its picture and its sound.
+fn only_apart(v: &mdm_tools::resolve::Video) -> bool {
+    v.formats.iter().any(|f| f.video) && !v.formats.iter().any(|f| f.video && f.audio)
+}
+
 /// DDM's engine for a video's streams and a gallery's files (#769): this many connections
-/// each (a gallery's files share them), through `route`.
-pub(super) fn video_engine(
-    connections: u32,
-    route: mdm_engine::Route,
-) -> mdm_tools::streams::Engine {
+/// each (a gallery's files share them), going `way`.
+pub(super) fn video_engine(connections: u32, way: &Way) -> mdm_tools::streams::Engine {
     mdm_tools::streams::Engine {
         handle: tokio::runtime::Handle::current(),
-        opts: Options {
-            route,
-            ..opts(connections)
-        },
+        opts: way.options(opts(connections)),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The best quality joins the picture with the sound where DDM can: "b" alone isn't there on
+    /// the sites that keep them apart.
+    #[test]
+    fn the_best_quality_joins_picture_and_sound() {
+        assert_eq!((best(true), best(false)), ("bv*+ba/b", "b"));
+        let video = |formats: &str| {
+            let info = format!(r#"{{"title": "A talk", "formats": [{formats}]}}"#);
+            mdm_tools::resolve::parse(info.as_bytes()).unwrap()
+        };
+        let picture = r#"{"format_id": "1", "ext": "mp4", "url": "https://v.example/1.mp4",
+            "vcodec": "avc1", "acodec": "none", "height": 720}"#;
+        let sound = r#"{"format_id": "2", "ext": "m4a", "url": "https://v.example/2.m4a",
+            "vcodec": "none", "acodec": "mp4a"}"#;
+        let both = r#"{"format_id": "3", "ext": "mp4", "url": "https://v.example/3.mp4",
+            "vcodec": "avc1", "acodec": "mp4a", "height": 360}"#;
+        assert!(only_apart(&video(&format!("{picture},{sound}"))));
+        assert!(!only_apart(&video(&format!("{picture},{sound},{both}"))));
+        assert!(!only_apart(&video(sound)), "nothing to join");
+    }
 
     /// `video-get --section` takes a part's times, `--exact-cut` only with it, and
     /// `--live-from-start` never with it.

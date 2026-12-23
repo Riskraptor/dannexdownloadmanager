@@ -142,3 +142,44 @@ async fn an_http2_download_opens_a_connection_per_lane() {
     // One connection's cap would take 8 s.
     assert!(took < Duration::from_secs(6), "{took:?}");
 }
+
+/// A certificate from nobody the computer knows: told as that, with the server's name, and the
+/// server isn't asked over and over for the same one.
+#[tokio::test]
+async fn a_certificate_nobody_vouches_for_is_told_at_once() {
+    use mdm_engine::download::State;
+    use mdm_engine::{CertFault, Destination, Download, Error, Request};
+    use mdm_labserver::{Config, LabServer};
+
+    let s = LabServer::start(Config {
+        tls: true,
+        ..Config::default()
+    })
+    .await
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let url: url::Url = s.url("/gen/64K/x.bin").parse().unwrap();
+    let dl = Download::start(
+        Request {
+            url: url.clone(),
+            headers: Default::default(),
+            dest: Destination::Dir(dir.path().to_owned()),
+        },
+        Options::default(),
+    );
+    while !matches!(dl.snapshot().state, State::Failed | State::Done) {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let tried = dl.snapshot().events;
+    let e = dl.wait().await.unwrap_err();
+    let Error::Certificate { host, fault } = &e else {
+        panic!("{e:?}");
+    };
+    assert_eq!(Some(host.as_str()), url.host_str());
+    assert_eq!(*fault, CertFault::UnknownIssuer, "{e}");
+    assert!(!e.network_lost(), "nothing to wait for");
+    assert!(
+        !tried.iter().any(|t| t.text.contains("retrying")),
+        "{tried:?}"
+    );
+}

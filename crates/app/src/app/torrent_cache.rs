@@ -64,6 +64,8 @@ pub(super) struct Through {
     pub(super) service: ServiceKind,
     pub(super) transfer: Option<String>,
     pub(super) cached: bool,
+    /// The files ticked of a torrent of several (path, size); None: all.
+    pub(super) wanted: Option<Vec<(String, u64)>>,
 }
 
 impl App {
@@ -171,6 +173,7 @@ impl App {
                     service,
                     transfer,
                     cached: true,
+                    wanted: None,
                 };
                 self.add_remote_torrent_at(through, magnet, dir, Category::Torrents, true, None);
                 self.show_window(ctx);
@@ -215,6 +218,7 @@ impl App {
                     service,
                     transfer,
                     cached: true,
+                    wanted: None,
                 };
                 // Its place is the magnet's name there: looked at again beside the window.
                 self.add_remote_torrent_at(
@@ -357,13 +361,11 @@ fn route(
 }
 
 /// Whether `add` takes every file of its torrent (none unticked in Add torrent).
-fn every_file(add: &crate::torrentdlg::TorrentAdd) -> bool {
+pub(super) fn every_file(add: &crate::torrentdlg::TorrentAdd) -> bool {
     add.files.as_ref().is_none_or(|chosen| {
-        add.meta
-            .files
-            .iter()
-            .enumerate()
-            .all(|(i, f)| f.padding || chosen.contains(&i))
+        let chosen = crate::torrents::chosen_set(Some(chosen)).unwrap_or_default();
+        let mut files = add.meta.files.iter().enumerate();
+        files.all(|(i, f)| f.padding || chosen.contains(&i))
     })
 }
 

@@ -369,18 +369,63 @@ async fn a_download_stopped_under_the_former_names_resumes_as_ddm() {
 async fn resume_detects_changed_file() {
     let s = server("rate=1M").await;
     let (_dir, state) = paused(&s, "/gen/8M?seed=8").await;
-    // Pretend the data so far was fetched under another version of the file (another ETag
-    // and date; another ETag alone is what CDN nodes do — see per_node_etags_...).
-    let mut saved = mdm_engine::state::ResumeState::load(&state).unwrap();
-    saved.validators.etag = Some("\"another-version\"".into());
-    saved.validators.last_modified = Some("Wed, 21 Oct 2015 07:28:00 GMT".into());
-    std::fs::write(&state, serde_json::to_vec(&saved).unwrap()).unwrap();
+    // Pretend the data so far was fetched under another version of the file: another ETag and
+    // date, and other bytes.
+    another_version(&state, true);
     let err = Download::resume(state, Default::default(), fast_opts())
         .unwrap()
         .wait()
         .await
         .unwrap_err();
     assert!(matches!(err, mdm_engine::Error::FileChanged), "{err}");
+}
+
+/// What was downloaded so far, as if another of the site's servers had sent it (its own ETag and
+/// date) and, with `bytes`, as if the file had been another one then.
+fn another_version(state: &std::path::Path, bytes: bool) {
+    let mut saved = mdm_engine::state::ResumeState::load(state).unwrap();
+    saved.validators.etag = Some("\"another-version\"".into());
+    saved.validators.last_modified = Some("Wed, 21 Oct 2015 07:28:00 GMT".into());
+    std::fs::write(state, serde_json::to_vec(&saved).unwrap()).unwrap();
+    if bytes {
+        let part = mdm_engine::naming::part_path(&saved.dest);
+        let other: Vec<u8> = std::fs::read(&part).unwrap().iter().map(|b| !b).collect();
+        std::fs::write(&part, other).unwrap();
+    }
+}
+
+/// The server asked after a pause has the same file under another date and ETag (another machine of
+/// the site's): its bytes are compared with those on disk, and the download goes on.
+#[tokio::test]
+async fn a_resume_goes_on_from_another_copy_of_the_file() {
+    let s = server("rate=1M").await;
+    let (_dir, state) = paused(&s, "/gen/8M/copy.bin?seed=9").await;
+    let had = mdm_engine::state::ResumeState::load(&state)
+        .unwrap()
+        .downloaded();
+    another_version(&state, false);
+    s.clear_log();
+    let out = Download::resume(state, Default::default(), fast_opts())
+        .unwrap()
+        .wait()
+        .await
+        .expect("the same bytes are the same file");
+    let mut want = vec![0; 8 << 20];
+    content::fill(9, 0, &mut want);
+    assert!(
+        std::fs::read(&out.path).unwrap() == want,
+        "content mismatch"
+    );
+    let sent: u64 = s
+        .log()
+        .iter()
+        .filter(|e| e.status == 206)
+        .map(|e| e.bytes_sent)
+        .sum();
+    assert!(
+        sent < (8 << 20) - had + (1 << 20),
+        "not from the start: {sent}"
+    );
 }
 
 /// Pause, then drop the saved validator (a server without ETag/Last-Modified): the resume can
@@ -512,8 +557,8 @@ async fn resume_rejects_damaged_part_file() {
 #[tokio::test]
 async fn changed_file_fails() {
     // Requests 1–4 see the original validators (probe + 3 range answers confirm ranges);
-    // from request 5 on the file has "changed", so If-Range yields 200.
-    let s = server("rate=2M&etag_change_every=5").await;
+    // from request 5 on the file has changed, bytes and all, so If-Range yields 200.
+    let s = server("rate=2M&etag_change_every=5&new_bytes=1").await;
     let dir = tempfile::tempdir().unwrap();
     let req = Request {
         url: s.url("/gen/4M").parse().unwrap(),

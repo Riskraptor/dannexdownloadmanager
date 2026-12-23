@@ -27,9 +27,9 @@ mod classic_text {
     /// The whole pixels a letter takes in the classic look: those the font's hinting gives it
     /// (`hinted`), as Windows' classic controls do, except a narrow letter left a pixel or more
     /// short of the font's own width (`own`), which gets that. Tahoma gives i, l and ı two pixels
-    /// at 14 and 15 px instead of 3.2 and 3.4: one of ink and one of room, so "ill" and the
-    /// Turkish "lı" ran together. Those are DDM's 11 px text at 125 %; Windows' own dialogs take
-    /// 13 px there, where they have three.
+    /// at 14 and 15 px instead of 3.2 and 3.4: a light one and the dark stem, with no room after
+    /// it, so "ill", "le" and the Turkish "lı" ran together. Those are DDM's 11 px text at 125 %;
+    /// Windows' own dialogs take 13 px there, where they have three.
     pub(super) fn classic_width(hinted: f32, own: f32, em: f32) -> f32 {
         if own < em * NARROW && own - hinted >= 1.0 {
             own.round()
@@ -141,17 +141,16 @@ mod classic_text {
                 m.advanceWidth as f32 * em / f32::from(font.designUnitsPerEm)
             };
             // Smooth: the font's own width, as egui lays a line out by it (and places each letter
-            // at a quarter pixel). Classic: the whole pixels GDI's hinting gives, and `more` for
-            // the letters it makes too narrow, before them: their ink starts where they do.
-            let (advance_px, more) = if smooth {
-                (px(&own), 0.0)
+            // at a quarter pixel). Classic: the whole pixels GDI's hinting gives, or more for the
+            // letters it makes too narrow. The room goes after them: their ink fills the width the
+            // hinting gives to its last pixel, and starts with a light one.
+            let advance_px = if smooth {
+                px(&own)
             } else {
-                let hinted = px(&metrics).round();
-                let width = classic_width(hinted, px(&own), em);
-                (width, width - hinted)
+                classic_width(px(&metrics).round(), px(&own), em)
             };
             let origin = if smooth { req.subpixel_offset_px } else { 0.0 };
-            let mut bitmap = self
+            let bitmap = self
                 .draw(face, id, em, smooth, origin)
                 .unwrap_or(GlyphBitmap {
                     // A space: egui still wants a bitmap to carry the advance.
@@ -159,7 +158,6 @@ mod classic_text {
                     offset_px: egui::vec2(0.0, 0.0),
                     is_color: false,
                 });
-            bitmap.offset_px.x += more;
             Some(RasterizedGlyph { bitmap, advance_px })
         }
 
@@ -360,43 +358,46 @@ mod classic_text_tests {
         }
     }
 
-    /// Two narrow letters side by side keep two pixels between their stems at 125 % (11 and 12 px
-    /// text), as at 13 px: they had one, and "ill" and "lı" ran together. At 100 % nothing moves.
+    /// At 125 % (11 and 12 px text) a narrow letter has its third pixel, and its stem never stands
+    /// right beside its neighbour's ink, whatever letter that is: "ill", "le", "id" and "lı" ran
+    /// together. At 100 % nothing moves.
     #[test]
     fn narrow_letters_stand_apart_at_125_percent() {
         let mut g = glyphs();
         let tahoma = FontFamily::Name("tahoma".into());
-        // The columns with ink worth seeing, from the letter's origin: the first, and one past
-        // the last.
-        let ink = |glyph: &egui::epaint::text::RasterizedGlyph| {
-            let image = &glyph.bitmap.image;
-            let width = image.size[0];
-            let dark = |x: &usize| {
-                image
-                    .pixels
-                    .iter()
-                    .skip(*x)
-                    .step_by(width)
-                    .any(|p| p.a() > 99)
-            };
-            let first = (0..width).find(dark).unwrap();
-            let last = (0..width).rfind(dark).unwrap() + 1;
-            let from = glyph.bitmap.offset_px.x;
-            (from + first as f32, from + last as f32)
+        // A letter's width, and where its ink is darker than half, from its origin.
+        let mut letter = |ch: char, size: f32| {
+            let text = ch.to_string();
+            let glyph = g.glyph(&req(&text, &tahoma, size), false, false).unwrap();
+            let (image, at) = (&glyph.bitmap.image, glyph.bitmap.offset_px);
+            let dark: Vec<(i32, i32)> = (0..image.pixels.len())
+                .filter(|i| image.pixels[*i].a() > 127)
+                .map(|i| (i % image.size[0], i / image.size[0]))
+                .map(|(x, y)| (at.x as i32 + x as i32, at.y as i32 + y as i32))
+                .collect();
+            assert!(!dark.is_empty(), "{ch} at {size}");
+            (glyph.advance_px as i32, dark)
         };
+        let others =
+            ('a'..='z').chain("\u{131}\u{11f}\u{15f}\u{e9}\u{df}\u{431}\u{435}\u{456}".chars());
         for size in [13.75, 15.0] {
-            for ch in ["i", "l", "\u{131}", "\u{456}"] {
-                let glyph = g.glyph(&req(ch, &tahoma, size), false, false).unwrap();
-                assert_eq!(glyph.advance_px, 3.0, "{ch} at {size}");
-                let (left, right) = ink(&glyph);
-                assert!(
-                    left + 3.0 - right >= 2.0,
-                    "{ch} at {size}: {left} to {right}"
-                );
-                assert!(
-                    left >= 1.0 && right <= 3.0,
-                    "{ch} at {size}: {left} to {right}"
-                );
+            for narrow in ['i', 'l', '\u{131}', '\u{456}'] {
+                assert_eq!(letter(narrow, size).0, 3, "{narrow} at {size}");
+                for other in others.clone() {
+                    for (a, b) in [(narrow, other), (other, narrow)] {
+                        let (width, first) = letter(a, size);
+                        let (_, then) = letter(b, size);
+                        let close = first
+                            .iter()
+                            .filter(|(x, y)| {
+                                then.contains(&(x + 1 - width, *y))
+                                    || then.contains(&(x - width, *y))
+                            })
+                            .count();
+                        // One row: f's arm over an l, as at 13 px.
+                        assert!(close <= 1, "{a}{b} at {size}: {close} rows");
+                    }
+                }
             }
         }
         for (ch, size, px) in [("i", 11.0, 2.0), ("l", 12.0, 2.0), ("n", 13.75, 8.0)] {

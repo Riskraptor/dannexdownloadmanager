@@ -32,7 +32,7 @@ use crate::net;
 use crate::planner::{Claim, Planner, WorkerId};
 use crate::sites::{self, PageSays, Refusal};
 use crate::sparse;
-use crate::state::{ResumeState, Validators, state_path};
+use crate::state::{CopyTag, ResumeState, Validators, state_path};
 
 // What a download is given and what it tells: the public API (`mdm_engine::download::…`, and
 // lib.rs's re-exports).
@@ -45,12 +45,17 @@ mod reading;
 // How it runs: its clients, the planner's segments and their connections, the first request,
 // its sources (the main address, mirrors, other servers with the same file: `multi`), resuming,
 // the finished file's checks and repairs.
+mod beside;
 mod clients;
+mod coded;
 mod connections;
+mod copies;
 mod first;
+mod held;
 mod mirrors;
 mod multi;
 mod nets;
+mod number;
 mod pace;
 mod pages;
 mod partial;
@@ -60,9 +65,11 @@ mod race;
 mod repair;
 mod resume;
 mod room;
+mod single;
 #[cfg(test)]
 mod tests;
 mod transfer;
+mod turns;
 
 pub use self::clients::*;
 pub use self::error::*;
@@ -74,11 +81,16 @@ pub use self::reading::*;
 
 // What the parts share among themselves (each takes it, and this module's imports, with
 // `use super::*`).
+use self::beside::beside;
+use self::coded::*;
 use self::connections::*;
+use self::copies::*;
 use self::first::*;
+use self::held::*;
 use self::mirrors::*;
 use self::multi::*;
 use self::nets::{Net, Nets};
+use self::number::Number;
 use self::pace::*;
 use self::pages::*;
 use self::partial::*;
@@ -86,11 +98,15 @@ use self::plan::*;
 use self::race::race;
 use self::repair::*;
 use self::resume::*;
+use self::single::*;
 use self::transfer::*;
+use self::turns::*;
 
 // What the engine's other modules use (browserlike.rs, ftp.rs).
 pub(crate) use self::connections::{Body, Head};
 #[cfg(feature = "browser-connection")]
 pub(crate) use self::first::{add_cookies, set_cookies};
 pub(crate) use self::pages::{is_bot_check, is_web_page, named};
+#[cfg(feature = "browser-connection")]
+pub(crate) use self::single::tells_its_end;
 pub(crate) use self::transfer::{cancellable, parse_content_range, retry_after};

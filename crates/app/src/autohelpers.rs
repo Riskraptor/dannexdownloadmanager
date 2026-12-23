@@ -12,7 +12,8 @@
 //!   in the background: at once (once the network is there), again after a failure with a
 //!   growing wait, and at once when the network comes back (the adapter watch, `netwatch`). A
 //!   video asked for meanwhile waits and starts by itself once yt-dlp is there (app.rs
-//!   `start_video`, [`video_waits`]).
+//!   `start_video`, [`video_waits`]). On a metered connection they wait for another one, or
+//!   for somebody to want a video.
 //!
 //! - **The Dannex Player** (`mdm_tools::mpv`, the app's `player`) is got the same way while it is
 //!   wanted: by default (2.0's users who update get it too). The setup records its "Install Dannex
@@ -42,6 +43,16 @@ const FIRST_WAIT: Duration = Duration::from_secs(15);
 const WAIT_AT_MOST: Duration = Duration::from_secs(10 * 60);
 /// How often the background looks at the network while it waits.
 const LOOK_EVERY: Duration = Duration::from_secs(1);
+
+/// Off-screen test runs only (MDM_OFFSCREEN): with this set, DDM gets what is missing there too
+/// (pictures of a video or of the player).
+const FETCH: &str = "MDM_TEST_FETCH";
+
+/// Whether DDM gets by itself what is missing. Not in an off-screen test copy, whose empty data
+/// folder has nothing: each would download some 100 MB it never uses.
+fn fetches(offscreen: bool, asked: bool) -> bool {
+    !offscreen || asked
+}
 
 /// What DDM gets by itself: a video helper, or the Dannex Player (`mdm_tools::mpv`) when the
 /// person chose it in the setup (`--install-helpers --player`) and it is still missing.
@@ -135,6 +146,9 @@ fn set(change: impl FnOnce(&mut Shared)) {
 /// At every pass of the app's clock: when the helpers as last found (`videodlg::found_tools`,
 /// read beside the window) miss one, the background starts getting it, unless it already is.
 pub fn tick(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
+    if !fetches(crate::offscreen(), std::env::var_os(FETCH).is_some()) {
+        return;
+    }
     let Some((Some(dir), ytdlp, ffmpeg)) = crate::videodlg::found_tools(None) else {
         return;
     };
@@ -171,6 +185,13 @@ async fn run(dir: PathBuf) {
         if is_down(&crate::settings::own_route()) {
             tracing::info!("video helpers: waiting for the network");
             wait_for_network().await;
+        }
+        // A connection paid by the amount: until somebody wants a video, it waits for another.
+        let mut missing = missing;
+        if crate::network::own_downloads_wait() {
+            tracing::info!("video helpers: waiting, the connection is metered");
+            let wanted = wait_for_free_line(crate::network::own_downloads_wait, LOOK_EVERY).await;
+            missing = wanted_now(missing, wanted);
         }
         let mut failed = false;
         for h in missing {
@@ -245,6 +266,26 @@ async fn wait_for_network() {
     }
 }
 
+/// Until `paid` is over (a metered connection left), or somebody wants what is missing
+/// ([`nudge`]): true then.
+async fn wait_for_free_line(paid: impl Fn() -> bool, look: Duration) -> bool {
+    while paid() {
+        tokio::select! {
+            _ = tokio::time::sleep(look) => {}
+            _ = NUDGE.notified() => return true,
+        }
+    }
+    false
+}
+
+/// What of `missing` to get once the wait for a free connection is over: all of it, or on a
+/// metered one, where somebody `wanted` a video, what a video needs (the player's own window
+/// gets the player when something is to be played).
+fn wanted_now(missing: Vec<Part>, wanted: bool) -> Vec<Part> {
+    let all = missing.into_iter();
+    all.filter(|p| !wanted || *p != Part::Player).collect()
+}
+
 /// `wait`, cut short when the network changes (back after being down, another adapter, a VPN
 /// connected) or "Try now" is asked.
 async fn wait_or_wake(wait: Duration) {
@@ -266,8 +307,8 @@ async fn wait_or_wake(wait: Duration) {
     }
 }
 
-/// "Try now" (the video window's Install button): the background tries again at once, if it
-/// is waiting.
+/// "Try now" (the video window's Install button, a video that waits): the background tries at
+/// once, if it is waiting.
 pub fn nudge() {
     NUDGE.notify_one();
 }
@@ -555,6 +596,31 @@ mod tests {
         let waits: Vec<u64> = (1..=8).map(|n| wait_after(n).as_secs()).collect();
         assert_eq!(waits, [15, 30, 60, 120, 240, 480, 600, 600]);
         assert_eq!(wait_after(1000), WAIT_AT_MOST);
+    }
+
+    /// A test copy downloads nothing by itself unless its script says so; a person's always does.
+    #[test]
+    fn a_test_copy_gets_nothing_by_itself() {
+        assert!(fetches(false, false) && fetches(false, true));
+        assert!(!fetches(true, false));
+        assert!(fetches(true, true));
+    }
+
+    /// On a connection paid by the amount, what nobody asked for yet isn't got.
+    #[tokio::test]
+    async fn a_metered_connection_waits_until_a_video_is_wanted() {
+        let look = Duration::from_millis(5);
+        assert!(!wait_for_free_line(|| false, look).await);
+        let left = std::cell::Cell::new(3);
+        let paid = || left.replace(left.get() - 1) > 0;
+        assert!(!wait_for_free_line(paid, look).await, "another connection");
+        let waits = tokio::time::timeout(look * 20, wait_for_free_line(|| true, look));
+        assert!(waits.await.is_err(), "nobody wants anything");
+        nudge();
+        assert!(wait_for_free_line(|| true, look).await);
+        let all = vec![Part::Helper(Helper::YtDlp), Part::Player];
+        assert_eq!(wanted_now(all.clone(), true), all[..1]);
+        assert_eq!(wanted_now(all.clone(), false), all);
     }
 
     /// The setup reads these lines (mdm.iss `HelperLine`): their words and order are a contract.

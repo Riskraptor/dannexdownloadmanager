@@ -18,8 +18,40 @@ pub struct Imported {
     /// The text the page shows for the link (its words, a picture's description): Link
     /// grabber's Link text column. Empty when it came without one (a list file, a drop).
     pub text: String,
+    /// It is a file of a folder read whole (`mdm_sitegrab::folder`): what the folder says of it.
+    pub inside: Option<InFolder>,
     /// The file name the list gives it (an `.ef2` block's `filename:`), one plain name.
     pub name: Option<String>,
+}
+
+/// What the list of a folder says of a file in it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct InFolder {
+    /// The folders it is in, the one given first, as they can be called on the disk.
+    pub folders: Vec<String>,
+    pub name: String,
+    /// The name is the file's (else a title: the server names the file).
+    pub named: bool,
+    pub size: Option<u64>,
+    pub hash: Option<mdm_engine::verify::Hash>,
+    /// Its server can say more about it: its size.
+    pub ask: bool,
+}
+
+impl InFolder {
+    /// `file`, of the folder called `folder`.
+    pub fn new(folder: &str, file: mdm_sitegrab::folder::File) -> (url::Url, InFolder) {
+        let folders = std::iter::once(folder).chain(file.folders.iter().map(String::as_str));
+        let inside = InFolder {
+            folders: folders.map(mdm_engine::naming::sanitize).collect(),
+            name: mdm_engine::naming::sanitize(&file.name),
+            named: file.named,
+            size: file.size,
+            hash: file.hash,
+            ask: file.ask,
+        };
+        (file.url, inside)
+    }
 }
 
 impl Imported {
@@ -32,6 +64,12 @@ impl Imported {
             private: self.private,
             ..Default::default()
         }
+    }
+
+    /// Where it goes under `dir`: a folder's file keeps the folders it is in.
+    pub fn under(&self, dir: &std::path::Path) -> std::path::PathBuf {
+        let folders = self.inside.iter().flat_map(|f| &f.folders);
+        folders.fold(dir.to_owned(), |dir, f| dir.join(f))
     }
 }
 
@@ -331,9 +369,7 @@ mod tests {
                     referer: Some("https://x.org/".into()),
                     cookies: Some("sid=1".into()),
                     user_agent: None,
-                    private: false,
-                    text: String::new(),
-                    name: None,
+                    ..Default::default()
                 },
                 Imported {
                     url: "https://y.org/b.iso".into(),

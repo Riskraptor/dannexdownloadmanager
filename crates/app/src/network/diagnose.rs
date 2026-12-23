@@ -64,7 +64,7 @@ pub struct Facts {
     pub rate: f64,
     pub total: f64,
     pub conns: Vec<Conn>,
-    /// The connections it may open (Options → Connection, an exception for its server), and the
+    /// The connections it may open (Options → Connection, its site's own), and the
     /// most the settings allow anyone.
     pub max_conns: u32,
     pub ceiling: u32,
@@ -150,7 +150,7 @@ pub enum Fix {
     AllLimitSettings,
     /// Untick "Leave room for other apps".
     TakeAllSpeed,
-    /// Let it open this many connections to its server (an exception for the server).
+    /// Let it open this many connections to its server (its site's own number).
     Connections(u32),
     /// Add trackers to the torrent (more peers).
     AddTrackers,
@@ -158,6 +158,36 @@ pub enum Fix {
     DnsSettings,
     /// Open Options → Proxy / Socks.
     ProxySettings,
+    /// Open Options → Connection.
+    ConnectionSettings,
+    /// Open the page a network's sign-in shows on, in the browser.
+    SignIn,
+    /// Show the server's certificate, to allow it or not.
+    Certificate,
+    /// Open the system's own settings.
+    System(SystemPage),
+    /// Start the download again.
+    TryAgain,
+}
+
+/// A page of the system's settings that DDM sends people to; what is changed there is theirs to
+/// decide.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SystemPage {
+    Network,
+    Clock,
+    /// The firewall's rules.
+    Firewall,
+}
+
+impl Fix {
+    /// Whether it can be done on this system.
+    pub fn here(self) -> bool {
+        match self {
+            Fix::System(page) => crate::launch::has_system_page(page),
+            _ => true,
+        }
+    }
 }
 
 /// A look-up slower than this holds connections up noticeably (one usually takes tens of

@@ -80,6 +80,26 @@ async fn a_dead_dns_fails_the_download_and_names_itself() {
     assert!(text.contains("the test DNS"), "{text}");
 }
 
+/// A name the system's DNS has no address for is told as that, with the name, not as a server
+/// that can't be connected to.
+#[tokio::test]
+async fn a_name_without_an_address_is_told_as_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let opts = Options {
+        max_retries: 0,
+        ..options(Dns::System)
+    };
+    let err = Download::start(get("http://nowhere.invalid/x.bin".into(), dir.path()), opts)
+        .wait()
+        .await
+        .unwrap_err();
+    let mdm_engine::Error::Name(mdm_engine::DnsError::System { host, .. }) = &err else {
+        panic!("{err:?}");
+    };
+    assert_eq!(host, "nowhere.invalid");
+    assert!(err.network_lost(), "the network may come back");
+}
+
 /// Options → Proxy / Socks → Network adapter (#35), on this computer's loopback: 127.0.0.2
 /// stands for the adapter's address (Windows and Linux answer on all of 127/8; macOS doesn't,
 /// so the bound download runs elsewhere). `loopback_too` binds what is otherwise left unbound.

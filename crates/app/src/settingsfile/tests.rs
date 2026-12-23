@@ -146,6 +146,7 @@ fn lists_are_joined() {
         id,
         name: name.into(),
         types: types.into(),
+        sites: String::new(),
         folder: None,
     };
     let here = Settings {

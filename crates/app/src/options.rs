@@ -35,6 +35,7 @@ mod remote;
 mod remote_state;
 mod safety;
 mod save_to;
+mod sites;
 mod sounds;
 // The windows Options opens over itself, and the pages' own controls.
 mod controls;
@@ -54,11 +55,13 @@ use self::proxy::*;
 use self::remote::*;
 use self::safety::*;
 use self::save_to::*;
+use self::sites::*;
 use self::sub::*;
 
 // What the rest of the app uses.
-pub(crate) use self::controls::list_frame;
+pub(crate) use self::controls::{list_frame, ok_cancel};
 pub(crate) use self::downloads::DUPLICATE;
+pub(crate) use self::sites::not_a_header;
 pub(crate) use self::sounds::play_sound;
 
 /// The margin round the Options window's tabs, pages and buttons (IDM's had 6 px and less).
@@ -87,7 +90,7 @@ pub struct OptionsDialog {
     hours: String,
     /// Connection → "On a metered connection, hold files over … MB", as typed.
     metered_mb: String,
-    /// The exceptions' and site logins' lists: scroll and selection.
+    /// The sites' and site logins' lists: scroll and selection.
     exc_rows: winui::RowList,
     login_rows: winui::RowList,
     /// Accounts' list (#44).
@@ -99,7 +102,7 @@ pub struct OptionsDialog {
     cat_edit: Option<crate::categories::CategoryDialog>,
     /// Save to → Restore the built-in categories: its question (#93).
     restore_ask: Option<crate::dialogs::Confirm>,
-    /// Connection caps the engine learned, shown as "(auto)" rows under Exceptions.
+    /// Connection caps the engine learned, shown as "(auto)" rows under the sites.
     learned: Vec<(String, u32)>,
     /// 7-Zip's program (Archives: RAR goes through it), looked for when the window opens.
     seven_zip: Option<std::path::PathBuf>,
@@ -194,7 +197,7 @@ impl OptionsDialog {
             "menu" => self.sub = Some(Sub::Menu(menu_shown(&self.s))),
             "progress" => self.sub = Some(Sub::Progress(ProgressEdit::from(&self.s))),
             // The rest of its dialogs, for screenshots: Add browser (with a sample program),
-            // Advanced / Socks, Virus checking, DNS, Sites Logins → New, an exception's New, and
+            // Advanced / Socks, Virus checking, DNS, Sites Logins → New, a site's own settings, and
             // the addresses left to the browser.
             "addbrowser" => {
                 self.sub = Some(Sub::AddBrowser(
@@ -216,12 +219,14 @@ impl OptionsDialog {
                     ..Default::default()
                 })))
             }
-            "exception" => self.sub = Some(Sub::Exception(None, String::new(), "1".into())),
             // Regional → More languages...
             "languages" => {
                 self.page = 9;
                 self.preferred_subs.tick(&["hr"]);
                 self.preferred_subs.open_more();
+            }
+            "exception" => {
+                self.sub = Some(Sub::Site(Box::new(SiteEdit::blank(self.s.max_connections))))
             }
             "addresses" => {
                 self.sub = Some(Sub::Addresses(self.s.excluded_addresses.join("\n")));

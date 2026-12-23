@@ -48,28 +48,41 @@ pub(super) async fn run_fresh(
     shared.conn(0, |_| {});
     // Over several networks (`nets`): the first request goes over the first that answers.
     let mut nets = nets::begin(&mut opts, &req.url, kept.is_some(), shared, cancel).await?;
+    read_by_site(&mut opts, &req.url);
     // Probe on connection 0: a plain GET (or the form's POST) whose body becomes the segment
     // starting at 0; or the look's answer kept for it (#28), not asked for again.
     // A web page where the download expects another kind of file is an error (#533): the look's
     // answer, asked before the file's name was settled, is asked for again then (`get` says so).
-    let expects = expects_other_file(
+    let expects = Expects::of(
         opts.expected_type.as_deref(),
         dest_name(&req.dest),
         &req.url,
     );
-    let kept = kept.filter(|k| {
+    let mut kept = kept.filter(|k| {
         k.url == req.url
             && k.route == opts.route
             && k.at.elapsed() < KEEP_ANSWER_FOR
-            && !(expects && is_web_page(&k.head.headers) && !named(&k.head.headers))
+            && !(expects.no_page && is_web_page(&k.head.headers) && !named(&k.head.headers))
     });
+    // So is one that shows itself to be no film or archive now that the name says it is one.
+    if let Some(mut k) = kept.take() {
+        kept = match look(&mut k.head, k.body, &expects, cancel).await {
+            Ok((body, _)) => Some(KeptAnswer { body, ..k }),
+            Err(Error::Cancelled) => return Err(Error::Cancelled),
+            Err(_) => None,
+        };
+    }
     let mut unlocked = kept.as_ref().and_then(|k| k.unlocked.clone());
     // Where the first request went: a service's (or a helper's, #769) direct link when one gave
     // it, which isn't a redirect.
     let mut first_at = req.url.clone();
     // The browser-like connection the download goes on with, when only it got through (#668).
     let mut browser: Option<Arc<crate::browserlike::Browser>> = None;
-    let (as_get, client0, (head, body), headers, ttfb) = match kept {
+    // The site took this download's link over one of IPv4 and IPv6 only (the look at it found).
+    if opts.family.is_none() {
+        opts.family = req.url.host_str().and_then(crate::family::for_host);
+    }
+    let (as_get, client0, (mut head, body), headers, ttfb) = match kept {
         Some(k) => {
             shared.event(
                 "Connection 1: continuing from the answer the file's information window got",
@@ -105,7 +118,7 @@ pub(super) async fn run_fresh(
             let ask = FirstAsk {
                 as_get: &as_get,
                 seen: &seen,
-                expects,
+                expects: &expects,
                 shared,
                 cancel,
             };
@@ -188,18 +201,14 @@ pub(super) async fn run_fresh(
             // asked once more, the way a browser connects, at the same address with the same
             // headers. Its refusal stays the one told if that fails too.
             match first {
-                Ok(((resp, headers), ttfb)) => {
-                    seen.answered(&resp);
-                    let head = Head::of(&resp);
-                    (as_get, client0, (head, Body::Http(resp)), headers, ttfb)
-                }
+                Ok((head, body, headers, ttfb)) => (as_get, client0, (head, body), headers, ttfb),
                 Err(e) if refused_as_a_program(&e) && unlocked.is_none() && opts.post.is_none() => {
                     if asked_as != Asked::Given {
                         opts.user_agent = given_agent;
                         asked_as = Asked::Given;
                     }
                     let (b, head, body, headers, ttfb) =
-                        browser_first(&opts, &target, &asked, e, expects, shared, cancel).await?;
+                        browser_first(&opts, &target, &asked, e, &expects, shared, cancel).await?;
                     browser = Some(b);
                     (as_get, client0, (head, body), headers, ttfb)
                 }
@@ -207,9 +216,8 @@ pub(super) async fn run_fresh(
             }
         }
     };
-    // One connection, as a browser downloads: the site let this one through.
+    // The site let this way in through: its other connections go the same way, on this network.
     if browser.is_some() {
-        opts.max_connections = 1;
         nets = None;
     }
     // The service's own cap on connections to its link (Real-Debrid's "chunks").
@@ -219,11 +227,21 @@ pub(super) async fn run_fresh(
         .filter(|c| *c >= 1)
     {
         opts.max_connections = opts.max_connections.min(cap);
+        shared.asked.at_most(cap);
         if let Some(nets) = &nets {
             nets.at_most(cap);
         }
     }
     let preempt_after = (ttfb * PREEMPT_TTFB).max(PREEMPT_MIN);
+    // How the server compressed it for the way (looked at already: nothing is waited for).
+    let (body, coding) = look(&mut head, body, &expects, cancel).await?;
+    let coding = coding.filter(|_| head.status == StatusCode::OK);
+    if let Some(c) = coding {
+        shared.event(format!(
+            "The server sends the file compressed ({}): it comes on one connection, unpacked as it is saved",
+            c.name()
+        ));
+    }
     let size = match head.status {
         StatusCode::OK => head.len,
         // Some servers answer partially even without Range; accept it if it starts at 0.
@@ -262,11 +280,14 @@ pub(super) async fn run_fresh(
     // server has answered a range (206): `Accept-Ranges` alone isn't proof, and a form may do
     // something each time it is posted (an export, an order).
     let post = post_for(&opts, as_get.contains(&final_url), &mut headers);
-    let wait_for_ranges = (post.is_some() || !advertised) && ranges != RANGES_YES;
+    // A site that checks for browsers is asked for one part first, not for all of them at once.
+    let wait_for_ranges =
+        (post.is_some() || browser.is_some() || !advertised) && ranges != RANGES_YES;
     let h = &head.headers;
     // The expected hash: the user's, else what a full (200) answer announces for its content.
-    let checksum = opts.checksum.clone().or_else(|| {
-        (head.status == StatusCode::OK)
+    // (Of the compressed bytes when it comes compressed: no use for the file.)
+    let checksum = Expected::of(opts.checksum.as_ref(), || {
+        (head.status == StatusCode::OK && coding.is_none())
             .then(|| crate::verify::Hash::from_headers(h))
             .flatten()
     });
@@ -297,7 +318,9 @@ pub(super) async fn run_fresh(
     downloading(shared, &dest, size, ranges);
     let file = Arc::new(file);
 
-    let size = if let Some(size) = size {
+    // Where it is asked whether a file that came without a length is whole.
+    let confirm = (final_url.clone(), headers.clone());
+    let came = if let Some(size) = size {
         let mut planner = Planner::new(size, opts.min_split);
         planner.set_preempt_after(preempt_after);
         *shared.planner.lock().unwrap() = Some(planner);
@@ -310,10 +333,12 @@ pub(super) async fn run_fresh(
         );
         saved.set_part(&part);
         saved.content_type = content_type.clone();
-        saved.checksum = checksum.clone();
+        saved.checksum = checksum.as_ref().map(|c| c.hash.clone());
+        saved.servers_checksum = checksum.as_ref().is_some_and(|c| c.servers);
         saved.final_get = opts.post.is_some() && post.is_none();
         saved.asked_as_mdm = asked_as == Asked::Fallback;
         saved.asked_as_own = asked_as == Asked::Own;
+        saved.family = opts.family;
         saved.browser_like = browser.is_some();
         // The servers its ranges come from: the main address, a verified Metalink's mirrors
         // (other servers found with the same file join as they are proven, `multi::search`).
@@ -337,6 +362,7 @@ pub(super) async fn run_fresh(
         );
         let ctx = Arc::new(Ctx {
             validators: Arc::new(Mutex::new(validators)),
+            comparing: Default::default(),
             target: Arc::new(Mutex::new(Target {
                 client: client0.clone(),
                 url: final_url.clone(),
@@ -427,11 +453,11 @@ pub(super) async fn run_fresh(
             Err(Error::NoRanges) => {
                 *shared.planner.lock().unwrap() = None;
                 shared.view.lock().unwrap().resumable = Some(false);
-                let body = match &browser {
+                let (mut head, body) = match &browser {
                     Some(b) => {
-                        let (head, body, _) = b.get(final_url, headers, false, cancel).await?;
-                        crate::browserlike::check_first(&head, expects)?;
-                        body
+                        let (head, body, _) = b.get(0, final_url, headers, false, cancel).await?;
+                        crate::browserlike::check_first(&head, expects.no_page)?;
+                        (head, body)
                     }
                     None => {
                         let agent = opts.site_agent();
@@ -442,23 +468,41 @@ pub(super) async fn run_fresh(
                             opts.cookies.as_deref(),
                             post.as_ref(),
                             agent,
-                            expects,
+                            expects.no_page,
+                            shared.seen.get_or_init(Default::default),
                             cancel,
                         )
                         .await?;
-                        Body::Http(resp)
+                        (Head::of(&resp), Body::Http(resp))
                     }
                 };
-                single_stream(body, &file, shared, &opts, cancel).await?
+                let (body, coding) = look(&mut head, body, &expects, cancel).await?;
+                single_stream(body, coding, &file, shared, &opts, cancel).await?
             }
             Err(e) => return Err(e),
         }
     } else {
-        single_stream(body, &file, shared, &opts, cancel).await?
+        single_stream(body, coding, &file, shared, &opts, cancel).await?
     };
     // On one connection (no ranges): a bad piece can only be told, not fetched again.
-    let pieces = opts.pieces.as_ref();
+    let (size, pieces) = (came.size, opts.pieces.as_ref().filter(|_| !came.kept));
+    let checksum = checksum.filter(|_| !came.kept);
+    // The person's checksum, or the pieces', proves the file whole; else the server is asked.
+    let unsure = came.unsure && opts.checksum.is_none() && pieces.is_none() && {
+        let target = (&confirm.0, &confirm.1, post.as_ref());
+        match confirm_end(&client0, browser.as_deref(), target, size, &opts, cancel).await? {
+            End::Whole => false,
+            End::CutShort => return Err(Error::ShortBody),
+            End::Unknown => true,
+        }
+    };
     verify_and_repair(shared, &part, size, checksum.as_ref(), pieces, None).await?;
+    if unsure && checksum.is_none() {
+        shared.doubts(
+            Doubt::Size,
+            "The server never said how long the file is: whether all of it came can't be told",
+        );
+    }
     finish(
         shared,
         file,
@@ -658,7 +702,8 @@ pub(super) async fn run_fresh_ftp(
     let site = Arc::new(crate::ftp::Site::new(&req.url, &req.headers, &opts)?);
     // Connection 0 asks about the file and receives it from byte 0 (the probe).
     shared.conn(0, |_| {});
-    let ((facts, first), ttfb) = first_try(&opts, shared, cancel, || site.start()).await?;
+    let ((facts, first), ttfb) =
+        first_try(&opts, shared, cancel, || req.url.clone(), || site.start()).await?;
     let preempt_after = (ttfb * PREEMPT_TTFB).max(PREEMPT_MIN);
     let size = facts.size;
     shared.event(format!(
@@ -689,7 +734,7 @@ pub(super) async fn run_fresh_ftp(
     downloading(shared, &dest, size, ranges);
     let file = Arc::new(file);
     let first = Body::Ftp(first);
-    let size = if let Some(size) = size {
+    let came = if let Some(size) = size {
         let mut planner = Planner::new(size, opts.min_split);
         planner.set_preempt_after(preempt_after);
         *shared.planner.lock().unwrap() = Some(planner);
@@ -709,6 +754,7 @@ pub(super) async fn run_fresh_ftp(
         let unused = client(&opts, &req.url, &AsGet::default(), &Default::default())?;
         let ctx = Arc::new(Ctx {
             validators: Arc::new(Mutex::new(validators)),
+            comparing: Default::default(),
             target: Arc::new(Mutex::new(Target {
                 client: unused.clone(),
                 url,
@@ -746,7 +792,8 @@ pub(super) async fn run_fresh_ftp(
                     saved: &saved,
                     cancel,
                 };
-                let (checksum, pieces) = (opts.checksum.as_ref(), opts.pieces.as_ref());
+                let checksum = Expected::of(opts.checksum.as_ref(), || None);
+                let (checksum, pieces) = (checksum.as_ref(), opts.pieces.as_ref());
                 verify_and_repair(shared, &part, size, checksum, pieces, Some(repair)).await?;
                 // Its hold on the part file goes before the rename (`finish` takes it alone).
                 drop(ctx);
@@ -766,14 +813,17 @@ pub(super) async fn run_fresh_ftp(
                 *shared.planner.lock().unwrap() = None;
                 shared.view.lock().unwrap().resumable = Some(false);
                 let t = cancellable(cancel, site.open_at(0, Some(size))).await?;
-                single_stream(Body::Ftp(t), &file, shared, &opts, cancel).await?
+                single_stream(Body::Ftp(t), None, &file, shared, &opts, cancel).await?
             }
             Err(e) => return Err(e),
         }
     } else {
-        single_stream(first, &file, shared, &opts, cancel).await?
+        single_stream(first, None, &file, shared, &opts, cancel).await?
     };
-    let (checksum, pieces) = (opts.checksum.as_ref(), opts.pieces.as_ref());
+    let size = came.size;
+    let checksum = Expected::of(opts.checksum.as_ref(), || None).filter(|_| !came.kept);
+    let pieces = opts.pieces.as_ref().filter(|_| !came.kept);
+    let checksum = checksum.as_ref();
     verify_and_repair(shared, &part, size, checksum, pieces, None).await?;
     finish(
         shared,
