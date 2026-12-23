@@ -1583,8 +1583,11 @@
         <item quantity="one">The phone stopped DDM while a download was running</item>
         <item quantity="other">The phone stopped DDM while %d downloads were running</item>
     </plurals>
-    <!-- The same card's text. -->
-    <string name="stopped_text">They go on from where they were. A few of the phone\'s settings keep it from happening again.</string>
+    <!-- The same card's text, for one download and for several. -->
+    <plurals name="stopped_text">
+        <item quantity="one">It goes on from where it was. A few of the phone\'s settings keep it from happening again.</item>
+        <item quantity="other">They go on from where they were. A few of the phone\'s settings keep it from happening again.</item>
+    </plurals>
     <!-- The same card's button: opens the steps. -->
     <string name="stopped_how">Show me how</string>
     <!-- The steps that let DDM download with the screen off: the sheet's title, and the row in Settings. -->

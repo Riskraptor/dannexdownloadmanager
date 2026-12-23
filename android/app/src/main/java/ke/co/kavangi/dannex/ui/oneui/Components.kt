@@ -148,6 +148,8 @@ fun OneRow(
     trailing: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     titleMaxLines: Int = 2,
+    /** Between the title and the summary: more where both run over several lines. */
+    gap: Dp = 2.dp,
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -183,7 +185,7 @@ fun OneRow(
             leading()
             Spacer(Modifier.width(16.dp))
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,

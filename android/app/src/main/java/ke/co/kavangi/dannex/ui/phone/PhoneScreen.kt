@@ -513,12 +513,13 @@ fun SetupCard(modifier: Modifier = Modifier, onPair: () -> Unit, onHide: () -> U
                 Text(stringResource(R.string.setup_text), style = MaterialTheme.typography.bodySmall)
             }
         }
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        ) {
-            ke.co.kavangi.dannex.ui.oneui.SoftButton(stringResource(R.string.action_hide), onClick = onHide)
-            PillButton(stringResource(R.string.action_pair), icon = androidx.compose.material.icons.Icons.Rounded.QrCodeScanner, onClick = onPair)
-        }
+        CardButtons(
+            stringResource(R.string.action_hide),
+            onHide,
+            stringResource(R.string.action_pair),
+            onPair,
+            Modifier.padding(top = 12.dp),
+            icon = androidx.compose.material.icons.Icons.Rounded.QrCodeScanner,
+        )
     }
 }
