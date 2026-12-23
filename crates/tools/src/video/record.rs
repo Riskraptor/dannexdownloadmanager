@@ -44,6 +44,12 @@ pub(super) struct Recording {
     run: Mutex<Option<(Instant, u64)>>,
     /// Broken off: since when, and how much was recorded by then. None once more comes.
     broken: Mutex<Option<(Instant, u64)>>,
+    /// How much is recorded, and since when it is that much.
+    grew: Mutex<(u64, Instant)>,
+    /// The last run was ended for nothing more coming of it ([`on_air::still`]).
+    stood: AtomicBool,
+    /// The helper that records, for ending it then.
+    child: Child,
     /// How often it broke off and went on.
     gaps: std::sync::atomic::AtomicU32,
     /// What it was kept as. Held while that is made: the end of the broadcast and a Stop at the
@@ -76,6 +82,7 @@ impl Recording {
         selector: &str,
         from: Option<LiveFrom>,
         progress: Arc<Mutex<Progress>>,
+        child: Child,
     ) -> Arc<Recording> {
         let rec = Arc::new(Recording {
             on: AtomicBool::new(false),
@@ -94,6 +101,9 @@ impl Recording {
             took: Mutex::default(),
             run: Mutex::new(None),
             broken: Mutex::new(None),
+            grew: Mutex::new((0, Instant::now())),
+            stood: AtomicBool::new(false),
+            child,
             gaps: Default::default(),
             kept: Mutex::new(None),
         });
@@ -177,6 +187,7 @@ impl Recording {
             *had = held;
         }
         drop(broken);
+        self.stood.store(false, Ordering::SeqCst);
         *locked(&self.run) = Some((Instant::now(), held));
         let mut ours = ours;
         ours.extend(on_air::steady(info));
@@ -220,18 +231,62 @@ impl Recording {
     /// recorded, by it or before.
     pub(super) fn last_run(&self) -> (Duration, bool) {
         let held = self.held();
+        let grew = *locked(&self.grew);
         let ran = locked(&self.run)
             .take()
             .filter(|(_, had)| held > *had)
-            .map_or(Duration::ZERO, |(began, _)| began.elapsed());
+            .map_or(Duration::ZERO, |(began, _)| match grew.0 == held {
+                // Not the time it stood still.
+                true => grew.1.saturating_duration_since(began),
+                false => began.elapsed(),
+            });
         (ran, held > 0)
+    }
+
+    /// Why the last run ended: its own `error`, or that DDM ended it ([`Recording::watch`]).
+    pub(super) fn why(&self, error: String) -> String {
+        if self.stood.swap(false, Ordering::SeqCst) {
+            return format!("{} {} s", on_air::NOTHING_CAME, on_air::still().as_secs());
+        }
+        error
+    }
+
+    /// `held` is recorded now. A run nothing more comes of, though its broadcast is on the air
+    /// (its pieces refused one after another, a connection that hangs where the helper has no
+    /// time-out for it), is ended, and the broadcast looked up again as after any other trouble.
+    /// Not one recorded from its start: it waits for pieces while the broadcast ends.
+    fn watch(&self, held: u64, finishing: bool) {
+        let since = {
+            let mut grew = locked(&self.grew);
+            if grew.0 != held {
+                *grew = (held, Instant::now());
+            }
+            grew.1
+        };
+        let Some((began, _)) = *locked(&self.run) else {
+            return;
+        };
+        if finishing || self.holds_all() || since.max(began).elapsed() < on_air::still() {
+            return;
+        }
+        if let Some(run) = locked(&self.child).as_mut()
+            && !self.stood.swap(true, Ordering::SeqCst)
+        {
+            run.kill();
+        }
     }
 
     /// Its broadcast broke off, and DDM goes on with it by itself.
     pub(super) fn broke_off(&self) {
         self.went_on.store(true, Ordering::SeqCst);
         let held = self.held();
-        locked(&self.broken).get_or_insert((Instant::now(), held));
+        let grew = *locked(&self.grew);
+        let since = if grew.0 == held {
+            grew.1
+        } else {
+            Instant::now()
+        };
+        locked(&self.broken).get_or_insert((since, held));
     }
 
     /// Whether DDM went on with it by itself.
@@ -319,10 +374,12 @@ impl Recording {
                 if on_disk.is_some() && !rec.begun.swap(true, Ordering::SeqCst) {
                     *rec.since.lock().unwrap_or_else(|p| p.into_inner()) = Instant::now();
                 }
-                // Broken off, and more comes again.
-                let back = {
+                // Broken off, and more comes again. (Counted under the lock: what a new run puts
+                // aside meanwhile isn't more.)
+                let (held, back) = {
                     let mut broken = locked(&rec.broken);
-                    let back = broken.filter(|(_, had)| rec.held() > *had);
+                    let held = rec.held();
+                    let back = broken.filter(|(_, had)| held > *had);
                     let gap = back.filter(|(_, had)| *had > 0);
                     if gap.is_some() {
                         rec.gaps.fetch_add(1, Ordering::SeqCst);
@@ -330,7 +387,7 @@ impl Recording {
                     if back.is_some() {
                         *broken = None;
                     }
-                    gap
+                    (held, gap)
                 };
                 let mut p = progress.lock().unwrap_or_else(|e| e.into_inner());
                 if p.state != State::Running {
@@ -340,7 +397,7 @@ impl Recording {
                     p.events.push((
                         std::time::SystemTime::now(),
                         format!(
-                            "Recording again after {} s: a few seconds may be missing there, or be there twice",
+                            "Recording again after {} s: some of that time may be missing there, or a few seconds be there twice",
                             since.elapsed().as_secs().max(1)
                         ),
                     ));
@@ -350,6 +407,9 @@ impl Recording {
                 {
                     p.downloaded = n;
                 }
+                let finishing = p.finishing;
+                drop(p);
+                rec.watch(held, finishing);
             }
         });
     }
@@ -386,7 +446,7 @@ impl Recording {
                     let after =
                         crate::video::clock(rec.running_for().unwrap_or_default().as_secs());
                     let how = if kept.as_it_was {
-                        "; kept as it was"
+                        "; in the broadcast's own quality"
                     } else {
                         ""
                     };

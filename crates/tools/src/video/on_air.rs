@@ -24,6 +24,16 @@ const LEAST: u32 = 3;
 /// while nothing is recorded yet.
 const TRIES: u32 = 5;
 
+/// Why a run was ended that nothing more came of ([`still`]).
+pub(super) const NOTHING_CAME: &str = "nothing more came of the broadcast for";
+
+/// For how long nothing more may come of a broadcast before its run is ended: well over the
+/// length of a piece, and what the helper's own time-outs take (the tests' shorter patience is
+/// this one's too).
+pub(super) fn still() -> Duration {
+    Duration::from_secs(90).min(crate::streams::patience())
+}
+
 /// What comes after a run of a recording.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Next {
@@ -134,6 +144,7 @@ pub(super) fn passing(error: &str) -> bool {
             "end of file",
             "input/output error",
             "no network",
+            NOTHING_CAME,
             "http error 429",
             "http error 5",
             "answered 5",

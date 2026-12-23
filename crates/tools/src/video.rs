@@ -485,9 +485,10 @@ impl VideoJob {
             saved: None,
             waits: None,
         }));
+        let child: Child = Arc::new(Mutex::new(None));
         VideoJob {
-            child: Arc::new(Mutex::new(None)),
-            recording: Recording::new(ffmpeg, selector, take.live, progress.clone()),
+            recording: Recording::new(ffmpeg, selector, take.live, progress.clone(), child.clone()),
+            child,
             progress,
             current: Arc::new(crate::streams::Current::new(
                 engine.and_then(|e| e.opts.speed_limit),

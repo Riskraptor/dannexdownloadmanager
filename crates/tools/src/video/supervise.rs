@@ -405,6 +405,10 @@ pub(super) fn supervise(
             }
             Attempt::Failed { error, rerouted } => {
                 end(child);
+                let error = match recording.filter(|r| r.on()) {
+                    Some(rec) => rec.why(error),
+                    None => error,
+                };
                 let gone: Vec<String> = servers::unreachable_in(&error)
                     .into_iter()
                     .filter(|h| !dead.contains(h))

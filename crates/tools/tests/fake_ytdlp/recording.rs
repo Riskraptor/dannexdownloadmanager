@@ -220,7 +220,7 @@ pub(super) fn recording_checks(me: &Path) {
 fn goes_on_by_itself(me: &Path) {
     let page = "https://video.example/talk";
     let list = "https://live.example/talk.m3u8";
-    for mode in ["live-drops-once", "live-ends-once"] {
+    for mode in ["live-drops-once", "live-ends-once", "live-still-once"] {
         let b = Broadcast::new(me);
         b.on_the_air(list);
         let job = b.start(mode, page, Some(LiveFrom::Now));
@@ -238,6 +238,8 @@ fn goes_on_by_itself(me: &Path) {
         let log = log_of(&p);
         let said = |what: &str| log.iter().any(|l| l.contains(what));
         assert!(said("Recording again after"), "{mode}: {log:?}");
+        let still = said("broke off: nothing more came");
+        assert_eq!(still, mode == "live-still-once", "{log:?}");
         assert!(said("joined into one file"), "{mode}: {log:?}");
     }
 
@@ -389,7 +391,7 @@ fn the_sound_alone(me: &Path) {
         assert_eq!(b.files(), [name]);
         assert!(is_sound(&b.path(name)));
         let log = log_of(&p);
-        assert!(!log.iter().any(|l| l.contains("kept as it was")), "{log:?}");
+        assert!(!log.iter().any(|l| l.contains("own quality")), "{log:?}");
         let len = std::fs::metadata(b.path(name)).unwrap().len();
         assert_eq!((p.downloaded, p.total), (len, Some(len)));
     }
@@ -416,7 +418,7 @@ fn the_sound_alone(me: &Path) {
     let log = log_of(&p);
     let said = |what: &str| log.iter().any(|l| l.contains(what));
     assert!(
-        said("couldn't be made into a FLAC") && said("kept as it was"),
+        said("couldn't be made into a FLAC") && said("own quality"),
         "{log:?}"
     );
 }

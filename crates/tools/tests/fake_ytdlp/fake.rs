@@ -254,7 +254,8 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test; begun
     // anew by each run, over what was there. `live-drops`: the connection is lost after
     // a while; `live-ends`: the run ends then, well; `live-over`: the broadcast has ended
-    // already; `live-refused`: nothing can be recorded. `-once`: the first run only, the next
+    // already; `live-refused`: nothing can be recorded; `live-still`: it runs on, but nothing
+    // more comes after a while. `-once`: the first run only, the next
     // records on; `live-lost`: the first breaks off, and the broadcast is never reached again.
     if let Some(how) = mode.strip_prefix("live") {
         use std::io::Write;
@@ -287,6 +288,10 @@ pub(super) fn fake_ytdlp() -> ExitCode {
         let mut written = 0u64;
         while Instant::now() < end {
             if !how.is_empty() && written >= 20 * 188 * 16 {
+                if how == "-still" {
+                    std::thread::sleep(Duration::from_millis(100));
+                    continue;
+                }
                 if how == "-ends" {
                     let file = part.trim_end_matches(".part");
                     std::fs::rename(&part, file).unwrap();
