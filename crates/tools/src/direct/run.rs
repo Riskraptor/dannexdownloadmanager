@@ -51,6 +51,10 @@ pub fn run_saved(
         return Ran::Stopped;
     }
     finishing();
+    // Stopped while that waited (for its subtitles): the pieces stay, for Resume to go on with.
+    if stop.load(Ordering::SeqCst) {
+        return Ran::Stopped;
+    }
     match finish(saved, ffmpeg, stop) {
         Ok(f) => {
             if !matches!(saved.finish, Finish::One) {

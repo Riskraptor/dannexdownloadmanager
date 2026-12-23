@@ -48,7 +48,8 @@
 //! pieces are parts of one file, all.ts, by `EXT-X-BYTERANGE`), `file=whole` (its server ignores
 //! the ranges and sends it whole, 200), `file=short` (the first answer for each part is half of
 //! it), `cut=N` (piece N's first answer stops in the middle, its length never said), `subs=1`
-//! (subtitles in three languages, the last one's files gone: `stream_subs`).
+//! (subtitles in three languages, the last one's files gone: `stream_subs`), `words=MS` (their
+//! lists come after so many ms).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -118,6 +119,7 @@ struct Params {
     aes: bool,
     key_once: bool,
     slow_ms: u64,
+    words_ms: u64,
     split: bool,
     key_cookie: bool,
     key_refuse: bool,
@@ -182,6 +184,7 @@ impl Params {
             key_player: flag("key_player", false),
             key_elsewhere: flag("key_elsewhere", false),
             slow_ms: num("slow_ms").unwrap_or(0).min(10_000),
+            words_ms: num("words").unwrap_or(0).min(10_000),
             gone: m.get("gone").map_or_else(HashSet::new, |g| {
                 g.split(',').filter_map(|n| n.parse().ok()).collect()
             }),
@@ -317,6 +320,7 @@ pub(crate) async fn file(
         return gone();
     };
     if file.starts_with("subs_") {
+        tokio::time::sleep(Duration::from_millis(p.words_ms)).await;
         return crate::stream_subs::file(&file).map_or_else(gone, |(ty, text)| typed(ty, text));
     }
     let host = headers

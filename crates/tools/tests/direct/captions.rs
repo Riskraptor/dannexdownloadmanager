@@ -16,7 +16,20 @@ fn with_subs(
     subs: Subs,
     dest: PathBuf,
 ) -> Progress {
-    let q = "pieces=4&ext=ts&subs=1&once=0";
+    wait(&begin(rt, lab, id, "", subs, dest, None), 60)
+}
+
+/// The download of stream `id`, its subtitles as `subs` says; `more`: more of the lab's query.
+fn begin(
+    rt: &tokio::runtime::Runtime,
+    lab: &LabServer,
+    id: &str,
+    more: &str,
+    subs: Subs,
+    dest: PathBuf,
+    saved: Option<mdm_tools::direct::Saved>,
+) -> VideoJob {
+    let q = &format!("pieces=4&ext=ts&subs=1&once=0{more}");
     let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
     let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
     let read = read(rt, &manifest, &page);
@@ -33,13 +46,13 @@ fn with_subs(
         ],
         "what its player's menu shows"
     );
-    let job = VideoJob::begin_direct(
+    VideoJob::begin_direct(
         DirectStart {
             manifest: url::Url::parse(&manifest).unwrap(),
             read: Some(read),
             selector: "b[height=720]".into(),
             asked: asked(&page),
-            saved: None,
+            saved,
             ffmpeg: None,
             page: None,
             engine: engine(rt, 2),
@@ -47,8 +60,7 @@ fn with_subs(
             subs,
         },
         move || dest,
-    );
-    wait(&job, 60)
+    )
 }
 
 /// The languages ticked in the window are beside the video, made one file each; the one whose
@@ -114,4 +126,49 @@ fn the_preferred_languages_are_found_in_a_stream_too() {
         .collect();
     assert_eq!(missing, [("hr", &SubReason::NotThere)]);
     assert!(requests(&lab, "/tube/subs-b/subs_en.m3u8").is_empty());
+}
+
+/// Stopped while its subtitles are waited for: nothing is put in place yet, and Resume makes the
+/// one file of the pieces there, with its subtitles.
+#[test]
+fn a_stop_while_the_subtitles_come_leaves_it_to_go_on_with() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let out = tempfile::tempdir().unwrap();
+    let dest = out.path().join("Talk.mp4");
+    let subs = Subs {
+        langs: vec!["en".into()],
+        ..Default::default()
+    };
+    let (id, more) = ("subs-c", "&words=2500");
+    let job = begin(&rt, &lab, id, more, subs.clone(), dest.clone(), None);
+    let end = Instant::now() + Duration::from_secs(30);
+    while !job.progress().finishing {
+        assert!(Instant::now() < end, "{:?}", log_of(&job.progress()));
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    job.stop();
+    let p = wait(&job, 30);
+    assert_eq!(p.state, State::Stopped);
+    let saved = p.saved.clone().expect("its streams kept for the download");
+    std::thread::sleep(Duration::from_millis(500));
+    let there = |dir: &Path| -> Vec<String> {
+        let names = std::fs::read_dir(dir).unwrap().filter_map(Result::ok);
+        let mut names: Vec<String> = names
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    };
+    let before = there(out.path());
+    assert!(!before.iter().any(|n| n == "Talk.ts"), "{before:?}");
+    let pieces = |n: u32| requests(&lab, &format!("/tube/{id}/s_{n}.ts")).len();
+    let asked: Vec<usize> = (0..4).map(pieces).collect();
+
+    let job = begin(&rt, &lab, id, more, subs, dest, Some(saved));
+    let p = wait(&job, 60);
+    assert!(matches!(p.state, State::Done(_)), "{:?}", log_of(&p));
+    assert_eq!(there(out.path()), ["Talk.en.srt", "Talk.ts"]);
+    let again: Vec<usize> = (0..4).map(pieces).collect();
+    assert_eq!(again, asked, "no piece is asked for again");
 }
