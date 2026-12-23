@@ -235,6 +235,7 @@ impl App {
             self.dirty = true;
         }
         if self.dirty && self.last_save.elapsed() > Duration::from_secs(1) {
+            self.note_stopped_by_hand();
             // Written on the saver's thread (store::Saver); refused at once when the list
             // couldn't be read at start.
             if let Err(e) = self.saver.save(

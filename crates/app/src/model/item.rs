@@ -213,6 +213,9 @@ pub struct Item {
     /// It finished, and its archive was tested and is damaged (Options → Archives).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub damaged: bool,
+    /// The person stopped it (`App::stopped_by_hand`, as last saved).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_hand: bool,
     /// A finished download whose file is no longer on disk ("File missing"), as the last look
     /// off the window's thread found it; memory only.
     #[serde(skip)]
@@ -405,6 +408,7 @@ impl Item {
             written_files: None,
             made_dir: None,
             damaged: false,
+            by_hand: false,
             missing: false,
             arrived: 0,
             spent: Default::default(),

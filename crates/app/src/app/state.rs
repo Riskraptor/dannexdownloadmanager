@@ -685,6 +685,8 @@ impl App {
                 i.category = Category::General;
             }
         }
+        let marked = items.iter().filter(|i| i.by_hand).map(|i| i.id);
+        let stopped_by_hand = crate::queue::stopped_before(marked, &queues);
         let mut list = list::ListState::default();
         if let Some(cols) = loaded.columns {
             list.apply(cols);
@@ -967,7 +969,7 @@ impl App {
             failures: HashMap::new(),
             auto_resume: Default::default(),
             site_rests: Default::default(),
-            stopped_by_hand: Default::default(),
+            stopped_by_hand,
             clock: None,
             wake: Default::default(),
             commands,

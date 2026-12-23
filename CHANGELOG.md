@@ -140,6 +140,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   never ends, can be stopped and kept.
 - **No proxy connects straight to the server,** also when Windows has a proxy set, and **Use system
   settings** follows Windows' own.
+- Fixed: a proxy or a DNS server chosen in Options is used for share links and when a video's
+  servers are checked too.
+- Fixed: a download you had paused stays paused after DDM starts again, when a playlist or links are
+  added to its queue.
 - **A link that ran out is looked for again on its page** by itself, and the download goes on.
   WeTransfer links download the file behind their page.
 - **Command line:** it goes out as Options say, `--proxy` sets another way for one command, and
