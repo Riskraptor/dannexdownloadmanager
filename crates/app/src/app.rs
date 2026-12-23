@@ -39,6 +39,7 @@ mod desk;
 mod frame;
 mod state;
 // The main window drawn: the list, the Categories tree, the menus and their commands.
+mod carry_cmds;
 mod commands;
 mod list_view;
 mod menus;
@@ -129,6 +130,7 @@ mod zip_cmds;
 // The types and helpers the modules share: each module takes them, and this module's imports,
 // with `use super::*`.
 use self::beside::*;
+use self::carry_cmds::can_be_packed;
 use self::commands::*;
 use self::desk::*;
 use self::disk::*;

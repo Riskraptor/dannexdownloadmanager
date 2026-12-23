@@ -124,6 +124,13 @@ impl App {
                             !self.items.is_empty(),
                             false,
                         ),
+                        // i18n: Tasks → Export and Tasks → Import: what came in of a stopped download as one file, to go on with it on another computer
+                        I(
+                            "&Unfinished download...",
+                            Cmd::ExportUnfinished,
+                            sel.is_some_and(can_be_packed),
+                            false,
+                        ),
                         Sep,
                         // i18n: Tasks → Export and Tasks → Import: DDM's own settings, as a file
                         I("&DDM settings...", Cmd::ExportSettings, true, false),
@@ -152,6 +159,12 @@ impl App {
                         I("&Earlier copy of the list...", Cmd::ListCopies, true, false),
                         // i18n: Tasks → Import: the links in the text on the clipboard
                         I("From the &clipboard", Cmd::ImportClipboard, true, false),
+                        I(
+                            "&Unfinished download...",
+                            Cmd::ImportUnfinished,
+                            true,
+                            false,
+                        ),
                         Sep,
                         I("&DDM settings...", Cmd::ImportSettings, true, false),
                     ],
@@ -543,6 +556,17 @@ impl App {
                 false,
             ),
         ]);
+        if it.is_some_and(can_be_packed) {
+            entries.push(
+                // i18n: right-click menu of a stopped download: saves what came in of it as one file, to go on with it on another computer
+                I(
+                    "Export unfinished download...",
+                    Cmd::ExportUnfinished,
+                    true,
+                    false,
+                ),
+            );
+        }
         // The site's bot check refused it (#376): the browser it came from downloads it.
         if it.is_some_and(crate::handback::offered) {
             entries.push(

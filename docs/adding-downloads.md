@@ -200,6 +200,16 @@ The downloads join the **Main download queue**, ready to start (**Start** starts
 
 To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import. **To the clipboard** copies the addresses instead. With several downloads selected, only theirs are exported.
 
+## Go on with a download on another computer
+
+A download stopped part-way can be taken to another computer, with what has been downloaded so far:
+
+1. Stop it, right-click it and choose **Export unfinished download...** (or **Tasks → Export → Unfinished download...**). DDM saves one file, `<name>.ddmpack`.
+2. Copy that file to the other computer.
+3. There, choose **Tasks → Import → Unfinished download...**, pick the file, then the folder to download to. The download is in the list, stopped; **Resume Download** goes on from where it was.
+
+Passwords and the browser's sign-ins aren't in the file. When the site needs them, or the link has expired, see [Resume a broken download](guide-resume-broken-download.md). The download stays on the first computer too, until you delete it. Videos from video sites, galleries and torrents can't be taken along this way.
+
 ## When the address is already in the list
 
 By default DDM asks what to do when you add an address it already has. You can choose a fixed answer in **Options → Downloads → When an address is already in the list**:

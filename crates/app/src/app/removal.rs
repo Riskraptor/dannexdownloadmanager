@@ -253,7 +253,7 @@ impl App {
         let ids: Vec<u64> = ids
             .iter()
             .copied()
-            .filter(|id| !self.moving.iter().any(|(m, ..)| m == id))
+            .filter(|id| !self.waits_for_files(*id))
             .collect();
         if ids.len() < given {
             self.notice = Some(still_moving_notice());

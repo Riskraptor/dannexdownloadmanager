@@ -42,6 +42,7 @@ impl App {
         self.lan_catalog();
         self.poll_moves();
         self.poll_dragged_out();
+        self.poll_carried(ctx);
         self.poll_numbering();
         self.poll_torrent_checks();
         // Torrents the debrid service was asked about (#44): through it, or to peers.
@@ -65,6 +66,7 @@ impl App {
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();
         if !self.moving.is_empty()
+            || self.carrying.busy()
             || !self.renaming.is_empty()
             || !self.renaming_torrents.is_empty()
             || !self.deferred_torrent_queue.is_empty()

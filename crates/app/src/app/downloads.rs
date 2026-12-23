@@ -760,7 +760,7 @@ impl App {
     /// the new download completes, under the same name (`Item::replaces`), and stays as it was
     /// if the new one fails or is stopped.
     pub(super) fn redownload(&mut self, id: u64) {
-        if !self.can_redownload(id) || self.moving.iter().any(|(m, ..)| *m == id) {
+        if !self.can_redownload(id) || self.waits_for_files(id) {
             return;
         }
         let Some(item) = self.item(id) else { return };

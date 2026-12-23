@@ -56,6 +56,9 @@ pub(super) enum Cmd {
     Import {
         ef2: bool,
     },
+    /// Export unfinished download..., Tasks → Import → Unfinished download... (carry_cmds.rs).
+    ExportUnfinished,
+    ImportUnfinished,
     /// Download again from the start (File menu, right-click), after asking.
     Redownload,
     /// Move the file or rename it (right-click, Ctrl+M).
@@ -863,6 +866,12 @@ impl App {
             Cmd::ImportClipboard => self.ask_clipboard_links(ClipAsk::Import),
             Cmd::ExportSettings => self.export_settings(ctx),
             Cmd::ImportSettings => self.import_settings(ctx),
+            Cmd::ImportUnfinished => self.import_unfinished(),
+            Cmd::ExportUnfinished => {
+                if let Some(id) = target {
+                    self.export_unfinished(id);
+                }
+            }
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),
