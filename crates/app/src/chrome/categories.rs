@@ -39,6 +39,17 @@ pub(super) fn count_text(n: usize) -> String {
     format!("({})", crate::i18n::integer(n as u64))
 }
 
+/// How far a tree row's drawing reaches from the tree's left edge (English pixels): its label
+/// from `text_x` (from the pane's left; the tree starts 8 in), `label_w` wide, its focus ring 3
+/// past the label, and its count (`count_w` wide) 5 after the label. The horizontal scroll bar
+/// shows only when a row reaches past the tree (a margin after the count put it up for an "All
+/// Downloads (13)" that fitted).
+pub(super) fn row_reach(text_x: f32, label_w: f32, count_w: Option<f32>) -> f32 {
+    let ring = label_w + 3.0;
+    let count = count_w.map_or(0.0, |w| label_w + 5.0 + w);
+    text_x - 8.0 + ring.max(count)
+}
+
 /// The Categories pane: frame x 6 .. `right` (IDM: 148, resizable by the splitter), caption, close "x", tree (rows 16 px, indent 19).
 /// Its frame's top is under the toolbar `look` draws ([`pane_top`]).
 #[allow(clippy::too_many_arguments)]
@@ -114,14 +125,12 @@ pub fn categories(
     let content_w = rows
         .iter()
         .map(|r| {
-            let text_x = if r.level == 0 { 51.0 } else { 70.0 };
-            let count = r.count.map_or(0.0, |n| {
-                5.0 + text_width_font(&p, winui::tahoma(), &count_text(n))
-            });
-            text_x - 8.0
-                + text_width_font(&p, winui::tahoma(), crate::i18n::t(&r.label))
-                + count
-                + 5.0
+            row_reach(
+                if r.level == 0 { 51.0 } else { 70.0 },
+                text_width_font(&p, winui::tahoma(), crate::i18n::t(&r.label)),
+                r.count
+                    .map(|n| text_width_font(&p, winui::tahoma(), &count_text(n))),
+            )
         })
         .fold(0.0, f32::max)
         .ceil();

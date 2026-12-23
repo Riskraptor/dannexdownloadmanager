@@ -388,3 +388,17 @@ fn a_press_elsewhere_a_choice_or_the_focus_lost_closes_the_menu() {
         [Some(0), Some(4)]
     );
 }
+
+/// A tree row ends where its drawing does: "All Downloads (13)" fitted in the tree, but a 5 px
+/// margin counted after its count put up a horizontal scroll bar that moved 2 px.
+#[test]
+fn a_tree_row_that_fits_puts_up_no_scroll_bar() {
+    use super::categories::row_reach;
+    // From x 51 (the tree starts at 8): a 70 px label, 5, a 20 px count: 43 + 70 + 5 + 20.
+    assert_eq!(row_reach(51.0, 70.0, Some(20.0)), 138.0);
+    // A tree just that wide shows the whole row: it needs no scroll bar.
+    let (tree_w, content_w) = (138.0, row_reach(51.0, 70.0, Some(20.0)).ceil());
+    assert!(content_w <= tree_w);
+    // Without a count, the focus ring 3 past the label is the row's end.
+    assert_eq!(row_reach(70.0, 60.0, None), 125.0);
+}
