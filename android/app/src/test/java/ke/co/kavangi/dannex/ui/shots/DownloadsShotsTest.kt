@@ -98,7 +98,7 @@ class DownloadsShotsTest {
 
     @Before fun on() = Shots.requireOn()
 
-    private val acts = DownloadActs({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { false }, {}, {})
+    private val acts = DownloadActs({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { false }, {}, {})
 
     /** The made-up films' and photos' own pictures. */
     private val pictures = object : Pictures {
