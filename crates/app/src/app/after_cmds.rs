@@ -17,7 +17,7 @@ impl App {
             return;
         };
         let then = self.settings.after.then_for(id, &item.category.key());
-        let whole_file = item.torrent.is_none() && !item.into_folder();
+        let whole_file = item.torrent.is_none() && !item.fills_folder();
         if self.settings.after.forget(id) {
             self.dirty = true;
         }
@@ -302,7 +302,7 @@ impl App {
         use MenuEntry::{Item as I, Sep, Sub};
         let files: Vec<&&Item> = chosen
             .iter()
-            .filter(|i| i.torrent.is_none() && !i.into_folder())
+            .filter(|i| i.torrent.is_none() && !i.fills_folder())
             .collect();
         let media = files.iter().any(|i| crate::after::media_name(&i.file_name));
         let sound_only = files.iter().all(|i| crate::after::sound_name(&i.file_name));

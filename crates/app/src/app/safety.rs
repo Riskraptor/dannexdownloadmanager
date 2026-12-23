@@ -17,7 +17,7 @@ impl App {
         }
         // A file DDM's engine downloaded: marked on its part file, looked at again now (videos,
         // galleries and torrents are marked their own way, as their files are made).
-        let plain = i.video.is_none() && i.torrent.is_none() && !i.into_folder();
+        let plain = i.video.is_none() && i.torrent.is_none() && !i.fills_folder();
         let referrer = i.context.referer.clone().or_else(|| i.page.clone());
         let mark = plain.then(|| (i.url.clone(), referrer));
         // The hash the engine verified before the file was put in place.

@@ -586,7 +586,7 @@ async fn ticked_files_come_without_the_rest() {
     let saved: Item =
         serde_json::from_str(&serde_json::to_string(&item.saved_copy()).unwrap()).unwrap();
     assert_eq!(saved.zip, item.zip);
-    assert!(saved.into_folder() && saved.can_start());
+    assert!(saved.fills_folder() && saved.can_start());
     // It has its own way to its server: no networks or connections to choose for it.
     assert!(!saved.is_engine_file());
 

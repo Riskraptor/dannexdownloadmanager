@@ -192,7 +192,7 @@ pub fn web_playable(item: &crate::model::Item) -> bool {
         && item.torrent.is_none()
         && item.remote.is_none()
         && item.video.is_none()
-        && !item.into_folder()
+        && !item.fills_folder()
         && item.ed2k.is_none()
         && item.size.is_some_and(|s| s > 0)
         && !item.size_approx

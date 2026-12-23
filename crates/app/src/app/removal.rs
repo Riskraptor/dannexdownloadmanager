@@ -283,7 +283,7 @@ impl App {
             || i.remote.is_some()
             || i.torrent.is_some()
             || i.video.is_some()
-            || i.into_folder()
+            || i.fills_folder()
         {
             return;
         }
@@ -761,12 +761,12 @@ fn tell_left(name: &str, n: usize, e: &std::io::Error) {
 /// The files a gallery, some of a ZIP's, or a torrent of several through a debrid account, saved in its folder
 /// (`Item::dest`, which other downloads may share): those go with it, never the folder whole.
 pub(super) fn own_files(item: &Item) -> Option<Vec<PathBuf>> {
-    if !item.into_folder() && item.remote.is_none() {
+    if !item.fills_folder() && item.remote.is_none() {
         return None;
     }
     let files = item.written_files.clone().unwrap_or_default();
     // One file through the account is the row's own.
-    (item.into_folder() || files.iter().any(|f| *f != item.dest)).then_some(files)
+    (item.fills_folder() || files.iter().any(|f| *f != item.dest)).then_some(files)
 }
 
 /// What goes with `item`'s own files ([`own_files`]): they, and while it isn't finished the parts

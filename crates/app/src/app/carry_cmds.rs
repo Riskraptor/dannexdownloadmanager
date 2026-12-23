@@ -10,8 +10,12 @@ use mdm_engine::carry::{self, NotCarried, Notes, Pack};
 pub(super) struct Carrying {
     /// The download whose file the Save As box is asked for.
     asked: Option<u64>,
-    under_way: Vec<(u64, Way, std::sync::mpsc::Receiver<Result<(), String>>)>,
+    /// By the download's number.
+    under_way: Vec<(u64, Way, Answer)>,
 }
+
+/// How it went, from its thread; why not, else.
+type Answer = std::sync::mpsc::Receiver<Result<(), String>>;
 
 enum Way {
     /// Written to this file.

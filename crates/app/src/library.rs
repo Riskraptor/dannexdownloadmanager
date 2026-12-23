@@ -164,7 +164,7 @@ fn sign(items: &[Item], h: &mut DefaultHasher) {
         i.id.hash(h);
         i.dest.as_os_str().hash(h);
         i.missing.hash(h);
-        (i.into_folder(), i.remote.is_some()).hash(h);
+        (i.fills_folder(), i.remote.is_some()).hash(h);
         if let Some(t) = &i.torrent {
             t.folder.as_os_str().hash(h);
             t.files.hash(h);
