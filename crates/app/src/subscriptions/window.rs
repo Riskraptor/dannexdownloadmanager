@@ -755,7 +755,7 @@ fn when(t: i64) -> String {
     };
     let today = crate::clock::now().date_naive();
     let s = if d.date_naive() == today {
-        d.format("%H:%M").to_string()
+        crate::regional::short_time(d.time())
     } else {
         crate::regional::short_date(d.date_naive())
     };

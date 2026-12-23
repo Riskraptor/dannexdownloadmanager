@@ -307,15 +307,7 @@ impl LimitNotice {
                 ),
                 crate::i18n::fmt(
                     crate::i18n::t("Downloads stopped and will resume automatically at {time}."),
-                    &[(
-                        "time",
-                        &at.format(if crate::i18n::code() == "en" {
-                            "%-I:%M %p"
-                        } else {
-                            "%H:%M"
-                        })
-                        .to_string(),
-                    )],
+                    &[("time", &crate::regional::short_time(at.time()))],
                 ),
             ],
         }

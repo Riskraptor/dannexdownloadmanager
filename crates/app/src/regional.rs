@@ -404,6 +404,14 @@ pub fn time_text(h: u32, m: u32, s: u32) -> String {
     time_in(&style.time, h, m, s, &style.words())
 }
 
+/// A time of day without its seconds, in the style in use: `21:41`, `9:41 PM`.
+pub fn short_time(t: chrono::NaiveTime) -> String {
+    use chrono::Timelike;
+    let style = style();
+    let time = datefmt::without_seconds(&style.time);
+    time_in(&time, t.hour(), t.minute(), 0, &style.words())
+}
+
 /// A time of day on the 12- or 24-hour clock as Options → Regional writes one (IDM's text in
 /// English): `21:41:00`, `9:41:00 PM`.
 pub fn clock_text(h: u32, m: u32, s: u32, clock24: bool) -> String {

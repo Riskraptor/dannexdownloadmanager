@@ -230,7 +230,7 @@ pub fn reason_short(r: Reason) -> String {
         Reason::Cheap(at) => crate::i18n::fmt(
             // i18n: the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
             crate::i18n::t("At {time}"),
-            &[("time", &clock(at.time()))],
+            &[("time", &crate::regional::short_time(at.time()))],
         ),
         // i18n: the download list's Time left column of a download waiting because the data plan's cap is reached (or would be passed)
         Reason::Cap(_) | Reason::WouldPass(_) => crate::i18n::t("Cap reached").to_owned(),
@@ -250,7 +250,7 @@ pub fn reason_long(r: Reason) -> String {
         Reason::Cheap(at) => crate::i18n::fmt(
             // i18n: why a download waits; {time} when the data plan's cheap hours start
             crate::i18n::t("Waiting for cheap hours, from {time}."),
-            &[("time", &clock(at.time()))],
+            &[("time", &crate::regional::short_time(at.time()))],
         ),
         Reason::Cap(Cap::Month) | Reason::WouldPass(Cap::Month) => {
             // i18n: why a download waits: the data plan's monthly cap is reached, or this file would pass it
@@ -263,17 +263,6 @@ pub fn reason_long(r: Reason) -> String {
             // i18n: why a download waits: the data plan's daily cap is reached, or this file would pass it
             crate::i18n::t("Waiting: today's data cap. It goes on tomorrow.").to_owned()
         }
-    }
-}
-
-/// A time of day as the interface writes one, without seconds (13:05, 1:05 PM).
-pub fn clock(t: chrono::NaiveTime) -> String {
-    use chrono::Timelike;
-    let full = crate::regional::time_text(t.hour(), t.minute(), 0);
-    // "13:05:00" → "13:05", "1:05:00 PM" → "1:05 PM": the seconds are the last ":00".
-    match full.rfind(":00") {
-        Some(at) if full[..at].contains(':') => format!("{}{}", &full[..at], &full[at + 3..]),
-        _ => full,
     }
 }
 

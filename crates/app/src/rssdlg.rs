@@ -790,7 +790,7 @@ impl RssWindow {
         // What the rules did last, at the bottom.
         if let Some((t, what)) = store.log.last() {
             let at = crate::clock::local_at(*t)
-                .map(|d| d.format("%H:%M").to_string())
+                .map(|d| crate::regional::short_time(d.time()))
                 .unwrap_or_default();
             winui::fit(
                 ui,
