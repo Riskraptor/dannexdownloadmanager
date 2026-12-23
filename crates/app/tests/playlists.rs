@@ -59,6 +59,8 @@ fn choose_helpers(data: &Path) {
     let tools = data.join("tools");
     std::fs::create_dir_all(&tools).unwrap();
     std::fs::write(tools.join("programs.json"), programs.to_string()).unwrap();
+    // Nor the player, which it would fetch by itself.
+    mdm_tools::mpv::set_wanted(&tools, false).unwrap();
 }
 
 /// The list of download `batch`, to be read from its video `next` on.
