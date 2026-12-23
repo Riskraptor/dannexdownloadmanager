@@ -513,7 +513,7 @@ impl App {
         let Some(item) = self.item(id) else { return };
         item.retry = None;
         // A finished gallery may start again: it fetches the files not there yet (#58).
-        if item.live.is_some() || (item.status == Status::Complete && !item.into_folder()) {
+        if item.live.is_some() || (item.status == Status::Complete && !item.fills_folder()) {
             return;
         }
         if self.waits_for_move(id, show) {

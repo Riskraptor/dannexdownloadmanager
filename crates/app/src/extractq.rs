@@ -182,7 +182,7 @@ impl Extracts {
         if item.status != Status::Complete
             || item.torrent.is_some()
             || item.video.is_some()
-            || item.into_folder()
+            || item.fills_folder()
             || !archive_name(&item.file_name)
         {
             return;

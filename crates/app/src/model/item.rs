@@ -543,7 +543,7 @@ impl Item {
 
     /// It saves its files into a folder of its own ([`Item::dest`]), not one file: a gallery's,
     /// or some of a ZIP's.
-    pub fn into_folder(&self) -> bool {
+    pub fn fills_folder(&self) -> bool {
         self.gallery.is_some() || self.zip.is_some()
     }
 
@@ -597,7 +597,7 @@ impl Item {
     /// eD2k file's new copy is saved beside it (mdm-ed2k never writes over a file).
     pub fn start_over(&mut self) {
         if self.status == Status::Complete
-            && !self.into_folder()
+            && !self.fills_folder()
             && self.remote.is_none()
             && self.ed2k.is_none()
         {
@@ -627,7 +627,7 @@ impl Item {
             && (matches!(
                 self.status,
                 Status::Queued | Status::Stopped | Status::Error
-            ) || (self.status == Status::Complete && self.into_folder()))
+            ) || (self.status == Status::Complete && self.fills_folder()))
     }
 
     /// Whether it is a file DDM's engine asks its server for: a video, a torrent, a gallery,
@@ -635,7 +635,7 @@ impl Item {
     pub fn is_engine_file(&self) -> bool {
         self.video.is_none()
             && self.torrent.is_none()
-            && !self.into_folder()
+            && !self.fills_folder()
             && self.ed2k.is_none()
             && self.remote.is_none()
     }
@@ -669,7 +669,7 @@ impl Item {
     pub fn data_can_move(&self) -> bool {
         self.live.is_none()
             && self.video.is_none()
-            && !self.into_folder()
+            && !self.fills_folder()
             && self.torrent.is_none()
             && self.remote.is_none()
     }

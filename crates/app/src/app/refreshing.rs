@@ -758,7 +758,7 @@ impl App {
                         let open = self.refreshing.waits.get(ask.id).is_some_and(Wait::open);
                         tracing::info!("refresh: another size: {answer:?}");
                         if answer == refresh::SizeAnswer::UseIt && open {
-                            if let Some(item) = self.item(ask.id).filter(|i| !i.into_folder()) {
+                            if let Some(item) = self.item(ask.id).filter(|i| !i.fills_folder()) {
                                 item.size = Some(ask.dialog.theirs);
                             }
                             let (url, context, from) =

@@ -148,7 +148,7 @@ pub fn catalog(items: &[Item]) -> Vec<mdm_lan::Entry> {
     items
         .iter()
         .filter(|i| {
-            i.torrent.is_none() && i.video.is_none() && !i.into_folder() && i.remote.is_none()
+            i.torrent.is_none() && i.video.is_none() && !i.fills_folder() && i.remote.is_none()
         })
         .filter(|i| i.listed() && !i.missing)
         .filter_map(|i| {
