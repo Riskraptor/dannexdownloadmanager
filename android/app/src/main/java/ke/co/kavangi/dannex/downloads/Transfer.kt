@@ -138,7 +138,7 @@ class Transfer(
                 parts = Segments.plan(item.size, if (several) connections else 1, item.resumable).toMutableList()
                 item = item.copy(segments = Segments.encode(parts), done = 0)
             }
-            val opened = onDisk { storage.openPart(item, fresh = !resuming) }
+            val opened = onDisk { storage.openPart(item, fresh = !resuming, inUse(item.dir) - item.fileName.lowercase()) }
             item = opened.first
             part = opened.second
             if (!resuming || opened.first.partUri != start.partUri) persist(item)

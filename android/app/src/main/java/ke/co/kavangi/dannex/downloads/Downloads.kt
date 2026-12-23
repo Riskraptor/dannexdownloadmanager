@@ -2,6 +2,7 @@ package ke.co.kavangi.dannex.downloads
 
 import android.content.Context
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.core.BrowserWords
 import ke.co.kavangi.dannex.core.NetState
 import ke.co.kavangi.dannex.core.NetworkMoves
 import ke.co.kavangi.dannex.core.Schedule
@@ -280,7 +281,7 @@ class Downloads(
             connections = connections,
             inUse = { dir -> dao.namesInUse(dir).map { it.lowercase() }.toSet() },
             report = { live -> _live.update { it + (item.id to live) } },
-            persist = { dao.upsert(it.copy(state = DownloadState.RUNNING)) },
+            persist = { dao.upsert(it.copy(state = DownloadState.RUNNING, error = null)) },
             moves = moves::count,
             allowed = { hold(item) == null },
         )
@@ -583,9 +584,6 @@ class Downloads(
 
     companion object {
         /** The phone's browser's own words, so sites answer as they answer the browser. */
-        fun userAgentOf(context: Context): String = runCatching {
-            android.webkit.WebSettings.getDefaultUserAgent(context)
-        }.getOrNull() ?: "Mozilla/5.0 (Linux; Android ${android.os.Build.VERSION.RELEASE}; ${android.os.Build.MODEL}) " +
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+        fun userAgentOf(context: Context): String = BrowserWords.of(context)
     }
 }

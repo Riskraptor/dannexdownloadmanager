@@ -203,6 +203,7 @@ class DdmApp : Application() {
 
             override fun onStop(owner: LifecycleOwner) {
                 g.onScreen = false
+                TransfersWorker.letInForAMoment()
                 g.computers.setPace(Computers.Pace.BACKGROUND)
                 g.torrents.flush()
             }

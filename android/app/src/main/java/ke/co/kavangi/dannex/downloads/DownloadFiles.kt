@@ -38,9 +38,10 @@ interface DownloadFiles {
 
     /**
      * [item]'s part, made when [fresh] (an old one replaced), and [item] with its part's address
-     * (a document's, when it is written straight into a picked folder).
+     * (a document's, when it is written straight into a picked folder). A new part whose name the
+     * folder refuses gets another one, that no other download ([inUse], lowercase) has.
      */
-    fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, Part>
+    fun openPart(item: DownloadEntity, fresh: Boolean, inUse: Set<String> = emptySet()): Pair<DownloadEntity, Part>
 
     fun deletePart(item: DownloadEntity)
 

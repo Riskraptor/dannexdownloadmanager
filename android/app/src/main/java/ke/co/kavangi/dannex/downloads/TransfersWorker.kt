@@ -1,10 +1,13 @@
 package ke.co.kavangi.dannex.downloads
 
+import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -60,6 +63,8 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // ForegroundServiceStartNotAllowedException (12 and later), or a maker's own refusal.
         Log.i(TAG, "The transfers' service may not start now: ${e.javaClass.simpleName}")
         refused = SystemClock.elapsedRealtime()
+        // One Android brought back by itself would stay, its notification standing still.
+        runCatching { applicationContext.stopService(Intent().setClassName(applicationContext, SERVICE)) }
         false
     }
 
@@ -72,6 +77,9 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
             if (!keep(g)) ask(g.context, front = false, replace = true)
         } finally {
             owner.compareAndSet(id, null)
+            // Written once more just as Android ended the service: it goes with it (while the
+            // service is in front, Android leaves its notification alone).
+            g.notices.cancelActive()
             // Android 15's six hours: not asked for again before the app is opened (it would be refused).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && stopReason == WorkInfo.STOP_REASON_FOREGROUND_SERVICE_TIMEOUT) {
                 Log.i(TAG, "The day's time in the foreground is used up")
@@ -100,7 +108,11 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
             idle = if (busy) 0 else idle + 1
             // Done (a new download starts the service again), or waiting for longer than it is worth staying.
             if (idle >= Upkeep.IDLE && idle >= Upkeep.patience(front, g.waitsFor())) break
-            if (front || mayTry(g)) {
+            if (front) {
+                // Not by setForeground again: Android keeps each of those orders for as long as
+                // the service runs, and gives it back that much later after the app was ended.
+                g.notices.showActive(running(g))
+            } else if (mayTry(g)) {
                 front = front()
                 if (front) g.notices.cancelBehind() else return false
             } else if (!ordinary) {
@@ -119,6 +131,9 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         private const val NAME = "ddm-transfers"
         private const val CHECK = "ddm-sent-check"
 
+        /** WorkManager's foreground service, which carries ours. */
+        private const val SERVICE = "androidx.work.impl.foreground.SystemForegroundService"
+
         /** Whether a work was asked for as an ordinary job (given the network), not to be in front. */
         private const val ORDINARY = "ordinary"
 
@@ -129,9 +144,10 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         @Volatile
         private var refused = 0L
 
-        /** Until when (since the phone's start) Android lets the service start from the background: after an update, a restart. */
+        /** Until when (since the phone's start) Android lets the service start from the background: after an update, a restart, the last screen. */
         @Volatile
-        private var letIn = 0L
+        @VisibleForTesting
+        internal var letIn = 0L
 
         private fun prefs(context: Context) = context.getSharedPreferences("transfers", Context.MODE_PRIVATE)
 
@@ -153,9 +169,26 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         private fun mayStart(g: Graph) = Upkeep.mayStart(
             Build.VERSION.SDK_INT,
             onScreen = g.onScreen,
-            exempt = !SystemPages.batteryRestricted(g.context) || SystemClock.elapsedRealtime() < letIn,
+            exempt = mayFromBehind(g.context),
             spent = System.currentTimeMillis() < spentUntil(g.context),
         )
+
+        /** Whether Android lets the service start behind other apps now: allowed by the person, for a moment, or back by itself. */
+        internal fun mayFromBehind(context: Context): Boolean =
+            !SystemPages.batteryRestricted(context) || SystemClock.elapsedRealtime() < letIn || cameBack(context)
+
+        /**
+         * Whether the service is in front already, or about to be, without this process: after
+         * Android (or the phone's battery saver) ended the app, it brings the service back by
+         * itself with the notification of that moment, and nobody here knows of it. Our work
+         * takes it over, and so the transfers go on at full speed, and it ends with them.
+         */
+        @Suppress("DEPRECATION") // Still answers for an app's own services, which is what is asked.
+        private fun cameBack(context: Context): Boolean = runCatching {
+            context.getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE).any {
+                it.service.className == SERVICE && it.service.packageName == context.packageName && (it.foreground || it.restarting != 0L)
+            }
+        }.getOrDefault(false)
 
         /** [mayStart], and not refused a moment ago (a maker may refuse what Android allows). */
         private fun mayTry(g: Graph) =
@@ -169,7 +202,11 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
             g.notices.cancelBehind()
         }
 
-        /** Android lets the service start from the background for some seconds now: the app was updated, or the phone restarted. */
+        /**
+         * Android lets the service start from the background for some seconds now: the app was
+         * updated, the phone restarted, or the last of the app's screens was just left (a link
+         * shared to DDM: its sheet is gone before a slow phone has the service ready).
+         */
         fun letInForAMoment() {
             letIn = SystemClock.elapsedRealtime() + 8_000
         }
