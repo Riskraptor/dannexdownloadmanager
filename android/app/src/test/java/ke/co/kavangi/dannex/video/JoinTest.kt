@@ -1,5 +1,6 @@
 package ke.co.kavangi.dannex.video
 
+import androidx.media3.common.C
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,6 +45,21 @@ class JoinTest {
         assertEquals(listOf(0, 3, 1, 2), kept(3))
         assertEquals(listOf(0, 3, 1, 2, 6, 4), kept(5))
         assertEquals(listOf(0, 3, 1, 2, 6, 4, 5), kept(6))
+    }
+
+    @Test
+    fun a_broadcasts_piece_keeps_its_last_frame() {
+        for (delimited in listOf(true, false)) {
+            val f = tmp.newFile().apply { writeBytes(MadeMedia.tsPieces(2, 2, delimited)[0]) }
+            Demuxer(FilesReel(listOf(f)), Kind.TS).use { d ->
+                val tracks = d.prepare()
+                val all = generateSequence { d.next(tracks) }.toList()
+                val pictures = all.filter { it.first.type == C.TRACK_TYPE_VIDEO }.map { it.second.timeUs }
+                assertEquals("delimited $delimited", 50, pictures.size)
+                assertEquals(49 * MadeMedia.FRAME_US, pictures.last())
+                assertEquals(MadeMedia.soundsFor(2), all.size - pictures.size)
+            }
+        }
     }
 
     @Test

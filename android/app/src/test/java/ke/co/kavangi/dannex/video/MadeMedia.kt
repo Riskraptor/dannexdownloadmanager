@@ -107,7 +107,14 @@ object MadeMedia {
 
     private fun fill(m: Muxer, tracks: List<Pair<Format, List<Frame>>>) {
         val ids = tracks.map { m.addTrack(it.first) }
-        val all = tracks.flatMapIndexed { i, t -> t.second.map { ids[i] to it } }.sortedBy { it.second.timeUs }
+        // In order of time, and each track's frames in the order given: as they are stored, not as they are shown.
+        val all = tracks.flatMapIndexed { i, t ->
+            var most = Long.MIN_VALUE
+            t.second.map {
+                most = maxOf(most, it.timeUs)
+                Triple(most, ids[i], it)
+            }
+        }.sortedBy { it.first }.map { it.second to it.third }
         for ((id, f) in all) m.writeSampleData(id, ByteBuffer.wrap(f.data.copyOf()), BufferInfo(f.timeUs, f.data.size, if (f.key) C.BUFFER_FLAG_KEY_FRAME else 0))
         m.close()
     }

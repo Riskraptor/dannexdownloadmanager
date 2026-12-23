@@ -181,6 +181,13 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
         }
     }
 
+    private companion object {
+        const val TS_PACKET = 188
+
+        /** A picture's frame begun: no time, no length, nothing more. */
+        val EMPTY_START = byteArrayOf(0, 0, 1, 0xe0.toByte(), 0, 0, 0x80.toByte(), 0, 0)
+    }
+
     private fun extractorFor(): Extractor = when (kind) {
         Kind.TS -> TsExtractor(
             // As a list's pieces: read front to back, its length never looked for at its end.
@@ -222,7 +229,45 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
         stream?.close()
         val s = reel.open(at)
         stream = s
-        input = DefaultExtractorInput(DataReader { b, off, n -> s.read(b, off, n).let { if (it < 0) C.RESULT_END_OF_INPUT else it } }, at, if (reel.length >= 0) reel.length else C.LENGTH_UNSET.toLong())
+        var tail: ByteArray? = null
+        var tailAt = 0
+        val reader = DataReader { b, off, n ->
+            val got = if (tail == null) s.read(b, off, n) else -1
+            if (got >= 0 || kind != Kind.TS) return@DataReader if (got < 0) C.RESULT_END_OF_INPUT else got
+            val t = tail ?: closing().also { tail = it }
+            if (tailAt >= t.size) return@DataReader C.RESULT_END_OF_INPUT
+            val k = minOf(n, t.size - tailAt)
+            System.arraycopy(t, tailAt, b, off, k)
+            tailAt += k
+            k
+        }
+        // A broadcast's length isn't given: with it, its reader would go looking for its end.
+        input = DefaultExtractorInput(reader, at, if (reel.length >= 0 && kind != Kind.TS) reel.length else C.LENGTH_UNSET.toLong())
+    }
+
+    /**
+     * After a broadcast's last packet: one more for each picture, beginning the next of its frames
+     * and holding nothing. Media3's reader, read as a list's pieces, ends a picture only when the
+     * next begins (at the very end it doesn't, once a time came with it): without this every
+     * stretch would lose its last frame.
+     */
+    private fun closing(): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        // A track's number is its packets' (TsExtractor numbers them so).
+        for ((pid, t) in tracks) {
+            if (t.type != C.TRACK_TYPE_VIDEO || pid !in 0x10 until 0x1fff) continue
+            val p = ByteArray(TS_PACKET) { 0xff.toByte() }
+            p[0] = 0x47
+            p[1] = (0x40 or (pid shr 8)).toByte()
+            p[2] = pid.toByte()
+            // Room filled up to the beginning of the frame: nothing of it is read as a picture.
+            p[3] = 0x30
+            p[4] = (TS_PACKET - 5 - EMPTY_START.size).toByte()
+            p[5] = 0
+            System.arraycopy(EMPTY_START, 0, p, TS_PACKET - EMPTY_START.size, EMPTY_START.size)
+            out.write(p)
+        }
+        return out.toByteArray()
     }
 
     /** Reads on a little; false at the end. */
