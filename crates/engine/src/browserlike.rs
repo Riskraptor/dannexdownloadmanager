@@ -164,10 +164,10 @@ impl Browser {
         let _ = id;
     }
 
-    /// On connection `id`, `GET url` with `headers` (a `Range` among them for a range: then without compression, as
-    /// browsers ask for ranges), its HTTP redirects followed with the credentials scoped to each
-    /// address and the cookies a redirect sets kept for its own site (as `get` does). With the
-    /// answer, the headers as they go on at the address it ended at.
+    /// On connection `id`, `GET url` with `headers` (a `Range` among them for a range: then
+    /// without compression, as browsers ask for ranges), its HTTP redirects followed with the
+    /// credentials scoped to each address and the cookies a redirect sets kept for its own site
+    /// (as `get` does). With the answer, the headers as they go on at the address it ended at.
     pub(crate) async fn get(
         &self,
         id: u32,
@@ -221,7 +221,7 @@ impl BrowserConnection {
         ranged: bool,
         cancel: &CancellationToken,
     ) -> Result<BrowserAnswer, Error> {
-        let (head, body, _) = self.0.get(url, headers, ranged, cancel).await?;
+        let (head, body, _) = self.0.get(0, url, headers, ranged, cancel).await?;
         let Body::Browser(body) = body else {
             return Err(Error::BotCheck);
         };

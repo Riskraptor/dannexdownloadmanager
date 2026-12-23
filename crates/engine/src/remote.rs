@@ -247,7 +247,6 @@ impl RemoteFile {
             if tries > self.opts.max_retries {
                 return Err(e);
             }
-            tracing::info!("remote file: {e}; asking again (try {tries})");
             self.rt.block_on(cancellable(&self.cancel, async {
                 tokio::time::sleep(wait.min(Duration::from_secs(30))).await;
                 Ok(())
@@ -347,7 +346,6 @@ impl Read for RemoteFile {
                 // The connection broke while it sent: asked again from here.
                 Err(e) if e.network_lost() && tries < self.opts.max_retries => {
                     tries += 1;
-                    tracing::info!("remote file: {e} at {}; going on from there", self.at);
                     self.open = None;
                 }
                 Err(e) => {

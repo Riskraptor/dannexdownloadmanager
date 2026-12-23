@@ -374,6 +374,8 @@ mod page_tests {
             }],
             finish: Finish::One,
             manifest: manifest.map(|m| Url::parse(m).unwrap()),
+            extras: Default::default(),
+            captions: Vec::new(),
         };
         let mut i = video(PAGE, None);
         assert_eq!(shown(&i), both(PAGE, PAGE), "not looked up yet");
