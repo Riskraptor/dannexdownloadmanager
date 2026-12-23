@@ -232,9 +232,11 @@ pub(super) fn edit_text_with(
         }
     }
     let focused = ui.memory(|m| m.has_focus(edit_id));
-    let for_menu = focused
-        .then(|| aside::keys_for_menu(ui))
-        .unwrap_or_default();
+    let for_menu = if focused {
+        aside::keys_for_menu(ui)
+    } else {
+        Default::default()
+    };
     aside::note_selection(ui, edit_id);
     let te = egui::TextEdit::singleline(value)
         .id(edit_id)
@@ -915,9 +917,11 @@ pub fn multiline_light(
         .show(&mut child, |ui| {
             let edit_id = ui.scope_id().with("text");
             let focused = ui.memory(|m| m.has_focus(edit_id));
-            let for_menu = focused
-                .then(|| aside::keys_for_menu(ui))
-                .unwrap_or_default();
+            let for_menu = if focused {
+                aside::keys_for_menu(ui)
+            } else {
+                Default::default()
+            };
             aside::note_selection(ui, edit_id);
             let resp = ui.add(
                 egui::TextEdit::multiline(value)

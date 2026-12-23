@@ -613,7 +613,7 @@ fn a_low_window_scrolls_the_pane_instead_of_dropping_its_files() {
     let mut defs = egui::FontDefinitions::default();
     winui::install_fonts(&mut defs, None);
     ctx.set_fonts(defs);
-    let mut draw = |st: &mut PaneState, high: f32, wheel: f32| {
+    let draw = |st: &mut PaneState, high: f32, wheel: f32| {
         let over = egui::Event::PointerMoved(pos2(100.0, 20.0));
         let turn = egui::Event::MouseWheel {
             unit: egui::MouseWheelUnit::Point,

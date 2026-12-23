@@ -263,11 +263,11 @@ impl App {
         let warns = safety::warnings(item);
         safety::gate_set(id, warns);
         self.dirty = true;
-        if let Some(t) = text {
-            if !self.finished_note(id, &t) {
-                // i18n: window title: the warning before a downloaded program opens (flagged by VirusTotal, a program in disguise, or from an unusual source)
-                dialogs::tell(crate::i18n::mark("Safety warning"), format!("{name}\n{t}"));
-            }
+        if let Some(t) = text
+            && !self.finished_note(id, &t)
+        {
+            // i18n: window title: the warning before a downloaded program opens (flagged by VirusTotal, a program in disguise, or from an unusual source)
+            dialogs::tell(crate::i18n::mark("Safety warning"), format!("{name}\n{t}"));
         }
     }
 

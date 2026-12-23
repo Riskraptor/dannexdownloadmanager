@@ -348,7 +348,10 @@ mod tests {
     fn on_its_drive_a_moved_file_is_followed() {
         let moved = |from: &str, to: &str| Said::Moved(p(from), p(to));
         let away = moved(FILE, r"C:\Films\film.mp4");
-        assert_eq!(after(FILE, &[away.clone()]), Some(p(r"C:\Films\film.mp4")));
+        assert_eq!(
+            after(FILE, std::slice::from_ref(&away)),
+            Some(p(r"C:\Films\film.mp4"))
+        );
         // Windows' names, however they are written.
         let written = moved(r"c:\downloads\FILM.mp4", r"C:\Films\film.mp4");
         assert!(after(FILE, &[written]).is_some());
@@ -366,7 +369,7 @@ mod tests {
         let deleted = Said::Deleted(p(FILE));
         let copy = made(r"E:\Films\film.mp4");
         // A copy alone leaves the file where it is.
-        assert_eq!(after(FILE, &[copy.clone()]), None);
+        assert_eq!(after(FILE, std::slice::from_ref(&copy)), None);
         assert_eq!(
             after(FILE, &[copy.clone(), deleted.clone()]),
             Some(p(r"E:\Films\film.mp4"))
@@ -380,7 +383,7 @@ mod tests {
         // Two of its name, or none: not known.
         let twice = [copy, made(r"F:\film.mp4"), deleted.clone()];
         assert_eq!(after(FILE, &twice), None);
-        assert_eq!(after(FILE, &[deleted.clone()]), None);
+        assert_eq!(after(FILE, std::slice::from_ref(&deleted)), None);
         assert_eq!(after(FILE, &[made(r"E:\song.mp3"), deleted]), None);
     }
 

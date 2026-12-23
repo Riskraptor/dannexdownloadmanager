@@ -285,9 +285,11 @@ impl App {
             .is_some_and(|id| egui::TextEdit::load_state(&ctx, id).is_some());
         // Looked at in every pass, so that it knows what was pressed with it; macOS has no Alt keys.
         let alt = ctx.input(|i| self.alt.look(&i.events, i.focused));
-        let alt = (!cfg!(target_os = "macos"))
-            .then_some(alt)
-            .unwrap_or_default();
+        let alt = if cfg!(target_os = "macos") {
+            Default::default()
+        } else {
+            alt
+        };
         if self.open_menu.is_some() && alt.alone {
             // Alt again closes the menu it opened.
             self.open_menu = chrome::menubar_next(

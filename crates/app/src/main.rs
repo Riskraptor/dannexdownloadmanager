@@ -680,8 +680,8 @@ fn app() -> eframe::Result {
     use unix::on_a_screen;
     #[cfg(windows)]
     use win32::on_a_screen;
-    let (size, spot) = Some(&loaded.settings)
-        .filter(|_| scale::test_zoom().is_none() && !offscreen())
+    let (size, spot) = (scale::test_zoom().is_none() && !offscreen())
+        .then_some(&loaded.settings)
         .and_then(|s| {
             let pixels = s.window_pixels.filter(|_| cfg!(windows));
             dialogs::places::main_opens(s.window, pixels, on_a_screen)

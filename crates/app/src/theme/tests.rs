@@ -26,10 +26,7 @@ fn a_font_that_cannot_be_drawn_with_is_passed_over() {
     // nothing. (The same font, its outlines' table under the pictures' name.)
     let mut pictures = whole.clone();
     let tables = usize::from(u16::from_be_bytes([whole[4], whole[5]]));
-    let mut records: Vec<[u8; 16]> = whole[12..12 + 16 * tables]
-        .chunks_exact(16)
-        .map(|r| r.try_into().unwrap())
-        .collect();
+    let mut records = whole[12..12 + 16 * tables].as_chunks::<16>().0.to_vec();
     let outlines = records.iter_mut().find(|r| r[..4] == *b"glyf").unwrap();
     outlines[..4].copy_from_slice(b"CBDT");
     records.sort();

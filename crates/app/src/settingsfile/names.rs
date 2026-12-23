@@ -1,6 +1,6 @@
 //! Every setting by its key in a settings file: where it is set, its name there (the labels of
 //! its own window, so it reads as it does there in every language), and how its value is told.
-//! A setting added to `Settings` is listed here, or in [`STAYS`] (a test says so).
+//! A setting added to `Settings` is listed here, or in `STAYS` (a test says so).
 
 use crate::i18n::{mark, menu_mark};
 
@@ -388,7 +388,8 @@ pub const NAMES: &[Named] = &[
     n(STATISTICS, "statistics_on", mark("Count my downloads"), Switch),
 ];
 
-/// The settings that stay on their computer, and why.
+/// The settings that stay on their computer, and why: every setting is here or in [`NAMES`].
+#[cfg(test)]
 pub const STAYS: &[(&str, &str)] = &[
     ("window", "a window's place on this screen"),
     ("window_pixels", "a window's place on this screen"),

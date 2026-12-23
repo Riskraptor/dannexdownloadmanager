@@ -581,13 +581,13 @@ pub(super) fn framed_window<T>(
         if sized {
             // The system's own sizing frame, which the person resizes: never sized from here.
             let want = [0.0, if drawn { 1e6 } else { 0.0 }];
-            if ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
-                if let Some(h) = crate::win32::sized_frame(title, drawn, owned) {
-                    ctx.data_mut(|d| {
-                        d.insert_temp(framed, want);
-                        d.insert_temp(key.with("hwnd"), h);
-                    });
-                }
+            if ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want)
+                && let Some(h) = crate::win32::sized_frame(title, drawn, owned)
+            {
+                ctx.data_mut(|d| {
+                    d.insert_temp(framed, want);
+                    d.insert_temp(key.with("hwnd"), h);
+                });
             }
         } else if rescaled || ctx.data(|d| d.get_temp::<[f32; 2]>(framed)) != Some(want) {
             if drawn {

@@ -24,6 +24,9 @@ const ROW: f32 = 20.0;
 /// The titles above the list.
 const HEAD: f32 = 20.0;
 
+/// A locked part opened: the file with it, and the changes then.
+type Opened = Result<(File, Vec<Change>), Closed>;
+
 /// What the window asks of the app: these settings in place of those they were made from (what
 /// changed elsewhere meanwhile is kept, `Settings::merge_changes`).
 pub enum Ask {
@@ -50,8 +53,8 @@ pub struct Review {
     rows: Vec<Row>,
     list: RowList,
     password: String,
-    /// The locked part being opened: the file with it, and the changes then.
-    opening: Option<Coming<Result<(File, Vec<Change>), Closed>>>,
+    /// The locked part being opened.
+    opening: Option<Coming<Opened>>,
     wrong: Option<Closed>,
     /// Taken over: the settings as they became, for Undo.
     taken: Option<Box<Settings>>,

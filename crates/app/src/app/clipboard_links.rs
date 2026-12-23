@@ -74,7 +74,7 @@ impl App {
     /// Tasks → Export → To the clipboard: the addresses of the downloads chosen when there are
     /// several, else the whole list's, one per line.
     pub(super) fn export_to_clipboard(&self, ctx: &egui::Context) {
-        let chosen: Vec<u64> = self.selection.ids().iter().copied().collect();
+        let chosen: Vec<u64> = self.selection.ids().to_vec();
         let only = |i: &&Item| chosen.len() < 2 || chosen.contains(&i.id);
         let text = crate::transfer::export_text(self.items.iter().filter(only));
         crate::copy_text(ctx, text);

@@ -9,4 +9,3 @@ mod sentences;
 mod source;
 
 pub(super) use self::layout::with_painter;
-use self::layout::*;
