@@ -103,6 +103,13 @@ async fn a_server_without_ranges_keeps_its_one_connection() {
     let s = server("rate=1M&no_range=true").await;
     let (_dir, dl) = start(&s, "/gen/4M/a.bin?seed=74", 4);
     until(&dl, "one", |n| n == 1).await;
+    // Known to have none before `whole` gives the server its ranges back: a range asked for
+    // after that would be answered, and the file shared out.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while dl.snapshot().resumable != Some(false) {
+        assert!(std::time::Instant::now() < deadline, "never learned");
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
     dl.set_connections(8);
     dl.set_connections(1);
     let log = whole(&s, dl, 74, 4 << 20).await;
