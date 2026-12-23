@@ -387,17 +387,19 @@ async fn a_stalled_connection_reconnects_instead_of_waiting_out_the_read_timeout
     assert!(took < std::time::Duration::from_secs(20), "{took:?}");
 }
 
-/// The download's last connection goes quiet a few KB before its end, the other one done: the
+/// The download's last connection goes quiet shortly before its end, the other one done: the
 /// rest is asked for again in seconds, not after the read timeout (12 s).
 #[tokio::test]
 async fn the_end_never_waits_out_a_connection_gone_quiet() {
+    // Two parts of 1 MiB or a little more, whichever of the first half second's looks opens the
+    // second connection: of a file of 2 MiB it got one only before the first byte had come.
     let s = server("rate=1M&stall_every=2&stall_after=1000K").await;
     let opts = Options {
         min_split: 1 << 20,
         ..fast_opts()
     };
-    let (log, size) = fetch(&s, "/gen/2M/end.bin?seed=42", 42, opts).await;
-    assert_eq!(size, 2 << 20);
+    let (log, size) = fetch(&s, "/gen/2600K/end.bin?seed=42", 42, opts).await;
+    assert_eq!(size, 2600 << 10);
     let quiet: Vec<_> = log
         .iter()
         .filter(|e| e.bytes_sent == 1000 << 10 && e.outcome == "aborted")
