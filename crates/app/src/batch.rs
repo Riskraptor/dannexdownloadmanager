@@ -34,6 +34,18 @@ pub struct Added {
     pub login: Option<(String, String)>,
 }
 
+impl Added {
+    /// Where the file `name` goes: the folder chosen for all of them, else its category's.
+    pub fn place(
+        &self,
+        name: &str,
+        category: impl FnOnce() -> std::path::PathBuf,
+    ) -> std::path::PathBuf {
+        let dir = self.folder.clone().unwrap_or_else(category);
+        mdm_engine::naming::guess(&dir, name)
+    }
+}
+
 impl Batch {
     /// Pre-filled from the clipboard when it holds an http(s) or ftp(s) address, as IDM's: read
     /// off the window's thread, the address put in the box on the frame it comes.
@@ -588,6 +600,66 @@ mod tests {
         assert_eq!(urls.len(), 100);
         assert_eq!(urls[0].as_str(), "http://x/img001.jpg");
         assert_eq!(urls[99].as_str(), "http://x/img100.jpg");
+    }
+
+    /// Files of several categories go to the folder the window was given, or each to its
+    /// category's when it was given none (only spaces are none).
+    #[test]
+    fn a_folder_takes_all_of_them() {
+        // Enter in the window: what it adds.
+        let added = |folder: &str| {
+            egui::Context::set_immediate_viewport_renderer(move |ctx, viewport| {
+                let key = egui::Event::Key {
+                    key: egui::Key::Enter,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::default(),
+                };
+                let input = egui::RawInput {
+                    viewport_id: viewport.ids.this,
+                    events: vec![key],
+                    viewports: std::iter::once((viewport.ids.this, egui::ViewportInfo::default()))
+                        .collect(),
+                    screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, vec2(474.0, 421.0))),
+                    ..Default::default()
+                };
+                let mut ui_cb = viewport.viewport_ui_cb;
+                let mut out = ctx.run_ui(input, |ui| ui_cb(ui));
+                out.textures_delta.clear();
+            });
+            let ctx = egui::Context::default();
+            ctx.set_embed_viewports(false);
+            let mut b = batch("http://files.test/a*.zip");
+            b.folder = folder.into();
+            let mut done = None;
+            for _ in 0..3 {
+                let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    if done.is_none()
+                        && let Outcome::Done(added) = b.show(ui.ctx())
+                    {
+                        done = Some(added);
+                    }
+                });
+                out.textures_delta.clear();
+            }
+            done.expect("Enter adds them")
+        };
+        let here = std::env::temp_dir().join("one place");
+        let category = |name: &str| std::env::temp_dir().join(name);
+        let all = added(&format!(" {} ", here.display()));
+        assert_eq!(all.urls.len(), 11);
+        assert_eq!(
+            all.place("a.zip", || category("Compressed")),
+            here.join("a.zip")
+        );
+        assert_eq!(all.place("b.mp3", || category("Music")), here.join("b.mp3"));
+        let each = added("  ");
+        assert_eq!(each.folder, None);
+        assert_eq!(
+            each.place("b.mp3", || category("Music")),
+            category("Music").join("b.mp3")
+        );
     }
 
     #[test]

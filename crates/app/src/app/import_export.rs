@@ -26,17 +26,15 @@ impl App {
     /// queue selection panel is not built yet).
     pub(super) fn add_batch(&mut self, added: crate::batch::Added) {
         let mut ids = Vec::new();
-        for url in added.urls {
-            let name = mdm_engine::naming::file_name(None, &url);
+        for url in &added.urls {
+            let name = mdm_engine::naming::file_name(None, url);
             let category = Category::of_download(&name, &[Some(url.as_str())]);
-            let dir = added
-                .folder
-                .clone()
-                .unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
             // Its folder isn't looked at here (#743): `number_beside`.
-            let dest = mdm_engine::naming::guess(&dir, &name);
+            let dest = added.place(&name, || {
+                self.settings.category_dir(category, &self.downloads)
+            });
             let id = self.push_item(
-                url,
+                url.clone(),
                 dest,
                 category,
                 String::new(),
