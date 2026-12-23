@@ -126,6 +126,29 @@ fn another_archive_of_the_same_name_is_extracted_too() {
     assert_eq!(q.queue.len(), 1);
 }
 
+/// "Don't show this again" in the note that 7-Zip is needed: not for the next archive that was to
+/// be extracted by itself, also after a restart, but each time Extract is chosen.
+#[test]
+fn the_note_about_7_zip_stays_away_when_told_to() {
+    let mut s = Settings {
+        extract_auto: true,
+        ..Default::default()
+    };
+    let mut items = vec![item(1, "a.7z", Status::Complete, None)];
+    let mut said = |s: &Settings, by_hand: bool| {
+        let mut q = Extracts::default();
+        q.offer(&items[0], &items, s, by_hand);
+        let job = q.queue.pop_front().unwrap();
+        let done = Done::failed(&job, Error::NoTool);
+        q.finish(job, done, &mut items);
+        q.needs_7zip.is_some()
+    };
+    assert!(said(&s, false));
+    s.seven_zip_quiet = true;
+    assert!(!said(&s, false));
+    assert!(said(&s, true));
+}
+
 /// A locked archive is tried with the passwords that opened others, and only when none opens
 /// it is its own asked for.
 #[test]

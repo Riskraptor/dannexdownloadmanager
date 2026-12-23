@@ -88,7 +88,7 @@ DDM itself extracts zip archives (AES-encrypted and Deflate64 ones too), tar, ta
 
 **7z and RAR archives need 7-Zip**, a free program ([7-zip.org](https://www.7-zip.org/)). DDM runs it when it is installed, for split and encrypted archives too. RAR's own extraction code can't be part of a free program like DDM, and 7-Zip extracts 7z best.
 
-**Options → Archives** says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the **7-Zip needed** window says so, with a **Get 7-Zip** button.
+**Options → Archives** says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the **7-Zip needed** window says so, with a **Get 7-Zip** button (on Linux it names the package to install). Tick **Don't show this again** there and it comes only when you choose **Extract** yourself.
 
 An archive is extracted:
 

@@ -353,7 +353,10 @@ impl Extracts {
                 note(items, failed(&name, &e));
                 if matches!(e, Error::NoTool) && (job.by_hand || !self.told_7zip) {
                     self.told_7zip = true;
-                    self.needs_7zip = Some(ToolDialog { name });
+                    self.needs_7zip = Some(ToolDialog {
+                        name,
+                        dont_show: false,
+                    });
                 }
                 return;
             }
@@ -664,9 +667,12 @@ fn run(job: &Job, password: Option<&str>, cancel: &AtomicBool) -> Result<Report,
     mdm_extract::extract(&job.archive, &mut policy)
 }
 
-/// "7-Zip needed": a 7z or RAR archive, and 7-Zip isn't installed. Get 7-Zip opens its site.
+/// "7-Zip needed": a 7z or RAR archive, and 7-Zip isn't installed. Get 7-Zip opens its site; on
+/// Linux the package to install is named, as programs come from the distribution there.
 pub struct ToolDialog {
     name: String,
+    /// Not again for an archive that was to be extracted by itself.
+    pub dont_show: bool,
 }
 
 impl ToolDialog {
@@ -677,7 +683,7 @@ impl ToolDialog {
             "needs-7zip",
             // i18n: window title: 7-Zip (a program's name) must be installed
             "7-Zip needed",
-            [400.0, 118.0],
+            [400.0, 140.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -702,29 +708,41 @@ impl ToolDialog {
                     &p,
                     o.x + 11.0,
                     o.y + 56.0,
-                    // i18n: in the "7-Zip needed" window, under why
-                    crate::i18n::t(
-                        "Install 7-Zip (free), then right-click the download and choose Extract.",
-                    ),
+                    if cfg!(target_os = "linux") {
+                        // i18n: in the "7-Zip needed" window on Linux, under why; 7zip and p7zip-full are names of packages
+                        crate::i18n::t(
+                            "Install the package 7zip (p7zip-full on older systems), then right-click the download and choose Extract.",
+                        )
+                    } else {
+                        // i18n: in the "7-Zip needed" window, under why
+                        crate::i18n::t(
+                            "Install 7-Zip (free), then right-click the download and choose Extract.",
+                        )
+                    },
                     winui::MUTED(),
                     o.x + 389.0,
                     14.0,
                 );
-                let row = winui::buttons_light_right(
+                winui::checkbox_light(
                     ui,
-                    o,
-                    389.0,
-                    86.0,
-                    &[
-                        // i18n: button: opens 7-Zip's website (7-Zip is a program's name)
-                        (crate::i18n::mark("Get 7-Zip"), ButtonKind::Normal),
-                        (crate::i18n::mark("OK"), ButtonKind::Default),
-                    ],
+                    o + egui::vec2(11.0, 84.0),
+                    &mut self.dont_show,
+                    "Don't show this again",
+                    true,
                 );
-                if row[0].clicked() {
+                let all = [
+                    // i18n: button: opens 7-Zip's website (7-Zip is a program's name)
+                    (crate::i18n::mark("Get 7-Zip"), ButtonKind::Normal),
+                    (crate::i18n::mark("OK"), ButtonKind::Default),
+                ];
+                let site = !cfg!(target_os = "linux");
+                let shown = if site { &all[..] } else { &all[1..] };
+                let row = winui::buttons_light_right(ui, o, 389.0, 108.0, shown);
+                if site && row[0].clicked() {
                     crate::launch::open("https://www.7-zip.org/");
                 }
-                if row[1].clicked() || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
+                let ok = row.last().is_some_and(|b| b.clicked());
+                if ok || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
                     Outcome::Done(())
                 } else {
                     Outcome::Open

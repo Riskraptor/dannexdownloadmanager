@@ -492,6 +492,9 @@ pub struct Settings {
     /// An archive that isn't extracted is tested when its download completes, and the damaged
     /// parts of a ZIP are downloaded again. On.
     pub archive_test: bool,
+    /// The note that 7-Zip is needed stays away when an archive was to be extracted by itself
+    /// (its "Don't show this again").
+    pub seven_zip_quiet: bool,
     /// The passwords that opened archives are kept, and tried first on the next ones. On.
     pub archive_passwords_keep: bool,
     /// Them, the last one first, a line each: one secret, kept as the sign-ins are.

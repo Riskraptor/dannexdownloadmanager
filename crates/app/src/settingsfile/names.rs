@@ -421,6 +421,10 @@ pub const STAYS: &[(&str, &str)] = &[
     ("phone_card_shown", "shown once on each computer"),
     ("notes_seen", "shown once on each computer"),
     ("files_told", "this computer's own files of DDM"),
+    (
+        "seven_zip_quiet",
+        "asked of this computer, which may lack 7-Zip where another has it",
+    ),
     ("update_checked", "when this copy looked last"),
     ("complete_later", "this computer's finished downloads"),
 ];

@@ -13,6 +13,10 @@ impl App {
             && let Some(d) = &mut self.extracts.needs_7zip
             && !matches!(d.show(ctx), Outcome::Open)
         {
+            if d.dont_show {
+                self.settings.seven_zip_quiet = true;
+                self.dirty = true;
+            }
             self.extracts.needs_7zip = None;
         }
         if self.may_open("archive-password", self.extracts.ask.is_some())
