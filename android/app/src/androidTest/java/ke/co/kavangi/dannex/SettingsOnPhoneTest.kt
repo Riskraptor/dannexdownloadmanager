@@ -16,8 +16,9 @@ import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.Motion
 import ke.co.kavangi.dannex.data.Settings
 import ke.co.kavangi.dannex.data.ThemeChoice
+import ke.co.kavangi.dannex.downloads.Downloads.Companion.UNDO_MS
+import ke.co.kavangi.dannex.ui.phone.PhoneNav
 import ke.co.kavangi.dannex.ui.phone.PhoneScreen
-import ke.co.kavangi.dannex.ui.phone.UNDO_MS
 import ke.co.kavangi.dannex.ui.settings.Cat
 import ke.co.kavangi.dannex.ui.settings.SettingsCategoryScreen
 import ke.co.kavangi.dannex.ui.settings.SettingsNav
@@ -104,7 +105,7 @@ class SettingsOnPhoneTest {
         try {
             rule.setContent {
                 DdmTheme(ThemeChoice.LIGHT, motion = Motion.REDUCED) {
-                    PhoneScreen(focus = null, onFocused = {}, openTorrent = {}, onAdd = {}, openSettings = {})
+                    PhoneScreen(focus = null, onFocused = {}, nav = PhoneNav(torrent = {}, add = {}, addSeveral = {}, settings = {}, pair = {}, queues = {}, download = {}, page = {}))
                 }
             }
             rule.waitUntil(5_000) { rule.onAllNodesWithTextCount(name) > 0 }

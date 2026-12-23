@@ -61,10 +61,11 @@ internal fun madeOf(c: Choice, fmt: Formats, size: Long = c.size, about: Boolean
 
 /** A language by its name in the app's language: `German`, `English (United States)`. */
 @Composable
-internal fun languageName(code: String): String {
-    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
-    return nameOf(code, locale) ?: code
-}
+internal fun languageName(code: String): String = nameOf(code, shownIn()) ?: code
+
+/** The language the screen is in now, read where a change of it is seen. */
+@Composable
+private fun shownIn(): Locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.ROOT
 
 internal fun nameOf(code: String, shownIn: Locale): String? {
     val l = Locale.forLanguageTag(code.removeSuffix("-orig").replace('_', '-'))
@@ -75,7 +76,7 @@ internal fun nameOf(code: String, shownIn: Locale): String? {
 /** Subtitles' language, and whether a machine made them. */
 @Composable
 internal fun subtitleName(s: PageSubtitle): String {
-    val name = nameOf(s.code, ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()) ?: s.name.ifBlank { s.code }
+    val name = nameOf(s.code, shownIn()) ?: s.name.ifBlank { s.code }
     return if (s.automatic) stringResource(R.string.video_subtitles_automatic, name) else name
 }
 
