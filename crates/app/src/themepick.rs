@@ -459,16 +459,15 @@ impl Picker {
         }
         // i18n: theme picker, under the accent colours: each theme remembers its own accent and toolbar icons
         let note = crate::i18n::t("Each theme keeps its own accent colour and toolbar icons.");
-        winui::fit(
-            ui,
-            &p,
-            o.x + x0,
-            o.y + GROUP_Y + GROUP_H - 14.0,
-            note,
-            winui::MUTED(),
-            o.x + M + gw - 10.0,
-            "theme-note",
-        );
+        let right = o.x + M + gw - 10.0;
+        let lines = winui::fit_lines(&p, winui::tahoma(), note, right - o.x - x0);
+        // The last line where one alone is.
+        let mut y = o.y + GROUP_Y + GROUP_H - 14.0 - 13.0 * (lines.len() as f32 - 1.0);
+        for (k, line) in lines.iter().enumerate() {
+            let id = ("theme-note", k);
+            winui::fit(ui, &p, o.x + x0, y, line, winui::MUTED(), right, id);
+            y += 13.0;
+        }
     }
 }
 
