@@ -159,6 +159,11 @@ class Notices(internal val context: Context, private val settings: () -> Setting
 
     fun cancelBehind() = nm.cancel(BEHIND_ID)
 
+    /** The transfers' notification as things are now ([active]), its service being in front. */
+    fun showActive(n: Notification) = nm.notify(ACTIVE_ID, n)
+
+    fun cancelActive() = nm.cancel(ACTIVE_ID)
+
     /**
      * A download complete: tap opens DDM at it; Open (an app: Install) and Share as Settings →
      * Notifications says; [savedIn] the folder it is in.
