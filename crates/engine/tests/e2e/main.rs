@@ -11,6 +11,7 @@ mod links;
 mod ranges;
 mod redirects;
 mod redownload;
+mod remote;
 mod resume;
 mod speed;
 
