@@ -2,6 +2,7 @@
 //! tests say so and pass without them) from the lab server's own, whose list of pieces hangs, is
 //! cut off or is refused: one such answer doesn't end the recording, several in a row leave a
 //! gap DDM records on after, and a broadcast that never comes back leaves what came of it.
+//! A broadcast named by whoever runs these (`MDM_TEST_LIVE_URL`) is a last look, not a test.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -42,11 +43,24 @@ fn recorded(
     let h = helpers()?;
     let rt = tokio::runtime::Runtime::new().unwrap();
     let lab = rt.block_on(LabServer::start(Default::default())).unwrap();
-    let out = tempfile::tempdir().unwrap();
     let name: String = query.chars().filter(char::is_ascii_alphanumeric).collect();
+    let url = lab.url(&format!("/on-air/{name}/live.m3u8?{query}"));
+    Some(record(&h, &rt, &url, query, selector, until))
+}
+
+/// The broadcast at `url` recorded as `recorded` says.
+fn record(
+    h: &Helpers,
+    rt: &tokio::runtime::Runtime,
+    url: &str,
+    query: &str,
+    selector: &str,
+    until: impl Fn(&VideoJob, Duration) -> bool,
+) -> (Progress, f64, u32) {
+    let out = tempfile::tempdir().unwrap();
     let job = VideoJob::start_with(
         &h.ytdlp,
-        &lab.url(&format!("/on-air/{name}/live.m3u8?{query}")),
+        url,
         selector,
         out.path(),
         "Broadcast",
@@ -93,7 +107,7 @@ fn recorded(
         p.state,
         log_of(&p)
     );
-    Some((p, long, gaps))
+    (p, long, gaps)
 }
 
 /// Once the list isn't given (the look-up and the start ask for it five times): asked for again
@@ -161,4 +175,31 @@ fn a_broadcast_that_never_comes_back_leaves_what_came() {
     assert!(matches!(p.state, State::Done(_)), "{p:?}");
     assert!(secs > 8.0, "{secs} s");
     assert!(log_of(&p).iter().any(|l| l.contains("ended early")));
+}
+
+/// A real broadcast, when whoever runs this names one (`MDM_TEST_LIVE_URL`): a minute of its
+/// picture, then of its sound, each kept as asked when stopped. What the broadcaster's servers do
+/// decides as much as DDM, so this is a look at it, never run without the name.
+#[test]
+fn a_named_broadcast_for_a_minute() {
+    let Ok(url) = std::env::var("MDM_TEST_LIVE_URL") else {
+        eprintln!("no MDM_TEST_LIVE_URL: not tried here");
+        return;
+    };
+    let Some(h) = helpers() else {
+        return;
+    };
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let minute = |_: &VideoJob, ran: Duration| ran > Duration::from_secs(60);
+    for (selector, ext) in [
+        ("bv*[height=270]+ba/b[height=270]", "mp4"),
+        ("flac:", "flac"),
+    ] {
+        let (p, secs, _) = record(&h, &rt, &url, selector, selector, minute);
+        let State::Done(file) = &p.state else {
+            panic!("{selector}: {p:?}")
+        };
+        assert_eq!(file.extension().and_then(|e| e.to_str()), Some(ext));
+        assert!(secs > 30.0, "{selector}: {secs} s");
+    }
 }
