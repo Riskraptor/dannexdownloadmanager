@@ -23,12 +23,17 @@ pub struct Live {
 
 impl Live {
     pub fn new(dl: Job, downloaded: u64) -> Self {
+        let arrivals = if matches!(dl, Job::File(_)) {
+            Arrivals::of_file(downloaded)
+        } else {
+            Arrivals::new(downloaded)
+        };
         Live {
             dl,
             seen: 0,
             rate: 0.0,
             sample: (Instant::now(), downloaded),
-            arrivals: Arrivals::new(downloaded),
+            arrivals,
             started: (downloaded == 0).then(|| (Instant::now(), downloaded)),
             worked: Instant::now(),
             afresh: downloaded == 0,
@@ -74,13 +79,17 @@ pub(crate) fn measure(
 /// The bytes a running download's figures say came over the network (statistics and the speed
 /// graphs, beyond IDM): what goes past the most they have said, from what was there when it
 /// started. Not while it probes (its figure isn't its start yet), nor what a torrent's check
-/// reads (the figure after it is the start again); one that goes back (started over) counts
-/// again once past what it had.
+/// reads (the figure after it is the start again); one that goes back counts again once past what
+/// it had, a file started over from its first byte.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Arrivals {
     counted: u64,
     /// A check ran: the next figure is the start again.
     recount: bool,
+    /// A file the engine downloads: its figures are its own state's, not an estimate.
+    file: bool,
+    /// A file's first figure hasn't come yet.
+    first: bool,
 }
 
 impl Arrivals {
@@ -88,6 +97,19 @@ impl Arrivals {
         Arrivals {
             counted: start,
             recount: false,
+            file: false,
+            first: false,
+        }
+    }
+
+    /// A file's: it goes on from its own saved state, which can be behind the list's figure
+    /// (`start`) after DDM was ended by force or the power went. Counted from the list's, its
+    /// speed graph showed nothing until it had caught up.
+    pub(super) fn of_file(start: u64) -> Self {
+        Arrivals {
+            file: true,
+            first: true,
+            ..Arrivals::new(start)
         }
     }
 
@@ -104,6 +126,9 @@ impl Arrivals {
                 0
             }
             _ => {
+                if std::mem::take(&mut self.first) || (self.file && downloaded == 0) {
+                    self.counted = self.counted.min(downloaded);
+                }
                 let new = downloaded.saturating_sub(self.counted);
                 self.counted = self.counted.max(downloaded);
                 new

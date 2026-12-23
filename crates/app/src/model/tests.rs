@@ -81,8 +81,19 @@ mod size_tests {
         // Started over (the file changed on the server): counted again once past what it had.
         assert_eq!(a.take(State::Downloading, 200), 0);
         assert_eq!(a.take(State::Downloading, 1700), 200);
+        // DDM was ended by force: the file goes on from its own state, behind the list's figure.
+        let mut a = Arrivals::of_file(4300);
+        assert_eq!(a.take(State::Probing, 0), 0);
+        assert_eq!(a.take(State::Downloading, 900), 0);
+        assert_eq!(a.take(State::Downloading, 1200), 300);
+        // Less for a moment is no start (what a connection holds is being written)...
+        assert_eq!(a.take(State::Downloading, 1100), 0);
+        assert_eq!(a.take(State::Downloading, 1300), 100);
+        // ... nothing at all is: the server sends no parts any more, all of it comes again.
+        assert_eq!(a.take(State::Downloading, 0), 0);
+        assert_eq!(a.take(State::Downloading, 250), 250);
         // A tiny file done before a figure while downloading: all of it at the end.
-        let mut a = Arrivals::new(0);
+        let mut a = Arrivals::of_file(0);
         assert_eq!(a.take(State::Probing, 0), 0);
         assert_eq!(a.take(State::Done, 4096), 4096);
         // A torrent added over files already there: what its check reads didn't come.
