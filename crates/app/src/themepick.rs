@@ -17,7 +17,8 @@ use crate::winui::{self, ButtonKind, LIGHT_BG, LIGHT_TEXT, r, text};
 pub const ID: &str = "theme-picker";
 
 const W: f32 = 760.0;
-const H: f32 = 552.0;
+/// Down to the buttons, and the margin under them.
+const H: f32 = BUTTONS_Y + 23.0 + M;
 const M: f32 = 12.0;
 /// The cards: five a row, two rows in view (more scroll).
 const COLS: usize = 5;
