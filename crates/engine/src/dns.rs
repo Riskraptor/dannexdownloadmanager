@@ -545,7 +545,7 @@ async fn system(host: &str, port: u16) -> Result<Vec<IpAddr>, DnsError> {
 }
 
 /// The resolver for a reqwest client outside the engine (release lists, the update check), so it
-/// follows `choice` and `route` as downloads do (see `net::client_builder`).
+/// follows `choice` and `route` as downloads do.
 pub fn client_resolver(choice: &DnsChoice, route: &Route) -> Arc<dyn Resolve> {
     Arc::new(Resolver::new(&[], 443, choice, &[], route))
 }

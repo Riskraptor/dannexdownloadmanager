@@ -54,40 +54,37 @@ pub fn expand(url: &str, user_agent: Option<&str>) -> Option<String> {
         .enable_all()
         .build()
         .ok()?;
-    let route = proc::route();
+    let net = proc::options();
     let agent = user_agent
         .filter(|a| !a.trim().is_empty())
         .unwrap_or(BROWSER_AGENT)
         .to_owned();
     let url = url.to_owned();
     rt.block_on(async move {
-        let client = mdm_engine::net::client_builder(&Default::default(), &route, &url)
-            .ok()?
-            .redirect(reqwest::redirect::Policy::none())
-            .timeout(EXPAND_TIMEOUT)
-            .build()
-            .ok()?;
         let asked = tokio::time::timeout(EXPAND_TIMEOUT, async {
-            match follow(&client, &url, &agent, true).await {
+            match follow(&net, &url, &agent, true).await {
                 Some(to) => Some(to),
-                None => follow(&client, &url, PLAIN_AGENT, false).await,
+                None => follow(&net, &url, PLAIN_AGENT, false).await,
             }
         });
         asked.await.ok().flatten().map(|to| tidy(&to))
     })
 }
 
-/// [`expand`] with one way of asking: `agent`, with a navigation's headers when `navigates`.
+/// [`expand`] with one way of asking: `agent`, with a navigation's headers when `navigates`;
+/// each hop through `net`'s proxy and adapter for its own server.
 async fn follow(
-    client: &reqwest::Client,
+    net: &mdm_engine::Options,
     url: &str,
     agent: &str,
     navigates: bool,
 ) -> Option<String> {
     let mut at = url::Url::parse(url).ok()?;
     for _ in 0..HOPS {
-        let mut req = client
+        let mut req = mdm_engine::hop_client(net, &at)
+            .ok()?
             .get(at.as_str())
+            .timeout(EXPAND_TIMEOUT)
             .header(reqwest::header::USER_AGENT, agent)
             .header(
                 reqwest::header::ACCEPT,

@@ -50,6 +50,16 @@ pub fn set_proxy(proxy: mdm_engine::Proxy) {
     }
 }
 
+/// How DDM asks a server itself beside the helpers' runs (where a share link leads, whether a
+/// media server answers): through Options' proxy, DNS and network adapter, as its downloads go.
+pub fn options() -> mdm_engine::Options {
+    mdm_engine::Options {
+        route: route(),
+        dns: dns(),
+        ..crate::net(PROXY.read().unwrap().clone())
+    }
+}
+
 /// Whether the proxy of a run may depend on the address it is for (the system's too: it has its
 /// exceptions).
 pub(super) fn proxy_by_address() -> bool {
