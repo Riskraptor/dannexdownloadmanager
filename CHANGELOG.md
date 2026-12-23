@@ -144,6 +144,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   servers are checked too.
 - Fixed: a download you had paused stays paused after DDM starts again, when a playlist or links are
   added to its queue.
+- Fixed: a download whose connection kept breaking off in the middle of the file goes on by itself
+  once the network is back, as one that couldn't connect did already.
 - **A link that ran out is looked for again on its page** by itself, and the download goes on.
   WeTransfer links download the file behind their page.
 - **Command line:** it goes out as Options say, `--proxy` sets another way for one command, and
