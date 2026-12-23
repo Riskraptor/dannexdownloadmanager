@@ -251,6 +251,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: a screen reader called the drop-down after **When done, turn off the computer** by the next
   line's name.
 - Fixed: the lines of a download's empty speed graph ran through its words "No speed data yet".
+- Fixed: after DDM was ended by force or the power went, a download that went on showed no speed in
+  its graph, its average and Statistics until it had caught up with where it was.
 - Fixed: the Categories pane put up a scroll bar under its tree when every name fitted, such as
   **All Downloads (13)** at its usual width.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
@@ -311,7 +313,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   turns these offers off.
 - **Check for updates moves steadily,** says when the line is slow or offline, and tries again
   within seconds. An update goes to the copy of DDM that asked for it, your downloads go on after
-  it, and one cut off halfway is undone at the next start.
+  it, and one cut off halfway is undone at the next start. After an update the old
+  program goes as soon as it has closed, not at the next start.
 - **The download button shows over more players, before a video plays too,** and keeps its video on
   a tab left open for hours. A video opened in a shared Google Drive folder downloads from its
   player.
