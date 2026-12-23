@@ -318,6 +318,45 @@ async fn a_stopped_download_goes_on_in_its_new_folder() {
     }
 }
 
+/// What came in of a stopped download, taken to another computer in one file: it goes on there
+/// from what it had, and here it can still go on too.
+#[tokio::test]
+async fn a_download_taken_to_another_computer_goes_on_there() {
+    use mdm_engine::carry;
+    let s = server("rate=1M").await;
+    let (_here, state) = paused(&s, "/gen/8M/taken.bin?seed=29").await;
+    let saved = mdm_engine::state::ResumeState::load(&state).unwrap();
+    let before = saved.downloaded();
+    assert!(before > 0 && before < 8 << 20, "partial: {before}");
+    let there = tempfile::tempdir().unwrap();
+    let file = there.path().join("taken.bin.ddmpack");
+    carry::pack(&saved.dest, "taken.bin", Default::default(), &file).unwrap();
+    let to = there.path().join("new").join("taken.bin");
+    let pack = carry::unpack(&file, &to, None).unwrap();
+    assert_eq!((pack.size(), pack.downloaded()), (8 << 20, before));
+    s.clear_log();
+
+    let mut want = vec![0; 8 << 20];
+    content::fill(29, 0, &mut want);
+    let overlap = fast_opts().verify_overlap;
+    let state_there = mdm_engine::state::find_state(&to).expect("its state is there");
+    for state in [state_there, state] {
+        let out = Download::resume(state, Default::default(), fast_opts())
+            .unwrap()
+            .wait()
+            .await
+            .unwrap();
+        assert!(std::fs::read(&out.path).unwrap() == want, "content");
+    }
+    for e in s.log() {
+        assert!(
+            on_disk(e.range.as_deref(), &saved) <= overlap,
+            "asked again for data it had: {:?}",
+            e.range
+        );
+    }
+}
+
 /// A download Dannex 0.6.5 or earlier stopped has `<file>.mdm.part` and `<file>.mdm.json`:
 /// given its old state file (`dannexdownloadmanager-cli resume x.mdm.json`), it continues where
 /// it stopped, under today's names (`.ddm.part`, `.ddm.json`), and no file keeps the old name.

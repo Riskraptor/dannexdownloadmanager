@@ -2,6 +2,7 @@
 
 pub mod agent;
 mod browserlike;
+pub mod carry;
 pub mod cookies;
 pub mod disk;
 pub mod dns;
