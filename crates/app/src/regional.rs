@@ -439,11 +439,22 @@ pub fn sample(r: &Regional, t: chrono::NaiveDateTime) -> String {
 
 fn date_time_in(s: &Style, t: chrono::NaiveDateTime) -> String {
     let w = s.words();
-    format!(
-        "{} {}",
-        datefmt::write(&s.short, t, &w.get()),
-        datefmt::write(&s.time, t, &w.get())
+    joined(
+        &datefmt::write(&s.short, t, &w.get()),
+        &datefmt::write(&s.time, t, &w.get()),
+        crate::i18n::rtl(),
     )
+}
+
+/// A date and its time in one, read in the language's direction: from the right in a
+/// right-to-left one, the date (itself left to right) before the time, and the time before its
+/// "am" or "pm" (left to right as a whole, a reader of Arabic met that one first).
+fn joined(date: &str, time: &str, rtl: bool) -> String {
+    if rtl {
+        format!("\u{2067}{} {time}\u{2069}", crate::i18n::ltr(date))
+    } else {
+        format!("{date} {time}")
+    }
 }
 
 /// What joins a short list's items in the interface language: `, `, Arabic `، `, Chinese `、`.
@@ -502,6 +513,18 @@ mod tests {
             clock24,
             week_start: 1,
         }
+    }
+
+    /// Right to left: the date keeps its own order inside, the time and its "ص" (am) follow it.
+    #[test]
+    fn a_date_with_its_time_reads_in_the_languages_direction() {
+        let (date, time) = ("24/12/2026", "2:36:08 \u{635}");
+        assert_eq!(joined(date, time, false), format!("{date} {time}"));
+        let rtl = joined(date, time, true);
+        assert_eq!(
+            rtl,
+            format!("\u{2067}\u{2066}{date}\u{2069} {time}\u{2069}")
+        );
     }
 
     #[test]
