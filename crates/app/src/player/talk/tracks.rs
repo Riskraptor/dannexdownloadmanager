@@ -117,7 +117,9 @@ mod tests {
         );
         let says = |t: &mut Talk<'_>, id, v| t.heard_now(ipc::Msg::Property(id, v), &picks);
         says(&mut t, PLAYING, json!("film"));
-        says(&mut t, POSITION, json!(0.4));
+        says(&mut t, POSITION, json!(60.0));
+        assert!(!t.loaded, "the place it is resumed at, no picture yet");
+        says(&mut t, POSITION, json!(60.1));
         assert!(t.loaded, "its picture came");
         // Both long after it, as on a computer with much to do.
         t.opened = std::time::Instant::now().checked_sub(STARTS_WITH * 2);

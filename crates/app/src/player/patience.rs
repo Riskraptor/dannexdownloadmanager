@@ -82,10 +82,12 @@ impl Patience {
         self.stopped.map(|(c, _)| c)
     }
 
-    /// Another file opened: what the one before taught is forgotten.
+    /// Another file opened: what the one before taught is forgotten. Its first stop is still its
+    /// start: a film resumed in its middle has used up all it had read by its first picture, and
+    /// that is no slow network (each resumed film waited twice as long for it, 2026-12-23).
     pub(super) fn opened(&mut self) -> Option<f64> {
         self.level = 0;
-        self.asked = None;
+        self.asked = Some((Cause::Start, false));
         self.stopped = None;
         self.playing = None;
         self.want()
@@ -241,6 +243,26 @@ mod tests {
         assert_eq!(p.asked(Cause::Seek, after(t, 310)), Some(1.0));
         p.plays(after(t, 311));
         assert_eq!(p.tick(after(t, 316)), Some(2.0));
+    }
+
+    /// The stop right after a film's first picture is its start's, with the usual wait; a second
+    /// one, or one once it had played a while, is the network's.
+    #[test]
+    fn the_stop_after_the_first_picture_is_the_starts() {
+        let t = Instant::now();
+        let mut p = Patience::new();
+        assert_eq!(p.opened(), None);
+        p.plays(t);
+        assert_eq!(p.stopped(after(t, 1)), (Cause::Start, None));
+        assert_eq!(p.waits_for(), Some(Cause::Start));
+        let waited = Some((Cause::Start, Duration::from_secs(2)));
+        assert_eq!(p.plays(after(t, 3)), waited);
+        assert_eq!(p.stopped(after(t, 4)), (Cause::Stall, Some(4.0)));
+
+        assert_eq!(p.opened(), Some(2.0));
+        p.plays(after(t, 10));
+        assert_eq!(p.tick(after(t, 14)), None);
+        assert_eq!(p.stopped(after(t, 15)), (Cause::Stall, Some(4.0)));
     }
 
     /// Another track taken without a stop: the player says nothing more of it, and the wait is as

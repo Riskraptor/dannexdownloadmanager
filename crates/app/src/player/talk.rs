@@ -301,6 +301,9 @@ impl<'a> Talk<'a> {
     fn plays_on(&mut self, now: std::time::Instant) {
         match self.patience.plays(now) {
             Some((Cause::Stall, waited)) => self.heard.measured.stalled += waited,
+            Some((Cause::Start, waited)) => {
+                tracing::debug!("player: {waited:?} more to play on after its first picture");
+            }
             Some((cause, waited)) => {
                 let m = &mut self.heard.measured;
                 m.slowest_change = m.slowest_change.max(waited);
@@ -475,10 +478,13 @@ impl<'a> Talk<'a> {
             ipc::Msg::Property(SOUND, _) => return self.track_changed(Cause::Sound, now),
             ipc::Msg::Property(SUBTITLES, _) => return self.track_changed(Cause::Subtitles, now),
             ipc::Msg::Property(POSITION, Value::Number(n)) => {
-                self.heard.pos = n.as_f64();
-                // It plays: its video is loaded (its own events may have come before DDM was
-                // listening).
-                if self.heard.measured.first_frame.is_none() && self.heard.pos > Some(0.0) {
+                let before = std::mem::replace(&mut self.heard.pos, n.as_f64());
+                // It goes on from the first place it said: its picture shows (its own events may
+                // have come before DDM was listening). That first place alone says nothing: a film
+                // resumed in its middle has it at once, long before a picture.
+                if self.heard.measured.first_frame.is_none()
+                    && before.is_some_and(|b| self.heard.pos > Some(b))
+                {
                     return self.shows(now);
                 }
             }
