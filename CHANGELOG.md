@@ -236,7 +236,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   starts again. Off in **Options > Downloads > How DDM's windows open**.
 - **A details pane beside the list** (**View > Details pane**): the selected download's picture,
   state, size, speeds, folder and dates, with its file and folder a click away.
-- **New columns to tick:** **State** (a small picture), **Length** (how long a video or a song plays),
+- **New columns to tick:** **Status icon** (a small picture), **Length** (how long a video or a song plays),
   **Average speed** and **Saved to**. A finished download whose file is gone is drawn fainter.
 - **Drag downloads** onto a queue or a category, and on Windows out of DDM's window: the finished
   ones' files are copied where you let go. Hold **Shift** and they are moved there instead, as from
@@ -294,6 +294,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: the lines of a download's empty speed graph ran through its words "No speed data yet".
 - Fixed: after DDM was ended by force or the power went, a download that went on showed no speed in
   its graph, its average and Statistics until it had caught up with where it was.
+- Fixed: a paused download's window went on saying "Receiving data..." for each connection.
+- Fixed: the times in **Subscriptions** and **RSS feeds** follow the clock chosen in **Options >
+  Regional**, and **Language**'s search box no longer covers its introduction in some languages.
 - Fixed: the Categories pane put up a scroll bar under its tree when every name fitted, such as
   **All Downloads (13)** at its usual width.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
