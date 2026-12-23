@@ -74,6 +74,13 @@ object SystemPages {
         }
     }
 
+    /** "Alarms & reminders" for DDM (Android 12 and later): queues then start on the minute. */
+    fun exactAlarms(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            open(context, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+        }
+    }
+
     fun storage(context: Context) = open(context, Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
 
     fun wifi(context: Context) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

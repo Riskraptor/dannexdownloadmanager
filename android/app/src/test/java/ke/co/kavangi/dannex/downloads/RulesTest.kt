@@ -8,8 +8,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Calendar
-import java.util.TimeZone
 
 /**
  * What a download waits for under Settings → Downloads and Network and battery: each setting
@@ -19,15 +17,11 @@ class RulesTest {
     private val wifi = NetState(connected = true, local = true, unmetered = true)
     private val mobile = NetState(connected = true, cellular = true)
     private val abroad = mobile.copy(roaming = true)
-    private val noon = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear()
-        set(2026, Calendar.DECEMBER, 9, 12, 0)
-    }
     private val web = DownloadEntity(url = "https://example.org/a.iso", fileName = "a.iso", dir = "/x", size = 3L * 1024 * Rules.MB)
     private val sent = web.copy(computerId = "pc")
 
     private fun hold(item: DownloadEntity, s: Settings, net: NetState, charging: Boolean = false, free: Long? = null, reach: Boolean = true) =
-        Rules.hold(item, s, Conditions(net, charging, noon, computerReachable = { reach }, free = { free }))
+        Rules.hold(item, s, Conditions(net, charging, computerReachable = { reach }, free = { free }))
 
     @Test
     fun wifi_only_waits_for_wifi_and_off_it_doesnt() {
@@ -53,15 +47,16 @@ class RulesTest {
     }
 
     @Test
-    fun the_schedule_holds_until_its_hours_or_start_now() {
-        val s = Settings(scheduleOn = true, scheduleStart = 60, scheduleEnd = 7 * 60)
-        assertEquals(Hold.SCHEDULE, hold(web, s, wifi))
-        assertNull(Rules.hold(web, s, Conditions(wifi, false, noon, ignoreSchedule = true)))
+    fun a_queue_that_rests_holds_what_is_in_it_and_nothing_else() {
+        val resting = Conditions(wifi, false, queue = { d -> if (d.queueId == 2L) QueueTerms(hold = Hold.SCHEDULE) else null })
+        assertEquals(Hold.SCHEDULE, Rules.hold(web.copy(queueId = 2), Settings(), resting))
+        assertNull(Rules.hold(web, Settings(), resting))
+        assertNull(Rules.hold(web.copy(queueId = 3), Settings(), resting))
     }
 
     @Test
     fun a_computers_file_needs_only_its_computer() {
-        val strict = Settings(wifiOnly = true, scheduleOn = true, scheduleStart = 60, scheduleEnd = 7 * 60, chargingForBig = true, bigFileMb = 1)
+        val strict = Settings(wifiOnly = true, chargingForBig = true, bigFileMb = 1)
         assertNull(hold(sent, strict, mobile, reach = true))
         assertEquals(Hold.COMPUTER, hold(sent, strict, mobile, reach = false))
         assertEquals(Hold.COMPUTER, hold(sent, strict, NetState()))
@@ -112,11 +107,11 @@ class RulesTest {
     @Test
     fun a_folder_out_of_reach_holds_until_it_is_back() {
         val lost = web.copy(error = Hold.FOLDER.code, state = ke.co.kavangi.dannex.data.DownloadState.WAITING)
-        fun at(there: Boolean) = Rules.hold(lost, Settings(), Conditions(wifi, false, noon, folder = { there }))
+        fun at(there: Boolean) = Rules.hold(lost, Settings(), Conditions(wifi, false, folder = { there }))
         assertEquals(Hold.FOLDER, at(false))
         assertNull(at(true))
         // Said of the folder first: no network changes nothing about a card that is out.
-        assertEquals(Hold.FOLDER, Rules.hold(lost, Settings(), Conditions(NetState(), false, noon, folder = { false })))
+        assertEquals(Hold.FOLDER, Rules.hold(lost, Settings(), Conditions(NetState(), false, folder = { false })))
     }
 
     @Test

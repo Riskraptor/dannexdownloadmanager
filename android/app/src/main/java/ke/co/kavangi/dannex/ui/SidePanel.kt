@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Icon
@@ -83,7 +84,7 @@ fun ProvidePanel(open: (() -> Unit)?, content: @Composable () -> Unit) =
 
 /**
  * One UI's side panel. On phones (opened from the top left) it holds only what the tab bar
- * doesn't: Settings, sending files, pairing, About, and the phone's free space. On tablets,
+ * doesn't: the queues, Settings, sending files, pairing, About, and the phone's free space. On tablets,
  * unfolded phones and in landscape there is no tab bar: it stays open and holds the app's main
  * places too, and Add a download (the tab bar's round button on phones).
  */
@@ -96,6 +97,7 @@ fun SidePanel(
     openPair: () -> Unit,
     openSend: () -> Unit,
     openAbout: () -> Unit,
+    openQueues: () -> Unit,
     onAdd: () -> Unit,
     /** The tab bar is shown (phones): the main places aren't repeated here. */
     withTabBar: Boolean,
@@ -129,6 +131,7 @@ fun SidePanel(
             items.forEachIndexed { i, item -> PanelRow(if (i == selected) item.selectedIcon else item.icon, item.label, i == selected, onClick = { onTab(i) }) }
             Spacer(Modifier.height(10.dp))
         }
+        PanelRow(Icons.Rounded.Schedule, stringResource(R.string.queues_title), false, openQueues)
         PanelRow(Icons.Rounded.Settings, stringResource(R.string.settings_title), false, openSettings)
         if (computers.isNotEmpty()) PanelRow(Icons.Rounded.UploadFile, stringResource(R.string.action_send_files), false, openSend)
         PanelRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.action_pair_another), false, openPair)

@@ -105,6 +105,7 @@ class SettingsNav(
     val openAbout: () -> Unit,
     val openLicenses: () -> Unit,
     val openCat: (Cat) -> Unit,
+    val openQueues: () -> Unit = {},
 )
 
 /**
@@ -235,11 +236,11 @@ fun rememberEnv(nav: SettingsNav, snacks: SnackState, setAsking: (Ask?) -> Unit)
             if (next == null) {
                 snacks.show(notSettings)
             } else {
-                g.settings.replace(next)
+                val putBack = g.replaceSettings(next)
                 applyLanguage(context, next.language)
                 snacks.show(imported, undo) {
                     scope.launch {
-                        g.settings.replace(before)
+                        putBack()
                         applyLanguage(context, before.language)
                     }
                 }

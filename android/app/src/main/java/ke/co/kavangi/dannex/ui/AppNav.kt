@@ -53,9 +53,14 @@ import ke.co.kavangi.dannex.ui.oneui.FloatingAction
 import ke.co.kavangi.dannex.ui.oneui.FloatingNav
 import ke.co.kavangi.dannex.ui.oneui.NavItem
 import ke.co.kavangi.dannex.ui.pair.PairScreen
+import ke.co.kavangi.dannex.ui.phone.AddSeveral
 import ke.co.kavangi.dannex.ui.phone.AddSheet
+import ke.co.kavangi.dannex.ui.phone.DownloadPage
+import ke.co.kavangi.dannex.ui.phone.PhoneNav
 import ke.co.kavangi.dannex.ui.phone.PhoneScreen
 import ke.co.kavangi.dannex.ui.phone.TorrentScreen
+import ke.co.kavangi.dannex.ui.queues.QueueScreen
+import ke.co.kavangi.dannex.ui.queues.QueuesScreen
 import ke.co.kavangi.dannex.ui.search.ResultScreen
 import ke.co.kavangi.dannex.ui.search.SearchScreen
 import ke.co.kavangi.dannex.ui.settings.AboutScreen
@@ -110,6 +115,10 @@ object Routes {
     const val SETTINGS = "settings"
     fun settings(cat: ke.co.kavangi.dannex.ui.settings.Cat) = "settings:${cat.route}"
     const val LICENSES = "licenses"
+    const val QUEUES = "queues"
+    fun queue(id: Long) = "queue:$id"
+    fun download(id: Long) = "download:$id"
+    const val ADD_SEVERAL = "several"
     fun license(name: String) = "license:$name"
 }
 
@@ -179,6 +188,13 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
         if (first) nav.replaceAll(Routes.WELCOME) else if (!g.settings.current().welcomeDone) g.settings.setWelcomeDone()
     }
 
+    /** A web page, in the Browser tab. */
+    fun browse(url: String) {
+        nav.home()
+        tab = Tabs.BROWSER
+        openUrl = url
+    }
+
     Box(Modifier.fillMaxSize().background(Ddm.colors.page)) {
         NavDisplay(nav) { route ->
             val kind = route.substringBefore(':')
@@ -192,6 +208,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     onFocused = { focusDownload = null },
                     openUrl = openUrl,
                     onUrlOpened = { openUrl = null },
+                    openPage = ::browse,
                     nav = nav,
                 )
                 "computer" -> ComputerScreen(id = arg, onBack = { nav.back() }, openPair = { nav.replaceAll(Routes.pair()) },
@@ -219,6 +236,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                         openAbout = { nav.open(Routes.ABOUT) },
                         openLicenses = { nav.open(Routes.LICENSES) },
                         openCat = { nav.open(Routes.settings(it)) },
+                        openQueues = { nav.open(Routes.QUEUES) },
                     )
                     // settings is the main page, settings:<group> one group's page.
                     val cat = ke.co.kavangi.dannex.ui.settings.Cat.of(arg)
@@ -241,6 +259,10 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     openText = { nav.open(Routes.license(it)) },
                 )
                 Routes.LICENSES -> LicensesScreen(onBack = { nav.back() }, openText = { nav.open(Routes.license(it)) })
+                Routes.QUEUES -> QueuesScreen(onBack = { nav.back() }, openQueue = { nav.open(Routes.queue(it)) })
+                "queue" -> QueueScreen(id = arg.toLongOrNull() ?: 0, onBack = { nav.back() }, openDownload = { nav.open(Routes.download(it)) })
+                "download" -> DownloadPage(id = arg.toLongOrNull() ?: 0, onBack = { nav.back() }, openPage = ::browse)
+                Routes.ADD_SEVERAL -> AddSeveral(onBack = { nav.back() })
                 "license" -> LicenseTextScreen(license = arg, onBack = { nav.back() })
                 else -> nav.home()
             }
@@ -251,6 +273,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                 openTorrent = { nav.open(Routes.torrent(it)) },
                 initialTarget = null,
                 openSend = { nav.open(Routes.send()) },
+                openSeveral = { nav.open(Routes.ADD_SEVERAL) },
             )
         }
     }
@@ -265,6 +288,7 @@ private fun MainTabs(
     onFocused: () -> Unit,
     openUrl: String?,
     onUrlOpened: () -> Unit,
+    openPage: (String) -> Unit,
     nav: Navigator,
 ) {
     val holder = rememberSaveableStateHolder()
@@ -294,6 +318,7 @@ private fun MainTabs(
             openPair = { closeThen { nav.open(Routes.pair()) } },
             openSend = { closeThen { nav.open(Routes.send()) } },
             openAbout = { closeThen { nav.open(Routes.ABOUT) } },
+            openQueues = { closeThen { nav.open(Routes.QUEUES) } },
             onAdd = { closeThen(onAdd) },
             withTabBar = width == Width.COMPACT,
         )
@@ -307,9 +332,12 @@ private fun MainTabs(
             holder.SaveableStateProvider(t) {
                 when (t) {
                     Tabs.PHONE -> PhoneScreen(
-                        focus = focusDownload, onFocused = onFocused, openTorrent = { nav.open(Routes.torrent(it)) }, onAdd = onAdd,
-                        openSettings = { nav.open(Routes.SETTINGS) },
-                        openPair = { nav.open(Routes.pair()) },
+                        focus = focusDownload, onFocused = onFocused,
+                        nav = PhoneNav(
+                            torrent = { nav.open(Routes.torrent(it)) }, add = onAdd, addSeveral = { nav.open(Routes.ADD_SEVERAL) },
+                            settings = { nav.open(Routes.SETTINGS) }, pair = { nav.open(Routes.pair()) }, queues = { nav.open(Routes.QUEUES) },
+                            download = { nav.open(Routes.download(it)) }, page = openPage,
+                        ),
                     )
                     Tabs.BROWSER -> ke.co.kavangi.dannex.ui.browser.BrowserScreen(openUrl = openUrl, onOpened = onUrlOpened)
                     Tabs.SEARCH -> SearchWithResult(width, nav)

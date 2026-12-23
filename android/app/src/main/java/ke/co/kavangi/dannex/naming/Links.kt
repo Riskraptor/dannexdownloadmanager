@@ -35,8 +35,13 @@ object Links {
         return (l.startsWith("http://") || l.startsWith("https://")) && downloadable(s.trim())
     }
 
+    /** Every downloadable address in [text], in its order, each once ("Add several"). */
+    fun all(text: String): List<String> = addressesIn(text).distinct().toList()
+
     /** The first downloadable address in [text], cut where it ends. */
-    private fun firstIn(text: String): String? {
+    private fun firstIn(text: String): String? = addressesIn(text).firstOrNull()
+
+    private fun addressesIn(text: String): Sequence<String> = sequence {
         // ASCII only, so every index into it is one into [text] (as Rust's to_ascii_lowercase).
         val lower = asciiLower(text)
         val starts = listOf("https://", "http://", "magnet:?", "ftp://", "ftps://", "www.")
@@ -45,8 +50,11 @@ object Links {
                 lower.indexOf(p, prev + 1).takeIf { it >= 0 }
             }.toList()
         }.sorted()
+        var past = 0
         for (i in at) {
-            // Inside a longer word (`xhttps://`): not an address of its own.
+            // Inside the last one (a redirect's `?to=https://…`), or a longer word (`xhttps://`):
+            // not an address of its own.
+            if (i < past) continue
             if (i > 0 && text[i - 1].isLetterOrDigit()) continue
             val rest = text.substring(i)
             val end = rest.indexOfFirst { it.isWhitespace() || it in "\"<>”`" }.let { if (it < 0) rest.length else it }
@@ -55,9 +63,11 @@ object Links {
                 found = found.dropLast(1).trimEnd('.', ',', ';', ':', '!', '?')
             }
             val candidate = if (asciiLower(found).startsWith("www.")) "https://$found" else found
-            if (downloadable(candidate)) return candidate
+            if (downloadable(candidate)) {
+                yield(candidate)
+                past = i + found.length
+            }
         }
-        return null
     }
 
     private fun asciiLower(s: String): String = buildString(s.length) {

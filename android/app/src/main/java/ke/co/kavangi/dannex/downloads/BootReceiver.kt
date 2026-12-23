@@ -5,22 +5,24 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import ke.co.kavangi.dannex.core.LastStop
-import ke.co.kavangi.dannex.core.Schedule
 import ke.co.kavangi.dannex.data.Settings
 import ke.co.kavangi.dannex.graph
+import ke.co.kavangi.dannex.queues.QueueAlarm
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * The phone's own events that transfers may have waited for: it restarted, a memory card was put
- * in, the schedule's hour came (an alarm, which Android lets through while the phone sleeps). The
- * app starts for them, if it wasn't running, and its queue looks again.
+ * in, a queue's hour came (an alarm, which Android lets through while the phone sleeps), the
+ * clock or the time zone was changed, exact alarms were allowed. The app starts for them, if it
+ * wasn't running, and the downloads look again (and set the next hour's alarm).
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HEARD) return
-        // Android 12 to 14 let the transfers' service start from here; 15 and later no longer do.
-        if (intent.action in STARTS && Build.VERSION.SDK_INT <= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) TransfersWorker.letInForAMoment()
+        // The hour is here, or the one set before may be another moment now.
+        if (intent.action != Intent.ACTION_MEDIA_MOUNTED) QueueAlarm.forget()
+        if (letsIn(intent.action, Build.VERSION.SDK_INT, QueueAlarm.exactAllowed(context))) TransfersWorker.letInForAMoment()
         val g = context.graph
         g.downloads.poke()
         // The app stays up for the queue to look and to ask for its service.
@@ -37,7 +39,24 @@ class BootReceiver : BroadcastReceiver() {
     internal companion object {
         /** A restart, as Android says it and as some makers' quick restarts do. */
         val STARTS = setOf(Intent.ACTION_BOOT_COMPLETED, "android.intent.action.QUICKBOOT_POWERON")
-        val HEARD = STARTS + Intent.ACTION_MEDIA_MOUNTED + Schedule.ACTION_HOUR
+
+        /** The clock set, another time zone: the queues' hours are other moments now. */
+        private val CLOCK = setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+
+        /** Exact alarms allowed (AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Android 12 and later). */
+        const val EXACT_ALLOWED = "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+        val HEARD = STARTS + CLOCK + Intent.ACTION_MEDIA_MOUNTED + QueueAlarm.ACTION_HOUR + EXACT_ALLOWED
+
+        /**
+         * Whether Android lets the transfers' service start from [action] behind another app
+         * (Android 12 and later ask): from an exact alarm and a change of the clock always, from
+         * a restart up to Android 14.
+         */
+        fun letsIn(action: String?, sdk: Int, exact: Boolean): Boolean = when (action) {
+            in STARTS -> sdk <= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+            QueueAlarm.ACTION_HOUR -> exact
+            else -> action in CLOCK
+        }
     }
 }
 

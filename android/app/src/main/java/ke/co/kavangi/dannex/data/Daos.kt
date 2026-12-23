@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +44,7 @@ interface ComputerDao {
 
 @Dao
 interface DownloadDao {
-    @Query("SELECT * FROM downloads ORDER BY addedAt DESC, id DESC")
+    @Query("SELECT * FROM downloads WHERE removedAt IS NULL ORDER BY addedAt DESC, id DESC")
     fun observe(): Flow<List<DownloadEntity>>
 
     @Query("SELECT * FROM downloads WHERE id = :id")
@@ -52,12 +53,12 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE id = :id")
     fun observeOne(id: Long): Flow<DownloadEntity?>
 
-    /** What may run, oldest first (the queue's order). */
-    @Query("SELECT * FROM downloads WHERE state IN ('QUEUED', 'RUNNING', 'WAITING') ORDER BY addedAt ASC, id ASC")
+    /** What may run, oldest first. */
+    @Query("SELECT * FROM downloads WHERE state IN ('QUEUED', 'RUNNING', 'WAITING') AND removedAt IS NULL ORDER BY addedAt ASC, id ASC")
     suspend fun runnable(): List<DownloadEntity>
 
     /** Paused or failed ones (Resume all). */
-    @Query("SELECT * FROM downloads WHERE state IN ('PAUSED', 'ERROR') ORDER BY addedAt ASC, id ASC")
+    @Query("SELECT * FROM downloads WHERE state IN ('PAUSED', 'ERROR') AND removedAt IS NULL ORDER BY addedAt ASC, id ASC")
     suspend fun stopped(): List<DownloadEntity>
 
     @Query("SELECT * FROM downloads WHERE computerId = :computer AND sentId = :sent LIMIT 1")
@@ -91,19 +92,66 @@ interface DownloadDao {
     @Query("DELETE FROM downloads WHERE id = :id")
     suspend fun delete(id: Long)
 
-    @Query("DELETE FROM downloads WHERE state = 'DONE'")
-    suspend fun clearFinished()
-
     /** Finished downloads that finished before [before] leave the list (their files stay). */
-    @Query("DELETE FROM downloads WHERE state = 'DONE' AND finishedAt IS NOT NULL AND finishedAt < :before")
+    @Query("DELETE FROM downloads WHERE state = 'DONE' AND removedAt IS NULL AND finishedAt IS NOT NULL AND finishedAt < :before")
     suspend fun clearFinishedBefore(before: Long): Int
 
-    @Query("SELECT COUNT(*) FROM downloads WHERE state = 'DONE'")
-    suspend fun finishedCount(): Int
-
     /** A download of [url] not finished yet, or finished with its file in [dir] under [name]. */
-    @Query("SELECT * FROM downloads WHERE url = :url AND state != 'DONE' LIMIT 1")
+    @Query("SELECT * FROM downloads WHERE url = :url AND state != 'DONE' AND removedAt IS NULL LIMIT 1")
     suspend fun unfinished(url: String): DownloadEntity?
+
+    /**
+     * [item] as its transfer has it now: what the person changed while it ran (its queue, its
+     * place there, taken off the list) stays, and one that is gone stays gone.
+     */
+    @Transaction
+    suspend fun saveRun(item: DownloadEntity) {
+        val now = get(item.id) ?: return
+        upsert(item.copy(queueId = now.queueId, queueOrder = now.queueOrder, removedAt = now.removedAt, removeFile = now.removeFile))
+    }
+
+    // ---- taken off the list, with Undo ----
+
+    @Query("UPDATE downloads SET removedAt = :at, removeFile = :file WHERE id IN (:ids)")
+    suspend fun takeOff(ids: List<Long>, at: Long, file: Boolean)
+
+    /** Undo: on the list again, one that ran when it was taken off in its turn. */
+    @Query(
+        "UPDATE downloads SET removedAt = NULL, removeFile = 0, state = CASE state WHEN 'RUNNING' THEN 'QUEUED' ELSE state END " +
+            "WHERE id IN (:ids) AND removedAt IS NOT NULL",
+    )
+    suspend fun putBack(ids: List<Long>): Int
+
+    /** What was taken off up to [before]: to be really removed. */
+    @Query("SELECT * FROM downloads WHERE removedAt IS NOT NULL AND removedAt <= :before")
+    suspend fun takenOff(before: Long): List<DownloadEntity>
+
+    // ---- queues ----
+
+    /** The unfinished downloads of queue [queue], in its order. */
+    @Query("SELECT * FROM downloads WHERE queueId = :queue AND state != 'DONE' AND removedAt IS NULL ORDER BY queueOrder ASC, addedAt ASC, id ASC")
+    suspend fun inQueue(queue: Long): List<DownloadEntity>
+
+    @Query("SELECT COUNT(*) FROM downloads WHERE queueId = :queue AND state IN ('QUEUED', 'RUNNING', 'WAITING') AND removedAt IS NULL")
+    suspend fun runnableIn(queue: Long): Int
+
+    /** The last place taken in queue [queue] (null: nothing is in it). */
+    @Query("SELECT MAX(queueOrder) FROM downloads WHERE queueId = :queue AND state != 'DONE'")
+    suspend fun lastOrder(queue: Long): Int?
+
+    @Query("UPDATE downloads SET queueId = :queue, queueOrder = :place WHERE id = :id")
+    suspend fun place(id: Long, queue: Long?, place: Int)
+
+    /** Every unfinished download from the internet that is in no queue, into queue [queue]. */
+    @Query("UPDATE downloads SET queueId = :queue WHERE queueId IS NULL AND computerId IS NULL AND state != 'DONE'")
+    suspend fun intoMain(queue: Long)
+
+    /** What finished in queue [queue] since [since]. */
+    @Query("SELECT COUNT(*) AS files, COALESCE(SUM(size), 0) AS bytes FROM downloads WHERE queueId = :queue AND state = 'DONE' AND finishedAt >= :since")
+    suspend fun tally(queue: Long, since: Long): QueueTally
+
+    @Query("SELECT COUNT(*) FROM downloads WHERE queueId = :queue AND state = 'ERROR' AND removedAt IS NULL")
+    suspend fun failedIn(queue: Long): Int
 }
 
 @Dao

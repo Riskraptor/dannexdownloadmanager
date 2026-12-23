@@ -3,22 +3,25 @@ package ke.co.kavangi.dannex.downloads
 import androidx.annotation.StringRes
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.NetState
-import ke.co.kavangi.dannex.core.Schedule
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.Settings
-import java.util.Calendar
 
 /**
  * What a download waits for, when it can't run now: kept in its row (`error`, as `wait-…`) so
  * the list says it in plain words, and so the right thing wakes it (the network, the charger,
- * the schedule's hour, free space).
+ * its queue's hour, free space).
  */
 enum class Hold(val code: String, @get:StringRes val words: Int) {
     NETWORK("wait-network", R.string.status_waiting_network),
     WIFI("wait-wifi", R.string.status_waiting_wifi),
     ROAMING("wait-roaming", R.string.status_waiting_roaming),
     COMPUTER("wait-computer", R.string.status_waiting_computer),
+
+    /** Its queue's hour. */
     SCHEDULE("wait-schedule", R.string.status_waiting_schedule),
+
+    /** Its queue was stopped by the person. */
+    STOPPED("wait-queue", R.string.status_waiting_queue),
     CHARGER("wait-charger", R.string.status_waiting_charger),
     SPACE("wait-space", R.string.status_waiting_space),
 
@@ -38,9 +41,8 @@ enum class Hold(val code: String, @get:StringRes val words: Int) {
 data class Conditions(
     val net: NetState,
     val charging: Boolean,
-    val now: Calendar,
-    /** "Start now" on the schedule's banner: the schedule set aside until the list is done. */
-    val ignoreSchedule: Boolean = false,
+    /** What a download's queue asks for it (null: it is in none). */
+    val queue: (DownloadEntity) -> QueueTerms? = { null },
     /** Whether a computer's address can be reached now (its home network, a VPN, from anywhere). */
     val computerReachable: (DownloadEntity) -> Boolean = { false },
     /** Free bytes where a download goes (null: unknown, taken as enough). */
@@ -49,26 +51,36 @@ data class Conditions(
     val folder: (DownloadEntity) -> Boolean = { true },
 )
 
+/** What a queue asks for its downloads at one moment: whether it rests, and what it has of its own beside Settings. */
+data class QueueTerms(
+    val hold: Hold? = null,
+    /** Wi-Fi only, or any network (null: as Settings says). */
+    val wifiOnly: Boolean? = null,
+    val charging: Boolean = false,
+)
+
 /**
- * Whether a download may run now under the person's settings, and when not, what it waits for.
- * A computer's file needs only to reach that computer: Wi-Fi only, the schedule and the charger
- * are for downloads from the internet, paid by the amount.
+ * Whether a download may run now under its queue and the person's settings, and when not, what it
+ * waits for. A computer's file needs only to reach that computer: queues, Wi-Fi only and the
+ * charger are for downloads from the internet, paid by the amount.
  */
 object Rules {
     fun hold(item: DownloadEntity, s: Settings, c: Conditions): Hold? {
         val n = c.net
         if (item.error == Hold.FOLDER.code && !c.folder(item)) return Hold.FOLDER
+        val q = if (item.computerId == null) c.queue(item) else null
+        // Its queue first: one that rests until 01:00 waits for that, whatever the network does meanwhile.
+        q?.hold?.let { return it }
         if (!n.connected) return if (item.computerId != null) Hold.COMPUTER else Hold.NETWORK
         if (item.computerId != null) {
             if (!c.computerReachable(item)) return Hold.COMPUTER
             return space(item, s, c)
         }
-        if (!c.ignoreSchedule && !Schedule.allows(s, c.now)) return Hold.SCHEDULE
-        if (s.wifiOnly && !n.unmetered) return Hold.WIFI
+        if ((q?.wifiOnly ?: s.wifiOnly) && !n.unmetered) return Hold.WIFI
         if (n.roaming && !s.roaming && !n.unmetered) return Hold.ROAMING
         // Every address answers with the Wi-Fi's own page until the person signed in.
         if (n.portal) return Hold.SIGN_IN
-        if (s.chargingForBig && !c.charging && item.size > s.bigFileMb * MB) return Hold.CHARGER
+        if (!c.charging && (q?.charging == true || (s.chargingForBig && item.size > s.bigFileMb * MB))) return Hold.CHARGER
         return space(item, s, c)
     }
 

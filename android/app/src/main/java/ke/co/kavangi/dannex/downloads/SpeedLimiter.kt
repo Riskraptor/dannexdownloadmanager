@@ -7,9 +7,10 @@ import kotlinx.coroutines.sync.withLock
 /**
  * The speed limit shared by every connection of every download: a token bucket refilled at the
  * limit's rate, at most one second's worth held, so a burst never exceeds it by much and the
- * average is the limit. Waiting suspends (no thread is held).
+ * average is the limit. Waiting suspends (no thread is held). A queue's limit lies within the
+ * whole app's ([outer]): its bytes wait for both.
  */
-class SpeedLimiter(private val now: () -> Long = System::nanoTime) {
+class SpeedLimiter(private val outer: SpeedLimiter? = null, private val now: () -> Long = System::nanoTime) {
     @Volatile
     private var bytesPerSecond = 0L
     private var tokens = 0.0
@@ -21,10 +22,15 @@ class SpeedLimiter(private val now: () -> Long = System::nanoTime) {
         bytesPerSecond = kbps.coerceAtLeast(0) * 1024L
     }
 
-    val limited: Boolean get() = bytesPerSecond > 0
+    val limited: Boolean get() = bytesPerSecond > 0 || outer?.limited == true
 
     /** Wait until [bytes] may be taken. */
     suspend fun take(bytes: Int) {
+        own(bytes)
+        outer?.take(bytes)
+    }
+
+    private suspend fun own(bytes: Int) {
         val rate = bytesPerSecond
         if (rate <= 0 || bytes <= 0) return
         val waitNanos = lock.withLock {

@@ -130,6 +130,12 @@ data class DownloadEntity(
      * stream's pieces (JSON, `video/Media.kt`); null for a plain file.
      */
     val media: String? = null,
+    /** The person (or the page) named it: the server's name doesn't take its place. */
+    @ColumnInfo(defaultValue = "0") val ownName: Boolean = false,
+    /** When the person took it off the list: really gone a few seconds later, unless undone; null: on it. */
+    val removedAt: Long? = null,
+    /** Taken off with its finished file. */
+    @ColumnInfo(defaultValue = "0") val removeFile: Boolean = false,
 )
 
 /** A torrent on the phone: what libtorrent needs to take it up again after a restart. */

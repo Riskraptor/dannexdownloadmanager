@@ -40,7 +40,7 @@ import kotlin.coroutines.resume
  * A folder that can no longer be written to falls back to Download/Dannex, and the app says so.
  */
 class Storage(
-    private val context: Context,
+    internal val context: Context,
     /** The phone's list of disks, for a memory card's format. */
     private val mounts: () -> String = { runCatching { File("/proc/self/mounts").readText() }.getOrDefault("") },
     private val minFreeBytes: () -> Long = { 0L },
@@ -336,7 +336,7 @@ class Storage(
         DownloadFiles.Saved(null, renamed, name)
     }.getOrNull()
 
-    private fun childNames(tree: String): Set<String> = runCatching {
+    internal fun childNames(tree: String): Set<String> = runCatching {
         val t = tree.toUri()
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, folderId(t))
         context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
@@ -357,7 +357,7 @@ class Storage(
     }.getOrNull()
 
     /** The folder a picked address stands for: the picked one (`tree/X`), or one inside it (`tree/X/document/Y`, [subTree]). */
-    private fun folderId(tree: Uri): String =
+    internal fun folderId(tree: Uri): String =
         if (tree.pathSegments.size > 2) DocumentsContract.getDocumentId(tree) else DocumentsContract.getTreeDocumentId(tree)
 
     /**
@@ -463,7 +463,7 @@ class Storage(
     class Moving(val why: NotMoved) : java.io.IOException(why.name)
 
     /** [input]'s bytes written to [output]; false when either can't be opened or a write fails. */
-    private fun copy(input: () -> java.io.InputStream?, output: () -> java.io.OutputStream?): Boolean = runCatching {
+    internal fun copy(input: () -> java.io.InputStream?, output: () -> java.io.OutputStream?): Boolean = runCatching {
         val src = input() ?: return false
         src.use { i ->
             val dst = output() ?: return false

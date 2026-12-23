@@ -1,9 +1,9 @@
 # Dannex Download Manager for Android
 
 DDM on the phone: a download manager of its own (several connections per file, resume after a
-kill or a restart, Wi-Fi only, a schedule, folders per kind of file, torrents with streaming,
-a player) and the remote for the DDMs on your computers (their lists, adding to them, sending
-files both ways, torrent search through them), at home and from anywhere.
+kill or a restart, Wi-Fi only, named queues with their hours, folders per kind of file, torrents
+with streaming, a player) and the remote for the DDMs on your computers (their lists, adding to
+them, sending files both ways, torrent search through them), at home and from anywhere.
 
 Kotlin, Jetpack Compose (One UI's look: large titles, rounded cards, a floating tab bar, the
 side panel), Media3, OkHttp, Room, WorkManager, libtorrent4j, and a small Rust library for iroh.
@@ -122,6 +122,7 @@ then opening the app a few minutes later, shows the card.
 ```
 app/src/main/java/ke/co/kavangi/dannex/
   core/        formats, network, the schedule, Android's settings pages, widget, tile, updates
+  queues/      named queues: their timetable, what holds and wakes them, their alarm
   naming/      file names and types, titles, links: ports of the desktop's naming
   data/        Room (downloads, torrents, computers, uploads, playback), settings (DataStore)
   downloads/   the phone's engine: segments, transfers, storage, notifications, the service

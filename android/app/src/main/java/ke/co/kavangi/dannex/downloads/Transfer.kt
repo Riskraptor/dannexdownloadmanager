@@ -48,8 +48,8 @@ enum class Problem(val code: String, val retry: Boolean) {
     }
 }
 
-/** A download's progress while it runs (kept in memory, saved every few seconds); [finishing] while its file is put in place. */
-data class Live(val done: Long, val size: Long, val speed: Long, val connections: Int, val finishing: Boolean = false)
+/** A download's progress while it runs (kept in memory, saved every few seconds); [finishing] while its file is put in place; [parts] as its connections have them. */
+data class Live(val done: Long, val size: Long, val speed: Long, val connections: Int, val finishing: Boolean = false, val parts: List<Segment> = emptyList())
 
 /**
  * One download's transfer: several connections, each fetching a part of the file (byte
@@ -246,7 +246,7 @@ class Transfer(
         val mime = res.header("Content-Type")
         val finalUrl = res.request.url.toString()
         // As the desktop: the server's name, else the address's, with its type's extension.
-        val serverName = res.header("Content-Disposition")?.let(Naming::dispositionName)
+        val serverName = res.header("Content-Disposition")?.let(Naming::dispositionName).takeUnless { item.ownName }
         // A web page where a file was asked for (a video's page, a sign-in, an expired link's
         // notice) isn't saved as an .html file: the download stops and says so. A page the address
         // names (…/page.html) or one the server sends as an attachment is a file like any other.
@@ -317,8 +317,8 @@ class Transfer(
                 speed = if (speed == 0.0) instant else speed * 0.6 + instant * 0.4
                 lastBytes = bytes
                 lastAt = now
-                val active = synchronized(lock) { parts.count { !it.complete } }
-                report(Live(bytes, item.size, speed.toLong(), active.coerceAtLeast(1)))
+                val pieces = synchronized(lock) { parts.toList() }
+                report(Live(bytes, item.size, speed.toLong(), pieces.count { !it.complete }.coerceAtLeast(1), parts = pieces))
                 if (now - lastSave > 3_000_000_000L) {
                     lastSave = now
                     runCatching { channel.force(false) }

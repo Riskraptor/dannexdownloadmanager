@@ -15,11 +15,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.SystemPages
 import ke.co.kavangi.dannex.data.Days
 import ke.co.kavangi.dannex.data.Duplicates
+import ke.co.kavangi.dannex.data.QueueEntity
 import ke.co.kavangi.dannex.data.Settings
+import ke.co.kavangi.dannex.queues.Queues
+import ke.co.kavangi.dannex.queues.label
 import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.NavRow
 import ke.co.kavangi.dannex.ui.oneui.OneRow
@@ -162,16 +166,18 @@ internal val DOWNLOAD_ITEMS = listOf(
             e.ask(Ask.Steps(title, LIMITS, e.s.speedLimit, label) { v -> e.set { it.copy(speedLimit = v) } })
         }
     },
-    Item("schedule_on", Cat.DOWNLOADS, R.string.schedule_on, R.string.settings_section_when, words = listOf(R.string.setting_schedule, R.string.schedule_on_summary)) { e ->
-        SwitchRow(stringResource(R.string.schedule_on), e.s.scheduleOn, { v ->
-            e.set { it.copy(scheduleOn = v) }
-            if (!v) ke.co.kavangi.dannex.core.Schedule.cancel(e.context)
-        }, summary = stringResource(R.string.schedule_on_summary))
+    Item("queues", Cat.DOWNLOADS, R.string.queues_title, R.string.settings_section_when, words = listOf(R.string.setting_schedule, R.string.setting_queues_summary)) { e ->
+        NavRow(stringResource(R.string.queues_title), summary = stringResource(R.string.setting_queues_summary), onClick = e.nav.openQueues)
     },
-    Item("schedule_times", Cat.DOWNLOADS, R.string.setting_schedule_times, R.string.settings_section_when, words = listOf(R.string.setting_schedule)) { e ->
-        val title = stringResource(R.string.setting_schedule)
-        ValueRow(stringResource(R.string.setting_schedule_times), windowText(e, e.s.scheduleStart, e.s.scheduleEnd, e.s.scheduleDays), enabled = e.s.scheduleOn) {
-            e.ask(Ask.Window(title, e.s.scheduleStart, e.s.scheduleEnd, e.s.scheduleDays) { a, b, d -> e.set { it.copy(scheduleStart = a, scheduleEnd = b, scheduleDays = d) } })
+    Item("new_queue", Cat.DOWNLOADS, R.string.setting_new_queue, R.string.settings_section_when, words = listOf(R.string.queues_title)) { e ->
+        val queues by e.g.queues.list.collectAsStateWithLifecycle()
+        val title = stringResource(R.string.setting_new_queue)
+        val none = stringResource(R.string.queue_none)
+        val options = listOf(Queues.NONE.toInt() to none) + queues.map { it.id.toInt() to it.label(e.context) }
+        val chosen = e.s.newQueue.takeIf { v -> options.any { it.first == v } } ?: QueueEntity.MAIN.toInt()
+        val note = stringResource(R.string.setting_new_queue_note)
+        ValueRow(title, options.first { it.first == chosen }.second) {
+            e.ask(Ask.Pick(title, options, chosen, note) { v -> e.set { it.copy(newQueue = v) } })
         }
     },
     Item("limit_on", Cat.DOWNLOADS, R.string.setting_limit_schedule, R.string.settings_section_when, words = listOf(R.string.setting_limit_schedule_summary, R.string.setting_speed_limit)) { e ->

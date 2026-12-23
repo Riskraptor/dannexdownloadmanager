@@ -15,6 +15,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Downloads go on after the phone restarts (Settings → Downloads → After a restart). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- A queue that starts at 01:00 starts at 01:00 (asked on the queue's page, with its reason;
+         without it some minutes late). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- An app a paired computer sent: Android's own installer, the person confirming there. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Its own updates without a question once it installed itself (Android 12 and later;
@@ -196,13 +199,17 @@
 
         <!-- The phone restarted (some makers' quick restarts say it their own way): downloads go
              on, or wait paused, as Settings says. A memory card put back: what waited for its
-             folder goes on. The schedule's alarm comes here too. -->
+             folder goes on. The clock set, another time zone, exact alarms allowed: the queues'
+             next hour is worked out again. The queues' alarm comes here too. -->
         <receiver
             android:name=".downloads.BootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_MOUNTED" />

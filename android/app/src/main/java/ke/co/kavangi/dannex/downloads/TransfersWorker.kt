@@ -22,15 +22,17 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import ke.co.kavangi.dannex.Graph
 import ke.co.kavangi.dannex.core.ActiveWidget
 import ke.co.kavangi.dannex.core.SystemPages
 import ke.co.kavangi.dannex.graph
+import ke.co.kavangi.dannex.queues.Upcoming
+import ke.co.kavangi.dannex.queues.words
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import java.util.UUID
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Keeps the phone's downloads and torrents running while the app is in the background or was
@@ -216,11 +218,13 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
             val (files, speed, bytes) = g.downloads.totals()
             val torrents = g.torrents.torrents.value.filter { it.active }
             val all = speed + torrents.sumOf { it.downSpeed }
-            ActiveWidget.update(g.context, files + torrents.size, all)
+            val ahead = Upcoming.now(g)
+            ActiveWidget.update(g.context, files + torrents.size, all, ahead)
             return g.notices.active(
                 files, torrents.size, all,
                 bytes.first + torrents.sumOf { it.done }, bytes.second + torrents.sumOf { it.size },
                 waiting = g.waitsFor().takeUnless { g.busy() }.orEmpty(),
+                next = ahead.next?.words(g.context, g.notices.fmt),
             )
         }
 

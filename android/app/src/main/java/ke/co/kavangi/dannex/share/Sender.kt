@@ -81,7 +81,7 @@ class Sender(private val g: Graph) {
     }
 
     /** Download it on the phone; [duplicates] answers a name already taken (Settings' choice when null). */
-    suspend fun toPhone(p: Payload, folderUri: String? = null, duplicates: Duplicates? = null): Sent {
+    suspend fun toPhone(p: Payload, folderUri: String? = null, duplicates: Duplicates? = null, queueId: Long? = null): Sent {
         val torrent = p.torrent
         if (torrent != null) {
             val meta = g.torrents.inspect(torrent) ?: return Sent.Failed(Failure.NOT_A_TORRENT)
@@ -93,7 +93,7 @@ class Sender(private val g: Graph) {
             return Sent.OnPhone(hash = hash)
         }
         if (!Links.isHttp(link)) return Sent.Failed(Failure.UNSUPPORTED)
-        return when (val a = g.downloads.add(link, title = p.title?.takeIf { it.isNotBlank() }, referer = null, folderUri = folderUri, duplicates = duplicates)) {
+        return when (val a = g.downloads.add(link, title = p.title?.takeIf { it.isNotBlank() }, referer = null, folderUri = folderUri, duplicates = duplicates, queueId = queueId)) {
             is Added.New -> Sent.OnPhone(id = a.id)
             is Added.Existing -> Sent.OnPhone(id = a.id, existing = true)
             is Added.NameTaken -> Sent.NameTaken(a.name, a.folder)

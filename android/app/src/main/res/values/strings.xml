@@ -1635,4 +1635,247 @@
     <string name="notif_behind">Downloads are slowed down</string>
     <!-- The same notification's text. -->
     <string name="notif_behind_text">Android gives DDM only short turns while it is in the background. Open DDM and they go on at full speed.</string>
+
+    <!-- ===== Queues and the Downloads page (2.5) ===== -->
+    <!-- The queue new downloads go to unless another is chosen; always there. A name, until the person gives it another. -->
+    <string name="queue_main">Main</string>
+    <!-- Not in any queue: the download runs as soon as it may. -->
+    <string name="queue_none">No queue</string>
+    <!-- Settings: what the Queues page is for. -->
+    <string name="setting_queues_summary">When downloads run: days, hours, how many at once</string>
+    <!-- Setting: the queue a new download goes to. -->
+    <string name="setting_new_queue">New downloads go to</string>
+    <!-- Explains that setting. -->
+    <string name="setting_new_queue_note">A download in no queue starts right away. You can choose another queue each time you add one.</string>
+    <!-- The Queues page, its first lines. -->
+    <string name="queues_about">A queue starts its downloads by itself, on the days and at the hours you choose. Drag the cards to say which one goes first.</string>
+    <!-- Button: make another queue. Also the title of the question for its name. -->
+    <string name="queue_add">Add a queue</string>
+    <!-- The example shown in an empty queue name field. -->
+    <string name="queue_name_hint">Night</string>
+    <!-- Under a queue's name being typed: another queue has it. -->
+    <string name="queue_name_taken">Another queue has this name</string>
+    <string name="queue_rename">Rename the queue</string>
+    <string name="queue_remove">Remove the queue</string>
+    <!-- Said after a queue was removed, with Undo; %1$s its name, Main the queue its downloads went to. -->
+    <string name="queue_removed">%1$s removed. Its downloads are in the main queue.</string>
+    <!-- Where a queue stands. %1$s a time of day. -->
+    <string name="queue_starts_at">Starts at %1$s</string>
+    <!-- %1$s a day of the week, %2$s a time of day. -->
+    <string name="queue_starts_on">Starts on %1$s at %2$s</string>
+    <!-- The queue that starts next: %1$s its name, %2$s a time of day. -->
+    <string name="queue_next_at">%1$s starts at %2$s</string>
+    <!-- %1$s the queue's name, %2$s a day of the week, %3$s a time of day. -->
+    <string name="queue_next_on">%1$s starts on %2$s at %3$s</string>
+    <!-- Where a queue stands: the person tapped Start now, before its hour. -->
+    <string name="queue_started_now">Started now</string>
+    <!-- %1$s a time of day. -->
+    <string name="queue_runs_until">Runs until %1$s</string>
+    <!-- Where a queue without a stopping hour stands while it runs. -->
+    <string name="queue_runs_out">Runs until everything is downloaded</string>
+    <!-- Where a queue without hours stands. -->
+    <string name="queue_always">Runs at any time</string>
+    <!-- In a download's row: its queue was stopped by the person. %1$s the queue's name. -->
+    <string name="queue_is_stopped">%1$s is stopped</string>
+    <!-- A queue with no downloads left in it. -->
+    <string name="queue_empty">Nothing waiting</string>
+    <!-- A queue's hours when it has no stopping hour; %1$s a time of day. -->
+    <string name="queue_hours_from">From %1$s</string>
+    <!-- A queue's own number of files at once. -->
+    <plurals name="queue_at_once">
+        <item quantity="one">%1$d at once</item>
+        <item quantity="other">%1$d at once</item>
+    </plurals>
+    <!-- A queue's speed limit; %1$s a speed ("1 MB/s"). -->
+    <string name="queue_up_to">Up to %1$s</string>
+    <string name="queue_network_wifi">Wi-Fi only</string>
+    <string name="queue_network_any">Any network, mobile data too</string>
+    <!-- A queue that runs only while the phone charges, in a few words. -->
+    <string name="queue_charging_short">While charging</string>
+    <!-- Why queues may start late, and that a tap lets them start on time. -->
+    <string name="exact_title">Queues may start some minutes late</string>
+    <string name="exact_text">Android lets an app start on the minute only when you allow it alarms and reminders. DDM uses that for nothing else.</string>
+    <!-- A queue's page: start by itself, or whenever it may. -->
+    <string name="queue_timed">Start by itself</string>
+    <string name="queue_timed_on">On the days and at the hour below</string>
+    <string name="queue_timed_off">Its downloads run at any time</string>
+    <!-- The hour a queue starts and the hour it stops. -->
+    <string name="queue_start">Starts</string>
+    <string name="queue_stop">Stops</string>
+    <string name="queue_stops">Stop at an hour</string>
+    <string name="queue_stops_on">What is left goes on at the next start</string>
+    <string name="queue_stops_off">It runs until everything in it is downloaded</string>
+    <!-- Heading: how a queue's downloads run. -->
+    <string name="queue_how">How it runs</string>
+    <string name="queue_files">Files at once</string>
+    <!-- A queue without its own number of files at once: it shares the app's. -->
+    <string name="queue_files_shared">Shared with the other downloads</string>
+    <string name="queue_files_note">With its own number, a queue never waits for the other downloads.</string>
+    <string name="queue_limit_note">For all its files together, within the limit in Settings.</string>
+    <!-- A queue's rule that follows the app's setting. -->
+    <string name="queue_as_settings">As in Settings</string>
+    <string name="queue_network">Network</string>
+    <string name="queue_charging">Only while charging</string>
+    <string name="queue_charging_note">Unplugged, it waits and goes on by itself later</string>
+    <!-- Heading: what happens once everything in a queue is downloaded. -->
+    <string name="queue_when_done">When it is done</string>
+    <string name="queue_when_done_row">After the last download</string>
+    <string name="queue_done_nothing">Nothing</string>
+    <string name="queue_done_notify">Tell me</string>
+    <string name="queue_done_stop_all">Pause everything else and tell me</string>
+    <!-- Heading: the downloads in a queue. -->
+    <string name="queue_inside">In this queue</string>
+    <string name="queue_inside_none">Nothing yet. Choose this queue when you add a download, or from a download\'s menu.</string>
+    <!-- Notification: a queue is done. %1$s its name. -->
+    <string name="queue_done_title">%1$s is done</string>
+    <!-- The same notification: what it brought. %1$s "4 files", %2$s their size. -->
+    <string name="queue_done_brought">%1$s · %2$s</string>
+    <plurals name="queue_done_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="queue_done_stopped_all">Everything else is paused</string>
+    <!-- A download waits for its queue's hour. -->
+    <string name="status_waiting_queue">Waiting for its queue</string>
+    <!-- Choose the queue of a download. -->
+    <string name="queue_choose">Choose a queue</string>
+    <string name="queue_choose_note">In no queue, a download starts as soon as it can.</string>
+
+    <!-- A day and a time: "Mon, 01:00". %1$s the day, %2$s the time. -->
+    <string name="moment_day_time">%1$s, %2$s</string>
+    <!-- When a download finished. %1$s a time, or a day and a time. -->
+    <string name="finished_at">Finished %1$s</string>
+    <!-- The night panel over a large time of day: the queue that starts then. %1$s its name. -->
+    <string name="now_next">%1$s starts at</string>
+    <!-- The night panel when the phone is nearly full. %1$s a size. -->
+    <string name="now_low_space">Only %1$s free on this phone</string>
+    <plurals name="paused_count">
+        <item quantity="one">%1$d paused</item>
+        <item quantity="other">%1$d paused</item>
+    </plurals>
+    <plurals name="waiting_count">
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
+    </plurals>
+    <plurals name="failed_count">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <!-- Chips over the list of downloads. -->
+    <string name="filter_failed">Failed</string>
+    <string name="filter_pictures">Pictures</string>
+    <!-- The search in the list of downloads. -->
+    <string name="list_search">Search in the list</string>
+    <string name="list_search_hint">Name or site</string>
+    <string name="list_search_close">Close the search</string>
+    <string name="empty_search_title">Nothing found</string>
+    <string name="empty_search_text">No download here has these words in its name or address.</string>
+    <!-- The order of the list. -->
+    <string name="action_sort">Sort</string>
+    <string name="sort_title">Sort by</string>
+    <string name="sort_added">Date added</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_speed">Speed</string>
+    <string name="sort_reversed">The other way round</string>
+    <!-- The list's heading in that order. -->
+    <string name="sorted_name">By name</string>
+    <string name="sorted_size">By size</string>
+    <string name="sorted_speed">By speed</string>
+    <string name="action_select_all">Select all</string>
+    <!-- Several rows removed, said with Undo. -->
+    <plurals name="removed_count">
+        <item quantity="one">%1$d removed</item>
+        <item quantity="other">%1$d removed</item>
+    </plurals>
+    <!-- Short, under an icon: choose the queue of the ticked downloads. -->
+    <string name="action_queue">Queue</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_change">Change</string>
+    <!-- For a screen reader, in place of dragging a row. -->
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+
+    <!-- A download's menu. -->
+    <string name="action_details">Details</string>
+    <string name="action_move_to">Move to a folder</string>
+    <string name="action_again">Download again</string>
+    <string name="action_download_now">Download now</string>
+    <string name="action_renew">Use a new address</string>
+    <string name="action_checksum">Checksum</string>
+    <!-- Said once a file was moved. -->
+    <string name="move_done">Moved</string>
+    <string name="rename_file_title">Rename</string>
+    <string name="rename_taken">A file with this name is already there</string>
+    <string name="rename_failed">This name couldn\'t be used</string>
+    <!-- A download whose address expired: another address of the same file. -->
+    <string name="renew_title">Use a new address</string>
+    <string name="renew_text">When a link has expired, copy a fresh one for the same file. What is downloaded already is kept.</string>
+    <string name="renew_summary">For a link that has expired</string>
+    <string name="renew_go">Go on from it</string>
+    <string name="renew_not_link">This isn\'t a link to a file</string>
+    <!-- A file's checksum: a short code that tells whether two files are exactly alike. -->
+    <string name="checksum_title">Checksum</string>
+    <string name="checksum_summary">Compare the file with the code its site gives</string>
+    <string name="checksum_gone">The file isn\'t there any more.</string>
+    <string name="checksum_reading">Reading the file…</string>
+    <string name="checksum_compare">Code from the site</string>
+    <string name="checksum_compare_hint">Paste it here to compare</string>
+    <!-- The code given is the file's; %1$s which kind ("SHA-256"). -->
+    <string name="checksum_same">The same: the file is right (%1$s)</string>
+    <string name="checksum_differs">Not the same: this isn\'t the file the code is for</string>
+    <!-- Button: %1$s the kind of code ("SHA-256"). -->
+    <string name="checksum_copy">Copy %1$s</string>
+
+    <!-- A download's own page. -->
+    <string name="download_page_title">Download</string>
+    <string name="status_waiting">Waiting</string>
+    <string name="status_failed">Failed</string>
+    <plurals name="connections_count">
+        <item quantity="one">%1$d connection</item>
+        <item quantity="other">%1$d connections</item>
+    </plurals>
+    <!-- Over the line of a download's speed. -->
+    <string name="speed_last_minute">Last minute</string>
+    <!-- %1$s a speed. -->
+    <string name="speed_fastest">Fastest %1$s</string>
+    <string name="info_queue">Queue</string>
+    <string name="info_resume">If it stops</string>
+    <string name="info_resume_yes">It goes on where it was</string>
+    <string name="info_resume_no">Its server makes it start over</string>
+    <string name="info_resume_unknown">Known once it has started</string>
+    <string name="info_page">Found on</string>
+    <string name="info_finished">Finished</string>
+
+    <!-- Adding many downloads at once. -->
+    <string name="add_several_title">Add several</string>
+    <string name="add_several_label">Links</string>
+    <string name="add_several_hint">Paste links, or any text with links in it</string>
+    <plurals name="links_found">
+        <item quantity="one">%1$d link</item>
+        <item quantity="other">%1$d links</item>
+    </plurals>
+    <!-- Button: download the links that are ticked. -->
+    <plurals name="action_download_count">
+        <item quantity="one">Download %1$d file</item>
+        <item quantity="other">Download %1$d files</item>
+    </plurals>
+    <!-- What a pasted link turned out to be. -->
+    <string name="look_looking">Looking…</string>
+    <string name="look_magnet">Torrent</string>
+    <string name="look_page">A web page, not a file</string>
+    <string name="look_gone">No longer there</string>
+    <string name="look_denied">The server refused it</string>
+    <string name="look_unknown">Not a link to a file</string>
+    <string name="look_no_answer">The server didn\'t answer yet</string>
+    <string name="look_no_size">Size not known</string>
+    <!-- Said once several downloads were added. -->
+    <plurals name="added_count">
+        <item quantity="one">%1$d download added.</item>
+        <item quantity="other">%1$d downloads added.</item>
+    </plurals>
+    <plurals name="added_there">
+        <item quantity="one">%1$d was already in the list.</item>
+        <item quantity="other">%1$d were already in the list.</item>
+    </plurals>
 </resources>
