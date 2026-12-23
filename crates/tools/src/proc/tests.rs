@@ -799,7 +799,11 @@ fn killing_a_helper_ends_its_children() {
     cmd.arg("/C").arg(&parent);
     let mut s = spawn(cmd, "cmd").unwrap();
     let size = || std::fs::metadata(&marker).map_or(0, |m| m.len());
-    std::thread::sleep(Duration::from_secs(3));
+    // Two programs start for its first line: longer on a machine busy with other tests.
+    let begun = Instant::now();
+    while size() == 0 && begun.elapsed() < Duration::from_secs(30) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
     assert!(size() > 0, "the child runs");
     s.kill();
     std::thread::sleep(Duration::from_millis(1500));
