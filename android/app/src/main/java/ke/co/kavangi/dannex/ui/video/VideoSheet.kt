@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
  * the share sheet and Add a download all open this one.
  */
 @Composable
-fun VideoSheet(page: PageRef, media: PageMedia? = null, onDismiss: () -> Unit) = VideoSheet(page, media, null, onDismiss)
+fun VideoSheet(page: PageRef, media: PageMedia? = null, onDismiss: () -> Unit) = VideoSheet(page, media, folderUri = null, onDismiss = onDismiss)
 
 /** As above, saving in [folderUri] (a folder just picked), waiting in [queue] (Settings' choice when null) unless another is chosen here. */
 @Composable

@@ -292,7 +292,7 @@ internal class WorkFiles(private val to: File, private val minFree: Long) : Down
     override fun partExists(item: DownloadEntity) = part.exists()
     override fun reachable(item: DownloadEntity) = true
 
-    override fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, DownloadFiles.Part> {
+    override fun openPart(item: DownloadEntity, fresh: Boolean, inUse: Set<String>): Pair<DownloadEntity, DownloadFiles.Part> {
         to.parentFile?.mkdirs()
         if (fresh) part.delete()
         val raf = RandomAccessFile(part, "rw")
