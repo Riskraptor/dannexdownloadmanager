@@ -195,7 +195,7 @@ fn runs_in(path: &Path) -> Vec<(u8, usize)> {
     let of = bytes.strip_prefix(MP4).or(bytes.strip_prefix(SOUND));
     let bytes = of.expect("a file it made");
     let mut runs: Vec<(u8, usize)> = Vec::new();
-    for second in bytes.chunks_exact(SECOND as usize) {
+    for second in bytes.as_chunks::<{ SECOND as usize }>().0 {
         match runs.last_mut() {
             Some((run, n)) if *run == second[4] => *n += 1,
             _ => runs.push((second[4], 1)),
