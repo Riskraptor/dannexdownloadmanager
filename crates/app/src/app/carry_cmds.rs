@@ -258,7 +258,8 @@ impl App {
         if let Some(item) = self.item(id) {
             item.status = Status::Stopped;
             item.downloaded = pack.downloaded();
-            item.page = pack.notes.page.clone();
+            // From another computer's file: a page's address or nothing.
+            item.page = (pack.notes.page.clone()).filter(|p| model::web_address(p));
         }
         self.selection.set(id);
         self.carry(id, Way::In, move || {
