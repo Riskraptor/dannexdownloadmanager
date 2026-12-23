@@ -174,12 +174,14 @@ private fun DownloadHero(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
         Row(verticalAlignment = Alignment.CenterVertically) {
             val big = when {
                 running && e.live.finishing -> stringResource(R.string.status_finishing)
+                // A video looked up, or put together: no speed to show.
+                running && e.live.step != null && !e.recording -> stepText(e.live, fmt)
                 running -> fmt.speed(e.live.speed)
                 done -> fmt.size(d.size.coerceAtLeast(d.done))
                 else -> stringResource(stateWord(d))
             }
             Text(big, style = MaterialTheme.typography.headlineLarge, color = c.onSky, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            val (label, icon) = mainAction(d)
+            val (label, icon) = mainAction(d, e.recording)
             val strong = done || d.state == DownloadState.PAUSED || d.state == DownloadState.ERROR || heldByQueue(d)
             SkyButton(icon, stringResource(label), strong) {
                 when {
@@ -189,7 +191,7 @@ private fun DownloadHero(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
                 }
             }
         }
-        val amounts = listOfNotNull(
+        val amounts = if (e.recording) stepText(e.live!!, fmt) else listOfNotNull(
             if (e.size > 0) stringResource(R.string.done_of, fmt.size(e.have), fmt.size(e.size)) else if (e.have > 0) fmt.size(e.have) else null,
             if (e.size > 0) fmt.percent(e.have, e.size) else null,
             if (running) fmt.timeLeft(e.size, e.have, e.speed) else null,
@@ -272,7 +274,8 @@ private fun DownloadCard(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
                 )
             }
         }
-        if (!done) {
+        // A broadcast being recorded can't be gone on with: stopped, it is its file.
+        if (!done && !e.recording) {
             add {
                 OneRow(
                     stringResource(R.string.info_resume),
@@ -287,20 +290,24 @@ private fun DownloadCard(e: Entry.Download, fmt: Formats, facts: DownloadFacts, 
             }
         }
         if (facts.from != null) add { OneRow(stringResource(R.string.info_sent_by), summary = facts.from) }
+        if (acts.looks(d)) add { OneRow(stringResource(R.string.video_look_page), onClick = { acts.look(d) }) }
         if (own) {
             add {
                 OneRow(
                     stringResource(R.string.info_address),
-                    summary = ltr(d.url).let { if (it.length > 220) it.take(200) + "…" else it },
+                    summary = ltr(addressOf(d)).let { if (it.length > 220) it.take(200) + "…" else it },
                     trailing = { ActionIcon(Icons.Rounded.ContentCopy, stringResource(R.string.action_copy_link), tint = c.accent) { acts.copyLink(d) } },
+                    // A video's is its page.
+                    onClick = if (d.media != null) ({ openPage(addressOf(d)) }) else null,
                 )
             }
-            if (!done) {
+            // A video's addresses are looked up on its page again by themselves.
+            if (!done && d.media == null) {
                 add {
                     OneRow(stringResource(R.string.action_renew), summary = stringResource(R.string.renew_summary), onClick = { acts.address(d) })
                 }
             }
-            (d.page ?: d.referer)?.takeIf { it.startsWith("http") }?.let { page ->
+            (d.page ?: d.referer)?.takeIf { it.startsWith("http") && it != addressOf(d) }?.let { page ->
                 add { OneRow(stringResource(R.string.info_page), summary = ltr(page).let { if (it.length > 160) it.take(150) + "…" else it }, onClick = { openPage(page) }) }
             }
         }

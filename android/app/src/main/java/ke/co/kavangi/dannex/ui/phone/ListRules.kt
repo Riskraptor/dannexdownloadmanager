@@ -39,6 +39,9 @@ sealed interface Entry {
         override val key get() = "d${d.id}"
         override val addedAt get() = d.addedAt
         val running get() = d.state == DownloadState.RUNNING
+
+        /** A live broadcast is being recorded: stopped, it becomes its file. */
+        val recording get() = running && live?.step == Live.Step.RECORDING
         override val finished get() = d.state == DownloadState.DONE
         override val size get() = if (d.size > 0) d.size else live?.size?.takeIf { it > 0 } ?: -1
         override val have get() = live?.done ?: d.done

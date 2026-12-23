@@ -40,8 +40,13 @@ fun Downloads.problemText(p: Problem?): String = context.getString(
         Problem.DISK_FULL -> R.string.problem_disk_full
         Problem.STORAGE -> R.string.problem_storage
         Problem.CHANGED -> R.string.problem_changed
-        Problem.WEB_PAGE -> R.string.problem_web_page
+        Problem.WEB_PAGE -> if (own()?.looks == true) R.string.problem_page_look else R.string.problem_web_page
         Problem.TOO_BIG -> R.string.problem_too_big
+        Problem.PROTECTED -> R.string.problem_protected
+        Problem.NO_JOIN -> R.string.problem_no_join
+        Problem.SIGN_IN -> R.string.problem_sign_in
+        Problem.SITE_BUSY -> R.string.problem_site_busy
+        Problem.NO_VIDEO -> R.string.problem_no_video
         null -> R.string.problem_network
     },
 )
@@ -166,7 +171,8 @@ suspend fun Downloads.checksums(d: DownloadEntity, read: (Long) -> Unit): Checks
 
 /** Whether what [d] has so far is kept when it is paused: null while the server hasn't said. */
 fun resumes(d: DownloadEntity): Boolean? = when {
-    d.resumable -> true
+    // A video's streams keep what they have, piece by piece.
+    d.resumable || d.media != null -> true
     d.finalUrl == null && d.done == 0L -> null
     else -> false
 }

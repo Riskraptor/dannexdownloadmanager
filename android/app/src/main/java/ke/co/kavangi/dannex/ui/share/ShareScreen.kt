@@ -76,6 +76,9 @@ import androidx.compose.ui.semantics.semantics
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.video.VideoSheet
+import ke.co.kavangi.dannex.video.PageRef
+import ke.co.kavangi.dannex.video.Streams
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -93,22 +96,26 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     // DDM finds each photo and video in it.
     val post = link != null && VideoPages.isPostPage(link)
     val videoPage = link != null && !post && VideoPages.isVideoPage(link)
-    // A video page or a post can't be saved by the phone itself (it is a page, not a file): a
-    // computer's DDM finds what is in it.
+    // A video's page, a channel, a post, a stream's list: pages, not files. The phone looks at
+    // them and offers what it finds (of a post, its videos); a computer's DDM too.
+    val page = link != null && (videoPage || post || VideoPages.isListPage(link) || Streams.found(link) != null)
+    val looks = page && g.video.canLook(link)
     val files = payload?.isFiles == true
-    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage && !post))
+    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && (!page || looks)))
     // Each kind of thing shared remembers its own place (a video page the computer, a file the phone…).
     val kind = when {
         files -> ShareTarget.KIND_FILES
         payload?.isTorrent == true -> ShareTarget.KIND_TORRENT
-        videoPage || post -> ShareTarget.KIND_VIDEO
+        page -> ShareTarget.KIND_VIDEO
         else -> ShareTarget.KIND_LINK
     }
     val remembered = settings.targetFor(kind).takeIf { t ->
         (t == ShareTarget.PHONE && phoneOk) || computers.any { it.caSha256 == t }
     }
     var target by remember(remembered, computers.size) {
-        mutableStateOf(remembered ?: if (phoneOk) ShareTarget.PHONE else computers.firstOrNull()?.caSha256 ?: ShareTarget.PHONE)
+        // A post's photos are for a computer, when there is one; everything else starts on the phone.
+        val photos = post && !VideoPages.isVideoPage(link)
+        mutableStateOf(remembered ?: if (phoneOk && !(photos && computers.isNotEmpty())) ShareTarget.PHONE else computers.firstOrNull()?.caSha256 ?: ShareTarget.PHONE)
     }
     var remember by remember { mutableStateOf(false) }
     var always by remember { mutableStateOf(false) }
@@ -197,23 +204,37 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
         }
     }
 
+    // The page looked at on the phone: the video sheet instead of this one, over the same app.
+    var look by remember(payload) { mutableStateOf(false) }
+
     fun send(quality: VideoQuality? = null) {
-        if (target == ShareTarget.PHONE && !files) asks { go(quality) } else go(quality)
+        if (target == ShareTarget.PHONE && looks) {
+            if (remember) scope.launch { g.settings.setTargetFor(kind, target) }
+            look = true
+        } else if (target == ShareTarget.PHONE && !files) {
+            asks { go(quality) }
+        } else {
+            go(quality)
+        }
+    }
+    if (look && link != null) {
+        VideoSheet(PageRef(link, title = payload.title?.takeIf { it.isNotBlank() }), folderUri = folder?.first?.takeIf { asksFolder }, onDismiss = onClose)
+        return
     }
 
     // A post's look-up while the sheet shows it: its end is said here, not in a notification
     // (one that ends while the sheet is away is). Found (what was found first is enough: the rest
     // is said in a notification), or no longer followed: the sheet closes.
-    val look = (result as? Sent.OnComputer)?.look
-    val lookedUp = look?.let { followed[it] }
-    if (look != null) {
-        LifecycleStartEffect(look) {
-            g.postLooks.watch(look)
-            onStopOrDispose { g.postLooks.unwatch(look) }
+    val away = (result as? Sent.OnComputer)?.look
+    val lookedUp = away?.let { followed[it] }
+    if (away != null) {
+        LifecycleStartEffect(away) {
+            g.postLooks.watch(away)
+            onStopOrDispose { g.postLooks.unwatch(away) }
         }
     }
-    LaunchedEffect(look, lookedUp == null, lookedUp?.ended, lookedUp?.answer?.state) {
-        if (look == null) return@LaunchedEffect
+    LaunchedEffect(away, lookedUp == null, lookedUp?.ended, lookedUp?.answer?.state) {
+        if (away == null) return@LaunchedEffect
         if (lookedUp == null || PostTexts.found(lookedUp.answer)) {
             delay(if (lookedUp == null) 1_500 else 1_800)
             onClose()
@@ -224,7 +245,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     // or a link a browser opened brought it: any web page may open one, so it waits for a tap).
     LaunchedEffect(remembered, payload) {
         // A computer that doesn't answer is said first (send when it's back, or cancel).
-        if (remembered != null && payload != null && !payload.fromBrowser && result == null && !awayAt(remembered) && !asksFolder) send()
+        val asked = remembered != null || (looks && computers.isEmpty())
+        if (asked && payload != null && !payload.fromBrowser && result == null && !awayAt(target) && !asksFolder) send()
     }
 
     Box(
@@ -323,6 +345,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 onSelect = { target = it },
                                 phoneEnabled = phoneOk,
                                 phoneNote = when {
+                                    looks && post && !VideoPages.isVideoPage(link.orEmpty()) -> stringResource(R.string.video_phone_note_post)
+                                    looks -> stringResource(R.string.video_phone_note)
                                     post -> stringResource(R.string.share_post_on_computer)
                                     videoPage -> stringResource(R.string.share_video_on_computer)
                                     else -> null

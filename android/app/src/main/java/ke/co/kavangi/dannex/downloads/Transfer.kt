@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,6 +36,21 @@ enum class Problem(val code: String, val retry: Boolean) {
 
     /** Larger than the folder's format holds (a memory card formatted FAT32: 4 GB a file). */
     TOO_BIG("too-big", false),
+
+    /** A video encrypted with a protection system (DRM): never attempted. */
+    PROTECTED("protected", false),
+
+    /** A video whose picture and sound are kinds no file on the phone holds together. */
+    NO_JOIN("no-join", false),
+
+    /** A video its site shows only to people signed in there. */
+    SIGN_IN("sign-in", false),
+
+    /** A site that had enough of this phone's network for now. */
+    SITE_BUSY("site-busy", true),
+
+    /** A video no longer found on its page. */
+    NO_VIDEO("no-video", false),
     ;
 
     companion object {
@@ -48,8 +64,31 @@ enum class Problem(val code: String, val retry: Boolean) {
     }
 }
 
-/** A download's progress while it runs (kept in memory, saved every few seconds); [finishing] while its file is put in place; [parts] as its connections have them. */
-data class Live(val done: Long, val size: Long, val speed: Long, val connections: Int, val finishing: Boolean = false, val parts: List<Segment> = emptyList())
+/** A download's progress while it runs (kept in memory, saved every few seconds); [finishing] while its file is put in place. */
+data class Live(
+    val done: Long,
+    val size: Long,
+    val speed: Long,
+    val connections: Int,
+    val finishing: Boolean = false,
+    /** What each of its connections has. */
+    val parts: List<Segment> = emptyList(),
+    /** What a video's download does when it isn't simply fetching bytes. */
+    val step: Step? = null,
+    /** How much of a live broadcast is recorded, in ms. */
+    val recorded: Long = 0,
+) {
+    enum class Step {
+        /** Its addresses are looked up on its page. */
+        LOOKING,
+
+        /** A live broadcast is recorded until it ends or is stopped. */
+        RECORDING,
+
+        /** Its picture and sound, or its pieces, are put together. */
+        JOINING,
+    }
+}
 
 /**
  * One download's transfer: several connections, each fetching a part of the file (byte
@@ -75,7 +114,13 @@ class Transfer(
     private val allowed: () -> Boolean = { true },
     /** The wait before a connection's try [n] after failures in a row. */
     private val backoff: (Int) -> Long = { Backoff.after(it).coerceAtMost(8_000) },
+    /** The download has a name of its own (a video's title): the server's isn't taken instead. */
+    private val keepName: Boolean = false,
+    /** The most bytes one request asks for (a site that slows down larger ones); 0: no limit. */
+    private val rangeMax: Long = 0,
 ) {
+    private val calls = Calls()
+
     sealed interface Outcome {
         data class Done(val item: DownloadEntity) : Outcome
         data class Failed(val problem: Problem, val item: DownloadEntity) : Outcome
@@ -112,7 +157,9 @@ class Transfer(
     private lateinit var parts: MutableList<Segment>
     private val total = AtomicLong()
 
-    suspend fun run(start: DownloadEntity): Outcome = withContext(Dispatchers.IO) {
+    suspend fun run(start: DownloadEntity): Outcome = withContext(Dispatchers.IO) { calls.during { transfer(start) } }
+
+    private suspend fun transfer(start: DownloadEntity): Outcome = coroutineScope {
         var item = start
         val dir = File(item.dir).apply { mkdirs() }
         var channel: FileChannel? = null
@@ -134,6 +181,8 @@ class Transfer(
                 val res = open(item, 0, -1, null)
                 first = res
                 item = named(item, res, dir)
+                // Asked for a first stretch only, and not told how long the file is: its end wouldn't be known.
+                if (rangeMax > 0 && res.code == 206 && item.size <= 0) throw IOException("a part of a file of unknown size")
                 val several = item.resumable && !onDisk { storage.inOrder(item) }
                 parts = Segments.plan(item.size, if (several) connections else 1, item.resumable).toMutableList()
                 item = item.copy(segments = Segments.encode(parts), done = 0)
@@ -182,6 +231,8 @@ class Transfer(
         } catch (e: WebPage) {
             Outcome.Failed(Problem.WEB_PAGE, kept(item))
         } catch (e: IOException) {
+            // Its requests ended because it was stopped: no failure.
+            ensureActive()
             Outcome.Failed(Problem.NETWORK, kept(item))
         } catch (e: IllegalArgumentException) {
             // An address no request can be made of.
@@ -209,8 +260,9 @@ class Transfer(
         return item.copy(segments = Segments.encode(snapshot), done = Segments.done(snapshot))
     }
 
-    /** The request for bytes [from]..[to] (to -1: to the end), resumed only while [validator] holds. */
-    private fun open(item: DownloadEntity, from: Long, to: Long, validator: String?): Response {
+    /** The request for bytes [from]..[upTo] (-1: to the end; at most [rangeMax] of them), resumed only while [validator] holds. */
+    private fun open(item: DownloadEntity, from: Long, upTo: Long, validator: String?): Response {
+        val to = if (rangeMax <= 0) upTo else (from + rangeMax - 1).let { if (upTo >= 0) minOf(upTo, it) else it }
         val req = Request.Builder().url(item.finalUrl ?: item.url)
             .header("User-Agent", item.userAgent ?: userAgent)
             // The bytes as they are on the server: their count is what the parts count.
@@ -222,7 +274,7 @@ class Transfer(
                 validator?.let { header("If-Range", it) }
                 headers.forEach { (k, v) -> header(k, v) }
             }.build()
-        val res = http.newCall(req).execute()
+        val res = calls.answer(http.newCall(req))
         if (!res.isSuccessful) {
             val code = res.code
             res.close()
@@ -251,6 +303,7 @@ class Transfer(
         // notice) isn't saved as an .html file: the download stops and says so. A page the address
         // names (…/page.html) or one the server sends as an attachment is a file like any other.
         if (isPage(res) && !isPageName(Naming.fileName(null, item.url))) throw WebPage()
+        if (keepName) return item.copy(finalUrl = finalUrl, size = size, resumable = ranged && size > 0, validator = validator, mime = mime?.substringBefore(';')?.trim())
         val base = if (serverName != null) Naming.sanitize(serverName.split('/', '\\').last()) else
             item.fileName.takeIf { it.isNotBlank() && it != "download" } ?: Naming.fileName(null, finalUrl)
         val wanted = Types.typed(base, mime)

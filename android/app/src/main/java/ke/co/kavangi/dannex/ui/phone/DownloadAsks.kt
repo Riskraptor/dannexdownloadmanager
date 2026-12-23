@@ -68,10 +68,12 @@ import ke.co.kavangi.dannex.ui.oneui.Progress
 import ke.co.kavangi.dannex.ui.oneui.SnackState
 import ke.co.kavangi.dannex.ui.settings.Choice
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.video.VideoSheet
+import ke.co.kavangi.dannex.video.PageRef
 
 /**
  * What can be asked about a download before it is done (its new name, its folder, its queue, an
- * address that works again, its checksum, whether its file goes too): the same from the list,
+ * address that works again, the videos on its page, its checksum, whether its file goes too): the same from the list,
  * the sheet and the download's own page. One question at a time, drawn by [rememberDownloadAsks].
  */
 @Stable
@@ -80,6 +82,7 @@ class DownloadAsks internal constructor(private val pickFolder: (DownloadEntity)
         data class Name(val d: DownloadEntity) : Ask
         data class Queue(val items: List<DownloadEntity>) : Ask
         data class Address(val d: DownloadEntity) : Ask
+        data class Look(val d: DownloadEntity) : Ask
         data class Sums(val d: DownloadEntity) : Ask
         data class Remove(val entries: List<Entry>) : Ask
     }
@@ -89,6 +92,7 @@ class DownloadAsks internal constructor(private val pickFolder: (DownloadEntity)
     fun rename(d: DownloadEntity) { ask = Ask.Name(d) }
     fun queue(items: List<DownloadEntity>) { if (items.isNotEmpty()) ask = Ask.Queue(items) }
     fun address(d: DownloadEntity) { ask = Ask.Address(d) }
+    fun look(d: DownloadEntity) { ask = Ask.Look(d) }
     fun checksum(d: DownloadEntity) { ask = Ask.Sums(d) }
     fun move(d: DownloadEntity) = pickFolder(d)
 
@@ -134,6 +138,7 @@ fun rememberDownloadAsks(vm: PhoneViewModel, snacks: SnackState, queues: List<Qu
         is DownloadAsks.Ask.Name -> RenameDialog(a.d, vm, dismiss)
         is DownloadAsks.Ask.Queue -> QueueChoice(a.items.map { it.queueId }, queues, dismiss) { vm.toQueue(a.items.map { it.id }, it) }
         is DownloadAsks.Ask.Address -> AddressDialog(a.d, dismiss) { vm.renewAddress(a.d, it) }
+        is DownloadAsks.Ask.Look -> VideoSheet(PageRef(a.d.url, referer = a.d.referer, userAgent = a.d.userAgent), onDismiss = dismiss)
         is DownloadAsks.Ask.Sums -> ChecksumDialog(a.d, vm, dismiss)
         is DownloadAsks.Ask.Remove -> RemoveDialog(a.entries, dismiss) { alsoFile ->
             vm.remove(a.entries, alsoFile)

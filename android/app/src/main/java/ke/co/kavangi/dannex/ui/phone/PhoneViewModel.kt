@@ -368,6 +368,9 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
     /** Use mobile data for the downloads waiting for Wi-Fi (turns Wi-Fi only off). */
     fun allowMobileData() = viewModelScope.launchIo { g.settings.setWifiOnly(false) }
 
+    /** Whether the videos on the page at [url] can be looked for on this phone. */
+    fun looksAt(url: String): Boolean = g.video.canLook(url)
+
     fun problemText(code: String?) = g.downloads.problemText(Problem.of(code))
 
     /** Open a finished download: the player for sound and video, the installer for an app, else the phone's viewer. */

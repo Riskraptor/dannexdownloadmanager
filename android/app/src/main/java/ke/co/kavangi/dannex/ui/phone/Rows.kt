@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,11 +43,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Formats
+import ke.co.kavangi.dannex.core.Units
 import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.downloads.Hold
+import ke.co.kavangi.dannex.downloads.Live
 import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.torrent.TorrentPhase
 import ke.co.kavangi.dannex.ui.joinParts
+import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.CometProgress
 import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.spark
@@ -67,7 +71,7 @@ fun downloadLine(e: Entry.Download, fmt: Formats, problem: (String?) -> String, 
         DownloadState.DONE -> listOfNotNull(
             fmt.size(d.size.coerceAtLeast(d.done)), d.finishedAt?.let { stringResource(R.string.finished_at, fmt.moment(it)) } ?: stringResource(R.string.status_complete),
         ).joinParts() to null
-        DownloadState.RUNNING -> {
+        DownloadState.RUNNING -> if (live?.step != null) stepText(live, fmt) to null else {
             val parts = mutableListOf<String>()
             if (size > 0) parts += fmt.percent(done, size)
             parts += if (size > 0) stringResource(R.string.done_of, fmt.size(done), fmt.size(size)) else fmt.size(done)
@@ -114,6 +118,8 @@ private fun downloadReading(e: Entry.Download, fmt: Formats, problem: (String?) 
     return when (d.state) {
         DownloadState.RUNNING -> if (live == null) {
             Reading(stringResource(R.string.status_connecting), null, null, null)
+        } else if (live.step != null) {
+            Reading(stepText(live, fmt), fmt.speed(live.speed).takeIf { live.step == Live.Step.RECORDING }, null, c.text)
         } else if (live.finishing) {
             // Moved to its folder (or numbered, or checked): a moment, said so.
             Reading(stringResource(R.string.status_finishing), null, null, null)
@@ -126,6 +132,14 @@ private fun downloadReading(e: Entry.Download, fmt: Formats, problem: (String?) 
         }
         else -> downloadLine(e, fmt, problem, queue).let { (text, tint) -> Reading(text, null, tint, null) }
     }
+}
+
+/** What a video's download does when it isn't simply fetching: looked up, recorded, put together. */
+@Composable
+internal fun stepText(live: Live, fmt: Formats): String = when (live.step) {
+    Live.Step.RECORDING -> stringResource(R.string.status_recording, ltr(Units.clock(live.recorded)), fmt.size(live.done))
+    Live.Step.JOINING -> stringResource(R.string.status_joining)
+    else -> stringResource(R.string.status_looking_up)
 }
 
 /** How a download's bar moves for its state. */
@@ -227,7 +241,8 @@ fun DownloadRow(
         Spacer(Modifier.width(4.dp))
         when (d.state) {
             DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.WAITING ->
-                RowButton(Icons.Rounded.Pause, stringResource(R.string.action_pause), onClick = onToggle)
+                if (e.recording) RowButton(Icons.Rounded.Stop, stringResource(R.string.action_stop_recording), onClick = onToggle)
+                else RowButton(Icons.Rounded.Pause, stringResource(R.string.action_pause), onClick = onToggle)
             DownloadState.PAUSED -> if (d.error == ke.co.kavangi.dannex.downloads.Receiving.CONFIRM) {
                 RowButton(Icons.Rounded.Download, stringResource(R.string.action_save), strong = true, onClick = onToggle)
             } else {

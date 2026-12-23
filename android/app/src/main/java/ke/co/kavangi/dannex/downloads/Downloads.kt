@@ -87,6 +87,8 @@ class Downloads(
     val queues: Queues = Queues(null, null),
     /** A queue's list is done: told, or everything else stopped, as the queue says. */
     private val queueEnded: suspend (Queues.Ended) -> Unit = {},
+    /** Fetches what isn't one file at one address (videos, streams). */
+    internal val own: () -> OwnTransfers? = { null },
 ) {
     private val _read = MutableStateFlow<List<DownloadEntity>?>(null)
 
@@ -283,13 +285,13 @@ class Downloads(
         } else {
             item
         }
-        val transfer = Transfer(
-            headers = headers,
+        val kit = TransferKit(
             http = client,
             limiter = queues.limiterFor(queues.of(item.queueId), limiter),
             storage = storage,
             userAgent = userAgent,
             connections = connections,
+            minFree = s.minFreeMb * Rules.MB,
             inUse = { dir -> dao.namesInUse(dir).map { it.lowercase() }.toSet() },
             report = { live ->
                 lines.getOrPut(item.id) { SpeedLine() }.add(live.speed)
@@ -304,7 +306,15 @@ class Downloads(
             dao.setState(item.id, DownloadState.RUNNING)
             queues.began(item.queueId)
             val outcome = try {
-                transfer.run(asked)
+                val videos = if (item.media != null) own() else null
+                if (videos != null) {
+                    videos.run(item, kit)
+                } else {
+                    Transfer(
+                        headers = headers, http = kit.http, limiter = kit.limiter, storage = kit.storage, userAgent = kit.userAgent, connections = kit.connections,
+                        inUse = kit.inUse, report = kit.report, persist = kit.persist, moves = kit.moves, allowed = kit.allowed,
+                    ).run(asked)
+                }
             } finally {
                 jobs.remove(item.id)
                 _live.update { it - item.id }
@@ -361,6 +371,7 @@ class Downloads(
                             d
                         } else {
                             storage.deletePart(d)
+                            if (d.media != null) own()?.forget(d)
                             d.copy(segments = "[]", done = 0, partUri = null)
                         }
                         dao.saveRun(kept.copy(state = DownloadState.ERROR, retries = retries, error = outcome.problem.code))
@@ -379,7 +390,7 @@ class Downloads(
         val running = if (s.notifies(NoticeKind.PROGRESS)) all.filter { it.state == DownloadState.RUNNING && it.id in live } else emptyList()
         for (d in running) {
             val l = live.getValue(d.id)
-            notices.progress(d.id, d.fileName, l.done, if (l.size > 0) l.size else d.size, l.speed, d.computerId?.let { id -> computers().list.value.firstOrNull { it.caSha256 == id }?.name })
+            notices.progress(d.id, d.fileName, l.done, if (l.size > 0) l.size else d.size, l.speed, d.computerId?.let { id -> computers().list.value.firstOrNull { it.caSha256 == id }?.name }, l.step, l.recorded)
         }
         val gone = shownProgress - running.map { it.id }.toSet()
         // A download that stopped running without finishing or failing (paused, waiting) loses its notification.
@@ -474,6 +485,8 @@ class Downloads(
     suspend fun saveFromComputer(c: ComputerEntity, id: Long, name: String, size: Long?) = receiving.fromComputer(c, id, name, size)
 
     fun pause(id: Long) = scope.launch(Dispatchers.IO) {
+        // A live recording can't be gone on with later: stopped, it becomes its file.
+        if (jobs.containsKey(id) && own()?.finish(id) == true) return@launch
         stopped(id) { dao.setState(id, DownloadState.PAUSED) }
         notices.cancelProgress(id)
         poke()
@@ -517,6 +530,7 @@ class Downloads(
         stopped(id) {
             val d = dao.get(id) ?: return@stopped
             if (d.state != DownloadState.DONE) storage.deletePart(d)
+            if (d.media != null) own()?.forget(d)
             if (deleteFile && d.state == DownloadState.DONE) deleteFinished(d)
             // Off the list at once; the computer that sent it is told afterwards (it may be out of
             // reach for a while, and the row mustn't wait for it).

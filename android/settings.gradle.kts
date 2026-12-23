@@ -19,6 +19,19 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // What reads video pages on the phone: one file of one release, its version and SHA-256
+        // pinned in app/build.gradle.kts. Nothing else comes from there, and it from nowhere else.
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    name = "pageReader"
+                    url = uri("https://github.com/")
+                    patternLayout { artifact("[organisation]/[module]/releases/download/[revision]/[module]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("yt-dlp", "yt-dlp") }
+        }
     }
 }
 

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
@@ -482,7 +483,8 @@ private fun swipeToEnd(e: Entry, act: () -> Unit): SwipeAction? {
     fun of(label: Int, icon: ImageVector, color: Color) = Triple(label, icon, color)
     val look = when (e) {
         is Entry.Download -> when (e.d.state) {
-            DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.WAITING -> of(R.string.action_pause, Icons.Rounded.Pause, c.accent)
+            DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.WAITING ->
+                if (e.recording) of(R.string.action_stop_recording, Icons.Rounded.Stop, c.accent) else of(R.string.action_pause, Icons.Rounded.Pause, c.accent)
             DownloadState.PAUSED -> if (e.d.error == Receiving.CONFIRM) of(R.string.action_save, Icons.Rounded.Download, c.accent)
             else of(R.string.action_resume, Icons.Rounded.PlayArrow, c.good)
             DownloadState.ERROR -> of(R.string.action_retry, Icons.Rounded.Refresh, c.accent)

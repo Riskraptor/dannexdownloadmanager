@@ -3,10 +3,10 @@ package ke.co.kavangi.dannex.naming
 import java.net.URI
 
 /**
- * Whether an address is a video's (or a song's) page rather than a file: what only a computer's
- * DDM can save (it finds the video in the page), as `crates/tools/src/pages.rs` `is_video_page`
- * decides, plus the share links apps hand out for them (TikTok's `vm.tiktok.com/…`), which
- * [isShortLink] says to follow first.
+ * Whether an address is a video's (or a song's) page rather than a file: what DDM looks for the
+ * video in, on the phone ([ke.co.kavangi.dannex.video.VideoDesk]) or on a paired computer, as
+ * `crates/tools/src/pages.rs` `is_video_page` decides, plus the share links apps hand out for
+ * them (TikTok's `vm.tiktok.com/…`), which [isShortLink] says to follow first.
  */
 object VideoPages {
 
@@ -46,13 +46,27 @@ object VideoPages {
         }
     }
 
+    /** Whether an address is a channel's or an album's own page: many videos to choose from. */
+    fun isListPage(url: String): Boolean {
+        val u = runCatching { URI(url.trim()) }.getOrNull() ?: return false
+        if (u.scheme?.lowercase() !in setOf("http", "https")) return false
+        val h = (u.host ?: return false).lowercase().removePrefix("www.").removePrefix("m.")
+        val segs = (u.rawPath ?: "").split('/').filter { it.isNotEmpty() }
+        return when (h) {
+            "youtube.com", "music.youtube.com" -> segs.isNotEmpty() && (segs[0].startsWith('@') || (segs.size >= 2 && segs[0] in setOf("channel", "c", "user")))
+            "vimeo.com" -> segs.size >= 2 && segs[0] in setOf("channels", "showcase", "album")
+            "dailymotion.com" -> segs.size >= 2 && segs[0] == "playlist"
+            else -> false
+        }
+    }
+
     /**
      * Whether an address is a social site's post, which may hold several photos and videos at
      * once (a Facebook post or album and the `facebook.com/share/…` links its app hands out, an
      * Instagram carousel, a post on X, a TikTok photo slideshow, a Reddit gallery, a Pinterest
      * pin, a Threads, Tumblr or Bluesky post, a YouTube community post), as
      * `crates/tools/src/pages.rs` `is_post_page` decides: a computer's DDM finds every photo and
-     * video in it (its helpers read the post); the phone can't.
+     * video in it; the phone finds its videos.
      */
     fun isPostPage(url: String): Boolean {
         val u = runCatching { URI(url.trim()) }.getOrNull() ?: return false

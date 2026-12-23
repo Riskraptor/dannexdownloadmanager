@@ -1878,4 +1878,155 @@
         <item quantity="one">%1$d was already in the list.</item>
         <item quantity="other">%1$d were already in the list.</item>
     </plurals>
+
+    <!-- Videos on the phone -->
+    <!-- A failed download's reason: the video is encrypted by its site (DRM). Nothing is tried. -->
+    <string name="problem_protected">This video is protected. DDM doesn\'t save protected videos.</string>
+    <!-- A failed download's reason: the phone can't put this video's picture and its sound into one file. -->
+    <string name="problem_no_join">Its picture and its sound can\'t be put into one file on the phone. Choose another quality.</string>
+    <!-- A failed download's reason: the video is for signed-in people only. -->
+    <string name="problem_sign_in">The site shows this video only to people who are signed in</string>
+    <!-- A video's download waits and tries again: the site had too many questions for now. -->
+    <string name="problem_site_busy">The site asked to wait a little</string>
+    <!-- A failed download's reason: its page has no video any more. -->
+    <string name="problem_no_video">There is no video on its page any more</string>
+    <!-- A failed download whose address is a page, not a file. -->
+    <string name="problem_page_look">This address is a web page, not a file. DDM can look for the videos on it.</string>
+    <!-- A button: look for the videos on a web page. -->
+    <string name="video_look_page">Find the videos on this page</string>
+    <!-- A download's state: its addresses are looked up on its page. -->
+    <string name="status_looking_up">Looking it up…</string>
+    <!-- A download's state: a live broadcast is being recorded; %1$s how long so far (12:30), %2$s its size so far. -->
+    <string name="status_recording">Recording · %1$s · %2$s</string>
+    <!-- A download's state: its picture and its sound are put into one file. -->
+    <string name="status_joining">Joining…</string>
+    <!-- A button: end the recording of a live broadcast; what was recorded is kept. -->
+    <string name="action_stop_recording">Stop and keep</string>
+    <!-- Where a shared video page goes: the phone's own line under "This phone". -->
+    <string name="video_phone_note">DDM looks at the page and saves the video here</string>
+    <!-- The same line for a post, which may have photos too. -->
+    <string name="video_phone_note_post">DDM saves the videos in it here; its photos are saved by a computer</string>
+    <!-- The video sheet while its page is looked at; %1$s the site (example.com). -->
+    <string name="video_looking">Looking at %1$s…</string>
+    <!-- The video sheet the very first time (or after an update): its parts are unpacked. -->
+    <string name="video_preparing">Getting ready for videos</string>
+    <string name="video_preparing_text">Only this first time. It takes a moment.</string>
+    <!-- A video's quality where the site doesn't say it. -->
+    <string name="video_plain">Video</string>
+    <!-- The heading over a video's qualities. -->
+    <string name="video_quality">Quality</string>
+    <!-- The heading over a video's sounds, and a quality: only its sound. -->
+    <string name="video_sound_only">Sound only</string>
+    <!-- A size that is a guess; %1$s the size. -->
+    <string name="video_about_size">~%1$s</string>
+    <!-- A sound's rate; %1$d kilobits a second. -->
+    <string name="video_rate">%1$d kbps</string>
+    <!-- A quality that can't be had on the phone. -->
+    <string name="video_cant_join">Its picture and its sound can\'t be put into one file on the phone</string>
+    <!-- Under a quality. -->
+    <string name="video_may_not_play">This phone may not play it smoothly</string>
+    <!-- The main button for a live broadcast: record it until it ends or is stopped. -->
+    <string name="video_record">Record</string>
+    <!-- On a live broadcast's picture. -->
+    <string name="video_live">LIVE</string>
+    <string name="video_live_text">It is on now. DDM records from here until it ends or you stop it.</string>
+    <!-- A row that opens the playlist a video was opened in. -->
+    <string name="video_whole_list">See the whole playlist</string>
+    <!-- The heading over the sound's language, subtitles and "only a part". -->
+    <string name="video_more">More choices</string>
+    <string name="video_language">Language of the sound</string>
+    <!-- A sound's language; %1$s its name: the one the video was made in. -->
+    <string name="video_language_original">%1$s (original)</string>
+    <string name="video_subtitles">Subtitles</string>
+    <!-- No subtitles chosen. -->
+    <string name="video_subtitles_none">None</string>
+    <string name="video_subtitles_note">Saved as a file beside the video, with its name: players find it by themselves.</string>
+    <!-- Subtitles a machine made from the sound; %1$s their language. -->
+    <string name="video_subtitles_automatic">%1$s (automatic)</string>
+    <!-- Save only a part of the video. -->
+    <string name="video_part">Only a part</string>
+    <string name="video_part_all">The whole video</string>
+    <!-- The part chosen: %1$s where it begins (1:30), %2$s where it ends. -->
+    <string name="video_part_of">%1$s to %2$s</string>
+    <!-- Labels of the two times of a part. -->
+    <string name="video_part_from">From</string>
+    <string name="video_part_to">To</string>
+    <string name="video_part_clear">Take the whole video</string>
+    <string name="video_chapters">Chapters</string>
+    <!-- Read aloud: a row that opens is open, or closed. -->
+    <string name="video_fold_open">Open</string>
+    <string name="video_fold_closed">Closed</string>
+    <!-- One video of a post with several; %1$d its place. -->
+    <string name="video_number">Video %1$d</string>
+    <plurals name="video_download_count">
+        <item quantity="one">Download %1$d video</item>
+        <item quantity="other">Download %1$d videos</item>
+    </plurals>
+    <!-- How many videos a list has; %1$s the number as the phone writes it. -->
+    <plurals name="video_count">
+        <item quantity="one">%1$s video</item>
+        <item quantity="other">%1$s videos</item>
+    </plurals>
+    <!-- A long list, not all of it read yet: %1$s of %2$s videos. -->
+    <string name="video_list_first">The first %1$s of %2$s videos</string>
+    <!-- Chips over a list of videos: tick those shown; read the whole list and tick all (%1$s how many); number the files. -->
+    <string name="video_all">All shown</string>
+    <string name="video_all_of">All %1$s</string>
+    <string name="video_all_whole">The whole list</string>
+    <string name="video_numbered">Number the files</string>
+    <string name="video_search_list">Search in this list</string>
+    <!-- A button at the end of a searched list: read more of the list. -->
+    <string name="video_search_on">Search further down the list</string>
+    <string name="video_nothing_like_it">Nothing in this list has that in its title.</string>
+    <!-- The main button while no video of a list is ticked. -->
+    <string name="video_tick_some">Tick the videos to download</string>
+    <!-- A video of a list that the site doesn't give. -->
+    <string name="video_unavailable">Not available</string>
+    <!-- A video of a list that is among the phone's downloads. -->
+    <string name="video_already">Already saved</string>
+    <plurals name="video_added">
+        <item quantity="one">Added to this phone\'s downloads</item>
+        <item quantity="other">%1$d videos added to this phone\'s downloads</item>
+    </plurals>
+    <plurals name="video_there">
+        <item quantity="one">%1$d was there already.</item>
+        <item quantity="other">%1$d were there already.</item>
+    </plurals>
+    <!-- A button: send the page to a paired computer instead; %1$s its name. -->
+    <string name="video_try_computer">Try with %1$s</string>
+    <!-- A button: look again with the sign-in DDM's browser has for this site; %1$s the site. -->
+    <string name="video_use_sign_in">Use my sign-in for %1$s</string>
+    <string name="video_use_sign_in_text">Your sign-in in DDM\'s browser goes to this site only, for this video only.</string>
+    <!-- The site's own words for why a video can't be had; %1$s the words, often in English. -->
+    <string name="video_site_says">The site says: “%1$s”</string>
+    <!-- Why a page gave no video: a heading and what it means. -->
+    <string name="video_why_network">No answer</string>
+    <string name="video_why_network_text">The phone has no connection, or the site didn\'t answer.</string>
+    <string name="video_why_gone">It isn\'t there any more</string>
+    <string name="video_why_gone_text">The video was removed, or the address is wrong.</string>
+    <string name="video_why_sign_in">Only for people signed in</string>
+    <string name="video_why_sign_in_text">The site shows this video to its members, or to the people its owner chose.</string>
+    <string name="video_why_blocked">The site wants a pause</string>
+    <string name="video_why_blocked_text">It had too many questions from this network, or wants to see that a person is asking. Try again in a while.</string>
+    <string name="video_why_country">Not shown in this country</string>
+    <string name="video_why_country_text">The site doesn\'t show this video where you are.</string>
+    <string name="video_why_not_yet">It hasn\'t begun</string>
+    <string name="video_why_not_yet_text">Come back when it is on: DDM can record it then.</string>
+    <string name="video_why_protected">This video is protected</string>
+    <string name="video_why_protected_text">It may be watched only in the site\'s own player or app. DDM doesn\'t save protected videos.</string>
+    <string name="video_why_none">No video found here</string>
+    <string name="video_why_none_text">DDM found no video on this page that it can save.</string>
+    <string name="video_why_slow">It took too long</string>
+    <string name="video_why_slow_text">The site is slow just now, or the connection is.</string>
+    <string name="video_why_tools">It didn\'t start</string>
+    <string name="video_why_tools_text">The part of DDM that reads video pages didn\'t start on this phone.</string>
+    <string name="video_why_room">The phone is nearly full</string>
+    <string name="video_why_room_text">DDM needs about 100 MB free to get ready for videos.</string>
+    <string name="video_why_other">DDM couldn\'t read this page</string>
+    <string name="video_why_other_text">Sites change now and then. DDM keeps itself up to date with them: try again later.</string>
+    <!-- The phone can't read video pages itself. -->
+    <string name="video_unable">Not on this phone</string>
+    <string name="video_unable_old">Saving videos from their pages needs Android 7 or newer. DDM on a computer can do it.</string>
+    <string name="video_unable_build">This copy of DDM doesn\'t carry the part that reads video pages. DDM on a computer can do it.</string>
+    <string name="video_unable_pair">Pair one in the Computers tab.</string>
 </resources>

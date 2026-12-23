@@ -16,9 +16,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.QueueEntity
 import ke.co.kavangi.dannex.data.ThemeChoice
+import ke.co.kavangi.dannex.downloads.Live
 import ke.co.kavangi.dannex.downloads.Look
+import ke.co.kavangi.dannex.downloads.Problem
 import ke.co.kavangi.dannex.queues.Standing
 import ke.co.kavangi.dannex.ui.oneui.LocalReducedMotion
 import ke.co.kavangi.dannex.ui.phone.AddSeveralPage
@@ -29,6 +33,8 @@ import ke.co.kavangi.dannex.ui.phone.Filter
 import ke.co.kavangi.dannex.ui.phone.Found
 import ke.co.kavangi.dannex.ui.phone.ListChips
 import ke.co.kavangi.dannex.ui.phone.NowPanel
+import ke.co.kavangi.dannex.ui.phone.addressOf
+import ke.co.kavangi.dannex.ui.phone.mainAction
 import ke.co.kavangi.dannex.ui.queues.QueueCard
 import ke.co.kavangi.dannex.ui.queues.QueueHero
 import ke.co.kavangi.dannex.ui.queues.QueueRulesPart
@@ -55,10 +61,10 @@ class DownloadsUiTest {
     }
 
     private val done = mutableListOf<String>()
-    private fun acts() = DownloadActs(
+    private fun acts(looks: Boolean = false) = DownloadActs(
         open = { done += "open" }, toggle = { done += "toggle" }, now = { done += "now" }, share = { done += "share" }, copyLink = { done += "copy" },
         again = { done += "again" }, rename = { done += "rename" }, move = { done += "move" }, queue = { done += "queue" }, address = { done += "address" },
-        checksum = { done += "checksum" }, remove = { done += "remove" },
+        look = { done += "look" }, looks = { looks }, checksum = { done += "checksum" }, remove = { done += "remove" },
     )
 
     @Test
@@ -70,6 +76,28 @@ class DownloadsUiTest {
         for (label in listOf("Share", "Rename", "Move to a folder", "Copy link", "Download again", "Checksum")) rule.onNodeWithText(label).performClick()
         assertEquals(listOf("open", "share", "rename", "move", "copy", "again", "checksum"), done)
         assertEquals("each closes the sheet", 7, closed)
+    }
+
+    @Test
+    fun a_download_that_was_a_page_offers_its_videos() {
+        val e = FakeQueues.of(1).let { it.copy(d = it.d.copy(state = DownloadState.ERROR, error = Problem.WEB_PAGE.code), live = null) }
+        set { Column { DownloadMenu(e, rememberFormats(), "" to null, acts(looks = true), {}, null) } }
+        rule.onNodeWithText("Find the videos on this page").performClick()
+        assertEquals(listOf("look"), done)
+    }
+
+    /** Stopped, a recording becomes its file: it isn't "Pause". A video's address is its page, looked up again by itself. */
+    @Test
+    fun a_recording_is_stopped_and_kept() {
+        val e = FakeQueues.of(1).let {
+            it.copy(d = it.d.copy(size = -1, media = "{}", page = "https://video.example.org/w/1"), live = Live(1 shl 20, -1, 1000, 1, step = Live.Step.RECORDING, recorded = 61_000))
+        }
+        set { Column { DownloadMenu(e, rememberFormats(), "" to null, acts(), {}, null) } }
+        rule.onNodeWithText("Stop and keep").performClick()
+        assertEquals(listOf("toggle"), done)
+        rule.onNodeWithText("Use a new address").assertDoesNotExist()
+        assertEquals("https://video.example.org/w/1", addressOf(e.d))
+        assertEquals(R.string.action_pause, mainAction(e.d).first)
     }
 
     @Test

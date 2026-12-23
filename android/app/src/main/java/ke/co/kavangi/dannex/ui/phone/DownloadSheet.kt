@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +61,7 @@ import ke.co.kavangi.dannex.ui.oneui.Sheet
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.video.VideoDesk
 
 /** What a download's sheet and page do, given by the screen that shows them. */
 class DownloadActs(
@@ -76,6 +78,9 @@ class DownloadActs(
     val move: (DownloadEntity) -> Unit,
     val queue: (DownloadEntity) -> Unit,
     val address: (DownloadEntity) -> Unit,
+    /** Look for the videos on the page its address is, where the phone can. */
+    val look: (DownloadEntity) -> Unit,
+    val looks: (DownloadEntity) -> Boolean,
     val checksum: (DownloadEntity) -> Unit,
     val remove: (Entry.Download) -> Unit,
 )
@@ -86,12 +91,14 @@ fun actsOf(context: Context, vm: PhoneViewModel, asks: DownloadAsks) = DownloadA
     toggle = vm::toggleRun,
     now = vm::now,
     share = { vm.share(context, listOf(it)) },
-    copyLink = { vm.copyLink(context, it.url) },
+    copyLink = { vm.copyLink(context, addressOf(it)) },
     again = { vm.again(it) },
     rename = asks::rename,
     move = asks::move,
     queue = { asks.queue(listOf(it)) },
     address = asks::address,
+    look = asks::look,
+    looks = { it.error == Problem.WEB_PAGE.code && vm.looksAt(it.url) },
     checksum = asks::checksum,
     remove = { asks.remove(listOf(it)) },
 )
@@ -105,6 +112,9 @@ internal fun heldByQueue(d: DownloadEntity): Boolean = d.state == DownloadState.
 fun DownloadSheet(e: Entry.Download, fmt: Formats, line: Pair<String, Color?>, acts: DownloadActs, onDismiss: () -> Unit, onDetails: (() -> Unit)?) {
     Sheet(onDismiss) { DownloadMenu(e, fmt, line, acts, onDismiss, onDetails) }
 }
+
+/** Where a download comes from, as a person knows it: a video's page, not where its streams were for an hour. */
+internal fun addressOf(d: DownloadEntity): String = if (d.media != null) d.page ?: VideoDesk.plain(d.url) else d.url
 
 /** The sheet's content: the file, its main action, then every other one by name. */
 @Composable
@@ -127,7 +137,7 @@ fun ColumnScope.DownloadMenu(e: Entry.Download, fmt: Formats, line: Pair<String,
     }
     Spacer(Modifier.height(18.dp))
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        val (label, icon) = mainAction(d)
+        val (label, icon) = mainAction(d, e.recording)
         PillButton(stringResource(label), Modifier.weight(1f).testTag("download-main"), icon = icon) {
             when {
                 done -> then(acts.open)()
@@ -139,7 +149,9 @@ fun ColumnScope.DownloadMenu(e: Entry.Download, fmt: Formats, line: Pair<String,
             done -> SoftButton(stringResource(R.string.action_share), Modifier.weight(1f), icon = Icons.Rounded.Share, onClick = then(acts.share))
             // The phone is full: Android's storage page, then Try again.
             d.error == Problem.DISK_FULL.code -> SoftButton(stringResource(R.string.action_free_space), Modifier.weight(1f), icon = Icons.Rounded.CleaningServices) { SystemPages.storage(context) }
-            own && (d.error == Problem.GONE.code || d.error == Problem.DENIED.code) ->
+            // Its address is a page: the videos on it.
+            acts.looks(d) -> SoftButton(stringResource(R.string.video_look_page), Modifier.weight(1f), onClick = then(acts.look))
+            own && d.media == null && (d.error == Problem.GONE.code || d.error == Problem.DENIED.code) ->
                 SoftButton(stringResource(R.string.action_renew), Modifier.weight(1f), icon = Icons.Rounded.AddLink, onClick = then(acts.address))
         }
     }
@@ -156,7 +168,7 @@ fun ColumnScope.DownloadMenu(e: Entry.Download, fmt: Formats, line: Pair<String,
     if (own) {
         SheetRow(Icons.Rounded.ContentCopy, stringResource(R.string.action_copy_link), onClick = then(acts.copyLink))
         if (done) SheetRow(Icons.Rounded.Download, stringResource(R.string.action_again), onClick = then(acts.again))
-        else SheetRow(Icons.Rounded.AddLink, stringResource(R.string.action_renew), onClick = then(acts.address))
+        else if (d.media == null) SheetRow(Icons.Rounded.AddLink, stringResource(R.string.action_renew), onClick = then(acts.address))
     }
     if (done) SheetRow(Icons.Rounded.Verified, stringResource(R.string.action_checksum), onClick = then(acts.checksum))
     Divider(Modifier.padding(vertical = 4.dp))
@@ -166,12 +178,12 @@ fun ColumnScope.DownloadMenu(e: Entry.Download, fmt: Formats, line: Pair<String,
     }
 }
 
-/** The one thing to do with [d] as it stands. */
-internal fun mainAction(d: DownloadEntity): Pair<Int, ImageVector> = when (d.state) {
+/** The one thing to do with [d] as it stands; [recording]: a live broadcast is, which can't go on later from where it was. */
+internal fun mainAction(d: DownloadEntity, recording: Boolean = false): Pair<Int, ImageVector> = when (d.state) {
     DownloadState.DONE -> doneAction(d.fileName)
     DownloadState.PAUSED -> if (d.error == Receiving.CONFIRM) R.string.action_save to Icons.Rounded.Download else R.string.action_resume to Icons.Rounded.PlayArrow
     DownloadState.ERROR -> R.string.action_retry to Icons.Rounded.Refresh
-    else -> if (heldByQueue(d)) R.string.action_download_now to Icons.Rounded.PlayArrow else R.string.action_pause to Icons.Rounded.Pause
+    else -> if (recording) R.string.action_stop_recording to Icons.Rounded.Stop else if (heldByQueue(d)) R.string.action_download_now to Icons.Rounded.PlayArrow else R.string.action_pause to Icons.Rounded.Pause
 }
 
 /** A row of a sheet: what it does, by name. */
