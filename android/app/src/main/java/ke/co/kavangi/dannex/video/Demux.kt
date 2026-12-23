@@ -147,9 +147,27 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
             val to = end - offset
             val from = to - size
             if (from < start) throw IOException("a sample without its bytes")
-            if (type == C.TRACK_TYPE_VIDEO || type == C.TRACK_TYPE_AUDIO) samples.addLast(Sample(timeUs, flags and C.BUFFER_FLAG_KEY_FRAME != 0, buf.copyOfRange(from, to)))
+            if (type == C.TRACK_TYPE_VIDEO || type == C.TRACK_TYPE_AUDIO) {
+                var bytes = buf.copyOfRange(from, to)
+                // Media3's reader, telling H.264 frames apart by their slices where nothing marks them,
+                // ends a sample again at each part after a slice: a key frame's parameter sets would
+                // come as frames of their own, holding no picture. They go with the picture after them.
+                if (kind == Kind.TS && type == C.TRACK_TYPE_VIDEO && format?.sampleMimeType == MimeTypes.VIDEO_H264) {
+                    held?.let { bytes = it + bytes }
+                    held = null
+                    if (!hasPicture(bytes)) {
+                        held = bytes
+                        start = to
+                        return
+                    }
+                }
+                samples.addLast(Sample(timeUs, flags and C.BUFFER_FLAG_KEY_FRAME != 0, bytes))
+            }
             start = to
         }
+
+        /** A TS's H.264 parts that came as a sample without a picture: put before the next one's. */
+        var held: ByteArray? = null
     }
 
     private val tracks = LinkedHashMap<Int, Track>()
@@ -186,6 +204,20 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
 
     private companion object {
         const val TS_PACKET = 188
+
+        /** Whether an H.264 sample (a start code before each part) holds a slice of a picture, not only its sets and notes. */
+        fun hasPicture(b: ByteArray): Boolean {
+            var i = 0
+            while (i + 3 < b.size) {
+                if (b[i].toInt() == 0 && b[i + 1].toInt() == 0 && b[i + 2].toInt() == 1) {
+                    if ((b[i + 3].toInt() and 0x1f) in 1..5) return true
+                    i += 3
+                } else {
+                    i++
+                }
+            }
+            return false
+        }
         const val SYNC: Byte = 0x47
 
         /**
@@ -351,7 +383,10 @@ class Demuxer(private val reel: Reel, private val kind: Kind) : Closeable {
         val p = placeOf(timeUs)?.first ?: return false
         extractor.seek(p.position, timeUs)
         reopen(p.position)
-        tracks.values.forEach { it.samples.clear() }
+        tracks.values.forEach {
+            it.samples.clear()
+            it.held = null
+        }
         ended = false
         return true
     }
