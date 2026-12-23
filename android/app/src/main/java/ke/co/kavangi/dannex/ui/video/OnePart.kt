@@ -89,7 +89,8 @@ internal fun ColumnScope.OnePart(chooser: VideoChooser, p: Pick, computers: List
     val label = when {
         c == null -> text(R.string.action_download)
         p.video.live -> text(R.string.video_record)
-        else -> listOfNotNull(text(R.string.action_download), qualityName(c), sizeText(fmt, p.size, c.about || p.part).takeIf { computer == null }).joinToString(" · ")
+        // A size kept on one line ("218 MB", never "MB" alone under it when the words are large).
+        else -> listOfNotNull(text(R.string.action_download), qualityName(c), sizeText(fmt, p.size, c.about || p.part)?.replace(' ', '\u00a0').takeIf { computer == null }).joinToString(" · ")
     }
     PillButton(
         label, Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("video-go"), enabled = c != null && !chooser.saving && !away.busy,
