@@ -336,7 +336,12 @@ function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $
       if ($r.status) { Log "  the log: not installed: $($r.status)" }
     }
     $r.marker = Test-Path "$copy\NEW-COPY.txt"
-    $left = @(Get-ChildItem $copy -Name -Force | Where-Object { $_ -like "*.old" -or $_ -like ".ddm-update*" })
+    # The new copy removes the old programs as soon as nothing runs them (the old copy's crash
+    # monitor ends a moment after it): within its 35 s of tries.
+    $leftover = { @(Get-ChildItem $copy -Name -Force | Where-Object { $_ -like "*.old" -or $_ -like ".ddm-update*" }) }
+    $until = (Get-Date).AddSeconds($(if ($r.started) { 40 } else { 0 }))
+    while (((& $leftover).Count) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+    $left = @(& $leftover)
     $r.intact = ($left.Count -eq 0) -and ((Hash "$copy\dannexdownloadmanager.exe") -eq $exeHash)
     Log "  folder: $((Get-ChildItem $copy -Name -Force) -join ', ')"
     return $r
