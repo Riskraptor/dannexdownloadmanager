@@ -581,3 +581,71 @@ fn damage_is_not_called_a_wrong_password() {
     let r = run(&a, &dest, Some("another"), Subfolder::Never).0;
     assert!(matches!(r, Err(Error::WrongPassword)), "{r:?}");
 }
+
+/// Files picked out of a ZIP: those alone, each at its path, a name taken already numbered, and
+/// only from the archive that was listed.
+#[test]
+fn some_files_come_out_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.zip");
+    let big = vec![7u8; 100_000];
+    zip_of(
+        &path,
+        &[
+            ("docs/read me.txt", b"hello"),
+            ("big.bin", &big),
+            ("docs/other.txt", b"not this one"),
+        ],
+        None,
+    );
+    let bytes = std::fs::read(&path).unwrap();
+    let find = |name: &[u8]| bytes.windows(name.len()).position(|w| w == name).unwrap() as u64;
+    let want = |name: &str, size| Wanted {
+        name: name.into(),
+        at: find(name.as_bytes()) - 30,
+        size,
+    };
+    let wanted = [
+        want("big.bin", big.len() as u64),
+        want("docs/read me.txt", 5),
+    ];
+    let dest = dir.path().join("out");
+    std::fs::create_dir_all(&dest).unwrap();
+    std::fs::write(dest.join("big.bin"), b"someone else's").unwrap();
+    let (mut placed, mut unpacked, mut read) = (Vec::new(), 0, Vec::new());
+    let mut on = |s: Step<'_>| match s {
+        Step::Placed { which, path } => placed.push((which, path.to_path_buf())),
+        Step::Unpacked(n) => unpacked += n,
+        Step::Reading { which, until } => read.push((which, until)),
+    };
+    let open = || std::fs::File::open(&path).unwrap();
+    pick(open(), &wanted, &dest, None, &mut on).unwrap();
+    assert_eq!(
+        placed,
+        [
+            (1, dest.join("docs").join("read me.txt")),
+            (0, dest.join("big (1).bin")),
+        ]
+    );
+    // Beside each other in the archive: one piece of it, up to the file not wanted.
+    let end = find(b"docs/other.txt") - 30;
+    assert_eq!(read, [(1, end), (0, end)]);
+    assert_eq!(unpacked, 5 + big.len() as u64);
+    assert_eq!(std::fs::read(&placed[0].1).unwrap(), b"hello");
+    assert_eq!(std::fs::read(&placed[1].1).unwrap(), big);
+    assert!(!dest.join("docs").join("other.txt").exists());
+    no_staging(&dest);
+
+    // Another size, another place, a name that would leave the folder.
+    let mut bad = wanted[1].clone();
+    bad.size = 6;
+    assert!(pick(open(), &[bad], &dest, None, &mut |_| {}).is_err());
+    let mut bad = wanted[1].clone();
+    bad.at += 1;
+    assert!(pick(open(), &[bad], &dest, None, &mut |_| {}).is_err());
+    let mut bad = wanted[1].clone();
+    bad.name = "../out.txt".into();
+    assert!(pick(open(), &[bad], &dest, None, &mut |_| {}).is_err());
+    assert!(!dir.path().join("out.txt").exists());
+    no_staging(&dest);
+}

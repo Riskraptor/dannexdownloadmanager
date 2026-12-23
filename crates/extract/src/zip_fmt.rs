@@ -24,7 +24,7 @@ pub fn extract(archive: &Path, w: &mut Writer, password: Option<&str>) -> Result
     }
 }
 
-fn zip_error(e: ZipError, password: Option<&str>) -> Error {
+pub(crate) fn zip_error(e: ZipError, password: Option<&str>) -> Error {
     match e {
         ZipError::InvalidPassword => Error::WrongPassword,
         ZipError::UnsupportedArchive(m) if m == ZipError::PASSWORD_REQUIRED => {
