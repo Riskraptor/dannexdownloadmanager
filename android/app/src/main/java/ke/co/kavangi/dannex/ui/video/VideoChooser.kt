@@ -151,9 +151,14 @@ class VideoChooser(
     private val folderUri: String? = null,
     /** The pages among the phone's downloads. */
     private val there: suspend () -> List<String> = { emptyList() },
+    /** The queue what is saved waits in; null: Settings' choice. */
+    queue: Long? = null,
 ) {
     var page by mutableStateOf(start)
         private set
+
+    /** The queue what is saved waits in, as the person chose it here; null: Settings' choice. */
+    var queue by mutableStateOf(queue)
     var show by mutableStateOf<Show>(Show.Looking)
         private set
 
@@ -254,20 +259,20 @@ class VideoChooser(
     fun save(p: Pick, duplicates: Duplicates? = null) {
         val c = p.choice ?: return
         val w = p.wanted(signedIn) ?: return
-        run(again = { d -> save(p, d) }) { listOf(desk.save(page, p.video, c, w, folderUri, duplicates = duplicates)) }
+        run(again = { d -> save(p, d) }) { listOf(desk.save(page, p.video, c, w, folderUri, queue, duplicates = duplicates)) }
     }
 
     fun save(picks: List<Pick>) = run {
         picks.mapNotNull { p ->
             val c = p.choice ?: return@mapNotNull null
-            desk.save(page, p.video, c, p.wanted(signedIn) ?: return@mapNotNull null, folderUri, duplicates = Duplicates.RENAME)
+            desk.save(page, p.video, c, p.wanted(signedIn) ?: return@mapNotNull null, folderUri, queue, duplicates = Duplicates.RENAME)
         }
     }
 
     fun save(l: ListPick) {
         val from = asked()
         desk.remember(l.list.site, l.quality, privately = page.privately)
-        run { l.chosen.map { e -> desk.save(from, e, l.quality, if (l.numbered) e.index else 0, folderUri) } }
+        run { l.chosen.map { e -> desk.save(from, e, l.quality, if (l.numbered) e.index else 0, folderUri, queue) } }
     }
 
     private fun run(again: ((Duplicates) -> Unit)? = null, block: suspend () -> List<Added>) {

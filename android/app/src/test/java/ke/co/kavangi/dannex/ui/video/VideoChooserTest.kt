@@ -169,6 +169,26 @@ class VideoChooserTest {
     }
 
     @Test
+    fun the_queue_chosen_on_the_sheet_goes_along() {
+        val c = VideoChooser(desk(), now, now, PageRef("https://www.youtube.com/watch?v=a"), queue = 2)
+        c.start()
+        c.save(c.pick)
+        assertEquals("as it was opened", 2L, added.last().queueId)
+        val d = VideoChooser(desk(), now, now, PageRef("https://www.youtube.com/watch?v=a"), queue = 2)
+        d.start()
+        d.queue = 3
+        d.save(d.pick)
+        assertEquals("another chosen on it", 3L, added.last().queueId)
+        // A list's ticked videos, each.
+        answer = { _, from -> listOf100(from, 3) }
+        val l = VideoChooser(desk(), now, now, PageRef("https://www.youtube.com/playlist?list=PL1"), queue = 5)
+        l.start()
+        l.list.tickAll()
+        l.save(l.list)
+        assertEquals(listOf(5L, 5L, 5L), added.takeLast(3).map { it.queueId })
+    }
+
+    @Test
     fun into_a_list_and_back() {
         answer = { p, from -> if ("playlist?list=" in p.url) listOf100(from, 3) else video(p) }
         val c = chooser(PageRef("https://www.youtube.com/watch?v=a&list=PL1"))

@@ -56,7 +56,7 @@ import java.util.Locale
 
 /** One video: what it is, and everything it can be saved as, the usual ready under the thumb. */
 @Composable
-internal fun ColumnScope.OnePart(chooser: VideoChooser, p: Pick, computers: List<ComputerState>, away: Away, onSave: (() -> Unit) -> Unit) {
+internal fun ColumnScope.OnePart(chooser: VideoChooser, p: Pick, computers: List<ComputerState>, away: Away, queueRow: (@Composable () -> Unit)?, onSave: (() -> Unit) -> Unit) {
     val fmt = rememberFormats()
     val computer = computers.firstOrNull { it.id == away.target }
     Scrolling {
@@ -82,7 +82,10 @@ internal fun ColumnScope.OnePart(chooser: VideoChooser, p: Pick, computers: List
             Card { p.offer.sounds.forEachIndexed { i, c -> ChoiceRow(c, p, fmt, last = i == p.offer.sounds.lastIndex) } }
         }
         // A computer takes the quality; its own settings say the rest.
-        if (computer == null) MoreChoices(p)
+        if (computer == null) {
+            MoreChoices(p)
+            queueRow?.let { Card { it() } }
+        }
     }
     Spacer(Modifier.height(10.dp))
     val c = p.choice
@@ -160,7 +163,7 @@ private fun Tag(text: String) {
 
 /** A post of several videos: each ticked, each in its usual quality. */
 @Composable
-internal fun ColumnScope.PostPart(chooser: VideoChooser, post: Show.Post, onSave: (() -> Unit) -> Unit) {
+internal fun ColumnScope.PostPart(chooser: VideoChooser, post: Show.Post, queueRow: (@Composable () -> Unit)?, onSave: (() -> Unit) -> Unit) {
     val fmt = rememberFormats()
     val chosen = post.picks.filter { it.ticked && it.choice != null }
     Scrolling {
@@ -173,6 +176,7 @@ internal fun ColumnScope.PostPart(chooser: VideoChooser, post: Show.Post, onSave
                 if (i < post.picks.lastIndex) Divider()
             }
         }
+        queueRow?.let { Card { it() } }
     }
     Spacer(Modifier.height(10.dp))
     PillButton(

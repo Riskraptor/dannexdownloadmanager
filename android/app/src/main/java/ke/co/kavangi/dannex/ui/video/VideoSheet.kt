@@ -22,11 +22,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.naming.Links
+import ke.co.kavangi.dannex.queues.Queues
 import ke.co.kavangi.dannex.remote.ComputerState
 import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
 import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.oneui.Sheet
+import ke.co.kavangi.dannex.ui.phone.QueueRow
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.rememberPhoneAsks
 import ke.co.kavangi.dannex.ui.share.NameTakenChoice
@@ -46,16 +48,19 @@ import kotlinx.coroutines.launch
 @Composable
 fun VideoSheet(page: PageRef, media: PageMedia? = null, onDismiss: () -> Unit) = VideoSheet(page, media, null, onDismiss)
 
-/** As above, saving in [folderUri] (a folder just picked). */
+/** As above, saving in [folderUri] (a folder just picked), waiting in [queue] (Settings' choice when null) unless another is chosen here. */
 @Composable
-fun VideoSheet(page: PageRef, media: PageMedia? = null, folderUri: String?, onDismiss: () -> Unit) {
+fun VideoSheet(page: PageRef, media: PageMedia? = null, folderUri: String?, queue: Long? = null, onDismiss: () -> Unit) {
     val g = rememberGraph()
     val scope = rememberCoroutineScope()
     val asks = rememberPhoneAsks()
     val computers by g.computers.list.collectAsStateWithLifecycle()
     val states by g.computers.states.collectAsStateWithLifecycle()
     val unpacking by g.video.unpacking.collectAsStateWithLifecycle()
-    val chooser = remember(page.url, media?.url) { VideoChooser(g.video, scope, g.scope, page, media, folderUri) { g.db.downloads().pages() } }
+    val queues by g.queues.list.collectAsStateWithLifecycle()
+    val chooser = remember(page.url, media?.url) {
+        VideoChooser(g.video, scope, g.scope, page, media, folderUri, { g.db.downloads().pages() }, queue ?: g.settings.flow.value.newQueue.toLong())
+    }
     val away = remember(chooser) { Away(chooser, Sender(g), g.scope) }
     val pictures = remember { Pictures(g.downloads.web) }
     LaunchedEffect(chooser) { chooser.start() }
@@ -70,7 +75,11 @@ fun VideoSheet(page: PageRef, media: PageMedia? = null, folderUri: String?, onDi
     }
     Sheet(onDismiss, scrolls = false) {
         CompositionLocalProvider(LocalPictures provides pictures::of) {
-            VideoBody(chooser, unpacking, computers.mapNotNull { states[it.caSha256] }, away, onSave = { asks(it) })
+            VideoBody(
+                chooser, unpacking, computers.mapNotNull { states[it.caSha256] }, away,
+                queueRow = { QueueRow(queues, chooser.queue ?: Queues.NONE, g.queues::standing) { chooser.queue = it } },
+                onSave = { asks(it) },
+            )
         }
     }
 }
@@ -119,9 +128,11 @@ class Away(private val chooser: VideoChooser, private val sender: Sender?, priva
     }
 }
 
-/** The sheet's content: one part for each thing it can show. */
+/** The sheet's content: one part for each thing it can show; [queueRow] where what is saved on the phone waits. */
 @Composable
-fun ColumnScope.VideoBody(chooser: VideoChooser, unpacking: Float?, computers: List<ComputerState>, away: Away, onSave: (() -> Unit) -> Unit) {
+fun ColumnScope.VideoBody(
+    chooser: VideoChooser, unpacking: Float?, computers: List<ComputerState>, away: Away, queueRow: (@Composable () -> Unit)? = null, onSave: (() -> Unit) -> Unit,
+) {
     val sent = away.sent
     if (sent != null) {
         Scrolling {
@@ -133,9 +144,9 @@ fun ColumnScope.VideoBody(chooser: VideoChooser, unpacking: Float?, computers: L
     }
     when (val s = chooser.show) {
         Show.Looking -> LookingPart(chooser, unpacking, computers, away)
-        is Show.One -> OnePart(chooser, s.pick, computers, away, onSave)
-        is Show.Post -> PostPart(chooser, s, onSave)
-        is Show.Many -> ListPart(chooser, s.pick, onSave)
+        is Show.One -> OnePart(chooser, s.pick, computers, away, queueRow, onSave)
+        is Show.Post -> PostPart(chooser, s, queueRow, onSave)
+        is Show.Many -> ListPart(chooser, s.pick, queueRow, onSave)
         is Show.Failed -> FailedPart(chooser, s, computers, away)
         is Show.Unable -> UnablePart(s, computers, away)
         is Show.Taken -> Scrolling { NameTakenChoice(Sent.NameTaken(s.name, s.folder)) { chooser.answer(it) } }

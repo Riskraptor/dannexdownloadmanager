@@ -41,13 +41,16 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.DownloadState
+import ke.co.kavangi.dannex.data.QueueEntity
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.downloads.Added
 import ke.co.kavangi.dannex.downloads.Live
+import ke.co.kavangi.dannex.queues.Standing
 import ke.co.kavangi.dannex.ui.oneui.CardSegment
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
 import ke.co.kavangi.dannex.ui.phone.DownloadRow
 import ke.co.kavangi.dannex.ui.phone.Entry
+import ke.co.kavangi.dannex.ui.phone.QueueRow
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import ke.co.kavangi.dannex.ui.video.Away
@@ -166,7 +169,10 @@ class VideoShotsTest {
         rule.shoot("video", name, looks, capture = capture) {
             Frame {
                 CompositionLocalProvider(LocalPictures provides pictures) {
-                    VideoBody(chooser, unpacking, if (computers) FakeData.computers.take(1) else emptyList(), away) { it() }
+                    VideoBody(
+                        chooser, unpacking, if (computers) FakeData.computers.take(1) else emptyList(), away,
+                        queueRow = { QueueRow(listOf(QueueEntity(id = QueueEntity.MAIN, name = "")), QueueEntity.MAIN, { Standing.Open() }) {} },
+                    ) { it() }
                 }
             }
         }

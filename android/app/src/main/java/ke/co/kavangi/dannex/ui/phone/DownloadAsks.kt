@@ -59,13 +59,17 @@ import ke.co.kavangi.dannex.downloads.NotRenamed
 import ke.co.kavangi.dannex.downloads.Storage
 import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.queues.Queues
+import ke.co.kavangi.dannex.queues.Standing
 import ke.co.kavangi.dannex.queues.label
+import ke.co.kavangi.dannex.queues.words
 import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.ActionIcon
 import ke.co.kavangi.dannex.ui.oneui.DialogButton
+import ke.co.kavangi.dannex.ui.oneui.NavRow
 import ke.co.kavangi.dannex.ui.oneui.OneDialog
 import ke.co.kavangi.dannex.ui.oneui.Progress
 import ke.co.kavangi.dannex.ui.oneui.SnackState
+import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.settings.Choice
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import ke.co.kavangi.dannex.ui.video.VideoSheet
@@ -164,6 +168,24 @@ fun QueueChoice(now: List<Long?>, queues: List<QueueEntity>, onDismiss: () -> Un
     // Several from different queues: none is the chosen one.
     val selected = now.map { it ?: Queues.NONE }.distinct().singleOrNull() ?: -1L
     Choice(stringResource(R.string.queue_choose), options, selected, onDismiss, note = stringResource(R.string.queue_choose_note), onPick = onPick)
+}
+
+/**
+ * The queue new downloads wait in ([queue]), as a row that changes it: its name and what it waits
+ * for now (its hours, a stop). Add a download and the video sheet show it alike.
+ */
+@Composable
+fun QueueRow(queues: List<QueueEntity>, queue: Long, standing: (QueueEntity) -> Standing, onPick: (Long) -> Unit) {
+    val context = LocalContext.current
+    val fmt = rememberFormats()
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    NavRow(
+        stringResource(R.string.info_queue),
+        queues.firstOrNull { it.id == queue }?.let { q ->
+            listOfNotNull(q.label(context), standing(q).takeIf { it !is Standing.Open }?.words(context, fmt, q.timed)).joinToString(" · ")
+        } ?: stringResource(R.string.queue_none),
+    ) { choosing = true }
+    if (choosing) QueueChoice(listOf(queue), queues, { choosing = false }, onPick)
 }
 
 @Composable

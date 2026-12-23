@@ -52,6 +52,7 @@ import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Units
 import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.ActionIcon
+import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.CometProgress
 import ke.co.kavangi.dannex.ui.oneui.FilterChip
 import ke.co.kavangi.dannex.ui.oneui.Flow
@@ -66,7 +67,7 @@ import ke.co.kavangi.dannex.video.Wanted
 
 /** A playlist or a channel: its videos to tick, one quality for all. */
 @Composable
-internal fun ColumnScope.ListPart(chooser: VideoChooser, l: ListPick, onSave: (() -> Unit) -> Unit) {
+internal fun ColumnScope.ListPart(chooser: VideoChooser, l: ListPick, queueRow: (@Composable () -> Unit)?, onSave: (() -> Unit) -> Unit) {
     val k = Ddm.colors
     val fmt = rememberFormats()
     BackLine(chooser)
@@ -113,6 +114,10 @@ internal fun ColumnScope.ListPart(chooser: VideoChooser, l: ListPick, onSave: ((
     if (l.lists) return
     Spacer(Modifier.height(6.dp))
     ForAll(l)
+    queueRow?.let {
+        Card { it() }
+        Spacer(Modifier.height(8.dp))
+    }
     if (chooser.saving) Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) { CometProgress(null, Flow.RUNNING, height = 4.dp) }
     val n = l.chosen.size
     PillButton(

@@ -53,9 +53,6 @@ import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.naming.ClipCatch
 import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.naming.VideoPages
-import ke.co.kavangi.dannex.queues.Standing
-import ke.co.kavangi.dannex.queues.label
-import ke.co.kavangi.dannex.queues.words
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
@@ -66,7 +63,6 @@ import ke.co.kavangi.dannex.ui.oneui.NavRow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Sheet
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
-import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.share.NameTakenChoice
 import ke.co.kavangi.dannex.ui.share.QualityList
@@ -93,7 +89,6 @@ fun AddSheet(
 ) {
     val g = rememberGraph()
     val context = LocalContext.current
-    val fmt = rememberFormats()
     val scope = rememberCoroutineScope()
     val states by g.computers.states.collectAsStateWithLifecycle()
     val computers by g.computers.list.collectAsStateWithLifecycle()
@@ -109,7 +104,6 @@ fun AddSheet(
     // The queue it waits in: Settings' choice until another is picked here.
     val queues by g.queues.list.collectAsStateWithLifecycle()
     var queue by rememberSaveable { mutableLongStateOf(settings.newQueue.toLong()) }
-    var choosing by rememberSaveable { mutableStateOf(false) }
     val sender = remember { Sender(g) }
 
     // A link on the clipboard is what the person most likely came to add (unless Settings →
@@ -162,7 +156,7 @@ fun AddSheet(
     // The page looked at here: its own sheet instead of this one.
     var look by remember { mutableStateOf<PageRef?>(null) }
     look?.let {
-        VideoSheet(it, folderUri = folder?.first, onDismiss = onDismiss)
+        VideoSheet(it, folderUri = folder?.first, queue = queue, onDismiss = onDismiss)
         return
     }
 
@@ -284,12 +278,7 @@ fun AddSheet(
             if (target == ShareTarget.PHONE && torrent == null && !Links.isMagnet(link.trim())) {
                 Spacer(Modifier.height(6.dp))
                 Card {
-                    NavRow(
-                        stringResource(R.string.info_queue),
-                        queues.firstOrNull { it.id == queue }?.let { q ->
-                            listOfNotNull(q.label(context), g.queues.standing(q).takeIf { it !is Standing.Open }?.words(context, fmt, q.timed)).joinToString(" · ")
-                        } ?: stringResource(R.string.queue_none),
-                    ) { choosing = true }
+                    QueueRow(queues, queue, g.queues::standing) { queue = it }
                     if (settings.askFolder) {
                         Divider()
                         NavRow(stringResource(R.string.add_folder), folder?.second ?: stringResource(R.string.folder_use_default)) { pickFolder.launch(null) }
@@ -319,5 +308,4 @@ fun AddSheet(
             icon = Icons.Rounded.Download,
         ) { send() }
     }
-    if (choosing) QueueChoice(listOf(queue), queues, { choosing = false }) { queue = it }
 }
