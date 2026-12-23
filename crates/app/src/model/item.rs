@@ -196,6 +196,9 @@ pub struct Item {
     /// with it once empty when it is deleted or cancelled; never one it found.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub made_dir: Option<PathBuf>,
+    /// It finished, and its archive was tested and is damaged (Options → Archives).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub damaged: bool,
     /// A finished download whose file is no longer on disk ("File missing"), as the last look
     /// off the window's thread found it; memory only.
     #[serde(skip)]
@@ -383,6 +386,7 @@ impl Item {
             pending_mark: None,
             written_files: None,
             made_dir: None,
+            damaged: false,
             missing: false,
             arrived: 0,
             spent: Default::default(),
@@ -706,6 +710,8 @@ impl Item {
         match self.status {
             // i18n: a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
             Status::Complete if self.missing => crate::i18n::t("File missing").into(),
+            // i18n: a download's status: it finished, but its archive was tested and some of its files can't be opened
+            Status::Complete if self.damaged => crate::i18n::t("Damaged").into(),
             // A warning stands against its file: said where it is seen before Open.
             Status::Complete => crate::safety::status_note(self)
                 // i18n: a download's status (state it is in, not a command): finished

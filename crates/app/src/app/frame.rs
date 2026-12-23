@@ -156,6 +156,10 @@ impl App {
         self.auto_resume_tick(now, ctx);
         for id in &finished {
             self.release_link(*id);
+            // Another file than the one tested before.
+            if let Some(i) = self.item(*id) {
+                i.damaged = false;
+            }
             self.failures.remove(id);
             self.auto_resume.forget(*id);
             // A deferred rename runs beside the window (#743): its answer does these then.
@@ -180,6 +184,7 @@ impl App {
         if self.extracts.poll(&mut self.items, ctx) {
             self.dirty = true;
         }
+        self.archives_tested();
         if let Some(password) = self.extracts.opened_with() {
             self.settings.keep_archive_password(&password);
         }

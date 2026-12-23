@@ -487,6 +487,9 @@ pub struct Settings {
     /// Into a folder named after the archive: 0 when it holds several things at its top (smart),
     /// 1 always, 2 never.
     pub extract_subfolder: u8,
+    /// An archive that isn't extracted is tested when its download completes, and the damaged
+    /// parts of a ZIP are downloaded again. On.
+    pub archive_test: bool,
     /// The passwords that opened archives are kept, and tried first on the next ones. On.
     pub archive_passwords_keep: bool,
     /// Them, the last one first, a line each: one secret, kept as the sign-ins are.

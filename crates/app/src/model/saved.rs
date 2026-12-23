@@ -53,6 +53,7 @@ impl Item {
             made_dir,
             spent,
             length_s,
+            damaged,
             // Memory only.
             provisional: _,
             live: _,
@@ -114,6 +115,7 @@ impl Item {
             made_dir: made_dir.clone(),
             spent: *spent,
             length_s: *length_s,
+            damaged: *damaged,
             provisional: false,
             live: None,
             torrent_check: None,
