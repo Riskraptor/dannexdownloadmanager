@@ -250,6 +250,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   window the caption of the connections' bar was beside its middle.
 - Fixed: a screen reader called the drop-down after **When done, turn off the computer** by the next
   line's name.
+- Fixed: the lines of a download's empty speed graph ran through its words "No speed data yet".
+- Fixed: the Categories pane put up a scroll bar under its tree when every name fitted, such as
+  **All Downloads (13)** at its usual width.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
   own animation, as other windows do, and **Minimize to the notification area** works from the
   theme's own title bar too.
