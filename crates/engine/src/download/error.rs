@@ -133,12 +133,18 @@ pub enum NetKind {
     Tls,
 }
 
+/// No answer, or one that broke off: in its middle that is a "decode" error to reqwest (DDM has
+/// nothing decoded by it).
+fn broke(e: &reqwest::Error) -> bool {
+    e.is_connect() || e.is_timeout() || e.is_request() || e.is_body() || e.is_decode()
+}
+
 impl Error {
     /// The network failed, not the server or the file: no connection, one gone quiet or broken
     /// off. A download that ended on it can go on by itself once the network is back.
     pub fn network_lost(&self) -> bool {
         match self {
-            Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
+            Error::Http(h) => broke(h),
             Error::ShortBody | Error::Name(_) => true,
             Error::Net { kind, .. } => *kind != NetKind::Tls,
             _ => false,
@@ -208,7 +214,7 @@ impl Error {
         match self {
             Error::Throttled(..) => true,
             Error::Status(s) => down(*s),
-            Error::Http(h) => h.is_connect() || h.is_timeout() || h.is_request() || h.is_body(),
+            Error::Http(h) => broke(h),
             Error::ShortBody | Error::Name(_) => true,
             // Too many sessions; no data connection; transfer aborted; file busy; local error.
             Error::FtpReply { code, .. } => matches!(code, 421 | 425 | 426 | 450 | 451),

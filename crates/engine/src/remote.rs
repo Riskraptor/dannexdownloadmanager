@@ -247,10 +247,32 @@ impl RemoteFile {
             if tries > self.opts.max_retries {
                 return Err(e);
             }
-            self.rt.block_on(cancellable(&self.cancel, async {
-                tokio::time::sleep(wait.min(Duration::from_secs(30))).await;
-                Ok(())
-            }))?;
+            self.pause(wait)?;
+        }
+    }
+
+    /// `wait`, 30 seconds at most, unless the reading is cancelled meanwhile.
+    fn pause(&self, wait: Duration) -> Result<(), Error> {
+        self.rt.block_on(cancellable(&self.cancel, async {
+            tokio::time::sleep(wait.min(Duration::from_secs(30))).await;
+            Ok(())
+        }))
+    }
+
+    /// The bytes at `self.at`, asked for again when the connection breaks while it sends them: at
+    /// once the first time, then after a while, as a download's connections do.
+    fn next_again(&mut self) -> Result<Bytes, Error> {
+        let mut tries = 0;
+        loop {
+            match self.next() {
+                Err(e) if e.network_lost() && tries < self.opts.max_retries => {}
+                r => return r,
+            }
+            self.open = None;
+            if tries > 0 {
+                self.pause(self.opts.retry_delay * 2u32.saturating_pow((tries - 1).min(5)))?;
+            }
+            tries += 1;
         }
     }
 
@@ -334,27 +356,19 @@ impl Read for RemoteFile {
             self.at += n as u64;
             return Ok(n);
         }
-        let mut tries = 0;
-        loop {
-            match self.next() {
-                Ok(bytes) => {
-                    let n = buf.len().min(bytes.len());
-                    buf[..n].copy_from_slice(&bytes[..n]);
-                    self.at += n as u64;
-                    return Ok(n);
+        match self.next_again() {
+            Ok(bytes) => {
+                let n = buf.len().min(bytes.len());
+                buf[..n].copy_from_slice(&bytes[..n]);
+                self.at += n as u64;
+                Ok(n)
+            }
+            Err(e) => {
+                let words = e.to_string();
+                if let Ok(mut f) = self.reading.failure.lock() {
+                    *f = Some(e);
                 }
-                // The connection broke while it sent: asked again from here.
-                Err(e) if e.network_lost() && tries < self.opts.max_retries => {
-                    tries += 1;
-                    self.open = None;
-                }
-                Err(e) => {
-                    let words = e.to_string();
-                    if let Ok(mut f) = self.reading.failure.lock() {
-                        *f = Some(e);
-                    }
-                    return Err(io::Error::other(words));
-                }
+                Err(io::Error::other(words))
             }
         }
     }

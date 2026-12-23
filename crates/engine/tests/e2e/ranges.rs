@@ -45,6 +45,21 @@ async fn a_sites_copies_with_their_own_dates_are_one_file() {
     assert!(parts > 1, "on several connections: {log:#?}");
 }
 
+/// A connection that always breaks in the middle of the file is the network's failure, not the
+/// file's: the download goes on by itself later.
+#[tokio::test]
+async fn an_answer_that_always_breaks_off_is_a_network_failure() {
+    let s = server("no_range=true&drop_after=256K").await;
+    let dir = tempfile::tempdir().unwrap();
+    let req = Request {
+        url: s.url("/gen/1M?seed=5").parse().unwrap(),
+        headers: Default::default(),
+        dest: Destination::Dir(dir.path().to_owned()),
+    };
+    let e = Download::start(req, fast_opts()).wait().await.unwrap_err();
+    assert!(e.network_lost(), "{e:?}");
+}
+
 #[tokio::test]
 async fn no_range_server_uses_one_connection() {
     // Rate-limited: unlimited, the 200 sent to a range attempt can fit whole into the socket
