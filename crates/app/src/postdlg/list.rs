@@ -29,7 +29,7 @@ impl PostDialog {
         let line_y = o.y + 70.0;
         let (msg, color, x) = if let Some(l) = &self.looking {
             if l.getting_ready() {
-                crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+                crate::loading::spinner(ui, pos2(winui::mx(o.x + 18.0), line_y - 4.0), 6.0);
                 (
                     // i18n: in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
                     crate::i18n::t("Getting ready...").to_owned(),

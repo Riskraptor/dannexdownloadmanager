@@ -174,7 +174,7 @@ pub(crate) fn table_in(
         // Its menu, under the box and the texts (which leave it the right button).
         if files.is_some() && whole {
             let at = egui::Rect::from_min_size(
-                egui::pos2(body.left(), top),
+                egui::pos2(o.x + x0 + 2.0, top),
                 egui::vec2(body.width() - 17.0, TABLE_ROW),
             );
             let resp = ui.interact(winui::rect(at), key.with(("row", k)), winui::pointer_only());

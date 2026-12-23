@@ -461,12 +461,12 @@ impl Batch {
         if self.folder.is_empty() && !edit.has_focus() {
             winui::text_fit(
                 &p,
-                rc.left() + 6.0,
+                o.x + 108.0,
                 o.y + 279.0,
                 // i18n: Batch download: in the empty "Save to" box: where the files go when no folder is chosen
                 crate::i18n::t("Each file's category's folder"),
                 winui::TEXT_DISABLED(),
-                rc.right() - 4.0,
+                o.x + browse_x - 12.0,
             );
         }
         if winui::button_light(

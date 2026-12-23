@@ -171,7 +171,7 @@ impl VideoDialog {
             system_ffmpeg.map(str::to_owned)
         };
         if missing == Some(Tool::YtDlp) && waiting.is_none() {
-            crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(winui::mx(o.x + 18.0), line_y - 4.0), 6.0);
             winui::fit(
                 ui,
                 &p,
@@ -227,7 +227,7 @@ impl VideoDialog {
                 "video-offer",
             );
         } else if missing == Some(Tool::Ffmpeg) {
-            crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(winui::mx(o.x + 18.0), line_y - 4.0), 6.0);
             winui::fit(
                 ui,
                 &p,

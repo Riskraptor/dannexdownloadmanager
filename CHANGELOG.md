@@ -340,6 +340,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on macOS: DDM stayed light after the system turned dark; Chinese could be drawn very bold.
 - Fixed on Linux and macOS: **Start with the system** was ticked though the program it started was
   gone.
+- Fixed: in Arabic and other right-to-left languages the turning mark of a look-up stood at the far
+  side of its window, away from its words.
 - Fixed: in Arabic and other right-to-left languages an upload speed stood the wrong way round in the
   list; in the Scheduler long column titles (German) ran over the next column.
 - `--version` and `--help` answer in the terminal instead of opening DDM.
