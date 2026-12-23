@@ -43,6 +43,20 @@ pub const TITLES: [&str; COLS] = [
     // i18n: column title over small pictures (an arrow, a tick, a cross): how the download stands
     "State",
 ];
+
+/// Column `col`'s whole name, as the menus, Choose columns and a narrow title's tip say it: its
+/// title, but the one-letter Q by its word, and State apart from Status (one word in German, in
+/// French and in most languages).
+pub fn whole_name(col: usize) -> &'static str {
+    match col {
+        // i18n: the narrow "Q" column's whole name (its title's tooltip, the list of columns)
+        1 => crate::i18n::tc("column", "Queue"),
+        // i18n: the whole name of the "State" column, small pictures (an arrow, a tick, a cross) that show how a download stands; "Status" is another column, in words
+        STATE => crate::i18n::tc("column", "Status icon"),
+        _ => crate::i18n::tc("column", TITLES[col]),
+    }
+}
+
 /// View → Arrange files' orders that have no column of their own: by the folder a download is
 /// saved in, by its Referer, by the web page it belongs to. Sort slots after the columns' (a
 /// layout saved with one reads as unsorted in a DDM from before them).

@@ -139,7 +139,7 @@ pub(super) fn filter_box(ui: &mut Ui, st: &mut ListState) {
                 None => {
                     let label = crate::i18n::fmt(
                         crate::i18n::t("{column} contains"),
-                        &[("column", crate::i18n::tc("column", TITLES[col]))],
+                        &[("column", whole_name(col))],
                     );
                     winui::text(&p, o.x + 10.0, o.y + 20.0, &label, winui::TEXT());
                     let mut t = match &st.filters[col] {

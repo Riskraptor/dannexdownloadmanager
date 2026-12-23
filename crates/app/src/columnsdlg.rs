@@ -105,16 +105,6 @@ impl Columns {
     }
 }
 
-/// A column's name as the header writes it (its own words), and the narrow Q by its whole name,
-/// as the header's column chooser names it.
-fn column_name(col: usize) -> &'static str {
-    if list::TITLES[col] == "Q" {
-        crate::i18n::tc("column", "Queue")
-    } else {
-        crate::i18n::tc("column", list::TITLES[col])
-    }
-}
-
 /// The window's id (`dialogs::dialog_viewport`), its width, and the list's rows (every column
 /// shows without scrolling).
 pub const ID: &str = "columns";
@@ -188,7 +178,7 @@ impl CustomizeColumns {
                     rows,
                     |ui, clip, i, row, look| {
                         let (col, mut on) = cols.get(i);
-                        let name = column_name(col);
+                        let name = list::whole_name(col);
                         look.name = name.to_owned();
                         let at = pos2(row.left() + 5.0, row.top() + 2.0);
                         if cols.can_hide(i) {
@@ -207,7 +197,7 @@ impl CustomizeColumns {
                 }
                 if ev.focused {
                     rows.type_to(ui, "columns", cols.count(), |i| {
-                        column_name(cols.get(i).0).to_owned()
+                        list::whole_name(cols.get(i).0).to_owned()
                     });
                 }
                 let sel = rows.selected.filter(|s| *s < cols.count());
