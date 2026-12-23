@@ -26,13 +26,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.DownloadState
@@ -188,15 +193,25 @@ class VideoShotsTest {
 
     /** Further down: the sound alone, and what can be chosen besides, opened. */
     @Test fun choices() = shoot("choices", chooser(page) { read(movie(), page) }.also { c -> (c.show as Show.One).pick.run { subtitles = listOf("en"); part(92_000, 301_000) } }) {
-        onNodeWithTag("fold-part").performScrollTo().performClick()
-        mainClock.advanceTimeBy(900)
-        waitForIdle()
-        onNodeWithTag("fold-part").performScrollTo()
-        mainClock.advanceTimeBy(300)
+        toTheEnd()
         onNodeWithTag("fold-subtitles").performClick()
         mainClock.advanceTimeBy(900)
-        waitForIdle()
+        toTheEnd()
+        onNodeWithTag("fold-part").performClick()
+        mainClock.advanceTimeBy(900)
+        toTheEnd()
         onRoot()
+    }
+
+    /**
+     * The sheet scrolled to its end. Not performScrollTo: it scrolls with an animation and waits
+     * for it, and this clock moves only when told to, so it would wait for ever.
+     */
+    private fun ComposeContentTestRule.toTheEnd() {
+        onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasScrollAction()).onFirst()
+            .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 20_000f) }
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
     }
 
     @Test fun live() = shoot(
