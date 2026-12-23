@@ -525,14 +525,14 @@ pub fn progress_band(
         // i18n: progress window: inside the empty speed graph, before the download has sent anything in this session
         let s = crate::i18n::t("No speed data yet");
         let w = winui::text_width(p, s);
-        winui::text_at(
-            p,
-            winui::tahoma(),
-            (inner.center().x - w / 2.0).round(),
-            inner.center().y + 4.0,
-            s,
-            winui::MUTED(),
+        let (x, baseline) = ((inner.center().x - w / 2.0).round(), inner.center().y + 4.0);
+        // On the chart's own colour, as its corner label is: the grid's lines don't cross it.
+        let under = Rect::from_min_max(
+            pos2(x - 4.0, baseline - 10.0),
+            pos2(x + w.ceil() + 4.0, baseline + 3.0),
         );
+        p.rect_filled(under, 2.0, crate::theme::colors().graph);
+        winui::text_at(p, winui::tahoma(), x, baseline, s, winui::MUTED());
     }
     chart_frame(p, rc);
     // i18n: tooltip of the speed graph in a download's progress window
