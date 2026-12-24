@@ -91,7 +91,8 @@ export async function startApp() {
   // Real sites need DDM's video helper, which a test copy gets only when told to.
   const env = process.env.E2E_SITES ? { ...process.env, MDM_TEST_FETCH: "1" } : process.env;
   spawn(appExe, [], { env, stdio: "ignore", detached: false });
-  await until("the test instance", 20000, () => mdmList().then(() => true, () => false));
+  // A computer short of memory takes most of a minute (DDM starts again with another renderer).
+  await until("the test instance", 90000, () => mdmList().then(() => true, () => false));
 }
 
 // Saved and quit through its channel; stopped if it doesn't.

@@ -240,10 +240,12 @@ export async function firefox(bin, profile, dl, page, ready) {
       return r.result.value;
     };
     // The tab's requests to `hosts` answered here (as in Chromium, above).
-    let respond = () => null;
+    let respond = null;
     const serve = async (hosts, answer) => {
+      const listens = Boolean(respond);
       respond = answer;
-      bidi.on((m) => {
+      // One listener for the tab: two would answer the same request twice.
+      if (!listens) bidi.on((m) => {
         if (m.method !== "network.beforeRequestSent" || !m.params.isBlocked) return;
         const request = m.params.request.request;
         const r = respond(m.params.request.url);
@@ -254,9 +256,10 @@ export async function firefox(bin, profile, dl, page, ready) {
             statusCode: r.status,
             reasonPhrase: r.status === 200 ? "OK" : "Not Found",
             headers: [{ name: "Content-Type", value: { type: "string", value: r.type } }],
-            body: { type: "string", value: r.body },
+            // Bytes (a sound) as such: refused as a string, they left the page waiting for ever.
+            body: Buffer.isBuffer(r.body) ? { type: "base64", value: r.body.toString("base64") } : { type: "string", value: r.body },
           })
-          .catch(() => {});
+          .catch(() => bidi.send("network.failRequest", { request }).catch(() => {}));
       });
       await bidi.send("session.subscribe", { events: ["network.beforeRequestSent"], contexts: [context] });
       const urlPatterns = hosts.flatMap((hostname) => ["http", "https"].map((protocol) => ({ type: "pattern", protocol, hostname })));
