@@ -9,7 +9,8 @@ do (accounts, store forms, payments). Secrets are named here, never written here
 | Signed releases, DDM updating itself | on from 0.6.2 (the `MDM_RELEASE_KEY` secret) | automatic |
 | Browser extension in each release's files | automatic | Release workflow |
 | Extension in the Chrome Web Store | listed (submitted 2026-11-22) | done: `STORE_LISTED = true` |
-| Extension in Edge Add-ons / Firefox add-ons | not listed yet | you: one form per store (Edge also installs from the Chrome Web Store) |
+| Extension in Firefox add-ons (desktop and Android) | listed: `FIREFOX_PAGE` | you: each new version's upload |
+| Extension in Edge Add-ons | not listed yet | you: one form (Edge also installs from the Chrome Web Store) |
 | Website (https://dannex.kavangi.co.ke) | online: GitHub Pages, DNS in Vercel | automatic |
 | Windows code signing (no SmartScreen warning) | not set up | optional, a certificate |
 | winget, Scoop, Chocolatey | files made with each release, not handed in yet | you: an account and a first submission each |
@@ -293,6 +294,12 @@ step-by-step of each store is in [3. The browser extension](#3-the-browser-exten
 | Microsoft Edge Add-ons | the same Chrome Web Store zip |
 | Firefox add-ons (AMO) | `DannexDownloadManager-<version>-extension-firefox.xpi` (`ddm-firefox.xpi`) |
 
+The packages' version is the workspace `version` in `Cargo.toml`: `pack.ps1` writes it into each
+manifest (their `"version": "0.1.0"` is only a placeholder). Each store refuses a version it
+already has, so a new upload needs a new number there first. An extension newer than the app by
+its first two numbers (2.5 beside 2.4) says, in its button's tooltip, status page and options
+page, to update the app; what that app can't do yet is hidden, never broken.
+
 ### Name and short description
 
 - **Name:** Dannex Download Manager (it comes from the extension's own `_locales`, in 51 languages;
@@ -315,8 +322,17 @@ What it does
   into categories.
 • A Download video button over videos and sound players, in feeds too: pick a quality, with
   its size, or the sound alone.
+• Whole playlists and channels: Download this playlist, from the button on a playlist's page or
+  the toolbar button's menu; on a channel's page, its videos and playlists to choose from in DDM.
 • Right-click a link: Download with DDM. Or Download selected links, Download all links,
-  Download all images, Download all videos and audio with DDM.
+  Download all images, Download all videos and audio with DDM, on pages with any number of
+  links.
+• Download links from all open tabs: the links of every tab open in the browser, of the sites
+  you choose in DDM, in one list in DDM's Link grabber, to tick there. DDM can close those tabs
+  for you afterwards, if you ask it to.
+• Magnet links you click go to DDM, when DDM is the program that opens them.
+• The file types you chose in DDM (a PDF, a song) download instead of opening in the browser,
+  also when a page shows them in a frame.
 • Hold Alt while clicking to leave a download to the browser, or Ctrl+Alt to send any link to
   DDM (both keys can be changed in DDM's Options).
 • One click on its toolbar button turns it off or on (the button grey with an X and OFF while
@@ -361,19 +377,21 @@ counting DDM's downloads: nothing to justify for it any more):
 |---|---|
 | downloads | To see a download as the browser starts it, hand it to DDM, and cancel the browser's copy once DDM took it. |
 | nativeMessaging | To talk to Dannex Download Manager on the same computer (its native messaging host, installed with it). |
-| cookies | So downloads that need you to be signed in keep working in DDM: the site's cookies for that address go with it to DDM on your computer. |
-| contextMenus | For the right-click items: Download with DDM, selected links, all links, all images, all videos and audio. |
+| cookies | So downloads that need you to be signed in keep working in DDM: the site's cookies for that address (and for the sites its download passed through on the way, when the server sent it on) go with it to DDM on your computer. |
+| contextMenus | For the right-click items: Download with DDM, selected links, all links, all images, all videos and audio, links from all open tabs; and the toolbar button's own menu (Download video, or this playlist or channel, from this page; all links; links from all open tabs; Don't take downloads from this site; Help). |
 | storage | For the extension's own settings (paused or not, DDM's file types and excluded sites), on your computer. |
 | webRequest | To see the forms submitted and the video streams and files a page's players load, so DDM gets the same request; it changes nothing. |
-| scripting | To read a page's links, pictures or videos when you choose Download all links / selected links / all images / all videos and audio, and to add the Download button over videos on pages already open when the extension is installed. |
-| declarativeNetRequestWithHostAccess | So the file types you told DDM to take (a PDF, an MP3) download instead of opening in the browser; for those types only, never for sites you excluded. |
+| scripting | To read a page's links, pictures or videos when you choose Download all links / selected links / all images / all videos and audio, or the links of the open tabs when you choose Download links from all open tabs (or ask for them in DDM's Link grabber); and to add the Download button over videos on pages already open when the extension is installed. |
+| declarativeNetRequestWithHostAccess | So the file types you told DDM to take (a PDF, an MP3) download instead of opening in the browser, also when a page shows one in a frame; for those types only, never for sites you excluded. |
 | proxy | Only while you switch on "Download through this browser's VPN or proxy" in its options page: to read which proxy the browser uses, so DDM downloads through it too. It never changes the browser's proxy. |
-| Host permission (all sites) | Downloads and videos can come from any site. |
+| Host permission (all sites) | Downloads and videos can come from any site; and Download links from all open tabs reads the tabs of the sites the person chose in DDM, whichever they are. |
 | Remote code | No: all its code is in the package. |
 
-**Data usage** (tick these, then certify): it handles *Website content* and *Authentication
-information* (the cookies of a download's site) and *Web history* (the address of a download and
-the page it came from), only to perform the download in DDM on the user's own computer.
+**Data usage** (tick these, then certify): it handles *Website content* (a page's links, and
+those of the open tabs when the person asks for them) and *Authentication information* (the
+cookies of a download's site) and *Web history* (the address of a download and the page it came
+from; the open tabs' addresses and titles when the person asks for their links), only to perform
+the download in DDM on the user's own computer.
 Certify: not sold to third parties; not used or transferred for purposes unrelated to the single
 purpose; not used to determine creditworthiness or for lending.
 
@@ -386,6 +404,32 @@ download hand-off can't be tried. The code is not minified or bundled: the packa
 (https://github.com/Riskraptor/dannexdownloadmanager/tree/main/extension).
 data_collection_permissions: none.
 ```
+
+For a new version, add what changed and why it needs what it uses (2.5.0):
+
+```
+New in 2.5.0, with no new permission:
+- Download links from all open tabs (toolbar button and right-click menu, or asked for by the
+  app's Link grabber): reads the links of the open tabs of the sites the person chose in the app,
+  one message per tab to the app over native messaging. A sleeping (discarded) tab is read in a
+  muted tab of the extension's own, opened behind the person's in the same window and container
+  and closed again; private windows are read only when the person asks from a private window.
+  The app may ask the extension to close the tabs read, only when the person ticks that.
+- Download this playlist, and a channel's videos to choose from in the app.
+- A magnet link clicked in a page goes to the app, only while the app is the program that opens
+  magnet links (the app tells the extension so).
+- The Download button finds videos in closed shadow roots (element.openOrClosedShadowRoot), and,
+  for a video that has loaded nothing yet, reads the page's inline scripts for its stream address,
+  only on the person's click. Nothing is sent anywhere but the app.
+- A download's cookies may include those of the sites it was redirected through, so a signed-in
+  download works in the app.
+Nothing is collected or sent to any server of ours; all messages go to the app on the same
+computer (or to another copy of the app the person paired themselves).
+```
+
+Firefox for Android: the same package (`gecko_android` 142 or later). Firefox for Android has no
+right-click or toolbar menus, so the open tabs' links aren't offered there; downloads go to DDM for
+Android as before.
 
 ### Chrome Web Store: appeal text (the 2026-11 "Yellow Nickel" rejection)
 
