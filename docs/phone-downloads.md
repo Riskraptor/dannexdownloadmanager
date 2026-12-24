@@ -71,8 +71,9 @@ card's included.
 
 - **The same file again**: the new one is numbered, `film (1).mp4`, also when the first is from before
   you installed DDM again (Android no longer shows DDM that file, but keeps its name).
-- **No room**: said before the download begins, or when the phone fills up meanwhile. It waits and
-  goes on by itself once there is room.
+- **No room**: said before the download begins. DDM sets the whole file's room aside then, so the
+  phone filling up meanwhile doesn't stop it (on a memory card the file grows as it comes instead).
+  If it runs out of room all the same, the download waits and goes on by itself once there is room.
 - **The memory card is taken out**, or DDM may no longer write in the folder: the download waits
   ("Waiting for its folder") with what it has, and goes on when the folder is back.
 - **Files over 4 GB on a memory card**: many cards are formatted as FAT32, which holds no file that

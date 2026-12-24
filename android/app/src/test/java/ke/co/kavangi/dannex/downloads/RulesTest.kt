@@ -80,6 +80,24 @@ class RulesTest {
     }
 
     @Test
+    fun a_file_set_aside_whole_needs_no_more_room_to_go_on() {
+        // 3 GB set aside at the start, 250 MB of it written, 1.4 GB still free: all the room it needs.
+        val size = web.size
+        val done = 250 * Rules.MB
+        assertEquals(0L, Rules.stillNeeds(size, done, onDisk = size))
+        val stopped = web.copy(done = done, error = Hold.SPACE.code)
+        val s = Settings(wifiOnly = false, minFreeMb = 200)
+        fun at(onDisk: Long?) = Rules.hold(stopped, s, Conditions(mobile, false, noon, free = { 1400 * Rules.MB }, onDisk = { onDisk }))
+        assertNull(at(size))
+        // Written only as it goes (a memory card's file), or not known: the rest is still to come.
+        assertEquals(size - done, Rules.stillNeeds(size, done, onDisk = done))
+        assertEquals(size - done, Rules.stillNeeds(size, done, onDisk = null))
+        assertEquals(Hold.SPACE, at(done))
+        assertEquals(Hold.SPACE, at(null))
+        assertEquals(0L, Rules.stillNeeds(-1, done, onDisk = null))
+    }
+
+    @Test
     fun retries_follow_the_count_and_the_wait() {
         val s = Settings(retryCount = 3, retryWaitSeconds = 0)
         val retryable = Problem.entries.first { it.retry }

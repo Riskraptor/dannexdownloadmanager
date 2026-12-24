@@ -167,6 +167,7 @@ class Downloads(
         ignoreSchedule = ignoreSchedule,
         computerReachable = { item -> val n = net.value; n.local || n.vpn || isLoopback(item.url) || item.computerId?.let { computers().away(it) } == true },
         free = { item -> storage.freeFor(item).takeIf { it >= 0 } },
+        onDisk = storage::onDisk,
         folder = storage::reachable,
     )
 
