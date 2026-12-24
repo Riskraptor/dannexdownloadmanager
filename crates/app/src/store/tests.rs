@@ -753,6 +753,44 @@ fn every_setting_survives_the_list_file() {
     });
 }
 
+/// A list taken back to DDM 2.4.5, which knows Connection's Exceptions but not the sites, and
+/// saved there (without the sites, as that one writes it): the sites' numbers of connections
+/// are still there in 2.4.5, and come back from it. Read here, they change nothing.
+#[test]
+fn sites_connections_stay_through_a_ddm_from_before() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("downloads.json");
+    let layout = crate::list::ListState::default().layout();
+    let mut s = Settings::default();
+    s.site_mut("a.test").connections = 3;
+    s.site_mut("*.b.test").user_agent = "Own/1.0".into();
+    crate::secrets::with_vault(&memory_vault(), || {
+        save_to(&p, 1, &[], &layout, &s, &[]).unwrap();
+        let mut json: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+        assert_eq!(
+            json["settings"]["conn_exceptions"],
+            serde_json::json!([["a.test", 3]]),
+            "what 2.4.5 reads"
+        );
+        assert_eq!(
+            load_from(&p, empty()).settings.sites,
+            s.sites,
+            "unchanged here"
+        );
+        // Saved by 2.4.5: the sites it doesn't know left out.
+        json["settings"].as_object_mut().unwrap().remove("sites");
+        std::fs::write(&p, serde_json::to_vec(&json).unwrap()).unwrap();
+        let back = load_from(&p, empty()).settings;
+        let got: Vec<_> = back
+            .sites
+            .iter()
+            .map(|s| (&*s.site, s.connections))
+            .collect();
+        assert_eq!(got, [("a.test", 3)]);
+    });
+}
+
 /// The browser's native host reads Options from the list file the app writes
 /// (mdm_ipc::capture::CaptureRules): every setting it reads is there under its name, with
 /// the value Options saved, for every one changed from its default; and both sides' defaults
