@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use egui::{Rect, pos2};
 
-use super::bones::{row_bones, sweep_at};
+use super::bones::{light, row_bones, sweep_at};
 use super::*;
 
 /// Nothing shows before SHOW_AFTER; then the signs fade in over FADE_IN, or show whole at once
@@ -32,6 +32,30 @@ fn the_sheen_sweeps_and_rests() {
     assert!(sweep_at(1.49).unwrap() > 0.99);
     assert_eq!(sweep_at(1.6), None, "resting");
     assert!(sweep_at(2.31).unwrap() < 0.01, "the next sweep");
+}
+
+/// The light reaches both of a bone's rounded ends and keeps inside their curve, its peak drawn
+/// (it stopped before them: a bone it crossed had dark ends).
+#[test]
+fn the_sheen_covers_a_bones_round_ends() {
+    let bone = Rect::from_min_max(pos2(10.0, 0.0), pos2(110.0, 10.0));
+    let over = light(bone, 5.0, -100.0, 300.0, 57.0);
+    assert_eq!(over.first().map(|c| c.0), Some(10.0));
+    assert_eq!(over.last().map(|c| c.0), Some(110.0));
+    assert!(over.iter().any(|c| c.0 == 57.0), "the peak");
+    for (x, inset) in over {
+        // As far in as a circle of the corner's radius is there.
+        let d = (x - 10.0).min(110.0 - x).min(5.0);
+        let circle = 5.0 - (25.0 - (5.0 - d) * (5.0 - d)).max(0.0).sqrt();
+        assert!((inset - circle).abs() < 1e-3, "{x}: {inset} for {circle}");
+    }
+    // Only where it is: nothing past its edges, nothing on a bone it is not over.
+    let part = light(bone, 5.0, 40.0, 60.0, 50.0);
+    assert!(
+        part.iter()
+            .all(|c| (40.0..=60.0).contains(&c.0) && c.1 == 0.0)
+    );
+    assert!(light(bone, 5.0, 200.0, 300.0, 250.0).is_empty());
 }
 
 /// The ring's comet turns clockwise from the top once every 1.8 s, its tail clear at its end,

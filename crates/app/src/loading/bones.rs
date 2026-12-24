@@ -6,6 +6,7 @@
 
 use std::time::Duration;
 
+use egui::emath::GuiRounding as _;
 use egui::{Color32, Painter, Rect, Ui, pos2};
 
 use super::{FRAME, reduced};
@@ -134,37 +135,65 @@ fn radius(h: f32) -> f32 {
     }
 }
 
-/// One bone, and the sheen over it where it passes (inside its rounded ends): `sheen` its
-/// middle and half width, its light falling evenly to nothing at its edges (the phone's
-/// gradient: clear, white, clear).
+/// One bone, and the sheen over it where it passes, its rounded ends too: `sheen` its middle
+/// and half width, its light falling evenly to nothing at its edges (the phone's gradient:
+/// clear, white, clear).
 fn paint(p: &Painter, rc: Rect, base: Color32, glow: Color32, sheen: Option<(f32, f32)>) {
+    // On whole pixels, as the bone's own fill is: a light half a pixel off left a line of the
+    // bone along its edge.
+    let rc = rc.round_to_pixels(p.pixels_per_point());
     let radius = radius(rc.height());
     p.rect_filled(rc, radius, base);
     let Some((s, half)) = sheen else { return };
     let half = half.max(1.0);
-    let (l, r) = (
-        (rc.left() + radius).max(s - half),
-        (rc.right() - radius).min(s + half),
-    );
-    if r <= l {
+    let columns = light(rc, radius, s - half, s + half, s);
+    if columns.len() < 2 {
         return;
     }
-    const STEPS: u32 = 8;
     let mut mesh = egui::Mesh::default();
-    for k in 0..=STEPS {
-        // The middle is one of the steps when it is inside (the light's peak is drawn).
-        let x = l + (r - l) * k as f32 / STEPS as f32;
+    for (k, (x, inset)) in columns.into_iter().enumerate() {
         let g = 1.0 - ((x - s) / half).abs().min(1.0);
         let c = mix(base, glow, g);
-        mesh.colored_vertex(pos2(x, rc.top()), c);
-        mesh.colored_vertex(pos2(x, rc.bottom()), c);
+        mesh.colored_vertex(pos2(x, rc.top() + inset), c);
+        mesh.colored_vertex(pos2(x, rc.bottom() - inset), c);
         if k > 0 {
-            let i = 2 * k;
+            let i = 2 * k as u32;
             mesh.add_triangle(i - 2, i - 1, i);
             mesh.add_triangle(i - 1, i, i + 1);
         }
     }
     p.add(egui::Shape::mesh(mesh));
+}
+
+/// The columns the light from `from` to `to` is drawn between on the bone `rc`: each one's x,
+/// and how far the bone's rounded corners take its two ends in there. The light's peak is one
+/// of them where it is on the bone, and so are the corners' own steps.
+pub(super) fn light(rc: Rect, radius: f32, from: f32, to: f32, peak: f32) -> Vec<(f32, f32)> {
+    let (l, r) = (rc.left().max(from), rc.right().min(to));
+    if r <= l {
+        return Vec::new();
+    }
+    const STEPS: u32 = 8;
+    const CORNER: u32 = 4;
+    let mut xs: Vec<f32> = (0..=STEPS)
+        .map(|k| l + (r - l) * k as f32 / STEPS as f32)
+        .collect();
+    xs.push(peak);
+    for k in 1..=CORNER {
+        // Closer together where the corner is steepest.
+        let d = radius * (k as f32 / CORNER as f32).powi(2);
+        xs.push(rc.left() + d);
+        xs.push(rc.right() - d);
+    }
+    xs.retain(|x| (l..=r).contains(x));
+    xs.sort_by(f32::total_cmp);
+    xs.dedup_by(|a, b| (*a - *b).abs() < 0.01);
+    xs.into_iter()
+        .map(|x| {
+            let d = (x - rc.left()).min(rc.right() - x).clamp(0.0, radius);
+            (x, radius - (d * (2.0 * radius - d)).sqrt())
+        })
+        .collect()
 }
 
 /// A column of a skeleton row ([`rows`]).
