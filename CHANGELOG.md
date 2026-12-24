@@ -350,6 +350,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   side of its window, away from its words, and a date's time was read before the date.
 - Fixed: in Arabic and other right-to-left languages an upload speed stood the wrong way round in the
   list; in the Scheduler long column titles (German) ran over the next column.
+- Fixed: in Arabic and other right-to-left languages a long path in a box (Save As) showed its start,
+  the file's name cut off.
 - `--version` and `--help` answer in the terminal instead of opening DDM.
 - Screen readers hear the progress window's figures, what the small buttons of Download File Info do,
   and which tab of how many is open; a size just under a megabyte reads 1.00 MB, not 1024.00 KB.

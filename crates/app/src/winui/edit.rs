@@ -184,6 +184,19 @@ pub fn end_align() -> egui::Align {
     }
 }
 
+/// Is `value`, as a text box shows it, wider than `room`?
+fn wider(ui: &Ui, value: &str, password: bool, room: f32) -> bool {
+    let shown = if password {
+        egui::epaint::text::PASSWORD_REPLACEMENT_CHAR
+            .to_string()
+            .repeat(value.chars().count())
+    } else {
+        value.to_owned()
+    };
+    let galley = ui.painter().layout_no_wrap(shown, tahoma(), TEXT());
+    galley.size().x > room
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn edit_text_with(
     ui: &mut Ui,
@@ -238,6 +251,14 @@ pub(super) fn edit_text_with(
         Default::default()
     };
     aside::note_selection(ui, edit_id);
+    // One longer than its box is laid out from the left, whichever side it is read from: egui
+    // keeps the caret in sight by its distance from the text's left, which a text aligned right
+    // doesn't give (a long path stayed at its start in Arabic, the file's name out of sight).
+    let align = if align == egui::Align::RIGHT && wider(ui, value, password, inner.width()) {
+        egui::Align::LEFT
+    } else {
+        align
+    };
     let te = egui::TextEdit::singleline(value)
         .id(edit_id)
         .align(egui::Align2([align, egui::Align::TOP]))

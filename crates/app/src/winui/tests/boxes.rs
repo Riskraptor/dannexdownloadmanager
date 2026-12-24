@@ -36,6 +36,42 @@ fn pass(
     got
 }
 
+/// Where the caret stands in a focused box 200 px wide from x 20, laid out from the right or not.
+fn caret_at_the_end_of(value: &str, from_the_right: bool) -> f32 {
+    let ctx = context();
+    let mut value = value.to_owned();
+    let mut x = 0.0;
+    for _ in 0..3 {
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            let _s = Surface::enter_if(from_the_right, 0.0, 240.0);
+            let rc = Rect::from_min_size(pos2(20.0, 20.0), egui::vec2(200.0, 21.0));
+            edit_light(ui, rc, &mut value, true, false).request_focus();
+        });
+        out.textures_delta.clear();
+        x = out
+            .platform_output
+            .ime
+            .map_or(0.0, |ime| ime.cursor_rect.center().x);
+    }
+    x
+}
+
+/// Save As in Arabic showed a long path's start: its end, the file's name, was cut off.
+#[test]
+fn a_long_path_shows_its_end_in_a_box_laid_out_from_the_right_too() {
+    let long = r"D:\Downloads\Compressed\a folder with a long name\holiday-photos.zip";
+    for rtl in [false, true] {
+        let x = caret_at_the_end_of(long, rtl);
+        assert!(
+            (190.0..=221.0).contains(&x),
+            "right to left {rtl}: the caret at {x}"
+        );
+    }
+    // A short one stays at its side.
+    assert!(caret_at_the_end_of("a.zip", false) < 80.0);
+    assert!(caret_at_the_end_of("a.zip", true) > 190.0);
+}
+
 fn context() -> egui::Context {
     let ctx = egui::Context::default();
     let mut defs = egui::FontDefinitions::default();
