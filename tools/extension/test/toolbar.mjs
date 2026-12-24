@@ -211,20 +211,62 @@ for (const captureOff of ["integration-off", "browser"]) {
   ok(`the toolbar button: off in DDM's Options (${captureOff}) is an amber OFF, and a click explains`);
 }
 
-// An app older than the extension: still on, and the click still toggles; the tooltip adds the
-// nudge to update it. The status page hears it (`why` update-app).
+// An app older than the extension: still on, and the click still toggles. The tooltip, the status
+// page and the options page say to update it only once this extension has been its version here
+// for 14 days (the extension reaches the stores before DDM's release): not on the first day; on
+// the fifteenth; never once DDM is as new; a new version here counts again; a clock set back
+// counts from now. What reaches the background (`why` update-app) is the same from the start.
 {
-  const { api, calls, listeners, store } = fakeApi({ firefox: false, rules: { version: "0.1.0" } });
-  load(api, false);
-  listeners.startup();
+  const DAY = 24 * 60 * 60 * 1000;
+  const clock = { t: Date.UTC(2027, 0, 1) };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const start = async (kept, version = "0.1.0") => {
+    const made = fakeApi({ firefox: false, rules: { version } });
+    if (kept) made.store.versionSince = kept;
+    load(made.api, false, { Date: FakeDate });
+    made.listeners.startup();
+    await settle();
+    const page = async () => (await ownAsk(made.listeners, { type: "status" })).why;
+    return { ...made, page };
+  };
+  const nudge = { badge: "", color: "#6B6B6B", title: "tip_on\nstatus_update_app", icon: "icons/icon-16.png" };
+  // A fresh install, its first day.
+  const first = await start(null);
+  assert.deepEqual(first.store.versionSince, { version: "0.2.5", at: clock.t }, "the count begins");
+  assert.equal(first.store.status.why, "update-app", "known all the same");
+  assert.equal(button(first.calls).title, "tip_on");
+  assert.equal(await first.page(), null, "the status and options pages say nothing either");
+  await first.listeners.toolbar({ id: 5 });
   await settle();
-  assert.deepEqual(button(calls), { badge: "", color: "#6B6B6B", title: "tip_on\nstatus_update_app", icon: "icons/icon-16.png" });
-  await listeners.toolbar({ id: 5 });
-  await settle();
-  assert.equal(store.paused, true);
-  const s = await ownAsk(listeners, { type: "status" });
+  assert.equal(first.store.paused, true, "the click still toggles");
+  // 13 days on: still nothing; 14: said, on the button and the pages.
+  clock.t += 13 * DAY;
+  const later = await start(first.store.versionSince);
+  assert.equal(button(later.calls).title, "tip_on");
+  clock.t += DAY;
+  const due = await start(first.store.versionSince);
+  assert.deepEqual(button(due.calls), nudge);
+  const s = await ownAsk(due.listeners, { type: "status" });
   assert.deepEqual([s.connected, s.why, s.app, s.behind], [true, "update-app", "0.1.0", false]);
-  ok("the toolbar button: an older app still toggles, the tooltip says to update it");
+  // DDM updated: nothing to say.
+  const updated = await start(first.store.versionSince, "0.2.0");
+  assert.deepEqual([button(updated.calls).title, await updated.page()], ["tip_on", null]);
+  // A new version of the extension (0.2 here, 0.1 kept): the count begins again.
+  const anew = await start({ version: "0.1.9", at: clock.t - 100 * DAY });
+  assert.deepEqual(anew.store.versionSince, { version: "0.2.5", at: clock.t });
+  assert.equal(button(anew.calls).title, "tip_on");
+  // A bug-fix version of the same first two numbers keeps the count.
+  const fix = await start({ version: "0.2.4", at: clock.t - 20 * DAY });
+  assert.deepEqual(button(fix.calls), nudge);
+  // The clock set back: a start ahead of now counts from now.
+  const ahead = await start({ version: "0.2.5", at: clock.t + 30 * DAY });
+  assert.equal(ahead.store.versionSince.at, clock.t);
+  assert.equal(button(ahead.calls).title, "tip_on");
+  ok("an older app: the click still toggles; the nudge to update it only after 14 days of this version");
 }
 
 // DDM newer than the extension (the store's review lagging, a copy not reloaded): connected, and

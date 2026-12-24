@@ -296,9 +296,11 @@ step-by-step of each store is in [3. The browser extension](#3-the-browser-exten
 
 The packages' version is the workspace `version` in `Cargo.toml`: `pack.ps1` writes it into each
 manifest (their `"version": "0.1.0"` is only a placeholder). Each store refuses a version it
-already has, so a new upload needs a new number there first. An extension newer than the app by
-its first two numbers (2.5 beside 2.4) says, in its button's tooltip, status page and options
-page, to update the app; what that app can't do yet is hidden, never broken.
+already has, so a new upload needs a new number there first. The extension goes to the stores
+before the app's release: beside an app older by the first two numbers (2.5 beside 2.4), what that
+app can't do yet is hidden from the first day, never broken, and the note to update the app (its
+button's tooltip, status page and options page) shows only once that version of the extension has
+been installed for 14 days, so it never sends people to an update that isn't out yet.
 
 ### Name and short description
 
