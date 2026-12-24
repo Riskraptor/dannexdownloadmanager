@@ -393,6 +393,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   whose file type is written in codes (`Report%2Ezip`).
 - **Links handed over while DDM is busy are neither lost nor downloaded twice,** and a download
   taken from the browser keeps its name, page and cookies.
+- **A PDF, a song or a video a page shows inside itself goes to DDM too,** like one opened from a
+  link, when its type is in **Options > File types**. To keep them showing on a site, add it to the
+  excluded sites there; for all sites, untick **Also take files the browser would open**
+  (**Options > General > Keys...**).
 - **A magnet link clicked in a page goes to DDM** when DDM opens magnet links, and **Download all
   links** takes any number of them.
 - **Linux:** DDM can be pinned to the dock, has its page in the software centre, and Firefox

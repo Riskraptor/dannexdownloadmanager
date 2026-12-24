@@ -33,7 +33,7 @@ A click on the toolbar button turns taking downloads from this browser off and o
 | The helper program stopped | Grey, red **!** | Opens the status page | **Something is blocking Dannex Download Manager**: security software; or install it again, with the download | [More](#host-failed) |
 | DDM doesn't accept this copy (DDM older than it) | Grey, red **!** | Opens the status page | **Update Dannex Download Manager**, with the download | [More](#forbidden) |
 | A download's details were too large | Grey, red **!** | Opens the status page | **The last download couldn't go to Dannex Download Manager**, and **Try again** | [More](#too-large) |
-| DDM older than the extension | In colour; the tooltip says to update DDM | Turns it off and on | Installed, and **Help → Check for updates...** in DDM | [More](#update-app) |
+| DDM older than the extension, for two weeks or more | In colour; the tooltip says to update DDM | Turns it off and on | Installed, and **Help → Check for updates...** in DDM | [More](#update-app) |
 | DDM newer than the extension | In colour | Turns it off and on | Installed, and how to get the newer extension | [More](#extension-behind) |
 | Two copies in one Chrome, Edge or Brave | The Chrome Web Store's: as above. The one from DDM's folder: grey, amber **!** | The other copy: opens the status page | **Remove this copy**, with a button that removes it | [More](#two-copies) |
 | The Chrome Web Store lists the extension, and yours came from DDM's folder | As above | As above | **Get automatic updates**, once, quietly (also in the right-click menu) | [More](#two-copies) |
@@ -151,7 +151,7 @@ Also check the extension's toolbar button: grey with **OFF** means it's off, and
 
 ## The browser opens PDFs and music instead of sending them {#opened}
 
-DDM also takes the file types the browser would show or play itself (a PDF, an MP3), when they're listed in **Options → File types** and **Also take files the browser would open** is ticked in **Options → General → Keys...**. This needs a Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi) version 128 or later, or Firefox. Sites in DDM's excluded sites keep opening them in the browser. Hold **Alt** while clicking a link to leave it to the browser: Firefox then opens it, while Chromium browsers download it themselves (Alt+click is their own "download link").
+DDM also takes the file types the browser would show or play itself (a PDF, an MP3, also inside a page), when they're listed in **Options → File types** and **Also take files the browser would open** is ticked in **Options → General → Keys...**. This needs a Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi) version 128 or later, or Firefox. Sites in DDM's excluded sites keep opening them in the browser. Hold **Alt** while clicking a link to leave it to the browser: Firefox then opens it, while Chromium browsers download it themselves (Alt+click is their own "download link").
 
 ## No Download video button on YouTube in Chrome, Edge or Brave {#store-youtube}
 

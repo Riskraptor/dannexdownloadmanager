@@ -116,7 +116,7 @@ Files DDM downloads from the browser are marked as coming from the internet, as 
 
 ## Files the browser would open
 
-A PDF, a song or a video that the browser would show or play itself goes to DDM too, when its type is in **Options → File types** (not on the excluded sites). To turn this off, untick **Also take files the browser would open** in **Options → General → Keys...**. This needs a Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi) version 128 or later, or Firefox.
+A PDF, a song or a video that the browser would show or play itself goes to DDM too, when its type is in **Options → File types** (not on the excluded sites): one you open from a link or the address bar, and one a page shows inside itself. To turn this off, untick **Also take files the browser would open** in **Options → General → Keys...**. This needs a Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi) version 128 or later, or Firefox.
 
 ## The toolbar button
 
