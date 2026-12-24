@@ -228,7 +228,7 @@ class FileLook(private val client: () -> OkHttpClient) {
                 mime = mime,
                 name = l.name ?: if (find.kind == PageMedia.Kind.STREAM) find.name else Types.typed(find.name, mime),
                 seconds = find.seconds ?: s?.seconds,
-                height = s?.heights?.firstOrNull() ?: find.height,
+                height = s?.lines?.firstOrNull() ?: find.height,
                 locked = find.locked || s?.locked == true,
                 live = s?.live == true,
                 looked = true,

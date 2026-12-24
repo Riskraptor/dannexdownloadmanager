@@ -42,7 +42,8 @@
     var more = {
       p: true, k: sound ? "audio" : "video", n: name(el),
       d: isFinite(el.duration) && el.duration > 0 ? Math.round(el.duration) : 0,
-      h: el.videoHeight || 0,
+      // The quality's own number: the shorter side, of an upright video too.
+      h: Math.min(el.videoWidth || 0, el.videoHeight || 0),
       i: el.poster ? absolute(el.poster) : ""
     };
     // What an unseen, silent loop plays is decoration: listed, but not as the page's player.
