@@ -33,6 +33,7 @@ mod power;
 mod process;
 mod proxy;
 #[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
 mod reopen;
 mod screens;
 mod session;

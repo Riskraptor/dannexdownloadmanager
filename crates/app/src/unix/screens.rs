@@ -146,10 +146,10 @@ mod linux {
             .first()
             .map_or(0, |d| *d as usize);
         let all = numbers(b"_NET_WORKAREA", 4 * 64)?;
-        let work = all
-            .chunks_exact(4)
-            .nth(desktop)
-            .or_else(|| all.chunks_exact(4).next())
+        let areas = all.as_chunks::<4>().0;
+        let work = areas
+            .get(desktop)
+            .or(areas.first())
             .map(|w| {
                 let n = |k: usize| w[k] as i32;
                 [n(0), n(1), n(0) + n(2), n(1) + n(3)]

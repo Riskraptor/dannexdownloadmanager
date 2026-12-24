@@ -25,8 +25,21 @@ pub fn set(file: &File, sparse: bool) -> bool {
 
 /// The bytes the file at `path` takes on its drive: of a sparse one only what was written. None
 /// when it can't be told.
+#[cfg(windows)]
 pub fn allocated(path: &std::path::Path) -> Option<u64> {
     imp::allocated(path)
+}
+
+#[cfg(unix)]
+pub fn allocated(path: &std::path::Path) -> Option<u64> {
+    use std::os::unix::fs::MetadataExt;
+    // Blocks of 512 bytes, whatever the drive's own are.
+    std::fs::metadata(path).ok().map(|m| m.blocks() * 512)
+}
+
+#[cfg(not(any(windows, unix)))]
+pub fn allocated(_: &std::path::Path) -> Option<u64> {
+    None
 }
 
 #[cfg(windows)]
@@ -108,18 +121,6 @@ mod imp {
 mod imp {
     pub fn set(_: &std::fs::File, _: bool) -> bool {
         false
-    }
-
-    #[cfg(unix)]
-    pub fn allocated(path: &std::path::Path) -> Option<u64> {
-        use std::os::unix::fs::MetadataExt;
-        // Blocks of 512 bytes, whatever the drive's own are.
-        std::fs::metadata(path).ok().map(|m| m.blocks() * 512)
-    }
-
-    #[cfg(not(unix))]
-    pub fn allocated(_: &std::path::Path) -> Option<u64> {
-        None
     }
 }
 

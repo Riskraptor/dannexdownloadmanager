@@ -4,7 +4,7 @@
 //! checks every part and the file's hash; resumes from its part file after a stop; downloads a
 //! wrong block again; takes a link's own source; and shares the parts it has checked.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4};
+use std::net::{IpAddr, Ipv4Addr, SocketAddrV4};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
@@ -350,7 +350,7 @@ async fn the_client_keeps_to_the_network_adapter() {
     let l = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
         .await
         .unwrap();
-    let SocketAddr::V4(server) = l.local_addr().unwrap() else {
+    let std::net::SocketAddr::V4(server) = l.local_addr().unwrap() else {
         unreachable!("loopback IPv4")
     };
     let own = Ipv4Addr::new(127, 0, 0, 2);

@@ -26,7 +26,7 @@ pub fn on_session_end(rt: &tokio::runtime::Handle, ask: impl Fn() + Send + Sync 
 
 fn now() {
     crate::crash::clean_exit();
-    end_process(1);
+    end_now(1);
 }
 
 /// `ask` at the first of `signals`, and `late` on a thread of its own after it.
@@ -78,10 +78,10 @@ fn ignored(sig: libc::c_int) -> bool {
     read && old.sa_sigaction == libc::SIG_IGN
 }
 
-/// The process ends now, all being saved, without the libraries' own last steps: they would talk
+/// This process ends now, all being saved, without the libraries' own last steps: they would talk
 /// to a display that goes away with the session.
 #[allow(unsafe_code)]
-pub fn end_process(code: i32) -> ! {
+pub fn end_now(code: i32) -> ! {
     // SAFETY: ends the process.
     unsafe { libc::_exit(code) }
 }
