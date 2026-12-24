@@ -289,3 +289,6 @@ egui-wgpu = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99
 egui_extras = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 eframe = { path = "vendor/eframe" }
 winit = { path = "vendor/winit" }
+# Where wgpu's memory for Direct3D 12 comes from: the software renderer read a value at every pixel
+# from memory that is slow to read, about 3 s of processor time a frame (its CHANGES.md).
+gpu-allocator = { path = "vendor/gpu-allocator" }

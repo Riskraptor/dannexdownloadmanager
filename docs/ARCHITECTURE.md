@@ -380,9 +380,11 @@ frame doesn't come within 10 seconds (DDM then starts again), a graphics card lo
 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way
 with its reason, which the menu shows (`renderer/failure.rs`). The next starts pass it over, the
 software renderer being the last left; it is tried again after a week or a month, longer each
-time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built
-from copies in `vendor/`, each with a list of DDM's changes (`CHANGES.md`): a frame OpenGL can't
-draw is left out and drawn again instead of ending DDM.
+time it fails again, or when the graphics drivers changed (after an hour, when the first frame was
+late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from
+copies in `vendor/`, each with a list of DDM's changes (`CHANGES.md`): a frame OpenGL can't draw is
+left out and drawn again instead of ending DDM, and the software renderer reads its data from
+ordinary memory.
 
 View → Interface size (`scale.rs`, #262) is egui's zoom factor over the display's own scale:
 every window is laid out in points, so it opens that much larger; one larger than the screen
