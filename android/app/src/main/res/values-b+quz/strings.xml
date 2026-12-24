@@ -6,7 +6,6 @@
     <string name="tab_phone">Celular</string>
     <string name="tab_computers">Computadorakuna</string>
     <string name="tab_player">Player</string>
-    <string name="tab_settings">Akllanakuna</string>
     <string name="action_open_panel">Sichuman panelta kichariy</string>
     <string name="panel_storage">Waqaychana</string>
     <string name="panel_storage_free">%2$s-manta %1$s qhipan</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Uraykachiykuna</string>
     <string name="phone_subtitle_empty">Kay celularpi</string>
     <string name="filter_all">Llapan</string>
-    <string name="filter_active">Ruwakachkan</string>
     <string name="filter_done">Tukusqa</string>
     <string name="filter_torrents">Torrentkuna</string>
     <string name="filter_videos">Videokuna</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Khipuntapas chinkachiy</string>
     <string name="delete_files_too">Khipukunantapas chinkachiy</string>
     <string name="delete_file_on_computer">Khiputa computermantapas chinkachiy</string>
-    <string name="remove_unfinished_text">Kaqkama uraykasqanqa chinkachisqa kanqa.</string>
     <string name="info_sent_by">Kacharqan</string>
     <string name="info_saved_in">Waqaychasqa</string>
     <string name="info_address">Direccion</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">Khiputa akllay</string>
     <string name="setting_schedule">Yupay</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Kay horaskunapi qlla uraykachiy</string>
-    <string name="schedule_on_summary">Kay celularpi uraykachisqakuna kay horaskunata suyanku (tutamanta yupaq datos, upalla celular); computadorakunamanta khipukuna mana suyanchu.</string>
     <string name="schedule_from">Qallariy</string>
     <string name="schedule_to">Tukukuy</string>
-    <string name="banner_schedule_title">%1$s kama suyachkan</string>
-    <string name="banner_schedule_text">Yupaykiqman hina (Allichanakuna). Kunan qallariy ruwaspa.</string>
     <string name="action_start_now">Kunan qallariy</string>
     <string name="add_folder">Maypi waqaychay</string>
     <string name="folder_lost_title">%1$s mana chayanachu</string>
@@ -466,7 +459,6 @@
     <string name="send_files">Wayqikuna</string>
     <string name="send_folder">Huk carpeta</string>
     <string name="send_list">Kachasqa hinallataq kachachkasqa</string>
-    <string name="send_waiting">%1$s-man kachanaq suyachkan</string>
     <string name="share_files_title">Computerman kachay</string>
     <plurals name="running_count">
         <item quantity="other">%d uraykachichkan</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d tinkisqa</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d uraykachichkan</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d kumpyuta</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">Kunan urquchkan</string>
     <string name="now_waiting">Sayarinankama suyachkan</string>
     <string name="now_all_done">Tukurqan</string>
-    <string name="now_left">%1$s qepan</string>
-    <string name="now_waiting_text">Pakasqa, icha turnunta suyachkan</string>
     <string name="now_done_text">Qallasqaykikunata llapan kay celularpin kachkan.</string>
     <string name="day_today">Kunan</string>
     <string name="day_yesterday">Qayna</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">Mana tukusqa uraykachikuna waqaychay</string>
     <string name="setting_keep_partials_summary">Qatiqpi aswan kachun chaymanta qallarin. Mana: mana tukusqa tiqsi chinkachisqa kanqa.</string>
     <string name="setting_connections_note">Aswan conexiónkuna kaqtin sichus utqaymi; wakin sitiokuna pocha kuylla saqinku.</string>
-    <string name="setting_schedule_times">Pachakuna</string>
     <string name="setting_limit_schedule">Akllasqa pachakunapi utqaylla</string>
     <string name="setting_limit_schedule_summary">Qolqichanaq hina red-ta kikiykipaq munaspa (llamkay horakuna, video llamadakuna) utqaylla chaskichiy</string>
     <string name="setting_limit_times">Pachakuna</string>

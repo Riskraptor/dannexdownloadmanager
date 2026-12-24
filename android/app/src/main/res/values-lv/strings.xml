@@ -6,7 +6,6 @@
     <string name="tab_phone">Tālrunis</string>
     <string name="tab_computers">Datori</string>
     <string name="tab_player">Atskaņotājs</string>
-    <string name="tab_settings">Iestatījumi</string>
     <string name="action_open_panel">Atvērt sānu paneli</string>
     <string name="panel_storage">Krātuve</string>
     <string name="panel_storage_free">%1$s brīvs no %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Lejupielādes</string>
     <string name="phone_subtitle_empty">Šajā tālrunī</string>
     <string name="filter_all">Visi</string>
-    <string name="filter_active">Notiek</string>
     <string name="filter_done">Pabeigtie</string>
     <string name="filter_torrents">Torrenti</string>
     <string name="filter_videos">Video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Dzēst arī failu</string>
     <string name="delete_files_too">Dzēst arī tā failus</string>
     <string name="delete_file_on_computer">Dzēst arī failu datorā</string>
-    <string name="remove_unfinished_text">Dzēsts tiks lejupielādētais līdz šim.</string>
     <string name="info_sent_by">Nosūtīja</string>
     <string name="info_saved_in">Saglabāts mapē</string>
     <string name="info_address">Adrese</string>
@@ -272,12 +269,8 @@
     <string name="folder_pick">Izvēlēties mapi</string>
     <string name="setting_schedule">Grafiks</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Lejupielādēt tikai noteiktajās stundās</string>
-    <string name="schedule_on_summary">Lejupielādes šajā tālrunī gaidīs noteiktajās stundās (lētāks naktsdatu trafiks, klusāks tālrunis); faili no jūsu datoriem negaidīs.</string>
     <string name="schedule_from">No</string>
     <string name="schedule_to">Līdz</string>
-    <string name="banner_schedule_title">Gaida līdz %1$s</string>
-    <string name="banner_schedule_text">Saskaņā ar jūsu grafiku (Iestatījumi). Pieskarieties, lai sāktu tagad.</string>
     <string name="action_start_now">Sākt tagad</string>
     <string name="add_folder">Saglabāt mapē</string>
     <string name="folder_lost_title">Nevar piekļūt: %1$s</string>
@@ -468,7 +461,6 @@
     <string name="send_files">Faili</string>
     <string name="send_folder">Mape</string>
     <string name="send_list">Nosūtītie un sūtāmie</string>
-    <string name="send_waiting">Gaida nosūtīšanu uz %1$s</string>
     <string name="share_files_title">Sūtīt uz datoru</string>
     <plurals name="running_count">
         <item quantity="zero">%d darbojas</item>
@@ -494,11 +486,6 @@
         <item quantity="zero">%d savienots</item>
         <item quantity="one">%d savienoti</item>
         <item quantity="other">%d savienoti</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="zero">%d lejupielādē</item>
-        <item quantity="one">%d lejupielādē</item>
-        <item quantity="other">%d lejupielādē</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="zero">%d dators</item>
@@ -573,8 +560,6 @@
     <string name="now_downloading">Notiek lejupielāde</string>
     <string name="now_waiting">Gaida turpinājumu</string>
     <string name="now_all_done">Viss pabeigts</string>
-    <string name="now_left">Atlicis %1$s</string>
-    <string name="now_waiting_text">Apturēts vai gaida savu kārtu</string>
     <string name="now_done_text">Viss, ko sākāt, ir šajā tālrunī.</string>
     <string name="day_today">Šodien</string>
     <string name="day_yesterday">Vakar</string>
@@ -810,7 +795,6 @@
     <string name="setting_keep_partials">Paturēt to, kas ir jau lejupielādēts neizdevušajās lejupielādēs</string>
     <string name="setting_keep_partials_summary">Mēģināt vēlreiz turpina no turienes. Ja izslēgts: nepabeigtā daļa tiek dzēsta.</string>
     <string name="setting_connections_note">Vairāk savienojumu bieži ir ātrāk; daži servera ļauj tikai dažus.</string>
-    <string name="setting_schedule_times">Laiki</string>
     <string name="setting_limit_schedule">Lēnāk noteiktos laikos</string>
     <string name="setting_limit_schedule_summary">Zemāks ātruma ierobežojums, kad tīkls nepieciešams jums pašiem (darba laiks, video zvani)</string>
     <string name="setting_limit_times">Laiki</string>

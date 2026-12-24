@@ -6,7 +6,6 @@
     <string name="tab_phone">ទូរស័ព្ទ</string>
     <string name="tab_computers">កុំព្យូទ័រ</string>
     <string name="tab_player">អ្នកចាក់</string>
-    <string name="tab_settings">ការកំណត់</string>
     <string name="action_open_panel">បើកបន្ទះចំហៀង</string>
     <string name="panel_storage">ទំហំផ្ទុក</string>
     <string name="panel_storage_free">ទំនេរ %1$s នៃ %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ការទាញយក</string>
     <string name="phone_subtitle_empty">នៅលើទូរស័ព្ទនេះ</string>
     <string name="filter_all">ទាំងអស់</string>
-    <string name="filter_active">កំពុងដំណើរការ</string>
     <string name="filter_done">បានបញ្ចប់</string>
     <string name="filter_torrents">ទորents</string>
     <string name="filter_videos">វីដេអូ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">លុបឯកសារផងដែរ</string>
     <string name="delete_files_too">លុបឯកសាររបស់វាផងដែរ</string>
     <string name="delete_file_on_computer">លុបឯកសារចេញពីកុំព្យូទ័រផងដែរ</string>
-    <string name="remove_unfinished_text">អ្វីដែលបានទាញយករហូតមកដល់ឥឡូវនេះនឹងត្រូវលុប។</string>
     <string name="info_sent_by">ផ្ញើដោយ</string>
     <string name="info_saved_in">រក្សាទុកនៅ</string>
     <string name="info_address">អាសយដ្ឋាន</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">ជ្រើសថត</string>
     <string name="setting_schedule">កាលវិភាគ</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ទាញយកតែក្នុងម៉ោងទាំងនេះ</string>
-    <string name="schedule_on_summary">ការទាញយកនៅលើទូរស័ព្ទនេះនឹងរង់ចាំម៉ោងទាំងនេះ (ទិន្នន័យពេលយប់ថោកជាង ទូរស័ព្ទស្ងាត់)។ ឯកសារពីកុំព្យូទ័រមិនរង់ចាំទេ។</string>
     <string name="schedule_from">ចាប់ពី</string>
     <string name="schedule_to">ដល់</string>
-    <string name="banner_schedule_title">កំពុងរង់ចាំដល់ %1$s</string>
-    <string name="banner_schedule_text">តាមកាលវិភាគរបស់អ្នក (ការកំណត់)។ ចុចដើម្បីចាប់ផ្តើមឥឡូវនេះ។</string>
     <string name="action_start_now">ចាប់ផ្តើមឥឡូវនេះ</string>
     <string name="add_folder">រក្សាទុកក្នុង</string>
     <string name="folder_lost_title">មិនអាចចូលដល់ %1$s បានទេ</string>
@@ -466,7 +459,6 @@
     <string name="send_files">ឯកសារ</string>
     <string name="send_folder">ថតមួយ</string>
     <string name="send_list">បានផ្ញើ និងកំពុងផ្ញើ</string>
-    <string name="send_waiting">កំពុងរង់ចាំផ្ញើទៅ %1$s</string>
     <string name="share_files_title">ផ្ញើទៅកុំព្យូទ័រ</string>
     <plurals name="running_count">
         <item quantity="other">កំពុងដំណើរការ %d</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">បានភ្ជាប់ %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">កំពុងទាញយក %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">កុំព្យូទ័រ %d</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">កំពុងទាញយកឥឡូវនេះ</string>
     <string name="now_waiting">កំពុងរង់ចាំបន្ត</string>
     <string name="now_all_done">បានបញ្ចប់ទាំងអស់</string>
-    <string name="now_left">នៅសល់ %1$s</string>
-    <string name="now_waiting_text">បានផ្អាក ឬកំពុងរង់ចាំវេនរបស់ខ្លួន</string>
     <string name="now_done_text">អ្វីៗទាំងអស់ដែលអ្នកបានចាប់ផ្តើម មាននៅលើទូរស័ព្ទនេះ។</string>
     <string name="day_today">ថ្ងៃនេះ</string>
     <string name="day_yesterday">ម្សិលមិញ</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">រក្សាអ្វីដែលការទាញយកដែលបរាជ័យបានទាញមក</string>
     <string name="setting_keep_partials_summary">ពេលព្យាយាមម្តងទៀត នឹងបន្តពីកន្លែងនោះ។ បិទ៖ ផ្នែកដែលមិនទាន់បានបញ្ចប់នឹងត្រូវលុប។</string>
     <string name="setting_connections_note">ការតភ្ជាប់ច្រើនជារឿយៗលឿនជាង ប៉ុន្តែគេហទំព័រខ្លះអនុញ្ញាតតែចំនួនតិច។</string>
-    <string name="setting_schedule_times">ពេលវេលា</string>
     <string name="setting_limit_schedule">យឺតជាងនៅម៉ោងកំណត់</string>
     <string name="setting_limit_schedule_summary">ដែនកំណត់ល្បឿនទាបជាងនេះ ពេលអ្នកត្រូវការបណ្តាញដោយខ្លួនឯង (ម៉ោងធ្វើការ ការហៅវីដេអូ)</string>
     <string name="setting_limit_times">ពេលវេលា</string>

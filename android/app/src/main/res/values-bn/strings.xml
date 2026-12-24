@@ -6,7 +6,6 @@
     <string name="tab_phone">ফোন</string>
     <string name="tab_computers">কম্পিউটার</string>
     <string name="tab_player">প্লেয়ার</string>
-    <string name="tab_settings">সেটিংস</string>
     <string name="action_open_panel">সাইড প্যানেল খুলুন</string>
     <string name="panel_storage">স্টোরেজ</string>
     <string name="panel_storage_free">%2$s-এর মধ্যে %1$s খালি</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ডাউনলোড</string>
     <string name="phone_subtitle_empty">এই ফোনে</string>
     <string name="filter_all">সব</string>
-    <string name="filter_active">চলছে</string>
     <string name="filter_done">সম্পন্ন</string>
     <string name="filter_torrents">টরেন্ট</string>
     <string name="filter_videos">ভিডিও</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ফাইলটিও মুছুন</string>
     <string name="delete_files_too">এর ফাইলগুলোও মুছুন</string>
     <string name="delete_file_on_computer">কম্পিউটার থেকে ফাইলটিও মুছুন</string>
-    <string name="remove_unfinished_text">এখন পর্যন্ত যা ডাউনলোড হয়েছে তা মুছে ফেলা হবে।</string>
     <string name="info_sent_by">পাঠিয়েছেন</string>
     <string name="info_saved_in">সংরক্ষিত হয়েছে</string>
     <string name="info_address">ঠিকানা</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">ফোল্ডার বেছে নিন</string>
     <string name="setting_schedule">সময়সূচি</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">শুধু এই সময়ের মধ্যে ডাউনলোড করুন</string>
-    <string name="schedule_on_summary">এই ফোনের ডাউনলোড আপনার নির্ধারিত সময় পর্যন্ত অপেক্ষা করবে (রাতের সস্তা ডেটা, নীরব ফোন); কম্পিউটার থেকে পাওয়া ফাইল অপেক্ষা করবে না।</string>
     <string name="schedule_from">শুরু</string>
     <string name="schedule_to">শেষ</string>
-    <string name="banner_schedule_title">%1$s পর্যন্ত অপেক্ষা করছে</string>
-    <string name="banner_schedule_text">আপনার সময়সূচি অনুযায়ী (সেটিংস)। এখনই শুরু করতে ট্যাপ করুন।</string>
     <string name="action_start_now">এখনই শুরু করুন</string>
     <string name="add_folder">সংরক্ষণ করা হবে</string>
     <string name="folder_lost_title">%1$s-এ পৌঁছানো যাচ্ছে না</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ফাইল</string>
     <string name="send_folder">একটি ফোল্ডার</string>
     <string name="send_list">পাঠানো হয়েছে ও পাঠানো হচ্ছে</string>
-    <string name="send_waiting">%1$s-এ পাঠানোর অপেক্ষায়</string>
     <string name="share_files_title">কম্পিউটারে পাঠান</string>
     <plurals name="running_count">
         <item quantity="one">%d টি চলছে</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d টি সংযুক্ত</item>
         <item quantity="other">%d টি সংযুক্ত</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d টি ডাউনলোড হচ্ছে</item>
-        <item quantity="other">%d টি ডাউনলোড হচ্ছে</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d টি কম্পিউটার</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">এখন ডাউনলোড হচ্ছে</string>
     <string name="now_waiting">চালিয়ে যাওয়ার অপেক্ষায়</string>
     <string name="now_all_done">সব সম্পন্ন</string>
-    <string name="now_left">%1$s বাকি</string>
-    <string name="now_waiting_text">বিরতি দেওয়া, অথবा পালার অপেক্ষায়</string>
     <string name="now_done_text">আপনার শুরু করা সবকিছু এই ফোনে আছে।</string>
     <string name="day_today">আজ</string>
     <string name="day_yesterday">গতকাল</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">ব্যর্থ ডাউনলোডের অসম্পূর্ণ অংশ রাখুন</string>
     <string name="setting_keep_partials_summary">আবার চেষ্টা করলে সেখান থেকে চালু হবে। বন্ধ থাকলে অসম্পূর্ণ অংশ মুছে ফেলা হবে।</string>
     <string name="setting_connections_note">বেশি সংযোগ প্রায়ই দ্রুত হয়; কিছু সাইট শুধু কয়েকটি সংযোগের অনুমতি দেয়।</string>
-    <string name="setting_schedule_times">সময়</string>
     <string name="setting_limit_schedule">নির্দিষ্ট সময়ে ধীর গতি</string>
     <string name="setting_limit_schedule_summary">নেটওয়ার্ক নিজের প্রয়োজনে লাগলে (কাজের সময়, ভিডিও কল) কম গতির সীমা</string>
     <string name="setting_limit_times">সময়</string>

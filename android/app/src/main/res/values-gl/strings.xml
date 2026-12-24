@@ -6,7 +6,6 @@
     <string name="tab_phone">Teléfono</string>
     <string name="tab_computers">Ordenadores</string>
     <string name="tab_player">Reprodutor</string>
-    <string name="tab_settings">Axustes</string>
     <string name="action_open_panel">Abrir o panel lateral</string>
     <string name="panel_storage">Almacenamento</string>
     <string name="panel_storage_free">%1$s libres de %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Descargas</string>
     <string name="phone_subtitle_empty">Neste teléfono</string>
     <string name="filter_all">Todos</string>
-    <string name="filter_active">En curso</string>
     <string name="filter_done">Rematados</string>
     <string name="filter_torrents">Torrents</string>
     <string name="filter_videos">Vídeos</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Eliminar tamén o ficheiro</string>
     <string name="delete_files_too">Eliminar tamén os seus ficheiros</string>
     <string name="delete_file_on_computer">Eliminar tamén o ficheiro do ordenador</string>
-    <string name="remove_unfinished_text">Elimínase o que se descargou ata agora.</string>
     <string name="info_sent_by">Enviado por</string>
     <string name="info_saved_in">Gardado en</string>
     <string name="info_address">Enderezo</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Escoller carpeta</string>
     <string name="setting_schedule">Horario</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Descargar só nestas horas</string>
-    <string name="schedule_on_summary">As descargas neste teléfono agardan a estas horas (datos nocturnos máis baratos, un teléfono tranquilo); os ficheiros dos ordenadores non esperan.</string>
     <string name="schedule_from">Desde</string>
     <string name="schedule_to">Ata</string>
-    <string name="banner_schedule_title">Agardando ata as %1$s</string>
-    <string name="banner_schedule_text">Segundo o teu horario (Axustes). Toca para inicialas agora.</string>
     <string name="action_start_now">Iniciar agora</string>
     <string name="add_folder">Gardar en</string>
     <string name="folder_lost_title">Non se pode acceder a %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Ficheiros</string>
     <string name="send_folder">Unha carpeta</string>
     <string name="send_list">Enviados e en envío</string>
-    <string name="send_waiting">Agardando para ir a %1$s</string>
     <string name="share_files_title">Enviar a un ordenador</string>
     <plurals name="running_count">
         <item quantity="one">%d en curso</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d conectado</item>
         <item quantity="other">%d conectados</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d descargando</item>
-        <item quantity="other">%d descargando</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ordenador</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Descargando agora</string>
     <string name="now_waiting">Agardando para continuar</string>
     <string name="now_all_done">Todo feito</string>
-    <string name="now_left">Quedan %1$s</string>
-    <string name="now_waiting_text">En pausa, ou agardando o seu turno</string>
     <string name="now_done_text">Todo o que iniciaches está neste teléfono.</string>
     <string name="day_today">Hoxe</string>
     <string name="day_yesterday">Onte</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Conservar o que teñan as descargas fallidas</string>
     <string name="setting_keep_partials_summary">Ao volver intentar, continúa desde aí. Desactivado: a parte sen terminar elimínase.</string>
     <string name="setting_connections_note">Máis conexións adoitan ser máis rápidas; algunhas webs só permiten poucas.</string>
-    <string name="setting_schedule_times">Horas</string>
     <string name="setting_limit_schedule">Máis lenta a horas fixas</string>
     <string name="setting_limit_schedule_summary">Un límite de velocidade menor mentres precisas a rede ti mesmo (horario de traballo, videochamadas)</string>
     <string name="setting_limit_times">Horas</string>

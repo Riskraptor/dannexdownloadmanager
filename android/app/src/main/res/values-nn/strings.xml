@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Datamaskiner</string>
     <string name="tab_player">Spelar</string>
-    <string name="tab_settings">Innstillingar</string>
     <string name="action_open_panel">Opne sidepanelet</string>
     <string name="panel_storage">Lagring</string>
     <string name="panel_storage_free">%1$s ledig av %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Nedlastingar</string>
     <string name="phone_subtitle_empty">På denne telefonen</string>
     <string name="filter_all">Alle</string>
-    <string name="filter_active">Pågår</string>
     <string name="filter_done">Ferdige</string>
     <string name="filter_torrents">Torrentar</string>
     <string name="filter_videos">Videoar</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Slett fila òg</string>
     <string name="delete_files_too">Slett filene òg</string>
     <string name="delete_file_on_computer">Slett fila frå datamaskina òg</string>
-    <string name="remove_unfinished_text">Det som er lasta ned så langt, vert sletta.</string>
     <string name="info_sent_by">Sendt av</string>
     <string name="info_saved_in">Lagra i</string>
     <string name="info_address">Adresse</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Vel mappe</string>
     <string name="setting_schedule">Tidsplan</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Last berre ned mellom desse tidspunkta</string>
-    <string name="schedule_on_summary">Nedlastingar på denne telefonen ventar på desse tidspunkta (billigare nattdata, ein stille telefon); filer frå datamaskinene dine ventar ikkje.</string>
     <string name="schedule_from">Frå</string>
     <string name="schedule_to">Til</string>
-    <string name="banner_schedule_title">Ventar til %1$s</string>
-    <string name="banner_schedule_text">Etter tidsplanen din (Innstillingar). Trykk for å starte dei no.</string>
     <string name="action_start_now">Start no</string>
     <string name="add_folder">Lagre i</string>
     <string name="folder_lost_title">Kan ikkje nå %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Filer</string>
     <string name="send_folder">Ei mappe</string>
     <string name="send_list">Sendt og under sending</string>
-    <string name="send_waiting">Ventar på å gå til %1$s</string>
     <string name="share_files_title">Send til ei datamaskin</string>
     <plurals name="running_count">
         <item quantity="one">%d køyrer</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d tilkopla</item>
         <item quantity="other">%d tilkopla</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d lastar ned</item>
-        <item quantity="other">%d lastar ned</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d datamaskin</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Lastar ned no</string>
     <string name="now_waiting">Ventar på å halde fram</string>
     <string name="now_all_done">Alt er ferdig</string>
-    <string name="now_left">%1$s att</string>
-    <string name="now_waiting_text">Pausa, eller ventar på si tur</string>
     <string name="now_done_text">Alt du har starta, er på denne telefonen.</string>
     <string name="day_today">I dag</string>
     <string name="day_yesterday">I går</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Behald det mislukka nedlastingar har</string>
     <string name="setting_keep_partials_summary">Prøv igjen held fram derfrå. Av: den ufullstendige delen blir sletta.</string>
     <string name="setting_connections_note">Fleire tilkoplingar er ofte raskare; somme nettstader tillèt berre nokre få.</string>
-    <string name="setting_schedule_times">Tidspunkt</string>
     <string name="setting_limit_schedule">Tregare på fastsette tider</string>
     <string name="setting_limit_schedule_summary">Lågare fartsgrense når du sjølv treng nettverket (arbeidstid, videosamtalar)</string>
     <string name="setting_limit_times">Tidspunkt</string>

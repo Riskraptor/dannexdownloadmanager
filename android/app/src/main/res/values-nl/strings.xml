@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefoon</string>
     <string name="tab_computers">Computers</string>
     <string name="tab_player">Speler</string>
-    <string name="tab_settings">Instellingen</string>
     <string name="action_open_panel">Zijpaneel openen</string>
     <string name="panel_storage">Opslag</string>
     <string name="panel_storage_free">%1$s vrij van %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Downloads</string>
     <string name="phone_subtitle_empty">Op deze telefoon</string>
     <string name="filter_all">Alles</string>
-    <string name="filter_active">Bezig</string>
     <string name="filter_done">Voltooid</string>
     <string name="filter_torrents">Torrents</string>
     <string name="filter_videos">Video\'s</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Ook het bestand verwijderen</string>
     <string name="delete_files_too">Ook de bestanden verwijderen</string>
     <string name="delete_file_on_computer">Ook het bestand van de computer verwijderen</string>
-    <string name="remove_unfinished_text">Wat tot nu toe is gedownload, wordt verwijderd.</string>
     <string name="info_sent_by">Verzonden door</string>
     <string name="info_saved_in">Opgeslagen in</string>
     <string name="info_address">Adres</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Map kiezen</string>
     <string name="setting_schedule">Planning</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Alleen downloaden binnen deze uren</string>
-    <string name="schedule_on_summary">Downloads op deze telefoon wachten op deze uren (goedkopere nachtdata, een stille telefoon); bestanden van uw computers wachten niet.</string>
     <string name="schedule_from">Van</string>
     <string name="schedule_to">Tot</string>
-    <string name="banner_schedule_title">Wacht tot %1$s</string>
-    <string name="banner_schedule_text">Volgens uw planning (Instellingen). Tik om ze nu te starten.</string>
     <string name="action_start_now">Nu starten</string>
     <string name="add_folder">Opslaan in</string>
     <string name="folder_lost_title">%1$s is niet bereikbaar</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Bestanden</string>
     <string name="send_folder">Een map</string>
     <string name="send_list">Verzonden en bezig</string>
-    <string name="send_waiting">Wacht om naar %1$s te gaan</string>
     <string name="share_files_title">Naar een computer verzenden</string>
     <plurals name="running_count">
         <item quantity="one">%d actief</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d verbonden</item>
         <item quantity="other">%d verbonden</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d downloaden</item>
-        <item quantity="other">%d downloaden</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d computer</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Nu aan het downloaden</string>
     <string name="now_waiting">Wacht om verder te gaan</string>
     <string name="now_all_done">Alles voltooid</string>
-    <string name="now_left">%1$s over</string>
-    <string name="now_waiting_text">Gepauzeerd, of wachtend op de beurt</string>
     <string name="now_done_text">Alles wat u hebt gestart, staat op deze telefoon.</string>
     <string name="day_today">Vandaag</string>
     <string name="day_yesterday">Gisteren</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Bewaar wat mislukte downloads al hebben</string>
     <string name="setting_keep_partials_summary">Opnieuw proberen gaat vanaf dat punt verder. Uit: het onvoltooide deel wordt verwijderd.</string>
     <string name="setting_connections_note">Meer verbindingen zijn vaak sneller; sommige sites staan er maar een paar toe.</string>
-    <string name="setting_schedule_times">Tijden</string>
     <string name="setting_limit_schedule">Langzamer op vaste tijden</string>
     <string name="setting_limit_schedule_summary">Een lagere snelheidslimiet terwijl u het netwerk zelf nodig heeft (werktijden, videogesprekken)</string>
     <string name="setting_limit_times">Tijden</string>

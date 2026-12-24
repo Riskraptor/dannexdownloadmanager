@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Komputer</string>
     <string name="tab_player">Pemain</string>
-    <string name="tab_settings">Tetapan</string>
     <string name="action_open_panel">Buka panel sisi</string>
     <string name="panel_storage">Storan</string>
     <string name="panel_storage_free">%1$s kosong daripada %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Muat Turun</string>
     <string name="phone_subtitle_empty">Pada telefon ini</string>
     <string name="filter_all">Semua</string>
-    <string name="filter_active">Sedang berjalan</string>
     <string name="filter_done">Selesai</string>
     <string name="filter_torrents">Torrent</string>
     <string name="filter_videos">Video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Padam fail juga</string>
     <string name="delete_files_too">Padam failnya juga</string>
     <string name="delete_file_on_computer">Padam fail dari komputer juga</string>
-    <string name="remove_unfinished_text">Bahagian yang telah dimuat turun setakat ini akan dipadam.</string>
     <string name="info_sent_by">Dihantar oleh</string>
     <string name="info_saved_in">Disimpan dalam</string>
     <string name="info_address">Alamat</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">Pilih folder</string>
     <string name="setting_schedule">Jadual</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Muat turun hanya dalam waktu ini</string>
-    <string name="schedule_on_summary">Muat turun pada telefon ini menunggu dalam waktu ini (data malam yang lebih murah, telefon yang lebih senyap); fail daripada komputer anda tidak menunggu.</string>
     <string name="schedule_from">Dari</string>
     <string name="schedule_to">Hingga</string>
-    <string name="banner_schedule_title">Menunggu sehingga %1$s</string>
-    <string name="banner_schedule_text">Mengikut jadual anda (Tetapan). Ketik untuk memulakannya sekarang.</string>
     <string name="action_start_now">Mula sekarang</string>
     <string name="add_folder">Simpan dalam</string>
     <string name="folder_lost_title">Tidak dapat mencapai %1$s</string>
@@ -466,7 +459,6 @@
     <string name="send_files">Fail</string>
     <string name="send_folder">Folder</string>
     <string name="send_list">Dihantar dan sedang dihantar</string>
-    <string name="send_waiting">Menunggu untuk dihantar ke %1$s</string>
     <string name="share_files_title">Hantar ke komputer</string>
     <plurals name="running_count">
         <item quantity="other">%d sedang berjalan</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d disambungkan</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d sedang dimuat turun</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d komputer</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">Sedang dimuat turun</string>
     <string name="now_waiting">Menunggu untuk diteruskan</string>
     <string name="now_all_done">Semua selesai</string>
-    <string name="now_left">%1$s berbaki</string>
-    <string name="now_waiting_text">Dijeda, atau menunggu giliran</string>
     <string name="now_done_text">Semua yang anda mulakan ada pada telefon ini.</string>
     <string name="day_today">Hari ini</string>
     <string name="day_yesterday">Semalam</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">Simpan apa yang dimiliki muat turun yang gagal</string>
     <string name="setting_keep_partials_summary">Cuba semula menyambung dari situ. Mati: bahagian yang belum siap dipadam.</string>
     <string name="setting_connections_note">Lebih banyak sambungan selalunya lebih pantas; sesetengah tapak hanya membenarkan beberapa sahaja.</string>
-    <string name="setting_schedule_times">Masa</string>
     <string name="setting_limit_schedule">Lebih perlahan pada masa ditetapkan</string>
     <string name="setting_limit_schedule_summary">Had kelajuan yang lebih rendah semasa anda memerlukan rangkaian sendiri (waktu kerja, panggilan video)</string>
     <string name="setting_limit_times">Masa</string>

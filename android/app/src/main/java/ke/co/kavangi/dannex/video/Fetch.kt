@@ -155,7 +155,7 @@ internal class Stream(
         is HlsList.Protected -> throw ProtectedMedia()
         is HlsList.Media -> h.list
         is HlsList.Master -> {
-            val v = h.variants.filter { src.lines <= 0 || it.height <= src.lines }.maxByOrNull { it.rate } ?: h.variants.firstOrNull()
+            val v = h.variants.filter { src.lines <= 0 || it.lines <= src.lines }.maxByOrNull { it.rate } ?: h.variants.firstOrNull()
             if (v == null || depth > 0) throw LookFailed(if (h.protectedMedia) Why.PROTECTED else Why.NONE) else read(v.url, depth + 1)
         }
     }

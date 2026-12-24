@@ -6,7 +6,6 @@
     <string name="tab_phone">Telepono</string>
     <string name="tab_computers">Mga Computer</string>
     <string name="tab_player">Player</string>
-    <string name="tab_settings">Mga Setting</string>
     <string name="action_open_panel">Buksan ang side panel</string>
     <string name="panel_storage">Storage</string>
     <string name="panel_storage_free">%1$s ang bakante sa %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Mga Download</string>
     <string name="phone_subtitle_empty">Sa telepono na ito</string>
     <string name="filter_all">Lahat</string>
-    <string name="filter_active">Ginagawa</string>
     <string name="filter_done">Tapos na</string>
     <string name="filter_torrents">Mga torrent</string>
     <string name="filter_videos">Mga video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Burahin din ang file</string>
     <string name="delete_files_too">Burahin din ang mga file nito</string>
     <string name="delete_file_on_computer">Burahin din ang file sa computer</string>
-    <string name="remove_unfinished_text">Ang nadownload na hanggang ngayon ay mabubura.</string>
     <string name="info_sent_by">Ipinadala ng</string>
     <string name="info_saved_in">Naka-save sa</string>
     <string name="info_address">Address</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Pumili ng folder</string>
     <string name="setting_schedule">Iskedyul</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Mag-download lamang sa mga oras na ito</string>
-    <string name="schedule_on_summary">Maghihintay ang mga download sa telepono sa mga oras na ito (mas murang night data, tahimik na telepono); hindi naghihintay ang mga file mula sa iyong mga computer.</string>
     <string name="schedule_from">Mula</string>
     <string name="schedule_to">Hanggang</string>
-    <string name="banner_schedule_title">Naghihintay hanggang %1$s</string>
-    <string name="banner_schedule_text">Ayon sa iyong iskedyul (Mga setting). I-tap para simulan na ngayon.</string>
     <string name="action_start_now">Simulan na ngayon</string>
     <string name="add_folder">I-save sa</string>
     <string name="folder_lost_title">Hindi maabot ang %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Mga file</string>
     <string name="send_folder">Isang folder</string>
     <string name="send_list">Naipadala at ipinadadala</string>
-    <string name="send_waiting">Naghihintay na mapunta sa %1$s</string>
     <string name="share_files_title">Ipadala sa isang computer</string>
     <plurals name="running_count">
         <item quantity="one">%d tumatakbo</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d nakakonekta</item>
         <item quantity="other">%d nakakonekta</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d nagda-download</item>
-        <item quantity="other">%d nagda-download</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d computer</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Kasalukuyang nagda-download</string>
     <string name="now_waiting">Naghihintay na magpatuloy</string>
     <string name="now_all_done">Tapos na ang lahat</string>
-    <string name="now_left">%1$s na lang ang natitira</string>
-    <string name="now_waiting_text">Naka-pause, o naghihintay ng kanilang turn</string>
     <string name="now_done_text">Nasa telepono na ito ang lahat ng sinimulan mo.</string>
     <string name="day_today">Ngayon</string>
     <string name="day_yesterday">Kahapon</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Panatilihin ang nakuha ng mga pumalyang download</string>
     <string name="setting_keep_partials_summary">Mula roon magpapatuloy ang Subukan muli. Kapag naka-off: buburahin ang hindi tapos na bahagi.</string>
     <string name="setting_connections_note">Kadalasang mas mabilis ang mas maraming koneksyon; iilan lang ang pinapayagan ng ilang site.</string>
-    <string name="setting_schedule_times">Mga oras</string>
     <string name="setting_limit_schedule">Mas mabagal sa takdang oras</string>
     <string name="setting_limit_schedule_summary">Mas mababang limitasyon sa bilis habang kailangan mo ang network (oras ng trabaho, video call)</string>
     <string name="setting_limit_times">Mga oras</string>

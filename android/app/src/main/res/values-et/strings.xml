@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Arvutid</string>
     <string name="tab_player">Mängija</string>
-    <string name="tab_settings">Seaded</string>
     <string name="action_open_panel">Ava külgpaneel</string>
     <string name="panel_storage">Salvestusruum</string>
     <string name="panel_storage_free">%1$s vaba %2$s-st</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Allalaadimised</string>
     <string name="phone_subtitle_empty">Selles telefonis</string>
     <string name="filter_all">Kõik</string>
-    <string name="filter_active">Pooleli</string>
     <string name="filter_done">Lõpetatud</string>
     <string name="filter_torrents">Torrentid</string>
     <string name="filter_videos">Videod</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Kustuta ka fail</string>
     <string name="delete_files_too">Kustuta ka selle failid</string>
     <string name="delete_file_on_computer">Kustuta ka fail arvutist</string>
-    <string name="remove_unfinished_text">Seni allalaaditud osad kustutatakse.</string>
     <string name="info_sent_by">Saatja</string>
     <string name="info_saved_in">Salvestatud kausta</string>
     <string name="info_address">Aadress</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Vali kaust</string>
     <string name="setting_schedule">Ajakava</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Laadi alla ainult nendel tundidel</string>
-    <string name="schedule_on_summary">Selles telefonis tehtavad allalaadimised ootavad nendeni (odavam öine andmeside, vaikne telefon); arvutitest saadud failid ei oota.</string>
     <string name="schedule_from">Algus</string>
     <string name="schedule_to">Lõpp</string>
-    <string name="banner_schedule_title">Ootab kuni %1$s</string>
-    <string name="banner_schedule_text">Ajakava järgi (Sätted). Puuduta, et alustada kohe.</string>
     <string name="action_start_now">Alusta kohe</string>
     <string name="add_folder">Salvesta kausta</string>
     <string name="folder_lost_title">Ei pääse kausta %1$s juurde</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Failid</string>
     <string name="send_folder">Kaust</string>
     <string name="send_list">Saadetud ja saatmisel</string>
-    <string name="send_waiting">Ootab saatmist arvutisse %1$s</string>
     <string name="share_files_title">Saada arvutisse</string>
     <plurals name="running_count">
         <item quantity="one">%d töös</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ühendatud</item>
         <item quantity="other">%d ühendatud</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d allalaadimisel</item>
-        <item quantity="other">%d allalaadimisel</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d arvuti</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Laadib praegu alla</string>
     <string name="now_waiting">Ootab jätkamist</string>
     <string name="now_all_done">Kõik on valmis</string>
-    <string name="now_left">Jäänud %1$s</string>
-    <string name="now_waiting_text">Peatatud või ootab oma järjekorda</string>
     <string name="now_done_text">Kõik, mida alustasid, on selles telefonis.</string>
     <string name="day_today">Täna</string>
     <string name="day_yesterday">Eile</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Hoia ebaõnnestunud allalaadimiste osad alles</string>
     <string name="setting_keep_partials_summary">Uuesti proovimine jätkub sealt. Kui välja lülitatud, kustutatakse lõpetamata osa.</string>
     <string name="setting_connections_note">Rohkem ühendusi on sageli kiirem; mõni sait lubab neid vaid mõnda.</string>
-    <string name="setting_schedule_times">Ajad</string>
     <string name="setting_limit_schedule">Aeglasem kindlal ajal</string>
     <string name="setting_limit_schedule_summary">Madalam kiiruspiirang ajal, mil vajate ise võrku (tööaeg, videokõned)</string>
     <string name="setting_limit_times">Ajad</string>

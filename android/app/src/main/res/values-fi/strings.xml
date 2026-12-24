@@ -6,7 +6,6 @@
     <string name="tab_phone">Puhelin</string>
     <string name="tab_computers">Tietokoneet</string>
     <string name="tab_player">Soitin</string>
-    <string name="tab_settings">Asetukset</string>
     <string name="action_open_panel">Avaa sivupaneeli</string>
     <string name="panel_storage">Tallennustila</string>
     <string name="panel_storage_free">%1$s vapaana kohteesta %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Lataukset</string>
     <string name="phone_subtitle_empty">Tässä puhelimessa</string>
     <string name="filter_all">Kaikki</string>
-    <string name="filter_active">Käynnissä</string>
     <string name="filter_done">Valmiit</string>
     <string name="filter_torrents">Torrentit</string>
     <string name="filter_videos">Videot</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Poista myös tiedosto</string>
     <string name="delete_files_too">Poista myös sen tiedostot</string>
     <string name="delete_file_on_computer">Poista myös tiedosto tietokoneelta</string>
-    <string name="remove_unfinished_text">Tähän mennessä ladattu osa poistetaan.</string>
     <string name="info_sent_by">Lähettäjä</string>
     <string name="info_saved_in">Tallennettu kansioon</string>
     <string name="info_address">Osoite</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Valitse kansio</string>
     <string name="setting_schedule">Aikataulu</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Lataa vain näinä kellonaikoina</string>
-    <string name="schedule_on_summary">Lataukset tällä puhelimella odottavat näitä kellonaikoja (halvempi yödata, hiljainen puhelin). Tietokoneilta saadut tiedostot eivät odota.</string>
     <string name="schedule_from">Alkaen</string>
     <string name="schedule_to">Asti</string>
-    <string name="banner_schedule_title">Odotetaan klo %1$s asti</string>
-    <string name="banner_schedule_text">Aikataulusi mukaan (Asetukset). Käynnistä lataukset heti napauttamalla.</string>
     <string name="action_start_now">Käynnistä nyt</string>
     <string name="add_folder">Tallennuspaikka</string>
     <string name="folder_lost_title">Kansioon %1$s ei päästä</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Tiedostot</string>
     <string name="send_folder">Kansio</string>
     <string name="send_list">Lähetetyt ja lähetettävät</string>
-    <string name="send_waiting">Odottaa lähetystä koneelle %1$s</string>
     <string name="share_files_title">Lähetä tietokoneelle</string>
     <plurals name="running_count">
         <item quantity="one">%d käynnissä</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d yhdistetty</item>
         <item quantity="other">%d yhdistettyä</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d latauksessa</item>
-        <item quantity="other">%d latauksessa</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d tietokone</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Ladataan nyt</string>
     <string name="now_waiting">Odottaa jatkoa</string>
     <string name="now_all_done">Kaikki valmis</string>
-    <string name="now_left">%1$s jäljellä</string>
-    <string name="now_waiting_text">Keskeytetty tai odottaa vuoroaan</string>
     <string name="now_done_text">Kaikki aloittamasi on tallennettu tälle puhelimelle.</string>
     <string name="day_today">Tänään</string>
     <string name="day_yesterday">Eilen</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Säilytä keskeytyneiden latausten osat</string>
     <string name="setting_keep_partials_summary">Yritä uudelleen jatkaa siitä. Pois päältä: keskeneräinen osa poistetaan.</string>
     <string name="setting_connections_note">Useat yhteydet ovat usein nopeampia; jotkin sivustot sallivat vain muutaman.</string>
-    <string name="setting_schedule_times">Ajat</string>
     <string name="setting_limit_schedule">Hitaampi tiettyinä aikoina</string>
     <string name="setting_limit_schedule_summary">Alhaisempi nopeusraja, kun tarvitset verkkoa itse (työajat, videopuhelut)</string>
     <string name="setting_limit_times">Ajat</string>

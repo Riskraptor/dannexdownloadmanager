@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.library.ContinueCard
@@ -193,7 +194,7 @@ class FlowShotsTest {
     }
 
     @Test fun setup_card() = rule.shoot("after", "setup-card", looks = listOf(Look.DARK, Look.LIGHT, Look.RTL)) {
-        LargeTitleScreen(title = "Phone", subtitle = "Nothing downloading") {
+        LargeTitleScreen(title = stringResource(R.string.tab_phone), subtitle = "") {
             item { SetupCard(onPair = {}, onHide = {}) }
         }
     }

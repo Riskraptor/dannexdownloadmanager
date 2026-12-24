@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Datorer</string>
     <string name="tab_player">Spelare</string>
-    <string name="tab_settings">Inställningar</string>
     <string name="action_open_panel">Öppna sidopanelen</string>
     <string name="panel_storage">Lagring</string>
     <string name="panel_storage_free">%1$s ledigt av %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Hämtningar</string>
     <string name="phone_subtitle_empty">På den här telefonen</string>
     <string name="filter_all">Alla</string>
-    <string name="filter_active">Pågående</string>
     <string name="filter_done">Klara</string>
     <string name="filter_torrents">Torrenter</string>
     <string name="filter_videos">Videor</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Ta bort filen också</string>
     <string name="delete_files_too">Ta bort dess filer också</string>
     <string name="delete_file_on_computer">Ta bort filen från datorn också</string>
-    <string name="remove_unfinished_text">Det som har hämtats hittills tas bort.</string>
     <string name="info_sent_by">Skickad av</string>
     <string name="info_saved_in">Sparad i</string>
     <string name="info_address">Adress</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Välj mapp</string>
     <string name="setting_schedule">Schema</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Ladda ned endast under dessa tider</string>
-    <string name="schedule_on_summary">Hämtningar på den här telefonen väntar till dessa tider (billigare nattdata, en tyst telefon). Filer från dina datorer väntar inte.</string>
     <string name="schedule_from">Från</string>
     <string name="schedule_to">Till</string>
-    <string name="banner_schedule_title">Väntar till %1$s</string>
-    <string name="banner_schedule_text">Enligt ditt schema (Inställningar). Tryck för att starta dem nu.</string>
     <string name="action_start_now">Starta nu</string>
     <string name="add_folder">Spara i</string>
     <string name="folder_lost_title">Kan inte nå %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Filer</string>
     <string name="send_folder">En mapp</string>
     <string name="send_list">Skickade och under sändning</string>
-    <string name="send_waiting">Väntar på att skickas till %1$s</string>
     <string name="share_files_title">Skicka till en dator</string>
     <plurals name="running_count">
         <item quantity="one">%d igång</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ansluten</item>
         <item quantity="other">%d anslutna</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d hämtas</item>
-        <item quantity="other">%d hämtas</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d dator</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Hämtar nu</string>
     <string name="now_waiting">Väntar på att fortsätta</string>
     <string name="now_all_done">Allt är klart</string>
-    <string name="now_left">%1$s kvar</string>
-    <string name="now_waiting_text">Pausade, eller väntar på sin tur</string>
     <string name="now_done_text">Allt du startade finns på den här telefonen.</string>
     <string name="day_today">Idag</string>
     <string name="day_yesterday">Igår</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Behåll det som hämtats av misslyckade hämtningar</string>
     <string name="setting_keep_partials_summary">Försök igen fortsätter därifrån. Av: den ofullständiga delen tas bort.</string>
     <string name="setting_connections_note">Fler anslutningar är ofta snabbare; vissa webbplatser tillåter bara några få.</string>
-    <string name="setting_schedule_times">Tider</string>
     <string name="setting_limit_schedule">Långsammare vid angivna tider</string>
     <string name="setting_limit_schedule_summary">En lägre hastighetsgräns när du själv behöver nätverket (arbetstid, videosamtal)</string>
     <string name="setting_limit_times">Tider</string>

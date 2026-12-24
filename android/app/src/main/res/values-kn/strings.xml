@@ -6,7 +6,6 @@
     <string name="tab_phone">ಫೋನ್</string>
     <string name="tab_computers">ಕಂಪ್ಯೂಟರ್‌ಗಳು</string>
     <string name="tab_player">ಪ್ಲೇಯರ್</string>
-    <string name="tab_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
     <string name="action_open_panel">ಸೈಡ್ ಪ್ಯಾನೆಲ್ ತೆರೆಯಿರಿ</string>
     <string name="panel_storage">ಸಂಗ್ರಹಣೆ</string>
     <string name="panel_storage_free">%2$s ರಲ್ಲಿ %1$s ಖಾಲಿ ಇದೆ</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
     <string name="phone_subtitle_empty">ಈ ಫೋನ್‌ನಲ್ಲಿ</string>
     <string name="filter_all">ಎಲ್ಲವೂ</string>
-    <string name="filter_active">ಪ್ರಗತಿಯಲ್ಲಿದೆ</string>
     <string name="filter_done">ಮುಗಿದವು</string>
     <string name="filter_torrents">ಟೊರೆಂಟ್‌ಗಳು</string>
     <string name="filter_videos">ವಿಡಿಯೋಗಳು</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ಫೈಲ್ ಅನ್ನೂ ಅಳಿಸಿ</string>
     <string name="delete_files_too">ಅದರ ಫೈಲ್‌ಗಳನ್ನೂ ಅಳಿಸಿ</string>
     <string name="delete_file_on_computer">ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ಫೈಲ್ ಅನ್ನೂ ಅಳಿಸಿ</string>
-    <string name="remove_unfinished_text">ಇದುವರೆಗೆ ಡೌನ್‌ಲೋಡ್ ಆಗಿರುವುದನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="info_sent_by">ಕಳುಹಿಸಿದವರು</string>
     <string name="info_saved_in">ಉಳಿಸಿದ ಫೋಲ್ಡರ್</string>
     <string name="info_address">ವಿಳಾಸ</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="setting_schedule">ವೇಳಾಪಟ್ಟಿ</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ಈ ಅವಧಿಗಳಲ್ಲಿ ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
-    <string name="schedule_on_summary">ಈ ಫೋನ್‌ನ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಈ ಅವಧಿಗಾಗಿ ಕಾಯುತ್ತವೆ (ರಾತ್ರಿಯ ಅಗ್ಗದ ಡೇಟಾ, ಶಾಂತ ಫೋನ್); ಕಂಪ್ಯೂಟರ್‌ಗಳಿಂದ ಬರುವ ಫೈಲ್‌ಗಳು ಕಾಯುವುದಿಲ್ಲ.</string>
     <string name="schedule_from">ಪ್ರಾರಂಭ</string>
     <string name="schedule_to">ಅಂತ್ಯ</string>
-    <string name="banner_schedule_title">%1$s ರವರೆಗೆ ಕಾಯಲಾಗುತ್ತಿದೆ</string>
-    <string name="banner_schedule_text">ನಿಮ್ಮ ವೇಳಾಪಟ್ಟಿಯ ಪ್ರಕಾರ (ಸೆಟ್ಟಿಂಗ್‌ಗಳು). ಈಗಲೇ ಪ್ರಾರಂಭಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="action_start_now">ಈಗಲೇ ಪ್ರಾರಂಭಿಸಿ</string>
     <string name="add_folder">ಇಲ್ಲಿ ಉಳಿಸಿ</string>
     <string name="folder_lost_title">%1$s ತಲುಪಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ಫೈಲ್‌ಗಳು</string>
     <string name="send_folder">ಒಂದು ಫೋಲ್ಡರ್</string>
     <string name="send_list">ಕಳುಹಿಸಲಾಗಿದೆ ಮತ್ತು ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ</string>
-    <string name="send_waiting">%1$s ಗೆ ಹೋಗಲು ಕಾಯಲಾಗುತ್ತಿದೆ</string>
     <string name="share_files_title">ಕಂಪ್ಯೂಟರ್‌ಗೆ ಕಳುಹಿಸಿ</string>
     <plurals name="running_count">
         <item quantity="one">%d ಚಾಲನೆಯಲ್ಲಿದೆ</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ಸಂಪರ್ಕಗೊಂಡಿದೆ</item>
         <item quantity="other">%d ಸಂಪರ್ಕಗೊಂಡಿವೆ</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ</item>
-        <item quantity="other">%d ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿವೆ</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ಕಂಪ್ಯೂಟರ್</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">ಈಗ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
     <string name="now_waiting">ಮುಂದುವರಿಯಲು ಕಾಯುತ್ತಿದೆ</string>
     <string name="now_all_done">ಎಲ್ಲವೂ ಮುಗಿದಿದೆ</string>
-    <string name="now_left">%1$s ಬಾಕಿ</string>
-    <string name="now_waiting_text">ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ, ಅಥವಾ ತಮ್ಮ ಸರದಿಗಾಗಿ ಕಾಯುತ್ತಿವೆ</string>
     <string name="now_done_text">ನೀವು ಪ್ರಾರಂಭಿಸಿದ ಎಲ್ಲವೂ ಈ ಫೋನ್‌ನಲ್ಲಿದೆ.</string>
     <string name="day_today">ಇಂದು</string>
     <string name="day_yesterday">ನಿನ್ನೆ</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">ವಿಫಲವಾದ ಡೌನ್‌ಲೋಡ್‌ಗಳ ಭಾಗವನ್ನು ಉಳಿಸಿ</string>
     <string name="setting_keep_partials_summary">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿದಾಗ ಅಲ್ಲಿಂದಲೇ ಮುಂದುವರಿಯುತ್ತದೆ. ಆಫ್ ಮಾಡಿದರೆ ಅಪೂರ್ಣ ಭಾಗ ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="setting_connections_note">ಹೆಚ್ಚು ಸಂಪರ್ಕಗಳು ಸಾಮಾನ್ಯವಾಗಿ ವೇಗವಾಗಿರುತ್ತವೆ; ಕೆಲವು ಸೈಟ್‌ಗಳು ಕೆಲವೇ ಸಂಪರ್ಕಗಳನ್ನು ಮಾತ್ರ ಅನುಮತಿಸುತ್ತವೆ.</string>
-    <string name="setting_schedule_times">ಸಮಯಗಳು</string>
     <string name="setting_limit_schedule">ನಿರ್ದಿಷ್ಟ ಸಮಯದಲ್ಲಿ ನಿಧಾನ</string>
     <string name="setting_limit_schedule_summary">ನಿಮಗೆ ನೆಟ್‌ವರ್ಕ್ ಬೇಕಾದಾಗ (ಕೆಲಸದ ಸಮಯ, ವೀಡಿಯೊ ಕರೆಗಳು) ಕಡಿಮೆ ವೇಗ ಮಿತಿ</string>
     <string name="setting_limit_times">ಸಮಯಗಳು</string>

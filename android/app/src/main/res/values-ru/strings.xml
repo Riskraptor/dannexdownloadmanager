@@ -6,7 +6,6 @@
     <string name="tab_phone">Телефон</string>
     <string name="tab_computers">Компьютеры</string>
     <string name="tab_player">Плеер</string>
-    <string name="tab_settings">Параметры</string>
     <string name="action_open_panel">Открыть боковую панель</string>
     <string name="panel_storage">Хранилище</string>
     <string name="panel_storage_free">Свободно %1$s из %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Загрузки</string>
     <string name="phone_subtitle_empty">На этом телефоне</string>
     <string name="filter_all">Все</string>
-    <string name="filter_active">Активные</string>
     <string name="filter_done">Завершённые</string>
     <string name="filter_torrents">Торренты</string>
     <string name="filter_videos">Видео</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Также удалить файл</string>
     <string name="delete_files_too">Также удалить его файлы</string>
     <string name="delete_file_on_computer">Также удалить файл с компьютера</string>
-    <string name="remove_unfinished_text">Уже загруженная часть будет удалена.</string>
     <string name="info_sent_by">Отправитель</string>
     <string name="info_saved_in">Сохраняется в</string>
     <string name="info_address">Адрес</string>
@@ -273,12 +270,8 @@
     <string name="folder_pick">Выбрать папку</string>
     <string name="setting_schedule">Расписание</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Загружать только в эти часы</string>
-    <string name="schedule_on_summary">Загрузки на этом телефоне ждут указанного времени (ночной тариф на трафик, тихий телефон); файлы с ваших компьютеров не ждут.</string>
     <string name="schedule_from">С</string>
     <string name="schedule_to">До</string>
-    <string name="banner_schedule_title">Ожидание до %1$s</string>
-    <string name="banner_schedule_text">По вашему расписанию (Параметры). Нажмите, чтобы начать загрузки сейчас.</string>
     <string name="action_start_now">Начать сейчас</string>
     <string name="add_folder">Сохранить в</string>
     <string name="folder_lost_title">Нет доступа к папке %1$s</string>
@@ -469,7 +462,6 @@
     <string name="send_files">Файлы</string>
     <string name="send_folder">Папка</string>
     <string name="send_list">Отправлено и отправляется</string>
-    <string name="send_waiting">Ждёт отправки на %1$s</string>
     <string name="share_files_title">Отправка на компьютер</string>
     <plurals name="running_count">
         <item quantity="one">%d активная</item>
@@ -499,12 +491,6 @@
         <item quantity="one">Подключён %d</item>
         <item quantity="few">Подключено %d</item>
         <item quantity="many">Подключено %d</item>
-        <item quantity="other"></item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Загружается %d</item>
-        <item quantity="few">Загружаются %d</item>
-        <item quantity="many">Загружаются %d</item>
         <item quantity="other"></item>
     </plurals>
     <plurals name="computers_count">
@@ -594,8 +580,6 @@
     <string name="now_downloading">Загружается сейчас</string>
     <string name="now_waiting">Ожидают продолжения</string>
     <string name="now_all_done">Всё готово</string>
-    <string name="now_left">Осталось %1$s</string>
-    <string name="now_waiting_text">Приостановлено или ждёт своей очереди</string>
     <string name="now_done_text">Всё, что вы начали, есть на этом телефоне.</string>
     <string name="day_today">Сегодня</string>
     <string name="day_yesterday">Вчера</string>
@@ -842,7 +826,6 @@
     <string name="setting_keep_partials">Сохранять то, что уже скачано в неудавшихся загрузках</string>
     <string name="setting_keep_partials_summary">Повторная попытка продолжит с этого места. Если выключено, незавершённая часть удаляется.</string>
     <string name="setting_connections_note">Больше подключений часто быстрее; некоторые сайты разрешают только несколько.</string>
-    <string name="setting_schedule_times">Время</string>
     <string name="setting_limit_schedule">Медленнее в заданное время</string>
     <string name="setting_limit_schedule_summary">Пониженное ограничение скорости, пока сеть нужна вам самим (рабочее время, видеозвонки)</string>
     <string name="setting_limit_times">Время</string>

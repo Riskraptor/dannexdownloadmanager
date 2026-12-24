@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Komputery</string>
     <string name="tab_player">Odtwarzacz</string>
-    <string name="tab_settings">Ustawienia</string>
     <string name="action_open_panel">Otwórz panel boczny</string>
     <string name="panel_storage">Pamięć</string>
     <string name="panel_storage_free">Wolne: %1$s z %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Pobrane pliki</string>
     <string name="phone_subtitle_empty">Na tym telefonie</string>
     <string name="filter_all">Wszystkie</string>
-    <string name="filter_active">W toku</string>
     <string name="filter_done">Zakończone</string>
     <string name="filter_torrents">Torrenty</string>
     <string name="filter_videos">Wideo</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Usuń także plik</string>
     <string name="delete_files_too">Usuń także jego pliki</string>
     <string name="delete_file_on_computer">Usuń także plik z komputera</string>
-    <string name="remove_unfinished_text">Dotychczas pobrane dane zostaną usunięte.</string>
     <string name="info_sent_by">Wysłano przez</string>
     <string name="info_saved_in">Zapisano w</string>
     <string name="info_address">Adres</string>
@@ -273,12 +270,8 @@
     <string name="folder_pick">Wybierz folder</string>
     <string name="setting_schedule">Harmonogram</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Pobieraj tylko w tych godzinach</string>
-    <string name="schedule_on_summary">Pobierania na tym telefonie czekają na te godziny (tańsza transmisja nocna, cichszy telefon); pliki z komputerów nie czekają.</string>
     <string name="schedule_from">Od</string>
     <string name="schedule_to">Do</string>
-    <string name="banner_schedule_title">Oczekiwanie do %1$s</string>
-    <string name="banner_schedule_text">Zgodnie z harmonogramem (Ustawienia). Dotknij, aby uruchomić je teraz.</string>
     <string name="action_start_now">Uruchom teraz</string>
     <string name="add_folder">Zapisz w</string>
     <string name="folder_lost_title">Brak dostępu do %1$s</string>
@@ -469,7 +462,6 @@
     <string name="send_files">Pliki</string>
     <string name="send_folder">Folder</string>
     <string name="send_list">Wysłane i wysyłane</string>
-    <string name="send_waiting">Oczekuje na wysłanie do: %1$s</string>
     <string name="share_files_title">Wyślij na komputer</string>
     <plurals name="running_count">
         <item quantity="one">%d uruchomione</item>
@@ -499,12 +491,6 @@
         <item quantity="one">Połączono: %d</item>
         <item quantity="few">Połączono: %d</item>
         <item quantity="many">Połączono: %d</item>
-        <item quantity="other"></item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Pobieranie: %d</item>
-        <item quantity="few">Pobieranie: %d</item>
-        <item quantity="many">Pobieranie: %d</item>
         <item quantity="other"></item>
     </plurals>
     <plurals name="computers_count">
@@ -594,8 +580,6 @@
     <string name="now_downloading">Trwa pobieranie</string>
     <string name="now_waiting">Oczekuje na wznowienie</string>
     <string name="now_all_done">Wszystko gotowe</string>
-    <string name="now_left">Pozostało: %1$s</string>
-    <string name="now_waiting_text">Wstrzymane lub czekające na swoją kolej</string>
     <string name="now_done_text">Wszystko, co rozpocząłeś, jest na tym telefonie.</string>
     <string name="day_today">Dzisiaj</string>
     <string name="day_yesterday">Wczoraj</string>
@@ -842,7 +826,6 @@
     <string name="setting_keep_partials">Zachowuj to, co pobrały nieudane pobierania</string>
     <string name="setting_keep_partials_summary">Ponowna próba wznowi pobieranie od tego miejsca. Wyłączone: niedokończona część zostaje usunięta.</string>
     <string name="setting_connections_note">Większa liczba połączeń często przyspiesza pobieranie; niektóre serwisy dopuszczają tylko kilka.</string>
-    <string name="setting_schedule_times">Godziny</string>
     <string name="setting_limit_schedule">Wolniej o określonych porach</string>
     <string name="setting_limit_schedule_summary">Niższy limit prędkości, gdy sam potrzebujesz sieci (godziny pracy, połączenia wideo)</string>
     <string name="setting_limit_times">Godziny</string>

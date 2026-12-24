@@ -245,11 +245,20 @@ class FindsTest {
             """.trimIndent(),
             "https://a.example/film/master.m3u8?t=1",
         )!!
-        assertEquals(listOf(1080, 720), l.heights)
+        assertEquals(listOf(1080, 720), l.lines)
         assertEquals(listOf("https://a.example/film/audio/en.m3u8", "https://a.example/film/720/index.m3u8", "https://cdn.example/1080.m3u8"), l.parts)
         assertFalse(l.locked)
         assertFalse(l.live)
         assertNull(l.seconds)
+    }
+
+    /** A phone's upright video: 1080 × 1920 is 1080p, by its shorter side. */
+    @Test
+    fun an_upright_streams_qualities() {
+        val hls = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1080x1920\na.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=480x854\nb.m3u8\n"
+        assertEquals(listOf(1080, 480), StreamLook.read(hls, "https://a.example/x.m3u8")!!.lines)
+        val dash = """<MPD type="static"><Period><AdaptationSet><Representation height="1280" id="1" width="720"/><Representation id="2" width="1080" height="1920"/></AdaptationSet></Period></MPD>"""
+        assertEquals(listOf(1080, 720), StreamLook.read(dash, "https://a.example/x.mpd")!!.lines)
     }
 
     @Test
@@ -271,7 +280,7 @@ class FindsTest {
             "https://a.example/x.mpd",
         )!!
         assertEquals(3_723, l.seconds)
-        assertEquals(listOf(1080, 360), l.heights)
+        assertEquals(listOf(1080, 360), l.lines)
         assertTrue(StreamLook.read("<MPD type=\"dynamic\"><ContentProtection/></MPD>", "https://a.example/")!!.let { it.live && it.locked && it.seconds == null })
         assertNull(StreamLook.read("<html>sign in</html>", "https://a.example/"))
         assertNull(StreamLook.isoSeconds("PT"))

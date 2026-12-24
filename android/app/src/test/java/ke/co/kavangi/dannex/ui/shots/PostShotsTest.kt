@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.share.PostTexts
 import ke.co.kavangi.dannex.remote.PostLook
 import ke.co.kavangi.dannex.remote.PostLooks
 import ke.co.kavangi.dannex.remote.PostReason
@@ -65,7 +66,7 @@ class PostShotsTest {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                PostResult(f, onRetry = {}, onOpen = {})
+                PostResult(f, onRetry = {}, onOpen = PostTexts.page(f)?.let { {} })
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Close", color = Ddm.colors.accent, style = MaterialTheme.typography.labelLarge,

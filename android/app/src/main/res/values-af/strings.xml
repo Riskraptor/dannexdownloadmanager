@@ -6,7 +6,6 @@
     <string name="tab_phone">Foon</string>
     <string name="tab_computers">Rekenaars</string>
     <string name="tab_player">Speler</string>
-    <string name="tab_settings">Instellings</string>
     <string name="action_open_panel">Maak die kantpaneel oop</string>
     <string name="panel_storage">Stoor</string>
     <string name="panel_storage_free">%1$s vry van %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Aflaaie</string>
     <string name="phone_subtitle_empty">Op hierdie foon</string>
     <string name="filter_all">Almal</string>
-    <string name="filter_active">Aan die gang</string>
     <string name="filter_done">Voltooi</string>
     <string name="filter_torrents">Torrents</string>
     <string name="filter_videos">Video\'s</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Vee ook die lêer uit</string>
     <string name="delete_files_too">Vee ook sy lêers uit</string>
     <string name="delete_file_on_computer">Vee ook die lêer van die rekenaar af uit</string>
-    <string name="remove_unfinished_text">Wat tot dusver afgelaai is, word uitgevee.</string>
     <string name="info_sent_by">Gestuur deur</string>
     <string name="info_saved_in">Gestoor in</string>
     <string name="info_address">Adres</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Kies \'n gids</string>
     <string name="setting_schedule">Skedule</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Laai net binne hierdie ure af</string>
-    <string name="schedule_on_summary">Aflaaie op hierdie foon wag vir hierdie ure (goedkoper nagdata, \'n stil foon); lêers van jou rekenaars wag nie.</string>
     <string name="schedule_from">Van</string>
     <string name="schedule_to">Tot</string>
-    <string name="banner_schedule_title">Wag tot %1$s</string>
-    <string name="banner_schedule_text">Soos jou skedule sê (Instellings). Tik om hulle nou te begin.</string>
     <string name="action_start_now">Begin nou</string>
     <string name="add_folder">Stoor in</string>
     <string name="folder_lost_title">Kan nie %1$s bereik nie</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Lêers</string>
     <string name="send_folder">\'n Gids</string>
     <string name="send_list">Gestuur en besig om te stuur</string>
-    <string name="send_waiting">Wag om na %1$s te gaan</string>
     <string name="share_files_title">Stuur na \'n rekenaar</string>
     <plurals name="running_count">
         <item quantity="one">%d aktief</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d gekoppel</item>
         <item quantity="other">%d gekoppel</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d laai af</item>
-        <item quantity="other">%d laai af</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d rekenaar</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Laai nou af</string>
     <string name="now_waiting">Wag om voort te gaan</string>
     <string name="now_all_done">Alles klaar</string>
-    <string name="now_left">%1$s oor</string>
-    <string name="now_waiting_text">Onderbreek, of wag vir hul beurt</string>
     <string name="now_done_text">Alles wat jy begin het, is op hierdie foon.</string>
     <string name="day_today">Vandag</string>
     <string name="day_yesterday">Gister</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Hou wat mislukte aflaaie het</string>
     <string name="setting_keep_partials_summary">Probeer weer gaan van daar af voort. Af: die onvoltooide deel word uitgevee.</string>
     <string name="setting_connections_note">Meer verbindings is dikwels vinniger; sommige webwerwe laat net \'n paar toe.</string>
-    <string name="setting_schedule_times">Tye</string>
     <string name="setting_limit_schedule">Stadiger op vasgestelde tye</string>
     <string name="setting_limit_schedule_summary">\'n Laer spoedlimiet terwyl jy self die netwerk nodig het (werksure, video-oproepe)</string>
     <string name="setting_limit_times">Tye</string>

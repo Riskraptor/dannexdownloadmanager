@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Kompjuters</string>
     <string name="tab_player">Player</string>
-    <string name="tab_settings">Settings</string>
     <string name="action_open_panel">Iftaħ il-panew laterali</string>
     <string name="panel_storage">Ħażna</string>
     <string name="panel_storage_free">%1$s liberi minn %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Tniżżil</string>
     <string name="phone_subtitle_empty">Fuq dan it-telefon</string>
     <string name="filter_all">Kollha</string>
-    <string name="filter_active">Għaddejjin</string>
     <string name="filter_done">Lesti</string>
     <string name="filter_torrents">Torrents</string>
     <string name="filter_videos">Vidjows</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Ħassar ukoll il-fajl</string>
     <string name="delete_files_too">Ħassar ukoll il-fajls tiegħu</string>
     <string name="delete_file_on_computer">Ħassar ukoll il-fajl mill-kompjuter</string>
-    <string name="remove_unfinished_text">Dak li tniżżel s’issa jitħassar.</string>
     <string name="info_sent_by">Mibgħut minn</string>
     <string name="info_saved_in">Issalva f’</string>
     <string name="info_address">Indirizz</string>
@@ -274,12 +271,8 @@
     <string name="folder_pick">Agħżel folder</string>
     <string name="setting_schedule">Skeda</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Oħloq tniżżil biss f\'dawn is-sigħat</string>
-    <string name="schedule_on_summary">It-tniżżil fuq dan it-telefon jistenna f\'dawn is-sigħat (data tal-lejl irħas, telefon kwiet); fajls mill-kompjuters tiegħek ma jistennewx.</string>
     <string name="schedule_from">Mill-ħin</string>
     <string name="schedule_to">Sa</string>
-    <string name="banner_schedule_title">Qed jistenna sa %1$s</string>
-    <string name="banner_schedule_text">Skont l-iskeda tiegħek (Settings). Ittappja biex tibdi issa.</string>
     <string name="action_start_now">Ibda issa</string>
     <string name="add_folder">Issalva f\'</string>
     <string name="folder_lost_title">Ma nistgħux nilħqu %1$s</string>
@@ -470,7 +463,6 @@
     <string name="send_files">Fajls</string>
     <string name="send_folder">Folder</string>
     <string name="send_list">Mibgħut u qed jintbagħat</string>
-    <string name="send_waiting">Qed jistenna biex imur fuq %1$s</string>
     <string name="share_files_title">Ibgħat lil kompjuter</string>
     <plurals name="running_count">
         <item quantity="one">%d għaddej</item>
@@ -506,13 +498,6 @@
         <item quantity="few">%d konnessi</item>
         <item quantity="many">%d konnessi</item>
         <item quantity="other">%d konnessi</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Qed titniżżel %d fajl</item>
-        <item quantity="two">Qed jitniżżlu %d fajls</item>
-        <item quantity="few">Qed jitniżżlu %d fajls</item>
-        <item quantity="many">Qed jitniżżlu %d fajls</item>
-        <item quantity="other">Qed jitniżżlu %d fajls</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d kompjuter</item>
@@ -615,8 +600,6 @@
     <string name="now_downloading">Qed jitniżżel issa</string>
     <string name="now_waiting">Qed jistenna biex ikompli</string>
     <string name="now_all_done">Kollox lest</string>
-    <string name="now_left">%1$s baqgħu</string>
-    <string name="now_waiting_text">Mitlufa, jew qed jistennew it-turn tagħhom</string>
     <string name="now_done_text">Kollox li bdejt jinsab f\'dan it-telefon.</string>
     <string name="day_today">Illum</string>
     <string name="day_yesterday">Il-bieraħ</string>
@@ -874,7 +857,6 @@
     <string name="setting_keep_partials">Żomm dak li tniżżlu falliti diġà għandhom</string>
     <string name="setting_keep_partials_summary">Erġa’ pprova tkompli minn hemm. Mitfi: il-parti mhux temmata titħassar.</string>
     <string name="setting_connections_note">Aktar konnessjonijiet ta’ spiss huma aktar veloċi; xi siti jippermettu biss ftit.</string>
-    <string name="setting_schedule_times">Ħinijiet</string>
     <string name="setting_limit_schedule">Aktar bil-mod f’ħinijiet stabbiliti</string>
     <string name="setting_limit_schedule_summary">Limitu ta’ veloċità aktar baxx waqt li int teħtieġ in-netwerk għalik innifsek (ħinijiet tax-xogħol, sejħiet bil-vidjo)</string>
     <string name="setting_limit_times">Ħinijiet</string>

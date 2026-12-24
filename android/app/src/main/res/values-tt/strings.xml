@@ -6,7 +6,6 @@
     <string name="tab_phone">Телефон</string>
     <string name="tab_computers">Компьютерлар</string>
     <string name="tab_player">Плеер</string>
-    <string name="tab_settings">Көйләүләр</string>
     <string name="action_open_panel">Ян панельне ачу</string>
     <string name="panel_storage">Саклагыч</string>
     <string name="panel_storage_free">%2$s күләмнән %1$s буш</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Йөкләүләр</string>
     <string name="phone_subtitle_empty">Бу телефонда</string>
     <string name="filter_all">Барысы</string>
-    <string name="filter_active">Эшләнә</string>
     <string name="filter_done">Тәмамланган</string>
     <string name="filter_torrents">Торрентлар</string>
     <string name="filter_videos">Видеолар</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Файлны да бетерү</string>
     <string name="delete_files_too">Файлларын да бетерү</string>
     <string name="delete_file_on_computer">Файлны компьютеннан да бетерү</string>
-    <string name="remove_unfinished_text">Шуңа кадәр йөklәнгән өлеш бетерелә.</string>
     <string name="info_sent_by">Җибәрүче</string>
     <string name="info_saved_in">Саклану урыны</string>
     <string name="info_address">Адрес</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">Папка сайлау</string>
     <string name="setting_schedule">График</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Йөкләү бу сәгатьләрдә генә</string>
-    <string name="schedule_on_summary">Бу телефондагы йөкләүләр шушы сәгатьләрне көтә (төнге арзанрак трафик, тын телефон); компьютерлардан килгән файллар көтми.</string>
     <string name="schedule_from">Башлану</string>
     <string name="schedule_to">Тәмамлану</string>
-    <string name="banner_schedule_title">%1$s көтелә</string>
-    <string name="banner_schedule_text">Графигыгыз буенча (Көйләүләр). Хәзер башлау өчен басыгыз.</string>
     <string name="action_start_now">Хәзер башлау</string>
     <string name="add_folder">Сакланачак урын</string>
     <string name="folder_lost_title">%1$s папкасына керү мөмкин түгел</string>
@@ -466,7 +459,6 @@
     <string name="send_files">Файллар</string>
     <string name="send_folder">Папка</string>
     <string name="send_list">Жибәрелгән һәм жибәрелә</string>
-    <string name="send_waiting">%1$s га жибәрү көтелә</string>
     <string name="share_files_title">Компьютерга жибәрү</string>
     <plurals name="running_count">
         <item quantity="other">%d эшли</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d тоташты</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d йөкләнә</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d компьютер</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">Хәзер йөкләнә</string>
     <string name="now_waiting">Дәвам итүне көтә</string>
     <string name="now_all_done">Барысы әзер</string>
-    <string name="now_left">%1$s калды</string>
-    <string name="now_waiting_text">Туктатылган, яки чиратын көтә</string>
     <string name="now_done_text">Сез башлаган барлык нәрсә бу телефонда.</string>
     <string name="day_today">Бүген</string>
     <string name="day_yesterday">Кичә</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">Уңышсыз йөкләүләрнең өлешен саклау</string>
     <string name="setting_keep_partials_summary">Яңадан көйләгәндә шул урыннан дәвам итә. Сүндерелгән булса: тулы бетмәгән өлеш бетерелә.</string>
     <string name="setting_connections_note">Тоташулар күбрәк булса, йөкләү еш кына тизрәк бара; кайбер сайтлар аз гына тоташуга рөхсәт бирә.</string>
-    <string name="setting_schedule_times">Вакытлар</string>
     <string name="setting_limit_schedule">Билгеләнгән вакытта әкренрәк</string>
     <string name="setting_limit_schedule_summary">Интернетны үзегез кулланганда (эш сәгатьләре, видеоконференцияләр) тизлек чиге түбәнрәк</string>
     <string name="setting_limit_times">Вакытлар</string>

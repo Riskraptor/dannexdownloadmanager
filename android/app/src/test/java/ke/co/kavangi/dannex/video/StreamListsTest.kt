@@ -36,6 +36,14 @@ class StreamListsTest {
         assertEquals("https://cdn.example/s/en.m3u8", m.subtitles.single().url)
     }
 
+    /** Upright pictures are called by their shorter side, and a quality chosen is found again by it. */
+    @Test
+    fun an_upright_quality() {
+        val m = Hls.read("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=608x1080\na.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1080x1920\nb.m3u8\n", at) as HlsList.Master
+        assertEquals(listOf(608, 1080), m.variants.map { it.lines })
+        assertEquals(720, Variant("x", height = 720).lines)
+    }
+
     @Test
     fun pieces_with_keys_and_a_break() {
         val l = media(

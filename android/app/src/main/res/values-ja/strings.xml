@@ -6,7 +6,6 @@
     <string name="tab_phone">この端末</string>
     <string name="tab_computers">コンピューター</string>
     <string name="tab_player">プレーヤー</string>
-    <string name="tab_settings">設定</string>
     <string name="action_open_panel">サイドパネルを開く</string>
     <string name="panel_storage">ストレージ</string>
     <string name="panel_storage_free">空き %1$s / %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ダウンロード</string>
     <string name="phone_subtitle_empty">このスマートフォン</string>
     <string name="filter_all">すべて</string>
-    <string name="filter_active">進行中</string>
     <string name="filter_done">完了</string>
     <string name="filter_torrents">トレント</string>
     <string name="filter_videos">動画</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ファイルも削除する</string>
     <string name="delete_files_too">ファイルも削除する</string>
     <string name="delete_file_on_computer">コンピューター上のファイルも削除する</string>
-    <string name="remove_unfinished_text">これまでにダウンロードした分は削除されます。</string>
     <string name="info_sent_by">送信元</string>
     <string name="info_saved_in">保存先</string>
     <string name="info_address">アドレス</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">フォルダーを選択</string>
     <string name="setting_schedule">スケジュール</string>
     <string name="schedule_window">%1$s～%2$s</string>
-    <string name="schedule_on">この時間帯だけダウンロードする</string>
-    <string name="schedule_on_summary">このスマホでのダウンロードは、この時間帯まで待機します(夜間の通信料金が安い時間帯や、静かな時間帯の利用に便利です)。コンピューターから受信したファイルは待機しません。</string>
     <string name="schedule_from">開始</string>
     <string name="schedule_to">終了</string>
-    <string name="banner_schedule_title">%1$s まで待機中</string>
-    <string name="banner_schedule_text">スケジュールの設定(設定)に従っています。タップすると今すぐ開始します。</string>
     <string name="action_start_now">今すぐ開始</string>
     <string name="add_folder">保存先</string>
     <string name="folder_lost_title">%1$s にアクセスできません</string>
@@ -466,7 +459,6 @@
     <string name="send_files">ファイル</string>
     <string name="send_folder">フォルダー</string>
     <string name="send_list">送信済みと送信中</string>
-    <string name="send_waiting">%1$s への送信待ち</string>
     <string name="share_files_title">コンピューターに送信</string>
     <plurals name="running_count">
         <item quantity="other">%d 件実行中</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d 台接続中</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d 件ダウンロード中</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d 台のコンピューター</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">ダウンロード中</string>
     <string name="now_waiting">再開を待っています</string>
     <string name="now_all_done">すべて完了</string>
-    <string name="now_left">残り %1$s</string>
-    <string name="now_waiting_text">一時停止中、または順番待ちです</string>
     <string name="now_done_text">開始したものはすべてこのスマートフォンにあります。</string>
     <string name="day_today">今日</string>
     <string name="day_yesterday">昨日</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">失敗したダウンロードの途中データを残す</string>
     <string name="setting_keep_partials_summary">再試行時はそこから続行します。オフの場合、未完了の部分は削除されます。</string>
     <string name="setting_connections_note">接続数を増やすと速くなることが多いですが、接続数を制限しているサイトもあります。</string>
-    <string name="setting_schedule_times">時間帯</string>
     <string name="setting_limit_schedule">指定時間は速度を下げる</string>
     <string name="setting_limit_schedule_summary">ネットワークを自分で使う必要がある時間帯（勤務時間、ビデオ通話など）は、速度制限を低くします</string>
     <string name="setting_limit_times">時間帯</string>

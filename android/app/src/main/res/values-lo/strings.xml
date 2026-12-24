@@ -6,7 +6,6 @@
     <string name="tab_phone">ໂທລະສັບ</string>
     <string name="tab_computers">ຄອມພິວເຕີ</string>
     <string name="tab_player">ຜູ້ຫຼິ້ນ</string>
-    <string name="tab_settings">ການຕັ້ງຄ່າ</string>
     <string name="action_open_panel">ເປີດແຖບດ້ານຂ້າງ</string>
     <string name="panel_storage">ບ່ອນຈັດເກັບ</string>
     <string name="panel_storage_free">ວ່າງ %1$s ຈາກ %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ການດາວໂຫຼດ</string>
     <string name="phone_subtitle_empty">ໃນໂທລະສັບນີ້</string>
     <string name="filter_all">ທັງໝົດ</string>
-    <string name="filter_active">ກຳລັງດຳເນີນການ</string>
     <string name="filter_done">ສຳເລັດແລ້ວ</string>
     <string name="filter_torrents">Torrent</string>
     <string name="filter_videos">ວິດີໂອ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ລຶບໄຟລ໌ນຳ</string>
     <string name="delete_files_too">ລຶບໄຟລ໌ຂອງມັນນຳ</string>
     <string name="delete_file_on_computer">ລຶບໄຟລ໌ຈາກຄອມພິວເຕີນຳ</string>
-    <string name="remove_unfinished_text">ຂໍ້ມູນທີ່ດາວໂຫຼດໄດ້ແລ້ວຈະຖືກລຶບ.</string>
     <string name="info_sent_by">ສົ່ງໂດຍ</string>
     <string name="info_saved_in">ບັນທຶກໃນ</string>
     <string name="info_address">ທີ່ຢູ່</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">ເລືອກໂຟລເດີ</string>
     <string name="setting_schedule">ຕາຕະລາງເວລາ</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ດາວໂຫຼດສະເພາະໃນຊ່ວງເວລານີ້</string>
-    <string name="schedule_on_summary">ການດາວໂຫຼດໃນໂທລະສັບນີ້ຈະລໍຖ້າໃນຊ່ວງເວລານີ້ (ຂໍ້ມູນກາງຄືນອາດຖືກກວ່າ, ໂທລະສັບເງຽບກວ່າ); ໄຟລ໌ຈາກຄອມພິວເຕີຈະບໍ່ລໍຖ້າ.</string>
     <string name="schedule_from">ເລີ່ມ</string>
     <string name="schedule_to">ຈົນຮອດ</string>
-    <string name="banner_schedule_title">ກຳລັງລໍຖ້າຈົນຮອດ %1$s</string>
-    <string name="banner_schedule_text">ຕາມຕາຕະລາງຂອງທ່ານ (ການຕັ້ງຄ່າ). ແຕະເພື່ອເລີ່ມດຽວນີ້.</string>
     <string name="action_start_now">ເລີ່ມດຽວນີ້</string>
     <string name="add_folder">ບັນທຶກໃນ</string>
     <string name="folder_lost_title">ເຂົ້າເຖິງ %1$s ບໍ່ໄດ້</string>
@@ -466,7 +459,6 @@
     <string name="send_files">ໄຟລ໌</string>
     <string name="send_folder">ໂຟນເດີ</string>
     <string name="send_list">ສົ່ງແລ້ວ ແລະກຳລັງສົ່ງ</string>
-    <string name="send_waiting">ລໍຖ້າສົ່ງໄປ %1$s</string>
     <string name="share_files_title">ສົ່ງໄປຄອມພິວເຕີ</string>
     <plurals name="running_count">
         <item quantity="other">ກຳລັງເຮັດວຽກ %d</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">ເຊື່ອມຕໍ່ແລ້ວ %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">ກຳລັງດາວໂຫຼດ %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d ຄອມພິວເຕີ</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">ກຳລັງດາວໂຫຼດ</string>
     <string name="now_waiting">ລໍຖ້າດຳເນີນຕໍ່</string>
     <string name="now_all_done">ສຳເລັດທັງໝົດ</string>
-    <string name="now_left">ເຫຼືອ %1$s</string>
-    <string name="now_waiting_text">ຢຸດຊົ່ວຄາວ ຫຼື ລໍຖ້າຕາມລຳດັບ</string>
     <string name="now_done_text">ທຸກຢ່າງທີ່ທ່ານເລີ່ມຢູ່ໃນໂທລະສັບນີ້.</string>
     <string name="day_today">ມື້ນີ້</string>
     <string name="day_yesterday">ມື້ວານນີ້</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">ເກັບສ່ວນທີ່ດາວໂຫຼດບໍ່ສຳເລັດໄວ້</string>
     <string name="setting_keep_partials_summary">ລອງໃໝ່ຈະດຳເນີນຕໍ່ຈາກບ່ອນນັ້ນ. ປິດ: ສ່ວນທີ່ຍັງບໍ່ສຳເລັດຈະຖືກລຶບ.</string>
     <string name="setting_connections_note">ການເຊື່ອມຕໍ່ຫຼາຍຂຶ້ນມັກຈະໄວກວ່າ; ບາງເວັບໄຊອະນຸຍາດພຽງບໍ່ກີ່ການເຊື່ອມຕໍ່.</string>
-    <string name="setting_schedule_times">ເວລາ</string>
     <string name="setting_limit_schedule">ຊ້າລົງໃນເວລາທີ່ກຳນົດ</string>
     <string name="setting_limit_schedule_summary">ຈຳກັດຄວາມໄວຕ່ຳລົງເມື່ອທ່ານຕ້ອງໃຊ້ເຄືອຂ່າຍເອງ (ເວລາເຮັດວຽກ, ການໂທວິດີໂອ)</string>
     <string name="setting_limit_times">ເວລາ</string>

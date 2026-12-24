@@ -6,7 +6,6 @@
     <string name="tab_phone">தொலைபேசி</string>
     <string name="tab_computers">கணினிகள்</string>
     <string name="tab_player">பிளேயர்</string>
-    <string name="tab_settings">அமைப்புகள்</string>
     <string name="action_open_panel">பக்கப்பலகையைத் திறக்கவும்</string>
     <string name="panel_storage">சேமிப்பகம்</string>
     <string name="panel_storage_free">%2$s இல் %1$s காலியாக உள்ளது</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">பதிவிறக்கங்கள்</string>
     <string name="phone_subtitle_empty">இந்த ஃபோனில்</string>
     <string name="filter_all">அனைத்தும்</string>
-    <string name="filter_active">நடைபெறுகின்றன</string>
     <string name="filter_done">முடிந்தவை</string>
     <string name="filter_torrents">டோரண்ட்கள்</string>
     <string name="filter_videos">வீடியோக்கள்</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">கோப்பையும் நீக்கு</string>
     <string name="delete_files_too">அதன் கோப்புகளையும் நீக்கு</string>
     <string name="delete_file_on_computer">கணினியிலிருந்தும் கோப்பை நீக்கு</string>
-    <string name="remove_unfinished_text">இதுவரை பதிவிறக்கப்பட்ட பகுதி நீக்கப்படும்.</string>
     <string name="info_sent_by">அனுப்பியவர்</string>
     <string name="info_saved_in">சேமிக்கப்படும் இடம்</string>
     <string name="info_address">முகவரி</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="setting_schedule">அட்டவணை</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">இந்த நேரங்களில் மட்டும் பதிவிறக்கவும்</string>
-    <string name="schedule_on_summary">இந்தத் தொலைபேசியில் பதிவிறக்கங்கள் இந்த நேரங்களுக்காகக் காத்திருக்கும் (இரவில் மலிவான தரவு, அமைதியான தொலைபேசி); கணினிகளிலிருந்து வரும் கோப்புகள் காத்திருக்காது.</string>
     <string name="schedule_from">தொடக்கம்</string>
     <string name="schedule_to">முடிவு</string>
-    <string name="banner_schedule_title">%1$s வரை காத்திருக்கிறது</string>
-    <string name="banner_schedule_text">உங்கள் அட்டவணையின்படி (அமைப்புகள்). இப்போதே தொடங்க தட்டவும்.</string>
     <string name="action_start_now">இப்போதே தொடங்கவும்</string>
     <string name="add_folder">சேமிக்கும் இடம்</string>
     <string name="folder_lost_title">%1$s ஐ அணுக முடியவில்லை</string>
@@ -467,7 +460,6 @@
     <string name="send_files">கோப்புகள்</string>
     <string name="send_folder">ஒரு கோப்புறை</string>
     <string name="send_list">அனுப்பியவை மற்றும் அனுப்பப்படுபவை</string>
-    <string name="send_waiting">%1$s-க்கு அனுப்புவதற்குக் காத்திருக்கிறது</string>
     <string name="share_files_title">கணினிக்கு அனுப்பவும்</string>
     <plurals name="running_count">
         <item quantity="one">%d இயங்குகிறது</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d இணைக்கப்பட்டது</item>
         <item quantity="other">%d இணைக்கப்பட்டவை</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d பதிவிறக்கப்படுகிறது</item>
-        <item quantity="other">%d பதிவிறக்கப்படுகின்றன</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d கணினி</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">இப்போது பதிவிறக்கம்</string>
     <string name="now_waiting">தொடர காத்திருக்கிறது</string>
     <string name="now_all_done">அனைத்தும் முடிந்தது</string>
-    <string name="now_left">%1$s மீதம்</string>
-    <string name="now_waiting_text">இடைநிறுத்தப்பட்டது, அல்லது தங்கள் முறைக்குக் காத்திருக்கின்றன</string>
     <string name="now_done_text">நீங்கள் தொடங்கிய அனைத்தும் இந்தத் தொலைபேசியில் உள்ளன.</string>
     <string name="day_today">இன்று</string>
     <string name="day_yesterday">நேற்று</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">தோல்வியடைந்த பதிவிறக்கங்களின் பகுதிகளை வைத்திரு</string>
     <string name="setting_keep_partials_summary">மீண்டும் முயற்சி அங்கிருந்து தொடரும். முடக்கினால்: முடிவடையாத பகுதி நீக்கப்படும்.</string>
     <string name="setting_connections_note">அதிக இணைப்புகள் பெரும்பாலும் வேகமாக இருக்கும்; சில தளங்கள் சில இணைப்புகளை மட்டுமே அனுமதிக்கின்றன.</string>
-    <string name="setting_schedule_times">நேரங்கள்</string>
     <string name="setting_limit_schedule">குறிப்பிட்ட நேரங்களில் மெதுவாக</string>
     <string name="setting_limit_schedule_summary">நெட்வொர்க்கை நீங்களே பயன்படுத்த வேண்டிய நேரங்களில் (வேலை நேரம், காணொளி அழைப்புகள்) குறைந்த வேக வரம்பு</string>
     <string name="setting_limit_times">நேரங்கள்</string>

@@ -6,7 +6,6 @@
     <string name="tab_phone">Waea</string>
     <string name="tab_computers">Rorohiko</string>
     <string name="tab_player">Kaitākaro</string>
-    <string name="tab_settings">Tautuhinga</string>
     <string name="action_open_panel">Whakatuwhera te paepae taha</string>
     <string name="panel_storage">Rokiroki</string>
     <string name="panel_storage_free">%1$s wātea mai i te %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Tikiake</string>
     <string name="phone_subtitle_empty">I runga i tēnei waea</string>
     <string name="filter_all">Katoa</string>
-    <string name="filter_active">Kei te haere</string>
     <string name="filter_done">Kua oti</string>
     <string name="filter_torrents">Torrents</string>
     <string name="filter_videos">Ataata</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Muku te kōnae hoki</string>
     <string name="delete_files_too">Muku ōna kōnae hoki</string>
     <string name="delete_file_on_computer">Muku te kōnae i te rorohiko hoki</string>
-    <string name="remove_unfinished_text">Ka muku ngā mea kua tikiakehia i tēnei wā.</string>
     <string name="info_sent_by">I tukuna e</string>
     <string name="info_saved_in">Kei roto i</string>
     <string name="info_address">Wāhi</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">Kōwhiria he kōpaki</string>
     <string name="setting_schedule">Hōtaka</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Tuku anake i waenga i ēnei hāora</string>
-    <string name="schedule_on_summary">Ka tatari ngā tikiake i tēnei waea i ēnei hāora (raraunga pō he iti ake te utu, he noho klaka te waea); kāore e tatari ngā kōnae i ō rorohiko.</string>
     <string name="schedule_from">Mai i</string>
     <string name="schedule_to">Tae noa ki</string>
-    <string name="banner_schedule_title">Kei te tatari tae noa ki te %1$s</string>
-    <string name="banner_schedule_text">E ai ki tā tō hōtaka (Tautuhinga). Pāwhiria kia tīmata ināianei.</string>
     <string name="action_start_now">Tīmataka ināianei</string>
     <string name="add_folder">Tiakina ki</string>
     <string name="folder_lost_title">Kāore e taea te whiwhi i %1$s</string>
@@ -466,7 +459,6 @@
     <string name="send_files">Ngā kōnae</string>
     <string name="send_folder">He kōpaki</string>
     <string name="send_list">Kua tukuna me te tuku</string>
-    <string name="send_waiting">Kei te tatari kia haere ki %1$s</string>
     <string name="share_files_title">Tukua ki tētahi rorohiko</string>
     <plurals name="running_count">
         <item quantity="other">%d e oma ana</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d kua hono</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d kei te tikiake</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d rorohiko</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">Kei te tikiake inaianei</string>
     <string name="now_waiting">Kei te tatari kia haere anō</string>
     <string name="now_all_done">Kua oti katoa</string>
-    <string name="now_left">%1$s e toe ana</string>
-    <string name="now_waiting_text">Kua mutu, kei te tatari rānei mō tā rātou wā</string>
     <string name="now_done_text">Kei tēnei waea ngā mea katoa i tīmatahia e koe.</string>
     <string name="day_today">Inaianei</string>
     <string name="day_yesterday">Inanahi</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">Pupuri ngā wāhanga i whai tikiake hapa</string>
     <string name="setting_keep_partials_summary">Ka haere tonu te ngana anō mai i reira. Kua kati: ka mukua te wāhanga kāore i oti.</string>
     <string name="setting_connections_note">He tere ake ngā hononga maha; ko ētahi pae e whakaae ki ētahi anake.</string>
-    <string name="setting_schedule_times">Wā</string>
     <string name="setting_limit_schedule">He puhoi ake i ngā wā kua tautuhia</string>
     <string name="setting_limit_schedule_summary">He iti ake te tere i a koe e whakamahi ana i te whatunga (ngā hāora mahi, ngā hui ataata)</string>
     <string name="setting_limit_times">Wā</string>

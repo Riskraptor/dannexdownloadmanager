@@ -6,7 +6,6 @@
     <string name="tab_phone">โทรศัพท์</string>
     <string name="tab_computers">คอมพิวเตอร์</string>
     <string name="tab_player">เครื่องเล่น</string>
-    <string name="tab_settings">ตั้งค่า</string>
     <string name="action_open_panel">เปิดแผงด้านข้าง</string>
     <string name="panel_storage">พื้นที่จัดเก็บ</string>
     <string name="panel_storage_free">ว่าง %1$s จาก %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ดาวน์โหลด</string>
     <string name="phone_subtitle_empty">บนโทรศัพท์เครื่องนี้</string>
     <string name="filter_all">ทั้งหมด</string>
-    <string name="filter_active">กำลังดำเนินการ</string>
     <string name="filter_done">เสร็จแล้ว</string>
     <string name="filter_torrents">ทอร์เรนต์</string>
     <string name="filter_videos">วิดีโอ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ลบไฟล์ด้วย</string>
     <string name="delete_files_too">ลบไฟล์ของทอร์เรนต์ด้วย</string>
     <string name="delete_file_on_computer">ลบไฟล์จากคอมพิวเตอร์ด้วย</string>
-    <string name="remove_unfinished_text">ข้อมูลที่ดาวน์โหลดไปแล้วจะถูกลบ</string>
     <string name="info_sent_by">ส่งโดย</string>
     <string name="info_saved_in">บันทึกไว้ใน</string>
     <string name="info_address">ที่อยู่</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">เลือกโฟลเดอร์</string>
     <string name="setting_schedule">กำหนดเวลา</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ดาวน์โหลดเฉพาะในช่วงเวลานี้</string>
-    <string name="schedule_on_summary">การดาวน์โหลดในโทรศัพท์นี้จะรอให้ถึงช่วงเวลาที่กำหนด (ค่าอินเทอร์เน็ตกลางคืนอาจถูกกว่า และโทรศัพท์เงียบขึ้น) ไฟล์จากคอมพิวเตอร์ของคุณจะไม่รอ</string>
     <string name="schedule_from">เริ่ม</string>
     <string name="schedule_to">สิ้นสุด</string>
-    <string name="banner_schedule_title">รอจนถึง %1$s</string>
-    <string name="banner_schedule_text">ตามที่กำหนดไว้ในการตั้งค่า แตะเพื่อเริ่มทันที</string>
     <string name="action_start_now">เริ่มเลย</string>
     <string name="add_folder">บันทึกใน</string>
     <string name="folder_lost_title">เข้าถึง %1$s ไม่ได้</string>
@@ -466,7 +459,6 @@
     <string name="send_files">ไฟล์</string>
     <string name="send_folder">โฟลเดอร์</string>
     <string name="send_list">ส่งแล้วและกำลังส่ง</string>
-    <string name="send_waiting">รอส่งไปยัง %1$s</string>
     <string name="share_files_title">ส่งไปยังคอมพิวเตอร์</string>
     <plurals name="running_count">
         <item quantity="other">กำลังทำงาน %d รายการ</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">เชื่อมต่อแล้ว %d เครื่อง</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">กำลังดาวน์โหลด %d รายการ</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d เครื่อง</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">กำลังดาวน์โหลด</string>
     <string name="now_waiting">รอดำเนินการต่อ</string>
     <string name="now_all_done">เสร็จทั้งหมดแล้ว</string>
-    <string name="now_left">เหลือ %1$s</string>
-    <string name="now_waiting_text">หยุดชั่วคราว หรือกำลังรอคิว</string>
     <string name="now_done_text">ทุกรายการที่เริ่มไว้อยู่ในโทรศัพท์นี้แล้ว</string>
     <string name="day_today">วันนี้</string>
     <string name="day_yesterday">เมื่อวาน</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">เก็บส่วนที่ดาวน์โหลดไว้ก่อนล้มเหลว</string>
     <string name="setting_keep_partials_summary">ลองใหม่จะดำเนินการต่อจากจุดนั้น ปิดไว้: ส่วนที่ยังไม่เสร็จจะถูกลบ</string>
     <string name="setting_connections_note">การเชื่อมต่อมากขึ้นมักเร็วขึ้น แต่บางเว็บไซต์อนุญาตได้เพียงไม่กี่การเชื่อมต่อ</string>
-    <string name="setting_schedule_times">เวลา</string>
     <string name="setting_limit_schedule">ช้าลงในช่วงเวลาที่กำหนด</string>
     <string name="setting_limit_schedule_summary">จำกัดความเร็วให้ต่ำลงขณะที่คุณต้องใช้เครือข่ายเอง (เวลาทำงาน การประชุมวิดีโอ)</string>
     <string name="setting_limit_times">เวลา</string>

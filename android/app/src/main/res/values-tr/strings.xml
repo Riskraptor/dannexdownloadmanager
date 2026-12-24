@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Bilgisayarlar</string>
     <string name="tab_player">Oynatıcı</string>
-    <string name="tab_settings">Ayarlar</string>
     <string name="action_open_panel">Yan paneli aç</string>
     <string name="panel_storage">Depolama</string>
     <string name="panel_storage_free">%2$s içinde %1$s boş</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">İndirmeler</string>
     <string name="phone_subtitle_empty">Bu telefonda</string>
     <string name="filter_all">Tümü</string>
-    <string name="filter_active">Sürüyor</string>
     <string name="filter_done">Tamamlanan</string>
     <string name="filter_torrents">Torrent\'ler</string>
     <string name="filter_videos">Videolar</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Dosya da silinsin</string>
     <string name="delete_files_too">Dosyaları da silinsin</string>
     <string name="delete_file_on_computer">Dosya bilgisayardan da silinsin</string>
-    <string name="remove_unfinished_text">Şimdiye kadar indirilen kısımlar silinir.</string>
     <string name="info_sent_by">Gönderen</string>
     <string name="info_saved_in">Kayıt konumu</string>
     <string name="info_address">Adres</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Klasör seç</string>
     <string name="setting_schedule">Zamanlama</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Yalnızca bu saatler arasında indir</string>
-    <string name="schedule_on_summary">Bu telefondaki indirmeler bu saatleri bekler (gece veri paketi daha ucuz olabilir, telefon sessiz kalır); bilgisayarlarınızdan gelen dosyalar beklemez.</string>
     <string name="schedule_from">Başlangıç</string>
     <string name="schedule_to">Bitiş</string>
-    <string name="banner_schedule_title">%1$s saatine kadar bekleniyor</string>
-    <string name="banner_schedule_text">Zamanlamanıza göre (Ayarlar). Şimdi başlatmak için dokunun.</string>
     <string name="action_start_now">Şimdi başlat</string>
     <string name="add_folder">Kaydedilecek yer</string>
     <string name="folder_lost_title">%1$s konumuna erişilemiyor</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Dosyalar</string>
     <string name="send_folder">Bir klasör</string>
     <string name="send_list">Gönderilen ve gönderilmekte olan</string>
-    <string name="send_waiting">%1$s bilgisayarına gönderilmeyi bekliyor</string>
     <string name="share_files_title">Bir bilgisayara gönder</string>
     <plurals name="running_count">
         <item quantity="one">%d çalışıyor</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d bağlı</item>
         <item quantity="other">%d bağlı</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d indiriliyor</item>
-        <item quantity="other">%d indiriliyor</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d bilgisayar</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Şimdi indiriliyor</string>
     <string name="now_waiting">Devam etmesi bekleniyor</string>
     <string name="now_all_done">Tümü tamamlandı</string>
-    <string name="now_left">%1$s kaldı</string>
-    <string name="now_waiting_text">Duraklatıldı veya sırasını bekliyor</string>
     <string name="now_done_text">Başlattığınız her şey bu telefonda.</string>
     <string name="day_today">Bugün</string>
     <string name="day_yesterday">Dün</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Başarısız indirmelerin kısmi verisini tut</string>
     <string name="setting_keep_partials_summary">Yeniden denendiğinde kaldığı yerden devam eder. Kapalıyken tamamlanmamış kısım silinir.</string>
     <string name="setting_connections_note">Daha fazla bağlantı çoğu zaman daha hızlıdır; bazı siteler yalnızca birkaç bağlantıya izin verir.</string>
-    <string name="setting_schedule_times">Saatler</string>
     <string name="setting_limit_schedule">Belirli saatlerde daha yavaş</string>
     <string name="setting_limit_schedule_summary">Ağı kendiniz kullanmanız gerektiğinde (mesai saatleri, görüntülü görüşmeler) daha düşük bir hız sınırı</string>
     <string name="setting_limit_times">Saatler</string>

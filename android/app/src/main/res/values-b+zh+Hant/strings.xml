@@ -6,7 +6,6 @@
     <string name="tab_phone">手機</string>
     <string name="tab_computers">電腦</string>
     <string name="tab_player">播放器</string>
-    <string name="tab_settings">設定</string>
     <string name="action_open_panel">開啟側邊面板</string>
     <string name="panel_storage">儲存空間</string>
     <string name="panel_storage_free">%1$s 可用，共 %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">下載</string>
     <string name="phone_subtitle_empty">此手機</string>
     <string name="filter_all">全部</string>
-    <string name="filter_active">進行中</string>
     <string name="filter_done">已完成</string>
     <string name="filter_torrents">種子</string>
     <string name="filter_videos">影片</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">同時刪除檔案</string>
     <string name="delete_files_too">同時刪除其檔案</string>
     <string name="delete_file_on_computer">同時從電腦刪除檔案</string>
-    <string name="remove_unfinished_text">已下載的部分將被刪除。</string>
     <string name="info_sent_by">來源</string>
     <string name="info_saved_in">儲存位置</string>
     <string name="info_address">位址</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">選擇資料夾</string>
     <string name="setting_schedule">排程</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">僅在這些時段下載</string>
-    <string name="schedule_on_summary">手機上的下載會等待這些時段（夜間流量較便宜，手機也較安靜）；來自電腦的檔案不需等待。</string>
     <string name="schedule_from">從</string>
     <string name="schedule_to">到</string>
-    <string name="banner_schedule_title">等待至 %1$s</string>
-    <string name="banner_schedule_text">依您的排程設定（設定）。輕觸即可立即開始。</string>
     <string name="action_start_now">立即開始</string>
     <string name="add_folder">儲存於</string>
     <string name="folder_lost_title">無法存取 %1$s</string>
@@ -466,7 +459,6 @@
     <string name="send_files">檔案</string>
     <string name="send_folder">資料夾</string>
     <string name="send_list">已傳送與傳送中</string>
-    <string name="send_waiting">等待傳送至 %1$s</string>
     <string name="share_files_title">傳送至電腦</string>
     <plurals name="running_count">
         <item quantity="other">%d 個執行中</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">已連線 %d 台電腦</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">正在下載 %d 個項目</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d 台電腦</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">正在下載</string>
     <string name="now_waiting">等待繼續</string>
     <string name="now_all_done">全部完成</string>
-    <string name="now_left">尚餘 %1$s</string>
-    <string name="now_waiting_text">已暫停，或正在等待輪到下載</string>
     <string name="now_done_text">您開始的所有下載項目都已在此手機上。</string>
     <string name="day_today">今天</string>
     <string name="day_yesterday">昨天</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">保留失敗下載的已下載部分</string>
     <string name="setting_keep_partials_summary">重試時會從中斷處繼續。關閉時，未完成的部分會被刪除。</string>
     <string name="setting_connections_note">增加連線數通常較快；部分網站只允許少量連線。</string>
-    <string name="setting_schedule_times">時段</string>
     <string name="setting_limit_schedule">指定時段降速</string>
     <string name="setting_limit_schedule_summary">您需要自行使用網路時（如工作時間、視訊通話），降低速度限制</string>
     <string name="setting_limit_times">時段</string>

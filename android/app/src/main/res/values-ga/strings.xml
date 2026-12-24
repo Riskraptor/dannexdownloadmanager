@@ -6,7 +6,6 @@
     <string name="tab_phone">Fón</string>
     <string name="tab_computers">Ríomhairí</string>
     <string name="tab_player">Seinnteoir</string>
-    <string name="tab_settings">Socruithe</string>
     <string name="action_open_panel">Oscail an painéal taobh</string>
     <string name="panel_storage">Stóráil</string>
     <string name="panel_storage_free">%1$s saor as %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Íoslódálacha</string>
     <string name="phone_subtitle_empty">Ar an bhfón seo</string>
     <string name="filter_all">Gach ceann</string>
-    <string name="filter_active">Ar siúl</string>
     <string name="filter_done">Críochnaithe</string>
     <string name="filter_torrents">Torrenta</string>
     <string name="filter_videos">Físeáin</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Scrios an comhad freisin</string>
     <string name="delete_files_too">Scrios a chomhaid freisin</string>
     <string name="delete_file_on_computer">Scrios an comhad ón ríomhaire freisin</string>
-    <string name="remove_unfinished_text">Scriostar an méid a íoslódáladh go dtí seo.</string>
     <string name="info_sent_by">Seolta ag</string>
     <string name="info_saved_in">Sábháilte i</string>
     <string name="info_address">Seoladh</string>
@@ -274,12 +271,8 @@
     <string name="folder_pick">Roghnaigh fillteán</string>
     <string name="setting_schedule">Sceideal</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Íoslódáil idir na hamanna seo amháin</string>
-    <string name="schedule_on_summary">Fanann íoslódálacha ar an bhfón seo go dtí na hamanna seo (sonraí níos saoire san oíche, fón ciúin); ní fhanann comhaid ó do ríomhairí.</string>
     <string name="schedule_from">Ó</string>
     <string name="schedule_to">Go dtí</string>
-    <string name="banner_schedule_title">Ag fanacht go dtí %1$s</string>
-    <string name="banner_schedule_text">De réir do sceidil (Socruithe). Tapáil chun iad a thosú anois.</string>
     <string name="action_start_now">Tosaigh anois</string>
     <string name="add_folder">Sábháil i</string>
     <string name="folder_lost_title">Ní féidir teacht ar %1$s</string>
@@ -470,7 +463,6 @@
     <string name="send_files">Comhaid</string>
     <string name="send_folder">Fillteán</string>
     <string name="send_list">Seolta agus á seoladh</string>
-    <string name="send_waiting">Ag fanacht le dul chuig %1$s</string>
     <string name="share_files_title">Seol chuig ríomhaire</string>
     <plurals name="running_count">
         <item quantity="one">%d ag rith</item>
@@ -506,13 +498,6 @@
         <item quantity="few">%d ceangailte</item>
         <item quantity="many">%d ceangailte</item>
         <item quantity="other">%d ceangailte</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d á íoslódáil</item>
-        <item quantity="two">%d á íoslódáil</item>
-        <item quantity="few">%d á íoslódáil</item>
-        <item quantity="many">%d á íoslódáil</item>
-        <item quantity="other">%d á íoslódáil</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ríomhaire</item>
@@ -615,8 +600,6 @@
     <string name="now_downloading">Á íoslódáil anois</string>
     <string name="now_waiting">Ag fanacht le leanúint ar aghaidh</string>
     <string name="now_all_done">Gach rud críochnaithe</string>
-    <string name="now_left">%1$s fágtha</string>
-    <string name="now_waiting_text">Curtha ar sos, nó ag fanacht ar a seal</string>
     <string name="now_done_text">Tá gach rud a thosaigh tú ar an bhfón seo.</string>
     <string name="day_today">Inniu</string>
     <string name="day_yesterday">Inné</string>
@@ -874,7 +857,6 @@
     <string name="setting_keep_partials">Coinnigh an méid a bhí ag íoslódálacha ar theip orthu</string>
     <string name="setting_keep_partials_summary">Ag triail arís leanann sé ón bpointe sin. As: scriosfar an chuid neamhchríochnaithe.</string>
     <string name="setting_connections_note">Is minic go mbíonn naisc bhreise níos tapúla; ní cheadaíonn roinnt suíomhanna ach cúpla ceann.</string>
-    <string name="setting_schedule_times">Amanna</string>
     <string name="setting_limit_schedule">Níos moille ag amanna socraithe</string>
     <string name="setting_limit_schedule_summary">Luas teorannaithe níos ísle fad is gá duit an líonra féin (uaireanta oibre, glaonna físe)</string>
     <string name="setting_limit_times">Amanna</string>

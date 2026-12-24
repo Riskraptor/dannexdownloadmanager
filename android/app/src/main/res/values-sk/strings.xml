@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefón</string>
     <string name="tab_computers">Počítače</string>
     <string name="tab_player">Prehrávač</string>
-    <string name="tab_settings">Nastavenia</string>
     <string name="action_open_panel">Otvoriť bočný panel</string>
     <string name="panel_storage">Úložisko</string>
     <string name="panel_storage_free">%1$s voľných z %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Sťahovania</string>
     <string name="phone_subtitle_empty">V tomto telefóne</string>
     <string name="filter_all">Všetko</string>
-    <string name="filter_active">Prebiehajúce</string>
     <string name="filter_done">Dokončené</string>
     <string name="filter_torrents">Torrenty</string>
     <string name="filter_videos">Videá</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Odstrániť aj súbor</string>
     <string name="delete_files_too">Odstrániť aj jeho súbory</string>
     <string name="delete_file_on_computer">Odstrániť aj súbor z počítača</string>
-    <string name="remove_unfinished_text">Doterajšie stiahnuté dáta sa odstránia.</string>
     <string name="info_sent_by">Odoslal</string>
     <string name="info_saved_in">Uložené v</string>
     <string name="info_address">Adresa</string>
@@ -273,12 +270,8 @@
     <string name="folder_pick">Vybrať priečinok</string>
     <string name="setting_schedule">Časový plán</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Sťahovať len v týchto hodinách</string>
-    <string name="schedule_on_summary">Sťahovania do tohto telefónu čakajú na tieto hodiny (lacnejšie nočné dáta, tichší telefón); súbory z vašich počítačov nečakajú.</string>
     <string name="schedule_from">Od</string>
     <string name="schedule_to">Do</string>
-    <string name="banner_schedule_title">Čaká sa do %1$s</string>
-    <string name="banner_schedule_text">Podľa vášho časového plánu (Nastavenia). Ťuknutím ich spustíte hneď.</string>
     <string name="action_start_now">Spustiť teraz</string>
     <string name="add_folder">Uložiť do</string>
     <string name="folder_lost_title">Nepodarilo sa získať prístup k %1$s</string>
@@ -469,7 +462,6 @@
     <string name="send_files">Súbory</string>
     <string name="send_folder">Priečinok</string>
     <string name="send_list">Odoslané a odosielané</string>
-    <string name="send_waiting">Čaká sa na odoslanie do %1$s</string>
     <string name="share_files_title">Odoslať do počítača</string>
     <plurals name="running_count">
         <item quantity="one">%d spustené</item>
@@ -500,12 +492,6 @@
         <item quantity="few">Pripojené: %d</item>
         <item quantity="many">Pripojené: %d</item>
         <item quantity="other">Pripojené: %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Sťahuje sa: %d</item>
-        <item quantity="few">Sťahuje sa: %d</item>
-        <item quantity="many">Sťahuje sa: %d</item>
-        <item quantity="other">Sťahuje sa: %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d počítač</item>
@@ -594,8 +580,6 @@
     <string name="now_downloading">Práve sa sťahuje</string>
     <string name="now_waiting">Čaká na pokračovanie</string>
     <string name="now_all_done">Všetko hotové</string>
-    <string name="now_left">Zostáva %1$s</string>
-    <string name="now_waiting_text">Pozastavené alebo čakajú na svoj rad</string>
     <string name="now_done_text">Všetko, čo ste spustili, je v tomto telefóne.</string>
     <string name="day_today">Dnes</string>
     <string name="day_yesterday">Včera</string>
@@ -842,7 +826,6 @@
     <string name="setting_keep_partials">Ponechať, čo majú neúspešné sťahovania</string>
     <string name="setting_keep_partials_summary">Opakovanie pokračuje od tohto miesta. Vypnuté: nedokončená časť sa odstráni.</string>
     <string name="setting_connections_note">Viac pripojení je často rýchlejších; niektoré servery povoľujú len málo.</string>
-    <string name="setting_schedule_times">Časy</string>
     <string name="setting_limit_schedule">Pomalšie v nastavených časoch</string>
     <string name="setting_limit_schedule_summary">Nižší limit rýchlosti, keď potrebujete sieť sami (pracovná doba, videohovory)</string>
     <string name="setting_limit_times">Časy</string>

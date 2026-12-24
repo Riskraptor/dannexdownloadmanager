@@ -6,7 +6,6 @@
     <string name="tab_phone">Тэлефон</string>
     <string name="tab_computers">Камп’ютары</string>
     <string name="tab_player">Плэер</string>
-    <string name="tab_settings">Налады</string>
     <string name="action_open_panel">Адкрыць бакавую панэль</string>
     <string name="panel_storage">Сховішча</string>
     <string name="panel_storage_free">Вольна %1$s з %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Спампоўкі</string>
     <string name="phone_subtitle_empty">На гэтай прыладзе</string>
     <string name="filter_all">Усе</string>
-    <string name="filter_active">Працуюць</string>
     <string name="filter_done">Гатовыя</string>
     <string name="filter_torrents">Торэнты</string>
     <string name="filter_videos">Відэа</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Выдаліць таксама файл</string>
     <string name="delete_files_too">Выдаліць таксама яго файлы</string>
     <string name="delete_file_on_computer">Выдаліць таксама файл на камп’ютары</string>
-    <string name="remove_unfinished_text">Тое, што было спампавана да гэтага часу, будзе выдалена.</string>
     <string name="info_sent_by">Адпраўнік</string>
     <string name="info_saved_in">Захавана ў</string>
     <string name="info_address">Адрас</string>
@@ -273,12 +270,8 @@
     <string name="folder_pick">Выбраць папку</string>
     <string name="setting_schedule">Расклад</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Спампоўваць толькі ў гэтыя гадзіны</string>
-    <string name="schedule_on_summary">Спампоўванні на гэтай прыладзе чакаюць гэтых гадзін (танны начны трафік, ціхая прылада); файлы з вашых камп’ютараў не чакаюць.</string>
     <string name="schedule_from">З</string>
     <string name="schedule_to">Да</string>
-    <string name="banner_schedule_title">Чакаем да %1$s</string>
-    <string name="banner_schedule_text">Згодна з вашым раскладам (Налады). Націсніце, каб запусціць зараз.</string>
     <string name="action_start_now">Запусціць зараз</string>
     <string name="add_folder">Захаваць у</string>
     <string name="folder_lost_title">Не ўдаецца атрымаць доступ да %1$s</string>
@@ -469,7 +462,6 @@
     <string name="send_files">Файлы</string>
     <string name="send_folder">Папка</string>
     <string name="send_list">Адпраўленыя і адпраўляюцца</string>
-    <string name="send_waiting">Чакае адпраўкі на %1$s</string>
     <string name="share_files_title">Адправіць на камп’ютар</string>
     <plurals name="running_count">
         <item quantity="one">%d актыўная</item>
@@ -499,12 +491,6 @@
         <item quantity="one">%d падключаны</item>
         <item quantity="few">%d падключаныя</item>
         <item quantity="many">%d падключаных</item>
-        <item quantity="other"></item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d спампоўваецца</item>
-        <item quantity="few">%d спампоўваюцца</item>
-        <item quantity="many">%d спампоўваюцца</item>
         <item quantity="other"></item>
     </plurals>
     <plurals name="computers_count">
@@ -594,8 +580,6 @@
     <string name="now_downloading">Ідзе спампоўванне</string>
     <string name="now_waiting">Чакае працягу</string>
     <string name="now_all_done">Усё гатова</string>
-    <string name="now_left">Засталося %1$s</string>
-    <string name="now_waiting_text">Прыпынена або чакае сваёй чаргі</string>
     <string name="now_done_text">Усё, што вы запусцілі, ёсць на гэтым тэлефоне.</string>
     <string name="day_today">Сёння</string>
     <string name="day_yesterday">Учора</string>
@@ -842,7 +826,6 @@
     <string name="setting_keep_partials">Захоўваць тое, што ўжо спампавана ў няўдалых спампоўках</string>
     <string name="setting_keep_partials_summary">Паўторная спроба працягне з таго месца. Выключана: незавершаная частка выдаляецца.</string>
     <string name="setting_connections_note">Большая колькасць падключэнняў часта хутчэйшая; некаторыя сайты дазваляюць толькі некалькі.</string>
-    <string name="setting_schedule_times">Час</string>
     <string name="setting_limit_schedule">Павольней у зададзены час</string>
     <string name="setting_limit_schedule_summary">Меншая хуткасць ліміту, пакуль сетка патрэбна вам самім (працоўныя гадзіны, відэазванкі)</string>
     <string name="setting_limit_times">Час</string>

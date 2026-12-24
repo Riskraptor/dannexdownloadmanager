@@ -6,7 +6,6 @@
     <string name="tab_phone">ଫୋନ୍</string>
     <string name="tab_computers">କମ୍ପ୍ୟୁଟର୍</string>
     <string name="tab_player">ପ୍ଲେୟାର୍</string>
-    <string name="tab_settings">ସେଟିଂସ୍</string>
     <string name="action_open_panel">ସାଇଡ୍ ପ୍ୟାନେଲ୍ ଖୋଲନ୍ତୁ</string>
     <string name="panel_storage">ଷ୍ଟୋରେଜ୍</string>
     <string name="panel_storage_free">%2$s ମଧ୍ୟରୁ %1$s ଖାଲି</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ଡାଉନଲୋଡ୍</string>
     <string name="phone_subtitle_empty">ଏହି ଫୋନ୍‌ରେ</string>
     <string name="filter_all">ସମସ୍ତ</string>
-    <string name="filter_active">ଚାଲୁଛି</string>
     <string name="filter_done">ସମାପ୍ତ</string>
     <string name="filter_torrents">ଟରେଣ୍ଟ୍</string>
     <string name="filter_videos">ଭିଡିଓ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ଫାଇଲ୍ ମଧ୍ୟ ଡିଲିଟ୍ କରନ୍ତୁ</string>
     <string name="delete_files_too">ଏହାର ଫାଇଲ୍‌ଗୁଡ଼ିକ ମଧ୍ୟ ଡିଲିଟ୍ କରନ୍ତୁ</string>
     <string name="delete_file_on_computer">କମ୍ପ୍ୟୁଟରରୁ ଫାଇଲ୍ ମଧ୍ୟ ଡିଲିଟ୍ କରନ୍ତୁ</string>
-    <string name="remove_unfinished_text">ଏପର୍ଯ୍ୟନ୍ତ ଡାଉନଲୋଡ୍ ହୋଇଥିବା ଅଂଶ ଡିଲିଟ୍ ହେବ।</string>
     <string name="info_sent_by">ପଠାଇଥିଲେ</string>
     <string name="info_saved_in">ସଞ୍ଚିତ ଫୋଲ୍ଡର୍</string>
     <string name="info_address">ଠିକଣା</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">ଫୋଲ୍ଡର୍ ବାଛନ୍ତୁ</string>
     <string name="setting_schedule">ସମୟସୂଚୀ</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">କେବଳ ଏହି ସମୟ ମଧ୍ୟରେ ଡାଉନଲୋଡ୍ କରନ୍ତୁ</string>
-    <string name="schedule_on_summary">ଏହି ଫୋନ୍‌ରେ ଡାଉନଲୋଡ୍ ଏହି ସମୟ ପର୍ଯ୍ୟନ୍ତ ଅପେକ୍ଷା କରେ (ରାତିରେ ସସ୍ତା ଡାଟା, ଶାନ୍ତ ଫୋନ୍); କମ୍ପ୍ୟୁଟରରୁ ଫାଇଲ୍ ଅପେକ୍ଷା କରେ ନାହିଁ।</string>
     <string name="schedule_from">ଆରମ୍ଭ</string>
     <string name="schedule_to">ଶେଷ</string>
-    <string name="banner_schedule_title">%1$s ପର୍ଯ୍ୟନ୍ତ ଅପେକ୍ଷାରେ</string>
-    <string name="banner_schedule_text">ଆପଣଙ୍କ ସମୟସୂଚୀ ଅନୁସାରେ (ସେଟିଂସ୍)। ବର୍ତ୍ତମାନ ଆରମ୍ଭ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ।</string>
     <string name="action_start_now">ବର୍ତ୍ତମାନ ଆରମ୍ଭ କରନ୍ତୁ</string>
     <string name="add_folder">ସେଭ୍ ସ୍ଥାନ</string>
     <string name="folder_lost_title">%1$s ପହଞ୍ଚି ହେଉନାହିଁ</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ଫାଇଲ୍</string>
     <string name="send_folder">ଏକ ଫୋଲ୍ଡର୍</string>
     <string name="send_list">ପଠାଯାଇଛି ଓ ପଠାଯାଉଛି</string>
-    <string name="send_waiting">%1$sକୁ ଯିବା ପାଇଁ ଅପେକ୍ଷାରେ</string>
     <string name="share_files_title">କମ୍ପ୍ୟୁଟର୍‌କୁ ପଠାନ୍ତୁ</string>
     <plurals name="running_count">
         <item quantity="one">%d ଚାଲୁଛି</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ଟି ସଂଯୁକ୍ତ</item>
         <item quantity="other">%d ଟି ସଂଯୁକ୍ତ</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ଟି ଡାଉନଲୋଡ୍ ହେଉଛି</item>
-        <item quantity="other">%d ଟି ଡାଉନଲୋଡ୍ ହେଉଛି</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ଟି କମ୍ପ୍ୟୁଟର୍</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">ବର୍ତ୍ତମାନ ଡାଉନଲୋଡ୍ ହେଉଛି</string>
     <string name="now_waiting">ଜାରି ରଖିବା ପାଇଁ ଅପେକ୍ଷା</string>
     <string name="now_all_done">ସବୁ ସମାପ୍ତ</string>
-    <string name="now_left">%1$s ବାକି</string>
-    <string name="now_waiting_text">ବିରାମ ଦିଆଯାଇଛି, କିମ୍ବା ପାଳି ପାଇଁ ଅପେକ୍ଷା</string>
     <string name="now_done_text">ଆପଣ ଆରମ୍ଭ କରିଥିବା ସବୁ ଏହି ଫୋନ୍‌ରେ ଅଛି।</string>
     <string name="day_today">ଆଜି</string>
     <string name="day_yesterday">ଗତକାଲି</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">ବିଫଳ ଡାଉନଲୋଡ୍‌ର ଅଂଶ ରଖନ୍ତୁ</string>
     <string name="setting_keep_partials_summary">ପୁନର୍ବାର ଚେଷ୍ଟା କଲେ ସେଠାରୁ ଆରମ୍ଭ ହେବ। ବନ୍ଦ ଥିଲେ ଅସମ୍ପୂର୍ଣ୍ଣ ଅଂଶ ମୁଛାଯିବ।</string>
     <string name="setting_connections_note">ଅଧିକ ସଂଯୋଗ ପ୍ରାୟ ଦ୍ରୁତ ହୁଏ; କେତେକ ସାଇଟ୍ କେବଳ କିଛି ସଂଯୋଗ ଦିଏ।</string>
-    <string name="setting_schedule_times">ସମୟ</string>
     <string name="setting_limit_schedule">ନିର୍ଦ୍ଧାରିତ ସମୟରେ ଧୀର</string>
     <string name="setting_limit_schedule_summary">ଆପଣଙ୍କୁ ନିଜ ନେଟୱାର୍କ ଦରକାର ହେଉଥିବାବେଳେ କମ୍ ଗତି ସୀମା (କାମ ସମୟ, ଭିଡିଓ କଲ୍)</string>
     <string name="setting_limit_times">ସମୟ</string>

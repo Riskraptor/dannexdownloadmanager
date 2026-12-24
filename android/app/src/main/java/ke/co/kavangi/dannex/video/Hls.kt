@@ -52,7 +52,10 @@ data class Variant(
     val hdr: Boolean = false,
     /** The list its sound comes in, when it isn't with the picture. */
     val sound: Rendition? = null,
-)
+) {
+    /** What it is called (the 1080 of 1080p): its shorter side, as an upright video has it too. */
+    val lines: Int get() = if (width > 0 && height > 0) minOf(width, height) else height
+}
 
 /** A sound (or subtitles) of its own beside the qualities. */
 data class Rendition(val url: String?, val name: String, val language: String?, val original: Boolean, val channels: Int = 0)

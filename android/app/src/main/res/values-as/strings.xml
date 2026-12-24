@@ -6,7 +6,6 @@
     <string name="tab_phone">ফ\'ন</string>
     <string name="tab_computers">কম্পিউটাৰ</string>
     <string name="tab_player">প্লেয়াৰ</string>
-    <string name="tab_settings">ছেটিংছ</string>
     <string name="action_open_panel">সাইড পেনেল খোলক</string>
     <string name="panel_storage">ষ্ট\'ৰেজ</string>
     <string name="panel_storage_free">%2$sৰ ভিতৰত %1$s খালী</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ডাউনলোড</string>
     <string name="phone_subtitle_empty">এই ফ’নত</string>
     <string name="filter_all">সকলো</string>
-    <string name="filter_active">চলি আছে</string>
     <string name="filter_done">সম্পূৰ্ণ</string>
     <string name="filter_torrents">টৰেণ্ট</string>
     <string name="filter_videos">ভিডিঅ\'</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ফাইলটোও মচি পেলাওক</string>
     <string name="delete_files_too">ইয়াৰ ফাইলবোৰো মচি পেলাওক</string>
     <string name="delete_file_on_computer">কম্পিউটাৰৰ পৰাও ফাইলটো মচি পেলাওক</string>
-    <string name="remove_unfinished_text">এতিয়ালৈ ডাউনলোড হোৱা অংশ মচা হ’ব।</string>
     <string name="info_sent_by">পঠাইছে</string>
     <string name="info_saved_in">সংৰক্ষণ কৰা হৈছে</string>
     <string name="info_address">ঠিকনা</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">ফ’ল্ডাৰ বাছক</string>
     <string name="setting_schedule">সময়সূচী</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">কেৱল এই সময়ৰ মাজত ডাউনলোড কৰক</string>
-    <string name="schedule_on_summary">এই ফ’নৰ ডাউনলোড এই সময়লৈ অপেক্ষা কৰে (ৰাতিৰ সস্তা ডাটা, নীৰৱ ফ’ন); আপোনাৰ কম্পিউটাৰৰ ফাইলে অপেক্ষা নকৰে।</string>
     <string name="schedule_from">আৰম্ভ</string>
     <string name="schedule_to">শেষ</string>
-    <string name="banner_schedule_title">%1$s লৈ অপেক্ষা কৰি আছে</string>
-    <string name="banner_schedule_text">আপোনাৰ সময়সূচী অনুসৰি (ছেটিংছ)। এতিয়াই আৰম্ভ কৰিবলৈ টিপক।</string>
     <string name="action_start_now">এতিয়াই আৰম্ভ কৰক</string>
     <string name="add_folder">সংৰক্ষণ কৰক</string>
     <string name="folder_lost_title">%1$s-লৈ যাব নোৱাৰি</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ফাইলসমূহ</string>
     <string name="send_folder">এটা ফোল্ডাৰ</string>
     <string name="send_list">পঠোৱা আৰু পঠোৱা হৈ থকা</string>
-    <string name="send_waiting">%1$sলৈ যাবলৈ অপেক্ষা কৰি আছে</string>
     <string name="share_files_title">কম্পিউটাৰলৈ পঠাওক</string>
     <plurals name="running_count">
         <item quantity="one">%d টা চলি আছে</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d টা সংযুক্ত</item>
         <item quantity="other">%d টা সংযুক্ত</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d টা ডাউনলোড হৈ আছে</item>
-        <item quantity="other">%d টা ডাউনলোড হৈ আছে</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d টা computer</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">এতিয়া ডাউনলোড হৈ আছে</string>
     <string name="now_waiting">অব্যাহত হোৱাৰ অপেক্ষাত</string>
     <string name="now_all_done">সকলো সম্পূৰ্ণ</string>
-    <string name="now_left">%1$s বাকী</string>
-    <string name="now_waiting_text">বিৰতি দিয়া হৈছে, বা পালীৰ অপেক্ষাত</string>
     <string name="now_done_text">আপুনি আৰম্ভ কৰা সকলো এই ফ’নত আছে।</string>
     <string name="day_today">আজি</string>
     <string name="day_yesterday">কালি</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">বিফল হোৱা ডাউনলোডৰ অংশ ৰাখক</string>
     <string name="setting_keep_partials_summary">পুনৰ চেষ্টা কৰিলে সেই ঠাইৰ পৰা আগবাঢ়ে। অফ থাকিলে অসম্পূৰ্ণ অংশ মচি পেলোৱা হয়।</string>
     <string name="setting_connections_note">বেছি সংযোগে প্ৰায়েই দ্ৰুত হয়; কিছুমান ছাইটে কেৱল কেইটামান সংযোগ দিয়ে।</string>
-    <string name="setting_schedule_times">সময়</string>
     <string name="setting_limit_schedule">নিৰ্দিষ্ট সময়ত লাহী</string>
     <string name="setting_limit_schedule_summary">নেটৱৰ্ক আপোনাৰ নিজৰ প্ৰয়োজনত লাগিলে কম গতিসীমা (কাম কৰাৰ সময়, ভিডিঅ’ কল)</string>
     <string name="setting_limit_times">সময়</string>
