@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "682ba3f712bb6526bd911bdbd8b1fbee",
+    "identityHash": "91f3d9776ea6f5913a10e77d4185f3d8",
     "entities": [
       {
         "tableName": "computers",
@@ -94,7 +94,7 @@
       },
       {
         "tableName": "downloads",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `url` TEXT NOT NULL, `finalUrl` TEXT, `referer` TEXT, `cookies` TEXT, `title` TEXT, `fileName` TEXT NOT NULL, `dir` TEXT NOT NULL, `treeUri` TEXT, `size` INTEGER NOT NULL, `done` INTEGER NOT NULL, `state` TEXT NOT NULL DEFAULT 'QUEUED', `error` TEXT, `segments` TEXT NOT NULL, `validator` TEXT, `resumable` INTEGER NOT NULL, `mime` TEXT, `addedAt` INTEGER NOT NULL, `finishedAt` INTEGER, `computerId` TEXT, `sentId` TEXT, `contentUri` TEXT, `retries` INTEGER NOT NULL, `outboxId` TEXT, `destDir` TEXT, `partUri` TEXT, `replace` INTEGER NOT NULL DEFAULT 0, `subfolder` TEXT, `userAgent` TEXT, `queueId` INTEGER, `queueOrder` INTEGER NOT NULL DEFAULT 0, `page` TEXT, `media` TEXT, `ownName` INTEGER NOT NULL DEFAULT 0, `removedAt` INTEGER, `removeFile` INTEGER NOT NULL DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `url` TEXT NOT NULL, `finalUrl` TEXT, `referer` TEXT, `cookies` TEXT, `title` TEXT, `fileName` TEXT NOT NULL, `dir` TEXT NOT NULL, `treeUri` TEXT, `size` INTEGER NOT NULL, `done` INTEGER NOT NULL, `state` TEXT NOT NULL DEFAULT 'QUEUED', `error` TEXT, `segments` TEXT NOT NULL, `validator` TEXT, `resumable` INTEGER NOT NULL, `mime` TEXT, `addedAt` INTEGER NOT NULL, `finishedAt` INTEGER, `computerId` TEXT, `sentId` TEXT, `contentUri` TEXT, `retries` INTEGER NOT NULL, `outboxId` TEXT, `destDir` TEXT, `partUri` TEXT, `replace` INTEGER NOT NULL DEFAULT 0, `subfolder` TEXT, `userAgent` TEXT, `queueId` INTEGER, `queueOrder` INTEGER NOT NULL DEFAULT 0, `page` TEXT, `media` TEXT, `ownName` INTEGER NOT NULL DEFAULT 0, `removedAt` INTEGER, `removeFile` INTEGER NOT NULL DEFAULT 0, `privately` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "id",
@@ -292,6 +292,13 @@
           {
             "fieldPath": "removeFile",
             "columnName": "removeFile",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "privately",
+            "columnName": "privately",
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
@@ -704,7 +711,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '682ba3f712bb6526bd911bdbd8b1fbee')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '91f3d9776ea6f5913a10e77d4185f3d8')"
     ]
   }
 }

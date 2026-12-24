@@ -160,4 +160,22 @@ class ByHandTest {
         assertEquals("one that isn't there any more", 1L, queueOf(99, "three.zip"))
         assertNotNull(dao.unfinished("https://example.org/one.zip"))
     }
+
+    @Test
+    fun a_private_tabs_file_forgets_where_it_came_from_once_done() = runBlocking {
+        suspend fun saved(privately: Boolean, file: String): DownloadEntity {
+            val added = downloads.add(
+                "https://films.example/$file", title = "Party plans", referer = "https://films.example/party", cookies = "session=1",
+                startNow = false, folderUri = null, name = file, privately = privately,
+            ) as Added.New
+            return dao.get(added.id)!!
+        }
+        val kept = saved(true, "a.pdf")
+        assertEquals("needed until it is here", "session=1", kept.cookies)
+        val done = kept.copy(finalUrl = "https://cdn.films.example/a.pdf?key=1", page = "https://films.example/party").forgotten()
+        assertEquals(listOf(null, null, null, null, null), listOf(done.cookies, done.referer, done.title, done.page, done.finalUrl))
+        assertEquals("a.pdf", done.fileName)
+        val open = saved(false, "b.pdf")
+        assertEquals(open, open.forgotten())
+    }
 }

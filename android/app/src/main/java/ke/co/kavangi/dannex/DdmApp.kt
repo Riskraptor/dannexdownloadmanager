@@ -211,6 +211,7 @@ class Graph(val context: Context) {
                 downloads.add(
                     n.url, title = n.title, referer = n.page.referer ?: n.page.url, cookies = n.page.cookies, startNow = n.startNow, folderUri = n.folderUri, duplicates = n.duplicates,
                     name = n.name, userAgent = n.page.userAgent, queueId = n.queueId, page = n.page.url, media = n.wanted.encode(),
+                    privately = n.page.privately,
                 )
             },
             used = { scope.launch { lookForReader(24 * 3600_000L) } },

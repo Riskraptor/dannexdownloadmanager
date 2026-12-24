@@ -136,7 +136,13 @@ data class DownloadEntity(
     val removedAt: Long? = null,
     /** Taken off with its finished file. */
     @ColumnInfo(defaultValue = "0") val removeFile: Boolean = false,
-)
+    /** From a private tab: once it is done, nothing is kept of where it came from ([forgotten]). */
+    @ColumnInfo(defaultValue = "0") val privately: Boolean = false,
+) {
+    /** Finished: a private tab's is without the page, the title and the sign-in it was given. */
+    fun forgotten(): DownloadEntity =
+        if (privately) copy(finalUrl = null, referer = null, cookies = null, title = null, page = null) else this
+}
 
 /** A torrent on the phone: what libtorrent needs to take it up again after a restart. */
 @Entity(tableName = "torrents")

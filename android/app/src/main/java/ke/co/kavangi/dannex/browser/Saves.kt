@@ -44,6 +44,7 @@ class Saves(
             userAgent = f.userAgent, queueId = c.queueId,
             // Where it came from isn't written down for a private tab.
             page = f.page.takeUnless { f.isPrivate },
+            privately = f.isPrivate,
         )
     }
 
@@ -69,7 +70,7 @@ class Saves(
             DownloadEntity(
                 // (A file a page made has an address of that page's: for a private tab only what it is.)
                 url = if (f.isPrivate) f.url.substringBefore(':') + ":" else f.url, title = f.title.takeUnless { f.isPrivate }, fileName = name, dir = folder.dir.path, treeUri = folder.treeUri, destDir = folder.dest?.path,
-                replace = replace, size = size, done = size, state = DownloadState.DONE, mime = f.mime, page = f.page.takeUnless { f.isPrivate },
+                replace = replace, size = size, done = size, state = DownloadState.DONE, mime = f.mime, page = f.page.takeUnless { f.isPrivate }, privately = f.isPrivate,
             ),
             fresh = true,
         )

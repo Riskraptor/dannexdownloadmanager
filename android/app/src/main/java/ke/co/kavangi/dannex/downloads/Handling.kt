@@ -139,7 +139,7 @@ fun Downloads.reorder(queue: Long, ids: List<Long>) = scope.launch(Dispatchers.I
 /** Download [d] once more, beside the file there is (numbered on). */
 suspend fun Downloads.again(d: DownloadEntity): Added = add(
     url = d.url, title = d.title, referer = d.referer, cookies = d.cookies, duplicates = Duplicates.RENAME,
-    name = d.fileName.takeIf { d.ownName || d.media != null }, userAgent = d.userAgent, queueId = d.queueId ?: Queues.NONE, page = d.page, media = d.media,
+    name = d.fileName.takeIf { d.ownName || d.media != null }, userAgent = d.userAgent, queueId = d.queueId ?: Queues.NONE, page = d.page, media = d.media, privately = d.privately,
 )
 
 /**

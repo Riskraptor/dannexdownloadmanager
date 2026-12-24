@@ -346,7 +346,7 @@ class Downloads(
         val s = QueueRules.settingsFor(queues.of(before.queueId), settings.value)
         when (outcome) {
             is Transfer.Outcome.Done -> {
-                val d = outcome.item.copy(state = DownloadState.DONE, error = null, retries = 0, replace = false)
+                val d = outcome.item.copy(state = DownloadState.DONE, error = null, retries = 0, replace = false).forgotten()
                 dao.saveRun(d)
                 notBefore.remove(d.id)
                 lines.remove(d.id)
@@ -415,7 +415,7 @@ class Downloads(
      * folder is handled as [duplicates] says (Settings' choice when null; Ask answers
      * [Added.NameTaken] for the person to choose). From the browser: the [userAgent] it was asked
      * with and the [name] the site or the person gave it (kept whatever the server calls it); a
-     * video's [page] and its parts ([media]). It waits in queue [queueId]: the one Settings says
+     * video's [page] and its parts ([media]); [privately]: from a private tab. It waits in queue [queueId]: the one Settings says
      * when null, none with [Queues.NONE].
      */
     suspend fun add(
@@ -431,6 +431,7 @@ class Downloads(
         queueId: Long? = null,
         page: String? = null,
         media: String? = null,
+        privately: Boolean = false,
     ): Added {
         val address = url.trim()
         dao.unfinished(address)?.let { d ->
@@ -459,7 +460,7 @@ class Downloads(
                 dir = folder.dir.path, treeUri = folder.treeUri, destDir = folder.dest?.path, replace = replace,
                 state = if (startNow) DownloadState.QUEUED else DownloadState.PAUSED,
                 userAgent = userAgent, queueId = queue, queueOrder = queue?.let { lastPlace(it) } ?: 0, page = page, media = media,
-                ownName = given != null,
+                ownName = given != null, privately = privately,
             ),
         )
         poke()
