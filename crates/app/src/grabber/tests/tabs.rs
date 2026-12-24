@@ -99,6 +99,7 @@ fn a_tabs_own_video_is_ticked_and_its_suggestions_are_not() {
         |_| false,
     );
     let on = |g: &Grabber| g.links.iter().map(|l| l.on).collect::<Vec<_>>();
+    g.shown();
     assert_eq!(on(&g), [true, false, false]);
     g.add(
         vec![own(&b, &watch("bbbbbbbbbbb"), "Second")],
@@ -204,7 +205,7 @@ fn the_tabs_taken_from_can_be_closed() {
     g.tab_read(&read(1, 1, 2));
     g.tab_read(&read(2, 2, 2));
     assert!(g.can_close_tabs());
-    g.links[2].on = false;
+    g.toggle_link(2);
     assert!(g.picked().close.is_empty());
     g.close_tabs = true;
     assert_eq!(g.picked().close, [("b".to_owned(), vec![1])]);
