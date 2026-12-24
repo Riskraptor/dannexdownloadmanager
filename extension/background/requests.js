@@ -60,6 +60,9 @@ const wentOn = new Map();
 // typed or a bookmark; `tab`: the page its tab showed then. A file of an excluded site may come from
 // another server, and a link that stops working is asked for again on its page.
 const startedFrom = new Map();
+// When startedFrom was last cleared of what is too old to count (each use checks the age too): a
+// busy page asks for many files a second, and a sweep each time would go through them all.
+let startedSwept = 0;
 
 // The web page tab `id` shows, else (a tab just opened for a link, still blank) the one of the tab
 // that opened it; "" when neither shows one.
@@ -79,7 +82,10 @@ async function tabPage(id) {
 function asked(d) {
   const before = startedFrom.get(d.url);
   if (!before || before.id !== d.requestId) {
-    forget(startedFrom, 120000);
+    if (Date.now() - startedSwept > 1000) {
+      startedSwept = Date.now();
+      forget(startedFrom, 120000);
+    }
     const way = redirected.get(d.url);
     if (way && way.id !== d.requestId) redirected.delete(d.url);
     const from = d.originUrl || d.documentUrl || d.initiator || "";
