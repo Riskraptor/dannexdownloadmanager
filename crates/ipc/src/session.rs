@@ -125,6 +125,15 @@ impl Hub {
         self.count.load(Ordering::Relaxed)
     }
 
+    /// How many open lines have an extension that reads the open tabs when asked ([`reads_tabs`]):
+    /// an older one takes no notice of the push `tabs`, and a window waiting for it would wait
+    /// for nothing.
+    pub fn tab_readers(&self) -> usize {
+        (lock(&self.lines).iter())
+            .filter(|l| reads_tabs(&l.open.version))
+            .count()
+    }
+
     /// The browsers on a line now, as each opened it: those connected at this moment (Test browser
     /// integration).
     pub fn browsers(&self) -> Vec<Open> {
@@ -276,6 +285,28 @@ pub fn push_rules(rules: Value) {
 /// [`Hub::push_lookup`] on the app's channel.
 pub fn push_lookup() {
     Hub::global().push_lookup();
+}
+
+/// The first version of the extension that reads the browser's open tabs for their links (the
+/// push `tabs`, `Tabs`).
+const TABS_FROM: &str = "2.5.0";
+
+/// Whether the extension of version `version` (as its line opened, `Open::version`) reads the open
+/// tabs when asked: from [`TABS_FROM`] on, or from this app's own version when that is older (a
+/// build made before its version number is set, whose own extension says that number too).
+pub fn reads_tabs(version: &str) -> bool {
+    let own = env!("CARGO_PKG_VERSION");
+    let from = if crate::extension::newer(TABS_FROM, own) {
+        own
+    } else {
+        TABS_FROM
+    };
+    !version.trim().is_empty() && !crate::extension::newer(from, version)
+}
+
+/// [`Hub::tab_readers`] on the app's channel.
+pub fn tab_readers() -> usize {
+    Hub::global().tab_readers()
 }
 
 /// [`Hub::push_tabs`] on the app's channel (it writes to each browser's line: beside the window).

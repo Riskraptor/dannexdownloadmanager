@@ -310,7 +310,22 @@ fn the_browsers_connected_now() {
         ("Google Chrome", "store")
     );
     assert_eq!((now[0].version.as_str(), now[0].program.as_str()), ("", ""));
+    // Neither says a version that reads the open tabs: no window waits for their links.
+    assert_eq!(hub.tab_readers(), 0);
     a.close();
     lines_become(&hub, 1);
     assert_eq!(hub.browsers()[0].browser, "Mozilla Firefox");
+}
+
+#[test]
+fn only_extensions_that_read_tabs_are_asked_for_them() {
+    // 2.4.5's extension and older take no notice of the push `tabs`.
+    for old in ["", "  ", "0.6.5", "2.4.4", "1.9.9"] {
+        assert!(!reads_tabs(old), "{old:?}");
+    }
+    for new in ["2.5.0", "2.5", "2.5.1", "2.10.0", "3.0.0"] {
+        assert!(reads_tabs(new), "{new}");
+    }
+    // A build before its version is set: its own extension says the same number.
+    assert!(reads_tabs(env!("CARGO_PKG_VERSION")));
 }
