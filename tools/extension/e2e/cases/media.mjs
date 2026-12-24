@@ -351,6 +351,8 @@ export const MEDIA_CASES = {
   async sites(t) {
     const want = (process.env.E2E_SITES || "").split(",").filter(Boolean);
     if (!want.length) throw new Skip("real sites only with E2E_SITES (all, or names)");
+    const strange = want.filter((n) => n !== "all" && !SITES.some((x) => x.name === n));
+    if (strange.length) throw new Error(`no such site in E2E_SITES: ${strange.join(", ")}`);
     const list = SITES.filter((x) => want.includes("all") || want.includes(x.name));
     // A new data folder has no video helper yet (DDM fetches it as it starts, ~100 MB): until it
     // is there the button opens the Download video window instead of its menu, as it should.
