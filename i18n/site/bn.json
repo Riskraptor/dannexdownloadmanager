@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>লিঙ্ক গ্র্যাবার</g1> IDM-এর মতোই একটি সহজ তালিকা: প্রতিটি ফাইল তার আসল নাম ও আকারে, আসার সঙ্গে সঙ্গে যাচাই হয়ে দেখায়। শুধু বিভক্ত আর্কাইভের অংশগুলো একসঙ্গে রাখা হয়; ওয়েব পৃষ্ঠা, ভাঙা লিঙ্ক ও একই লিঙ্কের অনুলিপি টিক ছাড়া থাকে।"
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "এটি একটি পাতার প্লেয়ারগুলো যে ভিডিও স্ট্রিমের ঠিকানা (HLS ও DASH প্লেলিস্ট) এবং ভিডিও ও শব্দের ফাইলের ঠিকানা লোড করে, সেগুলো সেই ট্যাবের জন্য মেমোরিতে নোট করে রাখে, যাতে <g1>ভিডিও ডাউনলোড করুন</g1> বোতাম ও রাইট-ক্লিক মেনু সেগুলো পাঠাতে পারে। এর বোতামটি শুধু ভিডিও ও শব্দের প্লেয়ার খুঁজে বের করতে এবং নিজেকে স্থাপন করতে পাতাটি পড়ে; আর এর মেনুর জন্য, প্লেয়ার বা তার স্ট্রিম যে মানের তালিকা দেয় তা পড়ে (YouTube-এ, প্লেয়ার যা চালায় বলে জানায় ও তার ফরম্যাট, এবং সে যে ক্যাপশন দেখায় তার ঠিকানা, যাতে DDM ভিডিওর সঙ্গে সেগুলো সংরক্ষণ করতে পারে)। যে ভিডিওতে এখনো কিছু লোড হয়নি, সেখানে এটি শুধু আপনি ক্লিক করলে পাতার নিজস্ব স্ক্রিপ্ট পড়ে স্ট্রিমের ঠিকানা খোঁজে। ক্লিক করলে এটি পাতার ঠিকানা, ভিডিওর ঠিকানা, পাতার শিরোনাম, সাইটের কুকি, প্লেয়ার যে পাতায় বসানো আছে সেই পাতা এবং আপনার ব্রাউজারের User-Agent DDM-এ পাঠায়। মান যাতে ক্লিকের সময় তৈরি থাকে, পয়েন্টার বোতামে পৌঁছালে বা ভিডিওর নিজের পাতায় ভিডিওর উপর থাকলেও একই জিনিস পাঠানো হয়; কখনো প্রাইভেট উইন্ডো থেকে নয়।"
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "কোন সাইটগুলি"
@@ -13346,6 +13350,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "রাতভর বা নির্দিষ্ট সময়সূচি অনুযায়ী ডাউনলোড করা যায়? — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "আপনি ক্লিক করা একটি <g1>ম্যাগনেট লিঙ্ক</g1> শুধু তখনই DDM-এ যায়, যখন DDM ম্যাগনেট লিঙ্ক খোলার প্রোগ্রাম হিসেবে থাকে (এর <g2>টরেন্ট সেটিংস</g2>-এ)।"
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>সহায়তা → Dannex Download Manager সম্পর্কে</g1> থেকে আপনার ব্যবহৃত সংস্করণটি দেখা যায়।"
@@ -13657,6 +13665,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>হ্যাঁ</g2></g1><g3>এর এক্সটেনশনের মাধ্যমে</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>সব খোলা ট্যাব থেকে লিঙ্ক ডাউনলোড করুন</g1> (এবং DDM-এর <g2>লিঙ্ক গ্র্যাবার</g2>, যখন আপনি খোলা ট্যাবের লিঙ্ক চান) ব্রাউজারে খোলা ট্যাবগুলো পড়ে, শুধু DDM-এ আপনার নির্বাচিত সাইটগুলোর ট্যাব, এবং প্রতিটি ট্যাবের ঠিকানা, শিরোনাম, লিঙ্ক ও সাইটের কুকি DDM-এ পাঠায়। প্রাইভেট উইন্ডোর ট্যাব শুধু তখনই পড়া হয় যখন আপনি সেটি প্রাইভেট উইন্ডোতে বেছে নেন, অন্যদের সঙ্গে কখনো নয়। ব্রাউজার যে ট্যাবটি ঘুম পাড়িয়ে রেখেছে, পড়ার জন্য সেটি আবার লোড করা হয় এবং পরে আবার ঘুম পাড়ানো হয় (Firefox সেটি ঘুমন্ত রাখে এবং পাশে এক্সটেনশনের নিজস্ব একটি নীরব ট্যাবে পাতাটি পড়ে, পরে সেটি বন্ধ হয়); যে ট্যাবে একটি ফাইল দেখানো হচ্ছে, সেটি লোড না করেই ফাইলের লিঙ্ক হিসেবে পাঠানো হয়। লিঙ্ক গ্র্যাবারে আপনি টিক দিলেই DDM পড়া ট্যাবগুলো বন্ধ করে; নইলে নয়।"
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15765,6 +15777,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "কিছু না"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "যখন আপনি এমন একটি ডাউনলোড শুরু করেন যা DDM নেওয়া উচিত, তখন ব্রাউজারের নেটিভ-মেসেজিং চ্যানেলের মাধ্যমে এটি <g1>ডাউনলোডের ঠিকানা (এবং রিডাইরেক্টগুলো কোথায় গিয়েছে), যে পাতা থেকে এসেছে, সেই ঠিকানার জন্য সাইটের কুকি (এবং রিডাইরেক্টের মধ্য দিয়ে যাওয়া সাইটগুলোর কুকি, যাতে সাইন-ইন করা ডাউনলোড কাজ করে), আপনার ব্রাউজারের User-Agent, এবং ফাইলের নাম, আকার ও ধরন</g1> আপনার কম্পিউটারের DDM-এ পাঠায়। ইন্টারনেটে কিছুই যায় না।"
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17941,6 +17957,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>জোড়া করা দুটি কম্পিউটারেই অনুমোদন করতে হয়।</g1> কোডটি দুই কম্পিউটারের পাঠানো সবকিছু (তাদের চাবি, সার্টিফিকেট ও নাম) ঢেকে রাখে, এবং অপরেরটি দেখার আগেই প্রতিটি নিজেরটি নিশ্চিত করে রাখে: যে ডিভাইস তাদের মাঝখানে বসার চেষ্টা করে সে অন্য কোড দেখায়, তার তিনটি চেষ্টার প্রতিটিতে দশ লাখে একবারের সম্ভাবনা ছাড়া।"
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "এর অনুমতিগুলো এবং কেন লাগে: <g1>downloads</g1> ডাউনলোড দেখতে ও হস্তান্তর করতে; <g2>cookies</g2> যাতে সাইন-ইন করা ডাউনলোড DDM-এ কাজ করে; <g3>nativeMessaging</g3> DDM-এর সঙ্গে কথা বলতে; <g4>contextMenus</g4> রাইট-ক্লিক আইটেমের জন্য (এবং টুলবার বোতামের নিজস্ব মেনুর জন্য); <g5>storage</g5> এর সেটিংসের জন্য; <g6>webRequest</g6> জমা দেওয়া ফর্ম ও লোড হওয়া ভিডিও স্ট্রিম দেখতে (এটি কিছু পরিবর্তন করে না); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge ও অন্য Chromium ব্রাউজার) ব্রাউজার যে ফাইল খুলত (PDF, ফ্রেমে দেখানোটিও) সেগুলো DDM নেওয়ার ধরনের হলে তার বদলে ডাউনলোড করাতে; Firefox-এ <g8>webRequestBlocking</g8> এই কাজ করে; <g9>scripting</g9> আপনি চাইলে পাতার বা খোলা ট্যাবগুলোর লিঙ্ক পড়তে, এবং এক্সটেনশন ইনস্টল হওয়ার সময় খোলা পাতাগুলোতে ভিডিও বোতাম যোগ করতে; <g10>proxy</g10> ব্রাউজার কোন প্রক্সি ব্যবহার করে তা পড়তে, যাতে VPN বা প্রক্সি এক্সটেনশনের পেছনে থাকা ব্রাউজার থেকে নেওয়া ডাউনলোডও সেটির মধ্য দিয়ে যায়, শুধু তখনই যখন আপনি এর অপশন পাতায় তা চালু রাখেন (এটি কখনো ব্রাউজারের প্রক্সি বদলায় না; Firefox-এ এটি ঐচ্ছিক, চালু করার সময় অনুমতি চাওয়া হয়; Chrome ও অন্য Chromium ব্রাউজার এটি ঐচ্ছিক করতে পারে না, তাই এটিকে সব সাইটে প্রবেশাধিকারের মধ্যে গণনা করে); সব সাইটে প্রবেশাধিকার, কারণ যেকোনো সাইট থেকে ডাউনলোড ও ভিডিও আসতে পারে।"
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

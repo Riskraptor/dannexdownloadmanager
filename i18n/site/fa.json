@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>رباینده پیوند</g1> فهرستی ساده است، مانند IDM: هر فایل با نام واقعی و حجم خود، و با رسیدن هر کدام بررسی می‌شود. فقط بخش‌های یک بایگانی تقسیم‌شده گروه‌بندی می‌شوند؛ صفحات وب، پیوندهای خراب و موارد تکراری بدون تیک می‌مانند."
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "این افزونه نشانی جریان‌های ویدیویی (فهرست‌های پخش HLS و DASH) و فایل‌های ویدیویی و صوتی را که پخش‌کننده‌های یک صفحه بارگذاری می‌کنند، فقط در حافظه همان برگه نگه می‌دارد تا دکمه <g1>دانلود ویدیو</g1> و منوی راست‌کلیک بتوانند آن‌ها را به DDM بدهند. دکمه افزونه فقط برای یافتن پخش‌کننده‌های ویدیو و صوت صفحه را می‌خواند و خودش را در جای مناسب قرار می‌دهد. برای منوی آن، کیفیت‌هایی را که پخش‌کننده یا فهرست جریان آن نشان می‌دهد هم می‌خواند (در YouTube، آنچه پخش‌کننده می‌گوید پخش می‌کند و قالب‌هایش، و نشانی زیرنویس‌هایی که نشان می‌دهد، تا DDM بتواند آن‌ها را همراه ویدیو ذخیره کند). برای ویدیویی که هنوز چیزی بارگذاری نکرده، افزونه فقط هنگام کلیک، اسکریپت‌های خود صفحه را برای یافتن نشانی جریان آن می‌خواند. با کلیک روی دکمه، نشانی صفحه، نشانی ویدیو، عنوان صفحه، کوکی‌های سایت، صفحه‌ای که پخش‌کننده را در خود دارد و User-Agent مرورگر شما به DDM فرستاده می‌شود. برای اینکه کیفیت‌ها هنگام کلیک آماده باشند، همین اطلاعات وقتی نشانگر موس به دکمه می‌رسد یا روی خود ویدیو در صفحه همان ویدیو قرار می‌گیرد هم فرستاده می‌شود؛ هرگز از پنجره خصوصی فرستاده نمی‌شود."
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "کدام سایت‌ها"
@@ -13342,6 +13346,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "آیا می‌توان با آن شبانه یا زمان‌بندی‌شده بارگیری کرد؟ — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "یک <g1>پیوند مگنت</g1> که روی آن کلیک می‌کنید، فقط تا زمانی به DDM فرستاده می‌شود که DDM برنامه پیش‌فرض باز کردن پیوندهای مگنت باشد (در <g2>تنظیمات تورنت</g2> آن)."
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>راهنما → درباره Dannex Download Manager</g1> نسخه نصب‌شده را نشان می‌دهد."
@@ -13653,6 +13661,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>بله</g2></g1><g3>از طریق افزونه‌اش</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "بارگیری پیوندهای همه برگه‌های باز (و <g2>رباینده پیوند</g2> DDM، هنگامی که از آن بخواهید پیوندهای برگه‌های باز را دریافت کند) برگه‌های باز مرورگر را می‌خواند؛ تنها برگه‌های سایت‌هایی که در DDM انتخاب کرده‌اید. سپس نشانی، عنوان، پیوندها و کوکی‌های سایت هر برگه را به DDM می‌فرستد. برگه‌های یک پنجره خصوصی تنها زمانی خوانده می‌شوند که در همان پنجره خصوصی انتخاب کنید و هرگز همراه با سایر برگه‌ها خوانده نمی‌شوند. برگه‌ای که مرورگر آن را در حالت خواب قرار داده، برای خواندن دوباره بارگذاری می‌شود و پس از خواندن دوباره به حالت خواب برمی‌گردد. (Firefox آن را در حالت خواب نگه می‌دارد و صفحه آن را در یک برگه بی‌صدای مخصوص افزونه، کنار آن، می‌خواند و پس از آن بسته می‌شود.) برگه‌ای که یک فایل را نشان می‌دهد، بدون بارگذاری، به‌عنوان پیوند همان فایل فرستاده می‌شود. DDM برگه‌های خوانده‌شده را تنها در صورتی می‌بندد که این گزینه را در <g1>رباینده پیوند</g1> آن علامت زده باشید."
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15761,6 +15773,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "هیچ‌چیز"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "وقتی بارگیری‌ای را آغاز می‌کنید که قرار است DDM آن را انجام دهد، مرورگر <g1>نشانی بارگیری (و مسیری که تغییرمسیرها به آن رسیده‌اند)، صفحه‌ای که بارگیری از آن آمده، کوکی‌های سایت برای آن نشانی (و کوکی‌های سایت‌هایی که تغییرمسیرها از آن‌ها گذشته‌اند، تا بارگیری‌های نیازمند ورود به حساب هم کار کنند)، User-Agent مرورگر شما و نام، اندازه و نوع فایل</g1> را از طریق مجرای پیام‌رسانی بومی مرورگر به DDM روی رایانه شما می‌فرستد. هیچ‌چیز از طریق اینترنت ارسال نمی‌شود."
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17937,6 +17953,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>جفت‌سازی روی هر دو رایانه تأیید می‌شود.</g1> کد همه آنچه دو رایانه فرستاده‌اند (کلیدها، گواهی‌ها و نام‌هایشان) را دربر می‌گیرد و هر کدام پیش از دیدن مال دیگری به مال خودش متعهد شده است: دستگاهی که بخواهد میان آن‌ها بنشیند کد دیگری نشان می‌دهد، مگر با شانس یک در میلیون در هر یک از سه تلاشش."
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "مجوزهای این افزونه و دلیل هر یک: <g1>downloads</g1> برای دیدن و واگذاری بارگیری‌ها؛ <g2>cookies</g2> تا بارگیری‌های نیازمند ورود به حساب در DDM کار کنند؛ <g3>nativeMessaging</g3> برای ارتباط با DDM؛ <g4>contextMenus</g4> برای موارد منوی راست‌کلیک (و منوی خود دکمه نوار ابزار)؛ <g5>storage</g5> برای تنظیمات آن؛ <g6>webRequest</g6> برای دیدن فرم‌های ارسال‌شده و جریان‌های ویدیویی بارگذاری‌شده (هیچ چیزی را تغییر نمی‌دهد)؛ <g7>declarativeNetRequestWithHostAccess</g7> (در Chrome، Edge و دیگر مرورگرهای Chromium) تا فایل‌هایی را که مرورگر باز می‌کند (مانند PDF، از جمله فایلی که در یک قاب نمایش داده می‌شود)، برای انواعی که DDM می‌گیرد، به‌جای آن بارگیری کند؛ در Firefox، <g8>webRequestBlocking</g8> همین کار را انجام می‌دهد؛ <g9>scripting</g9> برای خواندن پیوندهای یک صفحه یا برگه‌های باز، وقتی درخواست کنید، و برای افزودن دکمه ویدیو به صفحه‌هایی که هنگام نصب افزونه از قبل باز بوده‌اند؛ <g10>proxy</g10> برای خواندن اینکه مرورگر از کدام پروکسی استفاده می‌کند، تا بارگیری‌های گرفته‌شده از مرورگری که پشت VPN یا افزونه پروکسی است، از همان مسیر بگذرند؛ فقط وقتی این گزینه را در صفحه تنظیمات افزونه روشن کرده باشید (هرگز پروکسی مرورگر را تغییر نمی‌دهد؛ در Firefox اختیاری است و هنگام روشن کردن آن پرسیده می‌شود؛ Chrome و دیگر مرورگرهای Chromium نمی‌توانند آن را اختیاری کنند و آن را جزو دسترسی به همه سایت‌ها به حساب می‌آورند)؛ و دسترسی به همه سایت‌ها، چون بارگیری‌ها و ویدیوها می‌توانند از هر سایتی بیایند."
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

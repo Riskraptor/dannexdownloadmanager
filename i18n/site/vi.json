@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>Trình lấy liên kết</g1> là một danh sách đơn giản, giống như trong IDM: mỗi tệp hiển thị đúng tên và kích thước thật, được tra cứu khi liên kết được thêm vào. Chỉ các phần của tệp nén bị chia nhỏ mới được gom nhóm; trang web, liên kết hỏng và các mục trùng lặp sẽ không được đánh dấu."
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "Tiện ích lưu lại địa chỉ của các luồng video (danh sách phát HLS và DASH) cũng như của các tệp video và âm thanh mà trình phát trên trang tải về, chỉ giữ trong bộ nhớ cho tab đó, để nút <g1>Tải xuống video</g1> và menu chuột phải có thể chuyển chúng cho DDM. Nút của tiện ích chỉ đọc trang để tìm trình phát video và âm thanh và tự đặt vị trí, còn đối với menu của nó, tiện ích đọc các chất lượng mà trình phát hoặc luồng của nó liệt kê (trên YouTube là những gì trình phát khai báo đang phát và các định dạng của nó, cùng địa chỉ phụ đề đang hiển thị, để DDM có thể lưu phụ đề cùng video). Với video chưa tải gì, tiện ích đọc các tập lệnh của chính trang để tìm địa chỉ luồng, chỉ khi bạn nhấn vào. Khi nhấn nút, tiện ích gửi cho DDM địa chỉ trang, địa chỉ video, tiêu đề trang, cookie của trang web, trang nhúng trình phát và User-Agent của trình duyệt. Để các chất lượng sẵn sàng khi bạn nhấn, tiện ích gửi cùng những thông tin này khi con trỏ chạm vào nút, hoặc khi con trỏ nằm trên video ở trang riêng của video đó; không bao giờ từ cửa sổ riêng tư."
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "Những trang web nào"
@@ -13346,6 +13350,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "Có thể tải xuống qua đêm hoặc theo lịch không? — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "Một <g1>liên kết nam châm</g1> khi bạn nhấn sẽ chỉ được chuyển đến DDM khi DDM là chương trình mở liên kết nam châm (trong <g2>Cài đặt torrent</g2> của DDM)."
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>Trợ giúp → Giới thiệu về Dannex Download Manager</g1> hiển thị phiên bản bạn đang dùng."
@@ -13657,6 +13665,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>Có</g2></g1><g3>qua tiện ích mở rộng của nó</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>Tải xuống liên kết từ mọi tab đang mở</g1> (và <g2>Trình lấy liên kết</g2> của DDM, khi bạn yêu cầu nó lấy liên kết từ các tab đang mở) đọc các tab đang mở trong trình duyệt, chỉ những tab của các trang bạn đã chọn trong DDM, rồi gửi địa chỉ, tiêu đề, liên kết của từng tab và cookie của trang web đó cho DDM. Các tab trong cửa sổ riêng tư chỉ được đọc khi bạn chọn điều đó trong cửa sổ riêng tư, và không bao giờ đọc cùng các tab khác. Tab mà trình duyệt đã đưa vào chế độ ngủ sẽ được tải lại để đọc, rồi đưa trở lại chế độ ngủ (Firefox giữ nó ở chế độ ngủ và đọc trang của nó trong một tab tắt tiếng của chính tiện ích mở bên cạnh, tab này được đóng sau đó); tab đang hiển thị một tệp sẽ được gửi dưới dạng liên kết của tệp đó mà không cần tải. DDM chỉ đóng các tab đã đọc nếu bạn chọn mục đó trong Trình lấy liên kết."
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15765,6 +15777,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "Không có gì"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "Khi bạn bắt đầu một tải xuống mà DDM nên xử lý, trình duyệt sẽ gửi cho DDM trên máy tính của bạn <g1>địa chỉ của tệp tải xuống (và các địa chỉ chuyển hướng đã đi qua), trang nơi tệp được tải, cookie của trang web cho địa chỉ đó (và cookie của các trang web mà chuyển hướng đã đi qua, để tải xuống yêu cầu đăng nhập vẫn hoạt động), User-Agent của trình duyệt, cùng tên, kích thước và loại tệp</g1>, thông qua kênh nhắn tin gốc của trình duyệt. Không có gì được gửi qua internet."
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17941,6 +17957,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>Việc ghép nối được xác nhận trên cả hai máy tính.</g1> Mã bao trùm mọi thứ hai máy đã gửi (khóa, chứng chỉ và tên), và mỗi bên cam kết giá trị của mình trước khi thấy giá trị của bên kia: một thiết bị cố chen vào giữa sẽ hiển thị mã khác, trừ khi có xác suất một phần triệu ở mỗi trong ba lần thử của nó."
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "Các quyền của tiện ích và lý do: <g1>downloads</g1> để xem và chuyển giao các tải xuống; <g2>cookies</g2> để tải xuống yêu cầu đăng nhập hoạt động trong DDM; <g3>nativeMessaging</g3> để trao đổi với DDM; <g4>contextMenus</g4> cho các mục chuột phải (và menu riêng của nút trên thanh công cụ); <g5>storage</g5> để lưu cài đặt; <g6>webRequest</g6> để xem các biểu mẫu đã gửi và các luồng video được tải (không thay đổi gì); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge và các trình duyệt Chromium khác) để các tệp mà trình duyệt sẽ mở (như PDF, kể cả khi hiển thị trong khung) được tải xuống thay thế, với các loại tệp DDM xử lý; trong Firefox, <g8>webRequestBlocking</g8> thực hiện việc này; <g9>scripting</g9> để đọc liên kết của một trang, hoặc của các tab đang mở, khi bạn yêu cầu, và để thêm nút video vào các trang đã mở khi tiện ích được cài đặt; <g10>proxy</g10> để đọc proxy mà trình duyệt đang dùng, nhờ đó các tải xuống từ trình duyệt đi qua VPN hoặc tiện ích proxy cũng sẽ đi qua proxy đó, chỉ khi bạn bật tùy chọn này trong trang cài đặt của tiện ích (tiện ích không bao giờ thay đổi proxy của trình duyệt; trong Firefox, quyền này là tùy chọn và được hỏi khi bạn bật; Chrome và các trình duyệt Chromium khác không thể làm cho quyền này là tùy chọn, nên nó được tính vào quyền truy cập mọi trang web); quyền truy cập mọi trang web vì tải xuống và video có thể đến từ bất kỳ trang web nào."
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>링크 그래버</g1>는 IDM과 같이 하나의 단순한 목록입니다. 각 파일은 실제 이름과 크기로 표시되며, 목록에 들어오는 즉시 정보를 확인합니다. 분할 압축 파일의 조각만 묶이며, 웹 페이지, 깨진 링크, 중복 항목은 선택되지 않은 상태로 남습니다."
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "페이지의 플레이어가 불러오는 동영상 스트림 주소(HLS 및 DASH 재생 목록)와 동영상 및 음성 파일 주소는 해당 탭을 위해 메모리에만 기록되며, <g1>비디오 다운로드</g1> 버튼과 마우스 오른쪽 버튼 메뉴가 이를 DDM에 전달할 수 있습니다. 버튼은 동영상 및 음성 플레이어를 찾아 자신을 배치하는 데만 페이지를 읽으며, 메뉴에서는 플레이어나 스트림이 제공하는 화질 정보를 읽습니다(YouTube에서는 플레이어가 재생한다고 알리는 내용과 형식, 표시되는 자막의 주소를 읽어 동영상과 함께 저장할 수 있도록 합니다). 아직 아무것도 불러오지 않은 동영상의 경우, 클릭할 때에만 페이지의 자체 스크립트에서 스트림 주소를 찾습니다. 버튼을 클릭하면 페이지 주소, 동영상 주소, 페이지 제목, 사이트 쿠키, 플레이어를 포함한 페이지 주소, 브라우저의 User-Agent를 DDM에 전달합니다. 클릭할 때 화질 정보가 준비되어 있도록, 마우스 포인터가 버튼에 닿거나 해당 동영상 페이지에서 동영상 위에 머물 때도 같은 정보를 전달합니다. 비공개 창에서는 절대 전달하지 않습니다."
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "지원되는 사이트"
@@ -13354,6 +13358,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "밤새 또는 예약된 시간에 다운로드할 수 있나요? — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "클릭한 <g1>마그넷 링크</g1>는 DDM이 마그넷 링크를 여는 프로그램으로 설정(<g2>토렌트 설정</g2>)되어 있는 동안에만 DDM으로 전달됩니다."
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>도움말 → Dannex Download Manager 정보</g1>에서 현재 버전을 확인할 수 있습니다."
@@ -13657,6 +13665,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>예</g2></g1><g3>확장 프로그램을 통해</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>열린 모든 탭의 링크 다운로드</g1>(및 DDM의 <g2>링크 그래버</g2>에서 열린 탭의 링크를 요청할 때)는 브라우저에서 열린 탭을 읽되, DDM에서 선택한 사이트의 탭만 읽습니다. 각 탭의 주소, 제목, 링크, 사이트 쿠키를 DDM에 전달합니다. 비공개 창의 탭은 비공개 창에서 선택한 경우에만 읽으며, 다른 탭과 함께 읽지는 않습니다. 브라우저가 절전 상태로 둔 탭은 읽기 위해 다시 불러온 뒤 다시 절전 상태로 둡니다(Firefox에서는 절전 상태를 유지한 채, 확장 프로그램이 옆에 만든 음소거 탭에서 페이지를 읽고 나중에 닫습니다). 파일을 표시하는 탭은 불러오지 않고 해당 파일의 링크로 전달합니다. DDM은 링크 그래버에서 해당 옵션을 선택한 경우에만 읽은 탭을 닫습니다."
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15765,6 +15777,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "아무 일도 없음"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "DDM이 가져와야 하는 다운로드를 시작하면, 브라우저의 기본 메시지 전달 채널을 통해 <g1>다운로드 주소(및 리디렉션된 최종 주소), 다운로드가 시작된 페이지, 해당 주소의 사이트 쿠키(로그인 상태의 다운로드도 계속 작동하도록 리디렉션을 거친 사이트의 쿠키 포함), 브라우저의 User-Agent, 파일 이름, 크기, 형식</g1>을 컴퓨터의 DDM으로 전달합니다. 인터넷으로는 아무것도 전송되지 않습니다."
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17941,6 +17957,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>페어링은 두 컴퓨터에서 모두 승인합니다.</g1> 코드는 두 컴퓨터가 보낸 모든 것(키, 인증서, 이름)을 포함하며, 각자 상대의 것을 보기 전에 자신의 것을 확정했습니다. 둘 사이에 끼어들려는 장치에는 다른 코드가 표시되며, 세 번의 시도마다 백만 분의 일 확률로 우연히 일치하는 경우만 예외입니다."
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "확장 프로그램의 권한과 그 이유는 다음과 같습니다. <g1>downloads</g1>는 다운로드를 확인하고 전달하기 위해 필요합니다. <g2>cookies</g2>는 로그인 상태의 다운로드가 DDM에서 작동하도록 하기 위해 필요합니다. <g3>nativeMessaging</g3>은 DDM과 통신하기 위해 필요합니다. <g4>contextMenus</g4>는 마우스 오른쪽 버튼 메뉴 항목(및 도구 모음 버튼의 메뉴)을 위해 필요합니다. <g5>storage</g5>는 설정을 저장하기 위해 필요합니다. <g6>webRequest</g6>는 제출된 양식과 불러온 동영상 스트림을 확인하기 위해 필요합니다(아무것도 변경하지 않습니다). <g7>declarativeNetRequestWithHostAccess</g7>는 Chrome, Edge 등 Chromium 브라우저에서, DDM이 가져오는 형식(PDF 및 프레임에 표시되는 PDF 포함)의 파일을 브라우저가 열지 않고 다운로드하도록 하기 위해 필요합니다. Firefox에서는 <g8>webRequestBlocking</g8>이 이 역할을 합니다. <g9>scripting</g9>은 요청할 때 페이지나 열린 탭의 링크를 읽고, 확장 프로그램을 설치할 때 이미 열려 있던 페이지에 동영상 버튼을 추가하기 위해 필요합니다. <g10>proxy</g10>는 브라우저가 사용하는 프록시를 확인하기 위해 필요합니다. 이를 통해 VPN이나 프록시 확장 프로그램을 사용하는 브라우저에서 시작한 다운로드도 해당 경로를 거치며, 확장 프로그램의 옵션 페이지에서 이 기능을 켜 둔 동안에만 적용됩니다(브라우저의 프록시 설정은 절대 변경하지 않습니다. Firefox에서는 선택 사항이며, 켤 때 허용을 묻습니다. Chrome 및 기타 Chromium 브라우저는 선택 사항으로 만들 수 없으므로 모든 사이트 접근 권한에 포함됩니다). 모든 사이트 접근 권한은 다운로드와 동영상이 어떤 사이트에서든 올 수 있기 때문에 필요합니다."
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>Bağlantı yakalayıcı</g1>, IDM'deki gibi düz bir listedir: her dosya gerçek adı ve boyutuyla, geldikçe denetlenerek gösterilir. Yalnızca bölünmüş arşivlerin parçaları gruplanır; web sayfaları, kırık bağlantılar ve yinelenenler işaretsiz bırakılır."
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "Bir sayfanın oynatıcılarının yüklediği video akışlarının (HLS ve DASH oynatma listeleri) ile video ve ses dosyalarının adreslerini, o sekme için bellekte tutar. Böylece <g1>Videoyu indir</g1> düğmesi ve sağ tık menüsü bunları DDM'ye iletebilir. Düğmesi sayfayı yalnızca video ve ses oynatıcılarını bulmak ve kendini yerleştirmek için okur. Menüsü için de oynatıcının ya da akışının sunduğu kaliteleri okur. YouTube'da bu, oynatıcının oynattığını bildirdiği bilgiler ve formatlar ile gösterdiği altyazıların adresidir; böylece DDM altyazıları videoyla birlikte kaydedebilir. Henüz hiçbir şey yüklememiş bir video için sayfanın kendi betiklerini, akış adresini bulmak amacıyla yalnızca siz tıkladığınızda okur. Tıkladığınızda sayfanın adresi, videonun adresi, sayfanın başlığı, sitenin çerezleri, oynatıcıyı yerleştiren sayfa ve tarayıcınızın User-Agent bilgisi DDM'ye gönderilir. Kaliteler tıkladığınızda hazır olsun diye aynı bilgiler, imleç düğmeye geldiğinde ya da fare videonun kendi sayfasında videonun üzerinde durduğunda da gönderilir. Gizli pencerelerden hiçbir zaman gönderilmez."
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "Hangi siteler"
@@ -13346,6 +13350,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "Geceleri veya belirli bir programa göre indirme yapabilir mi? — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "Tıkladığınız bir <g1>magnet bağlantısı</g1>, yalnızca DDM magnet bağlantılarını açan program olarak seçiliyken DDM'ye gider. Bu ayar <g2>Torrent ayarları</g2> bölümündedir."
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>Yardım → Dannex Download Manager Hakkında</g1> kullandığınız sürümü gösterir."
@@ -13657,6 +13665,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>Evet</g2></g1><g3>uzantısı aracılığıyla</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>Tüm açık sekmelerdeki bağlantıları indir</g1> (ve DDM'nin <g2>Bağlantı yakalayıcı</g2> bölümünde açık sekmelerin bağlantılarını istediğinizde), yalnızca DDM'de seçtiğiniz sitelerin sekmelerini okur. Her sekmenin adresini, başlığını, bağlantılarını ve sitesinin çerezlerini DDM'ye gönderir. Gizli bir pencerenin sekmeleri yalnızca gizli pencerede seçtiğinizde okunur ve diğerleriyle hiçbir zaman okunmaz. Tarayıcının uykuya aldığı bir sekme, okunmak üzere yeniden yüklenir ve sonra yeniden uykuya alınır. (Firefox sekmeyi uykuda bırakır ve sayfasını, yanında açılan eklentinin kendi sessiz sekmesinde okur; bu sekme sonradan kapatılır.) Bir dosyayı gösteren sekme ise yüklenmeden o dosyanın bağlantısı olarak gönderilir. DDM, Bağlantı yakalayıcı bölümünde bunu işaretlerseniz okuduğu sekmeleri kapatır."
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15765,6 +15777,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "Hiçbir şey"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "DDM'nin almasını istediğiniz bir indirmeyi başlattığınızda, tarayıcının yerel mesajlaşma kanalı üzerinden bilgisayarınızdaki DDM'ye <g1>indirmenin adresi (ve varsa yönlendirmelerin vardığı adres), sayfanın adresi, o adres için sitenin çerezleri (yönlendirmelerin geçtiği sitelerin çerezleri de dahil, böylece oturum açılmış bir indirme yine çalışır), tarayıcınızın User-Agent bilgisi ile dosyanın adı, boyutu ve türü</g1> gönderilir. İnternete hiçbir şey gönderilmez."
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17941,6 +17957,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>Eşleştirme iki bilgisayarda da onaylanır.</g1> Kod, iki bilgisayarın gönderdiği her şeyi (anahtarlarını, sertifikalarını ve adlarını) kapsar ve her biri diğerininkini görmeden önce kendisininkini taahhüt etmiştir: aralarına girmeye çalışan bir cihaz farklı bir kod gösterir; üç denemesinin her birinde milyonda bir şans dışında."
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "Eklentinin izinleri ve nedenleri şunlardır: <g1>downloads</g1>, indirmeleri görmek ve iletmek için; <g2>cookies</g2>, oturum açılmış indirmelerin DDM'de çalışması için; <g3>nativeMessaging</g3>, DDM ile iletişim kurmak için; <g4>contextMenus</g4>, sağ tık öğeleri (ve araç çubuğu düğmesinin kendi menüsü) için; <g5>storage</g5>, ayarları için; <g6>webRequest</g6>, gönderilen formları ve yüklenen video akışlarını görmek için (hiçbir şeyi değiştirmez); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge ve diğer Chromium tarayıcıları), tarayıcının açacağı dosyaların (bir PDF, bir çerçevede gösterilen dosya dahil) DDM'nin aldığı türler için indirilmesini sağlamak içindir. Firefox'ta bunu <g8>webRequestBlocking</g8> yapar; <g9>scripting</g9>, istediğinizde bir sayfanın ya da açık sekmelerin bağlantılarını okumak ve eklenti kurulduğunda zaten açık olan sayfalara video düğmesini eklemek içindir; <g10>proxy</g10>, tarayıcının hangi proxy'yi kullandığını okumak içindir. Böylece bir VPN ya da proxy eklentisinin arkasındaki tarayıcıdan alınan indirmeler de bu yoldan geçer. Bu yalnızca ayarlar sayfasında bunu açtığınız sürece çalışır. Tarayıcının proxy ayarını hiçbir zaman değiştirmez. Firefox'ta isteğe bağlıdır ve açarken sorulur. Chrome ve diğer Chromium tarayıcıları bunu isteğe bağlı yapamaz; bu nedenle tüm sitelere erişim kapsamında sayılır. Tüm sitelere erişim ise indirmeler ve videolar herhangi bir siteden gelebileceği için gereklidir."
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

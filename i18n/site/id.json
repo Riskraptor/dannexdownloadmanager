@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>Link grabber</g1> berupa satu daftar sederhana, seperti di IDM: setiap file dengan nama dan ukuran aslinya, diperiksa saat masuk. Hanya bagian arsip terbagi yang dikelompokkan; halaman web, tautan rusak, dan duplikat dibiarkan tidak dicentang."
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "Ekstensi mencatat alamat aliran video (playlist HLS dan DASH) serta alamat file video dan suara yang dimuat pemutar di halaman, disimpan sementara di memori untuk tab tersebut, sehingga tombol <g1>Unduh video</g1> dan menu klik kanan dapat meneruskannya. Tombolnya hanya membaca halaman untuk menemukan pemutar video dan suara serta menempatkan dirinya. Untuk menunya, ekstensi membaca kualitas yang didukung pemutar atau daftar streamnya (di YouTube, apa yang dinyatakan pemutar dan formatnya, serta alamat teks video yang ditampilkan, agar DDM dapat menyimpannya bersama video). Untuk video yang belum memuat apa pun, ekstensi membaca skrip halaman untuk mencari alamat streamnya, hanya saat Anda mengklik. Saat diklik, ekstensi mengirim alamat halaman, alamat video, judul halaman, cookie situs, halaman yang menyematkan pemutar, dan User-Agent peramban Anda ke DDM. Agar kualitasnya sudah siap saat Anda mengklik, ekstensi mengirim data yang sama saat kursor mencapai tombol, atau saat kursor berada di atas video pada halaman video tersebut. Data tidak pernah dikirim dari jendela privat."
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "Situs mana saja"
@@ -13346,6 +13350,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "Bisakah DDM mengunduh semalaman atau sesuai jadwal? — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "<g1>Tautan magnet</g1> yang Anda klik hanya dikirim ke DDM selama DDM adalah program yang membuka tautan magnet (di <g2>Pengaturan torrent</g2>)."
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>Bantuan → Tentang Dannex Download Manager</g1> menampilkan versi yang Anda gunakan."
@@ -13657,6 +13665,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>Ya</g2></g1><g3>melalui ekstensinya</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>Unduh tautan dari semua tab yang terbuka</g1> (dan <g2>Link grabber</g2> DDM, saat Anda memintanya mengambil tautan dari tab yang terbuka) membaca tab yang terbuka di peramban, hanya untuk situs yang Anda pilih di DDM, lalu mengirim alamat, judul, tautan, dan cookie situs setiap tab ke DDM. Tab di jendela privat hanya dibaca jika Anda memilihnya di jendela privat, dan tidak pernah bersama tab lain. Tab yang dinonaktifkan peramban akan dimuat ulang untuk dibaca, lalu dinonaktifkan lagi (Firefox membiarkannya tetap nonaktif dan membaca halamannya di tab senyap milik ekstensi yang dibuka di sebelahnya, lalu menutupnya setelah selesai). Tab yang menampilkan file dikirim sebagai tautan file tersebut tanpa dimuat. DDM hanya menutup tab yang sudah dibaca jika Anda mencentangnya di Link grabber."
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15765,6 +15777,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "Tidak ada"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "Saat Anda memulai unduhan yang seharusnya diambil DDM, ekstensi mengirim <g1>alamat unduhan (dan tujuan akhir alihannya), halaman asalnya, cookie situs untuk alamat tersebut (serta cookie situs-situs yang dilewati alihannya, agar unduhan yang memerlukan login tetap berfungsi), User-Agent peramban Anda, serta nama, ukuran, dan jenis file</g1> ke DDM di komputer Anda, melalui saluran native-messaging peramban. Tidak ada yang dikirim melalui internet."
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17941,6 +17957,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>Pemasangan disetujui di kedua komputer.</g1> Kode mencakup semua yang dikirim kedua komputer (kunci, sertifikat, dan nama mereka), dan masing-masing menetapkan miliknya sebelum melihat milik yang lain: perangkat yang mencoba menyelip di antara keduanya menampilkan kode lain, kecuali dengan peluang satu dari sejuta pada masing-masing dari tiga percobaannya."
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "Izin ekstensi dan alasannya: <g1>downloads</g1> untuk melihat dan menyerahkan unduhan; <g2>cookies</g2> agar unduhan yang memerlukan login berfungsi di DDM; <g3>nativeMessaging</g3> untuk berkomunikasi dengan DDM; <g4>contextMenus</g4> untuk item klik kanan (dan menu tombol bilah alat); <g5>storage</g5> untuk pengaturannya; <g6>webRequest</g6> untuk melihat formulir yang dikirim dan aliran video yang dimuat (tidak mengubah apa pun); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge, dan peramban Chromium lainnya) agar file yang akan dibuka peramban (PDF, termasuk yang ditampilkan dalam frame) diunduh sebagai gantinya, untuk jenis file yang diambil DDM; di Firefox, <g8>webRequestBlocking</g8> melakukan hal itu; <g9>scripting</g9> untuk membaca tautan halaman, atau tautan tab yang terbuka, saat Anda memintanya, dan untuk menambahkan tombol video ke halaman yang sudah terbuka saat ekstensi dipasang; <g10>proxy</g10> untuk membaca proxy yang digunakan peramban, sehingga unduhan dari peramban yang memakai VPN atau ekstensi proxy juga melewatinya, hanya saat Anda mengaktifkannya di halaman opsinya (ekstensi tidak pernah mengubah proxy peramban; di Firefox izin ini bersifat opsional dan diminta saat Anda mengaktifkannya; Chrome dan peramban Chromium lainnya tidak dapat membuatnya opsional, dan izin ini dihitung sebagai akses ke semua situs); akses ke semua situs karena unduhan dan video dapat berasal dari situs mana pun."
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

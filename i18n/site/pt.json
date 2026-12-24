@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "O <g1>Link grabber</g1> é uma lista simples, como no IDM: cada ficheiro com o seu nome real e tamanho, verificado à medida que chega. Só as partes de um arquivo dividido são agrupadas; páginas web, ligações partidas e duplicados ficam por selecionar."
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "Regista os endereços de streams de vídeo (listas HLS e DASH) e de ficheiros de vídeo e de som que os leitores de uma página carregam, em memória para esse separador, para que o botão <g1>Transferir vídeo</g1> e o menu do botão direito do rato os possam enviar. O seu botão lê a página apenas para encontrar leitores de vídeo e de som e se posicionar, e, para o seu menu, as qualidades que o leitor ou o seu stream listam (no YouTube, o que o leitor indica que reproduz e os seus formatos, e o endereço das legendas que mostra, para que o DDM as possa guardar com o vídeo). Para um vídeo que ainda não carregou nada, lê os scripts da própria página à procura do endereço do stream, apenas quando clica. Ao clicar, envia ao DDM o endereço da página, o endereço do vídeo, o título da página, os cookies do site, a página que incorpora o leitor e o User-Agent do navegador. Para que as qualidades estejam prontas quando clica, envia o mesmo quando o ponteiro chega ao botão ou repousa sobre o vídeo na própria página desse vídeo; nunca a partir de uma janela privada."
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "Que sites"
@@ -13346,6 +13350,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "Pode transferir durante a noite ou agendado? — Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "Um <g1>link magnet</g1> em que clica só é enviado ao DDM enquanto o DDM for o programa que abre os links magnet (nas suas <g2>Definições de torrent</g2>)."
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>Ajuda → Acerca do Dannex Download Manager</g1> mostra a versão que tem."
@@ -13657,6 +13665,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>Sim</g2></g1><g3>através da sua extensão</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>Transferir links de todos os separadores abertos</g1> (e o <g2>Link grabber</g2> do DDM, quando lhe pede os links dos separadores abertos) lê os separadores abertos no navegador, apenas os dos sites que escolheu no DDM, e envia ao DDM o endereço, o título, os links de cada separador e os cookies do seu site. Os separadores de uma janela privada só são lidos quando a escolhe numa janela privada, e nunca junto com os outros. Um separador que o navegador tenha posto em suspensão é carregado de novo para ser lido e volta a ser suspenso (o Firefox deixa-o suspenso e lê a sua página num separador silenciado da própria extensão, ao lado, fechado depois); um que mostre um ficheiro é enviado como o link desse ficheiro, sem ser carregado. O DDM fecha os separadores lidos apenas se o selecionar no seu Link grabber."
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15765,6 +15777,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "Nada"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "Quando inicia uma transferência que o DDM deve assumir, o navegador envia ao DDM no seu computador, através do canal de mensagens nativas do navegador, <g1>o endereço da transferência (e para onde os seus redirecionamentos levaram), a página de onde provém, os cookies do site para esse endereço (e os dos sites por onde passaram os redirecionamentos, para que uma transferência com sessão iniciada continue a funcionar), o User-Agent do seu navegador e o nome, o tamanho e o tipo do ficheiro</g1>. Nada é enviado pela Internet."
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17941,6 +17957,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>O emparelhamento é aprovado nos dois computadores.</g1> O código cobre tudo o que os dois computadores enviaram (as suas chaves, certificados e nomes), e cada um comprometeu-se com o que é seu antes de ver o do outro: um dispositivo que tente ficar entre eles mostra outro código, exceto por uma hipótese em um milhão em cada uma das suas três tentativas."
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "As suas permissões, e porquê: <g1>downloads</g1> para ver e entregar transferências; <g2>cookies</g2> para que as transferências com sessão iniciada funcionem no DDM; <g3>nativeMessaging</g3> para comunicar com o DDM; <g4>contextMenus</g4> para os itens do botão direito do rato (e o menu do próprio botão da barra de ferramentas); <g5>storage</g5> para as suas definições; <g6>webRequest</g6> para ver os formulários enviados e os streams de vídeo carregados (não altera nada); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge e outros navegadores baseados no Chromium) para que os ficheiros que o navegador abriria (um PDF, também um mostrado num frame) sejam transferidos, para os tipos que o DDM assume; no Firefox, quem faz isso é o <g8>webRequestBlocking</g8>; <g9>scripting</g9> para ler os links de uma página, ou dos separadores abertos, quando o pedir, e para adicionar o botão de vídeo às páginas já abertas quando a extensão é instalada; <g10>proxy</g10> para ler que proxy o navegador usa, para que as transferências feitas a partir de um navegador atrás de uma VPN ou de uma extensão de proxy passem também por ele, apenas enquanto tiver isso ativado na sua página de opções (nunca altera o proxy do navegador; no Firefox é opcional, pedido quando o ativa; o Chrome e os outros navegadores baseados no Chromium não o podem tornar opcional, e contam-no como acesso a todos os sites); acesso a todos os sites, porque as transferências e os vídeos podem vir de qualquer site."
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",

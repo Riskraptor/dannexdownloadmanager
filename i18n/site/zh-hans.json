@@ -3062,6 +3062,10 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>链接抓取器</g1>是一个简单的列表，与 IDM 相同：每个文件显示其真实名称和大小，并在获取时逐一查询。只有分卷压缩包的各部分会被归为一组；网页、失效链接和重复项默认不勾选。"
   },
+  "25782fbc9ab93bf3": {
+   "source": "It notes the addresses of video streams (HLS and DASH playlists) and of video and sound files a page's players load, in memory for that tab, so the <g1>Download video</g1> button and the right-click menu can pass them on. Its button reads the page only to find video and sound players and place itself, and, for its menu, the qualities the player or its stream lists (on YouTube, what the player says it plays and its formats, and the address of the captions it shows, so DDM can save them with the video). For a video that hasn't loaded anything yet, it reads the page's own scripts for its stream's address, only when you click. Clicking it passes the page's address, the video's address, the page's title, the site's cookies, the page that embeds the player and your browser's User-Agent to DDM. So that the qualities are ready when you click, it passes the same when the pointer reaches the button, or rests over the video on that video's own page; never from a private window.",
+   "text": "它会记下视频流（HLS 和 DASH 播放列表）的地址，以及页面播放器加载的视频和声音文件的地址，这些信息只保存在内存中，仅对该标签页有效，以便<g1>下载视频</g1>按钮和右键菜单将其传给 DDM。该按钮只会读取页面，用于查找视频和声音播放器并确定自身位置；对于右键菜单，则读取播放器或其视频流所列出的画质（在 YouTube 上，即播放器声明的播放内容及其格式，以及它所显示字幕的地址，以便 DDM 将字幕与视频一并保存）。对于尚未加载任何内容的视频，它只会在您点击时读取页面自身脚本，以查找视频流的地址。点击后，它会将页面地址、视频地址、页面标题、该网站的 Cookie、嵌入播放器的页面以及您浏览器的 User-Agent 发送给 DDM。为了在您点击时画质信息已准备就绪，当指针移到按钮上，或停留在视频所在页面的视频上时，它也会发送相同的信息；私密窗口中从不这样做。"
+  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "支持的网站"
@@ -13346,6 +13350,10 @@
    "source": "Can it download overnight or on a schedule? — Dannex Download Manager",
    "text": "可以通宵下载或定时下载吗？— Dannex Download Manager"
   },
+  "a156c541cb342983": {
+   "source": "A <g1>magnet link</g1> you click goes to DDM only while DDM is the program that opens magnet links (in its <g2>Torrent settings</g2>).",
+   "text": "您点击的<g1>磁力链接</g1>，只有在 DDM 是打开磁力链接的程序时（在其<g2>种子设置</g2>中设定），才会发送给 DDM。"
+  },
   "a163bac047c68826": {
    "source": "<g1>Help → About DDM</g1> shows the version you have.",
    "text": "<g1>帮助 → 关于 Dannex Download Manager</g1>显示你拥有的版本。"
@@ -13653,6 +13661,10 @@
   "a5b5d040c866fbf3": {
    "source": "<g1><g2>Yes</g2></g1><g3>via its extension</g3>",
    "text": "<g1><g2>是</g2></g1><g3>通过其扩展程序</g3>"
+  },
+  "a5b958eeff252fce": {
+   "source": "<g1>Download links from all open tabs</g1> (and DDM's <g2>Link grabber</g2>, when you ask it for the open tabs' links) reads the tabs open in the browser, only those of the sites you chose in DDM, and passes each tab's address, title, links and its site's cookies to DDM. A private window's tabs are read only when you choose it in a private window, and never with the others. A tab the browser put to sleep is loaded again to be read and put back to sleep (Firefox leaves it asleep and reads its page in a muted tab of the extension's own beside it, closed afterwards); one that shows a file is passed as that file's link without loading it. DDM closes the tabs read only if you tick that in its Link grabber.",
+   "text": "<g1>下载所有打开的标签页中的链接</g1>（以及 DDM 的<g2>链接抓取器</g2>，当您请求获取所有打开标签页的链接时）会读取浏览器中打开的标签页，但仅限于您在 DDM 中选择的网站，并将每个标签页的地址、标题、链接及其网站的 Cookie 发送给 DDM。只有您在私密窗口中选择时，才会读取私密窗口的标签页，且绝不与其他标签页一同读取。浏览器已休眠的标签页会被重新加载以便读取，读取后再次休眠（Firefox 则保持其休眠状态，并在扩展程序自身的一个静音标签页中读取其页面，读取后关闭该标签页）；显示文件的标签页则直接将该文件的链接发送，而无需加载。只有在 DDM 的链接抓取器中勾选了相应选项时，DDM 才会关闭已读取的标签页。"
   },
   "a5c5999ecaaa023c": {
    "source": "Right-click a finished video or sound file → <g1>Convert to</g1>:",
@@ -15761,6 +15773,10 @@
   "bec9d34a3f7ce13f": {
    "source": "Nothing",
    "text": "无操作"
+  },
+  "bef07f89ec8ab84c": {
+   "source": "When you start a download that DDM should take, it passes <g1>the download's address (and where its redirects led), the page it came from, the site's cookies for that address (and those of the sites its redirects passed through, so a signed-in download still works), your browser's User-Agent, and the file's name, size and type</g1> to DDM on your computer, through the browser's native-messaging channel. Nothing goes over the internet.",
+   "text": "当您开始一个应由 DDM 接管的下载时，它会通过浏览器的原生消息通道，将<g1>下载地址（以及重定向所指向的地址）、下载所在的页面、该地址对应网站的 Cookie（以及重定向经过的网站的 Cookie，以便已登录的下载仍能正常进行）、您浏览器的 User-Agent，以及文件的名称、大小和类型</g1>发送给您电脑上的 DDM。这些数据不会经过互联网传输。"
   },
   "bf01d53ef8d460af": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7> (the same switch in <g8>Torrent settings</g8>). It's there by default; a list you had before this version keeps what it had, so add <x9/> to it yourself. <g10>Download with DDM</g10> on a link always hands it over. A command line with <x11/> (silent) saves the <x12/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x13/> file.",
@@ -17937,6 +17953,10 @@
   "d82ffe4c54578c49": {
    "source": "<g1>Pairing is approved on both computers.</g1> The code covers everything the two computers sent (their keys, certificates and names), and each committed to its own before it saw the other's: a device that tried to sit between them shows another code, except by a one-in-a-million chance on each of its three tries.",
    "text": "<g1>配对须在两台电脑上都获批准。</g1>代码涵盖两台电脑发送的一切内容（它们的密钥、证书和名称），并且每一方都在看到对方的内容之前就已承诺自己的内容：试图插在两者之间的设备会显示另一个代码，除非在它的三次尝试中每次都有百万分之一的运气。"
+  },
+  "d8324b213b58ce06": {
+   "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items (and the toolbar button's own menu); <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF, also one shown in a frame) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links, or the open tabs', when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
+   "text": "扩展程序所需的权限及其原因：<g1>downloads</g1>，用于查看下载并将其交给 DDM；<g2>cookies</g2>，使已登录的下载能在 DDM 中正常进行；<g3>nativeMessaging</g3>，用于与 DDM 通信；<g4>contextMenus</g4>，用于右键菜单项（以及工具栏按钮自身的菜单）；<g5>storage</g5>，用于保存其设置；<g6>webRequest</g6>，用于查看提交的表单和加载的视频流（它不做任何更改）；<g7>declarativeNetRequestWithHostAccess</g7>（Chrome、Edge 及其他 Chromium 浏览器），用于将浏览器本会打开的文件（如 PDF，也包括在框架中显示的文件）改为由 DDM 下载，适用于 DDM 所接管的文件类型；在 Firefox 中，则由 <g8>webRequestBlocking</g8> 实现此功能；<g9>scripting</g9>，用于在您请求时读取页面或打开的标签页的链接，并在安装扩展程序时，为已打开的页面添加视频按钮；<g10>proxy</g10>，用于读取浏览器所使用的代理，以便从位于 VPN 或代理扩展程序之后的浏览器发起的下载也能通过该代理进行，但仅在您于其选项页面中开启该功能时生效（它从不更改浏览器的代理；在 Firefox 中此权限为可选，开启时会询问您；Chrome 及其他 Chromium 浏览器无法将其设为可选，因此计入对所有网站的访问权限）；对所有网站的访问权限，是因为下载和视频可能来自任何网站。"
   },
   "d840a217a694ce9e": {
    "source": "5. No warranty",
