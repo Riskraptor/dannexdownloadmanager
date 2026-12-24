@@ -143,6 +143,35 @@ take = "grabber"
 alt = "Link grabber listing the links of a page with their names and sizes"
 caption = "Link grabber: untick what you don't want, then Add to queue."
 
+[[shot]]
+id = "grabber-tabs"
+page = "link-grabber.md"
+under = "Links from all open tabs"
+take = "grabber:tabs"
+crop = [0, 0, 0, 692]
+alt = "Link grabber with the links of the browser's open tabs, grouped under each tab's title, with their sizes and the text the page shows for each"
+caption = "Three tabs' links in one list, each tab's under its title."
+
+[[shot]]
+id = "movies"
+page = "movies.md"
+under = "Films free to watch"
+# (Its posters come from the Internet Archive, some seconds after the page opens.)
+from = "website/assets/screens/movies-light.webp"
+from_dark = "website/assets/screens/movies-dark.webp"
+lossy = 90
+alt = "The Movies page in DDM's main window, with a row of films that are free to watch"
+caption = "Movies, under the categories: films that are free to watch."
+
+[[shot]]
+id = "movies-film"
+page = "movies.md"
+under = "Every other film"
+take = "movies:film:101+@main"
+crop = [190, 150, 964, 435]
+alt = "A film's page on Movies: its picture, year, length, kinds and rating, Watch later, and the start of its story"
+caption = "A film's page, here an open film shown with test data. This product uses the TMDB API but is not endorsed or certified by TMDB."
+
 # ---- Browser integration ------------------------------------------------------------------------
 
 [[shot]]
@@ -226,6 +255,24 @@ under = "Start a video download"
 take = "video-subs"
 alt = "The video window after Look up: the qualities with their sizes, Save to, File name and Subtitles"
 caption = "Pick a quality, then Download Now."
+
+[[shot]]
+id = "networks"
+page = "connections-and-speed.md"
+under = "Several internet connections at once"
+from = "docs/images/networks.webp"
+from_dark = "docs/images/networks-dark.webp"
+alt = "Internet connections: Wi-Fi, a cable and a phone ticked, each with what it brought this month, and the name, colour, speed limit and data allowance of the one selected"
+caption = "Tick the connections downloads may use together."
+
+[[shot]]
+id = "progress-networks"
+page = "connections-and-speed.md"
+under = "Several internet connections at once"
+from = "docs/images/progress-networks.webp"
+from_dark = "docs/images/progress-networks-dark.webp"
+alt = "A download's progress window over three networks: 2.5x with 3 networks, the speed graph in their colours, and the network of each connection"
+caption = "One download over Wi-Fi, a cable and a phone, and how much faster they are together."
 
 [[shot]]
 id = "video-progress"

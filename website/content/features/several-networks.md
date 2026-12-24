@@ -10,6 +10,8 @@ order: 205
 since: 2.5.0
 where: Options → Connection → Internet connections...
 help: connections-and-speed.md#several-internet-connections-at-once
+shot: images/help/progress-networks.webp
+shot_alt: A download's progress window over three networks, with how much faster they are together and the network of each connection
 ---
 
 ## Turn it on once
@@ -20,6 +22,9 @@ computer has, its address, and whether it is ready.
 
 Wi-Fi and cable are ticked by themselves. A phone, mobile data, a VPN and any connection marked
 as metered stay off until you tick them, because their data may cost money.
+
+![Internet connections: Wi-Fi, a cable and a phone ticked, each with what it brought this month, and the name, colour, speed limit and data allowance of the one selected](images/help/networks.webp)
+*Each connection, what it brought this month, and its own limits.*
 
 ## Your phone's data stays yours
 

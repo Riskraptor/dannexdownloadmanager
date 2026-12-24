@@ -5,6 +5,9 @@ to watch, what is popular now, and the films you put aside for later.
 
 ## Films free to watch
 
+![The Movies page in DDM's main window, with a row of films that are free to watch](images/help/movies.webp)
+*Movies, under the categories: films that are free to watch.*
+
 Films in the public domain, and films their makers let everyone share, play at once: click one,
 then **Watch now**. DDM streams it from the Internet Archive while it downloads, in the Dannex
 Player. **Download** saves it as an ordinary download instead.
@@ -22,6 +25,9 @@ You can search for any film or series and read about it: its picture, its story,
 how long it is, its seasons and episodes, its trailer. That comes from The Movie Database (TMDB).
 DDM offers **Watch now** only for films that are free to watch, or that you already have: one in
 your Library shows **Play**.
+
+![A film's page on Movies: its picture, year, length, kinds and rating, Watch later, and the start of its story](images/help/movies-film.webp)
+*A film's page, here an open film shown with test data. This product uses the TMDB API but is not endorsed or certified by TMDB.*
 
 ## Continue watching
 

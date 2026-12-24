@@ -233,6 +233,8 @@ try {
   $env:MDM_OFFSCREEN = "1"
   # The windows that list browsers show made-up ones, never this computer's.
   $env:DDM_SAMPLE_BROWSERS = "1"
+  # Movies asks the lab's made-up film service, never the real one.
+  $env:MDM_FILMS_AT = "$base/"
   if ($At) { $env:MDM_OFFSCREEN_AT = $At }
   if (-not $NoFetch) { $env:MDM_TEST_FETCH = "1" }
   $app = Start-Process -PassThru $Exe

@@ -31,6 +31,9 @@ Links that come while the window is open join the ones already there. A link tha
 
 With many tabs open, each with something to download, one command lists the links of them all: right-click a page for **Download links from all open tabs with DDM**, or right-click the extension's button for **Download links from all open tabs**. In DDM, an empty Link grabber offers **Get the links of the browser's open tabs**.
 
+![Link grabber with the links of the browser's open tabs, grouped under each tab's title, with their sizes and the text the page shows for each](images/help/grabber-tabs.webp)
+*Three tabs' links in one list, each tab's under its title.*
+
 The links come in tab by tab, in the tabs' order; the line under the list says how far DDM is. A tab that shows a file itself, such as a PDF, is listed as that file. Tabs the browser put to sleep are woken one after the other, read, and put back to sleep. Tabs of private windows are read only when you ask in a private window, and then only those.
 
 - **Choose sites...** beside **Source** names the sites whose tabs are read, separated by spaces; a name covers its subdomains. Leave it empty to read every web page you have open. The same box is in **Options → General → DDM's commands in the browsers' right-click menu → Edit...**

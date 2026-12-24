@@ -171,11 +171,17 @@ It is off until you turn it on:
 2. Tick **Download over several internet connections at once**. The list shows every connection of this computer: its name, its address, whether it is the main one, and whether it is ready.
 3. Tick the ones downloads may use. Wi-Fi and cable are ticked by themselves. A phone, mobile data, a VPN, a virtual adapter and any connection marked **metered** stay off until you tick them, because their data may cost money.
 
+![Internet connections: Wi-Fi, a cable and a phone ticked, each with what it brought this month, and the name, colour, speed limit and data allowance of the one selected](images/help/networks.webp)
+*Tick the connections downloads may use together.*
+
 Each connection also has, when selected:
 
 - **Limit its speed to** so many KBytes/sec, for everything DDM downloads over it in this way.
 - **Use at most** so many MB **a day**, **a week** or **a month** (from the day your plan starts). When it is used up, downloads go on over the others, and that one rests until the next period.
 - **Name** and **Colour**, as the progress window shows them.
+
+![A download's progress window over three networks: 2.5x with 3 networks, the speed graph in their colours, and the network of each connection](images/help/progress-networks.webp)
+*One download over Wi-Fi, a cable and a phone, and how much faster they are together.*
 
 While a download runs:
 
