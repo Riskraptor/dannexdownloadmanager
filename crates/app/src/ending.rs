@@ -58,7 +58,7 @@ pub fn ask(wake: &dyn Fn()) {
 fn end() -> ! {
     crate::crash::clean_exit();
     #[cfg(unix)]
-    crate::unix::end_process(0);
+    crate::unix::end_now(0);
     #[cfg(windows)]
     std::process::exit(0)
 }

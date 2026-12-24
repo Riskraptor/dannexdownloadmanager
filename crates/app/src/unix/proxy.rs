@@ -1,6 +1,6 @@
 //! The system's own proxy configuration script on Linux and macOS.
 
-use super::*;
+use std::process::Command;
 
 /// Its address, when the system's proxy is an automatic one: macOS's network settings through
 /// `scutil`, GNOME's (and the desktops that keep to them) through `gsettings`. Runs a program:
