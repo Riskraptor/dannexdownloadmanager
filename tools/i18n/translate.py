@@ -724,6 +724,8 @@ def main():
     ap.add_argument("--batch", type=int, default=BATCH)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--redo", help="translate again the rows whose English matches this regex")
+    ap.add_argument("--context", help="only the rows of this context, such as extension (the browser "
+                                      "extension, which is released before the app); the others wait")
     ap.add_argument("--rereview", action="store_true",
                     help="have --review's model review every machine row the catalogs already have "
                          "(a person's rows are never sent); with --langs or --all")
@@ -789,7 +791,7 @@ def main():
             elif not row["plural"] and only_names(row["source"]):
                 # A name alone ("Adwaita") is written as it is in every language: nothing to ask.
                 done[i], machine[i] = row["source"], True
-            else:
+            elif not args.context or row["context"] == args.context:
                 todo.append(i)
         state[code] = {"lang": lang, "forms": forms, "done": done, "machine": machine, "failed": {},
                        "pairs": [] if args.dry_run else lingo.review_pairs(code), "changed": 0}
