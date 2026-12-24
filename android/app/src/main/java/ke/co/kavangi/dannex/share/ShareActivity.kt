@@ -50,7 +50,7 @@ class ShareActivity : ComponentActivity() {
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle()
             DdmTheme(settings.theme, settings.accent, settings.motion, settings.compact) {
-                ShareScreen(payload = payload, onClose = { finish() }, openApp = ::openApp)
+                ShareScreen(payload = payload, onClose = { finish() }, openApp = ::openApp, openPage = ::openPage)
             }
         }
     }
@@ -70,6 +70,15 @@ class ShareActivity : ComponentActivity() {
                     torrent?.let { putExtra(MainActivity.EXTRA_TORRENT, it) }
                     download?.let { putExtra(MainActivity.EXTRA_DOWNLOAD, it) }
                 },
+        )
+        finish()
+    }
+
+    /** The page shared, in Dannex's own browser. */
+    private fun openPage(url: String) {
+        startActivity(
+            Intent(this, MainActivity::class.java).setAction(MainActivity.ACTION_BROWSE).putExtra(MainActivity.EXTRA_LINK, url)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         )
         finish()
     }
@@ -100,6 +109,9 @@ class ShareActivity : ComponentActivity() {
                 val data = intent.data ?: return null
                 // A download Dannex's extension caught in Firefox (else nothing: never a torrent).
                 if (data.scheme.equals(BrowserLink.SCHEME, true)) return BrowserLink.parse(data.toString())
+                // A file another browser hands over instead of downloading it itself: asked like any
+                // link a browser opened (its address is all such a browser tells).
+                if (Links.isHttp(data.toString())) return Payload(url = data.toString(), fromBrowser = true)
                 if (data.scheme.equals("magnet", true)) {
                     Payload(title = Links.magnetName(data.toString()), url = data.toString())
                 } else {

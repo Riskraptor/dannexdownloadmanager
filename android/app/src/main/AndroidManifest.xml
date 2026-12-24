@@ -128,6 +128,22 @@
             </intent-filter>
         </activity>
 
+        <!-- The phone's browser, if the person says so (Settings → Browser → Open web links in DDM):
+             off until then, so that Android asks nobody about it (browser/OpensLinks.kt). -->
+        <activity-alias
+            android:name=".OpensLinks"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/launcher_label"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- What other apps share or open with DDM: its own sheet over them, closing back to them. -->
         <activity
@@ -164,6 +180,23 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="dannex" android:host="add" />
+            </intent-filter>
+            <!-- A file another browser hands to a download manager: Firefox and others offer the
+                 apps that open a web address of the file's kind. Files only, never web pages. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="font/*" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/vtt" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
