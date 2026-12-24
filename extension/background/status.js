@@ -22,6 +22,44 @@ async function noteStatus(why, app) {
   if (was !== (!why || why === "update-app")) await syncOpenedRule();
 }
 
+// The nudge to update DDM (`why` "update-app": the app older than this extension by their first
+// two numbers) is said only once this extension has been that version here for UPDATE_NOTE_AFTER:
+// the extension reaches the stores before DDM's own release, and an update that isn't out yet
+// can't be found. What that DDM can't do is hidden from the first day all the same (the rules
+// say what it takes). Since when: {version, at} in storage, begun as the background starts with
+// first two numbers other than those kept (a fresh install too). A clock set back (`at` ahead of
+// now) counts from now.
+const UPDATE_NOTE_AFTER = 14 * 24 * 60 * 60 * 1000;
+const firstTwo = (v) =>
+  String(v || "")
+    .split(/[.-]/)
+    .slice(0, 2)
+    .map((n) => Number(n) || 0)
+    .join(".");
+let versionSince = null;
+async function versionHereSince() {
+  if (!versionSince) {
+    const { versionSince: kept } = await ext.storage.local.get({ versionSince: null });
+    const ours = kept && firstTwo(kept.version) === firstTwo(VERSION) && Number.isFinite(kept.at);
+    versionSince = ours ? kept : { version: VERSION, at: Date.now() };
+    if (!ours) await ext.storage.local.set({ versionSince });
+  }
+  if (versionSince.at > Date.now()) {
+    versionSince = { ...versionSince, at: Date.now() };
+    await ext.storage.local.set({ versionSince });
+  }
+  return versionSince;
+}
+versionHereSince().catch(() => {});
+
+// `why` as the toolbar button, the status page and the options page say it: the nudge to update
+// DDM left out until its time (above); every other reason as it is.
+async function saidWhy(why) {
+  if (why !== "update-app") return why;
+  const since = await versionHereSince().catch(() => null);
+  return since && Date.now() - since.at >= UPDATE_NOTE_AFTER ? why : null;
+}
+
 // Whether this computer's DDM looks videos up for the button over videos (its qualities listed in
 // the page, video.js), kept with the status beside the app's version: from every answer to
 // `rules`, and dropped when a lookup's answer says otherwise (an older host or app).
@@ -78,7 +116,7 @@ async function toolbarLook() {
     icon: "on",
     badge: "",
     color: BADGE_GREY,
-    title: lines(remote ? t("tip_remote", remote.url) : t("tip_on"), why === "update-app" ? t("status_update_app") : ""),
+    title: lines(remote ? t("tip_remote", remote.url) : t("tip_on"), (await saidWhy(why)) === "update-app" ? t("status_update_app") : ""),
     // Never reached yet (just installed, storage cleared): asked first.
     click: r || remote ? "toggle" : "check",
   };

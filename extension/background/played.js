@@ -461,7 +461,8 @@ async function fullStatus() {
   const info = await selfInfo();
   const reached = remote ? true : Boolean(r) && (!s.why || s.why === "update-app");
   // Never reached and nothing said why (the host answered without rules): as not installed.
-  const why = remote ? null : s.why || (r ? null : "not-installed");
+  // The nudge to update DDM only in its time (status.js saidWhy), as on the toolbar button.
+  const why = remote ? null : (await saidWhy(s.why)) || (r ? null : "not-installed");
   return {
     connected: reached,
     why,
