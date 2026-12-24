@@ -106,7 +106,7 @@ internal fun SaveSheet(b: Browser, ask: AskSave, onSaved: (Added) -> Unit) {
     val scope = rememberCoroutineScope()
     val asks = rememberPhoneAsks()
     val f = ask.file
-    var name by remember(ask) { mutableStateOf(f.name) }
+    var name by remember(ask) { mutableStateOf(ask.name) }
     var typed by remember(ask) { mutableStateOf(false) }
     var size by remember(ask) { mutableStateOf(f.size) }
     var asking by remember(ask) { mutableStateOf(f.made == null && f.size < 0 && !f.posted) }
@@ -121,6 +121,7 @@ internal fun SaveSheet(b: Browser, ask: AskSave, onSaved: (Added) -> Unit) {
     val here = f.made?.size?.collectAsStateWithLifecycle()?.value ?: 0L
     val whole = f.made?.whole ?: -1L
 
+    LaunchedEffect(ask, ask.called) { if (!typed) ask.called?.let { name = it } }
     LaunchedEffect(ask) {
         if (!asking) return@LaunchedEffect
         b.look.look(f)?.takeIf { it.ok }?.let { l ->
@@ -142,7 +143,7 @@ internal fun SaveSheet(b: Browser, ask: AskSave, onSaved: (Added) -> Unit) {
         if (busy) return
         busy = true
         failed = false
-        val choice = SaveChoice(Naming.sanitize(name).ifBlank { f.name }, folder?.first, now, queue, duplicates)
+        val choice = SaveChoice(Naming.sanitize(name).ifBlank { ask.name }, folder?.first, now, queue, duplicates)
         // The app's own scope: the sheet may be gone before a large file is in its folder.
         g.scope.launch {
             val done = try {

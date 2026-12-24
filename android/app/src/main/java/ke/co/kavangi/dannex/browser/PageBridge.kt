@@ -25,6 +25,11 @@ internal class PageBridge(private val b: Browser, private val t: Tab) : WebViewC
 
     override fun onPostMessage(view: WebView, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy) {
         val text = runCatching { message.data }.getOrNull() ?: return
+        // Not after what waits in line: the file it names is on its way already.
+        if (PageMessage.names(text)) {
+            (PageMessage.read(text) as? PageMessage.Name)?.let { b.named(t, it.url, it.name) }
+            return
+        }
         val origin = sourceOrigin.toString()
         val record = t.records.now
         val page = t.records.page
@@ -56,7 +61,7 @@ internal class PageBridge(private val b: Browser, private val t: Tab) : WebViewC
                 }
                 PageMessage.Locked -> if (record.finds.lock()) b.refresh(t)
                 PageMessage.Pieces -> if (record.finds.piecesSeen()) b.refresh(t)
-                is PageMessage.Name -> withContext(Dispatchers.Main) { if (m.name.isNotBlank()) t.names[m.url] = m.name }
+                is PageMessage.Name -> withContext(Dispatchers.Main) { b.named(t, m.url, m.name) }
                 // Only the page itself sends a file, and only one it was asked for (its key).
                 is PageMessage.Size -> if (isMainFrame) b.begins(m)
                 is PageMessage.Piece -> if (isMainFrame) piece(m)

@@ -46,6 +46,9 @@ sealed interface PageMessage {
         const val MAX = 2 * 1024 * 1024
         private const val MAX_FOUND = 400
 
+        /** Whether [text] is a [Name], as the script writes one; without reading a long one through. */
+        fun names(text: String): Boolean = text.startsWith("""{"t":"name",""")
+
         fun read(text: String?): PageMessage? {
             if (text == null || text.length > MAX) return null
             val o = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return null

@@ -37,6 +37,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.net.ServerSocket
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
@@ -154,12 +155,17 @@ class BrowserOnPhoneTest {
         onMain { assertTrue(t.finds.first().playing) }
         until("the banner was stopped") { t.stopped >= 1 }
         assertTrue(asked.none { it.url.encodedPath == "/banner.png" })
-        until("the advert's place is closed up") { script(t, "getComputedStyle(document.getElementById('ad')).display") == "\"none\"" }
+        val end = System.currentTimeMillis() + 20_000
+        while (script(t, "getComputedStyle(document.getElementById('ad')).display") != "\"none\"") {
+            assertTrue("the advert's place is closed up", System.currentTimeMillis() < end)
+            Thread.sleep(50)
+        }
     }
 
     @Test
     fun a_download_is_asked_about_with_the_pages_cookies_and_the_page_stays() {
         val t = open(at("/"))
+        until("the film is found") { t.finds.any { it.url == at("/one.mp4") } }
         script(t, "document.getElementById('get').click()")
         until("the person is asked") { b.asks.any { it is AskSave } }
         onMain {
@@ -178,8 +184,9 @@ class BrowserOnPhoneTest {
         val t = open(at("/"))
         script(t, "document.getElementById('made').click()")
         until("the person is asked") { b.asks.any { it is AskSave } }
-        val f = (b.asks.single() as AskSave).file
-        assertEquals("notes.txt", f.name)
+        val ask = b.asks.single() as AskSave
+        until("it has its name: ${ask.name}") { ask.name == "notes.txt" }
+        val f = ask.file
         until("it is here") { f.made!!.state.value == MadeFile.State.HERE }
         assertEquals("made here", f.made!!.file.readText())
     }
@@ -187,7 +194,9 @@ class BrowserOnPhoneTest {
     @Test
     fun a_page_that_does_not_answer_says_so_and_back_shows_the_one_before() {
         val t = open(at("/"))
-        onMain { b.go(t, "http://localhost:1/") }
+        // A port nothing listens on any more (a web view asks some low ones nothing at all).
+        val shut = ServerSocket(0).use { it.localPort }
+        onMain { b.go(t, "http://localhost:$shut/") }
         until("it says so") { t.failure != null }
         onMain { assertEquals(Trouble.NO_ANSWER, t.failure!!.why) }
         Thread.sleep(1_000)
