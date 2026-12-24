@@ -200,6 +200,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   the whole file, and an archive that stays damaged says so (Options > Archives).
 - **An unfinished download can go on at another computer:** right-click > Export unfinished
   download..., then Tasks > Import > Unfinished download... there.
+- Fixed on Linux: a file with a long name in Chinese, Japanese, Russian or another language with
+  letters of its own couldn't be saved, its name being too long for the disk.
 - The window that says 7-Zip is needed can be told not to come back, and on Linux it names the
   package to install.
 - Fixed: archives are unpacked more safely, 7z and RAR ones too, and one odd name in an archive no
@@ -356,6 +358,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on macOS: DDM stayed light after the system turned dark; Chinese could be drawn very bold.
 - Fixed on Linux and macOS: **Start with the system** was ticked though the program it started was
   gone.
+- Fixed: in some languages a word here and there stood in another language's letters.
 - Fixed: in Arabic and other right-to-left languages the turning mark of a look-up stood at the far
   side of its window, away from its words, and a date's time was read before the date.
 - Fixed: in Arabic and other right-to-left languages an upload speed stood the wrong way round in the

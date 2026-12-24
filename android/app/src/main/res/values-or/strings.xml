@@ -1572,5 +1572,5 @@
     <string name="browser_set_opens_could">ଆଣ୍ଡ୍ରଏଡ୍ ୱେବ୍ ଲିଙ୍କ୍ ପାଇଁ DDM ପ୍ରସ୍ତାବ ଦିଏ; ଫୋନ୍‌ର ବ୍ରାଉଜର୍ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
     <string name="browser_set_sum">%1$s, ଶିଲ୍ଡ୍ ଚାଲୁ</string>
     <string name="browser_set_sum_down">%1$s, ଢାଲ୍ ତଳକୁ</string>
-    <string name="browser_open_here">DDMର ବ୍ରାଉଜରରେ ପୃଷ୍ଠା ଖୋལନ୍ତୁ</string>
+    <string name="browser_open_here">DDM ବ୍ରାଉଜରରେ ପୃଷ୍ଠା ଖୋଲନ୍ତୁ</string>
 </resources>

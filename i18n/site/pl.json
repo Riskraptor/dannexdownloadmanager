@@ -13132,7 +13132,7 @@
   },
   "8ad13521a7330432": {
    "source": "An HLS stream played by the page's own script (as hls.js does), the pieces fetched with the page's origin",
-   "text": "Strumień HLS odtwarzany przez skrypt strony (tak jak robi to hls.js), fragmenty pobierane z源 strony"
+   "text": "Strumień HLS odtwarzany przez skrypt samej strony (jak w hls.js), a fragmenty pobierane z pochodzenia strony"
   },
   "8ad1b906a1678068": {
    "source": "When it tries again",

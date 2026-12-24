@@ -12444,7 +12444,7 @@
 #. which copy of the extension a browser has; {version} = its version number, {store} = a store's name ("Chrome Web Store")
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Version {version}, from {store}	ସଂସ්କରଣ {version}, {store} ଠାରୁ
+	Version {version}, from {store}	ସଂସ୍କରଣ {version}, {store} ଠାରୁ
 #. text in the Browser integration windows (the browser extension)
 #. which copy of the extension a browser has; {version} = its version number; it was loaded from a folder (Load unpacked), which one isn't known
 #. {version} = a version number (keep the braces as they are)

@@ -5387,10 +5387,10 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, under the question "Save it?" once a film watched without saving (Watch now) has ended
 #, machine
-	It goes when you close the player	播放gailua ixten duzunean desagertuko da
+	It goes when you close the player	Joan egiten da playerra ixten duzunean
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #, machine
-	It goes when you close the player, unless you save it	播放gailua ixten duzunean desagertuko da, gorde ezean
+	It goes when you close the player, unless you save it	Joan egiten da playerra ixten duzunean, gorde ezean
 #. text in eD2k downloads
 #. an error: the server list (server.met) fetched has no server in it, or isn't one
 #, machine
@@ -12188,7 +12188,7 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, a song's view: by whom, when the file doesn't say ("Unknown artist")
 #, machine
-	Unknown artist	Artista ezezagunа
+	Unknown artist	Artista ezezaguna
 #. text in the Export and Import DDM settings windows
 #. Import DDM settings: button: opens the file's locked passwords with the password typed
 #, machine
@@ -13207,7 +13207,7 @@
 #. text in Options → Connection (several internet connections used at once)
 #. advice beside the list of internet connections; {a} and {b} are two of them (Wi-Fi, Ethernet)
 #, machine
-	{a} and {b} go through the same router: they share its line, so together they are hardly faster than one.	{a} eta {b} ruter berera doaz: lineа partekatzen dute, beraz, elkarrekin ia ez dira bat baino azkarragoak.
+	{a} and {b} go through the same router: they share its line, so together they are hardly faster than one.	{a} eta {b} router bera erabiltzen dute: lerro bera partekatzen dute, beraz, elkarrekin ia ez dira bat baino azkarragoak.
 #. text in the Download video window
 #. the Download video window: Chrome 127 and later (and Edge, Brave) on Windows encrypt their cookies so only they can read them; {browser} = its name
 #, machine

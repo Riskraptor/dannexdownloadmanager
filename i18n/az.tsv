@@ -3136,7 +3136,7 @@
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video was found at its address
 #, machine
-	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM bu ünvanda heç bir foto və ya video tapmadı. Paylaşım silinmiş ola bilər və ya məxfi olа bilər.
+	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM bu ünvanda heç bir foto və ya video tapmadı. Paylaşım silinmiş ola bilər və ya yalnız şəxsi (məxfi) ola bilər.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
@@ -4452,7 +4452,7 @@
 #. text in the Options window
 #. Options → Sites Logins → New login: the tooltip of the Cookies choice
 #, machine
-	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	Brauzerinizdə daxil olduğunuz sayt üçün: onun kukiləri cookies.txt faylından və ya Cookie başlığından. Yalnız bu saytа göndərilir.
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	Brauzerdə daxil olduğunuz sayt üçün: onun kukiləri cookies.txt faylından və ya Cookie başlığından. Yalnız bu saytə göndərilir.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: under the start address
 #, machine
@@ -13127,7 +13127,7 @@
 #. text in the Options window
 #. Options → Sites Logins → New login → Cookies: a note before any cookie is given
 #, machine
-	Your own sign-in, sent only to this site.	Yalnız bu saytа göndərilən sizin şəxsi giriş məlumatınız.
+	Your own sign-in, sent only to this site.	Öz daxil olma məlumatınız, yalnız bu saytə göndərilir.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 #, machine

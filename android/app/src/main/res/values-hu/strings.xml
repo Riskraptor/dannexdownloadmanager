@@ -1334,7 +1334,7 @@
     <string name="browser_group_files">Fájlok</string>
     <string name="browser_group_pictures">Képek</string>
     <string name="browser_looking">Keresés…</string>
-    <string name="browser_nothing_title">Még nincs mit mentени</string>
+    <string name="browser_nothing_title">Még nincs mit mentenie</string>
     <string name="browser_nothing_text">Indítsa el a videót vagy a hangot az oldalon: itt megjelenik, amint az oldal kéri.</string>
     <string name="browser_no_pictures">Nem található kép</string>
     <string name="browser_no_pictures_text">A nagyon kicsi képek kimaradnak. Görgessen le az oldalon, és keressen újra: sok oldal a görgetés közben tölti be a képeit.</string>

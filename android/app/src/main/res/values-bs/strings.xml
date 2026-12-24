@@ -1028,7 +1028,7 @@
     </plurals>
     <string name="queue_up_to">Do %1$s</string>
     <string name="queue_network_wifi">Samo Wi-Fi</string>
-    <string name="queue_network_any">Bilo koja mreža, uključujући mobilne podatke</string>
+    <string name="queue_network_any">Bilo koja mreža, uključujući mobilne podatke</string>
     <string name="queue_charging_short">Dok se puni</string>
     <string name="exact_title">Redovi mogu početi s kašnjenjem od nekoliko minuta</string>
     <string name="exact_text">Android dozvoljava aplikaciji da počne tačno u minut samo kada joj dozvolite alarme i podsjetnike. DDM to ne koristi ni za šta drugo.</string>

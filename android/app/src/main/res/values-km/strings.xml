@@ -55,7 +55,7 @@
     <string name="phone_subtitle_empty">នៅលើទូរស័ព្ទនេះ</string>
     <string name="filter_all">ទាំងអស់</string>
     <string name="filter_done">បានបញ្ចប់</string>
-    <string name="filter_torrents">ទորents</string>
+    <string name="filter_torrents">ធារ៉ង់</string>
     <string name="filter_videos">វីដេអូ</string>
     <string name="filter_music">តន្ត្រី</string>
     <string name="filter_apps">កម្មវិធី</string>
@@ -219,7 +219,7 @@
     <string name="player_fit">ពេញអេក្រង់ទាំងមូល</string>
     <string name="player_crop">ពេញអេក្រង់</string>
     <string name="player_stretch">លាតឱ្យពេញ</string>
-    <string name="player_aspect">ទំហំภាព</string>
+    <string name="player_aspect">ទំហំរូបភាព</string>
     <string name="player_rotate">បង្វិល</string>
     <string name="player_rotate_follow">ទៅតាមទូរស័ព្ទ</string>
     <string name="player_held_landscape">ទប់ជាផ្តេក</string>
@@ -254,7 +254,7 @@
     <string name="player_none_found">គ្មាននៅក្នុងឯកសារនេះ</string>
     <string name="settings_title">ការកំណត់</string>
     <string name="settings_sharing">ការចែករំលែក</string>
-    <string name="settings_torrents">ทอរេន</string>
+    <string name="settings_torrents">ធារ៉ង់</string>
     <string name="settings_computers">កុំព្យូទ័រ</string>
     <string name="settings_appearance">រូបរាង</string>
     <string name="setting_received_folder">ឯកសារពីកុំព្យូទ័រ</string>
@@ -447,7 +447,7 @@
     <string name="search_not_verified">រកឃើញនៅលើ DHT សាធារណៈ; ឈ្មោះរបស់វាមិនទាន់ត្រូវបានពិនិត្យនៅឡើយទេ។</string>
     <string name="search_files_shown">ឯកសារ %1$d ក្នុងចំណោម %2$d ត្រូវបានបង្ហាញខាងក្រោម។</string>
     <string name="search_looking_up_title">កំពុងស្វែងរក</string>
-    <string name="search_looking_up_text">DDM នៅលើកុំព្យូទ័ររបស់អ្នកកំពុងសួរ DHT អំពីטורេនថ្មីនេះ។ អាចចំណាយពេលមួយនាទី។</string>
+    <string name="search_looking_up_text">DDM នៅលើកុំព្យូទ័ររបស់អ្នកកំពុងស្វែងរកធារ៉ង់នេះតាម DHT។ វាអាចត្រូវការពេលមួយនាទី។</string>
     <string name="search_lookup_failed_title">រកមិនឃើញនៅលើ DHT</string>
     <string name="search_lookup_failed_text">មិនមានអ្នកឆ្លើយតបសម្រាប់ torrent នេះឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ ឬពិនិត្យតំណ magnet។</string>
     <string name="search_crawling">កំពុងប្រមូលបន្ថែម</string>
@@ -772,10 +772,10 @@
     <string name="setting_charging_big_summary">ឯកសារលើសពី %1$s នឹងទាញយកតែពេលទូរសព្ទកំពុងសាក</string>
     <string name="setting_big_file">ធំ មានន័យថាលើសពី</string>
     <string name="setting_resume_reboot">បន្តបន្ទាប់ពីចាប់ផ្តើមឡើងវិញ</string>
-    <string name="setting_resume_reboot_summary">ការទាញយកនឹងបន្តបន្ទាប់ពីទូរសព្ទចាប់ផ្តើមឡើងវិញ โดยមិនចាំបាច់បើក DDM</string>
+    <string name="setting_resume_reboot_summary">ការទាញយកបន្តដំណើរការបន្ទាប់ពីទូរស័ព្ទចាប់ផ្តើមឡើងវិញ ដោយមិនចាំបាច់បើក DDM</string>
     <string name="setting_battery">ដំណើរការនៅផ្ទៃខាងក្រោយ</string>
-    <string name="setting_battery_restricted">Android អាចបញ្ឈប់ការទាញយកនៅពេលអេក្រង់ปิด។ ចុចដើម្បីអនុញ្ញាត DDM។</string>
-    <string name="setting_battery_ok">បានអនុញ្ញាត៖ ការទាញយកនឹងបន្តនៅពេលអេក្រង់ปิด</string>
+    <string name="setting_battery_restricted">Android អាចបញ្ឈប់ការទាញយកនៅពេលអេក្រង់ដាច់។ ចុចដើម្បីអនុញ្ញាត DDM។</string>
+    <string name="setting_battery_ok">បានអនុញ្ញាត៖ ការទាញយកបន្តដំណើរការនៅពេលអេក្រង់ដាច់</string>
     <string name="setting_clipboard">ផ្តល់ជូនតំណដែលបានចម្លង</string>
     <string name="setting_clipboard_summary">ត្រលប់មកកាន់ DDM ជាមួយតំណដែលបានចម្លង ហើយវានឹងផ្តល់ជូនការទាញយកតំណនោះ</string>
     <string name="setting_clipboard_kinds">តំណដែលផ្តល់ជូន</string>
@@ -1088,7 +1088,7 @@
     <string name="look_no_size">មិនដឹងទំហំ</string>
     <string name="look_video">វីដេអូ</string>
     <string name="look_live">ផ្សាយផ្ទាល់ ថតទុក</string>
-    <string name="look_list">បញ្ជី ឬช่อง</string>
+    <string name="look_list">បញ្ជីចាក់ ឬឆានែល</string>
     <string name="look_list_open">ចុចដើម្បីជ្រើសរើស</string>
     <string name="look_no_video">រកមិនឃើញវីដេអូនៅលើទំព័រនេះទេ</string>
     <string name="look_again">ចុចដើម្បីពិនិត្យម្តងទៀត</string>
@@ -1336,7 +1336,7 @@
     <string name="browser_cert_show">បង្ហាញវិញ្ញាបនបត្រ</string>
     <string name="browser_cert_hide">លាក់វិញ្ញាបនបត្រ</string>
     <string name="browser_cert_expired">វិញ្ញាបនបត្ររបស់គេហទំព័របានផុតកំណត់ហើយ។ សូមពិនិត្យកាលបរិច្ឆេទនៅលើទូរស័ព្ទផងដែរ។</string>
-    <string name="browser_cert_early">វិញ្ញាបនបត្រ​របស់គេហទំព័រនេះមិនទាន់មានผล​ទេ។ សូម​ពិនិត្យ​កាលបរិច្ឆេទ​នៃ​ទូរស័ព្ទ​របស់អ្នក។</string>
+    <string name="browser_cert_early">វិញ្ញាបនបត្ររបស់គេហទំព័រនេះមិនទាន់មានសុពលភាពនៅឡើយទេ។ សូមពិនិត្យកាលបរិច្ឆេទនៃទូរស័ព្ទរបស់អ្នក។</string>
     <string name="browser_cert_other">វិញ្ញាបនបត្រនេះជារបស់គេហទំព័រមួយទៀត។</string>
     <string name="browser_cert_untrusted">គ្មានអ្នកណាដែលទូរស័ព្ទនេះទុកចិត្តបញ្ជាក់ឱ្យគេហទំព័រនេះទេ។</string>
     <string name="browser_cert_invalid">វិញ្ញាបនបត្ររបស់គេហទំព័រនេះមិនត្រឹមត្រូវទេ។</string>
@@ -1365,9 +1365,9 @@
     <string name="browser_leave_text">%1$s ចង់ចាកចេញពី DDM។</string>
     <string name="browser_stay">នៅទីនេះ</string>
     <string name="browser_no_app">គ្មានកម្មវិធីណាលើទូរស័ព្ទនេះអាចបើកតំណនេះទេ</string>
-    <string name="browser_magnet">បញ្ចូលទොរេនតនេះឬ?</string>
+    <string name="browser_magnet">បញ្ចូលធារ៉ង់នេះឬ?</string>
     <string name="browser_magnet_text">DDM អានមាតិកាជាមុន បន្ទាប់មកអ្នកជ្រើសរើស។</string>
-    <string name="browser_magnet_bad">តំណនោះមិនមែនជាទොរេនតដែល DDM អាចអានបានទេ</string>
+    <string name="browser_magnet_bad">តំណនេះមិនមែនជាធារ៉ង់ដែល DDM អាចអាន​បានទេ</string>
     <string name="browser_this_page">ទំព័រនេះ</string>
     <string name="browser_page_says">%1$s បាននិយាយ</string>
     <string name="browser_page_leave">ចាកចេញពីទំព័រនេះឬ?</string>

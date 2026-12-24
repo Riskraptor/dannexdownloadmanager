@@ -353,7 +353,7 @@
     <string name="about_privacy_text">Ingenting forlet denne telefonen unntatt nedlastingane dine og det du sender til dine eigne datamaskiner. Ingen sporing, ingen annonsar.</string>
     <string name="licenses_title">Lisensar for open kjeldekode</string>
     <string name="licenses_subtitle">Bibliotek DDM er bygd med</string>
-    <string name="licenses_text">Dannex Download Manager er bygd med desse frie bibliotека. Lisensane deira krev at merknadene deira blir viste; kvar av dei er her saman med lisensteksten.</string>
+    <string name="licenses_text">Dannex Download Manager er bygd med desse frie bibliotekane. Lisensane deira krev at merknadene deira blir viste; kvar av dei er her saman med lisensteksten.</string>
     <string name="channel_active">Nedlastingar som køyrer</string>
     <string name="channel_active_desc">Kva nedlastingar og torrentar gjer no</string>
     <string name="channel_done">Ferdige nedlastingar</string>

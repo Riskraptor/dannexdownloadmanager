@@ -737,7 +737,7 @@
 #. tooltip (why a control is greyed) in the Download video window, for a playlist or a channel
 #. why "Number the files by their place in the list" is greyed: the list is a channel's newest videos, whose places change with each new one
 #, machine
-	A channel's videos have no fixed places	ວິດີໂອຂອງຊ่อง ບໍ່ມີຕຳແໜ່ງຄົງທີ່
+	A channel's videos have no fixed places	ວິດີໂອຂອງຊ່ອງບໍ່ມີລຳດັບທີ່ແນ່ນອນ
 #. text in the Options window
 #. Options → Sites Logins → New login → Cookies: the tooltip of Import...
 #, machine
@@ -1295,7 +1295,7 @@
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. a certificate's window; {server} = the server's name; keep "Options → Connection" as those are named in your language
 #, machine
-	Allow it only if the server is yours, or if its owner gave you this fingerprint. DDM then takes this very certificate from {server} and no other, and asks again when it changes. Options → Connection forgets it.	ອະນຸຍາດພຽງແຕ່ເມື່ອເຊີບເວີເປັນຂອງທ່ານ ຫຼືເຈົ້າຂອງໃຫ້ລາຍນິ້ວມືນີ້ແກ່ທ່ານ. DDM ຈະນຳໃບຮັບรອງນີ້ຈາກ {server} ເທົ່ານັ້ນ ແລະຈະຖາມອີກເມື່ອມີການປ່ຽນແປງ. ການຕັ້ງຄ່າ → ການເຊື່ອມຕໍ່ຈະລືມມັນ.
+	Allow it only if the server is yours, or if its owner gave you this fingerprint. DDM then takes this very certificate from {server} and no other, and asks again when it changes. Options → Connection forgets it.	ອະນຸຍາດສະເພາະເມື່ອເຊີບເວີນີ້ເປັນຂອງທ່ານ ຫຼື ເຈົ້າຂອງໄດ້ໃຫ້ລາຍນິ້ວມືນີ້ແກ່ທ່ານ. ຈາກນັ້ນ DDM ຈະຮັບໃບຢັ້ງຢືນນີ້ຈາກ {server} ເທົ່ານັ້ນ ແລະ ຈະຖາມອີກເມື່ອມັນປ່ຽນ. ການຕັ້ງຄ່າ → ການເຊື່ອມຕໍ່ຈະລືມມັນ.
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: more than 32 connections to a download are allowed
 #, machine
@@ -1308,7 +1308,7 @@
 #. window title in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. title of the window that shows a server's certificate and asks whether DDM may take it
 #, machine
-	Allow this certificate?	ອະນຸຍາດໃບຮັບรองນີ້ບໍ?
+	Allow this certificate?	ອະນຸຍາດໃບຢັ້ງຢືນນີ້ບໍ?
 #. text in the Download video window
 #. Download video, when what it needs for videos couldn't be got yet (offline): it comes by itself once online; the Try again button beside it tries at once
 #, machine
@@ -2720,7 +2720,7 @@
 #. text in a download's Properties window
 #. File Properties → Request...: under its boxes
 #, machine
-	Cookies and headers are kept until DDM is closed.	ຄຸກກີ້ ແລະ ເฮດເດີ ຈະຖືກເກັບໄວ້ຈົນກວ່າຈະປິດ DDM
+	Cookies and headers are kept until DDM is closed.	ຄຸກກີ້ ແລະ ຮີດເດີຈະຖືກເກັບໄວ້ຈົນກວ່າຈະປິດ DDM.
 #. group box title in the Options window; text in the list of settings in Import DDM settings (what each one is called)
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
@@ -2993,7 +2993,7 @@
 #. text in Options → Connection (several internet connections used at once)
 #. an internet connection's state: the data limit set for it is used up; {date} is the day it counts from zero again
 #, machine
-	Data limit reached until {date}	ຖึงขีดจຳກັດຂໍ້ມູນແລ້ວຈົນຮອດ {date}
+	Data limit reached until {date}	ຮອດຂີດຈຳກັດຂໍ້ມູນແລ້ວຈົນເຖິງ {date}
 #. text in the Scheduler window; text in the list of settings in Import DDM settings (what each one is called)
 #. the Scheduler's page (and its checkbox) for the data plan: cheap hours and caps on what is downloaded
 #, machine
@@ -3060,7 +3060,7 @@
 #. {category} = a category name such as "Music" (keep the braces as they are)
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	DDM can't save files in {folder}, the folder of {category}: {why}.\nChoose another folder now?	DDM ບໍ່ສາມາດບັນທຶກໄຟລ໌ໃນ {folder} ໄດ້, ເປັນໂฟລເດີຂອງ {category}: {why}.\nເລືອກໂຟລເດີອື່ນດຽວນີ້ບໍ?
+	DDM can't save files in {folder}, the folder of {category}: {why}.\nChoose another folder now?	DDM ບໍ່ສາມາດບັນທຶກໄຟລ໌ໃນໂຟນເດີ {folder} ຂອງ {category} ໄດ້: {why}.\nເລືອກໂຟນເດີອື່ນດຽວນີ້ບໍ?
 #. text in the Options window; text in the Add torrent window
 #. why Add torrent's Download Now is greyed: the system doesn't let DDM write in the folder chosen (the line above says why)
 #, machine
@@ -3735,7 +3735,7 @@
 #. text in the Add torrent window
 #. Add torrent, on the line between the Name and Type columns' titles
 #, machine
-	Drag to widen the names; double-click to fit them	ລາກເພື່ອຂະຫຍາຍຊື່; ດັບเบິລຄລິກເພື່ອປັບໃຫ້ພอດີ
+	Drag to widen the names; double-click to fit them	ລາກເພື່ອຂະຫຍາຍຊື່; ດັບເບີ້ລຄລິກເພື່ອໃຫ້ພໍດີ
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: a kind of film
 #, machine
@@ -4869,7 +4869,7 @@
 #. text in the Library (the finished videos and music, in the Categories pane)
 #. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
 #, machine
-	Group shows and albums	ຈັດກຸ່ມລາຍການໂທລະທັດ ແລະ ອະນຸກรม
+	Group shows and albums	ຈັດກຸ່ມລາຍການໂທລະທັດ ແລະ ອັລບຳ
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
@@ -6085,7 +6085,7 @@
 #. button in "Why doesn't it connect?": shows the server's certificate, to allow it or not
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Look at the certificate...	ເບິ່ງໃບຮັບรองໃບຮັບรอง...
+	Look at the certificate...	ເບິ່ງໃບຢັ້ງຢືນ...
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: under it when no film has the words searched
 #, machine
@@ -7664,7 +7664,7 @@
 #. text in the Link grabber window
 #. Link grabber, in a link's Size column: what to do about a link to a site's page rather than a file; short
 #, machine
-	Open in browser	ເປີດໃນໂປຣແກຣມທ่อງເວັບ
+	Open in browser	ເປີດໃນບຣາວເຊີ
 #. checkbox in the Add torrent window
 #, machine
 	Open magnet links and .torrent files with Dannex Download Manager	ເປີດລິ້ງ magnet ແລະ ໄຟລ໌ .torrent ດ້ວຍ Dannex Download Manager
@@ -8536,7 +8536,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: a category's folder becomes the one last saved to
 #, machine
-	Remember the last folder chosen for a category	ຈື່ໂຟลເດີສຸດທ້າຍທີ່ເລືອກສຳລັບໝວດໝູ່
+	Remember the last folder chosen for a category	ຈື່ໂຟລເດີສຸດທ້າຍທີ່ເລືອກສຳລັບປະເພດ
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -9594,7 +9594,7 @@
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Some of the files DDM was installed with are missing or damaged:\n{files}\n\nAn antivirus program may have taken them away, or an update was cut short. Download DDM from {site} and install it again: your downloads and settings stay.	ບາງໄຟລ໌ທີ່ DDM ຕິດຕັ້ງມາ ຫາຍໄປ ຫຼື ເສຍຫາຍ:\n{files}\n\nໂປรແກຣມປ້ອງກັນໄວຣັສອາດລຶບໄຟລ໌ເຫຼົ່ານີ້ໄປ ຫຼື ການອັບເດດຖືກຢຸດກາງຄັນ. ດາວໂຫຼດ DDM ຈາກ {site} ແລ້ວຕິດຕັ້ງໃໝ່: ການດາວໂຫຼດ ແລະ ການຕັ້ງຄ່າຂອງທ່ານຈະຍັງຄົງຢູ່.
+	Some of the files DDM was installed with are missing or damaged:\n{files}\n\nAn antivirus program may have taken them away, or an update was cut short. Download DDM from {site} and install it again: your downloads and settings stay.	ບາງໄຟລ໌ທີ່ DDM ຖືກຕິດຕັ້ງມາດ້ວຍນັ້ນຫາຍໄປ ຫຼື ເສຍຫາຍ:\n{files}\n\nອາດເປັນເພາະໂປຣແກຣມປ້ອງກັນໄວຣັສເອົາໄປ ຫຼື ການອັບເດດຖືກຢຸດກາງຄັນ. ດາວໂຫຼດ DDM ຈາກ {site} ແລ້ວຕິດຕັ້ງໃໝ່: ການດາວໂຫຼດ ແລະ ການຕັ້ງຄ່າຈະຍັງຢູ່.
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	ບາງໄຟລ໌ຂອງທໍເຣັນທ໌ມີຢູ່ໃນໂຟນເດີນີ້ແລ້ວ:
@@ -10103,7 +10103,7 @@
 #. text in the Options window
 #. Options → Connection → a site's own settings: checkbox; unticked, DDM no longer takes the certificate the user allowed for this server; {fingerprint} the certificate's SHA-256, cut short (3A:0F:92:…)
 #, machine
-	Take its certificate {fingerprint}	ໃຊ້ໃບຮັບรอง {fingerprint}
+	Take its certificate {fingerprint}	ໃຊ້ໃບຢັ້ງຢືນຂອງມັນ {fingerprint}
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the look for torrents takes more of the connection while nothing else uses it
 #, machine
@@ -10335,7 +10335,7 @@
 #. text in the window shown after DDM crashed or froze (a report to send)
 #. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
 #, machine
-	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	ຄອມພິວເຕີມີໜ່ວຍຄວາມຈຳບໍ່ພໍ: ລະບົບໄດ້ຍ້າຍຄວາມຈຳຂອງໂປรແກຣມໄປມາລະຫວ່າງດິສກ໌ ແລະ DDM ກໍຕ້ອງລໍຖ້າຢູ່ນັ້ນ. ອາດບໍ່ແມ່ນບັກຂອງ DDM; ການປິດໂປรແກຣມອື່ນສາມາດຊ່ວຍໄດ້. ບົດລາຍງານໄດ້ຖືກບັນທຶກແລ້ວ ແຕ່ຈະບໍ່ຖືກສົ່ງໄປເອງ: ຖ້າກົດສົ່ງ ຟອມບົດລາຍງານຈະເປີດຂຶ້ນໃນ browser ພ້ອມຂໍ້ມູນທີ່ຕື່ມໄວ້ແລ້ວ ເພື່ອໃຫ້ທ່ານກວດສອບ.
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	ຄອມພິວເຕີມີໜ່ວຍຄວາມຈຳບໍ່ພໍ: ມັນຍ້າຍຄວາມຈຳຂອງໂປຣແກຣມໄປຫາດິສກ໌ ແລ້ວກັບມາຢ່າງຕໍ່ເນື່ອງ ແລະ DDM ຕ້ອງລໍຖ້າ. ອາດບໍ່ແມ່ນບັນຫາຂອງ DDM; ການປິດໂປຣແກຣມອື່ນຈະຊ່ວຍໄດ້. ບົດລາຍງານຖືກບັນທຶກແລ້ວ; ບໍ່ມີຫຍັງຖືກສົ່ງເອງ: ສົ່ງຈະເປີດແບບຟອມລາຍງານໃນບຣາວເຊີຂອງທ່ານ ທີ່ຕື່ມຂໍ້ມູນໄວ້ແລ້ວ ໃຫ້ທ່ານກວດສອບ.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -10814,11 +10814,11 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the port programs made for aria2 send downloads to
 #, machine
-	The port for aria2 programs	ພອດສຳລັບໂປรແກຣມ aria2
+	The port for aria2 programs	ພອດສຳລັບໂປຣແກຣມ aria2
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's Details, after "Decoded by"
 #, machine
-	The processor	ໂປรເຊດເຊີ
+	The processor	ໂປຣເຊດເຊີ
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the progress window opens with its details (its connections) shown
 #, machine
@@ -10891,7 +10891,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the secret programs made for aria2 say first
 #, machine
-	The secret of aria2 programs	ລະຫັດລັບຂອງໂປรແກຣມ aria2
+	The secret of aria2 programs	ລະຫັດລັບຂອງໂປຣແກຣມ aria2
 #. text in why a download failed (the list, its progress window)
 #. an FTPS (or other TLS) connection could not be secured
 #, machine
@@ -10978,7 +10978,7 @@
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?" headline
 #, machine
-	The server's certificate is refused	ໃບຮັບรองຂອງເຊີບເວີຖືກປະຕິເສດ
+	The server's certificate is refused	ໃບຢັ້ງຢືນຂອງເຊີບເວີຖືກປະຕິເສດ
 #. text in the Options window
 #. Options → Add an account: under "Sign in in the browser", before it is pressed: what happens then
 #, machine
@@ -11034,7 +11034,7 @@
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: the site shows this post only to people signed in; "Options → Sites Logins → Cookies for video sites" names the setting, "Try again" the button under it
 #, machine
-	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	ເວັບໄຊນີ້ສະແດງໂພສນີ້ໃຫ້ເฉພາະຜູ້ທີ່ເຂົ້າສູ່ລະບົບເທົ່ານັ້ນ. ໃຫ້ເຂົ້າສູ່ລະບົບໃນບຣາວເຊີຂອງທ່ານ, ເລືອກບຣາວເຊີນັ້ນໃນ ຕົວເລືອກ → ການເຂົ້າສູ່ລະບົບເວັບໄຊ → Cookies ສຳລັບເວັບວິດີໂອ, ຈາກນັ້ນຄລິກ ລອງໃໝ່ອີກຄັ້ງ.
+	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	ເວັບໄຊນີ້ສະແດງໂພສນີ້ໃຫ້ພຽງແຕ່ຜູ້ທີ່ເຂົ້າສູ່ລະບົບແລ້ວເທົ່ານັ້ນ. ເຂົ້າສູ່ລະບົບໃນບຣາວເຊີ, ເລືອກບຣາວເຊີນັ້ນໃນ ຕົວເລືອກ → ການເຂົ້າສູ່ລະບົບເວັບໄຊ → ຄຸກກີ້ສຳລັບເວັບໄຊວິດີໂອ, ແລ້ວກົດ ລອງອີກຄັ້ງ.
 #. text in a download's progress window
 #. a video's status: its site gives it out only some seconds from now; {time} counts down (0:07)
 #. {time} = a time of day (keep the braces as they are)
@@ -11233,7 +11233,7 @@
 #. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 #, machine
-	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	ໜ້າຂອງວີດີໂອນີ້ບໍ່ມີແລ້ວ (ຕອບວ່າ "ບໍ່ພົບ"). ເປີດມັນອີກຄັ້ງໃນໂປຣແກຣມທ่องເວັບຂອງທ່ານ ແລ້ວໃຊ້ປຸ່ມ ດາວໂຫຼດວີດີໂອ ຢູ່ເທິງວີດີໂອ.
+	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	ໜ້າວິດີໂອນີ້ຫາຍໄປແລ້ວ (ຕອບວ່າ "not found"). ເປີດໃໝ່ໃນບຣາວເຊີຂອງທ່ານ ແລະ ໃຊ້ປຸ່ມ ດາວໂຫຼດວິດີໂອ ທີ່ຢູ່ເໜືອວິດີໂອ.
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: a song saved from a video gets the video's picture as its cover
 #, machine
@@ -12598,7 +12598,7 @@
 #. message or event log entry in the main window
 #. event log entry: Refresh download address found no new link by itself, opened the page the download came from in the browser, and waits for the person to click the download link there
 #, machine
-	Waiting for a new address: its page opened in the browser	ກຳລັງລໍຖ້າທີ່ຢູ່ໃໝ່: ໜ້າຂອງມັນຖືກເປີດໃນໂປຣແກຣມທ่องເວັບແລ້ວ
+	Waiting for a new address: its page opened in the browser	ກຳລັງລໍຖ້າທີ່ຢູ່ໃໝ່: ໜ້າຂອງມັນຖືກເປີດໃນບຣາວເຊີແລ້ວ
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. why a download waits; {time} when the data plan's cheap hours start
 #. {time} = a time of day (keep the braces as they are)
@@ -13947,7 +13947,7 @@ extension	A newer version of this extension came with Dannex Download Manager {v
 #. text in the browser extension
 #. the extension's toolbar button's tooltip for a few seconds after Download all links (or selected links, all images, all videos, links from all open tabs) in a private window while downloads go to Dannex Download Manager on another computer: the page where they are ticked can't open in a private window in this browser (Chrome, Edge...), so nothing was listed
 #, machine
-extension	A private window's links can't be listed for the other DDM in this browser: its page would open in a normal window.	ລາຍການລິ້ງຈາກໜ້າຕ່າງສ່ວນຕົວບໍ່ສາມາດສະແດງໃຫ້ DDM ອີກເຄື່ອງໃນບราวເຊີນີ້ໄດ້: ໜ້າຂອງມັນຈະເປີດໃນໜ້າຕ່າງປົກກະຕິ.
+extension	A private window's links can't be listed for the other DDM in this browser: its page would open in a normal window.	ລິ້ງໃນໜ້າຕ່າງສ່ວນຕົວບໍ່ສາມາດແສດງລາຍການໃຫ້ DDM ອີກເຄື່ອງໃນບຣາວເຊີນີ້ໄດ້: ໜ້ານັ້ນຈະເປີດໃນໜ້າຕ່າງປົກກະຕິ.
 #. text in the browser extension
 #. the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it): after the app is newer than this extension, in Firefox; keep the name Dannex Download Manager as it is
 #, machine
@@ -14316,7 +14316,7 @@ extension	Learn more	ສຶກສາເພີ່ມເຕີມ
 #. text in the browser extension
 #. the extension's options page: label of a list of keys; holding them while clicking a link leaves the download to the browser instead of Dannex Download Manager
 #, machine
-extension	Let the browser download it	ໃຫ້ບราວເຊີດາວໂຫຼດແທນ
+extension	Let the browser download it	ໃຫ້ບຣາວເຊີດາວໂຫຼດມັນ
 #. text in the browser extension
 #. a page of the extension's: a web page's links, to tick those the paired DDM on another computer downloads; $host$ is that DDM's address
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -14589,7 +14589,7 @@ extension	This video	ວິດີໂອນີ້
 #. text in the browser extension
 #. above the list of a page's links for the DDM on another computer
 #, machine
-extension	Tick what Dannex Download Manager there should download. Your sign-ins stay in this browser: a link that needs one may not work there.	ເລືອກສິ່ງທີ່ Dannex Download Manager ຄວນດາວໂຫຼດ. ການເຂົ້າສູ່ລະບົບຂອງທ່ານຈະຢູ່ໃນບราวເຊີນີ້: ລິ້ງທີ່ຕ້ອງການການເຂົ້າສູ່ລະບົບອາດບໍ່ເຮັດວຽກທີ່ນັ້ນ.
+extension	Tick what Dannex Download Manager there should download. Your sign-ins stay in this browser: a link that needs one may not work there.	ໝາຍສິ່ງທີ່ Dannex Download Manager ຄວນດາວໂຫຼດ. ການເຂົ້າສູ່ລະບົບຂອງທ່ານຍັງຄົງຢູ່ໃນບຣາວເຊີນີ້: ລິ້ງທີ່ຕ້ອງການການເຂົ້າສູ່ລະບົບອາດໃຊ້ບໍ່ໄດ້ທີ່ນີ້.
 #. text in the browser extension
 #. under the list of links: how many are ticked
 #. {n} = a number (keep the braces as they are)

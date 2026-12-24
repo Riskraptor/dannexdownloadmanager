@@ -1317,8 +1317,8 @@
     <string name="browser_close_tab">%1$s sekmesini kapat</string>
     <string name="browser_close_all">Tüm sekmeleri kapat</string>
     <plurals name="browser_closed">
-        <item quantity="one">Yakында kapatılan %s sekme</item>
-        <item quantity="other">Yakında kapatılan %s sekme</item>
+        <item quantity="one">Yakın zamanda kapatılan %s sekme</item>
+        <item quantity="other">Yakın zamanda kapatılan %s sekme</item>
     </plurals>
     <string name="browser_tab_closed">%1$s kapatıldı</string>
     <plurals name="browser_tabs_closed">

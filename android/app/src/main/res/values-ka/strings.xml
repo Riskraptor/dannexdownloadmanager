@@ -30,8 +30,8 @@
     <string name="action_pair_another">კომპიუტერის დაწყვილება</string>
     <string name="action_paste">ჩასმა</string>
     <string name="action_paste_link">ბმულის ჩასმა</string>
-    <string name="action_pause">призупинება</string>
-    <string name="action_pause_all">ყველას призупинება</string>
+    <string name="action_pause">შეჩერება</string>
+    <string name="action_pause_all">ყველას შეჩერება</string>
     <string name="action_pick_torrent">.torrent ფაილი</string>
     <string name="action_play">დაკვრა</string>
     <string name="action_play_now">ახლა დაკვრა</string>
@@ -701,7 +701,7 @@
     <string name="torrent_move_refused_text">ეს საქაღალდე მეხსიერების ბარათზე ან სხვა აპლიკაციაშია, სადაც ტორენტები ნაწილ-ნაწილ ვერ ჩაიწერება. აირჩიეთ საქაღალდე ტელეფონის საკუთარ მეხსიერებაზე.</string>
     <string name="settings_cat_saving">ფაილების შენახვა</string>
     <string name="settings_cat_downloads">ჩამოტვირთვები</string>
-    <string name="settings_cat_network">ქსელი და батარея</string>
+    <string name="settings_cat_network">ქსელი და ბატარეა</string>
     <string name="settings_cat_sharing">გაცვლა და გაზიარება</string>
     <string name="settings_cat_notifications">შეტყობინებები</string>
     <string name="settings_cat_data">კონფიდენციალურობა და მონაცემები</string>
@@ -858,7 +858,7 @@
     <string name="color_cyan">ცისფერი</string>
     <string name="color_green">მწვანე</string>
     <string name="setting_subtitle_box">მუქი ფონი სუბტიტრების უკან</string>
-    <string name="setting_subtitle_box_summary">გამორთულია: ასოების გარშემო контур</string>
+    <string name="setting_subtitle_box_summary">გამორთულია: ასოების გარშემო კონტური</string>
     <string name="setting_audio_language">ხმის ენა</string>
     <string name="setting_notify_progress">მიმდინარეობა</string>
     <string name="setting_notify_progress_summary">თითოეული ჩამოტვირთვის სიჩქარე და დარჩენილი დრო, ღილაკებით: შეჩერება და გაუქმება</string>
@@ -933,8 +933,8 @@
     <string name="move_unreachable">DDM ამ საქაღალდეში ჩაწერას ვერ ახერხებს. ფაილი პირვანდელ ადგილას დარჩება.</string>
     <string name="move_failed">გადატანა ვერ მოხერხდა. ფაილი პირვანდელ ადგილას დარჩება.</string>
     <plurals name="stopped_title">
-        <item quantity="one">The phone stopped DDM while a download was running</item>
-        <item quantity="other">The phone stopped DDM while %d downloads were running</item>
+        <item quantity="one">ტელეფონმა DDM გააჩერა %d ჩამოტვირთვის მიმდინარეობისას</item>
+        <item quantity="other">ტელეფონმა DDM გააჩერა %d ჩამოტვირთვის მიმდინარეობისას</item>
     </plurals>
     <plurals name="stopped_text">
         <item quantity="one">ის გაგრძელდება იქიდან, სადაც შეჩერდა. ტელეფონის ზოგიერთი პარამეტრი ამის განმეორებას ხელს უშლის.</item>
@@ -1180,7 +1180,7 @@
     <string name="video_language_original">%1$s (ორიგინალი)</string>
     <string name="video_subtitles">სუბტიტრები</string>
     <string name="video_subtitles_none">არცერთი</string>
-    <string name="video_subtitles_note">ინახება ვიდეოს გვერდით ფაილად, მისი სახელით; плеერები მას თავად პოულობენ.</string>
+    <string name="video_subtitles_note">ინახება ვიდეოს გვერდით ფაილად, მისი სახელით: დამკვრელები მას თავად პოულობენ.</string>
     <string name="video_subtitles_automatic">%1$s (ავტომატური)</string>
     <string name="video_part">მხოლოდ ნაწილი</string>
     <string name="video_part_all">მთელი ვიდეო</string>
@@ -1514,7 +1514,7 @@
     <string name="browser_clear_week">ბოლო შვიდი დღე</string>
     <string name="browser_clear_all">ყველაფერი</string>
     <string name="browser_clear_sites">ვებსაიტების მონაცემებიც</string>
-    <string name="browser_clear_sites_text">ქუქი-ფაილები და ვებსაიტების მიერ телефონზე შენახული მონაცემები, მათი ასაკის მიუხედავად: ყველგან გამოხვალთ ანგარიშიდან</string>
+    <string name="browser_clear_sites_text">ქუქიები და საიტების მიერ ტელეფონში შენახული მონაცემები, მათი ასაკის მიუხედავად: ყველგან გამოხვალთ სისტემიდან</string>
     <string name="browser_offline">კავშირი არ არის</string>
     <string name="browser_offline_text">დაუკავშირდით Wi-Fi-ს ან მობილურ ინტერნეტს და სცადეთ თავიდან.</string>
     <string name="browser_no_site">%1$s ვერ მოიძებნა</string>

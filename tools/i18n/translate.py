@@ -321,6 +321,28 @@ def has_script(text, script):
     return False
 
 
+# Every script a catalog is written in, by the first word of its characters' Unicode names.
+SCRIPTS = {"LATIN", "MYANMAR", "SINHALA", "TIBETAN", "MONGOLIAN"} | {
+    s for v in SCRIPT.values() for s in (v if isinstance(v, tuple) else (v,))}
+
+
+def foreign(code, source, translation):
+    """The words of `translation` with a letter of a script that is neither the language's own nor
+    Latin, and that the English hasn't either: a model slips into another language for a word
+    ("播放gailua", an Armenian line among the Khmer), which its font may not even draw."""
+    own = SCRIPT.get(code, ())
+    own = {"LATIN", *(own if isinstance(own, tuple) else (own,))}
+
+    def strange(ch):
+        if ch.isascii() or ch in source or unicodedata.category(ch)[0] not in "LM":
+            return False
+        # "KATAKANA-HIRAGANA PROLONGED SOUND MARK", "CJK UNIFIED IDEOGRAPH-64AD".
+        names = set(unicodedata.name(ch, "").split(" ")[0].split("-"))
+        return bool(names & SCRIPTS) and not names & own
+
+    return [w for w in translation.split() if any(map(strange, w))]
+
+
 def check(code, source, translation):
     """Why `translation` can't be used for `source`, or None."""
     if not isinstance(translation, str) or not translation.strip():
@@ -377,6 +399,8 @@ def check(code, source, translation):
     script = SCRIPT.get(code)
     if script and re.search(r"[A-Za-z]{3}", latin_words(source)) and not has_script(translation, script):
         return "not written in this language's script"
+    if strange := foreign(code, source, translation):
+        return "letters of another language's script: " + " ".join(strange[:3])
     return None
 
 

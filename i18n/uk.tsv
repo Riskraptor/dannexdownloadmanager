@@ -1882,6 +1882,10 @@
 #. Torrent settings: the address of an IP blocklist (empty: none)
 #, machine
 	Block the addresses in this list (P2P or eMule format):	Блокувати адреси з цього списку (формат P2P або eMule):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+#, machine
+	Blu-ray	Блю-рей
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -2721,6 +2725,10 @@
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	Файли cookie для відеосайтів
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the buttons that import a cookies.txt file (a file name: not translated) and remove its cookies
+#, machine
+	cookies.txt:	Файл cookies.txt:
 #. text in a download's Properties window; text in the Site grabber window (Tasks → Run site grabber)
 #. noun, plural: label before the cookies sent with a download's request
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
@@ -3148,7 +3156,7 @@
 #. text in the Browser integration windows (the browser extension)
 #. a browser's row in Test browser integration: the extension is older than DDM
 #, machine
-	DDM is newer. The browser updates the extension by itself within a few hours.	DDM新іша. Браузер оновлює розширення самостійно протягом кількох годин.
+	DDM is newer. The browser updates the extension by itself within a few hours.	DDM новіший. Браузер сам оновить розширення протягом кількох годин.
 #. text in the Browser integration windows (the browser extension)
 #. a browser's row in Test browser integration: the extension is older than DDM (Firefox)
 #, machine
@@ -3749,6 +3757,10 @@
 #. text in the Add torrent window
 #, machine
 	Dutch	Нідерландська
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+#, machine
+	DVD	ДВД
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 #, machine
@@ -12550,6 +12562,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	volume {n} of it is missing	відсутній том {n}
+#. text in Options → Connection (several internet connections used at once)
+#. a kind of network: a virtual private network
+#, machine
+	VPN	ВПН
 #. button in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. button in the window saying a download waits (Data cap, Metered connection, Cheap hours): it waits
 #, machine

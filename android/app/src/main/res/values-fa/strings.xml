@@ -287,10 +287,10 @@
     <string name="setting_share_target">هنگام اشتراک‌گذاری پیوند</string>
     <string name="share_target_ask">هر بار بپرس</string>
     <string name="setting_share_videos">هنگام اشتراک‌گذاری ویدیو</string>
-    <string name="setting_share_torrents">هنگام اشتراک‌گذاری تورрент</string>
+    <string name="setting_share_torrents">هنگام اشتراک‌گذاری یک تورنت</string>
     <string name="setting_share_files">هنگام اشتراک‌گذاری فایل‌ها</string>
     <string name="setting_video_quality">کیفیت ویدیو</string>
-    <string name="setting_torrent_default">بازکردن پیوندهای مگנت و فایل‌های torrent.</string>
+    <string name="setting_torrent_default">باز کردن پیوندهای مگنت و فایل‌های .torrent</string>
     <string name="torrent_default_ddm">DDM</string>
     <string name="torrent_default_other">%1$s (برای انتخاب ضربه بزنید)</string>
     <string name="torrent_default_asks">اندروید هر بار می‌پرسد (برای انتخاب ضربه بزنید)</string>

@@ -25,9 +25,9 @@
     <string name="action_open">ເປີດ</string>
     <string name="action_open_file">ເປີດໄຟລ໌</string>
     <string name="action_open_with">ເປີດດ້ວຍ</string>
-    <string name="action_pair">ຈັບคู่</string>
-    <string name="action_pair_again">ຈັບคู่ອີກຄັ້ງ</string>
-    <string name="action_pair_another">ຈັບคู่ຄອມພິວເຕີ</string>
+    <string name="action_pair">ຈັບຄູ່</string>
+    <string name="action_pair_again">ຈັບຄູ່ອີກຄັ້ງ</string>
+    <string name="action_pair_another">ຈັບຄູ່ຄອມພິວເຕີ</string>
     <string name="action_paste">ວາງ</string>
     <string name="action_paste_link">ວາງລິ້ງ</string>
     <string name="action_pause">ຢຸດຊົ່ວຄາວ</string>
@@ -122,7 +122,7 @@
     <string name="share_video_on_computer">ໜ້າວິດີໂອ: DDM ເທິງຄອມພິວເຕີຈະດາວໂຫຼດໃຫ້</string>
     <string name="share_needs_computer">ນີ້ແມ່ນໜ້າວິດີໂອ. ຈັບຄູ່ຄອມພິວເຕີທີ່ມີ DDM ເພື່ອດາວໂຫຼດຢູ່ທີ່ນັ້ນ (ແທັບ Computers).</string>
     <string name="share_post_on_computer">ໂພສ: DDM ໃນຄອມພິວເຕີຈະບັນທຶກຮູບ ແລະ ວິດີໂອທຸກອັນໃນນັ້ນ</string>
-    <string name="share_post_needs_computer">ນີ້ແມ່ນໂພສ. ເຊື່ອມຕໍ່ຄອມພິວເຕີທີ່ໃຊ້ DDM ເພື່ອບັນທຶກຮູບ ແລະ ວິດີໂອທຸກອັນໃນນັ້ນໄວ້ທີ່ນັ້ນ (ແท็ບຄອມພິວເຕີ).</string>
+    <string name="share_post_needs_computer">ນີ້ເປັນໂພສ. ຈັບຄູ່ຄອມພິວເຕີທີ່ມີ DDM ເພື່ອບັນທຶກຮູບພາບ ແລະ ວິດີໂອແຕ່ລະອັນໃນໂພສນັ້ນໄວ້ທີ່ນັ້ນ (ແຖບຄອມພິວເຕີ)</string>
     <string name="sending">ກຳລັງສົ່ງ…</string>
     <string name="sent_phone">ເພີ່ມໃສ່ການດາວໂຫຼດຂອງໂທລະສັບນີ້ແລ້ວ</string>
     <string name="sent_computer">ສົ່ງໄປ %1$s ແລ້ວ</string>
@@ -219,7 +219,7 @@
     <string name="player_fit">ພໍດີ</string>
     <string name="player_crop">ເຕັມຈໍ</string>
     <string name="player_stretch">ຍືດ</string>
-    <string name="player_aspect">ຂະໜາດภາບ</string>
+    <string name="player_aspect">ຂະໜາດຮູບ</string>
     <string name="player_rotate">ໝຸນ</string>
     <string name="player_rotate_follow">ໝູນຕາມໂທລະສັບ</string>
     <string name="player_held_landscape">ຖືແນວນອນ</string>
@@ -263,7 +263,7 @@
     <string name="setting_apps_folder">ແອັບ</string>
     <string name="folder_same_as_downloads">ເໝືອນການດາວໂຫຼດ</string>
     <string name="setting_ask_folder">ຖາມບ່ອນບັນທຶກທຸກຄັ້ງ</string>
-    <string name="setting_ask_folder_summary">ເລືອກໂຟลເດີເມື່ອເພີ່ມການດາວໂຫຼດ</string>
+    <string name="setting_ask_folder_summary">ເລືອກໂຟລເດີເມື່ອເພີ່ມການດາວໂຫຼດ</string>
     <string name="folder_choose_text">ເລືອກໂຟລເດີໃດກໍໄດ້ ທັງໃນໂທລະສັບ ຫຼື ກາດຄວາມຈຳ ດ້ວຍຕົວເລືອກໂຟລເດີຂອງ Android.</string>
     <string name="folder_use_same">ເໝືອນການດາວໂຫຼດ</string>
     <string name="folder_pick">ເລືອກໂຟລເດີ</string>
@@ -278,7 +278,7 @@
     <string name="setting_folder">ການດາວໂຫຼດໃນໂທລະສັບ</string>
     <string name="setting_connections">ການເຊື່ອມຕໍ່ຕໍ່ໄຟລ໌</string>
     <string name="setting_files_at_once">ໄຟລ໌ພ້ອມກັນ</string>
-    <string name="setting_wifi_only">ເฉพาะ Wi-Fi</string>
+    <string name="setting_wifi_only">Wi-Fi ເທົ່ານັ້ນ</string>
     <string name="setting_wifi_only_summary">ການດາວໂຫຼດລໍຖ້າ Wi-Fi ແທນການໃຊ້ອິນເຕີເນັດມືຖື</string>
     <string name="setting_speed_limit">ຈຳກັດຄວາມໄວ</string>
     <string name="limit_none">ບໍ່ຈຳກັດ</string>
@@ -345,11 +345,11 @@
     <string name="action_free_space">ເພີ່ມພື້ນທີ່ວ່າງ</string>
     <string name="about_title">ກ່ຽວກັບ DDM</string>
     <string name="about_version">ເວີຊັນ %1$s</string>
-    <string name="about_license">ซอฟต໌ແວຟຣີພາຍໃຕ້ GNU General Public License ເວີຊັນ 3 ຫຼືໃໝ່ກວ່າ.</string>
+    <string name="about_license">ຊອບແວຟຣີພາຍໃຕ້ GNU General Public License ເວີຊັນ 3 ຫຼືໃໝ່ກວ່າ.</string>
     <string name="about_gpl">ໃບອະນຸຍາດ</string>
     <string name="about_source">ຊອດໂຄ້ດ</string>
     <string name="about_privacy">ຄວາມເປັນສ່ວນຕົວ</string>
-    <string name="about_privacy_text">ບໍ່ມີຂໍ້ມູນໃດອອກຈາກໂທລະສັບນີ້ ນອກຈາກການດາວໂຫຼດຂອງທ່ານ ແລະ ສິ່ງທີ່ທ່ານສົ່ງໄປຍັງຄອມພິວເຕີຂອງທ່ານເອງ. ບໍ່ມີການຕິດຕາມ ແລະ ບໍ່ມີໂຄษณา.</string>
+    <string name="about_privacy_text">ບໍ່ມີຫຍັງອອກຈາກໂທລະສັບນີ້ນອກຈາກການດາວໂຫຼດຂອງທ່ານ ແລະ ສິ່ງທີ່ທ່ານສົ່ງໄປຍັງຄອມພິວເຕີຂອງທ່ານເອງ. ບໍ່ມີການຕິດຕາມ, ບໍ່ມີໂຄສະນາ.</string>
     <string name="licenses_title">ໃບອະນຸຍາດ open-source</string>
     <string name="licenses_subtitle">ໄລບຣາຣີທີ່ DDM ສ້າງຂຶ້ນດ້ວຍ</string>
     <string name="licenses_text">Dannex Download Manager ສ້າງຂຶ້ນດ້ວຍໄລບຣາຣີຟຣີເຫຼົ່ານີ້. ໃບອະນຸຍາດຂອງພວກມັນກຳນົດໃຫ້ສະແດງໝາຍເຫດ; ແຕ່ລະອັນຢູ່ທີ່ນີ້ພ້ອມເນື້ອຫາໃບອະນຸຍາດ.</string>
@@ -379,7 +379,7 @@
     <string name="time_minutes">%1$d ນທ %2$02d ວິ</string>
     <string name="time_seconds">%1$d ວິ</string>
     <string name="time_left">ເຫຼືອ %1$s</string>
-    <string name="tab_search">ຄົ້ນหา</string>
+    <string name="tab_search">ຄົ້ນຫາ</string>
     <string name="tab_browser">ບຣາວເຊີ</string>
     <string name="browser_start_title">ທ່ອງເວັບ ແລະ ເກັບສິ່ງທີ່ພົບ</string>
     <string name="browser_start_text">ເປີດໜ້າເວັບໃດກໍໄດ້ທີ່ນີ້: ວິດີໂອ, ເພງ ແລະ ໄຟລ໌ຕ່າງໆຈະຖືກລາຍຊື່ໄວ້ຂະນະໂຫຼດ ພ້ອມບັນທຶກ.</string>
@@ -389,9 +389,9 @@
     <string name="search_title">ຄົ້ນຫາ</string>
     <string name="search_subtitle">ທໍເຣນໂຕ ຜ່ານ DDM ຂອງຄອມພິວເຕີ</string>
     <string name="search_box_hint">ຄົ້ນຫາທໍເຣນໂຕ</string>
-    <string name="search_filters">ຕົວກรอง</string>
+    <string name="search_filters">ຕົວກອງ</string>
     <string name="search_needs_computer_title">ການຄົ້ນຫາຕ້ອງໃຊ້ຄອມພິວເຕີ</string>
-    <string name="search_needs_computer_text">DDM บนຄອມພິວເຕີຂອງທ່ານເກັບດັດຊະນີທໍເຣນໂຕທີ່ແທັບນີ້ຄົ້ນຫາ ບໍ່ວ່າຈະຢູ່ເຮືອນຫຼືບ່ອນໃດກໍຕາມ ໃຫ້ເຊື່ອມຕໍ່ກ່ອນ.</string>
+    <string name="search_needs_computer_text">DDM ເທິງຄອມພິວເຕີຂອງທ່ານຮັກສາດັດຊະນີ torrent ທີ່ແຖບນີ້ຄົ້ນຫາ, ທັງຈາກບ້ານ ຫຼື ຈາກບ່ອນໃດກໍໄດ້. ກະລຸນາຈັບຄູ່ກ່ອນ.</string>
     <string name="search_off_text">ເປີດການຄົ້ນຫາທໍເຣນໂຕໃນ DDM (ຄົ້ນຫາ → ການຕັ້ງຄ່າ) ແລ້ວຄົ້ນຫາອີກຄັ້ງ.</string>
     <string name="search_on_which">ໃນ %1$s</string>
     <string name="search_your_computer">ຄອມພິວເຕີຂອງທ່ານ</string>
@@ -536,10 +536,10 @@
     <string name="welcome_title">ການດາວໂຫຼດຂອງທ່ານ, ຢູ່ໂທລະສັບ ແລະ ຄອມພິວເຕີ</string>
     <string name="welcome_point_phone">ລິ້ງດາວໂຫຼດ, ວິດີໂອ ແລະ torrent ຢູ່ໂທລະສັບນີ້, ໄວ ແລະ ແບ່ງເປັນສ່ວນ.</string>
     <string name="welcome_point_send">ສົ່ງລິ້ງ ແລະ ໄຟລ໌ໄປໃຫ້ DDM ໃນຄອມພິວເຕີຂອງທ່ານ, ແລະ ຮັບໄຟລ໌ທີ່ມັນສົ່ງມາ.</string>
-    <string name="welcome_point_watch">ເບິ່ງ ແລະ ຄວບคุມການດາວໂຫຼດຂອງຄອມພິວເຕີ ທັງຢູ່ເຮືອນ ຫຼື ຈາກບ່ອນໃດກໍໄດ້</string>
+    <string name="welcome_point_watch">ເບິ່ງ ແລະ ຄວບຄຸມການດາວໂຫຼດຂອງຄອມພິວເຕີທ່ານ, ທັງຢູ່ບ້ານ ຫຼື ຈາກບ່ອນໃດກໍໄດ້.</string>
     <string name="welcome_pair">ຈັບຄູ່ກັບຄອມພິວເຕີ</string>
     <string name="welcome_skip">ຂ້າມໄວ້ກ່ອນ</string>
-    <string name="welcome_skip_note">ສາມາດຈັບຄູ່ໄດ້ທຸກເວລາ ຈາກແท็บຄອມພິວເຕີ</string>
+    <string name="welcome_skip_note">ສາມາດຈັບຄູ່ໄດ້ທຸກເວລາ ຈາກແຖບຄອມພິວເຕີ.</string>
     <string name="computer_away_since">ຂາດການເຊື່ອມຕໍ່ນັບແຕ່ %1$s</string>
     <string name="computer_never_reached">ຍັງບໍ່ເຄີຍເຊື່ອມຕໍ່ນັບແຕ່ຈັບຄູ່</string>
     <string name="computer_stat_speed">ຄວາມໄວ</string>
@@ -640,7 +640,7 @@
     <string name="notif_sent_ask">%1$s ສົ່ງໄຟລ໌ມາ: ບັນທຶກບໍ?</string>
     <string name="saved_in_folder">ບັນທຶກໄວ້ໃນ %1$s</string>
     <string name="problem_disk_full_waiting">ໂທລະສັບເຕັມແລ້ວ. ຈະດຳເນີນຕໍ່ໂດຍອັດຕະໂນມັດເມື່ອມີພື້ນທີ່ວ່າງ.</string>
-    <string name="problem_folder_waiting">ບໍ່ສາມາດເຂົ້າຖືງໂຟນເດີໄດ້ (ການ์ດໜ່ວຍຄວາມຈຳຖືກຖອດອອກບໍ?). ມັນຈະດຳເນີນຕໍ່ເອງເມື່ອໂຟນເດີກັບມາ.</string>
+    <string name="problem_folder_waiting">ບໍ່ສາມາດເຂົ້າເຖິງໂຟລເດີໄດ້ (ການ໌ດໜ່ວຍຄວາມຈຳຖືກຖອດອອກບໍ?). ມັນຈະດຳເນີນຕໍ່ເອງເມື່ອໂຟລເດີກັບມາ.</string>
     <string name="problem_too_big">ໂຟລເດີນີ້ບໍ່ສາມາດເກັບໄຟລ໌ຂະໜາດໃຫຍ່ຂະໜາດນີ້ໄດ້ (ການ໌ດໜ່ວຍຄວາມຈຳມັກຈຳກັດທີ່ 4 GB). ກະລຸນາເລືອກໂຟລເດີໃນໂທລະສັບ.</string>
     <string name="sent_phone_existing">ມີຢູ່ໃນລາຍການດາວໂຫຼດຂອງໂທລະສັບນີ້ແລ້ວ</string>
     <string name="name_taken_title">%1$s ມີຢູ່ແລ້ວ</string>
@@ -652,7 +652,7 @@
     <string name="status_finishing">ກຳລັງສໍາເລັດ…</string>
     <string name="status_waiting_charger">ກຳລັງລໍຖ້າເຄື່ອງສາກ</string>
     <string name="status_waiting_computer">ກຳລັງລໍຖ້າຄອມພິວເຕີ</string>
-    <string name="status_waiting_roaming">ກຳລັງລໍຖ້າ: ໂรມມິງ</string>
+    <string name="status_waiting_roaming">ລໍຖ້າ: ໂຣມມິ່ງ</string>
     <string name="status_waiting_schedule">ກຳລັງລໍຖ້າຕາມເວລາ</string>
     <string name="status_waiting_space">ກຳລັງລໍຖ້າພື້ນທີ່ວ່າງໃນໂທລະສັບ</string>
     <string name="status_waiting_sign_in">ລໍຖ້າ: ເຂົ້າສູ່ລະບົບ Wi-Fi</string>
@@ -683,7 +683,7 @@
     <string name="settings_open_group">ເປີດ %1$s</string>
     <string name="action_clear_search">ລຶບການຄົ້ນຫາ</string>
     <string name="settings_advanced">ຂັ້ນສູງ</string>
-    <string name="settings_advanced_hide">ແຕະເພື່ອซ່ອນອີກຄັ້ງ</string>
+    <string name="settings_advanced_hide">ແຕະເພື່ອເຊື່ອງອີກຄັ້ງ</string>
     <plurals name="settings_advanced_more">
         <item quantity="other">ມີອີກ %d ການຕັ້ງຄ່າ ສຳລັບການປັບແຕ່ງ</item>
     </plurals>
@@ -764,8 +764,8 @@
     <string name="setting_retry_note">ການດາວໂຫຼດທີ່ລົ້ມເຫຼວ (ເວັບໄຊບໍ່ຫວ່າງ, ການເຊື່ອມຕໍ່ຂາດ) ຈະລອງໃໝ່ດ້ວຍຕົນເອງກ່ອນຈະຢຸດ.</string>
     <string name="setting_retry_wait">ລໍຖ້າລະຫວ່າງການລອງ</string>
     <string name="setting_retry_growing">ນານຂຶ້ນທຸກຄັ້ງ, ສູງສຸດໜຶ່ງນາທີ</string>
-    <string name="setting_roaming">ເວລາໂรมมิ່ງ</string>
-    <string name="setting_roaming_summary">ການດາວໂຫຼດຈະດຳເນີນຕໍ່ດ້ວຍຂໍ້ມູນມືถือຕ່າງປະເທດ. ປິດ: ລໍຖ້າ.</string>
+    <string name="setting_roaming">ຂະນະໂຣມມິ່ງ</string>
+    <string name="setting_roaming_summary">ການດາວໂຫຼດຈະດຳເນີນຕໍ່ຜ່ານອິນເຕີເນັດມືຖືເມື່ອຢູ່ຕ່າງປະເທດ. ປິດ: ຈະລໍຖ້າ.</string>
     <string name="setting_resume_network">ດຳເນີນຕໍ່ເມື່ອເຄືອຂ່າຍກັບມາ</string>
     <string name="setting_resume_network_summary">ປິດ: ການດາວໂຫຼດທີ່ເຄືອຂ່າຍຢຸດໄວ້ຈະຢູ່ໃນສະຖານະຢຸດຊົ່ວຄາວຈົນກວ່າທ່ານຈະດຳເນີນຕໍ່</string>
     <string name="setting_charging_big">ໄຟລ໌ໃຫຍ່ລໍຖ້າການສາກໄຟ</string>
@@ -783,16 +783,16 @@
     <string name="clip_kind_videos">ໜ້າວິດີໂອ</string>
     <string name="clip_kind_torrents">ລິ້ງ magnet</string>
     <string name="clip_kind_pages">ໜ້າເວັບອື່ນໆ</string>
-    <string name="settings_no_computer">ยังไม່ໄດ້ຈັບຄູ່ຄອມພິວເຕີ</string>
+    <string name="settings_no_computer">ຍັງບໍ່ໄດ້ຈັບຄູ່ຄອມພິວເຕີ</string>
     <string name="settings_no_computer_text">ຈັບຄູ່ຄອມພິວເຕີຂອງທ່ານເພື່ອສົ່ງລິ້ງໃຫ້ມັນ ແລະ ບັນທຶກໄຟລ໌ທີ່ມັນສົ່ງມາ.</string>
     <string name="setting_auto_receive">ບັນທຶກສິ່ງທີ່ຄອມພິວເຕີສົ່ງທັນທີ</string>
     <string name="setting_auto_receive_summary">ປິດ: ແຕ່ລະໄຟລ໌ຈະລໍຖ້າຈົນກວ່າຈະແຕະບັນທຶກ</string>
     <string name="setting_receive_ask">ຖາມກ່ອນໄຟລ໌ໃຫຍ່</string>
     <string name="setting_receive_ask_never">ບໍ່ຖາມ: ທຸກໄຟລ໌ຈະຖືກບັນທຶກ</string>
     <string name="setting_receive_ask_over">ໄຟລ໌ທີ່ໃຫຍ່ກວ່າ %1$s ລໍຖ້າການບັນທຶກ</string>
-    <string name="setting_receive_ask_note">ໄຟລ໌ໃຫຍ່ທີ່ຄອມພິວເຕີສົ່ງມາຈະລໍຖ້າການບັນທຶກຂອງທ່ານ ເພື່ອບໍ່ໃຫ້ໃຊ້ຂໍ້ມູນມືถືແລະພື້ນທີ່ໂດຍທີ່ທ່ານບໍ່ຮູ້.</string>
+    <string name="setting_receive_ask_note">ໄຟລ໌ໃຫຍ່ທີ່ຄອມພິວເຕີສົ່ງມາຈະລໍຖ້າການກົດບັນທຶກຂອງທ່ານ, ເພື່ອບໍ່ໃຫ້ໃຊ້ອິນເຕີເນັດມືຖືແລະພື້ນທີ່ໂດຍທີ່ທ່ານບໍ່ຮູ້ຕົວ.</string>
     <string name="setting_reach_anywhere">ເຂົ້າເຖິງຈາກບ່ອນໃດກໍໄດ້</string>
-    <string name="setting_reach_anywhere_summary">ເຖິງແມ່ນໃຊ້ຂໍ້ມູນມືถືຫຼື Wi-Fi ອື່ນ: ເຊື່ອມຕໍ່ໂດຍກົງກັບຄອມພິວເຕີເມື່ອເປັນໄປໄດ້, ຫຼືຜ່ານ relay ຖ້າບໍ່ໄດ້, ເຂົ້າລະຫັດຕະຫຼອດທາງ. ປິດ: ໃຊ້ໄດ້ສະເພາະເຄືອຂ່າຍດຽວກັນເທົ່ານັ້ນ.</string>
+    <string name="setting_reach_anywhere_summary">ເມື່ອໃຊ້ອິນເຕີເນັດມືຖື ຫຼື Wi-Fi ອື່ນ: ເຊື່ອມຕໍ່ໂດຍກົງໄປຫາຄອມພິວເຕີເມື່ອສາມາດສ້າງເສັ້ນທາງໄດ້, ຖ້າບໍ່ໄດ້ຈະຜ່ານ ຣີເລ, ເຂົ້າລະຫັດແບບ end-to-end. ປິດ: ໃຊ້ໄດ້ສະເພາະເຄືອຂ່າຍດຽວກັນເທົ່ານັ້ນ.</string>
     <string name="setting_torrent_folder">ໂຟລເດີ torrent</string>
     <string name="torrent_folder_note">Torrent ຕ້ອງການໂຟລເດີຢູ່ໃນໂທລະສັບເອງ: ໂຟລເດີໃນກາດໜ່ວຍຄວາມຈຳບໍ່ສາມາດເກັບມັນໄດ້.</string>
     <string name="torrent_folder_no_path_title">Torrent ບໍ່ສາມາດໄປທີ່ນັ້ນໄດ້</string>
@@ -1199,7 +1199,7 @@
     <string name="video_unable">ບໍ່ຮອງຮັບໃນໂທລະສັບນີ້</string>
     <string name="video_unable_old">ການບັນທຶກວິດີໂອຈາກໜ້າຂອງມັນຕ້ອງໃຊ້ Android 7 ຂຶ້ນໄປ. DDM ເທິງຄອມພິວເຕີສາມາດເຮັດໄດ້.</string>
     <string name="video_unable_build">ສະບັບ DDM ນີ້ບໍ່ມີສ່ວນທີ່ອ່ານໜ້າວິດີໂອ. DDM ເທິງຄອມພິວເຕີສາມາດເຮັດໄດ້.</string>
-    <string name="video_unable_pair">ຈັບຄູ່ຄອມພິວເຕີໜຶ່ງເຄື່ອງໃນແท็ບຄອມພິວເຕີ.</string>
+    <string name="video_unable_pair">ກະລຸນາຈັບຄູ່ໜຶ່ງເຄື່ອງໃນແຖບຄອມພິວເຕີ.</string>
     <string name="browser_forward">ໄປໜ້າຖັດໄປ</string>
     <string name="browser_menu">ເມນູ</string>
     <string name="browser_reload">ໂຫຼດໃໝ່</string>
@@ -1207,7 +1207,7 @@
     <string name="browser_edit_address">ປ່ຽນທີ່ຢູ່</string>
     <string name="browser_lock_secure">ການເຊື່ອມຕໍ່ປອດໄພ</string>
     <string name="browser_lock_open">ການເຊື່ອມຕໍ່ບໍ່ປອດໄພ</string>
-    <string name="browser_lock_broken">ໃບຮັບรອງບໍ່ດີ</string>
+    <string name="browser_lock_broken">ໃບຮັບຮອງບໍ່ດີ</string>
     <string name="browser_shield">ໂລ່ປ້ອງກັນ</string>
     <string name="browser_shield_up">ໂລ່ປ້ອງກັນເປີດຢູ່</string>
     <string name="browser_shield_down">ໂລ່ປ້ອງກັນປິດຢູ່</string>
@@ -1438,7 +1438,7 @@
     <string name="browser_history_off">ປິດປະຫວັດຢູ່: ໜ້າທີ່ທ່ານເປີດຈະບໍ່ຖືກບັນທຶກ.</string>
     <string name="browser_history_off_title">ປິດປະຫວັດຢູ່</string>
     <string name="browser_history_off_text">ໜ້າທີ່ທ່ານເປີດຈະບໍ່ຖືກບັນທຶກ. ສາມາດເປີດໄດ້ໃນການຕັ້ງຄ່າຂອງບຣາວເຊີ.</string>
-    <string name="browser_no_history">ยังບໍ່ມີໜ້າ</string>
+    <string name="browser_no_history">ຍັງບໍ່ມີໜ້າ</string>
     <string name="browser_no_history_text">ໜ້າທີ່ເປີດຈະສະແດງຢູ່ທີ່ນີ້ແຕ່ລະວັນ. ແຖບສ່ວນຕົວຈະບໍ່ສະແດງເລີຍ.</string>
     <string name="browser_today">ມື້ນີ້</string>
     <string name="browser_yesterday">ມື້ວານນີ້</string>
@@ -1477,9 +1477,9 @@
     <string name="browser_set_dark_not">web view ຂອງໂທລະສັບນີ້ເຮັດບໍ່ໄດ້. Android System WebView ລຸ້ນໃໝ່ກວ່າສາມາດເຮັດໄດ້.</string>
     <string name="browser_set_tabs">ກູ້ແຖບຄືນ</string>
     <string name="browser_set_tabs_text">ແຖບທີ່ເປີດໄວ້ຄັ້ງສຸດທ້າຍ ຈະເປີດຄືນຫຼັງຈາກປິດ DDM; ບໍ່ລວມແຖບສ່ວນຕົວ</string>
-    <string name="browser_set_shield_text">ບລັອກໂฆษณາ ແລະ ຕົວຕິດຕາມໃນໜ້າເວັບ ໃນທຸກເວັບໄຊ ຍົກເວັ້ນເວັບທີ່ທ່ານປິດການນຳໃຊ້</string>
+    <string name="browser_set_shield_text">ຢຸດໂຄສະນາ ແລະ ຕົວຕິດຕາມໃນໜ້າເວັບ, ໃນທຸກເວັບ ຍົກເວັ້ນເວັບທີ່ທ່ານປິດການນຳໃຊ້</string>
     <string name="browser_set_hides">ປິດຊ່ອງຫວ່າງ</string>
-    <string name="browser_set_hides_text">ເຊື່ອງບ່ອນຫວ່າງທີ່ໂฆษณາເຫຼືອໄວ້ໃນໜ້າເວັບ</string>
+    <string name="browser_set_hides_text">ເຊື່ອງພື້ນທີ່ຫວ່າງທີ່ໂຄສະນາເຫຼືອໄວ້ໃນໜ້າ</string>
     <string name="browser_set_lists">ລາຍການຂອງ shield</string>
     <string name="browser_set_lists_note">EasyList ແລະ EasyPrivacy ດາວໂຫຼດຈາກ easylist.to ທຸກໆສອງສາມມື້ເມື່ອຢູ່ Wi-Fi</string>
     <string name="browser_set_lists_at">ເມື່ອ %1$s; ແຕະເພື່ອດາວໂຫຼດດຽວນີ້</string>

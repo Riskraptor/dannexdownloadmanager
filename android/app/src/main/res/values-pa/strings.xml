@@ -614,7 +614,7 @@
     <string name="pair_stage_pairing">ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ</string>
     <string name="player_from">%1$s ਤੋਂ</string>
     <string name="share_looking">%1$s ਪੰਨਾ ਵੇਖ ਰਿਹਾ ਹੈ…</string>
-    <string name="share_starting">ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸ਼ੁਰੂ ਹੋ �रਿਹਾ ਹੈ…</string>
+    <string name="share_starting">ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ…</string>
     <string name="post_looking">%1$s ਇਸ ਪੋਸਟ ਵਿੱਚ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਲੱਭ ਰਿਹਾ ਹੈ…</string>
     <string name="post_looking_hint">ਤੁਸੀਂ ਇਹ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ: DDM ਤੁਹਾਨੂੰ ਦੱਸੇਗਾ ਕਿ ਕੀ ਮਿਲਿਆ।</string>
     <string name="post_found">%2$s ਉੱਤੇ %1$s ਡਾਊਨਲੋਡ ਹੋ ਰਹੇ ਹਨ</string>
@@ -1070,7 +1070,7 @@
     <string name="action_queue">ਕਤਾਰ</string>
     <string name="action_stop">ਰੋਕੋ</string>
     <string name="action_change">ਬਦਲੋ</string>
-    <string name="action_move_up">ਉੱਪ�र ਲਿਜਾਓ</string>
+    <string name="action_move_up">ਉੱਪਰ ਲਿਜਾਓ</string>
     <string name="action_move_down">ਹੇਠਾਂ ਲਿਜਾਓ</string>
     <string name="action_details">ਵੇਰਵੇ</string>
     <string name="action_move_to">ਫੋਲਡਰ ਵਿੱਚ ਲਿਜਾਓ</string>
@@ -1494,7 +1494,7 @@
         <item quantity="other">%s ਬੁੱਕਮਾਰਕ ਆਯਾਤ ਕੀਤੇ ਗਏ</item>
     </plurals>
     <string name="browser_export">ਬੁੱਕਮਾਰਕ ਐਕਸਪੋਰਟ ਕਰੋ</string>
-    <string name="browser_export_text">ਇੱਕ HTML ਫ਼ਾਈਲ ਵਿੱਚ, ਜਿ�से ਹੋਰ ਬ੍ਰਾਊਜ਼ਰ ਪੜ੍ਹ ਸਕਣ</string>
+    <string name="browser_export_text">ਇੱਕ HTML ਫ਼ਾਈਲ ਵਿੱਚ ਜੋ ਹੋਰ ਬਰਾਊਜ਼ਰ ਪੜ੍ਹ ਸਕਣ</string>
     <string name="browser_export_failed">ਫ਼ਾਈਲ ਲਿਖੀ ਨਹੀਂ ਜਾ ਸਕੀ</string>
     <plurals name="browser_exported">
         <item quantity="one">%s ਬੁੱਕਮਾਰਕ ਨਿਰਯਾਤ ਕੀਤਾ ਗਿਆ</item>

@@ -13255,7 +13255,7 @@
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
-	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} er på nettverket ({address}), men svarer ikke: på {device}, la Dannex Download Manager gjennom Windows Defender-brannmuren på private nettverk (og offentlige også, for en direkte kabel mellom datamaskinene). Gjesteнettverket i en ruter holder også enheter adskilt.
+	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} er på nettverket ({address}), men svarer ikke. På {device} må du la Dannex Download Manager slippe gjennom Windows Defender-brannmuren på private nettverk (også offentlige, ved en kabel direkte mellom datamaskinene). Gjestenettverket til en ruter holder også enheter adskilt.
 #. text in a dialog box; text in the Options window
 #. the pairing prompt, done: the two DDMs are paired; {device} = the other computer's name
 #. Options → Remote → Pair with DDM: done; {device} = the other computer's name

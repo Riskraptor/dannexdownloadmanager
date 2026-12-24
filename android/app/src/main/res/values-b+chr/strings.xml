@@ -3,7 +3,7 @@
      values/strings.xml, for native review. -->
 <resources>
     <string name="share_target_label">ᏗᏓᏁᏗ ᏅᏩ DDM</string>
-    <string name="tab_phone">ᏓᏩᏘᏍᏗ</string>
+    <string name="tab_phone">ᎥᏬᏩᏂᎯ</string>
     <string name="tab_computers">ᎪᏪᏍᏗ</string>
     <string name="tab_player">ᏩᏃᎯ</string>
     <string name="action_open_panel">ᏗᏓᏅᏍᏗ ᎦᏓᎾ ᏗᏗᏍᏗ</string>

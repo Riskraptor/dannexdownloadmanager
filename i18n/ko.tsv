@@ -4928,7 +4928,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: files larger than this wait on a metered connection
 #, machine
-	Held on a metered connection from	従量 연결에서 보류 기준 크기
+	Held on a metered connection from	종량제 연결에서 다음 크기 이상의 파일은 보류
 #. button in the Options window
 #. noun: button that opens the help
 #, machine

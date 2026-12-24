@@ -314,7 +314,7 @@
 #. Delete's question, under "Also delete the files from disk" while it is ticked (Windows): these files have no Recycle Bin to go to (their drive has none, it is turned off, or the file is too big for it); {names} are the first few
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	{n} file can't go to the Recycle Bin and is deleted for good: {names}|{n} files can't go to the Recycle Bin and are deleted for good: {names}	{n} ਫ਼ਾਈਲ ਰੀਸਾਈਕਲ ਬਿ�న్ ਵਿੱਚ ਨਹੀਂ ਜਾ ਸਕਦੀ ਅਤੇ ਪੱਕੇ ਤੌਰ 'ਤੇ ਮਿਟਾਈ ਜਾਵੇਗੀ: {names}|{n} ਫ਼ਾਈਲਾਂ ਰੀਸਾਈਕਲ ਬਿਨ ਵਿੱਚ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ ਅਤੇ ਪੱਕੇ ਤੌਰ 'ਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ: {names}
+@plural	{n} file can't go to the Recycle Bin and is deleted for good: {names}|{n} files can't go to the Recycle Bin and are deleted for good: {names}	{n} ਫ਼ਾਈਲ ਰੀਸਾਈਕਲ ਬਿਨ ਵਿੱਚ ਨਹੀਂ ਜਾ ਸਕਦੀ ਅਤੇ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਈ ਜਾਵੇਗੀ: {names}|{n} ਫ਼ਾਈਲਾਂ ਰੀਸਾਈਕਲ ਬਿਨ ਵਿੱਚ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ ਅਤੇ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ: {names}
 #. count in a dialog box
 #. Delete's question, under "Also delete the files from disk" while it is ticked (macOS, Linux): these files have no Trash to go to; {names} are the first few
 #. {n} = a number (keep the braces as they are)
@@ -757,7 +757,7 @@
 #. text in the RSS feeds window (Tasks → RSS feeds)
 #. RSS feeds window: what was typed as a feed's address isn't an http(s) address
 #, machine
-	A feed's address starts with http:// or https://	फ़ੀਡ ਦਾ ਪਤਾ http:// ਜਾਂ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ
+	A feed's address starts with http:// or https://	ਫੀਡ ਦਾ ਪਤਾ http:// ਜਾਂ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2185,7 +2185,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the categories that come with DDM, renamed, given other file types or deleted
 #, machine
-	Changes to the built-in categories	ਬਿਲਟ-ਇ�न ਕੈਟਾਗਰੀਆਂ ਵਿੱਚ ਬਦਲਾਅ
+	Changes to the built-in categories	ਬਿਲਟ-ਇਨ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਬਦਲਾਅ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, under the turning sign of a wait: another sound track was chosen and is being loaded
 #, machine
@@ -3192,7 +3192,7 @@
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
 #, machine
-	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਕੁਕੀਜ਼ ਨਾਲ ਵੀਡੀਓ ਸਾਈਟਾਂ 'ਤੇ ਸਾਈਨ ਇਨ ਕਰਦਾ ਹੈ, ਜੋ ਸਿਰਫ਼ ਇਸ ਕੰਪਿਊਟਰ 'ਤੇ ਉਸ ਦੀਆਂ ਫ਼ਾਈਲਾਂ ਤੋਂ ਪੜ੍ਹੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਇਹ ਉਦੋਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਐਕਸਟੈਂਸ਼ਨ ਨੇ ਪੇਜ ਦੀਆਂ ਆਪਣੀਆਂ ਕੁਕੀਜ਼ ਨਾ ਦਿੱਤੀਆਂ ਹੋਣ: ਚਿ�पਕਾਇਆ ਗਿਆ ਪਤਾ, ਪਲੇਲਿਸਟ।
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM ਵੀਡੀਓ ਸਾਈਟਾਂ ਵਿੱਚ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਕੂਕੀਜ਼ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰਦਾ ਹੈ, ਜੋ ਸਿਰਫ਼ ਇਸ ਕੰਪਿਊਟਰ 'ਤੇ ਇਸ ਦੀਆਂ ਫ਼ਾਈਲਾਂ ਤੋਂ ਪੜ੍ਹੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਇਹ ਉਦੋਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਐਕਸਟੈਂਸ਼ਨ ਨੇ ਪੰਨੇ ਦੀਆਂ ਆਪਣੀਆਂ ਕੂਕੀਜ਼ ਨਹੀਂ ਭੇਜੀਆਂ: ਚਿਪਕਾਇਆ ਪਤਾ ਜਾਂ ਪਲੇਲਿਸਟ।
 #. message or event log entry in the main window
 #. a download's log: DDM ended in the middle of it (a crash, a power cut, an update) and, started again, goes on with it by itself
 #, machine
@@ -3943,7 +3943,7 @@
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?"; {issuer} the name on the certificate (an antivirus', a company's)
 #, machine
-	Every site shows a certificate by {issuer}, which this computer doesn't know: an antivirus or your network opens secure connections. Turn that off for DDM there, or ask whoever runs the network.	ਹਰ ਸਾਈਟ ਦਾ ਸਰਟੀਫਿਕੇਟ {issuer} ਵੱਲੋਂ ਦਿੱਤਾ ਜਾ ਰਿਹਾ ਹੈ, ਜਿ�से ਇਹ ਕੰਪਿਊਟਰ ਨਹੀਂ ਜਾਣਦਾ: ਕੋਈ ਐਂਟੀਵਾਇਰਸ ਜਾਂ ਤੁਹਾਡਾ ਨੈੱਟਵਰਕ ਸੁਰੱਖਿਅਤ ਕਨੈਕਸ਼ਨ ਖੋਲ੍ਹ ਰਿਹਾ ਹੈ। ਉੱਥੇ DDM ਲਈ ਇਹ ਬੰਦ ਕਰੋ, ਜਾਂ ਨੈੱਟਵਰਕ ਚਲਾਉਣ ਵਾਲੇ ਨੂੰ ਪੁੱਛੋ।
+	Every site shows a certificate by {issuer}, which this computer doesn't know: an antivirus or your network opens secure connections. Turn that off for DDM there, or ask whoever runs the network.	ਹਰ ਸਾਈਟ {issuer} ਵੱਲੋਂ ਜਾਰੀ ਕੀਤਾ ਸਰਟੀਫਿਕੇਟ ਦਿਖਾਉਂਦੀ ਹੈ, ਜਿਸ ਨੂੰ ਇਹ ਕੰਪਿਊਟਰ ਨਹੀਂ ਜਾਣਦਾ: ਕੋਈ ਐਂਟੀਵਾਇਰਸ ਜਾਂ ਤੁਹਾਡਾ ਨੈੱਟਵਰਕ ਸੁਰੱਖਿਅਤ ਕਨੈਕਸ਼ਨ ਖੋਲ੍ਹਦਾ ਹੈ। ਉੱਥੇ DDM ਲਈ ਇਹ ਬੰਦ ਕਰੋ, ਜਾਂ ਨੈੱਟਵਰਕ ਚਲਾਉਣ ਵਾਲੇ ਵਿਅਕਤੀ ਨੂੰ ਪੁੱਛੋ।
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Everything at its normal size (100%)	ਸਭ ਕੁਝ ਆਮ ਆਕਾਰ (100%) ਵਿੱਚ
@@ -4211,7 +4211,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the file types the antivirus program checks
 #, machine
-	File types the antivirus program checks	ਫ਼ਾਈਲ ਕਿਸਮਾਂ ਜਿ�ن੍ਹਾਂ ਦੀ ਐਂਟੀਵਾਇਰਸ ਜਾਂਚ ਕਰਦਾ ਹੈ
+	File types the antivirus program checks	ਫ਼ਾਈਲ ਕਿਸਮਾਂ ਜਿਨ੍ਹਾਂ ਦੀ ਐਂਟੀਵਾਇਰਸ ਪ੍ਰੋਗਰਾਮ ਜਾਂਚ ਕਰਦਾ ਹੈ
 #. text in the Add category and Category properties windows; text in the Options window; text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the file types to collect
 #, machine
@@ -4776,7 +4776,7 @@
 #. Movies: on a film's page, after Watch now: DDM is getting the film's file list, the player opens in a moment
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Getting the film ready...	ਫ਼ਿਲਮ ਤਿਆਰ ਕੀਤੀ ਜਾ �رਹੀ ਹੈ...
+	Getting the film ready...	ਫ਼ਿਲਮ ਤਿਆਰ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...
 #. text in a download's progress window; text in the Download video window
 #. a video's status before its first connection: its address is asked
 #. the trailing ... means it is still going on: keep it
@@ -8071,7 +8071,7 @@
 #. text in a dialog box
 #. before sending to a phone while the remote control is off
 #, machine
-	Phones can't reach DDM while the remote control is off.	ਰਿਮੋਟ ਕੰਟਰੋਲ ਬੰਦ ਹੋਣ ਕਰਕੇ ਫ਼ੋਨ DDM ਤੱਕ ਨਹੀਂ ਪਹੁੰ�च ਸਕਦੇ।
+	Phones can't reach DDM while the remote control is off.	ਰਿਮੋਟ ਕੰਟਰੋਲ ਬੰਦ ਹੋਣ ਕਾਰਨ ਫ਼ੋਨ DDM ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ।
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post's list: the item is a photo
 #, machine
@@ -10995,7 +10995,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the share ratio at which a torrent stops sharing
 #, machine
-	The share ratio it stops at	ਸ਼ੇਅਰ ਅਨੁਪਾਤ ਜਿ�स 'ਤੇ ਇਹ ਰੁਕਦਾ ਹੈ
+	The share ratio it stops at	ਜਿਸ ਸ਼ੇਅਰ ਅਨੁਪਾਤ 'ਤੇ ਇਹ ਰੁਕਦਾ ਹੈ
 #. text in the Download video window
 #. the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
 #, machine
@@ -13166,7 +13166,7 @@
 #. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: YouTube's videos need a small program DDM downloads once ("part"); it has begun by itself
 #, machine
-	YouTube's videos need one more part of DDM, which is being downloaded now. Try again in a minute.	YouTube ਦੀਆਂ ਵੀਡੀਓਜ਼ ਲਈ DDM ਦਾ ਇੱਕ ਹੋਰ ਹਿੱਸਾ ਚਾਹੀਦਾ ਹੈ, ਜੋ ਹੁਣ ਡਾਊਨਲੋਡ ਹੋ �रਿਹਾ ਹੈ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।
+	YouTube's videos need one more part of DDM, which is being downloaded now. Try again in a minute.	ਯੂਟਿਊਬ ਦੀਆਂ ਵੀਡੀਓ ਲਈ DDM ਦਾ ਇੱਕ ਹੋਰ ਹਿੱਸਾ ਚਾਹੀਦਾ ਹੈ, ਜੋ ਹੁਣ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine

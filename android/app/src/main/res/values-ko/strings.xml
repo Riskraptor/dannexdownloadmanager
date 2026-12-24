@@ -812,7 +812,7 @@
     <string name="encryption_require">필수: 암호화된 연결만 사용</string>
     <string name="encryption_off">끄기</string>
     <string name="setting_dht">트래커 없이 피어 찾기</string>
-    <string name="setting_dht_summary">대부분의 マグ넷 링크에 필요합니다 (DHT)</string>
+    <string name="setting_dht_summary">대부분의 마그넷 링크에 필요합니다(DHT)</string>
     <string name="setting_sequential">순서대로 다운로드</string>
     <string name="setting_sequential_summary">동영상은 다운로드 중에도 더 빨리 재생되며, 전체 다운로드는 더 오래 걸릴 수 있습니다</string>
     <string name="setting_gestures">스와이프 및 더블 탭</string>

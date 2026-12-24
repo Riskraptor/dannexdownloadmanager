@@ -129,7 +129,7 @@
     <string name="saved_on_in">%1$s پر %2$s میں محفوظ ہوا</string>
     <string name="upload_no_space">%1$s پر جگہ کافی نہیں: %2$s درکار ہے، %3$s خالی ہے۔ وہاں کچھ جگہ خالی کریں، یا DDM میں کوئی اور فولڈر منتخب کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="sent_computer_torrent">%1$s کو بھیج دیا گیا۔ DDM ٹورینٹ پڑھ رہا ہے: یہ ابھی فہرست میں شامل ہو جائے گا۔</string>
-    <string name="sent_waiting">%1$s اس وقت دستیاب نہیں۔ لنک اس فون پر محفوظ ہے اور کمپیوٹر دستیاب ہوتے ही بھیج دیا جائے گا۔</string>
+    <string name="sent_waiting">%1$s اس وقت دستیاب نہیں ہے۔ یہ لنک اس فون پر محفوظ رہے گا اور جیسے ہی ممکن ہوگا بھیج دیا جائے گا۔</string>
     <plurals name="waiting_links">
         <item quantity="one">%1$d منتظر</item>
         <item quantity="other">%1$d منتظر</item>

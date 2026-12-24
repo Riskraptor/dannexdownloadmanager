@@ -10,7 +10,7 @@
 #. asked before whole lists of a channel are added ({n}: how many lists are ticked): how many videos they have isn't known
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Add every video of {n} list? A channel can have thousands, and each video gets its own row.|Add every video of {n} lists? A channel can have thousands, and each video gets its own row.	{n} تىزىملىكنىڭ ھەممە سىنئاقىنى قوشامدۇ؟ بىر كانالدا мин نەچچە مىڭ سىنئاق بولۇشى mүмкүн، ھەر بىر سىنئاق ئايرىم قۇر بولىدۇ؟|{n} تىزىملىكنىڭ ھەممە سىنئاقىنى قوشامدۇ؟ بىر كانالدا مىڭلىغان سىنئاق بولۇشى mүмкүн، ھەر بىر سىنئاق ئايرىم قۇر بولىدۇ؟
+@plural	Add every video of {n} list? A channel can have thousands, and each video gets its own row.|Add every video of {n} lists? A channel can have thousands, and each video gets its own row.	ئۇ {n} تىزىملىكنىڭ ھەممە سىنئىنى قوشامدۇ؟ بىر كانالدا مىڭلىغان سىن بولۇشى مۇمكىن، ھەر بىر سىن ئايرى قۇرغا چۈشىدۇ.|ئۇ {n} تىزىملىكنىڭ ھەممە سىنئىنى قوشامدۇ؟ بىر كانالدا مىڭلىغان سىن بولۇشى مۇمكىن، ھەر بىر سىن ئايرى قۇرغا چۈشىدۇ.
 #. count in a dialog box
 #. never shown for a single file
 #. {n} = a number (keep the braces as they are)
@@ -667,7 +667,7 @@
 #. after the box for this download's number of connections: the number Options says ({n}), used when nothing else is chosen
 #. {n} = a number (keep the braces as they are)
 #, machine
-	(usually {n})	(ئادەттە {n})
+	(usually {n})	(ئادەتتە {n})
 #. text in the Options window
 #. Options → Proxy / Socks, beside "Use system settings" (Linux, macOS): the proxy used now and the session's environment variable it is set in; {proxy} = its address, {variable} = the variable's name (https_proxy)
 #, machine
@@ -1554,7 +1554,7 @@
 #. text in the Options window
 #. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
 #, machine
-	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg ۋە aria2 نىڭ brauzer كېڭەيتмиلىرى DDM گە ئۇلىنىدۇ: ئۇلارغا تۆۋەندىki ئادرېس ۋە مەخپىي كۇدنى بېرىڭ.
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg ۋە aria2 نىڭ توركۆرۈش كېڭەيتمىلىرى ئۇلارنى aria2 گە ئۇلىغاندەك DDM گە ئۇلىنىدۇ: ئۇلارغا بۇ ئادرېس ۋە تۆۋەندىكى مەخپىي كودنى بېرىڭ.
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
@@ -1628,7 +1628,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
 #, machine
-	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	ئىزدەشتە ئىندېكس يېنىدا سورалىدۇ، سىز تاللىمىسىڭىز ئۆچۈق ئەمەس. DDM پەقەت سىز كىرگۈزگەن سۆزنىلا سورايدۇ.
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	ئىزدىگەندە ئىندېكس يېنىدا سورىلىدۇ، سىز تاللىغۇچە ئۆچۈرۈلگەن. DDM ئۇلاردىن پەقەت سىز kiritkەن نەرسىنىلا سورايدۇ.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1665,7 +1665,7 @@
 #. text in the Phones page (files between the paired phones and this computer)
 #. a file from a phone: DDM asks the person whether to take it (a very large file, a nearly full drive); {device} = the phone's name
 #, machine
-	Asking whether to take it from {device}	{device} دىن ھۆججەت قوبۇل قىلىش سورалماقta
+	Asking whether to take it from {device}	{device} دىن ئۇنى قوبۇل قىلامدۇ-يوق دەپ سورىلىدۇ
 #. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
@@ -2185,7 +2185,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the categories that come with DDM, renamed, given other file types or deleted
 #, machine
-	Changes to the built-in categories	ئورنىتىلغان تۈرلەرдىكى ئۆزگەرتىشلەر
+	Changes to the built-in categories	ئۆرنەك سەپلىمىلەرنىڭ ئۆزگەرتىلگەنلىرى
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, under the turning sign of a wait: another sound track was chosen and is being loaded
 #, machine
@@ -3140,7 +3140,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
-	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM ھېچnemني ساقلىمايدۇ ۋە ھەمبەھىرلىمەيدۇ: ئۇ DHT دا بار نەرسىنى كۆرسىتىدۇ. نېمىنى چۈشۈرۈش سىزнىڭ تاللىشىڭىز، ئۇنىڭ بىر قىسمى تۇرغان يەرڭizde قانۇنسىز بولۇشى مۇمكىن.
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM ھېچنېمىنى ساقلىمايدۇ ۋە ھېچنېمىنى ئورتاقلاشمايدۇ: DHT دىكى نەرسىلەرنى كۆرسىتىدۇ. نېمىنى چۈشۈرۈش سىزنىڭ تاللىشىڭىز، ئۇنىڭ بەزىسى تۇرغان جايىڭىزدا قانۇنسىز بولۇشى مۇمكىن.
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 #, machine
@@ -3196,11 +3196,11 @@
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
 #, machine
-	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM بۇ brauzérنىڭ تەمىنلىگەن تәرىقىسىدىكى كۇكىلارنى ئىشلىتىپ، سىن تور بەتلىرىگە كىرىدۇ؛ ئۇلار پەقەت بۇ كومپيۇتېردىكى ھۆججەتلىرىدىن ئوقۇلىدۇ. بۇ ئادرېس چاپلانغاندا ياكى تىزىملىك بولغاندا، brauzér كېڭەيтمىسى بەت ئۆزىنىڭ كۇكىلىرىنى يەتكۈزمىگەندە ئىشلىتىلىدۇ.
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM بۇ توركۆرگۈچنىڭ تەمىنلەش تەمىنى (cookie) لىرى بىلەن سىن تور بەتلىرىگە كىرىدۇ، ئۇلار پەقەت بۇ كومپيۇتېردىكى ھۆججەتلەردىن ئوقۇلىدۇ. بۇ توركۆرگۈچ كېڭەيتمىسى بەتنىڭ ئۆز ئادرېسىنى ئەۋەتمىگەندە ئىشلىتىلىدۇ: چاپلانغان ئادرېس، تىزىملىك.
 #. message or event log entry in the main window
 #. a download's log: DDM ended in the middle of it (a crash, a power cut, an update) and, started again, goes on with it by itself
 #, machine
-	DDM started again and goes on with it	DDM قايتا ئىشga چۈشۈپ، چۈشۈرۈشنى ئۆزى داۋاملаштۇرىدۇ
+	DDM started again and goes on with it	DDM قايتا قوزغالدى ۋە ئۇنى داۋاملاشتۇرىدۇ
 #. text in the Browser integration windows (the browser extension)
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 #, machine
@@ -3947,7 +3947,7 @@
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?"; {issuer} the name on the certificate (an antivirus', a company's)
 #, machine
-	Every site shows a certificate by {issuer}, which this computer doesn't know: an antivirus or your network opens secure connections. Turn that off for DDM there, or ask whoever runs the network.	ھەر بىر تور بەت {issuer} تەرىپىدىن كۆرسىتىلگەن گۇۋاھنامىنى كۆرسىتىدۇ، بۇ كومپيۇتېر ئۇنى تونۇمايدۇ: زەھەرلىكىنى تەكشۈرگۈچ ياki تورىڭىز بىخەتەر ئۇلanmalarنى ئاچىدۇ. ئۇ يەردە DDM ئۈچۈن ئۇنى ئۆچүرۈڭ ياki تور باشقۇرغۇچىدىن سوراڭ.
+	Every site shows a certificate by {issuer}, which this computer doesn't know: an antivirus or your network opens secure connections. Turn that off for DDM there, or ask whoever runs the network.	ھەر بىر تور بېكى {issuer} تەرىپىدىن چىقىرىلغان گۇۋاھنامە كۆرسىتىدۇ، بۇ كومپيۇتېر ئۇنى تونۇمايدۇ: ۋىرۇسقا قارشى دېتال ياكى تورىڭىز بىخەتەر ئۇلىنىشلارنى ئاچىدۇ. ئۇ يەردە DDM ئۈچۈن بۇنى ئۆچۈرۈڭ ياكى تورنى باشقۇرغۇچىدىن سوراڭ.
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Everything at its normal size (100%)	ھەممە نەرسە نورمال چوڭلۇقتا (100%)
@@ -4169,7 +4169,7 @@
 #. window title in a dialog box
 #. title of the question asked when the name typed for a download is another file's
 #, machine
-	File already there	ھۆججەت ئاллىقاچان بار
+	File already there	ھۆججەت ئاللىبۇرۇن bar
 #. window title in a dialog box
 #. window title: a file (or files) a paired phone sends this computer
 #, machine
@@ -4540,7 +4540,7 @@
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: a small mark on the picture of a film that is free to share and can be watched from here; one short word
 #, machine
-	Free	ئەркин
+	Free	ھەقسىز
 #. text in Options → Accounts (debrid services)
 #. Options → Accounts: a debrid account without premium (it can't unlock links)
 #, machine
@@ -4552,15 +4552,15 @@
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: on a film's page: why it can be watched and downloaded; {licence} = the licence's name ("CC BY 3.0")
 #, machine
-	Free to share: its makers published it under {licence}.	ئەркин ھەمبەھىرلەش: ئاپتورلىرى ئۇنى {licence} ئاستىدا ئېلان قىلغان.
+	Free to share: its makers published it under {licence}.	ھەقسىز ئورتاقلاشقىلى بولىدۇ: ئىجادكارلىرى ئۇنى {licence} ئاستىدا ئېلان قىلغان.
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: on a film's page: why it can be watched and downloaded (nobody owns its rights any more)
 #, machine
-	Free to share: this film is in the public domain.	ئەркин ھەمبەھىرلەش: بۇ فىلىم ئاممىۋى موللۇققا ئايلانغان.
+	Free to share: this film is in the public domain.	ھەقسىز ئورتاقلاشقىلى بولىدۇ: بۇ فىلىم ئاممىۋى مۈلۈككە ئايلانغان.
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: heading of the films anyone may share, which can be watched at once
 #, machine
-	Free to watch	ئەркин كۆرۈش
+	Free to watch	ھەقسىز كۆرۈش
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
 #. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
@@ -5005,7 +5005,7 @@
 #. text in the window that takes the key that shows or hides DDM
 #. Key that shows or hides DDM: which keys the box takes; Ctrl, Alt, Shift: as the keyboard shows them
 #, machine
-	Hold two of Ctrl, Alt and Shift and press a letter or a digit, or hold one of them and press F1 to F24.	DDM نى كۆرسىتىدىغان ياki يوشۇرىدىغان كۇنۇپكا: Ctrl، Alt ۋە Shift نىڭ ئىككىسىنى بېسىп تۇرۇپ ھەرپ ياki سان بېسىڭ، ياki ulardan birini بېسىپ تۇرۇپ F1 دىن F24 غىچە بىرنى بېسىڭ.
+	Hold two of Ctrl, Alt and Shift and press a letter or a digit, or hold one of them and press F1 to F24.	Ctrl، Alt ۋە Shift نىڭ ئىككىسىنى بېسىپ تۇرۇپ بىر ھەرپ ياكى رەقەمنى بېسىڭ، ياكى ئۇلارنىڭ بىرىنى بېسىپ تۇرۇپ F1 دىن F24 گىچە بىرنى بېسىڭ.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	باش بەت
@@ -5367,7 +5367,7 @@
 #. text in a dialog box
 #. before sending to a phone that isn't reachable: what happens if sent anyway
 #, machine
-	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	تېلېفون قайتىپ كەلگەندە ھۆججەتنى ئالىدۇ (DDM ئۇنىڭدا ئوچۇق بولسا، ھەر قانداق تورda). DDM ئۇنى بىر ھەپتە saqlaydu.
+	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	ئۇ قايتىپ كەلگەندە ھۆججەتنى ئالىدۇ (DDM ئوچۇق بولسا، ھەر قانداق تورda): DDM ئۇنى بىر ھەپتە saqlaydu.
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 #, machine
@@ -5673,7 +5673,7 @@
 #. checkbox in the Options window; text in the list of settings in Import DDM settings (what each one is called)
 #. Options → Archives check box: the passwords typed for locked archives are kept and tried on the next ones; unticked, the ones kept are forgotten
 #, machine
-	Keep the passwords that open archives, and try them first	ئارخىپلارنى ئېچىدىغان پارولларنى ساقلاش ۋە ئۇلارنى ئالدى بىلەن سىناش
+	Keep the passwords that open archives, and try them first	ئارخىپلارنى ئاچىدىغان مەخپىي نومۇرلارنى ساقلاڭ ۋە ئۇلارنى ئەڭ ئاۋال سىناڭ
 #. option (radio button) in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: a choice of where files go: under folders named after the site and the address's folders
 #, machine
@@ -6002,7 +6002,7 @@
 #. in Download video, while a channel's playlists are listed: {n} playlists so far
 #. {n} = a number (keep the braces as they are)
 #, machine
-	Listing the playlists: {n}	ئوынات تىزىملىكىنى تىزىش: {n}
+	Listing the playlists: {n}	تىزىملىكلەرنى تىزىملاۋاتىدۇ: {n}
 #. text in the Download video window, for a playlist or a channel
 #. in Download video, while a channel is listed: {n} videos listed so far
 #. {n} = a number (keep the braces as they are)
@@ -6063,7 +6063,7 @@
 #. text in the Export and Import DDM settings windows
 #. Export DDM settings: under the checkbox about passwords
 #, machine
-	Locked in the file with a password you choose. Nobody can open them without it.	سىز تاللىغان parol بىلەن قۇلۇپلىنىدۇ. ئۇنىڭسىز ھېچكىم ئاچالمайدۇ.
+	Locked in the file with a password you choose. Nobody can open them without it.	سىز تاللىغان پارول بىلەن ھۆججەتكە قۇلۇپلانغان. ئۇنىڭسىز ھېچكim ئاچالمايدۇ.
 #. text in a dialog box
 #. checkbox (Add URL, Batch download) over the user name and password boxes: the server asks for a login
 #, machine
@@ -6166,7 +6166,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: the background look at the DHT is off
 #, machine
-	Looking for torrents is off	تورрент ئىزدەش ئۆچۈرۈلگەن
+	Looking for torrents is off	تورrent ئىزدەش ئۆچۈرۈلگەن
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: beside Turn on, when nothing matched while the look for torrents is off
 #, machine
@@ -6174,11 +6174,11 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 #, machine
-	Looking for torrents on the DHT	DHT دا تورрент ئىزدىۋاتىدۇ
+	Looking for torrents on the DHT	DHT دا تورrent ئىزدىۋاتىدۇ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Looking for torrents...	تورрентلار ئىزدىنىۋاتىدۇ...
+	Looking for torrents...	تورrent ئىزدىۋاتىدۇ...
 #. text in the Options window
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6223,7 +6223,7 @@
 #. text in the Add torrent window
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS: not possible yet)
 #, machine
-	macOS can't hand them to DDM yet: open them with Add torrent.	macOS ئۇلارنى ھازىرچە DDM غا بېرەلمەيدۇ: ئۇلارنى تورрент قوشۇش ئارقىلىق ئېچىڭ.
+	macOS can't hand them to DDM yet: open them with Add torrent.	macOS ئۇلارنى ھازىرچە DDM كە تاپشۇرالمايدۇ: ئۇلارنى تورrent قوشۇش ئارقىلىق ئېچىڭ.
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
@@ -6961,7 +6961,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: a pasted magnet link's lookup found no peer that gave its files
 #, machine
-	No peer gave this torrent's files	بۇ تورрентنىڭ ھۆججەتلىرىنى ھېچqanday مۇساپىدىش بەرمىدى
+	No peer gave this torrent's files	بۇ تورrent نىڭ ھۆججەتلىرىنى ھېچ تەڭدىشى بەرمىدى
 #. text in why a download failed (the list, its progress window)
 #, machine
 	no peer sent the torrent's file list in time	ھېچقانداق تورداش توررېنتنىڭ ھۆججەت تىزىملىكىنى ۋاقتىدا ئەۋەتمىدى
@@ -6990,7 +6990,7 @@
 #. text in the Options window
 #. Options → eD2k: under the servers, when the list is empty
 #, machine
-	No server yet: add one, or a server list's.	تېخى مۇلازىمىتېر يوق: بىرنى قوshuң ياكى مۇلازىمىتېر تىزىمىنى قوشۇڭ.
+	No server yet: add one, or a server list's.	ھازىرچە مۇلازىمەتچى يوق: بىرنى ياكى مۇلازىمەتچى تىزىملىكىنى قوشۇڭ.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 #, machine
@@ -7279,11 +7279,11 @@
 #. why several internet connections aren't used together; {name} is the adapter chosen in Options → Proxy / Socks → Network adapter
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Not used: every connection is held to {name} (Options, Proxy / Socks, Network adapter).	ئىشلىتىلمىدى: ھەممە ئۇلanma {name} گە باغلانغان (تاللانمىلار، Proxy / Socks، تور ئادაپتېرى).
+	Not used: every connection is held to {name} (Options, Proxy / Socks, Network adapter).	ئىشلىتىلمىدى: ھەر بىر ئۇلىنىش {name} گە باغلانغان (تاللاش، ۋاكالەتچى / Socks، تور ئادapter).
 #. text in Options → Connection (several internet connections used at once)
 #. why several internet connections aren't used together: none of the list is ticked
 #, machine
-	Not used: no connection is ticked.	ئىشلىتىلمىدى: ھېچقانداق ئۇلانما بەلگە قويۇلмىغان.
+	Not used: no connection is ticked.	ئىشلىتىلمىدى: ھېچقانداق ئۇلىنىش بەلگىلەنمىگەن.
 #. text in torrent downloads
 #, machine
 	Not working	ئىشلىمەيدۇ
@@ -7635,7 +7635,7 @@
 #. advice beside the list of internet connections: only {name} is connected and ticked
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Only {name} can be used now. Connect another one to add its speed; Wi-Fi often has to be joined by hand while a cable is in.	ھازىر پەقەت {name} ئىشلىتىلەلەيدۇ. تېزلىكىنى قوشۇش ئۈچۈن يەنە بىرىنى ئۇلاڭ؛ كابېل ئۇلانغان ۋاقىتتا Wi-Fi كۆپىنچە قولда ئۇلىنىشى كېرەك.
+	Only {name} can be used now. Connect another one to add its speed; Wi-Fi often has to be joined by hand while a cable is in.	ھازىر پەقەت {name} ئىشلىتەلەيسىز. يەنە بىرىنى ئۇلاڭ، سۈرئىتى قوشۇلىدۇ؛ سىم ئۇلانغاندا Wi-Fi نى ئۆزىڭىز قولدا ئۇلىشىڭىز كېرەك بولۇشى مۇمكىن.
 #. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; text in the list of settings in Import DDM settings (what each one is called); text in the small window of the running downloads (View → Small window); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. the Phones view: button: open the file
 #. verb: opens the downloaded file
@@ -7691,7 +7691,7 @@
 #. text in the Options window
 #. Options → General → Customize DDM menu items: over a box for web sites (example.com), for "Download links from all open tabs": with sites typed, only the tabs showing them are read
 #, machine
-	Open tabs to read, by site (empty: every web page open):	ۋېبسайت بويىچە ئوقۇلىدىغان ئوچۇق بەتكۈچلەر (بوش قالدۇرسىڭىز: ئوچۇق تۇرغان ھەممە ۋېب بەت):
+	Open tabs to read, by site (empty: every web page open):	ئوقۇلىدىغان ئوچۇق بەتكۈچلەر، تور بېكى بويىچە (بوش: ئوچۇق بارلىق تور بەتلىرى):
 #. text in the Link grabber window
 #. Link grabber, after "Source:": the browser's open tabs are being read for their links, {n} of {total} so far
 #. {n} = a number (keep the braces as they are)
@@ -8402,7 +8402,7 @@
 #. Link grabber, while it is empty and the browser's open tabs are being read for their links
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Reading the browser's open tabs...	brauzérning ئېچىلغان بەتكۈچلىرى ئوقۇلماقта...
+	Reading the browser's open tabs...	توركۆرگۈچنىڭ ئوچۇق بەتكۈچلىرى ئوقۇلماقta...
 #. text in the window shown after DDM crashed or froze (a report to send)
 #. crash report window: shown while the crash dump is being read
 #, machine
@@ -8930,7 +8930,7 @@
 #. message or event log entry in the main window
 #. the card offering DDM's phone app (main window's corner, shown once): what scanning its QR code does and what the app is for
 #, machine
-	Scan the code with your phone's camera to install the app. Add downloads from your phone, send files both ways, and watch, at home or away.	ئەپنى ئورnatىش ئۈچۈن تېلېفوننىڭ كامېراسى بىلەن كودنى سканېرلاڭ. تېلېفوندىن چۈشۈرۈش قوشۇڭ، ھۆججەت ئىككى تەرەپكە ئەۋەتىڭ ۋە ئۆيدە ياكى سىرتتا كۆزىتىڭ.
+	Scan the code with your phone's camera to install the app. Add downloads from your phone, send files both ways, and watch, at home or away.	تېلېفونىڭىزنىڭ كامېراسى بىلەن كودنى سىكانېرلاپ ئەپنى ئورناتىڭ. تېلېفوندىن چۈشۈرۈش قوشۇڭ، ھۆججەتلەرنى ئىككى تەرەپكە يollaڭ ئەمەس
 #. text in the Scheduler window
 #. noun: tab title; when the queue starts and stops
 #, machine
@@ -10180,7 +10180,7 @@
 #. a download's status: its archive is read through, to see that nothing in it is damaged
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Testing...	سىналمەكتە...
+	Testing...	سىناۋاتىدۇ...
 #. text in the Add torrent window
 #. a torrent's file: text (release notes, checksums)
 #, machine
@@ -10450,7 +10450,7 @@
 #. message or event log entry in the main window
 #. in the Dannex Player under the sign of a wait (a video played while it downloads): its download was stopped, so nothing more comes
 #, machine
-	The download is stopped	چۈشۈرۈش توختатыلدى
+	The download is stopped	چۈشۈرۈش توختىتىلدى
 #. tooltip (why a control is greyed) in a download's Properties window
 #. tooltip of the greyed Open button in File Properties
 #, machine
@@ -10809,7 +10809,7 @@
 #. text in why a download failed (the list, its progress window)
 #. a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
 #, machine
-	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	رەسىم بىلەن ئاۋازنى بىرلەشتۈرگىلى بولمىدى (ياكى ئاۋازنى ئايландуруш مەغلۇپ بولدى). ئېقىملار ساقلاندى: داۋاملاشتۇرۇش قايتا سىناپ باقىدۇ؛ باشقا سۈپەت ماس كېلىشi مۇمكىن
+	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	ئۈن ۋە سۈرەت بىرلەشتۈرۈلەلمىدى (ياكى ئۈن ئايلاندۇرۇلمىدى). ئۇنىڭ ئېقىملىرى ساقلاندى: داۋاملاشتۇرۇش يەنە سىناydu؛ باشقا سۈپەت ياراشقۇدەك.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. why the Dannex Player couldn't play, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -10826,7 +10826,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the progress window opens with its details (its connections) shown
 #, machine
-	The progress window opens with its details	چۈشۈرۈش كۆزنىكى ئۇلىنىشلىرى كۆرsitilgән halda ئېچىلىدۇ
+	The progress window opens with its details	چۈشۈرۈش كۆزنىكى تەپسىلاتى (ئۇلىنىشلىرى) كۆرسىتىلگەن ھالda ئېچىلىدۇ
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: the progress window has its Speed Limiter tab
 #, machine
@@ -11043,7 +11043,7 @@
 #. a video's status: its site gives it out only some seconds from now; {time} counts down (0:07)
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	The site starts it in {time}	ئورۇن ئۇنى {time} دىن كېيىن باشلайدۇ
+	The site starts it in {time}	بەت ئۇنى {time} دىن كېيىن باشلايدۇ
 #. text in the Download video window, for a playlist or a channel
 #. why DDM stopped part-way through a playlist or a channel: the site's answer had no videos in it, though more were to come
 #, machine
@@ -11141,7 +11141,7 @@
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: which buttons the toolbar has, and in what order
 #, machine
-	The toolbar's buttons	قورال بالدىقىنىڭ كۇنupkaлири
+	The toolbar's buttons	قورال بالدىقىنىڭ كۇنۇپكىلىرى
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: how the toolbar's icons are drawn
 #, machine
@@ -11237,7 +11237,7 @@
 #. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 #, machine
-	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	بۇ ۋىدېئونىڭ بېتى يوق ("تېپىلمىدى" دەپ جاۋاب بەردى). brauzerda قايتا ئېچىپ، ۋىدېئونىڭ üstidiki «ۋىدېئونى چۈشۈرۈش» كۇنopkisini ishlitiң
+	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	سىننىڭ بېتى يوق ("تېپىلمىدى" دەپ جاۋاب بەردى). ئۇنى توركۆرگۈچتە قايتا ئېچىڭ ۋە سىن ئۈستىدىكى «سىن چۈشۈرۈش» كۇنۇپكىسىنى ئىشلىتىڭ.
 #. text in the list of settings in Import DDM settings (what each one is called)
 #. a setting's name: a song saved from a video gets the video's picture as its cover
 #, machine
@@ -11503,7 +11503,7 @@
 #. text in the Refresh download address window (a link that expired)
 #. Refresh download address: a new link reached DDM for a waiting download, its file has the same name but another size ({theirs}: the new link's file, {ours}: the size the download had); keep the question's two choices as the buttons name them
 #, machine
-	This link's file is a different size ({theirs} vs {ours}). Use it and start again, or keep waiting?	بۇ ئۇلانمىنىڭ ھۆججىتى ئوخشىمىغان چوڭلۇقتا ({theirs} بىلەن {ours}). ئۇنى ئىشلىتىپ باشidin باشلاڭ، ياكى كۈتۈشنى داۋاملаштۇرامسىز؟
+	This link's file is a different size ({theirs} vs {ours}). Use it and start again, or keep waiting?	بۇ ئۇلانمىنىڭ ھۆججىتى باشقا چوڭلۇقتا ({theirs} بىلەن {ours}). ئىشلىتىپ قايتا باشلامسىز، ياكى كۈتۈشنى داۋاملاشتۇرامسىز؟
 #. text in the Download video window, for a playlist or a channel
 #. in Download video, a playlist or channel that lists no video
 #, machine
@@ -11918,7 +11918,7 @@
 #. text in the Link grabber window
 #. Link grabber, in a link's Size column: what to do about a server that won't give the file now; short
 #, machine
-	Try again later	كېيىنچە قайتا урۇنۇڭ
+	Try again later	كېيىنرەك قايتا سىناڭ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 #, machine
@@ -12149,7 +12149,7 @@
 #. text in the Export and Import DDM settings windows
 #. button in Import DDM settings, once done: the settings go back to what they were
 #, machine
-	Undo	قайтуруш
+	Undo	بىكار قىلىش
 #. item in the Categories tree in the main window; text in the details pane beside the download list (View → Details pane); text in the remote control (its page in a phone's browser, its messages)
 #. adjective: the downloads that are not complete yet
 #. the details pane beside the download list, several downloads chosen: how many of them aren't finished
@@ -12188,7 +12188,7 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, a song's view: by whom, when the file doesn't say ("Unknown artist")
 #, machine
-	Unknown artist	نامەلүum ئارتىست
+	Unknown artist	نامەلۇم ئىجراچى
 #. text in the Export and Import DDM settings windows
 #. Import DDM settings: button: opens the file's locked passwords with the password typed
 #, machine
@@ -12449,12 +12449,12 @@
 #. which copy of the extension a browser has; {version} = its version number; it was loaded from a folder (Load unpacked), which one isn't known
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Version {version}, loaded from a folder	نەشرى {version}، ھۆججەت قىسقۇچتىن يۈklengән
+	Version {version}, loaded from a folder	نۇسخا {version}، ھۆججەت قىسقۇچىدىن يۈklەنگەن
 #. text in the Browser integration windows (the browser extension)
 #. which copy of the extension a browser has; {version} = its version number, {folder} = the folder it was loaded from (Load unpacked)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Version {version}, loaded from {folder}	نەشرى {version}، {folder} دىن يۈklengән
+	Version {version}, loaded from {folder}	نۇسخا {version}، {folder} قىسقۇچىدىن يۈklەنگەن
 #. text in the download list (sizes, speeds, status); text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
 #. in Download a post's list: the item is a video
@@ -12699,7 +12699,7 @@
 	Waiting: the download limit is reached (Scheduler)	كۈتۈۋاتىدۇ: چۈشۈرۈش چەكلىمىسىگە يەتتى (پىلانلىغۇچى)
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #, machine
-	Waiting: the network DDM uses isn't connected	كۈتۈۋاتىدۇ: DDM ئىشلىتидىغان تور ئۇلانمىغan
+	Waiting: the network DDM uses isn't connected	كۈتۈش: DDM ئىشلىتىدىغان تور ئۇلانمىغان
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. why a download waits: the data plan's monthly cap is reached, or this file would pass it
 #, machine
@@ -13096,7 +13096,7 @@
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?"; {server} the server's name
 #, machine
-	Your internet works, and {server} refused the connection. It may be down for a while; try later.	ئىنتېرنېتىڭىز ئىشلەيدۇ، لېكىن {server} ئۇلىنىشنى رەت قىلدى. ئۇ بىر مەزگىل ئىشلىمەسلىكى مۇمكىن؛ كېيinraq قайтا سынاڭ.
+	Your internet works, and {server} refused the connection. It may be down for a while; try later.	ئىنتېرنېتىڭىز ئىشلەيدۇ، لېكىن {server} ئۇلىنىشنى رەت قىلدى. ئۇ بىر مەزگىل ئىشلىمەسلىكى mumkin؛ كېيىنرەك سىناپ بېقىڭ.
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?"; {server} the server's name
 #, machine
@@ -13170,7 +13170,7 @@
 #. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: YouTube's videos need a small program DDM downloads once ("part"); it has begun by itself
 #, machine
-	YouTube's videos need one more part of DDM, which is being downloaded now. Try again in a minute.	YouTube ۋىدېيولىرى DDM نىڭ يەنە بىر كىچىك قىسمىنى talab قىلىدۇ، ھازىر چۈشۈرۈلۈۋاتىدۇ. بىر مىنۇتتىن كېيىن قайтا سىناڭ.
+	YouTube's videos need one more part of DDM, which is being downloaded now. Try again in a minute.	YouTube ۋىدېئولىرى ئۈچۈن DDM نىڭ يەنە بىر بۆلىكى كېرەك بولىدۇ، ھازىر چۈشۈرۈلmekته. بىر مىنۇتتىن كېيىن قايتا سىناڭ.
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
@@ -13255,7 +13255,7 @@
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
-	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} تورda بار ({address}) لېكىن جاۋاب بەرمەيدۇ: {device} دا، Dannex Download Manager نى شەخسىي تورلاردا Windows Defender Firewall ئارقىلىق ئۆتكۈزۈڭ (بىۋاسىتە كابېل بولسا ئوپېن تورلارمۇ). ماршрутېرنىڭ مېمان تورى ئۈسكۈنىلەرنى يەنە ئايرىۋېتىدۇ.
+	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} تورغا ئۇلانغان ({address})، لېكىن جاۋاب بەرمەيدۇ: {device} دا Windows Defender Firewall ئارقىلىق Dannex Download Manager گە خususî تورلاردا رۇخسەت بېرىڭ (ئىككى كومپيۇتېرنى بىۋاسىتە كابېل بىلەن ئۇلىغان بولسا ئاممىۋى تورلارمۇ). يوللىغۇچنىڭ مېھمان تورى ئۈسكۈنىلەرنى ئايرىپ تۇرىدۇ.
 #. text in a dialog box; text in the Options window
 #. the pairing prompt, done: the two DDMs are paired; {device} = the other computer's name
 #. Options → Remote → Pair with DDM: done; {device} = the other computer's name
@@ -13587,7 +13587,7 @@
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?"; {proxy} the proxy's address (10.0.0.1:3128)
 #, machine
-	{proxy} lets nobody through without a user name and a password, and refused DDM's.	{proxy} ئىشلەتكۇچى ئاتى ۋە پارول بولмай ھېچكىمنى ئۆتكۈزمەيدۇ، DDM نىڭ ئۆتۈنۈشىنى رەت قىلدى.
+	{proxy} lets nobody through without a user name and a password, and refused DDM's.	{proxy} ئىشلەتكۈچى ئىسمى ۋە parolsiz ھېچكimnى ئۆتكۈزمەيدۇ، DDM نىڭ ئۆتۈنۈشىنىمۇ رەت قىلدى.
 #. text in why a download failed (the list, its progress window)
 #. a part DDM needs for videos couldn't be downloaded; {reason} = what went wrong ("cannot connect to github.com"), {server} = the server it comes from (github.com)
 #, machine
@@ -14296,7 +14296,7 @@ extension	Its file type isn't on Dannex Download Manager's list (Options → Fil
 #. text in the browser extension
 #. tooltip of a quality in the menu of qualities under the download button over a video, explaining its tag "joined": the picture and the sound are downloaded apart and the app joins them into one file
 #, machine
-extension	Its picture and its sound come apart: they are joined into one file	ئۇنىڭ سۈرىتى بىلەن ئاۋازى ئايرىم كېلىدۇ: ئۇلار بىر ھۆججەتكە بىرىктۈرۈلىدۇ
+extension	Its picture and its sound come apart: they are joined into one file	ئۇنىڭ سۈرىتى بىلەن ئاۋازى ئايرىم چۈشۈرۈلىدۇ، ئۇلار بىر ھۆججەتكە قوشۇلىدۇ
 #. text in the browser extension
 #. why a download stayed with the browser: its web site is on the app's list of sites not to take downloads from
 #, machine

@@ -3975,7 +3975,7 @@
 #. text in the Options window
 #. Options → Sites Logins → New login: the tooltip of the site box
 #, machine
-	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com, eller ei mappe under det: example.com/members. Informasjonskapslar gjeld òg for undердomena.
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com, eller ei mappe under den: example.com/members. Informasjonskapslar blir òg sende til undernamna.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine

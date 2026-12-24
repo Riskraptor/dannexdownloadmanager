@@ -354,7 +354,7 @@
     <string name="about_privacy_text">Sa ovog telefona ne odlazi ništa osim vaših preuzimanja i onoga što šaljete sopstvenim računarima. Bez praćenja, bez oglasa.</string>
     <string name="licenses_title">Licence otvorenog koda</string>
     <string name="licenses_subtitle">Biblioteke od kojih je napravljen DDM</string>
-    <string name="licenses_text">Dannex Download Manager je napravljen uz ove slobodne biblioteke. Њihove licence traže da se njihova obaveštenja prikažu; svaka je ovde uz tekst svoje licence.</string>
+    <string name="licenses_text">Dannex Download Manager je izrađen uz pomoć ovih besplatnih biblioteka. Njihove licence zahtevaju prikazivanje obaveštenja, pa je svako od njih ovde prikazano zajedno sa tekstom svoje licence.</string>
     <string name="channel_active">Aktivna preuzimanja</string>
     <string name="channel_active_desc">Šta preuzimanja i torenti trenutno rade</string>
     <string name="channel_done">Završena preuzimanja</string>
@@ -445,8 +445,8 @@
     <string name="search_size_between">Od %1$s do %2$s</string>
     <string name="search_seeders">%1$d seeder-a · %2$d peer-ova</string>
     <string name="search_swarm_unknown">Rój još nije proveren</string>
-    <string name="search_verified">Pronađeno na javnom DHT-u; nazivi su proverени prema njegovom hešu.</string>
-    <string name="search_not_verified">Pronađeno na javnom DHT-u; nazivi još nisu proverени.</string>
+    <string name="search_verified">Pronađeno na javnom DHT-u; imena su proverena prema njegovom heš-zbiru.</string>
+    <string name="search_not_verified">Pronađeno na javnom DHT-u; imena još nisu proverena.</string>
     <string name="search_files_shown">Ispod su %1$d od ukupno %2$d datoteka.</string>
     <string name="search_looking_up_title">Pretraga u toku</string>
     <string name="search_looking_up_text">DDM na vašem računaru traži ovaj torent na DHT-u. Ovo može potrajati minut.</string>
@@ -798,7 +798,7 @@
     <string name="days_weekdays">Radni dani</string>
     <string name="days_weekend">Vikend</string>
     <string name="setting_sort_by_kind">Razvrstaj po vrsti</string>
-    <string name="setting_sort_by_kind_summary">Videi, muzika, slike i dokumenti idu u mapе Filmovi, Muzika, Slike i Dokumenti na telefonu, svaki u Dannex fasciklu</string>
+    <string name="setting_sort_by_kind_summary">Video-snimci, muzika, slike i dokumenti idu u fascikle Filmovi, Muzika, Slike i Dokumenti na telefonu, svaka u fascikli Dannex</string>
     <string name="setting_sort_by_kind_picked">Samo dok se datoteke čuvaju u Download/Dannex: izabrana fascikla drži sve na jednom mestu</string>
     <string name="setting_pictures_folder">Slike</string>
     <string name="setting_documents_folder">Dokumenti</string>

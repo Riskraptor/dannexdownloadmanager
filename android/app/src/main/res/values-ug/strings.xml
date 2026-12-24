@@ -4,8 +4,8 @@
 <resources>
     <string name="share_target_label">DDM ئارقىلىق چۈشۈرۈش</string>
     <string name="tab_phone">چۈشۈرۈشلەر</string>
-    <string name="tab_computers">كومپيутерлар</string>
-    <string name="tab_player">ئойнatkuچ</string>
+    <string name="tab_computers">كومپيۈتېرلار</string>
+    <string name="tab_player">ئoynatقۇ</string>
     <string name="action_open_panel">يان تاختىنى ئېچىش</string>
     <string name="panel_storage">ساقلاش ئورنى</string>
     <string name="panel_storage_free">%2$s ئىچىدە %1$s بوش</string>
@@ -13,7 +13,7 @@
     <string name="action_add_download">چۈشۈرۈش قوشۇش</string>
     <string name="action_cancel">بىكار قىلىش</string>
     <string name="action_cancel_selection">تاللاشنى بىكار قىلىش</string>
-    <string name="action_clear_finished">تامامланغانلارنى تازىلاش</string>
+    <string name="action_clear_finished">تاماملانغانلارنى تازىلاش</string>
     <string name="action_close">ياپىش</string>
     <string name="action_copy_link">ئۇلانمىنى كۆچۈرۈش</string>
     <string name="action_delete">ئۆچۈرۈش</string>
@@ -27,15 +27,15 @@
     <string name="action_open_with">بىلەن ئېچىش</string>
     <string name="action_pair">باغلاش</string>
     <string name="action_pair_again">قايتا باغلاش</string>
-    <string name="action_pair_another">كومپيютер باغلاش</string>
+    <string name="action_pair_another">كومپيۈتېر جۈپلەش</string>
     <string name="action_paste">چاپلاش</string>
     <string name="action_paste_link">ئۇلانما چاپلاش</string>
     <string name="action_pause">توختىتىش</string>
     <string name="action_pause_all">ھەممىنى توختىتىش</string>
     <string name="action_pick_torrent">.torrent ھۆججەت</string>
-    <string name="action_play">ئويнаш</string>
-    <string name="action_play_now">ھازىر ئويнаш</string>
-    <string name="action_play_on_phone">بۇ تېلېفوندا ئويнаш</string>
+    <string name="action_play">ئويناش</string>
+    <string name="action_play_now">ھازىر ئويناش</string>
+    <string name="action_play_on_phone">بۇ تېلېفوندا ئويناش</string>
     <string name="action_remove">ئېلىۋېتىش</string>
     <string name="action_rename">نامىنى ئۆزگەرتىش</string>
     <string name="action_resume">داۋاملاشتۇرۇش</string>
@@ -91,7 +91,7 @@
     <string name="problem_disk_full">تېلېفوننىڭ ئورنى تolgan</string>
     <string name="problem_storage">قىسقۇچقا يېزىش مۇمكىن ئەمەس</string>
     <string name="problem_changed">مۇلازىمېتىردىكى ھۆججەت ئۆزگەردى</string>
-    <string name="problem_web_page">بۇ ئادرېس ھۆججەت ئەمەس، تور بەت. ئۇ يەردىki سىن ئۈچۈن ئۇ ئۇلانمىنى كومپيۇتېرىڭиздىكى DDM گە ئەۋەتىڭ.</string>
+    <string name="problem_web_page">بۇ ئادرېس تور بەت، ھۆججەت ئەمەس. ئۇ بەتتىكى ۋىدېئو ئۈچۈن ئۇلانمىنى كومپيۈتېرىڭىزدىكى DDM گە ئەۋەتىڭ.</string>
     <string name="torrent_metadata">ھۆججەت تىزىمىنى ئېلىۋاتىدۇ</string>
     <string name="torrent_checking">تەكشۈرۈۋاتىدۇ</string>
     <string name="torrent_seeding">ھەمبەھىرلەۋاتىدۇ</string>
@@ -128,7 +128,7 @@
     <string name="sent_computer">%1$s گە يوللاندى</string>
     <string name="saved_on_in">%1$s دىكى %2$s قىسقۇچىغا ساقلاندى</string>
     <string name="upload_no_space">%1$s دا بوش ئورۇن يetarli emes: %2$s كېرەك، بوش ورۇن %3$s. ئۇ يەردە بىر قىسىم ئورۇن بوشاتقاندىن كېيىن قايتا urinib بېقىڭ ياكى DDM دا باشقا قىسقۇچنى تاللاڭ.</string>
-    <string name="sent_computer_torrent">%1$s گە يوللاندى. DDM تورрентنى ئوقۇۋاتىدۇ: ئۇ بىر ئازدىن كېيىن تىزىمغا قوشۇلىدۇ.</string>
+    <string name="sent_computer_torrent">%1$s گە ئەۋەتىldi. DDM تورrent نى ئوقۇۋاتىدۇ: ئۇ بىر ئازدىن كېيىن تىزىمغا قوشۇلىدۇ.</string>
     <string name="sent_waiting">%1$s ھازىر يېتىپ بارغىلى بولمايدۇ. ئۇلانما بۇ تېلېفوندا ساقلىنىدۇ ۋە بولغاندا يوللىنىدۇ.</string>
     <plurals name="waiting_links">
         <item quantity="one">%1$d دانە كۈتۈۋاتىدۇ</item>
@@ -152,8 +152,8 @@
     <string name="fail_remote_off">DDM دا يىراقتىن كونترول ئۆچۈرۈلگەن (تاللاش → يىراقتىن)</string>
     <string name="fail_unsupported">DDM بۇ ئادرېسنى چۈشۈرەلمەيدۇ.</string>
     <string name="fail_no_link">يوللانغان نەرسىدە ئۇلانما يوق</string>
-    <string name="fail_not_torrent">بۇ تورрент ھۆججىتى ئەمەس.</string>
-    <string name="fail_too_large">بۇ ھۆججەت تورрент بولۇشقا بەك چوڭ.</string>
+    <string name="fail_not_torrent">بۇ تورrent ھۆججىتى ئەمەس.</string>
+    <string name="fail_too_large">بۇ ھۆججەت تورrent بولۇش ئۈچۈن بەك چوڭ.</string>
     <string name="fail_unreachable">كومپيۇتېرغا يېتىپ بارغىلى بولمايدۇ. بۇ تېلېفون ئوخشاش Wi-Fi دىمۇ؟</string>
     <string name="fail_refused">ئۇ يەردە DDM ئاڭلىمايدۇ: تاقالغان ياكى يىراقتىن كونترولى ئۆچۈرۈلگەن.</string>
     <string name="fail_untrusted">بۇ تېلېفون جۈپلىگەن DDM ئەمەس، باشقا نەرسە جاۋاب بەردى.</string>
@@ -179,12 +179,12 @@
     <string name="pair_steps_title">كومپيوتېردا</string>
     <string name="pair_step_1">DDM نى ئېچىڭ، ئاندىن تاللانمىلار → يىراقتىن نى بېسىڭ.</string>
     <string name="pair_step_2">«ئوچۇق تور ئىچىدىكى تېلېفون ۋە كومپيوتېرلارغا DDM نى كونترول قىلىشقا رۇخسەت قىلىش» نى بەلگىلەڭ.</string>
-    <string name="pair_step_3">ئۈسكۈنە جۈپلاش نى چېكىپ، ئۇنىڭ QR كودىنى بۇ تېلېفون بىلەن سканерلاڭ.</string>
+    <string name="pair_step_3">كومپيۈتېردا «ئۈسكۈنە جۈپلەش»نى چېكىڭ، ئاندىن ئۇنىڭ QR كودىنى بۇ تېلېفون بىلەن سكانېرلاڭ.</string>
     <string name="computer_empty_title">چۈشۈرۈش يوق</string>
     <string name="computer_empty_text">بۇ كومپيوتېرغا ئۇلانما ئەۋەتىش ئۈچۈن + نى بېسىڭ.</string>
     <string name="queues_title">نۆۋەتلەر</string>
     <string name="queue_running">ئىجرا بولىۋاتىدۇ</string>
-    <string name="queue_stopped">توختатылған</string>
+    <string name="queue_stopped">توختىتىلدى</string>
     <string name="offline_help">كومپيوتېرنىڭ قوزغالغانلىقىنى، DDM ئىجرا بولۇۋاتقانلىقىنى ۋە بۇ تېلېفوننىڭ ئوخشاش تورda ئىكەنلىكىنى تەكشۈرۈڭ.</string>
     <string name="offline_wifi_help">بۇ تېلېفوننى كومپيوتېر ئۇلانغان Wi-Fi غا ئۇلاڭ.</string>
     <string name="offline_forgotten_help">كومپيوتېر بۇ تېلېفوننى تاللانما → يىراقتىن ئىچىدە چىقىرىۋەتكەن. كونترول قىلىش ئۈچۈن قايتا جۈپلەڭ.</string>
@@ -206,14 +206,14 @@
     <string name="pair_different">ماس كەلمىدى</string>
     <string name="pair_done">%1$s بىلەن جۈپلەندى</string>
     <string name="pair_unreachable">DDM ئادرېس %1$s دا جاۋاب بەرمەيدۇ. بۇ تېلېفون ئوخشاش Wi-Fi دىمۇ؟ DDM ئىجرا بولۇۋاتامدۇ؟</string>
-    <string name="player_title">پլեير</string>
-    <string name="open_file_summary">بۇ تېلېفوندىكى ۋىدېئو ياكі ئاۋاز</string>
+    <string name="player_title">ئoynatقۇ</string>
+    <string name="open_file_summary">بۇ تېلېفوندىكى سىن ياكى ئاۋاز</string>
     <string name="library_continue">داۋاملاشتۇرۇش</string>
     <string name="library_forget">%1$s نى «داۋاملاشتۇرۇش» تىزىمىدىن ئۆچۈرۈڭ</string>
     <string name="library_left_at">%2$s ئىچىدىن %1$s دە</string>
     <string name="library_phone">بۇ تېلېفوندا</string>
     <string name="library_torrents">تورېنتلاردىن</string>
-    <string name="library_streams">%1$s بۇ يەردە · كەلگەنسېرى ئويнаلىدۇ</string>
+    <string name="library_streams">%1$s بۇ يەردە · كەلگەنسېرى ئوينايدۇ</string>
     <string name="library_computers">كومپيۇتېرلىرىڭىزدا</string>
     <string name="library_empty_title">ھازircha ئويناش ئۈچۈن ھېچنېمە يوق</string>
     <string name="library_empty_text">چۈشۈرگەن ۋىدېئو ۋە مۇزىكىلار مۇشۇ يەردە كۆرۈنىدۇ، تورېنتلارنى چۈشۈرۈۋاتقاندىمۇ ئويناش مۇمكىن.</string>
@@ -245,7 +245,7 @@
     <string name="player_brightness">يورۇقلۇق</string>
     <string name="player_volume">ئاۋاز</string>
     <string name="player_subtitles">يازما</string>
-    <string name="player_subtitles_off">ئۆچۈק</string>
+    <string name="player_subtitles_off">ئۆچۈرۈلگەن</string>
     <string name="player_sound_track">ئاۋاز يولى</string>
     <string name="player_speed">تېزلىك</string>
     <string name="player_pip">سۈرەت ئىچidە سۈرەت</string>
@@ -308,7 +308,7 @@
     <string name="setting_resume">توختاپ قالغان يەردىن داۋاملاشتۇرۇش</string>
     <string name="setting_next_episode">كېيىنكى قىسىمنى ئوynاش</string>
     <string name="setting_wide_landscape">كەڭ سىنلىقلار توغرىسىغا ئېچىلىدۇ</string>
-    <string name="setting_wide_landscape_summary">باشقا ئەھۋالدا ئويнатқуч telefon بىلەن بىرگە ئايلىنىدۇ</string>
+    <string name="setting_wide_landscape_summary">ئۇنداق بولمىسا ئoynatقۇ تېلېفون بىلەن بىرگە ئايلىنىدۇ</string>
     <string name="setting_paired">جۈپلەنگەن كومپيۇتېرلار</string>
     <string name="setting_theme">تېما</string>
     <string name="theme_system">تېلېفوندەك</string>
@@ -331,7 +331,7 @@
     <string name="offline_text">تور قايتا ئۇلانغاندا چۈشۈرۈشلەر ئۆزلىكىدىن داۋاملىشىدۇ.</string>
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s نەشرى چىقتى</string>
-    <string name="update_download">چۈشۈرۈش ۋە ئورнатыш ئۈچۈن بېسىڭ</string>
+    <string name="update_download">چېكىپ چۈشۈرۈپ ئورنىتىش</string>
     <string name="update_getting">%1$s نەشرى چۈشۈرۈلۈۋاتىدۇ…</string>
     <string name="update_ready">%1$s نەشرى تەييار</string>
     <string name="update_ready_text">installs it برای ئورناتش ئۈچۈن بېسىڭ</string>
@@ -392,7 +392,7 @@
     <string name="search_box_hint">توررېنت ئىزدەش</string>
     <string name="search_filters">سۈزگۈچلەر</string>
     <string name="search_needs_computer_title">ئىزدەش ئۈچۈن كومپيۇتېرىڭىز لازىم</string>
-    <string name="search_needs_computer_text">كومپيۇتېرىڭиздىكى DDM بۇ بەتنىڭ ئىزدەيدىغان توررېنت ئىندېكسىنى ساقلايدۇ، ئۆيدىن ياكى ھەرقەيەردىن ئىشلىتىشكە بولىدۇ. ئاۋال ئۇلاڭ.</string>
+    <string name="search_needs_computer_text">ئۆيىڭىزدە ياكى باشقا يەردە بولسىڭىز، بۇ بەت ئىزدەيدىغان تورېنت ئىندېكسىنى كومپيۈتېرىڭىزدىكى DDM ساقلايدۇ. ئاۋال ئۇنى جۈپلەڭ.</string>
     <string name="search_off_text">DDM دا توررېنت ئىزدەشنى قوزغىتىڭ (ئىزدەش ← تەڭشەكلەر)، ئاندىن قايتا ئىزدەڭ.</string>
     <string name="search_on_which">%1$s دە</string>
     <string name="search_your_computer">كومپيۇتېرىڭىز</string>
@@ -408,7 +408,7 @@
     <string name="search_empty_title">%1$s تېخى توررېنت تاپمىدى</string>
     <string name="search_state_starting">%1$s DHT گە قوشۇلۇۋاتىدۇ. توررېنتلار بىر نەچچە مىنۇت ئىچىدە كېلىدۇ، ئاستا ئۇلانمىدا سائىتىگە بىر نەچچە يۈز.</string>
     <string name="search_state_crawling">%1$s DHT تا توررېنت ئىزدىمەكتە؛ ئۇلار تاپقانسېرى كېلىدۇ، ئاستا ئۇلانمىدا سائىتىگە بىر نەچچە يۈز.</string>
-    <string name="search_state_metered">%1$s كۈتۈۋاتىدۇ: ئۇلىنىشى ئۆлчәملىك. ئۇ ئەسلىگە كەلگەندە توررېنتلار كېلىدۇ.</string>
+    <string name="search_state_metered">%1$s كۈتىۋاتىدۇ: ئۇلانمىسى ئۆلچەملىك. ئۇ ئۇلانغاندىن كېيىن تورrentلار كېلىدۇ.</string>
     <string name="search_state_plan">%1$s كۈتۈۋاتىدۇ: سانلىق مەلۇمات پىلانىنىڭ چەكلىمىسىگە يەتتى (ۋاقىت بېكىتكۈچ ← سانلىق مەلۇمات پىلانى).</string>
     <string name="search_state_downloads">%1$s چۈشۈرۈشلىرى ئىجرا بولغىچە كۈتۈۋاتىدۇ. ئۇ يەردىكى DDM دە: ئىزدەش ← تەڭشەكلەر… ← چۈشۈرۈش ئىجرا بولغاندا داۋاملاشتۇرۇش.</string>
     <string name="search_state_no_network">%1$s گە ھېچ DHT تۈگۈنى جاۋاب قايتۇرمىدى: ئۇ يەردە ئىنتېرنېت يوق، ياكى ئوت دىۋالى BitTorrent نىڭ UDP ترافىكىنى توسىدۇ.</string>
@@ -555,8 +555,8 @@
     <string name="action_see_all">ھەممىنى كۆرۈش</string>
     <string name="welcome_title">چۈشۈرۈشلىرىڭىز، تېلېفونىڭىزدا ۋە كومپيۇتېرىڭىزدا</string>
     <string name="welcome_point_phone">ئۇلانمىلار، سىنلار ۋە توررېنتلار بۇ تېلېفوندا، تېز ۋە پارچە-پارچە.</string>
-    <string name="welcome_point_send">ئۇلانما ۋە ھۆججەتلەرنى كومپيۇتېرىڭиздىكى DDM گە ئەۋەتىڭ، ئۇ ئەۋەتكەن ھۆججەتلەرنى ئېلىڭ.</string>
-    <string name="welcome_point_watch">کومپيوتېرىڭىزدىكى چۈشۈرۈشلەرنى ئۆйдىن ياки ھەرقەيەردىن كۆزىتىپ ئىدارە قىلىڭ.</string>
+    <string name="welcome_point_send">ئۇلانما ۋە ھۆججەتلەرنى كومپيۈتېرىڭىزدىكى DDM گە ئەۋەتىڭ، ئۇ ئەۋەتكەن ھۆججەتلەرنى ئالىسىز.</string>
+    <string name="welcome_point_watch">كومپيۈتېرىڭىزنىڭ چۈشۈرۈشلىرىنى ئۆيىڭىزدە ياكى باشقا يەردە كۆزىتىڭ ۋە باشقۇرۇڭ.</string>
     <string name="welcome_pair">كومپيوتېر بىلەن جۈپلەڭ</string>
     <string name="welcome_skip">ھازىرچە ئاتلاش</string>
     <string name="welcome_skip_note">خالىغان ۋاقىتتا كومپيوتېرلار بەتكۈچىدىن جۈپلىيەلەيسىز.</string>
@@ -587,8 +587,8 @@
     <string name="share_items_title">بۇ يازمىدا تېپىلدى</string>
     <string name="pair_done_text">ئۇنىڭغا ئۇلانmalar ۋە ھۆججەتلەرنى ئەۋەتىپ، چۈشۈرۈشلىرىنى بۇ يەردىن كۆزىتىڭ.</string>
     <plurals name="unfinished_count">
-        <item quantity="one">%d تاماملانмаган</item>
-        <item quantity="other">%d تاماملانмаган</item>
+        <item quantity="one">%d تاماملانمىغان</item>
+        <item quantity="other">%d تاماملانمىغان</item>
     </plurals>
     <string name="send_waiting_ok">%1$s نىڭ ھەئە دېishini كۈتىۋاتىدۇ</string>
     <string name="send_said_yes">%1$s ھەئە دېدى: ئۇ كېيىنكى بولىدۇ</string>
@@ -611,7 +611,7 @@
     <string name="pair_reaching">%1$s غا ئۇلىنىۋاتىدۇ…</string>
     <string name="pair_stage_reaching">ئۇلىنىش</string>
     <string name="pair_stage_checking">تەكشۈرۈش</string>
-    <string name="pair_stage_pairing">جүپلاش</string>
+    <string name="pair_stage_pairing">جۈپلەش</string>
     <string name="player_from">%1$s دىن</string>
     <string name="share_looking">%1$s بەتنى تەكشۈرۈۋاتىدۇ…</string>
     <string name="share_starting">بۇ telefonدا باشلىنىۋاتىدۇ…</string>
@@ -707,7 +707,7 @@
     <string name="settings_cat_data">مەخپىيەتلىك ۋە سانلىق مەلۇمات</string>
     <string name="settings_search_hint">تەڭشەكلەرنى ئىزدەش</string>
     <string name="settings_search_none_title">“%1$s” بىلەن ماس كېلىدىغان ھېچnېمە يوق</string>
-    <string name="settings_search_none_text">باشقا سۆز سынаڭ، مەسىلەن Wi-Fi، قىسقۇچ ياكى تېكىست.</string>
+    <string name="settings_search_none_text">Wi-Fi، قىسقۇچ ياكى تەگلىك دېگەندەك باشقا سۆز سىناڭ.</string>
     <string name="settings_open_group">%1$s نى ئېچىش</string>
     <string name="action_clear_search">ئىزدەشni تازىلاش</string>
     <string name="settings_advanced">ئىلغار</string>
@@ -718,7 +718,7 @@
     </plurals>
     <string name="settings_section_folders">قىسقۇچلار</string>
     <string name="settings_section_by_kind">تۈرى بويىچە قىسقۇچلار</string>
-    <string name="settings_section_names">ئىسىملار ۋە بوشлуق</string>
+    <string name="settings_section_names">ئىسىم ۋە بوشلۇق</string>
     <string name="settings_section_speed">سۈرئەت</string>
     <string name="settings_section_when">ۋاقتى</string>
     <string name="settings_section_retries">چۈشۈرۈش مەغلۇپ بولغاندا</string>
@@ -737,7 +737,7 @@
     <string name="settings_section_look">كۆرۈنۈشى</string>
     <string name="settings_section_language">تىل</string>
     <string name="settings_section_history">تارىخ</string>
-    <string name="settings_section_space">بوشлуق</string>
+    <string name="settings_section_space">بوشلۇق</string>
     <string name="settings_section_backup">تەڭشەكلىرىڭىز</string>
     <string name="settings_section_support">ياردەم</string>
     <string name="settings_sum_join">%1$s · %2$s</string>
@@ -753,7 +753,7 @@
     <string name="settings_sum_anywhere">ھەرقانداق جايدىن</string>
     <string name="settings_sum_seeding">تاماملانغاندا ھەمبەھىرلىنىدۇ</string>
     <string name="settings_sum_not_seeding">تاماملانغاندا ھەمبەھىرلەنمەيدۇ</string>
-    <string name="settings_sum_skip">%1$d سېكۇنت ئатлаш</string>
+    <string name="settings_sum_skip">%1$d سېكۇنت ئۆتكۈزۈش</string>
     <string name="settings_sum_subtitles">تەگلىك يازما %1$s</string>
     <plurals name="settings_sum_notify">
         <item quantity="one">قوزغالدى · %1$d / %2$d تۈر</item>
@@ -831,7 +831,7 @@
     <string name="torrent_folder_no_path_text">ئۇ قىسقۇچقا پەقەت ئەندىرويىد تاللىغۇچى ئارقىلىقلا كىرگىلى بولىدۇ (خاتىرە كارتىسى ياكى باشقا ئەپنىڭ)، تورېنت بولسا بىرلا ۋاقىتتا nۇرغۇن ھۆججەت يازىدۇ. تېلېفوننىڭ ئۆزىدىكى بىر قىسقۇچنى تاللاڭ؛ تامamlانغان تورېنتلارنى ھەرقانداق يەرگە يۆتكىگىلى بولىدۇ.</string>
     <string name="setting_download_limit">چۈشۈرۈش چەكلىمىسى</string>
     <string name="setting_seed_ratio">ھەسسىلەپ بېرىشنى توختىتىش</string>
-    <string name="setting_seed_ratio_note">قايتۇرۇپ بېرىشنىڭ مىقدارى: 1× دېگەنده تورрентنىڭ چوڭلۇقىچە يۈklەيدۇ، ئاندىن ھەسسىلەش توختايدۇ.</string>
+    <string name="setting_seed_ratio_note">قايتۇرۇش دەرىجىسى: 1× تورrentنىڭ چوڭلۇقىچە يۈكلەيدۇ، ئاندىن ھەمبەھىرلەش توختايدۇ.</string>
     <string name="setting_seed_time">تۆۋەندىكىدىن كېيىن ھەسسىلەشنى توختىتىش</string>
     <string name="setting_seed_mobile">ھەرىكەتچان سانلىق مەلۇمات ئارقىلىق ھەسسىلەشنى davam ettirish</string>
     <string name="setting_seed_mobile_summary">ئۆچۈرۈلگەن: تېلېفون Wi-Fi غا ئۇلانمىغان ۋاقىتتا ھەسسىلەش توختايدۇ</string>
@@ -850,7 +850,7 @@
     <string name="setting_gestures">سىرىش ۋە ئىككى قېتىم چېكىش</string>
     <string name="setting_gestures_summary">يورۇقلۇق ۋە ئاۋازنى سىرىپ تەڭشەڭ، ئىككى قېتىم چېكىپ ئاتلاڭ. ئۆچۈرۈلگەن: بىر چېكىش كونتروللارنى كۆرسىتىدۇ.</string>
     <string name="setting_seek">ئاتلاش مىقدارى</string>
-    <string name="setting_speed">باشلانغۇچ سүرئەت</string>
+    <string name="setting_speed">قوزغىلىش سۈرئىتى</string>
     <string name="setting_subtitle_size">تېكىست چوڭلۇقى</string>
     <string name="setting_subtitle_color">تېكىست رەڭگى</string>
     <string name="color_white">ئاق</string>
@@ -884,8 +884,8 @@
     <string name="accent_ember">ئوت رەڭ</string>
     <string name="setting_compact">ئىخچام تىزىملىك</string>
     <string name="setting_compact_summary">قۇرلار بىر-بىرىگە تېخىمۇ يېقىن؛ توپچىلارنىڭ چوڭلۇقى ئۆزگەرمەيدۇ</string>
-    <string name="setting_motion">ھەرىكەت анимацияси</string>
-    <string name="setting_motion_note">چەكلەنگەن: نەرسىلەر سىزىلماي، سۈرلۈپ يوقىلىدۇ. تېلېفون ھالىتىدە: Android نىڭ «ھەرىكەت анимациясىنى ئۆچۈرۈش» تەڭشىكى بەلگىلەيدۇ.</string>
+    <string name="setting_motion">ھەرىكەت ئۈنۈمى</string>
+    <string name="setting_motion_note">كېمەيتىلگەن: نەرسىلەر كۆچمەي سۈرۈلۈپ يوقلىدۇ. تېلېفون بويىچە: Android نىڭ «ھەرىكەت ئۈنۈمىنى ئۆچۈرۈش» تەڭشىكى ھەل قىلىدۇ.</string>
     <string name="motion_reduced">چەكلەنگەن</string>
     <string name="motion_full">تولۇق</string>
     <string name="setting_language">تىل</string>
@@ -897,7 +897,7 @@
         <item quantity="other">%d كۈندىن كېيىن</item>
     </plurals>
     <string name="setting_history_note">تىزىملىكلا ئۇلارنى ئۇنتۇيدۇ: ھۆججەتلەر ئورنىدا قالىدۇ.</string>
-    <string name="setting_clear_finished">تاماملانغان چۈشۈرۈشلەرنى ھازىرла تازىلاش</string>
+    <string name="setting_clear_finished">تاماملانغان چۈشۈرۈشلەرنى ھازىرla تازىلاش</string>
     <string name="setting_clear_finished_none">تىزىملىكتە يوق</string>
     <plurals name="setting_clear_finished_count">
         <item quantity="one">تىزىمدا %d</item>
@@ -906,15 +906,15 @@
     <string name="setting_clear_finished_text">ئۇلار تىزىملىكتىن چىقىدۇ؛ ھۆججەتلەر ئورنىدا قالىدۇ.</string>
     <string name="setting_clear_finished_done">تاماملانغان چۈشۈرۈشلەر تازىلاندى</string>
     <string name="setting_caches">ۋاقىتلىق ھۆججەتلەر</string>
-    <string name="setting_caches_none">تازىلайдиган نەرسە يوق</string>
-    <string name="setting_caches_text">كونا doklar، ئەۋەتىش ئېلىۋېتىلگەن ھۆججەتلەرنىڭ نۇسخىلىرى، قالدۇقلار. ئىجرا بولۇۋاتقان چۈشۈرۈشلەر، تورрентلار ۋە ئەۋەتىشلەргە تەگمەيدۇ.</string>
+    <string name="setting_caches_none">تازىلايدىغان نەرسە يوق</string>
+    <string name="setting_caches_text">كونا دوكلاتلار، ئەۋەتىش ئۆچۈرۈلگەن ھۆججەتلەرنىڭ نۇسخىلىرى، قالدۇقلار. ئېلىپ كېتىلىۋاتقان چۈشۈرۈشلەر، تورrentلار ۋە ئەۋەتىشلەرگە تەگمەيدۇ.</string>
     <string name="setting_caches_done">%1$s تازىلاندى</string>
     <string name="setting_export">تەڭشەكلەرنى ئېكسپورت قىلىش</string>
-    <string name="setting_export_summary">ھۆججەتكە، saqlash ياки باشقا تېلېفونغا يۆتكەش ئۈچۈن (قىسقۇچلار بۇ يەردە قالىدۇ)</string>
+    <string name="setting_export_summary">ھۆججەتكە، ساقلاش ياكى باشقا تېلېفونغا ئېلىپ بېرىش ئۈچۈن (قىسقۇچلار بۇ يەردە قالىدۇ)</string>
     <string name="setting_import">تەڭشەكلەرنى ئىمپورت قىلىش</string>
     <string name="setting_import_summary">ئىلگىرى ئېكسپورت قىلىنغان ھۆججەتتىن</string>
     <string name="settings_exported">تەڭشەكلەر ھۆججەتكە ساقلاندى</string>
-    <string name="settings_export_failed">ھۆججەتنى يازغىلى بولмىدى</string>
+    <string name="settings_export_failed">ھۆججەتنى يازغىلى بولمىدى</string>
     <string name="settings_imported">تەڭشەكلەر ئىمپورت قىلىندى</string>
     <string name="settings_import_failed">بۇ Dannex تەڭشەك ھۆججىتى ئەمەس</string>
     <string name="setting_reset">بارلىق تەڭشەكلەرنى ئەسلىگە قايتۇرۇش</string>
@@ -924,7 +924,7 @@
     <string name="action_reset">ئەسلىگە قايتۇرۇش</string>
     <string name="action_undo">ياندۇرۇش</string>
     <string name="setting_report">قوللاش مەركىزىگە دوكلات ئەۋەتىش</string>
-    <string name="setting_report_summary">DDM نىڭ يېقىندا خاتىرىلىگەن ئۇچۇرلىرى، تور ئادرېسلىرى، ھۆججەت نامлары ۋە كۇنۇپكىلار چىقىرىۋېتىلگەن ھالدا. ئۇنىڭ قەيەرگە ئەۋەتىلىدىغانلىقىنى ئۆزىڭىز تاللايسىز.</string>
+    <string name="setting_report_summary">DDM ئاخىرقى قېتىم نېمىلەرنى خاتىرىلىگەن، ئادرېس، ھۆججەت نامى ۋە ئاچقۇچلار چىقىرىۋېتىلگەن. ئۇنىڭ قەيەرگە كېتىدىغانلىقىنى ئۆزىڭىز تاللايسىز.</string>
     <string name="report_subject">Dannex for Android %1$s: دوكلات</string>
     <string name="swipe_removed">“%1$s” تىزىملىكتىن ئۆچۈرۈلدى</string>
     <string name="moving">يۆتكىلىۋاتىدۇ…</string>
@@ -959,7 +959,7 @@
     <string name="keep_step_battery_oppo">تېلېفوننىڭ تەڭشەكلىرىدىكى DDM بېتىدە، باتارېيە ئىشلىتىلىشى نى ئېچىپ، ئارقا پلاندا پائالىيەتكە رۇخسەت قىلىش ۋە ئاپتوماتىك قوزغىتىشقا رۇخسەت قىلىش نى ئاچىڭ.</string>
     <string name="keep_step_battery_vivo">تېلېفوننىڭ باتارېيە تەڭشىكىدە، ئارقا پلاندا ئېنېرگىيە ئىشلىتىش باشقۇرۇشنى ئېچىپ، %1$s نىڭ ئارقا پلاندا ئېنېرگىيە ئىشلىتىشىگە رۇخسەت قىلىڭ.</string>
     <string name="keep_step_battery_samsung">باتارېيە بۆلىكىدە «پروگراممىلارنى ھەرگىز ئۇيقۇغا كەتتۈرمە» تىزىملىكىگە %1$s نى قوشۇڭ، ئاندىن «ئارقا فونىدا ئىشلىتىش چەكلىمىسى» نى ئېچىڭ.</string>
-    <string name="keep_step_recents">ئەڭ يېقىنقى پروگراممىلار تىزىمىنى ئېچىڭ، DDM كارتىسىنى بېسىپ تۇرۇڭ (ياكى ئاستىغا تارتىڭ) ۋە قۇلۇپ بەلگىسىنى بېسىڭ، شۇنىڭ بىلەن سۈرگەندە توختاپ قالماйدۇ.</string>
+    <string name="keep_step_recents">ئەڭ يېقىنقى ئەپلەرنى ئېچىڭ، DDM كارتىسىنى بېسىپ تۇرۇڭ (ياكى سۈرۈڭ) ۋە قۇلۇپ سىنبەلگىسىنى چېكىڭ، شۇنداق قىلغاندا سىيرىغاندىمۇ توختاپ قالمايدۇ.</string>
     <string name="notif_behind">چۈشۈرۈشلەر ئارىدا توختاپ قېلىشى مۇمكىن</string>
     <string name="notif_behind_text">DDM ئارقا فونىدا ئىشلەۋاتقاندا، Android ئۇنىڭ چۈشۈرۈشلىرىنى بىر مەزگىل توختىتىپ قويۇشى مۇمكىن. ئۇلار توختاپ qalغan جايىدىن ئۆزى داۋاملىشىدۇ. DDM نى ئېچىڭ، ئۇلار توختىماي داۋاملىشىدۇ.</string>
     <string name="queue_main">ئاساسىي</string>
@@ -967,7 +967,7 @@
     <string name="setting_queues_summary">چۈشۈرۈش قاچان ئىشلەيدۇ: كۈن، سائەت، بىر ۋاقىتتا نەچچە دانە</string>
     <string name="setting_new_queue">يېڭى چۈشۈرۈشلەر كىرىدىغان نۆۋەت</string>
     <string name="setting_new_queue_note">نۆۋەتسىز چۈشۈرۈش دەرھال باشلىنىدۇ. ھەر قېتىم قوشقاندا باشقا نۆۋەتنى تاللىسىڭىز بولىدۇ.</string>
-    <string name="queues_about">نۆۋەت تاللىغان كۈن ۋە سائەتلەردە چۈشۈرۈشلىرىنى ئۆزى باشلайدۇ. قايسىسىنىڭ بىرىنچى بولۇشىنى بەلگىلەش ئۈچۈن كارتىلارنى سۆرەڭ.</string>
+    <string name="queues_about">نۆۋەت ئۆزىلا تاللىغان كۈنلەردە ۋە ۋاقىتلاردا چۈشۈرۈشلىرىنى باشلايدۇ. كارتىلارنى سۆرەپ، قايسىسىنىڭ ئالدىدا تۇرىدىغانلىقىنى بەلگىلەڭ.</string>
     <string name="queue_add">نۆۋەت قوشۇش</string>
     <string name="queue_name_hint">كېچە</string>
     <string name="queue_name_taken">بۇ نام باشقا نۆۋەتتە بار</string>
@@ -1057,11 +1057,11 @@
     <string name="sort_added">قوشۇلغان ۋاقتى</string>
     <string name="sort_name">ئisim</string>
     <string name="sort_size">چوڭلۇقى</string>
-    <string name="sort_speed">سүرئەت</string>
+    <string name="sort_speed">سۈرئەت</string>
     <string name="sort_reversed">ئەكسىچە</string>
     <string name="sorted_name">نام بويىچە</string>
     <string name="sorted_size">چوڭلۇقى بويىچە</string>
-    <string name="sorted_speed">سүرئەت بويىچە</string>
+    <string name="sorted_speed">سۈرئەت بويىچە</string>
     <string name="action_select_all">ھەممىنى تاللاش</string>
     <plurals name="removed_count">
         <item quantity="one">%1$d ئۆچۈرۈلدى</item>
@@ -1088,7 +1088,7 @@
     <string name="renew_go">ئۇنىڭدىن داۋاملاشتۇرۇش</string>
     <string name="renew_not_link">بۇ ھۆججەتكە ئۇلانما ئەمەس</string>
     <string name="checksum_title">تەكشۈرۈش يىغىندىسى</string>
-    <string name="checksum_summary">ھۆججەتنى ئۇ تور بەتنىڭ بەرگەن كودى بىلەن سېلىштуруڭ</string>
+    <string name="checksum_summary">ھۆججەتنى بېكىتىش كودى بىلەن سېلىشتۇرۇڭ</string>
     <string name="checksum_gone">ھۆججەت ئەمدى يوق.</string>
     <string name="checksum_reading">ھۆججەت ئوقۇلۇۋاتىدۇ…</string>
     <string name="checksum_compare">تور بەتتىن كود</string>
@@ -1109,7 +1109,7 @@
     <string name="info_resume">توختىسا</string>
     <string name="info_resume_yes">توختىغان يېرىدىن داۋاملىشىدۇ</string>
     <string name="info_resume_no">مۇلازىمېتىر قايتىدىن باشلاشقا مەجبۇرلايدۇ</string>
-    <string name="info_resume_unknown">باشلانغاندىن كېيىن مەلүم بولىدۇ</string>
+    <string name="info_resume_unknown">باشلانغاندىن كېيىن مەلۇم بولىدۇ</string>
     <string name="info_page">تېپىلغان يېرى</string>
     <string name="info_finished">تاماملاندى</string>
     <string name="add_several_title">بىر نەچچىنى قوشۇش</string>
@@ -1146,7 +1146,7 @@
         <item quantity="one">%1$d تىزimlىكتە بار ئىدى.</item>
         <item quantity="other">%1$d تىزimlىكتە بار ئىدى.</item>
     </plurals>
-    <string name="problem_protected">بۇ سىن قوغдалغان. DDM قوغдалغان سىنلارنى ساقلىمايدu.</string>
+    <string name="problem_protected">بۇ سىن قوغدالغان. DDM قوغدالغان سىنلارنى ساقلىمايدۇ.</string>
     <string name="problem_no_join">ئۇنىڭ سۈرىتى ۋە ئاۋازىنى تېلېفوندا بىر ھۆججەتكە بىرلەشتۈرۈش مۇمكىن ئەمەس. باشقا سۈپەتنى تاللاڭ.</string>
     <string name="problem_sign_in">بۇ سىتا بۇ سىننى پەقەت كىرگەن ئىشلەتكۈچىلەرگىلا كۆرسىتىدۇ</string>
     <string name="problem_site_busy">سىت ئازراق كۈتۈشنى تەلەپ قىلدى</string>
@@ -1168,7 +1168,7 @@
     <string name="video_quality">سۈپەت</string>
     <string name="video_sound_only">پەقەت ئاۋاز</string>
     <string name="video_about_size">~%1$s</string>
-    <string name="video_rate">%1$d kbps</string>
+    <string name="video_rate">%1$d كىلوبىت/سېكۇنت</string>
     <string name="video_cant_join">بۇ سۈرەت بىلەن ئاۋازنى تېلېفوندا بىر ھۆججەتكە بىرلەشتۈرگىلى بولمايدۇ</string>
     <string name="video_may_not_play">بۇ تېلېفونda سىلىق ئوينالماسلىقى مۇمكىن</string>
     <string name="video_record">خاتىرىلەش</string>
@@ -1180,7 +1180,7 @@
     <string name="video_language_original">%1$s (ئەslى)</string>
     <string name="video_subtitles">تەگلىك يازما</string>
     <string name="video_subtitles_none">يوق</string>
-    <string name="video_subtitles_note">سىن يېنىغا ھۆججەت قىلىپ، ئىسمى بىلەن ساقلىنىدۇ؛ ئوينatқuchilar ئۇنى ئۆزى تاپidu.</string>
+    <string name="video_subtitles_note">سىننىڭ يېنىدا ئۇنىڭ نامى بىلەن ھۆججەت شەكلىدە ساقلىنىدۇ، ئويناتقۇچىلار ئۇنى ئۆزى تاپىدۇ.</string>
     <string name="video_subtitles_automatic">%1$s (ئاپتوماتىك)</string>
     <string name="video_part">پەقەت بىر قىسىم</string>
     <string name="video_part_all">پۈتۈن سىن</string>
@@ -1284,11 +1284,11 @@
     <string name="browser_paste_go">كۆچۈرۈلگەننى ئېچىش</string>
     <string name="browser_open_address">بۇ ئادرېسنى ئېچىش</string>
     <string name="browser_search_with">%1$s ئارقىلىق ئىزدەش</string>
-    <string name="browser_switch_tab">ئاллىбۇرۇن ئوچۇق: بەتكۈزۈككە ئۆتۈش</string>
+    <string name="browser_switch_tab">ئاللىبۇرۇن ئېچىلغان: ئۇ بەتكۈچكە ئۆتۈڭ</string>
     <string name="browser_bookmarked">خەتكۈچلەندى</string>
     <string name="browser_fill">ئادرېس رامكىسىغا قويۇش</string>
     <string name="browser_continue">داۋاملاشتۇرۇش</string>
-    <string name="browser_most_used">ئەڭ كۆп كىرىلگەن</string>
+    <string name="browser_most_used">ئەڭ كۆپ زىيارەت قىلىنغان</string>
     <string name="browser_shield_week_none">قالقان قوزغالغان. توسۇلغانلار بۇ يەردە ھېسابلىنىدۇ.</string>
     <plurals name="browser_week">
         <item quantity="one">ئىلان ياكى ئىز بېسىش بۇ ھەپتە توسۇلدى</item>
@@ -1302,7 +1302,7 @@
     <string name="browser_shield_failed">شىلدنىڭ تىزىمىنى ئېلىش مەغلۇپ بولدى، شۇڭا ئۇ ئىشلىمەيدۇ. ئۇ ئۆزىچە قايتا سىناپ كۆرىدۇ.</string>
     <string name="browser_shield_absent">بۇ DDM نەشرىدە شىلد يوق.</string>
     <string name="browser_shield_off_everywhere">شىلد بارلىق تور بەتلەر üçün ئۆچۈرۈلگەن.</string>
-    <string name="browser_private_title">مەخپىي بەتكۈч</string>
+    <string name="browser_private_title">شەخسىي بەتكۈچ</string>
     <string name="browser_private_keeps">مەخپىي بەتكۈچلەردە ئېچىلغان بەتلەر تارىخقا قوشۇلمايدۇ، ئۇلارنىڭ بەتكۈچلىرى قايتا ئېچىلمايدۇ.</string>
     <string name="browser_private_apart">كىرىش ئۇچۇرلىرى ۋە cookie لار ئايرىم ساقلىنىدۇ ھەمدە ئەڭ ئاخىرقى مەخپىي بەتكۈچ ئېتىلغاندا ئۆچۈپ كېتىدۇ.</string>
     <string name="browser_private_shared">بۇ تېلېفوننىڭ تور كۆرۈنۈش قورالى كىرىش ئۇچۇرلىرىنى ئايرىم ساقلىيالمايدۇ: تور بەتلەر سىزنى باشقا بەتكۈچلەردىكىدەك تونۇيدۇ. يېڭىراق Android System WebView بۇنى قىلالايدۇ.</string>
@@ -1357,7 +1357,7 @@
     <string name="browser_video_page">بۇ بetning ۋىدېيوسى</string>
     <string name="browser_video_page_text">ئۇنىڭ سۈپىتى، ئاۋازى ياكى تېكىست تەرجىمىسىنى تاللاڭ</string>
     <string name="browser_video_pieces">بۇ يەردە ئوينىلىۋاتقان ۋىدېيو</string>
-    <string name="browser_video_pieces_text">ئۇ بۆلەكلەپ كېلىدۇ: DDM ئۇنىڭ پۈتۈن نۇსخىسىنى ئىzdeydu</string>
+    <string name="browser_video_pieces_text">ئۇ پارچە-پارچە كېلىدۇ: DDM پۈتۈن نۇسخىسىنى ئىزدەپ تاپالايدۇ</string>
     <string name="browser_save_title">بۇ ھۆججەتنى ساقلامسىز؟</string>
     <string name="browser_size_unknown">چوڭلۇقى نامەلۇم</string>
     <string name="browser_from">%1$s دىن</string>
@@ -1367,7 +1367,7 @@
     <string name="browser_save_coming">بەت بۇ ھۆججەتنى ھازىرلاۋاتىدۇ…</string>
     <string name="browser_save_broken">بەت ھۆججىتىنى بەرمىدى. بەتنىڭ ئۆز كۇنۇپكىسىنى يەنە بir قېتىم بېسىپ سınاڭ.</string>
     <string name="browser_save_full">بۇ ھۆججەت ئۈچۈن تېلېفوندا يېتەرلىك بوش ئورۇن يوق. بوش ئورۇن ئاjرating، ئاندىن بەتنىڭ ئۆز كۇنۇپكىسىنى قايتا ئىشلىتىڭ.</string>
-    <string name="browser_save_failed">ساقلاش مۇمكىن بولمىدى. قىسقۇچنى ۋە بوش ئورۇننى تەكشۈرۈپ، قايتا سынاڭ.</string>
+    <string name="browser_save_failed">ساقلاش مۇمكىن بولمىدى. ھۆججەت قىسقۇچى ۋە بوش ئورۇننى تەكشۈرۈپ، قايتا سىناڭ.</string>
     <plurals name="browser_added">
         <item quantity="one">%s چۈشۈرۈش قوshuldى</item>
         <item quantity="other">%s چۈشۈرۈش قوشuldى</item>
@@ -1382,7 +1382,7 @@
     <string name="browser_shield_down_text">بۇ تور بېكەت ئۈچۈن تۆۋەنلەتىلدى: ئۇنىڭ ئېلانlarى ۋە ئىzlەش قۇرالlarى يۈكلىنىدۇ</string>
     <string name="browser_shield_settings">قalqan تەڭشەكلىرى</string>
     <string name="browser_secure_text">بۇ يەردە ئەۋەتكەن ۋە قوبۇل قىلغان نەرسىڭىز شifrlanغان. ئۇنى پەقەت بېكەتنىڭ ئۆزى ئoquيالايدۇ.</string>
-    <string name="browser_open_text">بۇ يەردە ھېچ نەرسە شifrlanmаغان: تورداشلار ئەۋەتكەن ۋە قوبۇل قىلغان نەرسىڭىزنى ئoquyالايدۇ ۋە ئۆزگەرتەلەيدۇ. پارول يazmاڭ.</string>
+    <string name="browser_open_text">بۇ يەردە ھېچنېمە شİFRلانمىغان: تورداشلار سىز ئەۋەتكەن ۋە قوبۇل قىلغان نەرسىلەرنى ئوقۇيالايدۇ ۋە ئۆزگەرتەلەيدۇ. پارولنى كىرگۈزمەڭ.</string>
     <string name="browser_certificate">گۇۋاھنامە</string>
     <string name="browser_cert_by">%1$s تەرىپىدىن بېرىلگەن</string>
     <string name="browser_cert_for">ئۈچۈن ياسalgan</string>
@@ -1395,7 +1395,7 @@
         <item quantity="one">ۋە يەنە %s</item>
         <item quantity="other">ۋە يەنە %s</item>
     </plurals>
-    <string name="browser_cert_print">بармaq ئىزى</string>
+    <string name="browser_cert_print">بارماق ئىزى</string>
     <string name="browser_cert_show">گۇۋاھنامىنى كۆرسىتىش</string>
     <string name="browser_cert_hide">گۇۋاھنامىنى يوشۇرۇش</string>
     <string name="browser_cert_expired">بېكەتنىڭ گۇۋاھنامىسىنىڭ مۇددىتى ئۆتتى. تېلېفوننىڭ چېسلاسىنىمۇ تەكشۈرۈڭ.</string>
@@ -1462,7 +1462,7 @@
     <string name="browser_print">بېسىش ياكى PDF قىلىپ ساقلاش</string>
     <string name="browser_print_failed">بۇ بەتنى بۇ يەردە بېسىش مۇمكىن emas</string>
     <string name="browser_desktop">ئۈستەل يۈزى بېكىتى</string>
-    <string name="browser_desktop_text">بۇ بېكەتنى كومپيутер قانداق كۆرسە شундай كۆرسىتىش</string>
+    <string name="browser_desktop_text">بۇ تور بېكەتنى كومپيۇتېر سۈپىتىدە كۆرۈش</string>
     <string name="browser_settings">كۆرگۈ تەڭشەكلىرى</string>
     <string name="browser_text_size">مەزمۇن چوڭلۇقى</string>
     <string name="browser_text_smaller">كىچىكرەك تېكىست</string>
@@ -1522,7 +1522,7 @@
     <string name="browser_no_answer">%1$s جاۋاب بەرمەيدۇ</string>
     <string name="browser_no_answer_text">ئۇ band ياki ئۆچۈق بولۇشى مۇمكىن. بىر ئازdan كېيىن قايتا سىناڭ.</string>
     <string name="browser_no_answer_plain">ئۇ بىخەتەر ئۇلىنىش ئارقىلىق جاۋاب بەرمىدى. بەزى كونا بېكەت ۋە ئۆي ئۈسكۈنىلىرىدە پەقەت ئوچۇق ئۇلىنىش بار.</string>
-    <string name="browser_try_plain">بىخەتەر ئۇلىنىشсиз سىناش</string>
+    <string name="browser_try_plain">بىخەتەر ئۇلىنىشسىز سىناڭ</string>
     <string name="browser_stopped_title">بۇ بەت توختىتىلدى</string>
     <string name="browser_stopped_text">تېلېفوننىڭ ساقلىغۇچىغا ئېھتىياج بولدى ياki بەت بۇزۇلدى. ئۇنى قايتا يۈكلەشكە بولىدۇ.</string>
     <string name="browser_other_title">بۇ بەت ئېچىلمىدى</string>

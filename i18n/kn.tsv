@@ -11383,7 +11383,7 @@
 #. text in the window that takes the key that shows or hides DDM
 #. Key that shows or hides DDM, on Linux with Wayland: why it can't be done, and what can be done instead; "dannexdownloadmanager" is the program's name, left as is
 #, machine
-	This desktop lets no program hear keys pressed in another one. In its own keyboard settings you can give a key to the command dannexdownloadmanager, which shows DDM.	ಈ ಡೆಸ್ಕ್‌ಟಾಪ್ ಬೇರೊಂದು ಪ್ರೋಗ್ರಾಂನಲ್ಲಿ ಒತ್ತಿದ ಕೀಗಳನ್ನು ಯಾವ ಪ್ರೋಗ್ರಾಂಗೂ ಕೇಳಲು ಬಿಡುವುದಿಲ್ಲ. ಅದರ ಸ್ವಂತ ಕೀಬೋರ్డ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ DDM ಅನ್ನು ತೋರಿಸುವ dannexdownloadmanager ಆಜ್ಞೆಗೆ ಒಂದು ಕೀ ನೀಡಬಹುದು.
+	This desktop lets no program hear keys pressed in another one. In its own keyboard settings you can give a key to the command dannexdownloadmanager, which shows DDM.	ಈ ಡೆಸ್ಕ್‌ಟಾಪ್ ಒಂದು ಪ್ರೋಗ್ರಾಂ ಇನ್ನೊಂದರಲ್ಲಿ ಒತ್ತಿದ ಕೀಗಳನ್ನು ಕೇಳಿಸಿಕೊಳ್ಳಲು ಅನುಮತಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಕೀಬೋರ್ಡ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ DDM ಅನ್ನು ತೋರಿಸುವ dannexdownloadmanager ಆಜ್ಞೆಗೆ ಒಂದು ಕೀ ನಿಗದಿಪಡಿಸಬಹುದು.
 #. text in the Options window
 #. Options → Downloads → DDM's windows: the note under "Wait while a program is full screen" on a desktop (Wayland) that doesn't say which programs are full screen
 #, machine

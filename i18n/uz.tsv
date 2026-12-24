@@ -13131,7 +13131,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 #, machine
-	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Shaxsiy Torznab indekseringiz (Jackett, Prowlarr): uning feed manzili va API kaliti, Jackett “Copy Torznab Feed” bergани kabi.
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Sizning Torznab indekseringizni (Jackett, Prowlarr): uning lenta manzili va API kaliti, Jackettdagi “Copy Torznab Feed” bergan ko‘rinishida.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 #, machine

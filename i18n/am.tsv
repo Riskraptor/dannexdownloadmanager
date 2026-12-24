@@ -773,7 +773,7 @@
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	A file of this torrent can't be saved safely: {name}	የዚህ ጅረэн файлын በደህና ማስቀመጥ አይቻልም፦ {name}
+	A file of this torrent can't be saved safely: {name}	ይህ ቶረንት ከፋይሎቹ አንዱ በደህና ሊቀመጥ አይችልም፦ {name}
 #. message or event log entry in the main window
 #, machine
 	A file that is being moved can be deleted once it is in its new place.	እየተዛወረ ያለ ፋይል አዲሱ ቦታ ላይ ከደረሰ በኋላ ሊሰረዝ ይችላል።

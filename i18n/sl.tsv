@@ -10352,7 +10352,7 @@
 #. text in a dialog box
 #. a queue is done and was to put the computer to sleep, but other downloads still run
 #, machine
-	The computer will go to sleep once the other downloads are done.	Računalnik se bo uspavал, ko bodo ostali prenosi končani.
+	The computer will go to sleep once the other downloads are done.	Računalnik bo šel v spanje, ko bodo končani drugi prenosi.
 #. text in a dialog box
 #. {n} = a number (keep the braces as they are)
 #, machine

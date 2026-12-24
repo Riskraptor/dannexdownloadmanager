@@ -7692,7 +7692,7 @@
   },
   "52f52b9a7a1430b1": {
    "source": "Some videos play only for a signed-in viewer: a member's or a private video, an age-restricted one, and YouTube sometimes asks any viewer from an address it doubts to \"Sign in to confirm you're not a bot\". DDM then needs your browser's cookies, the small files that keep you signed in.",
-   "text": "Một số video chỉ phát được khi người xem đã đăng nhập: video của thành viên hoặc video riêng tư, video giới hạn độ tuổi, và đôi khi YouTube yêu cầu bất kỳ người xem nào từ một địa chỉ đáng ngờ phải \"Đăng nhập để xác nhận bạn không phải là робот\". Khi đó DDM cần cookie của trình duyệt, là các tệp nhỏ giúp bạn giữ trạng thái đăng nhập."
+   "text": "Một số video chỉ phát được khi người xem đã đăng nhập: video dành cho thành viên hoặc video riêng tư, video có giới hạn độ tuổi, và đôi khi YouTube yêu cầu mọi người xem từ địa chỉ mà họ nghi ngờ phải \"Đăng nhập để xác nhận bạn không phải là bot\". Khi đó, DDM cần cookie của trình duyệt, tức là các tệp nhỏ giúp bạn giữ trạng thái đăng nhập."
   },
   "52fc7550762441e8": {
    "source": "A few antivirus programs flag new installers just because they have rarely seen them, and machine-learning engines do this the most. On VirusTotal, a handful of small engines flagging a new setup while the big ones stay clean is usually a false positive. We report these to the vendors when we see them.",
@@ -17645,6 +17645,10 @@
   "bb2a677efc946027": {
    "source": "<g1><g2>Carry DDM on a USB stick</g2></g1> — the portable copy, with downloads saved to the stick.",
    "text": "<g1><g2>Mang DDM theo trên USB</g2></g1> — dùng bản di động và lưu các tệp tải xuống vào USB."
+  },
+  "bb33cf4f5f08bb03": {
+   "source": "In the Scheduler's <g1>Files in the queue</g1>, <g2>Ctrl+click</g2> and <g3>Shift+click</g3> select several downloads, <g4>Ctrl+A</g4> all of them, and <g5>Alt+Up</g5> / <g6>Alt+Down</g6> move them up or down.",
+   "text": "Trong <g1>Tệp trong hàng đợi</g1> của <g2>Bộ lập lịch</g2>, nhấn <g3>Ctrl</g3> và nhấp chuột hoặc <g4>Shift</g4> và nhấp chuột để chọn nhiều tải xuống, nhấn <g5>Ctrl+A</g5> để chọn tất cả, còn <g6>Alt+Xuống</g6> để di chuyển chúng lên hoặc xuống."
   },
   "bb39bfc5e83c859c": {
    "source": "<g1>Leave downloads from these sites to the browser</g1> — sites whose downloads stay in the browser, separated by spaces. A name covers its subdomains too (<x2/> covers <x3/>), a <x4/> stands for any letters (<x5/>), and a download started on a page of such a site stays in the browser even when the file comes from another server. <g6>Default</g6> puts the original list back.",

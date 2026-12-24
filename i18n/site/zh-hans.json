@@ -3476,7 +3476,7 @@
   },
   "24d0c39e2809b691": {
    "source": "<g1>The button over videos, your way:</g1> Options → General → Download panels has <g2>Button size</g2> (small, normal, large) and <g3>Button look</g3> (like the system, light, dark); its menus follow.",
-   "text": "<g1>按您的习惯设置视频上的按钮：</g1>选项 → 常规 → 下载面板中有<g2>按钮大小</g2>（小、普通、大）和<g3>按钮外观</g3>（跟随系统、浅色、深色），其菜单также随之变化。"
+   "text": "<g1>视频上的按钮，按你习惯的方式设置：</g1>在“选项”→“常规”→“下载面板”中，可设置<g2>按钮大小</g2>（小、普通、大）和<g3>按钮外观</g3>（跟随系统、浅色、深色）；其菜单也会随之调整。"
   },
   "24d1e3612712c5a7": {
    "source": "<g1>Downloads</g1> — <g2>Pause All</g2>, <g3>Stop All</g3>, <g4>Delete All Completed</g4>, <g5>Find</g5>, the <g6>Scheduler</g6>, queues, the <g7>Speed Limiter</g7> and <g8>Options</g8>.",
@@ -12777,6 +12777,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>查询每个文件的大小</g1>：探索完成后，DDM 会向服务器询问每个文件的大小。取消勾选可使列表更快。<g2>整个站点（供离线阅读）</g2>会将其保持关闭：下载本来就会显示各个大小。"
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "窗口由 OpenGL（eframe 的 glow）绘制，或通过 eframe 的 wgpu 使用系统自带的图形接口绘制，两者只启用其中一个后端：Windows 上默认使用 Direct3D 12，Linux 上使用 Vulkan，macOS 上使用 Metal（这些可选，macOS 默认仍为 OpenGL，直到真实显卡完成测试，#206）。在“视图 → 绘制方式”中选择一种，从下次启动起生效。所有系统都使用同一套代码路径（<x1/>）：如果所选方式无法启动，则会尝试另一种，因此窗口总能打开。每种方式的启动过程都会受到监控，并在绘制出第一帧之前留下标记：若启动在此之前结束（驱动程序内部崩溃），若第一帧未能在 10 秒内出现（DDM 随即重新启动），若显卡在 10 分钟内丢失两次，或崩溃监视器在驱动程序内发现冻结或崩溃，该方式会连同原因被记录下来，菜单会显示这些原因（<x2/>）。之后的启动会跳过这些方式，软件渲染器是最后剩下的选项；被跳过的方式会在一周或一个月后再次尝试，每次再次失败，等待时间都会更长；若显卡驱动程序已更改，也会重新尝试（若第一帧因计算机繁忙而迟到，则在一小时后重试）。eframe、egui_glow、winit 和 gpu-allocator 由 <x3/> 中的副本构建，每个副本都附有 DDM 所做更改的列表（<x4/>）：OpenGL 无法绘制的帧会被丢弃并重新绘制，而不是导致 DDM 结束；软件渲染器则从普通内存读取数据。"
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",

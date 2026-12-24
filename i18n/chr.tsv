@@ -101,7 +101,7 @@
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	ᎪᎯ {n} ᏗᎦᎴᏴᏔᏅᎯ ᎤᏓ合Ꮧ (ᎢᏤ ᎢᎬᏱᏱ ᏗᎪᏍᏓᏱ):|ᎪᎯ {n} ᏗᎦᎴᏴᏔᏅᎯ ᎤᏓ合Ꮧ (ᎢᏤ ᎢᎬᏱᏱ ᏗᎪᏍᏓᏱ):
+@plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	ᏒᎯᏱ {n} ᎯᎠᏂᏍᎬ ᎤᏁᎳᏅᏒ ᎾᏍᎩᏯ (ᎯᎠᏂᏍᎬ ᏧᏂᎳᏫᏍᏗ ᏗᏂᏚᏪᎳᏁᎢ):|ᏒᎯᏱ {n} ᎯᎠᏂᏍᎬ ᎤᏁᎳᏅᏒ ᎾᏍᎩᏯ (ᎯᎠᏂᏍᎬ ᏧᏂᎳᏫᏍᏗ ᏗᏂᏚᏪᎳᏁᎢ):
 #. count in the main window
 #. beside the pointer while downloads are dragged onto a queue or a category at the left: what letting go does; {place} = its name
 #. {n} = a number (keep the braces as they are)
@@ -196,7 +196,7 @@
 #. a connection closed because the server allows only that many
 #. {host} = a server name such as "example.com"; {n} = a number (keep the braces as they are)
 #, machine
-@plural	{host} allows {n} connection|{host} allows {n} connections	{host} {n} ᏕᎬᏓᏂᏌᏛ ᎠፈቅᏗ|{host} {n} ᏗᎬᏓᏂᏌᏛ ᎠፈቅᏗ
+@plural	{host} allows {n} connection|{host} allows {n} connections	{host} ᏅᏓᏳᏁᎸ {n} ᏓᎾᎵᏍᏓᏁᏗ|{host} ᏅᏓᏳᏁᎸ {n} ᏓᎾᎵᏍᏓᏁᏗ ᏗᏃᏓ
 #. count in the RSS feeds window (Tasks → RSS feeds)
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -695,11 +695,11 @@
 #. text in the Options window
 #. a 12-hour clock, with an example
 #, machine
-	12-hour (9:41 PM)	12-ოᎢ (9:41 PM)
+	12-hour (9:41 PM)	12-ᏑᏓᎵ (9:41 PM)
 #. text in the Options window
 #. a 24-hour clock, with an example
 #, machine
-	24-hour (21:41)	24-ოᎢ (21:41)
+	24-hour (21:41)	24-ᏑᏓᎵ (21:41)
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as glossy 3D pictures
 #, machine
@@ -753,7 +753,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Debrid service ᏓвантаᎭ ᏗᎦᎪᏗ ᏗᏍᏆᏂᎪᏗᏍᎩ ᎤᏤᎵ ᑲᏕᎬ ᏣᏤᎵ ᎠᎫᏴᏛ ᏗᏣᏙᎳᎥᏍᏙᏗ ᎬᏗ, ᎠᎴ DDM ᎦᏯᎳᏗᏍᏗ ᑲᏕᎬ ᎠძლᎰ. ᏣᏤᎵ ᎤᏩᏒ ᏗᏣᏙᎳᎥᏍᏙᏗ ᏕᏣᏙᏔᏅᎭ: ᏗᏣᏙᎳᎥᏍᏙᏗ ᎠᎴ ᎤᏤᎵ ᑲᏕᎬᎢ ᎠᏂᏐᎢ ᏗᏁᏗ ᏗᎦᎸᏫᏍᏓᏁᏗ ᎤᏤᎵ ᏗᎧᏃᏩᏛᏍᏗ ᎠᏲᏍᏗᎭ ᎠᎴ ᎤᏂᏑᎳᎪᏙᏗ ᏱᎩ. ᏗᏓвантаᏗ ᏗᏟᎶᏍᏙᏗ ᎦᏳᎳ ᎤᎴᏅᎲᎢ ᎾᏍᎩᏯᏉ ᎨᏒᎢ.
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	ᏗᏂᏓᎸᎢ ᎠᏂᏍᎬ ᎤᏁᎳᏅᏒ ᎠᏂᏍᎬ ᎧᏃᎮᏛ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏃᏓ ᎤᏬᏢᏅᎢ ᎢᏳᏃ ᎨᏒ DDM ᎢᏳᏍᏗ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ. ᎠᏓᏅᏙ ᏗᏂᏚᏪᎳᏁᎢ ᏓᏅᏙ ᏙᎯ: ᏗᏂᏚᏪᎳᏁᎢ ᎾᏍᎩ ᎤᏁᎳᏅᏒ ᏗᏂᏚᏪᎳᏁᎢ ᎾᏍᎩ ᏗᏂᏓᏅᏛᏍᏗ. ᎯᎠᏂᏍᎬ ᎠᏂᏍᎬ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏃᏓ ᏗᏂᏅᏗᏗ.
 #. text in the RSS feeds window (Tasks → RSS feeds)
 #. RSS feeds window: what was typed as a feed's address isn't an http(s) address
 #, machine
@@ -868,7 +868,7 @@
 #. text in why a download failed (the list, its progress window)
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 #, machine
-	a server on this computer sent the download elsewhere, which would not go through {adapter}	ᎯᎠ ᏗᎦחשᏙᏂ ᎤᎾᏓᏡᎩ ᎠᎦᏎᏍᏗᏍᎩ ᏓᎳᏗᏍᏗ ᏅᏩᏓᎴ ᎤᏓᏅᏒ, ᎾᏍᎩ ᎥᏝ ᏱᎦᎶᎯᏍᏗ {adapter} ᎬᏗ.
+	a server on this computer sent the download elsewhere, which would not go through {adapter}	ᎠᏂᏍᎬ ᏗᏂᏚᏪᎳᏁᎢ ᎤᏬᏢᏅᎢ ᎠᏂᏍᎬ ᎾᏍᎩ ᏗᏂᏅᏗᏗ, ᎢᏳᏃ {adapter} ᏅᏓᏳᏁᎸ
 #. text in the Options window
 #. Options → eD2k: the tooltip of the box where a server is typed
 #, machine
@@ -972,7 +972,7 @@
 #. window title in the Options window
 #. window title: adding a debrid service account (Real-Debrid…)
 #, machine
-	Add an account	ᎠᏎᏍᏙᏗ ᏗმატᎢ
+	Add an account	ᎠᏂᏍᎬ ᎤᏁᎳᏅᏒ
 #. text in the tray icon's menu
 #, machine
 	Add batch download	ᏗᏟᎶᏍᏔᏅᎯ ᎦᎸᎠᏗ ᏗᏟᎶᏍᏔᏅᎯ ᎦᎸᎠᏗ
@@ -1043,7 +1043,7 @@
 	Add the extension to Safari	Safari ᎤᏁᏉᏤᏗ ᎠᏁᏉᏤᏗ
 #. text in the Browser integration windows (the browser extension)
 #, machine
-	Add the free extension: files you download in your browser come here, and videos get a Download button.	ᎢᏣᎳᎩᏍᎩ ᏂᏓᎬᏩᎾᎨᎢ ᏗᏟᎶᏍᏔᏅᎯ ᏗᎪᏪᎵ: ᏗᎪᏪᎵ ᎢᏣᎳᎩᏍᎩ ᏗᏟᎶᏍᏔᏅᎯ ᏗᎪᏪᎵ ᏗᎬᏔᏅᎯ ᏗᎦᎴᏴᏔᏅᎯ ᎾᎿᏂ ᏓᎾᎵᏍᏔᏂ, ᎠᎴ ᏗᏟᎶᏍᏔᏅᎯ ᏗᎪᏪᎵ ᏗᎦᎴᏴᏔᏅᎯ ปุ่ม ᏓᎾᎵᏍᏔᏂ.
+	Add the free extension: files you download in your browser come here, and videos get a Download button.	ᎠᏓᏅᏙ ᏗᏂᏚᏪᎳᏁᎢ ᎤᏁᎳᏅᏒ: ᎯᎠᏂᏍᎬ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ, ᎾᏍᎩ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ.
 #. text in the list of settings in Import DDM settings (what each one is called); checkbox in the Add torrent window
 #. More torrent settings: a folder is watched; the .torrent files that appear in it are added to the downloads (the folder's box is under this)
 #, machine
@@ -1091,7 +1091,7 @@
 #. button: add a debrid service account (opens the sign-in)
 #. the trailing ... means it opens a window: keep it
 #, machine
-	Add...	ᏗმატᎢ...
+	Add...	ᎠᏂᏍᎬ...
 #. message or event log entry in the main window
 #. event log entry: an RSS download rule added this torrent; {rule} is the rule's name, {feed} the feed's
 #, machine
@@ -1315,7 +1315,7 @@
 	Almost ready: this finishes by itself once you're online.	ᎾᎥ ᎤᏛᏅᎢᏍᏔᏅ: ᎯᎠ ᎤᏩᏒ ᏛᏍᏆᏗ ᎢᏳᏃ ᎢᏗᎦᎴᏴᏔᏅᎯ ᏣᏓᏟᏌᏅᎭ.
 #. text in why a download failed (the list, its progress window)
 #, machine
-	already being downloaded: {path}	Ꭰಾಗಲೇ ᏓᎩᎶᏗ: {path}
+	already being downloaded: {path}	ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ: {path}
 #. text in the window shown after DDM crashed or froze (a report to send)
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
@@ -2967,7 +2967,7 @@
 #. text in the messages of the Linux and macOS versions
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Dannex Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Dannex Download Manager Ꭴ X11 Fenster ᎤᏚᎵ {libraries}, ᎾᏍᎩ ᎯᎠ ᎢᎬᎾᏗ ᎥᏝ ᏱᏂᎬᏂᏏ: ᎾᏍᎩ Wayland ᎤᎷᎪᎢ, ᎾᎿ Ꭴ Fenster ᎥᏝ ᏰᎵ Ꭴ தலைப்புகள் ᏱᏂᎬᏂᏏ.
+	Dannex Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Dannex Download Manager ᏗᏂᏅᏗᏗ X11 ᏗᏂᏚᏪᎳᏁᎢ {libraries}, ᎢᏳᏃ ᎾᏍᎩ ᏗᏂᏅᏗᏗ: ᎾᏍᎩ ᏗᏂᏚᏪᎳᏁᎢ Wayland ᏗᏂᏅᏗᏗ, ᎢᏳᏃ ᏗᏂᏚᏪᎳᏁᎢ ᎤᏬᏢᏅᎢ ᏗᏃᏓ ᏗᏂᏅᏗᏗ.
 #. message or event log entry in the main window
 #. headline of the card in the main window's corner that offers DDM's phone app (shown once); keep the name Dannex as it is
 #, machine
@@ -3369,7 +3369,7 @@
 #. text in why a download failed (the list, its progress window)
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	disk error: {error}	ዲስᎩ ᎤᎵᏓᏍᏔᏅ: {error}
+	disk error: {error}	ᎠᏂᏍᎬ ᎢᏳᏍᏗ: {error}
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why is it slow?", what was measured: the share of time spent waiting for the disk
 #, machine
@@ -3768,7 +3768,7 @@
 #. text in the Options window
 #. Options → Network adapter: what "Any" means
 #, machine
-	Each connection takes the system's route.	ᏌᏊᏊ ᎠᏓමුᏍᏙᏗ ᎤᎾᏙᏢᏒ ᎤᏑᏰᏒ ᎦᏅᏅ ᎠᏅᏗ.
+	Each connection takes the system's route.	ᎤᏁᎳᏅᏒ ᏗᏂᏚᏪᎳᏁᎢ ᎠᏂᏍᎬ ᏗᏂᏅᏗᏗ.
 #. text in a download's progress window
 #. progress window: caption over the bar showing where each connection started in the file and how far it has got
 #, machine
@@ -3932,7 +3932,7 @@
 #. text in the Options window
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 #, machine
-	Every connection goes through it, from {ip}.	ᏂᎦᏓ ᎠᏓමුᏍᏙᏗ ᎾᎿ ᎠᎶᎠ, {ip} ᏅᏓᏳᏓᎴᏅᏓ.
+	Every connection goes through it, from {ip}.	ᎤᏁᎳᏅᏒ ᎾᏍᎩ ᏗᏂᏚᏪᎳᏁᎢ, ᎠᏂᏍᎬ {ip}.
 #. message or event log entry in the main window
 #, machine
 	Every download of that copy is in the list already.	ᏗᏂᏍᏗ ᏧᎾᏓᏅᏙᏗ ᎤᏓᏅᏙᏗ ᏗᏂᏍᏗ.
@@ -4861,7 +4861,7 @@
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
-	Grenada	Ꭶ්‍රᏂᏓ
+	Grenada	ᎦᏅᏓᏗ
 #. text in the Link grabber window
 #. Link grabber check box: the links shown under a row for each web site they are on
 #, machine
@@ -5737,7 +5737,7 @@
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
-	Kuwait	ՔուᏪᏘ
+	Kuwait	ᎧᏩᏐᏗ
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
@@ -6655,7 +6655,7 @@
 	Network	ᏧᎳᎾ
 #. text in the Options window
 #, machine
-	Network adapter:	ᎠᎦᎾᏕᎾ ᎠᏓමුᏍᏗ:
+	Network adapter:	ᎠᏂᏍᎬ ᏗᏂᏚᏪᎳᏁᎢ:
 #. text in why a download failed (the list, its progress window)
 #, machine
 	network error	ᎢᎬᎾᏕᏏᏗ ᎤᎵᏓᏍᏔᏅ
@@ -7172,7 +7172,7 @@
 	Not enough disk space.	ᎪᏪᎵ ᎠᏰᎸ ᎤᏟ ᏄᏍᏛᎾ.
 #. text in why a download failed (the list, its progress window)
 #, machine
-	not enough disk space: {needed} needed, {free} free	ᎥᏝ ᏰᎵ ᎤᏟ ᎢᎦᎢ ዲስᎩ ᎢᎬᎾᏕᏏᏗ: {needed} ᎤᏚᎵ, {free} ᎢᎬᎾᏕᏏᏗ
+	not enough disk space: {needed} needed, {free} free	ᏗᏂᏅᏗᏗ ᏓᏅᏙ ᏙᎯ: {needed} ᏗᏂᏅᏗᏗ, {free} ᏗᏂᏅᏗᏗ
 #. text in why a download failed (the list, its progress window)
 #. why a download didn't start: the drive has {free} free, but the downloads running now still need {others} of it
 #, machine
@@ -7549,7 +7549,7 @@
 	Once on	ᏌᏉ ᎢᏳᏩᎫᏗ, ᎯᎠ ᎢᎦ
 #. text in the Options window
 #, machine
-	One address per line; * stands for any text: example.com/private/*	Ꮜ ஒவ்வொரு መስመር ஒரு முகவரி; * எந்த உரைக்கும் நிற்கிறது: example.com/private/*
+	One address per line; * stands for any text: example.com/private/*	ᏅᎩ ᎠᏂᏍᎬ ᏗᏂᏅᏗᏗ; * ᎾᏍᎩ ᏗᏂᏅᏗᏗ: example.com/private/*
 #. checkbox in the Download video window
 #. checkbox in Download video, for a video with chapters (an album, a long talk): besides the whole file, each chapter is saved as a file of its own, in a folder beside it
 #, machine
@@ -9327,7 +9327,7 @@
 	Show &categories	ᎬᏂᎨᏒᎢ &ᏗᎦᏃᏍᏓᏁᏗ
 #. checkbox in the Options window; text in the list of settings in Import DDM settings (what each one is called)
 #, machine
-	Show a download button over videos in browsers	ᎬᏂᎨᏒ ᎢᎬᏁᏗ ᏗᏓᏃᏍᏙᏗ ปุ่ม ᏗᏓᏟᎶᏍᏗ ᎦᎸᎳᏗᏢ ᏗᏓᏟᎶᏍᏗ ᏗᏕᎶᏆᏍᏗ ᏗᎦᏃᏍᏙᏗ
+	Show a download button over videos in browsers	ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ ᏓᏅᏙ ᎢᏳᏍᏗ ᏗᏂᏚᏪᎳᏁᎢ
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the list of settings in Import DDM settings (what each one is called)
 #. Search: the settings page's checkbox: results include torrents whose names say they are adult content
 #, machine
@@ -9903,7 +9903,7 @@
 #. message or event log entry in the main window
 #. event log entry: the download stopped to start again through the network adapter as it is now (a VPN reconnected, another adapter chosen)
 #, machine
-	Stopped: the network adapter changed; starting again	ᎤᏂᎴᏫᏒ: ᎠᎦᎾᏕᎾ ᎠᏓමුᏍᏗ ᎤᏓᏁᏟᏴᏒ; ᏔᎵᏁ ᎤᎴᏅᏗ.
+	Stopped: the network adapter changed; starting again	ᏗᏂᏅᏗᏗ: ᎠᏂᏍᎬ ᎤᏬᏢᏅᎢ; ᏗᏂᏚᏪᎳᏁᎢ ᏗᏃᏓ
 #. message or event log entry in the main window
 #. event log entry: a video or gallery download stopped to start again at the new speed limit (its helper program takes a limit only as it starts)
 #, machine
@@ -9911,7 +9911,7 @@
 #. message or event log entry in the main window
 #. event log entry: the download stopped because the chosen network adapter (a VPN's, usually) went away; {adapter} its name
 #, machine
-	Stopped: {adapter} is not connected; it goes on when it is back	ᎤᏂᎴᏫᏒ: {adapter} ᎥᏝ ᎠᏓමුᏛ; ᏔᎵᏁ ᎠᏓමුᏛ ᎨᏎᏍᏗ ᎿᏊ.
+	Stopped: {adapter} is not connected; it goes on when it is back	ᏗᏂᏅᏗᏗ: {adapter} ᏅᏓᏳᏁᎸ; ᎢᏳᏃ ᏗᏂᏅᏗᏗ ᏗᏂᏚᏪᎳᏁᎢ
 #. text in a download's progress window
 #, machine
 	Stops when the download finishes	ᎤᎾᎴᏅᏗ ᎢᏳᏃ ᏗᏗᏍᎪᏗ ᏱᏚᎵᏍᏔᏁᎢ
@@ -10279,7 +10279,7 @@
 #. text in the settings
 #. an error: the browser's VPN or proxy extension logs in to its proxy itself, and DDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
-	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	ᏗᎦᎳᎥᏙᏗ ᎤᏤᎵ proxy (VPN ᎠᎴ proxy ᏗᎧᏅᏍᏙᏗ) ᎤᏤᎵᏉ ᏗᏴᏍᏙᏗ ᎤᏔᏲᎭ: VPN ᎤᏤᎵ ᏗᏟᎶᏍᏔᏅᎯ ᎢᏨᏗ, ᎠᎴ ᎤᏤᎵ ᏓᎦwiązᏗ ᏗᎦᏁᏟᏴᏍᏗ ᎢመርᎦ ᎾᎿ Options → Proxy / Socks
+	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	ᏗᏂᏚᏪᎳᏁᎢ ᎤᏬᏢᏅᎢ (ᎠᏂᏍᎬ ᎾᏍᎩ ᏗᏂᏅᏗᏗ) ᏗᏂᏚᏪᎳᏁᎢ ᎾᏍᎩ ᏗᏂᏅᏗᏗ: ᏗᏂᏚᏪᎳᏁᎢ ᎠᏂᏍᎬ, ᎢᏳᏃ ᏗᏂᏅᏗᏗ ᎤᏁᎳᏅᏒ Options → Proxy / Socks
 #. text in the Browser integration windows (the browser extension)
 #. a check of Test browser integration: the browsers find DDM's helper program
 #, machine
@@ -10396,7 +10396,7 @@
 	The DHT reached no one. A firewall, a VPN or the network may be blocking UDP, which the DHT and most trackers use.	DHT ᎥᏝ ᎩᎶ ᏱᏚᎾᏓᎬᏩᏍᏗ. ᎤᎦᎾᏍᏓ ᎤᏅᏔᏅᎯ, VPN ᎠᎴ ᎤᎾᏓᏟᏌᏅᎯ UDP ᎤᎾᏓᏟᏌᏅᎯ ᏱᎩ, DHT ᎠᎴ ᎤᎪᏗᏗ ᏚᏓᏟᏌᏅᎯ ᎤᎾᏓᏟᏌᏅᎯ ᏱᎩ.
 #. text in why a download failed (the list, its progress window)
 #, machine
-	the disk is full	ዲስᎩ ᎤᎧᎵᏨ
+	the disk is full	ᏗᏂᏅᏗᏗ ᎤᏬᏢᏅᎢ
 #. text in why a download failed (the list, its progress window)
 #. a video's download failed: the disk refused its pieces (full, removed, no permission)
 #, machine
@@ -10738,7 +10738,7 @@
 #. text in why a download failed (the list, its progress window); text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 #, machine
-	the network adapter {adapter} is not connected	ᎠᎦᎾᏕᎾ ᎠᏓමුᏍᏗ {adapter} ᎥᏝ ᎠᏓමුᏛ
+	the network adapter {adapter} is not connected	ᎠᏂᏍᎬ ᏗᏂᏚᏪᎳᏁᎢ {adapter} ᏅᏓᏳᏁᎸ
 #. message or event log entry in the main window
 #. event log entry: a download that waited for the network (metered, cheap hours, a cap) may go on now
 #, machine
@@ -10938,7 +10938,7 @@
 	The server doesn't answer	ᏗᏂᏃᎯ ᏗᏓᏁᎢ ᎤᏬᏂᏍᏗ ᏗᏂᏍᏗᏍᏗ
 #. text in why a download failed (the list, its progress window)
 #, machine
-	the server is busy ({status}); try again later	ᎤᎾᏓᏅᏏᏍᎩ ᏚᎸᏫᏍᏓᏁ ({status}); ᎣᏂᏃ ᏔᎵᏁ ᎭᏓᏅпробуй
+	the server is busy ({status}); try again later	ᎤᏁᎳᏅᏒ ᏅᏓᏳᏁᎸ ({status}); ᏗᏂᏅᏗᏗ ᎤᏁᎳᏅᏒ
 #. text in the messages about failed downloads that start again by themselves
 #. a download's status: its server is down or too busy; {time} until it is asked again, e.g. "4 min 10 sec"
 #. {time} = a time of day (keep the braces as they are)
@@ -11351,7 +11351,7 @@
 #. text in why a download failed (the list, its progress window)
 #. a download's error on a computer (a minimal Linux) without the certificates that secure connections check servers with; "ca-certificates" is the package's name, left as is
 #, machine
-	this computer has no certificates to check the server with: install the ca-certificates package, then try again	ᎯᎠ ᎢᏯᏓᏁᎸᎯ ᎤᎾᏤᎵᎦ ᏂᎨᏒᎾ ᏗᏓᎴᏂᏍᏙᏗ ᏗᎪᏪᎵ ᎾᏍᎩ ᏗᎪᎵᏯᏍᏗᏱ ᎾᎿ ᎠᏰᎵ: ຕິດຕັ້ງ ca-certificates ᏗᏓᏁᎸᎯ, ᎢᎬᏱᏗᏢ ᏔᎵᏁ ᏔᏚᎵᏍᏓ
+	this computer has no certificates to check the server with: install the ca-certificates package, then try again	ᎢᏳᏃ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ: ca-certificates ᏗᏂᏅᏗᏗ, ᎢᏳᏃ ᏗᏂᏅᏗᏗ
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why doesn't it connect?" headline: no cable, no Wi-Fi
 #, machine
@@ -12118,7 +12118,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow DDM; waiting for you (the code expires in {time}).	ᎯᎠ ລະຫັດ ᎰᏪᎳᎦ ᎾᎿ {page} ᎠᎴ DDM ᎭፍቀᏗ; ᎬᎦᏘᏴᎢ (ᎯᎠ ລະຫັດ ᎤᎵᏍᏆᏗ {time}).
+	Type this code at {page} and allow DDM; waiting for you (the code expires in {time}).	ᏗᏂᏅᏗᏗ {page} ᎢᏳᏃ DDM ᏗᏂᏅᏗᏗ; ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ (ᎠᏂᏍᎬ {time} ᏗᏂᏅᏗᏗ).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -13186,11 +13186,11 @@
 #. text in the Options window
 #. Options → Network adapter: an adapter with no address now (a VPN switched off, a cable out); {adapter} its name
 #, machine
-	{adapter} (not connected)	{adapter} (ᎥᏝ ᎠᏓමුᏛ)
+	{adapter} (not connected)	{adapter} (ᎠᏂᏍᎬ ᏅᏓᏳᏁᎸ)
 #. text in the Options window
 #. Options → Network adapter: the chosen adapter has no address now; nothing is sent until it's back; {adapter} its name
 #, machine
-	{adapter} is not connected: nothing is downloaded until it is back.	{adapter} ᎥᏝ ᎠᏓමුᏛ: ᎥᏝ ᎪᎱᏍᏗ ᏴᏓᎳᏗᏍᏗ ᏔᎵᏁ ᎠᏓමුᏛ ᎢᏳᏍᏗ.
+	{adapter} is not connected: nothing is downloaded until it is back.	{adapter} ᏅᏓᏳᏁᎸ: ᎾᏍᎩ ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ.
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -13640,7 +13640,7 @@
 #. text in why a download failed (the list, its progress window)
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
-	{service} asks you to allow this computer first: see its email	{service} ᎯᎠ ᏗᎦkom퓨Ꮣ ᎢᎬᏱ ᎭፍቀᏗ ᏣᏔᏲᏎᎭ: ᎤᏤᎵ email ᎭᎦᏔ.
+	{service} asks you to allow this computer first: see its email	{service} ᏗᏂᏅᏗᏗ ᎾᏍᎩ ᏗᏂᏚᏪᎳᏁᎢ: ᏗᏂᏅᏗᏗ ᏗᏃᏓ ᎤᏬᏢᏅᎢ
 #. text in why a download failed (the list, its progress window)
 #, machine
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} ᎥᏝ ᎯᎠ ᎢᎬᏁᏗ ᏱᏓᏩᏛᏓ: ᎥᏝ ᎩᎶ ᏱᏓᏙᎳᏤ, ᎠᎴ ᎤᏚᏓᏛ ᎥᏝ ᏱᎪᎵᎦ
@@ -13685,7 +13685,7 @@
 #. text in why a download failed (the list, its progress window)
 #. a debrid service's error: the file has a password
 #, machine
-	{service}: this file is password-protected	{service}: ᎯᎠ ᏗᎪᏪᎵ ລະຫັດ ᎤᏍᏆᏂᎪᏛ.
+	{service}: this file is password-protected	{service}: ᎯᎠᏂᏍᎬ ᎾᏍᎩ ᏗᏂᏅᏗᏗ
 #. text in why a download failed (the list, its progress window)
 #. a debrid service's error: the account has no premium (or it ended)
 #, machine
@@ -13844,7 +13844,7 @@
 #. text in why a download failed (the list, its progress window)
 #. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 #, machine
-	{what} can't go through a chosen network adapter ({adapter}) yet	{what} ᎥᏝ ᏴᎦᎶᎯᏍᏗ ᎤᏑᏰᏒ ᎠᎦᎾᏕᎾ ᎠᏓමුᏍᏗ ({adapter}) Ꭰեռ.
+	{what} can't go through a chosen network adapter ({adapter}) yet	{what} ᏗᏂᏚᏪᎳᏁᎢ ᎤᏬᏢᏅᎢ ({adapter}) ᏗᏂᏅᏗᏗ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
 #, machine
@@ -14014,7 +14014,7 @@ extension	Browser integration is turned off in Dannex Download Manager's Options
 #. menu command of the download button over a video: opens its settings in Dannex Download Manager
 #. the trailing ... means it is still going on: keep it
 #, machine
-extension	Button settings...	ปุ่ม ᏗᏓᏟᎶᏍᏗ ᏗᏙᏢᏍᏔᏅᎢ...
+extension	Button settings...	ᏗᏂᏅᏗᏗ...
 #. text in the browser extension
 #. button on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it): asks the store for a newer version of the extension now
 #, machine
@@ -14533,7 +14533,7 @@ extension	The Chrome Web Store copy is installed too and updates itself. You can
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
-extension	The download button is off on this site	ᎠᎾᏓᏛᏗᏍᎩ ปุ่ม ᎯᎠ ᎾᎿᏉ ᎤᎾᏕᎳᎰᏒᎢ
+extension	The download button is off on this site	ᏗᏂᏚᏪᎳᏁᎢ ᎠᏂᏍᎬ ᏗᏂᏅᏗᏗ
 #. text in the browser extension
 #. headline of the extension's status page, and the first line of its toolbar button's tooltip: a download carried too much sign-in data (cookies) to hand over, so the browser kept it; keep the name Dannex Download Manager as it is
 #, machine
@@ -14734,7 +14734,7 @@ key	Ctrl+A	Ctrl+A
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine
-key	Ctrl+click	ထိᏯ+ᎦᏟᏌ
+key	Ctrl+click	Ctrl+ᏄᎪᏩᏗ
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine
@@ -14900,7 +14900,7 @@ menu	&DDM settings...	&DDM ᏗᎦᏁᎳᏅ...
 #. menu command in standard windows
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&Delete	Ꭰ&ಳᏍᏙᏗ
+menu	&Delete	&ᏗᏯᏙᏗ
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -15981,10 +15981,10 @@ menubar	&Tasks	&ᏗᎦᎸᏫᏍᏓᏁᏗ
 menubar	&View	&ᎬᏂᎨᏒ ᎢᎬᏁᏗ
 #. toolbar button in the toolbar and its Customize toolbar window (View → Toolbar)
 #, machine
-toolbar	Add Torrent	Torrent ᏗმატᏗ
+toolbar	Add Torrent	ᎠᏂᏍᎬ ᏗᏂᏚᏪᎳᏁᎢ
 #. toolbar button in the toolbar and its Customize toolbar window (View → Toolbar)
 #, machine
-toolbar	Add URL	URL ᏗმატᏗ
+toolbar	Add URL	ᎠᏂᏍᎬ URL
 #. toolbar button in the toolbar and its Customize toolbar window (View → Toolbar)
 #. verb: delete the selected downloads
 #, machine
@@ -16010,7 +16010,7 @@ toolbar	Resume	ᎠᎴᏅᏗ
 toolbar	Scheduler	ᎤᎾᏙᏢᎯ
 #. toolbar button in the toolbar and its Customize toolbar window (View → Toolbar)
 #, machine
-toolbar	Start Queue	Ꭲ ஆரம்பிக்க
+toolbar	Start Queue	ᏗᏂᏚᏪᎳᏁᎢ ᏗᏂᏅᏗᏗ
 #. toolbar button in the toolbar and its Customize toolbar window (View → Toolbar)
 #. verb: stop the selected downloads
 #, machine

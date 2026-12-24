@@ -3971,7 +3971,7 @@
 #. text in the Options window
 #. Options → Sites Logins → New login: the tooltip of the site box
 #, machine
-	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com, կամ նրա թղթապանակը՝ example.com/members։ Կոկիները տարածվում են նաև նրա ենթадоմեյններին։
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com, կամ դրա թղթապանակը՝ example.com/members։ Cookie ֆայլերը գործում են նաև դրա ենթադոմեյնների վրա։
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -7799,7 +7799,7 @@
 #. text in the Options window
 #. Options → eD2k: the tooltip of "Take incoming connections"
 #, machine
-	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	Այդ դեպքում այլ клиենտներ կարող են միանալ DDM-ին, և կարելի է ներբեռնել շատ ավելի շատ աղբյուրներից։ Windows-ը կարող է խնդրել թույլատրել DDM-ին իր firewall-ով։
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	Այնուհետև այլ ծրագրեր կարող են միանալ DDM-ին, և շատ ավելի շատ ֆայլեր կարող են ներբեռնվել դրանից։ Windows-ը կարող է խնդրել թույլ տալ DDM-ին անցնել իր firewall-ով։
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 #, machine
@@ -9517,7 +9517,7 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, a button over the picture: goes past the closing credits, to the scene after them
 #, machine
-	Skip credits	Բաց թողնել titры-ները
+	Skip credits	Բաց թողնել titrերը
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, a button over the picture: goes past the opening titles
 #, machine

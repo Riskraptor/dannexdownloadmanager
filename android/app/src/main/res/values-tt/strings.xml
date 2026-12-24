@@ -3,7 +3,7 @@
      values/strings.xml, for native review. -->
 <resources>
     <string name="share_target_label">DDM белән йөкләү</string>
-    <string name="tab_phone">Йөкләүләр</string>
+    <string name="tab_phone">Йөklәүләр</string>
     <string name="tab_computers">Компьютерлар</string>
     <string name="tab_player">Плеер</string>
     <string name="action_open_panel">Ян панельне ачу</string>

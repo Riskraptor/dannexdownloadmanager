@@ -7692,7 +7692,7 @@
   },
   "52f250507409fe5a": {
    "source": "The search always waits on a metered connection and when the data plan's cap is reached (<g1>Scheduler → Data plan</g1>), and its traffic counts in the data plan with your torrents'. It stops when DDM closes and goes on where it was at the next start, its index, its node and the DHT's nodes it knew kept.",
-   "text": "従量制 연결이거나 데이터 요금제의 한도에 도달하면 검색은 항상 대기합니다(<g1>예약 관리자 → 데이터 요금제</g1>). 검색 트래픽은 토렌트 트래픽과 함께 데이터 요금제에 포함됩니다. DDM을 닫으면 검색이 멈추고, 다음 실행 때 멈춘 지점부터 이어서 진행합니다. 색인, 노드, DDM이 알고 있던 DHT 노드는 그대로 보관됩니다."
+   "text": "종량제 연결일 때와 데이터 요금제 한도에 도달했을 때(<g1>예약 관리자 → 데이터 요금제</g1>)는 검색이 항상 대기하며, 검색 트래픽은 토렌트 트래픽과 함께 데이터 요금제에 포함됩니다. DDM을 종료하면 검색이 멈추고, 다음 실행 때 이전 위치에서 다시 이어집니다. 이때 색인, 노드, 그리고 알고 있던 DHT 노드들은 그대로 유지됩니다."
   },
   "52f52b9a7a1430b1": {
    "source": "Some videos play only for a signed-in viewer: a member's or a private video, an age-restricted one, and YouTube sometimes asks any viewer from an address it doubts to \"Sign in to confirm you're not a bot\". DDM then needs your browser's cookies, the small files that keep you signed in.",
@@ -10088,7 +10088,7 @@
   },
   "6ce460e9e502626d": {
    "source": "Wi-Fi and cable are ticked by themselves. A phone, mobile data, a VPN and any connection marked as metered stay off until you tick them, because their data may cost money.",
-   "text": "Wi-Fi와 유선 연결은 자동으로 선택됩니다. 휴대폰, 모바일 데이터, 가상 사설망(VPN), 従量制로 표시된 연결은 데이터 요금이 발생할 수 있으므로 직접 선택하기 전까지 꺼져 있습니다."
+   "text": "Wi-Fi와 유선 연결은 기본으로 선택되어 있습니다. 휴대폰, 모바일 데이터, 가상 사설망, 종량제 연결로 표시된 연결은 데이터 요금이 부과될 수 있으므로 직접 선택하기 전까지 꺼져 있습니다."
   },
   "6cfaa56a34e8372a": {
    "source": "A torrent can contain anything, and anyone can make one. Only open programs from people you trust, and scan them if in doubt.",
@@ -11672,7 +11672,7 @@
   },
   "7c9552d6f54abd1c": {
    "source": "Tick the ones downloads may use. Wi-Fi and cable are ticked by themselves. A phone, mobile data, a VPN, a virtual adapter and any connection marked <g1>metered</g1> stay off until you tick them, because their data may cost money.",
-   "text": "다운로드에 사용할 연결을 선택하세요. Wi-Fi와 유선 케이블은 자동으로 선택됩니다. 휴대폰, 모바일 데이터, 가상 사설망, 가상 어댑터, <g1>従量제</g1>로 표시된 연결은 데이터 요금이 부과될 수 있으므로 직접 선택하기 전까지 꺼져 있습니다."
+   "text": "다운로드에 사용해도 되는 연결을 선택하세요. Wi-Fi와 유선 연결은 기본으로 선택되어 있습니다. 휴대폰, 모바일 데이터, 가상 사설망(VPN), 가상 어댑터, <g1>종량제</g1>로 표시된 연결은 데이터 요금이 나올 수 있으므로 직접 선택하기 전까지 꺼져 있습니다."
   },
   "7c98c32f5dd948d4": {
    "source": "Downloads from other browsers",
@@ -13204,7 +13204,7 @@
   },
   "8ba33d413d95cfa1": {
    "source": "(the index, the DHT and the crawl on the runtime: started, paused for a metered line, the data plan's cap or downloads, stopped; searches, lookups and swarm checks answered; the window reads what it last said), <x1/> (the search box searched as typed, the results kept live), <x2/> (indexers the person runs, the Internet Archive), <x3/> (what a torrent's name says), <x4/> and <x5/> (a paired phone's searches), <x6/> (nothing to show, and why), <x7/>, <x8/>, <x9/>, <x10/> (the searches that tell of new torrents), <x11/> (its page: the switch, its limits, Clear; <x12/>, <x13/>), <x14/>, <x15/>, <x16/>, <x17/>; the main window's side is <x18/> (its tree node, its view in the list's place, Add torrent and Watch now with a result, its traffic in the data plan's usage)",
-   "text": "(색인, 런타임의 DHT와 크롤링: 시작됨, 従量制 회선이나 데이터 요금제 한도 또는 다운로드 때문에 일시 중지됨, 중지됨. 검색, 조회, 스웜 확인에 응답함. 창은 마지막으로 말한 내용을 표시함), <x1/> (검색창은 입력하는 대로 검색하고 결과를 실시간으로 유지함), <x2/> (사용자가 운영하는 색인기, 인터넷 아카이브), <x3/> (토렌트 이름이 알려 주는 내용), <x4/>와 <x5/> (연결된 휴대폰의 검색), <x6/> (표시할 내용이 없음과 그 이유), <x7/>, <x8/>, <x9/>, <x10/> (새 토렌트를 알려 주는 검색), <x11/> (페이지: 스위치, 제한, 지우기. <x12/>, <x13/>), <x14/>, <x15/>, <x16/>, <x17/>. 메인 창 쪽은 <x18/>입니다 (트리 노드, 목록 자리의 보기, 결과가 있는 토렌트 추가와 바로 시청, 데이터 요금제 사용량에 표시되는 트래픽)"
+   "text": "(인덱서, DHT, 크롤링 작업: 실행 중, 종량제 회선, 데이터 요금제 한도 또는 다운로드 때문에 일시 중지, 중지됨; 검색, 조회, 스웜 확인에 응답; 창에는 마지막으로 표시한 상태가 그대로 보임), <x1/> (검색창은 입력하는 대로 검색하고 결과를 실시간으로 유지), <x2/> (사용자가 운영하는 인덱서, Internet Archive), <x3/> (토렌트 이름이 나타내는 내용), <x4/>와 <x5/> (연결된 휴대폰의 검색), <x6/> (표시할 내용이 없음과 그 이유), <x7/>, <x8/>, <x9/>, <x10/> (새 토렌트를 알려 주는 검색), <x11/> (해당 페이지: 스위치, 제한, 지우기; <x12/>, <x13/>), <x14/>, <x15/>, <x16/>, <x17/>; 기본 창 쪽은 <x18/> (트리 노드, 목록 자리의 보기, 결과가 있을 때 토렌트 추가와 바로 시청, 데이터 요금제 사용량의 트래픽)"
   },
   "8bbd3bd5c5fa5f84": {
    "source": "(the Movies page)",
@@ -16600,7 +16600,7 @@
   },
   "afd67dfc3b32aadf": {
    "source": "When no download has run for two minutes (and the connection isn't metered, nor the data plan's cap reached), the search's share grows a step each minute up to four times the share you set, and falls back the moment a download starts. The status line says when it does (\"up to 64 KB/s while the line is idle\"). Untick <g1>Use up to 4 times as much while the line is idle</g1> in its settings to keep it at the share set.",
-   "text": "2분 동안 다운로드가 없고 연결이 従量제가 아니며 데이터 요금제의 한도에 도달하지 않은 경우, 검색 공유량은 매분 한 단계씩 늘어나 설정한 공유량의 최대 4배까지 증가합니다. 다운로드가 시작되면 즉시 원래 공유량으로 돌아갑니다. 상태 표시줄에 이 상태가 표시됩니다(\"유휴 연결 시 최대 64 KB/s\"). 공유량을 설정한 값으로 고정하려면 설정에서 <g1>유휴 연결 시 최대 4배까지 사용</g1>의 체크를 해제하세요."
+   "text": "두 분 동안 다운로드가 실행되지 않으면(연결이 종량제가 아니고 데이터 요금제 한도에 도달하지 않은 경우), 검색이 사용하는 대역폭이 1분마다 한 단계씩 늘어나 설정한 대역폭의 최대 4배까지 올라가며, 다운로드가 시작되는 순간 바로 원래대로 돌아갑니다. 상태 줄에 이 상황이 표시됩니다(\"연결이 유휴 상태인 동안 최대 64KB/초\"). 이 기능을 끄고 설정한 대역폭을 유지하려면 설정에서 <g1>연결이 유휴 상태일 때 최대 4배까지 사용</g1> 선택을 해제하세요."
   },
   "afd7a51655a65d74": {
    "source": "<g1>Only the files you tick reach the disk;</g1> a series is picked by season or episode in one click, samples and extras left out.",
@@ -17548,7 +17548,7 @@
   },
   "b9fe1deb5c33fb41": {
    "source": "<g1>Looking for torrents...</g1>: the index is still empty, and why (joining the DHT, waiting for your downloads, a metered connection).",
-   "text": "<g1>토렌트를 찾는 중...</g1>: 색인이 아직 비어 있으며, 그 이유를 보여 줍니다(DHT 참여 중, 다운로드 대기 중, 従量制 연결 등)."
+   "text": "<g1>토렌트를 찾는 중...</g1>: 색인이 아직 비어 있으며, 그 이유(DHT 참여 중, 다운로드 대기 중, 종량제 연결)를 나타냅니다."
   },
   "ba0da96d77379606": {
    "source": "All the ways to add a download →",

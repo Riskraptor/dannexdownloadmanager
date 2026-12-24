@@ -5435,10 +5435,6 @@
 #. after "The file could not be read: " (Tasks → Import): the file chosen is larger than any list of addresses
 #, machine
 	it is too large for a list of addresses	dit is te groot vir ’n lys van adresse
-#. text in Tasks → Export and Tasks → Import
-#. after "The file could not be read: " (Tasks → Import): the file chosen is no list of addresses (a video, a program…)
-#, machine
-	it isn't a text file	dit is nie ’n teksлêer nie
 #. text in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. "Why is it slow?" headline
 #, machine

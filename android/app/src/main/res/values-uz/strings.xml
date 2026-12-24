@@ -416,7 +416,7 @@
     <string name="search_nothing_off">Kompyuterda torrent qidiruvi o‘chirilgan: u yerda yoqilmaguncha indeks o‘smaydi.</string>
     <string name="search_sent_to">%1$s ga yuborildi: u yerda Torrent qo‘shish oynasida ochiladi.</string>
     <string name="search_old_title">Kompyuterdagi DDM’ni yangilang</string>
-    <string name="search_old_text">Bu kompyuterdagi DDM hali torrentlarni qidира olmaydi. Yangi versiyada bu imkoniyat bor.</string>
+    <string name="search_old_text">Bu kompyuterdagi DDM hali torrentlarni qidirmaydi. Yangiroq versiyada bu imkoniyat mavjud.</string>
     <string name="search_failed_title">Qidirib bo‘lmadi</string>
     <string name="search_nothing_title">Hech narsa topilmadi</string>
     <string name="search_nothing_text">Boshqa so‘zlarni sinab ko‘ring yoki DDM’ga bir muddat DHT’ning ko‘proq qismini tekshirishga ruxsat bering.</string>

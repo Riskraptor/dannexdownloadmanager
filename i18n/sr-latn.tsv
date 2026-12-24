@@ -2251,7 +2251,7 @@
 #. text in the Options window
 #. tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
 #, machine
-	Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.	Proverено, skripte, dannexdownloadmanager-cli i AI asistenti (preko MCP servera DDM-a) mogu da pregledaju i pretražuju vaša preuzimanja, da ih pokrenu, pauziraju i obrišu, i da pokrenu ili zaustave redove. Dodavanje veze radi u oba slučaja.
+	Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.	Kada je uključeno, skripte, dannexdownloadmanager-cli i asistenti zasnovani na veštačkoj inteligenciji (preko MCP servera programa DDM) mogu da pregledaju i pretražuju vaša preuzimanja, da ih pokreću, pauziraju i brišu, kao i da pokreću ili zaustavljaju redove. Dodavanje veze funkcioniše u oba slučaja.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -3180,7 +3180,7 @@
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 #, machine
-	DDM on {device} asks there: Pair on both if the codes match.	DDM na uređaju {device} traži da se upari: upariте na oba ako se kodovi poklapaju.
+	DDM on {device} asks there: Pair on both if the codes match.	DDM na uređaju {device} tamo traži da se uparite. Uparite se na obe strane ako se kodovi poklapaju.
 #. text in the Browser integration windows (the browser extension)
 #. in the windows that connect DDM with the browsers: DDM was opened inside its zip file, so it runs from a temporary folder that will be deleted
 #, machine

@@ -329,7 +329,7 @@
     <string name="action_allow">Permet</string>
     <string name="action_not_now">Ara no</string>
     <string name="offline_title">Sense xarxa</string>
-    <string name="offline_text">Les baixades continuaran soles quan el telèfon tornі a tenir connexió.</string>
+    <string name="offline_text">Les baixades continuaran soles quan el telèfon torni a tenir connexió.</string>
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">La versió %1$s està disponible</string>
     <string name="update_download">Toca per baixar-la i instal·lar-la</string>

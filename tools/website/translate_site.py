@@ -251,6 +251,8 @@ def why_not(code: str, row: dict, text) -> str | None:
     script = tr.SCRIPT.get(code)
     if script and len(letters) >= 2 and not tr.has_script(PH.sub("", text), script):
         return f"write it in {next(l[4] for l in si.LANGS if l[0] == code)} script"
+    if strange := tr.foreign(code, src, PH.sub(" ", text)):
+        return "letters of another language's script: " + " ".join(strange[:3])
     plain_src, plain_tr = PH.sub("", src), PH.sub("", text)
     if len(plain_src) > 25:
         ratio = len(plain_tr) / len(plain_src)
@@ -330,11 +332,20 @@ def payload(batch: list[dict], terms: list[tuple[str, str]], reasons: dict[str, 
     return out
 
 
+def translated(code: str, cat: si.Catalog, r: dict) -> str | None:
+    """The catalog's translation of row `r`; None too for one with a word in another language's
+    script (taken before that was checked): it is asked for again."""
+    text = cat.get(r["seg"])
+    if text is not None and tr.foreign(code, r["seg"].text, PH.sub(" ", text)):
+        return None
+    return text
+
+
 def run_language(code: str, rows: dict[str, dict], key: str, spend: tr.Spend, workers: int,
                  dry: bool) -> dict:
     lang = next(l for l in si.LANGS if l[0] == code)
     cat = si.Catalog(code)
-    missing = [r for k, r in rows.items() if cat.get(r["seg"]) is None]
+    missing = [r for r in rows.values() if translated(code, cat, r) is None]
     words = sum(len(r["seg"].text.split()) for r in missing)
     if dry or not missing:
         return {"code": code, "missing": len(missing), "words": words}
@@ -471,7 +482,7 @@ def status(rows: dict[str, dict], codes: list[str]) -> None:
     print(f"{total} texts on the site ({sum(len(r['seg'].text.split()) for r in rows.values())} words)")
     for code in codes:
         cat = si.Catalog(code)
-        have = sum(1 for r in rows.values() if cat.get(r["seg"]) is not None)
+        have = sum(1 for r in rows.values() if translated(code, cat, r) is not None)
         fail_file = LOG / f"{code}.failures.json"
         failed = len(json.loads(fail_file.read_text("utf-8"))) if fail_file.exists() else 0
         print(f"  {code:8} {have:5}/{total} done ({100 * have / total:5.1f}%), {total - have} missing"
@@ -494,7 +505,7 @@ def export_languages(codes: list[str], rows: dict[str, dict], out: Path) -> None
     out.mkdir(parents=True, exist_ok=True)
     for code in codes:
         cat = si.Catalog(code)
-        todo = batches([r for r in rows.values() if cat.get(r["seg"]) is None])
+        todo = batches([r for r in rows.values() if translated(code, cat, r) is None])
         if not todo:
             continue
         terms = ui_terms(code)

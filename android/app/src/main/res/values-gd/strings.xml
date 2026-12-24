@@ -320,7 +320,7 @@
     <string name="setting_app_settings_summary">Cànan, ceadan, brathan</string>
     <string name="ddm_on">Air</string>
     <string name="ddm_off">Dheth</string>
-    <string name="widget_idle">Chan eil dad а’ luchdadh a-nuas</string>
+    <string name="widget_idle">Chan eil dad a’ luchdadh a-nuas</string>
     <string name="widget_description">Na tha DDM a’ luchdadh a-nuas, agus putan airson luchdadh a-nuas a chur ris</string>
     <string name="tile_add">Cuir luchdadh a-nuas ris</string>
     <string name="action_pause_all_short">Cuir stad air a h-uile</string>

@@ -470,6 +470,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} season|{n} seasons	រដូវកាល {n}
+#. count in the download list (sizes, speeds, status)
+#. after a video download, when the site doesn't have a small part of the video any more (its log says where the gap is)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} second of this video is missing: its site no longer has it.|{n} seconds of this video are missing: its site no longer has them.	ខ្វះវីដេអូនេះ {n} វិនាទី៖ គេហទំព័រមិនមានវាទៀតទេ។
 #. count in the main window; count in the details pane beside the download list (View → Details pane)
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -549,6 +554,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} watched|{n} watched	បានមើល {n}
+#. count in Options → Connection (several internet connections used at once)
+#. status bar and tray tooltip: {said} is "2 downloading, 1.25 MB/sec", {n} over how many internet connections (Wi-Fi, a cable, a phone) at once
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{said}, {n} network|{said}, {n} networks	{said} ជាមួយបណ្តាញ {n}
 #. count in the Download video window, for a playlist or a channel
 #. {count} = a number (keep the braces as they are)
 #, machine
@@ -562,6 +572,11 @@
 #. in Download video: a playlist title, then how many of its videos are listed so far ({listed}) of how many ({total})
 #, machine
 @plural	{title}: {listed} of {total} video listed|{title}: {listed} of {total} videos listed	{title}៖ វីដេអូ {listed} ក្នុងចំណោម {total} ត្រូវបានរាយបញ្ជី
+#. count in a download's progress window
+#. progress window: {x} is how many times as fast several internet connections are together as the fastest of them, like 1.8
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{x}x with {n} network|{x}x with {n} networks	{x}x ជាមួយបណ្តាញ {n}
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
@@ -722,7 +737,7 @@
 #. tooltip (why a control is greyed) in the Download video window, for a playlist or a channel
 #. why "Number the files by their place in the list" is greyed: the list is a channel's newest videos, whose places change with each new one
 #, machine
-	A channel's videos have no fixed places	វីដេអូរបស់ช่องនេះមិនមានលំដាប់ថេរទេ
+	A channel's videos have no fixed places	វីដេអូរបស់ឆានែលមិនមានទីតាំងថេរទេ
 #. text in the Options window
 #. Options → Sites Logins → New login → Cookies: the tooltip of Import...
 #, machine
@@ -1157,7 +1172,7 @@
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: a kind of film
 #, machine
-	Adventure	ផจญភัย
+	Adventure	ផ្សងព្រេង
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 #, machine
@@ -2000,7 +2015,7 @@
 #. text in the Movies page (films to look through, in the Categories pane)
 #. Movies: on a film's page: who directed it (a series: who made it); {names} one or more names
 #, machine
-	By {names}	Ռեժիսոր՝ {names}
+	By {names}	ដោយ {names}
 #. text in the Options window
 #. Options → Regional: speeds in bytes a second; keep the units in brackets as DDM writes them elsewhere
 #, machine
@@ -8588,7 +8603,7 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's Settings menu: plays a part of the film again and again; the first click marks where it starts
 #, machine
-	Repeat a part	ចាក់ផ្នែកមួយซ้ำ
+	Repeat a part	ចាក់ផ្នែកមួយម្តងទៀត
 #. text in the Scheduler window; option (radio button) in the Scheduler window
 #. Scheduler: start every week on the days ticked after it (the other choice is once, on a date)
 #, machine
@@ -8952,7 +8967,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 #, machine
-	Search torrents by name, or paste a magnet link	ស្វែងរកទորren្តតាមឈ្មោះ ឬបិទភ្ជាប់តំណម៉ាញេត
+	Search torrents by name, or paste a magnet link	ស្វែងរកការទាញយក torrent តាមឈ្មោះ ឬបិទភ្ជាប់តំណ magnet
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's heading
 #, machine
@@ -9361,7 +9376,7 @@
 #. text in the Options window
 #. Options → Regional: label before the unit speeds are written in
 #, machine
-	Show speeds in:	បង្ហាញความเร็วជា៖
+	Show speeds in:	បង្ហាញល្បឿនជា៖
 #. text in a download's progress window; text in the list of settings in Import DDM settings (what each one is called)
 #. checkbox (Options → Downloads, the progress window's When done tab): show the Download complete window when a file finishes
 #, machine
@@ -11258,7 +11273,7 @@
 #. message or event log entry in the main window
 #. Tasks → Import → From the clipboard: the text there has no links (or there is no text)
 #, machine
-	There are no links on the clipboard.	គ្មានតំណនៅក្នុងклипបត។
+	There are no links on the clipboard.	គ្មានតំណនៅក្នុងclipboard ទេ។
 #. text in the Add category and Category properties windows
 #, machine
 	There is already a category with this name	មានប្រភេទមួយដែលមានឈ្មោះនេះរួចហើយ
@@ -12169,7 +12184,7 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player, a song's view: by whom, when the file doesn't say ("Unknown artist")
 #, machine
-	Unknown artist	មិនស្គាល់ศិល្បករ
+	Unknown artist	សិល្បករមិនស្គាល់
 #. text in the Export and Import DDM settings windows
 #. Import DDM settings: button: opens the file's locked passwords with the password typed
 #, machine
@@ -12543,6 +12558,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	volume {n} of it is missing	វ៉ុល {n} របស់វាបាត់
+#. text in Options → Connection (several internet connections used at once)
+#. a kind of network: a virtual private network
+#, machine
+	VPN	វីភីអិន
 #. button in the connection's own rules (metered connections, the data plan, sign-in networks)
 #. button in the window saying a download waits (Data cap, Metered connection, Cheap hours): it waits
 #, machine
@@ -14124,7 +14143,7 @@ extension	Download selected links with DDM	ទាញយកតំណដែលប�
 #. text in the browser extension
 #. item of the extension's toolbar button's right-click menu, in the place of "Download video from this page" while the tab shows a channel of a video site: opens Dannex Download Manager's window for the channel's videos and playlists, to choose from
 #, machine
-extension	Download this channel	ទាញយកช่องនេះ
+extension	Download this channel	ទាញយកឆានែលនេះ
 #. text in the browser extension
 #. the download button on a playlist's own page on YouTube (no video plays there): opens the app's window for every video of the playlist; verb; short
 #. item of the extension's toolbar button's right-click menu, in the place of "Download video from this page" while the tab shows a playlist's own page: opens Dannex Download Manager's window for every video of the playlist
@@ -15490,7 +15509,7 @@ menu	From an &IDM list (.ef2)...	ពីបញ្ជី IDM (.ef2) (&I)...
 #. Tasks → Import: the links in the text on the clipboard
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	From the &clipboard	ពី&клипборд
+menu	From the &clipboard	ពី &clipboard
 #. menu command in the main window
 #. Tasks menu: the latest Site grabber projects, each opening its window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -15785,6 +15804,11 @@ menu	Show &drop target	បង្ហាញគោលដៅ&ទម្លាក់
 #, machine
 menu	Show DDM	បង្ហាញ DDM
 #. menu command in the main window
+#. View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Show download s&peed in the tray tooltip	បង្ហាញ &ល្បឿនក្នុងការណែនាំនៅថាស
+#. menu command in the main window
 #. right-click menu of a download: opens its progress window (or brings it back from the notification area)
 #, machine
 menu	Show progress	បង្ហាញវឌ្ឍនភាព
@@ -15870,11 +15894,6 @@ menu	Theme	ស្បែក
 #. View → Draw with: a greyed note under "OpenGL didn't work here"; why: the graphics card's OpenGL is an old version that draws DDM's windows wrong
 #, machine
 menu	This graphics card's OpenGL is too old	OpenGL របស់កាតក្រាហ្វិកនេះចាស់ពេក
-#. menu command in the main window
-#. Tasks → Export: the addresses (of the downloads chosen when there are several, else of all) to the clipboard
-#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-#, machine
-menu	To the &clipboard	ទៅ&клипборд
 #. menu command in the main window
 #. noun: the toolbar (submenu of View with its settings)
 #, machine

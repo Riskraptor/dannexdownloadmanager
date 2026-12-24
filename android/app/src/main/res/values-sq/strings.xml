@@ -330,7 +330,7 @@
     <string name="offline_title">Nuk ka rrjet</string>
     <string name="offline_text">Shkarkimet vazhdojnë vetë kur telefoni lidhet sërish me internetin.</string>
     <string name="action_wifi">Wi-Fi</string>
-    <string name="update_available">Версioni %1$s është i disponueshëm</string>
+    <string name="update_available">Versioni %1$s është i disponueshëm</string>
     <string name="update_download">Prek për ta shkarkuar dhe instaluar</string>
     <string name="update_getting">Po shkarkohet versioni %1$s…</string>
     <string name="update_ready">Versioni %1$s është gati</string>

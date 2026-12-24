@@ -957,7 +957,7 @@
     <string name="keep_step_battery_unrestricted">Հեռախոսի կարգավորումներում՝ DDM-ի էջում, բացեք «Battery» և ընտրեք «Unrestricted» (կամ «No restrictions»)։</string>
     <string name="keep_step_battery_xiaomi">DDM-ի «Battery saver»-ում ընտրեք «No restrictions»։</string>
     <string name="keep_step_battery_oppo">Հեռախոսի կարգավորումներում՝ DDM-ի էջում, բացեք «Battery usage» և միացրեք «Allow background activity» և «Allow auto launch»։</string>
-    <string name="keep_step_battery_vivo">Հեռախոսի մարտկոցի կարգավորումներում բացեք «Background power consumption management» և թույլատրեք %1$s-ին ֆոնային режимում էներգիա օգտագործել։</string>
+    <string name="keep_step_battery_vivo">Հեռախոսի մարտկոցի կարգավորումներում բացեք «Ֆոնային էներգիայի սպառման կառավարում» և թույլ տվեք, որ %1$s-ը ֆոնային ռեժիմում օգտագործի էներգիա։</string>
     <string name="keep_step_battery_samsung">«Մարտկոց» բաժնում բացեք «Ֆոնային օգտագործման սահմանափակումներ»-ը և ավելացրեք %1$s-ը «Երբեք չքնող հավելվածներ»-ի ցանկում։</string>
     <string name="keep_step_recents">Բացեք վերջին հավելվածները, սեղմած պահեք DDM-ի քարտը (կամ քաշեք այն ներքև) և հպեք կողպեքի պատկերակին, որպեսզի սահեցնելը այն չփակի։</string>
     <string name="notif_behind">Ներբեռնումները կարող են երբեմն դադարել</string>
@@ -1157,7 +1157,7 @@
     <string name="status_recording">Ձայնագրվում է · %1$s · %2$s</string>
     <string name="status_joining">Միավորվում է…</string>
     <string name="action_stop_recording">Կանգնեցնել և պահպանել</string>
-    <string name="recording_ends_note">Դադարեցնում են նաև «Դադարեցնել բոլորը», հերթի կանգառի ժամը և Wi-Fi-ի կամ роуминգի կանոնները։ Ստացվածը պահպանվում է որպես ֆայլ։</string>
+    <string name="recording_ends_note">Դադարեցնել բոլորը, հերթի կանգի ժամը, ինչպես նաև Wi-Fi-ի կամ ռոումինգի կանոնները նույնպես ավարտում են այն․ արդեն ստացվածը պահպանվում է որպես ֆայլ։</string>
     <string name="info_recording_ends">Ավարտվում է</string>
     <string name="video_phone_note">DDM-ը դիտում է էջը և վիդեոն պահպանում է այստեղ</string>
     <string name="video_phone_note_post">DDM-ը պահպանում է դրանում եղած վիդեոները այստեղ․ նկարները պահպանվում են համակարգչով</string>
@@ -1406,7 +1406,7 @@
     <string name="browser_site_uses">Այս կայքը կարող է օգտագործել</string>
     <string name="browser_use_location">Ձեր գտնվելու վայրը</string>
     <string name="browser_use_camera">Տեսախցիկ</string>
-    <string name="browser_use_microphone">Մικրոֆոն</string>
+    <string name="browser_use_microphone">Միկրոֆոն</string>
     <string name="browser_use_protected">Պաշտպանված տեսանյութ</string>
     <string name="browser_windows">Ինքնուրույն բացել պատուհաններ</string>
     <string name="browser_use_ask">Հարցնել նախ</string>
@@ -1416,8 +1416,8 @@
     <string name="browser_use_remember">Հիշել այս կայքի համար</string>
     <string name="browser_ask_location">Թույլ տա՞լ %1$s-ին իմանալ ձեր գտնվելու վայրը։</string>
     <string name="browser_ask_camera">Թույլ տա՞լ %1$s-ին օգտագործել տեսախցիկը։</string>
-    <string name="browser_ask_microphone">Թույլ տա՞լ %1$s-ին օգտագործել մικրոֆոնը։</string>
-    <string name="browser_ask_both">Թույլ տա՞լ %1$s-ին օգտագործել տեսախցիկը և մικրոֆոնը։</string>
+    <string name="browser_ask_microphone">Թույլ տա՞լ %1$s-ին օգտագործել միկրոֆոնը։</string>
+    <string name="browser_ask_both">Թույլ տա՞լ %1$s-ին օգտագործել տեսախցիկն ու միկրոֆոնը։</string>
     <string name="browser_ask_protected">Թույլ տա՞լ %1$s-ին նվագարկել պաշտպանված տեսանյութ։</string>
     <string name="browser_ask_protected_text">Կայքը ստանում է համար, որը ներկայացնում է այս հեռախոսը։ Այդպիսի տեսանյութերը հնարավոր չէ պահպանել։</string>
     <string name="browser_window_held">Էջը ցանկացավ բացել պատուհան</string>

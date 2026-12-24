@@ -737,7 +737,7 @@
 #. tooltip (why a control is greyed) in the Download video window, for a playlist or a channel
 #. why "Number the files by their place in the list" is greyed: the list is a channel's newest videos, whose places change with each new one
 #, machine
-	A channel's videos have no fixed places	არხის ვიდეოებს фиксირებული ადგილი არ აქვთ
+	A channel's videos have no fixed places	ჩანელის ვიდეოებს მუდმივი ადგილები არ აქვთ
 #. text in the Options window
 #. Options → Sites Logins → New login → Cookies: the tooltip of Import...
 #, machine
@@ -3276,11 +3276,11 @@
 #. text in a dialog box
 #. Delete's question, under "Also delete the files from disk" (Windows): check box; unticked, finished files go to the Recycle Bin, where they can be had back
 #, machine
-	Delete for good, not to the Recycle Bin	სამუდამოდ წაშლა, არა ნაგვის урნაში
+	Delete for good, not to the Recycle Bin	სამუდამოდ წაიშალოს, არა სანაგვეში
 #. text in a dialog box
 #. Delete's question, under "Also delete the files from disk" (macOS, Linux): check box; unticked, finished files go to the Trash, where they can be had back
 #, machine
-	Delete for good, not to the Trash	სამუდამოდ წაშლა, არა ნაგვის урნაში
+	Delete for good, not to the Trash	სამუდამოდ წაიშალოს, არა ნაგვის ურნაში
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. title of the question asked before a grabber project is deleted
 #, machine
@@ -11158,7 +11158,7 @@
 #. text in why a download failed (the list, its progress window)
 #. an error: DDM's torrent engine stopped while a magnet link's file list was looked up (DDM is closing)
 #, machine
-	the torrent engine was stopped	торрент-ძრავა შეჩერდა
+	the torrent engine was stopped	ტორენტის ძრავა გაჩერდა
 #. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
 #, machine
@@ -11166,11 +11166,11 @@
 #. text in the remote control (its page in a phone's browser, its messages)
 #. remote control page (on a phone): a torrent sent to DDM wasn't added: its list of files couldn't be read
 #, machine
-	The torrent was not added: DDM could not read it.	торрент არ დაემატა: DDM-მა ვერ წაიკითხა.
+	The torrent was not added: DDM could not read it.	ტორენტი არ დაემატა: DDM-მა ვერ წაიკითხა იგი.
 #. text in the remote control (its page in a phone's browser, its messages)
 #. remote control page (on a phone): a torrent sent to DDM wasn't added: files of its names are in its folder on the computer, and DDM writes over none of them
 #, machine
-	The torrent was not added: its files are on the computer already.	торрент არ დაემატა: მისი ფაილები კომპიუტერში უკვე არსებობს.
+	The torrent was not added: its files are on the computer already.	ტორენტი არ დაემატა: მისი ფაილები კომპიუტერზე უკვე არსებობს.
 #. text in the remote control (its page in a phone's browser, its messages)
 #. remote control page (on a phone): a magnet link sent to DDM wasn't added: no other computer that shares the torrent answered in time
 #, machine
@@ -12936,7 +12936,7 @@
 	Windows Defender Firewall keeps phones and computers on private networks from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private.	Windows Defender Firewall კერძო (საშინაო) ქსელებში ტელეფონებსა და კომპიუტერებს DDM-თან კავშირს უკრძალავს. დასაშვებად: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: მონიშნეთ Private.
 #. text in the messages of the Windows version
 #, machine
-	Windows deleted it for good instead of putting it in the Recycle Bin	Windows-მა ის სამუდამოდ წაშალა და არ გადაიტანა ნაგვის урნაში
+	Windows deleted it for good instead of putting it in the Recycle Bin	Windows-მა ის სამუდამოდ წაშალა და არა სანაგვეში გადაიტანა
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -14383,7 +14383,7 @@ extension	OFF	გამ
 #. text in the browser extension
 #. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
 #, machine
-extension	On your phone, use Dannex for Android.	თქვენს телефონზე გამოიყენეთ Dannex for Android.
+extension	On your phone, use Dannex for Android.	თქვენს telefonზე გამოიყენეთ Dannex for Android.
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 #, machine

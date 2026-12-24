@@ -321,6 +321,10 @@ def main():
             # A text that kept its English (it failed before) is asked again.
             if n in kept.get(code, ()):
                 continue
+            # So is one with a word in another language's script (it was taken before the check).
+            english = rows[n].get("text") or rows[n]["forms"]["other"]
+            if any(tr.foreign(code, english, f) for f in (t.values() if isinstance(t, dict) else (t,))):
+                continue
             have[n] = t
         todo = [n for n in rows if n not in have]
         state[code] = {"code": code, "lang": lang, "forms": forms, "have": have, "todo": todo,

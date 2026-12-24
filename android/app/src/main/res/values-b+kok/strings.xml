@@ -663,7 +663,7 @@
     <string name="save_to_phone_existing">हे फोनांत दवरूंक आधींच आसा</string>
     <string name="from_computer">%1$s कडल्यान</string>
     <string name="notif_progress_unknown">%1$s · %2$s</string>
-    <string name="notif_sent_ask">%1$s ην एक फायल धाडलो: ती दवरूंक जाय?</string>
+    <string name="notif_sent_ask">%1$s फायल धाडल्यात: ती सेव्ह करूं?</string>
     <string name="saved_in_folder">%1$s त दवरलां</string>
     <string name="problem_disk_full_waiting">फोन भरला. जागो जाल्यार आपसूक पुडें सुरू जातलो.</string>
     <string name="problem_folder_waiting">ताचो फोल्डर पावना (मेमरी कार्ड काडून घेतला?). फोल्डर परत आयिल्यार ते आपसूक पुडें सरतलें.</string>
@@ -1108,7 +1108,7 @@
     <string name="info_queue">रांग</string>
     <string name="info_resume">थांबलें तर</string>
     <string name="info_resume_yes">जंय थांबलें तिथल्यान पुढें चलता</string>
-    <string name="info_resume_no">सर्व्हर परतून सुरू करतا</string>
+    <string name="info_resume_no">हाचो सर्व्हर पयलीपासून सुरू करपाक लावता</string>
     <string name="info_resume_unknown">सुरू जातकच कळटा</string>
     <string name="info_page">हाचेर सापडलें</string>
     <string name="info_finished">पुराय जालें</string>

@@ -413,7 +413,7 @@
     <string name="search_state_metered">%1$s czeka: jego połączenie jest taryfikowane. Torrenty pojawią się, gdy przestanie być.</string>
     <string name="search_state_plan">%1$s czeka: osiągnięto limit transferu jego pakietu danych (Harmonogram → Pakiet danych).</string>
     <string name="search_state_downloads">%1$s czeka, aż zakończą się pobierania. W DDM na tym komputerze: Wyszukiwanie → Ustawienia… → Kontynuuj podczas pobierań.</string>
-    <string name="search_state_no_network">Żaden węzeł DHT nie odpowiada na: %1$s. Brak tam internetu lub zaporа sieciowa blokuje ruch UDP protokołu BitTorrent.</string>
+    <string name="search_state_no_network">Żaden węzeł DHT nie odpowiada na urządzeniu %1$s: brak połączenia z internetem lub zapora blokuje ruch UDP protokołu BitTorrent.</string>
     <string name="search_state_other">Indeks na: %1$s rośnie, gdy wyszukiwanie torrentów jest włączone.</string>
     <string name="search_nothing_off">Wyszukiwanie torrentów jest wyłączone na komputerze: indeks nie rośnie, dopóki nie zostanie tam włączone.</string>
     <string name="search_sent_to">Wysłano do: %1$s. Otworzy się tam w oknie Dodaj torrent.</string>
