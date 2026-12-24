@@ -149,7 +149,7 @@ fn the_menu_items_shown() {
     let mut r = CaptureRules::default();
     assert_eq!(r.menu_shown(), MENU_ITEMS.to_vec());
     r.browser_menu_hidden = vec!["images".into(), "later".into(), "all".into()];
-    assert_eq!(r.menu_shown(), vec!["link", "selected", "media"]);
+    assert_eq!(r.menu_shown(), vec!["link", "selected", "media", "tabs"]);
     r.browser_menu_hidden = MENU_ITEMS.iter().map(|s| s.to_string()).collect();
     assert!(r.menu_shown().is_empty());
 }
