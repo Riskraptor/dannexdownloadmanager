@@ -7,12 +7,15 @@ use super::*;
 
 /// Written before a watched start, removed once its first frame is drawn.
 pub(super) const STARTING: &str = "starting";
+/// In [`STARTING`]'s file once that start waits longer because the whole computer is busy.
+pub(super) const BUSY_NOW: &str = "busy";
 /// Why that way couldn't draw here.
 pub(super) const FAILED: &str = "failed.txt";
 /// When DDM's window last stopped inside that way's driver and went on.
 const STOPPED: &str = "stopped";
 
-const DAY: u64 = 24 * 60 * 60;
+const HOUR: u64 = 60 * 60;
+const DAY: u64 = 24 * HOUR;
 
 /// Why a way couldn't draw here, for View → Draw with's note.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +25,9 @@ pub enum Why {
     NoAdapter,
     /// Its first frame didn't come within [`FIRST_FRAME_WITHIN`].
     NoFirstFrame,
+    /// Its first frame didn't come, or the start was ended before it, while the whole computer was
+    /// busy with other programs' work.
+    Busy,
     /// A start with it ended before its first frame (a crash or a kill in the driver).
     EndedEarly,
     /// The graphics card was lost twice within 10 minutes.
@@ -37,9 +43,10 @@ pub enum Why {
 }
 
 impl Why {
-    pub(super) const ALL: [Why; 8] = [
+    pub(super) const ALL: [Why; 9] = [
         Why::NoAdapter,
         Why::NoFirstFrame,
+        Why::Busy,
         Why::EndedEarly,
         Why::LostTwice,
         Why::FrozeInDriver,
@@ -53,6 +60,7 @@ impl Why {
         match self {
             Why::NoAdapter => "no-adapter",
             Why::NoFirstFrame => "no-first-frame",
+            Why::Busy => "busy",
             Why::EndedEarly => "ended-early",
             Why::LostTwice => "lost-twice",
             Why::FrozeInDriver => "froze-in-driver",
@@ -74,12 +82,15 @@ impl Why {
 /// How long a way that failed for `why` is passed over, the `tries`th time in a row: twice as
 /// long after each try that fails. None: until the drivers change or it is chosen again.
 ///
-/// A late first frame, a start that ended early or a card lost twice can come from a busy computer,
-/// a shutdown or a driver's reset: a week, up to three months. What can't start, or stops inside
+/// A computer that was busy says nothing against the way itself, and is seldom busy for long: an
+/// hour, up to about five days when it is so at each start. A late first frame, a start that ended
+/// early or a card lost twice can come from a shutdown or a driver's reset: a week, up to three
+/// months. What can't start, or stops inside
 /// the driver, seldom mends by itself and costs a lost window each time: a month, up to half a
 /// year. An OpenGL too old stays so until its driver changes.
 pub(super) fn wait(why: Why, tries: u32) -> Option<u64> {
     let (first, most) = match why {
+        Why::Busy => (HOUR, 7 * DAY),
         Why::NoFirstFrame | Why::EndedEarly | Why::LostTwice => (7 * DAY, 90 * DAY),
         Why::NoAdapter | Why::Other | Why::FrozeInDriver | Why::CrashedInDriver => {
             (30 * DAY, 180 * DAY)
@@ -165,10 +176,12 @@ impl Failure {
         }
     }
 
-    /// The failure that follows this one in a row with the same drivers: how many it makes. One
-    /// long after its time to be tried again begins anew.
-    fn tries_after(&self, now: u64, drivers: &str) -> u32 {
-        let in_a_row = (self.drivers.is_empty() || drivers.is_empty() || self.drivers == drivers)
+    /// The failure for `why` that follows this one in a row with the same drivers: how many it
+    /// makes. One long after its time to be tried again begins anew, and so does one that a busy
+    /// computer had no part in after those it had.
+    pub(super) fn tries_after(&self, why: Why, now: u64, drivers: &str) -> u32 {
+        let in_a_row = (self.why == Why::Busy) == (why == Why::Busy)
+            && (self.drivers.is_empty() || drivers.is_empty() || self.drivers == drivers)
             && now
                 < self
                     .when
@@ -299,9 +312,12 @@ pub fn failed_before() -> Failed {
     let mut failed = Failed::default();
     for api in ways() {
         let name = api.name();
-        if file(api, STARTING).is_some_and(|f| f.exists()) {
-            let why = format!("the last start with {name} ended before its first frame");
-            remember(api, Why::EndedEarly, &why);
+        if let Some(marker) = file(api, STARTING).filter(|f| f.exists()) {
+            let marker = std::fs::read_to_string(marker).unwrap_or_default();
+            let (why, meanwhile) = ended_early(&marker);
+            let said =
+                format!("the last start with {name} ended before its first frame{meanwhile}");
+            remember(api, why, &said);
             remove(api, STARTING);
         }
         let Some(f) = on_disk(api) else { continue };
@@ -322,6 +338,16 @@ pub fn failed_before() -> Failed {
         }
     }
     failed
+}
+
+/// Why a start ended before its first frame, from the marker it left, and what to add to it: the
+/// first frame's watch writes there that the computer is [`BUSY_NOW`].
+pub(super) fn ended_early(marker: &str) -> (Why, &'static str) {
+    if marker.trim() == BUSY_NOW {
+        (Why::Busy, ", the computer busy")
+    } else {
+        (Why::EndedEarly, "")
+    }
 }
 
 /// The ways that failed here, or whose start hasn't drawn yet. Only looks (the crash monitor: its
@@ -345,7 +371,7 @@ pub(super) fn remember(api: Api, why: Why, details: &str) {
         why,
         details: details.to_owned(),
         when: now,
-        tries: on_disk(api).map_or(1, |before| before.tries_after(now, drivers)),
+        tries: on_disk(api).map_or(1, |before| before.tries_after(why, now, drivers)),
         drivers: drivers.to_owned(),
         told: false,
     };

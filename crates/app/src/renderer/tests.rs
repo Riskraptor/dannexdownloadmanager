@@ -218,6 +218,27 @@ fn a_way_that_failed_is_tried_again() {
     assert!(!late.waits(NOW - 365 * DAY, same));
 }
 
+/// A computer busy with other programs' work for a minute made DDM draw without the graphics card
+/// for a week: that says nothing against the card, so it is tried again after an hour.
+#[test]
+fn a_busy_computer_is_no_fault_of_the_way() {
+    const HOUR: u64 = 3600;
+    let same = "32.0.15.6094";
+    assert!(failure(Why::Busy, 1).waits(NOW + HOUR - 1, same));
+    assert!(!failure(Why::Busy, 1).waits(NOW + HOUR, same));
+    assert!(!failure(Why::Busy, 2).waits(NOW + 2 * HOUR, same));
+    assert!(wait(Why::Busy, u32::MAX).is_some_and(|w| w <= 7 * DAY));
+    // In a row among themselves only: a frame late for no such reason begins its own count.
+    let busy = failure(Why::Busy, 4);
+    assert_eq!(busy.tries_after(Why::Busy, NOW + DAY, same), 5);
+    assert_eq!(busy.tries_after(Why::NoFirstFrame, NOW + DAY, same), 1);
+    let late = failure(Why::NoFirstFrame, 2);
+    assert_eq!(late.tries_after(Why::EndedEarly, NOW + 20 * DAY, same), 3);
+    // A start ended by hand while it waited for the busy computer.
+    assert_eq!(ended_early("busy").0, Why::Busy);
+    assert_eq!(ended_early("").0, Why::EndedEarly);
+}
+
 /// Just after the graphics card was lost its driver is still coming back: a start that finds no
 /// card then isn't remembered (DDM drew without it for a month). A crash there is.
 #[test]

@@ -99,7 +99,8 @@ fn first_frame_in_time(n: u32, attempt: Attempt) {
     // The API's time only: DDM's own work meanwhile isn't counted (#280).
     let mut within = FIRST_FRAME_WITHIN;
     let mut since = cpu_times();
-    loop {
+    // Was the computer busy to the last?
+    let why = loop {
         if !watched(n) {
             return;
         }
@@ -112,32 +113,54 @@ fn first_frame_in_time(n: u32, attempt: Attempt) {
         // for longer, up to FIRST_FRAME_MOST, while it stays that busy.
         let now = cpu_times();
         let busy = busy_share(since, now);
-        if busy.is_some_and(|b| b >= BUSY) && within < FIRST_FRAME_MOST {
+        let busy_now = busy.is_some_and(|b| b >= BUSY);
+        if busy_now && within < FIRST_FRAME_MOST {
             tracing::info!(
                 "{}: no first frame within {} s, the computer {:.0} % busy: waiting longer",
                 attempt.name(),
                 within.as_secs(),
                 busy.unwrap_or(0.0) * 100.0
             );
+            // Ended now (a person who tires of waiting), it wasn't the way's fault either.
+            say_busy(n, attempt.api());
             within = (within + FIRST_FRAME_WITHIN).min(FIRST_FRAME_MOST);
             since = now;
             continue;
         }
-        break;
-    }
+        break if busy_now {
+            Why::Busy
+        } else {
+            Why::NoFirstFrame
+        };
+    };
     // Remembered as this reason, not as a start that ended before its first frame. (It may have
     // drawn just now.)
     if !watched(n) || watch_over().is_none() {
         return;
     }
-    let why = format!(
-        "{} drew no first frame within {} s ({} s after start)",
+    let said = format!(
+        "{} drew no first frame within {} s ({} s after start{})",
         attempt.name(),
         within.as_secs(),
-        since_start() / 1000
+        since_start() / 1000,
+        if why == Why::Busy {
+            ", the computer busy"
+        } else {
+            ""
+        }
     );
-    remember(attempt.api(), Why::NoFirstFrame, &why);
-    start_again(&why);
+    remember(attempt.api(), why, &said);
+    start_again(&said);
+}
+
+/// Start `n`'s marker says the computer is busy, unless that start is over (its marker gone).
+fn say_busy(n: u32, api: Api) {
+    if let Ok(w) = WATCHED.lock()
+        && w.is_some_and(|w| w.0 == n)
+        && let Some(f) = file(api, STARTING)
+    {
+        let _ = std::fs::write(f, BUSY_NOW);
+    }
 }
 
 /// How busy the whole computer must have been (a share of its processors' time) for a late first
