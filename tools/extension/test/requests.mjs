@@ -144,7 +144,8 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
     .pop()[1]
     .addRules.filter((r) => r.action.type === "allow")
     .map((r) => r.condition.regexFilter)
-    .filter((f) => !f.includes("apps-viewer"));
+    // Without those of the files only their page can use (opened.mjs).
+    .filter((f) => !/apps-viewer|colab|telegram/.test(f));
   assert.deepEqual(allowed, ["^[a-z][a-z0-9+.-]*://example\\.test/private/.*$", "^https://a\\.test/x\\.pdf$"]);
   for (const [url, re] of [
     ["https://example.test/private/doc.pdf", allowed[0]],

@@ -48,7 +48,22 @@ const added = (calls) => calls.filter((c) => c[0] === "dnr").flatMap((c) => c[1]
   load(all.api, false);
   await settle();
   assert.ok(added(all.calls).find((r) => r.id === 1).condition.responseHeaders[0].values.includes("application/pdf*"), "*");
-  ok("opened files: frames too, patterns in File types, never a download's own header");
+  // The files only their page can use keep opening, in a frame too: made downloads, the extension
+  // would leave them to the browser, which would then save what the page meant to show.
+  const allowed = (url) =>
+    added(all.calls).some((r) => r.action.type === "allow" && r.condition.resourceTypes.includes("sub_frame") && new RegExp(r.condition.regexFilter, "i").test(url));
+  for (const url of [
+    "https://us-west1-colab.googleusercontent.com/files/out.pdf?colab-runtime-proxy-token=secret",
+    "https://8080-m-s-1.us-west1.prod.r.colab.dev/files/out.pdf?a=1&colab-runtime-proxy-token=x",
+    "https://web.telegram.org/a/progressive/document123",
+    "https://doc-0s-4k-apps-viewer.googleusercontent.com/viewer/secure/pdf/a/b.pdf",
+  ]) {
+    assert.ok(allowed(url), url);
+  }
+  for (const url of ["https://downloads.example/out.pdf?colab-runtime-proxy-token=x", "https://colab.googleusercontent.com.example/x.pdf?colab-runtime-proxy-token=x", "https://prod.r.colab.dev/files/out.pdf", "https://telegram.org/file.pdf"]) {
+    assert.ok(!allowed(url), url);
+  }
+  ok("opened files: frames too, patterns in File types, never a download's own header nor a file only its page can use");
 }
 
 // The rule's header takes the place of the server's own: the name it gave is kept, for DDM and for
