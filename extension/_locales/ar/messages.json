@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "تنزيل جميع الصور باستخدام DDM"
   },
+  "menu_tabs": {
+    "message": "تنزيل الروابط من كل علامات التبويب المفتوحة باستخدام DDM"
+  },
   "menu_media": {
     "message": "تنزيل جميع مقاطع الفيديو والصوت باستخدام DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "موقعه ضمن قائمة المواقع التي يتركها Dannex Download Manager (الخيارات ← أنواع الملفات)."
   },
+  "declined_page_site": {
+    "message": "جاء من صفحة ضمن قائمة Dannex Download Manager للمواقع التي تترك دون تدخل (الخيارات ← أنواع الملفات)."
+  },
   "declined_address": {
     "message": "عنوانه ضمن قائمة العناوين التي يتركها Dannex Download Manager (الخيارات ← أنواع الملفات)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "قائمة التشغيل كاملة…"
+  },
+  "video_this": {
+    "message": "هذا الفيديو"
+  },
+  "video_whole": {
+    "message": "قائمة التشغيل كاملة"
+  },
+  "video_whole_count": {
+    "message": "قائمة التشغيل كاملة ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "تنزيل قائمة التشغيل هذه"
+  },
+  "video_list_page_count": {
+    "message": "تنزيل قائمة التشغيل هذه ($count$ فيديو)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "تنزيل كل الفيديوهات الـ$count$",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "تنزيل الفيديو من هذه الصفحة"
   },
+  "toolbar_playlist": {
+    "message": "تنزيل قائمة التشغيل هذه"
+  },
+  "toolbar_channel": {
+    "message": "تنزيل هذه القناة"
+  },
   "toolbar_all": {
     "message": "تنزيل كل الارتباطات من هذه الصفحة"
+  },
+  "toolbar_tabs": {
+    "message": "تنزيل الروابط من كل علامات التبويب المفتوحة"
+  },
+  "toolbar_reading_tabs": {
+    "message": "جار قراءة علامات التبويب المفتوحة بحثا عن روابطها..."
+  },
+  "toolbar_no_tabs": {
+    "message": "لا توجد علامة تبويب مفتوحة للقراءة. تختار المواقع المراد قراءتها في DDM: الخيارات، عام، عناصر القائمة."
+  },
+  "toolbar_no_tab_links": {
+    "message": "لم يعثر على أي رابط في علامات التبويب المفتوحة."
+  },
+  "toolbar_private_links": {
+    "message": "لا يمكن عرض روابط النافذة الخاصة لـDDM الآخر في هذا المستعرض، إذ ستفتح صفحتها في نافذة عادية."
   },
   "toolbar_no_links": {
     "message": "لا تحتوي هذه الصفحة على ارتباطات للتنزيل."
   },
   "toolbar_drm": {
     "message": "فيديو هذه الصفحة أو صوتها محمي من النسخ (DRM): لا يمكن تنزيله."
+  },
+  "links_title": {
+    "message": "روابط $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "حدد ما ينبغي على Dannex Download Manager هناك تنزيله. تبقى بيانات تسجيل دخولك في هذا المستعرض، فقد لا يعمل الرابط الذي يحتاجها هناك."
+  },
+  "links_search": {
+    "message": "ابحث في هذه الروابط"
+  },
+  "links_all": {
+    "message": "كل الروابط المعروضة"
+  },
+  "links_download": {
+    "message": "تنزيل"
+  },
+  "links_count": {
+    "message": "محدد: $n$ من $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "جار إضافة $n$ من $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "أضيف هناك: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "لم تضف: $n$. ما زالت محددة: أعد المحاولة.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "لم تعد هذه الروابط موجودة هنا. عد إلى صفحتها واختر تنزيل كل الروابط مجددا."
   }
 }

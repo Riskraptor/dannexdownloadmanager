@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "ดาวน์โหลดรูปภาพทั้งหมดด้วย DDM"
   },
+  "menu_tabs": {
+    "message": "ดาวน์โหลดลิงก์จากแท็บที่เปิดทั้งหมดด้วย DDM"
+  },
   "menu_media": {
     "message": "ดาวน์โหลดวิดีโอและเสียงทั้งหมดด้วย DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "ไซต์นี้อยู่ในรายการไซต์ที่ Dannex Download Manager ไม่รับการดาวน์โหลด (ตัวเลือก → ชนิดไฟล์)"
   },
+  "declined_page_site": {
+    "message": "ไฟล์นี้มาจากหน้าที่อยู่ในรายการเว็บไซต์ของ Dannex Download Manager ที่ไม่ให้รับการดาวน์โหลด (ตัวเลือก → ประเภทไฟล์)"
+  },
   "declined_address": {
     "message": "ที่อยู่นี้อยู่ในรายการที่อยู่ที่ Dannex Download Manager ไม่รับ (ตัวเลือก → ชนิดไฟล์)"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "เพลย์ลิสต์ทั้งหมด…"
+  },
+  "video_this": {
+    "message": "วิดีโอนี้"
+  },
+  "video_whole": {
+    "message": "ทั้งเพลย์ลิสต์"
+  },
+  "video_whole_count": {
+    "message": "ทั้งเพลย์ลิสต์ ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "ดาวน์โหลดเพลย์ลิสต์นี้"
+  },
+  "video_list_page_count": {
+    "message": "ดาวน์โหลดเพลย์ลิสต์นี้ ($count$ วิดีโอ)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "ดาวน์โหลดวิดีโอทั้งหมด $count$ รายการ",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "ดาวน์โหลดวิดีโอจากหน้านี้"
   },
+  "toolbar_playlist": {
+    "message": "ดาวน์โหลดเพลย์ลิสต์นี้"
+  },
+  "toolbar_channel": {
+    "message": "ดาวน์โหลดช่องนี้"
+  },
   "toolbar_all": {
     "message": "ดาวน์โหลดลิงก์ทั้งหมดจากหน้านี้"
+  },
+  "toolbar_tabs": {
+    "message": "ดาวน์โหลดลิงก์จากแท็บที่เปิดทั้งหมด"
+  },
+  "toolbar_reading_tabs": {
+    "message": "กำลังอ่านลิงก์ในแท็บที่เปิดอยู่..."
+  },
+  "toolbar_no_tabs": {
+    "message": "ไม่มีแท็บที่เปิดอยู่ให้อ่าน เว็บไซต์ที่จะอ่านเลือกได้ใน DDM: ตัวเลือก, ทั่วไป, รายการเมนู"
+  },
+  "toolbar_no_tab_links": {
+    "message": "ไม่พบลิงก์ในแท็บที่เปิดอยู่"
+  },
+  "toolbar_private_links": {
+    "message": "ไม่สามารถแสดงลิงก์จากหน้าต่างส่วนตัวไปยัง DDM อีกเครื่องในเบราว์เซอร์นี้ได้ เพราะหน้าจะเปิดในหน้าต่างปกติ"
   },
   "toolbar_no_links": {
     "message": "หน้านี้ไม่มีลิงก์ให้ดาวน์โหลด"
   },
   "toolbar_drm": {
     "message": "วิดีโอหรือเสียงในหน้านี้ได้รับการป้องกันการคัดลอก (DRM): ดาวน์โหลดไม่ได้"
+  },
+  "links_title": {
+    "message": "ลิงก์สำหรับ $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "ทำเครื่องหมายสิ่งที่ Dannex Download Manager เครื่องนั้นควรดาวน์โหลด การลงชื่อเข้าใช้ของคุณยังคงอยู่ในเบราว์เซอร์นี้ ลิงก์ที่ต้องใช้การลงชื่อเข้าใช้อาจใช้งานไม่ได้ที่นี่"
+  },
+  "links_search": {
+    "message": "ค้นหาลิงก์เหล่านี้"
+  },
+  "links_all": {
+    "message": "ลิงก์ทั้งหมดที่แสดง"
+  },
+  "links_download": {
+    "message": "ดาวน์โหลด"
+  },
+  "links_count": {
+    "message": "ทำเครื่องหมายแล้ว: $n$ จาก $total$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "กำลังเพิ่ม $n$ จาก $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "เพิ่มไปแล้ว: $n$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "ไม่ได้เพิ่ม: $n$ ยังคงทำเครื่องหมายไว้ ลองอีกครั้ง",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "ลิงก์เหล่านี้ไม่อยู่แล้ว กลับไปที่หน้าเดิมแล้วเลือก ดาวน์โหลดลิงก์ทั้งหมดอีกครั้ง"
   }
 }

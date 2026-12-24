@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Descărcați toate imaginile cu DDM"
   },
+  "menu_tabs": {
+    "message": "Descărcați linkurile din toate filele deschise cu DDM"
+  },
   "menu_media": {
     "message": "Descărcați toate videoclipurile și fișierele audio cu DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Site-ul lui se află în lista de site-uri pe care Dannex Download Manager le lasă deoparte (Opțiuni → Tipuri de fișiere)."
   },
+  "declined_page_site": {
+    "message": "Provine de pe o pagină din lista Dannex Download Manager de site-uri care trebuie lăsate în pace (Opțiuni → Tipuri de fișiere)."
+  },
   "declined_address": {
     "message": "Adresa lui se află în lista de adrese pe care Dannex Download Manager le lasă deoparte (Opțiuni → Tipuri de fișiere)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Toată lista de redare…"
+  },
+  "video_this": {
+    "message": "Acest videoclip"
+  },
+  "video_whole": {
+    "message": "Tot playlistul"
+  },
+  "video_whole_count": {
+    "message": "Tot playlistul ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Descărcați acest playlist"
+  },
+  "video_list_page_count": {
+    "message": "Descărcați acest playlist ($count$ videoclipuri)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Descărcați toate cele $count$ videoclipuri",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Descărcarea videoclipului din această pagină"
   },
+  "toolbar_playlist": {
+    "message": "Descărcați acest playlist"
+  },
+  "toolbar_channel": {
+    "message": "Descărcați acest canal"
+  },
   "toolbar_all": {
     "message": "Descărcarea tuturor linkurilor din această pagină"
+  },
+  "toolbar_tabs": {
+    "message": "Descărcați linkurile din toate filele deschise"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Se citesc linkurile din filele deschise..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nicio filă deschisă de citit. Site-urile de citit se aleg în DDM: Opțiuni, General, elemente de meniu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Nu s-a găsit niciun link în filele deschise."
+  },
+  "toolbar_private_links": {
+    "message": "Linkurile dintr-o fereastră privată nu pot fi listate pentru celălalt DDM din acest browser: pagina lor s-ar deschide într-o fereastră normală."
   },
   "toolbar_no_links": {
     "message": "Această pagină nu are linkuri de descărcat."
   },
   "toolbar_drm": {
     "message": "Videoclipul sau sunetul din această pagină este protejat la copiere (DRM) și nu poate fi descărcat."
+  },
+  "links_title": {
+    "message": "Linkuri pentru $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Bifați ce ar trebui să descarce Dannex Download Manager acolo. Autentificările dvs. rămân în acest browser: un link care necesită autentificare s-ar putea să nu funcționeze acolo."
+  },
+  "links_search": {
+    "message": "Căutați în aceste linkuri"
+  },
+  "links_all": {
+    "message": "Toate linkurile afișate"
+  },
+  "links_download": {
+    "message": "Descărcare"
+  },
+  "links_count": {
+    "message": "Bifate: $n$ din $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Se adaugă $n$ din $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Adăugate acolo: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Neadăugate: $n$. Sunt încă bifate: încercați din nou.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Aceste linkuri nu mai sunt aici. Reveniți la pagina lor și alegeți din nou Descărcați toate linkurile."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Muat turun semua imej dengan DDM"
   },
+  "menu_tabs": {
+    "message": "Muat turun pautan daripada semua tab terbuka dengan DDM"
+  },
   "menu_media": {
     "message": "Muat turun semua video dan audio dengan DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Tapaknya ada dalam senarai tapak yang dibiarkan oleh Dannex Download Manager (Pilihan → Jenis fail)."
   },
+  "declined_page_site": {
+    "message": "Ia datang daripada halaman dalam senarai Dannex Download Manager bagi tapak yang tidak perlu diambil alih (Pilihan → Jenis fail)."
+  },
   "declined_address": {
     "message": "Alamatnya ada dalam senarai alamat yang dibiarkan oleh Dannex Download Manager (Pilihan → Jenis fail)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Seluruh senarai main…"
+  },
+  "video_this": {
+    "message": "Video ini"
+  },
+  "video_whole": {
+    "message": "Senarai main penuh"
+  },
+  "video_whole_count": {
+    "message": "Senarai main penuh ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Muat turun senarai main ini"
+  },
+  "video_list_page_count": {
+    "message": "Muat turun senarai main ini ($count$ video)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Muat turun semua $count$ video",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Muat turun video daripada halaman ini"
   },
+  "toolbar_playlist": {
+    "message": "Muat turun senarai main ini"
+  },
+  "toolbar_channel": {
+    "message": "Muat turun saluran ini"
+  },
   "toolbar_all": {
     "message": "Muat turun semua pautan daripada halaman ini"
+  },
+  "toolbar_tabs": {
+    "message": "Muat turun pautan daripada semua tab terbuka"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Membaca pautan dalam tab terbuka..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Tiada tab terbuka untuk dibaca. Tapak yang hendak dibaca dipilih dalam DDM: Pilihan, Umum, item menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Tiada pautan ditemui dalam tab terbuka."
+  },
+  "toolbar_private_links": {
+    "message": "Pautan dalam tetingkap inkognito tidak dapat disenaraikan untuk DDM yang lain dalam pelayar ini: halamannya akan dibuka dalam tetingkap biasa."
   },
   "toolbar_no_links": {
     "message": "Halaman ini tiada pautan untuk dimuat turun."
   },
   "toolbar_drm": {
     "message": "Video atau bunyi halaman ini dilindungi salinan (DRM): tidak dapat dimuat turun."
+  },
+  "links_title": {
+    "message": "Pautan untuk $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Tanda apa yang Dannex Download Manager patut muat turun. Log masuk anda kekal dalam pelayar ini: pautan yang memerlukannya mungkin tidak berfungsi di sana."
+  },
+  "links_search": {
+    "message": "Cari pautan ini"
+  },
+  "links_all": {
+    "message": "Semua pautan dipaparkan"
+  },
+  "links_download": {
+    "message": "Muat turun"
+  },
+  "links_count": {
+    "message": "Ditanda: $n$ daripada $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Menambah $n$ daripada $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Ditambah di sana: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Tidak ditambah: $n$. Pautan masih ditanda: cuba lagi.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Pautan ini tidak lagi wujud di sini. Kembali ke halamannya dan pilih Muat turun semua pautan sekali lagi."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDMతో అన్ని చిత్రాలను డౌన్‌లోడ్ చేయండి"
   },
+  "menu_tabs": {
+    "message": "DDMతో తెరిచి ఉన్న అన్ని ట్యాబ్‌ల నుండి లింక్‌లను డౌన్‌లోడ్ చేయండి"
+  },
   "menu_media": {
     "message": "DDMతో అన్ని వీడియోలు, ఆడియోను డౌన్‌లోడ్ చేయండి"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "దీని సైట్ Dannex Download Manager వదిలేసే సైట్ల జాబితాలో ఉంది (ఎంపికలు → ఫైల్ రకాలు)."
   },
+  "declined_page_site": {
+    "message": "ఇది Dannex Download Manager యొక్క వదిలేయవలసిన సైట్‌ల జాబితాలోని పేజీ నుండి వచ్చింది (ఎంపికలు → ఫైల్ రకాలు)."
+  },
   "declined_address": {
     "message": "దీని చిరునామా Dannex Download Manager వదిలేసే చిరునామాల జాబితాలో ఉంది (ఎంపికలు → ఫైల్ రకాలు)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "మొత్తం ప్లేలిస్ట్…"
+  },
+  "video_this": {
+    "message": "ఈ వీడియో"
+  },
+  "video_whole": {
+    "message": "మొత్తం ప్లేలిస్ట్"
+  },
+  "video_whole_count": {
+    "message": "మొత్తం ప్లేలిస్ట్ ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "ఈ ప్లేలిస్ట్‌ను డౌన్‌లోడ్ చేయండి"
+  },
+  "video_list_page_count": {
+    "message": "ఈ ప్లేలిస్ట్‌ను డౌన్‌లోడ్ చేయండి ($count$ వీడియోలు)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "అన్ని $count$ వీడియోలను డౌన్‌లోడ్ చేయండి",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "ఈ పేజీలోని వీడియోను డౌన్‌లోడ్ చేయండి"
   },
+  "toolbar_playlist": {
+    "message": "ఈ ప్లేలిస్ట్‌ను డౌన్‌లోడ్ చేయండి"
+  },
+  "toolbar_channel": {
+    "message": "ఈ ఛానల్‌ను డౌన్‌లోడ్ చేయండి"
+  },
   "toolbar_all": {
     "message": "ఈ పేజీలోని అన్ని లింక్‌లను డౌన్‌లోడ్ చేయండి"
+  },
+  "toolbar_tabs": {
+    "message": "తెరిచి ఉన్న అన్ని ట్యాబ్‌ల నుండి లింక్‌లను డౌన్‌లోడ్ చేయండి"
+  },
+  "toolbar_reading_tabs": {
+    "message": "తెరిచి ఉన్న ట్యాబ్‌ల లింక్‌లను చదువుతోంది..."
+  },
+  "toolbar_no_tabs": {
+    "message": "చదవడానికి తెరిచి ఉన్న ట్యాబ్ లేదు. చదవవలసిన సైట్‌లను DDMలో ఎంచుకోండి: ఎంపికలు, సాధారణం, మెనూ అంశాలు."
+  },
+  "toolbar_no_tab_links": {
+    "message": "తెరిచి ఉన్న ట్యాబ్‌లలో ఏ లింక్ కనుగొనబడలేదు."
+  },
+  "toolbar_private_links": {
+    "message": "ప్రైవేట్ విండో లింక్‌లను ఈ బ్రౌజర్‌లోని మరో DDM కోసం జాబితా చేయలేము: దాని పేజీ సాధారణ విండోలో తెరుచుకుంటుంది."
   },
   "toolbar_no_links": {
     "message": "ఈ పేజీలో డౌన్‌లోడ్ చేయడానికి లింక్‌లు లేవు."
   },
   "toolbar_drm": {
     "message": "ఈ పేజీలోని వీడియో లేదా ధ్వని కాపీ-రక్షితం (DRM): దాన్ని డౌన్‌లోడ్ చేయడం సాధ్యం కాదు."
+  },
+  "links_title": {
+    "message": "$host$ కోసం లింక్‌లు",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager ఏ వాటిని డౌన్‌లోడ్ చేయాలో ఎంచుకోండి. మీ సైన్-ఇన్‌లు ఈ బ్రౌజర్‌లోనే ఉంటాయి: సైన్-ఇన్ అవసరమయ్యే లింక్ ఇక్కడ పని చేయకపోవచ్చు."
+  },
+  "links_search": {
+    "message": "ఈ లింక్‌లను శోధించండి"
+  },
+  "links_all": {
+    "message": "చూపిన అన్ని లింక్‌లు"
+  },
+  "links_download": {
+    "message": "డౌన్‌లోడ్"
+  },
+  "links_count": {
+    "message": "ఎంచుకున్నవి: $total$లో $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$లో $n$ జోడిస్తోంది…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "అక్కడ జోడించినవి: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "జోడించలేదు: $n$. అవి ఇంకా ఎంచుకోబడి ఉన్నాయి: మళ్లీ ప్రయత్నించండి.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "ఈ లింక్‌లు ఇక్కడ లేవు. వాటి పేజీకి తిరిగి వెళ్లి, అన్ని లింక్‌లను మళ్లీ డౌన్‌లోడ్ చేయి ఎంచుకోండి."
   }
 }

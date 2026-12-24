@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "ሁሉንም ምስሎች በDDM ያውርዱ"
   },
+  "menu_tabs": {
+    "message": "ከሁሉም የተከፈቱ ትሮች አገናኞችን በDDM ያውርዱ"
+  },
   "menu_media": {
     "message": "ሁሉንም ቪዲዮዎች እና ኦዲዮ በDDM ያውርዱ"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "ጣቢያው በDannex Download Manager ለመተው በሚደረጉ የጣቢያዎች ዝርዝር ውስጥ አለ (አማራጮች → የፋይል ዓይነቶች)።"
   },
+  "declined_page_site": {
+    "message": "ፋይሉ የመጣው ከDannex Download Manager ብቻውን እንዲተው ከተመረጡ ድረ-ገጾች ዝርዝር ውስጥ ካለ ገጽ ነው (ቅንብሮች → ፋይል ዓይነቶች)።"
+  },
   "declined_address": {
     "message": "አድራሻው በDannex Download Manager ለመተው በሚደረጉ የአድራሻዎች ዝርዝር ውስጥ አለ (አማራጮች → የፋይል ዓይነቶች)።"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "ሙሉ የአጫዋች ዝርዝር…"
+  },
+  "video_this": {
+    "message": "ይህ ቪዲዮ"
+  },
+  "video_whole": {
+    "message": "ሙሉ አጫዋች ዝርዝር"
+  },
+  "video_whole_count": {
+    "message": "ሙሉ አጫዋች ዝርዝር ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "ይህን አጫዋች ዝርዝር ያውርዱ"
+  },
+  "video_list_page_count": {
+    "message": "ይህን አጫዋች ዝርዝር ያውርዱ ($count$ ቪዲዮዎች)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "ሁሉንም $count$ ቪዲዮዎች ያውርዱ",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "ከዚህ ገጽ ቪዲዮ አውርድ"
   },
+  "toolbar_playlist": {
+    "message": "ይህን አጫዋች ዝርዝር ያውርዱ"
+  },
+  "toolbar_channel": {
+    "message": "ይህን ቻናል ያውርዱ"
+  },
   "toolbar_all": {
     "message": "ከዚህ ገጽ ሁሉንም አገናኞች አውርድ"
+  },
+  "toolbar_tabs": {
+    "message": "ከሁሉም የተከፈቱ ትሮች አገናኞችን ያውርዱ"
+  },
+  "toolbar_reading_tabs": {
+    "message": "በተከፈቱ ትሮች ያሉ አገናኞች በመነበብ ላይ..."
+  },
+  "toolbar_no_tabs": {
+    "message": "የሚነበብ ክፍት ትር የለም። የሚነበቡ ድረ-ገጾች በDDM ውስጥ ይመረጣሉ፦ ቅንብሮች፣ አጠቃላይ፣ የምናሌ ንጥሎች።"
+  },
+  "toolbar_no_tab_links": {
+    "message": "በተከፈቱ ትሮች ውስጥ አገናኝ አልተገኘም።"
+  },
+  "toolbar_private_links": {
+    "message": "የግል መስኮት አገናኞችን ለዚህ አሳሽ ላይ ላለው ሌላ DDM መዘርዘር አይቻልም። ገጹ በተለመደ መስኮት ይከፈታል።"
   },
   "toolbar_no_links": {
     "message": "ይህ ገጽ የሚወርዱ አገናኞች የሉትም።"
   },
   "toolbar_drm": {
     "message": "የዚህ ገጽ ቪዲዮ ወይም ድምጽ ከመቅዳት የተጠበቀ (DRM) ነው፦ ማውረድ አይቻልም።"
+  },
+  "links_title": {
+    "message": "ለ$host$ የሚሆኑ አገናኞች",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager እንዲያወርድ የሚፈልጉትን ይምረጡ። የመግቢያ መረጃዎች በዚህ አሳሽ ውስጥ ይቀራሉ፤ መግቢያ የሚፈልግ አገናኝ እዚህ ላይሰራ ይችላል።"
+  },
+  "links_search": {
+    "message": "እነዚህን አገናኞች ይፈልጉ"
+  },
+  "links_all": {
+    "message": "ሁሉም የሚታዩ አገናኞች"
+  },
+  "links_download": {
+    "message": "ያውርዱ"
+  },
+  "links_count": {
+    "message": "የተመረጡ፦ $n$ ከ$total$።",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$n$ ከ$total$ እየተጨመሩ…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "እዚያ ተጨምረዋል፦ $n$።",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "ያልተጨመሩ፦ $n$። አሁንም ምልክት ተደርጎባቸዋል፤ እንደገና ይሞክሩ።",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "እነዚህ አገናኞች ከአሁን በኋላ አይገኙም። ወደ ገጻቸው ይመለሱ እና ሁሉንም አገናኞች እንደገና ያውርዱ የሚለውን ይምረጡ።"
   }
 }

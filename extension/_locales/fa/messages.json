@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "بارگیری همه تصاویر با DDM"
   },
+  "menu_tabs": {
+    "message": "بارگیری پیوندهای همه برگه‌های باز با DDM"
+  },
   "menu_media": {
     "message": "بارگیری همه ویدیوها و صداها با DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "سایت آن در فهرست سایت‌هایی است که Dannex Download Manager کنار می‌گذارد (گزینه‌ها ← انواع فایل)."
   },
+  "declined_page_site": {
+    "message": "این پیوند از صفحه‌ای آمده که در فهرست سایت‌های Dannex Download Manager برای واگذاری نشدن است (گزینه‌ها ← نوع فایل‌ها)."
+  },
   "declined_address": {
     "message": "نشانی آن در فهرست نشانی‌هایی است که Dannex Download Manager کنار می‌گذارد (گزینه‌ها ← انواع فایل)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "کل فهرست پخش…"
+  },
+  "video_this": {
+    "message": "این ویدیو"
+  },
+  "video_whole": {
+    "message": "کل فهرست پخش"
+  },
+  "video_whole_count": {
+    "message": "کل فهرست پخش ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "بارگیری این فهرست پخش"
+  },
+  "video_list_page_count": {
+    "message": "بارگیری این فهرست پخش ($count$ ویدیو)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "بارگیری همه $count$ ویدیو",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "بارگیری ویدیو از این صفحه"
   },
+  "toolbar_playlist": {
+    "message": "بارگیری این فهرست پخش"
+  },
+  "toolbar_channel": {
+    "message": "بارگیری این کانال"
+  },
   "toolbar_all": {
     "message": "بارگیری همه پیوندهای این صفحه"
+  },
+  "toolbar_tabs": {
+    "message": "بارگیری پیوندهای همه برگه‌های باز"
+  },
+  "toolbar_reading_tabs": {
+    "message": "در حال خواندن پیوندهای برگه‌های باز..."
+  },
+  "toolbar_no_tabs": {
+    "message": "برگه بازی برای خواندن نیست. سایت‌های مورد خواندن در DDM انتخاب می‌شوند: گزینه‌ها، عمومی، موارد منو."
+  },
+  "toolbar_no_tab_links": {
+    "message": "هیچ پیوندی در برگه‌های باز پیدا نشد."
+  },
+  "toolbar_private_links": {
+    "message": "پنجره خصوصی نمی‌تواند پیوندهایش را برای DDM دیگر در این مرورگر فهرست کند: صفحه آن در پنجره عادی باز می‌شود."
   },
   "toolbar_no_links": {
     "message": "این صفحه پیوندی برای بارگیری ندارد."
   },
   "toolbar_drm": {
     "message": "ویدیو یا صدای این صفحه در برابر کپی محافظت شده است (DRM): بارگیری آن ممکن نیست."
+  },
+  "links_title": {
+    "message": "پیوندهای $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "پیوندهایی را که Dannex Download Manager دیگر باید بارگیری کند، علامت بزنید. ورود شما به حساب‌ها در این مرورگر می‌ماند: پیوندی که به ورود نیاز دارد ممکن است آنجا کار نکند."
+  },
+  "links_search": {
+    "message": "جست‌وجو در این پیوندها"
+  },
+  "links_all": {
+    "message": "همه پیوندهای نمایش‌داده‌شده"
+  },
+  "links_download": {
+    "message": "بارگیری"
+  },
+  "links_count": {
+    "message": "علامت‌خورده: $n$ از $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "در حال افزودن $n$ از $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "در آنجا افزوده شد: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "افزوده نشد: $n$. هنوز انتخاب شده‌اند: دوباره تلاش کنید.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "این پیوندها دیگر در دسترس نیستند. به صفحه آن‌ها برگردید و دوباره «بارگیری همه پیوندها» را انتخاب کنید."
   }
 }

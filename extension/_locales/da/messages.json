@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Download alle billeder med DDM"
   },
+  "menu_tabs": {
+    "message": "Download links fra alle åbne faner med DDM"
+  },
   "menu_media": {
     "message": "Download alle videoer og al lyd med DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Dens websted står på listen over websteder i Dannex Download Manager, der skal ignoreres (Indstillinger → Filtyper)."
   },
+  "declined_page_site": {
+    "message": "Den kom fra en side på Dannex Download Managers liste over websteder, der skal lades være (Indstillinger → Filtyper)."
+  },
   "declined_address": {
     "message": "Dens adresse står på listen over adresser i Dannex Download Manager, der skal ignoreres (Indstillinger → Filtyper)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Hele afspilningslisten…"
+  },
+  "video_this": {
+    "message": "Denne video"
+  },
+  "video_whole": {
+    "message": "Hele afspilningslisten"
+  },
+  "video_whole_count": {
+    "message": "Hele afspilningslisten ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Download denne afspilningsliste"
+  },
+  "video_list_page_count": {
+    "message": "Download denne afspilningsliste ($count$ videoer)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Download alle $count$ videoer",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Download video fra denne side"
   },
+  "toolbar_playlist": {
+    "message": "Download denne afspilningsliste"
+  },
+  "toolbar_channel": {
+    "message": "Download denne kanal"
+  },
   "toolbar_all": {
     "message": "Download alle links fra denne side"
+  },
+  "toolbar_tabs": {
+    "message": "Download links fra alle åbne faner"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Læser links i de åbne faner..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Ingen åben fane at læse. Websteder, der skal læses, vælges i DDM: Indstillinger, Generelt, menupunkter."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Der blev ikke fundet nogen links i de åbne faner."
+  },
+  "toolbar_private_links": {
+    "message": "Et privat vindues links kan ikke vises for den anden DDM i denne browser: dens side ville åbne i et normalt vindue."
   },
   "toolbar_no_links": {
     "message": "Denne side har ingen links at downloade."
   },
   "toolbar_drm": {
     "message": "Videoen eller lyden på denne side er kopibeskyttet (DRM): den kan ikke downloades."
+  },
+  "links_title": {
+    "message": "Links til $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Markér det, Dannex Download Manager dér skal downloade. Dine logind forbliver i denne browser: et link, der kræver et, virker muligvis ikke dér."
+  },
+  "links_search": {
+    "message": "Søg i disse links"
+  },
+  "links_all": {
+    "message": "Alle viste links"
+  },
+  "links_download": {
+    "message": "Download"
+  },
+  "links_count": {
+    "message": "Markeret: $n$ af $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Tilføjer $n$ af $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Tilføjet ddér: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Ikke tilføjet: $n$. De er stadig markeret: prøv igen.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Disse links findes ikke længere her. Gå tilbage til deres side og vælg Download alle links igen."
   }
 }

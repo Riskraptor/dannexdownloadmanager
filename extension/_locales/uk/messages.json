@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Завантажити всі зображення за допомогою DDM"
   },
+  "menu_tabs": {
+    "message": "Завантажити посилання з усіх відкритих вкладок у DDM"
+  },
   "menu_media": {
     "message": "Завантажити всі відео та аудіо за допомогою DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Його сайт є в списку сайтів, які Dannex Download Manager не перехоплює (Параметри → Типи файлів)."
   },
+  "declined_page_site": {
+    "message": "Це з сторінки зі списку сайтів Dannex Download Manager, які не слід перехоплювати (Параметри → Типи файлів)."
+  },
   "declined_address": {
     "message": "Його адреса є в списку адрес, які Dannex Download Manager не перехоплює (Параметри → Типи файлів)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Весь список відтворення…"
+  },
+  "video_this": {
+    "message": "Це відео"
+  },
+  "video_whole": {
+    "message": "Увесь плейлист"
+  },
+  "video_whole_count": {
+    "message": "Увесь плейлист ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Завантажити цей плейлист"
+  },
+  "video_list_page_count": {
+    "message": "Завантажити цей плейлист ($count$ відео)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Завантажити всі відео ($count$)",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Завантажити відео з цієї сторінки"
   },
+  "toolbar_playlist": {
+    "message": "Завантажити цей плейлист"
+  },
+  "toolbar_channel": {
+    "message": "Завантажити цей канал"
+  },
   "toolbar_all": {
     "message": "Завантажити всі посилання з цієї сторінки"
+  },
+  "toolbar_tabs": {
+    "message": "Завантажити посилання з усіх відкритих вкладок"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Читання посилань у відкритих вкладках..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Немає відкритої вкладки для читання. Сайти для читання вибирають у DDM: Параметри, Загальні, пункти меню."
+  },
+  "toolbar_no_tab_links": {
+    "message": "У відкритих вкладках не знайдено жодного посилання."
+  },
+  "toolbar_private_links": {
+    "message": "Посилання з приватного вікна не можна передати іншому DDM у цьому браузері: його сторінка відкрилася б у звичайному вікні."
   },
   "toolbar_no_links": {
     "message": "На цій сторінці немає посилань для завантаження."
   },
   "toolbar_drm": {
     "message": "Відео або звук на цій сторінці захищено від копіювання (DRM): його не можна завантажити."
+  },
+  "links_title": {
+    "message": "Посилання для $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Позначте, що Dannex Download Manager має завантажити там. Ваші входи лишаються в цьому браузері: посилання, яке їх потребує, там може не працювати."
+  },
+  "links_search": {
+    "message": "Пошук serед цих посилань"
+  },
+  "links_all": {
+    "message": "Усі показані посилання"
+  },
+  "links_download": {
+    "message": "Завантажити"
+  },
+  "links_count": {
+    "message": "Позначено: $n$ з $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Додавання $n$ з $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Там додано: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Не додано: $n$. Їх і далі позначено: спробуйте ще раз.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Ці посилання більше не доступні. Поверніться на їхню сторінку й виберіть «Завантажити всі посилання» ще раз."
   }
 }

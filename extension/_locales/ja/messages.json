@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDM ですべての画像をダウンロード"
   },
+  "menu_tabs": {
+    "message": "開いているすべてのタブのリンクを DDM でダウンロード"
+  },
   "menu_media": {
     "message": "DDM ですべての動画とオーディオをダウンロード"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "そのサイトは Dannex Download Manager の除外サイトのリストにあります (［オプション］>［ファイルの種類］)。"
   },
+  "declined_page_site": {
+    "message": "このファイルは、Dannex Download Manager の除外サイト一覧に登録されたページのリンクから取得されたため、ブラウザーでダウンロードされました (オプション → ファイルの種類)。"
+  },
   "declined_address": {
     "message": "そのアドレスは Dannex Download Manager の除外アドレスのリストにあります (［オプション］>［ファイルの種類］)。"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "再生リスト全体…"
+  },
+  "video_this": {
+    "message": "この動画"
+  },
+  "video_whole": {
+    "message": "再生リスト全体"
+  },
+  "video_whole_count": {
+    "message": "再生リスト全体 ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "この再生リストをダウンロード"
+  },
+  "video_list_page_count": {
+    "message": "この再生リストをダウンロード ($count$ 本の動画)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "$count$ 件の動画をすべてダウンロード",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "このページの動画をダウンロード"
   },
+  "toolbar_playlist": {
+    "message": "この再生リストをダウンロード"
+  },
+  "toolbar_channel": {
+    "message": "このチャンネルをダウンロード"
+  },
   "toolbar_all": {
     "message": "このページのすべてのリンクをダウンロード"
+  },
+  "toolbar_tabs": {
+    "message": "開いているすべてのタブのリンクをダウンロード"
+  },
+  "toolbar_reading_tabs": {
+    "message": "開いているタブのリンクを読み取っています..."
+  },
+  "toolbar_no_tabs": {
+    "message": "読み取れる開いたタブがありません。読み取るサイトは DDM の [オプション] の [全般] → [メニュー項目] で選択します。"
+  },
+  "toolbar_no_tab_links": {
+    "message": "開いているタブにリンクが見つかりませんでした。"
+  },
+  "toolbar_private_links": {
+    "message": "プライベート ウィンドウのリンクは、この ブラウザーで別のコンピューターの DDM に送れません。そのページが通常のウィンドウで開いてしまうためです。"
   },
   "toolbar_no_links": {
     "message": "このページにはダウンロードできるリンクがありません。"
   },
   "toolbar_drm": {
     "message": "このページの動画またはサウンドはコピー防止 (DRM) されているため、ダウンロードできません。"
+  },
+  "links_title": {
+    "message": "$host$ 向けのリンク",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager でダウンロードするものをチェックしてください。サインイン情報はこのブラウザーに残ります。サインインが必要なリンクは、ここでは動作しない場合があります。"
+  },
+  "links_search": {
+    "message": "これらのリンクを絞り込む"
+  },
+  "links_all": {
+    "message": "表示されているすべてのリンク"
+  },
+  "links_download": {
+    "message": "ダウンロード"
+  },
+  "links_count": {
+    "message": "チェック済み: $total$ 件中 $n$ 件。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$ 件中 $n$ 件を追加しています…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "そちらに追加しました: $n$ 件。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "追加されなかった: $n$ 件。まだチェックされたままです。もう一度お試しください。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "これらのリンクはもうありません。元のページに戻り、[すべてのリンクをダウンロード] をもう一度選択してください。"
   }
 }

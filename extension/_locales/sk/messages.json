@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Stiahnuť všetky obrázky pomocou DDM"
   },
+  "menu_tabs": {
+    "message": "Stiahnuť odkazy zo všetkých otvorených kariet pomocou DDM"
+  },
   "menu_media": {
     "message": "Stiahnuť všetky videá a zvuk pomocou DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Jeho web je v zozname webov, ktoré Dannex Download Manager vynecháva (Možnosti → Typy súborov)."
   },
+  "declined_page_site": {
+    "message": "Pochádzalo zo stránky, ktorá je v zozname webov produktu Dannex Download Manager, z ktorých sa sťahovanie nemá prevziať (Možnosti → Typy súborov)."
+  },
   "declined_address": {
     "message": "Jeho adresa je v zozname adries, ktoré Dannex Download Manager vynecháva (Možnosti → Typy súborov)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Celý zoznam videí…"
+  },
+  "video_this": {
+    "message": "Toto video"
+  },
+  "video_whole": {
+    "message": "Celý zoznam videí"
+  },
+  "video_whole_count": {
+    "message": "Celý zoznam videí ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Stiahnuť tento zoznam videí"
+  },
+  "video_list_page_count": {
+    "message": "Stiahnuť tento zoznam videí (počet: $count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Stiahnuť všetkých $count$ videí",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Stiahnuť video z tejto stránky"
   },
+  "toolbar_playlist": {
+    "message": "Stiahnuť tento zoznam videí"
+  },
+  "toolbar_channel": {
+    "message": "Stiahnuť tento kanál"
+  },
   "toolbar_all": {
     "message": "Stiahnuť všetky prepojenia z tejto stránky"
+  },
+  "toolbar_tabs": {
+    "message": "Stiahnuť odkazy zo všetkých otvorených kariet"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Čítajú sa odkazy z otvorených kariet..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Žiadna otvorená karta na čítanie. Weby, ktoré sa majú čítať, sa vyberajú v DDM: Možnosti, Všeobecné, položky ponuky."
+  },
+  "toolbar_no_tab_links": {
+    "message": "V otvorených kartách sa nenašiel žiadny odkaz."
+  },
+  "toolbar_private_links": {
+    "message": "Odkazy zo súkromného okna nemožno zobraziť pre druhý DDM v tomto prehliadači, pretože by sa jeho stránka otvorila v bežnom okne."
   },
   "toolbar_no_links": {
     "message": "Táto stránka nemá žiadne prepojenia na stiahnutie."
   },
   "toolbar_drm": {
     "message": "Video alebo zvuk na tejto stránke je chránené proti kopírovaniu (DRM) a nedá sa stiahnuť."
+  },
+  "links_title": {
+    "message": "Odkazy pre $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Označte, čo má Dannex Download Manager stiahnuť. Vaše prihlásenia zostanú v tomto prehliadači, takže odkaz, ktorý ich vyžaduje, tu nemusí fungovať."
+  },
+  "links_search": {
+    "message": "Hľadať v týchto odkazoch"
+  },
+  "links_all": {
+    "message": "Všetky zobrazené odkazy"
+  },
+  "links_download": {
+    "message": "Stiahnuť"
+  },
+  "links_count": {
+    "message": "Označené: $n$ z $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Pridáva sa $n$ z $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Pridané tam: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nepridané: $n$. Stále sú označené, skúste to znova.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Tieto odkazy už nie sú k dispozícii. Vráťte sa na ich stránku a znova vyberte Stiahnuť všetky odkazy."
   }
 }

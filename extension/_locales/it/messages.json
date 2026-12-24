@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Scarica tutte le immagini con DDM"
   },
+  "menu_tabs": {
+    "message": "Scarica i collegamenti da tutte le schede aperte con DDM"
+  },
   "menu_media": {
     "message": "Scarica tutti i video e l'audio con DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Il suo sito è nell'elenco dei siti da ignorare di Dannex Download Manager (Opzioni → Tipi di file)."
   },
+  "declined_page_site": {
+    "message": "Proviene da una pagina dell'elenco di Dannex Download Manager di siti da lasciare stare (Opzioni → Tipi di file)."
+  },
   "declined_address": {
     "message": "Il suo indirizzo è nell'elenco degli indirizzi da ignorare di Dannex Download Manager (Opzioni → Tipi di file)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Intera playlist…"
+  },
+  "video_this": {
+    "message": "Questo video"
+  },
+  "video_whole": {
+    "message": "Intera playlist"
+  },
+  "video_whole_count": {
+    "message": "Intera playlist ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Scarica questa playlist"
+  },
+  "video_list_page_count": {
+    "message": "Scarica questa playlist ($count$ video)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Scarica tutti i $count$ video",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Scarica il video di questa pagina"
   },
+  "toolbar_playlist": {
+    "message": "Scarica questa playlist"
+  },
+  "toolbar_channel": {
+    "message": "Scarica questo canale"
+  },
   "toolbar_all": {
     "message": "Scarica tutti i collegamenti di questa pagina"
+  },
+  "toolbar_tabs": {
+    "message": "Scarica i collegamenti da tutte le schede aperte"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Lettura dei collegamenti nelle schede aperte in corso..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nessuna scheda aperta da leggere. I siti da leggere si scelgono in DDM: Opzioni, Generale, voci di menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Nessun collegamento trovato nelle schede aperte."
+  },
+  "toolbar_private_links": {
+    "message": "Nelle finestre in incognito non si possono elencare i collegamenti per l'altro DDM di questo browser: la loro pagina si aprirebbe in una finestra normale."
   },
   "toolbar_no_links": {
     "message": "Questa pagina non contiene collegamenti da scaricare."
   },
   "toolbar_drm": {
     "message": "Il video o l'audio di questa pagina è protetto dalla copia (DRM): non può essere scaricato."
+  },
+  "links_title": {
+    "message": "Collegamenti per $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Spunta ciò che Dannex Download Manager lì deve scaricare. I tuoi accessi restano in questo browser: un collegamento che ne richiede uno potrebbe non funzionare lì."
+  },
+  "links_search": {
+    "message": "Cerca tra questi collegamenti"
+  },
+  "links_all": {
+    "message": "Tutti i collegamenti mostrati"
+  },
+  "links_download": {
+    "message": "Scarica"
+  },
+  "links_count": {
+    "message": "Spuntati: $n$ su $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Aggiunta di $n$ su $total$ in corso…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Aggiunti lì: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Non aggiunti: $n$. Sono ancora spuntati: riprova.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Questi collegamenti non sono più disponibili. Torna alla loro pagina e scegli di nuovo Scarica tutti i collegamenti."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Baixa totes les imatges amb DDM"
   },
+  "menu_tabs": {
+    "message": "Baixa els enllaços de totes les pestanyes obertes amb DDM"
+  },
   "menu_media": {
     "message": "Baixa tots els vídeos i àudios amb DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "El seu lloc és a la llista de llocs que Dannex Download Manager deixa passar (Opcions → Tipus de fitxer)."
   },
+  "declined_page_site": {
+    "message": "Procedeix d'una pàgina de la llista de llocs de Dannex Download Manager que cal deixar en pau (Opcions → Tipus de fitxer)."
+  },
   "declined_address": {
     "message": "La seva adreça és a la llista d’adreces que Dannex Download Manager deixa passar (Opcions → Tipus de fitxer)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Tota la llista de reproducció…"
+  },
+  "video_this": {
+    "message": "Aquest vídeo"
+  },
+  "video_whole": {
+    "message": "Tota la llista de reproducció"
+  },
+  "video_whole_count": {
+    "message": "Tota la llista de reproducció ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Baixa aquesta llista de reproducció"
+  },
+  "video_list_page_count": {
+    "message": "Baixa aquesta llista de reproducció ($count$ vídeos)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Baixa els $count$ vídeos",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Baixa el vídeo d’aquesta pàgina"
   },
+  "toolbar_playlist": {
+    "message": "Baixa aquesta llista de reproducció"
+  },
+  "toolbar_channel": {
+    "message": "Baixa aquest canal"
+  },
   "toolbar_all": {
     "message": "Baixa tots els enllaços d’aquesta pàgina"
+  },
+  "toolbar_tabs": {
+    "message": "Baixa els enllaços de totes les pestanyes obertes"
+  },
+  "toolbar_reading_tabs": {
+    "message": "S'estan llegint els enllaços de les pestanyes obertes..."
+  },
+  "toolbar_no_tabs": {
+    "message": "No hi ha cap pestanya oberta per llegir. Els llocs que cal llegir es trien a DDM: Opcions, General, elements de menú."
+  },
+  "toolbar_no_tab_links": {
+    "message": "No s'ha trobat cap enllaç a les pestanyes obertes."
+  },
+  "toolbar_private_links": {
+    "message": "Des d'una finestra privada no es poden llistar els enllaços per a l'altre DDM d'aquest navegador: la seva pàgina s'obriria en una finestra normal."
   },
   "toolbar_no_links": {
     "message": "Aquesta pàgina no té enllaços per baixar."
   },
   "toolbar_drm": {
     "message": "El vídeo o el so d’aquesta pàgina està protegit contra còpia (DRM): no es pot baixar."
+  },
+  "links_title": {
+    "message": "Enllaços per a $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Marca el que Dannex Download Manager n'ha de baixar. Les teves sessions iniciades es mantenen en aquest navegador: és possible que un enllaç que en necessiti una no funcioni aquí."
+  },
+  "links_search": {
+    "message": "Cerca en aquests enllaços"
+  },
+  "links_all": {
+    "message": "Tots els enllaços mostrats"
+  },
+  "links_download": {
+    "message": "Baixa"
+  },
+  "links_count": {
+    "message": "Marcats: $n$ de $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "S'estan afegint $n$ de $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "S'hi han afegit: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "No afegits: $n$. Continuen marcats: torna-ho a provar.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Aquests enllaços ja no són aquí. Torna a la seva pàgina i tria Baixa tots els enllaços de nou."
   }
 }

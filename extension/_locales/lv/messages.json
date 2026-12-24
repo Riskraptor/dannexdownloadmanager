@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Lejupielādēt visus attēlus ar DDM"
   },
+  "menu_tabs": {
+    "message": "Lejupielādēt saites no visām atvērtajām cilnēm ar DDM"
+  },
   "menu_media": {
     "message": "Lejupielādēt visus video un audio ar DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Tās vietne ir Dannex Download Manager sarakstā ar vietnēm, kuras jāatstāj mierā (Opcijas → Failu tipi)."
   },
+  "declined_page_site": {
+    "message": "Tā nāca no lapas, kas ir Dannex Download Manager sarakstā ar vietnēm, kurās nepārņemt lejupielādes (Opcijas → Failu tipi)."
+  },
   "declined_address": {
     "message": "Tās adrese ir Dannex Download Manager sarakstā ar adresēm, kuras jāatstāj mierā (Opcijas → Failu tipi)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Viss atskaņošanas saraksts…"
+  },
+  "video_this": {
+    "message": "Šis video"
+  },
+  "video_whole": {
+    "message": "Viss atskaņošanas saraksts"
+  },
+  "video_whole_count": {
+    "message": "Viss atskaņošanas saraksts ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Lejupielādēt šo atskaņošanas sarakstu"
+  },
+  "video_list_page_count": {
+    "message": "Lejupielādēt šo atskaņošanas sarakstu ($count$ videoklipi)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Lejupielādēt visus $count$ videoklipus",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Lejupielādēt video no šīs lapas"
   },
+  "toolbar_playlist": {
+    "message": "Lejupielādēt šo atskaņošanas sarakstu"
+  },
+  "toolbar_channel": {
+    "message": "Lejupielādēt šo kanālu"
+  },
   "toolbar_all": {
     "message": "Lejupielādēt visas šīs lapas saites"
+  },
+  "toolbar_tabs": {
+    "message": "Lejupielādēt saites no visām atvērtajām cilnēm"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Notiek atvērto cilņu saišu nolasīšana..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nav atvērtas cilnes, ko nolasīt. Vietnes, ko nolasīt, izvēlas DDM: Opcijas, Vispārīgi, izvēlnes vienumi."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Atvērtajās cilnēs nav atrasta neviena saite."
+  },
+  "toolbar_private_links": {
+    "message": "Privātā loga saites nevar uzskaitīt citam DDM šajā pārlūkprogrammā: tā lapa tiktu atvērta parastā logā."
   },
   "toolbar_no_links": {
     "message": "Šajā lapā nav lejupielādējamu saišu."
   },
   "toolbar_drm": {
     "message": "Šīs lapas video vai skaņa ir aizsargāta pret kopēšanu (DRM): to nevar lejupielādēt."
+  },
+  "links_title": {
+    "message": "Saites priekš $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Atzīmējiet, ko Dannex Download Manager šeit vajadzētu lejupielādēt. Jūsu pierakstīšanās paliek šajā pārlūkprogrammā: saite, kurai tā nepieciešama, šeit var nedarboties."
+  },
+  "links_search": {
+    "message": "Meklēt šajās saitēs"
+  },
+  "links_all": {
+    "message": "Visas redzamās saites"
+  },
+  "links_download": {
+    "message": "Lejupielādēt"
+  },
+  "links_count": {
+    "message": "Atzīmēti: $n$ no $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Pievieno $n$ no $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Tur pievienotas: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nepievienotas: $n$. Tās joprojām atzīmētas: mēģiniet vēlreiz.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Šīs saites vairs nav pieejamas. Atgriezieties to lapā un izvēlieties Lejupielādēt visas saites vēlreiz."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Transferir todas as imagens com o DDM"
   },
+  "menu_tabs": {
+    "message": "Transferir links de todos os separadores abertos com o DDM"
+  },
   "menu_media": {
     "message": "Transferir todos os vídeos e áudio com o DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "O site está na lista de sites cujas transferências o Dannex Download Manager deixa ao navegador (Opções → Tipos de ficheiro)."
   },
+  "declined_page_site": {
+    "message": "Veio de uma página da lista de sites de Dannex Download Manager a ignorar (Opções → Tipos de ficheiro)."
+  },
   "declined_address": {
     "message": "O endereço está na lista de endereços que o Dannex Download Manager deixa ao navegador (Opções → Tipos de ficheiro)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Lista de reprodução completa…"
+  },
+  "video_this": {
+    "message": "Este vídeo"
+  },
+  "video_whole": {
+    "message": "Lista de reprodução completa"
+  },
+  "video_whole_count": {
+    "message": "Lista de reprodução completa ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Transferir esta lista de reprodução"
+  },
+  "video_list_page_count": {
+    "message": "Transferir esta lista de reprodução ($count$ vídeos)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Transferir todos os $count$ vídeos",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Transferir o vídeo desta página"
   },
+  "toolbar_playlist": {
+    "message": "Transferir esta lista de reprodução"
+  },
+  "toolbar_channel": {
+    "message": "Transferir este canal"
+  },
   "toolbar_all": {
     "message": "Transferir todas as ligações desta página"
+  },
+  "toolbar_tabs": {
+    "message": "Transferir links de todos os separadores abertos"
+  },
+  "toolbar_reading_tabs": {
+    "message": "A ler os separadores abertos para os respetivos links..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Não há nenhum separador aberto para ler. Os sites a ler são escolhidos no DDM: Opções, Geral, itens de menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Não foi encontrado nenhum link nos separadores abertos."
+  },
+  "toolbar_private_links": {
+    "message": "Não é possível listar os links de uma janela privada para o outro DDM neste navegador: a página abriria numa janela normal."
   },
   "toolbar_no_links": {
     "message": "Esta página não tem ligações para transferir."
   },
   "toolbar_drm": {
     "message": "O vídeo ou o som desta página está protegido contra cópia (DRM) e não pode ser transferido."
+  },
+  "links_title": {
+    "message": "Links para $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Marque o que o Dannex Download Manager deve transferir. Os seus dados de início de sessão ficam neste navegador: um link que os exija pode não funcionar aqui."
+  },
+  "links_search": {
+    "message": "Pesquisar nestes links"
+  },
+  "links_all": {
+    "message": "Todas as ligações apresentadas"
+  },
+  "links_download": {
+    "message": "Transferir"
+  },
+  "links_count": {
+    "message": "Marcados: $n$ de $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "A adicionar $n$ de $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Adicionados ali: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Não adicionados: $n$. Continuam marcados: tente novamente.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Estes links já não estão aqui. Volte à respetiva página e escolha Transferir todos os links novamente."
   }
 }

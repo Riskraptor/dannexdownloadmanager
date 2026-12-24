@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Télécharger toutes les images avec DDM"
   },
+  "menu_tabs": {
+    "message": "Télécharger les liens de tous les onglets ouverts avec DDM"
+  },
   "menu_media": {
     "message": "Télécharger toutes les vidéos et l’audio avec DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Son site figure dans la liste des sites à ignorer de Dannex Download Manager (Options → Types de fichiers)."
   },
+  "declined_page_site": {
+    "message": "Il provient d’une page figurant dans la liste de Dannex Download Manager des sites à ne pas intercepter (Options → Types de fichiers)."
+  },
   "declined_address": {
     "message": "Son adresse figure dans la liste des adresses à ignorer de Dannex Download Manager (Options → Types de fichiers)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Liste de lecture entière…"
+  },
+  "video_this": {
+    "message": "Cette vidéo"
+  },
+  "video_whole": {
+    "message": "Liste de lecture complète"
+  },
+  "video_whole_count": {
+    "message": "Liste de lecture complète ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Télécharger cette liste de lecture"
+  },
+  "video_list_page_count": {
+    "message": "Télécharger cette liste de lecture ($count$ vidéos)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Télécharger les $count$ vidéos",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Télécharger la vidéo de cette page"
   },
+  "toolbar_playlist": {
+    "message": "Télécharger cette liste de lecture"
+  },
+  "toolbar_channel": {
+    "message": "Télécharger cette chaîne"
+  },
   "toolbar_all": {
     "message": "Télécharger tous les liens de cette page"
+  },
+  "toolbar_tabs": {
+    "message": "Télécharger les liens de tous les onglets ouverts"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Lecture des liens des onglets ouverts..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Aucun onglet ouvert à lire. Les sites à lire se choisissent dans DDM : Options, Général, éléments de menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Aucun lien trouvé dans les onglets ouverts."
+  },
+  "toolbar_private_links": {
+    "message": "Les liens d’une fenêtre de navigation privée ne peuvent pas être listés pour l’autre DDM dans ce navigateur : sa page s’ouvrirait dans une fenêtre normale."
   },
   "toolbar_no_links": {
     "message": "Cette page ne contient aucun lien à télécharger."
   },
   "toolbar_drm": {
     "message": "La vidéo ou le son de cette page est protégé contre la copie (DRM) : il ne peut pas être téléchargé."
+  },
+  "links_title": {
+    "message": "Liens pour $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Cochez ce que Dannex Download Manager doit télécharger là-bas. Vos connexions restent dans ce navigateur : un lien qui en demande une peut ne pas fonctionner."
+  },
+  "links_search": {
+    "message": "Rechercher dans ces liens"
+  },
+  "links_all": {
+    "message": "Afficher tous les liens"
+  },
+  "links_download": {
+    "message": "Télécharger"
+  },
+  "links_count": {
+    "message": "Cochés : $n$ sur $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Ajout de $n$ sur $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Ajoutés là-bas : $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Non ajoutés : $n$. Ils sont toujours cochés : réessayez.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Ces liens ne sont plus disponibles. Revenez à leur page et choisissez à nouveau Télécharger tous les liens."
   }
 }

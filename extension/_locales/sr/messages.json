@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Преузми све слике помоћу DDM"
   },
+  "menu_tabs": {
+    "message": "Преузми везе са свих отворених картица помоћу DDM-а"
+  },
   "menu_media": {
     "message": "Преузми све видео и аудио записе помоћу DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Његов сајт је на листи сајтова које Dannex Download Manager изоставља (Опције → Врсте датотека)."
   },
+  "declined_page_site": {
+    "message": "Потиче са странице са списка сајтова на које Dannex Download Manager не преузима датотеке (Опције → Типови датотека)."
+  },
   "declined_address": {
     "message": "Његова адреса је на листи адреса које Dannex Download Manager изоставља (Опције → Врсте датотека)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Цела плејлиста…"
+  },
+  "video_this": {
+    "message": "Овај видео"
+  },
+  "video_whole": {
+    "message": "Цела листа"
+  },
+  "video_whole_count": {
+    "message": "Цела листа ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Преузми ову листу"
+  },
+  "video_list_page_count": {
+    "message": "Преузми ову листу ($count$ видео снимака)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Преузми свих $count$ видеа",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Преузми видео са ове странице"
   },
+  "toolbar_playlist": {
+    "message": "Преузми ову листу"
+  },
+  "toolbar_channel": {
+    "message": "Преузми овај канал"
+  },
   "toolbar_all": {
     "message": "Преузми све везе са ове странице"
+  },
+  "toolbar_tabs": {
+    "message": "Преузми везе са свих отворених картица"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Читање веза у отвореним картицама..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Нема отворене картице за читање. Сајтове за читање бирате у DDM-у: Опције, Опште, ставке менија."
+  },
+  "toolbar_no_tab_links": {
+    "message": "У отвореним картицама није пронађена ниједна веза."
+  },
+  "toolbar_private_links": {
+    "message": "Везе из приватног прозора не могу да се прикажу за други DDM у овом прегледачу: његова страница би се отворила у обичном прозору."
   },
   "toolbar_no_links": {
     "message": "Ова страница нема веза за преузимање."
   },
   "toolbar_drm": {
     "message": "Видео или звук на овој страници заштићен је од копирања (DRM): не може да се преузме."
+  },
+  "links_title": {
+    "message": "Везе за $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Означите оно што Dannex Download Manager треба да преузме. Ваше пријаве остају у овом прегледачу: веза која их захтева можда тамо неће радити."
+  },
+  "links_search": {
+    "message": "Претражи ове везе"
+  },
+  "links_all": {
+    "message": "Све приказане везе"
+  },
+  "links_download": {
+    "message": "Преузми"
+  },
+  "links_count": {
+    "message": "Означено: $n$ од $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Додавање $n$ од $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Тамо додато: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Није додато: $n$. И даље су означене: покушајте поново.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Ове везе више нису доступне. Вратите се на њихову страницу и изаберите Преузми све везе поново."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Alle afbeeldingen downloaden met DDM"
   },
+  "menu_tabs": {
+    "message": "Links uit alle geopende tabbladen downloaden met DDM"
+  },
   "menu_media": {
     "message": "Alle video's en audio downloaden met DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "De site staat op de lijst van sites die Dannex Download Manager met rust laat (Opties → Bestandstypen)."
   },
+  "declined_page_site": {
+    "message": "Het komt van een pagina op de lijst van Dannex Download Manager met sites die moeten worden overgeslagen (Opties → Bestandstypen)."
+  },
   "declined_address": {
     "message": "Het adres staat op de lijst van adressen die Dannex Download Manager met rust laat (Opties → Bestandstypen)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Hele afspeellijst…"
+  },
+  "video_this": {
+    "message": "Deze video"
+  },
+  "video_whole": {
+    "message": "Hele afspeellijst"
+  },
+  "video_whole_count": {
+    "message": "Hele afspeellijst ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Deze afspeellijst downloaden"
+  },
+  "video_list_page_count": {
+    "message": "Deze afspeellijst downloaden ($count$ video's)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Alle $count$ video's downloaden",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Video van deze pagina downloaden"
   },
+  "toolbar_playlist": {
+    "message": "Deze afspeellijst downloaden"
+  },
+  "toolbar_channel": {
+    "message": "Dit kanaal downloaden"
+  },
   "toolbar_all": {
     "message": "Alle koppelingen van deze pagina downloaden"
+  },
+  "toolbar_tabs": {
+    "message": "Links uit alle geopende tabbladen downloaden"
+  },
+  "toolbar_reading_tabs": {
+    "message": "De links van de geopende tabbladen worden gelezen..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Geen geopend tabblad om te lezen. De sites om te lezen kiest u in DDM: Opties, Algemeen, menu-items."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Er is geen link gevonden in de geopende tabbladen."
+  },
+  "toolbar_private_links": {
+    "message": "Links uit een privévenster kunnen voor de andere DDM in deze browser niet worden weergegeven: de pagina zou in een normaal venster openen."
   },
   "toolbar_no_links": {
     "message": "Deze pagina heeft geen koppelingen om te downloaden."
   },
   "toolbar_drm": {
     "message": "De video of het geluid van deze pagina is tegen kopiëren beveiligd (DRM): het kan niet worden gedownload."
+  },
+  "links_title": {
+    "message": "Links voor $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Vink aan wat Dannex Download Manager moet downloaden. Uw aanmeldingen blijven in deze browser: een link die er een nodig heeft, werkt hier mogelijk niet."
+  },
+  "links_search": {
+    "message": "Links doorzoeken"
+  },
+  "links_all": {
+    "message": "Alle getoonde links"
+  },
+  "links_download": {
+    "message": "Downloaden"
+  },
+  "links_count": {
+    "message": "Aangevinkt: $n$ van $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$n$ van $total$ toevoegen…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Daar toegevoegd: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Niet toegevoegd: $n$. Ze staan nog aangevinkt: probeer het opnieuw.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Deze links zijn hier niet meer beschikbaar. Ga terug naar de pagina en kies opnieuw Alle links downloaden."
   }
 }

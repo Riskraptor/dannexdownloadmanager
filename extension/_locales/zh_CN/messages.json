@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "使用 DDM 下载所有图像"
   },
+  "menu_tabs": {
+    "message": "使用 DDM 下载所有打开的标签页中的链接"
+  },
   "menu_media": {
     "message": "使用 DDM 下载所有视频和音频"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "其站点在 Dannex Download Manager 的忽略站点列表中（“选项”→“文件类型”）。"
   },
+  "declined_page_site": {
+    "message": "该文件来自 Dannex Download Manager 的“不接管”站点列表中的页面（选项 → 文件类型）。"
+  },
   "declined_address": {
     "message": "其地址在 Dannex Download Manager 的忽略地址列表中（“选项”→“文件类型”）。"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "整个播放列表…"
+  },
+  "video_this": {
+    "message": "此视频"
+  },
+  "video_whole": {
+    "message": "整个播放列表"
+  },
+  "video_whole_count": {
+    "message": "整个播放列表（$count$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "下载此播放列表"
+  },
+  "video_list_page_count": {
+    "message": "下载此播放列表（$count$ 个视频）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "全部下载 $count$ 个视频",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "下载此页面上的视频"
   },
+  "toolbar_playlist": {
+    "message": "下载此播放列表"
+  },
+  "toolbar_channel": {
+    "message": "下载此频道"
+  },
   "toolbar_all": {
     "message": "下载此页面上的所有链接"
+  },
+  "toolbar_tabs": {
+    "message": "下载所有打开的标签页中的链接"
+  },
+  "toolbar_reading_tabs": {
+    "message": "正在读取打开的标签页中的链接..."
+  },
+  "toolbar_no_tabs": {
+    "message": "没有可读取的打开标签页。要读取的站点可在 DDM 的“选项”→“常规”→“菜单项”中选择。"
+  },
+  "toolbar_no_tab_links": {
+    "message": "在打开的标签页中未找到链接。"
+  },
+  "toolbar_private_links": {
+    "message": "无法将无痕窗口中的链接列出到此浏览器中的另一台 DDM：其页面会在普通窗口中打开。"
   },
   "toolbar_no_links": {
     "message": "此页面没有可下载的链接。"
   },
   "toolbar_drm": {
     "message": "此页面的视频或音频受版权保护 (DRM)，无法下载。"
+  },
+  "links_title": {
+    "message": "$host$ 的链接",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "勾选 Dannex Download Manager 应下载的内容。您的登录信息仅保留在此浏览器中，需要登录的链接在那里可能无法工作。"
+  },
+  "links_search": {
+    "message": "搜索这些链接"
+  },
+  "links_all": {
+    "message": "显示的所有链接"
+  },
+  "links_download": {
+    "message": "下载"
+  },
+  "links_count": {
+    "message": "已勾选：$n$/$total$。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "正在添加 $n$/$total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "已在那里添加：$n$。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "未添加：$n$。它们仍处于勾选状态，请重试。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "这些链接已不存在。请返回其所在页面，然后重新选择“下载所有链接”。"
   }
 }

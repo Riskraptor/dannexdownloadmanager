@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDM के साथ सभी छवियाँ डाउनलोड करें"
   },
+  "menu_tabs": {
+    "message": "DDM से खुले सभी टैब के लिंक डाउनलोड करें"
+  },
   "menu_media": {
     "message": "DDM के साथ सभी वीडियो और ऑडियो डाउनलोड करें"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "इसकी साइट Dannex Download Manager की छोड़े जाने वाली साइटों की सूची में है (विकल्प → फ़ाइल प्रकार)।"
   },
+  "declined_page_site": {
+    "message": "यह Dannex Download Manager की छोड़ी जाने वाली साइटों की सूची के एक पेज से आया था (विकल्प → फ़ाइल प्रकार)।"
+  },
   "declined_address": {
     "message": "इसका पता Dannex Download Manager की छोड़े जाने वाले पतों की सूची में है (विकल्प → फ़ाइल प्रकार)।"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "पूरी प्लेलिस्ट…"
+  },
+  "video_this": {
+    "message": "यह वीडियो"
+  },
+  "video_whole": {
+    "message": "पूरी प्लेलिस्ट"
+  },
+  "video_whole_count": {
+    "message": "पूरी प्लेलिस्ट ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "यह प्लेलिस्ट डाउनलोड करें"
+  },
+  "video_list_page_count": {
+    "message": "यह प्लेलिस्ट डाउनलोड करें ($count$ वीडियो)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "सभी $count$ वीडियो डाउनलोड करें",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "इस पृष्ठ का वीडियो डाउनलोड करें"
   },
+  "toolbar_playlist": {
+    "message": "यह प्लेलिस्ट डाउनलोड करें"
+  },
+  "toolbar_channel": {
+    "message": "यह चैनल डाउनलोड करें"
+  },
   "toolbar_all": {
     "message": "इस पृष्ठ के सभी लिंक डाउनलोड करें"
+  },
+  "toolbar_tabs": {
+    "message": "खुले सभी टैब से लिंक डाउनलोड करें"
+  },
+  "toolbar_reading_tabs": {
+    "message": "खुले टैब के लिंक पढ़े जा रहे हैं..."
+  },
+  "toolbar_no_tabs": {
+    "message": "पढ़ने के लिए कोई खुला टैब नहीं है। पढ़ी जाने वाली साइटें DDM में चुनी जाती हैं: विकल्प, सामान्य, मेनू आइटम।"
+  },
+  "toolbar_no_tab_links": {
+    "message": "खुले टैब में कोई लिंक नहीं मिला।"
+  },
+  "toolbar_private_links": {
+    "message": "निजी विंडो के लिंक इस ब्राउज़र में दूसरे DDM के लिए सूचीबद्ध नहीं किए जा सकते: उसका पेज सामान्य विंडो में खुलेगा।"
   },
   "toolbar_no_links": {
     "message": "इस पृष्ठ पर डाउनलोड करने के लिए कोई लिंक नहीं है।"
   },
   "toolbar_drm": {
     "message": "इस पृष्ठ का वीडियो या ऑडियो कॉपी-सुरक्षित (DRM) है: इसे डाउनलोड नहीं किया जा सकता।"
+  },
+  "links_title": {
+    "message": "$host$ के लिंक",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "चुनें कि Dannex Download Manager को वहाँ क्या डाउनलोड करना चाहिए। आपका साइन-इन इस ब्राउज़र में ही रहता है: जिस लिंक को इसकी ज़रूरत हो, वह वहाँ काम न करे।"
+  },
+  "links_search": {
+    "message": "इन लिंक में खोजें"
+  },
+  "links_all": {
+    "message": "दिखाए गए सभी लिंक"
+  },
+  "links_download": {
+    "message": "डाउनलोड करें"
+  },
+  "links_count": {
+    "message": "चुने गए: $total$ में से $n$।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$ में से $n$ जोड़े जा रहे हैं…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "वहाँ जोड़े गए: $n$।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "नहीं जोड़े गए: $n$। ये अब भी चुने हुए हैं: फिर से प्रयास करें।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "ये लिंक अब यहाँ नहीं हैं। उनके पेज पर वापस जाकर फिर से सभी लिंक डाउनलोड करें चुनें।"
   }
 }

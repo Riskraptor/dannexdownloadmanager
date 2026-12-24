@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Atsisiųsti visus paveikslėlius su DDM"
   },
+  "menu_tabs": {
+    "message": "Atsisiųsti nuorodas iš visų atvertų skirtukų su DDM"
+  },
   "menu_media": {
     "message": "Atsisiųsti visus vaizdo ir garso įrašus su DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Jo svetainė yra Dannex Download Manager sąraše svetainių, kurių nereikia liesti (Parinktys → Failų tipai)."
   },
+  "declined_page_site": {
+    "message": "Failas atėjo iš puslapio, esančio Dannex Download Manager sąraše svetainių, kurių nereikia perimti (Parinktys → Failų tipai)."
+  },
   "declined_address": {
     "message": "Jo adresas yra Dannex Download Manager sąraše adresų, kurių nereikia liesti (Parinktys → Failų tipai)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Visas grojaraštis…"
+  },
+  "video_this": {
+    "message": "Šis vaizdo įrašas"
+  },
+  "video_whole": {
+    "message": "Visas grojaraštis"
+  },
+  "video_whole_count": {
+    "message": "Visas grojaraštis ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Atsisiųsti šį grojaraštį"
+  },
+  "video_list_page_count": {
+    "message": "Atsisiųsti šį grojaraštį ($count$ vaizdo įrašų)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Atsisiųsti visus $count$ vaizdo įrašus",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Atsisiųsti vaizdo įrašą iš šio puslapio"
   },
+  "toolbar_playlist": {
+    "message": "Atsisiųsti šį grojaraštį"
+  },
+  "toolbar_channel": {
+    "message": "Atsisiųsti šį kanalą"
+  },
   "toolbar_all": {
     "message": "Atsisiųsti visas šio puslapio nuorodas"
+  },
+  "toolbar_tabs": {
+    "message": "Atsisiųsti nuorodas iš visų atvertų skirtukų"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Skaitomos atvirų skirtukų nuorodos..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nėra atviro skirtuko, kurį būtų galima nuskaityti. Skaitomas svetaines pasirinkite DDM: Parinktys, Bendra, meniu elementai."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Atviruose skirtukuose nuorodų nerasta."
+  },
+  "toolbar_private_links": {
+    "message": "Privačiame lange esančių nuorodų šioje naršyklėje negalima perduoti kitam DDM: jo puslapis atsidarytų įprastame lange."
   },
   "toolbar_no_links": {
     "message": "Šiame puslapyje nėra atsisiunčiamų nuorodų."
   },
   "toolbar_drm": {
     "message": "Šio puslapio vaizdo ar garso įrašas apsaugotas nuo kopijavimo (DRM): jo atsisiųsti negalima."
+  },
+  "links_title": {
+    "message": "Nuorodos svetainei $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Pažymėkite, ką Dannex Download Manager kompiuteryje turi atsisiųsti. Jūsų prisijungimai lieka šioje naršyklėje, todėl nuoroda, kuriai jų reikia, gali čia neveikti."
+  },
+  "links_search": {
+    "message": "Ieškoti tarp šių nuorodų"
+  },
+  "links_all": {
+    "message": "Visos rodomos nuorodos"
+  },
+  "links_download": {
+    "message": "Atsisiųsti"
+  },
+  "links_count": {
+    "message": "Pažymėta: $n$ iš $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Pridedama $n$ iš $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Ten pridėta: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nepridėta: $n$. Jos vis dar pažymėtos: bandykite dar kartą.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Šių nuorodų nebėra. Grįžkite į jų puslapį ir pasirinkite „Atsisiųsti visas nuorodas“ dar kartą."
   }
 }

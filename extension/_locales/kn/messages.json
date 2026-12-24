@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDM ನೊಂದಿಗೆ ಎಲ್ಲಾ ಚಿತ್ರಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
   },
+  "menu_tabs": {
+    "message": "ತೆರೆದಿರುವ ಎಲ್ಲಾ ಟ್ಯಾಬ್‌ಗಳ ಲಿಂಕ್‌ಗಳನ್ನು DDM ಮೂಲಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
   "menu_media": {
     "message": "DDM ನೊಂದಿಗೆ ಎಲ್ಲಾ ವೀಡಿಯೊಗಳು ಮತ್ತು ಆಡಿಯೊವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "ಇದರ ಸೈಟ್ Dannex Download Manager ನ ಬಿಡಬೇಕಾದ ಸೈಟ್ಗಳ ಪಟ್ಟಿಯಲ್ಲಿದೆ (ಆಯ್ಕೆಗಳು → ಫೈಲ್ ಪ್ರಕಾರಗಳು)."
   },
+  "declined_page_site": {
+    "message": "ಇದು Dannex Download Manager ನ ಬಿಟ್ಟುಬಿಡುವ ಸೈಟ್‌ಗಳ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಪುಟದಿಂದ ಬಂದಿದೆ (ಆಯ್ಕೆಗಳು → ಫೈಲ್ ಪ್ರಕಾರಗಳು)."
+  },
   "declined_address": {
     "message": "ಇದರ ವಿಳಾಸ Dannex Download Manager ನ ಬಿಡಬೇಕಾದ ವಿಳಾಸಗಳ ಪಟ್ಟಿಯಲ್ಲಿದೆ (ಆಯ್ಕೆಗಳು → ಫೈಲ್ ಪ್ರಕಾರಗಳು)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "ಸಂಪೂರ್ಣ ಪ್ಲೇಲಿಸ್ಟ್…"
+  },
+  "video_this": {
+    "message": "ಈ ವೀಡಿಯೊ"
+  },
+  "video_whole": {
+    "message": "ಸಂಪೂರ್ಣ ಪ್ಲೇಲಿಸ್ಟ್"
+  },
+  "video_whole_count": {
+    "message": "ಸಂಪೂರ್ಣ ಪ್ಲೇಲಿಸ್ಟ್ ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "ಈ ಪ್ಲೇಲಿಸ್ಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
+  "video_list_page_count": {
+    "message": "ಈ ಪ್ಲೇಲಿಸ್ಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ($count$ ವೀಡಿಯೊಗಳು)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "ಎಲ್ಲಾ $count$ ವೀಡಿಯೊಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "ಈ ಪುಟದ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
   },
+  "toolbar_playlist": {
+    "message": "ಈ ಪ್ಲೇಲಿಸ್ಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
+  "toolbar_channel": {
+    "message": "ಈ ಚಾನಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
   "toolbar_all": {
     "message": "ಈ ಪುಟದ ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
+  "toolbar_tabs": {
+    "message": "ತೆರೆದಿರುವ ಎಲ್ಲಾ ಟ್ಯಾಬ್‌ಗಳ ಲಿಂಕ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
+  "toolbar_reading_tabs": {
+    "message": "ತೆರೆದಿರುವ ಟ್ಯಾಬ್‌ಗಳ ಲಿಂಕ್‌ಗಳನ್ನು ಓದಲಾಗುತ್ತಿದೆ..."
+  },
+  "toolbar_no_tabs": {
+    "message": "ಓದಲು ತೆರೆದಿರುವ ಟ್ಯಾಬ್ ಇಲ್ಲ. ಓದಬೇಕಾದ ಸೈಟ್‌ಗಳನ್ನು DDM ನಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ: ಆಯ್ಕೆಗಳು, ಸಾಮಾನ್ಯ, ಮೆನು ಐಟಂಗಳು."
+  },
+  "toolbar_no_tab_links": {
+    "message": "ತೆರೆದಿರುವ ಟ್ಯಾಬ್‌ಗಳಲ್ಲಿ ಯಾವುದೇ ಲಿಂಕ್ ಕಂಡುಬಂದಿಲ್ಲ."
+  },
+  "toolbar_private_links": {
+    "message": "ಖಾಸಗಿ ವಿಂಡೋದ ಲಿಂಕ್‌ಗಳನ್ನು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿರುವ ಇನ್ನೊಂದು DDM ಗೆ ಪಟ್ಟಿ ಮಾಡಲಾಗುವುದಿಲ್ಲ: ಅವುಗಳ ಪುಟ ಸಾಮಾನ್ಯ ವಿಂಡೋದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ."
   },
   "toolbar_no_links": {
     "message": "ಈ ಪುಟದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಲಿಂಕ್‌ಗಳಿಲ್ಲ."
   },
   "toolbar_drm": {
     "message": "ಈ ಪುಟದ ವೀಡಿಯೊ ಅಥವಾ ಧ್ವನಿ ನಕಲು-ರಕ್ಷಿತವಾಗಿದೆ (DRM): ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ."
+  },
+  "links_title": {
+    "message": "$host$ ಗಾಗಿ ಲಿಂಕ್‌ಗಳು",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager ಇಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕಾದದ್ದನ್ನು ಟಿಕ್ ಮಾಡಿ. ನಿಮ್ಮ ಸೈನ್-ಇನ್‌ಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿಯೇ ಉಳಿಯುತ್ತವೆ: ಒಂದು ಸೈನ್-ಇನ್ ಅಗತ್ಯವಿರುವ ಲಿಂಕ್ ಇಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸದಿರಬಹುದು."
+  },
+  "links_search": {
+    "message": "ಈ ಲಿಂಕ್‌ಗಳನ್ನು ಹುಡುಕಿ"
+  },
+  "links_all": {
+    "message": "ತೋರಿಸಲಾದ ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳು"
+  },
+  "links_download": {
+    "message": "ಡೌನ್‌ಲೋಡ್"
+  },
+  "links_count": {
+    "message": "ಟಿಕ್ ಮಾಡಲಾಗಿದೆ: $total$ ರಲ್ಲಿ $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$ ರಲ್ಲಿ $n$ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "ಅಲ್ಲಿ ಸೇರಿಸಲಾಗಿದೆ: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "ಸೇರಿಸಲಾಗಿಲ್ಲ: $n$. ಅವು ಇನ್ನೂ ಟಿಕ್ ಮಾಡಲಾಗಿದೆ: ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "ಈ ಲಿಂಕ್‌ಗಳು ಇನ್ನು ಇಲ್ಲಿ ಇಲ್ಲ. ಅವುಗಳ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ ಮತ್ತು ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳನ್ನು ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಆಯ್ಕೆಮಾಡಿ."
   }
 }

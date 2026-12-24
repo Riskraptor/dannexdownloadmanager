@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Stáhnout všechny obrázky pomocí DDM"
   },
+  "menu_tabs": {
+    "message": "Stáhnout odkazy ze všech otevřených karet pomocí DDM"
+  },
   "menu_media": {
     "message": "Stáhnout všechna videa a zvuk pomocí DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Jeho web je na seznamu webů, které Dannex Download Manager vynechává (Možnosti → Typy souborů)."
   },
+  "declined_page_site": {
+    "message": "Pochází ze stránky na seznamu webů, které Dannex Download Manager ponechává být (Možnosti → Typy souborů)."
+  },
   "declined_address": {
     "message": "Jeho adresa je na seznamu adres, které Dannex Download Manager vynechává (Možnosti → Typy souborů)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Celý seznam videí…"
+  },
+  "video_this": {
+    "message": "Toto video"
+  },
+  "video_whole": {
+    "message": "Celý seznam"
+  },
+  "video_whole_count": {
+    "message": "Celý seznam ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Stáhnout tento seznam videí"
+  },
+  "video_list_page_count": {
+    "message": "Stáhnout tento seznam videí ($count$ videí)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Stáhnout všechna videa ($count$)",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Stáhnout video z této stránky"
   },
+  "toolbar_playlist": {
+    "message": "Stáhnout tento seznam videí"
+  },
+  "toolbar_channel": {
+    "message": "Stáhnout tento kanál"
+  },
   "toolbar_all": {
     "message": "Stáhnout všechny odkazy z této stránky"
+  },
+  "toolbar_tabs": {
+    "message": "Stáhnout odkazy ze všech otevřených karet"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Čtou se odkazy v otevřených kartách..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Žádná otevřená karta ke čtení. Weby ke čtení se vybírají v DDM: Možnosti, Obecné, položky nabídek."
+  },
+  "toolbar_no_tab_links": {
+    "message": "V otevřených kartách nebyl nalezen žádný odkaz."
+  },
+  "toolbar_private_links": {
+    "message": "Odkazy z anonymního okna nelze zobrazit pro jiný DDM v tomto prohlížeči: jeho stránka by se otevřela v běžném okně."
   },
   "toolbar_no_links": {
     "message": "Tato stránka neobsahuje žádné odkazy ke stažení."
   },
   "toolbar_drm": {
     "message": "Video nebo zvuk na této stránce je chráněno proti kopírování (DRM): nelze je stáhnout."
+  },
+  "links_title": {
+    "message": "Odkazy pro $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Zaškrtněte, co má Dannex Download Manager stáhnout. Vaše přihlášení zůstávají v tomto prohlížeči; odkaz, který je vyžaduje, zde nemusí fungovat."
+  },
+  "links_search": {
+    "message": "Hledat v těchto odkazech"
+  },
+  "links_all": {
+    "message": "Zobrazit všechny odkazy"
+  },
+  "links_download": {
+    "message": "Stáhnout"
+  },
+  "links_count": {
+    "message": "Zaškrtnuto: $n$ z $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Přidává se $n$ z $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Tam přidáno: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nepřidáno: $n$. Zůstávají zaškrtnuté, zkuste to znovu.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Tyto odkazy již nejsou k dispozici. Vraťte se na jejich stránku a znovu zvolte Stáhnout všechny odkazy."
   }
 }

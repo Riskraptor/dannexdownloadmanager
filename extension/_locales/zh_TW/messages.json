@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "使用 DDM 下載所有影像"
   },
+  "menu_tabs": {
+    "message": "使用 DDM 從所有開啟的分頁下載連結"
+  },
   "menu_media": {
     "message": "使用 DDM 下載所有影片和音訊"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "其網站在 Dannex Download Manager 的略過網站清單中 (「選項」→「檔案類型」)。"
   },
+  "declined_page_site": {
+    "message": "此檔案來自 Dannex Download Manager 的「不處理的網站」清單中的頁面（選項 → 檔案類型）。"
+  },
   "declined_address": {
     "message": "其位址在 Dannex Download Manager 的略過位址清單中 (「選項」→「檔案類型」)。"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "整個播放清單…"
+  },
+  "video_this": {
+    "message": "此影片"
+  },
+  "video_whole": {
+    "message": "整個播放清單"
+  },
+  "video_whole_count": {
+    "message": "整個播放清單（$count$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "下載此播放清單"
+  },
+  "video_list_page_count": {
+    "message": "下載此播放清單（$count$ 部影片）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "全部下載 $count$ 個影片",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "下載此頁面上的影片"
   },
+  "toolbar_playlist": {
+    "message": "下載此播放清單"
+  },
+  "toolbar_channel": {
+    "message": "下載此頻道"
+  },
   "toolbar_all": {
     "message": "下載此頁面上的所有連結"
+  },
+  "toolbar_tabs": {
+    "message": "從所有開啟的分頁下載連結"
+  },
+  "toolbar_reading_tabs": {
+    "message": "正在讀取開啟分頁中的連結..."
+  },
+  "toolbar_no_tabs": {
+    "message": "沒有可讀取的開啟分頁。可讀取的網站請在 DDM 的「選項」→「一般」→「功能表項目」中選擇。"
+  },
+  "toolbar_no_tab_links": {
+    "message": "在開啟的分頁中找不到任何連結。"
+  },
+  "toolbar_private_links": {
+    "message": "私密視窗中的連結無法列給此瀏覽器中的另一台 DDM：其頁面會在一般視窗中開啟。"
   },
   "toolbar_no_links": {
     "message": "此頁面沒有可下載的連結。"
   },
   "toolbar_drm": {
     "message": "此頁面的影片或音訊受著作權保護 (DRM)，無法下載。"
+  },
+  "links_title": {
+    "message": "$host$ 的連結",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "勾選 Dannex Download Manager 應下載的項目。您的登入資訊會保留在此瀏覽器中，需要登入的連結可能無法在此運作。"
+  },
+  "links_search": {
+    "message": "搜尋這些連結"
+  },
+  "links_all": {
+    "message": "顯示的所有連結"
+  },
+  "links_download": {
+    "message": "下載"
+  },
+  "links_count": {
+    "message": "已勾選：$n$／$total$。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "正在新增 $n$／$total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "已在該處新增：$n$。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "未新增：$n$。這些連結仍保持勾選，請再試一次。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "這些連結已不存在。請返回其頁面，然後再次選擇「下載所有連結」。"
   }
 }

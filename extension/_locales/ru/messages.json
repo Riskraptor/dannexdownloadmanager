@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Загрузить все изображения с DDM"
   },
+  "menu_tabs": {
+    "message": "Скачать ссылки из всех открытых вкладок в DDM"
+  },
   "menu_media": {
     "message": "Загрузить все видео и аудио с DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Его сайт в списке сайтов, которые Dannex Download Manager не перехватывает (Параметры → Типы файлов)."
   },
+  "declined_page_site": {
+    "message": "Файл пришёл со страницы из списка сайтов Dannex Download Manager, которые нужно пропускать (Параметры → Типы файлов)."
+  },
   "declined_address": {
     "message": "Его адрес в списке адресов, которые Dannex Download Manager не перехватывает (Параметры → Типы файлов)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Весь плейлист…"
+  },
+  "video_this": {
+    "message": "Это видео"
+  },
+  "video_whole": {
+    "message": "Весь плейлист"
+  },
+  "video_whole_count": {
+    "message": "Весь плейлист ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Скачать этот плейлист"
+  },
+  "video_list_page_count": {
+    "message": "Скачать этот плейлист ($count$ видео)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Скачать все видео ($count$)",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Скачать видео с этой страницы"
   },
+  "toolbar_playlist": {
+    "message": "Скачать этот плейлист"
+  },
+  "toolbar_channel": {
+    "message": "Скачать этот канал"
+  },
   "toolbar_all": {
     "message": "Скачать все ссылки с этой страницы"
+  },
+  "toolbar_tabs": {
+    "message": "Скачать ссылки из всех открытых вкладок"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Чтение ссылок из открытых вкладок..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Нет открытой вкладки для чтения. Сайты для чтения выбираются в DDM: Параметры, Общие, пункты меню."
+  },
+  "toolbar_no_tab_links": {
+    "message": "В открытых вкладках не найдено ссылок."
+  },
+  "toolbar_private_links": {
+    "message": "Ссылки из приватного окна нельзя передать другому DDM: его страница откроется в обычном окне."
   },
   "toolbar_no_links": {
     "message": "На этой странице нет ссылок для скачивания."
   },
   "toolbar_drm": {
     "message": "Видео или звук на этой странице защищены от копирования (DRM) и не могут быть скачаны."
+  },
+  "links_title": {
+    "message": "Ссылки для $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Отметьте, что Dannex Download Manager должен скачать. Ваши данные для входа остаются в этом браузере: ссылка, которой они нужны, здесь может не работать."
+  },
+  "links_search": {
+    "message": "Искать в этих ссылках"
+  },
+  "links_all": {
+    "message": "Все показанные ссылки"
+  },
+  "links_download": {
+    "message": "Скачать"
+  },
+  "links_count": {
+    "message": "Отмечено: $n$ из $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Добавляется $n$ из $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Добавлено: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Не добавлено: $n$. Они по-прежнему отмечены: попробуйте снова.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Эти ссылки больше недоступны. Вернитесь на их страницу и выберите «Скачать все ссылки» снова."
   }
 }

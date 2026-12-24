@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Tải xuống tất cả hình ảnh bằng DDM"
   },
+  "menu_tabs": {
+    "message": "Tải xuống liên kết từ mọi tab đang mở bằng DDM"
+  },
   "menu_media": {
     "message": "Tải xuống tất cả video và âm thanh bằng DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Trang web của nó nằm trong danh sách trang web để yên của Dannex Download Manager (Tùy chọn → Loại tệp)."
   },
+  "declined_page_site": {
+    "message": "Tệp này đến từ một trang nằm trong danh sách các trang bị Dannex Download Manager bỏ qua (Tùy chọn → Loại tệp)."
+  },
   "declined_address": {
     "message": "Địa chỉ của nó nằm trong danh sách địa chỉ để yên của Dannex Download Manager (Tùy chọn → Loại tệp)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Toàn bộ danh sách phát…"
+  },
+  "video_this": {
+    "message": "Video này"
+  },
+  "video_whole": {
+    "message": "Toàn bộ danh sách phát"
+  },
+  "video_whole_count": {
+    "message": "Toàn bộ danh sách phát ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Tải xuống danh sách phát này"
+  },
+  "video_list_page_count": {
+    "message": "Tải xuống danh sách phát này ($count$ video)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Tải xuống tất cả $count$ video",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Tải xuống video từ trang này"
   },
+  "toolbar_playlist": {
+    "message": "Tải xuống danh sách phát này"
+  },
+  "toolbar_channel": {
+    "message": "Tải xuống kênh này"
+  },
   "toolbar_all": {
     "message": "Tải xuống tất cả liên kết từ trang này"
+  },
+  "toolbar_tabs": {
+    "message": "Tải xuống liên kết từ mọi tab đang mở"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Đang đọc liên kết trong các tab đang mở..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Không có tab mở nào để đọc. Các trang cần đọc được chọn trong DDM: Tùy chọn, Chung, mục menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Không tìm thấy liên kết nào trong các tab đang mở."
+  },
+  "toolbar_private_links": {
+    "message": "Không thể liệt kê liên kết của cửa sổ riêng tư cho DDM còn lại trong trình duyệt này: trang của nó sẽ mở trong cửa sổ thường."
   },
   "toolbar_no_links": {
     "message": "Trang này không có liên kết nào để tải xuống."
   },
   "toolbar_drm": {
     "message": "Video hoặc âm thanh của trang này được bảo vệ bản quyền (DRM) nên không thể tải xuống."
+  },
+  "links_title": {
+    "message": "Liên kết cho $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Chọn những gì Dannex Download Manager tại đó sẽ tải xuống. Thông tin đăng nhập của bạn vẫn ở trong trình duyệt này: liên kết cần đăng nhập có thể không hoạt động ở đó."
+  },
+  "links_search": {
+    "message": "Tìm trong các liên kết này"
+  },
+  "links_all": {
+    "message": "Tất cả liên kết hiển thị"
+  },
+  "links_download": {
+    "message": "Tải xuống"
+  },
+  "links_count": {
+    "message": "Đã chọn: $n$ trên $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Đang thêm $n$ trên $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Đã thêm tại đó: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Chưa thêm: $n$. Các liên kết này vẫn được chọn: hãy thử lại.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Các liên kết này không còn ở đây. Hãy quay lại trang của chúng và chọn Tải xuống tất cả liên kết một lần nữa."
   }
 }

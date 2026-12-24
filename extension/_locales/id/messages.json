@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Unduh semua gambar dengan DDM"
   },
+  "menu_tabs": {
+    "message": "Unduh tautan dari semua tab yang terbuka dengan DDM"
+  },
   "menu_media": {
     "message": "Unduh semua video dan audio dengan DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Situsnya ada dalam daftar situs yang diabaikan Dannex Download Manager (Opsi → Jenis file)."
   },
+  "declined_page_site": {
+    "message": "File ini berasal dari halaman di daftar situs Dannex Download Manager yang dibiarkan (Opsi → Jenis file)."
+  },
   "declined_address": {
     "message": "Alamatnya ada dalam daftar alamat yang diabaikan Dannex Download Manager (Opsi → Jenis file)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Seluruh daftar putar…"
+  },
+  "video_this": {
+    "message": "Video ini"
+  },
+  "video_whole": {
+    "message": "Seluruh playlist"
+  },
+  "video_whole_count": {
+    "message": "Seluruh playlist ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Unduh playlist ini"
+  },
+  "video_list_page_count": {
+    "message": "Unduh playlist ini ($count$ video)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Unduh semua $count$ video",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Unduh video dari halaman ini"
   },
+  "toolbar_playlist": {
+    "message": "Unduh playlist ini"
+  },
+  "toolbar_channel": {
+    "message": "Unduh kanal ini"
+  },
   "toolbar_all": {
     "message": "Unduh semua tautan dari halaman ini"
+  },
+  "toolbar_tabs": {
+    "message": "Unduh tautan dari semua tab yang terbuka"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Membaca tab yang terbuka untuk tautannya..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Tidak ada tab terbuka untuk dibaca. Situs yang dibaca dipilih di DDM: Opsi, Umum, item menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Tidak ada tautan yang ditemukan di tab yang terbuka."
+  },
+  "toolbar_private_links": {
+    "message": "Tautan dari jendela privat tidak dapat didaftarkan untuk DDM lain di browser ini: halamannya akan terbuka di jendela biasa."
   },
   "toolbar_no_links": {
     "message": "Halaman ini tidak memiliki tautan untuk diunduh."
   },
   "toolbar_drm": {
     "message": "Video atau audio halaman ini dilindungi dari penyalinan (DRM): tidak dapat diunduh."
+  },
+  "links_title": {
+    "message": "Tautan untuk $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Centang yang harus diunduh Dannex Download Manager. Info masuk Anda tetap di browser ini: tautan yang memerlukannya mungkin tidak berfungsi di sana."
+  },
+  "links_search": {
+    "message": "Cari tautan ini"
+  },
+  "links_all": {
+    "message": "Semua tautan yang ditampilkan"
+  },
+  "links_download": {
+    "message": "Unduh"
+  },
+  "links_count": {
+    "message": "Dicentang: $n$ dari $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Menambahkan $n$ dari $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Ditambahkan di sana: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Tidak ditambahkan: $n$. Tautan tetap dipilih: coba lagi.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Tautan ini tidak lagi tersedia. Kembali ke halamannya dan pilih Unduh semua tautan lagi."
   }
 }

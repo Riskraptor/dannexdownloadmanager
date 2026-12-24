@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Prenesi vse slike z DDM"
   },
+  "menu_tabs": {
+    "message": "Prenesi povezave iz vseh odprtih zavihkov z DDM"
+  },
   "menu_media": {
     "message": "Prenesi vse videoposnetke in zvok z DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Njeno spletno mesto je na seznamu spletnih mest, ki jih Dannex Download Manager preskoči (Možnosti → Vrste datotek)."
   },
+  "declined_page_site": {
+    "message": "Prihaja s strani na seznamu Dannex Download Manager strani, ki jih je treba pustiti pri miru (Možnosti → Vrste datotek)."
+  },
   "declined_address": {
     "message": "Njen naslov je na seznamu naslovov, ki jih Dannex Download Manager preskoči (Možnosti → Vrste datotek)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Celoten seznam predvajanja…"
+  },
+  "video_this": {
+    "message": "Ta videoposnetek"
+  },
+  "video_whole": {
+    "message": "Celoten seznam predvajanja"
+  },
+  "video_whole_count": {
+    "message": "Celoten seznam predvajanja ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Prenesi ta seznam predvajanja"
+  },
+  "video_list_page_count": {
+    "message": "Prenesi ta seznam predvajanja ($count$ videoposnetkov)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Prenesi vseh $count$ videoposnetkov",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Prenesi video s te strani"
   },
+  "toolbar_playlist": {
+    "message": "Prenesi ta seznam predvajanja"
+  },
+  "toolbar_channel": {
+    "message": "Prenesi ta kanal"
+  },
   "toolbar_all": {
     "message": "Prenesi vse povezave s te strani"
+  },
+  "toolbar_tabs": {
+    "message": "Prenesi povezave iz vseh odprtih zavihkov"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Branje povezav v odprtih zavihkih..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Ni odprtega zavihka za branje. Strani za branje izberete v DDM: Možnosti, Splošno, elementi menija."
+  },
+  "toolbar_no_tab_links": {
+    "message": "V odprtih zavihkih ni bilo najdene nobene povezave."
+  },
+  "toolbar_private_links": {
+    "message": "Links iz zasebnega okna ni mogoče našteti za drugi DDM v tem brskalniku, ker bi se njegova stran odprla v običajnem oknu."
   },
   "toolbar_no_links": {
     "message": "Ta stran nima povezav za prenos."
   },
   "toolbar_drm": {
     "message": "Video ali zvok na tej strani je zaščiten pred kopiranjem (DRM) in ga ni mogoče prenesti."
+  },
+  "links_title": {
+    "message": "Povezave za $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Označite, kaj naj Dannex Download Manager tam prenese. Vaše prijave ostanejo v tem brskalniku, zato povezava, ki jo zahteva, tam morda ne bo delovala."
+  },
+  "links_search": {
+    "message": "Iskanje po teh povezavah"
+  },
+  "links_all": {
+    "message": "Prikaži vse povezave"
+  },
+  "links_download": {
+    "message": "Prenesi"
+  },
+  "links_count": {
+    "message": "Označeno: $n$ od $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Dodajanje $n$ od $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Tam dodano: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Ni dodano: $n$. Še vedno so označene: poskusite znova.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Te povezave tu ni več. Vrnite se na njihovo stran in znova izberite Prenesi vse povezave."
   }
 }

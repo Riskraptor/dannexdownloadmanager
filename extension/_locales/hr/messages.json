@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Preuzmi sve slike pomoću DDM-a"
   },
+  "menu_tabs": {
+    "message": "Preuzmi veze sa svih otvorenih kartica pomoću DDM-a"
+  },
   "menu_media": {
     "message": "Preuzmi sve videozapise i zvuk pomoću DDM-a"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Njezino je web-mjesto na popisu web-mjesta koja Dannex Download Manager izostavlja (Mogućnosti → Vrste datoteka)."
   },
+  "declined_page_site": {
+    "message": "Došlo je sa stranice na popisu mjesta koja Dannex Download Manager ne preuzima (Mogućnosti → Vrste datoteka)."
+  },
   "declined_address": {
     "message": "Njezina je adresa na popisu adresa koje Dannex Download Manager izostavlja (Mogućnosti → Vrste datoteka)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Cijeli popis za reprodukciju…"
+  },
+  "video_this": {
+    "message": "Ovaj videozapis"
+  },
+  "video_whole": {
+    "message": "Cijeli popis za reprodukciju"
+  },
+  "video_whole_count": {
+    "message": "Cijeli popis za reprodukciju ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Preuzmi ovaj popis za reprodukciju"
+  },
+  "video_list_page_count": {
+    "message": "Preuzmi ovaj popis za reprodukciju ($count$ videozapisa)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Preuzmi svih $count$ videozapisa",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Preuzmi videozapis s ove stranice"
   },
+  "toolbar_playlist": {
+    "message": "Preuzmi ovaj popis za reprodukciju"
+  },
+  "toolbar_channel": {
+    "message": "Preuzmi ovaj kanal"
+  },
   "toolbar_all": {
     "message": "Preuzmi sve veze s ove stranice"
+  },
+  "toolbar_tabs": {
+    "message": "Preuzmi veze sa svih otvorenih kartica"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Čitanje veza na otvorenim karticama..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nema otvorene kartice za čitanje. Mjesta koja se čitaju odabiru se u DDM-u: Mogućnosti, Općenito, stavke izbornika."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Na otvorenim karticama nije pronađena nijedna veza."
+  },
+  "toolbar_private_links": {
+    "message": "Privatni prozor ne može prikazati veze za drugi DDM u ovom pregledniku: njegova stranica bi se otvorila u običnom prozoru."
   },
   "toolbar_no_links": {
     "message": "Ova stranica nema veza za preuzimanje."
   },
   "toolbar_drm": {
     "message": "Videozapis ili zvuk ove stranice zaštićen je od kopiranja (DRM): ne može se preuzeti."
+  },
+  "links_title": {
+    "message": "Veze za $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Označite što Dannex Download Manager ondje treba preuzeti. Vaše prijave ostaju u ovom pregledniku: veza koja ih zahtijeva ondje možda neće raditi."
+  },
+  "links_search": {
+    "message": "Pretraži ove veze"
+  },
+  "links_all": {
+    "message": "Sve prikazane veze"
+  },
+  "links_download": {
+    "message": "Preuzmi"
+  },
+  "links_count": {
+    "message": "Označeno: $n$ od $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Dodavanje $n$ od $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Ondje dodano: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nije dodano: $n$. I dalje su označene: pokušajte ponovno.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Ove veze više nisu ovdje. Vratite se na njihovu stranicu i ponovno odaberite Preuzmi sve veze."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDM으로 모든 이미지 다운로드"
   },
+  "menu_tabs": {
+    "message": "DDM으로 열린 모든 탭의 링크 다운로드"
+  },
   "menu_media": {
     "message": "DDM으로 모든 비디오 및 오디오 다운로드"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "해당 사이트가 Dannex Download Manager의 제외할 사이트 목록에 있습니다(옵션 > 파일 형식)."
   },
+  "declined_page_site": {
+    "message": "Dannex Download Manager의 제외 사이트 목록(옵션 → 파일 형식)에 있는 페이지에서 가져온 링크입니다."
+  },
   "declined_address": {
     "message": "해당 주소가 Dannex Download Manager의 제외할 주소 목록에 있습니다(옵션 > 파일 형식)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "전체 재생 목록…"
+  },
+  "video_this": {
+    "message": "이 동영상"
+  },
+  "video_whole": {
+    "message": "전체 재생목록"
+  },
+  "video_whole_count": {
+    "message": "전체 재생목록 ($count$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "이 재생목록 다운로드"
+  },
+  "video_list_page_count": {
+    "message": "이 재생목록 다운로드 (동영상 $count$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "동영상 $count$개 모두 다운로드",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "이 페이지의 동영상 다운로드"
   },
+  "toolbar_playlist": {
+    "message": "이 재생목록 다운로드"
+  },
+  "toolbar_channel": {
+    "message": "이 채널 다운로드"
+  },
   "toolbar_all": {
     "message": "이 페이지의 모든 링크 다운로드"
+  },
+  "toolbar_tabs": {
+    "message": "열린 모든 탭의 링크 다운로드"
+  },
+  "toolbar_reading_tabs": {
+    "message": "열린 탭의 링크를 읽는 중..."
+  },
+  "toolbar_no_tabs": {
+    "message": "읽을 수 있는 열린 탭이 없습니다. 읽을 사이트는 DDM의 옵션 > 일반 > 메뉴 항목에서 선택합니다."
+  },
+  "toolbar_no_tab_links": {
+    "message": "열린 탭에서 링크를 찾을 수 없습니다."
+  },
+  "toolbar_private_links": {
+    "message": "비공개 창의 링크는 이 브라우저에서 다른 DDM용으로 목록에 올릴 수 없습니다. 해당 페이지가 일반 창에서 열리기 때문입니다."
   },
   "toolbar_no_links": {
     "message": "이 페이지에는 다운로드할 링크가 없습니다."
   },
   "toolbar_drm": {
     "message": "이 페이지의 비디오 또는 소리는 복사 방지(DRM)되어 있어 다운로드할 수 없습니다."
+  },
+  "links_title": {
+    "message": "$host$용 링크",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager이(가) 다운로드할 항목을 선택하세요. 로그인 정보는 이 브라우저에 남으며, 로그인이 필요한 링크는 여기서 작동하지 않을 수 있습니다."
+  },
+  "links_search": {
+    "message": "이 링크에서 검색"
+  },
+  "links_all": {
+    "message": "표시된 모든 링크"
+  },
+  "links_download": {
+    "message": "다운로드"
+  },
+  "links_count": {
+    "message": "선택됨: $total$개 중 $n$개.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$개 중 $n$개 추가 중…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "거기에 추가됨: $n$개.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "추가되지 않음: $n$개. 아직 선택된 상태이니 다시 시도하세요.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "이 링크는 더 이상 여기에 없습니다. 원래 페이지로 돌아가 모든 링크 다운로드를 다시 선택하세요."
   }
 }

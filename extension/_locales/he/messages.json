@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "הורד את כל התמונות באמצעות DDM"
   },
+  "menu_tabs": {
+    "message": "הורד קישורים מכל הכרטיסיות הפתוחות עם DDM"
+  },
   "menu_media": {
     "message": "הורד את כל הסרטונים והשמע באמצעות DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "האתר שלו נמצא ברשימת האתרים ש-Dannex Download Manager משאיר לדפדפן (אפשרויות ← סוגי קבצים)."
   },
+  "declined_page_site": {
+    "message": "הקובץ הגיע מדף שנמצא ברשימת האתרים של Dannex Download Manager שאין להשתלט על הורדות שלהם (אפשרויות ← סוגי קבצים)."
+  },
   "declined_address": {
     "message": "הכתובת שלו נמצאת ברשימת הכתובות ש-Dannex Download Manager משאיר לדפדפן (אפשרויות ← סוגי קבצים)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "רשימת ההשמעה כולה…"
+  },
+  "video_this": {
+    "message": "הסרטון הזה"
+  },
+  "video_whole": {
+    "message": "רשימת ההשמעה כולה"
+  },
+  "video_whole_count": {
+    "message": "רשימת ההשמעה כולה ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "הורד את רשימת ההשמעה הזו"
+  },
+  "video_list_page_count": {
+    "message": "הורד את רשימת ההשמעה הזו ($count$ סרטונים)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "הורד את כל $count$ הסרטונים",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "הורד סרטון מהדף הזה"
   },
+  "toolbar_playlist": {
+    "message": "הורד את רשימת ההשמעה הזו"
+  },
+  "toolbar_channel": {
+    "message": "הורד את הערוץ הזה"
+  },
   "toolbar_all": {
     "message": "הורד את כל הקישורים מהדף הזה"
+  },
+  "toolbar_tabs": {
+    "message": "הורד קישורים מכל הכרטיסיות הפתוחות"
+  },
+  "toolbar_reading_tabs": {
+    "message": "מתבצעת קריאה של הכרטיסיות הפתוחות לאיתור הקישורים..."
+  },
+  "toolbar_no_tabs": {
+    "message": "אין כרטיסייה פתוחה לקריאה. האתרים לקריאה נבחרים ב-DDM: אפשרויות, כללי, פריטי תפריט."
+  },
+  "toolbar_no_tab_links": {
+    "message": "לא נמצא קישור בכרטיסיות הפתוחות."
+  },
+  "toolbar_private_links": {
+    "message": "לא ניתן להציג קישורים מחלון פרטי עבור DDM האחר במחשב זה: הדף שלהם ייפתח בחלון רגיל."
   },
   "toolbar_no_links": {
     "message": "אין בדף הזה קישורים להורדה."
   },
   "toolbar_drm": {
     "message": "הסרטון או השמע בדף הזה מוגנים מפני העתקה (DRM): לא ניתן להוריד אותם."
+  },
+  "links_title": {
+    "message": "קישורים עבור $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "סמן את מה ש-Dannex Download Manager במחשב האחר צריך להוריד. ההתחברויות שלך נשארות בדפדפן הזה: קישור שדורש התחברות עלול לא לפעול כאן."
+  },
+  "links_search": {
+    "message": "חפש בקישורים האלה"
+  },
+  "links_all": {
+    "message": "כל הקישורים המוצגים"
+  },
+  "links_download": {
+    "message": "הורד"
+  },
+  "links_count": {
+    "message": "מסומנים: $n$ מתוך $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "מתבצעת הוספה של $n$ מתוך $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "נוספו שם: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "לא נוספו: $n$. הם עדיין מסומנים: נסה שוב.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "הקישורים האלה כבר לא זמינים. חזור לדף שלהם ובחר שוב ב-הורד את כל הקישורים."
   }
 }

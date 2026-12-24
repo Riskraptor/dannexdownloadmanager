@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Összes kép letöltése a DDM alkalmazással"
   },
+  "menu_tabs": {
+    "message": "Hivatkozások letöltése az összes megnyitott lapról a DDM-mel"
+  },
   "menu_media": {
     "message": "Összes videó és hang letöltése a DDM alkalmazással"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "A webhelye szerepel a(z) Dannex Download Manager kihagyandó webhelyeinek listáján (Beállítások → Fájltípusok)."
   },
+  "declined_page_site": {
+    "message": "A fájl egy olyan oldalról származik, amely szerepel a(z) Dannex Download Manager kihagyandó webhelyeinek listáján (Beállítások → Fájltípusok)."
+  },
   "declined_address": {
     "message": "A címe szerepel a(z) Dannex Download Manager kihagyandó címeinek listáján (Beállítások → Fájltípusok)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Teljes lejátszási lista…"
+  },
+  "video_this": {
+    "message": "Ez a videó"
+  },
+  "video_whole": {
+    "message": "Teljes lejátszási lista"
+  },
+  "video_whole_count": {
+    "message": "Teljes lejátszási lista ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Ez a lejátszási lista letöltése"
+  },
+  "video_list_page_count": {
+    "message": "Ez a lejátszási lista letöltése ($count$ videó)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Mind a(z) $count$ videó letöltése",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Videó letöltése erről az oldalról"
   },
+  "toolbar_playlist": {
+    "message": "Ez a lejátszási lista letöltése"
+  },
+  "toolbar_channel": {
+    "message": "Ez a csatorna letöltése"
+  },
   "toolbar_all": {
     "message": "Az oldal összes hivatkozásának letöltése"
+  },
+  "toolbar_tabs": {
+    "message": "Hivatkozások letöltése az összes megnyitott lapról"
+  },
+  "toolbar_reading_tabs": {
+    "message": "A megnyitott lapok hivatkozásainak beolvasása..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nincs olyan megnyitott lap, amelyet be lehetne olvasni. A beolvasandó webhelyeket a DDM-ben lehet kiválasztani: Beállítások, Általános, menüelemek."
+  },
+  "toolbar_no_tab_links": {
+    "message": "A megnyitott lapokon nem található hivatkozás."
+  },
+  "toolbar_private_links": {
+    "message": "Privát ablak hivatkozásait nem lehet listázni a másik DDM számára ebben a böngészőben, mert az oldala normál ablakban nyílna meg."
   },
   "toolbar_no_links": {
     "message": "Ezen az oldalon nincsenek letölthető hivatkozások."
   },
   "toolbar_drm": {
     "message": "Az oldal videója vagy hangja másolásvédett (DRM): nem tölthető le."
+  },
+  "links_title": {
+    "message": "Hivatkozások: $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Jelölje ki, mit töltsön le a(z) Dannex Download Manager a másik számítógépen. A bejelentkezései ebben a böngészőben maradnak, így előfordulhat, hogy a bejelentkezést igénylő hivatkozás itt nem működik."
+  },
+  "links_search": {
+    "message": "Hivatkozások keresése"
+  },
+  "links_all": {
+    "message": "Az összes megjelenített hivatkozás"
+  },
+  "links_download": {
+    "message": "Letöltés"
+  },
+  "links_count": {
+    "message": "Kijelölve: $n$ / $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Hozzáadás: $n$ / $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Ide hozzáadva: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nem került hozzáadásra: $n$. A kijelölésük megmaradt, próbálja újra.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Ezek a hivatkozások már nem érhetők el. Térjen vissza az oldalukra, és válassza újra az Összes hivatkozás letöltése lehetőséget."
   }
 }

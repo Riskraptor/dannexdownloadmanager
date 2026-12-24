@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDM सह सर्व प्रतिमा डाउनलोड करा"
   },
+  "menu_tabs": {
+    "message": "DDM सह उघडलेल्या सर्व टॅबमधील दुवे डाउनलोड करा"
+  },
   "menu_media": {
     "message": "DDM सह सर्व व्हिडिओ आणि ऑडिओ डाउनलोड करा"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "त्याची साइट Dannex Download Manager च्या सोडायच्या साइटच्या सूचीत आहे (पर्याय → फाइल प्रकार)."
   },
+  "declined_page_site": {
+    "message": "हे Dannex Download Manager च्या वगळलेल्या साइटच्या यादीतील पृष्ठावरून आले आहे (पर्याय → फाइल प्रकार)।"
+  },
   "declined_address": {
     "message": "त्याचा पत्ता Dannex Download Manager च्या सोडायच्या पत्त्यांच्या सूचीत आहे (पर्याय → फाइल प्रकार)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "संपूर्ण प्लेलिस्ट…"
+  },
+  "video_this": {
+    "message": "हा व्हिडिओ"
+  },
+  "video_whole": {
+    "message": "संपूर्ण प्लेलिस्ट"
+  },
+  "video_whole_count": {
+    "message": "संपूर्ण प्लेलिस्ट ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "ही प्लेलिस्ट डाउनलोड करा"
+  },
+  "video_list_page_count": {
+    "message": "ही प्लेलिस्ट डाउनलोड करा ($count$ व्हिडिओ)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "सर्व $count$ व्हिडिओ डाउनलोड करा",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "या पानावरील व्हिडिओ डाउनलोड करा"
   },
+  "toolbar_playlist": {
+    "message": "ही प्लेलिस्ट डाउनलोड करा"
+  },
+  "toolbar_channel": {
+    "message": "हा चॅनल डाउनलोड करा"
+  },
   "toolbar_all": {
     "message": "या पानावरील सर्व लिंक डाउनलोड करा"
+  },
+  "toolbar_tabs": {
+    "message": "उघडलेल्या सर्व टॅबमधील दुवे डाउनलोड करा"
+  },
+  "toolbar_reading_tabs": {
+    "message": "उघडलेल्या टॅबमधील दुवे वाचत आहे..."
+  },
+  "toolbar_no_tabs": {
+    "message": "वाचण्यासाठी कोणताही उघडा टॅब नाही. वाचायच्या साइट DDM मध्ये निवडल्या जातात: पर्याय, सामान्य, मेनू आयटम।"
+  },
+  "toolbar_no_tab_links": {
+    "message": "उघडलेल्या टॅबमध्ये कोणताही दुवा सापडला नाही।"
+  },
+  "toolbar_private_links": {
+    "message": "खाजगी विंडोमधील दुवे या ब्राउझरमधील दुसऱ्या DDM साठी यादीत दाखवता येत नाहीत: त्याचे पेज सामान्य विंडोमध्ये उघडेल।"
   },
   "toolbar_no_links": {
     "message": "या पानावर डाउनलोड करण्यासाठी लिंक नाहीत।"
   },
   "toolbar_drm": {
     "message": "या पानावरील व्हिडिओ किंवा आवाज कॉपी-संरक्षित (DRM) आहे: तो डाउनलोड करता येत नाही।"
+  },
+  "links_title": {
+    "message": "$host$ साठी दुवे",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager ने कोणते डाउनलोड करावे ते निवडा. तुमचे साइन-इन या ब्राउझरमध्येच राहतात: ज्या दुव्याला ते लागते, ते तेथे काम करू शकणार नाही।"
+  },
+  "links_search": {
+    "message": "हे दुवे शोधा"
+  },
+  "links_all": {
+    "message": "दाखवलेले सर्व दुवे"
+  },
+  "links_download": {
+    "message": "डाउनलोड करा"
+  },
+  "links_count": {
+    "message": "निवडले: $total$ पैकी $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$ पैकी $n$ जोडत आहे…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "तिथे जोडले: $n$।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "जोडले गेले नाहीत: $n$. ते अजूनही निवडलेले आहेत: पुन्हा प्रयत्न करा।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "हे दुवे आता येथे नाहीत. त्यांच्या पृष्ठावर परत जाऊन पुन्हा सर्व दुवे डाउनलोड करा निवडा।"
   }
 }

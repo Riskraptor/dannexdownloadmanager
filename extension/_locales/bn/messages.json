@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "DDM দিয়ে সমস্ত ছবি ডাউনলোড করুন"
   },
+  "menu_tabs": {
+    "message": "DDM দিয়ে সব খোলা ট্যাবের লিঙ্ক ডাউনলোড করুন"
+  },
   "menu_media": {
     "message": "DDM দিয়ে সমস্ত ভিডিও ও অডিও ডাউনলোড করুন"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "এর সাইট Dannex Download Manager-এর ছেড়ে দেওয়া সাইটের তালিকায় আছে (সেটিংস → ফাইলের ধরন)।"
   },
+  "declined_page_site": {
+    "message": "এটি Dannex Download Manager-এর এড়িয়ে যাওয়া সাইটের তালিকার একটি পৃষ্ঠা থেকে এসেছে (সেটিংস → ফাইলের ধরন)।"
+  },
   "declined_address": {
     "message": "এর ঠিকানা Dannex Download Manager-এর ছেড়ে দেওয়া ঠিকানার তালিকায় আছে (সেটিংস → ফাইলের ধরন)।"
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "পুরো প্লেলিস্ট…"
+  },
+  "video_this": {
+    "message": "এই ভিডিও"
+  },
+  "video_whole": {
+    "message": "পুরো প্লেলিস্ট"
+  },
+  "video_whole_count": {
+    "message": "পুরো প্লেলিস্ট ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "এই প্লেলিস্ট ডাউনলোড করুন"
+  },
+  "video_list_page_count": {
+    "message": "এই প্লেলিস্ট ডাউনলোড করুন ($count$টি ভিডিও)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "সবগুলো $count$টি ভিডিও ডাউনলোড করুন",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "এই পৃষ্ঠার ভিডিও ডাউনলোড করুন"
   },
+  "toolbar_playlist": {
+    "message": "এই প্লেলিস্ট ডাউনলোড করুন"
+  },
+  "toolbar_channel": {
+    "message": "এই চ্যানেল ডাউনলোড করুন"
+  },
   "toolbar_all": {
     "message": "এই পৃষ্ঠার সব লিঙ্ক ডাউনলোড করুন"
+  },
+  "toolbar_tabs": {
+    "message": "সব খোলা ট্যাব থেকে লিঙ্ক ডাউনলোড করুন"
+  },
+  "toolbar_reading_tabs": {
+    "message": "খোলা ট্যাবগুলোর লিঙ্ক পড়া হচ্ছে..."
+  },
+  "toolbar_no_tabs": {
+    "message": "পড়ার মতো কোনো খোলা ট্যাব নেই। যে সাইটগুলো পড়া হবে তা DDM-এ বেছে নেওয়া হয়: সেটিংস, সাধারণ, মেনু আইটেম।"
+  },
+  "toolbar_no_tab_links": {
+    "message": "খোলা ট্যাবগুলোতে কোনো লিঙ্ক পাওয়া যায়নি।"
+  },
+  "toolbar_private_links": {
+    "message": "ব্যক্তিগত উইন্ডোর লিঙ্কগুলো এই ব্রাউজারে অন্য DDM-এর জন্য তালিকাভুক্ত করা যাচ্ছে না: এর পৃষ্ঠাটি একটি সাধারণ উইন্ডোতে খুলবে।"
   },
   "toolbar_no_links": {
     "message": "এই পৃষ্ঠায় ডাউনলোড করার মতো কোনো লিঙ্ক নেই।"
   },
   "toolbar_drm": {
     "message": "এই পৃষ্ঠার ভিডিও বা শব্দ কপি-সুরক্ষিত (DRM): এটি ডাউনলোড করা যায় না।"
+  },
+  "links_title": {
+    "message": "$host$-এর লিঙ্কসমূহ",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager-এর জন্য কোনটি ডাউনলোড করা হবে তা নির্বাচন করুন। আপনার সাইন-ইন এই ব্রাউজারেই থাকবে: যেসব লিঙ্কে সাইন-ইন দরকার, সেখানে সেগুলো কাজ নাও করতে পারে।"
+  },
+  "links_search": {
+    "message": "এই লিঙ্কগুলোতে খুঁজুন"
+  },
+  "links_all": {
+    "message": "দেখানো সব লিঙ্ক"
+  },
+  "links_download": {
+    "message": "ডাউনলোড করুন"
+  },
+  "links_count": {
+    "message": "নির্বাচিত: $total$টির মধ্যে $n$টি।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$total$টির মধ্যে $n$টি যোগ করা হচ্ছে…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "সেখানে যোগ হয়েছে: $n$।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "যোগ হয়নি: $n$। এগুলো এখনও নির্বাচিত আছে: আবার চেষ্টা করুন।",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "এই লিঙ্কগুলো আর এখানে নেই। এর পৃষ্ঠায় ফিরে গিয়ে আবার “সব লিঙ্ক ডাউনলোড করুন” বেছে নিন।"
   }
 }

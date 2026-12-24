@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Tüm resimleri DDM ile indir"
   },
+  "menu_tabs": {
+    "message": "Tüm açık sekmelerdeki bağlantıları DDM ile indir"
+  },
   "menu_media": {
     "message": "Tüm videoları ve sesleri DDM ile indir"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Sitesi, Dannex Download Manager uygulamasının dokunmayacağı siteler listesinde (Seçenekler → Dosya türleri)."
   },
+  "declined_page_site": {
+    "message": "Bu dosya Dannex Download Manager için bırakılacak siteler listesindeki bir sayfadan geldi (Seçenekler → Dosya türleri)."
+  },
   "declined_address": {
     "message": "Adresi, Dannex Download Manager uygulamasının dokunmayacağı adresler listesinde (Seçenekler → Dosya türleri)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Tüm oynatma listesi…"
+  },
+  "video_this": {
+    "message": "Bu video"
+  },
+  "video_whole": {
+    "message": "Tüm oynatma listesi"
+  },
+  "video_whole_count": {
+    "message": "Tüm oynatma listesi ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Bu oynatma listesini indir"
+  },
+  "video_list_page_count": {
+    "message": "Bu oynatma listesini indir ($count$ video)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Tüm $count$ videoyu indir",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Bu sayfadaki videoyu indir"
   },
+  "toolbar_playlist": {
+    "message": "Bu oynatma listesini indir"
+  },
+  "toolbar_channel": {
+    "message": "Bu kanalı indir"
+  },
   "toolbar_all": {
     "message": "Bu sayfadaki tüm bağlantıları indir"
+  },
+  "toolbar_tabs": {
+    "message": "Tüm açık sekmelerdeki bağlantıları indir"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Açık sekmelerdeki bağlantılar okunuyor..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Okunacak açık sekme yok. Okunacak siteler DDM'de seçilir: Seçenekler, Genel, menü öğeleri."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Açık sekmelerde bağlantı bulunamadı."
+  },
+  "toolbar_private_links": {
+    "message": "Özel penceredeki bağlantılar bu tarayıcıda diğer DDM'ye listelenemiyor: sayfası normal bir pencerede açılır."
   },
   "toolbar_no_links": {
     "message": "Bu sayfada indirilecek bağlantı yok."
   },
   "toolbar_drm": {
     "message": "Bu sayfadaki video veya ses kopyalamaya karşı korumalı (DRM): indirilemez."
+  },
+  "links_title": {
+    "message": "$host$ için bağlantılar",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Dannex Download Manager tarafından indirilmesi gerekenleri işaretleyin. Oturum açma bilgileriniz bu tarayıcıda kalır; oturum açma gerektiren bir bağlantı burada çalışmayabilir."
+  },
+  "links_search": {
+    "message": "Bu bağlantılarda ara"
+  },
+  "links_all": {
+    "message": "Gösterilen tüm bağlantılar"
+  },
+  "links_download": {
+    "message": "İndir"
+  },
+  "links_count": {
+    "message": "İşaretli: $n$ / $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$n$ / $total$ ekleniyor…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Orada eklenen: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Eklenmeyen: $n$. Hâlâ işaretli: yeniden deneyin.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Bu bağlantılar artık burada değil. Sayfalarına dönüp “Tüm bağlantıları yeniden indir” seçeneğini belirleyin."
   }
 }

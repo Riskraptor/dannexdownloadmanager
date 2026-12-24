@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Laadi kõik pildid alla rakendusega DDM"
   },
+  "menu_tabs": {
+    "message": "Laadi alla linke kõigist avatud vahelehtedest DDM-iga"
+  },
   "menu_media": {
     "message": "Laadi kõik videod ja heli alla rakendusega DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Selle sait on rakenduse Dannex Download Manager loendis saitidest, mida ei puututa (Suvandid → Failitüübid)."
   },
+  "declined_page_site": {
+    "message": "See tuli lehelt, mis on Dannex Download Manager loendis lehti, mida ei tohi üle võtta (Valikud → Failitüübid)."
+  },
   "declined_address": {
     "message": "Selle aadress on rakenduse Dannex Download Manager loendis aadressidest, mida ei puututa (Suvandid → Failitüübid)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Terve esitusloend…"
+  },
+  "video_this": {
+    "message": "See video"
+  },
+  "video_whole": {
+    "message": "Kogu esitusloend"
+  },
+  "video_whole_count": {
+    "message": "Kogu esitusloend ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Laadi alla see esitusloend"
+  },
+  "video_list_page_count": {
+    "message": "Laadi alla see esitusloend ($count$ videot)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Laadi alla kõik $count$ videot",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Laadi video sellelt lehelt alla"
   },
+  "toolbar_playlist": {
+    "message": "Laadi alla see esitusloend"
+  },
+  "toolbar_channel": {
+    "message": "Laadi alla see kanal"
+  },
   "toolbar_all": {
     "message": "Laadi kõik lingid sellelt lehelt alla"
+  },
+  "toolbar_tabs": {
+    "message": "Laadi alla linke kõigist avatud vahelehtedest"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Loen avatud vahelehtede linke..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Avatud vahelehti ei saa lugeda. Loetavad saidid valitakse DDM-is: Valikud, Üldine, menüükirjed."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Avatud vahelehtedelt ei leitud ühtegi linki."
+  },
+  "toolbar_private_links": {
+    "message": "Privaatse akna linke ei saa selles brauseris teisele DDM-ile esitada: selle leht avaneks tavalises aknas."
   },
   "toolbar_no_links": {
     "message": "Sellel lehel pole allalaaditavaid linke."
   },
   "toolbar_drm": {
     "message": "Selle lehe video või heli on kopeerimiskaitsega (DRM): seda ei saa alla laadida."
+  },
+  "links_title": {
+    "message": "Lingid saidile $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Märgi, mida Dannex Download Manager peaks alla laadima. Sinu sisselogimised jäävad sellesse brauserisse: link, mis neid nõuab, ei pruugi seal toimida."
+  },
+  "links_search": {
+    "message": "Otsi neid linke"
+  },
+  "links_all": {
+    "message": "Kõik näidatud lingid"
+  },
+  "links_download": {
+    "message": "Laadi alla"
+  },
+  "links_count": {
+    "message": "Märgitud: $n$ / $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Lisan $n$ / $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Sinna lisati: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Ei lisatud: $n$. Need on endiselt märgitud: proovi uuesti.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Need lingid pole enam siin. Mine tagasi nende lehele ja vali uuesti „Laadi alla kõik lingid”."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "I-download ang lahat ng larawan gamit ang DDM"
   },
+  "menu_tabs": {
+    "message": "I-download ang mga link ng lahat ng bukas na tab gamit ang DDM"
+  },
   "menu_media": {
     "message": "I-download ang lahat ng video at audio gamit ang DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Nasa listahan ng Dannex Download Manager ng mga site na hindi kukunin ang site nito (Mga Opsyon → Mga uri ng file)."
   },
+  "declined_page_site": {
+    "message": "Galing ito sa isang pahinang nasa listahan ng Dannex Download Manager ng mga site na hindi gagalawin (Options → File types)."
+  },
   "declined_address": {
     "message": "Nasa listahan ng Dannex Download Manager ng mga address na hindi kukunin ang address nito (Mga Opsyon → Mga uri ng file)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Buong playlist…"
+  },
+  "video_this": {
+    "message": "Ang video na ito"
+  },
+  "video_whole": {
+    "message": "Buong playlist"
+  },
+  "video_whole_count": {
+    "message": "Buong playlist ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "I-download ang playlist na ito"
+  },
+  "video_list_page_count": {
+    "message": "I-download ang playlist na ito ($count$ video)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "I-download ang lahat ng $count$ video",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "I-download ang video mula sa page na ito"
   },
+  "toolbar_playlist": {
+    "message": "I-download ang playlist na ito"
+  },
+  "toolbar_channel": {
+    "message": "I-download ang channel na ito"
+  },
   "toolbar_all": {
     "message": "I-download ang lahat ng link mula sa page na ito"
+  },
+  "toolbar_tabs": {
+    "message": "I-download ang mga link mula sa lahat ng bukas na tab"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Binabasa ang mga bukas na tab para sa kanilang mga link..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Walang bukas na tab na mababasa. Pinipili sa DDM ang mga site na babasahin: Options, General, menu items."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Walang nakitang link sa mga bukas na tab."
+  },
+  "toolbar_private_links": {
+    "message": "Hindi maililista ang mga link ng pribadong window para sa ibang DDM sa browser na ito: magbubukas ang pahina nito sa normal na window."
   },
   "toolbar_no_links": {
     "message": "Walang link na ida-download sa page na ito."
   },
   "toolbar_drm": {
     "message": "Protektado laban sa pagkopya (DRM) ang video o tunog ng page na ito: hindi ito maida-download."
+  },
+  "links_title": {
+    "message": "Mga link para sa $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "I-tick kung ano ang dapat i-download ng Dannex Download Manager doon. Mananatili sa browser na ito ang iyong mga sign-in: maaaring hindi gumana roon ang link na nangangailangan nito."
+  },
+  "links_search": {
+    "message": "Hanapin ang mga link na ito"
+  },
+  "links_all": {
+    "message": "Lahat ng ipinapakitang link"
+  },
+  "links_download": {
+    "message": "I-download"
+  },
+  "links_count": {
+    "message": "Naka-tick: $n$ sa $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Idinadagdag ang $n$ sa $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Naidagdag doon: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Hindi naidagdag: $n$. Naka-tick pa rin ang mga ito: subukan muli.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Wala na rito ang mga link na ito. Bumalik sa pahina nila at piliin muli ang I-download ang lahat ng link."
   }
 }

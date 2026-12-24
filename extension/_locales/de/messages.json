@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Alle Bilder mit DDM herunterladen"
   },
+  "menu_tabs": {
+    "message": "Links aus allen geöffneten Tabs mit DDM herunterladen"
+  },
   "menu_media": {
     "message": "Alle Videos und Audiodateien mit DDM herunterladen"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Ihre Website steht in der Liste der Websites, die Dannex Download Manager ignoriert (Optionen → Dateitypen)."
   },
+  "declined_page_site": {
+    "message": "Sie stammt von einer Seite auf der Liste der Websites von Dannex Download Manager, die ausgelassen werden sollen (Optionen → Dateitypen)."
+  },
   "declined_address": {
     "message": "Ihre Adresse steht in der Liste der Adressen, die Dannex Download Manager ignoriert (Optionen → Dateitypen)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Gesamte Wiedergabeliste…"
+  },
+  "video_this": {
+    "message": "Dieses Video"
+  },
+  "video_whole": {
+    "message": "Gesamte Wiedergabeliste"
+  },
+  "video_whole_count": {
+    "message": "Gesamte Wiedergabeliste ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Diese Wiedergabeliste herunterladen"
+  },
+  "video_list_page_count": {
+    "message": "Diese Wiedergabeliste herunterladen ($count$ Videos)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Alle $count$ Videos herunterladen",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Video dieser Seite herunterladen"
   },
+  "toolbar_playlist": {
+    "message": "Diese Wiedergabeliste herunterladen"
+  },
+  "toolbar_channel": {
+    "message": "Diesen Kanal herunterladen"
+  },
   "toolbar_all": {
     "message": "Alle Links dieser Seite herunterladen"
+  },
+  "toolbar_tabs": {
+    "message": "Links aus allen geöffneten Tabs herunterladen"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Die Links der geöffneten Tabs werden ausgelesen..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Keine geöffneten Tabs zum Auslesen. Die auszulesenden Websites werden in DDM unter Optionen, Allgemein, Menüeinträge gewählt."
+  },
+  "toolbar_no_tab_links": {
+    "message": "In den geöffneten Tabs wurde kein Link gefunden."
+  },
+  "toolbar_private_links": {
+    "message": "Links aus einem privaten Fenster können für den anderen DDM in diesem Browser nicht aufgelistet werden: Ihre Seite würde in einem normalen Fenster geöffnet."
   },
   "toolbar_no_links": {
     "message": "Diese Seite enthält keine Links zum Herunterladen."
   },
   "toolbar_drm": {
     "message": "Video oder Ton dieser Seite sind kopiergeschützt (DRM): Sie können nicht heruntergeladen werden."
+  },
+  "links_title": {
+    "message": "Links für $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Markieren Sie, was Dannex Download Manager dort herunterladen soll. Ihre Anmeldungen bleiben in diesem Browser: Ein Link, der eine Anmeldung benötigt, funktioniert dort unter Umständen nicht."
+  },
+  "links_search": {
+    "message": "Diese Links durchsuchen"
+  },
+  "links_all": {
+    "message": "Alle angezeigten Links"
+  },
+  "links_download": {
+    "message": "Herunterladen"
+  },
+  "links_count": {
+    "message": "Markiert: $n$ von $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "$n$ von $total$ werden hinzugefügt…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Dort hinzugefügt: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nicht hinzugefügt: $n$. Sie sind weiterhin markiert: Versuchen Sie es erneut.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Diese Links sind nicht mehr vorhanden. Kehren Sie zu ihrer Seite zurück und wählen Sie erneut Alle Links herunterladen."
   }
 }

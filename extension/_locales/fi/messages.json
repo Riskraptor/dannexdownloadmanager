@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Lataa kaikki kuvat sovelluksella DDM"
   },
+  "menu_tabs": {
+    "message": "Lataa linkit kaikista avoimista välilehdistä DDM:llä"
+  },
   "menu_media": {
     "message": "Lataa kaikki videot ja äänet sovelluksella DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Sen sivusto on ohjelman Dannex Download Manager luettelossa sivustoista, jotka jätetään rauhaan (Asetukset → Tiedostotyypit)."
   },
+  "declined_page_site": {
+    "message": "Se tuli sivulta, joka on Dannex Download Managerin ohitettavien sivustojen luettelossa (Asetukset → Tiedostotyypit)."
+  },
   "declined_address": {
     "message": "Sen osoite on ohjelman Dannex Download Manager luettelossa osoitteista, jotka jätetään rauhaan (Asetukset → Tiedostotyypit)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Koko soittolista…"
+  },
+  "video_this": {
+    "message": "Tämä video"
+  },
+  "video_whole": {
+    "message": "Koko soittolista"
+  },
+  "video_whole_count": {
+    "message": "Koko soittolista ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Lataa tämä soittolista"
+  },
+  "video_list_page_count": {
+    "message": "Lataa tämä soittolista ($count$ videota)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Lataa kaikki $count$ videota",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Lataa video tältä sivulta"
   },
+  "toolbar_playlist": {
+    "message": "Lataa tämä soittolista"
+  },
+  "toolbar_channel": {
+    "message": "Lataa tämä kanava"
+  },
   "toolbar_all": {
     "message": "Lataa kaikki tämän sivun linkit"
+  },
+  "toolbar_tabs": {
+    "message": "Lataa linkit kaikista avoimista välilehdistä"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Luetaan avoimien välilehtien linkkejä..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Ei luettavia avoimia välilehtiä. Luettavat sivustot valitaan DDM:ssä: Asetukset, Yleiset, valikkokohdat."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Avoimista välilehdistä ei löytynyt yhtään linkkiä."
+  },
+  "toolbar_private_links": {
+    "message": "Yksityisikkunan linkkejä ei voi lisätä toiseen DDM-sovellukseen tässä selaimessa, koska sen sivu avautuisi tavalliseen ikkunaan."
   },
   "toolbar_no_links": {
     "message": "Tällä sivulla ei ole ladattavia linkkejä."
   },
   "toolbar_drm": {
     "message": "Tämän sivun video tai ääni on kopiosuojattu (DRM): sitä ei voi ladata."
+  },
+  "links_title": {
+    "message": "Linkit osoitteelle $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Valitse, mitä Dannex Download Manager tällä tietokoneella lataa. Kirjautumisesi pysyvät tässä selaimessa, joten linkki, joka vaatii kirjautumisen, ei ehkä toimi siellä."
+  },
+  "links_search": {
+    "message": "Hae näistä linkeistä"
+  },
+  "links_all": {
+    "message": "Kaikki näytetyt linkit"
+  },
+  "links_download": {
+    "message": "Lataa"
+  },
+  "links_count": {
+    "message": "Valittuna: $n$ / $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Lisätään $n$ / $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Lisättiin siellä: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Ei lisätty: $n$. Ne ovat yhä valittuina: yritä uudelleen.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Nämä linkit eivät ole enää täällä. Palaa niiden sivulle ja valitse Lataa kaikki linkit uudelleen."
   }
 }

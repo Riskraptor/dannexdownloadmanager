@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Изтеглете всички изображения с DDM"
   },
+  "menu_tabs": {
+    "message": "Изтегляне на връзките от всички отворени раздели с DDM"
+  },
   "menu_media": {
     "message": "Изтеглете всички видеоклипове и аудио с DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Сайтът му е в списъка със сайтове на Dannex Download Manager, които да се пропускат (Опции → Типове файлове)."
   },
+  "declined_page_site": {
+    "message": "Файлът е от страница от списъка на Dannex Download Manager със сайтове, които да се пропускат (Опции → Типове файлове)."
+  },
   "declined_address": {
     "message": "Адресът му е в списъка с адреси на Dannex Download Manager, които да се пропускат (Опции → Типове файлове)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Целият плейлист…"
+  },
+  "video_this": {
+    "message": "Това видео"
+  },
+  "video_whole": {
+    "message": "Целият плейлист"
+  },
+  "video_whole_count": {
+    "message": "Целият плейлист ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Изтегляне на този плейлист"
+  },
+  "video_list_page_count": {
+    "message": "Изтегляне на този плейлист ($count$ видеоклипа)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Изтегляне на всички $count$ видеа",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Изтегляне на видео от тази страница"
   },
+  "toolbar_playlist": {
+    "message": "Изтегляне на този плейлист"
+  },
+  "toolbar_channel": {
+    "message": "Изтегляне на този канал"
+  },
   "toolbar_all": {
     "message": "Изтегляне на всички връзки от тази страница"
+  },
+  "toolbar_tabs": {
+    "message": "Изтегляне на връзките от всички отворени раздели"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Четене на връзките в отворените раздели..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Няма отворен раздел за четене. Сайтовете за четене се избират в DDM: Опции, Общи, елементи от менюто."
+  },
+  "toolbar_no_tab_links": {
+    "message": "В отворените раздели не е намерена връзка."
+  },
+  "toolbar_private_links": {
+    "message": "Връзките от частен прозорец не могат да бъдат показани за другия DDM в този браузър: страницата им би се отворила в обикновен прозорец."
   },
   "toolbar_no_links": {
     "message": "На тази страница няма връзки за изтегляне."
   },
   "toolbar_drm": {
     "message": "Видеото или звукът на тази страница са защитени срещу копиране (DRM): не могат да се изтеглят."
+  },
+  "links_title": {
+    "message": "Връзки за $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Отметнете какво да изтегли Dannex Download Manager там. Входовете ви остават в този браузър: връзка, която изисква вход, може да не работи там."
+  },
+  "links_search": {
+    "message": "Търсене в тези връзки"
+  },
+  "links_all": {
+    "message": "Всички показани връзки"
+  },
+  "links_download": {
+    "message": "Изтегляне"
+  },
+  "links_count": {
+    "message": "Отметнати: $n$ от $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Добавяне на $n$ от $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Добавени там: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Не са добавени: $n$. Все още са отметнати: опитайте отново.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Тези връзки вече не са налице. Върнете се към страницата им и изберете отново „Изтегляне на всички връзки“."
   }
 }

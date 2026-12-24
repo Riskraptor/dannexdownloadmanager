@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Baixar todas as imagens com DDM"
   },
+  "menu_tabs": {
+    "message": "Baixar links de todas as abas abertas com o DDM"
+  },
   "menu_media": {
     "message": "Baixar todos os vídeos e áudios com DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "O site dele está na lista de sites a ignorar do Dannex Download Manager (Opções → Tipos de arquivo)."
   },
+  "declined_page_site": {
+    "message": "Veio de uma página da lista de sites do Dannex Download Manager a serem ignorados (Opções → Tipos de arquivo)."
+  },
   "declined_address": {
     "message": "O endereço dele está na lista de endereços a ignorar do Dannex Download Manager (Opções → Tipos de arquivo)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Playlist inteira…"
+  },
+  "video_this": {
+    "message": "Este vídeo"
+  },
+  "video_whole": {
+    "message": "Playlist inteira"
+  },
+  "video_whole_count": {
+    "message": "Playlist inteira ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Baixar esta playlist"
+  },
+  "video_list_page_count": {
+    "message": "Baixar esta playlist ($count$ vídeos)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Baixar todos os $count$ vídeos",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Baixar o vídeo desta página"
   },
+  "toolbar_playlist": {
+    "message": "Baixar esta playlist"
+  },
+  "toolbar_channel": {
+    "message": "Baixar este canal"
+  },
   "toolbar_all": {
     "message": "Baixar todos os links desta página"
+  },
+  "toolbar_tabs": {
+    "message": "Baixar links de todas as abas abertas"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Lendo os links das abas abertas..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Nenhuma aba aberta para ler. Os sites a serem lidos são escolhidos no DDM: Opções, Geral, itens de menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Nenhum link foi encontrado nas abas abertas."
+  },
+  "toolbar_private_links": {
+    "message": "Não é possível listar os links de uma janela privativa para o outro DDM neste navegador: a página abriria em uma janela normal."
   },
   "toolbar_no_links": {
     "message": "Esta página não tem links para baixar."
   },
   "toolbar_drm": {
     "message": "O vídeo ou o som desta página é protegido contra cópia (DRM) e não pode ser baixado."
+  },
+  "links_title": {
+    "message": "Links para $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Marque o que o Dannex Download Manager deve baixar. Seus logins permanecem neste navegador: um link que exija login pode não funcionar aqui."
+  },
+  "links_search": {
+    "message": "Pesquisar estes links"
+  },
+  "links_all": {
+    "message": "Todos os links exibidos"
+  },
+  "links_download": {
+    "message": "Baixar"
+  },
+  "links_count": {
+    "message": "Marcados: $n$ de $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Adicionando $n$ de $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Adicionados ali: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Não adicionados: $n$. Eles continuam marcados: tente novamente.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Estes links não estão mais aqui. Volte à página deles e escolha Baixar todos os links novamente."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Last ned alle bilder med DDM"
   },
+  "menu_tabs": {
+    "message": "Last ned lenker fra alle åpne faner med DDM"
+  },
   "menu_media": {
     "message": "Last ned alle videoer og all lyd med DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Nettstedet står i listen til Dannex Download Manager over nettsteder som skal få være i fred (Alternativer → Filtyper)."
   },
+  "declined_page_site": {
+    "message": "Den kom fra en side på Dannex Download Managers liste over nettsteder som skal overlates til nettleseren (Alternativer → Filtyper)."
+  },
   "declined_address": {
     "message": "Adressen står i listen til Dannex Download Manager over adresser som skal få være i fred (Alternativer → Filtyper)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Hele spillelisten…"
+  },
+  "video_this": {
+    "message": "Denne videoen"
+  },
+  "video_whole": {
+    "message": "Hele spillelisten"
+  },
+  "video_whole_count": {
+    "message": "Hele spillelisten ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Last ned denne spillelisten"
+  },
+  "video_list_page_count": {
+    "message": "Last ned denne spillelisten ($count$ videoer)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Last ned alle $count$ videoene",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Last ned video fra denne siden"
   },
+  "toolbar_playlist": {
+    "message": "Last ned denne spillelisten"
+  },
+  "toolbar_channel": {
+    "message": "Last ned denne kanalen"
+  },
   "toolbar_all": {
     "message": "Last ned alle koblinger fra denne siden"
+  },
+  "toolbar_tabs": {
+    "message": "Last ned lenker fra alle åpne faner"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Leser lenkene i de åpne fanene ..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Ingen åpen fane å lese. Nettstedene som skal leses, velges i DDM: Alternativer, Generelt, menyelementer."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Fant ingen lenker i de åpne fanene."
+  },
+  "toolbar_private_links": {
+    "message": "Lenker fra et privat vindu kan ikke vises for den andre DDM-en i denne nettleseren: siden ville åpnes i et vanlig vindu."
   },
   "toolbar_no_links": {
     "message": "Denne siden har ingen koblinger å laste ned."
   },
   "toolbar_drm": {
     "message": "Videoen eller lyden på denne siden er kopibeskyttet (DRM): den kan ikke lastes ned."
+  },
+  "links_title": {
+    "message": "Lenker for $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Merk det Dannex Download Manager der skal laste ned. Påloggingene dine blir i denne nettleseren: en lenke som krever innlogging, fungerer kanskje ikke der."
+  },
+  "links_search": {
+    "message": "Søk i disse lenkene"
+  },
+  "links_all": {
+    "message": "Alle viste lenker"
+  },
+  "links_download": {
+    "message": "Last ned"
+  },
+  "links_count": {
+    "message": "Avmerket: $n$ av $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Legger til $n$ av $total$ …",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Lagt til der: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Ikke lagt til: $n$. De er fortsatt avmerket: prøv igjen.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Disse lenkene finnes ikke lenger her. Gå tilbake til siden deres og velg Last ned alle lenker igjen."
   }
 }

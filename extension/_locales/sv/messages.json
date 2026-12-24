@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Ladda ned alla bilder med DDM"
   },
+  "menu_tabs": {
+    "message": "Hämta länkar från alla öppna flikar med DDM"
+  },
   "menu_media": {
     "message": "Ladda ned alla videor och allt ljud med DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Dess webbplats finns i Dannex Download Managers lista över webbplatser som ska lämnas ifred (Alternativ → Filtyper)."
   },
+  "declined_page_site": {
+    "message": "Den kommer från en sida på Dannex Download Managers lista över webbplatser som ska lämnas ifred (Alternativ → Filtyper)."
+  },
   "declined_address": {
     "message": "Dess adress finns i Dannex Download Managers lista över adresser som ska lämnas ifred (Alternativ → Filtyper)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Hela spellistan…"
+  },
+  "video_this": {
+    "message": "Den här videon"
+  },
+  "video_whole": {
+    "message": "Hela spellistan"
+  },
+  "video_whole_count": {
+    "message": "Hela spellistan ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Hämta den här spellistan"
+  },
+  "video_list_page_count": {
+    "message": "Hämta den här spellistan ($count$ videor)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Ladda ned alla $count$ videor",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Ladda ned video från den här sidan"
   },
+  "toolbar_playlist": {
+    "message": "Hämta den här spellistan"
+  },
+  "toolbar_channel": {
+    "message": "Hämta den här kanalen"
+  },
   "toolbar_all": {
     "message": "Ladda ned alla länkar från den här sidan"
+  },
+  "toolbar_tabs": {
+    "message": "Hämta länkar från alla öppna flikar"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Läser de öppna flikarna efter länkar..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Ingen öppen flik att läsa. Webbplatserna som ska läsas väljs i DDM: Alternativ, Allmänt, menyalternativ."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Inga länkar hittades i de öppna flikarna."
+  },
+  "toolbar_private_links": {
+    "message": "Länkar från ett privat fönster kan inte listas för den andra DDM:en i den här webbläsaren, eftersom sidan skulle öppnas i ett vanligt fönster."
   },
   "toolbar_no_links": {
     "message": "Den här sidan har inga länkar att ladda ned."
   },
   "toolbar_drm": {
     "message": "Sidans video eller ljud är kopieringsskyddat (DRM): det kan inte laddas ned."
+  },
+  "links_title": {
+    "message": "Länkar för $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Markera vad Dannex Download Manager där ska hämta. Dina inloggningar stannar i den här webbläsaren, så en länk som kräver inloggning kanske inte fungerar där."
+  },
+  "links_search": {
+    "message": "Sök bland dessa länkar"
+  },
+  "links_all": {
+    "message": "Alla visade länkar"
+  },
+  "links_download": {
+    "message": "Hämta"
+  },
+  "links_count": {
+    "message": "Markerade: $n$ av $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Lägger till $n$ av $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Tillagda där: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Inte tillagda: $n$. De är fortfarande markerade: försök igen.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Dessa länkar finns inte längre här. Gå tillbaka till sidan och välj Hämta alla länkar igen."
   }
 }

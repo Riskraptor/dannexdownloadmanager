@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Descargar todas las imágenes con DDM"
   },
+  "menu_tabs": {
+    "message": "Descargar enlaces de todas las pestañas abiertas con DDM"
+  },
   "menu_media": {
     "message": "Descargar todos los videos y audios con DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Su sitio está en la lista de sitios que Dannex Download Manager deja pasar (Opciones → Tipos de archivo)."
   },
+  "declined_page_site": {
+    "message": "Vino de una página de la lista de sitios de Dannex Download Manager que se deben dejar en paz (Opciones → Tipos de archivo)."
+  },
   "declined_address": {
     "message": "Su dirección está en la lista de direcciones que Dannex Download Manager deja pasar (Opciones → Tipos de archivo)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Toda la lista de reproducción…"
+  },
+  "video_this": {
+    "message": "Este video"
+  },
+  "video_whole": {
+    "message": "Lista de reproducción completa"
+  },
+  "video_whole_count": {
+    "message": "Lista de reproducción completa ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Descargar esta lista de reproducción"
+  },
+  "video_list_page_count": {
+    "message": "Descargar esta lista de reproducción ($count$ videos)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Descargar los $count$ videos",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Descargar el video de esta página"
   },
+  "toolbar_playlist": {
+    "message": "Descargar esta lista de reproducción"
+  },
+  "toolbar_channel": {
+    "message": "Descargar este canal"
+  },
   "toolbar_all": {
     "message": "Descargar todos los vínculos de esta página"
+  },
+  "toolbar_tabs": {
+    "message": "Descargar enlaces de todas las pestañas abiertas"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Leyendo los enlaces de las pestañas abiertas..."
+  },
+  "toolbar_no_tabs": {
+    "message": "No hay ninguna pestaña abierta para leer. Los sitios que se leen se eligen en DDM: Opciones, General, elementos del menú."
+  },
+  "toolbar_no_tab_links": {
+    "message": "No se encontró ningún enlace en las pestañas abiertas."
+  },
+  "toolbar_private_links": {
+    "message": "Los enlaces de una ventana privada no se pueden enviar al otro DDM de este navegador: su página se abriría en una ventana normal."
   },
   "toolbar_no_links": {
     "message": "Esta página no tiene vínculos para descargar."
   },
   "toolbar_drm": {
     "message": "El video o el sonido de esta página está protegido contra copia (DRM): no se puede descargar."
+  },
+  "links_title": {
+    "message": "Enlaces para $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Marca lo que Dannex Download Manager debe descargar allí. Tus inicios de sesión se quedan en este navegador: un enlace que los necesite podría no funcionar allí."
+  },
+  "links_search": {
+    "message": "Buscar en estos enlaces"
+  },
+  "links_all": {
+    "message": "Todos los enlaces mostrados"
+  },
+  "links_download": {
+    "message": "Descargar"
+  },
+  "links_count": {
+    "message": "Marcados: $n$ de $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Agregando $n$ de $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Agregados allí: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "No agregados: $n$. Siguen marcados: vuelve a intentarlo.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Estos enlaces ya no están aquí. Vuelve a su página y elige Descargar todos los enlaces de nuevo."
   }
 }

@@ -50,6 +50,9 @@
   "menu_images": {
     "message": "Pobierz wszystkie obrazy za pomocą DDM"
   },
+  "menu_tabs": {
+    "message": "Pobierz linki ze wszystkich otwartych kart w DDM"
+  },
   "menu_media": {
     "message": "Pobierz wszystkie filmy i dźwięki za pomocą DDM"
   },
@@ -131,6 +134,9 @@
   "declined_site": {
     "message": "Witryna znajduje się na liście witryn pomijanych przez program Dannex Download Manager (Opcje → Typy plików)."
   },
+  "declined_page_site": {
+    "message": "Pochodzi ze strony z listy witryn, które Dannex Download Manager pomija (Opcje → Typy plików)."
+  },
   "declined_address": {
     "message": "Adres pliku znajduje się na liście adresów pomijanych przez program Dannex Download Manager (Opcje → Typy plików)."
   },
@@ -175,6 +181,33 @@
   },
   "video_whole_list": {
     "message": "Cała lista odtwarzania…"
+  },
+  "video_this": {
+    "message": "Ten film"
+  },
+  "video_whole": {
+    "message": "Cała lista"
+  },
+  "video_whole_count": {
+    "message": "Cała lista ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "video_list_page": {
+    "message": "Pobierz tę listę odtwarzania"
+  },
+  "video_list_page_count": {
+    "message": "Pobierz tę listę odtwarzania ($count$ filmów)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
   },
   "video_all": {
     "message": "Pobierz wszystkie $count$ wideo",
@@ -634,13 +667,95 @@
   "toolbar_video": {
     "message": "Pobierz wideo z tej strony"
   },
+  "toolbar_playlist": {
+    "message": "Pobierz tę listę odtwarzania"
+  },
+  "toolbar_channel": {
+    "message": "Pobierz ten kanał"
+  },
   "toolbar_all": {
     "message": "Pobierz wszystkie linki z tej strony"
+  },
+  "toolbar_tabs": {
+    "message": "Pobierz linki ze wszystkich otwartych kart"
+  },
+  "toolbar_reading_tabs": {
+    "message": "Odczytywanie linków z otwartych kart..."
+  },
+  "toolbar_no_tabs": {
+    "message": "Brak otwartej karty do odczytu. Witryny do odczytu wybiera się w DDM: Opcje, Ogólne, pozycje menu."
+  },
+  "toolbar_no_tab_links": {
+    "message": "Nie znaleziono linków w otwartych kartach."
+  },
+  "toolbar_private_links": {
+    "message": "Linków z prywatnego okna nie można wyświetlić dla drugiego DDM w tej przeglądarce: jego strona otworzyłaby się w zwykłym oknie."
   },
   "toolbar_no_links": {
     "message": "Ta strona nie zawiera linków do pobrania."
   },
   "toolbar_drm": {
     "message": "Wideo lub dźwięk na tej stronie jest chronione przed kopiowaniem (DRM) i nie można go pobrać."
+  },
+  "links_title": {
+    "message": "Linki dla $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_note": {
+    "message": "Zaznacz, co Dannex Download Manager ma tam pobrać. Twoje logowania pozostają w tej przeglądarce; link wymagający logowania może tam nie działać."
+  },
+  "links_search": {
+    "message": "Przeszukaj te linki"
+  },
+  "links_all": {
+    "message": "Wszystkie wyświetlone linki"
+  },
+  "links_download": {
+    "message": "Pobierz"
+  },
+  "links_count": {
+    "message": "Zaznaczono: $n$ z $total$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sending": {
+    "message": "Dodawanie $n$ z $total$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "links_sent": {
+    "message": "Dodano tam: $n$.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_failed": {
+    "message": "Nie dodano: $n$. Nadal są zaznaczone: spróbuj ponownie.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "links_gone": {
+    "message": "Te linki nie są już dostępne. Wróć na ich stronę i wybierz ponownie Pobierz wszystkie linki."
   }
 }
