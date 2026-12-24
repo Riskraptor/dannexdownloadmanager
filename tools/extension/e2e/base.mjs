@@ -96,25 +96,47 @@ export function killProfile(profile) {
 // How long a question to the browser may stay unanswered.
 const ANSWER_MS = 180000;
 
-// Chromium's DevTools protocol over --remote-debugging-pipe (needed to load an extension).
-export class Pipe {
-  constructor(proc) {
-    this.out = proc.stdio[3];
+// What was asked of a browser and isn't answered yet, and who hears its events.
+class Asked {
+  constructor() {
     this.next = 1;
     this.waiting = new Map();
-    // Event listeners (`on`): each gets every event {method, params, sessionId}.
+    // Event listeners (`on`): each gets every event {method, params} (Chromium's: sessionId too).
     this.listeners = [];
-    // The browser gone (a case closed it, or it fell over): what was asked and what is asked after
-    // that fails, never the run (a write to its closed pipe was an unhandled EPIPE that ended the
-    // run before its cleanup; a question it never answered kept the run waiting for ever).
     this.closed = false;
-    const gone = () => {
-      this.closed = true;
-      for (const w of this.waiting.values()) w.reject(new Error(`${w.method}: the browser is gone`));
-      this.waiting.clear();
-    };
-    this.out.on("error", gone);
-    proc.on("exit", gone);
+  }
+  on(f) {
+    this.listeners.push(f);
+  }
+  // The browser gone (a case closed it, or it fell over): what was asked and what is asked after
+  // that fails, never the run (a write to its closed pipe was an unhandled EPIPE that ended the
+  // run before its cleanup; a question it never answered kept the run waiting for ever).
+  gone() {
+    this.closed = true;
+    for (const w of this.waiting.values()) w.reject(new Error(`${w.method}: the browser is gone`));
+    this.waiting.clear();
+  }
+  // The question `write(id)` puts to it, answered through `waiting`.
+  ask(method, write) {
+    if (this.closed) return Promise.reject(new Error(`${method}: the browser is gone`));
+    const id = this.next++;
+    write(id);
+    return new Promise((resolve, reject) => {
+      // A page that hangs (a real site's) answers nothing: its case fails, the run goes on.
+      const late = setTimeout(() => this.waiting.delete(id) && reject(new Error(`${method}: no answer in ${ANSWER_MS / 1000} s`)), ANSWER_MS);
+      const end = (f) => (x) => (clearTimeout(late), f(x));
+      this.waiting.set(id, { resolve: end(resolve), reject: end(reject), method });
+    });
+  }
+}
+
+// Chromium's DevTools protocol over --remote-debugging-pipe (needed to load an extension).
+export class Pipe extends Asked {
+  constructor(proc) {
+    super();
+    this.out = proc.stdio[3];
+    this.out.on("error", () => this.gone());
+    proc.on("exit", () => this.gone());
     let buf = "";
     proc.stdio[4].on("data", (d) => {
       buf += d.toString("utf8");
@@ -133,30 +155,17 @@ export class Pipe {
       }
     });
   }
-  on(f) {
-    this.listeners.push(f);
-  }
   send(method, params = {}, sessionId) {
-    if (this.closed) return Promise.reject(new Error(`${method}: the browser is gone`));
-    const id = this.next++;
-    this.out.write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + "\0");
-    return new Promise((resolve, reject) => {
-      // A page that hangs (a real site's) answers nothing: its case fails, the run goes on.
-      const late = setTimeout(() => this.waiting.delete(id) && reject(new Error(`${method}: no answer in ${ANSWER_MS / 1000} s`)), ANSWER_MS);
-      const end = (f) => (x) => (clearTimeout(late), f(x));
-      this.waiting.set(id, { resolve: end(resolve), reject: end(reject), method });
-    });
+    return this.ask(method, (id) => this.out.write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + "\0"));
   }
 }
 
 // Firefox's WebDriver BiDi over its remote-debugging WebSocket.
-export class Bidi {
+export class Bidi extends Asked {
   constructor(ws) {
+    super();
     this.ws = ws;
-    this.next = 1;
-    this.waiting = new Map();
-    // Event listeners (`on`): each gets every event {method, params}.
-    this.listeners = [];
+    ws.addEventListener("close", () => this.gone());
     ws.addEventListener("message", (e) => {
       const m = JSON.parse(e.data);
       const w = m.id && this.waiting.get(m.id);
@@ -168,13 +177,8 @@ export class Bidi {
       }
     });
   }
-  on(f) {
-    this.listeners.push(f);
-  }
   send(method, params = {}) {
-    const id = this.next++;
-    this.ws.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => this.waiting.set(id, { resolve, reject, method }));
+    return this.ask(method, (id) => this.ws.send(JSON.stringify({ id, method, params })));
   }
 }
 
