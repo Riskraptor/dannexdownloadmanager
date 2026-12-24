@@ -59,6 +59,7 @@ impl VideoDialog {
             embed: false,
             covers: true,
             more: Vec::new(),
+            more_shown: false,
             sound_pick: Default::default(),
             per_chapter: false,
             liked_sounds: Vec::new(),
@@ -257,13 +258,7 @@ impl VideoDialog {
         d.tools = found;
         d.direct = p.direct.clone();
         d.set_video_with(p.video, p.merge);
-        let at = d.video.as_ref().and_then(|(_, choices)| {
-            choices
-                .iter()
-                .position(|c| c.selector == p.choice.selector)
-                .or_else(|| choices.iter().position(|c| c.label == p.choice.label))
-        });
-        if let Some(i) = at {
+        if let Some(i) = d.place_of(&p.choice) {
             d.chosen = i;
             d.rows.show_row(i, 8);
             d.name_from_choice();
@@ -276,6 +271,16 @@ impl VideoDialog {
             merge: p.merge,
         });
         d
+    }
+
+    /// Where `choice`, of another list for the same video, is in this one: with the merged
+    /// qualities or without them, the same resolution or sound.
+    fn place_of(&self, choice: &Choice) -> Option<usize> {
+        let (_, choices) = self.video.as_ref()?;
+        let place = |same: &dyn Fn(&Choice) -> bool| choices.iter().position(same);
+        place(&|c| c.selector == choice.selector)
+            .or_else(|| place(&|c| c.key().is_some() && c.key() == choice.key()))
+            .or_else(|| place(&|c| c.label == choice.label))
     }
 
     /// The browser's context, while the address is still the one it came with.
@@ -319,6 +324,7 @@ impl VideoDialog {
         }
         let sounds = mdm_tools::resolve::sounds(&v);
         self.sound_pick = super::sound::SoundPick::new(sounds, &self.liked_sounds);
+        self.more_shown = false;
         self.chosen = 0;
         self.rows = Default::default();
         self.error = choices
@@ -552,10 +558,16 @@ impl VideoDialog {
         let before = merge(&self.tools);
         self.tools = Some(t);
         if merge(&self.tools) != before
-            && let Some((v, _)) = self.video.take()
+            && let Some((v, choices)) = self.video.take()
         {
-            // The same video: the subtitles stay ticked, and the part or the live broadcast's
-            // start as chosen, as the person left them.
+            // The same video: the quality, the sound and the subtitles stay as the person chose
+            // them meanwhile, and so do the name, the part and the live broadcast's start.
+            // (The list's first quality is nobody's choice: the best of the new ones is.)
+            let was = choices.get(self.chosen).cloned();
+            let chosen = was.clone().filter(|_| self.chosen > 0);
+            let more_shown = self.more_shown;
+            let sound = std::mem::take(&mut self.sound_pick);
+            let name = (std::mem::take(&mut self.name), self.mark.take());
             let subs = (
                 std::mem::take(&mut self.subs),
                 std::mem::take(&mut self.sub_picks),
@@ -567,6 +579,21 @@ impl VideoDialog {
                 self.live_start,
             );
             self.set_video(v);
+            self.sound_pick = sound;
+            if more_shown {
+                self.show_more();
+            }
+            self.chosen = chosen.and_then(|c| self.place_of(&c)).unwrap_or(0);
+            self.rows.show_row(self.chosen, 8);
+            self.name_from_choice();
+            let now = self
+                .video
+                .as_ref()
+                .and_then(|(_, choices)| choices.get(self.chosen));
+            // (A choice names the file after the video, and its kind: typed over or not.)
+            if was.map(|c| c.ext) == now.map(|c| c.ext.clone()) {
+                (self.name, self.mark) = name;
+            }
             (self.subs, self.sub_picks) = subs;
             (
                 self.part_from,
@@ -652,6 +679,7 @@ impl VideoDialog {
     pub(crate) fn show_more(&mut self) {
         let more = std::mem::take(&mut self.more);
         if let Some((_, choices)) = self.video.as_mut().filter(|_| !more.is_empty()) {
+            self.more_shown = true;
             self.chosen = choices.len();
             choices.extend(more);
             // The list shows 8 rows: that more came is seen.

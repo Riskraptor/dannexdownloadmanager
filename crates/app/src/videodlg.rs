@@ -135,6 +135,8 @@ pub struct VideoDialog {
     covers: bool,
     /// The kinds of picture left out of the list, behind its last row ("More choices...").
     more: Vec<Choice>,
+    /// "More choices..." was clicked: they are in the list.
+    more_shown: bool,
     /// The languages the video can be heard in, when there are several.
     sound_pick: self::sound::SoundPick,
     /// One file per chapter too.

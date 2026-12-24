@@ -1,5 +1,7 @@
 use super::*;
 
+mod helpers;
+
 /// The subtitles the window would save with choice `c` of video `v` as it opens, untouched:
 /// the last video's choice (`pref`, settings.video_subs) where this video has that language
 /// ([`picks_for`]), else none.
@@ -560,39 +562,6 @@ fn looked_up(music: bool) -> VideoDialog {
     d.looked_up = d.page.clone();
     d.set_video(mdm_tools::resolve::parse(SAMPLE.as_bytes()).unwrap());
     d
-}
-
-/// #743: Download video takes the helpers as found beside the window (`found_tools`, read
-/// there): a new answer is taken, a looked-up video's qualities following ffmpeg (the merged
-/// ones once it is there, as when the window read it on its own thread after an install). The
-/// same answer again changes nothing, and the older one, still standing while the folder is
-/// read again after an install, doesn't undo what the install read on its own thread.
-#[test]
-fn the_helpers_found_beside_the_window_are_taken() {
-    let mut d = looked_up(false);
-    let v = d.video.as_ref().unwrap().0.clone();
-    let choices = |d: &VideoDialog| d.video.as_ref().unwrap().1.clone();
-    assert_eq!(choices(&d), mdm_tools::resolve::choices(&v, false));
-    let tool = |exe: &str| mdm_tools::Installed {
-        version: "1".into(),
-        exe: PathBuf::from(exe),
-    };
-    let old: Tools = (None, Some(tool("yt-dlp")), None);
-    d.take_tools(Some(old.clone()));
-    assert_eq!(d.tools, Some(old.clone()));
-    assert_eq!(choices(&d), mdm_tools::resolve::choices(&v, false));
-    // ffmpeg installed, the helpers read after it on the install's thread.
-    let new: Tools = (None, Some(tool("yt-dlp")), Some(tool("ffmpeg")));
-    d.set_tools(new.clone());
-    assert_eq!(choices(&d), mdm_tools::resolve::choices(&v, true));
-    // The older answer, still standing: not taken back.
-    d.take_tools(Some(old));
-    d.take_tools(None);
-    assert_eq!(d.tools, Some(new.clone()));
-    // The folder read again, as the install read it: the same.
-    d.take_tools(Some(new.clone()));
-    assert_eq!(d.tools, Some(new));
-    assert_eq!(choices(&d), mdm_tools::resolve::choices(&v, true));
 }
 
 /// The choices' rows: (a sound-only one, a video one).

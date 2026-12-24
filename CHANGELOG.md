@@ -116,6 +116,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: on Linux and macOS, Pause now stops all of a video's download.
 - Fixed: the same stream opened from a second tab was downloaded twice, and adding a playlist to a
   queue started the downloads you had paused in it.
+- Fixed: a quality, a sound or a name chosen while DDM was still getting its video helpers, the first
+  time, went back to the first one once they were there.
 
 ### Downloads and the network
 
