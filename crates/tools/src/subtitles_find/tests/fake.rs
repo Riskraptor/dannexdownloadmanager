@@ -153,12 +153,13 @@ pub(crate) async fn start(handler: impl Fn(&Req) -> Resp + Send + Sync + 'static
     Fake { addr, hits }
 }
 
-/// An address nothing listens on.
-async fn closed_port() -> String {
-    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let a = l.local_addr().unwrap();
-    drop(l);
-    format!("http://{a}")
+/// An address nothing listens on, and what keeps it so: a port let go of may be another test's
+/// server a moment later.
+fn closed_port() -> (String, tokio::net::TcpSocket) {
+    let held = tokio::net::TcpSocket::new_v4().unwrap();
+    held.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+    let a = held.local_addr().unwrap();
+    (format!("http://{a}"), held)
 }
 
 fn config(gestdown: Option<String>, os: Option<OpenSubtitles>) -> Config {
@@ -422,10 +423,9 @@ async fn one_provider_down_never_holds_the_other() {
 
 #[tokio::test]
 async fn offline_is_said_plainly() {
-    let mut cfg = config(
-        Some(closed_port().await),
-        Some(os_account(&closed_port().await)),
-    );
+    let (gestdown, _held) = closed_port();
+    let (os, _held_too) = closed_port();
+    let mut cfg = config(Some(gestdown), Some(os_account(&os)));
     // Windows answers a closed port only after its retries (about 2 s).
     cfg.timeout = Duration::from_secs(8);
     let q = Query {

@@ -88,7 +88,9 @@ export const ourApps = () => appProcesses().filter(([pid, monitor]) => !monitor 
 export async function startApp() {
   if (ourPids().length) return;
   fs.rmSync(path.join(data, "ipc.json"), { force: true });
-  spawn(appExe, [], { env: process.env, stdio: "ignore", detached: false });
+  // Real sites need DDM's video helper, which a test copy gets only when told to.
+  const env = process.env.E2E_SITES ? { ...process.env, MDM_TEST_FETCH: "1" } : process.env;
+  spawn(appExe, [], { env, stdio: "ignore", detached: false });
   await until("the test instance", 20000, () => mdmList().then(() => true, () => false));
 }
 
