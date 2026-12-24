@@ -406,6 +406,19 @@
     return null;
   }
 
+  // `base` without the rows that read just as one of the page's `files` does (the same type, quality
+  // and size: TikTok's player and DDM's look-up name one file), so no line stands there twice. One
+  // whose size isn't known stays, and so does the one a person picked already (`wanted`, its key).
+  function withoutTwins(base, files, wanted, lang) {
+    const says = (row) => {
+      const size = sizeText(row.size, lang);
+      const kind = size && rowKind(row, (...words) => words.join(" "), "");
+      return kind ? `${kind} ${size}` : "";
+    };
+    const said = new Set(files.map(says).filter(Boolean));
+    return base.filter((row) => row.key === wanted || !said.has(says(row)));
+  }
+
   // Whether `title` names the video on site `host` (as the app's naming::says_nothing): something
   // other than the site's own name (a count of unread items before it, "(3) Facebook"), a bare
   // number or id ("1459196862990387"), or a server's word for a stream ("videoplayback",
@@ -434,5 +447,5 @@
     return (says || all[0] || "").replace(/^\(\d{1,3}\+?\)\s*(?=\S)/, "").slice(0, 300);
   }
 
-  parts.qualities = { titleSays, bestTitle, LOOKUP_MS, rowText, audioName, groupChoices, pageChoices, appRows, fileRows, asksAhead, listPage, panelLook, longEnough, followLookup, replyState, lookupAction, firstWindow, pointerTarget, lengthText, rowKind };
+  parts.qualities = { titleSays, bestTitle, LOOKUP_MS, rowText, audioName, groupChoices, pageChoices, appRows, fileRows, asksAhead, listPage, panelLook, longEnough, followLookup, replyState, lookupAction, firstWindow, pointerTarget, lengthText, rowKind, withoutTwins };
 })();

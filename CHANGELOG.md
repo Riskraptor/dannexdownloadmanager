@@ -107,6 +107,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: an upright video (a Short, a TikTok, a Reel) was listed by its height, 1080p as "1920p", and
   "up to 1080p" for a playlist or a subscription took a smaller copy of it.
 - Fixed: "up to 480p" of a video that has only larger pictures failed. The nearest one comes now.
+- Fixed: the browser button's menu listed one file on two lines (TikTok). It is one line now.
 - Fixed: streams with a missing piece or a compressed key, sites that turn programs away, and videos
   given only in small pieces or after a wait. A video saved with a gap says so when it is complete.
 - Fixed: videos behind an antivirus' or a company's certificate, or a proxy's configuration script.

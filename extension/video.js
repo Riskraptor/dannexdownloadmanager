@@ -31,7 +31,7 @@
   const ext = globalThis.browser ?? globalThis.chrome;
   const parts = globalThis.__ddmVideoParts || {};
   const { SITES, siteName, videoPage } = parts.address;
-  const { LOOKUP_MS, longEnough, lookupAction, pageChoices, panelLook, pointerTarget, replyState } = parts.qualities;
+  const { LOOKUP_MS, longEnough, lookupAction, pageChoices, panelLook, pointerTarget, replyState, withoutTwins } = parts.qualities;
   const { CSS, FALLBACK, LOGO, MARKUP } = parts.look;
 
   // A video worth a button: big enough to be content, not a short muted looping clip (an
@@ -588,11 +588,11 @@
   }
 
   // The menu's rows: the page's files (those the app's own video rows don't stand for, `own`),
-  // then `base` (the page's qualities, the app's, or none).
+  // then `base` (the page's qualities, the app's, or none) but what those files say already.
   function listRows(j, base) {
     j.base = base;
     const files = j.direct.filter((r) => !(r.own && base.some((b) => b.choice >= 0 && (r.audio ? b.key === "audio" : !b.audio))));
-    return applyRows(j, [...files, ...base]);
+    return applyRows(j, [...files, ...withoutTwins(base, files, j.wanted, lang)]);
   }
 
   // The app forgot the lookup asked ahead (it restarted, or kept it past its ten minutes): asked

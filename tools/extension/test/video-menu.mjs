@@ -587,11 +587,23 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
     { key: "file-1", label: "Audio only, original B", ext: "b", size: null, height: null, audio: true, choice: -1, file: 1, own: true },
   ]);
   assert.deepEqual(fileRows(null, String), []);
+  // TikTok: its player's file and the app's row for it said the same line twice; the file's stays.
+  const withoutTwins = new Function(`${fn("sizeText")}\n${fn("rowKind")}\n${fn("withoutTwins")}\nreturn withoutTwins;`)();
+  const played = fileRows([{ n: 0, ext: "mp4", size: 1202896, height: 576, audio: false }], String);
+  const looked = [
+    { key: "v1280", label: "720p MP4", ext: "mp4", size: 1600000, audio: false, choice: 0 },
+    { key: "v1024", label: "576p MP4", ext: "mp4", size: 1202896, audio: false, choice: 1 },
+    { key: "audio", label: "Original MP3", ext: "mp3", size: 1202896, audio: true, choice: 2 },
+  ];
+  const kept = (list, wanted) => withoutTwins(list, played, wanted, "en").map((r) => r.key);
+  assert.deepEqual(kept(looked), ["v1280", "audio"]);
+  assert.deepEqual(kept(looked, "v1024"), ["v1280", "v1024", "audio"], "the one picked already stays");
+  assert.deepEqual(kept([{ ...looked[1], size: null }, { ...looked[1], size: 900000 }, { ...looked[1], ext: "webm" }]).length, 3, "another size, type, or none known: another file");
   assert.equal(fileRows([{ n: 0 }], String)[0].label, "⁦MP4⁩", "a video's usual type, read left to right");
   // The wiring.
   assert.ok(/j\.filesAsked = askFiles\(j\);/.test(fn("download")), "asked as the menu opens");
   assert.ok(/askAhead\(video, "hover"\);\s*askFilesAhead\(video, entered\.d\);/.test(source), "and as the pointer reaches the button");
-  assert.ok(/const files = j\.direct\.filter\(\(r\) => !\(r\.own && base\.some\(\(b\) => b\.choice >= 0 && \(r\.audio \? b\.key === "audio" : !b\.audio\)\)\)\);\s*return applyRows\(j, \[\.\.\.files, \.\.\.base\]\);/.test(fn("listRows")), "first; the player's own file gives way to the app's row for it (a picture's, the original sound)");
+  assert.ok(/const files = j\.direct\.filter\(\(r\) => !\(r\.own && base\.some\(\(b\) => b\.choice >= 0 && \(r\.audio \? b\.key === "audio" : !b\.audio\)\)\)\);\s*return applyRows\(j, \[\.\.\.files, \.\.\.withoutTwins\(base, files, j\.wanted, lang\)\]\);/.test(fn("listRows")), "first; the player's own file gives way to the app's row for it (a picture's, the original sound)");
   for (const name of ["offerPage", "offer"]) assert.ok(/listRows\(j, /.test(fn(name)), `${name}: through listRows`);
   assert.ok(/if \(j\.direct\.length\) listRows\(j, \[\]\);/.test(fn("say")), "kept under a failure's message");
   assert.ok(/if \(Number\.isInteger\(row\.file\)\) return sendFile\(j, row\.file\);/.test(fn("pick")), "a file's row is sent as a file");
