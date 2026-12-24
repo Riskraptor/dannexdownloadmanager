@@ -173,6 +173,64 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun a_file_from_dannex_2_4_5_reads_as_it_was() {
+        val now = mutablePreferencesOf().apply { SettingsStore.write(this, changed) }.asMap().mapKeys { it.key.name }
+        // Every key 2.4.5 wrote is still written, with its type: one of another type would throw when read.
+        for ((name, type) in KEYS_2_4_5) assertEquals("key $name", type, now[name]?.let(::typeOf))
+        // What 2.4.5 left on the phone: only its keys (their encodings haven't changed since).
+        val old = mutablePreferencesOf()
+        for ((name, v) in now) {
+            if (name !in KEYS_2_4_5) continue
+            when (v) {
+                is Boolean -> old[booleanPreferencesKey(name)] = v
+                is Int -> old[intPreferencesKey(name)] = v
+                is String -> old[stringPreferencesKey(name)] = v
+                else -> error("$name: ${v::class}")
+            }
+        }
+        val d = Settings()
+        assertEquals(changed.copy(newQueue = d.newQueue, listSort = d.listSort, listReversed = d.listReversed), SettingsStore.read(old))
+        // Written back, 2.4.5's keys keep their values, so the phone can go back to it.
+        val p = mutablePreferencesOf().apply { SettingsStore.write(this, SettingsStore.read(old)) }
+        old.asMap().forEach { (k, v) -> assertEquals("key ${k.name}", v, p.asMap()[k]) }
+    }
+
+    private fun typeOf(v: Any): String = when (v) {
+        is Boolean -> "boolean"
+        is Int -> "int"
+        is Long -> "long"
+        is String -> "string"
+        else -> v::class.java.simpleName
+    }
+
+    private companion object {
+        /** The keys Dannex 2.4.5's settings held, with their types, as its SettingsStore (tag v2.4.5) wrote them. */
+        val KEYS_2_4_5 = mapOf(
+            "accent" to "string", "ask_folder" to "boolean", "asked_battery" to "boolean", "asked_phone" to "boolean",
+            "asked_torrent_default" to "boolean", "audio_language" to "string", "auto_next" to "boolean", "auto_receive" to "boolean",
+            "background_audio" to "boolean", "big_file_mb" to "int", "charging_for_big" to "boolean", "check_updates" to "boolean",
+            "clipboard_catch" to "boolean", "clipboard_kinds" to "string", "compact" to "boolean", "connections" to "int",
+            "done_actions" to "string", "duplicates" to "string", "files_at_once" to "int", "folder_label" to "string",
+            "folder_uri" to "string", "history_days" to "int", "keep_partials" to "boolean", "kind_folders" to "string",
+            "language" to "string", "limit_days" to "int", "limit_end" to "int", "limit_schedule_on" to "boolean",
+            "limit_scheduled_kbps" to "int", "limit_start" to "int", "min_free_mb" to "int", "motion" to "string",
+            "notifications" to "boolean", "notify_done" to "boolean", "notify_failed" to "boolean", "notify_progress" to "boolean",
+            "notify_received" to "boolean", "notify_sound" to "boolean", "notify_vibrate" to "boolean", "pip" to "boolean",
+            "playback_speed" to "int", "player_gestures" to "boolean", "reach_anywhere" to "boolean", "receive_ask_mb" to "int",
+            "received_label" to "string", "received_uri" to "string", "resume_after_reboot" to "boolean", "resume_on_network" to "boolean",
+            "resume_playback" to "boolean", "retry_count" to "int", "retry_wait_s" to "int", "roaming" to "boolean",
+            "schedule_days" to "int", "schedule_end" to "int", "schedule_on" to "boolean", "schedule_start" to "int",
+            "seed_minutes" to "int", "seed_on_mobile" to "boolean", "seed_ratio" to "int", "seek_seconds" to "int",
+            "setup_hidden" to "boolean", "share_target" to "string", "share_targets" to "string", "sort_by_kind" to "boolean",
+            "speed_limit" to "int", "subtitle_box" to "boolean", "subtitle_color" to "string", "subtitle_language" to "string",
+            "subtitle_size" to "int", "theme" to "string", "torrent_dht" to "boolean", "torrent_download_limit" to "int",
+            "torrent_encryption" to "string", "torrent_label" to "string", "torrent_mobile_data" to "boolean", "torrent_port" to "int",
+            "torrent_seed" to "boolean", "torrent_sequential" to "boolean", "torrent_upload_limit" to "int", "torrent_uri" to "string",
+            "video_quality" to "string", "welcome_done" to "boolean", "wide_landscape" to "boolean", "wifi_only" to "boolean",
+        )
+    }
+
+    @Test
     fun reset_keeps_what_belongs_to_this_phone() {
         val r = changed.reset()
         // Folders, their names, what was asked once and the app's language stay.
