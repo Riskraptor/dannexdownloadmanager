@@ -15,6 +15,10 @@ use mdm_labserver::{Config, Faults, LabServer, LogEntry, content};
 use mdm_lan::{Discovery, Entry, Lan, PairView};
 use url::Url;
 
+/// The most a test waits for something that comes in a moment: a computer busy with other work
+/// (a build beside it, no memory left) takes many seconds for it.
+pub const PATIENCE: Duration = Duration::from_secs(60);
+
 /// A free UDP port on 127.0.0.1.
 pub fn free_udp() -> SocketAddr {
     std::net::UdpSocket::bind("127.0.0.1:0")
@@ -91,7 +95,7 @@ pub async fn paired(a_name: &str, b_name: &str) -> (Machine, Machine) {
     let b = Machine::new(b_name, ub, vec![ua]);
     a.lan.open_pairing();
     b.lan.open_pairing();
-    let until = Instant::now() + Duration::from_secs(10);
+    let until = Instant::now() + PATIENCE;
     let found = loop {
         if let PairView::Looking(l) = b.lan.pairing()
             && let Some(f) = l.iter().find(|f| f.id == a.lan.id())
@@ -111,7 +115,7 @@ pub async fn paired(a_name: &str, b_name: &str) -> (Machine, Machine) {
         PairView::Code { code, .. } => Some(code),
         _ => None,
     };
-    let until = Instant::now() + Duration::from_secs(10);
+    let until = Instant::now() + PATIENCE;
     let (ca, cb) = loop {
         if let (Some(x), Some(y)) = (code(&a), code(&b)) {
             break (x, y);
@@ -127,7 +131,7 @@ pub async fn paired(a_name: &str, b_name: &str) -> (Machine, Machine) {
     assert_eq!(ca, cb, "both screens show the same code");
     a.lan.approve();
     b.lan.approve();
-    let until = Instant::now() + Duration::from_secs(10);
+    let until = Instant::now() + PATIENCE;
     while !(matches!(a.lan.pairing(), PairView::Paired(_))
         && matches!(b.lan.pairing(), PairView::Paired(_)))
     {

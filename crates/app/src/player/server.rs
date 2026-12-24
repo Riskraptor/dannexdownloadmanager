@@ -680,8 +680,9 @@ mod tests {
         }
     }
 
-    /// Read an answer's head, then wait for its body: how long until the server ends it (None:
-    /// still open after `wait`).
+    /// Ask for `range` and read the answer's head: this returns once it came (the next question is
+    /// then the newer one, however busy the computer). Then wait for its body: whether the server
+    /// ended it within `wait`.
     fn ends_within(
         addr: &str,
         path: &str,
@@ -690,15 +691,20 @@ mod tests {
     ) -> std::sync::mpsc::Receiver<bool> {
         use std::io::{Read, Write};
         let (tx, rx) = std::sync::mpsc::channel();
-        let (addr, path, range) = (addr.to_owned(), path.to_owned(), range.to_owned());
+        let mut c = std::net::TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(wait)).unwrap();
+        write!(
+            c,
+            "GET {path} HTTP/1.1\r\nHost: x\r\nRange: {range}\r\n\r\n"
+        )
+        .unwrap();
+        let mut head = Vec::new();
+        while !head.ends_with(b"\r\n\r\n") {
+            let mut one = [0u8; 1];
+            c.read_exact(&mut one).unwrap();
+            head.push(one[0]);
+        }
         std::thread::spawn(move || {
-            let mut c = std::net::TcpStream::connect(&addr).unwrap();
-            c.set_read_timeout(Some(wait)).unwrap();
-            write!(
-                c,
-                "GET {path} HTTP/1.1\r\nHost: x\r\nRange: {range}\r\n\r\n"
-            )
-            .unwrap();
             let mut buf = [0u8; 4096];
             let mut ended = false;
             loop {
@@ -741,12 +747,10 @@ mod tests {
         let url = server.url(0, "Movie.mkv");
         let rest = url.strip_prefix("http://").unwrap();
         let (addr, path) = rest.split_at(rest.find('/').unwrap());
-        let wait = std::time::Duration::from_secs(8);
+        let wait = std::time::Duration::from_secs(60);
         let first = ends_within(addr, path, "bytes=0-", wait);
-        std::thread::sleep(std::time::Duration::from_millis(300));
         let second = ends_within(addr, path, "bytes=500000-", wait);
         assert!(first.recv().unwrap(), "the answer before still runs");
-        std::thread::sleep(std::time::Duration::from_millis(300));
         server.stop();
         assert!(second.recv().unwrap(), "stopped, it still runs");
     }

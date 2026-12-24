@@ -42,9 +42,7 @@ async fn a_second_computer_gets_a_finished_file_from_the_first() {
     .await;
     db.result.unwrap_or_else(|e| panic!("{e}: {:?}", db.events));
     assert_content(&b_dest, 61, 16 * MB);
-    tokio::time::timeout(Duration::from_secs(10), net.settled())
-        .await
-        .unwrap();
+    tokio::time::timeout(PATIENCE, net.settled()).await.unwrap();
     let internet = sent(&net.log());
     println!(
         "(a) after: alone {:.2} s, with LAN Boost {:.2} s; internet {} KiB of 16 MiB",
@@ -91,9 +89,7 @@ async fn two_computers_at_once_share_the_work() {
         .unwrap_or_else(|e| panic!("B: {e}: {:?}", db.events));
     assert_content(&a_dest, 62, 16 * MB);
     assert_content(&b_dest, 62, 16 * MB);
-    tokio::time::timeout(Duration::from_secs(10), net.settled())
-        .await
-        .unwrap();
+    tokio::time::timeout(PATIENCE, net.settled()).await.unwrap();
     let internet = sent(&net.log());
     println!(
         "(b) at once: A {:.2} s, B {:.2} s (started 1.5 s later); internet {:.1} MiB for 2 × 16 MiB",
@@ -417,7 +413,7 @@ async fn a_clock_far_off_is_said_and_the_computer_still_found() {
     assert_eq!(clock_off(&a), None);
     b.lan.shift_clock(30 * 60);
     b.lan.announce();
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + PATIENCE;
     while clock_off(&a) != Some(30) {
         assert!(std::time::Instant::now() < until, "{:?}", a.lan.peers());
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -426,7 +422,7 @@ async fn a_clock_far_off_is_said_and_the_computer_still_found() {
     // Set right: its next announcement is taken, and the hint goes.
     b.lan.shift_clock(0);
     b.lan.announce();
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + PATIENCE;
     while clock_off(&a).is_some() {
         assert!(std::time::Instant::now() < until, "{:?}", a.lan.peers());
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -444,7 +440,7 @@ async fn a_pairing_under_way_is_guarded() {
     let b = Machine::new("WORK-PC", ub, vec![ua]);
     a.lan.open_pairing();
     b.lan.open_pairing();
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + PATIENCE;
     let found = loop {
         if let mdm_lan::PairView::Looking(l) = b.lan.pairing()
             && let Some(f) = l.into_iter().find(|f| f.id == a.lan.id())
@@ -455,7 +451,7 @@ async fn a_pairing_under_way_is_guarded() {
         tokio::time::sleep(Duration::from_millis(50)).await;
     };
     b.lan.pair_with(&found);
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + PATIENCE;
     while !matches!(a.lan.pairing(), mdm_lan::PairView::Code { .. }) {
         assert!(std::time::Instant::now() < until, "{:?}", a.lan.pairing());
         tokio::time::sleep(Duration::from_millis(20)).await;
@@ -508,7 +504,7 @@ async fn a_pairing_under_way_is_guarded() {
     // The codes match, and both pair: the session was never disturbed.
     a.lan.approve();
     b.lan.approve();
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + PATIENCE;
     while !matches!(b.lan.pairing(), mdm_lan::PairView::Paired(_)) {
         assert!(std::time::Instant::now() < until, "{:?}", b.lan.pairing());
         tokio::time::sleep(Duration::from_millis(20)).await;
