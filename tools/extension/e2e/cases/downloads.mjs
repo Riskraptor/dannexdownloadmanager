@@ -480,27 +480,27 @@ export const DOWNLOAD_CASES = {
   // once the extension asks again (it makes its menu anew), the others stay; ticked again, they
   // come back. The browser's own menu is asked (an item it doesn't have can't be updated).
   async menus(t) {
-    const all = ["mdm-link", "mdm-selected", "mdm-all", "mdm-images", "mdm-media"];
+    const all = ["mdm-link", "mdm-selected", "mdm-all", "mdm-images", "mdm-media", "mdm-tabs"];
     // The toolbar button's own right-click menu, which Options don't change.
-    const toolbar = ["mdm-toolbar-video", "mdm-toolbar-all", "mdm-toolbar-exclude", "mdm-toolbar-help"];
+    const toolbar = ["mdm-toolbar-video", "mdm-toolbar-all", "mdm-toolbar-tabs", "mdm-toolbar-exclude", "mdm-toolbar-help"];
     const has = (popup) => Promise.all(all.map((id) => popup.evaluate(MENU_HAS(id)))).then((r) => all.filter((_, i) => r[i]));
     // The page's items, as the extension last made them (its toolbar button's follow "|").
     const page = (st) => String(st.menus || "").split(" | ")[0];
-    const before = await optionsReach(t, null, (st) => page(st) === "link selected all images media", async (popup) => {
+    const before = await optionsReach(t, null, (st) => page(st) === "link selected all images media tabs", async (popup) => {
       const items = await has(popup);
       const own = await Promise.all(toolbar.map((id) => popup.evaluate(MENU_HAS(id))));
       if (own.some((x) => !x)) throw new Error(`the toolbar button's menu lacks ${toolbar.filter((_, i) => !own[i]).join(", ")}`);
       return items;
     });
-    if (before.length !== 5) throw new Error(`as installed, the browser's menu has ${before.join(", ")}`);
+    if (before.length !== 6) throw new Error(`as installed, the browser's menu has ${before.join(", ")}`);
     try {
-      const fewer = await optionsReach(t, { browser_menu_hidden: ["images", "media"] }, (st) => page(st) === "link selected all", has);
-      if (fewer.join(" ") !== "mdm-link mdm-selected mdm-all") throw new Error(`images and media unticked: the browser's menu has ${fewer.join(", ")}`);
+      const fewer = await optionsReach(t, { browser_menu_hidden: ["images", "media", "tabs"] }, (st) => page(st) === "link selected all", has);
+      if (fewer.join(" ") !== "mdm-link mdm-selected mdm-all") throw new Error(`images, media and tabs unticked: the browser's menu has ${fewer.join(", ")}`);
     } finally {
-      const back = await optionsReach(t, { browser_menu_hidden: [] }, (st) => page(st) === "link selected all images media", has);
-      if (back.length !== 5) throw new Error(`ticked again: the browser's menu has ${back.join(", ")}`);
+      const back = await optionsReach(t, { browser_menu_hidden: [] }, (st) => page(st) === "link selected all images media tabs", has);
+      if (back.length !== 6) throw new Error(`ticked again: the browser's menu has ${back.join(", ")}`);
     }
-    return "5 items as installed, and the toolbar button's 4 (this page's video, its links, don't take this site's downloads, help); images and media unticked: the browser's menu has link, selected, all; ticked again: all 5";
+    return "6 items as installed, and the toolbar button's 5 (this page's video, its links, all tabs' links, don't take this site's downloads, help); images, media and tabs unticked: the browser's menu has link, selected, all; ticked again: all 6";
   },
 
   // Files the browser would show or play, made downloads, DDM's (Chromium 128+, Firefox): typed

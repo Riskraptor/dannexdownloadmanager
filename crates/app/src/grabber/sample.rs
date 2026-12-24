@@ -228,6 +228,94 @@ impl Grabber {
         self.add(read.links, name, |_| false);
     }
 
+    /// `/show grabber:tabs`: links of the browser's open tabs, some still being read.
+    pub fn sample_tabs(&mut self) {
+        self.look_up = false;
+        let tab = |id: i64, title: &str, site: &str| {
+            std::sync::Arc::new(super::Tab {
+                batch: "sample".to_owned(),
+                id,
+                title: title.to_owned(),
+                site: site.to_owned(),
+                chosen: true,
+            })
+        };
+        let page = tab(1, "Downloads: Sample Office", "office.example.com");
+        let video = tab(2, "Segmented downloads, explained", "youtube.com");
+        let book = tab(
+            3,
+            "The complete manual, second edition",
+            "books.example.org",
+        );
+        let found = [
+            (
+                &page,
+                "https://office.example.com/get/office-setup.exe",
+                "Windows, 64-bit",
+                false,
+            ),
+            (
+                &page,
+                "https://office.example.com/get/office-manual.pdf",
+                "Manual",
+                false,
+            ),
+            (
+                &page,
+                "https://office.example.com/get/templates.zip",
+                "More templates",
+                false,
+            ),
+            (
+                &video,
+                "https://www.youtube.com/watch?v=sample00000",
+                "Segmented downloads, explained",
+                true,
+            ),
+            (
+                &video,
+                "https://www.youtube.com/watch?v=sample00001",
+                "Resuming a broken download",
+                false,
+            ),
+            (
+                &book,
+                "https://books.example.org/files/manual-2nd.epub",
+                "EPUB",
+                false,
+            ),
+        ];
+        let found = found
+            .map(|(tab, url, text, own)| Imported {
+                url: url.to_owned(),
+                referer: Some(format!("https://{}/", tab.site)),
+                text: text.to_owned(),
+                tab: Some(tab.clone()),
+                own,
+                ..Default::default()
+            })
+            .into();
+        self.add(found, String::new(), |_| false);
+        for (done, of) in [(1, 12), (7, 12)] {
+            self.tab_read(&mdm_ipc::TabLinks {
+                batch: "sample".to_owned(),
+                done,
+                of,
+                closes: true,
+                ..Default::default()
+            });
+        }
+        let sizes = [184_549_376, 6_291_456, 12_582_912, 0, 0, 3_145_728];
+        for (l, size) in self.links.iter_mut().zip(sizes) {
+            if size > 0 {
+                l.size = Some(size);
+                l.state = LinkState::Online;
+            }
+        }
+        self.lookups.looked = self.links.len();
+        self.changed();
+    }
+
     fn sample_page(&mut self, links: impl Iterator<Item = (String, &'static str)>) {
         self.look_up = false;
         let found = links

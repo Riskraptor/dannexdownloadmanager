@@ -170,6 +170,10 @@ impl crate::streams::Report for Watched<'_> {
         self.inner.waits(until);
     }
 
+    fn missing(&self, ms: u64) {
+        self.inner.missing(ms);
+    }
+
     fn stopped(&self) -> bool {
         self.shared.halt.load(Ordering::Acquire) || self.inner.stopped()
     }

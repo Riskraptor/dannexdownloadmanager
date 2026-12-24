@@ -1,7 +1,7 @@
 //! Link grabber's rows, painted from the model: a link's box, its file's icon and name (with what
 //! is known of it: in the list, on the disk), its size or what looking it up found, its text on
 //! the page and its address; a split archive's row (its parts, their size together, "Extract when
-//! done"); a site's row when grouped by site.
+//! done"); a site's row when grouped by site, an open tab's when the links are the tabs'.
 
 use egui::{Color32, Painter, Rect, Ui, pos2, vec2};
 
@@ -239,7 +239,10 @@ fn group_row(
             g.sites[k].name.clone(),
             // i18n: Link grabber: a package's row: {n} is its number of links
             crate::i18n::tn(counts.shown as u64, "{n} file", "{n} files"),
-            crate::fileicons::Kind::Folder,
+            match g.sites[k].tab {
+                Some(_) => crate::fileicons::Kind::File("page.html"),
+                None => crate::fileicons::Kind::Folder,
+            },
             ("grabber-site", k),
         ),
         Row::Link(_) => return,
@@ -311,6 +314,16 @@ fn group_row(
             winui::TEXT()
         };
         winui::fit(ui, clip, a + 19.0, base, caption, ink, b, (salt, "x"));
+    }
+    // An open tab's row: its page's site, where its links have their addresses.
+    let tab = match row {
+        Row::Site(k) => g.sites[k].tab.as_deref(),
+        _ => None,
+    };
+    if let Some(tab) = tab.filter(|t| t.title != t.site) {
+        let (a, b) = cell(cols, rc, 3);
+        let site = crate::i18n::ltr(&tab.site);
+        winui::fit(ui, clip, a, base, &site, muted, b, (salt, "tab"));
     }
     look.name = crate::regional::list(&[&name, &what]);
 }

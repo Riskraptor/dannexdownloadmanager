@@ -133,6 +133,7 @@ Right-click the button for:
 - **Download video from this page**: the video the tab plays, in DDM's **Download video** window, as the button over a player sends it. When the page's video or sound is copy-protected (DRM), nothing is sent, and the button shows an amber **!** for a few seconds; point at it to read why.
   On a playlist's own page this reads **Download this playlist**, on a channel's **Download this channel**: DDM opens with the whole list.
 - **Download all links from this page**: every link of the tab, in DDM's Link grabber, as the page's right-click **Download all links** sends them. A page with no links shows a **–** on the button for a moment.
+- **Download links from all open tabs**: the links of every web page open in the browser, in one list of DDM's Link grabber. The number on the button is how many tabs are left to read. See [Links from all open tabs](link-grabber.md#links-from-all-open-tabs).
 - **Don't take downloads from this site**: adds the current site to DDM's excluded sites. A green **✓** shows on the button for a moment.
 - **Help**: the status page: **Dannex Download Manager is installed** with its on/off switch (the same as the click), or what is wrong; and what else is worth knowing (the browser limiting the extension's site access, private windows, an update, the last download the browser kept and why). Its version is small at the bottom, beside **Help** and **Support DDM** (the maintainer's GitHub Sponsors page).
 
@@ -270,11 +271,11 @@ goes to another page or the browser closes.
 
 Right-click a link, a video, a sound or a picture and choose **Download with DDM**. DDM downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads DDM takes over by itself). A video that plays as a stream goes to the **Download video** window with the stream its player loaded (HLS or DASH), as the [button over videos](#the-download-button-over-videos) sends it, with your cookies for the stream's server and the page as the referrer.
 
-Select part of a page and right-click it for **Download selected links with DDM**, or right-click the page for **Download all links with DDM**: the links open in **[Link grabber](link-grabber.md)**, one list with each file's real name and size, where you tick the ones you want. While you send downloads to another DDM, the links open on a page of the extension's instead: tick the ones that DDM should download there and click **Download**. Right-click the page for **Download all images with DDM** (each picture at the largest size the page offers) or **Download all videos and audio with DDM** (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.
+Select part of a page and right-click it for **Download selected links with DDM**, or right-click the page for **Download all links with DDM**: the links open in **[Link grabber](link-grabber.md)**, one list with each file's real name and size, where you tick the ones you want. While you send downloads to another DDM, the links open on a page of the extension's instead: tick the ones that DDM should download there and click **Download**. Right-click the page for **Download all images with DDM** (each picture at the largest size the page offers) or **Download all videos and audio with DDM** (the page's players and links to such files, and the files its players played): they open in Link grabber the same way. **Download links from all open tabs with DDM** does it for [every tab you have open](link-grabber.md#links-from-all-open-tabs).
 
 If DDM can't be reached when you choose one of these, the help page opens at the section that explains why.
 
-**Options → General → DDM's commands in the browsers' right-click menu → Edit...** chooses which of these five the browser's menu shows. A browser changes its menu when you next switch to it.
+**Options → General → DDM's commands in the browsers' right-click menu → Edit...** chooses which of these six the browser's menu shows, and which sites' tabs the last one reads. A browser changes its menu when you next switch to it.
 
 ## The download button over videos
 

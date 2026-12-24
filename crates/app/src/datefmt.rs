@@ -153,6 +153,27 @@ pub fn pattern(parts: impl IntoIterator<Item = Part>) -> String {
     out
 }
 
+/// A time's `pattern` without its seconds: `HH:mm`, `h:mm a`, `HH 'h' mm 'min'`.
+pub fn without_seconds(time: &str) -> String {
+    let mut parts = parse(time);
+    if let Some(at) = parts.iter().position(|p| matches!(p, Part::Field('s', _))) {
+        let text = |p: Option<&Part>| match p {
+            Some(Part::Text(s)) => Some(s.contains(char::is_alphabetic)),
+            _ => None,
+        };
+        // The mark between them goes with the seconds; the minutes' own unit stays, and the
+        // seconds' goes.
+        let before = text(at.checked_sub(1).and_then(|i| parts.get(i)));
+        let from = if before == Some(false) { at - 1 } else { at };
+        let units = before == Some(true) && text(parts.get(at + 1)).is_some();
+        parts.drain(from..=at + usize::from(units));
+        if let Some(Part::Text(last)) = parts.last_mut() {
+            last.truncate(last.trim_end().len());
+        }
+    }
+    pattern(parts)
+}
+
 /// What a pattern's names and digits are written with.
 #[derive(Clone, Copy, Debug)]
 pub struct Words<'a> {
@@ -272,6 +293,21 @@ mod tests {
             am: "AM",
             pm: "PM",
             digits: None,
+        }
+    }
+
+    #[test]
+    fn a_time_without_its_seconds() {
+        for (time, want) in [
+            ("HH:mm:ss", "HH:mm"),
+            ("HH.mm.ss", "HH.mm"),
+            ("h:mm:ss a", "h:mm a"),
+            ("a h:mm:ss", "a h:mm"),
+            ("H:mm:ss \u{433}.", "H:mm \u{433}."),
+            ("HH 'h' mm 'min' ss 's'", "HH' h 'mm' min'"),
+            ("HH:mm", "HH:mm"),
+        ] {
+            assert_eq!(without_seconds(time), want, "{time}");
         }
     }
 

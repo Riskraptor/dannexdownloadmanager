@@ -15,6 +15,7 @@ const AREAS = [
   "opened",
   "find",
   "links",
+  "open-tabs",
   "magnets",
   "players",
   "video-messages",

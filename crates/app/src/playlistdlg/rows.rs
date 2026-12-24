@@ -21,7 +21,7 @@ impl PlaylistView {
         let p = ui.painter().clone();
         let line_y = o.y + 70.0;
         if self.listing.is_some() {
-            crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(winui::mx(o.x + 18.0), line_y - 4.0), 6.0);
         }
         let status = self.status();
         let x = if self.listing.is_some() { 31.0 } else { 11.0 };

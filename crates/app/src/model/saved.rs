@@ -57,6 +57,7 @@ impl Item {
             spent,
             length_s,
             damaged,
+            by_hand,
             // Memory only.
             provisional: _,
             live: _,
@@ -126,6 +127,7 @@ impl Item {
             spent: *spent,
             length_s: *length_s,
             damaged: *damaged,
+            by_hand: *by_hand,
             provisional: false,
             live: None,
             torrent_check: None,

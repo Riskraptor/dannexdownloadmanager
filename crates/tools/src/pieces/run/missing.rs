@@ -14,9 +14,10 @@ const ASKED: u8 = 10;
 /// How far from a missing piece one that came is looked for, to ask the server about.
 const NEAR: usize = 200;
 
-/// The most left out of `n` pieces: one in a hundred, and three of a short stream.
+/// The most left out of `n` pieces: one in a hundred, and of a short stream one in ten, up to
+/// three.
 fn most(n: usize) -> usize {
-    (n / 100).max(IN_A_ROW)
+    (n / 100).max(n.div_ceil(10).min(IN_A_ROW))
 }
 
 /// The pieces the server doesn't have: how often each was found so, and those left out.
@@ -41,11 +42,16 @@ impl Gone {
         before + after < IN_A_ROW && self.out.len() < most(pieces.len())
     }
 
+    /// How long what is missing of `pieces` is, in milliseconds. None: its list doesn't say.
+    pub(super) fn long(&self, pieces: &[Piece]) -> Option<u64> {
+        let ms = |i: &usize| pieces.get(*i).and_then(|p| p.ms);
+        self.out.iter().map(|i| ms(i).map(u64::from)).sum()
+    }
+
     /// What is missing of `pieces`, for the log: how long in all, and where. None: nothing.
     pub(super) fn said(&self, pieces: &[Piece]) -> Option<String> {
         let first = *self.out.first()?;
-        let ms = |i: &usize| pieces.get(*i).and_then(|p| p.ms);
-        let long: Option<u64> = self.out.iter().map(|i| ms(i).map(u64::from)).sum();
+        let long = self.long(pieces);
         let what = match long {
             Some(ms) if ms > 0 => format!("{:.0} s of the video are missing", {
                 (ms as f64 / 1000.0).max(1.0)
@@ -191,6 +197,10 @@ mod tests {
         assert!(out(&[4, 6]).may(5, &short));
         assert!(!out(&[3, 4, 6]).may(5, &short), "four in a row");
         assert!(!out(&[10, 20, 30]).may(5, &short), "more than three of 40");
+        // A stream of a few pieces isn't kept as a hole with a few seconds around it.
+        let clip = pieces(5, Some(6000));
+        assert!(out(&[]).may(3, &clip));
+        assert!(!out(&[1]).may(3, &clip), "two of five");
         let long = pieces(1000, Some(6000));
         assert!(out(&[10, 20, 30]).may(5, &long));
         let ten: Vec<usize> = (1..=10).map(|i| i * 50).collect();
@@ -201,6 +211,8 @@ mod tests {
     fn what_is_missing_is_said_with_its_time() {
         let p = pieces(40, Some(6000));
         assert_eq!(out(&[]).said(&p), None);
+        assert_eq!(out(&[11, 12, 20]).long(&p), Some(18_000));
+        assert_eq!(out(&[11]).long(&pieces(40, None)), None);
         assert_eq!(
             out(&[11]).said(&p).unwrap(),
             "6 s of the video are missing, at 1:06: its server doesn't have piece 12 of 40 any more"

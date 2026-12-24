@@ -140,6 +140,21 @@ fn pushes_and_the_apps_asks() {
         next(&chrome_events),
         Event::Push(json!({ "push": "lookup" }))
     );
+    assert_eq!(hub.push_tabs(&Tabs::Gather), 1);
+    assert_eq!(
+        next(&chrome_events),
+        Event::Push(json!({ "push": "tabs", "tabs": { "do": "gather" } }))
+    );
+    hub.push_tabs(&Tabs::Close {
+        batch: "b1".into(),
+        tabs: vec![7, 9],
+    });
+    assert_eq!(
+        next(&chrome_events),
+        Event::Push(
+            json!({ "push": "tabs", "tabs": { "do": "close", "batch": "b1", "tabs": [7, 9] } })
+        )
+    );
     let (firefox, firefox_events) = line_to(port, "secret", "Mozilla Firefox");
     let firefox = client(firefox);
     lines_become(&hub, 2);

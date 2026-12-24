@@ -17,7 +17,8 @@ use crate::winui::{self, ButtonKind, LIGHT_BG, LIGHT_TEXT, r, text};
 pub const ID: &str = "theme-picker";
 
 const W: f32 = 760.0;
-const H: f32 = 552.0;
+/// Down to the buttons, and the margin under them.
+const H: f32 = BUTTONS_Y + 23.0 + M;
 const M: f32 = 12.0;
 /// The cards: five a row, two rows in view (more scroll).
 const COLS: usize = 5;
@@ -458,16 +459,15 @@ impl Picker {
         }
         // i18n: theme picker, under the accent colours: each theme remembers its own accent and toolbar icons
         let note = crate::i18n::t("Each theme keeps its own accent colour and toolbar icons.");
-        winui::fit(
-            ui,
-            &p,
-            o.x + x0,
-            o.y + GROUP_Y + GROUP_H - 14.0,
-            note,
-            winui::MUTED(),
-            o.x + M + gw - 10.0,
-            "theme-note",
-        );
+        let right = o.x + M + gw - 10.0;
+        let lines = winui::fit_lines(&p, winui::tahoma(), note, right - o.x - x0);
+        // The last line where one alone is.
+        let mut y = o.y + GROUP_Y + GROUP_H - 14.0 - 13.0 * (lines.len() as f32 - 1.0);
+        for (k, line) in lines.iter().enumerate() {
+            let id = ("theme-note", k);
+            winui::fit(ui, &p, o.x + x0, y, line, winui::MUTED(), right, id);
+            y += 13.0;
+        }
     }
 }
 

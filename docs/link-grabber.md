@@ -9,6 +9,7 @@
 ## Where links come from
 
 - **The browser.** Right-click a page for **Download all links with DDM**, or select part of it for **Download selected links with DDM**. The page's referrer and cookies go with each link, and so does the text the page shows for it (its words, or a picture's description), in the **Link text** column.
+- **All the browser's open tabs at once.** See [Links from all open tabs](#links-from-all-open-tabs).
 - **Tasks → Import → From a text file**, **From an IDM list (.ef2)** and **From the clipboard**. An `.ef2` file brings each download's referrer and cookies, and the file name it gives a download.
 - **A web page's address** added to DDM: **Download File Info** says **Web page**, and its **Files...** button lists the files the page links to here.
 - Several links, or a `.txt` or `.ef2` list, dropped on the download list.
@@ -25,6 +26,20 @@
   An address of one of these (but for an "Index of" page) typed in **Add URL**, or sent from the browser with **Download with DDM**, opens Link grabber too. What you download keeps its folders: `pub` becomes a folder in your General folder, or in the one **Save all to** names, with the same folders in it. A file with a checksum is checked when it is in. Up to 20,000 files are listed, from up to 1,000 folders on the web or 2,000 on FTP; when there is more, or a folder in it can't be opened, the window's title says **(a part of it)**.
 
 Links that come while the window is open join the ones already there. A link that is already in the window isn't added twice.
+
+### Links from all open tabs
+
+With many tabs open, each with something to download, one command lists the links of them all: right-click a page for **Download links from all open tabs with DDM**, or right-click the extension's button for **Download links from all open tabs**. In DDM, an empty Link grabber offers **Get the links of the browser's open tabs**.
+
+The links come in tab by tab, in the tabs' order; the line under the list says how far DDM is. A tab that shows a file itself, such as a PDF, is listed as that file. Tabs the browser put to sleep are woken one after the other, read, and put back to sleep. Tabs of private windows are read only when you ask in a private window, and then only those.
+
+- **Choose sites...** beside **Source** names the sites whose tabs are read, separated by spaces; a name covers its subdomains. Leave it empty to read every web page you have open. The same box is in **Options → General → DDM's commands in the browsers' right-click menu → Edit...**
+- **Group by tab** puts each tab's links under a row with the tab's title, which ticks, opens and closes them together. **Tick all**, **Tick none** and the kinds of file work across all tabs.
+- A link found in several tabs is listed once. A video's page open in a tab is listed as that video; the other videos the page suggests come unticked.
+- With no sites chosen, DDM asks servers only about the links named as files, since the tabs may be anything you happen to have open. With sites chosen it looks up every link of theirs. It never looks up a link that would sign you out.
+- **Close these tabs afterwards** closes the tabs you took something from, once their downloads are added. A tab that went to another page meanwhile, a pinned one, and those you took nothing from stay open.
+
+This needs DDM's extension 2.5 or later. While you send downloads to another DDM, the links of all tabs open on the extension's page instead, in one list to tick.
 
 Magnet links come too. DDM asks the torrent's peers what each one holds and adds it whole; those nobody answers for are told together at the end.
 

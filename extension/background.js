@@ -49,5 +49,6 @@ importScripts(
   "background/played.js",
   "background/streams.js",
   "background/toolbar.js",
+  "background/open-tabs.js",
   "background/main.js",
 );

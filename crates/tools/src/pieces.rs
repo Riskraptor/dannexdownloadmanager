@@ -161,6 +161,8 @@ pub struct Shared {
     notes: Mutex<Vec<String>>,
     /// The network is down for the pieces now (they wait for it).
     waiting: AtomicBool,
+    /// How long the pieces left out are, in milliseconds (0: not known), once it is done.
+    missing: Mutex<Option<u64>>,
 }
 
 impl Shared {
@@ -175,6 +177,12 @@ impl Shared {
 
     pub fn downloaded(&self) -> u64 {
         self.downloaded.load(Ordering::Relaxed)
+    }
+
+    /// How much of the stream is missing, its server not having it any more: in milliseconds, 0
+    /// when its list says no times. None: nothing.
+    pub fn missing(&self) -> Option<u64> {
+        *self.missing.lock().unwrap()
     }
 
     /// The pieces wait for the network to come back.

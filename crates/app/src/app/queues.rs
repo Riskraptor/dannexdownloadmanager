@@ -74,6 +74,13 @@ impl App {
         queue::wake(&self.queues[q], &mut self.stopped_by_hand, added);
     }
 
+    /// Which downloads the person stopped, noted in the list before it is written.
+    pub(super) fn note_stopped_by_hand(&mut self) {
+        for i in &mut self.items {
+            i.by_hand = self.stopped_by_hand.contains(&i.id);
+        }
+    }
+
     /// Download `id`, stopped by hand, is started again: the queue that ended because of it goes
     /// on, and so does what comes when it is done.
     pub(super) fn queue_goes_on(&mut self, id: u64) {

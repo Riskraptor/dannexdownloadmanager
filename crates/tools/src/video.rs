@@ -97,6 +97,9 @@ pub struct Progress {
     /// Subtitles that didn't come with the video, once it is done (#68): the video is saved all
     /// the same.
     pub sub_problems: Vec<SubProblem>,
+    /// The video is saved without some of it, which its site doesn't have any more: that many
+    /// milliseconds (0: not known).
+    pub missing: Option<u64>,
     /// While DDM's engine downloads the streams (#769): its segments, connections and server.
     pub engine: Option<crate::streams::View>,
     /// Why yt-dlp downloads this one itself (#769), once a run has found out.
@@ -477,6 +480,7 @@ impl VideoJob {
             events,
             side_files: Vec::new(),
             sub_problems: Vec::new(),
+            missing: None,
             engine: None,
             helper,
             place: None,

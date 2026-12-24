@@ -254,27 +254,43 @@ fn search_row(g: &mut Grabber, ui: &mut Ui, o: Pos2, wide: f32, keys: &Keys) -> 
     if ticks[2].clicked() || keys.invert {
         g.invert_shown();
     }
-    if !g.source().is_empty() {
+    let source = g.source();
+    if !source.is_empty() {
         let line = crate::i18n::fmt(
             // i18n: Link grabber: {source} is where the links came from ("Links from the browser", a file's name, "Pasted")
             crate::i18n::t("Source: {source}"),
-            &[("source", g.source())],
+            &[("source", &source)],
         );
+        let (from, base) = (M + SEARCH_W + 14.0, o.y + TOP + 16.0);
+        let mut end = tick_left - 12.0;
+        // The open tabs: which of them are read is chosen in Options.
+        if g.has_tabs() {
+            // i18n: a link in Link grabber beside "Source: 12 open tabs": opens the options where the web sites whose tabs are read are typed
+            let sites = crate::i18n::mark("Choose sites...");
+            let wide = winui::text_width(&p, crate::i18n::t(sites));
+            let x = (from + winui::text_width(&p, &line) + 14.0).min(end - wide);
+            if winui::link(ui, &p, o.x + x, base, sites, "grabber-tab-sites") {
+                g.ask_sites = true;
+            }
+            end = x - 10.0;
+        }
+        let ink = winui::MUTED();
         winui::fit(
             ui,
             &p,
-            o.x + M + SEARCH_W + 14.0,
-            o.y + TOP + 16.0,
+            o.x + from,
+            base,
             &line,
-            winui::MUTED(),
-            o.x + tick_left - 12.0,
+            ink,
+            o.x + end,
             "grabber-source",
         );
     }
     typed.has_focus()
 }
 
-/// Under the list: Hide web pages, Group by site, and how far the look-ups have got.
+/// Under the list: Hide web pages, Group by site (by tab, for open tabs' links), Close these tabs
+/// afterwards, and how far the look-ups have got.
 fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) {
     let p = ui.painter().clone();
     let mut hide = g.hide_pages;
@@ -289,33 +305,37 @@ fn under_list(g: &mut Grabber, ui: &mut Ui, o: Pos2, at: Place) {
     g.set_hide_pages(hide);
     let after = M + 18.0 + winui::text_width(&p, crate::i18n::t("Hide web pages")) + 24.0;
     let mut grouped = g.grouped;
-    winui::checkbox_light(
-        ui,
-        o + vec2(after, at.under + 3.0),
-        &mut grouped,
+    let by = if g.has_tabs() {
+        // i18n: Link grabber check box: the links shown under a row for each of the browser's tabs they were found in
+        crate::i18n::mark("Group by tab")
+    } else {
         // i18n: Link grabber check box: the links shown under a row for each web site they are on
-        "Group by site",
-        true,
-    );
+        crate::i18n::mark("Group by site")
+    };
+    winui::checkbox_light(ui, o + vec2(after, at.under + 3.0), &mut grouped, by, true);
     g.set_grouped(grouped);
-    if !looking_up(g, ui, o, at) && !reading(g, o, at, &p) {
+    let mut near = after + 18.0 + winui::text_width(&p, crate::i18n::t(by)) + 24.0;
+    if g.can_close_tabs() {
+        // i18n: Link grabber check box, for links found in the browser's open tabs: once the ticked links are downloaded or queued, the tabs they were found in are closed
+        let close = crate::i18n::mark("Close these tabs afterwards");
+        let place = o + vec2(near, at.under + 3.0);
+        winui::checkbox_light(ui, place, &mut g.close_tabs, close, true);
+        near += 18.0 + winui::text_width(&p, crate::i18n::t(close)) + 24.0;
+    }
+    let near = o.x + near;
+    if !looking_up(g, ui, o, at, near) && !reading(g, o, at, &p, near) {
         whole_list(g, ui, o, at);
     }
 }
 
 /// Under the list, on the right, while the pages given are read for their links. False when none
-/// is.
-fn reading(g: &Grabber, o: Pos2, at: Place, p: &egui::Painter) -> bool {
+/// is. It starts no further out than `near`.
+fn reading(g: &Grabber, o: Pos2, at: Place, p: &egui::Painter, near: f32) -> bool {
     let Some(line) = reading_text(g) else {
         return false;
     };
-    winui::text_right(
-        p,
-        o.x + at.w - M,
-        o.y + at.under + 15.0,
-        &line,
-        winui::MUTED(),
-    );
+    let (right, base) = (o.x + at.w - M, o.y + at.under + 15.0);
+    winui::text_right_within(p, right, base, &line, winui::MUTED(), near);
     true
 }
 
@@ -359,8 +379,8 @@ fn whole_list_label(g: &Grabber) -> Option<&'static str> {
 }
 
 /// Under the list, on the right, while links are being looked up: how many have answered.
-/// False when none is.
-fn looking_up(g: &Grabber, ui: &Ui, o: Pos2, at: Place) -> bool {
+/// False when none is. It starts no further out than `near`.
+fn looking_up(g: &Grabber, ui: &Ui, o: Pos2, at: Place, near: f32) -> bool {
     let (done, all) = g.look_ups();
     if !g.look_up || done >= all {
         return false;
@@ -381,7 +401,8 @@ fn looking_up(g: &Grabber, ui: &Ui, o: Pos2, at: Place) -> bool {
     ui.ctx()
         .request_repaint_after(std::time::Duration::from_millis(250));
     let base = o.y + at.under + 15.0;
-    winui::text_right(&p, o.x + right - bar_w - 8.0, base, &line, winui::MUTED());
+    let end = o.x + right - bar_w - 8.0;
+    winui::text_right_within(&p, end, base, &line, winui::MUTED(), near);
     true
 }
 

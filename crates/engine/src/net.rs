@@ -280,46 +280,6 @@ pub(crate) fn hold(
     }
 }
 
-/// A client builder for DDM's own requests to `url`'s server (release lists, the update check),
-/// with the chosen DNS and adapter as downloads have them, and the system's proxy. With an adapter
-/// chosen, that proxy is looked up now and checked; one on this computer carries the requests
-/// unbound.
-pub fn client_builder(
-    dns: &crate::dns::DnsChoice,
-    route: &Route,
-    url: &str,
-) -> Result<reqwest::ClientBuilder, NetError> {
-    let builder = reqwest::Client::builder().dns_resolver(crate::dns::client_resolver(dns, route));
-    if route.is_any() {
-        return Ok(crate::tls::configure(through_system_proxy(builder)));
-    }
-    let url = url::Url::parse(url).map_err(|_| NetError::Down {
-        label: route.label().unwrap_or_default().to_owned(),
-    })?;
-    check_url(route, &url)?;
-    let (builder, local) = match system_proxy(&url) {
-        Some(p) => {
-            let host = url::Url::parse(&p)
-                .ok()
-                .and_then(|u| u.host_str().map(str::to_owned))
-                .unwrap_or_default();
-            if let Ok(ip) = host.trim_matches(['[', ']']).parse() {
-                route.check(ip)?;
-            }
-            match reqwest::Proxy::all(&p) {
-                Ok(proxy) => (builder.no_proxy().proxy(proxy), is_this_computer(&host)),
-                Err(_) => (builder.no_proxy(), false),
-            }
-        }
-        None => (builder.no_proxy(), false),
-    };
-    bind_client(
-        builder,
-        route,
-        local || is_this_computer(url.host_str().unwrap_or("")),
-    )
-}
-
 /// A TCP connection to `addr` through `route` (FTP, DNS, the address race).
 pub async fn tcp_connect(
     route: &Route,

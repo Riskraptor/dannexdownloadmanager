@@ -246,6 +246,10 @@ pub struct Command {
     /// from an older extension.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub link_texts: Vec<String>,
+    /// From the browser's Download links from all open tabs: the tab `links` were read from
+    /// (its address is `referer`), one command for each tab, those without a link too.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tab: Option<TabLinks>,
     /// From the browser's toolbar button: leave this site's downloads (a host name) to the
     /// browser from now on (Options → File types → excluded sites).
     pub exclude_site: Option<String>,
@@ -282,6 +286,22 @@ pub struct ClickKeys {
     pub prevent: String,
     pub force: String,
     pub take: String,
+}
+
+/// The open tab a command's links were read from ([`Command::tab`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct TabLinks {
+    /// The gathering it is part of, as the extension names it, and the tab's number in its
+    /// browser: what `session::Tabs` closes.
+    pub batch: String,
+    pub id: i64,
+    pub title: String,
+    /// How many tabs of the gathering have been read, this one with them, and how many it has.
+    pub done: u32,
+    pub of: u32,
+    /// Its browser hears the app (its extension's port is open): the tab can be closed from here.
+    pub closes: bool,
 }
 
 /// The video the browser's quality menu asks about ([`Command::video_lookup`]).

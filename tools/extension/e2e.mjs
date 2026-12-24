@@ -66,6 +66,8 @@
 // lists (whole playlists: the button over a video played from one in two halves, its second the
 // whole playlist, and the button on a playlist's own page, each opening DDM's window for the list;
 // sample pages in tools/extension/lists, served at YouTube's addresses),
+// tabs (Download links from all open tabs: three tabs' links in DDM's Link grabber, a sleeping
+// tab woken for its links and put back to sleep, only the sites Options names),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
 // downloaded; target/e2e/sites.jsonl).
 //

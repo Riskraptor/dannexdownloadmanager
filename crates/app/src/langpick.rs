@@ -90,17 +90,20 @@ impl Picker {
             // i18n: window title (the interface language)
             crate::i18n::mark("Language")
         };
+        // The introduction's lines beyond the first move the rest down.
+        const ID: &str = "language";
+        let extra = crate::dialogs::grow_extra(ctx, ID);
         window(
             ctx,
-            "language",
+            ID,
             title,
-            [W, H],
+            [W, H + extra],
             false,
             winui::BG(),
             |ui, o| {
                 let p = ui.painter().clone();
                 let ink = winui::TEXT();
-                winui::paragraph(
+                let lines = winui::paragraph(
                     &p,
                     o.x + 12.0,
                     o.y + 20.0,
@@ -111,6 +114,8 @@ impl Picker {
                     o.x + W - 12.0,
                     13.0,
                 );
+                crate::dialogs::grow_to(ui.ctx(), ID, lines, 1);
+                let o = o + vec2(0.0, extra);
                 winui::text(&p, o.x + 12.0, o.y + 46.0, crate::i18n::t("Search:"), ink);
                 let search_x = 12.0 + winui::text_width(&p, crate::i18n::t("Search:")) + 8.0;
                 let search = winui::edit(

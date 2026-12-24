@@ -188,6 +188,9 @@ fn each_titles_slot_names_its_own_column() {
     assert_eq!(TITLES[UPLOAD], "Upload speed");
     assert_eq!(TITLES[PEERS], "Peers");
     assert_eq!(TITLES[RATIO], "Share ratio");
+    assert_eq!(whole_name(1), "Queue");
+    assert_eq!(whole_name(STATE), "Status icon");
+    assert_eq!(whole_name(RATIO), "Share ratio");
 }
 
 /// View → Font: each size larger than the one before, its rows never lower than the theme's

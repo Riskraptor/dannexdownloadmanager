@@ -585,10 +585,10 @@ impl App {
         if start && !added.is_empty() {
             self.start_queue_for(queue, &added);
         }
-        // The videos' pages: Download video, which asks their quality and subtitles once.
-        if !picked.videos.videos.is_empty() {
-            self.grabbed_videos
-                .push_back((picked.videos, picked.folder));
+        // The videos' pages: Download video, which asks their quality and subtitles once for each
+        // site's.
+        for videos in picked.videos {
+            (self.grabbed_videos).push_back((videos, picked.folder.clone()));
             self.ui_ctx.request_repaint();
         }
     }

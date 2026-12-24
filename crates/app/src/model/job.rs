@@ -129,8 +129,9 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
 
 impl Job {
     /// The engine's view, or one made from yt-dlp's progress (one segment, no connections).
+    /// Ended, its connections are closed.
     pub fn snapshot(&self) -> mdm_engine::Snapshot {
-        match self {
+        let snap = match self {
             Job::File(d) => d.snapshot(),
             Job::Torrent(t) => t.snapshot(),
             Job::Ed2k(e) => e.snapshot(),
@@ -138,7 +139,8 @@ impl Job {
             Job::Remote(r) => r.snapshot(),
             Job::Video { job, url } => tool_snapshot(job.progress(), url),
             Job::Gallery { job, url } => tool_snapshot(job.progress(), url),
-        }
+        };
+        snap.settled()
     }
 
     pub fn cancel(&self) {
@@ -225,6 +227,21 @@ impl Job {
             Job::Remote(_) => None,
         }
     }
+}
+
+/// A video saved without some of it, `ms` milliseconds (0: not known), in the interface language.
+pub fn gap_notice(ms: u64) -> String {
+    if ms == 0 {
+        // i18n: after a video download, when the site doesn't have a small part of the video any more (its log says where the gap is)
+        return crate::i18n::t("A little of this video is missing: its site no longer has it.")
+            .to_owned();
+    }
+    crate::i18n::tn(
+        ms.div_ceil(1000),
+        // i18n: after a video download, when the site doesn't have a small part of the video any more (its log says where the gap is)
+        "{n} second of this video is missing: its site no longer has it.",
+        "{n} seconds of this video are missing: its site no longer has them.",
+    )
 }
 
 /// A subtitle language a video came without, in the interface language (#68).
@@ -325,6 +342,7 @@ mod tests {
             events: Vec::new(),
             side_files: Vec::new(),
             sub_problems: Vec::new(),
+            missing: None,
             engine: None,
             helper: None,
             place: None,

@@ -105,7 +105,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Another video clicked while Download video is open** brings that window up, which says how many
   wait. Before, nothing seemed to happen.
 - Fixed: streams with a missing piece or a compressed key, sites that turn programs away, and videos
-  given only in small pieces or after a wait.
+  given only in small pieces or after a wait. A video saved with a gap says so when it is complete.
 - Fixed: videos behind an antivirus' or a company's certificate, or a proxy's configuration script.
 - Fixed: some YouTube videos needed a program that isn't on every computer. DDM gets what it needs by
   itself.
@@ -140,6 +140,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   never ends, can be stopped and kept.
 - **No proxy connects straight to the server,** also when Windows has a proxy set, and **Use system
   settings** follows Windows' own.
+- Fixed: a proxy or a DNS server chosen in Options is used for share links and when a video's
+  servers are checked too.
+- Fixed: a download you had paused stays paused after DDM starts again, when a playlist or links are
+  added to its queue.
+- Fixed: a download whose connection kept breaking off in the middle of the file goes on by itself
+  once the network is back, as one that couldn't connect did already.
 - **A link that ran out is looked for again on its page** by itself, and the download goes on.
   WeTransfer links download the file behind their page.
 - **Command line:** it goes out as Options say, `--proxy` sets another way for one command, and
@@ -230,7 +236,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   starts again. Off in **Options > Downloads > How DDM's windows open**.
 - **A details pane beside the list** (**View > Details pane**): the selected download's picture,
   state, size, speeds, folder and dates, with its file and folder a click away.
-- **New columns to tick:** **State** (a small picture), **Length** (how long a video or a song plays),
+- **New columns to tick:** **Status icon** (a small picture), **Length** (how long a video or a song plays),
   **Average speed** and **Saved to**. A finished download whose file is gone is drawn fainter.
 - **Drag downloads** onto a queue or a category, and on Windows out of DDM's window: the finished
   ones' files are copied where you let go. Hold **Shift** and they are moved there instead, as from
@@ -288,6 +294,11 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: the lines of a download's empty speed graph ran through its words "No speed data yet".
 - Fixed: after DDM was ended by force or the power went, a download that went on showed no speed in
   its graph, its average and Statistics until it had caught up with where it was.
+- Fixed: a paused download's window went on saying "Receiving data..." for each connection.
+- Fixed: in the dark default look, orange texts such as the note in **Options > Accounts** and a file
+  to be careful with were too dark to read easily.
+- Fixed: the times in **Subscriptions** and **RSS feeds** follow the clock chosen in **Options >
+  Regional**, and **Language**'s search box no longer covers its introduction in some languages.
 - Fixed: the Categories pane put up a scroll bar under its tree when every name fitted, such as
   **All Downloads (13)** at its usual width.
 - Fixed on Windows: with a style theme, DDM's windows minimize, maximize and come back with Windows'
@@ -331,6 +342,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on macOS: DDM stayed light after the system turned dark; Chinese could be drawn very bold.
 - Fixed on Linux and macOS: **Start with the system** was ticked though the program it started was
   gone.
+- Fixed: in Arabic and other right-to-left languages the turning mark of a look-up stood at the far
+  side of its window, away from its words, and a date's time was read before the date.
 - Fixed: in Arabic and other right-to-left languages an upload speed stood the wrong way round in the
   list; in the Scheduler long column titles (German) ran over the next column.
 - `--version` and `--help` answer in the terminal instead of opening DDM.
@@ -363,6 +376,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   window is kept on top.
 - Fixed: file names in rarer scripts (N'Ko, Tifinagh, Yi, Thaana, Mongolian, Canadian syllabics and
   others) showed as boxes on Windows.
+- **The links of all your open tabs in one list.** Right-click a page or DDM's button in the browser
+  and choose **Download links from all open tabs**: Link grabber lists every tab's links with their
+  names and sizes, to tick all, by tab or one by one, and saves them to one folder. Choose the sites
+  whose tabs are read, and let DDM close the tabs you took files from.
 - **Link grabber's search takes a size:** `>100 KB` leaves a page's icons out.
 - Fixed: on a page full of players, each one's button sends its own video, and Safari takes a link
   whose file type is written in codes (`Report%2Ezip`).

@@ -203,7 +203,22 @@ try {
     $dns = Start-Process -PassThru -WindowStyle Hidden python -ArgumentList "`"$root\tools\lab\lab-dns.py`" --bind $LabDns --name $UrlHost"
   }
 
-  $srv = Start-Process -PassThru -WindowStyle Hidden $Server -ArgumentList "--bind 127.0.0.1:$Port $ServerArgs"
+  # The list's archive is a real one: DDM tests an archive it downloaded, and a file of made-up
+  # bytes would show as Damaged.
+  New-Item -ItemType Directory -Force "$work\served" | Out-Null
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $zip = [IO.Compression.ZipFile]::Open("$work\served\holiday-photos.zip", "Create")
+  try {
+    $photo = New-Object byte[] 4MB
+    (New-Object Random 7).NextBytes($photo)
+    foreach ($n in 1..16) {
+      $to = $zip.CreateEntry("Holiday/IMG_$(2040 + $n).jpg", "NoCompression").Open()
+      $to.Write($photo, 0, $photo.Length)
+      $to.Dispose()
+    }
+  } finally { $zip.Dispose() }
+
+  $srv = Start-Process -PassThru -WindowStyle Hidden $Server -ArgumentList "--bind 127.0.0.1:$Port --files `"$work\served`" $ServerArgs"
   $base = if ($Port -eq 80) { "http://$UrlHost" } else { "http://${UrlHost}:$Port" }
   # /show crash-test:freeze for the crash report window's shot.
   $env:MDM_CRASH_TEST = "1"
@@ -211,6 +226,8 @@ try {
   # Only when asked: MDM_ZOOM overrides View → Interface size (-Settings '"interface_size":150').
   if ($Zoom -ne 1) { $env:MDM_ZOOM = "$Zoom" } else { Remove-Item Env:MDM_ZOOM -ErrorAction SilentlyContinue }
   $env:MDM_OFFSCREEN = "1"
+  # The windows that list browsers show made-up ones, never this computer's.
+  $env:DDM_SAMPLE_BROWSERS = "1"
   if ($At) { $env:MDM_OFFSCREEN_AT = $At }
   if (-not $NoFetch) { $env:MDM_TEST_FETCH = "1" }
   $app = Start-Process -PassThru $Exe
@@ -218,17 +235,18 @@ try {
   $main = MainTitle $app.Id
 
   # A list that looks used: finished files, one still coming in (rate-limited: the rate is per
-  # connection, so 256K over its 8 connections is about 2 MB/sec).
+  # connection, so 256K over its 8 connections is about 2 MB/sec). No size: the real file above.
   $files = @(
     @("big-buck-bunny-1080p.mp4", "180M", ""), @("project-report-2026.pdf", "4M", ""),
-    @("holiday-photos.zip", "64M", ""), @("podcast-episode-42.mp3", "38M", ""),
+    @("holiday-photos.zip", "", ""), @("podcast-episode-42.mp3", "38M", ""),
     @("rust-1.99.1-x86_64-pc-windows-msvc.msi", "92M", ""), @("open-data-2026.csv", "12M", ""),
     @("ubuntu-26.04-desktop-amd64.iso", "6G", "?rate=256K")
   )
   # The file still coming in: its progress window stays open, running.
   $running = "ubuntu-26.04-desktop-amd64.iso"
   foreach ($f in $files) {
-    & $Exe /d "$base/gen/$($f[1])/$($f[0])$($f[2])" /p "$work\Downloads" /n
+    $from = if ($f[1]) { "gen/$($f[1])" } else { "files" }
+    & $Exe /d "$base/$from/$($f[0])$($f[2])" /p "$work\Downloads" /n
     Start-Sleep -Milliseconds 400
   }
   # Let the small ones finish; close the dialogs they open (Download complete, progress), never
@@ -422,7 +440,7 @@ try {
   Ours | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
   if ($srv) { Stop-Process -Id $srv.Id -ErrorAction SilentlyContinue }
   if ($dns) { Stop-Process -Id $dns.Id -ErrorAction SilentlyContinue }
-  Remove-Item Env:MDM_DATA_DIR, Env:MDM_ZOOM, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_TEST_FETCH, Env:MDM_CRASH_TEST -ErrorAction SilentlyContinue
+  Remove-Item Env:MDM_DATA_DIR, Env:MDM_ZOOM, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_TEST_FETCH, Env:MDM_CRASH_TEST, Env:DDM_SAMPLE_BROWSERS -ErrorAction SilentlyContinue
   # The downloads (a 6 GB file partly fetched) don't stay behind.
   Start-Sleep 1
   Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue

@@ -198,6 +198,9 @@ pub struct Settings {
     /// General → Customize DDM menu items...: the right-click items the browsers don't show
     /// (`mdm_ipc::capture::MENU_ITEMS`' names; empty: all of them).
     pub browser_menu_hidden: Vec<String>,
+    /// There too: the sites whose open tabs Download links from all open tabs reads
+    /// (space-separated, `*` as in the sites left to the browser; empty: every web page open).
+    pub tab_sites: String,
     /// Options → Regional: how dates and times are written.
     pub regional: crate::regional::Regional,
     /// Save to: a folder per category (category label → folder); missing = the default.

@@ -132,6 +132,7 @@ impl App {
     /// the last state.
     fn save_here(&mut self) {
         self.saver.flush();
+        self.note_stopped_by_hand();
         let _ = store::save_closing(
             self.next_id,
             &self.items,

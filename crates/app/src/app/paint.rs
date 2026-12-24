@@ -638,14 +638,6 @@ impl App {
             let (entries, target) = match kind {
                 // Column chooser (IDM: right-click on the header). File Name always stays.
                 Popup::Columns(col) => {
-                    // A column by the header's own words, the narrow Q by its whole name.
-                    let title = |i: usize| {
-                        if list::TITLES[i] == "Q" {
-                            crate::i18n::tc("column", "Queue")
-                        } else {
-                            crate::i18n::tc("column", list::TITLES[i])
-                        }
-                    };
                     let mut e: Vec<MenuEntry<Cmd>> = Vec::new();
                     // The right-clicked column's filter (its funnel shows only under the
                     // pointer): ticked while it filters. And every filter off.
@@ -653,7 +645,7 @@ impl App {
                         let label = crate::i18n::fmt(
                             // i18n: list header's right-click menu: opens the filter box of the column right-clicked; {column} its title ("Status")
                             crate::i18n::t("F&ilter \"{column}\"..."),
-                            &[("column", &title(c).replace('&', "&&"))],
+                            &[("column", &list::whole_name(c).replace('&', "&&"))],
                         );
                         e.push(MenuEntry::Item(
                             crate::chrome::label(&label),
@@ -672,7 +664,7 @@ impl App {
                     // Column chooser (IDM: right-click on the header). File Name always stays.
                     e.extend((0..list::COLS).map(|i| {
                         MenuEntry::Item(
-                            crate::chrome::label(&title(i).replace('&', "&&")),
+                            crate::chrome::label(&list::whole_name(i).replace('&', "&&")),
                             Cmd::ToggleColumn(i),
                             i != 0,
                             self.list.is_shown(i),

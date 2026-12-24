@@ -91,6 +91,9 @@ pub trait Report {
     /// The site gives the stream out at this moment (seconds since 1970), waited for. None: the
     /// wait is over.
     fn waits(&self, until: Option<u64>);
+    /// A stream is in without some of it, which its server doesn't have any more: that many
+    /// milliseconds (0: not known).
+    fn missing(&self, ms: u64);
     fn stopped(&self) -> bool;
 }
 

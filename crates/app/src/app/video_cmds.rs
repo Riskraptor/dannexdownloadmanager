@@ -651,9 +651,10 @@ impl App {
 }
 
 /// A video already in the list as `page` in quality `selector` (another quality of the same page
-/// is another download, not a duplicate).
-pub(super) fn same_video(item: &Item, page: &url::Url, selector: &str) -> bool {
-    item.video.as_ref().is_some_and(|v| v.selector == selector) && same_address(&item.url, page)
+/// is another download, not a duplicate), to be saved as `name`.
+pub(super) fn same_video(item: &Item, page: &url::Url, selector: &str, name: &str) -> bool {
+    item.video.as_ref().is_some_and(|v| v.selector == selector)
+        && (item.url == *page || signed_anew(item, page, name))
 }
 
 /// Whether video `item` is heard in the languages `take` asks for: the same film dubbed is another
@@ -696,17 +697,22 @@ fn only_signs(name: &str) -> bool {
     SIGNS.contains(&name.as_str()) || name.starts_with("x-amz-") || name.starts_with("x-goog-")
 }
 
-/// The same address, or the same but for what signs it ([`only_signs`]).
-fn same_address(a: &url::Url, b: &url::Url) -> bool {
+/// Whether `page` is `item`'s stream at an address signed anew: the same but for what signs it
+/// ([`only_signs`]). A stream's own address and the same `name` only: on a player's page, or
+/// where one address serves every film, the token is all that says which video it is, and a
+/// video taken for another could be written over it.
+fn signed_anew(item: &Item, page: &url::Url, name: &str) -> bool {
+    let (a, b) = (&item.url, page);
     let rest = |u: &url::Url| -> Vec<(String, String)> {
         let pairs = u.query_pairs().filter(|(k, _)| !only_signs(k));
         pairs.map(|(k, v)| (k.into(), v.into())).collect()
     };
-    a == b
-        || (a.query().is_some()
-            && (a.scheme(), a.host_str(), a.port()) == (b.scheme(), b.host_str(), b.port())
-            && a.path() == b.path()
-            && rest(a) == rest(b))
+    crate::videolookup::stream_address(b.as_str())
+        && a.query().is_some()
+        && (a.scheme(), a.host_str(), a.port()) == (b.scheme(), b.host_str(), b.port())
+        && a.path() == b.path()
+        && rest(a) == rest(b)
+        && super::duplicates::same_name(&item.file_name, name)
 }
 
 pub(super) fn video_route(step: DupStep, add: crate::videodlg::VideoAdd) -> VideoRoute {

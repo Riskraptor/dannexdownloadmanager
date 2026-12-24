@@ -97,6 +97,10 @@ export function fakeApi({
         fns.push(f);
         listeners[name] = (...a) => fns.reduce((r, g) => g(...a) ?? r, undefined);
       },
+      removeListener: (f) => {
+        const at = fns.indexOf(f);
+        if (at >= 0) fns.splice(at, 1);
+      },
     };
   };
   // `proxyOn`: Chromium's proxy switch (#42), stored by the options page.

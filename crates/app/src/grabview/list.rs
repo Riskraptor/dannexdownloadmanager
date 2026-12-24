@@ -175,12 +175,23 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
     }
 }
 
+/// A browser with DDM's extension is open, its line to DDM too: its tabs can be asked for.
+fn browsers_hear() -> bool {
+    mdm_ipc::session::Hub::global().lines() > 0
+}
+
 /// The list with nothing in it: why, and what can be done about it.
 fn empty(g: &mut Grabber, ui: &mut Ui, body: Rect) {
     let p = ui.painter().clone();
     let pages = g.hidden() as u64;
     let hidden = pages > 0 && g.filter.is_none() && g.search.trim().is_empty();
-    let note = if g.links.is_empty() {
+    let note = if g.links.is_empty() && g.reading_tabs() {
+        // i18n: Link grabber, while it is empty and the browser's open tabs are being read for their links
+        crate::i18n::t("Reading the browser's open tabs...").to_owned()
+    } else if g.links.is_empty() && g.has_tabs() {
+        // i18n: Link grabber, while it is empty: no page open in the browser has a link
+        crate::i18n::t("No link was found in the open tabs.").to_owned()
+    } else if g.links.is_empty() {
         // i18n: Link grabber, while it is empty
         crate::i18n::t("Paste links here (Ctrl+V), or send a page's links from the browser.")
             .to_owned()
@@ -203,10 +214,16 @@ fn empty(g: &mut Grabber, ui: &mut Ui, body: Rect) {
     let middle = |s: &str| body.center().x - winui::text_width(&p, s) / 2.0;
     let mut y = body.center().y + 4.0;
     text(&p, middle(&note), y, &note, winui::MUTED());
+    y += 26.0;
+    if g.links.is_empty() && !g.reading_tabs() && browsers_hear() {
+        // i18n: a link in Link grabber's empty list: finds the links in every tab open in the web browsers
+        let tabs = crate::i18n::mark("Get the links of the browser's open tabs");
+        let x = middle(crate::i18n::t(tabs));
+        g.ask_tabs = winui::link(ui, &p, x, y, tabs, "grabber-open-tabs");
+    }
     if !hidden {
         return;
     }
-    y += 26.0;
     // i18n: a link in Link grabber's empty list: shows the links to web pages after all
     let show = crate::i18n::mark("Show the web pages");
     let x = middle(crate::i18n::t(show));

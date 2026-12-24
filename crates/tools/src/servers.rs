@@ -15,18 +15,45 @@ use serde_json::Value;
 
 /// How long a server gets to accept a connection.
 const CONNECT: Duration = Duration::from_secs(2);
+/// How long it gets to answer when a proxy stands between, or a DNS chosen in Options is asked.
+const ANSWER: Duration = Duration::from_secs(6);
+/// How long a server gets for a stream's first bytes.
+const SERVE: Duration = Duration::from_secs(8);
 
 /// Whether `host` accepts a connection on 443: it resolves to a real address (a hosts-file
-/// block answers 0.0.0.0 or ::) and one of those connects within [`CONNECT`].
+/// block answers 0.0.0.0 or ::) and one of those connects within [`CONNECT`]. Where its streams
+/// would come through a proxy, or by a DNS chosen in Options, it is asked that way ([`answers`]):
+/// a connection of our own would go around them, and fail on a network that has only the proxy.
 pub fn reachable(host: &str) -> bool {
+    let net = crate::proc::options();
+    let Ok(url) = Url::parse(&format!("https://{host}/")) else {
+        return false;
+    };
+    if net.proxy_for(&url).is_some() || net.dns != mdm_engine::DnsChoice::default() {
+        return answers(&net, &url);
+    }
     let Ok(addrs) = (host, 443).to_socket_addrs() else {
         return false;
     };
     // Through the chosen network adapter, as yt-dlp's own connections go (#35).
-    let route = crate::proc::route();
     addrs
         .filter(|a| !a.ip().is_unspecified())
-        .any(|a| mdm_engine::net::tcp_connect_blocking(&route, a, CONNECT).is_ok())
+        .any(|a| mdm_engine::net::tcp_connect_blocking(&net.route, a, CONNECT).is_ok())
+}
+
+/// Whether `url`'s server answers, whatever it says, asked as `net`'s downloads are.
+fn answers(net: &mdm_engine::Options, url: &Url) -> bool {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build();
+    let Ok(rt) = rt else { return false };
+    rt.block_on(async {
+        let Ok(client) = mdm_engine::http_client(net, url) else {
+            return false;
+        };
+        let asked = client.head(url.clone()).timeout(ANSWER).send().await;
+        asked.is_ok()
+    })
 }
 
 /// How DDM tells whether a media server can be reached and serves a stream, in place of
@@ -102,19 +129,11 @@ impl Prober {
             .build()
             .expect("a runtime for the checks");
         // The client belongs to this runtime: made, used and dropped inside it.
-        // Through the chosen network adapter, as yt-dlp's own connections go (#35); none at all
-        // while it's down.
-        let route = crate::proc::route();
+        // Through Options' proxy and network adapter, as yt-dlp's own connections go (#35); none
+        // at all while the adapter is down.
         let client = rt.block_on(async {
-            mdm_engine::net::client_builder(
-                &Default::default(),
-                &route,
-                "https://www.googlevideo.com/",
-            )
-            .ok()?
-            .timeout(Duration::from_secs(8))
-            .build()
-            .ok()
+            let servers = Url::parse("https://www.googlevideo.com/").ok()?;
+            mdm_engine::http_client(&crate::proc::options(), &servers).ok()
         });
         Prober { client, rt }
     }
@@ -124,7 +143,9 @@ impl Prober {
             return false;
         };
         let sep = if link.contains('?') { '&' } else { '?' };
-        let mut req = client.get(format!("{link}{sep}range=0-1023"));
+        let mut req = client
+            .get(format!("{link}{sep}range=0-1023"))
+            .timeout(SERVE);
         for (k, v) in headers {
             req = req.header(k.as_str(), v.as_str());
         }
@@ -505,6 +526,52 @@ mod tests {
             "[youtube] jvfC98jCBuk: Requested format is not available. Use --list-formats for a list of available formats"
         ));
         assert!(!format_unavailable("HTTP Error 403"));
+    }
+
+    /// A proxy that notes what it is asked and answers everything itself.
+    fn proxy() -> (
+        mdm_engine::Options,
+        std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+    ) {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", listener.local_addr().unwrap());
+        let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let notes = asked.clone();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().map_while(Result::ok) {
+                let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+                let first = lines.next().and_then(Result::ok).unwrap_or_default();
+                while lines.next().is_some_and(|l| l.is_ok_and(|l| !l.is_empty())) {}
+                notes.lock().unwrap().push(first);
+                let _ = stream.write_all(
+                    b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                );
+            }
+        });
+        let through = mdm_engine::Proxy::Manual {
+            url: at,
+            login: None,
+            http: true,
+            https: true,
+        };
+        (crate::net(through), asked)
+    }
+
+    /// Behind a proxy a media server is asked through it: its name is never looked up here (it
+    /// has none), and any answer means it can be reached.
+    #[test]
+    fn a_server_behind_a_proxy_is_asked_through_it() {
+        let (net, asked) = proxy();
+        let url = Url::parse("http://rr1---sn-x.media.invalid/").unwrap();
+        assert!(answers(&net, &url));
+        assert_eq!(
+            *asked.lock().unwrap(),
+            ["HEAD http://rr1---sn-x.media.invalid/ HTTP/1.1"]
+        );
+        // The proxy refuses the tunnel to a server it can't reach.
+        let secure = Url::parse("https://rr1---sn-x.media.invalid/").unwrap();
+        assert!(!answers(&net, &secure));
     }
 
     #[test]

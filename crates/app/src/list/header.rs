@@ -361,16 +361,9 @@ impl Header {
             let full = crate::i18n::tc("column", TITLES[*c]);
             let label = winui::ellipsize(&p, font, full, x1 - x0 + 1.0 - HEADER_PAD - taken);
             // A cut title shows whole under the pointer; the one-letter Q says what it is.
-            if hovered && st.drag.is_none() {
-                let tip = if TITLES[*c] == "Q" {
-                    // i18n: tooltip of the narrow "Q" column's title
-                    Some(crate::i18n::tc("column", "Queue"))
-                } else {
-                    (label != full).then_some(full)
-                };
-                if let Some(tip) = tip {
-                    hresp.clone().on_hover_text_at_pointer(tip);
-                }
+            let whole = whole_name(*c);
+            if hovered && st.drag.is_none() && label != whole {
+                hresp.clone().on_hover_text_at_pointer(whole);
             }
             let clip = p.with_clip_rect(screen(Rect::from_x_y_ranges(
                 *x0..=*x1,

@@ -22,6 +22,10 @@ pub struct Imported {
     pub inside: Option<InFolder>,
     /// The file name the list gives it (an `.ef2` block's `filename:`), one plain name.
     pub name: Option<String>,
+    /// It was found in an open tab of the browser's (Download links from all open tabs).
+    pub tab: Option<std::sync::Arc<crate::grabber::Tab>>,
+    /// It is what that tab was opened for: its page, or the file it shows.
+    pub own: bool,
 }
 
 /// What the list of a folder says of a file in it.

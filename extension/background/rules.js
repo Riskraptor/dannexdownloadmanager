@@ -79,8 +79,11 @@ async function askRules() {
       opened: reply.opened !== false,
       minKb: Number(reply.minKb) || 0,
       keys: keysOf(reply.keys),
-      // A host before Customize DDM menu items says none: all of them.
-      menu: Array.isArray(reply.menu) ? MENU_NAMES.filter((n) => reply.menu.includes(n)) : MENU_NAMES,
+      // A host before Customize DDM menu items says none: all it knows.
+      menu: Array.isArray(reply.menu) ? MENU_NAMES.filter((n) => reply.menu.includes(n)) : FIRST_MENU,
+      // The sites whose open tabs are read for their links ("": every page's); none from an older
+      // DDM, which would take each tab's for a page's.
+      ...(typeof reply.tabSites === "string" ? { tabSites: reply.tabSites } : {}),
       magnets: reply.magnets === true,
       // The Chrome Web Store's page once its listing is public (`storeOffer`); none from an
       // older DDM, or before.
@@ -101,7 +104,7 @@ async function askRules() {
   // the app's default file types (the browser keeps the files it would open), its default keys
   // and every right-click item.
   if ((await remoteTarget()) || (await phoneApp())) {
-    rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, keys: DEFAULT_KEYS, menu: MENU_NAMES, at: Date.now() };
+    rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, keys: DEFAULT_KEYS, menu: MENU_NAMES, tabSites: "", at: Date.now() };
     // Kept as the app's are: page.js holds links by the stored copy.
     await ext.storage.local.set({ rules });
     await syncMenus();

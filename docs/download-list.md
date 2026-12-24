@@ -21,13 +21,13 @@ branches and the category or queue you were looking at.
 By default the list shows the columns IDM users know: **File Name**, **Q**, **Size**, **Status**,
 **Time left**, **Transfer rate**, **Last Try Date** and **Description**. The torrent columns
 (**Upload speed**, **Peers**, **Share ratio**) show in the **Torrents** category, where they mean
-something, until you show or hide one yourself. **Source**, **State**, **Length**, **Average speed**,
+something, until you show or hide one yourself. **Source**, **Status icon**, **Length**, **Average speed**,
 **Saved to** and **Added** are there to tick when you want them.
 
 | Column | What it shows |
 |---|---|
 | **Source** | **Web** (a web server) or **Torrent**. |
-| **State** | How the download stands, as a small picture: an arrow while it downloads, two bars when stopped, a clock while it waits, a tick when complete, a cross after an error, an empty ring when its file is gone. |
+| **Status icon** | How the download stands, as a small picture: an arrow while it downloads, two bars when stopped, a clock while it waits, a tick when complete, a cross after an error, an empty ring when its file is gone. |
 | **File Name** | The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or DDM's where the system has none. |
 | **Q** | A queue icon when the download is in a queue. |
 | **Size** | The file's size, when the server told it. |

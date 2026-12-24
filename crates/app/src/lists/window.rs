@@ -70,7 +70,7 @@ fn body(ui: &mut Ui, o: Pos2, now: &Now) -> Outcome<()> {
         ),
         (None, None) => crate::i18n::t("Getting ready...").to_owned(),
     };
-    crate::loading::spinner(ui, pos2(o.x + 18.0, o.y + 43.0), 6.0);
+    crate::loading::spinner(ui, pos2(winui::mx(o.x + 18.0), o.y + 43.0), 6.0);
     let rc = winui::fit(
         ui,
         &p,

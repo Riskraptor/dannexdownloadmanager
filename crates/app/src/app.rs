@@ -106,6 +106,7 @@ mod lengths;
 mod list_pane;
 mod network;
 mod networks;
+mod open_tabs;
 mod options_apply;
 // Dannex for Android's card (its QR code) in the main window's corner.
 mod phone_card;

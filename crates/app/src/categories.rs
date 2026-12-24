@@ -82,17 +82,30 @@ impl CategoryDialog {
             Target::Edit(c) => c.shown(),
             Target::New => String::new(),
         };
+        const ID: &str = "category-edit";
+        let extra = crate::dialogs::grow_extra(ctx, ID);
         let out = window(
             ctx,
-            "category-edit",
+            ID,
             title,
-            [420.0, 248.0],
+            [420.0, 248.0 + extra],
             false,
             LIGHT_BG(),
             |ui, o| {
                 let p = ui.painter().clone();
                 let label = |y: f32, s: &str| {
                     winui::text_right(&p, o.x + 90.0, o.y + y, crate::i18n::t(s), LIGHT_TEXT())
+                };
+                // The words under a box, on a second line where they don't fit in one; how far
+                // down that puts what is under them.
+                let hint = |ui: &egui::Ui, y: f32, s: &str, id: &str| -> f32 {
+                    let lines = winui::fit_lines(&p, winui::tahoma(), s, 310.0);
+                    for (i, line) in lines.iter().enumerate() {
+                        let y = o.y + y + 13.0 * i as f32;
+                        let ends = o.x + 408.0;
+                        winui::fit(ui, &p, o.x + 98.0, y, line, LIGHT_DISABLED(), ends, (id, i));
+                    }
+                    13.0 * lines.len().saturating_sub(1) as f32
                 };
                 label(26.0, crate::i18n::mark("Name:"));
                 let name_box = winui::edit_light(
@@ -115,52 +128,45 @@ impl CategoryDialog {
                     !built_in,
                     false,
                 );
-                winui::fit(
+                let mut down = hint(
                     ui,
-                    &p,
-                    o.x + 98.0,
-                    o.y + 80.0,
+                    80.0,
                     crate::i18n::t("Extensions separated by spaces, for example MP4 MKV R0*"),
-                    LIGHT_DISABLED(),
-                    o.x + 408.0,
                     "category-types-hint",
                 );
                 // i18n: Category properties: label before a box with web sites' names (example.com), the only ones whose downloads go in this category
-                label(112.0, crate::i18n::mark("Only from:"));
+                label(112.0 + down, crate::i18n::mark("Only from:"));
                 winui::edit_light(
                     ui,
-                    r(o, 98.0, 98.0, 310.0, 23.0),
+                    r(o, 98.0, 98.0 + down, 310.0, 23.0),
                     &mut self.sites,
                     !built_in,
                     false,
                 );
-                winui::fit(
+                down += hint(
                     ui,
-                    &p,
-                    o.x + 98.0,
-                    o.y + 135.0,
+                    135.0 + down,
                     // i18n: Category properties: under the "Only from:" box; example.com is an example of a site's name, kept as is
                     crate::i18n::t(
                         "Sites separated by spaces, for example example.com; empty: any",
                     ),
-                    LIGHT_DISABLED(),
-                    o.x + 408.0,
                     "category-sites-hint",
                 );
-                label(167.0, crate::i18n::mark("Folder:"));
+                crate::dialogs::grow_px(ui.ctx(), ID, down);
+                label(167.0 + down, crate::i18n::mark("Folder:"));
                 // Browse as wide as its label in this language (#192); the box ends 8 px before.
                 let (browse_x, browse_w) =
                     winui::buttons_to_right(&p, 408.0, 8.0, &[("Browse...", 73.0)], 160.0)[0];
                 winui::edit_light(
                     ui,
-                    r(o, 98.0, 153.0, browse_x - 8.0 - 98.0, 23.0),
+                    r(o, 98.0, 153.0 + down, browse_x - 8.0 - 98.0, 23.0),
                     &mut self.folder,
                     true,
                     false,
                 );
                 if winui::button_light(
                     ui,
-                    r(o, browse_x, 154.0, browse_w, 21.0),
+                    r(o, browse_x, 154.0 + down, browse_w, 21.0),
                     "Browse...",
                     ButtonKind::Normal,
                     false,
@@ -198,7 +204,7 @@ impl CategoryDialog {
                         ui,
                         &p,
                         o.x + 98.0,
-                        o.y + 195.0,
+                        o.y + 195.0 + down,
                         e,
                         winui::ERROR(),
                         o.x + 408.0,
@@ -208,7 +214,7 @@ impl CategoryDialog {
                 let valid = built_in || (!name.is_empty() && !taken);
                 let ok = winui::button_light(
                     ui,
-                    r(o, 254.0, 216.0, 73.0, 21.0),
+                    r(o, 254.0, 216.0 + down, 73.0, 21.0),
                     "OK",
                     if valid {
                         ButtonKind::Default
@@ -226,7 +232,7 @@ impl CategoryDialog {
                 .clicked();
                 let cancel = winui::button_light(
                     ui,
-                    r(o, 335.0, 216.0, 73.0, 21.0),
+                    r(o, 335.0, 216.0 + down, 73.0, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,

@@ -93,6 +93,24 @@ pub struct Snapshot {
     pub server: Option<crate::Server>,
 }
 
+impl Snapshot {
+    /// The same view once the download has ended (done, failed, stopped): its connections are
+    /// closed, whatever each was doing last. One that was trying again when it failed keeps why.
+    pub fn settled(mut self) -> Snapshot {
+        if matches!(self.state, State::Done | State::Failed | State::Cancelled) {
+            for c in &mut self.connections {
+                c.speed = 0;
+                c.status = match std::mem::replace(&mut c.status, ConnStatus::Finished) {
+                    ConnStatus::Retrying(e) if self.state == State::Failed => ConnStatus::Failed(e),
+                    over @ (ConnStatus::Failed(_) | ConnStatus::Retired { .. }) => over,
+                    _ => ConnStatus::Finished,
+                };
+            }
+        }
+        self
+    }
+}
+
 /// The networks a download goes over at once (`Options::networks`), as its progress shows them.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Networks {
@@ -152,3 +170,59 @@ pub struct Event {
 
 /// Events kept per download.
 pub const EVENTS: usize = 50;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A stopped download's window said "Receiving data..." on every connection beside "Paused".
+    #[test]
+    fn an_ended_downloads_connections_are_closed() {
+        let view = |state| {
+            let status = [
+                ConnStatus::Connecting,
+                ConnStatus::Receiving,
+                ConnStatus::Queued(3),
+                ConnStatus::Retrying(Error::ShortBody),
+                ConnStatus::Failed(Error::ShortBody),
+            ];
+            let connections = status.into_iter().zip(0..).map(|(status, id)| ConnView {
+                id,
+                downloaded: 10,
+                status,
+                speed: 5,
+            });
+            let snap = Snapshot {
+                state,
+                url: "https://files.test/a.bin".parse().unwrap(),
+                file: None,
+                size: None,
+                downloaded: 50,
+                resumable: None,
+                segments: Vec::new(),
+                connections: connections.collect(),
+                error: None,
+                failure: None,
+                events: Vec::new(),
+                at_service: None,
+                server: None,
+            };
+            snap.settled().connections
+        };
+        use ConnStatus::{Failed, Finished, Receiving, Retrying};
+        let running = view(State::Downloading);
+        assert!(matches!(running[1].status, Receiving) && running[1].speed == 5);
+        assert!(matches!(running[3].status, Retrying(_)));
+        for ended in [State::Cancelled, State::Done, State::Failed] {
+            let c = view(ended);
+            assert!(
+                c[..3].iter().all(|c| matches!(c.status, Finished)),
+                "{ended:?}"
+            );
+            assert!(c.iter().all(|c| c.speed == 0 && c.downloaded == 10));
+            assert!(matches!(c[4].status, Failed(_)));
+            let kept = matches!(c[3].status, Failed(_));
+            assert_eq!(kept, ended == State::Failed, "{ended:?}");
+        }
+    }
+}

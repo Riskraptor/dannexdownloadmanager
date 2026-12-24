@@ -11,8 +11,13 @@ const MENUS = [
   ["all", ["page"], "menu_all"],
   ["images", ["page"], "menu_images"],
   ["media", ["page"], "menu_media"],
+  ["tabs", ["page"], "menu_tabs"],
 ];
 const MENU_NAMES = MENUS.map(([name]) => name);
+// The items a DDM from before Customize DDM menu items knows: the open tabs' came later.
+const FIRST_MENU = MENU_NAMES.filter((n) => n !== "tabs");
+// Whether DDM takes the open tabs' links, a message for each tab (its rules say of which sites).
+const takesTabs = (r) => Boolean(r) && typeof r.tabSites === "string";
 
 // The items Options shows (Customize DDM menu items: the rules' `menu`), created anew (removed
 // first: they persist, and a second create fails), in the browser's language (_locales, from the
@@ -22,7 +27,8 @@ const MENU_NAMES = MENUS.map(([name]) => name);
 // its turn comes: an install's and the first answer's never cross.
 // The toolbar button's own right-click menu: only what a person needs beside its click (which
 // turns taking downloads off and on, as other download managers' buttons do: no panel opens).
-// The tab's video and its links for DDM (toolbar.js); Don't take downloads from this site; Help
+// The tab's video and its links for DDM (toolbar.js), every open tab's links (open-tabs.js, once
+// DDM says it takes them: `takesTabs`); Don't take downloads from this site; Help
 // (the status page: how things stand, what to do, the help page); and, for the copy loaded from
 // DDM's folder once DDM says the Chrome Web Store lists the extension (`storeOffer`), the store's
 // page. No Options item: the browser adds its own to an extension that has an options page. A
@@ -30,6 +36,7 @@ const MENU_NAMES = MENUS.map(([name]) => name);
 const TOOLBAR_MENUS = [
   ["video", "toolbar_video"],
   ["all", "toolbar_all"],
+  ["tabs", "toolbar_tabs"],
   ["exclude", "toolbar_exclude"],
   ["help", "toolbar_help"],
   ["store", "toolbar_store"],
@@ -37,7 +44,7 @@ const TOOLBAR_MENUS = [
 function toolbarMenus(r, aside) {
   if (aside) return ["help"];
   const store = storeOffer(r) ? ["store"] : [];
-  return ["video", "all", "exclude", "help", ...store];
+  return ["video", "all", ...(takesTabs(r) ? ["tabs"] : []), "exclude", "help", ...store];
 }
 
 // The Chrome Web Store's page for the copy loaded unpacked from DDM's folder (it never updates
@@ -57,7 +64,8 @@ function createMenus(anew = true) {
       const r = await storedRules();
       // A copy standing aside shows none of the page's items: the other copy's are there.
       const aside = (await copyState()).dormant;
-      const want = aside ? [] : r && Array.isArray(r.menu) ? r.menu : MENU_NAMES;
+      const items = r && Array.isArray(r.menu) ? r.menu : MENU_NAMES;
+      const want = aside ? [] : items.filter((n) => n !== "tabs" || takesTabs(r));
       const toolbar = toolbarMenus(r, aside);
       const made = [...MENU_NAMES.filter((n) => want.includes(n)), "|", ...toolbar].join(" ");
       if (!anew && (await ext.storage.local.get({ menus: null })).menus === made) return;
@@ -270,6 +278,7 @@ async function toolbarMenu(name, tab) {
   if (name === "help") return openStatusPage();
   if (name === "video") return tabVideo(tab);
   if (name === "all") return tabLinks(tab);
+  if (name === "tabs") return gatherTabs(Boolean(tab && tab.incognito));
   if (name === "store") {
     const page = storeOffer(await storedRules());
     if (page) await Promise.resolve(ext.tabs.create({ url: page })).catch(() => {});
@@ -337,6 +346,7 @@ ext.contextMenus?.onClicked.addListener(async (info, tab) => {
     if (!reply.ok) explain(reply.why);
     return;
   }
+  if (info.menuItemId === "mdm-tabs") return gatherTabs(incognito).catch(() => {});
   // A page's links, pictures, or videos and sounds: to DDM's Link grabber, to tick there.
   const grab = {
     "mdm-selected": [pageLinks, [true]],

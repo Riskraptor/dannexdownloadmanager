@@ -401,7 +401,32 @@ pub fn month_day(d: chrono::NaiveDate) -> String {
 /// A time of day in the style in use: `21:41:00`, or `9:41:00 PM` (AM and PM translated).
 pub fn time_text(h: u32, m: u32, s: u32) -> String {
     let style = style();
-    time_in(&style.time, h, m, s, &style.words())
+    alone(
+        time_in(&style.time, h, m, s, &style.words()),
+        crate::i18n::rtl(),
+    )
+}
+
+/// A time of day without its seconds, in the style in use: `21:41`, `9:41 PM`.
+pub fn short_time(t: chrono::NaiveTime) -> String {
+    use chrono::Timelike;
+    let style = style();
+    let time = datefmt::without_seconds(&style.time);
+    alone(
+        time_in(&time, t.hour(), t.minute(), 0, &style.words()),
+        crate::i18n::rtl(),
+    )
+}
+
+/// A time that stands without its date, read in the language's direction as [`joined`] reads
+/// one with it: in a right-to-left one, before its "am" or "pm", inside a text laid out left to
+/// right too.
+fn alone(time: String, rtl: bool) -> String {
+    if rtl && time.contains(char::is_alphabetic) {
+        format!("\u{2067}{time}\u{2069}")
+    } else {
+        time
+    }
 }
 
 /// A time of day on the 12- or 24-hour clock as Options → Regional writes one (IDM's text in
@@ -431,11 +456,22 @@ pub fn sample(r: &Regional, t: chrono::NaiveDateTime) -> String {
 
 fn date_time_in(s: &Style, t: chrono::NaiveDateTime) -> String {
     let w = s.words();
-    format!(
-        "{} {}",
-        datefmt::write(&s.short, t, &w.get()),
-        datefmt::write(&s.time, t, &w.get())
+    joined(
+        &datefmt::write(&s.short, t, &w.get()),
+        &datefmt::write(&s.time, t, &w.get()),
+        crate::i18n::rtl(),
     )
+}
+
+/// A date and its time in one, read in the language's direction: from the right in a
+/// right-to-left one, the date (itself left to right) before the time, and the time before its
+/// "am" or "pm" (left to right as a whole, a reader of Arabic met that one first).
+fn joined(date: &str, time: &str, rtl: bool) -> String {
+    if rtl {
+        format!("\u{2067}{} {time}\u{2069}", crate::i18n::ltr(date))
+    } else {
+        format!("{date} {time}")
+    }
 }
 
 /// What joins a short list's items in the interface language: `, `, Arabic `، `, Chinese `、`.
@@ -494,6 +530,27 @@ mod tests {
             clock24,
             week_start: 1,
         }
+    }
+
+    /// Right to left: the date keeps its own order inside, the time and its "ص" (am) follow it.
+    #[test]
+    fn a_date_with_its_time_reads_in_the_languages_direction() {
+        let (date, time) = ("24/12/2026", "2:36:08 \u{635}");
+        assert_eq!(joined(date, time, false), format!("{date} {time}"));
+        let rtl = joined(date, time, true);
+        assert_eq!(
+            rtl,
+            format!("\u{2067}\u{2066}{date}\u{2069} {time}\u{2069}")
+        );
+    }
+
+    /// A time alone too: Subscriptions wrote "ص 4:27", its "am" first.
+    #[test]
+    fn a_time_alone_reads_in_the_languages_direction() {
+        let time = "4:27 \u{635}";
+        assert_eq!(alone(time.into(), true), format!("\u{2067}{time}\u{2069}"));
+        assert_eq!(alone(time.into(), false), time);
+        assert_eq!(alone("16:27".into(), true), "16:27", "only digits");
     }
 
     #[test]

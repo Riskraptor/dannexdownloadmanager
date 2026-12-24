@@ -57,20 +57,19 @@ fn options_choice_decides_what_a_duplicate_does() {
 #[test]
 fn a_video_is_a_duplicate_in_the_same_quality_only() {
     let mut item = Item::new(1, page(), PathBuf::from("Clip.mp4"), Category::Video);
-    assert!(!same_video(&item, &page(), SELECTOR), "not a video");
+    let same = |item: &Item, page: &url::Url, selector: &str| {
+        same_video(item, page, selector, "Another name.mp4")
+    };
+    assert!(!same(&item, &page(), SELECTOR), "not a video");
     item.video = Some(model::VideoSpec {
         selector: SELECTOR.into(),
         subs: Default::default(),
         ..Default::default()
     });
-    assert!(same_video(&item, &page(), SELECTOR));
-    assert!(!same_video(
-        &item,
-        &page(),
-        "bv*[height=360]+ba/b[height=360]"
-    ));
+    assert!(same(&item, &page(), SELECTOR));
+    assert!(!same(&item, &page(), "bv*[height=360]+ba/b[height=360]"));
     let other = url::Url::parse("https://videos.test/watch?v=2").unwrap();
-    assert!(!same_video(&item, &other, SELECTOR));
+    assert!(!same(&item, &other, SELECTOR));
 }
 
 /// A stream's address is signed anew each time its page is opened: picked again from a second
@@ -85,7 +84,7 @@ fn a_stream_signed_anew_is_the_same_video() {
         subs: Default::default(),
         ..Default::default()
     });
-    let same = |u: &str| same_video(&item, &at(u), SELECTOR);
+    let same = |u: &str| same_video(&item, &at(u), SELECTOR, "talk (2).mp4");
     assert!(same(
         "https://cdn.test/v/talk.m3u8?id=7&token=bb22&expires=1800009999"
     ));
@@ -97,6 +96,14 @@ fn a_stream_signed_anew_is_the_same_video() {
     ] {
         assert!(!same(other), "{other}");
     }
+    // One address for every film, the token says which: another name is another video.
+    let again = at("https://cdn.test/v/talk.m3u8?id=7&token=bb22");
+    assert!(!same_video(&item, &again, SELECTOR, "Another talk.mp4"));
+    // A player's page isn't a stream: its token may be all that names its video.
+    item.url = at("https://site.test/embed?token=aa11");
+    let page = at("https://site.test/embed?token=bb22");
+    assert!(!same_video(&item, &page, SELECTOR, "Talk.mp4"));
+    assert!(same_video(&item, &item.url, SELECTOR, "Talk.mp4"));
 }
 
 /// Each Options answer for a video (the quality menu's look-up with it), where it goes:

@@ -56,6 +56,8 @@ fn a_piece_lost_on_the_server_doesn_t_lose_the_video() {
             && l.contains("doesn't have 2 of its 24 pieces")),
         "{log:?}"
     );
+    // The person is told too, not the log alone.
+    assert!(p.missing.is_some_and(|ms| ms > 0), "{:?}", p.missing);
     // Asked for twice, never again and again.
     let asked = requests(&lab, "/tube/lost/s_7.ts").len();
     assert_eq!(asked, 2, "{log:?}");

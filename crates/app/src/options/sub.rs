@@ -16,7 +16,7 @@ pub(super) enum Sub {
     Keys(KeysEdit),
     /// General → Customize DDM menu items... → Edit...: the browsers' right-click items shown
     /// (`mdm_ipc::capture::MENU_ITEMS`' order).
-    Menu([bool; 5]),
+    Menu(MenuEdit),
     /// General → Test browser integration...: the checks and the browsers' rows.
     Test(Box<crate::extension::TestWindow>),
     /// File types → "Don't start downloading automatically from the following addresses" →
@@ -246,27 +246,20 @@ impl OptionsDialog {
                     Outcome::Closed => {}
                 }
             }
-            Sub::Menu(mut shown) => {
+            Sub::Menu(mut e) => {
                 let out = window(
                     ctx,
                     "opt-menu",
                     // i18n: window title: the commands DDM adds to the browsers' right-click menu
                     "Browser menu items",
-                    [400.0, 214.0],
+                    MENU_SIZE,
                     false,
                     LIGHT_BG(),
-                    |ui, o| menu_dialog(ui, o, &mut shown),
+                    |ui, o| menu_dialog(ui, o, &mut e),
                 );
                 match out {
-                    Outcome::Open => self.sub = Some(Sub::Menu(shown)),
-                    Outcome::Done(()) => {
-                        self.s.browser_menu_hidden = mdm_ipc::capture::MENU_ITEMS
-                            .iter()
-                            .zip(shown)
-                            .filter(|(_, on)| !on)
-                            .map(|(item, _)| (*item).to_owned())
-                            .collect();
-                    }
+                    Outcome::Open => self.sub = Some(Sub::Menu(e)),
+                    Outcome::Done(()) => e.save(&mut self.s),
                     Outcome::Closed => {}
                 }
             }

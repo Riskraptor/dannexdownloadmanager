@@ -197,6 +197,16 @@ pub fn wake(q: &Queue, paused: &mut HashSet<u64>, added: Option<&[u64]>) {
     }
 }
 
+/// The downloads the person had stopped when DDM last ran (`marked` in its list), as DDM starts:
+/// a queue that starts with it takes its own up, as one started by its schedule does.
+pub fn stopped_before(marked: impl Iterator<Item = u64>, queues: &[Queue]) -> HashSet<u64> {
+    let mut paused = marked.collect();
+    for q in queues.iter().filter(|q| q.running) {
+        wake(q, &mut paused, None);
+    }
+    paused
+}
+
 /// The ids to start now: in queue order, up to `files_at_once` running at once. Failed files
 /// wait `RETRY_DELAY` and are skipped after `retries` attempts.
 pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<u64> {
@@ -371,6 +381,20 @@ mod tests {
         let now = Instant::now();
         assert_eq!(to_start(&q(2, &[1, 2]), st, now), vec![2]);
         assert!(to_start(&q(2, &[1]), st, now).is_empty());
+    }
+
+    /// What was paused before a restart stays paused when a queue runs for something added to it,
+    /// but not in a queue that starts with DDM.
+    #[test]
+    fn what_was_paused_before_a_restart_stays_paused() {
+        let mut queues = [q(2, &[1, 2, 9]), q(2, &[3, 4])];
+        queues[1].running = true;
+        let mut paused = stopped_before([1, 2, 3].into_iter(), &queues);
+        assert_eq!(paused, HashSet::from([1, 2]));
+        wake(&queues[0], &mut paused, Some(&[9]));
+        assert_eq!(paused, HashSet::from([1, 2]));
+        wake(&queues[0], &mut paused, None);
+        assert!(paused.is_empty());
     }
 
     /// Looks at `q` one after the other, each with how its downloads stand then.

@@ -78,12 +78,12 @@ pub struct PickedVideos {
 
 impl Grabber {
     /// Link `l`'s video here already, under another address (its picture's link and its title's
-    /// often differ): the row takes the better name. True when it was.
-    pub(super) fn same_video(&mut self, l: &Link) -> bool {
-        let Some(key) = &l.video else { return false };
+    /// often differ): the row takes the better name. That row's link, when it was.
+    pub(super) fn same_video(&mut self, l: &Link) -> Option<usize> {
+        let key = l.video.as_ref()?;
         let Some(&at) = self.videos.get(key) else {
             self.videos.insert(key.clone(), self.links.len());
-            return false;
+            return None;
         };
         let here = &mut self.links[at];
         if !title(&here.found.text) && title(&l.found.text) {
@@ -91,7 +91,7 @@ impl Grabber {
             here.name.clone_from(&l.name);
             here.renamed();
         }
-        true
+        Some(at)
     }
 
     /// The list the page is: Some(true) a channel's, Some(false) a playlist's.

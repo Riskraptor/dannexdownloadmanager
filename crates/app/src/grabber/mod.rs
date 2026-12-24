@@ -11,7 +11,8 @@
 //! videos' pages a kind of their own, for Download video (`videos`); grouped by site on demand.
 //! A web page's own address given here is read, and its links listed (`pages`); a folder's (FTP,
 //! "Index of", a shared folder, a release) lists its files, which keep their folders; a file
-//! whose name says nothing is named by its link's words (`named`).
+//! whose name says nothing is named by its link's words (`named`). The links of all the browser's
+//! open tabs come together too, under a row for each tab (`tabs`).
 //! Built for thousands of links: the rows are made again only when something changed (`shown`),
 //! looked up in parallel (`lookup`), the disk asked beside the window (`disk`, #743).
 //!
@@ -26,6 +27,7 @@ mod pages;
 mod sample;
 mod search;
 mod shown;
+mod tabs;
 #[cfg(test)]
 mod tests;
 mod videos;
@@ -42,6 +44,7 @@ use crate::transfer::Imported;
 pub use link::{Kind, Link, LinkState, short_texts, state_of, state_text, state_tip};
 pub use pages::{is_folder, read_page};
 pub use shown::Counts;
+pub use tabs::Tab;
 pub use videos::PickedVideos;
 
 /// The list's columns, as it can be sorted by them.
@@ -86,10 +89,11 @@ impl Set {
     }
 }
 
-/// A site the links are on, as a row when grouped by site.
+/// A site the links are on, or the open tab they were found in, as a row when grouped by site.
 pub struct Site {
     pub name: String,
     open: bool,
+    pub tab: Option<std::sync::Arc<Tab>>,
 }
 
 /// The ticked links, as Download now and Add to queue take them.
@@ -104,8 +108,10 @@ pub struct Picked {
     pub queue: Option<String>,
     /// The split archives the links name (`PickedLink::set`).
     pub sets: Vec<PickedSet>,
-    /// The videos' pages among them, for Download video.
-    pub videos: PickedVideos,
+    /// The videos' pages among them, for Download video: a lot for each site.
+    pub videos: Vec<PickedVideos>,
+    /// The browser's tabs to close, by gathering (`tabs_to_close`).
+    pub close: Vec<(String, Vec<i64>)>,
 }
 
 pub struct PickedLink {
@@ -155,6 +161,12 @@ pub struct Grabber {
     pub filter: Option<Kind>,
     pub sort: Option<(Col, bool)>,
     pub grouped: bool,
+    /// The browser's open tabs the links are from, "Close these tabs afterwards", and what the
+    /// window asks of the app: the browsers' open tabs, the window with the sites to read.
+    tabs: tabs::Tabs,
+    pub close_tabs: bool,
+    pub ask_tabs: bool,
+    pub ask_sites: bool,
     /// Moves on with every change to what the list shows.
     generation: u64,
     shown: shown::Shown,
@@ -206,6 +218,10 @@ impl Grabber {
             filter: None,
             sort: None,
             grouped: false,
+            tabs: tabs::Tabs::default(),
+            close_tabs: false,
+            ask_tabs: false,
+            ask_sites: false,
             generation: 0,
             shown: shown::Shown::default(),
             lookups: lookup::Lookups::default(),
@@ -239,19 +255,36 @@ impl Grabber {
             let Ok(url) = Url::parse(d.url.trim()) else {
                 continue;
             };
-            if !self.addresses.insert(link::address_key(&url)) {
+            let key = link::address_key(&url);
+            if self.addresses.contains(&key) {
+                if d.own
+                    && let Some(at) =
+                        (self.links.iter()).position(|l| link::address_key(&l.url) == key)
+                {
+                    self.is_a_tabs_own(at, d);
+                }
                 continue;
             }
-            if self.list.is_none() {
+            self.addresses.insert(key);
+            if self.list.is_none() && d.tab.is_none() {
                 self.list = videos::ListPage::of(&d);
             }
-            // A folder's files are grouped by it, as others by their site.
-            let folder = d.inside.as_ref().and_then(|f| f.folders.first());
-            let site = folder.cloned().unwrap_or_else(|| link::site_of(&url));
-            let site = self.site_index(site);
+            let site = match &d.tab {
+                Some(tab) => self.tab_index(tab),
+                // A folder's files are grouped by it, as others by their site.
+                None => {
+                    let folder = d.inside.as_ref().and_then(|f| f.folders.first());
+                    let site = folder.cloned().unwrap_or_else(|| link::site_of(&url));
+                    self.site_index(site)
+                }
+            };
             let known = known(&url);
             let link = Link::new(d, url, site, known);
-            if !self.same_video(&link) {
+            if let Some(at) = self.same_video(&link) {
+                if link.found.own {
+                    self.is_a_tabs_own(at, link.found);
+                }
+            } else {
                 *self.texts.entry(link.text().to_lowercase()).or_default() += 1;
                 self.links.push(link);
             }
@@ -271,16 +304,27 @@ impl Grabber {
     }
 
     fn site_index(&mut self, name: String) -> usize {
-        if let Some(k) = self.sites.iter().position(|s| s.name == name) {
+        let here = |s: &Site| s.tab.is_none() && s.name == name;
+        if let Some(k) = self.sites.iter().position(here) {
             return k;
         }
-        self.sites.push(Site { name, open: true });
+        self.sites.push(Site {
+            name,
+            open: true,
+            tab: None,
+        });
         self.sites.len() - 1
     }
 
     /// Where the links came from ("Links from the browser", a file's name, "Pasted").
-    pub fn source(&self) -> &str {
-        &self.source
+    pub fn source(&self) -> String {
+        let tabs = self.tabs_source();
+        let all: Vec<&str> = [Some(self.source.as_str()), tabs.as_deref()]
+            .into_iter()
+            .flatten()
+            .filter(|s| !s.is_empty())
+            .collect();
+        crate::regional::list(&all)
     }
 
     /// The rows shown now.
@@ -501,19 +545,33 @@ impl Grabber {
         let mut out = Picked {
             folder: self.save_all_folder(),
             queue: self.queues.get(self.queue).cloned(),
+            close: self.tabs_to_close(),
             ..Default::default()
         };
+        // Each site's videos with what the browser sent for that site, never another's.
+        let mut video_sites: Vec<String> = Vec::new();
         let mut sets: Vec<Option<usize>> = vec![None; self.sets.len()];
         for (i, l) in self.links.iter().enumerate() {
             if !l.on || !self.shows(l) {
                 continue;
             }
             if l.video() {
-                if out.videos.videos.is_empty() {
-                    out.videos.found = l.found.clone();
-                    out.videos.source.clone_from(&self.source);
+                let site = link::site_of(&l.url);
+                let at = video_sites.iter().position(|s| *s == site);
+                let at = at.unwrap_or_else(|| {
+                    video_sites.push(site);
+                    out.videos.push(PickedVideos {
+                        found: l.found.clone(),
+                        source: self.source(),
+                        ..Default::default()
+                    });
+                    out.videos.len() - 1
+                });
+                let lot = &mut out.videos[at];
+                if lot.found.cookies.is_none() && l.found.cookies.is_some() {
+                    lot.found = l.found.clone();
                 }
-                out.videos.videos.push((l.url.clone(), l.name.clone()));
+                lot.videos.push((l.url.clone(), l.name.clone()));
                 continue;
             }
             let set = l.set.map(|k| {
@@ -545,7 +603,7 @@ impl Grabber {
     /// links.
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(bool, Picked)> {
         self.tick(Some(ctx));
-        if self.looking() || self.pages_to_read() > 0 {
+        if self.looking() || self.pages_to_read() > 0 || self.reading_tabs() {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
         match crate::grabview::show(self, ctx) {

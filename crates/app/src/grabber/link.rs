@@ -231,6 +231,27 @@ pub(super) fn address_key(u: &Url) -> String {
     u.into()
 }
 
+/// A link that signs the person out of its site: a page. Looked up like the others, with the
+/// browser's cookies, it would do just that.
+pub(super) fn signs_out(url: &Url) -> bool {
+    const WHOLE: [&str; 4] = ["logout", "signout", "logoff", "signoff"];
+    let last = url.path_segments().and_then(|mut s| s.next_back());
+    if last.is_some_and(file_like) {
+        return false;
+    }
+    // Word by word: `/blog/office` says nothing of the kind.
+    let asked = format!("{}?{}", url.path(), url.query().unwrap_or_default());
+    let words: Vec<String> = asked
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .map(str::to_ascii_lowercase)
+        .collect();
+    let one = |w: &String| WHOLE.iter().any(|x| w.starts_with(x) || w.ends_with(x));
+    let two = |w: &[String]| {
+        matches!(w[0].as_str(), "log" | "sign") && matches!(w[1].as_str(), "out" | "off")
+    };
+    words.iter().any(one) || words.windows(2).any(two)
+}
+
 /// The name a magnet link gives its torrent, else its hash; None for any other link.
 fn torrent_name(url: &Url) -> Option<String> {
     if url.scheme() != "magnet" {
@@ -317,6 +338,7 @@ impl Link {
         let torrent = torrent_name(&url);
         let state = match (&torrent, inside) {
             (Some(_), _) => LinkState::Torrent,
+            _ if signs_out(&url) => LinkState::Page,
             // What its folder's list says is all there is to know.
             (None, Some(f)) if !f.ask => LinkState::Online,
             _ => LinkState::Unchecked,
@@ -398,6 +420,8 @@ impl Link {
         }
         match self.state {
             LinkState::Page => true,
+            // The page a tab was opened for is a file's own.
+            _ if self.found.own => false,
             // A folder's list has files, whatever they are called.
             _ if self.found.inside.is_some() => false,
             LinkState::Online => self.page_named,
@@ -418,6 +442,7 @@ impl Link {
             && self.dup_of.is_none()
             && self.on_disk != Some(true)
             && !self.page()
+            && !self.suggested()
             && !matches!(self.state, LinkState::Offline(_) | LinkState::Failed { .. })
     }
 
@@ -434,7 +459,7 @@ impl Link {
     /// Whether it is looked up at all, now or before.
     pub(super) fn looked_up(&self) -> bool {
         let told = self.found.inside.as_ref().is_some_and(|f| !f.ask);
-        !(self.known || self.removed || self.folder || told || self.video())
+        !(self.known || self.removed || self.folder || told || self.video() || self.passed_over())
     }
 
     /// Waiting for its look-up (a video's page has none here: Download video looks it up).
