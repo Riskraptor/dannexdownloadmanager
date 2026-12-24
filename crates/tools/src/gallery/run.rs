@@ -107,7 +107,7 @@ impl Run {
     /// gallery-dl just started: held where Stop finds it, its output for the caller. None when
     /// Stop came meanwhile (it is ended).
     fn hold(&self, mut spawned: Spawned) -> Option<impl std::io::Read + Send + use<>> {
-        let stdout = spawned.child.stdout.take().expect("piped");
+        let stdout = spawned.stdout();
         let mut slot = self.child.lock().unwrap();
         if self.stopped() {
             spawned.kill();
@@ -123,7 +123,7 @@ impl Run {
         loop {
             let mut slot = self.child.lock().unwrap();
             let s = slot.as_mut()?;
-            match s.child.try_wait() {
+            match s.try_wait() {
                 Ok(Some(st)) => {
                     let s = slot.take()?;
                     drop(slot);

@@ -43,9 +43,24 @@ impl CertFault {
             CertFault::UnknownIssuer
         } else if is(&["Revoked"]) {
             CertFault::Revoked
+        } else if let Some(fault) = CertFault::by_apples_number(what) {
+            fault
         } else {
             CertFault::Other(crate::download::strip_os_error_code(what))
         })
+    }
+
+    /// What macOS found, by its own number at the end of its words, for the faults rustls gives no
+    /// name of its own: `Other(OtherError("“files.test” certificate is not trusted: -67843"))`.
+    fn by_apples_number(what: &str) -> Option<CertFault> {
+        let (_, number) = what.rsplit_once(": -")?;
+        match number.trim_end_matches(|c: char| !c.is_ascii_digit()) {
+            // errSecNotTrusted
+            "67843" => Some(CertFault::UnknownIssuer),
+            // errSecCertificateExpired, errSecCertificateNotValidYet
+            "67818" | "67819" => Some(CertFault::Expired),
+            _ => None,
+        }
     }
 
     /// In English, of `host`'s certificate (the command line, the event log).
@@ -132,6 +147,27 @@ mod tests {
         let list = said(C::ExpiredRevocationList);
         assert!(matches!(list, CertFault::Other(_)));
         assert_eq!(CertFault::said("connection reset by peer"), None);
+    }
+
+    /// A home server's own certificate on a Mac was "can't be trusted (Other(...))", without the
+    /// button that allows it.
+    #[test]
+    fn a_certificates_fault_is_told_from_macos_words() {
+        let said = |found: &str| {
+            let words: Box<dyn StdError + Send + Sync> = found.into();
+            let e = C::Other(rustls::OtherError(words.into()));
+            CertFault::said(&rustls::Error::InvalidCertificate(e).to_string()).unwrap()
+        };
+        let not_trusted = said("“files.test” certificate is not trusted: -67843");
+        assert_eq!(not_trusted, CertFault::UnknownIssuer);
+        for expired in [
+            "“files.test” certificate is expired: -67818",
+            "“files.test” certificate is not valid yet: -67819",
+        ] {
+            assert_eq!(said(expired), CertFault::Expired, "{expired}");
+        }
+        let weak = said("“files.test” certificate uses a weak key: -67901");
+        assert!(matches!(weak, CertFault::Other(_)));
     }
 
     /// Wherever it is in the error: rustls' travels inside an `io::Error`.

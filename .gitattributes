@@ -11,5 +11,6 @@ tools/installer/languages/*.isl text eol=crlf
 crates/*/tests/fixtures/** -text
 # The players lab's media (crates/labserver/src/players.rs): served byte for byte.
 crates/labserver/assets/players/** -text
-# Scripts that run inside Linux (mdm-lab copies them in from a Windows checkout).
-tools/lab/wsl/*.sh text eol=lf
+# Scripts that run on Linux and macOS, from a Windows checkout too (mdm-lab copies some into its
+# Linux); a test compares lines of one.
+*.sh text eol=lf

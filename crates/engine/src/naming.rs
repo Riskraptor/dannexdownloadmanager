@@ -155,9 +155,10 @@ pub fn sanitize_whole(name: &str) -> String {
 /// The longest file name the disks of this system take, in [`name_units`].
 pub const NAME_LIMIT: usize = 255;
 
-/// How long `name` is to the system's disks: in bytes on Linux, in UTF-16 units elsewhere.
+/// How long `name` is to the system's disks: in bytes on Linux and Android, in UTF-16 units on
+/// Windows and macOS.
 pub fn name_units(name: &str) -> usize {
-    if cfg!(target_os = "linux") {
+    if cfg!(any(target_os = "linux", target_os = "android")) {
         name.len()
     } else {
         name.encode_utf16().count()
@@ -240,7 +241,7 @@ pub fn is_format_char(c: char) -> bool {
     )
 }
 
-/// Longest file name we create, in the units the system counts ([`units`]): NTFS allows 255, and
+/// Longest file name we create, in the units the system counts ([`name_units`]): NTFS allows 255, and
 /// the part file adds ".ddm.part" (9) and a duplicate may add " (NNN)" (6). The extension is kept.
 const MAX_NAME: usize = 230;
 /// The longest name the system takes at all.
@@ -262,16 +263,6 @@ const PIECE: usize = 48;
 /// Shortest name worth making when a deep folder leaves little room.
 const MIN_NAME: usize = 20;
 
-/// How long `s` is as the system's limit on a name counts it: bytes on Linux and Android, UTF-16
-/// units on Windows and macOS.
-fn units(s: &str) -> usize {
-    if cfg!(any(target_os = "linux", target_os = "android")) {
-        s.len()
-    } else {
-        s.encode_utf16().count()
-    }
-}
-
 fn utf16_len(s: &std::ffi::OsStr) -> usize {
     s.to_string_lossy().encode_utf16().count()
 }
@@ -280,7 +271,8 @@ fn utf16_len(s: &std::ffi::OsStr) -> usize {
 /// on a name.
 pub fn path_fits(dest: &Path) -> bool {
     let name = dest.file_name().unwrap_or_default().to_string_lossy();
-    utf16_len(dest.as_os_str()) + SIDECAR <= MAX_PATH_LEN && units(&name) + SIDECAR <= SYSTEM_NAME
+    utf16_len(dest.as_os_str()) + SIDECAR <= MAX_PATH_LEN
+        && name_units(&name) + SIDECAR <= SYSTEM_NAME
 }
 
 /// `name`, shortened (keeping the extension) so that `dir/name`, its part and state files and a
@@ -435,13 +427,13 @@ fn clamp(name: &str) -> String {
 fn extension_at(name: &str) -> Option<usize> {
     let i = name.rfind('.')?;
     let ext = &name[i..];
-    ((2..=16).contains(&units(ext)) && !ext.contains(' ')).then_some(i)
+    ((2..=16).contains(&name_units(ext)) && !ext.contains(' ')).then_some(i)
 }
 
-/// `name` in at most `max` ([`units`]), cut at the end of a word where one ends near enough, its
+/// `name` in at most `max` ([`name_units`]), cut at the end of a word where one ends near enough, its
 /// extension kept; what shortening leaves is still a file's name ([`usable`]).
 fn clamp_to(name: &str, max: usize) -> String {
-    clamp_by(name, max, |s| s.encode_utf16().count())
+    clamp_by(name, max, name_units)
 }
 
 /// `name` cut to `max` as `len` counts, its extension kept.
@@ -708,12 +700,15 @@ mod tests {
         let title = format!("{}.mp4", "A walk through Lisbon at night ".repeat(12));
         let s = sanitize(&title);
         let stem = s.strip_suffix(".mp4").unwrap();
-        assert!(units(&s) <= MAX_NAME && units(&s) > MAX_NAME - 20, "{s}");
+        assert!(
+            name_units(&s) <= MAX_NAME && name_units(&s) > MAX_NAME - 20,
+            "{s}"
+        );
         assert!(title.starts_with(&format!("{stem} ")), "{s}");
-        assert_eq!(units(&sanitize(&"x".repeat(400))), MAX_NAME);
+        assert_eq!(name_units(&sanitize(&"x".repeat(400))), MAX_NAME);
         // In the system's own units: 255 bytes on Linux, whatever the script.
         let name = sanitize(&format!("{}.mkv", "\u{6620}\u{753b}".repeat(200)));
-        assert!(units(&name) <= MAX_NAME && name.ends_with(".mkv"));
+        assert!(name_units(&name) <= MAX_NAME && name.ends_with(".mkv"));
     }
 
     /// Shortening can leave nothing, or a device's name: never a file's name.
@@ -740,7 +735,7 @@ mod tests {
         for dest in picked {
             let piece = dest.with_extension("fhls-audio-english-160k.webm.part-Frag10000.part");
             assert!(utf16_len(piece.as_os_str()) <= MAX_PATH_LEN, "{piece:?}");
-            assert!(units(&piece.file_name().unwrap().to_string_lossy()) <= 255);
+            assert!(name_units(&piece.file_name().unwrap().to_string_lossy()) <= 255);
             assert_eq!(dest.extension().unwrap(), "mp4");
         }
         let short = stem_destination_among(&dir, "Clip.mp4", &[], |_| false);

@@ -29,7 +29,7 @@ pub(super) fn run(
     cmd.arg(temp);
     let mut child =
         crate::proc::spawn(cmd, "ffmpeg").map_err(|e| ConvertError::Failed(e.to_string()))?;
-    let out = child.child.stdout.take().expect("piped");
+    let out = child.stdout();
     let duration = media.duration.filter(|d| *d > 0.0);
     let done = Arc::new(Mutex::new(0.0f32));
     let seen = done.clone();
@@ -55,13 +55,12 @@ pub(super) fn run(
     let mut last_change = Instant::now();
     loop {
         if stop.load(Ordering::Relaxed) {
-            child.kill();
-            let _ = child.child.wait();
+            child.end();
             ended.store(true, Ordering::SeqCst);
             let _ = reader.join();
             return Err(ConvertError::Stopped);
         }
-        match child.child.try_wait() {
+        match child.try_wait() {
             Ok(Some(status)) => {
                 ended.store(true, Ordering::SeqCst);
                 let _ = reader.join();
@@ -89,8 +88,7 @@ pub(super) fn run(
             progress(now);
         } else if last_change.elapsed() > Duration::from_secs(600) {
             // Ten minutes without a frame: stuck (a broken file, a card that hung).
-            child.kill();
-            let _ = child.child.wait();
+            child.end();
             ended.store(true, Ordering::SeqCst);
             let _ = reader.join();
             return Err(ConvertError::Failed(

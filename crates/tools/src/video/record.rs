@@ -433,7 +433,7 @@ impl Recording {
                     .lock()
                     .unwrap_or_else(|e| e.into_inner())
                     .as_mut()
-                    .is_some_and(|s| matches!(s.child.try_wait(), Ok(None)))
+                    .is_some_and(|s| matches!(s.try_wait(), Ok(None)))
             {
                 std::thread::sleep(Duration::from_millis(100));
             }

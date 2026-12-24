@@ -379,6 +379,12 @@ fn a_folder_of_another_computer_waits() {
         r"D:\Downloads"
     };
     assert!(!place_here(elsewhere));
+    // The same system, somebody else's folder or a disk that isn't there.
+    if cfg!(unix) {
+        assert!(!place_here("/home/nobody of this name/Downloads"));
+        assert!(!place_here("/Volumes/no such disk/Downloads"));
+        assert!(!place_here("/no such folder/Downloads"));
+    }
     let said = serde_json::json!({"ddm_settings": 1, "settings": {"temp_dir": elsewhere}});
     let all = changes(&Settings::default(), &read(&said.to_string()).unwrap());
     assert_eq!(all[0].doubt, Some(Doubt::NoSuchPlace));

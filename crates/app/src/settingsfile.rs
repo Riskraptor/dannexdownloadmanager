@@ -311,9 +311,21 @@ fn place_here(s: &str) -> bool {
     if windows != cfg!(windows) {
         return false;
     }
-    // The drive or the share; on Linux and macOS the first two folders (/home/<name>,
-    // /Volumes/<disk>, /mnt/<disk>).
-    let parts = if windows { 2 } else { 3 };
+    // The drive or the share; on Linux and macOS the person's folder or the disk's
+    // (/home/<name>, /Volumes/<disk>), anywhere else the first one (/tmp, /srv).
+    let of_someone = [
+        "/home/",
+        "/Users/",
+        "/Volumes/",
+        "/mnt/",
+        "/media/",
+        "/run/",
+    ];
+    let parts = if of_someone.iter().any(|h| s.starts_with(h)) {
+        3
+    } else {
+        2
+    };
     let root: std::path::PathBuf = std::path::Path::new(s).components().take(parts).collect();
     root.exists()
 }

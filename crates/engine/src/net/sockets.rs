@@ -48,7 +48,7 @@ fn waiting(
         b.hold(&socket, local.is_ipv6())?;
     }
     #[cfg(not(windows))]
-    if let Some(b) = held {
+    if let Some(b) = held.filter(|b| !b.by_address()) {
         b.pin(&socket, local)?;
     }
     socket.bind(&local.into())?;
@@ -80,7 +80,7 @@ fn place(route: &Route, local: SocketAddr) -> io::Result<(Option<&Binding>, Sock
             ip: local.ip(),
         })
     })?;
-    let ip = if cfg!(windows) { own } else { local.ip() };
+    let ip = if b.by_address() { own } else { local.ip() };
     Ok((Some(b), SocketAddr::new(ip, local.port())))
 }
 

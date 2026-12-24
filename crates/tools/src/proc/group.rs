@@ -70,6 +70,25 @@ pub(super) fn over(group: u32) {
     say('-', group);
 }
 
+/// How the first process of `group` ended, if it has. Only looked at: it stays there, ended, and
+/// the group's number with it, until it is waited for.
+pub(super) fn ended(group: u32) -> std::io::Result<Option<std::process::ExitStatus>> {
+    use rustix::process::{Pid, WaitId, WaitIdOptions, waitid};
+    use std::os::unix::process::ExitStatusExt;
+    let pid = i32::try_from(group).ok().and_then(Pid::from_raw);
+    let pid = pid.ok_or_else(|| std::io::Error::other("no process"))?;
+    let look = WaitIdOptions::EXITED | WaitIdOptions::NOHANG | WaitIdOptions::NOWAIT;
+    let Some(status) = rustix::io::retry_on_intr(|| waitid(WaitId::Pid(pid), look))? else {
+        return Ok(None);
+    };
+    // As `wait` words it: the signal, or the exit code in the byte above.
+    let raw = match (status.terminating_signal(), status.exit_status()) {
+        (Some(signal), _) => signal,
+        (None, code) => (code.unwrap_or(0) & 0xff) << 8,
+    };
+    Ok(Some(std::process::ExitStatus::from_raw(raw)))
+}
+
 /// Every process of `group` ended at once (what a stopped run left is continued by the next one).
 pub(super) fn end(group: u32) {
     use rustix::process::{Pid, Signal, kill_process_group};
@@ -134,17 +153,51 @@ mod tests {
             let mut cmd = Command::new("/bin/sh");
             cmd.args(["-c", "sleep 60 & echo $!; wait"]);
             let mut s = spawn(cmd, "launcher").unwrap();
-            let out = s.child.stdout.take().unwrap();
+            let out = s.stdout();
             let mut line = String::new();
             BufReader::new(out).read_line(&mut line).unwrap();
             let child: u32 = line.trim().parse().unwrap();
             assert!(runs(child));
             if stopped {
-                s.kill();
-                let _ = s.child.wait();
+                s.end();
             }
             drop(s);
             assert!(gone_within(child, Duration::from_secs(10)), "{stopped}");
+        }
+    }
+
+    /// What a helper left running when it ended by itself ends once DDM is done with it, though
+    /// it holds nothing of the helper's; how the helper ended is told as often as it's asked.
+    #[test]
+    fn what_a_helper_left_ends_after_it() {
+        for (script, code, signal) in [
+            ("sleep 60 >/dev/null 2>&1 & echo $!; exit 3", Some(3), None),
+            (
+                "sleep 60 >/dev/null 2>&1 & echo $!; kill -9 $$",
+                None,
+                Some(9),
+            ),
+        ] {
+            let mut cmd = Command::new("/bin/sh");
+            cmd.args(["-c", script]);
+            let mut s = spawn(cmd, "launcher").unwrap();
+            let mut line = String::new();
+            BufReader::new(s.stdout()).read_line(&mut line).unwrap();
+            let left: u32 = line.trim().parse().unwrap();
+            let end = Instant::now() + Duration::from_secs(10);
+            let status = loop {
+                if let Some(status) = s.try_wait().unwrap() {
+                    break status;
+                }
+                assert!(Instant::now() < end, "still runs");
+                std::thread::sleep(Duration::from_millis(20));
+            };
+            use std::os::unix::process::ExitStatusExt;
+            assert_eq!((status.code(), status.signal()), (code, signal));
+            assert_eq!(s.try_wait().unwrap(), Some(status));
+            assert!(runs(left), "ended before DDM was done with it");
+            drop(s);
+            assert!(gone_within(left, Duration::from_secs(10)), "{script}");
         }
     }
 }

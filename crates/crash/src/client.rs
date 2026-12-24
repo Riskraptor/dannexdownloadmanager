@@ -4,19 +4,19 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
-use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
 use crate::protocol::{AppState, Freeze, Panic, Sample, Session, kind};
 
 /// The app's connection to its monitor.
 pub struct Reporter {
-    client: minidumper::Client,
+    client: RwLock<Arc<minidumper::Client>>,
     /// Where the monitor listens.
     socket: PathBuf,
-    /// The dump asked for next is of an app that runs on ([`Reporter::dump`]).
-    runs_on: AtomicBool,
+    /// The connection the next dump is asked over, when it is of an app that runs on
+    /// ([`Reporter::runs_on`]).
+    asking: Mutex<Option<Arc<minidumper::Client>>>,
     monitor: Mutex<Option<Child>>,
     /// The last state sent (a change is sent, not every frame).
     last_state: Mutex<Option<AppState>>,
@@ -66,9 +66,9 @@ impl Reporter {
         };
         tracing::info!("crash monitor {} listening", child.id());
         Some(Reporter {
-            client,
+            client: RwLock::new(Arc::new(client)),
             socket,
-            runs_on: AtomicBool::new(false),
+            asking: Mutex::new(None),
             monitor: Mutex::new(Some(child)),
             last_state: Mutex::new(None),
         })
@@ -82,10 +82,50 @@ impl Reporter {
             .and_then(|m| m.as_ref().map(Child::id))
     }
 
+    /// The connection as it is now.
+    fn client(&self) -> Arc<minidumper::Client> {
+        self.client
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
     fn send(&self, kind: u32, body: &impl serde::Serialize) {
         if let Ok(b) = serde_json::to_vec(body) {
-            let _ = self.client.send_message(kind, b);
+            let _ = self.client().send_message(kind, b);
         }
+    }
+
+    /// The dump asked for next is of an app that runs on: a frozen one, or one only sampled.
+    ///
+    /// The monitor ends a connection with the dump asked over it, and takes an app without one for
+    /// gone: after its first sample DDM had no monitor any more, and the freeze that followed was
+    /// never reported. So a second connection is opened for the dump. macOS asks by the app's
+    /// number, and the monitor ends the first connection it has of that number, whichever asked:
+    /// there the dump takes the one so far, and all that follows goes over the new one.
+    ///
+    /// Opened here rather than when the dump is asked for ([`Reporter::dump`]): every other thread
+    /// may be stopped by then, one of them just where it would have to be waited for.
+    fn runs_on(&self) {
+        let socket = minidumper::SocketName::Path(&self.socket);
+        let mut asking = match minidumper::Client::with_name(socket) {
+            Ok(c) => Some(Arc::new(c)),
+            Err(e) => {
+                tracing::warn!("crash monitor: no second connection: {e}");
+                None
+            }
+        };
+        if cfg!(target_os = "macos")
+            && let Some(new) = &mut asking
+        {
+            let mut client = self.client.write().unwrap_or_else(|e| e.into_inner());
+            std::mem::swap(&mut *client, new);
+        }
+        self.ask_over(asking);
+    }
+
+    fn ask_over(&self, connection: Option<Arc<minidumper::Client>>) {
+        *self.asking.lock().unwrap_or_else(|e| e.into_inner()) = connection;
     }
 
     pub fn session(&self, s: &Session) {
@@ -104,58 +144,48 @@ impl Reporter {
     }
 
     pub fn panic(&self, p: &Panic) {
-        self.runs_on.store(false, Ordering::Release);
+        self.ask_over(None);
         self.send(kind::PANIC, p);
         // The messages are in before the dump request (on macOS they travel separately).
-        let _ = self.client.ping();
+        let _ = self.client().ping();
     }
 
     pub fn freeze(&self, f: &Freeze) {
         self.send(kind::FREEZE, f);
-        let _ = self.client.ping();
-        self.runs_on.store(true, Ordering::Release);
+        let _ = self.client().ping();
+        self.runs_on();
     }
 
     /// A frame running long, not yet a freeze: the dump asked for next is set aside as its
     /// sample.
     pub fn sample(&self, s: &Sample) {
         self.send(kind::SAMPLE, s);
-        let _ = self.client.ping();
-        self.runs_on.store(true, Ordering::Release);
+        let _ = self.client().ping();
+        self.runs_on();
     }
 
     /// The frame sampled ended without becoming a freeze: its sample is dropped.
     pub fn sample_over(&self) {
-        let _ = self.client.send_message(kind::SAMPLE_OVER, []);
+        let _ = self.client().send_message(kind::SAMPLE_OVER, []);
     }
 
     pub fn recovered(&self) {
-        let _ = self.client.send_message(kind::RECOVERED, []);
+        let _ = self.client().send_message(kind::RECOVERED, []);
     }
 
     /// The app is closing normally: no report.
     pub fn clean(&self) {
-        let _ = self.client.send_message(kind::CLEAN, []);
-        let _ = self.client.ping();
+        let _ = self.client().send_message(kind::CLEAN, []);
+        let _ = self.client().ping();
     }
 
     /// Ask the monitor for a dump of this process, `context` being the thread that asks (from
     /// crash-handler). True when it was written.
-    ///
-    /// The monitor ends the connection a dump was asked over, and takes an app without one for
-    /// gone. One that runs on, a frozen one or one only sampled, asks over a connection of its own
-    /// (macOS keeps them all): after its first sample DDM had no monitor any more, and the freeze
-    /// that followed was never reported.
     pub fn dump(&self, context: &crash_handler::CrashContext) -> bool {
-        let apart = self.runs_on.swap(false, Ordering::AcqRel) && !cfg!(target_os = "macos");
-        if apart {
-            let socket = minidumper::SocketName::Path(&self.socket);
-            match minidumper::Client::with_name(socket) {
-                Ok(c) => return c.request_dump(context).is_ok(),
-                Err(e) => tracing::warn!("crash monitor: no second connection: {e}"),
-            }
-        }
-        self.client.request_dump(context).is_ok()
+        // Never waited for: the thread that holds it may be stopped.
+        let asking = self.asking.try_lock().ok().and_then(|mut c| c.take());
+        let over = asking.unwrap_or_else(|| self.client());
+        over.request_dump(context).is_ok()
     }
 }
 

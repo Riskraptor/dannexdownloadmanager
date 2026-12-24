@@ -107,9 +107,9 @@ impl Binding {
         if self.exempt(dst) {
             return true;
         }
-        if cfg!(windows) {
+        if self.by_address() {
             return self
-                .windows_local()
+                .one_address()
                 .is_some_and(|l| l.is_ipv4() == dst.is_ipv4());
         }
         match dst {
@@ -123,9 +123,40 @@ impl Binding {
         dst.is_loopback() && !self.loopback_too
     }
 
-    /// The one address a Windows client binds: IPv4 when the adapter has one.
-    pub(crate) fn windows_local(&self) -> Option<IpAddr> {
+    /// Whether connections are held to it by its address: on Windows, whose strong host model
+    /// makes that enough. Elsewhere they are held to its device, but for tests' adapters without
+    /// one: addresses of this computer.
+    pub(crate) fn by_address(&self) -> bool {
+        cfg!(windows)
+            || (cfg!(any(target_os = "linux", target_os = "android"))
+                && self.loopback_too
+                && self.name.is_empty())
+    }
+
+    /// The one address a client held [`Binding::by_address`] binds: IPv4 when the adapter has one.
+    pub(crate) fn one_address(&self) -> Option<IpAddr> {
         self.v4.map(IpAddr::V4).or(self.v6.map(IpAddr::V6))
+    }
+
+    /// Its address of `dst`'s family.
+    fn address_for(&self, dst: SocketAddr) -> std::io::Result<IpAddr> {
+        match dst {
+            SocketAddr::V4(_) => self.v4.map(IpAddr::V4),
+            SocketAddr::V6(_) => self.v6.map(IpAddr::V6),
+        }
+        .ok_or_else(|| std::io::Error::other("no address of that family"))
+    }
+
+    /// The device connections are held to. Without a name the system would hold them to none and
+    /// say all is well: refused.
+    #[cfg(not(windows))]
+    pub(crate) fn device(&self) -> Result<&str, NetError> {
+        match self.name.as_str() {
+            "" => Err(NetError::Down {
+                label: self.label.clone(),
+            }),
+            name => Ok(name),
+        }
     }
 
     /// Whether a socket DDM opens itself ([`tcp_connect_on`]) can reach `dst` through this
@@ -154,22 +185,19 @@ impl Binding {
 
     /// Bind `socket` (not yet connected) so that it can only reach `dst` through this adapter.
     fn pin(&self, socket: &socket2::Socket, dst: SocketAddr) -> std::io::Result<()> {
-        // Windows: the strong host model makes the source address enough.
-        #[cfg(windows)]
-        {
-            let local = match dst {
-                SocketAddr::V4(_) => self.v4.map(IpAddr::V4),
-                SocketAddr::V6(_) => self.v6.map(IpAddr::V6),
-            }
-            .ok_or_else(|| std::io::Error::other("no address of that family"))?;
+        if self.by_address() {
+            let local = self.address_for(dst)?;
+            #[cfg(windows)]
             self.hold(socket, dst.is_ipv6())?;
-            socket.bind(&SocketAddr::new(local, 0).into())
+            return socket.bind(&SocketAddr::new(local, 0).into());
         }
+        #[cfg(windows)]
+        unreachable!("Windows holds by the address");
         // Linux: the device itself (an address alone would not hold, see the module's notes).
         #[cfg(any(target_os = "linux", target_os = "android"))]
         {
-            let _ = dst;
-            socket.bind_device(Some(self.name.as_bytes()))
+            let device = self.device().map_err(std::io::Error::other)?;
+            socket.bind_device(Some(device.as_bytes()))
         }
         // macOS: the interface by index.
         #[cfg(target_os = "macos")]
@@ -252,24 +280,16 @@ pub(crate) fn hold(
         Route::Down { label } => Err(NetError::Down {
             label: label.clone(),
         }),
-        // Tests' adapters are addresses of this computer, which only Windows binds here (the
-        // others bind a device).
-        Route::Bound(b) if to_this_computer && !(cfg!(windows) && b.loopback_too) => Ok(builder),
+        // Tests' adapters are addresses of this computer, bound where an address is what holds
+        // (not to a device).
+        Route::Bound(b) if to_this_computer && !(b.by_address() && b.loopback_too) => Ok(builder),
+        Route::Bound(b) if b.by_address() => Ok(builder.local_address(b.one_address())),
         Route::Bound(b) => {
-            #[cfg(windows)]
-            {
-                Ok(builder.local_address(b.windows_local()))
-            }
             #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
             {
-                Ok(builder.interface(&b.name))
+                Ok(builder.interface(b.device()?))
             }
-            #[cfg(not(any(
-                windows,
-                target_os = "linux",
-                target_os = "android",
-                target_os = "macos"
-            )))]
+            #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos")))]
             {
                 let _ = builder;
                 Err(NetError::Down {
@@ -629,5 +649,23 @@ mod tests {
         };
         let err = tcp_connect(&down, addr).await.unwrap_err();
         assert_eq!(err.kind(), std::io::ErrorKind::NetworkUnreachable);
+    }
+
+    /// Linux and macOS hold a connection to the adapter's device by its name; without one it
+    /// would go out unheld, the system saying all is well.
+    #[cfg(not(windows))]
+    #[test]
+    fn an_adapter_without_a_name_holds_nothing_and_is_refused() {
+        let b = Binding {
+            label: "test".into(),
+            v4: Some(Ipv4Addr::new(192, 0, 2, 7)),
+            ..Default::default()
+        };
+        assert!(!holds(&b));
+        let route = Route::Bound(Arc::new(b));
+        let refused = hold(reqwest::Client::builder(), &route, false);
+        assert!(matches!(refused, Err(NetError::Down { .. })));
+        let far = ([192, 0, 2, 1], 443).into();
+        assert!(tcp_connect_blocking(&route, far, Duration::from_millis(200)).is_err());
     }
 }

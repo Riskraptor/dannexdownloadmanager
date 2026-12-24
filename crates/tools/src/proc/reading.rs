@@ -112,6 +112,6 @@ pub fn has_ended(kept: &Kept) -> impl FnMut() -> bool + Send + use<> {
         kept.lock()
             .unwrap_or_else(|e| e.into_inner())
             .as_mut()
-            .is_none_or(|s| !matches!(s.child.try_wait(), Ok(None)))
+            .is_none_or(|s| !matches!(s.try_wait(), Ok(None)))
     }
 }

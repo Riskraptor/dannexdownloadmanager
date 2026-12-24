@@ -423,11 +423,11 @@ mod imp {
             Route::Bound(b) => {
                 #[cfg(windows)]
                 {
-                    Ok(builder.local_address(b.windows_local()))
+                    Ok(builder.local_address(b.one_address()))
                 }
                 #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
                 {
-                    Ok(builder.interface(b.name.clone()))
+                    Ok(builder.interface(b.device()?.to_owned()))
                 }
                 // No way to hold a socket to the adapter here: no connection rather than one
                 // around it.

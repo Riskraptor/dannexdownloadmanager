@@ -22,12 +22,17 @@ fn new_job() -> Option<win32job::Job> {
 
 /// A running helper with its stderr tail.
 pub struct Spawned {
-    pub child: Child,
+    /// Waited for through [`Spawned::try_wait`] and [`Spawned::end`] alone: once the system has
+    /// said how it ended, its number, which is its group's too, may be given to another.
+    child: Child,
+    /// The system has said how it ended: its number isn't ours any more.
+    #[cfg(unix)]
+    forgotten: bool,
     tail: Arc<Mutex<VecDeque<String>>>,
     /// Every `WARNING:` line (a few dozen at most): a subtitle yt-dlp couldn't get is said early,
     /// and the tail has moved past it by the end (#68).
     warnings: Arc<Mutex<Vec<String>>>,
-    /// The stderr reader has read to the end (the helper and all it started closed it).
+    /// The stderr reader has read to the end (the helper and all that hold it closed it).
     stderr_done: Arc<std::sync::atomic::AtomicBool>,
     name: String,
     #[cfg(windows)]
@@ -35,23 +40,48 @@ pub struct Spawned {
 }
 
 impl Spawned {
+    /// Its standard output, for the one who reads it (once).
+    pub fn stdout(&mut self) -> std::process::ChildStdout {
+        self.child.stdout.take().expect("piped, and taken once")
+    }
+
+    /// How the helper itself ended, if it has. What it started may run on, until
+    /// [`Spawned::kill`].
+    pub fn try_wait(&mut self) -> std::io::Result<Option<std::process::ExitStatus>> {
+        // Looked at only: until it is forgotten its number stays its group's, with which what it
+        // left running is ended.
+        #[cfg(unix)]
+        if !self.forgotten {
+            return group::ended(self.child.id());
+        }
+        self.child.try_wait()
+    }
+
     /// End the helper and everything it started: its job, or its process group. A helper dropped
     /// ends the same way.
     pub fn kill(&mut self) {
         #[cfg(unix)]
-        self.end_group();
+        if !self.forgotten {
+            group::end(self.child.id());
+        }
         let _ = self.child.kill();
         #[cfg(windows)]
         drop(self.job.take());
     }
 
-    /// Its process group ended, unless all of it ended already (its first process, and whatever
-    /// held its stderr): the group's number may be another's by then.
+    /// [`Spawned::kill`], and wait until it is gone.
+    pub fn end(&mut self) {
+        self.kill();
+        #[cfg(unix)]
+        self.forget();
+        let _ = self.child.wait();
+    }
+
+    /// Its number is about to be given back.
     #[cfg(unix)]
-    fn end_group(&mut self) {
-        let closed = self.stderr_done.load(std::sync::atomic::Ordering::Acquire);
-        if !(closed && matches!(self.child.try_wait(), Ok(Some(_)))) {
-            group::end(self.child.id());
+    fn forget(&mut self) {
+        if !std::mem::replace(&mut self.forgotten, true) {
+            group::over(self.child.id());
         }
     }
 
@@ -106,9 +136,9 @@ impl Spawned {
 impl Drop for Spawned {
     fn drop(&mut self) {
         self.kill();
+        self.forget();
         // Its first process, so that none is left behind as a name without a program.
         let _ = self.child.try_wait();
-        group::over(self.child.id());
     }
 }
 
@@ -230,6 +260,8 @@ pub fn spawn_with(
     }
     Ok(Spawned {
         child,
+        #[cfg(unix)]
+        forgotten: false,
         tail,
         warnings,
         stderr_done,
@@ -286,7 +318,7 @@ pub fn output_kept(
         Ok(s) => s,
         Err(e) => return none(e),
     };
-    let out = s.child.stdout.take().expect("piped");
+    let out = s.stdout();
     let ended = Arc::new(AtomicBool::new(false));
     let reader = {
         let ended = ended.clone();
@@ -298,7 +330,7 @@ pub fn output_kept(
     };
     let deadline = Instant::now() + timeout;
     let given_up = loop {
-        match s.child.try_wait() {
+        match s.try_wait() {
             Ok(Some(status)) => {
                 ended.store(true, SeqCst);
                 let stdout = reader.join().unwrap_or_default();
@@ -311,8 +343,7 @@ pub fn output_kept(
             Err(e) => break ProcError::Start(name.to_owned(), e),
         }
     };
-    s.kill();
-    let _ = s.child.wait();
+    s.end();
     ended.store(true, SeqCst);
     none(given_up)
 }

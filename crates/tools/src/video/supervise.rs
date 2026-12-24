@@ -551,7 +551,7 @@ pub(super) fn run(
             proc::ytdlp_info(exe, &[], ours, file).and_then(|cmd| proc::spawn(cmd, "yt-dlp"));
         match spawned {
             Ok(mut s) => {
-                let out = s.child.stdout.take().expect("piped");
+                let out = s.stdout();
                 *slot = Some(s);
                 out
             }
@@ -597,7 +597,7 @@ pub(super) fn run(
         let Some(s) = slot.as_mut() else {
             break Err(std::io::Error::other("yt-dlp is gone"));
         };
-        match s.child.try_wait() {
+        match s.try_wait() {
             Ok(Some(s)) => break Ok(s),
             Ok(None) => {}
             Err(e) => break Err(e),

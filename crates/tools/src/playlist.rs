@@ -183,7 +183,7 @@ impl Listing {
                         return;
                     }
                 };
-                let stdout = spawned.child.stdout.take().expect("piped");
+                let stdout = spawned.stdout();
                 {
                     // Cancelled while it started (`cancel` says so before it looks for one to
                     // end): ended at once.
@@ -221,7 +221,7 @@ impl Listing {
                     let Some(s) = slot.as_mut() else {
                         break None;
                     };
-                    match s.child.try_wait() {
+                    match s.try_wait() {
                         // Its last words read outside the lock (`failure` may wait for them).
                         Ok(Some(st)) => {
                             let ended = slot.take().expect("checked");
