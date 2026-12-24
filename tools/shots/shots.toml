@@ -167,8 +167,8 @@ caption = "Movies, under the categories: films that are free to watch."
 id = "movies-film"
 page = "movies.md"
 under = "Every other film"
-take = "movies:film:101+@main"
-crop = [190, 150, 964, 435]
+take = "theme:classic+movies:film:101+@main"
+crop = [152, 120, 771, 348]
 alt = "A film's page on Movies: its picture, year, length, kinds and rating, Watch later, and the start of its story"
 caption = "A film's page, here an open film shown with test data. This product uses the TMDB API but is not endorsed or certified by TMDB."
 

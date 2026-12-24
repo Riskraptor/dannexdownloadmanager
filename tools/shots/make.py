@@ -204,8 +204,8 @@ def shoot(shots: list[dict], bin_dir: Path, work: str | None, extra: list[str]) 
     if not takes:
         return
     # A take that changes something first ("theme:breeze+@main") goes last, so it doesn't
-    # change the other shots.
-    takes.sort(key=lambda t: "+" in t)
+    # change the other shots; one that leaves the list for another page, after those of the list.
+    takes.sort(key=lambda t: ("+" in t, "movies:" in t))
     torrent = ROOT / "tools" / "lab" / "Open Movie Night.torrent"
     for mode in ("light", "dark"):
         out = RAW / mode

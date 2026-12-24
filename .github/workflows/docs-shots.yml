@@ -140,8 +140,12 @@ jobs:
           # Browser integration set up, as the installer does it, so the browser offer window shows
           # a computer where it works (this runner's own user only).
           & target\debug\dannexdownloadmanager-nmhost.exe --register
-          # On the screen, as nobody watches it: llvmpipe draws nothing off the screens.
+          # On the screen, as nobody watches it: llvmpipe draws nothing off the screens. The
+          # pointer waits in the corner, not over a window whose tooltip would be in the picture.
           $at = "40,40"
+          Add-Type -AssemblyName System.Windows.Forms
+          $corner = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point ($corner.Right - 1), ($corner.Bottom - 1)
           # Every window of docs-shots.ps1's own list, light (docs/images) and dark (the site's
           # night pictures, and the README's dark main window), then the Arabic main window.
           tools\lab\docs-shots.ps1 -Exe $exe -Server $srv -Torrent $torrent -Work $work -At $at @net -OutDir "$out\docs"

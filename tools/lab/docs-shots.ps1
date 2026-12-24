@@ -233,8 +233,9 @@ try {
   $env:MDM_OFFSCREEN = "1"
   # The windows that list browsers show made-up ones, never this computer's.
   $env:DDM_SAMPLE_BROWSERS = "1"
-  # Movies asks the lab's made-up film service, never the real one.
-  $env:MDM_FILMS_AT = "$base/"
+  # Movies asks the lab's made-up film service, never the real one (DDM takes only an address of
+  # this computer for it, not -UrlHost's name).
+  $env:MDM_FILMS_AT = "http://127.0.0.1:$Port/"
   if ($At) { $env:MDM_OFFSCREEN_AT = $At }
   if (-not $NoFetch) { $env:MDM_TEST_FETCH = "1" }
   $app = Start-Process -PassThru $Exe
@@ -447,7 +448,7 @@ try {
   Ours | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
   if ($srv) { Stop-Process -Id $srv.Id -ErrorAction SilentlyContinue }
   if ($dns) { Stop-Process -Id $dns.Id -ErrorAction SilentlyContinue }
-  Remove-Item Env:MDM_DATA_DIR, Env:MDM_ZOOM, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_TEST_FETCH, Env:MDM_CRASH_TEST, Env:DDM_SAMPLE_BROWSERS -ErrorAction SilentlyContinue
+  Remove-Item Env:MDM_DATA_DIR, Env:MDM_ZOOM, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_TEST_FETCH, Env:MDM_CRASH_TEST, Env:DDM_SAMPLE_BROWSERS, Env:MDM_FILMS_AT -ErrorAction SilentlyContinue
   # The downloads (a 6 GB file partly fetched) don't stay behind.
   Start-Sleep 1
   Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
