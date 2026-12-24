@@ -3,6 +3,9 @@ package ke.co.kavangi.dannex.browser
 import android.net.Uri
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 /** What a site may ask to use. */
 enum class Use { LOCATION, CAMERA, MICROPHONE, PROTECTED_VIDEO }
@@ -26,8 +29,21 @@ sealed class BrowserAsk(val tab: Tab?) {
     abstract fun dismissed()
 }
 
-/** Save this file? (its name, size, folder) */
-class AskSave(tab: Tab?, val file: PendingFile, private val onDropped: () -> Unit = {}) : BrowserAsk(tab) {
+/** Save this file? (its name, size, folder) [nameless]: its page made it, and hasn't said what it is called. */
+class AskSave(tab: Tab?, val file: PendingFile, private val nameless: Boolean = false, private val onDropped: () -> Unit = {}) : BrowserAsk(tab) {
+    /** What its page called it after all, once the person was asked already. */
+    var called by mutableStateOf<String?>(null)
+        private set
+
+    val name: String get() = called ?: file.name
+
+    /** The page's name for the file at [url]; false when it isn't this one, or this one has a name. */
+    fun calls(url: String, name: String): Boolean {
+        if (!nameless || called != null || file.url != url) return false
+        called = name
+        return true
+    }
+
     fun taken() = once {}
     override fun dismissed() = once(onDropped)
 }

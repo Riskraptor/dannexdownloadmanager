@@ -212,6 +212,8 @@ class FindsTest {
         assertNull("no such height", seen[0].height)
         assertNull(seen[1].kind)
         assertEquals(PageMessage.Locked, PageMessage.read("""{"t":"locked"}"""))
+        assertTrue(PageMessage.names("""{"t":"name","u":"blob:https://a.example/1","n":"notes.txt"}"""))
+        assertFalse(PageMessage.names("""{"t":"names","u":"https://a.example/","c":"","i":""}"""))
         assertEquals(PageMessage.Piece("k1", "QUJD", false), PageMessage.read("""{"t":"piece","k":"k1","d":"QUJD"}"""))
         assertEquals(PageMessage.Size("k1", 5_000_000_000), PageMessage.read("""{"t":"size","k":"k1","z":5000000000}"""))
         assertNull(PageMessage.read("""{"t":"size","k":"k1","z":-1}"""))

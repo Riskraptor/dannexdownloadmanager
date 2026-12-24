@@ -29,10 +29,10 @@ class ShareOnPhoneTest {
         Intent(context, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
     @Test
-    fun a_tiktok_share_shows_its_link() {
-        val text = "Watch this video on TikTok Lite! https://vm.tiktok.com/ZMtest123/ #fyp"
+    fun a_link_among_the_words_shared_is_shown() {
+        val text = "Watch this film on Open Films! https://example.org/ZMtest123/ #films"
         ActivityScenario.launch<ShareActivity>(shareText(text)).use {
-            compose.waitUntil(10_000) { compose.onAllNodes(hasText("vm.tiktok.com", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10_000) { compose.onAllNodes(hasText("https://example.org/ZMtest123/", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText(context.getString(R.string.share_title)).assertExists()
         }
     }

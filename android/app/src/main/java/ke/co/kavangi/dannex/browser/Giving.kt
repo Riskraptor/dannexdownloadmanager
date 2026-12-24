@@ -82,6 +82,18 @@ fun Browser.allowFiles(t: Tab) {
     t.heldFile = false
 }
 
+/**
+ * [t]'s page says what it calls the file it made at [url]. That and the file itself come by two
+ * ways, and either may be the first here: the person may have been asked about it already.
+ */
+internal fun Browser.named(t: Tab, url: String, name: String) {
+    if (name.isBlank()) return
+    if (asks.none { it is AskSave && it.tab === t && it.calls(url, madeName(name, it.file.mime)) }) t.names[url] = name
+}
+
+private fun madeName(given: String?, mime: String?): String =
+    Types.typed(given?.let { Naming.sanitize(it) }?.takeIf { it.isNotBlank() } ?: "download", mime)
+
 /** A file [t]'s page made itself: its beginning is taken in while the person is asked about it. */
 private fun Browser.make(t: Tab, url: String, mime: String?) {
     val data = url.startsWith("data:", ignoreCase = true)
@@ -98,14 +110,14 @@ private fun Browser.make(t: Tab, url: String, mime: String?) {
     val file = MadeFile(key, File(made, key), t.id, needsPage = !data) { if (data) written(key, url) else main.launch { page?.invoke(PageScripts.next(key)) } }
     val given = t.names.remove(url.take(2_000))
     val type = mime ?: if (data) url.substring(5).substringBefore(',').substringBefore(';').trim().ifEmpty { null } else null
-    val name = Types.typed(given?.let { Naming.sanitize(it) }?.takeIf { it.isNotBlank() } ?: "download", type)
     val ask = AskSave(
         t,
         PendingFile(
             // Its address means nothing once the page is gone; kept so that the list can tell it apart.
-            url = if (data) "data:" else url.take(2_000), name = name, mime = type,
+            url = if (data) "data:" else url.take(2_000), name = madeName(given, type), mime = type,
             page = t.url.takeIf { Address.isWeb(it) }, title = t.title.ifBlank { null }, isPrivate = t.isPrivate, made = file,
         ),
+        nameless = given == null,
     ) {
         t.pushes.refused()
         throwAway(file)

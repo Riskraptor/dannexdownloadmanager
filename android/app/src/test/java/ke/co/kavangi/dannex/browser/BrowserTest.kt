@@ -449,6 +449,26 @@ class BrowserTest {
     }
 
     @Test
+    fun a_file_that_comes_before_its_name_takes_it_and_no_other_does() {
+        val t = typed("https://films.example/")
+        t.loads("https://films.example/")
+        t.speaker = {}
+        t.gives("blob:https://films.example/1", "text/plain")
+        val first = b.asks.single() as AskSave
+        assertEquals("download.txt", first.name)
+        b.named(t, "blob:https://films.example/2", "other.txt")
+        b.named(t, "blob:https://films.example/1", " ")
+        assertEquals("download.txt", first.name)
+        b.named(t, "blob:https://films.example/1", "my/notes")
+        assertEquals("my_notes.txt", first.name)
+        // Clicked again: that is the next file's name, not another one for this.
+        b.named(t, "blob:https://films.example/1", "again.txt")
+        assertEquals("my_notes.txt", first.name)
+        assertEquals("again.txt", t.names["blob:https://films.example/1"])
+        assertEquals("other.txt", t.names["blob:https://films.example/2"])
+    }
+
+    @Test
     fun a_file_goes_with_the_page_that_had_it_or_when_that_never_answers() {
         val t = typed("https://films.example/")
         t.loads("https://films.example/")
