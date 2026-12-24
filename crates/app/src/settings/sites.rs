@@ -219,6 +219,19 @@ impl Settings {
             }
         }
     }
+
+    /// The sites' numbers of connections as Connection's Exceptions too, as the list is written:
+    /// a DDM from before the sites' list (2.4.5) reads only those, and saves its list without the
+    /// sites. Taken back to it, a list kept them there and on the way back. Read here again, they
+    /// change nothing (`exceptions_into_sites`).
+    pub fn sites_as_exceptions(&mut self) {
+        self.conn_exceptions = self
+            .sites
+            .iter()
+            .filter(|s| s.connections > 0 && !s.site.trim().is_empty())
+            .map(|s| (s.site.trim().to_owned(), s.connections))
+            .collect();
+    }
 }
 
 #[cfg(test)]

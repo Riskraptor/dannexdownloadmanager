@@ -366,7 +366,11 @@ impl ListCopy {
                 .map(Item::saved_copy)
                 .collect(),
             columns: columns.clone(),
-            settings: settings.for_disk(),
+            settings: {
+                let mut disk = settings.for_disk();
+                disk.sites_as_exceptions();
+                disk
+            },
             queues: queues.to_vec(),
             unanswered: unanswered(items),
             closed: false,

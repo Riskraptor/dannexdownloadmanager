@@ -256,7 +256,8 @@ pub struct Settings {
     /// Connection: the sites with settings of their own (settings/sites.rs).
     pub sites: Vec<Site>,
     /// Connection's Exceptions of a list from before those (server, number): read, and moved
-    /// into them as the list loads (`exceptions_into_sites`).
+    /// into them as the list loads (`exceptions_into_sites`); written from them for a DDM from
+    /// before, which reads only these (`sites_as_exceptions`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub conn_exceptions: Vec<(String, u32)>,
     /// Proxy / Socks: 0 none (straight to the server), 1 system, 2 automatic script, 3 manual.
