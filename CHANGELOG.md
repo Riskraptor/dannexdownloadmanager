@@ -235,6 +235,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed: freezes are reported again, and a computer waking from sleep isn't taken for one.
 - Fixed: a saved sign-in is used only for the folder it was saved for, and a secure DNS server is
   found through the network adapter you chose.
+- Fixed: after a start while other programs kept the computer busy, DDM drew its windows without
+  the graphics card for a week. It now tries the card again an hour later.
+- Fixed: on Windows without a graphics card's driver (some virtual machines, Remote Desktop), DDM
+  kept the processor busy all the time.
+- Fixed: while the clipboard couldn't be read (another program held it, or a Linux desktop without
+  one), DDM drew its windows several times a second instead of resting.
 
 ### The list and DDM's windows
 

@@ -369,13 +369,15 @@ impl App {
         // answered just means no look at the clipboard.
         let Some(before) = self.clip_seen.clone() else {
             match self.clip_asked {
-                // One that couldn't be read (another program held it) is asked for again.
+                // One that couldn't be read (another program holds it, no clipboard at all) waits
+                // for the reader's own next look that can be made, which wakes the window: asked
+                // for again here, every answer brought the next ask, and the window drew several
+                // times a second for as long as that lasted.
                 Some(ask) => {
-                    if let Some(found) = crate::clipboard::found(ask) {
+                    if let Some(crate::clipboard::Found::Holds(text)) = crate::clipboard::found(ask)
+                    {
                         self.clip_asked = None;
-                        if let crate::clipboard::Found::Holds(text) = found {
-                            self.clip_seen = Some(text.map(|t| t.trim().to_owned()));
-                        }
+                        self.clip_seen = Some(text.map(|t| t.trim().to_owned()));
                     }
                 }
                 None => self.clip_asked = Some(crate::clipboard::ask()),

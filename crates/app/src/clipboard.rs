@@ -59,6 +59,8 @@ struct State {
     reads: u64,
     /// The last one couldn't be made ([`Found::Unread`]).
     unread: bool,
+    /// Someone asked while it couldn't be read: the window is woken once it can be.
+    owed: bool,
     /// The clipboard monitor is on: the reader looks every second by itself.
     monitor: bool,
     closed: bool,
@@ -138,19 +140,22 @@ impl Reader {
                         Found::Holds(text) => *text != before,
                         Found::Unread => false,
                     };
-                    {
+                    let owed = {
                         let mut s = worker.lock();
                         s.unread = found == Found::Unread;
+                        let owed = s.owed && !s.unread;
+                        s.owed = s.unread && (s.owed || wake_asked);
                         if let Found::Holds(text) = found {
                             s.text = text;
                             s.reads += 1;
                         }
                         s.answered = ask;
-                    }
+                        owed
+                    };
                     // The window is woken for an answer someone waits for, or for news: a look
                     // of the monitor's that found the same text costs it no frame (it woke the
                     // window twice a second for nothing, MDM_FRAME_STATS).
-                    if wake_asked || changed {
+                    if wake_asked || changed || owed {
                         wake();
                     }
                 }
@@ -493,6 +498,57 @@ mod tests {
         let ask = r.ask();
         assert_eq!(wait(&r, ask), Some(None));
         assert_eq!(r.found(ask), Some(Found::Unread));
+    }
+
+    /// The clipboard can't be read for a long time (its owner hangs, a desktop without one): an
+    /// ask is answered so once, the monitor's looks after it cost the window nothing, and the
+    /// first that can be made wakes it, with or without text. The window asked again at every
+    /// answer, each answer woke it, and it drew several times a second without end.
+    #[test]
+    fn a_clipboard_that_cant_be_read_keeps_nobody_awake() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+        let readable = Arc::new(AtomicBool::new(false));
+        let reads = Arc::new(AtomicUsize::new(0));
+        let wakes = Arc::new(AtomicUsize::new(0));
+        let (can, read_count, counted) = (readable.clone(), reads.clone(), wakes.clone());
+        let r = Reader::with_monitor_every(
+            move || {
+                read_count.fetch_add(1, SeqCst);
+                if can.load(SeqCst) {
+                    Found::Holds(None)
+                } else {
+                    Found::Unread
+                }
+            },
+            move || {
+                counted.fetch_add(1, SeqCst);
+            },
+            Duration::from_millis(5),
+        );
+        let until = |cond: &dyn Fn() -> bool| {
+            let end = Instant::now() + Duration::from_secs(5);
+            while !cond() && Instant::now() < end {
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            cond()
+        };
+        r.monitor(true);
+        let ask = r.ask();
+        assert_eq!(wait(&r, ask), Some(None));
+        assert_eq!(r.found(ask), Some(Found::Unread));
+        assert!(until(&|| wakes.load(SeqCst) == 1), "told so");
+        let from = reads.load(SeqCst);
+        assert!(
+            until(&|| reads.load(SeqCst) >= from + 5),
+            "it keeps looking"
+        );
+        assert_eq!(wakes.load(SeqCst), 1, "and wakes nobody for it");
+        readable.store(true, SeqCst);
+        assert!(until(&|| wakes.load(SeqCst) == 2), "until it can be read");
+        assert_eq!(r.found(ask), Some(Found::Holds(None)), "the same ask");
+        let from = reads.load(SeqCst);
+        assert!(until(&|| reads.load(SeqCst) >= from + 5));
+        assert_eq!(wakes.load(SeqCst), 2);
     }
 
     /// An ask is answered by a read that started after it: a text copied just before a dialog
