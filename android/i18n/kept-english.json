@@ -1,1 +1,36 @@
-{}
+{
+ "af": [
+  "stopped_title",
+  "video_added"
+ ],
+ "az": [
+  "stopped_title",
+  "video_added"
+ ],
+ "el": [
+  "stopped_title",
+  "video_added"
+ ],
+ "ka": [
+  "stopped_title"
+ ],
+ "sq": [
+  "stopped_title"
+ ],
+ "te": [
+  "video_rate"
+ ],
+ "tr": [
+  "stopped_title",
+  "video_added"
+ ],
+ "ug": [
+  "video_rate"
+ ],
+ "ur": [
+  "stopped_title"
+ ],
+ "zh-hant": [
+  "video_rate"
+ ]
+}
