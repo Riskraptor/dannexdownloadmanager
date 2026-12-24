@@ -106,14 +106,27 @@ pub async fn download(
         max_retries: net.max_retries.max(CONNECTION_RETRIES),
         ..net.clone()
     };
-    with_tries(tries, on, || {
+    let net = &net;
+    with_tries(tries, on, || async move {
+        let_go(path).await;
         watch_stall(
             progress,
             stall,
-            crate::fetch_verified(url, path, expected, &net, Some(progress)),
+            crate::fetch_verified(url, path, expected, net, Some(progress)),
         )
+        .await
     })
     .await
+}
+
+/// Waits until no other download has `path`: a try given up ([`watch_stall`]) still writes down
+/// how far it got, on a busy disk longer than the pause before the next try, which would find
+/// the file in use by it. A minute at most: what holds it then says so.
+async fn let_go(path: &Path) {
+    let since = std::time::Instant::now();
+    while mdm_engine::naming::is_reserved(path) && since.elapsed() < Duration::from_secs(60) {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
 }
 
 /// `fetch`, given up (dropped: the engine stops, its resume state saved) once no byte has come
@@ -472,6 +485,35 @@ Connection: close
 
     /// Only what the network did is tried again, less often each time; a file that isn't the
     /// signed one, a missing file or a full disk never.
+    /// A try given up that still has the file (its state being written to a busy disk): the next
+    /// one waits for it instead of ending the update with "in use".
+    #[tokio::test]
+    async fn the_next_try_waits_for_the_one_before_to_let_go() {
+        let lab = mdm_labserver::LabServer::start(Default::default())
+            .await
+            .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("update.bin.download");
+        let before = mdm_engine::naming::reserve(&path).unwrap();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(700)).await;
+            drop(before);
+        });
+        download(
+            &lab.url("/gen/1M/update.bin?seed=5"),
+            &path,
+            lab_sha256(5, 1 << 20),
+            &crate::net(mdm_engine::Proxy::None),
+            &Progress::default(),
+            1,
+            STALL,
+            &|_| {},
+        )
+        .await
+        .unwrap();
+        assert_eq!(std::fs::metadata(&path).unwrap().len(), 1 << 20);
+    }
+
     #[test]
     fn only_the_networks_failures_are_tried_again() {
         use mdm_engine::Error as Engine;

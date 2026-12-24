@@ -513,7 +513,8 @@ fn active() -> &'static Mutex<HashSet<PathBuf>> {
     ACTIVE.get_or_init(Default::default)
 }
 
-fn is_reserved(p: &Path) -> bool {
+/// Whether a download in this process has `p` ([`reserve`]).
+pub fn is_reserved(p: &Path) -> bool {
     active().lock().unwrap().contains(p)
 }
 
