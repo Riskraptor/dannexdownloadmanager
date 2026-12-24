@@ -150,6 +150,7 @@ fun OneRow(
     titleMaxLines: Int = 2,
     /** Between the title and the summary: more where both run over several lines. */
     gap: Dp = 2.dp,
+    summaryMaxLines: Int = Int.MAX_VALUE,
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -198,6 +199,7 @@ fun OneRow(
                     summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (summaryAccent && enabled) c.accent else c.textSecondary,
+                    maxLines = summaryMaxLines, overflow = TextOverflow.Ellipsis,
                 )
             }
         }

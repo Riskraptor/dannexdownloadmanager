@@ -79,7 +79,7 @@ object SupportReport {
             appendLine("Free where downloads go: ${if (free >= 0) Formats(c).size(free) else "unknown"}")
             appendLine()
             appendLine("Settings:")
-            appendLine(SettingsFile.export(s))
+            appendLine(SettingsFile.export(s, g.browserSettings.current()))
             appendLine()
             appendLine("Log of this run (newest last):")
             log().forEach { appendLine(strip(it)) }

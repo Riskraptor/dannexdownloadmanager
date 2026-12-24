@@ -49,6 +49,7 @@ object Licenses {
     const val ZLIB = "Zlib"
     const val BZIP2 = "bzip2-1.0.6"
     const val BSD0 = "0BSD"
+    const val MPL = "MPL-2.0"
 
     fun raw(license: String): Int = when (license) {
         APACHE -> R.raw.license_apache_2_0
@@ -62,6 +63,7 @@ object Licenses {
         ZLIB -> R.raw.license_zlib
         BZIP2 -> R.raw.license_bzip2
         BSD0 -> R.raw.license_0bsd
+        MPL -> R.raw.license_mpl_2_0
         else -> R.raw.license_gpl_3_0
     }
 
@@ -69,7 +71,7 @@ object Licenses {
     val all = listOf(
         Library("AndroidX Core, Activity, Lifecycle", "The Android Open Source Project", APACHE),
         Library("Jetpack Compose (UI, Foundation, Material 3, Material Icons)", "The Android Open Source Project", APACHE),
-        Library("AndroidX Room, WorkManager, DataStore, DocumentFile", "The Android Open Source Project", APACHE),
+        Library("AndroidX Room, WorkManager, DataStore, DocumentFile, WebKit", "The Android Open Source Project", APACHE),
         Library("AndroidX CameraX", "The Android Open Source Project", APACHE),
         Library("AndroidX Media3 (ExoPlayer, Session, UI, OkHttp, Muxer)", "The Android Open Source Project", APACHE),
         Library("Kotlin standard library, kotlinx.coroutines, kotlinx.serialization", "JetBrains s.r.o.", APACHE),
@@ -93,6 +95,9 @@ object Licenses {
         Library("zlib", "Jean-loup Gailly, Mark Adler", ZLIB),
         Library("bzip2", "Julian R Seward", BZIP2),
         Library("liblzma", "The XZ Utils authors", BSD0),
+        Library("adblock-rust", "Brave Software, Inc. and its contributors", MPL),
+        // Not in the app: the phone fetches them from their publisher.
+        Library("EasyList, EasyPrivacy (the shield's lists)", "The EasyList authors, easylist.to", GPL3),
     )
 }
 

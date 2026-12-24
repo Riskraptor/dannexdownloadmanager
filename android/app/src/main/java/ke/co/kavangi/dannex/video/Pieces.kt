@@ -1,6 +1,8 @@
 package ke.co.kavangi.dannex.video
 
 import ke.co.kavangi.dannex.core.Backoff
+import ke.co.kavangi.dannex.core.Referers
+import ke.co.kavangi.dannex.core.SiteCookies
 import ke.co.kavangi.dannex.downloads.Calls
 import ke.co.kavangi.dannex.downloads.DownloadFiles
 import ke.co.kavangi.dannex.downloads.SpeedLimiter
@@ -28,24 +30,32 @@ import javax.crypto.spec.SecretKeySpec
 /** The site no longer answers these addresses (they ran out, or it wants new ones): looked up again. */
 class Refused(val status: Int) : IOException("HTTP $status")
 
-/** What a request for a stream goes out with. */
-class Asking(val userAgent: String, val headers: Map<String, String>, val cookies: String?, val referer: String?) {
+/**
+ * What a request for a stream goes out with. All of it was given for [home]: a stream's pieces are
+ * often on another site, which gets neither the cookies nor a sign-in, and is told of the page no
+ * more than a browser tells it.
+ */
+class Asking(val userAgent: String, val headers: Map<String, String>, val cookies: String?, referer: String?, private val home: String) {
+    /** The page these are asked for from: as its own request said, else as told. */
+    val referer: String? = headers.entries.firstOrNull { it.key.equals("Referer", true) }?.value ?: referer
+
     /** [headers] without those a request sets itself. */
     val clean: Map<String, String> get() = headers.filterKeys { it.lowercase() !in OWN }
 
     fun request(url: String, from: Long = -1, to: Long = -1): Request = Request.Builder().url(url).apply {
+        val there = SiteCookies.goWith(home, url)
         header("User-Agent", userAgent)
         // Bytes as they are on the server; a list or a key is asked for the same way.
         header("Accept-Encoding", "identity")
-        referer?.let { header("Referer", it) }
-        for ((k, v) in headers) if (k.lowercase() !in OWN) runCatching { header(k, v) }
-        cookies?.takeIf { it.isNotBlank() }?.let { runCatching { header("Cookie", it) } }
+        Referers.onward(referer, home, url)?.let { runCatching { header("Referer", it) } }
+        for ((k, v) in clean) if (there || !k.equals("Authorization", true)) runCatching { header(k, v) }
+        cookies?.takeIf { there && it.isNotBlank() }?.let { runCatching { header("Cookie", it) } }
         if (from >= 0) header("Range", if (to >= 0) "bytes=$from-$to" else "bytes=$from-")
     }.build()
 
     companion object {
         /** Set by the request itself, never copied from a page's. */
-        private val OWN = setOf("accept-encoding", "range", "host", "connection", "content-length", "cookie", "if-range", "if-none-match", "if-modified-since")
+        private val OWN = setOf("accept-encoding", "range", "host", "connection", "content-length", "cookie", "referer", "if-range", "if-none-match", "if-modified-since")
     }
 }
 

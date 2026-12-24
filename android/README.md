@@ -8,8 +8,10 @@ them, sending files both ways, torrent search through them), at home and from an
 Kotlin, Jetpack Compose (One UI's look: large titles, rounded cards, a floating tab bar, the
 side panel), Media3, OkHttp, Room, WorkManager, libtorrent4j, and a small Rust library for iroh.
 GPL-3.0-or-later, as the rest of DDM. Nothing leaves the phone but the downloads themselves, the
-requests to your own computers, and (when allowed in Settings) one look a day at the releases pages
-on GitHub of DDM and, once videos were saved, of what reads their pages: no analytics, no Google services, no proprietary SDK.
+pages and searches you open in its browser, the requests to your own computers, the browser's block
+lists (fetched from easylist.to every few days; which pages you open is not sent), and (when allowed
+in Settings) one look a day at the releases pages on GitHub of DDM and, once videos were saved, of
+what reads their pages: no analytics, no Google services, no proprietary SDK.
 
 ## Build
 

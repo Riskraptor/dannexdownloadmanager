@@ -224,7 +224,7 @@ class VideoTransfers(
 
         private fun asking(src: Source): Asking {
             fun named(k: String) = src.headers.entries.firstOrNull { it.key.equals(k, true) }?.value
-            return Asking(named("User-Agent") ?: row.userAgent ?: kit.userAgent, src.headers.filterKeys { !it.equals("User-Agent", true) && !it.equals("Referer", true) }, src.cookies, named("Referer"))
+            return Asking(named("User-Agent") ?: row.userAgent ?: kit.userAgent, src.headers.filterKeys { !it.equals("User-Agent", true) }, src.cookies, null, src.url)
         }
 
         // ---- streams fetched, then put together ----------------------------------------------
@@ -319,7 +319,7 @@ class VideoTransfers(
             for (s in plan.subtitles) {
                 val file = work.subtitles(s.code)
                 if (file.exists()) continue
-                val asking = Asking(row.userAgent ?: kit.userAgent, s.headers, s.cookies, null)
+                val asking = Asking(row.userAgent ?: kit.userAgent, s.headers, s.cookies, null, s.url)
                 val text = try {
                     SubtitleText.of(kit.http, asking, s.url)
                 } catch (e: CancellationException) {
@@ -334,7 +334,8 @@ class VideoTransfers(
 
         /** [done], with its subtitles beside it under its name; the work folder goes. */
         private suspend fun finished(plan: Plan, done: DownloadEntity): DownloadEntity {
-            row = done
+            // From a private tab: where it was found isn't kept once it is here.
+            row = if (wanted.privately) done.copy(title = null, page = null, referer = null, cookies = null) else done
             for (s in plan.subtitles) {
                 val file = work.subtitles(s.code).takeIf { it.exists() } ?: continue
                 val bytes = file.readBytes()

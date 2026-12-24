@@ -2046,4 +2046,382 @@
     <string name="video_unable_old">Saving videos from their pages needs Android 7 or newer. DDM on a computer can do it.</string>
     <string name="video_unable_build">This copy of DDM doesn\'t carry the part that reads video pages. DDM on a computer can do it.</string>
     <string name="video_unable_pair">Pair one in the Computers tab.</string>
+
+    <!-- ======== The browser (docs/phone-browser.md) ======== -->
+    <!-- Over a page: buttons without words, read aloud by TalkBack. -->
+    <string name="browser_forward">Forward</string>
+    <string name="browser_menu">Menu</string>
+    <string name="browser_reload">Load again</string>
+    <string name="browser_stop">Stop loading</string>
+    <string name="browser_edit_address">Change the address</string>
+    <string name="browser_lock_secure">Secure connection</string>
+    <string name="browser_lock_open">Connection not secure</string>
+    <string name="browser_lock_broken">Certificate not good</string>
+    <!-- The shield stops ads and trackers in pages. -->
+    <string name="browser_shield">Shield</string>
+    <string name="browser_shield_up">The shield is up</string>
+    <string name="browser_shield_down">The shield is down</string>
+    <plurals name="browser_stopped">
+        <item quantity="one">Shield: %s ad or tracker stopped</item>
+        <item quantity="other">Shield: %s ads and trackers stopped</item>
+    </plurals>
+    <!-- The round amber button: what the page holds that can be saved. -->
+    <plurals name="browser_found">
+        <item quantity="one">%s thing to save on this page</item>
+        <item quantity="other">%s things to save on this page</item>
+    </plurals>
+    <string name="browser_found_none">Nothing to save found yet</string>
+    <string name="browser_found_title">Save from this page</string>
+    <string name="browser_found_locked">Nothing here can be saved</string>
+    <plurals name="browser_tabs">
+        <item quantity="one">Tabs: %s open</item>
+        <item quantity="other">Tabs: %s open</item>
+    </plurals>
+    <string name="browser_new_tab">New tab</string>
+    <string name="browser_new_private">New private tab</string>
+    <string name="browser_start_page">Start page</string>
+
+    <!-- The address field. -->
+    <string name="browser_address_hint">Search or type an address</string>
+    <string name="browser_paste_go">Open what was copied</string>
+    <string name="browser_open_address">Open this address</string>
+    <!-- %1$s: the search engine. -->
+    <string name="browser_search_with">Search with %1$s</string>
+    <string name="browser_switch_tab">Open already: go to its tab</string>
+    <string name="browser_bookmarked">Bookmarked</string>
+    <string name="browser_fill">Put it in the address field</string>
+
+    <!-- The start page. -->
+    <string name="browser_continue">Continue</string>
+    <string name="browser_most_used">Most visited</string>
+    <string name="browser_shield_week_none">The shield is up. What it stops is counted here.</string>
+    <!-- After a large number: "1,204 ads and trackers stopped this week". -->
+    <plurals name="browser_week">
+        <item quantity="one">ad or tracker stopped this week</item>
+        <item quantity="other">ads and trackers stopped this week</item>
+    </plurals>
+    <!-- %2$s is the number, written out. -->
+    <plurals name="browser_week_count">
+        <item quantity="one">%s stopped this week</item>
+        <item quantity="other">%s stopped this week</item>
+    </plurals>
+    <string name="browser_shield_fetching">Getting the shield\'s lists of ads and trackers…</string>
+    <string name="browser_shield_failed">The shield\'s lists couldn\'t be fetched, so it is down. They are tried again by themselves.</string>
+    <string name="browser_shield_absent">The shield isn\'t in this build of DDM.</string>
+    <string name="browser_shield_off_everywhere">The shield is off for every site.</string>
+
+    <!-- Private tabs. -->
+    <string name="browser_private_title">Private tab</string>
+    <string name="browser_private_keeps">Pages opened in private tabs aren\'t put in the history, and their tabs don\'t come back.</string>
+    <string name="browser_private_apart">Sign-ins and cookies are kept apart, and go when the last private tab is closed.</string>
+    <string name="browser_private_shared">This phone\'s web view can\'t keep sign-ins apart: sites know you here as in your other tabs. A newer Android System WebView can.</string>
+    <string name="browser_private_not">What you download stays on the phone. Sites and your network can still see you.</string>
+
+    <!-- The tabs. -->
+    <string name="browser_tabs_title">Tabs</string>
+    <string name="browser_tabs_grid">Show as pictures</string>
+    <string name="browser_tabs_list">Show as a list</string>
+    <string name="browser_no_tabs_title">No tabs open</string>
+    <string name="browser_no_private_title">No private tabs</string>
+    <!-- The two sides of the tabs page, each with how many are open. -->
+    <string name="browser_side_usual">Tabs (%1$s)</string>
+    <string name="browser_side_private">Private (%1$s)</string>
+    <!-- %1$s: the page's name. -->
+    <string name="browser_close_tab">Close %1$s</string>
+    <string name="browser_close_all">Close all tabs</string>
+    <plurals name="browser_closed">
+        <item quantity="one">%s tab closed lately</item>
+        <item quantity="other">%s tabs closed lately</item>
+    </plurals>
+    <string name="browser_tab_closed">%1$s closed</string>
+    <plurals name="browser_tabs_closed">
+        <item quantity="one">%s tab closed</item>
+        <item quantity="other">%s tabs closed</item>
+    </plurals>
+    <string name="browser_opened_behind">Opened in a new tab</string>
+    <!-- Goes to the tab that was just opened. -->
+    <string name="browser_go_there">Go there</string>
+
+    <!-- What a page holds. -->
+    <string name="browser_group_all">All</string>
+    <string name="browser_group_videos">Videos</string>
+    <string name="browser_group_sounds">Sounds</string>
+    <string name="browser_group_subtitles">Subtitles</string>
+    <string name="browser_group_files">Files</string>
+    <string name="browser_group_pictures">Pictures</string>
+    <string name="browser_looking">Looking…</string>
+    <string name="browser_nothing_title">Nothing to save yet</string>
+    <string name="browser_nothing_text">Start the video or the sound on the page: it shows here as soon as the page asks for it.</string>
+    <string name="browser_no_pictures">No pictures found</string>
+    <string name="browser_no_pictures_text">Very small ones are left out. Scroll down the page and look again: many pages load theirs on the way.</string>
+    <string name="browser_locked">This page plays protected video (DRM). It can\'t be saved.</string>
+    <string name="browser_find_locked">Protected (DRM): can\'t be saved</string>
+    <string name="browser_find_live">Live</string>
+    <!-- A video sent in pieces; its qualities are chosen next. -->
+    <string name="browser_find_stream">Choose its quality next</string>
+    <string name="browser_find_asking">Asking for its size…</string>
+    <string name="browser_select_all">Choose all</string>
+    <plurals name="browser_more_finds">
+        <item quantity="one">and %s more: choose a kind above to see it</item>
+        <item quantity="other">and %s more: choose a kind above to see them</item>
+    </plurals>
+    <string name="browser_save_none">Choose what to save</string>
+    <plurals name="browser_save_n">
+        <item quantity="one">Save %s</item>
+        <item quantity="other">Save %s</item>
+    </plurals>
+    <!-- %1$s: the file's name. -->
+    <string name="browser_save_one">Save %1$s</string>
+    <string name="browser_video_page">This page\'s video</string>
+    <string name="browser_video_page_text">Choose its quality, its sound or its subtitles</string>
+    <string name="browser_video_pieces">The video playing here</string>
+    <string name="browser_video_pieces_text">It comes in pieces: DDM can look for the whole of it</string>
+
+    <!-- Saving a file of a page. -->
+    <string name="browser_save_title">Save this file?</string>
+    <string name="browser_size_unknown">Size not known</string>
+    <string name="browser_from">from %1$s</string>
+    <string name="browser_name">Name</string>
+    <!-- A button: the download joins the list, paused. -->
+    <string name="browser_later">Later</string>
+    <string name="browser_save_posted">The site made this file as the answer to a form. DDM asks for it again at its address, which some sites don\'t answer: if the download fails, save it in another browser.</string>
+    <string name="browser_save_coming">The page is making this file…</string>
+    <string name="browser_save_broken">The page didn\'t give its file. Try the page\'s own button once more.</string>
+    <string name="browser_save_full">There isn\'t enough room on the phone for this file. Free some space, then use the page\'s own button again.</string>
+    <string name="browser_save_failed">It couldn\'t be saved. Check the folder and the free space, then try again.</string>
+    <plurals name="browser_added">
+        <item quantity="one">%s download added</item>
+        <item quantity="other">%s downloads added</item>
+    </plurals>
+
+    <!-- The shield's sheet. -->
+    <plurals name="browser_stopped_here">
+        <item quantity="one">ad or tracker stopped on this page</item>
+        <item quantity="other">ads and trackers stopped on this page</item>
+    </plurals>
+    <string name="browser_shield_raise">Put it up</string>
+    <!-- A switch; %1$s is the site. -->
+    <string name="browser_shield_here">Shield on %1$s</string>
+    <string name="browser_shield_wrong">Page looks wrong? Lower the shield here</string>
+    <string name="browser_shield_down_text">Lowered for this site: its ads and trackers load</string>
+    <string name="browser_shield_settings">Shield settings</string>
+
+    <!-- A site: its connection, its certificate, what it may use. -->
+    <string name="browser_secure_text">What you send and receive here is encrypted. Only the site itself can read it.</string>
+    <string name="browser_open_text">Nothing is encrypted here: others on the network can read and change what you send and receive. Don\'t type passwords.</string>
+    <string name="browser_certificate">Certificate</string>
+    <!-- %1$s: who vouches for the site. -->
+    <string name="browser_cert_by">Given by %1$s</string>
+    <string name="browser_cert_for">Made for</string>
+    <string name="browser_cert_org">Organization</string>
+    <string name="browser_cert_issuer">Given by</string>
+    <string name="browser_cert_valid">Valid</string>
+    <string name="browser_cert_dates">from %1$s to %2$s</string>
+    <string name="browser_cert_names">Also for</string>
+    <plurals name="browser_cert_more">
+        <item quantity="one">and %s more</item>
+        <item quantity="other">and %s more</item>
+    </plurals>
+    <!-- The certificate's fingerprint (SHA-256). -->
+    <string name="browser_cert_print">Fingerprint</string>
+    <string name="browser_cert_show">Show the certificate</string>
+    <string name="browser_cert_hide">Hide the certificate</string>
+    <string name="browser_cert_expired">The site\'s certificate has run out. Check the phone\'s date too.</string>
+    <string name="browser_cert_early">The site\'s certificate isn\'t good yet. Check the phone\'s date.</string>
+    <string name="browser_cert_other">The certificate belongs to another site.</string>
+    <string name="browser_cert_untrusted">Nobody this phone trusts vouches for the site.</string>
+    <string name="browser_cert_invalid">The site\'s certificate isn\'t in order.</string>
+    <string name="browser_site_uses">This site may use</string>
+    <string name="browser_use_location">Your location</string>
+    <string name="browser_use_camera">Camera</string>
+    <string name="browser_use_microphone">Microphone</string>
+    <string name="browser_use_protected">Protected video</string>
+    <string name="browser_windows">Open windows by itself</string>
+    <string name="browser_use_ask">Asks first</string>
+    <string name="browser_use_yes">Allowed</string>
+    <string name="browser_use_no">Not allowed</string>
+    <!-- A button: the site never gets it (while the switch "Remember" is on). -->
+    <string name="browser_use_never">Don\'t allow</string>
+    <string name="browser_use_remember">Remember for this site</string>
+    <!-- Questions; %1$s is the site. -->
+    <string name="browser_ask_location">Let %1$s know where you are?</string>
+    <string name="browser_ask_camera">Let %1$s use the camera?</string>
+    <string name="browser_ask_microphone">Let %1$s use the microphone?</string>
+    <string name="browser_ask_both">Let %1$s use the camera and the microphone?</string>
+    <string name="browser_ask_protected">Let %1$s play protected video?</string>
+    <string name="browser_ask_protected_text">The site gets a number that stands for this phone. Such videos can\'t be saved.</string>
+    <string name="browser_window_held">The page wanted to open a window</string>
+    <string name="browser_files_held">The page wanted to give you more files</string>
+    <string name="browser_open_elsewhere">Open in another browser</string>
+
+    <!-- Leaving for another app, and other questions. -->
+    <string name="browser_leave">Open this link in another app?</string>
+    <!-- %1$s: the app. -->
+    <string name="browser_leave_to">Open this link in %1$s?</string>
+    <string name="browser_leave_text">%1$s wants to leave DDM.</string>
+    <string name="browser_stay">Stay here</string>
+    <string name="browser_no_app">No app on this phone opens this link</string>
+    <string name="browser_magnet">Add this torrent?</string>
+    <string name="browser_magnet_text">DDM reads what is in it first, then you choose.</string>
+    <string name="browser_magnet_bad">That link isn\'t a torrent DDM can read</string>
+    <string name="browser_this_page">This page</string>
+    <!-- Title of a message a site shows; %1$s is the site. -->
+    <string name="browser_page_says">%1$s says</string>
+    <string name="browser_page_leave">Leave this page?</string>
+    <string name="browser_page_leave_text">What you typed there may be lost.</string>
+    <string name="browser_page_leave_yes">Leave</string>
+    <string name="browser_page_mute">No more messages from this page</string>
+    <string name="browser_sign_in">Sign in to %1$s</string>
+    <string name="browser_sign_in_text">The site asks for a name and a password. DDM gives them to it and keeps neither.</string>
+    <string name="browser_sign_in_open">The connection isn\'t secure: others on the network can read the password.</string>
+    <string name="browser_sign_in_name">User name</string>
+    <string name="browser_sign_in_password">Password</string>
+    <string name="browser_sign_in_yes">Sign in</string>
+
+    <!-- A link or a picture held down. -->
+    <string name="browser_a_link">Link</string>
+    <string name="browser_a_picture">Picture</string>
+    <string name="browser_open_tab">Open in a new tab</string>
+    <string name="browser_open_private">Open in a private tab</string>
+    <string name="browser_save_link">Download the link</string>
+    <string name="browser_save_all_kind">Download all files like this one</string>
+    <string name="browser_save_all_kind_text">Those this page links to: you choose which</string>
+    <string name="browser_share_link">Share the link</string>
+    <string name="browser_save_picture">Save the picture</string>
+    <string name="browser_open_picture">Open the picture in a new tab</string>
+    <string name="browser_all_pictures">All pictures of this page</string>
+    <string name="browser_copied">Copied</string>
+
+    <!-- The menu. -->
+    <string name="browser_bookmark">Add to bookmarks</string>
+    <string name="browser_bookmarks">Bookmarks</string>
+    <string name="browser_history">History</string>
+    <string name="browser_find">Find in page</string>
+    <string name="browser_print">Print or save as PDF</string>
+    <string name="browser_print_failed">This page can\'t be printed here</string>
+    <string name="browser_desktop">Desktop site</string>
+    <string name="browser_desktop_text">This site as a computer gets it</string>
+    <string name="browser_settings">Browser settings</string>
+    <string name="browser_text_size">Text size here</string>
+    <string name="browser_text_smaller">Smaller text</string>
+    <string name="browser_text_larger">Larger text</string>
+    <string name="browser_find_hint">Words on this page</string>
+    <string name="browser_find_none">None</string>
+    <!-- Which one of how many: 3/12. -->
+    <string name="browser_find_of">%1$s/%2$s</string>
+    <string name="browser_find_before">The one before</string>
+    <string name="browser_find_next">The next one</string>
+    <string name="browser_find_close">End the search</string>
+
+    <!-- Bookmarks. -->
+    <string name="browser_bookmark_added">Bookmark added</string>
+    <string name="browser_bookmark_removed">Bookmark removed</string>
+    <string name="browser_no_bookmarks">No bookmarks here yet</string>
+    <string name="browser_no_bookmarks_text">On a page you like, open the menu and choose Add to bookmarks.</string>
+    <string name="browser_new_folder">New folder</string>
+    <plurals name="browser_in_folder">
+        <item quantity="one">%s bookmark</item>
+        <item quantity="other">%s bookmarks</item>
+    </plurals>
+    <string name="browser_edit">Edit</string>
+    <string name="browser_address">Address</string>
+    <string name="browser_move">Move to a folder</string>
+    <string name="browser_move_to">Move to</string>
+    <string name="browser_import">Import bookmarks</string>
+    <string name="browser_import_text">From the HTML file any browser exports</string>
+    <string name="browser_import_none">No bookmarks in that file</string>
+    <plurals name="browser_imported">
+        <item quantity="one">%s bookmark imported</item>
+        <item quantity="other">%s bookmarks imported</item>
+    </plurals>
+    <string name="browser_export">Export bookmarks</string>
+    <string name="browser_export_text">Into an HTML file other browsers can read</string>
+    <string name="browser_export_failed">The file couldn\'t be written</string>
+    <plurals name="browser_exported">
+        <item quantity="one">%s bookmark exported</item>
+        <item quantity="other">%s bookmarks exported</item>
+    </plurals>
+
+    <!-- History. -->
+    <string name="browser_history_search">Search in the history</string>
+    <string name="browser_history_off">History is off: pages you open aren\'t written down.</string>
+    <string name="browser_history_off_title">History is off</string>
+    <string name="browser_history_off_text">Pages you open aren\'t written down. You can turn it on in the browser\'s settings.</string>
+    <string name="browser_no_history">No pages yet</string>
+    <string name="browser_no_history_text">Pages you open show here, day by day. Private tabs never do.</string>
+    <string name="browser_today">Today</string>
+    <string name="browser_yesterday">Yesterday</string>
+    <string name="browser_clear_title">Clear the history</string>
+    <string name="browser_clear_hour">The last hour</string>
+    <string name="browser_clear_today">Today</string>
+    <string name="browser_clear_week">The last seven days</string>
+    <string name="browser_clear_all">Everything</string>
+    <string name="browser_clear_sites">Sites\' data too</string>
+    <string name="browser_clear_sites_text">Cookies and what sites keep on the phone, whatever their age: you are signed out everywhere</string>
+
+    <!-- In the place of a page that didn't open; %1$s is the site. -->
+    <string name="browser_offline">You are offline</string>
+    <string name="browser_offline_text">Connect to Wi-Fi or mobile data, then try again.</string>
+    <string name="browser_no_site">%1$s wasn\'t found</string>
+    <string name="browser_no_site_text">Check the address for a typing mistake. The site may also be gone, or kept out by your network.</string>
+    <string name="browser_no_answer">%1$s doesn\'t answer</string>
+    <string name="browser_no_answer_text">It may be busy or down. Try again in a moment.</string>
+    <string name="browser_no_answer_plain">It gave no answer over a secure connection. Some old sites and devices at home only have an open one.</string>
+    <string name="browser_try_plain">Try without a secure connection</string>
+    <string name="browser_stopped_title">This page was stopped</string>
+    <string name="browser_stopped_text">The phone needed its memory, or the page broke. It can be loaded again.</string>
+    <string name="browser_other_title">This page didn\'t open</string>
+    <!-- %1$s: the web view's own words, in English mostly. -->
+    <string name="browser_other_detail">What was said: %1$s</string>
+    <string name="browser_not_safe">%1$s isn\'t safe to open</string>
+    <string name="browser_not_safe_text">Someone may stand between you and the site. Nothing was sent to it.</string>
+    <string name="browser_go_back">Go back</string>
+    <string name="browser_no_view">No web view on this phone</string>
+    <string name="browser_no_view_text">Pages are shown by Android System WebView. Install it or turn it on in the phone\'s app settings, then try again.</string>
+
+    <!-- Settings, Browser. -->
+    <string name="browser_set_pages">Pages</string>
+    <string name="browser_set_engine">Search engine</string>
+    <string name="browser_set_engine_note">Used when what you type isn\'t an address. The words go to it, and to nobody else.</string>
+    <string name="browser_set_suggest">Suggestions while typing</string>
+    <string name="browser_set_suggest_text">From your history and bookmarks only: nothing is sent while you type</string>
+    <string name="browser_set_text">Text size of pages</string>
+    <string name="browser_set_dark">Dark pages</string>
+    <string name="browser_set_dark_text">While DDM is dark, sites without a dark look of their own are darkened</string>
+    <string name="browser_set_dark_not">This phone\'s web view can\'t do it. A newer Android System WebView can.</string>
+    <string name="browser_set_tabs">Tabs come back</string>
+    <string name="browser_set_tabs_text">Those open the last time, after DDM was closed; never private ones</string>
+    <string name="browser_set_shield_text">Stops ads and trackers in pages, on every site but those you lower it for</string>
+    <string name="browser_set_hides">Close up the gaps</string>
+    <string name="browser_set_hides_text">Hides the empty places ads leave in a page</string>
+    <string name="browser_set_lists">The shield\'s lists</string>
+    <string name="browser_set_lists_note">EasyList and EasyPrivacy, fetched from easylist.to every few days on Wi-Fi</string>
+    <!-- %1$s: a date. -->
+    <string name="browser_set_lists_at">Of %1$s; tap to fetch them now</string>
+    <string name="browser_set_lists_none">Not here yet; tap to fetch them</string>
+    <string name="browser_set_lists_done">The shield\'s lists are up to date</string>
+    <string name="browser_set_lists_failed">The lists couldn\'t be fetched</string>
+    <string name="browser_set_private">History and sites</string>
+    <string name="browser_set_history">Keep a history</string>
+    <string name="browser_set_history_text">Of the pages you open, on this phone only</string>
+    <string name="browser_set_days">Kept for</string>
+    <string name="browser_set_days_all">Until it is cleared</string>
+    <plurals name="browser_set_days_n">
+        <item quantity="one">%s day</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <string name="browser_set_clear_text">By time; what sites keep on the phone too, if you like</string>
+    <string name="browser_set_cleared">Cleared</string>
+    <string name="browser_set_forget">Forget sites each time</string>
+    <string name="browser_set_forget_text">Cookies and what sites keep are cleared whenever DDM starts anew: you sign in again</string>
+    <string name="browser_set_links">Links from other apps</string>
+    <string name="browser_set_opens">Open web links in DDM</string>
+    <string name="browser_set_opens_text">Android then offers DDM as the phone\'s browser</string>
+    <string name="browser_set_opens_is">DDM is this phone\'s browser</string>
+    <string name="browser_set_opens_could">Android offers DDM for web links; tap to make it the phone\'s browser</string>
+    <!-- Settings' main page, under Browser; %1$s is the search engine. -->
+    <string name="browser_set_sum">%1$s, shield up</string>
+    <string name="browser_set_sum_down">%1$s, shield down</string>
+    <!-- A button of the sheet other apps share links to. -->
+    <string name="browser_open_here">Open the page in DDM\'s browser</string>
 </resources>

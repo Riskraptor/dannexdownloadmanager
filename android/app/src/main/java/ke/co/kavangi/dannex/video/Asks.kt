@@ -1,5 +1,7 @@
 package ke.co.kavangi.dannex.video
 
+import ke.co.kavangi.dannex.browser.Address as BrowserAddress
+
 /** What the page reader is asked, word for word: apart from Android, so it can be checked against the reader itself. */
 object Asks {
     /** A look takes at most this long: a site that hasn't answered by then won't. */
@@ -48,7 +50,7 @@ object Asks {
      * from, for that site and what is under its name only; a secure page's over secure connections only.
      */
     fun cookieFile(url: String, cookies: String): String? {
-        val site = Address.cookieSite(url) ?: return null
+        val site = BrowserAddress.site(url) ?: return null
         val secure = if (Address.secure(url)) "TRUE" else "FALSE"
         val lines = cookies.split(';').mapNotNull { c ->
             val name = c.substringBefore('=').trim()

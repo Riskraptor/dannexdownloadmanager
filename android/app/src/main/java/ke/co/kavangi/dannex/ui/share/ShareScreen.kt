@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
 
 /** The share sheet: what came, where it goes, how it went. */
 @Composable
-fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: String?, download: Long?) -> Unit) {
+fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: String?, download: Long?) -> Unit, openPage: (String) -> Unit = {}) {
     val g = rememberGraph()
     val scope = rememberCoroutineScope()
     val settings by g.settings.flow.collectAsStateWithLifecycle()
@@ -403,7 +403,16 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    // A page rather than a file: it can be looked at here, and what it holds saved from it.
+                    if (link != null && !files && !busy && result == null && payload.fromBrowser.not() && Links.isHttp(link)) {
+                        Text(
+                            stringResource(R.string.browser_open_here), color = Ddm.colors.accent, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(20.dp)).clickable { openPage(link.trim()) }
+                                .padding(horizontal = 4.dp, vertical = 14.dp).testTag("share-open-page"),
+                        )
+                        Spacer(Modifier.weight(0.01f))
+                    }
                     Text(
                         stringResource(R.string.action_close),
                         color = Ddm.colors.accent,

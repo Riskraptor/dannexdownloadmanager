@@ -55,20 +55,6 @@ object Address {
         return h.lowercase().takeIf { it.isNotEmpty() }
     }
 
-    /**
-     * The name cookies given to [url]'s page belong to: its own host, and what is under it. Not the
-     * name above it: `m.video.example` is video.example's, but `m.github.io` is one person's and
-     * github.io everybody's. Which is which takes the list of endings people register names under.
-     */
-    fun cookieSite(url: String): String? = host(url)
-
-    /** Whether the cookies of [site]'s page may go to [url]: the same site, and never from a secure address to one that isn't. */
-    fun sameSite(url: String, site: String): Boolean {
-        val a = host(url) ?: return false
-        val b = cookieSite(site) ?: return false
-        return (a == b || a.endsWith(".$b")) && (secure(url) || !secure(site))
-    }
-
     fun secure(url: String): Boolean = url.startsWith("https://", true)
 
     /** A web address a program can be given: http(s), one line, no control characters. */

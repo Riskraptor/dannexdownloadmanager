@@ -380,7 +380,7 @@ class VideoTransfersTest {
         // Ended in the middle of a turn: the fourth never came, the fifth did; the second was gone from the site.
         for (n in listOf(0, 2, 4)) File(work.pieces(0), "000000$n").writeText("piece $n")
         File(work.pieces(0), "0000001.gone").createNewFile()
-        val s = Stream(0, Source(Source.LIST, "https://live.example/list.m3u8"), Asking("DDM test", emptyMap(), null, null), work, Wanted(live = true), kit())
+        val s = Stream(0, Source(Source.LIST, "https://live.example/list.m3u8"), Asking("DDM test", emptyMap(), null, null, "https://live.example/list.m3u8"), work, Wanted(live = true), kit())
         assertEquals(6_000L, s.recordedMs())
         assertEquals(listOf(100L, 101, 102), s.recorded!!.pieces.map { it.n })
         assertFalse(File(work.pieces(0), "0000004").exists())

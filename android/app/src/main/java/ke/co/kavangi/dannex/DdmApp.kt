@@ -7,6 +7,13 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import ke.co.kavangi.dannex.core.ActiveWidget
+import ke.co.kavangi.dannex.browser.Browser
+import ke.co.kavangi.dannex.browser.BrowserDb
+import ke.co.kavangi.dannex.browser.BrowserSettings
+import ke.co.kavangi.dannex.browser.BrowserSettingsStore
+import ke.co.kavangi.dannex.browser.MadeFile
+import ke.co.kavangi.dannex.browser.Saves
+import ke.co.kavangi.dannex.browser.Shield
 import ke.co.kavangi.dannex.core.LastStop
 import ke.co.kavangi.dannex.core.NetworkMonitor
 import ke.co.kavangi.dannex.core.NetworkMoves
@@ -157,15 +164,18 @@ class Graph(val context: Context) {
 
     /**
      * Every setting at once (a settings file read, Reset): the main queue takes the hours in
-     * [next]. Answers what puts back both as they were.
+     * [next]. The [browser]'s change with them. Answers what puts all back as it was.
      */
-    suspend fun replaceSettings(next: Settings): suspend () -> Unit {
+    suspend fun replaceSettings(next: Settings, browser: (BrowserSettings) -> BrowserSettings): suspend () -> Unit {
         val before = settings.current()
+        val browserBefore = browserSettings.current()
+        browserSettings.update(browser)
         val main = queues.main
         settings.replace(next)
         queues.adopt(next)
         return {
             settings.replace(before)
+            browserSettings.update { browserBefore }
             queues.change(QueueEntity.MAIN) { main }
         }
     }
@@ -249,6 +259,26 @@ class Graph(val context: Context) {
         }
     }
 
+    /** Settings → Browser. */
+    val browserSettings: BrowserSettingsStore by lazy { BrowserSettingsStore(context, scope) }
+
+    /** The browser: its tabs and what they hold, bookmarks, history, the shield (browser/). Made when first opened. */
+    val browser: Browser by lazy {
+        val http = { client.base }
+        val shield = Shield(context, http, scope) { at -> browserSettings.update { it.copy(listsAt = at) } }
+        Browser(context, scope, browserSettings, BrowserDb.open(context), shield, http, { network.state.value.connected }, { network.state.value.unmetered }) { since, sitesToo ->
+            video.forget(since)
+            if (sitesToo) clearVideoCookies()
+        }
+    }
+
+    /** What the browser saves goes to the downloads; a file a page made itself is told of like any finished one. */
+    val saves: Saves by lazy {
+        Saves(downloads, storage, db.downloads(), { settings.flow.value }) { id, name, uri, savedIn ->
+            if (settings.flow.value.notifications) notices.done(id, name, null, uri, savedIn)
+        }
+    }
+
     /** Whether one of the app's screens shows (the process's lifecycle, DdmApp). */
     @Volatile
     var onScreen = false
@@ -292,6 +322,8 @@ class DdmApp : Application() {
         }
         // Before anything looks at a page: what a look Android ended in the middle left.
         g.scope.launch(Dispatchers.IO) { g.clearVideoCookies() }
+        // What pages gave and nobody saved before the app was stopped, whether the browser opens or not.
+        g.scope.launch(Dispatchers.IO) { MadeFile.folder(cacheDir).deleteRecursively() }
         // The lists start at once: downloads take up where they were, torrents too.
         g.downloads.poke()
         g.uploads.poke()

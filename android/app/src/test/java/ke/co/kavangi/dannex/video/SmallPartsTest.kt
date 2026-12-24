@@ -1,5 +1,6 @@
 package ke.co.kavangi.dannex.video
 
+import ke.co.kavangi.dannex.core.SiteCookies
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,21 +37,34 @@ class SmallPartsTest {
 
     @Test
     fun sites_and_their_hosts() {
-        assertTrue(Address.sameSite("https://media.example.com/v", "https://example.com/p"))
-        assertTrue(Address.sameSite("https://www.example.com/v", "https://www.example.com/p"))
+        assertTrue(SiteCookies.goWith("https://example.com/p", "https://media.example.com/v"))
+        assertTrue(SiteCookies.goWith("https://www.example.com/p", "https://www.example.com/v"))
         // Two people's sites under one name aren't one site, whatever the first is called.
-        assertFalse(Address.sameSite("https://alice.github.io/v", "https://m.github.io/p"))
-        assertFalse(Address.sameSite("https://alice.github.io/v", "https://www.github.io/p"))
-        assertFalse(Address.sameSite("https://alice.pages.dev/v", "https://bob.pages.dev/p"))
+        assertFalse(SiteCookies.goWith("https://m.github.io/p", "https://alice.github.io/v"))
+        assertFalse(SiteCookies.goWith("https://www.github.io/p", "https://alice.github.io/v"))
+        assertFalse(SiteCookies.goWith("https://bob.pages.dev/p", "https://alice.pages.dev/v"))
         // What was given over a secure connection never goes over an open one.
-        assertFalse(Address.sameSite("http://example.com/v", "https://example.com/p"))
-        assertTrue(Address.sameSite("https://example.com/v", "http://example.com/p"))
-        assertFalse(Address.sameSite("https://example.com.evil.net/v", "https://example.com/p"))
-        assertFalse(Address.sameSite("https://notexample.com/v", "https://example.com/p"))
+        assertFalse(SiteCookies.goWith("https://example.com/p", "http://example.com/v"))
+        assertTrue(SiteCookies.goWith("http://example.com/p", "https://example.com/v"))
+        assertFalse(SiteCookies.goWith("https://example.com/p", "https://example.com.evil.net/v"))
+        assertFalse(SiteCookies.goWith("https://example.com/p", "https://notexample.com/v"))
         assertEquals("a.example", Address.host("https://user:x@A.example:8443/p"))
         assertFalse(Address.valid("file:///etc/hosts"))
         assertFalse(Address.valid("https://a.example/\n--exec"))
         assertTrue(Address.valid("https://a.example/?q=ü"))
+    }
+
+    @Test
+    fun a_streams_pieces_on_another_site_get_no_cookies() {
+        val asking = Asking("DDM", mapOf("Authorization" to "Bearer x", "Origin" to "https://a.example", "referer" to "https://a.example/watch?v=1"), "sid=1", null, "https://a.example/list.m3u8")
+        fun of(url: String) = asking.request(url).headers
+        val own = of("https://media.a.example/1.ts")
+        assertEquals(listOf("sid=1", "Bearer x", "https://a.example/"), listOf(own["Cookie"], own["Authorization"], own["Referer"]))
+        assertEquals("https://a.example/watch?v=1", of("https://a.example/1.ts")["Referer"])
+        val other = of("https://cdn.example/1.ts")
+        assertEquals(listOf(null, null, "https://a.example/", "https://a.example"), listOf(other["Cookie"], other["Authorization"], other["Referer"], other["Origin"]))
+        // Nor over an open connection.
+        assertNull(of("http://a.example/1.ts")["Cookie"])
     }
 
     @Test
@@ -239,6 +253,13 @@ class SmallPartsTest {
         Remembered(f).keep("YouTube", LastChoice(Wanted.SOUND, ext = "opus", at = 1))
         assertEquals("opus", Remembered(f).of("YouTube")?.ext)
         assertNull(Remembered(f).of("Vimeo"))
+        // Clearing what was opened since a time takes the sites of that time along.
+        Remembered(f).keep("Vimeo", LastChoice(at = 5))
+        Remembered(f).forget(since = 5)
+        assertNull(Remembered(f).of("Vimeo"))
+        assertEquals("opus", Remembered(f).of("YouTube")?.ext)
+        Remembered(f).forget()
+        assertFalse(f.exists())
         f.writeText("broken")
         assertNull(Remembered(f).of("YouTube"))
     }

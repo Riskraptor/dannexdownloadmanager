@@ -33,9 +33,19 @@ class Remembered(private val file: File) {
     fun of(site: String): LastChoice? = all()[site.lowercase()]
 
     @Synchronized
-    fun keep(site: String, choice: LastChoice) {
-        val next = (all() + (site.lowercase() to choice)).entries.sortedByDescending { it.value.at }.take(MAX).associate { it.key to it.value }
+    fun keep(site: String, choice: LastChoice) =
+        write((all() + (site.lowercase() to choice)).entries.sortedByDescending { it.value.at }.take(MAX).associate { it.key to it.value })
+
+    /** Those of [since] and later (0: all). */
+    @Synchronized
+    fun forget(since: Long = 0) = write(all().filterValues { it.at < since })
+
+    private fun write(next: Map<String, LastChoice>) {
         known = next
+        if (next.isEmpty()) {
+            file.delete()
+            return
+        }
         runCatching {
             val tmp = File(file.path + ".tmp")
             tmp.writeText(json.encodeToString(kind, next))
@@ -44,12 +54,6 @@ class Remembered(private val file: File) {
                 tmp.renameTo(file)
             }
         }
-    }
-
-    @Synchronized
-    fun forget() {
-        known = emptyMap()
-        file.delete()
     }
 
     private companion object {

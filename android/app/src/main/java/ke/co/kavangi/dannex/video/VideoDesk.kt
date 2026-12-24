@@ -1,5 +1,6 @@
 package ke.co.kavangi.dannex.video
 
+import ke.co.kavangi.dannex.core.SiteCookies
 import ke.co.kavangi.dannex.data.Duplicates
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.downloads.Added
@@ -164,9 +165,13 @@ class VideoDesk(
         val w = Wanted(choice.kind, choice.lines, ext = choice.ext.takeIf { sound }.orEmpty(), subtitles = choice.subtitles, signedIn = page.cookies != null, privately = page.privately)
         val title = if (number > 0) "%02d %s".format(Locale.ROOT, number, e.title) else e.title
         val ext = if (sound) choice.ext.ifEmpty { "m4a" } else "mp4"
-        val from = PageRef(e.url, e.title, page.cookies, page.userAgent, page.url, page.privately)
+        // (A list may name videos of other sites: they get none of this one's cookies.)
+        val from = PageRef(e.url, e.title, page.cookies?.takeIf { SiteCookies.goWith(page.url, e.url) }, page.userAgent, page.url, page.privately)
         return adder(NewVideo(address(e.url, w), from, e.title, name(title, e.url, ext, 0), w, folderUri, queueId, startNow, duplicates ?: Duplicates.RENAME))
     }
+
+    /** The sites videos were saved from since [since] (0: ever) are forgotten. */
+    fun forget(since: Long) = remembered.forget(since)
 
     fun remember(site: String, choice: LastChoice, privately: Boolean = false) {
         if (!privately) remembered.keep(site, choice.copy(at = clock()))

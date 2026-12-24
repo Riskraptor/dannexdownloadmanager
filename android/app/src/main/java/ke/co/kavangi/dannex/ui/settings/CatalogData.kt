@@ -132,7 +132,7 @@ internal val DATA_ITEMS = listOf(
         OneRow(title, summary = stringResource(R.string.setting_reset_summary), onClick = {
             e.ask(Ask.Confirm(title, text, e.string(R.string.action_reset), destructive = true) {
                 e.launch {
-                    val putBack = e.g.replaceSettings(e.g.settings.current().reset())
+                    val putBack = e.g.replaceSettings(e.g.settings.current().reset()) { it.reset() }
                     e.say(done, undo) { e.launch { putBack() } }
                 }
             })

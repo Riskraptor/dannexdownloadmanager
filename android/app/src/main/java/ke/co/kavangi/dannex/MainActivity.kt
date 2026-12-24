@@ -33,7 +33,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        opening = Opening.of(intent)
+        // A page is opened once: not again when the phone is turned, nor when the app comes back from the recent ones.
+        val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        opening = Opening.of(intent).takeIf { !again || it !is Opening.Page }
         installIfAsked(intent)
         holdFirstFrame()
         setContent {

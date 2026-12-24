@@ -214,7 +214,7 @@ fun Modifier.spark(play: Boolean, color: Color? = null): Modifier = composed {
 /* ---------------------------------------------------------------- empty states: the night scenes */
 
 /** What an empty screen's scene shows under the comet. */
-enum class Scene { PHONE, COMPUTER, PLAY, SEARCH, SEND, DONE }
+enum class Scene { PHONE, COMPUTER, PLAY, SEARCH, SEND, DONE, OFFLINE }
 
 /**
  * A small night scene for an empty screen or a moment: a round of night sky with its stars, the
@@ -302,6 +302,7 @@ private fun thingCentre(scene: Scene): Pair<Float, Float> = when (scene) {
     Scene.COMPUTER, Scene.SEND -> 0.62f to 0.725f
     Scene.PLAY, Scene.DONE -> 0.64f to 0.68f
     Scene.SEARCH -> 0.645f to 0.685f
+    Scene.OFFLINE -> 0.64f to 0.69f
 }
 
 /** The thing the screen is about, in the scene's lower end. */
@@ -338,6 +339,16 @@ private fun DrawScope.thing(scene: Scene, s: Float, c: DdmColors) {
             val g = Offset(s * 0.62f, s * 0.66f)
             drawCircle(ink, s * 0.10f, g, style = stroke)
             drawLine(ink, Offset(g.x + s * 0.07f, g.y + s * 0.07f), Offset(g.x + s * 0.15f, g.y + s * 0.15f), stroke.width * 1.3f, StrokeCap.Round)
+        }
+        // The waves of a connection, struck through.
+        Scene.OFFLINE -> {
+            val p = Offset(s * 0.64f, s * 0.78f)
+            drawCircle(ink, s * 0.02f, p)
+            for (w in listOf(0.085f, 0.165f)) drawArc(ink, 225f, 90f, false, Offset(p.x - s * w, p.y - s * w), Size(s * w * 2, s * w * 2), style = stroke)
+            val from = Offset(p.x - s * 0.10f, p.y - s * 0.19f)
+            val to = Offset(p.x + s * 0.10f, p.y + s * 0.02f)
+            drawLine(c.sky, from, to, stroke.width * 3f, StrokeCap.Round)
+            drawLine(ink, from, to, stroke.width, StrokeCap.Round)
         }
         Scene.DONE -> {
             val d = Offset(s * 0.64f, s * 0.68f)

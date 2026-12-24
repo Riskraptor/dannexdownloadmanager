@@ -1,5 +1,7 @@
 package ke.co.kavangi.dannex.video
 
+import ke.co.kavangi.dannex.core.Referers
+import ke.co.kavangi.dannex.core.SiteCookies
 import ke.co.kavangi.dannex.downloads.Calls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -82,8 +84,8 @@ object Streams {
     }
 
     fun asking(userAgent: String, page: PageRef, media: PageMedia) = Asking(
-        page.userAgent ?: userAgent, media.headers, page.cookies?.takeIf { Address.sameSite(media.url, page.url) },
-        page.url.takeIf { it != media.url } ?: page.referer,
+        page.userAgent ?: userAgent, media.headers, page.cookies?.takeIf { SiteCookies.goWith(page.url, media.url) },
+        Referers.of(page.url.takeIf { it != media.url } ?: page.referer, media.url), media.url,
     )
 
     suspend fun look(http: OkHttpClient, userAgent: String, page: PageRef, media: PageMedia): PageVideo {

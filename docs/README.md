@@ -22,6 +22,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Downloads on your Android phone](phone-downloads.md)** — what keeps a phone's downloads running with the screen off (Tecno, Infinix, Xiaomi, Samsung and others need one or two switches), changing between Wi-Fi and mobile data, memory cards and large files.
 - **[Queues on your Android phone](phone-queues.md)** — downloads that start at night, on weekdays, on Wi-Fi or while the phone charges; and what the phone's Downloads page does: search, sort, a file's own page, checksums, many links at once.
 - **[Videos on your Android phone](phone-videos.md)** — share a video page with DDM and save it on the phone itself: qualities up to what the site has, only the sound, subtitles, a part, whole playlists, live broadcasts.
+- **[The browser on your Android phone](phone-browser.md)** — DDM for Android's own browser: save the videos, sounds, files and pictures a page holds, ads and trackers stopped, private tabs, bookmarks, and DDM as the phone's browser.
 - **[Programs made for aria2](aria2.md)** — AriaNg and aria2's browser add-ons send their downloads to DDM and show its list, over aria2's JSON-RPC.
 
 ## Organising

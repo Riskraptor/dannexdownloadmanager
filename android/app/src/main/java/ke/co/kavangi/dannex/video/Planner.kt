@@ -1,5 +1,7 @@
 package ke.co.kavangi.dannex.video
 
+import ke.co.kavangi.dannex.core.SiteCookies
+
 /** From what a page offers to what is fetched: the choice a person made, found again in a fresh look, and its streams. */
 object Planner {
     /** What [c] of [video] is kept as in its download's row. */
@@ -41,14 +43,14 @@ object Planner {
         }
         val subtitles = w.subtitles.mapNotNull { key -> Subtitles.pick(video.subtitles, key) }.distinct().mapNotNull { s ->
             val f = Subtitles.best(s.files) ?: return@mapNotNull null
-            SubtitleSource(s.key, s.code, f.ext, f.url, f.headers, cookies?.takeIf { Address.sameSite(f.url, page) })
+            SubtitleSource(s.key, s.code, f.ext, f.url, f.headers, cookies?.takeIf { SiteCookies.goWith(page, f.url) })
         }
         return Plan(sources, c.ext, whole = c.whole && !w.part, title = video.title, seconds = video.seconds, subtitles = subtitles, at = now, live = video.live)
     }
 
     private fun source(f: PageFormat, role: String, page: String, cookies: String?, seconds: Double) = Source(
         way = if (f.hls) Source.LIST else if (f.dash) Source.PIECES else Source.FILE,
-        url = f.url, headers = f.headers, cookies = f.cookies ?: cookies?.takeIf { Address.sameSite(f.url, page) }, role = role, id = f.id,
+        url = f.url, headers = f.headers, cookies = f.cookies ?: cookies?.takeIf { SiteCookies.goWith(page, f.url) }, role = role, id = f.id,
         size = f.about(seconds), about = f.size <= 0, chunk = f.chunk, list = if (f.dash) pieces(f) else null, lines = f.lines,
         codec = (f.picture as? Codec.Named)?.name ?: (f.sound as? Codec.Named)?.name ?: "",
     )
