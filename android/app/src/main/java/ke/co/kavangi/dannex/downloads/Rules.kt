@@ -47,6 +47,8 @@ data class Conditions(
     val computerReachable: (DownloadEntity) -> Boolean = { false },
     /** Free bytes where a download goes (null: unknown, taken as enough). */
     val free: (DownloadEntity) -> Long? = { null },
+    /** The bytes a download's part holds on its disk already, set aside or written (null: unknown). */
+    val onDisk: (DownloadEntity) -> Long? = { null },
     /** Whether a download's folder can be written in now. */
     val folder: (DownloadEntity) -> Boolean = { true },
 )
@@ -71,26 +73,37 @@ object Rules {
         val q = if (item.computerId == null) c.queue(item) else null
         // Its queue first: one that rests until 01:00 waits for that, whatever the network does meanwhile.
         q?.hold?.let { return it }
+        // Room before the rest: with another wait written over it, a full phone's download would
+        // start at the next network (or charger) only to be stopped by the same full phone.
+        space(item, s, c)?.let { return it }
         if (!n.connected) return if (item.computerId != null) Hold.COMPUTER else Hold.NETWORK
         if (item.computerId != null) {
-            if (!c.computerReachable(item)) return Hold.COMPUTER
-            return space(item, s, c)
+            return if (!c.computerReachable(item)) Hold.COMPUTER else null
         }
         if ((q?.wifiOnly ?: s.wifiOnly) && !n.unmetered) return Hold.WIFI
         if (n.roaming && !s.roaming && !n.unmetered) return Hold.ROAMING
         // Every address answers with the Wi-Fi's own page until the person signed in.
         if (n.portal) return Hold.SIGN_IN
         if (!c.charging && (q?.charging == true || (s.chargingForBig && item.size > s.bigFileMb * MB))) return Hold.CHARGER
-        return space(item, s, c)
+        return null
     }
 
     /** Waiting for space only when it was stopped by a full phone, until there is room again. */
     private fun space(item: DownloadEntity, s: Settings, c: Conditions): Hold? {
         if (item.error != Problem.DISK_FULL.code && item.error != Hold.SPACE.code) return null
         val free = c.free(item) ?: return null
-        val need = (if (item.size > 0) item.size - item.done else 0L) + s.minFreeMb * MB
+        val need = stillNeeds(item.size, item.done, c.onDisk(item)) + s.minFreeMb * MB
         return if (free < need) Hold.SPACE else null
     }
+
+    /**
+     * The bytes the disk must still give a file of [size] to finish: what its part doesn't hold
+     * yet. A part set aside whole at the start ([onDisk], its bytes on the disk) needs nothing
+     * more, though only [done] of it is written: counting the rest again would call a phone full
+     * that has all the room the file needs, at the first resume of a large file.
+     */
+    fun stillNeeds(size: Long, done: Long, onDisk: Long?): Long =
+        if (size <= 0) 0 else (size - maxOf(done, onDisk ?: 0L)).coerceAtLeast(0)
 
     /** Milliseconds before try [n] (1, 2, …) of a failed download: the person's wait, or 2, 4, 8… up to 60 s. */
     fun retryDelay(s: Settings, n: Int): Long =

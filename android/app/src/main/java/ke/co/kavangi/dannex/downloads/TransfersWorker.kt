@@ -39,8 +39,8 @@ import kotlinx.coroutines.delay
  * closed: a foreground service (its notification shows what runs) for as long as anything runs.
  * WorkManager starts it again after the app was killed or the phone restarted. Where Android
  * doesn't let the service start (from the background since Android 12, after six hours in a day
- * since Android 15), the transfers go on as an ordinary job, some minutes at a time, and a
- * notification says that opening DDM lifts that.
+ * since Android 15), the transfers go on as an ordinary job, which Android may pause now and then,
+ * and a notification says that opening DDM lifts that.
  */
 class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 

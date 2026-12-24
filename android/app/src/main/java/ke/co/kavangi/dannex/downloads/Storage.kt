@@ -238,7 +238,9 @@ class Storage(
         if (Cards.tooBig(size, format)) throw DownloadFiles.NoRoom(true, "too big for the card's format")
         val fd = part.fd ?: return
         val free = runCatching { Os.fstatvfs(fd).let { it.f_bavail * it.f_frsize } }.getOrNull()
-        if (free != null && size - done + minFreeBytes() > free) throw DownloadFiles.NoRoom(false, "needs ${size - done}, $free free")
+        // What the part holds on the disk already (all of it once set aside) isn't asked for again.
+        val need = Rules.stillNeeds(size, done, runCatching { Os.fstat(fd).st_blocks * 512 }.getOrNull())
+        if (free != null && need + minFreeBytes() > free) throw DownloadFiles.NoRoom(false, "needs $need, $free free")
         // A card's file grows as it is written ([inOrder]): its size set now would write it full of
         // zeros first. Only where its format isn't told is a size that FAT32 refuses still tried, so
         // that it is said now and not after 4 GB.
@@ -506,6 +508,16 @@ class Storage(
         val tree = item.treeUri ?: return free(File(item.destDir ?: item.dir))
         return cardDir(tree)?.let(::free) ?: -1
     }
+
+    /** The bytes [item]'s part holds on its disk already, set aside or written (null: not known). */
+    fun onDisk(item: DownloadEntity): Long? = runCatching {
+        val doc = item.partUri
+        if (doc == null) {
+            Os.stat(partFile(File(item.dir), item.fileName).path).st_blocks * 512
+        } else {
+            context.contentResolver.openFileDescriptor(doc.toUri(), "r")?.use { Os.fstat(it.fileDescriptor).st_blocks * 512 }
+        }
+    }.getOrNull()
 
     /** DDM's own folder on the memory card the picked folder [tree] is on: its disk can be asked about without a permission. */
     private fun cardDir(tree: String): File? = runCatching {

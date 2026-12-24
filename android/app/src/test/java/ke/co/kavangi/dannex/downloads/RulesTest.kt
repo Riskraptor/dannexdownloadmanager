@@ -75,6 +75,42 @@ class RulesTest {
     }
 
     @Test
+    fun waiting_for_room_outlasts_the_network_coming_and_going() {
+        val full = web.copy(error = Hold.SPACE.code, done = 1024 * Rules.MB)
+        val s = Settings(wifiOnly = false, minFreeMb = 200)
+        val room = 10L * 1024 * Rules.MB
+        // The network gone meanwhile: still the room it waits for, so that mark stays and the
+        // network's return doesn't start it only to stop it again.
+        assertEquals(Hold.SPACE, hold(full, s, NetState(), free = 0))
+        assertEquals(Hold.SPACE, hold(full, s.copy(wifiOnly = true), mobile, free = 0))
+        assertEquals(Hold.SPACE, hold(full.copy(computerId = "pc"), s, mobile, free = 0, reach = false))
+        // Its queue rests: nothing is asked of the phone's room until the queue runs again.
+        assertEquals(Hold.SCHEDULE, Rules.hold(full, s, Conditions(mobile, false, queue = { QueueTerms(hold = Hold.SCHEDULE) }, free = { 0L })))
+        // Room again: what else it waits for, or nothing.
+        assertEquals(Hold.NETWORK, hold(full, s, NetState(), free = room))
+        assertEquals(Hold.COMPUTER, hold(full.copy(computerId = "pc"), s, mobile, free = room, reach = false))
+        assertNull(hold(full, s, mobile, free = room))
+    }
+
+    @Test
+    fun a_file_set_aside_whole_needs_no_more_room_to_go_on() {
+        // 3 GB set aside at the start, 250 MB of it written, 1.4 GB still free: all the room it needs.
+        val size = web.size
+        val done = 250 * Rules.MB
+        assertEquals(0L, Rules.stillNeeds(size, done, onDisk = size))
+        val stopped = web.copy(done = done, error = Hold.SPACE.code)
+        val s = Settings(wifiOnly = false, minFreeMb = 200)
+        fun at(onDisk: Long?) = Rules.hold(stopped, s, Conditions(mobile, false, free = { 1400 * Rules.MB }, onDisk = { onDisk }))
+        assertNull(at(size))
+        // Written only as it goes (a memory card's file), or not known: the rest is still to come.
+        assertEquals(size - done, Rules.stillNeeds(size, done, onDisk = done))
+        assertEquals(size - done, Rules.stillNeeds(size, done, onDisk = null))
+        assertEquals(Hold.SPACE, at(done))
+        assertEquals(Hold.SPACE, at(null))
+        assertEquals(0L, Rules.stillNeeds(-1, done, onDisk = null))
+    }
+
+    @Test
     fun retries_follow_the_count_and_the_wait() {
         val s = Settings(retryCount = 3, retryWaitSeconds = 0)
         val retryable = Problem.entries.first { it.retry }

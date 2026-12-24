@@ -1631,10 +1631,10 @@
     <string name="keep_step_battery_samsung">In Battery, open Background usage limits and add %1$s to Never sleeping apps.</string>
     <!-- Step on most makers' phones: the list of recent apps, where an app's card can be locked. -->
     <string name="keep_step_recents">Open the recent apps, press and hold DDM\'s card (or pull it down) and tap the padlock, so that a swipe doesn\'t stop it.</string>
-    <!-- Notification, quiet: downloads go on in the background only some minutes at a time, until the app is opened. -->
-    <string name="notif_behind">Downloads are slowed down</string>
+    <!-- Notification, quiet: downloads go on in the background, but Android may pause them for a while now and then, until the app is opened. -->
+    <string name="notif_behind">Downloads may pause now and then</string>
     <!-- The same notification's text. -->
-    <string name="notif_behind_text">Android gives DDM only short turns while it is in the background. Open DDM and they go on at full speed.</string>
+    <string name="notif_behind_text">While DDM is in the background, Android may pause its downloads for a while. They go on by themselves from where they were. Open DDM and they go on without pauses.</string>
 
     <!-- ===== Queues and the Downloads page (2.5) ===== -->
     <!-- The queue new downloads go to unless another is chosen; always there. A name, until the person gives it another. -->
