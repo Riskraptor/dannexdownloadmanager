@@ -41,7 +41,7 @@ impl FileInfo {
             None => winui::MUTED(),
         };
         // Under Preview's place, in two lines where a language needs them.
-        let mut at = Rect::NOTHING;
+        let mut at = egui::Rect::NOTHING;
         let mut cut = false;
         for (i, line) in winui::fit_lines(&p, winui::tahoma(), &short, SIZE_COLUMN)
             .iter()

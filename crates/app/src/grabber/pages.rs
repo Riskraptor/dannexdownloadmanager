@@ -218,7 +218,7 @@ pub(super) fn files_of(folder: Folder, at: &Url, page: Option<&Url>, given: &Imp
             private: given.private,
             text: inside.folders.join("/"),
             inside: Some(inside),
-            name: None,
+            ..Default::default()
         }
     });
     Read {
@@ -246,8 +246,7 @@ pub(super) fn links_on(html: &str, page: &Url, given: &Imported) -> Vec<Imported
                 user_agent: given.user_agent.clone(),
                 private: given.private,
                 text: l.text,
-                inside: None,
-                name: None,
+                ..Default::default()
             })
         })
         .collect()
