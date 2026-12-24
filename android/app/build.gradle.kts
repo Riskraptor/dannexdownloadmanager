@@ -113,6 +113,9 @@ android {
             // there; without it those tests are skipped, so the everyday run stays fast.
             val shots = providers.gradleProperty("ddmShots").orNull
             all { test ->
+                // One process runs them all, with the Androids they are tried on loaded beside each
+                // other: Gradle's 512 MB aren't enough for that any more.
+                test.maxHeapSize = "1536m"
                 if (shots != null) {
                     test.systemProperty("ddm.shots", file(shots).absolutePath)
                     test.outputs.upToDateWhen { false }
@@ -216,6 +219,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.webkit)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)

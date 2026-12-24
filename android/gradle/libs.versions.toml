@@ -12,6 +12,8 @@ room = "2.8.5"
 work = "2.11.2"
 datastore = "1.2.1"
 documentfile = "1.1.0"
+# The last one that runs on Android 6 (1.16 and later ask for 7).
+webkit = "1.15.0"
 camera = "1.6.2"
 media3 = "1.11.1"
 okhttp = "5.5.1"
@@ -49,6 +51,7 @@ androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 androidx-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "documentfile" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }

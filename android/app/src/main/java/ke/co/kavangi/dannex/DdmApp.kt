@@ -6,6 +6,12 @@ import android.os.Build
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import ke.co.kavangi.dannex.browser.Browser
+import ke.co.kavangi.dannex.browser.BrowserDb
+import ke.co.kavangi.dannex.browser.BrowserSettingsStore
+import ke.co.kavangi.dannex.browser.MadeFile
+import ke.co.kavangi.dannex.browser.Saves
+import ke.co.kavangi.dannex.browser.Shield
 import ke.co.kavangi.dannex.core.LastStop
 import ke.co.kavangi.dannex.core.NetworkMonitor
 import ke.co.kavangi.dannex.core.NetworkMoves
@@ -139,6 +145,23 @@ class Graph(val context: Context) {
         }
     }
 
+    /** Settings → Browser. */
+    val browserSettings: BrowserSettingsStore by lazy { BrowserSettingsStore(context, scope) }
+
+    /** The browser: its tabs and what they hold, bookmarks, history, the shield (browser/). Made when first opened. */
+    val browser: Browser by lazy {
+        val http = { client.base }
+        val shield = Shield(context, http, scope) { at -> browserSettings.update { it.copy(listsAt = at) } }
+        Browser(context, scope, browserSettings, BrowserDb.open(context), shield, http, { network.state.value.connected }, { network.state.value.unmetered })
+    }
+
+    /** What the browser saves goes to the downloads; a file a page made itself is told of like any finished one. */
+    val saves: Saves by lazy {
+        Saves(downloads, storage, db.downloads(), { settings.flow.value }) { id, name, uri, savedIn ->
+            if (settings.flow.value.notifications) notices.done(id, name, null, uri, savedIn)
+        }
+    }
+
     /** Whether one of the app's screens shows (the process's lifecycle, DdmApp). */
     @Volatile
     var onScreen = false
@@ -180,6 +203,8 @@ class DdmApp : Application() {
                 next?.uncaughtException(t, e)
             }
         }
+        // What pages gave and nobody saved before the app was stopped, whether the browser opens or not.
+        g.scope.launch(Dispatchers.IO) { MadeFile.folder(cacheDir).deleteRecursively() }
         // The lists start at once: downloads take up where they were, torrents too.
         g.downloads.poke()
         g.uploads.poke()
