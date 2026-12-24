@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefonas</string>
     <string name="tab_computers">Kompiuteriai</string>
     <string name="tab_player">Grotuvas</string>
-    <string name="tab_settings">Nustatymai</string>
     <string name="action_open_panel">Atidaryti šoninį skydelį</string>
     <string name="panel_storage">Saugykla</string>
     <string name="panel_storage_free">Laisva %1$s iš %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Atsisiuntimai</string>
     <string name="phone_subtitle_empty">Šiame telefone</string>
     <string name="filter_all">Visi</string>
-    <string name="filter_active">Vykdomi</string>
     <string name="filter_done">Baigti</string>
     <string name="filter_torrents">Torrentai</string>
     <string name="filter_videos">Vaizdo įrašai</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Ištrinti ir failą</string>
     <string name="delete_files_too">Ištrinti ir jo failus</string>
     <string name="delete_file_on_computer">Ištrinti ir failą kompiuteryje</string>
-    <string name="remove_unfinished_text">Ištrinama tai, kas jau atsisiųsta.</string>
     <string name="info_sent_by">Siuntėjas</string>
     <string name="info_saved_in">Įrašoma į</string>
     <string name="info_address">Adresas</string>
@@ -273,12 +270,8 @@
     <string name="folder_pick">Pasirinkti aplanką</string>
     <string name="setting_schedule">Tvarkaraštis</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Atsisiųsti tik tam tikromis valandomis</string>
-    <string name="schedule_on_summary">Atsisiuntimai šiame telefone laukia nurodytų valandų (pigesnis naktinis duomenų srautas, tylus telefonas); failai iš jūsų kompiuterių nelaukia.</string>
     <string name="schedule_from">Nuo</string>
     <string name="schedule_to">Iki</string>
-    <string name="banner_schedule_title">Laukiama iki %1$s</string>
-    <string name="banner_schedule_text">Pagal jūsų tvarkaraštį (Nustatymai). Palieskite, kad atsisiuntimai prasidėtų dabar.</string>
     <string name="action_start_now">Pradėti dabar</string>
     <string name="add_folder">Įrašyti į</string>
     <string name="folder_lost_title">Nepavyksta pasiekti: %1$s</string>
@@ -469,7 +462,6 @@
     <string name="send_files">Failai</string>
     <string name="send_folder">Aplankas</string>
     <string name="send_list">Išsiųsta ir siunčiama</string>
-    <string name="send_waiting">Laukiama siuntimo į %1$s</string>
     <string name="share_files_title">Siųsti į kompiuterį</string>
     <plurals name="running_count">
         <item quantity="one">Vykdoma: %d</item>
@@ -500,12 +492,6 @@
         <item quantity="few">Prijungti: %d</item>
         <item quantity="many">Prijungta: %d</item>
         <item quantity="other">Prijungta: %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Atsisiunčiamas: %d</item>
-        <item quantity="few">Atsisiunčiami: %d</item>
-        <item quantity="many">Atsisiunčiama: %d</item>
-        <item quantity="other">Atsisiunčiama: %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d kompiuteris</item>
@@ -594,8 +580,6 @@
     <string name="now_downloading">Atsisiunčiama dabar</string>
     <string name="now_waiting">Laukiama tęsti</string>
     <string name="now_all_done">Viskas baigta</string>
-    <string name="now_left">Liko %1$s</string>
-    <string name="now_waiting_text">Pristabdyta arba laukiama eilės</string>
     <string name="now_done_text">Visi pradėti atsisiuntimai yra šiame telefone.</string>
     <string name="day_today">Šiandien</string>
     <string name="day_yesterday">Vakar</string>
@@ -842,7 +826,6 @@
     <string name="setting_keep_partials">Išsaugoti nepavykusių atsisiuntimų turinį</string>
     <string name="setting_keep_partials_summary">Bandant dar kartą, atsisiuntimas tęsiamas nuo tos vietos. Išjungus, nebaigta dalis ištrinama.</string>
     <string name="setting_connections_note">Daugiau ryšių dažnai būna greičiau; kai kurios svetainės leidžia tik kelis.</string>
-    <string name="setting_schedule_times">Laikas</string>
     <string name="setting_limit_schedule">Lėčiau nustatytu laiku</string>
     <string name="setting_limit_schedule_summary">Žemesnis greičio limitas, kai patiems reikia tinklo (darbo valandos, vaizdo skambučiai)</string>
     <string name="setting_limit_times">Laikas</string>

@@ -39,6 +39,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.QueueEntity
@@ -289,7 +291,7 @@ class VideoShotsTest {
             e(3, "Jazz from the harbour, live.mp4", 486 * mb, -1, mb, Live.Step.RECORDING, 1_394_000),
             e(4, "Tears of Steel.mp4", 390 * mb, 390 * mb, 0, Live.Step.JOINING),
         )
-        LargeTitleScreen(title = "Phone", subtitle = "4 items") {
+        LargeTitleScreen(title = stringResource(R.string.tab_phone), subtitle = "4 items") {
             items(rows.size) { i ->
                 CardSegment(i, rows.size) {
                     Box(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)) { DownloadRow(rows[i], fmt, { "" }, false, null) {} }

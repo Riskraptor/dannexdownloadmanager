@@ -6,7 +6,6 @@
     <string name="tab_phone">Τηλέφωνο</string>
     <string name="tab_computers">Υπολογιστές</string>
     <string name="tab_player">Πλέιερ</string>
-    <string name="tab_settings">Ρυθμίσεις</string>
     <string name="action_open_panel">Άνοιγμα πλευρικού πίνακα</string>
     <string name="panel_storage">Αποθηκευτικός χώρος</string>
     <string name="panel_storage_free">%1$s ελεύθερα από %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Λήψεις</string>
     <string name="phone_subtitle_empty">Σε αυτό το τηλέφωνο</string>
     <string name="filter_all">Όλα</string>
-    <string name="filter_active">Σε εξέλιξη</string>
     <string name="filter_done">Ολοκληρωμένες</string>
     <string name="filter_torrents">Torrent</string>
     <string name="filter_videos">Βίντεο</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Διαγραφή και του αρχείου</string>
     <string name="delete_files_too">Διαγραφή και των αρχείων του</string>
     <string name="delete_file_on_computer">Διαγραφή του αρχείου και από τον υπολογιστή</string>
-    <string name="remove_unfinished_text">Διαγράφεται ό,τι έχει ληφθεί μέχρι τώρα.</string>
     <string name="info_sent_by">Αποστολέας</string>
     <string name="info_saved_in">Αποθηκεύτηκε σε</string>
     <string name="info_address">Διεύθυνση</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Επιλογή φακέλου</string>
     <string name="setting_schedule">Πρόγραμμα</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Λήψη μόνο μέσα σε αυτές τις ώρες</string>
-    <string name="schedule_on_summary">Οι λήψεις σε αυτό το τηλέφωνο περιμένουν αυτές τις ώρες (φθηνότερα δεδομένα τη νύχτα, ήσυχο τηλέφωνο)· τα αρχεία από τους υπολογιστές σας δεν περιμένουν.</string>
     <string name="schedule_from">Από</string>
     <string name="schedule_to">Έως</string>
-    <string name="banner_schedule_title">Αναμονή έως τις %1$s</string>
-    <string name="banner_schedule_text">Σύμφωνα με το πρόγραμμά σας (Ρυθμίσεις). Πατήστε για να ξεκινήσουν τώρα.</string>
     <string name="action_start_now">Έναρξη τώρα</string>
     <string name="add_folder">Αποθήκευση σε</string>
     <string name="folder_lost_title">Δεν είναι δυνατή η πρόσβαση στο %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Αρχεία</string>
     <string name="send_folder">Φάκελος</string>
     <string name="send_list">Απεσταλμένα και σε αποστολή</string>
-    <string name="send_waiting">Αναμονή για αποστολή στο %1$s</string>
     <string name="share_files_title">Αποστολή σε υπολογιστή</string>
     <plurals name="running_count">
         <item quantity="one">%d σε εξέλιξη</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">Συνδεδεμένος: %d</item>
         <item quantity="other">Συνδεδεμένοι: %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Σε λήψη: %d</item>
-        <item quantity="other">Σε λήψη: %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d υπολογιστής</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Γίνεται λήψη τώρα</string>
     <string name="now_waiting">Αναμονή για συνέχιση</string>
     <string name="now_all_done">Ολοκληρώθηκαν όλες</string>
-    <string name="now_left">Απομένουν %1$s</string>
-    <string name="now_waiting_text">Σε παύση ή σε αναμονή για τη σειρά τους</string>
     <string name="now_done_text">Όλα όσα ξεκινήσατε βρίσκονται σε αυτό το τηλέφωνο.</string>
     <string name="day_today">Σήμερα</string>
     <string name="day_yesterday">Χθες</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Διατήρηση μερικώς ληφθέντων αρχείων από αποτυχημένες λήψεις</string>
     <string name="setting_keep_partials_summary">Η νέα προσπάθεια συνεχίζει από εκεί. Όταν είναι απενεργό, το ημιτελές μέρος διαγράφεται.</string>
     <string name="setting_connections_note">Περισσότερες συνδέσεις είναι συχνά ταχύτερες· ορισμένοι ιστότοποι επιτρέπουν μόνο λίγες.</string>
-    <string name="setting_schedule_times">Ώρες</string>
     <string name="setting_limit_schedule">Πιο αργά σε καθορισμένες ώρες</string>
     <string name="setting_limit_schedule_summary">Χαμηλότερο όριο ταχύτητας όταν χρειάζεστε εσείς το δίκτυο (ωράριο εργασίας, βιντεοκλήσεις)</string>
     <string name="setting_limit_times">Ώρες</string>

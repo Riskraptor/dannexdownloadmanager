@@ -6,7 +6,6 @@
     <string name="tab_phone">ફોન</string>
     <string name="tab_computers">કમ્પ્યુટર</string>
     <string name="tab_player">પ્લેયર</string>
-    <string name="tab_settings">સેટિંગ્સ</string>
     <string name="action_open_panel">સાઇડ પેનલ ખોલો</string>
     <string name="panel_storage">સ્ટોરેજ</string>
     <string name="panel_storage_free">%2$s માંથી %1$s ખાલી</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ડાઉનલોડ</string>
     <string name="phone_subtitle_empty">આ ફોન પર</string>
     <string name="filter_all">બધા</string>
-    <string name="filter_active">ચાલુ</string>
     <string name="filter_done">પૂર્ણ થયેલા</string>
     <string name="filter_torrents">ટોરન્ટ</string>
     <string name="filter_videos">વિડિઓ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ફાઇલ પણ કાઢી નાખો</string>
     <string name="delete_files_too">તેની ફાઇલો પણ કાઢી નાખો</string>
     <string name="delete_file_on_computer">કમ્પ્યુટરમાંથી ફાઇલ પણ કાઢી નાખો</string>
-    <string name="remove_unfinished_text">અત્યાર સુધી ડાઉનલોડ થયેલો ભાગ કાઢી નાખવામાં આવશે.</string>
     <string name="info_sent_by">મોકલનાર</string>
     <string name="info_saved_in">અહીં સાચવેલું</string>
     <string name="info_address">સરનામું</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">ફોલ્ડર પસંદ કરો</string>
     <string name="setting_schedule">સમયપત્રક</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ફક્ત આ સમય દરમિયાન ડાઉનલોડ કરો</string>
-    <string name="schedule_on_summary">આ ફોન પરના ડાઉનલોડ આ સમય સુધી રાહ જુએ છે (રાત્રે સસ્તો ડેટા, શાંત ફોન); તમારા કમ્પ્યુટરમાંથી આવતી ફાઇલો રાહ જોતી નથી.</string>
     <string name="schedule_from">શરૂ</string>
     <string name="schedule_to">સુધી</string>
-    <string name="banner_schedule_title">%1$s સુધી રાહ જોઈ રહ્યા છીએ</string>
-    <string name="banner_schedule_text">તમારા સમયપત્રક મુજબ (સેટિંગ્સ). અત્યારે શરૂ કરવા માટે ટૅપ કરો.</string>
     <string name="action_start_now">હમણાં શરૂ કરો</string>
     <string name="add_folder">અહીં સાચવો</string>
     <string name="folder_lost_title">%1$s સુધી પહોંચી શકાતું નથી</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ફાઇલો</string>
     <string name="send_folder">ફોલ્ડર</string>
     <string name="send_list">મોકલેલું અને મોકલાઈ રહ્યું છે</string>
-    <string name="send_waiting">%1$s પર જવાની રાહ જોઈ રહી છે</string>
     <string name="share_files_title">કમ્પ્યુટર પર મોકલો</string>
     <plurals name="running_count">
         <item quantity="one">%d ચાલુ</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d જોડાયેલ</item>
         <item quantity="other">%d જોડાયેલ</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ડાઉનલોડ થઈ રહ્યું છે</item>
-        <item quantity="other">%d ડાઉનલોડ થઈ રહ્યાં છે</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d કમ્પ્યુટર</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">અત્યારે ડાઉનલોડ થઈ રહ્યું છે</string>
     <string name="now_waiting">ચાલુ થવાની રાહ</string>
     <string name="now_all_done">બધું પૂર્ણ</string>
-    <string name="now_left">%1$s બાકી</string>
-    <string name="now_waiting_text">થંભાવેલું, અથવા તેમના વારાની રાહ</string>
     <string name="now_done_text">તમે શરૂ કરેલું બધું આ ફોન પર છે.</string>
     <string name="day_today">આજે</string>
     <string name="day_yesterday">ગઈકાલે</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">નિષ્ફળ ડાઉનલોડનો અધૂરો ભાગ રાખો</string>
     <string name="setting_keep_partials_summary">ફરી પ્રયાસ કરતી વખતે ત્યાંથી આગળ વધશે. બંધ: અધૂરો ભાગ કાઢી નાખવામાં આવશે.</string>
     <string name="setting_connections_note">વધુ કનેક્શન ઘણી વખત ઝડપી હોય છે; કેટલીક સાઇટ માત્ર થોડા કનેક્શનની મંજૂરી આપે છે.</string>
-    <string name="setting_schedule_times">સમય</string>
     <string name="setting_limit_schedule">નક્કી સમયે ધીમું કરો</string>
     <string name="setting_limit_schedule_summary">જ્યારે તમારે નેટવર્કની જાતે જરૂર હોય ત્યારે ઓછી ઝડપની મર્યાદા (કામના કલાકો, વિડિયો કૉલ)</string>
     <string name="setting_limit_times">સમય</string>

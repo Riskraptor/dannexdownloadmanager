@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefonoa</string>
     <string name="tab_computers">Ordenagailuak</string>
     <string name="tab_player">Erreproduktorea</string>
-    <string name="tab_settings">Ezarpenak</string>
     <string name="action_open_panel">Ireki alboko panela</string>
     <string name="panel_storage">Biltegiratzea</string>
     <string name="panel_storage_free">%1$s libre, guztira %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Deskargak</string>
     <string name="phone_subtitle_empty">Telefono honetan</string>
     <string name="filter_all">Guztiak</string>
-    <string name="filter_active">Martxan</string>
     <string name="filter_done">Amaituta</string>
     <string name="filter_torrents">Torrentak</string>
     <string name="filter_videos">Bideoak</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Fitxategia ere ezabatu</string>
     <string name="delete_files_too">Bere fitxategiak ere ezabatu</string>
     <string name="delete_file_on_computer">Fitxategia ordenagailutik ere ezabatu</string>
-    <string name="remove_unfinished_text">Orain arte deskargatutakoa ezabatuko da.</string>
     <string name="info_sent_by">Bidali duena</string>
     <string name="info_saved_in">Gordeta dagoen tokia</string>
     <string name="info_address">Helbidea</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Hautatu karpeta</string>
     <string name="setting_schedule">Ordutegia</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Deskargatu ordu hauetan soilik</string>
-    <string name="schedule_on_summary">Telefonoko deskargak ordutegi honetara itxaroten dute (gaueko datu merkeagoak, telefono isilagoa); ordenagailuetatik datozen fitxategiek ez dute itxaroten.</string>
     <string name="schedule_from">Hasi</string>
     <string name="schedule_to">Amaitu</string>
-    <string name="banner_schedule_title">%1$s arte itxaroten</string>
-    <string name="banner_schedule_text">Ordutegiaren arabera (Ezarpenak). Sakatu orain hasteko.</string>
     <string name="action_start_now">Hasi orain</string>
     <string name="add_folder">Gorde hemen</string>
     <string name="folder_lost_title">Ezin da %1$s atzitu</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Fitxategiak</string>
     <string name="send_folder">Karpeta bat</string>
     <string name="send_list">Bidalitakoak eta bidaltzen ari direnak</string>
-    <string name="send_waiting">%1$s-ra joateko zain</string>
     <string name="share_files_title">Bidali ordenagailura</string>
     <plurals name="running_count">
         <item quantity="one">%d martxan</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d konektatuta</item>
         <item quantity="other">%d konektatuta</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d deskargatzen</item>
-        <item quantity="other">%d deskargatzen</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">ordenagailu %d</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Orain deskargatzen</string>
     <string name="now_waiting">Jarraitzeko zain</string>
     <string name="now_all_done">Dena amaituta</string>
-    <string name="now_left">%1$s falta da</string>
-    <string name="now_waiting_text">Geldituta, edo beren txandaren zain</string>
     <string name="now_done_text">Hasi dituzun guztiak telefono honetan daude.</string>
     <string name="day_today">Gaur</string>
     <string name="day_yesterday">Atzo</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Gorde huts egin duten deskargek dutena</string>
     <string name="setting_keep_partials_summary">Berriro saiatzean handik jarraituko da. Itzalita: osatu gabeko zatia ezabatzen da.</string>
     <string name="setting_connections_note">Konexio gehiagok sarritan azkarragoa egiten dute; webgune batzuek bakarrik utzi dezakete konexio gutxi.</string>
-    <string name="setting_schedule_times">Orduak</string>
     <string name="setting_limit_schedule">Motelago ordu finkoetan</string>
     <string name="setting_limit_schedule_summary">Abiadura-muga txikiagoa sarea zuk zeure buruarentzat behar duzun bitartean (lan-orduak, bideo-deiak)</string>
     <string name="setting_limit_times">Orduak</string>

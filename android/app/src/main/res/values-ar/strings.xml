@@ -6,7 +6,6 @@
     <string name="tab_phone">الهاتف</string>
     <string name="tab_computers">الحواسيب</string>
     <string name="tab_player">المشغل</string>
-    <string name="tab_settings">الإعدادات</string>
     <string name="action_open_panel">فتح اللوحة الجانبية</string>
     <string name="panel_storage">التخزين</string>
     <string name="panel_storage_free">%1$s متاحة من أصل %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">التنزيلات</string>
     <string name="phone_subtitle_empty">على هذا الهاتف</string>
     <string name="filter_all">الكل</string>
-    <string name="filter_active">قيد التقدم</string>
     <string name="filter_done">المكتملة</string>
     <string name="filter_torrents">التورنتات</string>
     <string name="filter_videos">الفيديوهات</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">احذف الملف أيضا</string>
     <string name="delete_files_too">احذف ملفاته أيضا</string>
     <string name="delete_file_on_computer">احذف الملف من الحاسوب أيضا</string>
-    <string name="remove_unfinished_text">سيحذف ما تم تنزيله حتى الآن.</string>
     <string name="info_sent_by">أرسله</string>
     <string name="info_saved_in">يحفظ في</string>
     <string name="info_address">العنوان</string>
@@ -275,12 +272,8 @@
     <string name="folder_pick">اختيار مجلد</string>
     <string name="setting_schedule">الجدول الزمني</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">التنزيل بين هذه الساعات فقط</string>
-    <string name="schedule_on_summary">تنتظر التنزيلات على هذا الهاتف هذه الساعات (بيانات ليلية أرخص، وهاتف هادئ)، ولا تنتظر الملفات الواردة من حواسيبك.</string>
     <string name="schedule_from">من</string>
     <string name="schedule_to">إلى</string>
-    <string name="banner_schedule_title">في انتظار الساعة %1$s</string>
-    <string name="banner_schedule_text">وفقا لجدولك الزمني (الإعدادات). اضغط لبدئها الآن.</string>
     <string name="action_start_now">بدء الآن</string>
     <string name="add_folder">الحفظ في</string>
     <string name="folder_lost_title">تعذر الوصول إلى %1$s</string>
@@ -471,7 +464,6 @@
     <string name="send_files">ملفات</string>
     <string name="send_folder">مجلد</string>
     <string name="send_list">المرسلة وقيد الإرسال</string>
-    <string name="send_waiting">في انتظار الإرسال إلى %1$s</string>
     <string name="share_files_title">إرسال إلى حاسوب</string>
     <plurals name="running_count">
         <item quantity="zero">%d قيد التشغيل</item>
@@ -512,14 +504,6 @@
         <item quantity="few">%d متصلة</item>
         <item quantity="many">%d متصلا</item>
         <item quantity="other">%d متصل</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="zero">%d قيد التنزيل</item>
-        <item quantity="one">%d قيد التنزيل</item>
-        <item quantity="two">%d قيد التنزيل</item>
-        <item quantity="few">%d قيد التنزيل</item>
-        <item quantity="many">%d قيد التنزيل</item>
-        <item quantity="other">%d قيد التنزيل</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="zero">%d حاسوب</item>
@@ -636,8 +620,6 @@
     <string name="now_downloading">جار التنزيل الآن</string>
     <string name="now_waiting">في انتظار المتابعة</string>
     <string name="now_all_done">اكتمل كل شيء</string>
-    <string name="now_left">متبق %1$s</string>
-    <string name="now_waiting_text">متوقف مؤقتا، أو في انتظار دوره</string>
     <string name="now_done_text">كل ما بدأته موجود على هذا الهاتف.</string>
     <string name="day_today">اليوم</string>
     <string name="day_yesterday">أمس</string>
@@ -906,7 +888,6 @@
     <string name="setting_keep_partials">الاحتفاظ بما حملته التنزيلات الفاشلة</string>
     <string name="setting_keep_partials_summary">تستأنف «إعادة المحاولة» من ذلك الموضع. عند إيقاف الخيار، يحذف الجزء غير المكتمل.</string>
     <string name="setting_connections_note">كثرة الاتصالات تسرع التنزيل غالبا، لكن بعض المواقع تسمح بعدد قليل فقط.</string>
-    <string name="setting_schedule_times">الأوقات</string>
     <string name="setting_limit_schedule">تباطؤ في أوقات محددة</string>
     <string name="setting_limit_schedule_summary">حد أدنى للسرعة عندما تحتاج الشبكة لنفسك (ساعات العمل، مكالمات الفيديو)</string>
     <string name="setting_limit_times">الأوقات</string>

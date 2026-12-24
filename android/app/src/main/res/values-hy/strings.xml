@@ -6,7 +6,6 @@
     <string name="tab_phone">Հեռախոս</string>
     <string name="tab_computers">Համակարգիչներ</string>
     <string name="tab_player">Նվագարան</string>
-    <string name="tab_settings">Կարգավորումներ</string>
     <string name="action_open_panel">Բացել կողային վահանակը</string>
     <string name="panel_storage">Հիշասարք</string>
     <string name="panel_storage_free">%1$s ազատ է %2$s-ից</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Ներբեռնումներ</string>
     <string name="phone_subtitle_empty">Այս հեռախոսում</string>
     <string name="filter_all">Բոլորը</string>
-    <string name="filter_active">Ընթացքում</string>
     <string name="filter_done">Ավարտված</string>
     <string name="filter_torrents">Տորենթներ</string>
     <string name="filter_videos">Տեսանյութեր</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Ջնջել նաև ֆայլը</string>
     <string name="delete_files_too">Ջնջել նաև դրա ֆայլերը</string>
     <string name="delete_file_on_computer">Ջնջել նաև ֆայլը համակարգչից</string>
-    <string name="remove_unfinished_text">Ներբեռնված մասը կջնջվի։</string>
     <string name="info_sent_by">Ուղարկել է</string>
     <string name="info_saved_in">Պահված է</string>
     <string name="info_address">Հասցե</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Ընտրել պանակ</string>
     <string name="setting_schedule">Ժամանակացույց</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Ներբեռնել միայն այս ժամերին</string>
-    <string name="schedule_on_summary">Այս հեռախոսի ներբեռնումները սպասում են այս ժամերին (գիշերային էժան տվյալներ, հանգիստ հեռախոս)․ համակարգիչներից ստացված ֆայլերը չեն սպասում։</string>
     <string name="schedule_from">Սկսած</string>
     <string name="schedule_to">Մինչև</string>
-    <string name="banner_schedule_title">Սպասվում է մինչև %1$s</string>
-    <string name="banner_schedule_text">Ըստ ձեր ժամանակացույցի (Կարգավորումներ)։ Հպեք՝ հիմա սկսելու համար։</string>
     <string name="action_start_now">Սկսել հիմա</string>
     <string name="add_folder">Պահել</string>
     <string name="folder_lost_title">Հնարավոր չէ մուտք գործել դեպի %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Ֆայլեր</string>
     <string name="send_folder">Պանակ</string>
     <string name="send_list">Ուղարկված և ուղարկվող</string>
-    <string name="send_waiting">Սպասում է ուղարկվելու %1$s-ին</string>
     <string name="share_files_title">Ուղարկել համակարգչին</string>
     <plurals name="running_count">
         <item quantity="one">%d ակտիվ</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d միացված</item>
         <item quantity="other">%d միացված</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ներբեռնվում է</item>
-        <item quantity="other">%d ներբեռնվում է</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d համակարգիչ</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Հիմա ներբեռնվում է</string>
     <string name="now_waiting">Սպասում է շարունակվելուն</string>
     <string name="now_all_done">Ամբողջը պատրաստ է</string>
-    <string name="now_left">Մնացել է %1$s</string>
-    <string name="now_waiting_text">Դադարեցված է, կամ սպասում է իր հերթին</string>
     <string name="now_done_text">Ձեր սկսած ամեն ինչ այս հեռախոսում է։</string>
     <string name="day_today">Այսօր</string>
     <string name="day_yesterday">Երեկ</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Պահել ձախողված ներբեռնումների տվյալները</string>
     <string name="setting_keep_partials_summary">Նորից փորձելը շարունակում է հենց այդտեղից։ Անջատված՝ չավարտված մասը ջնջվում է։</string>
     <string name="setting_connections_note">Ավելի շատ միացումները հաճախ արագ են. որոշ կայքեր թույլ են տալիս միայն քիչ։</string>
-    <string name="setting_schedule_times">Ժամեր</string>
     <string name="setting_limit_schedule">Դանդաղ սահմանված ժամերին</string>
     <string name="setting_limit_schedule_summary">Արագության ցածր սահման այն ժամանակ, երբ ինտերնետը ձեզ է անհրաժեշտ (աշխատանքային ժամեր, վիդեոզանգեր)</string>
     <string name="setting_limit_times">Ժամեր</string>

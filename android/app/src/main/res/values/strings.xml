@@ -17,8 +17,6 @@
     <string name="tab_computers">Computers</string>
     <!-- The tab bar: Dannex Player's library. -->
     <string name="tab_player">Player</string>
-    <!-- The tab bar: the app's settings. -->
-    <string name="tab_settings">Settings</string>
 
     <!-- Screen reader label of the menu button that opens the side panel. -->
     <string name="action_open_panel">Open the side panel</string>
@@ -117,8 +115,6 @@
     <string name="phone_subtitle_empty">On this phone</string>
     <!-- A filter of a list: everything. -->
     <string name="filter_all">All</string>
-    <!-- A filter of the phone's list: running, queued, paused or failed. -->
-    <string name="filter_active">In progress</string>
     <!-- A filter of a list: finished downloads. -->
     <string name="filter_done">Finished</string>
     <!-- A filter of the phone's list: torrents only. -->
@@ -228,8 +224,6 @@
     <string name="delete_files_too">Delete its files too</string>
     <!-- A computer's download's dialog check box: delete the file from the computer too. -->
     <string name="delete_file_on_computer">Delete the file from the computer too</string>
-    <!-- Removing unfinished downloads: what happens to their parts. -->
-    <string name="remove_unfinished_text">What was downloaded so far is deleted.</string>
 
     <!-- A download's details: who sent it. -->
     <string name="info_sent_by">Sent by</string>
@@ -567,18 +561,10 @@
     <string name="setting_schedule">Schedule</string>
     <!-- The schedule's hours: %1$s from, %2$s until (times of day). -->
     <string name="schedule_window">%1$s – %2$s</string>
-    <!-- The schedule's switch. -->
-    <string name="schedule_on">Download only between these hours</string>
-    <!-- Under the schedule's switch. -->
-    <string name="schedule_on_summary">Downloads on this phone wait for these hours (cheaper night data, a quiet phone); files from your computers don\'t wait.</string>
     <!-- The schedule: its start time. -->
     <string name="schedule_from">From</string>
     <!-- The schedule: its end time. -->
     <string name="schedule_to">Until</string>
-    <!-- Phone tab: downloads wait for the schedule, %1$s the time they start. -->
-    <string name="banner_schedule_title">Waiting until %1$s</string>
-    <!-- Phone tab: why downloads wait for the schedule. -->
-    <string name="banner_schedule_text">As your schedule says (Settings). Tap to start them now.</string>
     <!-- A button: start the waiting downloads now. -->
     <string name="action_start_now">Start now</string>
     <!-- Add a download: the folder this one is saved in (tap to choose another). -->
@@ -973,8 +959,6 @@
     <string name="send_folder">A folder</string>
     <!-- The send screen: what was sent and what is sending. -->
     <string name="send_list">Sent and sending</string>
-    <!-- A file waiting to be sent, %1$s the computer. -->
-    <string name="send_waiting">Waiting to go to %1$s</string>
     <!-- The share sheet: files from another app, sent to a computer. -->
     <string name="share_files_title">Send to a computer</string>
 
@@ -1002,11 +986,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d connected</item>
         <item quantity="other">%d connected</item>
-    </plurals>
-    <!-- Downloads running on a computer. -->
-    <plurals name="downloading_count">
-        <item quantity="one">%d downloading</item>
-        <item quantity="other">%d downloading</item>
     </plurals>
     <!-- Paired computers (Settings). -->
     <plurals name="computers_count">
@@ -1085,10 +1064,6 @@
     <string name="now_waiting">Waiting to go on</string>
     <!-- The Now panel: every download finished. -->
     <string name="now_all_done">All done</string>
-    <!-- The Now panel: how much is still to download, %1$s an amount (1.4 GB). -->
-    <string name="now_left">%1$s left</string>
-    <!-- The Now panel: unfinished downloads of unknown size. -->
-    <string name="now_waiting_text">Paused, or waiting for their turn</string>
     <!-- The Now panel when everything finished. -->
     <string name="now_done_text">Everything you started is on this phone.</string>
     <!-- The Phone list's day headings. -->
@@ -1433,7 +1408,6 @@
     <string name="setting_keep_partials">Keep what failed downloads have</string>
     <string name="setting_keep_partials_summary">Try again goes on from there. Off: the unfinished part is deleted.</string>
     <string name="setting_connections_note">More connections are often faster; some sites allow only a few.</string>
-    <string name="setting_schedule_times">Times</string>
     <string name="setting_limit_schedule">Slower at set times</string>
     <string name="setting_limit_schedule_summary">A lower speed limit while you need the network yourself (work hours, video calls)</string>
     <string name="setting_limit_times">Times</string>

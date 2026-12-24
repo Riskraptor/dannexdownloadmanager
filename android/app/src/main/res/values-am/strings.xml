@@ -6,7 +6,6 @@
     <string name="tab_phone">ስልክ</string>
     <string name="tab_computers">ኮምፒውተሮች</string>
     <string name="tab_player">ማጫወቻ</string>
-    <string name="tab_settings">ቅንብሮች</string>
     <string name="action_open_panel">የጎን ፓነሉን ይክፈቱ</string>
     <string name="panel_storage">ማከማቻ</string>
     <string name="panel_storage_free">%1$s ነጻ ከ%2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ማውረዶች</string>
     <string name="phone_subtitle_empty">በዚህ ስልክ ላይ</string>
     <string name="filter_all">ሁሉም</string>
-    <string name="filter_active">በሂደት ላይ</string>
     <string name="filter_done">የተጠናቀቁ</string>
     <string name="filter_torrents">ቶረንቶች</string>
     <string name="filter_videos">ቪዲዮዎች</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ፋይሉንም ይሰረዝ</string>
     <string name="delete_files_too">ፋይሎቹንም ይሰረዙ</string>
     <string name="delete_file_on_computer">ፋይሉን ከኮምፒውተሩ ላይም ይሰረዝ</string>
-    <string name="remove_unfinished_text">እስካሁን የወረደው ይሰረዛል።</string>
     <string name="info_sent_by">የላከው</string>
     <string name="info_saved_in">የሚቀመጥበት</string>
     <string name="info_address">አድራሻ</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">አቃፊ ይምረጡ</string>
     <string name="setting_schedule">መርሃ ግብር</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">በእነዚህ ሰዓታት ውስጥ ብቻ ያውርዱ</string>
-    <string name="schedule_on_summary">በዚህ ስልክ ላይ ያሉ ውርዶች በእነዚህ ሰዓታት ይጠብቃሉ (ርካሽ የሌሊት ዳታ፣ ጸጥ ያለ ስልክ)፤ ከኮምፒውተሮችዎ የሚመጡ ፋይሎች ግን አይጠብቁም።</string>
     <string name="schedule_from">ከ</string>
     <string name="schedule_to">እስከ</string>
-    <string name="banner_schedule_title">እስከ %1$s በመጠበቅ ላይ</string>
-    <string name="banner_schedule_text">በመርሃ ግብርዎ መሰረት (ቅንብሮች)። አሁን ለመጀመር ይንኩ።</string>
     <string name="action_start_now">አሁን ይጀምሩ</string>
     <string name="add_folder">የሚቀመጥበት</string>
     <string name="folder_lost_title">%1$s ማግኘት አልተቻለም</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ፋይሎች</string>
     <string name="send_folder">አቃፊ</string>
     <string name="send_list">የተላኩና በመላክ ላይ ያሉ</string>
-    <string name="send_waiting">ወደ %1$s ለመሄድ በመጠበቅ ላይ</string>
     <string name="share_files_title">ወደ ኮምፒውተር ላክ</string>
     <plurals name="running_count">
         <item quantity="one">%d በሂደት ላይ</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ተገናኝቷል</item>
         <item quantity="other">%d ተገናኝተዋል</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d በማውረድ ላይ</item>
-        <item quantity="other">%d በማውረድ ላይ</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ኮምፒውተር</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">አሁን በማውረድ ላይ</string>
     <string name="now_waiting">ለመቀጠል በመጠበቅ ላይ</string>
     <string name="now_all_done">ሁሉም ተጠናቅቋል</string>
-    <string name="now_left">%1$s ቀርቷል</string>
-    <string name="now_waiting_text">ቆሟል፤ ወይም ተራቸውን እየጠበቁ ነው</string>
     <string name="now_done_text">የጀመሯቸው ሁሉ በዚህ ስልክ ላይ ናቸው።</string>
     <string name="day_today">ዛሬ</string>
     <string name="day_yesterday">ትናንት</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">ያልተሳኩ ውርዶች ያገኙትን ያስቀምጡ</string>
     <string name="setting_keep_partials_summary">እንደገና ሞክር ከዚያ ይቀጥላል። ጠፍቶ ከሆነ ያልተጠናቀቀው ክፍል ይሰረዛል።</string>
     <string name="setting_connections_note">ብዙ ግንኙነቶች ብዙ ጊዜ ፈጣን ናቸው፤ አንዳንድ ድረ-ገጾች ጥቂት ብቻ ይፈቅዳሉ።</string>
-    <string name="setting_schedule_times">ጊዜያት</string>
     <string name="setting_limit_schedule">በተወሰኑ ጊዜያት ቀርፋፋ</string>
     <string name="setting_limit_schedule_summary">አውታረ መረቡን ለራስዎ ሲፈልጉ ዝቅተኛ የፍጥነት ገደብ (የሥራ ሰዓት፣ የቪዲዮ ጥሪዎች)</string>
     <string name="setting_limit_times">ጊዜያት</string>

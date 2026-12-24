@@ -6,7 +6,6 @@
     <string name="tab_phone">Телефон</string>
     <string name="tab_computers">Компјутери</string>
     <string name="tab_player">Плеер</string>
-    <string name="tab_settings">Поставки</string>
     <string name="action_open_panel">Отворете го страничниот панел</string>
     <string name="panel_storage">Меморија</string>
     <string name="panel_storage_free">%1$s слободни од %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Преземања</string>
     <string name="phone_subtitle_empty">На овој телефон</string>
     <string name="filter_all">Сите</string>
-    <string name="filter_active">Во тек</string>
     <string name="filter_done">Завршени</string>
     <string name="filter_torrents">Торенти</string>
     <string name="filter_videos">Видео</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Избриши ја и датотеката</string>
     <string name="delete_files_too">Избриши ги и неговите датотеки</string>
     <string name="delete_file_on_computer">Избриши ја датотеката и на компјутерот</string>
-    <string name="remove_unfinished_text">Она што е преземено досега ќе се избрише.</string>
     <string name="info_sent_by">Испратено од</string>
     <string name="info_saved_in">Зачувано во</string>
     <string name="info_address">Адреса</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Изберете папка</string>
     <string name="setting_schedule">Распоред</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Преземајте само во овие часови</string>
-    <string name="schedule_on_summary">Преземањата на овој телефон чекаат во овие часови (поевтин ноќен сообраќај, потивок телефон); датотеките од вашите компјутери не чекаат.</string>
     <string name="schedule_from">Од</string>
     <string name="schedule_to">До</string>
-    <string name="banner_schedule_title">Се чека до %1$s</string>
-    <string name="banner_schedule_text">Според вашиот распоред (Поставки). Допрете за да започнат сега.</string>
     <string name="action_start_now">Започнете сега</string>
     <string name="add_folder">Зачувај во</string>
     <string name="folder_lost_title">Не може да се пристапи до %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Датотеки</string>
     <string name="send_folder">Папка</string>
     <string name="send_list">Испратени и во испраќање</string>
-    <string name="send_waiting">Чека да се прати до %1$s</string>
     <string name="share_files_title">Испратете на компјутер</string>
     <plurals name="running_count">
         <item quantity="one">%d активно</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">Поврзан %d</item>
         <item quantity="other">Поврзани %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Се презема %d</item>
-        <item quantity="other">Се преземаат %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d компјутер</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Се презема сега</string>
     <string name="now_waiting">Чека да продолжи</string>
     <string name="now_all_done">Сè е готово</string>
-    <string name="now_left">Остануваат %1$s</string>
-    <string name="now_waiting_text">Паузирано или чека на ред</string>
     <string name="now_done_text">Сè што сте започнале е на овој телефон.</string>
     <string name="day_today">Денес</string>
     <string name="day_yesterday">Вчера</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Задржи го она што го имаат неуспешните преземања</string>
     <string name="setting_keep_partials_summary">Обидот повторно продолжува оттаму. Исклучено: недовршениот дел се брише.</string>
     <string name="setting_connections_note">Повеќе врски често се побрзи; некои страници дозволуваат само неколку.</string>
-    <string name="setting_schedule_times">Времиња</string>
     <string name="setting_limit_schedule">Побавно во определени времиња</string>
     <string name="setting_limit_schedule_summary">Пониска граница на брзина додека самите ви е потребна мрежата (работно време, видеоповици)</string>
     <string name="setting_limit_times">Времиња</string>

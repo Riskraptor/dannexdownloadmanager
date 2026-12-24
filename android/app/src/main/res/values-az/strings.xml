@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Kompüterlər</string>
     <string name="tab_player">Pleyer</string>
-    <string name="tab_settings">Parametrlər</string>
     <string name="action_open_panel">Yan paneli açın</string>
     <string name="panel_storage">Yaddaş</string>
     <string name="panel_storage_free">%1$s boş, cəmi %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Endirmələr</string>
     <string name="phone_subtitle_empty">Bu telefonda</string>
     <string name="filter_all">Hamısı</string>
-    <string name="filter_active">Davam edən</string>
     <string name="filter_done">Tamamlanmış</string>
     <string name="filter_torrents">Torrentlər</string>
     <string name="filter_videos">Videolar</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Faylı da sil</string>
     <string name="delete_files_too">Onun fayllarını da sil</string>
     <string name="delete_file_on_computer">Faylı kompüterdən də sil</string>
-    <string name="remove_unfinished_text">Bu ana qədər endirilmiş hissə silinəcək.</string>
     <string name="info_sent_by">Göndərən</string>
     <string name="info_saved_in">Saxlanılan qovluq</string>
     <string name="info_address">Ünvan</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Qovluq seçin</string>
     <string name="setting_schedule">Cədvəl</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Yalnız bu saatlarda endirin</string>
-    <string name="schedule_on_summary">Bu telefondakı endirmələr həmin saatları gözləyir (gecə trafiki ucuz olur, telefon səssiz işləyir); kompüterlərdən gələn fayllar gözləmir.</string>
     <string name="schedule_from">Başlanğıc</string>
     <string name="schedule_to">Son</string>
-    <string name="banner_schedule_title">%1$s vaxtına qədər gözlənilir</string>
-    <string name="banner_schedule_text">Cədvəlinizə görə (Parametrlər). Başlatmaq üçün toxunun.</string>
     <string name="action_start_now">İndi başlat</string>
     <string name="add_folder">Saxlanılacaq yer</string>
     <string name="folder_lost_title">%1$s qovluğuna çatmaq mümkün deyil</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Fayllar</string>
     <string name="send_folder">Qovluq</string>
     <string name="send_list">Göndərilmiş və göndərilən</string>
-    <string name="send_waiting">%1$s-ə göndərilməyi gözləyir</string>
     <string name="share_files_title">Kompüterə göndər</string>
     <plurals name="running_count">
         <item quantity="one">%d aktiv</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d qoşulub</item>
         <item quantity="other">%d qoşulub</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d endirilir</item>
-        <item quantity="other">%d endirilir</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d kompüter</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">İndi endirilir</string>
     <string name="now_waiting">Davam etməyi gözləyir</string>
     <string name="now_all_done">Hamısı tamamlanıb</string>
-    <string name="now_left">%1$s qalıb</string>
-    <string name="now_waiting_text">Dayandırılıb və ya növbəni gözləyir</string>
     <string name="now_done_text">Başladığınız hər şey bu telefondadır.</string>
     <string name="day_today">Bu gün</string>
     <string name="day_yesterday">Dünən</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Uğursuz endirmələrin hissələrini saxla</string>
     <string name="setting_keep_partials_summary">Yenidən cəhd həmin yerdən davam edir. Söndürülsə: tamamlanmamış hissə silinir.</string>
     <string name="setting_connections_note">Daha çox bağlantı çox vaxt daha sürətli olur; bəzi saytlar yalnız az bağlantıya icazə verir.</string>
-    <string name="setting_schedule_times">Vaxtlar</string>
     <string name="setting_limit_schedule">Təyin olunmuş vaxtlarda yavaşlat</string>
     <string name="setting_limit_schedule_summary">Şəbəkəni özünüz istifadə etməli olduğunuz zaman aşağı sürət limiti (iş saatları, video zənglər)</string>
     <string name="setting_limit_times">Vaxtlar</string>

@@ -6,7 +6,6 @@
     <string name="tab_phone">ტელეფონი</string>
     <string name="tab_computers">კომპიუტერები</string>
     <string name="tab_player">პლეერი</string>
-    <string name="tab_settings">პარამეტრები</string>
     <string name="action_open_panel">გვერდითი პანელის გახსნა</string>
     <string name="panel_storage">მეხსიერება</string>
     <string name="panel_storage_free">თავისუფალია %1$s %2$s-დან</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ჩამოტვირთვები</string>
     <string name="phone_subtitle_empty">ამ ტელეფონზე</string>
     <string name="filter_all">ყველა</string>
-    <string name="filter_active">მიმდინარე</string>
     <string name="filter_done">დასრულებული</string>
     <string name="filter_torrents">ტორენტები</string>
     <string name="filter_videos">ვიდეოები</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ფაილის წაშლა ასევე</string>
     <string name="delete_files_too">მისი ფაილების წაშლა ასევე</string>
     <string name="delete_file_on_computer">ფაილის წაშლა კომპიუტერიდან ასევე</string>
-    <string name="remove_unfinished_text">ჩამოტვირთული ნაწილი წაიშლება.</string>
     <string name="info_sent_by">გამომგზავნი</string>
     <string name="info_saved_in">შენახულია</string>
     <string name="info_address">მისამართი</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">საქაღალდის არჩევა</string>
     <string name="setting_schedule">განრიგი</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ჩამოტვირთვა მხოლოდ ამ საათებში</string>
-    <string name="schedule_on_summary">ამ ტელეფონზე ჩამოტვირთვები ამ საათებამდე ელოდება (იაფი ღამის ინტერნეტი, მშვიდი ტელეფონი); კომპიუტერებიდან მიღებული ფაილები არ ელოდება.</string>
     <string name="schedule_from">დაწყება</string>
     <string name="schedule_to">დასრულება</string>
-    <string name="banner_schedule_title">ველოდებით %1$s-მდე</string>
-    <string name="banner_schedule_text">განრიგის მიხედვით (პარამეტრები). შეეხეთ, რომ ახლავე დაიწყოს.</string>
     <string name="action_start_now">დაწყება ახლა</string>
     <string name="add_folder">შენახვა საქაღალდეში</string>
     <string name="folder_lost_title">%1$s-ზე წვდომა შეუძლებელია</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ფაილები</string>
     <string name="send_folder">საქაღალდე</string>
     <string name="send_list">გაგზავნილი და იგზავნება</string>
-    <string name="send_waiting">ელოდება გაგზავნას %1$s-ზე</string>
     <string name="share_files_title">კომპიუტერზე გაგზავნა</string>
     <plurals name="running_count">
         <item quantity="one">%d მიმდინარე</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">დაკავშირებულია %d</item>
         <item quantity="other">დაკავშირებულია %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">იტვირთება %d</item>
-        <item quantity="other">იტვირთება %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d კომპიუტერი</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">მიმდინარე ჩამოტვირთვა</string>
     <string name="now_waiting">გაგრძელების მოლოდინში</string>
     <string name="now_all_done">ყველაფერი დასრულებულია</string>
-    <string name="now_left">დარჩენილია %1$s</string>
-    <string name="now_waiting_text">შეჩერებულია ან ელოდება რიგს</string>
     <string name="now_done_text">ყველაფერი, რაც დაიწყეთ, ამ ტელეფონზეა.</string>
     <string name="day_today">დღეს</string>
     <string name="day_yesterday">გუშინ</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">წარუმატებელი ჩამოტვირთვების ნაწილის შენახვა</string>
     <string name="setting_keep_partials_summary">თავიდან ცდა იქიდან გაგრძელდება. გამორთვისას დაუმთავრებელი ნაწილი იშლება.</string>
     <string name="setting_connections_note">მეტი კავშირი ხშირად სწრაფია; ზოგი საიტი მხოლოდ რამდენიმეს უშვებს.</string>
-    <string name="setting_schedule_times">დრო</string>
     <string name="setting_limit_schedule">შენელება დადგენილ დროს</string>
     <string name="setting_limit_schedule_summary">დაბალი სიჩქარის ლიმიტი მაშინ, როცა ქსელი საკუთარი საჭიროებისთვის გჭირდებათ (სამუშაო საათები, ვიდეოზარები)</string>
     <string name="setting_limit_times">დრო</string>

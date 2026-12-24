@@ -6,7 +6,6 @@
     <string name="tab_phone">فون</string>
     <string name="tab_computers">کمپیوٹرز</string>
     <string name="tab_player">پلیئر</string>
-    <string name="tab_settings">ترتیبات</string>
     <string name="action_open_panel">سائڈ پینل کھولیں</string>
     <string name="panel_storage">اسٹوریج</string>
     <string name="panel_storage_free">%2$s میں سے %1$s خالی</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ڈاؤن لوڈز</string>
     <string name="phone_subtitle_empty">اس فون پر</string>
     <string name="filter_all">تمام</string>
-    <string name="filter_active">جاری</string>
     <string name="filter_done">مکمل</string>
     <string name="filter_torrents">ٹورینٹس</string>
     <string name="filter_videos">ویڈیوز</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">فائل بھی حذف کریں</string>
     <string name="delete_files_too">اس کی فائلیں بھی حذف کریں</string>
     <string name="delete_file_on_computer">کمپیوٹر سے بھی فائل حذف کریں</string>
-    <string name="remove_unfinished_text">اب تک ڈاؤن لوڈ ہونے والا حصہ حذف ہو جائے گا۔</string>
     <string name="info_sent_by">بھیجنے والا</string>
     <string name="info_saved_in">محفوظ شدہ مقام</string>
     <string name="info_address">پتہ</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">فولڈر منتخب کریں</string>
     <string name="setting_schedule">شیڈول</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">صرف ان اوقات میں ڈاؤن لوڈ کریں</string>
-    <string name="schedule_on_summary">اس فون پر ڈاؤن لوڈز ان اوقات تک انتظار کریں گے (رات کے سستے ڈیٹا، خاموش فون کے لیے)؛ کمپیوٹرز کی فائلیں انتظار نہیں کریں گی۔</string>
     <string name="schedule_from">شروع</string>
     <string name="schedule_to">تک</string>
-    <string name="banner_schedule_title">%1$s تک انتظار</string>
-    <string name="banner_schedule_text">آپ کے شیڈول کے مطابق (ترتیبات)۔ انہیں ابھی شروع کرنے کے لیے تھپتھپائیں۔</string>
     <string name="action_start_now">ابھی شروع کریں</string>
     <string name="add_folder">محفوظ کریں</string>
     <string name="folder_lost_title">%1$s تک رسائی نہیں</string>
@@ -467,7 +460,6 @@
     <string name="send_files">فائلیں</string>
     <string name="send_folder">ایک فولڈر</string>
     <string name="send_list">بھیجی گئیں اور بھیجی جا رہی ہیں</string>
-    <string name="send_waiting">%1$s کو جانے کے انتظار میں</string>
     <string name="share_files_title">کمپیوٹر کو بھیجیں</string>
     <plurals name="running_count">
         <item quantity="one">%d چل رہا ہے</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d منسلک</item>
         <item quantity="other">%d منسلک</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ڈاؤن لوڈ ہو رہی ہے</item>
-        <item quantity="other">%d ڈاؤن لوڈ ہو رہی ہیں</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d کمپیوٹر</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">ابھی ڈاؤن لوڈ ہو رہا ہے</string>
     <string name="now_waiting">جاری ہونے کا انتظار</string>
     <string name="now_all_done">سب مکمل</string>
-    <string name="now_left">%1$s باقی</string>
-    <string name="now_waiting_text">روکا گیا ہے، یا اپنی باری کا انتظار ہے</string>
     <string name="now_done_text">جو کچھ آپ نے شروع کیا تھا وہ اس فون پر موجود ہے۔</string>
     <string name="day_today">آج</string>
     <string name="day_yesterday">کل</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">ناکام ڈاؤن لوڈز کا جتنا حصہ ہو وہ رکھیں</string>
     <string name="setting_keep_partials_summary">دوبارہ کوشش وہیں سے جاری ہوگی۔ بند ہونے پر نامکمل حصہ حذف کر دیا جاتا ہے۔</string>
     <string name="setting_connections_note">زیادہ کنکشنز اکثر تیز ہوتے ہیں؛ کچھ سائٹس صرف چند کی اجازت دیتی ہیں۔</string>
-    <string name="setting_schedule_times">اوقات</string>
     <string name="setting_limit_schedule">مقررہ اوقات میں سست رفتار</string>
     <string name="setting_limit_schedule_summary">جب آپ کو خود نیٹ ورک کی ضرورت ہو (دفتری اوقات، ویڈیو کالز) تو رفتار کی کم حد</string>
     <string name="setting_limit_times">اوقات</string>

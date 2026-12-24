@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Kompyuterlar</string>
     <string name="tab_player">Pleyer</string>
-    <string name="tab_settings">Sozlamalar</string>
     <string name="action_open_panel">Yon panelni ochish</string>
     <string name="panel_storage">Xotira</string>
     <string name="panel_storage_free">%2$s dan %1$s bo‘sh</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Yuklab olishlar</string>
     <string name="phone_subtitle_empty">Ushbu telefonda</string>
     <string name="filter_all">Barchasi</string>
-    <string name="filter_active">Jarayonda</string>
     <string name="filter_done">Tugallangan</string>
     <string name="filter_torrents">Torrentlar</string>
     <string name="filter_videos">Videolar</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Faylni ham o‘chirish</string>
     <string name="delete_files_too">Fayllarini ham o‘chirish</string>
     <string name="delete_file_on_computer">Faylni kompyuterdan ham o‘chirish</string>
-    <string name="remove_unfinished_text">Hozirgacha yuklab olingan qism o‘chiriladi.</string>
     <string name="info_sent_by">Yuboruvchi</string>
     <string name="info_saved_in">Saqlangan joy</string>
     <string name="info_address">Manzil</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Jild tanlash</string>
     <string name="setting_schedule">Jadval</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Faqat shu soatlar oralig‘ida yuklab olish</string>
-    <string name="schedule_on_summary">Telefondagi yuklab olishlar shu soatlarni kutadi (kechki arzon internet, sokin telefon); kompyuterlardan kelgan fayllar kutmaydi.</string>
     <string name="schedule_from">Boshlanish</string>
     <string name="schedule_to">Tugash</string>
-    <string name="banner_schedule_title">%1$s gacha kutilmoqda</string>
-    <string name="banner_schedule_text">Jadvalingizga ko‘ra (Sozlamalar). Hozir boshlash uchun bosing.</string>
     <string name="action_start_now">Hozir boshlash</string>
     <string name="add_folder">Saqlash joyi</string>
     <string name="folder_lost_title">%1$s ga kirib bo‘lmadi</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Fayllar</string>
     <string name="send_folder">Jild</string>
     <string name="send_list">Yuborilgan va yuborilayotgan</string>
-    <string name="send_waiting">%1$s ga yuborish kutilmoqda</string>
     <string name="share_files_title">Kompyuterga yuborish</string>
     <plurals name="running_count">
         <item quantity="one">%d ta ishlamoqda</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ta ulangan</item>
         <item quantity="other">%d ta ulangan</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ta yuklab olinmoqda</item>
-        <item quantity="other">%d ta yuklab olinmoqda</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ta kompyuter</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Hozir yuklab olinmoqda</string>
     <string name="now_waiting">Davom etishni kutmoqda</string>
     <string name="now_all_done">Hammasi tayyor</string>
-    <string name="now_left">%1$s qoldi</string>
-    <string name="now_waiting_text">To‘xtatilgan yoki navbatini kutmoqda</string>
     <string name="now_done_text">Boshlagan barcha narsalaringiz bu telefonda.</string>
     <string name="day_today">Bugun</string>
     <string name="day_yesterday">Kecha</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Muvaffaqiyatsiz yuklab olishlardagi qismlarni saqlash</string>
     <string name="setting_keep_partials_summary">Qayta urinishda shu joydan davom etadi. O‘chiq: tugallanmagan qism o‘chiriladi.</string>
     <string name="setting_connections_note">Ulanishlar ko‘p bo‘lsa, tez-tez tezroq bo‘ladi; ba’zi saytlar faqat bir nechtasiga ruxsat beradi.</string>
-    <string name="setting_schedule_times">Vaqtlar</string>
     <string name="setting_limit_schedule">Belgilangan vaqtda sekinroq</string>
     <string name="setting_limit_schedule_summary">Tarmoqni o‘zingiz ishlatishingiz kerak bo‘lganda (ish vaqti, video qo‘ng‘iroqlar) past tezlik chegarasi</string>
     <string name="setting_limit_times">Vaqtlar</string>

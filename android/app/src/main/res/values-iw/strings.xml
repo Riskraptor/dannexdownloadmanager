@@ -6,7 +6,6 @@
     <string name="tab_phone">טלפון</string>
     <string name="tab_computers">מחשבים</string>
     <string name="tab_player">נגן</string>
-    <string name="tab_settings">הגדרות</string>
     <string name="action_open_panel">פתח את הפאנל הצדדי</string>
     <string name="panel_storage">אחסון</string>
     <string name="panel_storage_free">%1$s פנויים מתוך %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">הורדות</string>
     <string name="phone_subtitle_empty">בטלפון זה</string>
     <string name="filter_all">הכול</string>
-    <string name="filter_active">בתהליך</string>
     <string name="filter_done">הושלמו</string>
     <string name="filter_torrents">טורנטים</string>
     <string name="filter_videos">סרטונים</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">מחק גם את הקובץ</string>
     <string name="delete_files_too">מחק גם את הקבצים שלו</string>
     <string name="delete_file_on_computer">מחק גם את הקובץ מהמחשב</string>
-    <string name="remove_unfinished_text">מה שהורד עד כה יימחק.</string>
     <string name="info_sent_by">נשלח על ידי</string>
     <string name="info_saved_in">נשמר ב</string>
     <string name="info_address">כתובת</string>
@@ -272,12 +269,8 @@
     <string name="folder_pick">בחר תיקייה</string>
     <string name="setting_schedule">לוח זמנים</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">הורדה רק בשעות אלה</string>
-    <string name="schedule_on_summary">הורדות בטלפון זה ממתינות לשעות אלה (נתונים זולים יותר בלילה, טלפון שקט); קבצים ממחשבים שלך אינם ממתינים.</string>
     <string name="schedule_from">מ-</string>
     <string name="schedule_to">עד</string>
-    <string name="banner_schedule_title">ממתין עד %1$s</string>
-    <string name="banner_schedule_text">לפי לוח הזמנים שלך (הגדרות). הקש כדי להתחיל אותן עכשיו.</string>
     <string name="action_start_now">התחל עכשיו</string>
     <string name="add_folder">שמירה ב</string>
     <string name="folder_lost_title">לא ניתן לגשת אל %1$s</string>
@@ -468,7 +461,6 @@
     <string name="send_files">קבצים</string>
     <string name="send_folder">תיקייה</string>
     <string name="send_list">נשלחו ובשליחה</string>
-    <string name="send_waiting">ממתין לשליחה אל %1$s</string>
     <string name="share_files_title">שליחה למחשב</string>
     <plurals name="running_count">
         <item quantity="one">פעילות: %d</item>
@@ -494,11 +486,6 @@
         <item quantity="one">מחובר %d</item>
         <item quantity="two">מחוברים %d</item>
         <item quantity="other">מחוברים %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">מוריד %d</item>
-        <item quantity="two">מורידים %d</item>
-        <item quantity="other">מורידים %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">מחשב %d</item>
@@ -573,8 +560,6 @@
     <string name="now_downloading">מורידים כעת</string>
     <string name="now_waiting">ממתין להמשך</string>
     <string name="now_all_done">הכול הסתיים</string>
-    <string name="now_left">נותרו %1$s</string>
-    <string name="now_waiting_text">מושהה, או ממתין לתורו</string>
     <string name="now_done_text">כל מה שהתחלת נמצא בטלפון הזה.</string>
     <string name="day_today">היום</string>
     <string name="day_yesterday">אתמול</string>
@@ -810,7 +795,6 @@
     <string name="setting_keep_partials">שמור את מה שהורדות שנכשלו הספיקו להוריד</string>
     <string name="setting_keep_partials_summary">ניסיון חוזר ימשיך משם. כבוי: החלק שלא הושלם נמחק.</string>
     <string name="setting_connections_note">חיבורים נוספים מהירים לרוב; חלק מהאתרים מאפשרים רק כמה.</string>
-    <string name="setting_schedule_times">שעות</string>
     <string name="setting_limit_schedule">האטה בשעות קבועות</string>
     <string name="setting_limit_schedule_summary">הגבלת מהירות נמוכה יותר בזמן שאתה זקוק לרשת בעצמך (שעות עבודה, שיחות וידאו)</string>
     <string name="setting_limit_times">שעות</string>

@@ -7,20 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Computer
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.ui.mainTabs
 import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.CardSegment
 import ke.co.kavangi.dannex.ui.oneui.OneRow
@@ -34,7 +29,6 @@ import ke.co.kavangi.dannex.ui.oneui.FloatingAction
 import ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace
 import ke.co.kavangi.dannex.ui.oneui.FloatingNav
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
-import ke.co.kavangi.dannex.ui.oneui.NavItem
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Scene
 import ke.co.kavangi.dannex.ui.oneui.SkeletonRow
@@ -61,12 +55,7 @@ class ScreenShotsTest {
     private fun Tabs(selected: Int, action: Boolean) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             FloatingNav(
-                items = listOf(
-                    NavItem("Phone", Icons.Outlined.Download, Icons.Rounded.Download, "p"),
-                    NavItem("Search", Icons.Outlined.Search, Icons.Rounded.Search, "s"),
-                    NavItem("Computers", Icons.Outlined.Computer, Icons.Rounded.Computer, "c"),
-                    NavItem("Player", Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "l"),
-                ),
+                items = mainTabs(),
                 selected = selected,
                 onSelect = {},
                 action = if (action) ({ FloatingAction(Icons.Rounded.Add, "Add", {}) }) else null,
@@ -75,13 +64,13 @@ class ScreenShotsTest {
     }
 
     @Test fun phone_empty() = rule.shoot("after", "phone-empty") {
-        LargeTitleScreen(title = "Phone", subtitle = "Nothing downloading") {
+        LargeTitleScreen(title = stringResource(R.string.tab_phone), subtitle = "") {
             item {
                 EmptyState(
-                    "Nothing downloading",
-                    "Share a link with DDM from any app (TikTok, YouTube, your browser), or tap + to paste one.",
+                    stringResource(R.string.empty_phone_title),
+                    stringResource(R.string.empty_phone_text),
                     scene = Scene.PHONE,
-                    action = { PillButton("Add a download") {} },
+                    action = { PillButton(stringResource(R.string.action_add_download)) {} },
                 )
             }
         }
@@ -89,7 +78,7 @@ class ScreenShotsTest {
     }
 
     @Test fun phone_loading() = rule.shoot("after", "phone-loading", looks = listOf(Look.DARK, Look.LIGHT)) {
-        LargeTitleScreen(title = "Phone", subtitle = "") {
+        LargeTitleScreen(title = stringResource(R.string.tab_phone), subtitle = "") {
             items(5) { i -> CardSegment(i, 5) { SkeletonRow() } }
         }
         Tabs(0, true)
@@ -97,7 +86,7 @@ class ScreenShotsTest {
 
     @Test fun computers() = rule.shoot("after", "computers", settleMs = 3_000) {
         val fmt = rememberFormats()
-        LargeTitleScreen(title = "Computers", subtitle = "1 connected", bottomSpace = FloatingBarActionSpace) {
+        LargeTitleScreen(title = stringResource(R.string.tab_computers), subtitle = "1 connected", bottomSpace = FloatingBarActionSpace) {
             FakeData.computers.forEach { s -> item { ComputerCard(s, fmt, {}, {}, {}) } }
             item {
                 Card {
@@ -105,11 +94,11 @@ class ScreenShotsTest {
                 }
             }
         }
-        Tabs(2, true)
+        Tabs(3, true)
     }
 
     @Test fun computers_empty() = rule.shoot("after", "computers-empty") {
-        LargeTitleScreen(title = "Computers", subtitle = "None paired") {
+        LargeTitleScreen(title = stringResource(R.string.tab_computers), subtitle = "None paired") {
             item {
                 EmptyState(
                     "Pair a computer",
@@ -120,14 +109,14 @@ class ScreenShotsTest {
             }
             item { PairSteps() }
         }
-        Tabs(2, false)
+        Tabs(3, false)
     }
 
     @Test fun computers_loading() = rule.shoot("after", "computers-loading", looks = listOf(Look.DARK, Look.LIGHT)) {
-        LargeTitleScreen(title = "Computers", subtitle = "") {
+        LargeTitleScreen(title = stringResource(R.string.tab_computers), subtitle = "") {
             items(2) { SkeletonComputer() }
         }
-        Tabs(2, false)
+        Tabs(3, false)
     }
 
     @Test fun kinds() =rule.shoot("after", "kind-icons", looks = listOf(Look.DARK, Look.LIGHT)) {

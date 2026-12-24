@@ -6,7 +6,6 @@
     <string name="tab_phone">Điện thoại</string>
     <string name="tab_computers">Máy tính</string>
     <string name="tab_player">Trình phát</string>
-    <string name="tab_settings">Cài đặt</string>
     <string name="action_open_panel">Mở bảng điều khiển bên</string>
     <string name="panel_storage">Bộ nhớ</string>
     <string name="panel_storage_free">%1$s trống trên %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Tải xuống</string>
     <string name="phone_subtitle_empty">Trên điện thoại này</string>
     <string name="filter_all">Tất cả</string>
-    <string name="filter_active">Đang thực hiện</string>
     <string name="filter_done">Đã hoàn tất</string>
     <string name="filter_torrents">Torrent</string>
     <string name="filter_videos">Video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Xóa cả tệp</string>
     <string name="delete_files_too">Xóa cả các tệp của torrent</string>
     <string name="delete_file_on_computer">Xóa cả tệp trên máy tính</string>
-    <string name="remove_unfinished_text">Phần đã tải xuống cho đến nay sẽ bị xóa.</string>
     <string name="info_sent_by">Gửi bởi</string>
     <string name="info_saved_in">Lưu trong</string>
     <string name="info_address">Địa chỉ</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">Chọn thư mục</string>
     <string name="setting_schedule">Lịch trình</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Chỉ tải xuống trong khoảng giờ này</string>
-    <string name="schedule_on_summary">Tải xuống trên điện thoại này sẽ chờ đến các khoảng giờ này (dữ liệu ban đêm rẻ hơn, điện thoại yên tĩnh); tệp từ máy tính của bạn không phải chờ.</string>
     <string name="schedule_from">Từ</string>
     <string name="schedule_to">Đến</string>
-    <string name="banner_schedule_title">Đang chờ đến %1$s</string>
-    <string name="banner_schedule_text">Theo lịch trình của bạn (Cài đặt). Chạm để bắt đầu ngay.</string>
     <string name="action_start_now">Bắt đầu ngay</string>
     <string name="add_folder">Lưu vào</string>
     <string name="folder_lost_title">Không thể truy cập %1$s</string>
@@ -466,7 +459,6 @@
     <string name="send_files">Tệp</string>
     <string name="send_folder">Một thư mục</string>
     <string name="send_list">Đã gửi và đang gửi</string>
-    <string name="send_waiting">Đang chờ gửi đến %1$s</string>
     <string name="share_files_title">Gửi đến máy tính</string>
     <plurals name="running_count">
         <item quantity="other">%d đang chạy</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d đã kết nối</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d đang tải xuống</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d máy tính</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">Đang tải xuống</string>
     <string name="now_waiting">Đang chờ tiếp tục</string>
     <string name="now_all_done">Đã xong tất cả</string>
-    <string name="now_left">Còn %1$s</string>
-    <string name="now_waiting_text">Đã tạm dừng hoặc đang chờ đến lượt</string>
     <string name="now_done_text">Mọi thứ bạn đã bắt đầu đều đã có trên điện thoại này.</string>
     <string name="day_today">Hôm nay</string>
     <string name="day_yesterday">Hôm qua</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">Giữ phần đã tải của tệp lỗi</string>
     <string name="setting_keep_partials_summary">Thử lại sẽ tiếp tục từ đó. Tắt: phần chưa hoàn tất sẽ bị xóa.</string>
     <string name="setting_connections_note">Nhiều kết nối thường nhanh hơn; một số trang chỉ cho phép ít kết nối.</string>
-    <string name="setting_schedule_times">Thời gian</string>
     <string name="setting_limit_schedule">Chậm hơn vào giờ đã đặt</string>
     <string name="setting_limit_schedule_summary">Giới hạn tốc độ thấp hơn khi bạn cần dùng mạng cho việc khác (giờ làm việc, gọi video)</string>
     <string name="setting_limit_times">Thời gian</string>

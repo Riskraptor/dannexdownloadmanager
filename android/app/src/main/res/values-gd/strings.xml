@@ -6,7 +6,6 @@
     <string name="tab_phone">Fòn</string>
     <string name="tab_computers">Coimpiutairean</string>
     <string name="tab_player">Cluicheadair</string>
-    <string name="tab_settings">Roghainnean</string>
     <string name="action_open_panel">Fosgail am panail-taobh</string>
     <string name="panel_storage">Stòras</string>
     <string name="panel_storage_free">%1$s saor à %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Luchdaidhean a-nuas</string>
     <string name="phone_subtitle_empty">Air an fhòn seo</string>
     <string name="filter_all">Na h-uile</string>
-    <string name="filter_active">A’ dol air adhart</string>
     <string name="filter_done">Deiseil</string>
     <string name="filter_torrents">Torrentan</string>
     <string name="filter_videos">Videothan</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Sguab às am faidhle cuideachd</string>
     <string name="delete_files_too">Sguab às na faidhlichean aca cuideachd</string>
     <string name="delete_file_on_computer">Sguab às am faidhle on choimpiutair cuideachd</string>
-    <string name="remove_unfinished_text">Thèid na chaidh a luchdadh a-nuas gu ruige seo a sguabadh às.</string>
     <string name="info_sent_by">Air a chur le</string>
     <string name="info_saved_in">Air a shàbhaladh ann an</string>
     <string name="info_address">Seòladh</string>
@@ -273,12 +270,8 @@
     <string name="folder_pick">Tagh pasgan</string>
     <string name="setting_schedule">Clàr-ama</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Luchdaich a-nuas eadar na h-uairean seo a-mhàin</string>
-    <string name="schedule_on_summary">Feumaidh luchdadh a-nuas air an fhòn feitheamh airson nan uairean seo (dàta na h-oidhche nas saoire, fòn sàmhach); cha bhi feum air feitheamh airson faidhlichean o do choimpiutairean.</string>
     <string name="schedule_from">O</string>
     <string name="schedule_to">Gu</string>
-    <string name="banner_schedule_title">A’ feitheamh gu %1$s</string>
-    <string name="banner_schedule_text">A rèir a’ chlàr-ama agad (Roghainnean). Thoir a-mach gus an toiseachadh a-nis.</string>
     <string name="action_start_now">Tòisich a-nis</string>
     <string name="add_folder">Sàbhail ann an</string>
     <string name="folder_lost_title">Chan urrainn dhuinn %1$s a ruighinn</string>
@@ -469,7 +462,6 @@
     <string name="send_files">Faidhlichean</string>
     <string name="send_folder">Pasgan</string>
     <string name="send_list">Air a chur is a’ cur</string>
-    <string name="send_waiting">A’ feitheamh ri a chur gu %1$s</string>
     <string name="share_files_title">Cuir gu coimpiutair</string>
     <plurals name="running_count">
         <item quantity="one">%d a’ ruith</item>
@@ -500,12 +492,6 @@
         <item quantity="two">Tha %d ceangailte</item>
         <item quantity="few">Tha %d ceangailte</item>
         <item quantity="other">Tha %d ceangailte</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d a’ luchdadh a-nuas</item>
-        <item quantity="two">%d a’ luchdadh a-nuas</item>
-        <item quantity="few">%d a’ luchdadh a-nuas</item>
-        <item quantity="other">%d a’ luchdadh a-nuas</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d coimpiutair</item>
@@ -594,8 +580,6 @@
     <string name="now_downloading">A’ luchdadh a-nuas a-nis</string>
     <string name="now_waiting">A’ feitheamh airson leantainn air adhart</string>
     <string name="now_all_done">Tha a h-uile dad deiseil</string>
-    <string name="now_left">%1$s air fhàgail</string>
-    <string name="now_waiting_text">Stèidhte, no a’ feitheamh air an t-seach</string>
     <string name="now_done_text">Tha a h-uile rud a thòisich thu air an fhòn seo.</string>
     <string name="day_today">An-diugh</string>
     <string name="day_yesterday">An-dè</string>
@@ -842,7 +826,6 @@
     <string name="setting_keep_partials">Cùm na bha aig luchdaidhean a dh’fhàillig</string>
     <string name="setting_keep_partials_summary">Feuch a-rithist a’ leantainn air a-mach às an sin. Dheth: thèid am pàirt nach deach a chrìochnachadh a sguabadh às.</string>
     <string name="setting_connections_note">Bidh barrachd cheangal gu tric nas luaithe; cha leig cuid de làraichean ach beagan.</string>
-    <string name="setting_schedule_times">Amannan</string>
     <string name="setting_limit_schedule">Nas slaodaiche aig amannan stèidhichte</string>
     <string name="setting_limit_schedule_summary">Crìch astair nas ìsle fhad \'s a tha feum agad air an lìonra fhèin (uairean obrach, gairmean video)</string>
     <string name="setting_limit_times">Amannan</string>

@@ -300,13 +300,7 @@ private fun MainTabs(
     val drawer = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     // Back closes the side panel first (and only it).
     androidx.activity.compose.BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
-    val items = listOf(
-        NavItem(stringResource(R.string.tab_phone), Icons.Outlined.Download, Icons.Rounded.Download, "tab-phone"),
-        NavItem(stringResource(R.string.tab_browser), Icons.Outlined.Public, Icons.Rounded.Public, "tab-browser"),
-        NavItem(stringResource(R.string.tab_search), Icons.Outlined.Search, Icons.Rounded.Search, "tab-search"),
-        NavItem(stringResource(R.string.tab_computers), Icons.Outlined.Computer, Icons.Rounded.Computer, "tab-computers"),
-        NavItem(stringResource(R.string.tab_player), Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "tab-player"),
-    )
+    val items = mainTabs()
     fun closeThen(f: () -> Unit) {
         scope.launch { drawer.close() }
         f()
@@ -456,3 +450,13 @@ private fun SearchWithResult(width: Width, nav: Navigator) {
         }
     }
 }
+
+/** The app's tabs, in the order of its bar. */
+@Composable
+internal fun mainTabs(): List<NavItem> = listOf(
+    NavItem(stringResource(R.string.tab_phone), Icons.Outlined.Download, Icons.Rounded.Download, "tab-phone"),
+    NavItem(stringResource(R.string.tab_browser), Icons.Outlined.Public, Icons.Rounded.Public, "tab-browser"),
+    NavItem(stringResource(R.string.tab_search), Icons.Outlined.Search, Icons.Rounded.Search, "tab-search"),
+    NavItem(stringResource(R.string.tab_computers), Icons.Outlined.Computer, Icons.Rounded.Computer, "tab-computers"),
+    NavItem(stringResource(R.string.tab_player), Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "tab-player"),
+)

@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Računari</string>
     <string name="tab_player">Plejer</string>
-    <string name="tab_settings">Podešavanja</string>
     <string name="action_open_panel">Otvorite bočni panel</string>
     <string name="panel_storage">Memorija</string>
     <string name="panel_storage_free">%1$s slobodno od %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Preuzimanja</string>
     <string name="phone_subtitle_empty">Na ovom telefonu</string>
     <string name="filter_all">Sve</string>
-    <string name="filter_active">U toku</string>
     <string name="filter_done">Završeno</string>
     <string name="filter_torrents">Torenti</string>
     <string name="filter_videos">Video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Obrišite i datoteku</string>
     <string name="delete_files_too">Obrišite i njegove datoteke</string>
     <string name="delete_file_on_computer">Obrišite i datoteku sa računara</string>
-    <string name="remove_unfinished_text">Ono što je do sada preuzeto biće obrisano.</string>
     <string name="info_sent_by">Poslao</string>
     <string name="info_saved_in">Sačuvano u</string>
     <string name="info_address">Adresa</string>
@@ -272,12 +269,8 @@
     <string name="folder_pick">Izaberite fasciklu</string>
     <string name="setting_schedule">Raspored</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Preuzimanje samo u ovim satima</string>
-    <string name="schedule_on_summary">Preuzimanja na ovom telefonu čekaju ove sate (jeftiniji noćni prenos podataka, tih telefon); datoteke sa vaših računara ne čekaju.</string>
     <string name="schedule_from">Od</string>
     <string name="schedule_to">Do</string>
-    <string name="banner_schedule_title">Čeka se do %1$s</string>
-    <string name="banner_schedule_text">Prema vašem rasporedu (Podešavanja). Dodirnite da odmah pokrenete preuzimanja.</string>
     <string name="action_start_now">Pokrenite odmah</string>
     <string name="add_folder">Sačuvaj u</string>
     <string name="folder_lost_title">Nije moguće pristupiti: %1$s</string>
@@ -468,7 +461,6 @@
     <string name="send_files">Datoteke</string>
     <string name="send_folder">Fascikla</string>
     <string name="send_list">Poslato i u slanju</string>
-    <string name="send_waiting">Čeka slanje na: %1$s</string>
     <string name="share_files_title">Slanje na računar</string>
     <plurals name="running_count">
         <item quantity="one">%d pokrenuta</item>
@@ -494,11 +486,6 @@
         <item quantity="one">%d povezan</item>
         <item quantity="few">%d povezana</item>
         <item quantity="other">%d povezanih</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d preuzimanje u toku</item>
-        <item quantity="few">%d preuzimanja u toku</item>
-        <item quantity="other">%d preuzimanja u toku</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d računar</item>
@@ -573,8 +560,6 @@
     <string name="now_downloading">Trenutno se preuzima</string>
     <string name="now_waiting">Čeka se nastavak</string>
     <string name="now_all_done">Sve je završeno</string>
-    <string name="now_left">Preostalo: %1$s</string>
-    <string name="now_waiting_text">Pauzirano ili čeka na red</string>
     <string name="now_done_text">Sve što ste pokrenuli nalazi se na ovom telefonu.</string>
     <string name="day_today">Danas</string>
     <string name="day_yesterday">Juče</string>
@@ -810,7 +795,6 @@
     <string name="setting_keep_partials">Zadrži ono što su neuspela preuzimanja imala</string>
     <string name="setting_keep_partials_summary">Pokušaj ponovo nastavlja od tog mesta. Isključeno: nedovršeni deo se briše.</string>
     <string name="setting_connections_note">Više veza je često brže; neki sajtovi dozvoljavaju samo nekoliko.</string>
-    <string name="setting_schedule_times">Vremena</string>
     <string name="setting_limit_schedule">Sporije u određeno vreme</string>
     <string name="setting_limit_schedule_summary">Niže ograničenje brzine dok sami treba da koristite mrežu (radno vreme, video pozivi)</string>
     <string name="setting_limit_times">Vremena</string>

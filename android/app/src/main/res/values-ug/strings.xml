@@ -6,7 +6,6 @@
     <string name="tab_phone">تېلېفون</string>
     <string name="tab_computers">كومپيутерлар</string>
     <string name="tab_player">ئойнatkuچ</string>
-    <string name="tab_settings">تەڭشەكلەر</string>
     <string name="action_open_panel">يان تاختىنى ئېچىش</string>
     <string name="panel_storage">ساقلاش ئورنى</string>
     <string name="panel_storage_free">%2$s ئىچىدە %1$s بوش</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">چۈشۈرۈشلەر</string>
     <string name="phone_subtitle_empty">بۇ تېلېفوندا</string>
     <string name="filter_all">ھەممىسى</string>
-    <string name="filter_active">داۋاملىشىۋاتقانلار</string>
     <string name="filter_done">تاماملانغانلار</string>
     <string name="filter_torrents">ئاقىلار</string>
     <string name="filter_videos">سىن ھۆججەتلىرى</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ھۆججەتنىمۇ ئۆچۈرۈش</string>
     <string name="delete_files_too">ھۆججەتلىرىنىمۇ ئۆچۈرۈش</string>
     <string name="delete_file_on_computer">كومپيوتېردىكى ھۆججەتنىمۇ ئۆچۈرۈش</string>
-    <string name="remove_unfinished_text">ھازirgiche چۈشۈرۈلگەن قىسىملار ئۆچۈرۈلىدۇ.</string>
     <string name="info_sent_by">ئەۋەتكۈچى</string>
     <string name="info_saved_in">ساقلانغان جاي</string>
     <string name="info_address">ئادرېس</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">قىسقۇچ تاللاڭ</string>
     <string name="setting_schedule">ۋاقىت پلانى</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">پەقەت بۇ ۋاقىت ئارلىقىدا چۈشۈرۈش</string>
-    <string name="schedule_on_summary">بۇ تېلېفوندىكى چۈشۈرۈشلەر بۇ ۋاقىتنى kütىدۇ (كېچىدە ئەرزان سانلىق مەلۇمات، جىم تېلېفون)؛ كومپيۇتېرلاردىن كەلگەن ھۆججەتلەر كۈتمەيدۇ.</string>
     <string name="schedule_from">باشلىنىش</string>
     <string name="schedule_to">ئاخىرلىشىش</string>
-    <string name="banner_schedule_title">%1$s گىچە كۈتۈلمەكتە</string>
-    <string name="banner_schedule_text">ۋاقىت پلانىڭىزغا ئاساسەن (تەڭشەكلەر). ھازىرلا باشلاش ئۈچۈن بېسىڭ.</string>
     <string name="action_start_now">ھازىرلا باشلاش</string>
     <string name="add_folder">ساقلىنىدىغان جاي</string>
     <string name="folder_lost_title">%1$s گە يېتىشكىلى بولمىدى</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ھۆججەتلەر</string>
     <string name="send_folder">قىسقۇچ</string>
     <string name="send_list">ئەۋەتىلگەن ۋە ئەۋەتىلىۋاتقانلار</string>
-    <string name="send_waiting">%1$s غا ئەۋەتىشنى كۈتۈۋاتىدۇ</string>
     <string name="share_files_title">كومپيۇتېرغا ئەۋەتىش</string>
     <plurals name="running_count">
         <item quantity="one">%d ئىجرا بولۇۋاتىدۇ</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ئۇلاندى</item>
         <item quantity="other">%d ئۇلاندى</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d چۈشۈرۈلۈۋاتىدۇ</item>
-        <item quantity="other">%d چۈشۈرۈلۈۋاتىدۇ</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d كومپيۇتېر</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">ھازىر چۈشۈرۈلۈۋاتىدۇ</string>
     <string name="now_waiting">داۋاملاشتۇرۇشنى كۈتىدۇ</string>
     <string name="now_all_done">ھەممىسى تamam</string>
-    <string name="now_left">%1$s قالدى</string>
-    <string name="now_waiting_text">توختىتىلغان، ياكى نۆۋىتىنى كۈتىۋاتىدۇ</string>
     <string name="now_done_text">سىز باشلىغان ھەممە نەرسە بۇ تېلېفوندا.</string>
     <string name="day_today">بۈگۈن</string>
     <string name="day_yesterday">تۆنۈگۈن</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">مەغلۇپ بولغان چۈشۈرۈشلەردىكى قىسمنى ساقلاش</string>
     <string name="setting_keep_partials_summary">قايتا urunۇش شۇ يەردىن داۋاملىشىدۇ. ئۆچۈرۈلگەن: تاماملانمىغان قىسىم ئۆچۈرۈلىدۇ.</string>
     <string name="setting_connections_note">ئۇلانمىلار كۆپەيسە ئادەتتە تېزرەك بولىدۇ؛ بەزى تور بەتلىرى پەقەت ئازىنىلا رۇخسەت قىلىدۇ.</string>
-    <string name="setting_schedule_times">ۋاقىتلار</string>
     <string name="setting_limit_schedule">belgilەنگەن ۋاقىتتا ئاستىلىتىش</string>
     <string name="setting_limit_schedule_summary">تور ئۆزىڭىزگە لازىم بولغاندا (خىزمەت ۋاقتى، سىن چاقىرىشى) تۆۋەن سۈرئەت چەklىمى</string>
     <string name="setting_limit_times">ۋاقىتلار</string>

@@ -6,7 +6,6 @@
     <string name="tab_phone">फोन</string>
     <string name="tab_computers">कम्प्युटरहरू</string>
     <string name="tab_player">प्लेयर</string>
-    <string name="tab_settings">सेटिङहरू</string>
     <string name="action_open_panel">साइड प्यानल खोल्नुहोस्</string>
     <string name="panel_storage">भण्डारण</string>
     <string name="panel_storage_free">%2$s मध्ये %1$s खाली</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">डाउनलोडहरू</string>
     <string name="phone_subtitle_empty">यो फोनमा</string>
     <string name="filter_all">सबै</string>
-    <string name="filter_active">चलिरहेका</string>
     <string name="filter_done">पूरा भएका</string>
     <string name="filter_torrents">टोरेन्टहरू</string>
     <string name="filter_videos">भिडियोहरू</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">फाइल पनि मेटाउनुहोस्</string>
     <string name="delete_files_too">यसका फाइलहरू पनि मेटाउनुहोस्</string>
     <string name="delete_file_on_computer">कम्प्युटरबाट फाइल पनि मेटाउनुहोस्</string>
-    <string name="remove_unfinished_text">अहिलेसम्म डाउनलोड भएको भाग मेटिन्छ।</string>
     <string name="info_sent_by">पठाउने</string>
     <string name="info_saved_in">सुरक्षित गरिएको ठाउँ</string>
     <string name="info_address">ठेगाना</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">फोल्डर छान्नुहोस्</string>
     <string name="setting_schedule">तालिका</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">यी समयमा मात्र डाउनलोड गर्नुहोस्</string>
-    <string name="schedule_on_summary">यो फोनमा डाउनलोडहरू यी समयसम्म पर्खन्छन् (रातको सस्तो डाटा, शान्त फोन); कम्प्युटरबाट आएका फाइलहरू पर्खँदैनन्।</string>
     <string name="schedule_from">सुरु</string>
     <string name="schedule_to">सम्म</string>
-    <string name="banner_schedule_title">%1$s सम्म पर्खँदै</string>
-    <string name="banner_schedule_text">तपाईंको तालिका अनुसार (सेटिङ)। अहिले सुरु गर्न ट्याप गर्नुहोस्।</string>
     <string name="action_start_now">अहिले सुरु गर्नुहोस्</string>
     <string name="add_folder">यहाँ सुरक्षित गर्नुहोस्</string>
     <string name="folder_lost_title">%1$s पहुँच गर्न सकिँदैन</string>
@@ -467,7 +460,6 @@
     <string name="send_files">फाइलहरू</string>
     <string name="send_folder">फोल्डर</string>
     <string name="send_list">पठाइएको र पठाउँदै गरिएको</string>
-    <string name="send_waiting">%1$s मा पठाउन पर्खिँदै</string>
     <string name="share_files_title">कम्प्युटरमा पठाउनुहोस्</string>
     <plurals name="running_count">
         <item quantity="one">%d चलिरहेको</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d जडान भयो</item>
         <item quantity="other">%d जडान भयो</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d डाउनलोड हुँदैछ</item>
-        <item quantity="other">%d डाउनलोड हुँदैछन्</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d कम्प्युटर</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">अहिले डाउनलोड हुँदैछ</string>
     <string name="now_waiting">अगाडि बढ्न पर्खिँदैछ</string>
     <string name="now_all_done">सबै पूरा भयो</string>
-    <string name="now_left">%1$s बाँकी</string>
-    <string name="now_waiting_text">रोकिएको छ, वा पालो पर्खिँदैछ</string>
     <string name="now_done_text">तपाईंले सुरु गर्नुभएका सबै यो फोनमा छन्।</string>
     <string name="day_today">आज</string>
     <string name="day_yesterday">हिजो</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">असफल डाउनलोडहरूमा भएको डेटा राख्नुहोस्</string>
     <string name="setting_keep_partials_summary">फेरि प्रयास गर्दा त्यहींबाट जारी रहन्छ। बन्द भएमा अधूरो भाग मेटिन्छ।</string>
     <string name="setting_connections_note">धेरै कनेक्सनहरू प्रायः छिटो हुन्छन्; केही साइटहरूले थोरै मात्र अनुमति दिन्छन्।</string>
-    <string name="setting_schedule_times">समयहरू</string>
     <string name="setting_limit_schedule">तोकिएको समयमा ढिलो गर्नुहोस्</string>
     <string name="setting_limit_schedule_summary">तपाईंलाई नेटवर्क आफैंलाई चाहिँदा (काम गर्ने समय, भिडियो कल) गतिसीमा कम हुन्छ</string>
     <string name="setting_limit_times">समयहरू</string>

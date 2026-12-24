@@ -6,7 +6,6 @@
     <string name="tab_phone">Telèfon</string>
     <string name="tab_computers">Ordinadors</string>
     <string name="tab_player">Reproductor</string>
-    <string name="tab_settings">Configuració</string>
     <string name="action_open_panel">Obri el panell lateral</string>
     <string name="panel_storage">Emmagatzematge</string>
     <string name="panel_storage_free">%1$s lliures de %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Baixades</string>
     <string name="phone_subtitle_empty">En este telèfon</string>
     <string name="filter_all">Tot</string>
-    <string name="filter_active">En curs</string>
     <string name="filter_done">Acabades</string>
     <string name="filter_torrents">Torrents</string>
     <string name="filter_videos">Vídeos</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Suprimeix també el fitxer</string>
     <string name="delete_files_too">Suprimeix també els seus fitxers</string>
     <string name="delete_file_on_computer">Suprimeix també el fitxer de l’ordinador</string>
-    <string name="remove_unfinished_text">Se suprimeix el que s’ha baixat fins ara.</string>
     <string name="info_sent_by">Enviat per</string>
     <string name="info_saved_in">Desat a</string>
     <string name="info_address">Adreça</string>
@@ -272,12 +269,8 @@
     <string name="folder_pick">Tria una carpeta</string>
     <string name="setting_schedule">Horari</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Baixa només en estes hores</string>
-    <string name="schedule_on_summary">Les baixades en este telèfon esperen en estes hores (dades més barates de nit, un telèfon més tranquil); els fitxers dels ordinadors no esperen.</string>
     <string name="schedule_from">Des de</string>
     <string name="schedule_to">Fins a</string>
-    <string name="banner_schedule_title">S’esperen fins a les %1$s</string>
-    <string name="banner_schedule_text">Segons el teu horari (Configuració). Toca per a iniciar-les ara.</string>
     <string name="action_start_now">Inicia ara</string>
     <string name="add_folder">Desa en</string>
     <string name="folder_lost_title">No es pot accedir a %1$s</string>
@@ -468,7 +461,6 @@
     <string name="send_files">Fitxers</string>
     <string name="send_folder">Una carpeta</string>
     <string name="send_list">Enviats i enviant-se</string>
-    <string name="send_waiting">Esperant per a anar a %1$s</string>
     <string name="share_files_title">Envia a un ordinador</string>
     <plurals name="running_count">
         <item quantity="one">%d en curs</item>
@@ -494,11 +486,6 @@
         <item quantity="one">%d connectat</item>
         <item quantity="many">%d connectats</item>
         <item quantity="other">%d connectats</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d baixant</item>
-        <item quantity="many">%d baixant</item>
-        <item quantity="other">%d baixant</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ordinador</item>
@@ -573,8 +560,6 @@
     <string name="now_downloading">S’està baixant ara</string>
     <string name="now_waiting">Esperant per a continuar</string>
     <string name="now_all_done">Tot fet</string>
-    <string name="now_left">Queden %1$s</string>
-    <string name="now_waiting_text">En pausa, o esperant el seu torn</string>
     <string name="now_done_text">Tot el que has iniciat està en este telèfon.</string>
     <string name="day_today">Hui</string>
     <string name="day_yesterday">Ahir</string>
@@ -810,7 +795,6 @@
     <string name="setting_keep_partials">Mantín el que hi ha de les baixades fallides</string>
     <string name="setting_keep_partials_summary">En tornar a provar, es continua des d’ahí. Desactivat: es suprimeix la part no acabada.</string>
     <string name="setting_connections_note">Més connexions sovint són més ràpides; alguns llocs només permeten unes poques.</string>
-    <string name="setting_schedule_times">Horaris</string>
     <string name="setting_limit_schedule">Més lenta a hores determinades</string>
     <string name="setting_limit_schedule_summary">Un límit de velocitat més baix mentre necessites la xarxa tu mateix (horari de treball, videotrucades)</string>
     <string name="setting_limit_times">Horaris</string>

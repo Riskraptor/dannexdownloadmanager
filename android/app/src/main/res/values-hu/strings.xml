@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Számítógépek</string>
     <string name="tab_player">Lejátszó</string>
-    <string name="tab_settings">Beállítások</string>
     <string name="action_open_panel">Oldalsó panel megnyitása</string>
     <string name="panel_storage">Tárhely</string>
     <string name="panel_storage_free">%1$s szabad a(z) %2$s közül</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Letöltések</string>
     <string name="phone_subtitle_empty">Ezen a telefonon</string>
     <string name="filter_all">Összes</string>
-    <string name="filter_active">Folyamatban</string>
     <string name="filter_done">Befejezett</string>
     <string name="filter_torrents">Torrentek</string>
     <string name="filter_videos">Videók</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">A fájl törlése is</string>
     <string name="delete_files_too">A fájljainak törlése is</string>
     <string name="delete_file_on_computer">A fájl törlése a számítógépről is</string>
-    <string name="remove_unfinished_text">A már letöltött rész törlésre kerül.</string>
     <string name="info_sent_by">Küldte</string>
     <string name="info_saved_in">Mentve ide</string>
     <string name="info_address">Cím</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Mappa kiválasztása</string>
     <string name="setting_schedule">Ütemezés</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Letöltés csak ezekben az órákban</string>
-    <string name="schedule_on_summary">A telefonon lévő letöltések ezekre az órákra várnak (olcsóbb éjszakai adatforgalom, csendesebb telefon); a számítógépekről érkező fájlok nem várnak.</string>
     <string name="schedule_from">Kezdés</string>
     <string name="schedule_to">Befejezés</string>
-    <string name="banner_schedule_title">Várakozás eddig: %1$s</string>
-    <string name="banner_schedule_text">Az ütemezés szerint (Beállítások). Koppintson az azonnali indításhoz.</string>
     <string name="action_start_now">Indítás most</string>
     <string name="add_folder">Mentés helye</string>
     <string name="folder_lost_title">Nem érhető el: %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Fájlok</string>
     <string name="send_folder">Mappa</string>
     <string name="send_list">Elküldött és küldés alatt</string>
-    <string name="send_waiting">Várakozik küldésre ide: %1$s</string>
     <string name="share_files_title">Küldés számítógépre</string>
     <plurals name="running_count">
         <item quantity="one">%d fut</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d csatlakoztatva</item>
         <item quantity="other">%d csatlakoztatva</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d letöltés folyamatban</item>
-        <item quantity="other">%d letöltés folyamatban</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d számítógép</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Letöltés folyamatban</string>
     <string name="now_waiting">Várakozás folytatásra</string>
     <string name="now_all_done">Minden kész</string>
-    <string name="now_left">%1$s hátravan</string>
-    <string name="now_waiting_text">Szüneteltetve, vagy várakozik a sorára</string>
     <string name="now_done_text">Minden, amit elindított, a telefonján van.</string>
     <string name="day_today">Ma</string>
     <string name="day_yesterday">Tegnap</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">A sikertelen letöltések részleges adatainak megtartása</string>
     <string name="setting_keep_partials_summary">A újrapróbálkozás innen folytatja a letöltést. Kikapcsolva a befejezetlen rész törlődik.</string>
     <string name="setting_connections_note">A több kapcsolat gyakran gyorsabb, de egyes oldalak csak kevésbe engedik.</string>
-    <string name="setting_schedule_times">Időpontok</string>
     <string name="setting_limit_schedule">Lassabb megadott időpontokban</string>
     <string name="setting_limit_schedule_summary">Alacsonyabb sebességkorlát, amikor Önnek is szüksége van a hálózatra (munkaidő, videóhívások)</string>
     <string name="setting_limit_times">Időpontok</string>

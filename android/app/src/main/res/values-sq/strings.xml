@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefoni</string>
     <string name="tab_computers">Kompjuterët</string>
     <string name="tab_player">Lojtari</string>
-    <string name="tab_settings">Cilësimet</string>
     <string name="action_open_panel">Hap panelin anësor</string>
     <string name="panel_storage">Hapësira</string>
     <string name="panel_storage_free">%1$s të lira nga %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Shkarkimet</string>
     <string name="phone_subtitle_empty">Në këtë telefon</string>
     <string name="filter_all">Të gjitha</string>
-    <string name="filter_active">Në progres</string>
     <string name="filter_done">Të përfunduara</string>
     <string name="filter_torrents">Torrente</string>
     <string name="filter_videos">Video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Fshije edhe skedarin</string>
     <string name="delete_files_too">Fshiji edhe skedarët e tij</string>
     <string name="delete_file_on_computer">Fshije edhe skedarin nga kompjuteri</string>
-    <string name="remove_unfinished_text">Fshihet ajo që është shkarkuar deri tani.</string>
     <string name="info_sent_by">Dërguar nga</string>
     <string name="info_saved_in">Ruhet në</string>
     <string name="info_address">Adresa</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Zgjidh një dosje</string>
     <string name="setting_schedule">Orari</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Shkarko vetëm në këto orë</string>
-    <string name="schedule_on_summary">Shkarkimet në këtë telefon presin këto orë (të lira gjatë natës, telefon i qetë); skedarët nga kompjuterët nuk presin.</string>
     <string name="schedule_from">Nga</string>
     <string name="schedule_to">Deri</string>
-    <string name="banner_schedule_title">Po pret deri në %1$s</string>
-    <string name="banner_schedule_text">Sipas orarit tënd (Cilësimet). Prek për t’i nisur tani.</string>
     <string name="action_start_now">Nis tani</string>
     <string name="add_folder">Ruaje në</string>
     <string name="folder_lost_title">Nuk arrihet %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Skedarë</string>
     <string name="send_folder">Një dosje</string>
     <string name="send_list">Të dërguara dhe në dërgim</string>
-    <string name="send_waiting">Në pritje për t’u dërguar te %1$s</string>
     <string name="share_files_title">Dërgo te një kompjuter</string>
     <plurals name="running_count">
         <item quantity="one">%d aktiv</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d i lidhur</item>
         <item quantity="other">%d të lidhur</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d në shkarkim</item>
-        <item quantity="other">%d në shkarkim</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d kompjuter</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Po shkarkohet tani</string>
     <string name="now_waiting">Po pret të vazhdojë</string>
     <string name="now_all_done">Të gjitha u kryen</string>
-    <string name="now_left">%1$s të mbetura</string>
-    <string name="now_waiting_text">Të pezulluara, ose në pritje të radhës</string>
     <string name="now_done_text">Gjithçka që nisët është në këtë telefon.</string>
     <string name="day_today">Sot</string>
     <string name="day_yesterday">Dje</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Mbaj ç’kanë shkarkimet e dështuara</string>
     <string name="setting_keep_partials_summary">Provo përsëri vazhdon nga aty. Joaktive: pjesa e papërfunduar fshihet.</string>
     <string name="setting_connections_note">Më shumë lidhje shpesh janë më të shpejta; disa faqe lejojnë vetëm disa.</string>
-    <string name="setting_schedule_times">Orët</string>
     <string name="setting_limit_schedule">Më ngadalë në orë të caktuara</string>
     <string name="setting_limit_schedule_summary">Një kufi më i ulët shpejtësie kur ke nevojë vetë për rrjetin (orët e punës, videothirrjet)</string>
     <string name="setting_limit_times">Orët</string>

@@ -6,7 +6,6 @@
     <string name="tab_phone">تلفن</string>
     <string name="tab_computers">رایانه‌ها</string>
     <string name="tab_player">پخش‌کننده</string>
-    <string name="tab_settings">تنظیمات</string>
     <string name="action_open_panel">باز کردن پنل کناری</string>
     <string name="panel_storage">فضای ذخیره‌سازی</string>
     <string name="panel_storage_free">%1$s خالی از %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">بارگیری‌ها</string>
     <string name="phone_subtitle_empty">در این تلفن</string>
     <string name="filter_all">همه</string>
-    <string name="filter_active">در جریان</string>
     <string name="filter_done">تکمیل‌شده</string>
     <string name="filter_torrents">تورنت‌ها</string>
     <string name="filter_videos">ویدیوها</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">فایل از گوشی هم حذف شود</string>
     <string name="delete_files_too">فایل‌های آن هم از گوشی حذف شود</string>
     <string name="delete_file_on_computer">فایل از رایانه هم حذف شود</string>
-    <string name="remove_unfinished_text">آنچه تا اکنون بارگیری شده، حذف می‌شود.</string>
     <string name="info_sent_by">ارسال‌کننده</string>
     <string name="info_saved_in">ذخیره‌شده در</string>
     <string name="info_address">نشانی</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">انتخاب پوشه</string>
     <string name="setting_schedule">زمان‌بندی</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">بارگیری فقط در این ساعت‌ها</string>
-    <string name="schedule_on_summary">بارگیری‌ها در این تلفن تا رسیدن به این ساعت‌ها منتظر می‌مانند (داده‌های ارزان‌تر شبانه، تلفن آرام‌تر)؛ فایل‌های رایانه‌ها منتظر نمی‌مانند.</string>
     <string name="schedule_from">از</string>
     <string name="schedule_to">تا</string>
-    <string name="banner_schedule_title">در انتظار تا %1$s</string>
-    <string name="banner_schedule_text">طبق زمان‌بندی شما (تنظیمات). برای شروع فوری،ضربه بزنید.</string>
     <string name="action_start_now">شروع فوری</string>
     <string name="add_folder">ذخیره در</string>
     <string name="folder_lost_title">به %1$s دسترسی نیست</string>
@@ -467,7 +460,6 @@
     <string name="send_files">فایل‌ها</string>
     <string name="send_folder">یک پوشه</string>
     <string name="send_list">ارسال‌شده و در حال ارسال</string>
-    <string name="send_waiting">در انتظار ارسال به %1$s</string>
     <string name="share_files_title">ارسال به رایانه</string>
     <plurals name="running_count">
         <item quantity="one">%d در حال اجرا</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d متصل</item>
         <item quantity="other">%d متصل</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d در حال بارگیری</item>
-        <item quantity="other">%d در حال بارگیری</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d رایانه</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">در حال بارگیری</string>
     <string name="now_waiting">در انتظار ادامه</string>
     <string name="now_all_done">همه تمام شد</string>
-    <string name="now_left">%1$s باقی مانده</string>
-    <string name="now_waiting_text">متوقف شده، یا در نوبت منتظر است</string>
     <string name="now_done_text">هر آنچه شروع کرده‌اید روی این تلفن است.</string>
     <string name="day_today">امروز</string>
     <string name="day_yesterday">دیروز</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">بخش‌های دریافت‌شده‌ی بارگیری‌های ناموفق نگه داشته شود</string>
     <string name="setting_keep_partials_summary">تلاش دوباره از همان‌جا ادامه می‌یابد. خاموش: بخش ناتمام حذف می‌شود.</string>
     <string name="setting_connections_note">اتصال بیشتر اغلب سریع‌تر است؛ برخی سایت‌ها فقط چند اتصال را می‌پذیرند.</string>
-    <string name="setting_schedule_times">زمان‌ها</string>
     <string name="setting_limit_schedule">کندتر در زمان‌های تعیین‌شده</string>
     <string name="setting_limit_schedule_summary">محدودیت سرعت پایین‌تر در زمانی که خودتان به شبکه نیاز دارید (ساعات کاری، تماس تصویری)</string>
     <string name="setting_limit_times">زمان‌ها</string>

@@ -6,7 +6,6 @@
     <string name="tab_phone">휴대폰</string>
     <string name="tab_computers">컴퓨터</string>
     <string name="tab_player">플레이어</string>
-    <string name="tab_settings">설정</string>
     <string name="action_open_panel">사이드 패널 열기</string>
     <string name="panel_storage">저장공간</string>
     <string name="panel_storage_free">%2$s 중 %1$s 사용 가능</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">다운로드</string>
     <string name="phone_subtitle_empty">이 휴대폰</string>
     <string name="filter_all">전체</string>
-    <string name="filter_active">진행 중</string>
     <string name="filter_done">완료됨</string>
     <string name="filter_torrents">토렌트</string>
     <string name="filter_videos">동영상</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">파일도 삭제</string>
     <string name="delete_files_too">파일도 삭제</string>
     <string name="delete_file_on_computer">컴퓨터에서 파일도 삭제</string>
-    <string name="remove_unfinished_text">지금까지 받은 내용이 삭제됩니다.</string>
     <string name="info_sent_by">보낸 곳</string>
     <string name="info_saved_in">저장 위치</string>
     <string name="info_address">주소</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">폴더 선택</string>
     <string name="setting_schedule">일정</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">이 시간에만 다운로드</string>
-    <string name="schedule_on_summary">이 휴대폰의 다운로드는 지정한 시간까지 기다립니다(야간 데이터 요금이 낮고 휴대폰이 조용함). 컴퓨터에서 받은 파일은 기다리지 않습니다.</string>
     <string name="schedule_from">시작</string>
     <string name="schedule_to">종료</string>
-    <string name="banner_schedule_title">%1$s까지 대기 중</string>
-    <string name="banner_schedule_text">일정에 따라 대기 중입니다(설정). 눌러서 지금 시작하세요.</string>
     <string name="action_start_now">지금 시작</string>
     <string name="add_folder">저장 위치</string>
     <string name="folder_lost_title">%1$s에 접근할 수 없음</string>
@@ -466,7 +459,6 @@
     <string name="send_files">파일</string>
     <string name="send_folder">폴더</string>
     <string name="send_list">보낸 항목 및 전송 중</string>
-    <string name="send_waiting">%1$s(으)로 보낼 대기 중</string>
     <string name="share_files_title">컴퓨터로 보내기</string>
     <plurals name="running_count">
         <item quantity="other">%d개 실행 중</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d대 연결됨</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d개 다운로드 중</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">컴퓨터 %d대</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">다운로드 중</string>
     <string name="now_waiting">재개 대기 중</string>
     <string name="now_all_done">모두 완료</string>
-    <string name="now_left">%1$s 남음</string>
-    <string name="now_waiting_text">일시 중지되었거나 차례를 기다리는 중</string>
     <string name="now_done_text">시작한 모든 항목이 이 휴대폰에 있습니다.</string>
     <string name="day_today">오늘</string>
     <string name="day_yesterday">어제</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">실패한 다운로드의 받은 부분 유지</string>
     <string name="setting_keep_partials_summary">다시 시도하면 거기서부터 이어서 받습니다. 끄면 미완성 부분을 삭제합니다.</string>
     <string name="setting_connections_note">연결을 많이 쓰면 대개 더 빠르지만, 일부 사이트는 몇 개의 연결만 허용합니다.</string>
-    <string name="setting_schedule_times">시간</string>
     <string name="setting_limit_schedule">지정한 시간에 느리게</string>
     <string name="setting_limit_schedule_summary">직접 네트워크가 필요할 때(근무 시간, 화상 통화) 더 낮은 속도 제한을 적용합니다</string>
     <string name="setting_limit_times">시간</string>

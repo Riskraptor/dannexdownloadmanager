@@ -6,7 +6,6 @@
     <string name="tab_phone">ᏠᏆᏂ</string>
     <string name="tab_computers">ᎪᏪᏍᏗ</string>
     <string name="tab_player">ᏩᏃᎯ</string>
-    <string name="tab_settings">ᏌᏅᏗ</string>
     <string name="action_open_panel">ᏗᏓᏅᏍᏗ ᎦᏓᎾ ᏗᏗᏍᏗ</string>
     <string name="panel_storage">ᏑᏯᏂᏍᏗ</string>
     <string name="panel_storage_free">%1$s ᏓᎯᏗ ᏗᏱᏂ %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">ᏗᏓᏓᏁᏗ</string>
     <string name="phone_subtitle_empty">ᎾᏂᎢ ᏗᏓᎧᏍᏗ</string>
     <string name="filter_all">ᎠᏁᎳ</string>
-    <string name="filter_active">ᏗᏥᏯ</string>
     <string name="filter_done">ᏗᏓᏚᏍᏗ</string>
     <string name="filter_torrents">ᏗᏓᏗᏍᏗ</string>
     <string name="filter_videos">ᏗᏓᎧᏍᏗ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">ᏗᏫᏍᏗ ᎤᏚᎲᏍᏗ ᏰᏃ</string>
     <string name="delete_files_too">ᏗᏫᏍᏗ ᏗᏂᏃᏍᏗ ᎤᏚᎲᏍᏗ ᏰᏃ</string>
     <string name="delete_file_on_computer">ᏗᏫᏍᏗ ᏗᏓᏅᏖ ᏗᏂᏃᏍᏗ ᎤᏚᎲᏍᏗ ᏰᏃ</string>
-    <string name="remove_unfinished_text">ᎤᏁᏨ ᏗᏫᏍᏗ ᎤᏚᎲᏍᏗ.</string>
     <string name="info_sent_by">ᎤᏓᏅᏖ</string>
     <string name="info_saved_in">ᎤᏓᏅᏖᏍᏗ</string>
     <string name="info_address">ᏗᏫᏍᏗ</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">ᎠᏓᏅᏙ ᎨᏒ</string>
     <string name="setting_schedule">ᏗᏓᏅᏙ ᏧᏬᏍᏗ</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ᏗᏥᏯᏅ ᎢᏳᏃᏗ ᏗᏓᏅᏙ ᏧᏬᏍᏗ</string>
-    <string name="schedule_on_summary">ᏗᏥᏯᏅ ᎢᏳᏃᏗ ᏗᏓᏅᏙ ᏧᏬᏍᏗ; ᎢᏳᏃᏗ ᏗᏥᏯᏅ ᎤᏓᏅᏙ ᏗᏥᏯᏅ.</string>
     <string name="schedule_from">ᎠᏓᏅᏙ</string>
     <string name="schedule_to">ᏥᏍᎦᏅ</string>
-    <string name="banner_schedule_title">ᏧᏬᏍᏗ ᎤᏓᏅᏙ %1$s</string>
-    <string name="banner_schedule_text">ᏗᏓᏅᏙ ᏧᏬᏍᏗ (ᏗᏂᏍᏗ). ᎨᏒ ᎤᏓᏅᏙ ᎠᏓᏅᏙ.</string>
     <string name="action_start_now">ᏥᏍᎦᏅ ᎤᏓᏅᏙ</string>
     <string name="add_folder">ᎠᏓᏅᏙ ᏗᏥᏯᏅ</string>
     <string name="folder_lost_title">ᎤᏓᏅᏙ ᏥᏍᎦᏅ %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">ᏗᏂᏁᎢ</string>
     <string name="send_folder">ᏓᏑᏰ</string>
     <string name="send_list">ᎤᏂᏣᏘ ᎠᏂ ᎤᏂᏣᏘᏍᎬ</string>
-    <string name="send_waiting">ᏥᏳᎯ ᏗᏩᏅᎢ %1$s</string>
     <string name="share_files_title">ᎤᏂᏣᏘ ᏗᏩᏁᎢ</string>
     <plurals name="running_count">
         <item quantity="one">%d ᏥᏳᎯ</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d ᎠᏂᏃᎯᏍᏗ</item>
         <item quantity="other">%d ᎠᏂᏃᎯᏍᏗ</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d ᏓᏅᏙ ᏧᎾᏓᏅᏖᏗ</item>
-        <item quantity="other">%d ᏓᏅᏙ ᏧᎾᏓᏅᏖᏗ</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d ᎪᎯ ᎠᏂᏃᎯᏍᏗ</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">ᏗᏓ ᎤᏁᏨ</string>
     <string name="now_waiting">ᏗᏓ ᏗᏓ</string>
     <string name="now_all_done">ᏗᏓ ᏗᏓ</string>
-    <string name="now_left">%1$s ᏗᏓ</string>
-    <string name="now_waiting_text">ᏗᏓ ᏗᏓ, ᏗᏓ ᏗᏓ ᏗᏓ</string>
     <string name="now_done_text">ᏗᏓ ᏗᏓ ᏗᏓ ᎤᏁᏨ ᏗᏓ.</string>
     <string name="day_today">ᏉᎳ</string>
     <string name="day_yesterday">ᏥᏍᏆ</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">ᏗᏂᏅᏗ ᏯᏅᏗ ᎤᏬᏨᏍᏗ ᏗᏂᏅᏗ</string>
     <string name="setting_keep_partials_summary">ᏗᏂᏅᏗ ᏯᏅᏗ ᎤᏬᏨᏍᏗ. ᏅᏯ: ᏗᏂᏅᏗ ᎤᏬᏨᏍᏗ ᏯᏅᏗ.</string>
     <string name="setting_connections_note">ᏧᏂᏧᏪᏗ ᎤᏬᏨᏍᏗ ᏗᏂᏅᏗ; ᏗᏆᏓ ᏅᏯ ᏧᏬᏍᏗ.</string>
-    <string name="setting_schedule_times">ᏗᏂᏅᏗ</string>
     <string name="setting_limit_schedule">ᏗᏂᏅᏗ ᏧᏬᏍᏗ ᏗᏓᏅᏙᏗ</string>
     <string name="setting_limit_schedule_summary">ᏗᏂᏅᏗ ᏧᏬᏍᏗ ᏗᏓᏅᏙᏗ (ᏗᏅᏗ ᏯᏅᏗ, ᏗᏂᏅᏗ ᏗᏓᏅᏙᏗ)</string>
     <string name="setting_limit_times">ᏗᏂᏅᏗ</string>

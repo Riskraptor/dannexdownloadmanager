@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Computeren</string>
     <string name="tab_player">Player</string>
-    <string name="tab_settings">Astellungen</string>
     <string name="action_open_panel">Säitepanel opmaachen</string>
     <string name="panel_storage">Späicher</string>
     <string name="panel_storage_free">%1$s fräi vun %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Downloads</string>
     <string name="phone_subtitle_empty">Op dësem Telefon</string>
     <string name="filter_all">All</string>
-    <string name="filter_active">Lafend</string>
     <string name="filter_done">Fäerdeg</string>
     <string name="filter_torrents">Torrenten</string>
     <string name="filter_videos">Videoen</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Datei och läschen</string>
     <string name="delete_files_too">Dateien och läschen</string>
     <string name="delete_file_on_computer">Datei och um Computer läschen</string>
-    <string name="remove_unfinished_text">Wat bis elo erofgelueden gouf, gëtt geläscht.</string>
     <string name="info_sent_by">Geschéckt vun</string>
     <string name="info_saved_in">Gespäichert an</string>
     <string name="info_address">Adress</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">En Dossier auswielen</string>
     <string name="setting_schedule">Zäitplang</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Nëmmen an dësen Zäiten eroflueden</string>
-    <string name="schedule_on_summary">Downloads op dësem Telefon waarden op dës Zäiten (méi bëlleg Nuetsdaten, e roueg Telefon); Fichieren vun Ären Computeren waarden net.</string>
     <string name="schedule_from">Vun</string>
     <string name="schedule_to">Bis</string>
-    <string name="banner_schedule_title">Waart bis %1$s</string>
-    <string name="banner_schedule_text">Wéi Är Zäitplang et sot (Astellungen). Tippt, fir se elo ze starten.</string>
     <string name="action_start_now">Elo starten</string>
     <string name="add_folder">Späicheren an</string>
     <string name="folder_lost_title">%1$s ass net méi erreechbar</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Dateien</string>
     <string name="send_folder">E Dossier</string>
     <string name="send_list">Geschéckt an am Schécken</string>
-    <string name="send_waiting">Waart op d\'Schécke un %1$s</string>
     <string name="share_files_title">Op en Computer schécken</string>
     <plurals name="running_count">
         <item quantity="one">%d lafen</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d verbonnen</item>
         <item quantity="other">%d verbonnen</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d gëtt erofgelueden</item>
-        <item quantity="other">%d gëtt erofgelueden</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d Computer</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Gëtt elo erofgelueden</string>
     <string name="now_waiting">Waart, fir weiderzegoen</string>
     <string name="now_all_done">Alles fäerdeg</string>
-    <string name="now_left">%1$s iwwreg</string>
-    <string name="now_waiting_text">Pauséiert, oder waart op hir Rei</string>
     <string name="now_done_text">Alles, wat Dir gestart hutt, ass op dësem Telefon.</string>
     <string name="day_today">Haut</string>
     <string name="day_yesterday">Gëschter</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Behalen, wat fehlgeschloen Downloads hunn</string>
     <string name="setting_keep_partials_summary">Nach eng Kéier probéieren fänkt dovun un. Aus: den onfäerdege Teil gëtt geläscht.</string>
     <string name="setting_connections_note">Méi Verbindungen si dacks méi schnell; e puer Säiten erlaben nëmmen e puer.</string>
-    <string name="setting_schedule_times">Zäiten</string>
     <string name="setting_limit_schedule">Lues zu fixe Zäiten</string>
     <string name="setting_limit_schedule_summary">Eng méi niddreg Geschwindegkeetsgrenz, wann Dir d\'Netzwierk selwer braucht (Aarbechtszäiten, Videoruffen)</string>
     <string name="setting_limit_times">Zäiten</string>

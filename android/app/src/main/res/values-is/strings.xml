@@ -6,7 +6,6 @@
     <string name="tab_phone">Sími</string>
     <string name="tab_computers">Tölvur</string>
     <string name="tab_player">Spilari</string>
-    <string name="tab_settings">Stillingar</string>
     <string name="action_open_panel">Opna hliðarspjald</string>
     <string name="panel_storage">Geymslurými</string>
     <string name="panel_storage_free">%1$s laust af %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Niðurhal</string>
     <string name="phone_subtitle_empty">Í þessum síma</string>
     <string name="filter_all">Allt</string>
-    <string name="filter_active">Í vinnslu</string>
     <string name="filter_done">Lokið</string>
     <string name="filter_torrents">Torrent</string>
     <string name="filter_videos">Myndskeið</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Eyða skránni líka</string>
     <string name="delete_files_too">Eyða skrám þess líka</string>
     <string name="delete_file_on_computer">Eyða skránni af tölvunni líka</string>
-    <string name="remove_unfinished_text">Það sem hefur verið sótt hingað til er eytt.</string>
     <string name="info_sent_by">Sent af</string>
     <string name="info_saved_in">Vistað í</string>
     <string name="info_address">Vistfang</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Velja möppu</string>
     <string name="setting_schedule">Áætlun</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Sækja aðeins á þessum tímum</string>
-    <string name="schedule_on_summary">Niðurhal í þessum síma bíður eftir þessum tímum (ódýrara næturgagnamagn, hljóðlátari sími); skrár frá tölvunum þínum bíða ekki.</string>
     <string name="schedule_from">Frá</string>
     <string name="schedule_to">Til</string>
-    <string name="banner_schedule_title">Bíður til %1$s</string>
-    <string name="banner_schedule_text">Samkvæmt áætluninni þinni (Stillingar). Ýttu til að hefja þau núna.</string>
     <string name="action_start_now">Hefja núna</string>
     <string name="add_folder">Vista í</string>
     <string name="folder_lost_title">Ekki tókst að ná í %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Skrár</string>
     <string name="send_folder">Mappa</string>
     <string name="send_list">Sent og í sendingu</string>
-    <string name="send_waiting">Bíður eftir að fara til %1$s</string>
     <string name="share_files_title">Senda í tölvu</string>
     <plurals name="running_count">
         <item quantity="one">%d í gangi</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d tengd</item>
         <item quantity="other">%d tengdar</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d í niðurhali</item>
-        <item quantity="other">%d í niðurhali</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d tölva</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Sækir núna</string>
     <string name="now_waiting">Bíður eftir að halda áfram</string>
     <string name="now_all_done">Allt lokið</string>
-    <string name="now_left">%1$s eftir</string>
-    <string name="now_waiting_text">Í bið, eða bíður eftir sinni röð</string>
     <string name="now_done_text">Allt sem þú byrjaðir er í þessum síma.</string>
     <string name="day_today">Í dag</string>
     <string name="day_yesterday">Í gær</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Geyma það sem misheppnuð niðurhal hafa</string>
     <string name="setting_keep_partials_summary">Reyna aftur heldur áfram þaðan. Slökkt: ólokinn hluti er eytt.</string>
     <string name="setting_connections_note">Fleiri tengingar eru oft hraðari; sumar síður leyfa aðeins fáar.</string>
-    <string name="setting_schedule_times">Tímar</string>
     <string name="setting_limit_schedule">Hægari á ákveðnum tímum</string>
     <string name="setting_limit_schedule_summary">Lægri hraðatakmörk meðan þú þarft netið sjálf/ur (vinnutími, myndsímtöl)</string>
     <string name="setting_limit_times">Tímar</string>

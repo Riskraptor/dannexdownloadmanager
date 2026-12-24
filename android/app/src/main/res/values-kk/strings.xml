@@ -6,7 +6,6 @@
     <string name="tab_phone">Телефон</string>
     <string name="tab_computers">Компьютерлер</string>
     <string name="tab_player">Ойнатқыш</string>
-    <string name="tab_settings">Параметрлер</string>
     <string name="action_open_panel">Бүйірлік панельді ашу</string>
     <string name="panel_storage">Жад</string>
     <string name="panel_storage_free">%2$s ішінде %1$s бос</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Жүктеп алулар</string>
     <string name="phone_subtitle_empty">Осы телефонда</string>
     <string name="filter_all">Барлығы</string>
-    <string name="filter_active">Орындалуда</string>
     <string name="filter_done">Аяқталған</string>
     <string name="filter_torrents">Торрренттер</string>
     <string name="filter_videos">Бейнелер</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Файлды да жою</string>
     <string name="delete_files_too">Оның файлдарын да жою</string>
     <string name="delete_file_on_computer">Файлды компьютерден де жою</string>
-    <string name="remove_unfinished_text">Осы уақытқа дейін жүктелгеннің бәрі жойылады.</string>
     <string name="info_sent_by">Жіберуші</string>
     <string name="info_saved_in">Сақталған қалта</string>
     <string name="info_address">Мекенжай</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Қалтаны таңдау</string>
     <string name="setting_schedule">Кесте</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Жүктеу тек осы уақыт аралығында</string>
-    <string name="schedule_on_summary">Осы телефондағы жүктеулер осы уақытты күтеді (түнгі арзан трафик, тыныш телефон); компьютерлерден келген файлдар күтпейді.</string>
     <string name="schedule_from">Бастау</string>
     <string name="schedule_to">Дейін</string>
-    <string name="banner_schedule_title">%1$s дейін күтілуде</string>
-    <string name="banner_schedule_text">Кестеңізге сәйкес (Параметрлер). Оларды қазір бастау үшін түртіңіз.</string>
     <string name="action_start_now">Қазір бастау</string>
     <string name="add_folder">Сақталатын орны</string>
     <string name="folder_lost_title">%1$s қолжетімсіз</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Файлдар</string>
     <string name="send_folder">Қалта</string>
     <string name="send_list">Жіберілген және жіберілуде</string>
-    <string name="send_waiting">%1$s компьютеріне жіберуді күтуде</string>
     <string name="share_files_title">Компьютерге жіберу</string>
     <plurals name="running_count">
         <item quantity="one">%d іске қосылған</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d қосылған</item>
         <item quantity="other">%d қосылған</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d жүктелуде</item>
-        <item quantity="other">%d жүктелуде</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d компьютер</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Қазір жүктеп алынуда</string>
     <string name="now_waiting">Жалғасуды күтуде</string>
     <string name="now_all_done">Барлығы аяқталды</string>
-    <string name="now_left">%1$s қалды</string>
-    <string name="now_waiting_text">Кідіртілген, не кезегін күтуде</string>
     <string name="now_done_text">Бастаған барлық нәрсе осы телефонда.</string>
     <string name="day_today">Бүгін</string>
     <string name="day_yesterday">Кеше</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Сәтсіз жүктеп алулардың бөліктерін сақтау</string>
     <string name="setting_keep_partials_summary">Қайта көру сол жерден жалғасады. Өшірулі: толық аяқталмаған бөлік жойылады.</string>
     <string name="setting_connections_note">Байланыс саны көп болса, жүктеп алу жиі жылдам болады; кейбір сайттар тек бірнешеуіне рұқсат етеді.</string>
-    <string name="setting_schedule_times">Уақыттар</string>
     <string name="setting_limit_schedule">Белгіленген уақытта баяу</string>
     <string name="setting_limit_schedule_summary">Желіні өзіңіз қажет еткенде (жұмыс сағаттары, бейнеқоңыраулар) төмен жылдамдық шегі</string>
     <string name="setting_limit_times">Уақыттар</string>

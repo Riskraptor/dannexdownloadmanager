@@ -6,7 +6,6 @@
     <string name="tab_phone">Telefon</string>
     <string name="tab_computers">Computere</string>
     <string name="tab_player">Player</string>
-    <string name="tab_settings">Setări</string>
     <string name="action_open_panel">Deschideți panoul lateral</string>
     <string name="panel_storage">Spațiu de stocare</string>
     <string name="panel_storage_free">%1$s liberi din %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Descărcări</string>
     <string name="phone_subtitle_empty">Pe acest telefon</string>
     <string name="filter_all">Toate</string>
-    <string name="filter_active">În desfășurare</string>
     <string name="filter_done">Finalizate</string>
     <string name="filter_torrents">Torrente</string>
     <string name="filter_videos">Videoclipuri</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Ștergeți și fișierul</string>
     <string name="delete_files_too">Ștergeți și fișierele lor</string>
     <string name="delete_file_on_computer">Ștergeți și fișierul de pe computer</string>
-    <string name="remove_unfinished_text">Se șterge ce s-a descărcat până acum.</string>
     <string name="info_sent_by">Trimis de</string>
     <string name="info_saved_in">Salvat în</string>
     <string name="info_address">Adresă</string>
@@ -272,12 +269,8 @@
     <string name="folder_pick">Alegeți un folder</string>
     <string name="setting_schedule">Program</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Descărcare doar în acest interval orar</string>
-    <string name="schedule_on_summary">Descărcările de pe acest telefon așteaptă acest interval (trafic de noapte mai ieftin, telefon liniștit); fișierele de la calculatoare nu așteaptă.</string>
     <string name="schedule_from">De la</string>
     <string name="schedule_to">Până la</string>
-    <string name="banner_schedule_title">Se așteaptă până la %1$s</string>
-    <string name="banner_schedule_text">Conform programului dvs. (Setări). Atingeți pentru a le porni acum.</string>
     <string name="action_start_now">Pornire acum</string>
     <string name="add_folder">Salvare în</string>
     <string name="folder_lost_title">Nu se poate accesa %1$s</string>
@@ -468,7 +461,6 @@
     <string name="send_files">Fișiere</string>
     <string name="send_folder">Un folder</string>
     <string name="send_list">Trimise și în trimitere</string>
-    <string name="send_waiting">În așteptare pentru %1$s</string>
     <string name="share_files_title">Trimitere către un computer</string>
     <plurals name="running_count">
         <item quantity="one">%d în desfășurare</item>
@@ -494,11 +486,6 @@
         <item quantity="one">%d conectat</item>
         <item quantity="few">%d conectate</item>
         <item quantity="other">%d conectate</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d în descărcare</item>
-        <item quantity="few">%d în descărcare</item>
-        <item quantity="other">%d în descărcare</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d computer</item>
@@ -573,8 +560,6 @@
     <string name="now_downloading">Se descarcă acum</string>
     <string name="now_waiting">Se așteaptă reluarea</string>
     <string name="now_all_done">Totul este gata</string>
-    <string name="now_left">Mai rămân %1$s</string>
-    <string name="now_waiting_text">Pus pe pauză sau în așteptarea rândului</string>
     <string name="now_done_text">Tot ce ați pornit se află pe acest telefon.</string>
     <string name="day_today">Astăzi</string>
     <string name="day_yesterday">Ieri</string>
@@ -810,7 +795,6 @@
     <string name="setting_keep_partials">Păstrați ce au descărcările eșuate</string>
     <string name="setting_keep_partials_summary">Reluarea continuă de acolo. Dezactivat: partea nefinalizată este ștearsă.</string>
     <string name="setting_connections_note">Mai multe conexiuni sunt adesea mai rapide; unele site-uri permit doar câteva.</string>
-    <string name="setting_schedule_times">Ore</string>
     <string name="setting_limit_schedule">Mai lent la anumite ore</string>
     <string name="setting_limit_schedule_summary">O limită de viteză mai mică în timp ce aveți nevoie de rețea (ore de lucru, apeluri video)</string>
     <string name="setting_limit_times">Ore</string>

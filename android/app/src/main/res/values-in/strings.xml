@@ -6,7 +6,6 @@
     <string name="tab_phone">Ponsel</string>
     <string name="tab_computers">Komputer</string>
     <string name="tab_player">Pemutar</string>
-    <string name="tab_settings">Pengaturan</string>
     <string name="action_open_panel">Buka panel samping</string>
     <string name="panel_storage">Penyimpanan</string>
     <string name="panel_storage_free">%1$s tersedia dari %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Unduhan</string>
     <string name="phone_subtitle_empty">Di ponsel ini</string>
     <string name="filter_all">Semua</string>
-    <string name="filter_active">Sedang berjalan</string>
     <string name="filter_done">Selesai</string>
     <string name="filter_torrents">Torrent</string>
     <string name="filter_videos">Video</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Hapus juga file</string>
     <string name="delete_files_too">Hapus juga file-filenya</string>
     <string name="delete_file_on_computer">Hapus juga file dari komputer</string>
-    <string name="remove_unfinished_text">Bagian yang sudah diunduh akan dihapus.</string>
     <string name="info_sent_by">Dikirim oleh</string>
     <string name="info_saved_in">Disimpan di</string>
     <string name="info_address">Alamat</string>
@@ -270,12 +267,8 @@
     <string name="folder_pick">Pilih folder</string>
     <string name="setting_schedule">Jadwal</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Unduh hanya pada jam ini</string>
-    <string name="schedule_on_summary">Unduhan di ponsel ini menunggu pada jam tersebut (data malam lebih murah, ponsel lebih tenang); file dari komputer Anda tidak menunggu.</string>
     <string name="schedule_from">Dari</string>
     <string name="schedule_to">Sampai</string>
-    <string name="banner_schedule_title">Menunggu hingga %1$s</string>
-    <string name="banner_schedule_text">Sesuai jadwal Anda (Pengaturan). Ketuk untuk memulai sekarang.</string>
     <string name="action_start_now">Mulai sekarang</string>
     <string name="add_folder">Simpan di</string>
     <string name="folder_lost_title">Tidak dapat mengakses %1$s</string>
@@ -466,7 +459,6 @@
     <string name="send_files">File</string>
     <string name="send_folder">Sebuah folder</string>
     <string name="send_list">Terkirim dan sedang dikirim</string>
-    <string name="send_waiting">Menunggu untuk dikirim ke %1$s</string>
     <string name="share_files_title">Kirim ke komputer</string>
     <plurals name="running_count">
         <item quantity="other">%d berjalan</item>
@@ -482,9 +474,6 @@
     </plurals>
     <plurals name="connected_count">
         <item quantity="other">%d terhubung</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="other">%d sedang diunduh</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="other">%d komputer</item>
@@ -531,8 +520,6 @@
     <string name="now_downloading">Sedang mengunduh</string>
     <string name="now_waiting">Menunggu untuk dilanjutkan</string>
     <string name="now_all_done">Semua selesai</string>
-    <string name="now_left">%1$s tersisa</string>
-    <string name="now_waiting_text">Dijeda, atau menunggu giliran</string>
     <string name="now_done_text">Semua yang Anda mulai ada di ponsel ini.</string>
     <string name="day_today">Hari ini</string>
     <string name="day_yesterday">Kemarin</string>
@@ -746,7 +733,6 @@
     <string name="setting_keep_partials">Simpan bagian yang sudah diunduh dari unduhan gagal</string>
     <string name="setting_keep_partials_summary">Coba lagi akan melanjutkan dari bagian itu. Nonaktif: bagian yang belum selesai dihapus.</string>
     <string name="setting_connections_note">Lebih banyak koneksi sering kali lebih cepat; sebagian situs hanya mengizinkan beberapa.</string>
-    <string name="setting_schedule_times">Waktu</string>
     <string name="setting_limit_schedule">Lebih lambat pada waktu tertentu</string>
     <string name="setting_limit_schedule_summary">Batas kecepatan lebih rendah saat jaringan Anda perlukan untuk keperluan sendiri (jam kerja, panggilan video)</string>
     <string name="setting_limit_times">Waktu</string>

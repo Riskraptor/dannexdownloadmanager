@@ -6,7 +6,6 @@
     <string name="tab_phone">Телефон</string>
     <string name="tab_computers">Компютри</string>
     <string name="tab_player">Плейър</string>
-    <string name="tab_settings">Настройки</string>
     <string name="action_open_panel">Отворете страничния панел</string>
     <string name="panel_storage">Хранилище</string>
     <string name="panel_storage_free">%1$s свободни от %2$s</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">Изтегляния</string>
     <string name="phone_subtitle_empty">В този телефон</string>
     <string name="filter_all">Всички</string>
-    <string name="filter_active">В ход</string>
     <string name="filter_done">Завършени</string>
     <string name="filter_torrents">Торенти</string>
     <string name="filter_videos">Видеа</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">Изтриване и на файла</string>
     <string name="delete_files_too">Изтриване и на файловете му</string>
     <string name="delete_file_on_computer">Изтриване и на файла от компютъра</string>
-    <string name="remove_unfinished_text">Изтегленото до момента ще бъде изтрито.</string>
     <string name="info_sent_by">Изпратено от</string>
     <string name="info_saved_in">Записано в</string>
     <string name="info_address">Адрес</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">Изберете папка</string>
     <string name="setting_schedule">График</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">Изтегляне само в тези часове</string>
-    <string name="schedule_on_summary">Изтеглянията на този телефон изчакват в тези часове (по-евтин нощен трафик, тих телефон); файловете от вашите компютри не изчакват.</string>
     <string name="schedule_from">От</string>
     <string name="schedule_to">До</string>
-    <string name="banner_schedule_title">Изчаква до %1$s</string>
-    <string name="banner_schedule_text">Според графика ви (Настройки). Докоснете, за да започнат сега.</string>
     <string name="action_start_now">Стартирайте сега</string>
     <string name="add_folder">Запазване в</string>
     <string name="folder_lost_title">Няма достъп до %1$s</string>
@@ -467,7 +460,6 @@
     <string name="send_files">Файлове</string>
     <string name="send_folder">Папка</string>
     <string name="send_list">Изпратени и изпращани</string>
-    <string name="send_waiting">Чака за изпращане към %1$s</string>
     <string name="share_files_title">Изпращане към компютър</string>
     <plurals name="running_count">
         <item quantity="one">%d изпълнява се</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">Свързан: %d</item>
         <item quantity="other">Свързани: %d</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">Изтегля се: %d</item>
-        <item quantity="other">Изтеглят се: %d</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d компютър</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">Изтегля се сега</string>
     <string name="now_waiting">Чака за продължаване</string>
     <string name="now_all_done">Всичко е готово</string>
-    <string name="now_left">Остават %1$s</string>
-    <string name="now_waiting_text">На пауза или чакат реда си</string>
     <string name="now_done_text">Всичко, което сте започнали, е на този телефон.</string>
     <string name="day_today">Днес</string>
     <string name="day_yesterday">Вчера</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">Запазване на частите от неуспешните изтегляния</string>
     <string name="setting_keep_partials_summary">Повторният опит продължава от там. Изключено: недовършената част се изтрива.</string>
     <string name="setting_connections_note">По-многото връзки често са по-бързи; някои сайтове допускат само няколко.</string>
-    <string name="setting_schedule_times">Часове</string>
     <string name="setting_limit_schedule">По-бавно в определени часове</string>
     <string name="setting_limit_schedule_summary">По-ниско ограничение на скоростта, докато имате нужда от мрежата сами (работно време, видеоразговори)</string>
     <string name="setting_limit_times">Часове</string>

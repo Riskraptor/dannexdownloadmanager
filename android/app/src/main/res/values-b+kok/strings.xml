@@ -6,7 +6,6 @@
     <string name="tab_phone">फोन</string>
     <string name="tab_computers">संगणक</string>
     <string name="tab_player">प्लेयर</string>
-    <string name="tab_settings">सेटिंग्ज</string>
     <string name="action_open_panel">बाजूचो पटल उगडात</string>
     <string name="panel_storage">स्टोरेज</string>
     <string name="panel_storage_free">%2$s पैकी %1$s मोकळें</string>
@@ -55,7 +54,6 @@
     <string name="phone_title">डाउनलोड</string>
     <string name="phone_subtitle_empty">ह्या फोनार</string>
     <string name="filter_all">सगळें</string>
-    <string name="filter_active">चालू</string>
     <string name="filter_done">पुराय जालें</string>
     <string name="filter_torrents">टोरंट</string>
     <string name="filter_videos">व्हिडिओ</string>
@@ -106,7 +104,6 @@
     <string name="delete_file_too">फायलूय उडय</string>
     <string name="delete_files_too">तिंच्या फायलूय उडय</string>
     <string name="delete_file_on_computer">संगणकांतलीय फायलूय उडय</string>
-    <string name="remove_unfinished_text">आतापर्यंत डाउनलोड जाले तें उडयलें जातलें.</string>
     <string name="info_sent_by">पाठयल्लो</string>
     <string name="info_saved_in">दवरलो</string>
     <string name="info_address">पत्तो</string>
@@ -271,12 +268,8 @@
     <string name="folder_pick">फोल्डर निवडात</string>
     <string name="setting_schedule">वेळापत्रक</string>
     <string name="schedule_window">%1$s – %2$s</string>
-    <string name="schedule_on">ह्या वेळांनीच डाउनलोड करात</string>
-    <string name="schedule_on_summary">ह्या फोनार डाउनलोड ह्या वेळांची वाट पळयतात (रातचो स्वस्त डेटा, शांत फोन); संगणकांकडल्यो फायली वाट पळोवंक नाकात.</string>
     <string name="schedule_from">सुरवात</string>
     <string name="schedule_to">पर्यंत</string>
-    <string name="banner_schedule_title">%1$s पर्यंत वाट पळोवन</string>
-    <string name="banner_schedule_text">तुमच्या वेळापत्रकाप्रमाणें (सेटिंग्ज). आतांच सुरू करपाक टॅप करात.</string>
     <string name="action_start_now">आतां सुरू करात</string>
     <string name="add_folder">कुठें दवरचें</string>
     <string name="folder_lost_title">%1$s पर्यंत पावंक शकना</string>
@@ -467,7 +460,6 @@
     <string name="send_files">फायली</string>
     <string name="send_folder">फोल्डर</string>
     <string name="send_list">पाठयिल्लें आनी पाठोवपाक आसिल्लें</string>
-    <string name="send_waiting">%1$s कडे वतपाची वाट पळयता</string>
     <string name="share_files_title">संगणकाक पाठयात</string>
     <plurals name="running_count">
         <item quantity="one">%d चालू आसा</item>
@@ -488,10 +480,6 @@
     <plurals name="connected_count">
         <item quantity="one">%d जोडिल्लो</item>
         <item quantity="other">%d जोडिल्ले</item>
-    </plurals>
-    <plurals name="downloading_count">
-        <item quantity="one">%d डाउनलोड जाता</item>
-        <item quantity="other">%d डाउनलोड जाता</item>
     </plurals>
     <plurals name="computers_count">
         <item quantity="one">%d संगणक</item>
@@ -552,8 +540,6 @@
     <string name="now_downloading">आतां डाउनलोड जाता</string>
     <string name="now_waiting">पुढें चलपाची वाट पायता</string>
     <string name="now_all_done">सगळें पुराय</string>
-    <string name="now_left">%1$s उरलां</string>
-    <string name="now_waiting_text">थांबयल्लें, वा तांची पाळी येवपाची वाट पायत</string>
     <string name="now_done_text">तुमी सुरू केल्लें सगळें हे फोनांत आसा.</string>
     <string name="day_today">आयज</string>
     <string name="day_yesterday">काल</string>
@@ -778,7 +764,6 @@
     <string name="setting_keep_partials">फेल जाल्ल्या डाउनलोडांचो आसलो भाग दवरात</string>
     <string name="setting_keep_partials_summary">पुन्हा प्रयत्न तिथल्यान सुरू जाता. बंद आसल्यार अपूर्ण भाग काडून उडयलो जाता.</string>
     <string name="setting_connections_note">जास्त कनेक्शन बरींचदां वेगवान आसतात; कांय साइटी फक्त थोडींच परवानगी दितात.</string>
-    <string name="setting_schedule_times">वेळा</string>
     <string name="setting_limit_schedule">ठरिल्या वेळार मंद</string>
     <string name="setting_limit_schedule_summary">तुमकां स्वतःक नेटवर्क गरजेच्या वेळार कमी वेगाची मर्यादा (कामाचे वेळ, व्हिडिओ कॉल)</string>
     <string name="setting_limit_times">वेळा</string>
