@@ -28,6 +28,7 @@ impl App {
                 "No downloads match the filters",
                 // i18n: in the empty download list, under its title
                 "The column filters hide every download in this view.",
+                // i18n: link in the empty download list, when the column filters hide every download
                 "Clear all filters",
                 Cmd::ClearFilters,
             )

@@ -684,7 +684,7 @@ impl TorrentSettings {
         let offer = self.assoc && crate::assoc::another_app(&h);
         let right = if offer {
             // i18n: Torrent settings: a button that makes DDM open magnet links and .torrent files again (Windows opens its Default apps on DDM where needed)
-            let label = "Make DDM the default";
+            let label = crate::i18n::mark("Make DDM the default");
             let w = winui::button_fit_width(p, crate::i18n::t(label), 120.0, 200.0);
             if winui::button(
                 ui,

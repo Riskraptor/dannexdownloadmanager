@@ -524,7 +524,6 @@ impl Preview {
             _ => resp,
         };
         let at = r(o, close_at.0, 298.0, close_at.1, 21.0);
-        // i18n: verb: closes this window
         let close = winui::button(ui, at, shut, of_close, false, None).clicked();
         let enter = winui::enter_pressed(ui);
         if close || winui::escape_pressed(ui) || (enter && blocked.is_some()) {

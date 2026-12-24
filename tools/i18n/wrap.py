@@ -21,6 +21,19 @@ LITERAL = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*$')
 SKIP_FILES = {"i18n.rs", "win32.rs", "icons.rs"}
 
 
+def skip_aside(s, i):
+    """Past a `//` comment or a quote or bracket written as a character (`'"'`, `'('`) that starts
+    at `i`, whose commas, quotes and brackets aren't the code's; `i` itself when none does."""
+    if s.startswith("//", i):
+        end = s.find("\n", i)
+        return len(s) if end < 0 else end
+    if s[i] == "'" and s[i + 2:i + 3] == "'" and s[i + 1] != "\\":
+        return i + 3
+    if s[i:i + 2] == "'\\" and s[i + 3:i + 4] == "'":
+        return i + 4
+    return i
+
+
 def split_args(s, start):
     """The arguments of the call whose `(` is at `start`: [(begin, end)] spans, and the `)`."""
     depth, i, begin, spans, quote = 0, start, start + 1, [], False
@@ -32,6 +45,9 @@ def split_args(s, start):
                 continue
             if c == '"':
                 quote = False
+        elif (past := skip_aside(s, i)) != i:
+            i = past
+            continue
         elif c == '"':
             quote = True
         elif c in "([{":

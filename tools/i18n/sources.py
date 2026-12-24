@@ -6,6 +6,7 @@ a text's note says where it shows ("in the main window") wherever in the folder 
 and a closure or helper of the module keeps translating its labels in all of its files.
 """
 
+import re
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "crates" / "app" / "src"
@@ -31,11 +32,33 @@ def files():
     return out
 
 
-def modules():
-    """{top-level file name: the module's text}, its files joined in `files()` order."""
-    texts = {}
+# A module only the tests are built with: in a file of its own, or written in place (rustfmt puts
+# its closing brace under the line that opens it).
+TEST_FILE = re.compile(r"^ *#\[cfg\(test\)\]\n *(?:pub(?:\([^)]*\))? )?mod (\w+);", re.M)
+TEST_MOD = re.compile(
+    r"^( *)#\[cfg\(test\)\]\n(?: *#\[[^\n]*\]\n)* *(?:pub(?:\([^)]*\))? )?mod \w+ \{\n.*?^\1\}\n?",
+    re.M | re.S)
+
+
+def test_files():
+    """The files (and folders) of the modules only the tests are built with."""
+    out = set()
     for f in files():
+        inside = f.parent if f.name in ("main.rs", "lib.rs", "mod.rs") else f.parent / f.stem
+        for m in TEST_FILE.finditer(f.read_text(encoding="utf-8")):
+            out |= {inside / f"{m.group(1)}.rs", inside / m.group(1)}
+    return out
+
+
+def modules():
+    """{top-level file name: the module's text}, its files joined in `files()` order. The tests'
+    own code is left out: nobody meets its texts."""
+    texts = {}
+    tests = test_files()
+    for f in files():
+        if f in tests or tests.intersection(f.parents):
+            continue
         name = module_of(f)
-        text = f.read_text(encoding="utf-8")
+        text = TEST_MOD.sub("", f.read_text(encoding="utf-8"))
         texts[name] = texts[name] + "\n" + text if name in texts else text
     return texts

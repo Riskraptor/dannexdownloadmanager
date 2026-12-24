@@ -24,7 +24,8 @@ hold, and any note written in the code as a `// i18n: …` comment on the line a
 at the end of its line (part of speech, what it refers to). The translation tool sends the
 notes with the text.
 `--check` fails when en.tsv is out of date (CI), or when the helper detection stops finding the
-labels of its self-test.
+labels of its self-test. A `// i18n:` note with no text found under it is an error too: write the
+text as `crate::i18n::mark("…")` there.
 """
 
 import json
@@ -33,7 +34,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wrap import split_args  # noqa: E402
+from wrap import skip_aside, split_args  # noqa: E402
 from sources import modules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -245,8 +246,13 @@ def unesc_rust(s):
     return RUST_ESCAPE.sub(one, s)
 
 
+# A string (kept: an address in it has its own `//`) or a comment (dropped).
+STRING_OR_COMMENT = re.compile(LIT + r"|//[^\n]*")
+
+
 def literal(s, span):
-    m = LITERAL.match(re.sub(r"//[^\n]*", "", s[span[0]:span[1]]))
+    m = LITERAL.match(STRING_OR_COMMENT.sub(
+        lambda x: "" if x.group(1) is None else x.group(0), s[span[0]:span[1]]))
     return unesc_rust(m.group(1)) if m else None
 
 
@@ -304,6 +310,9 @@ def balanced_end(s, i):
                 continue
             if c == '"':
                 quote = False
+        elif (past := skip_aside(s, i)) != i:
+            i = past
+            continue
         elif c == '"':
             quote = True
         elif c in "([{":
@@ -363,45 +372,98 @@ AROUND = re.compile(r"^&?\s*(?:(?:crate::)?(?:i18n::)?t\(\s*(\w+)\s*\)|(\w+))$")
 
 
 def call_pattern(names):
+    """Calls of the functions with these names (or of `sinks`' keys, see `all_sinks`)."""
+    bare = {re.split(r"::|\.", n)[-1] for n in names}
     return re.compile(r"\b(?:winui::|MenuEntry::|crate::i18n::|i18n::|Self::|self\.|\w+::)?("
-                      + "|".join(sorted(names, key=len, reverse=True)) + r")\s*\(")
+                      + "|".join(sorted(bare, key=len, reverse=True)) + r")\s*\(")
+
+
+IMPL = re.compile(r"^( *)impl\b(?:<[^\n]*?>)? +(?:[^\n{]*? for +)?&?(?:\w+::)*(\w+)[^\n{]*(?:\n[^{]*?)?\{\n",
+                  re.M)
+PATH_BEFORE = re.compile(r"(\w+)(?:::<[^>()]*>)?::$")
+# Methods of the standard library's own types: `.get("…")` is far more often a map's than ours.
+STD_METHODS = {
+    "add", "arg", "args", "contains", "env", "get", "get_mut", "insert", "join", "name", "push",
+    "remove", "replace", "set", "split", "to", "write",
+}
+
+
+def impls(s):
+    """The `impl` blocks of `s` as (start, end, the type): rustfmt closes each under its line."""
+    out = []
+    for m in IMPL.finditer(s):
+        end = s.find("\n" + m.group(1) + "}", m.end())
+        out.append((m.start(), len(s) if end < 0 else end, m.group(2)))
+    return out
+
+
+def type_at(blocks, pos):
+    """The type whose `impl` block `pos` is in (the innermost), or None."""
+    inside = [(a, t) for a, b, t in blocks if a <= pos < b]
+    return max(inside)[1] if inside else None
+
+
+def sink_of(s, m, sinks, blocks):
+    """The entry of `sinks` a call found by `call_pattern` reaches, or None: a function's name is
+    not enough. `Command::new("aplay")` isn't the `Card::new(title)` that translates its title,
+    and `map.get("key")` isn't a `get` of ours."""
+    name = m.group(1)
+    before = s[max(0, m.start(1) - 80):m.start(1)]
+    path = PATH_BEFORE.search(before)
+    if before.rstrip().endswith("."):
+        key = "." + name
+        if name in STD_METHODS and not before.rstrip().endswith("self."):
+            key = None
+    elif path and path.group(1) == "Self":
+        key = f"{type_at(blocks, m.start())}::{name}"
+    elif path and path.group(1)[0].isupper():
+        key = f"{path.group(1)}::{name}"
+    else:
+        key = name
+    if key in sinks:
+        return sinks[key]
+    return sinks.get(name) if name in SINKS else None
 
 
 def wrappers_in(s, sinks):
-    """The closures and functions in `s` that hand one of their parameters to a sink: name →
-    (parameter index, context, role, is a method). A method's index leaves `self` out."""
+    """The closures and functions in `s` that hand one of their parameters to a sink: key →
+    (parameter index, context, role). The key is `name` for a function or a closure,
+    `Type::name` for a function of a type, `.name` for a method, whose index leaves `self` out."""
     found = {}
     defs = []
+    blocks = impls(s)
     for m in CLOSURE_DEF.finditer(s):
         body = m.end()
         while s[body:body + 1].isspace():
             body += 1
         if s.startswith("->", body):  # `|x| -> T { … }`
             body = s.find("{", body)
-        defs.append((m.group(1), params(m.group(2)), body, balanced_end(s, body), False))
+        defs.append((m.group(1), params(m.group(2)), body, balanced_end(s, body)))
     for m in FN_DEF.finditer(s):
         spans, close = split_args(s, m.end() - 1)
         ps = params(s[m.end():close])
-        method = bool(ps) and ps[0][0] in SELF | {"self"}
-        if method:
-            ps = ps[1:]
+        name, of = m.group(1), type_at(blocks, m.start())
+        if ps and ps[0][0] in SELF | {"self"}:
+            ps, name = ps[1:], "." + name
+        elif of:
+            name = f"{of}::{name}"
         body = s.find("{", close)
         semi = s.find(";", close)
         if body < 0 or (0 <= semi < body):  # a declaration without a body
             continue
-        defs.append((m.group(1), ps, body, balanced_end(s, body), method))
+        defs.append((name, ps, body, balanced_end(s, body)))
     rx = call_pattern(sinks)
-    for name, ps, a, b, method in defs:
+    for name, ps, a, b in defs:
         if name in found or not ps:
             continue
         names = [p for p, _ in ps]
         for c in rx.finditer(s, a, b):
             if in_comment(s, c.start()):
                 continue
-            sink = c.group(1)
-            if sink == name:
+            sink = sink_of(s, c, sinks, blocks)
+            if sink is None or c.group(1) == re.split(r"::|\.", name)[-1]:
                 continue
-            n, ctx, role = sinks[sink]
+            n, ctx, role = sink
             if ctx is None or ctx == "@plural":  # its context or plural is another argument
                 continue
             spans, _ = split_args(s, c.end() - 1)
@@ -410,7 +472,7 @@ def wrappers_in(s, sinks):
             am = AROUND.match(s[spans[n][0]:spans[n][1]].strip())
             p = am and (am.group(1) or am.group(2))
             if p in names and not NOT_TEXT.search(ps[names.index(p)][1]):
-                found[name] = (names.index(p), ctx, role, method)
+                found[name] = (names.index(p), ctx, role)
                 break
     return found
 
@@ -428,32 +490,51 @@ def all_sinks(sources):
         for f, s in sources.items():
             sinks = {**global_, **local[f]}
             for name, w in wrappers_in(s, sinks).items():
-                defined_fn = re.search(r"\bfn\s+" + name + r"\b", s)
+                bare = re.split(r"::|\.", name)[-1]
+                defined_fn = re.search(r"\bfn\s+" + bare + r"\b", s)
                 if defined_fn and name not in base:
                     fns.setdefault(name, set()).add(w)
-                elif not defined_fn and local[f].get(name) != w[:3]:
-                    local[f][name] = w[:3]
+                elif not defined_fn and local[f].get(name) != w:
+                    local[f][name] = w
                     grew = True
         for name, ws in fns.items():
             # A function name defined twice with different labels: each file keeps its own.
             if len(ws) == 1:
                 w = next(iter(ws))
-                if global_.get(name) != w[:3]:
-                    global_[name] = w[:3]
+                if global_.get(name) != w:
+                    global_[name] = w
                     grew = True
             else:
                 for f, s in sources.items():
                     own = wrappers_in(s, {**global_, **local[f]}).get(name)
-                    if own and local[f].get(name) != own[:3]:
-                        local[f][name] = own[:3]
+                    if own and local[f].get(name) != own:
+                        local[f][name] = own
                         grew = True
         if not grew:
             break
     return {f: {**global_, **local[f]} for f in sources}
 
 
+def lost_notes(lines, taken, known):
+    """The `// i18n:` notes no text was found under: a text nobody would translate. `taken`:
+    the lines a text was found on; `known`: every text found (a word another place has too)."""
+    out = []
+    for k, line in enumerate(lines):
+        if not re.match(r"\s*// i18n:", line):
+            continue
+        j = k + 1
+        while j < len(lines) and (not lines[j].strip() or lines[j].lstrip().startswith("//")):
+            j += 1
+        # The call the text is in may open first, a few lines above it.
+        after = {unesc_rust(t) for x in lines[j:j + 3] for t in re.findall(LIT, x)}
+        if not taken.intersection(range(j, j + 8)) and not after & known:
+            out.append((k + 1, line.strip()))
+    return out
+
+
 def collect():
     out = Rows()
+    notes_of = []  # each module's lines, and which of them a text was found on
     # A module in a folder of files (app.rs and app/*.rs) is read as one text (sources.py).
     sources = {name: text for name, text in modules().items() if name != "i18n.rs"}
     sinks_of = all_sinks(sources)
@@ -462,6 +543,7 @@ def collect():
         lines = s.split("\n")
         sinks = sinks_of[f.name]
         sink_call = call_pattern(sinks)
+        blocks = impls(s)
 
         def line_of(pos):
             return s.count("\n", 0, pos)
@@ -470,8 +552,10 @@ def collect():
         for m in sink_call.finditer(s):
             if s[max(0, m.start() - 3):m.start()] == "fn " or in_comment(s, m.start()):
                 continue
-            name = m.group(1)
-            n, ctx, sink_role = sinks[name]
+            sink = sink_of(s, m, sinks, blocks)
+            if sink is None:
+                continue
+            n, ctx, sink_role = sink
             spans, _ = split_args(s, m.end() - 1)
             if len(spans) <= n:
                 continue
@@ -518,6 +602,8 @@ def collect():
             text = unesc_rust(nm.group(1))
             if notes and any(ch.isalpha() for ch in text):
                 out.add(("", text), "text", f.name, notes)
+                taken.add(k)
+        notes_of.append((f.name, lines, taken))
     for u in UNITS:
         out.add(("unit", u), "unit after a number", "model.rs")
     for m in json.loads(EXTENSION.read_text(encoding="utf-8")).values():
@@ -525,7 +611,10 @@ def collect():
         text = re.sub(r"\$(\w+)\$", r"{\1}", m["message"])
         out.add(("extension", text), "text", "extension", [m["description"]])
     out.add(("{n} byte", "{n} bytes"), "count", "model.rs", (), out.plurals)
-    return out.rows, out.plurals
+    known = {t for _, t in out.rows} | {t for pair in out.plurals for t in pair}
+    lost = [f"{f}: a note but no text under it: {note}" for f, lines, taken in notes_of
+            for _, note in lost_notes(lines, taken, known)]
+    return out.rows, out.plurals, lost
 
 
 def describe(texts, info):
@@ -601,11 +690,18 @@ fn dialog(ui: &mut Ui) {
     let with = btn(ui, 115.0, "Open with...", ButtonKind::Normal);
     let caption = |n: u32, label: &str| crate::i18n::t(label);
     caption(3, "Saved as");
+    winui::button(
+        ui,
+        r(x),
+        // A note, with a comma and a "quote" (and a bracket
+        "Below a note, at https://",
+    );
     shared_head(ui, "Speed");
     self.note(ui, "A method's label");
 }
 fn bones(ui: &Ui, id: Id) { crate::loading::shown(ui, id, true); }
 fn drawn(id: Id) { bones("not a label", id); }
+fn made() { Card::new("A card's title"); Command::new("a program"); self.note.get("a key"); }
 ''',
     "b.rs": '''
 pub fn shared_head(ui: &Ui, label: &str) {
@@ -616,6 +712,16 @@ impl W {
     fn note(&self, ui: &Ui, text: &str) { winui::button_light(ui, r(), text, K, false); }
 }
 fn shown(english: &str) -> &'static str { crate::i18n::t(english) }
+impl Card {
+    fn new(title: &str) -> Self {
+        Self(crate::i18n::t(title))
+    }
+}
+impl Texts {
+    fn get(&self, english: &str) -> &str {
+        crate::i18n::t(english)
+    }
+}
 ''',
 }
 
@@ -624,23 +730,27 @@ def self_test():
     """The extractor must keep finding labels given through local helpers (#80): a closure, a
     closure through `t()`, a function in another file (a wrapper of a wrapper) and a method;
     and never a text handed to a function only because it passes its `ui` to a call whose name
-    is a helper's too."""
+    is a helper's too, nor one given to another type's function or method of the same name."""
     sinks = all_sinks(SELF_TEST)
     s = SELF_TEST["a.rs"]
     found = set()
     for m in call_pattern(sinks["a.rs"]).finditer(s):
         if s[max(0, m.start() - 3):m.start()] == "fn ":
             continue
-        n = sinks["a.rs"][m.group(1)][0]
+        sink = sink_of(s, m, sinks["a.rs"], impls(s))
+        if sink is None:
+            continue
+        n = sink[0]
         spans, _ = split_args(s, m.end() - 1)
         text = literal(s, spans[n]) if len(spans) > n else None
         if text:
             found.add(text)
-    want = {"Open with...", "Saved as", "Speed", "A method's label"}
+    want = {"Open with...", "Saved as", "Speed", "A method's label", "A card's title",
+            "Below a note, at https://"}
     missing = want - found
     if missing:
         print(f"extract.py self-test: labels given through helpers not found: {sorted(missing)}")
-    wrong = found & {"not a label"}
+    wrong = found & {"not a label", "a program", "a key"}
     if wrong:
         print(f"extract.py self-test: texts taken for labels: {sorted(wrong)}")
     return not missing and not wrong
@@ -649,8 +759,8 @@ def self_test():
 def main():
     if not self_test():
         return 1
-    rows, plurals = collect()
-    problems = plural_problems(plurals)
+    rows, plurals, lost = collect()
+    problems = plural_problems(plurals) + lost
     for p in problems:
         print(p)
     if problems:

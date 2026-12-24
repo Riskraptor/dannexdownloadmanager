@@ -369,13 +369,13 @@ fn contents(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Drawn {
         // i18n: Search: the details pane: how many share the torrent isn't known yet
         (false, None) => crate::i18n::t("Seeds not known yet").to_owned(),
     };
+    // i18n: Search: the details pane's link: asks the DHT now how many share the torrent
     let check = crate::i18n::t("Check now");
     let link_w = winui::text_width(&p, check);
     let sx = left + 14.0;
     winui::text_fit(&p, sx, y, &swarm, c.text, right - link_w - 10.0);
     if !s.checking && hit.source.is_none() {
         let x = (sx + winui::text_width(&p, &swarm) + 10.0).min(right - link_w);
-        // i18n: Search: the details pane's link: asks the DHT now how many share the torrent
         if winui::link(ui, &p, x, y, check, "search-check") {
             asked.check = true;
         }

@@ -142,7 +142,7 @@ impl ListTrouble {
                 }
                 if offer {
                     // i18n: button: puts the downloads of a list put aside back in the download list
-                    buttons.push(("Bring back", ButtonKind::Default));
+                    buttons.push((crate::i18n::mark("Bring back"), ButtonKind::Default));
                     buttons.push(("Not now", ButtonKind::Normal));
                 } else {
                     buttons.push(("OK", ButtonKind::Default));

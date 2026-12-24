@@ -400,7 +400,7 @@ impl OptionsDialog {
                 // Asked for, and another app holds them: the system is asked again.
                 if self.from.ed2k_associations && !h.ours && h.name.is_some() {
                     // i18n: Options → eD2k: a button that makes DDM open eD2k links again (Windows opens its Default apps on DDM where needed)
-                    let label = "Make DDM the default";
+                    let label = crate::i18n::mark("Make DDM the default");
                     let w = winui::button_fit_width(&p, crate::i18n::t(label), 120.0, 200.0);
                     right = 394.0 - w - 8.0;
                     if winui::button_light(

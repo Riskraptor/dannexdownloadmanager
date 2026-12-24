@@ -210,7 +210,7 @@ impl SiteGrabDlg {
                 if self.project.can_continue() {
                     let x = 14.0 + back_w + 8.0;
                     // i18n: Site grabber button: explore further, from where the last run stopped
-                    let label = "Continue";
+                    let label = crate::i18n::mark("Continue");
                     let w = winui::button_width(&p, label, 73.0);
                     if winui::button_light(
                         ui,

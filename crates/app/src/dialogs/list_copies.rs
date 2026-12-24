@@ -154,9 +154,15 @@ impl ListCopies {
                     foot,
                     &[
                         // i18n: button: puts the downloads of the chosen copy of the list back in the download list
-                        ("Bring back", on(ready, ButtonKind::Default)),
+                        (
+                            crate::i18n::mark("Bring back"),
+                            on(ready, ButtonKind::Default),
+                        ),
                         // i18n: button: deletes the chosen copy of the download list
-                        ("Delete copy", on(dated, ButtonKind::Normal)),
+                        (
+                            crate::i18n::mark("Delete copy"),
+                            on(dated, ButtonKind::Normal),
+                        ),
                         ("Close", ButtonKind::Normal),
                     ],
                 );
