@@ -224,9 +224,12 @@ def why_not(code: str, row: dict, text) -> str | None:
         # without spaces sets a name straight after its own letters ("オープンソースのIDM代替"),
         # so only a Latin letter or digit before it makes it part of another word.
         kept = len(re.findall(r"(?<![0-9A-Za-zÀ-ɏ])" + r"\w*\s+".join(map(re.escape, written.split())), text))
-        # Counted in the English the same way: "IP" inside "ZIP" isn't the name.
-        in_src = len(re.findall(r"(?<![0-9A-Za-zÀ-ɏ])" + re.escape(name), src))
-        if in_src and in_src > kept and not any(
+        # Counted in the English the same way: "IP" inside "ZIP" isn't the name, nor "Metal" inside
+        # "Metalink", nor "Windows you ask for" the system's.
+        in_src = len(re.findall(r"(?<![0-9A-Za-zÀ-ɏ])" + re.escape(name) + r"(?![0-9A-Za-z])",
+                                tr.NOT_NAMES.sub("", src)))
+        # A long text says the name again and again; a translation may say "it" one time in three.
+        if in_src - in_src // 3 > kept and not any(
                 name in k and k != name and k in src for k in KEEP):
             return f'write the name "{name}" exactly as "{written}"'
     words = PH.sub(" ", src)

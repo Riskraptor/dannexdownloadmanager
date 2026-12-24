@@ -85,7 +85,7 @@ KEEP = ["Dannex Download Manager", "DDM", "IDM", "Internet Download Manager", "W
         # A theme's name: its note says keep it as written, which the script check refused.
         "Emerald"]
 # A word of KEEP that isn't that name: in another program's label, or DDM's own windows (check_row).
-NOT_NAMES = re.compile(r"\bPrivate Windows\b|\bWindows that open\b")
+NOT_NAMES = re.compile(r"\bPrivate Windows\b|\bWindows (?:that open|you ask for)\b")
 
 # The script a language's text must contain (a letter of it), from Unicode character names.
 SCRIPT = {
