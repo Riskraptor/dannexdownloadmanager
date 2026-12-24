@@ -60,10 +60,12 @@ object Rules {
     fun hold(item: DownloadEntity, s: Settings, c: Conditions): Hold? {
         val n = c.net
         if (item.error == Hold.FOLDER.code && !c.folder(item)) return Hold.FOLDER
+        // Room before the rest: with another wait written over it, a full phone's download would
+        // start at the next network (or hour, or charger) only to be stopped by the same full phone.
+        space(item, s, c)?.let { return it }
         if (!n.connected) return if (item.computerId != null) Hold.COMPUTER else Hold.NETWORK
         if (item.computerId != null) {
-            if (!c.computerReachable(item)) return Hold.COMPUTER
-            return space(item, s, c)
+            return if (!c.computerReachable(item)) Hold.COMPUTER else null
         }
         if (!c.ignoreSchedule && !Schedule.allows(s, c.now)) return Hold.SCHEDULE
         if (s.wifiOnly && !n.unmetered) return Hold.WIFI
@@ -71,7 +73,7 @@ object Rules {
         // Every address answers with the Wi-Fi's own page until the person signed in.
         if (n.portal) return Hold.SIGN_IN
         if (s.chargingForBig && !c.charging && item.size > s.bigFileMb * MB) return Hold.CHARGER
-        return space(item, s, c)
+        return null
     }
 
     /** Waiting for space only when it was stopped by a full phone, until there is room again. */

@@ -80,6 +80,22 @@ class RulesTest {
     }
 
     @Test
+    fun waiting_for_room_outlasts_the_network_coming_and_going() {
+        val full = web.copy(error = Hold.SPACE.code, done = 1024 * Rules.MB)
+        val s = Settings(wifiOnly = false, minFreeMb = 200)
+        val room = 10L * 1024 * Rules.MB
+        // The network gone meanwhile: still the room it waits for, so that mark stays and the
+        // network's return doesn't start it only to stop it again.
+        assertEquals(Hold.SPACE, hold(full, s, NetState(), free = 0))
+        assertEquals(Hold.SPACE, hold(full, s.copy(wifiOnly = true), mobile, free = 0))
+        assertEquals(Hold.SPACE, hold(full.copy(computerId = "pc"), s, mobile, free = 0, reach = false))
+        // Room again: what else it waits for, or nothing.
+        assertEquals(Hold.NETWORK, hold(full, s, NetState(), free = room))
+        assertEquals(Hold.COMPUTER, hold(full.copy(computerId = "pc"), s, mobile, free = room, reach = false))
+        assertNull(hold(full, s, mobile, free = room))
+    }
+
+    @Test
     fun a_file_set_aside_whole_needs_no_more_room_to_go_on() {
         // 3 GB set aside at the start, 250 MB of it written, 1.4 GB still free: all the room it needs.
         val size = web.size
