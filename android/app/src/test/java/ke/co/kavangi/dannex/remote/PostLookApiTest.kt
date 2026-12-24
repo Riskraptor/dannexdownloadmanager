@@ -100,4 +100,23 @@ class PostLookApiTest {
         assertEquals(PostState.LOOKING, (client.postLook(t, "a b/c") as RemoteResult.Ok).value.state)
         assertEquals("/api/share/a%20b%2Fc", ddm.requests.last().url.encodedPath)
     }
+
+    @Test
+    fun a_torrent_answers_the_id_it_is_followed_by() = runBlocking {
+        ddm.route = { r ->
+            when (r.url.encodedPath) {
+                "/api/add", "/api/torrent", "/api/share" -> json(200, """{"pending":true,"torrent":"t1"}""")
+                "/api/share/t1" -> json(200, """{"look":"t1","state":"found","items":1,"started":true,"title":"Sintel"}""")
+                else -> null
+            }
+        }
+        val t = target()
+        val magnet = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10"
+        assertEquals("t1", (client.add(t, magnet, null, null, true) as RemoteResult.Ok).value.torrent)
+        assertEquals("t1", (client.torrent(t, byteArrayOf(1), null, null, true) as RemoteResult.Ok).value.torrent)
+        val sent = client.share(t, ShareBody(url = magnet)) as RemoteResult.Ok
+        assertEquals("t1", sent.value.torrent)
+        assertNull("not a post", sent.value.look)
+        assertEquals("Sintel", (client.postLook(t, "t1") as RemoteResult.Ok).value.title)
+    }
 }

@@ -7,7 +7,7 @@ import org.junit.Test
 import java.util.Calendar
 import java.util.TimeZone
 
-/** The schedule's hours: within a day, overnight, always; the wait until the next start. */
+/** The lower speed limit's hours: within a day, overnight, always; the wait until the next start. */
 class ScheduleTest {
     @Test
     fun hours_within_a_day() {

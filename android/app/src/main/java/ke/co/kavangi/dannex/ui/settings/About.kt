@@ -42,12 +42,28 @@ object Licenses {
     const val BSD3 = "BSD-3-Clause"
     const val BSL = "BSL-1.0"
     const val GPL3 = "GPL-3.0-or-later"
+    const val PYTHON = "Python-2.0.1"
+    const val UNLICENSE = "Unlicense"
+    const val BSD2 = "BSD-2-Clause"
+    const val ISC = "ISC"
+    const val ZLIB = "Zlib"
+    const val BZIP2 = "bzip2-1.0.6"
+    const val BSD0 = "0BSD"
+    const val MPL = "MPL-2.0"
 
     fun raw(license: String): Int = when (license) {
         APACHE -> R.raw.license_apache_2_0
         MIT -> R.raw.license_mit
         BSD3 -> R.raw.license_bsd_3_clause
         BSL -> R.raw.license_bsl_1_0
+        PYTHON -> R.raw.license_python
+        UNLICENSE -> R.raw.license_unlicense
+        BSD2 -> R.raw.license_bsd_2_clause
+        ISC -> R.raw.license_isc
+        ZLIB -> R.raw.license_zlib
+        BZIP2 -> R.raw.license_bzip2
+        BSD0 -> R.raw.license_0bsd
+        MPL -> R.raw.license_mpl_2_0
         else -> R.raw.license_gpl_3_0
     }
 
@@ -55,9 +71,9 @@ object Licenses {
     val all = listOf(
         Library("AndroidX Core, Activity, Lifecycle", "The Android Open Source Project", APACHE),
         Library("Jetpack Compose (UI, Foundation, Material 3, Material Icons)", "The Android Open Source Project", APACHE),
-        Library("AndroidX Room, WorkManager, DataStore, DocumentFile", "The Android Open Source Project", APACHE),
+        Library("AndroidX Room, WorkManager, DataStore, DocumentFile, WebKit", "The Android Open Source Project", APACHE),
         Library("AndroidX CameraX", "The Android Open Source Project", APACHE),
-        Library("AndroidX Media3 (ExoPlayer, Session, UI, OkHttp)", "The Android Open Source Project", APACHE),
+        Library("AndroidX Media3 (ExoPlayer, Session, UI, OkHttp, Muxer)", "The Android Open Source Project", APACHE),
         Library("Kotlin standard library, kotlinx.coroutines, kotlinx.serialization", "JetBrains s.r.o.", APACHE),
         Library("OkHttp, Okio", "Square, Inc.", APACHE),
         Library("ZXing", "ZXing authors", APACHE),
@@ -67,6 +83,21 @@ object Licenses {
         Library("OpenSSL", "The OpenSSL Project Authors", APACHE),
         Library("iroh", "n0, inc.", MIT),
         Library("Tokio, rustls, ring, quinn and the tunnel's other Rust libraries", "Their authors", MIT),
+        // What looks videos up on the phone (packVideoTools in app/build.gradle.kts).
+        Library("The video helper's page reader", "Its developers (public domain)", UNLICENSE),
+        Library("Python", "Python Software Foundation", PYTHON),
+        Library("QuickJS", "Fabrice Bellard, Charlie Gordon", MIT),
+        Library("PyCryptodome", "Helder Eijs and contributors", BSD2),
+        Library("meriyah", "KFlash and others", ISC),
+        Library("astring", "David Bonnet", MIT),
+        Library("Expat, libffi", "The Expat maintainers; Anthony Green, Red Hat, Inc. and others", MIT),
+        Library("libandroid-support, libandroid-posix-semaphore", "The Android Open Source Project, Termux", APACHE),
+        Library("zlib", "Jean-loup Gailly, Mark Adler", ZLIB),
+        Library("bzip2", "Julian R Seward", BZIP2),
+        Library("liblzma", "The XZ Utils authors", BSD0),
+        Library("adblock-rust", "Brave Software, Inc. and its contributors", MPL),
+        // Not in the app: the phone fetches them from their publisher.
+        Library("EasyList, EasyPrivacy (the shield's lists)", "The EasyList authors, easylist.to", GPL3),
     )
 }
 

@@ -148,6 +148,9 @@ fun OneRow(
     trailing: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     titleMaxLines: Int = 2,
+    /** Between the title and the summary: more where both run over several lines. */
+    gap: Dp = 2.dp,
+    summaryMaxLines: Int = Int.MAX_VALUE,
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -183,7 +186,7 @@ fun OneRow(
             leading()
             Spacer(Modifier.width(16.dp))
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
@@ -196,6 +199,7 @@ fun OneRow(
                     summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (summaryAccent && enabled) c.accent else c.textSecondary,
+                    maxLines = summaryMaxLines, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -393,7 +397,7 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
  * below it takes the finger too), darker while pressed, a tick under the finger when chosen.
  */
 @Composable
-fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
+fun FilterChip(text: String, selected: Boolean, count: Int? = null, onClick: () -> Unit) {
     val c = Ddm.colors
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val source = remember { MutableInteractionSource() }
@@ -415,21 +419,30 @@ fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
                 onClick()
             }
             .semantics {
-                contentDescription = text
+                contentDescription = if (count == null) text else "$text, $count"
                 this.selected = selected
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
-            color = fg,
-            modifier = Modifier
+        Row(
+            Modifier
                 .clip(CircleShape)
                 .background(bg)
                 .then(if (selected) Modifier else Modifier.border(0.7.dp, c.divider, CircleShape))
                 .heightIn(min = 40.dp)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(text, style = MaterialTheme.typography.labelLarge, color = fg)
+            // How many it has: the same size of figure whatever the number, quieter than its name.
+            if (count != null) {
+                Text(
+                    count.toString(),
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = if (selected) fg.copy(alpha = 0.85f) else c.textSecondary,
+                )
+            }
+        }
     }
 }

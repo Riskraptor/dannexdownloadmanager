@@ -405,6 +405,30 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The extension's pages show when they wait:** Pair and Check for updates turn a small ring until
   the answer comes, and a switch isn't shown off before its setting is known.
 
+### DDM for Android
+
+- **A browser of its own.** Its round button counts what a page holds, videos, songs, subtitles,
+  files and pictures: tick several and save them together. Tabs come back after DDM was closed,
+  private tabs leave no history and no sign-ins, bookmarks come in from any browser, and a shield
+  stops ads and trackers. Files behind a sign-in come too; a site's cookies never go to another one.
+  It can be the phone's browser, and take the downloads of Firefox and other browsers.
+- **Videos without a computer.** Share a video's page or open it in the browser, and choose the
+  quality, the sound alone, subtitles or only a part. Whole playlists and channels too, and live
+  broadcasts recorded until you tap **Stop and keep**.
+- **Queues with names:** days, hours, files at once, a speed, Wi-Fi only, only while charging, and
+  what happens after the last download. They start while DDM is closed, and are put in order by
+  dragging.
+- **A new Downloads page:** counts on every filter, search, sort, pictures, Undo after Remove, and a
+  page for each download with its connections and its speed over the last minute. **Use a new
+  address** goes on with a download whose link expired; **Checksum** compares a file with its site's
+  code; **Add several** takes a whole list of links.
+- **Downloads come back by themselves** after the phone ended DDM, after a restart and when Wi-Fi
+  gives way to mobile data. A card shows the one or two switches your phone's maker asks for.
+- **A torrent sent to your computer says what came of it:** downloading there, waiting in its queue,
+  its files already there, or why it couldn't be added, with **Try again**.
+- Fixed: a large download stopped with "The phone is full" when it went on after a restart.
+- Fixed: the same file again, after installing DDM again, is numbered instead of failing.
+
 ## [2.4.5] - 2026-12-16
 
 ### Videos and music

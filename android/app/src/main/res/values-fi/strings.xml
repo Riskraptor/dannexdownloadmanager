@@ -118,7 +118,6 @@
     <string name="add_where">Lataa kohteeseen</string>
     <string name="adding">Lisätään…</string>
     <string name="target_phone">Tämä puhelin</string>
-    <string name="target_phone_summary">Tallennetaan kansioon Download/Dannex</string>
     <string name="share_title">Lataa DDM:llä</string>
     <string name="share_remember">Lähetä aina tähän</string>
     <string name="share_video_on_computer">Videon sivu: lataa DDM tietokoneella</string>

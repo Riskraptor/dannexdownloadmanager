@@ -71,6 +71,27 @@ class NamingTest {
     }
 
     @Test
+    fun a_long_name_in_any_alphabet_fits_androids_file_systems() {
+        // 255 bytes at most, the part's ending and a number included.
+        fun fits(name: String) = "$name (999)".toByteArray().size + ".ddm.part".length <= 255 + 0
+        for (letter in listOf("م", "电", "д", "🎬", "é", "a")) {
+            val s = Naming.sanitize(letter.repeat(400) + ".mp4")
+            assertTrue("$letter: ${s.toByteArray().size} bytes", fits(s))
+            assertTrue(letter, s.endsWith(".mp4"))
+            assertTrue("$letter: cut too short", s.toByteArray().size > 200)
+            assertTrue("$letter: a letter cut in half", !s.contains('\uFFFD') && s == String(s.toByteArray()))
+        }
+        // One that fits stays as it is.
+        assertEquals("電影".repeat(30) + ".mkv", Naming.sanitize("電影".repeat(30) + ".mkv"))
+    }
+
+    @Test
+    fun half_a_letter_is_no_name() {
+        assertEquals("film_.mp4", Naming.sanitize("film\uD83C.mp4"))
+        assertEquals("film🎬.mp4", Naming.sanitize("film🎬.mp4"))
+    }
+
+    @Test
     fun the_servers_name_wins_then_the_address() {
         assertEquals("report.pdf", Naming.fileName("attachment; filename=\"report.pdf\"", "https://x.test/get?id=1"))
         assertEquals("naïve.txt", Naming.fileName("attachment; filename=\"fallback.txt\"; filename*=UTF-8''na%C3%AFve.txt", "https://x.test/a"))

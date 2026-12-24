@@ -1,5 +1,6 @@
 package ke.co.kavangi.dannex.ui.phone
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,8 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
     val t = all.firstOrNull { it.hash == hash }
     // The torrents not listed yet (the app just started, from a notification): its page's shapes if that lasts.
     val slowList = ke.co.kavangi.dannex.ui.oneui.settled(!listed, afterMs = 250)
+    // Nobody answers for its file list: said, after a while.
+    val unanswered = ke.co.kavangi.dannex.ui.oneui.settled(t?.phase == TorrentPhase.METADATA && t.peers == 0, afterMs = 45_000)
     var removing by remember { mutableStateOf(false) }
     var moveRefused by remember { mutableStateOf(false) }
     // Move: a folder picked; torrents need one on the phone's own storage (libtorrent writes by path).
@@ -162,17 +165,24 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
             }
         }
         if (t.files.isEmpty()) {
-            // Its file list asked of its peers: why it takes a moment, and the list's shape.
+            // Its file list asked of its peers: why it takes a moment, and the list's shape. Not
+            // asked while it is paused or waits for Wi-Fi: no shapes then, for nothing is coming.
             item(key = "metadata") {
                 Text(
-                    stringResource(R.string.torrent_metadata_wait),
+                    stringResource(
+                        when {
+                            !t.active -> R.string.torrent_files_later
+                            unanswered -> R.string.torrent_metadata_slow
+                            else -> R.string.torrent_metadata_wait
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Ddm.colors.textSecondary,
-                    modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 4.dp),
+                    modifier = Modifier.animateContentSize().padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 4.dp),
                 )
             }
-            item(key = "metadata-files") {
-                ke.co.kavangi.dannex.ui.oneui.Waiting {
+            if (t.active) item(key = "metadata-files") {
+                ke.co.kavangi.dannex.ui.oneui.Waiting(Modifier.animateItem()) {
                     Card { repeat(3) { i -> ke.co.kavangi.dannex.ui.oneui.SkeletonFile(index = i) } }
                 }
             }

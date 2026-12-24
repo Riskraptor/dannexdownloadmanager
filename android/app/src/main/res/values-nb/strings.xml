@@ -118,7 +118,6 @@
     <string name="add_where">Last ned til</string>
     <string name="adding">Legger til …</string>
     <string name="target_phone">Denne telefonen</string>
-    <string name="target_phone_summary">Lagres i Download/Dannex</string>
     <string name="share_title">Last ned med DDM</string>
     <string name="share_remember">Send alltid hit</string>
     <string name="share_video_on_computer">Videosiden: DDM på en datamaskin laster den ned</string>

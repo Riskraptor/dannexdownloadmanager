@@ -71,4 +71,39 @@ class PostTextsTest {
         val titled = PostLooks.Followed("a1", "Studio PC", "ab12", share.copy(title = "Hills trip"))
         assertEquals("Hills trip", PostTexts.name(titled))
     }
+
+    private val magnet = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel"
+
+    private fun t(answer: PostLook, share: ShareBody = ShareBody(url = magnet)) =
+        PostLooks.Followed("a1", "Studio PC", "t1", share, answer.copy(look = "t1"), torrent = true)
+
+    @Test
+    fun a_torrent_says_where_it_is_or_why_not() {
+        val runs = t(PostLook(state = PostState.FOUND, items = 1, started = true, title = "Sintel (2010)"))
+        assertEquals("Downloading on Studio PC", PostTexts.headline(res, runs))
+        assertEquals("Sintel (2010)", PostTexts.name(runs))
+        assertEquals("Waiting in Studio PC's queue", PostTexts.headline(res, t(PostLook(state = PostState.FOUND, items = 1))))
+        val there = t(PostLook(state = PostState.NOTHING, reason = PostReason.EXISTS))
+        assertEquals("Its files are already on Studio PC", PostTexts.headline(res, there))
+        assertEquals(res.getString(R.string.torrent_why_exists), PostTexts.reason(res, there))
+        assertFalse("sending it again changes nothing", PostTexts.again(there))
+        val alone = t(PostLook(state = PostState.FAILED, reason = PostReason.TIMEOUT))
+        assertEquals("Studio PC couldn't add this torrent", PostTexts.headline(res, alone))
+        assertEquals(res.getString(R.string.torrent_why_timeout), PostTexts.reason(res, alone))
+        assertTrue(PostTexts.again(alone))
+        assertEquals("the magnet link's own name", "Sintel", PostTexts.name(alone))
+        assertEquals(res.getString(R.string.torrent_why_error), PostTexts.reason(res, t(PostLook(state = PostState.FAILED, reason = "too-new"))))
+    }
+
+    @Test
+    fun a_torrent_is_no_page_to_open() {
+        val link = ShareBody(url = "https://films.example/sintel.torrent")
+        assertNull(PostTexts.page(t(PostLook(), link)))
+        assertEquals(share.url, PostTexts.page(f(PostLook())))
+        // A .torrent file has no link: its notification goes by the look-up's id.
+        val file = t(PostLook(), ShareBody(title = "sintel.torrent"))
+        assertEquals("t1", file.key)
+        assertEquals("sintel.torrent", PostTexts.name(file))
+        assertEquals(magnet, t(PostLook()).key)
+    }
 }

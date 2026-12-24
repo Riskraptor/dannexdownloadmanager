@@ -95,7 +95,8 @@ data class AddBody(val url: String, val category: String? = null, val queue: Str
  * What adding answers: the download's `id`, `pending` while a torrent's files are read, or
  * `video` when a video page needs its quality (then `quality` once one was given). A social
  * site's post says `post`; DDM 2.3 and later give `look` when it looks the post up by itself:
- * what it finds there is asked with [RemoteClient.postLook] ([PostLooks]).
+ * what it finds there is asked with [RemoteClient.postLook] ([PostLooks]). `torrent` (2.5 and
+ * later) is the same for a torrent DDM reads first: what came of it is asked and told as a post's.
  */
 @Serializable
 data class AddAnswer(
@@ -105,6 +106,7 @@ data class AddAnswer(
     val quality: String? = null,
     val post: Boolean = false,
     val look: String? = null,
+    val torrent: String? = null,
 )
 
 /**
@@ -136,11 +138,15 @@ object PostState {
     const val FAILED = "failed"
 }
 
-/** Why a post gave nothing to save; a reason this app doesn't know reads as [ERROR]. */
+/** Why a post gave nothing to save, or a torrent isn't in the list; a reason this app doesn't
+ *  know reads as [ERROR]. */
 object PostReason {
     const val SIGN_IN = "sign-in"
     const val REMOVED = "removed"
     const val EMPTY = "empty"
+
+    /** A torrent whose files are in its folder already: the computer writes over none of them. */
+    const val EXISTS = "exists"
     const val REFUSED = "refused"
     const val TIMEOUT = "timeout"
     const val NO_HELPER = "no-helper"

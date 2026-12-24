@@ -18,6 +18,7 @@ import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Caches
 import ke.co.kavangi.dannex.core.SelfUpdate
 import ke.co.kavangi.dannex.core.SupportReport
+import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.NavRow
 import ke.co.kavangi.dannex.ui.oneui.OneRow
@@ -39,12 +40,13 @@ private suspend fun clearable(e: Env): List<File> = withContext(Dispatchers.IO) 
 /** Finished downloads in the list now, and clearing them (the files stay). */
 @Composable
 private fun ClearFinishedRow(e: Env) {
-    var asked by remember { mutableIntStateOf(0) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { asked++ }
-    val count by produceState(-1, asked) { value = withContext(Dispatchers.IO) { e.g.db.downloads().finishedCount() } }
+    val read by e.g.downloads.read.collectAsStateWithLifecycle()
+    val finished = read?.filter { it.state == DownloadState.DONE }?.map { it.id }
+    val count = finished?.size ?: -1
     val title = stringResource(R.string.setting_clear_finished)
     val text = stringResource(R.string.setting_clear_finished_text)
     val cleared = stringResource(R.string.setting_clear_finished_done)
+    val undo = stringResource(R.string.action_undo)
     OneRow(
         title,
         summary = when {
@@ -55,11 +57,9 @@ private fun ClearFinishedRow(e: Env) {
         enabled = count > 0,
         onClick = {
             e.ask(Ask.Confirm(title, text, e.string(R.string.action_clear), destructive = true) {
-                e.launch {
-                    withContext(Dispatchers.IO) { e.g.db.downloads().clearFinished() }
-                    asked++
-                    e.say(cleared)
-                }
+                val ids = finished.orEmpty()
+                e.g.downloads.removeSoon(ids, deleteFile = false)
+                e.say(cleared, undo) { e.g.downloads.bringBack(ids) }
             })
         },
     )
@@ -132,9 +132,8 @@ internal val DATA_ITEMS = listOf(
         OneRow(title, summary = stringResource(R.string.setting_reset_summary), onClick = {
             e.ask(Ask.Confirm(title, text, e.string(R.string.action_reset), destructive = true) {
                 e.launch {
-                    val before = e.g.settings.current()
-                    e.g.settings.replace(before.reset())
-                    e.say(done, undo) { e.launch { e.g.settings.replace(before) } }
+                    val putBack = e.g.replaceSettings(e.g.settings.current().reset()) { it.reset() }
+                    e.say(done, undo) { e.launch { putBack() } }
                 }
             })
         })

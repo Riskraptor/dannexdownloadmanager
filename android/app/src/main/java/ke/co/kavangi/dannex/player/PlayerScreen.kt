@@ -127,8 +127,10 @@ fun PlayerScreen(
     var subSize by rememberSaveable { mutableIntStateOf(1) }
     var subPos by rememberSaveable { mutableIntStateOf(0) }
     var retries by remember(playing) { mutableIntStateOf(0) }
-    // Ready once since this file was opened: until then it is starting (the comet goes round).
-    var everReady by remember(playing) { mutableStateOf(false) }
+    // The file that could be played last (its address): until it is the one asked for, that one is
+    // starting. Its address, not a yes or no per file: the controller's listener outlives the file
+    // it was made for, and would answer for the one before.
+    var ready by remember { mutableStateOf<String?>(null) }
     val heldLandscape = stringResource(R.string.player_held_landscape)
     val heldPortrait = stringResource(R.string.player_held_portrait)
     val followsPhone = stringResource(R.string.player_follows_phone)
@@ -139,17 +141,19 @@ fun PlayerScreen(
             override fun onEvents(player: Player, events: Player.Events) {
                 isPlaying = player.isPlaying
                 buffering = player.playbackState == Player.STATE_BUFFERING
-                if (player.playbackState == Player.STATE_READY) everReady = true
+                if (player.playbackState == Player.STATE_READY) ready = player.currentMediaItem?.mediaId
                 error = player.playerError != null
                 problem = problemOf(player.playerError)
             }
         }
         c.addListener(l)
         isPlaying = c.isPlaying
-        if (c.playbackState == Player.STATE_READY) everReady = true
+        if (c.playbackState == Player.STATE_READY) ready = c.currentMediaItem?.mediaId
         onDispose { c.removeListener(l) }
     }
-    val starting = playing != null && !everReady && !error
+    val wait = waitOf(playing?.key, ready, buffering, error, problem, retries)
+    // Playing again: the next drop has all its tries.
+    LaunchedEffect(isPlaying, playing) { if (isPlaying) retries = 0 }
     // The clock and what has come, four times a second.
     LaunchedEffect(controller, playing) {
         while (true) {
@@ -199,7 +203,7 @@ fun PlayerScreen(
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 // Its tile; the comet goes round it while it starts or waits for more.
                 Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
-                    if (starting || buffering) CometOrbit(size = 200.dp, track = Color.White.copy(alpha = 0.14f))
+                    if (wait != Wait.NONE) CometOrbit(size = 200.dp, track = Color.White.copy(alpha = 0.14f))
                     Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(160.dp))
                 }
                 Spacer(Modifier.size(16.dp))
@@ -219,14 +223,16 @@ fun PlayerScreen(
                 seekMs = seekMs,
             )
         }
-        if (starting || buffering) {
+        if (wait != Wait.NONE) {
             // The comet round the middle (round the play button while the controls show); an audio
             // file's goes round its tile, above.
             if (playing?.video != false) {
                 CometOrbit(Modifier.align(Alignment.Center), size = if (inPip) 48.dp else 112.dp, track = Color.White.copy(alpha = 0.16f))
             }
             val torrent = playing?.torrent
-            if (torrent != null) {
+            if (wait == Wait.AGAIN) {
+                if (!inPip) Pill(stringResource(R.string.player_reconnecting), Modifier.align(Alignment.Center).padding(top = 190.dp))
+            } else if (torrent != null) {
                 // A torrent waits for its pieces: how many peers it has, never a black screen alone.
                 val torrents by context.graph.torrents.torrents.collectAsStateWithLifecycle()
                 val t = torrents.firstOrNull { it.hash == torrent.first }
@@ -234,7 +240,7 @@ fun PlayerScreen(
                     pluralStringResource(R.plurals.player_waiting_pieces, t?.peers ?: 0, t?.peers ?: 0),
                     Modifier.align(Alignment.Center).padding(top = 190.dp),
                 )
-            } else if (starting && !inPip && playing.remote != null && playing.video) {
+            } else if (wait == Wait.STARTING && !inPip && playing?.remote != null && playing.video) {
                 // A computer's file starting: which computer it comes from.
                 val from = remember(playing) { context.graph.computers.list.value.firstOrNull { it.caSha256 == playing.remote.first }?.name }
                 if (from != null) Pill(stringResource(R.string.player_from, from), Modifier.align(Alignment.Center).padding(top = 190.dp))
@@ -243,7 +249,7 @@ fun PlayerScreen(
         // The network dropped (a computer asleep, a tunnel moving): tried again every few seconds,
         // from where it was.
         LaunchedEffect(problem, retries) {
-            if (problem == PlayProblem.NETWORK && controller != null && retries < 40) {
+            if (problem == PlayProblem.NETWORK && controller != null && retries < AGAIN_TRIES) {
                 kotlinx.coroutines.delay(3_000)
                 retries++
                 controller.prepare()
@@ -266,8 +272,8 @@ fun PlayerScreen(
             val g = context.graph
             why = g.computers.target(computer)?.let { g.client.fileProblem(it, id) }
         }
-        if (error && !inPip && problem == PlayProblem.NETWORK && retries < 40) {
-            Pill(stringResource(R.string.player_reconnecting), Modifier.align(Alignment.Center))
+        if (wait == Wait.AGAIN) {
+            // Said above, with the comet.
         } else if (error && !inPip && problem == PlayProblem.FORMAT && playing != null && playing.remote == null && playing.torrent == null) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Pill(stringResource(R.string.player_format_error))

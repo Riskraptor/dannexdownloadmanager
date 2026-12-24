@@ -47,6 +47,7 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
         val scheduleStart = intPreferencesKey("schedule_start")
         val scheduleEnd = intPreferencesKey("schedule_end")
         val scheduleDays = intPreferencesKey("schedule_days")
+        val newQueue = intPreferencesKey("new_queue")
         val retryCount = intPreferencesKey("retry_count")
         val retryWait = intPreferencesKey("retry_wait_s")
         val wifiOnly = booleanPreferencesKey("wifi_only")
@@ -104,6 +105,8 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
         val accent = stringPreferencesKey("accent")
         val compact = booleanPreferencesKey("compact")
         val motion = stringPreferencesKey("motion")
+        val listSort = stringPreferencesKey("list_sort")
+        val listReversed = booleanPreferencesKey("list_reversed")
         val language = stringPreferencesKey("language")
         val historyDays = intPreferencesKey("history_days")
         val checkUpdates = booleanPreferencesKey("check_updates")
@@ -119,6 +122,12 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
 
     /** The settings, read from the file if they haven't been yet. */
     suspend fun current(): Settings = read(context.ddmSettings.data.first())
+
+    /** Once [flow] has the file's settings: what must not start under the defaults waits for this. */
+    suspend fun loaded() {
+        val s = current()
+        flow.first { it == s || it != Settings() }
+    }
 
     /** Change settings: [change] gets them as they are, in the same edit that writes its answer. */
     suspend fun update(change: (Settings) -> Settings) {
@@ -207,6 +216,7 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
                 scheduleStart = minute(p[K.scheduleStart], d.scheduleStart),
                 scheduleEnd = minute(p[K.scheduleEnd], d.scheduleEnd),
                 scheduleDays = (p[K.scheduleDays] ?: d.scheduleDays) and Days.ALL,
+                newQueue = (p[K.newQueue] ?: d.newQueue).coerceAtLeast(0),
                 retryCount = (p[K.retryCount] ?: d.retryCount).coerceIn(0, Settings.MAX_RETRIES),
                 retryWaitSeconds = (p[K.retryWait] ?: 0).coerceIn(0, 3600),
                 wifiOnly = p[K.wifiOnly] ?: d.wifiOnly,
@@ -264,6 +274,8 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
                 accent = enumOf(p[K.accent], d.accent),
                 compact = p[K.compact] ?: false,
                 motion = enumOf(p[K.motion], d.motion),
+                listSort = enumOf(p[K.listSort], d.listSort),
+                listReversed = p[K.listReversed] ?: false,
                 language = p[K.language] ?: "",
                 historyDays = (p[K.historyDays] ?: 0).coerceIn(0, 3650),
                 checkUpdates = p[K.checkUpdates] ?: true,
@@ -306,6 +318,7 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
             p[K.scheduleStart] = s.scheduleStart
             p[K.scheduleEnd] = s.scheduleEnd
             p[K.scheduleDays] = s.scheduleDays
+            p[K.newQueue] = s.newQueue
             p[K.retryCount] = s.retryCount
             p[K.retryWait] = s.retryWaitSeconds
             p[K.wifiOnly] = s.wifiOnly
@@ -363,6 +376,8 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
             p[K.accent] = s.accent.name
             p[K.compact] = s.compact
             p[K.motion] = s.motion.name
+            p[K.listSort] = s.listSort.name
+            p[K.listReversed] = s.listReversed
             p[K.language] = s.language
             p[K.historyDays] = s.historyDays
             p[K.checkUpdates] = s.checkUpdates

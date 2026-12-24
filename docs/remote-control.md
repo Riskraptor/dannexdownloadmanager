@@ -5,9 +5,9 @@ computer where DDM is: paste a link or a magnet link, send a `.torrent` file, se
 its progress, and pause, start or remove downloads. Your phone opens a small page that DDM
 itself serves; nothing is installed on the phone, and no outside service is involved.
 
-On Android, [DDM for Android](phone-app.md) does more: it downloads on
-the phone too, and reaches your computer from anywhere, not only at home (see [From
-anywhere](#from-anywhere)). It pairs the same way, with the QR code below.
+On Android, [DDM for Android](phone-app.md) does more: it downloads on the phone too, and reaches
+your computer from anywhere, not only at home (see [From anywhere](#from-anywhere)). It pairs the
+same way, with the QR code below.
 
 The remote control is **off until you turn it on**, it answers **only phones and computers you
 paired** with a code DDM shows, and it listens **only on your local network** (your Wi-Fi or your

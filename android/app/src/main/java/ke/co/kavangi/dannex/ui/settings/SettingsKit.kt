@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Laptop
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.Composable
@@ -55,6 +56,7 @@ enum class Cat(val route: String, @StringRes val title: Int, val icon: ImageVect
     SAVING("saving", R.string.settings_cat_saving, Icons.Rounded.Folder, Color(0xFFE59A12)),
     DOWNLOADS("downloads", R.string.settings_cat_downloads, Icons.Rounded.Download, Color(0xFF3B82F6)),
     NETWORK("network", R.string.settings_cat_network, Icons.Rounded.Wifi, Color(0xFF0F9F96)),
+    BROWSER("browser", R.string.tab_browser, Icons.Rounded.Public, Color(0xFF2B8FC9)),
     SHARING("sharing", R.string.settings_cat_sharing, Icons.Rounded.ContentPaste, Color(0xFF2EAD6B)),
     COMPUTERS("computers", R.string.settings_computers, Icons.Rounded.Laptop, Color(0xFF4F6BED)),
     TORRENTS("torrents", R.string.settings_torrents, Icons.Rounded.Hub, Color(0xFF7B61FF)),
@@ -71,7 +73,7 @@ enum class Cat(val route: String, @StringRes val title: Int, val icon: ImageVect
         /** The main page's cards: groups that belong together, one card each. */
         val CARDS = listOf(
             listOf(SAVING, DOWNLOADS, NETWORK),
-            listOf(SHARING, COMPUTERS, TORRENTS),
+            listOf(BROWSER, SHARING, COMPUTERS, TORRENTS),
             listOf(PLAYER, NOTIFICATIONS, APPEARANCE),
             listOf(DATA, ABOUT),
         )
@@ -96,7 +98,7 @@ class Item(
 )
 
 /** Every setting, group by group. */
-val CATALOG: List<Item> by lazy { SAVING_ITEMS + DOWNLOAD_ITEMS + NETWORK_ITEMS + SHARING_ITEMS + COMPUTER_ITEMS + TORRENT_ITEMS + PLAYER_ITEMS + NOTIFY_ITEMS + LOOK_ITEMS + DATA_ITEMS + ABOUT_ITEMS }
+val CATALOG: List<Item> by lazy { SAVING_ITEMS + DOWNLOAD_ITEMS + NETWORK_ITEMS + BROWSER_ITEMS + SHARING_ITEMS + COMPUTER_ITEMS + TORRENT_ITEMS + PLAYER_ITEMS + NOTIFY_ITEMS + LOOK_ITEMS + DATA_ITEMS + ABOUT_ITEMS }
 
 /** Where a settings page leads. */
 class SettingsNav(
@@ -105,6 +107,7 @@ class SettingsNav(
     val openAbout: () -> Unit,
     val openLicenses: () -> Unit,
     val openCat: (Cat) -> Unit,
+    val openQueues: () -> Unit = {},
 )
 
 /**
@@ -213,7 +216,7 @@ fun rememberEnv(nav: SettingsNav, snacks: SnackState, setAsking: (Ask?) -> Unit)
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(SettingsFile.export(g.settings.current()).toByteArray()) } != null
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(SettingsFile.export(g.settings.current(), g.browserSettings.current()).toByteArray()) } != null
                 }.getOrDefault(false)
             }
             snacks.show(if (ok) exported else exportFailed)
@@ -229,17 +232,18 @@ fun rememberEnv(nav: SettingsNav, snacks: SnackState, setAsking: (Ask?) -> Unit)
             val next = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: return@runCatching null
-                    SettingsFile.import(text, before, g.db.computers().all().map { it.caSha256 }.toSet())
+                    SettingsFile.import(text, before, g.db.computers().all().map { it.caSha256 }.toSet()) to text
                 }.getOrNull()
             }
             if (next == null) {
                 snacks.show(notSettings)
             } else {
-                g.settings.replace(next)
-                applyLanguage(context, next.language)
+                val (settings, text) = next
+                val putBack = g.replaceSettings(settings) { SettingsFile.importBrowser(text, it) }
+                applyLanguage(context, settings.language)
                 snacks.show(imported, undo) {
                     scope.launch {
-                        g.settings.replace(before)
+                        putBack()
                         applyLanguage(context, before.language)
                     }
                 }

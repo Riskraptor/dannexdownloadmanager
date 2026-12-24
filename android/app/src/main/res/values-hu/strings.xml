@@ -118,7 +118,6 @@
     <string name="add_where">Letöltés ide</string>
     <string name="adding">Hozzáadás…</string>
     <string name="target_phone">Ez a telefon</string>
-    <string name="target_phone_summary">Mentve ide: Download/Dannex</string>
     <string name="share_title">Letöltés a DDM-mel</string>
     <string name="share_remember">Mindig ide küldés</string>
     <string name="share_video_on_computer">Videó oldala: a számítógépen futó DDM letölti</string>

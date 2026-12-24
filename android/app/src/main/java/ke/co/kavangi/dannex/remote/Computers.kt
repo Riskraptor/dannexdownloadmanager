@@ -89,8 +89,8 @@ class Computers(
     private val myNode: () -> String? = { null },
     private val tunnelWay: (String) -> Tunnel.Way = { Tunnel.Way.NONE },
     private val onOutbox: suspend (ComputerEntity, Target, List<OutboxItem>) -> Unit = { _, _, _ -> },
-    /** A post that waited on the phone went to the computer, which looks it up as `look`. */
-    private val onPostSent: (ComputerEntity, ShareBody, String) -> Unit = { _, _, _ -> },
+    /** What waited on the phone went to the computer, which answered so (a post it looks up, a torrent it reads). */
+    private val onPostSent: (ComputerEntity, ShareBody, AddAnswer) -> Unit = { _, _, _ -> },
     /** Where each computer is found, as it last said (`GET /api/reach`). */
     private val book: ReachBook = ReachBook(null),
 ) {
@@ -506,8 +506,8 @@ class Computers(
             if (r is RemoteResult.Err && r.failure in setOf(Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY)) break
             // Sent, or refused for good (no link in it): either way it leaves the outbox.
             outbox.remove(item)
-            // A post: what the computer finds in it is followed, and said once it is known.
-            (r as? RemoteResult.Ok)?.value?.look?.let { onPostSent(c, item.share, it) }
+            // A post or a torrent: what the computer finds in it is followed, and said once it is known.
+            (r as? RemoteResult.Ok)?.let { onPostSent(c, item.share, it.value) }
         }
         set(c.caSha256) { it.copy(waiting = outbox.forComputer(c.caSha256).size) }
     }

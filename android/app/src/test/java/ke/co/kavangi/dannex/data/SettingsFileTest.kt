@@ -1,5 +1,7 @@
 package ke.co.kavangi.dannex.data
 
+import ke.co.kavangi.dannex.browser.BrowserSettings
+import ke.co.kavangi.dannex.browser.SearchEngine
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -25,11 +27,13 @@ class SettingsFileTest {
         folderUri = "content://tree/mine", folderLabel = "Mine", receivedUri = "content://tree/r", askedBattery = true, welcomeDone = true,
     )
 
+    private val browser = BrowserSettings(engine = SearchEngine.BRAVE, shield = false, textSize = 130, historyDays = 7, listsAt = 99)
+
     private val other = Settings(folderUri = "content://tree/theirs", folderLabel = "Theirs", askedPhone = true, setupHidden = true)
 
     @Test
     fun a_file_is_dannex_s_and_holds_no_folders() {
-        val root = Json.parseToJsonElement(SettingsFile.export(mine)).jsonObject
+        val root = Json.parseToJsonElement(SettingsFile.export(mine, browser)).jsonObject
         assertEquals(SettingsFile.APP, root["app"]!!.jsonPrimitive.content)
         assertEquals(SettingsFile.VERSION, root["version"]!!.jsonPrimitive.int)
         val keys = root["settings"]!!.jsonObject.keys
@@ -41,7 +45,7 @@ class SettingsFileTest {
 
     @Test
     fun imported_on_another_phone_every_setting_comes_and_its_folders_stay() {
-        val got = SettingsFile.import(SettingsFile.export(mine), other, computers = setOf("pc-1"))
+        val got = SettingsFile.import(SettingsFile.export(mine, browser), other, computers = setOf("pc-1"))
         // What the file carries…
         assertEquals(mine.copy(
             folderUri = other.folderUri, folderLabel = other.folderLabel, receivedUri = other.receivedUri,
@@ -50,8 +54,16 @@ class SettingsFileTest {
     }
 
     @Test
+    fun the_browsers_settings_come_along_and_an_older_file_leaves_them() {
+        val here = BrowserSettings(forgetSites = true, listsAt = 5)
+        assertEquals(browser.copy(listsAt = 5), SettingsFile.importBrowser(SettingsFile.export(mine, browser), here))
+        assertEquals(here, SettingsFile.importBrowser("""{"app":"${SettingsFile.APP}","version":1,"settings":{}}""", here))
+        assertEquals(here, SettingsFile.importBrowser("""{"browser":{"shield":"no","text_size":true,"else":1}}""", here))
+    }
+
+    @Test
     fun a_computer_this_phone_hasnt_paired_goes_back_to_ask() {
-        val got = SettingsFile.import(SettingsFile.export(mine), other, computers = emptySet())
+        val got = SettingsFile.import(SettingsFile.export(mine, browser), other, computers = emptySet())
         assertEquals(ShareTarget.ASK, got.targetFor(ShareTarget.KIND_VIDEO))
         assertEquals(ShareTarget.ASK, got.shareTarget)
         assertEquals(ShareTarget.PHONE, got.targetFor(ShareTarget.KIND_TORRENT))

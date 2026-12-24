@@ -29,3 +29,11 @@ fun rememberFormats(): Formats {
  * first or last "/" would otherwise jump to the other end.
  */
 fun ltr(text: String): String = "\u2066$text\u2069"
+
+/**
+ * Parts of one line joined by dots: a dot stays at the end of the part before it, and a figure
+ * beside the word after it ("8.22 GB", "23 min"), so a line that wraps never parts them.
+ */
+fun List<String>.joinParts(): String = filter { it.isNotEmpty() }.joinToString("\u00A0· ") { part ->
+    buildString(part.length) { part.forEachIndexed { i, ch -> append(if (ch == ' ' && i > 0 && Character.isDigit(part[i - 1])) '\u00A0' else ch) } }
+}

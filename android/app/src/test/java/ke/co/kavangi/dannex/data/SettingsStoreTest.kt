@@ -36,7 +36,7 @@ class SettingsStoreTest {
         askFolder = true, duplicates = Duplicates.ASK, minFreeMb = 1000, keepPartials = false,
         connections = 12, filesAtOnce = 5, speedLimit = 2048,
         limitScheduleOn = true, limitStart = 9 * 60, limitEnd = 17 * 60 + 30, limitDays = Days.WEEKEND, limitScheduledKbps = 256,
-        scheduleOn = true, scheduleStart = 23 * 60, scheduleEnd = 6 * 60, scheduleDays = Days.WEEKDAYS,
+        scheduleOn = true, scheduleStart = 23 * 60, scheduleEnd = 6 * 60, scheduleDays = Days.WEEKDAYS, newQueue = 3,
         retryCount = 3, retryWaitSeconds = 30,
         wifiOnly = false, roaming = true, chargingForBig = true, bigFileMb = 4096, resumeOnNetwork = false, resumeAfterReboot = false,
         clipboardCatch = false, clipboardKinds = setOf(ClipKinds.PAGES, ClipKinds.FILES), shareTarget = ShareTarget.PHONE,
@@ -50,7 +50,7 @@ class SettingsStoreTest {
         playbackSpeed = 125, backgroundAudio = false, pictureInPicture = false,
         notifications = false, notifyProgress = false, notifyDone = false, notifyReceived = false, notifyFailed = false,
         notifySound = false, notifyVibrate = false, doneActions = DoneActions.NONE,
-        theme = ThemeChoice.DARK, accent = Accent.PLUM, compact = true, motion = Motion.REDUCED, language = "de",
+        theme = ThemeChoice.DARK, accent = Accent.PLUM, compact = true, motion = Motion.REDUCED, listSort = ListSort.SIZE, listReversed = true, language = "de",
         historyDays = 30, checkUpdates = false, askedBattery = true, askedPhone = true, welcomeDone = true, setupHidden = true,
     )
 
@@ -232,6 +232,23 @@ class SettingsStoreTest {
             store.replace(now.reset())
             assertEquals(Settings().connections, store.current().connections)
             assertEquals(now.kindFolders, store.current().kindFolders)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun what_waits_for_the_settings_gets_the_files_own() = runBlocking {
+        val app: Application = ApplicationProvider.getApplicationContext()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            SettingsStore(app, scope).update { it.copy(resumeAfterReboot = false, wifiOnly = true) }
+            val started = SettingsStore(app, scope)
+            withTimeout(5_000) { started.loaded() }
+            assertFalse(started.flow.value.resumeAfterReboot)
+            // And with nothing but the defaults in the file, it doesn't wait for a change that never comes.
+            started.replace(Settings())
+            withTimeout(5_000) { SettingsStore(app, scope).loaded() }
         } finally {
             scope.cancel()
         }

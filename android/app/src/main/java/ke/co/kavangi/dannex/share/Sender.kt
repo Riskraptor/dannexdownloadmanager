@@ -54,9 +54,16 @@ sealed interface Sent {
 
     /**
      * On computer [name]; [quality] the video's when it is one, [pending] while DDM reads a
-     * torrent; [look] a post it looks up now, followed in [ke.co.kavangi.dannex.remote.PostLooks].
+     * torrent; [look] a post it looks up now or the [torrent] it reads, followed in
+     * [ke.co.kavangi.dannex.remote.PostLooks].
      */
-    data class OnComputer(val name: String, val quality: String? = null, val pending: Boolean = false, val look: String? = null) : Sent
+    data class OnComputer(
+        val name: String,
+        val quality: String? = null,
+        val pending: Boolean = false,
+        val look: String? = null,
+        val torrent: Boolean = false,
+    ) : Sent
 
     /** A video page: which quality? (then [Sender.toComputer] again with it). */
     data object NeedsQuality : Sent
@@ -81,7 +88,7 @@ class Sender(private val g: Graph) {
     }
 
     /** Download it on the phone; [duplicates] answers a name already taken (Settings' choice when null). */
-    suspend fun toPhone(p: Payload, folderUri: String? = null, duplicates: Duplicates? = null): Sent {
+    suspend fun toPhone(p: Payload, folderUri: String? = null, duplicates: Duplicates? = null, queueId: Long? = null): Sent {
         val torrent = p.torrent
         if (torrent != null) {
             val meta = g.torrents.inspect(torrent) ?: return Sent.Failed(Failure.NOT_A_TORRENT)
@@ -93,7 +100,7 @@ class Sender(private val g: Graph) {
             return Sent.OnPhone(hash = hash)
         }
         if (!Links.isHttp(link)) return Sent.Failed(Failure.UNSUPPORTED)
-        return when (val a = g.downloads.add(link, title = p.title?.takeIf { it.isNotBlank() }, referer = null, folderUri = folderUri, duplicates = duplicates)) {
+        return when (val a = g.downloads.add(link, title = p.title?.takeIf { it.isNotBlank() }, referer = null, folderUri = folderUri, duplicates = duplicates, queueId = queueId)) {
             is Added.New -> Sent.OnPhone(id = a.id)
             is Added.Existing -> Sent.OnPhone(id = a.id, existing = true)
             is Added.NameTaken -> Sent.NameTaken(a.name, a.folder)
@@ -116,6 +123,8 @@ class Sender(private val g: Graph) {
     ): Sent {
         val name = g.computers.list.value.firstOrNull { it.caSha256 == id }?.name ?: return Sent.Failed(Failure.NOT_PAIRED)
         val torrent = p.torrent
+        // What was sent, as a try again sends it (a .torrent file: its name alone).
+        var body = ShareBody(title = p.torrentName.orEmpty())
         val r = if (torrent != null) {
             g.computers.torrent(id, torrent, category, queue, start)
         } else {
@@ -123,23 +132,22 @@ class Sender(private val g: Graph) {
             // A short share link (TikTok's vm.tiktok.com/…): followed here to the video's page,
             // which DDM on the computer recognises and downloads as a video.
             val link = if (VideoPages.isShortLink(given)) expand(given) ?: given else given
-            if (queue != null && !start) {
-                g.computers.add(id, link, category, queue, start)
-            } else {
-                val body = ShareBody(
-                    title = p.title.orEmpty(), text = p.text.orEmpty(), url = link,
-                    quality = quality.orEmpty(), category = category.orEmpty(), start = start,
-                )
-                g.computers.share(id, body).also { a ->
-                    // A post the computer looks up now: what it finds is followed and said.
-                    (a as? RemoteResult.Ok)?.value?.look?.let { g.postLooks.follow(id, name, it, body) }
-                }
-            }
+            body = ShareBody(
+                title = p.title.orEmpty(), text = p.text.orEmpty(), url = link,
+                quality = quality.orEmpty(), category = category.orEmpty(), start = start,
+            )
+            if (queue != null && !start) g.computers.add(id, link, category, queue, start)
+            else g.computers.share(id, body)
         }
+        // A post the computer looks up now, or a torrent it reads: what comes of it is followed
+        // and said.
+        (r as? RemoteResult.Ok)?.let { g.postLooks.follow(id, name, it.value, body) }
         return when (r) {
             is RemoteResult.Ok -> when {
                 r.value.video && quality.isNullOrEmpty() -> Sent.NeedsQuality
-                else -> Sent.OnComputer(name, r.value.quality, r.value.pending, r.value.look)
+                else -> r.value.let { a ->
+                    Sent.OnComputer(name, a.quality, a.pending, a.look ?: a.torrent, torrent = a.look == null && a.torrent != null)
+                }
             }
             is RemoteResult.Err -> when (r.failure) {
                 Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY, Failure.REMOTE_OFF ->

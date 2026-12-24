@@ -118,7 +118,6 @@
     <string name="add_where">다운로드 위치</string>
     <string name="adding">추가 중…</string>
     <string name="target_phone">이 휴대폰</string>
-    <string name="target_phone_summary">Download/Dannex에 저장</string>
     <string name="share_title">DDM으로 다운로드</string>
     <string name="share_remember">항상 여기로 보내기</string>
     <string name="share_video_on_computer">동영상 페이지: 컴퓨터의 DDM이 다운로드합니다</string>

@@ -61,7 +61,7 @@ class PostShotsTest {
                     Spacer(Modifier.size(12.dp))
                     Column {
                         Text("Download with DDM", style = MaterialTheme.typography.titleMedium)
-                        Text(share.title, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                        Text(f.share.title, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -101,5 +101,19 @@ class PostShotsTest {
 
     @Test fun stopped() = rule.shoot("post", "post-failed-stopped", looks) {
         Sheet(followed(PostLook(state = PostState.FAILED, reason = PostReason.STOPPED)))
+    }
+
+    private fun torrent(answer: PostLook) = followed(answer).copy(share = ShareBody(title = "sintel.torrent"), torrent = true)
+
+    @Test fun torrent_found() = rule.shoot("post", "torrent-found", looks) {
+        Sheet(torrent(PostLook(state = PostState.FOUND, items = 1, started = true, title = "Sintel (2010) 1080p")))
+    }
+
+    @Test fun torrent_there() = rule.shoot("post", "torrent-there", looks) {
+        Sheet(torrent(PostLook(state = PostState.NOTHING, reason = PostReason.EXISTS, title = "Sintel (2010) 1080p")))
+    }
+
+    @Test fun torrent_alone() = rule.shoot("post", "torrent-alone", looks) {
+        Sheet(torrent(PostLook(state = PostState.FAILED, reason = PostReason.TIMEOUT)))
     }
 }

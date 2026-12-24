@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.downloads.Storage
+import ke.co.kavangi.dannex.downloads.move
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals

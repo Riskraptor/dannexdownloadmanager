@@ -76,12 +76,15 @@ import androidx.compose.ui.semantics.semantics
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.video.VideoSheet
+import ke.co.kavangi.dannex.video.PageRef
+import ke.co.kavangi.dannex.video.Streams
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The share sheet: what came, where it goes, how it went. */
 @Composable
-fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: String?, download: Long?) -> Unit) {
+fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: String?, download: Long?) -> Unit, openPage: (String) -> Unit = {}) {
     val g = rememberGraph()
     val scope = rememberCoroutineScope()
     val settings by g.settings.flow.collectAsStateWithLifecycle()
@@ -93,22 +96,26 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     // DDM finds each photo and video in it.
     val post = link != null && VideoPages.isPostPage(link)
     val videoPage = link != null && !post && VideoPages.isVideoPage(link)
-    // A video page or a post can't be saved by the phone itself (it is a page, not a file): a
-    // computer's DDM finds what is in it.
+    // A video's page, a channel, a post, a stream's list: pages, not files. The phone looks at
+    // them and offers what it finds (of a post, its videos); a computer's DDM too.
+    val page = link != null && (videoPage || post || VideoPages.isListPage(link) || Streams.found(link) != null)
+    val looks = page && g.video.canLook(link)
     val files = payload?.isFiles == true
-    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage && !post))
+    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && (!page || looks)))
     // Each kind of thing shared remembers its own place (a video page the computer, a file the phone…).
     val kind = when {
         files -> ShareTarget.KIND_FILES
         payload?.isTorrent == true -> ShareTarget.KIND_TORRENT
-        videoPage || post -> ShareTarget.KIND_VIDEO
+        page -> ShareTarget.KIND_VIDEO
         else -> ShareTarget.KIND_LINK
     }
     val remembered = settings.targetFor(kind).takeIf { t ->
         (t == ShareTarget.PHONE && phoneOk) || computers.any { it.caSha256 == t }
     }
     var target by remember(remembered, computers.size) {
-        mutableStateOf(remembered ?: if (phoneOk) ShareTarget.PHONE else computers.firstOrNull()?.caSha256 ?: ShareTarget.PHONE)
+        // A post's photos are for a computer, when there is one; everything else starts on the phone.
+        val photos = post && !VideoPages.isVideoPage(link)
+        mutableStateOf(remembered ?: if (phoneOk && !(photos && computers.isNotEmpty())) ShareTarget.PHONE else computers.firstOrNull()?.caSha256 ?: ShareTarget.PHONE)
     }
     var remember by remember { mutableStateOf(false) }
     var always by remember { mutableStateOf(false) }
@@ -180,9 +187,11 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
             result = r
             when (r) {
                 // A post the computer looks up now: the sheet stays to say what it finds (PostResult).
-                is Sent.OnComputer -> if (r.look == null) {
+                // A torrent it reads first, a magnet link for minutes: the sheet doesn't wait for it
+                // (a notification says the end), unless it is known by now.
+                is Sent.OnComputer -> if (r.look == null || r.torrent) {
                     delay(1_500)
-                    onClose()
+                    if (r.look?.let { g.postLooks.followed.value[it]?.ended } != true) onClose()
                 }
                 is Sent.Waiting, is Sent.Skipped -> {
                     delay(1_500)
@@ -197,23 +206,37 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
         }
     }
 
+    // The page looked at on the phone: the video sheet instead of this one, over the same app.
+    var look by remember(payload) { mutableStateOf(false) }
+
     fun send(quality: VideoQuality? = null) {
-        if (target == ShareTarget.PHONE && !files) asks { go(quality) } else go(quality)
+        if (target == ShareTarget.PHONE && looks) {
+            if (remember) scope.launch { g.settings.setTargetFor(kind, target) }
+            look = true
+        } else if (target == ShareTarget.PHONE && !files) {
+            asks { go(quality) }
+        } else {
+            go(quality)
+        }
+    }
+    if (look && link != null) {
+        VideoSheet(PageRef(link, title = payload.title?.takeIf { it.isNotBlank() }), folderUri = folder?.first?.takeIf { asksFolder }, onDismiss = onClose)
+        return
     }
 
     // A post's look-up while the sheet shows it: its end is said here, not in a notification
     // (one that ends while the sheet is away is). Found (what was found first is enough: the rest
     // is said in a notification), or no longer followed: the sheet closes.
-    val look = (result as? Sent.OnComputer)?.look
-    val lookedUp = look?.let { followed[it] }
-    if (look != null) {
-        LifecycleStartEffect(look) {
-            g.postLooks.watch(look)
-            onStopOrDispose { g.postLooks.unwatch(look) }
+    val away = (result as? Sent.OnComputer)?.look
+    val lookedUp = away?.let { followed[it] }
+    if (away != null) {
+        LifecycleStartEffect(away) {
+            g.postLooks.watch(away)
+            onStopOrDispose { g.postLooks.unwatch(away) }
         }
     }
-    LaunchedEffect(look, lookedUp == null, lookedUp?.ended, lookedUp?.answer?.state) {
-        if (look == null) return@LaunchedEffect
+    LaunchedEffect(away, lookedUp == null, lookedUp?.ended, lookedUp?.answer?.state) {
+        if (away == null) return@LaunchedEffect
         if (lookedUp == null || PostTexts.found(lookedUp.answer)) {
             delay(if (lookedUp == null) 1_500 else 1_800)
             onClose()
@@ -224,7 +247,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     // or a link a browser opened brought it: any web page may open one, so it waits for a tap).
     LaunchedEffect(remembered, payload) {
         // A computer that doesn't answer is said first (send when it's back, or cancel).
-        if (remembered != null && payload != null && !payload.fromBrowser && result == null && !awayAt(remembered) && !asksFolder) send()
+        val asked = remembered != null || (looks && computers.isEmpty())
+        if (asked && payload != null && !payload.fromBrowser && result == null && !awayAt(target) && !asksFolder) send()
     }
 
     Box(
@@ -282,10 +306,10 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
                     )
                     r == Sent.NeedsQuality -> QualityList(always, { always = it }) { q -> result = null; send(q) }
-                    lookedUp != null -> PostResult(
+                    lookedUp != null && (lookedUp.ended || !lookedUp.torrent) -> PostResult(
                         lookedUp,
                         onRetry = { result = null; go(used) },
-                        onOpen = lookedUp.link.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { l ->
+                        onOpen = PostTexts.page(lookedUp)?.let { l ->
                             {
                                 runCatching {
                                     context.startActivity(
@@ -323,10 +347,13 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 onSelect = { target = it },
                                 phoneEnabled = phoneOk,
                                 phoneNote = when {
+                                    looks && post && !VideoPages.isVideoPage(link.orEmpty()) -> stringResource(R.string.video_phone_note_post)
+                                    looks -> stringResource(R.string.video_phone_note)
                                     post -> stringResource(R.string.share_post_on_computer)
                                     videoPage -> stringResource(R.string.share_video_on_computer)
                                     else -> null
                                 },
+                                phoneFolder = phoneFolder(items.firstOrNull()?.kindName, folder?.second, items.any { it.torrent }),
                                 showPhone = !files,
                             )
                             if (asksFolder) {
@@ -378,7 +405,16 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    // A page rather than a file: it can be looked at here, and what it holds saved from it.
+                    if (link != null && !files && !busy && result == null && payload.fromBrowser.not() && Links.isHttp(link)) {
+                        Text(
+                            stringResource(R.string.browser_open_here), color = Ddm.colors.accent, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(20.dp)).clickable { openPage(link.trim()) }
+                                .padding(horizontal = 4.dp, vertical = 14.dp).testTag("share-open-page"),
+                        )
+                        Spacer(Modifier.weight(0.01f))
+                    }
                     Text(
                         stringResource(R.string.action_close),
                         color = Ddm.colors.accent,

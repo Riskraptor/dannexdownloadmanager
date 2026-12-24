@@ -68,6 +68,9 @@ object ClipKinds {
     val DEFAULT = setOf(FILES, VIDEOS, TORRENTS)
 }
 
+/** What the Downloads page is ordered by: newest first, A to Z, largest first, fastest first. */
+enum class ListSort { ADDED, NAME, SIZE, SPEED }
+
 /** Days of the week as bits, Monday first (bit 0) to Sunday (bit 6). */
 object Days {
     const val ALL = 0x7F
@@ -116,11 +119,17 @@ data class Settings(
     val limitEnd: Int = 18 * 60,
     val limitDays: Int = Days.WEEKDAYS,
     val limitScheduledKbps: Int = 512,
-    /** Downloads on the phone run only from [scheduleStart] until [scheduleEnd] on [scheduleDays]. */
+    /**
+     * The main queue's hours: from [scheduleStart] until [scheduleEnd] on [scheduleDays]. Before there
+     * were queues they were set here and held every download; now the queue has them (`queues/Queues.kt`)
+     * and writes them here too, so a settings file carries them to another phone as it always did.
+     */
     val scheduleOn: Boolean = false,
     val scheduleStart: Int = 60,
     val scheduleEnd: Int = 7 * 60,
     val scheduleDays: Int = Days.ALL,
+    /** The queue downloads added on the phone go to unless another is picked; 0: none, they run as soon as they may. */
+    val newQueue: Int = QueueEntity.MAIN.toInt(),
     /** Times a failed download is tried again by itself. */
     val retryCount: Int = 8,
     /** Seconds between tries; 0: growing (2, 4, 8… up to 60 s). */
@@ -223,6 +232,9 @@ data class Settings(
     /** Rows a little closer together. */
     val compact: Boolean = false,
     val motion: Motion = Motion.SYSTEM,
+    /** The Downloads page's order, and whether it is turned round. */
+    val listSort: ListSort = ListSort.ADDED,
+    val listReversed: Boolean = false,
     /** The app's own language (a BCP 47 tag); empty: the phone's. */
     val language: String = "",
 

@@ -6,4 +6,8 @@
     <color name="ddm_page">#F4F5FB</color>
     <color name="widget_surface">#F2FFFFFF</color>
     <color name="widget_text">#10131F</color>
+    <!-- The widget's second line; its pause button (the comet's amber) and the ink on it. -->
+    <color name="widget_note">#575E89</color>
+    <color name="widget_toggle">#FFB23E</color>
+    <color name="widget_toggle_ink">#141A45</color>
 </resources>

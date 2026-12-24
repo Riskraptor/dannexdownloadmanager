@@ -97,6 +97,7 @@ class Uploads(
                 .distinctUntilChanged()
                 .collect { reached ->
                     val waiting = items.value.filter { it.computerId in reached && notBefore.remove(it.id) != null }
+                    waiting.forEach { failures.remove(it.id) }
                     if (waiting.isNotEmpty()) poke()
                 }
         }
@@ -110,7 +111,17 @@ class Uploads(
         poke.trySend(Unit)
     }
 
-    fun busy() = jobs.isNotEmpty() || items.value.any { it.state == DownloadState.QUEUED }
+    /** Whether a send runs, or will in a moment: worth keeping the app running for. */
+    fun busy() = (jobs.keys + items.value.filter { it.state == DownloadState.QUEUED }.map { it.id })
+        .any { worthStaying(failures[it] ?: 0, asks[it] ?: 0) }
+
+    /** Everything waiting its turn after failures tries again now (the quarter-hourly look with the app closed). */
+    fun tryAgain() {
+        failures.clear()
+        asks.clear()
+        notBefore.clear()
+        poke()
+    }
 
     /**
      * Send [uris] to computer [computer]: several at once go as one batch (the computer shows
@@ -148,7 +159,7 @@ class Uploads(
             }.isSuccess
             if (fromShare && !kept && uri.scheme == "content") {
                 val dir = File(context.cacheDir, "uploads").apply { mkdirs() }
-                val f = File(dir, "${System.nanoTime()}-${Naming.sanitize(name)}")
+                val f = File(dir, "${System.nanoTime()}-${Naming.clamp(Naming.sanitize(name), 100, 200)}")
                 sha256 = runCatching {
                     context.contentResolver.openInputStream(uri)?.use { i -> Checksums.copy(i, f.outputStream()) }
                 }.getOrNull()
@@ -296,7 +307,10 @@ class Uploads(
                 dao.update(updated)
                 saved(updated)
             },
-            started = { if (announced.add(it.id)) onStarted(it, nameOf(it.computerId)) },
+            started = {
+                failures.remove(it.id)
+                if (announced.add(it.id)) onStarted(it, nameOf(it.computerId))
+            },
         )
         val meter = scope.launch {
             var last = -1L
@@ -459,6 +473,15 @@ class Uploads(
     companion object {
         /** A piece sent in one request: small enough to lose little when the network drops. */
         const val PIECE = SendFlow.PIECE
+
+        /**
+         * Whether a send is worth keeping the app running for after [failures] tries in a row
+         * without its computer, or [asks] questions its person there didn't answer (about ten
+         * minutes of each): a computer that is off for the night isn't waited for with the phone
+         * awake. It goes when the computer is back, with the app open or at the next look
+         * (every quarter of an hour, with the app closed).
+         */
+        fun worthStaying(failures: Int, asks: Int): Boolean = failures < 12 && asks < 15
 
         /** How long before asking again whether the person at the computer said yes (the [n]th
          *  "waiting for a yes"): soon at first, then once a minute (their answer, when heard,

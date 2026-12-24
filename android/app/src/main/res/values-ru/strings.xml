@@ -118,7 +118,6 @@
     <string name="add_where">Загрузить на</string>
     <string name="adding">Добавление…</string>
     <string name="target_phone">Этот телефон</string>
-    <string name="target_phone_summary">Сохраняется в Download/Dannex</string>
     <string name="share_title">Загрузить с помощью DDM</string>
     <string name="share_remember">Всегда отправлять сюда</string>
     <string name="share_video_on_computer">Страница видео: DDM на компьютере загрузит его</string>

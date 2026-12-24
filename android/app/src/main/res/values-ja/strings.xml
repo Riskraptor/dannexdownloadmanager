@@ -118,7 +118,6 @@
     <string name="add_where">ダウンロード先</string>
     <string name="adding">追加しています…</string>
     <string name="target_phone">この端末</string>
-    <string name="target_phone_summary">Download/Dannex に保存</string>
     <string name="share_title">DDM でダウンロード</string>
     <string name="share_remember">今後は常にここに送信する</string>
     <string name="share_video_on_computer">動画のページ: コンピューターの DDM でダウンロードします</string>

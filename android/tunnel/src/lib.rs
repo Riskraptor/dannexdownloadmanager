@@ -26,6 +26,8 @@ use tokio::sync::Mutex as AsyncMutex;
 use tokio::task::JoinHandle;
 
 mod jni_api;
+pub mod shield;
+mod shield_jni;
 
 /// The remote control's protocol over iroh (the desktop's side accepts it).
 pub const ALPN: &[u8] = b"ddm/remote/1";

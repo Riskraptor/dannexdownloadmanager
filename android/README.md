@@ -1,15 +1,17 @@
 # Dannex Download Manager for Android
 
 DDM on the phone: a download manager of its own (several connections per file, resume after a
-kill or a restart, Wi-Fi only, a schedule, folders per kind of file, torrents with streaming,
-a player) and the remote for the DDMs on your computers (their lists, adding to them, sending
-files both ways, torrent search through them), at home and from anywhere.
+kill or a restart, Wi-Fi only, named queues with their hours, folders per kind of file, torrents
+with streaming, a player) and the remote for the DDMs on your computers (their lists, adding to
+them, sending files both ways, torrent search through them), at home and from anywhere.
 
 Kotlin, Jetpack Compose (One UI's look: large titles, rounded cards, a floating tab bar, the
 side panel), Media3, OkHttp, Room, WorkManager, libtorrent4j, and a small Rust library for iroh.
 GPL-3.0-or-later, as the rest of DDM. Nothing leaves the phone but the downloads themselves, the
-requests to your own computers, and (when allowed in Settings) one look a day at DDM's releases
-page on GitHub for a newer version: no analytics, no Google services, no proprietary SDK.
+pages and searches you open in its browser, the requests to your own computers, the browser's block
+lists (fetched from easylist.to every few days; which pages you open is not sent), and (when allowed
+in Settings) one look a day at the releases pages on GitHub of DDM and, once videos were saved, of
+what reads their pages: no analytics, no Google services, no proprietary SDK.
 
 ## Build
 
@@ -37,7 +39,8 @@ Tools (the versions this was built and tested with):
 
 `assemble*` builds `tunnel/` (iroh) for the four processors first; `-PddmTunnel=false` leaves it
 out (the app then reaches computers on the home network only, and says so).
-`-PddmAbiSplits=false` builds the universal APK alone.
+`-PddmAbiSplits=false` builds the universal APK alone. `-PddmVideoTools=false` leaves out what reads
+video pages (below): a quicker build whose videos go to a paired computer, and the app says so.
 
 The iroh tunnel's own tests: `cd tunnel && cargo test` (two endpoints on one computer, a TCP
 connection through, a megabyte both ways).
@@ -52,10 +55,12 @@ this address always gives the newest:
 
 The app looks there once a day (Settings → About, "Look for updates") and offers the new one.
 
-Sizes of 2.1.0's release build: the universal APK 42.6 MB; one per processor 12.9 MB
-(armeabi-v7a) to 14.8 MB (x86). Most of it is native: libtorrent (13 to 16 MB a processor)
+Sizes of 2.5's release build: the universal APK about 86 MB; one per processor about 32 MB
+(armeabi-v7a) to 34.5 MB (arm64-v8a). Most of it is native: libtorrent (13 to 16 MB a processor)
 and the iroh tunnel (5.5 to 10.5 MB), compressed in the APK and unpacked at install for the
-phone's own processor only.
+phone's own processor only. The video tools the phone looks pages up and saves videos with add
+12.4 to 13.5 MB to each processor's APK (5.6 MB of it the same for all, kept once) and 35.5 MB
+to the universal one.
 
 Screens, taken on a Galaxy S23 Ultra (Android 17, One UI 9): on the website's
 [Android page](https://dannex.kavangi.co.ke/android.html).
@@ -103,17 +108,62 @@ lint covers it):
 | Open by default (torrents) | 12 and later: its own page; older: the app's page |
 | Themed icon | 13 and later (monochrome layer); 8 and later adaptive; older a picture |
 | Quick Settings tile | 7 and later |
+| Videos on the phone | 7 and later (what reads their pages is built for it); 6: a paired computer's DDM does it, and the sheet says so. Streams found in a page work on 6 too |
 | Foreground service types | 10 and later (dataSync, mediaPlayback) |
+| Starting that service from the background | 12 and later: refused, unless the person let DDM run without battery limits (or in the seconds after an update, and after a restart up to 14). The transfers then run as an ordinary job, some minutes at a time, and a quiet notification says that opening DDM lifts it |
+| The service's time | 15 and later: six hours in a day, given back when the app is opened; then the ordinary job |
+| Why the app was stopped | 11 and later: Android's own account of it; older: a mark written while transfers run |
+
+### Phones that stop apps
+
+Makers' battery savers stop apps beyond what Android does. `core/LastStop.kt` notices it (a mark
+kept while transfers run, and Android's account of the app's last end), the Downloads tab says so once,
+and `core/Makers.kt` has the steps for the phone in hand with the settings screens they are on. The
+makers document none of these screens but Samsung, so each is tried only when the phone has it, and
+DDM's page in the phone's settings stands in for it. `adb shell am force-stop` during a download,
+then opening the app a few minutes later, shows the card.
+
+### Videos on the phone
+
+`video/` looks a page up and saves what is chosen; `ui/video/` is the sheet. From outside, the app
+uses `VideoSheet(page, media)`, `Graph.video` (`VideoDesk`) and, for a row that has `media`, the one
+hook in `Downloads.start` (`OwnTransfers`).
+
+- **What reads the pages** goes into the APK at build time (`packVideoTools` in
+  `app/build.gradle.kts`): a Python for each processor, a small JavaScript engine and the page
+  reader, each pinned by version and SHA-256. Android 10 and later run only programs installed with
+  the app, so they go in as `lib*.so` and run from the app's library folder. The page reader and the
+  engine's files that are the same for all four go in once, as assets. All of it is unpacked once per
+  version, on first use, off the main thread (`Tools`).
+- **The page reader renews itself** (`ToolUpdates`): looked for after it was used, once a day, and
+  after an hour when it couldn't make a page out, with Settings' "Look for updates" only. The
+  release's sums must be signed with the key in `res/raw/reader_release_key.asc`, the file must have
+  its sum and start on this phone; else the one the app came with stays.
+- **Cookies** go to the page reader only when the person says so, as a file for that one look
+  (`CookieFiles`), gone when it ends; one left by a look Android ended in the middle goes at the next
+  start. They go to a stream only on the page's own site, never from a secure address to an open one
+  (`Address.sameSite`).
+- **Files** come through the app's own `Transfer`; **streams** (HLS, DASH, clear-key AES-128) through
+  `Fetch`, several pieces at once, kept one by one so a stop loses nothing. Media3's extractors and
+  muxers put them together (`Demux`, `Join`) without converting anything. They hold H.264, H.265,
+  AV1, VP9, AAC, Opus and Vorbis; a choice that can't be joined says so before it is taken.
+- **Protected streams** (Widevine, PlayReady, FairPlay, SAMPLE-AES) are named as protected. Nothing is
+  ever tried with them.
+
+To raise a version: change it and its SHA-256 in `app/build.gradle.kts` (the page reader's from its
+signed `SHA2-256SUMS`), then build: the task refuses a file that isn't the one pinned.
 
 ## Code
 
 ```
 app/src/main/java/ke/co/kavangi/dannex/
   core/        formats, network, the schedule, Android's settings pages, widget, tile, updates
+  queues/      named queues: their timetable, what holds and wakes them, their alarm
   naming/      file names and types, titles, links: ports of the desktop's naming
   data/        Room (downloads, torrents, computers, uploads, playback), settings (DataStore)
   downloads/   the phone's engine: segments, transfers, storage, notifications, the service
   torrent/     libtorrent4j: add, choose files, seed, stream while downloading
+  video/       videos on the phone: pages looked at, streams, what is fetched, joined, recorded
   player/      Media3: the player screen, gestures, subtitles, episodes, PiP, background
   remote/      pairing, the pinned authority, the API, discovery, the iroh tunnel, search, transfers
   share/       the share sheet's entry

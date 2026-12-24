@@ -35,6 +35,7 @@ import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.HitDetail
 import ke.co.kavangi.dannex.remote.RemoteResult
+import ke.co.kavangi.dannex.remote.ShareBody
 import ke.co.kavangi.dannex.remote.searchDetail
 import ke.co.kavangi.dannex.ui.failureText
 import ke.co.kavangi.dannex.ui.oneui.BackButton
@@ -84,6 +85,7 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
     val computers by g.computers.list.collectAsStateWithLifecycle()
     val name = computers.firstOrNull { it.caSha256 == computer }?.name.orEmpty()
     val sent = stringResource(R.string.search_sent_to, name)
+    val reading = stringResource(R.string.sent_computer_torrent, name)
     val failed = stringResource(R.string.fail_could_not)
     // What came of "Download on <computer>": said on the screen, not only in a passing toast.
     var sentNote by remember { mutableStateOf<String?>(null) }
@@ -115,7 +117,13 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
                 PillButton(stringResource(R.string.search_on_computer, name), Modifier.fillMaxWidth(), icon = Icons.Rounded.Computer) {
                     scope.launch {
                         val r = g.computers.add(computer, magnet)
-                        val note = if (r is RemoteResult.Ok) sent else failed
+                        val note = when {
+                            r !is RemoteResult.Ok -> failed
+                            // DDM 2.5 and later adds it by itself, and says what came of it.
+                            r.value.torrent != null -> reading
+                            else -> sent
+                        }
+                        if (r is RemoteResult.Ok) g.postLooks.follow(computer, name, r.value, ShareBody(title = d.hit.name, url = magnet))
                         sentNote = note
                         Toast.makeText(context, note, Toast.LENGTH_SHORT).show()
                     }

@@ -289,10 +289,13 @@ fun DialogCard(
     }
 }
 
-/** A sheet from the bottom, rounded as One UI's, with its drag handle. */
+/**
+ * A sheet from the bottom, rounded as One UI's, with its drag handle. [scrolls]: as a whole; one
+ * whose own parts scroll (a long list over a button that stays) says no.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun Sheet(onDismiss: () -> Unit, scrolls: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -304,7 +307,7 @@ fun Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
         contentWindowInsets = { WindowInsets.navigationBars.union(WindowInsets.ime) },
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 12.dp),
+            Modifier.fillMaxWidth().then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(bottom = 12.dp),
             content = content,
         )
     }

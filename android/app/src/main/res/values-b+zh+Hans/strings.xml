@@ -118,7 +118,6 @@
     <string name="add_where">下载到</string>
     <string name="adding">正在添加…</string>
     <string name="target_phone">此手机</string>
-    <string name="target_phone_summary">保存在 Download/Dannex 中</string>
     <string name="share_title">用 DDM 下载</string>
     <string name="share_remember">始终发送到此处</string>
     <string name="share_video_on_computer">视频页面：由电脑上的 DDM 下载</string>

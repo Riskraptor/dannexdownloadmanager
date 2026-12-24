@@ -5,8 +5,11 @@ import ke.co.kavangi.dannex.core.NetState
 import ke.co.kavangi.dannex.data.Settings
 import ke.co.kavangi.dannex.data.TorrentDao
 import ke.co.kavangi.dannex.data.TorrentEntity
+import ke.co.kavangi.dannex.downloads.Hold
 import ke.co.kavangi.dannex.downloads.Notices
 import ke.co.kavangi.dannex.downloads.Storage
+import ke.co.kavangi.dannex.downloads.TransfersWorker
+import ke.co.kavangi.dannex.downloads.Upkeep
 import ke.co.kavangi.dannex.naming.Links
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -63,6 +68,8 @@ class TorrentEngine(
     private val notices: Notices,
     private val keepAlive: () -> Unit,
     private val scope: CoroutineScope,
+    /** Before anything starts: the settings read; true when what ran before a restart waits, paused. */
+    private val beforeStart: suspend () -> Boolean = { false },
 ) {
     private val _torrents = MutableStateFlow<List<TorrentView>>(emptyList())
     val torrents: StateFlow<List<TorrentView>> = _torrents.asStateFlow()
@@ -89,7 +96,13 @@ class TorrentEngine(
 
     init {
         scope.launch(Dispatchers.IO) {
-            dao.all().forEach { records[it.infoHash] = it }
+            val waits = beforeStart()
+            dao.all().forEach {
+                // After a restart of the phone, when Settings says so: paused until resumed.
+                val paused = it.paused || (waits && it.finishedAt == null)
+                if (paused != it.paused) dao.setPaused(it.infoHash, true)
+                records[it.infoHash] = it.copy(paused = paused)
+            }
             // None, or libtorrent couldn't start: nothing will be listed, and nothing is coming.
             if (records.isEmpty() || ensureSession() == null) _listed.value = true
             while (true) {
@@ -109,6 +122,11 @@ class TorrentEngine(
             }.distinctUntilChanged().collect { applyNetwork() }
         }
         scope.launch { net.map { it.cellular to it.unmetered }.distinctUntilChanged().collect { applyNetwork() } }
+        // Another network: its peers are called over it at once, instead of the old network's
+        // connections timing out first (newer Androids don't tell libtorrent of the change).
+        scope.launch {
+            net.map { it.route }.filterNotNull().distinctUntilChanged().drop(1).collect { runCatching { session?.reopenNetworkSockets() } }
+        }
         // Every half minute, what changed is written down (which pieces are here).
         scope.launch(Dispatchers.IO) {
             while (true) {
@@ -124,7 +142,16 @@ class TorrentEngine(
         return n.connected && !n.unmetered && n.cellular && !settings.value.torrentMobileData
     }
 
-    fun busy(): Boolean = _torrents.value.any { it.active } && !waitingForWifi()
+    /** Whether a torrent runs: none does without a network, nor on mobile data it may not use. */
+    fun busy(): Boolean = waitsFor().isEmpty() && _torrents.value.any { it.active }
+
+    /** What the torrents that would run wait for. */
+    fun waitsFor(): Set<Hold> = when {
+        _torrents.value.none { it.active || it.phase == TorrentPhase.WAITING_WIFI } -> emptySet()
+        waitingForWifi() -> setOf(Hold.WIFI)
+        !net.value.connected -> setOf(Hold.NETWORK)
+        else -> emptySet()
+    }
 
     private suspend fun ensureSession(): SessionManager? = started.withLock {
         session?.let { return it }
@@ -591,5 +618,6 @@ class TorrentEngine(
             )
         }
         if (busy()) keepAlive()
+        TransfersWorker.wakeFor(context, "torrents", Upkeep.wakes(waitsFor(), settings.value.copy(wifiOnly = !settings.value.torrentMobileData)))
     }
 }

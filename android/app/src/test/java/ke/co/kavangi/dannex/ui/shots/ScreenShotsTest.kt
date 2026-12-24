@@ -1,15 +1,11 @@
 package ke.co.kavangi.dannex.ui.shots
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Download
@@ -25,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
-import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.CardSegment
 import ke.co.kavangi.dannex.ui.oneui.OneRow
@@ -35,7 +30,6 @@ import ke.co.kavangi.dannex.ui.computers.PairSteps
 import ke.co.kavangi.dannex.ui.computers.PlumBadge
 import androidx.compose.material.icons.rounded.Upload
 import ke.co.kavangi.dannex.ui.oneui.EmptyState
-import ke.co.kavangi.dannex.ui.oneui.FilterChip
 import ke.co.kavangi.dannex.ui.oneui.FloatingAction
 import ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace
 import ke.co.kavangi.dannex.ui.oneui.FloatingNav
@@ -43,15 +37,8 @@ import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
 import ke.co.kavangi.dannex.ui.oneui.NavItem
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Scene
-import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.SkeletonRow
-import ke.co.kavangi.dannex.ui.phone.DownloadRow
-import ke.co.kavangi.dannex.ui.phone.Entry
 import ke.co.kavangi.dannex.ui.phone.KindIcon
-import ke.co.kavangi.dannex.ui.phone.NowPanel
-import ke.co.kavangi.dannex.ui.phone.PhoneUi
-import ke.co.kavangi.dannex.ui.phone.TorrentRow
-import ke.co.kavangi.dannex.ui.phone.byDay
 import ke.co.kavangi.dannex.ui.rememberFormats
 import org.junit.Before
 import org.junit.Rule
@@ -85,51 +72,6 @@ class ScreenShotsTest {
                 action = if (action) ({ FloatingAction(Icons.Rounded.Add, "Add", {}) }) else null,
             )
         }
-    }
-
-    private val phoneUi = PhoneUi(
-        entries = FakeData.downloads, all = FakeData.downloads.size, speed = (5.3 * (1 shl 20)).toLong(), running = 2,
-        activeDone = 955L shl 20, activeSize = 9_400L shl 20, unfinished = 5,
-    )
-
-    @Composable
-    private fun PhoneList(ui: PhoneUi) {
-        val fmt = rememberFormats()
-        LargeTitleScreen(title = "Phone", subtitle = "7 items", bottomSpace = FloatingBarActionSpace) {
-            item { NowPanel(ui, fmt, {}, {}) }
-            item {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip("All", true) {}
-                    FilterChip("Active", false) {}
-                    FilterChip("Done", false) {}
-                    FilterChip("Torrents", false) {}
-                }
-            }
-            byDay(ui.entries, FakeData.now).forEach { (day, group) ->
-                item { SectionHeader(listOf("Today", "Yesterday", "Earlier")[day]) }
-                itemsIndexed(group) { i, e ->
-                    CardSegment(i, group.size) {
-                        Box(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)) {
-                            when (e) {
-                                is Entry.Download -> DownloadRow(e, fmt, { "Server refused (403)" }, false, if (e.d.computerId != null) "Studio PC" else null) {}
-                                is Entry.Torrent -> TorrentRow(e, fmt, false) {}
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @Test fun phone() = rule.shoot("after", "phone") {
-        PhoneList(phoneUi)
-        Tabs(0, true)
-    }
-
-    @Test fun phone_all_done() = rule.shoot("after", "phone-all-done", looks = listOf(Look.DARK, Look.LIGHT)) {
-        val done = FakeData.downloads.filterIsInstance<Entry.Download>().filter { it.d.state == DownloadState.DONE }
-        PhoneList(PhoneUi(entries = done, all = done.size))
-        Tabs(0, true)
     }
 
     @Test fun phone_empty() = rule.shoot("after", "phone-empty") {

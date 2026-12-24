@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round, in the comet's amber, a little smaller than its 48 dp to touch. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="4dp">
+    <shape android:shape="oval">
+        <solid android:color="@color/widget_toggle" />
+    </shape>
+</inset>

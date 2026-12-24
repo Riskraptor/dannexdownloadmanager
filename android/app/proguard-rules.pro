@@ -12,6 +12,7 @@
 
 # The tunnel's native library (android/tunnel) finds its Kotlin side by class and method names.
 -keep class ke.co.kavangi.dannex.remote.Tunnel { native <methods>; }
+-keep class ke.co.kavangi.dannex.browser.ShieldNative { native <methods>; }
 
 # libtorrent4j: SWIG's JNI calls back into its Java classes by name.
 -keep class org.libtorrent4j.** { *; }

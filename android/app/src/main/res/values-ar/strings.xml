@@ -118,7 +118,6 @@
     <string name="add_where">التنزيل على</string>
     <string name="adding">جار الإضافة…</string>
     <string name="target_phone">هذا الهاتف</string>
-    <string name="target_phone_summary">يحفظ في Download/Dannex</string>
     <string name="share_title">نزل باستخدام DDM</string>
     <string name="share_remember">أرسل إلى هنا دائما</string>
     <string name="share_video_on_computer">صفحة فيديو: ينزلها DDM على الحاسوب</string>

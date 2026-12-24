@@ -13,11 +13,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.runtime.Composable
@@ -51,9 +53,14 @@ import ke.co.kavangi.dannex.ui.oneui.FloatingAction
 import ke.co.kavangi.dannex.ui.oneui.FloatingNav
 import ke.co.kavangi.dannex.ui.oneui.NavItem
 import ke.co.kavangi.dannex.ui.pair.PairScreen
+import ke.co.kavangi.dannex.ui.phone.AddSeveral
 import ke.co.kavangi.dannex.ui.phone.AddSheet
+import ke.co.kavangi.dannex.ui.phone.DownloadPage
+import ke.co.kavangi.dannex.ui.phone.PhoneNav
 import ke.co.kavangi.dannex.ui.phone.PhoneScreen
 import ke.co.kavangi.dannex.ui.phone.TorrentScreen
+import ke.co.kavangi.dannex.ui.queues.QueueScreen
+import ke.co.kavangi.dannex.ui.queues.QueuesScreen
 import ke.co.kavangi.dannex.ui.search.ResultScreen
 import ke.co.kavangi.dannex.ui.search.SearchScreen
 import ke.co.kavangi.dannex.ui.settings.AboutScreen
@@ -73,6 +80,9 @@ sealed interface Opening {
     data class Send(val computer: String?) : Opening
     data object Add : Opening
 
+    /** A page, in the Browser tab. */
+    data class Page(val url: String) : Opening
+
     companion object {
         fun of(intent: Intent?): Opening? = when (intent?.action) {
             MainActivity.ACTION_SHOW -> when {
@@ -87,6 +97,9 @@ sealed interface Opening {
             MainActivity.ACTION_PAIR -> Pair(intent.getStringExtra(MainActivity.EXTRA_LINK))
             MainActivity.ACTION_SEND_FILES -> Send(intent.getStringExtra(MainActivity.EXTRA_COMPUTER))
             MainActivity.ACTION_ADD -> Add
+            MainActivity.ACTION_BROWSE -> intent.getStringExtra(MainActivity.EXTRA_LINK)?.let(::Page) ?: Tab(Tabs.BROWSER)
+            // A web link of another app, while Dannex opens those (Settings → Browser).
+            Intent.ACTION_VIEW -> intent.dataString?.takeIf { ke.co.kavangi.dannex.browser.Address.isWeb(it) }?.let(::Page)
             else -> null
         }
     }
@@ -104,17 +117,22 @@ object Routes {
     const val SETTINGS = "settings"
     fun settings(cat: ke.co.kavangi.dannex.ui.settings.Cat) = "settings:${cat.route}"
     const val LICENSES = "licenses"
+    const val QUEUES = "queues"
+    fun queue(id: Long) = "queue:$id"
+    fun download(id: Long) = "download:$id"
+    const val ADD_SEVERAL = "several"
     fun license(name: String) = "license:$name"
 }
 
 object Tabs {
     const val PHONE = 0
-    const val SEARCH = 1
-    const val COMPUTERS = 2
-    const val PLAYER = 3
+    const val BROWSER = 1
+    const val SEARCH = 2
+    const val COMPUTERS = 3
+    const val PLAYER = 4
 
     /** Settings is a screen opened from the side panel, not a tab; an old link to it opens it. */
-    const val SETTINGS = 4
+    const val SETTINGS = 5
 }
 
 @Composable
@@ -123,6 +141,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(Tabs.PHONE) }
     var adding by rememberSaveable { mutableStateOf(false) }
     var focusDownload by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openUrl by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(opening) {
         when (val o = opening ?: return@LaunchedEffect) {
@@ -140,6 +159,11 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
             } else {
                 nav.home()
                 tab = o.tab
+            }
+            is Opening.Page -> {
+                nav.home()
+                tab = Tabs.BROWSER
+                openUrl = o.url
             }
             Opening.Add -> {
                 nav.home()
@@ -166,6 +190,13 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
         if (first) nav.replaceAll(Routes.WELCOME) else if (!g.settings.current().welcomeDone) g.settings.setWelcomeDone()
     }
 
+    /** A web page, in the Browser tab. */
+    fun browse(url: String) {
+        nav.home()
+        tab = Tabs.BROWSER
+        openUrl = url
+    }
+
     Box(Modifier.fillMaxSize().background(Ddm.colors.page)) {
         NavDisplay(nav) { route ->
             val kind = route.substringBefore(':')
@@ -177,6 +208,9 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     onAdd = { adding = true },
                     focusDownload = focusDownload,
                     onFocused = { focusDownload = null },
+                    openUrl = openUrl,
+                    onUrlOpened = { openUrl = null },
+                    openPage = ::browse,
                     nav = nav,
                 )
                 "computer" -> ComputerScreen(id = arg, onBack = { nav.back() }, openPair = { nav.replaceAll(Routes.pair()) },
@@ -204,6 +238,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                         openAbout = { nav.open(Routes.ABOUT) },
                         openLicenses = { nav.open(Routes.LICENSES) },
                         openCat = { nav.open(Routes.settings(it)) },
+                        openQueues = { nav.open(Routes.QUEUES) },
                     )
                     // settings is the main page, settings:<group> one group's page.
                     val cat = ke.co.kavangi.dannex.ui.settings.Cat.of(arg)
@@ -226,6 +261,10 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     openText = { nav.open(Routes.license(it)) },
                 )
                 Routes.LICENSES -> LicensesScreen(onBack = { nav.back() }, openText = { nav.open(Routes.license(it)) })
+                Routes.QUEUES -> QueuesScreen(onBack = { nav.back() }, openQueue = { nav.open(Routes.queue(it)) })
+                "queue" -> QueueScreen(id = arg.toLongOrNull() ?: 0, onBack = { nav.back() }, openDownload = { nav.open(Routes.download(it)) })
+                "download" -> DownloadPage(id = arg.toLongOrNull() ?: 0, onBack = { nav.back() }, openPage = ::browse)
+                Routes.ADD_SEVERAL -> AddSeveral(onBack = { nav.back() })
                 "license" -> LicenseTextScreen(license = arg, onBack = { nav.back() })
                 else -> nav.home()
             }
@@ -236,6 +275,7 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                 openTorrent = { nav.open(Routes.torrent(it)) },
                 initialTarget = null,
                 openSend = { nav.open(Routes.send()) },
+                openSeveral = { nav.open(Routes.ADD_SEVERAL) },
             )
         }
     }
@@ -248,6 +288,9 @@ private fun MainTabs(
     onAdd: () -> Unit,
     focusDownload: Long?,
     onFocused: () -> Unit,
+    openUrl: String?,
+    onUrlOpened: () -> Unit,
+    openPage: (String) -> Unit,
     nav: Navigator,
 ) {
     val holder = rememberSaveableStateHolder()
@@ -259,6 +302,7 @@ private fun MainTabs(
     androidx.activity.compose.BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
     val items = listOf(
         NavItem(stringResource(R.string.tab_phone), Icons.Outlined.Download, Icons.Rounded.Download, "tab-phone"),
+        NavItem(stringResource(R.string.tab_browser), Icons.Outlined.Public, Icons.Rounded.Public, "tab-browser"),
         NavItem(stringResource(R.string.tab_search), Icons.Outlined.Search, Icons.Rounded.Search, "tab-search"),
         NavItem(stringResource(R.string.tab_computers), Icons.Outlined.Computer, Icons.Rounded.Computer, "tab-computers"),
         NavItem(stringResource(R.string.tab_player), Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "tab-player"),
@@ -276,6 +320,7 @@ private fun MainTabs(
             openPair = { closeThen { nav.open(Routes.pair()) } },
             openSend = { closeThen { nav.open(Routes.send()) } },
             openAbout = { closeThen { nav.open(Routes.ABOUT) } },
+            openQueues = { closeThen { nav.open(Routes.QUEUES) } },
             onAdd = { closeThen(onAdd) },
             withTabBar = width == Width.COMPACT,
         )
@@ -289,9 +334,20 @@ private fun MainTabs(
             holder.SaveableStateProvider(t) {
                 when (t) {
                     Tabs.PHONE -> PhoneScreen(
-                        focus = focusDownload, onFocused = onFocused, openTorrent = { nav.open(Routes.torrent(it)) }, onAdd = onAdd,
-                        openSettings = { nav.open(Routes.SETTINGS) },
-                        openPair = { nav.open(Routes.pair()) },
+                        focus = focusDownload, onFocused = onFocused,
+                        nav = PhoneNav(
+                            torrent = { nav.open(Routes.torrent(it)) }, add = onAdd, addSeveral = { nav.open(Routes.ADD_SEVERAL) },
+                            settings = { nav.open(Routes.SETTINGS) }, pair = { nav.open(Routes.pair()) }, queues = { nav.open(Routes.QUEUES) },
+                            download = { nav.open(Routes.download(it)) }, page = openPage,
+                        ),
+                    )
+                    Tabs.BROWSER -> ke.co.kavangi.dannex.ui.browser.BrowserScreen(
+                        openUrl = openUrl, onOpened = onUrlOpened,
+                        to = ke.co.kavangi.dannex.ui.browser.BrowserWays(
+                            downloads = { onTab(Tabs.PHONE) },
+                            settings = { nav.open(Routes.settings(ke.co.kavangi.dannex.ui.settings.Cat.BROWSER)) },
+                            torrent = { nav.open(Routes.torrent(it)) },
+                        ),
                     )
                     Tabs.SEARCH -> SearchWithResult(width, nav)
                     Tabs.COMPUTERS -> ComputersScreen(

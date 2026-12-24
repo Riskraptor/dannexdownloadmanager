@@ -4,4 +4,5 @@
     <color name="ddm_page">#070A1E</color>
     <color name="widget_surface">#F215182A</color>
     <color name="widget_text">#F2F4FA</color>
+    <color name="widget_note">#A9AEDB</color>
 </resources>

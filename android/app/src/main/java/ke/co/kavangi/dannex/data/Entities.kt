@@ -117,7 +117,32 @@ data class DownloadEntity(
     @ColumnInfo(defaultValue = "0") val replace: Boolean = false,
     /** The folder inside its folder a computer sent it in ("Photos/2024"), kept on the phone. */
     val subfolder: String? = null,
-)
+    /** The browser's User-Agent it was asked with, sent with every request for it (null: DDM's own). */
+    val userAgent: String? = null,
+    /** The queue it waits in (`queues`); null: none, it runs as soon as it may. */
+    val queueId: Long? = null,
+    /** Its place in its queue, from 0. */
+    @ColumnInfo(defaultValue = "0") val queueOrder: Int = 0,
+    /** The video's page it was found on: its addresses are looked up there again once they expire. */
+    val page: String? = null,
+    /**
+     * What it is made of when that isn't one file at [url]: a video's picture and sound, or a
+     * stream's pieces (JSON, `video/Media.kt`); null for a plain file.
+     */
+    val media: String? = null,
+    /** The person (or the page) named it: the server's name doesn't take its place. */
+    @ColumnInfo(defaultValue = "0") val ownName: Boolean = false,
+    /** When the person took it off the list: really gone a few seconds later, unless undone; null: on it. */
+    val removedAt: Long? = null,
+    /** Taken off with its finished file. */
+    @ColumnInfo(defaultValue = "0") val removeFile: Boolean = false,
+    /** From a private tab: once it is done, nothing is kept of where it came from ([forgotten]). */
+    @ColumnInfo(defaultValue = "0") val privately: Boolean = false,
+) {
+    /** Finished: a private tab's is without the page, the title and the sign-in it was given. */
+    fun forgotten(): DownloadEntity =
+        if (privately) copy(finalUrl = null, referer = null, cookies = null, title = null, page = null) else this
+}
 
 /** A torrent on the phone: what libtorrent needs to take it up again after a restart. */
 @Entity(tableName = "torrents")

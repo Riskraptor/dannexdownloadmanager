@@ -33,13 +33,23 @@ interface DownloadFiles {
     /** Whether [item]'s part is there (a resume goes on from it). */
     fun partExists(item: DownloadEntity): Boolean
 
+    /** Whether the folder [item] goes to can be written in now (its card in, DDM's permission there). */
+    fun reachable(item: DownloadEntity): Boolean
+
     /**
      * [item]'s part, made when [fresh] (an old one replaced), and [item] with its part's address
-     * (a document's, when it is written straight into a picked folder).
+     * (a document's, when it is written straight into a picked folder). A new part whose name the
+     * folder refuses gets another one, that no other download ([inUse], lowercase) has.
      */
-    fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, Part>
+    fun openPart(item: DownloadEntity, fresh: Boolean, inUse: Set<String> = emptySet()): Pair<DownloadEntity, Part>
 
     fun deletePart(item: DownloadEntity)
+
+    /**
+     * Whether [item]'s file is to be written front to back, over one connection: a memory card
+     * fills everything before a far-off byte with zeros first.
+     */
+    fun inOrder(item: DownloadEntity): Boolean = false
 
     /**
      * Room for [item]'s file of [size] bytes ([done] of them already there), checked and set
