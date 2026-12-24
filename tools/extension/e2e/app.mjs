@@ -118,7 +118,7 @@ export async function arrived(file, size, sub = "Compressed", ms = 45000) {
       return fs.existsSync(want) && fs.statSync(want).size === size && item;
     });
   } catch (e) {
-    if (last && !/MDM's|saved as/.test(e.message)) e.message += ` (DDM: ${last.status} ${last.downloaded}/${last.size} ${last.path})`;
+    if (last && !/DDM's download failed|saved as/.test(e.message)) e.message += ` (DDM: ${last.status} ${last.downloaded}/${last.size} ${last.path})`;
     if (!last) {
       const list = await mdmList().catch(() => []);
       e.message += ` (DDM's latest: ${list.slice(-2).map((d) => `${d.file} ${d.status} ${d.path}`).join("; ") || "none"})`;

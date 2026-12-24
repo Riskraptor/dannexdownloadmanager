@@ -56,7 +56,7 @@ async function throughProxy(t, label, wantMdm) {
   proxyLog.length = 0;
   const file = `e2e-proxy-${t.name}-${label}.xz`;
   await clickLink(t, `http://${PROXY_HOST}:${PORT}/gen/1M/${file}`);
-  if (wantMdm) await arrived(file, 1 << 20, "");
+  if (wantMdm) await arrived(file, 1 << 20);
   else await sleep(8000);
   await keptNothing(t.dl);
   return proxyLog.filter((e) => e.target.includes(file)).length;
