@@ -58,6 +58,10 @@ function codecNames(list) {
   return { vcodec, acodec };
 }
 
+// What a picture's quality is called: its shorter side (a phone's upright 1080 × 1920 is 1080p too),
+// or its height when the width isn't known.
+const linesOf = (width, height) => (positive(width) && positive(height) ? Math.min(width, height) : positive(height));
+
 // YouTube's words for a sound's quality, as yt-dlp's YouTube reader ranks them (its `quality`).
 const AUDIO_QUALITY = { audio_quality_ultralow: 1, audio_quality_low: 2, audio_quality_medium: 3, audio_quality_high: 4 };
 
@@ -93,6 +97,7 @@ function ytFormats(p, id) {
     // DRC copy half a quality below the plain one.
     const aq = AUDIO_QUALITY[String(f.audioQuality || "").toLowerCase()] || 0;
     formats.push({
+      width: video ? positive(f.width) : null,
       height: height && Math.round(height),
       fps: video ? positive(f.fps) : null,
       video,
@@ -141,14 +146,14 @@ function hlsFormats(text, duration) {
   for (const l of lines) {
     if (!l.startsWith("#EXT-X-STREAM-INF:")) continue;
     const a = hlsAttrs(l.slice(l.indexOf(":") + 1));
-    const height = positive((/x(\d+)$/i.exec(a.RESOLUTION || "") || [])[1]);
+    const [, width, height] = (/^(\d+)x(\d+)$/i.exec(a.RESOLUTION || "") || []).map(positive);
     if (!height) return null;
     const rate = positive(a["AVERAGE-BANDWIDTH"]) || positive(a.BANDWIDTH);
     const tbr = rate ? rate / 1000 : null;
     const kinds = codecKinds(a.CODECS);
     let audio = kinds ? kinds[1] : true;
     if (kinds && kinds[0] && a.AUDIO && audioGroups.has(a.AUDIO)) audio = false;
-    formats.push({ height, fps: positive(a["FRAME-RATE"]), video: kinds ? kinds[0] : true, audio, ext: "mp4", size: tbr && length ? Math.floor(length * tbr * 125) : null, tbr, hls: true, ...codecNames(a.CODECS) });
+    formats.push({ width, height, fps: positive(a["FRAME-RATE"]), video: kinds ? kinds[0] : true, audio, ext: "mp4", size: tbr && length ? Math.floor(length * tbr * 125) : null, tbr, hls: true, ...codecNames(a.CODECS) });
   }
   if (!formats.some((f) => f.video)) return null;
   return { duration: length, formats };
@@ -178,7 +183,7 @@ function dashFormats(text) {
       const fps = positive(den ? num / den : num);
       const rate = positive(get("bandwidth"));
       const tbr = rate ? rate / 1000 : null;
-      formats.push({ height, fps: type === "video" ? fps : null, video: type === "video", audio: type === "audio", ext, size: tbr && duration ? Math.floor(duration * tbr * 125) : null, tbr, hls: false, ...codecNames(get("codecs")) });
+      formats.push({ width: type === "video" ? positive(get("width")) : null, height, fps: type === "video" ? fps : null, video: type === "video", audio: type === "audio", ext, size: tbr && duration ? Math.floor(duration * tbr * 125) : null, tbr, hls: false, ...codecNames(get("codecs")) });
     }
   }
   if (!formats.some((f) => f.video)) return null;

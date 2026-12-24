@@ -215,5 +215,5 @@ function namedFiles(tabId, m, own) {
   const audio = m.kind === "audio";
   return ((n && n.streams) || [])
     .filter((s) => s.kind === "file" && Boolean(s.audio) === audio)
-    .map((s) => ({ url: s.url, mime: s.mime || "", size: 0, height: audio ? null : s.height || null, own: false, name: s.title || "" }));
+    .map((s) => ({ url: s.url, mime: s.mime || "", size: 0, height: audio ? null : linesOf(s.width, s.height), own: false, name: s.title || "" }));
 }

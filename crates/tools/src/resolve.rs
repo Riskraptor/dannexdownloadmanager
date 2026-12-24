@@ -15,6 +15,7 @@ mod kinds;
 mod lookup;
 mod offer;
 mod select;
+mod shape;
 mod subtitles;
 #[cfg(test)]
 mod tests;
@@ -26,6 +27,7 @@ pub use self::kinds::*;
 pub use self::lookup::*;
 pub use self::offer::*;
 pub use self::select::*;
+pub use self::shape::*;
 pub use self::subtitles::*;
 pub(crate) use self::types::mend;
 
@@ -74,6 +76,7 @@ impl Video {
 pub struct Format {
     pub id: String,
     pub ext: String,
+    pub width: Option<u32>,
     pub height: Option<u32>,
     pub fps: Option<f64>,
     pub video: bool,

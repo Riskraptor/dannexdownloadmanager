@@ -174,7 +174,7 @@ import { ON, mp4 } from "./helpers.mjs";
   const asked = { type: "video-files", src: "", url: page, title: "TikTok - Make Your Day", duration: 10.610113, width: 576, height: 1024, others: ["https://sf16.ttwstatic.test/playback1.mp4"] };
   const r = await ask(listeners, asked);
   assert.equal(typeof r.token, "string");
-  assert.deepEqual(r.files, [{ n: 0, ext: "mp4", size: 1202896, height: 1024, audio: false, own: false }]);
+  assert.deepEqual(r.files, [{ n: 0, ext: "mp4", size: 1202896, height: 576, audio: false, own: false }], "called by its shorter side");
   assert.deepEqual(calls.filter((c) => c[0] === "mediaHead").pop()[1], [cdn("current"), cdn("next")], "the tab's files of that kind, not the other player's");
   assert.ok(!natives(calls).some((m) => m.url), "nothing sent to the app yet");
   // Picked: a download of that file, with the page as its Referer and the app's title for it.
@@ -197,7 +197,7 @@ import { ON, mp4 } from "./helpers.mjs";
   // The next video in the feed, nothing naming its post: its own file, untitled (the feed's
   // title isn't its), named after the site.
   const next = await ask(listeners, { ...asked, url: null, duration: 133.25, width: 1080, height: 1920 });
-  assert.deepEqual(next.files.map((f) => [f.size, f.height]), [[22000000, 1920]]);
+  assert.deepEqual(next.files.map((f) => [f.size, f.height]), [[22000000, 1080]]);
   await ask(listeners, { type: "video-file", token: next.token, file: 0 });
   assert.equal(natives(calls).filter((m) => m.url).pop().filename, "www.tiktok.com video.mp4".replace("www.", ""));
   // A length no file has, none known: nothing offered.
@@ -252,22 +252,22 @@ import { ON, mp4 } from "./helpers.mjs";
   for (const n of ["a", "b", "dash"]) typed(listeners, file(n), 3 << 20);
   await settle();
   const want = (w, h) => ({ type: "video-files", url: null, duration: 15, width: w, height: h });
-  assert.deepEqual((await ask(listeners, want(720, 1280))).files.map((f) => f.height), [1280], "its picture's size");
-  assert.deepEqual((await ask(listeners, want(1080, 1920))).files.map((f) => f.height), [1920], "a 64-bit header too");
+  assert.deepEqual((await ask(listeners, want(720, 1280))).files.map((f) => f.height), [720], "its picture's size");
+  assert.deepEqual((await ask(listeners, want(1080, 1920))).files.map((f) => f.height), [1080], "a 64-bit header too");
   assert.deepEqual((await ask(listeners, want(640, 360))).files, [], "two of one length, neither of its size: none");
   // One video's two qualities (one length to 50 ms): both, best first.
   served[file("b")] = { bytes: mp4({ seconds: 15.01, width: 1080, height: 1920 }) };
   // Read again (the headers read are kept by address).
   vm.runInContext("offers", g).clear();
   vm.runInContext("heads", g).clear();
-  assert.deepEqual((await ask(listeners, want(0, 0))).files.map((f) => f.height), [1920, 1280]);
+  assert.deepEqual((await ask(listeners, want(0, 0))).files.map((f) => f.height), [1080, 720]);
   // The page can't read it (a server whose CORS allows the page no Range: Reddit's): read from the
   // extension itself.
   const inPage = api.scripting.executeScript;
   api.scripting.executeScript = async (q) => (q.func && q.func.name === "mediaHead" ? [{ result: [null, null, null] }] : inPage(q));
   vm.runInContext("offers", g).clear();
   vm.runInContext("heads", g).clear();
-  assert.deepEqual((await ask(listeners, want(720, 1280))).files.map((f) => f.height), [1280], "read from here");
+  assert.deepEqual((await ask(listeners, want(720, 1280))).files.map((f) => f.height), [720], "read from here");
   api.scripting.executeScript = async (q) => (q.func && q.func.name === "mediaHead" ? Promise.reject(new Error("Cannot access contents of the page")) : inPage(q));
   vm.runInContext("heads", g).clear();
   assert.ok((await ask(listeners, want(0, 0))).files.length, "the page refused to the extension: read from here");

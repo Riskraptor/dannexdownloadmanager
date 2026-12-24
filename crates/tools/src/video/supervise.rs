@@ -111,6 +111,8 @@ impl Plan {
         let format = if convert.is_some() { "ba/b" } else { selector };
         // In the languages chosen, of a video that has several.
         let format = &crate::resolve::heard_in(format, &take.sounds);
+        // "Up to 1080p" of an upright video is by its width.
+        let format = &crate::resolve::upright_first(format);
         // A format that comes as a file before an HLS stream: one request, not thousands of
         // small ones, on YouTube a third of the size, and without ffmpeg the only one saved as
         // a proper file (#569).
@@ -282,18 +284,6 @@ pub(super) fn with_selector(ours: &[String], selector: &str) -> Vec<String> {
     out
 }
 
-/// The nearest quality to a choice from the window (`bv*[height=1080]+ba/b[height=1080]`) when
-/// that one isn't offered (#94: the servers this PC reaches don't serve it): the best at or below
-/// that height, else the best video there is, always a video (`b` alone would take a sound-only
-/// format when no video is left; live 2026-11-05). None when the choice names no height.
-pub(super) fn relaxed(selector: &str) -> Option<String> {
-    selector.contains("[height=").then(|| {
-        let below = selector.replace("[height=", "[height<=");
-        let any = crate::resolve::stereo_first(&crate::resolve::files_first("bv*+ba"));
-        format!("{below}/{any}/bv*")
-    })
-}
-
 /// Runs the download, and again when a run fails in a way a new look-up can mend:
 /// - a media server yt-dlp couldn't reach (it resolved when looked up, then didn't: #94) is
 ///   treated as dead, so its streams move to an alternative;
@@ -454,7 +444,7 @@ pub(super) fn supervise(
                 {
                     note(
                         progress,
-                        "The chosen quality isn't offered by the servers this computer can reach; downloading the nearest quality below it".into(),
+                        "The chosen quality isn't offered by the servers this computer can reach; downloading the nearest quality to it".into(),
                     );
                     ours = with_selector(&ours, &sel);
                     relaxed_to = Some(sel);

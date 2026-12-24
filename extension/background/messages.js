@@ -209,6 +209,7 @@ function playingAt(x, y, withFormats, onBar) {
       const track = (f) => (f.audioTrack && typeof f.audioTrack === "object" ? f.audioTrack : null);
       const one = (f) => ({
         mimeType: String(f.mimeType || "").slice(0, 200),
+        width: f.width,
         height: f.height,
         fps: f.fps,
         contentLength: f.contentLength,

@@ -24,6 +24,7 @@ impl Read {
                 .map(|f| Format {
                     id: f.id.clone(),
                     ext: f.ext.clone(),
+                    width: f.width,
                     height: f.height,
                     fps: f.fps,
                     video: f.video,

@@ -59,7 +59,7 @@ Already have one of these helpers for another program? Use it instead of a secon
 
 ## Choose the quality
 
-1. Wait for the list. It shows each resolution with its size, best first, then the sound alone:
+1. Wait for the list. It shows each resolution with its size, best first (an upright video's is its width: 1080 × 1920 is 1080p), then the sound alone:
    - **Audio only, original**: the site's own file, not converted (M4A, or WebM with Opus inside, as the site serves it). The best sound there is, in the smallest file.
    - **Audio only MP3** at its best variable bitrate (VBR) and at 320, 256, 192 and 128 kbps, for players that only take MP3.
    - **Audio only OPUS**: an `.opus` file. When the site's sound is Opus already (YouTube's usually is), it's only moved into that file, not converted, so nothing is lost.
@@ -193,7 +193,7 @@ Paste the address of a playlist (`youtube.com/playlist?list=…`) or a channel (
 - **A channel** (`@name`, its Videos, Shorts, Live, Playlists or Podcasts page) lists its playlists, each with how many videos it has, and above them **All its videos**, **All its Shorts** and **All its live streams**, those it has. Tick one or several. **Choose videos...** lists the channel's videos one by one instead, to pick from them.
 - A channel's videos opened that way are listed 50 at a time, newest first. **Load more** lists the next 50.
 - Every video of a playlist starts ticked. Untick the ones you don't want, or use **Select all** and **Select none**. Private and deleted videos are greyed out and can't be ticked. The ones you downloaded before, whose files are still there, say **Downloaded already** and start unticked.
-- **Quality** applies to every video: **Best quality**, **Up to** a height (each video at that height, or the nearest below it), **Audio only, original**, **Audio only MP3**, **Audio only OPUS** or **Audio only FLAC**. Without the joining and converting helper, only the qualities that come with their sound are offered, and no MP3, Opus or FLAC.
+- **Quality** applies to every video: **Best quality**, **Up to** a quality (each video at that quality, or the nearest below it; the nearest above when it has nothing lower), **Audio only, original**, **Audio only MP3**, **Audio only OPUS** or **Audio only FLAC**. Without the joining and converting helper, only the qualities that come with their sound are offered, and no MP3, Opus or FLAC.
 - **Subtitles** are chosen for every video at once, by language: several if you like, the uploader's or, with **Automatic ones where there are no others** ticked, the site's own where the uploader gave none. Each video takes what it has in those languages, beside the file or, with **Put them into the video**, inside it. A video that has none in a language is downloaded all the same, and counted.
 - The videos go into a folder named after the list, inside **Save to**, each under its own title; a channel's playlists each into their own folder inside the channel's.
 - **Number the files by their place in the list** (on for playlists; DDM remembers your choice) names them `01 - First video`, `02 - Second video`, so that they sort and play in order. All of a channel's videos have no fixed places, so they aren't numbered.

@@ -51,6 +51,7 @@ const t = (key, ...subs) => {
   assert.equal(kind({ key: "v1080", label: "1080p MP4", ext: "mp4" }), "MP4 file, quality 1080p");
   assert.equal(kind({ key: "v2160", label: "2160p 60fps WEBM", ext: "webm" }), "WEBM file, quality 2160p60", "a frame rate over 30 after it");
   assert.equal(kind({ key: "v720", label: "720p 30fps MP4", ext: "mp4" }), "MP4 file, quality 720p");
+  assert.equal(kind({ key: "v1920", label: "\u20661080p 60fps MP4\u2069", ext: "mp4" }), "MP4 file, quality 1080p60", "an upright video: as its row is called, not its height");
   assert.equal(kind({ key: "audio", label: "Audio only, original M4A", ext: "m4a" }), "M4A file, original audio");
   assert.equal(kind({ key: "mp3-0", label: "Audio only MP3 VBR", ext: "mp3" }), "MP3 file, variable bitrate");
   assert.equal(kind({ key: "mp3-320", label: "Audio only MP3 320 kbps", ext: "mp3" }), "MP3 file, 320 kbps");

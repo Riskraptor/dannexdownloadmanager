@@ -66,6 +66,7 @@ fn a_streams_variants_by_bitrate() {
     let fmt = |id: &str, tbr: f64| Format {
         id: id.into(),
         ext: "mp4".into(),
+        width: None,
         height: None,
         fps: None,
         video: true,

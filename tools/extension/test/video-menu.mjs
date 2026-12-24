@@ -509,6 +509,9 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   const fromHls = rowsOf(hls(MASTER_HLS, 600), true).filter((r) => r.audio === false);
   assert.deepEqual(fromHls.map((r) => [r.label, r.size]), [["720p MP4", 187500000], ["360p MP4", 60000000]], "as resolve.rs's test");
   assert.equal(hls(MASTER_HLS).formats[0].size, null, "no length: no size");
+  // Upright pictures: called by their shorter side, as the app calls them, under the app's keys.
+  const upright = rowsOf(hls(MASTER_HLS.replace("640x360", "720x1280").replace("RESOLUTION=1280x720", "RESOLUTION=1080x1920"), 600), true).filter((r) => r.audio === false);
+  assert.deepEqual(upright.map((r) => [r.key, r.label]), [["v1920", "1080p MP4"], ["v1280", "720p MP4"]], "as resolve/shape.rs's test");
   // The sound as a rendition of its own, the variants naming their codecs: picture alone.
   const SPLIT = '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="en",URI="a.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1280000,AVERAGE-BANDWIDTH=1000000,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2",AUDIO="a"\nv.m3u8\n';
   const split = hls(SPLIT, 10).formats;
@@ -523,17 +526,17 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
 
   // A DASH manifest: each representation, its adaptation set's type where it says none.
   const MPD = `<?xml version="1.0"?><MPD type="static" mediaPresentationDuration="PT1M0S"><Period>
-    <AdaptationSet mimeType="video/mp4" frameRate="60"><Representation id="1" height="1080" bandwidth="4000000"/><Representation id="2" height="720" bandwidth="2000000" frameRate="30000/1001"/></AdaptationSet>
+    <AdaptationSet mimeType="video/mp4" frameRate="60"><Representation id="1" height="1080" bandwidth="4000000"/><Representation id="2" width="720" height="1280" bandwidth="2000000" frameRate="30000/1001"/></AdaptationSet>
     <AdaptationSet contentType="audio" mimeType="audio/mp4"><Representation id="3" bandwidth="128000"/></AdaptationSet>
     <AdaptationSet mimeType="text/vtt"><Representation id="4" bandwidth="1"/></AdaptationSet></Period></MPD>`;
   const dash = JSON.parse(JSON.stringify(g.dashFormats(MPD)));
   assert.equal(dash.duration, 60);
   assert.deepEqual(dash.formats.map((f) => [f.video, f.audio, f.height, Math.round(f.fps || 0), f.ext, f.size]), [
     [true, false, 1080, 60, "mp4", 30000000],
-    [true, false, 720, 30, "mp4", 15000000],
+    [true, false, 1280, 30, "mp4", 15000000],
     [false, true, null, 0, "m4a", 960000],
   ]);
-  assert.deepEqual(rowsOf(dash, true).slice(0, 3).map((r) => [r.label, r.size]), [["1080p 60fps MP4", 30960000], ["720p MP4", 15960000], ["Audio only, original M4A", 960000]]);
+  assert.deepEqual(rowsOf(dash, true).slice(0, 3).map((r) => [r.label, r.size]), [["720p MP4", 15960000], ["1080p 60fps MP4", 30960000], ["Audio only, original M4A", 960000]]);
   assert.equal(g.dashFormats(MPD.replace('type="static"', 'type="dynamic"')), null, "live");
   assert.equal(g.dashFormats(MPD.replace("<Period>", '<Period><ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011"/>')), null, "protected");
   assert.equal(g.dashFormats(MPD.replace(' height="1080"', "")), null, "a video without its height");

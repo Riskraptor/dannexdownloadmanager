@@ -168,7 +168,7 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
             let best = picked(&v.formats, |f| {
                 f.video && f.height == Some(h) && (can_merge || f.audio)
             });
-            let label = format!("{h}p{}", rate(best));
+            let label = format!("{}p{}", called(v, h), rate(best));
             of_height(h, "", "", &label, best, merged_audio, can_merge)
         })
         .collect();

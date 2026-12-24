@@ -23,6 +23,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::proc::{self, ProcError};
+use crate::resolve::relaxed;
 use crate::servers;
 
 mod by_engine;

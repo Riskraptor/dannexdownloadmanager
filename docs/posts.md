@@ -13,7 +13,7 @@ DDM reads the post with its two helpers at once: [the video helper](video.md#the
    - **One photo**: **Download File Info** opens for it, as for any file, named after the post.
    - **Several**: the window lists them, every one ticked, each with its kind (photo, video, sound), its file name and its size or length when the site says. Untick the ones you don't want, or use **Select all** and **Select none**.
 4. Check **Save to**: the Video category's folder for a post with videos, the General category's for one with photos only. Several files go into a folder of their own there, named after the post (the line under **Save to** says its name).
-5. **Video quality** applies to every video in the post: **Best quality**, **Up to** a height, or the sound only, as for a [playlist](video.md#playlists-and-channels).
+5. **Video quality** applies to every video in the post: **Best quality**, **Up to** a quality, or the sound only, as for a [playlist](video.md#playlists-and-channels).
 6. Click **Download Now**, or **Later** to add them without starting.
 
 Each item becomes a download of its own in the list, named after the post: who posted it and the first words of its text, with its place when there are several, for example `Night Sky Club - Full moon over the lake-2.jpg`. **Download Now** starts them as a queue. Each video is looked up afresh when it starts, so a post added with **Later** still downloads days afterwards.

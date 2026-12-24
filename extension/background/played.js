@@ -197,8 +197,8 @@ async function headsOf(tabId, frameId, candidates) {
 }
 
 // video.js, as the menu opens (or the player starts playing in view): the files the clicked
-// player plays, {token, files: [{n, ext, size, height, audio, own}]} (`own`: its own address,
-// which the app looks up as well); {files: []} when none is sure, or downloads go to another DDM.
+// player plays, {token, files: [{n, ext, size, height, audio, own}]} (`height`: what its quality
+// is called, linesOf; `own`: its own address, which the app looks up as well); {files: []} when none is sure, or downloads go to another DDM.
 // A file read as encrypted (#drm) is never offered.
 async function videoFiles(m, page, sender) {
   const tab = sender.tab || {};
@@ -214,7 +214,7 @@ async function videoFiles(m, page, sender) {
   let found = [];
   if (played) {
     const it = items.find((x) => x.url === played) || {};
-    found = [{ url: played, mime: it.mime || "", size: it.size || 0, height: audio ? null : positive(m.height), own: true, name: it.name || "" }];
+    found = [{ url: played, mime: it.mime || "", size: it.size || 0, height: audio ? null : linesOf(m.width, m.height), own: true, name: it.name || "" }];
   } else if (ext.scripting) {
     const others = new Set(Array.isArray(m.others) ? m.others.filter((u) => typeof u === "string") : []);
     const frameId = sender.frameId || 0;
@@ -229,7 +229,7 @@ async function videoFiles(m, page, sender) {
       const read = await headsOf(tab.id, frameId, candidates);
       const want = { duration: m.duration, width: Number(m.width) || 0, height: Number(m.height) || 0 };
       const usable = read.map((h) => (h && h.encrypted ? null : h));
-      found = playedBy(candidates, usable, want).map(({ f, h }) => ({ url: f.url, mime: f.mime, size: f.size, height: audio ? null : h.height || null, own: false, name: "" }));
+      found = playedBy(candidates, usable, want).map(({ f, h }) => ({ url: f.url, mime: f.mime, size: f.size, height: audio ? null : linesOf(h.width, h.height), own: false, name: "" }));
     }
   }
   // None of the player's own: the files the page's own data named for it (page-data.js).

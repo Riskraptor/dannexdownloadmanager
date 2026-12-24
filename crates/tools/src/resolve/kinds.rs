@@ -157,9 +157,8 @@ pub fn compatible(v: &Video, merge: bool) -> Option<Choice> {
     let height = v
         .formats
         .iter()
-        .filter(|f| plays(f))
+        .filter(|f| plays(f) && f.lines().is_some_and(|l| l <= COMPATIBLE_HEIGHT))
         .filter_map(|f| f.height)
-        .filter(|h| *h <= COMPATIBLE_HEIGHT)
         .max()?;
     let best = picked(&v.formats, |f| plays(f) && f.height == Some(height))?;
     // The best quality's own picture and sound.
@@ -180,7 +179,7 @@ pub fn compatible(v: &Video, merge: bool) -> Option<Choice> {
         height,
         &picture,
         &with,
-        &format!("{COMPATIBLE} {height}p"),
+        &format!("{COMPATIBLE} {}p", called(v, height)),
         Some(best),
         sound,
         merge,
@@ -212,6 +211,7 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
     // An MKV is for what goes into the file beside the picture.
     let mut left_out = merge && (sounds(v).len() > 1 || !v.subtitles.is_empty());
     for &h in &heights {
+        let p = called(v, h);
         let here: Vec<&Format> = v
             .formats
             .iter()
@@ -243,7 +243,7 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
                 usable(x) && x.height == Some(h) && like(x) && x.hdr == f.hdr && fast(x) == fast(f)
             });
             let hdr = if f.hdr { " HDR" } else { "" };
-            let label = format!("{h}p{}{hdr} {}", rate(best), c.name());
+            let label = format!("{p}p{}{hdr} {}", rate(best), c.name());
             out.push(of_height(h, &filters, "", &label, best, audio, merge));
         }
         left_out |= seen.len() > 1;
@@ -252,7 +252,7 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
         if merge && let Some(best) = picked(&v.formats, stream) {
             left_out = true;
             out.push(Choice {
-                label: format!("{h}p{} TS", rate(Some(best))),
+                label: format!("{p}p{} TS", rate(Some(best))),
                 selector: format!("{AS_SENT}b[height={h}][protocol^=m3u8]"),
                 ext: "ts".into(),
                 size: best.size,
@@ -273,9 +273,10 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
     let Some(&h) = heights.first() else {
         return out;
     };
+    let p = called(v, h);
     let best = picked(&v.formats, |f| usable(f) && f.height == Some(h));
     if merge {
-        let mut mkv = of_height(h, "", "", &format!("{h}p{}", rate(best)), best, audio, true);
+        let mut mkv = of_height(h, "", "", &format!("{p}p{}", rate(best)), best, audio, true);
         mkv.label = mkv.label.replacen("MP4", "MKV", 1);
         mkv.selector.insert_str(0, IN_MKV);
         mkv.ext = "mkv".into();
@@ -284,7 +285,7 @@ pub fn more(v: &Video, merge: bool) -> Vec<Choice> {
     if let Some(alone) = picked(&v.formats, |f| f.video && !f.audio && f.height == Some(h)) {
         out.push(Choice {
             label: format!(
-                "{PICTURE_ONLY} {h}p{} {}",
+                "{PICTURE_ONLY} {p}p{} {}",
                 rate(Some(alone)),
                 alone.ext.to_uppercase()
             ),

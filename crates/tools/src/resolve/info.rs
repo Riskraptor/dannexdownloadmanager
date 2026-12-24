@@ -73,6 +73,8 @@ struct RawFormat {
     #[serde(default, deserialize_with = "lenient")]
     ext: Option<String>,
     #[serde(default, deserialize_with = "lenient")]
+    width: Option<u32>,
+    #[serde(default, deserialize_with = "lenient")]
     height: Option<u32>,
     #[serde(default, deserialize_with = "lenient")]
     fps: Option<f64>,
@@ -167,6 +169,7 @@ pub fn parse(json: &[u8]) -> Option<Video> {
                     has(&f.vcodec),
                 ),
                 id: f.format_id,
+                width: f.width,
                 height: f.height,
                 fps: f.fps,
                 size: f.filesize.or(f.filesize_approx).or_else(|| estimate(f.tbr)),

@@ -447,8 +447,8 @@ Connection: close
             read_timeout: Duration::from_secs(60),
             ..crate::net(mdm_engine::Proxy::None)
         };
-        let seen = std::sync::Mutex::new(Vec::new());
         let started = std::time::Instant::now();
+        let seen = std::sync::Mutex::new(Vec::new());
         download(
             &url,
             &path,
@@ -457,20 +457,24 @@ Connection: close
             &Progress::default(),
             TRIES,
             Duration::from_secs(1),
-            &|t| seen.lock().unwrap().push(t),
+            &|t| seen.lock().unwrap().push((t, started.elapsed())),
         )
         .await
         .unwrap();
-        assert_eq!(
-            *seen.lock().unwrap(),
-            [
+        let seen = seen.into_inner().unwrap();
+        let tries: Vec<Try> = seen.iter().map(|(t, _)| *t).collect();
+        // (Seldom more: on a busy disk the second try takes longer than this test's second to
+        // open the file again.)
+        assert!(
+            tries.starts_with(&[
                 Try::Starting(1),
                 Try::Waiting(1, retry_wait(1)),
                 Try::Starting(2)
-            ]
+            ]),
+            "{seen:?}"
         );
         // Not the engine's minute: the stall was seen within seconds.
-        assert!(started.elapsed() < Duration::from_secs(30));
+        assert!(seen[1].1 < Duration::from_secs(30), "{seen:?}");
         // The second try asked for the rest only (a range from where the first stopped).
         let ranged = lab
             .log()

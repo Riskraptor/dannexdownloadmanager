@@ -82,7 +82,7 @@
   }
 
   // The qualities the page itself names (the background's `page`, in yt-dlp's terms: {duration,
-  // formats: [{height, fps, video, audio, ext, size, hls, vcodec, acodec, quality, channels,
+  // formats: [{width, height, fps, video, audio, ext, size, hls, vcodec, acodec, quality, channels,
   // lang}]}), listed as the app will list them (mdm_tools::resolve::choices, the same steps in the
   // same order): a row per height, best first, sized as the format of that height yt-dlp would
   // download plus the sound it would join to it when it has none (`merge`: ffmpeg joins them;
@@ -102,6 +102,7 @@
     const fs = (Array.isArray(p.formats) ? p.formats.slice(0, 300) : [])
       .filter((f) => f && typeof f === "object")
       .map((f) => ({
+        width: num(f.width) ? Math.round(f.width) : null,
         height: num(f.height) ? Math.round(f.height) : null,
         fps: num(f.fps),
         video: f.video === true,
@@ -157,10 +158,12 @@
     const rows = heights.map((h) => {
       const best = ytdlpBest(fs.filter((f) => f.video && f.height === h && (merge || f.audio)));
       const fps = best && best.fps > 31 ? ` ${Math.round(best.fps)}fps` : "";
+      // Called by its shorter side, as the app does (an upright 1080 × 1920 is 1080p too).
+      const lines = Math.min(h, ...fs.filter((f) => f.video && f.height === h && f.width).map((f) => f.width));
       const ext = merge ? "mp4" : (best && best.ext) || "mp4";
       const sound = merge && best && !best.audio && bestAudio ? bestAudio.size || 0 : 0;
       const size = best && best.size ? best.size + sound : null;
-      return { key: `v${h}`, label: ltr(`${h}p${fps} ${ext.toUpperCase()}`), ext, size, approx: true, audio: false, choice: -1 };
+      return { key: `v${h}`, label: ltr(`${lines}p${fps} ${ext.toUpperCase()}`), ext, size, approx: true, audio: false, choice: -1 };
     });
     if (bestAudio) rows.push({ key: "audio", label: audioLabel("original", ltr(bestAudio.ext.toUpperCase())), ext: bestAudio.ext, size: bestAudio.size, approx: true, audio: true, choice: -1 });
     if (merge && fs.some((f) => f.audio)) {
@@ -386,7 +389,8 @@
     const EXT = typeof r.ext === "string" ? r.ext.replace(/\W/g, "").slice(0, 12).toUpperCase() : "";
     const ltr = (text) => `⁦${text}⁩`;
     const file = /^file-\d$/.test(key);
-    const height = (/^v(\d{2,4})$/.exec(key) || [])[1] || (file && !r.audio && Number.isFinite(r.height) && r.height > 0 ? String(Math.round(r.height)) : "");
+    const sized = /^v(\d{2,4})$/.exec(key);
+    const height = (sized && ((/(\d{2,4})p\b/.exec(label) || [])[1] || sized[1])) || (file && !r.audio && Number.isFinite(r.height) && r.height > 0 ? String(Math.round(r.height)) : "");
     if (height && EXT) {
       const fps = Number((/(\d{2,3})\s*fps\b/i.exec(label) || [])[1]);
       return t("video_kind_quality", ltr(EXT), ltr(`${height}p${fps > 31 ? fps : ""}`));
