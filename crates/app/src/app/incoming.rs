@@ -733,7 +733,7 @@ impl App {
         }
         let mut answer = ipc::api::ActAnswer::default();
         // Their files removed beside the window once all are off the list (#743).
-        let mut deleting = Vec::new();
+        let mut going = Vec::new();
         for &id in ids {
             let Some(item) = self.item(id) else {
                 answer.skipped.push(ipc::api::Skipped {
@@ -786,8 +786,7 @@ impl App {
                 }
                 _ if running => Some("running: pause it first"),
                 _ => {
-                    let fate = (action == "delete").then_some(crate::trash::Fate::BinElseGood);
-                    deleting.extend(self.remove_download(id, fate));
+                    going.push(id);
                     None
                 }
             };
@@ -799,6 +798,8 @@ impl App {
                 None => answer.done.push(id),
             }
         }
+        let fate = (action == "delete").then_some(crate::trash::Fate::BinElseGood);
+        let deleting = self.take_off(&going, |_| fate);
         self.delete_beside(deleting);
         Ok(answer)
     }

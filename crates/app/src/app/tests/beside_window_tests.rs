@@ -40,7 +40,7 @@ fn look(me: &Item, clearing: Vec<std::sync::mpsc::Receiver<()>>) -> StartLook {
 
 /// Delete with its files: what goes is known on the window's thread without the disk
 /// (`files_of`: a finished file too, else only its part and state files), and removed beside
-/// the window (`delete_files`), the row having left the list at once (`remove_download`
+/// the window (`delete_files`), the row having left the list at once (`take_off`
 /// takes it off after handing the files over). A download added again under the same name
 /// and started while they go waits for them (`Removing`, `StartLook::clearing`): the old
 /// resume state isn't resumed from, it starts afresh there; then nothing is left to wait for.

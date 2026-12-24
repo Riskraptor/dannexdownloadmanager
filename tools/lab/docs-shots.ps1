@@ -106,10 +106,15 @@ function MainTitle([int]$procId) {
   @(Titles $procId | Where-Object { $_ -like "Dannex Download Manager*" -and $_ -notlike "*drop target" })[0]
 }
 function Titles([int]$procId) { [DS]::Of([uint32]$procId) | ForEach-Object { $_.Value } }
-# Close our windows whose title matches (WM_CLOSE), never another process's.
+# Close our windows whose title matches (WM_CLOSE), never another process's, and wait for them to
+# go (5 s at most): the next window of the same title would not count as new.
 function Close-Ours([int]$procId, [string]$like) {
-  [DS]::Of([uint32]$procId) | Where-Object { $_.Value -like $like } |
-    ForEach-Object { [DS]::PostMessage($_.Key, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
+  $going = @([DS]::Of([uint32]$procId) | Where-Object { $_.Value -like $like } | ForEach-Object { $_.Key })
+  $going | ForEach-Object { [DS]::PostMessage($_, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
+  for ($i = 0; $going.Count -and $i -lt 50; $i++) {
+    if (-not @([DS]::Of([uint32]$procId) | Where-Object { $going -contains $_.Key }).Count) { return }
+    Start-Sleep -Milliseconds 100
+  }
 }
 # The window that appeared since `$before` (a dialog), by title; waits up to 10 s (a first
 # window in Chinese, Japanese or Korean loads their large fonts).

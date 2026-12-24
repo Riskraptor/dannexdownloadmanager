@@ -1,6 +1,9 @@
 //! Downloads taken off the list, with their files or without: the files deleted beside the window
 //! (#743), the folders DDM made for them pruned, and Delete's questions.
 
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
 use super::*;
 use crate::trash::Fate;
 
@@ -12,16 +15,52 @@ pub(super) struct Removal {
     /// A video's, with Options' overwrite: its folder and stem, whose files yt-dlp left are
     /// found there (`mdm_tools::video::own_files`), but none named after another download's
     /// name or stem and a dot there (`named`, lowercase).
-    pub(super) yt_dlp: Option<(PathBuf, String, Vec<String>)>,
+    pub(super) yt_dlp: Option<(PathBuf, String, Arc<Vec<String>>)>,
     /// The other downloads' files (lowercase): never removed.
-    pub(super) others: Vec<String>,
+    pub(super) others: Arc<HashSet<String>>,
+}
+
+/// The files of the downloads that stay, for those that go to leave alone: read once for all
+/// that go together. (Read for each, a thousand of ten thousand downloads deleted with their
+/// files took a gigabyte of names, and the window waited for it.)
+pub(super) struct Others {
+    /// Their files (lowercase).
+    files: Arc<HashSet<String>>,
+    /// By folder (lowercase), what the names of the files another download may own start with:
+    /// its name or stem, and a dot. Read only when a video goes.
+    named: HashMap<String, Arc<Vec<String>>>,
+}
+
+impl Others {
+    pub(super) fn of<'a>(stay: impl Iterator<Item = &'a Item>, a_video_goes: bool) -> Others {
+        let mut files = HashSet::new();
+        let mut named: HashMap<String, Vec<String>> = HashMap::new();
+        for i in stay {
+            files.insert(lowercase(&i.dest));
+            if a_video_goes && let Some(folder) = i.dest.parent() {
+                let names = [i.dest.file_name(), i.dest.file_stem()];
+                let names = names.into_iter().flatten();
+                named
+                    .entry(lowercase(folder))
+                    .or_default()
+                    .extend(names.map(|n| format!("{}.", n.to_string_lossy().to_lowercase())));
+            }
+        }
+        Others {
+            files: Arc::new(files),
+            named: named.into_iter().map(|(f, n)| (f, Arc::new(n))).collect(),
+        }
+    }
+}
+
+fn lowercase(p: &std::path::Path) -> String {
+    p.to_string_lossy().to_lowercase()
 }
 
 impl Removal {
     /// The files to remove: those known, and a video's yt-dlp left, found in its folder. Reads
     /// the disk: for a thread other than the window's.
     pub(super) fn files(self) -> Vec<PathBuf> {
-        let low = |p: &std::path::Path| p.to_string_lossy().to_lowercase();
         let mut files = self.files;
         if let Some((dir, stem, named)) = &self.yt_dlp {
             for f in mdm_tools::video::own_files(dir, stem, true) {
@@ -44,7 +83,7 @@ impl Removal {
                 }
             }
         }
-        files.retain(|f| !self.others.contains(&low(f)));
+        files.retain(|f| !self.others.contains(&lowercase(f)));
         files
     }
 
@@ -198,7 +237,7 @@ impl Removing {
 }
 
 /// One download's Delete with its files, handed from the window's thread to beside it
-/// (`App::remove_download`, `App::delete_beside`, #743): its files ([`replacement`]: a video's
+/// (`App::take_off`, `App::delete_beside`, #743): its files ([`replacement`]: a video's
 /// yt-dlp leftovers and pieces folders too), its finished files when it was finished (a failure
 /// to remove one is said), its own folder when it saved several (removed once empty), its name
 /// for that message, and the folder DDM made for it, removed once empty ([`Prune`]).
@@ -239,7 +278,7 @@ impl App {
         self.remove_downloads(&[id], false);
     }
 
-    /// Take downloads off the list (not while they run; see [`Self::remove_download`]). When
+    /// Take downloads off the list (not while they run; see [`Self::take_off`]). When
     /// the selection goes with them, the row that comes after them is selected, as in Explorer,
     /// so Delete can be pressed again.
     pub(super) fn remove_downloads(&mut self, ids: &[u64], files: bool) {
@@ -262,10 +301,7 @@ impl App {
         let before = self.shown_ids();
         self.extracts.forget(ids);
         self.after_forget(ids);
-        let deleting = ids
-            .iter()
-            .filter_map(|id| self.remove_download(*id, fate(*id)))
-            .collect();
+        let deleting = self.take_off(ids, fate);
         self.delete_beside(deleting);
         let after = self.shown_ids();
         self.selection.after_removal(&before, &after);
@@ -295,21 +331,46 @@ impl App {
         });
     }
 
-    /// Take a download off the list (not while it runs); with a `fate`, its file goes from its
-    /// folder too: a finished one to the bin or for good, as it says, the data so far always for
-    /// good, and a torrent's files for good when its session runs. The
-    /// row leaves at once; its files are handed back, for the caller to remove beside the window
-    /// (`delete_beside`, #743: a sleeping hard disk, a USB drive or a network folder can take
-    /// seconds to answer), a download that would write among them meanwhile (added again,
-    /// started) waiting for them to go (`Removing`).
+    /// Take downloads off the list (not those that run); with a `fate`, a download's file goes
+    /// from its folder too: a finished one to the bin or for good, as it says, the data so far
+    /// always for good, and a torrent's files for good when its session runs. The
+    /// rows leave at once, together; their files are handed back, for the caller to remove beside
+    /// the window (`delete_beside`, #743: a sleeping hard disk, a USB drive or a network folder
+    /// can take seconds to answer), a download that would write among them meanwhile (added
+    /// again, started) waiting for them to go (`Removing`).
     #[must_use]
-    pub(super) fn remove_download(&mut self, id: u64, fate: Option<Fate>) -> Option<Deleting> {
-        let mut deleting = None;
-        if self.item(id).is_some_and(|i| i.live.is_none()) {
-            self.release_link(id);
-            self.take_made();
-            let row = model::row(&self.items, id);
-            if let Some((i, spec)) = row.and_then(|i| Some((i, i.torrent.as_ref()?))) {
+    pub(super) fn take_off(
+        &mut self,
+        ids: &[u64],
+        fate: impl Fn(u64) -> Option<Fate>,
+    ) -> Vec<Deleting> {
+        let still = |id: &u64| model::row(&self.items, *id).is_some_and(|i| i.live.is_none());
+        let going: HashSet<u64> = ids.iter().copied().filter(still).collect();
+        if going.is_empty() {
+            return Vec::new();
+        }
+        for id in &going {
+            self.release_link(*id);
+        }
+        self.take_made();
+        // In one pass: each taken out alone moved the rest of a long list up once more.
+        let gone: Vec<Item> = self
+            .items
+            .extract_if(.., |i| going.contains(&i.id))
+            .collect();
+        for q in &mut self.queues {
+            q.items.retain(|id| !going.contains(id));
+        }
+        self.progress.retain(|p| !going.contains(&p.id));
+        self.clearing.retain(|id, _| !going.contains(id));
+        self.selection.forget(&going);
+        self.dirty = true;
+        let others = (gone.iter().any(|i| fate(i.id).is_some()))
+            .then(|| Others::of(self.items.iter(), gone.iter().any(|i| i.video.is_some())));
+        let mut deleting = Vec::new();
+        for i in &gone {
+            let fate = fate(i.id);
+            if let Some(spec) = &i.torrent {
                 let delete = fate.is_some().then(|| {
                     let (name, prune) = (i.file_name.clone(), self.prune_for(i));
                     let ctx = self.ui_ctx.clone();
@@ -324,10 +385,8 @@ impl App {
                     }) as Box<dyn FnOnce(Vec<(PathBuf, std::io::Error)>) + Send>
                 });
                 self.torrent_host.forget(&self.rt, spec, delete);
-            } else if let Some(fate) = fate
-                && let Some(i) = row
-                && let Some(mut removal) = replacement(&self.items, id, true)
-            {
+            } else if let (Some(fate), Some(others)) = (fate, &others) {
+                let mut removal = removal_of(i, others, true);
                 let own = own_files(i);
                 if let Some(own) = &own {
                     removal.files.retain(|f| *f != i.dest);
@@ -336,7 +395,7 @@ impl App {
                 // The file itself: one that can't go (open in a player) is said, not skipped
                 // silently (`delete_files`); the row still leaves the list. A video's leftovers
                 // (yt-dlp's, the engine's pieces folders) go with it.
-                deleting = Some(Deleting {
+                deleting.push(Deleting {
                     removal,
                     // A folder there before it stays, though empty now.
                     own: (own.is_some() && !i.preexisting_folder).then(|| Prune {
@@ -354,19 +413,11 @@ impl App {
                     fate,
                 });
             }
-            self.items.retain(|i| i.id != id);
-            for q in &mut self.queues {
-                q.items.retain(|i| *i != id);
-            }
-            self.progress.retain(|p| p.id != id);
-            self.clearing.remove(&id);
-            self.selection.forget(id);
-            self.dirty = true;
         }
         deleting
     }
 
-    /// Delete with its files, for the downloads taken off the list (`remove_download`): their
+    /// Delete with its files, for the downloads taken off the list (`take_off`): their
     /// files removed beside the window, one after the other on one thread (#743), each under way
     /// meanwhile (`Removing`: a start among them waits for its own to go). A failure's message
     /// (`delete_files`) shows once it is done.
@@ -791,8 +842,13 @@ pub(super) fn replacement(items: &[Item], id: u64, yt_dlp: bool) -> Option<Remov
     if item.live.is_some() {
         return None;
     }
-    let low = |p: &std::path::Path| p.to_string_lossy().to_lowercase();
-    let others: Vec<&Item> = items.iter().filter(|i| i.id != id).collect();
+    let others = items.iter().filter(|i| i.id != id);
+    let others = Others::of(others, yt_dlp && item.video.is_some());
+    Some(removal_of(item, &others, yt_dlp))
+}
+
+/// [`replacement`] of `item`, the downloads that stay known already.
+pub(super) fn removal_of(item: &Item, others: &Others, yt_dlp: bool) -> Removal {
     let dest = &item.dest;
     let mut files = Vec::new();
     if item.status == Status::Complete {
@@ -804,23 +860,17 @@ pub(super) fn replacement(items: &[Item], id: u64, yt_dlp: bool) -> Option<Remov
     files.extend(mdm_engine::state::legacy_files(dest));
     let yt_dlp = match (dest.parent(), dest.file_stem()) {
         (Some(dir), Some(stem)) if yt_dlp && item.video.is_some() => {
-            let folder = low(dir);
-            let named = others
-                .iter()
-                .filter(|o| o.dest.parent().is_some_and(|p| low(p) == folder))
-                .flat_map(|o| [o.dest.file_name(), o.dest.file_stem()])
-                .flatten()
-                .map(|n| format!("{}.", n.to_string_lossy().to_lowercase()))
-                .collect();
-            Some((dir.to_owned(), stem.to_string_lossy().into_owned(), named))
+            let named = others.named.get(&lowercase(dir)).cloned();
+            let stem = stem.to_string_lossy().into_owned();
+            Some((dir.to_owned(), stem, named.unwrap_or_default()))
         }
         _ => None,
     };
-    Some(Removal {
+    Removal {
         files,
         yt_dlp,
-        others: others.iter().map(|o| low(&o.dest)).collect(),
-    })
+        others: others.files.clone(),
+    }
 }
 
 /// Remove `files` (one that isn't there, or can't go, is left as it is). For a thread other than

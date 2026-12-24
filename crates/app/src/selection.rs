@@ -139,15 +139,11 @@ impl Selection {
         }
     }
 
-    /// A download left the list (deleted).
-    pub fn forget(&mut self, id: u64) {
-        self.ids.retain(|s| *s != id);
-        if self.focus == Some(id) {
-            self.focus = None;
-        }
-        if self.anchor == Some(id) {
-            self.anchor = None;
-        }
+    /// Downloads left the list (deleted).
+    pub fn forget(&mut self, gone: &HashSet<u64>) {
+        self.ids.retain(|id| !gone.contains(id));
+        self.focus = self.focus.filter(|id| !gone.contains(id));
+        self.anchor = self.anchor.filter(|id| !gone.contains(id));
     }
 
     /// Rows were taken off the list (`before` → `after`, as shown): if nothing selected is
@@ -156,10 +152,11 @@ impl Selection {
         if !self.ids.is_empty() {
             return;
         }
+        let after: HashSet<&u64> = after.iter().collect();
         let Some(gone) = before.iter().position(|id| !after.contains(id)) else {
             return;
         };
-        let left = |id: &&u64| after.contains(id);
+        let left = |id: &&u64| after.contains(*id);
         let next = before[gone..]
             .iter()
             .find(left)
@@ -224,15 +221,13 @@ mod tests {
         s.set(3);
         s.apply(Pick::Range { to: 3, add: false }, &[1, 2, 3, 4, 5, 6]);
         // Rows 3 and 4 deleted: 5 is selected.
-        for id in s.ids().to_vec() {
-            s.forget(id);
-        }
+        s.forget(&HashSet::from([3, 4]));
         s.after_removal(&[1, 2, 3, 4, 5, 6], &[1, 2, 5, 6]);
         assert_eq!(s.ids(), &[5]);
         // The last row deleted: the one before it.
-        s.forget(6);
+        s.forget(&HashSet::from([6]));
         s.set(6);
-        s.forget(6);
+        s.forget(&HashSet::from([6]));
         s.after_removal(&[1, 2, 5, 6], &[1, 2, 5]);
         assert_eq!((s.ids(), s.focus()), (&[5][..], Some(5)));
         // Something still selected: left alone.
@@ -278,7 +273,7 @@ mod tests {
         s.apply(Pick::Toggle(2), &ROWS);
         s.retain(&[15, 12, 11, 10]);
         assert_eq!(s.ids(), [15, 11, 10], "list order, hidden ones dropped");
-        s.forget(11);
+        s.forget(&HashSet::from([11]));
         assert!(!s.contains(11));
         s.apply(Pick::Only(4), &ROWS);
         assert_eq!(s.one(), Some(14));

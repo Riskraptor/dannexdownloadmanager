@@ -460,6 +460,41 @@ fn overwrite_reads_and_removes_its_files_beside_the_window() {
     assert!(!nowhere.exists());
 }
 
+/// Several downloads deleted together with their files: the files of the downloads that stay are
+/// read once for all of them, and left alone, as when each was deleted by itself.
+#[test]
+fn downloads_deleted_together_leave_the_others_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    let gone = [
+        video_row(1, d, "Clip.mp4", Status::Complete),
+        video_row(2, d, "Song.mp4", Status::Complete),
+        // The same file as a download that stays.
+        video_row(3, d, "Shared.mp4", Status::Complete),
+    ];
+    let stay = [
+        video_row(4, d, "Clip.f137.mp4", Status::Stopped),
+        video_row(5, d, "shared.MP4", Status::Complete),
+    ];
+    let files = [
+        "Clip.mp4",
+        "Clip.en.srt",
+        "Song.mp4",
+        "Song.en.srt",
+        "Clip.f137.mp4.part",
+        "Shared.mp4",
+    ];
+    for f in files {
+        std::fs::write(d.join(f), b"x").unwrap();
+    }
+    let others = Others::of(stay.iter(), true);
+    for i in &gone {
+        removal_of(i, &others, true).run();
+    }
+    let left: Vec<&str> = (files.into_iter()).filter(|f| d.join(f).exists()).collect();
+    assert_eq!(left, ["Clip.f137.mp4.part", "Shared.mp4"]);
+}
+
 /// #743: a paired device's link over one already there (Overwrite): the old one's files go
 /// beside the window first, then the new one's folder is looked at (its name free again, as
 /// when they went on the window's thread) and its start, which waits for them, is told.
