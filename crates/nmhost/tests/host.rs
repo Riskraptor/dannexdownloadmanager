@@ -154,7 +154,7 @@ fn rules_hand_off_and_the_status_per_browser() {
     );
     assert_eq!(
         rules["menu"],
-        serde_json::json!(["link", "selected", "all", "images"])
+        serde_json::json!(["link", "selected", "all", "images", "tabs"])
     );
     assert_eq!(
         replies[2],

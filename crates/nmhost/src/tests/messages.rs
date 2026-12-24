@@ -95,7 +95,7 @@ fn rules_say_everything_the_extension_needs() {
         "{json}"
     );
     assert!(
-        json.contains(r#""menu":["link","selected","all","images","media"]"#),
+        json.contains(r#""menu":["link","selected","all","images","media","tabs"]"#),
         "{json}"
     );
     // Magnet links clicked in a page: DDM's once Torrent settings say it opens them.
@@ -114,7 +114,7 @@ fn rules_say_everything_the_extension_needs() {
             take: ""
         })
     );
-    assert_eq!(r.menu, Some(vec!["link", "selected", "all"]));
+    assert_eq!(r.menu, Some(vec!["link", "selected", "all", "tabs"]));
     // The same keys for both: the browser's (as Alt always was).
     rules.key_force = "shift".into();
     assert_eq!(answer(hello(), &rules).keys.unwrap().force, "");
