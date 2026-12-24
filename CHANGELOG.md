@@ -406,6 +406,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   Deleting thousands of downloads at once, which held the window for many seconds and could take
   gigabytes of memory, is done at once.
 - Fixed: in a low window, Search's details lost a torrent's files; they scroll now.
+- Fixed: File Properties wrote the last try's date in English in every language, and cut off its
+  Browse button's word in some.
+- Fixed: the crash report window, left open, kept drawing itself every second.
 - **Screen readers name every box by its own label,** also where a window draws the label after it
   (Download video's From and Subtitles).
 - **Right to left,** a site's English error message reads in its own direction.

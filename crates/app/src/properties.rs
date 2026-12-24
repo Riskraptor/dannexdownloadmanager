@@ -284,24 +284,28 @@ impl Properties {
             Some(dir) => dir.join(&item.file_name),
             None => item.dest.clone(),
         };
-        readonly(
-            ui,
-            r(o, col, 140.0 + dy, 383.0 - col, 23.0),
-            &dest.display().to_string(),
-        );
         // A finished file is moved (Move); one that isn't gets a new folder (Browse...), as IDM's
         // File Properties has it, what came in of it going along.
+        let label = if complete {
+            // i18n: verb: move the file to another folder
+            crate::i18n::mark("Move")
+        } else {
+            // i18n: File Properties of a download not finished: choose another folder for it
+            crate::i18n::mark("Browse...")
+        };
+        // The button as wide as its word needs, from the path's room.
+        let wide = winui::button_fit_width(&p, label, 73.0, 130.0);
+        let path_w = 383.0 - col - (wide - 73.0);
+        readonly(
+            ui,
+            r(o, col, 140.0 + dy, path_w, 23.0),
+            &dest.display().to_string(),
+        );
         let movable = !running && (complete || item.downloaded == 0 || item.data_can_move());
         let pick = winui::button_light(
             ui,
-            r(o, 393.0, 141.0 + dy, 73.0, 21.0),
-            if complete {
-                // i18n: verb: move the file to another folder
-                "Move"
-            } else {
-                // i18n: File Properties of a download not finished: choose another folder for it
-                crate::i18n::mark("Browse...")
-            },
+            r(o, 466.0 - wide, 141.0 + dy, wide, 21.0),
+            label,
             if movable {
                 ButtonKind::Normal
             } else {
@@ -478,11 +482,12 @@ impl Properties {
         // The buttons' row, under those rows when they are there.
         let by = dy + safety_rows(item);
         if !complete {
-            let last = item.last_try.clone().unwrap_or_default();
+            // As the list writes it: a stored date is always in English.
+            let last = item.last_try.as_deref().map(crate::model::date_text);
             let last_try = crate::i18n::fmt(
                 // i18n: {last} = the date and time of the last attempt to download
                 crate::i18n::t("Last try  {last}"),
-                &[("last", &last)],
+                &[("last", &last.unwrap_or_default())],
             );
             fit(ui, 11.0, 396.0 + dy, &last_try);
         }

@@ -612,6 +612,20 @@ the others; `MDM_SYNTHETIC_LIST=10000` (with a scratch `MDM_DATA_DIR`) adds that
 every row selected when `MDM_BENCH_SELECTED=1`. An idle
 window has no frames but its clock's (one every 2 s); the list makes only the rows in view.
 
+How DDM holds up with a long list is measured with `tools/lab/scale.ps1` before a release, against
+these budgets. The release build of 24 December 2026 (Ryzen AI 7 350, Windows 11, no torrents):
+
+| Downloads in the list | Start to the main window | Memory | Processor while idle (of one core) |
+|---|---|---|---|
+| 0 | 0.6 s (budget 1 s) | 162 MB (200) | 0.6 % (1 %) |
+| 10,000 | 0.7 s (1.2 s) | 253 MB (300) | 2.3 % (3 %) |
+| 50,000 | 0.9 s (1.5 s) | 503 MB (600) | 2.4 % (3 %) |
+
+The idle work of a long list is the look for finished files that were deleted or moved
+(`app/disk.rs`), on a thread of its own; it rests fifty times as long as it took. What goes through
+the list keeps to one pass whatever is done to it: a row is found by its number with `model/find.rs`,
+and many rows leave it together with `App::take_off` (4,000 of 10,000 in 0.2 s).
+
 The time from a browser's download to Download File Info and to the file's first bytes is logged
 step by step (`start time:` lines: the host's hand-over, the window's pass that takes it, the
 dialog shown, the address answered, the early start, the first bytes; `starttime.rs`), and

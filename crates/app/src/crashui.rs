@@ -467,11 +467,19 @@ impl eframe::App for ReportWindow {
                 self.recovered = true;
             }
         }
-        if !self.recovered && !self.app_alive() {
+        let alive = self.app_alive();
+        if !self.recovered && !alive {
             self.driver_kept_it();
         }
-        // DDM's state is checked now and then (a frozen one may recover or be ended).
-        ui.ctx().request_repaint_after(Duration::from_secs(1));
+        // DDM's state is checked now and then (a frozen one may recover or be ended). Of one that is
+        // gone nothing changes any more: the window, once it has its place and its caption, draws
+        // only when it is used (left open, it took 6% of a core).
+        let settled = self.fitted;
+        #[cfg(windows)]
+        let settled = settled && self.caption_dwm;
+        if alive || !settled {
+            ui.ctx().request_repaint_after(Duration::from_secs(1));
+        }
         egui::CentralPanel::no_frame()
             .frame(egui::Frame::new().fill(winui::BG()))
             .show(ui, |ui| {
