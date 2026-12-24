@@ -1046,6 +1046,17 @@
           },
           "type": "array"
         },
+        "tab": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TabLinks"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "From the browser's Download links from all open tabs: the tab `links` were read from\n(its address is `referer`), one command for each tab, those without a link too."
+        },
         "token": {
           "description": "The `token` from ipc.json (it changes at every start of the app).",
           "type": "string"
@@ -1450,6 +1461,44 @@
           "type": "string"
         },
         "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "TabLinks": {
+      "description": "The open tab a command's links were read from ([`Command::tab`]).",
+      "properties": {
+        "batch": {
+          "default": "",
+          "description": "The gathering it is part of, as the extension names it, and the tab's number in its\nbrowser: what `session::Tabs` closes.",
+          "type": "string"
+        },
+        "closes": {
+          "default": false,
+          "description": "Its browser hears the app (its extension's port is open): the tab can be closed from here.",
+          "type": "boolean"
+        },
+        "done": {
+          "default": 0,
+          "description": "How many tabs of the gathering have been read, this one with them, and how many it has.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "default": 0,
+          "format": "int64",
+          "type": "integer"
+        },
+        "of": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "title": {
           "default": "",
           "type": "string"
         }
