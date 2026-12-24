@@ -14,13 +14,16 @@ Key facts:
 - Also: themes (Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua), View → Interface size, a link grabber with archive extraction, image galleries, RSS feeds for torrents, debrid accounts (Real-Debrid, AllDebrid, Premiumize), downloads held to one network adapter with a kill switch, a chosen DNS, the server's country and round trip, a phone remote control on the local network, a headless server mode (Docker, Unraid), and sign-ins in the system's keychain. Each has a page under https://dannex.kavangi.co.ke/features/.
 - Movies (from 2.5): films in the public domain or openly licensed play while they download; any other film or series can be searched and read about (The Movie Database). Continue watching and Watch later.
 - One download over several internet connections at once (from 2.5): Wi-Fi, a cable and a phone's data, each with its own speed limit and data allowance.
+- Play while downloading (from 2.5): a video or a song from the web plays in the Dannex Player before it is whole, the part being watched fetched first (torrents already did); the player says what it waits for and offers the next episode.
+- Whole playlists and channels (from 2.5), each in its own folder and numbered, with subtitles in the chosen languages for every video; the links of all the browser's open tabs in one Link grabber list.
+- DDM for Android 2.5: a browser of its own (it lists a page's videos, songs, subtitles, files and pictures to save), videos and playlists saved on the phone itself, named queues, and downloads that go on after the phone closed the app or restarted.
 - Library and Dannex Player: downloaded films, series, music and podcasts sorted by what they are (one All view with a filter, an order and a search box), Continue watching, and a player with a playlist and menus for speed, subtitles and sound tracks.
 - Written in Rust with egui. Made by the Dannex Download Manager contributors.
 
 ## Pages
 
 - [Download](https://dannex.kavangi.co.ke/download.html): Windows installer and portable zip, macOS .dmg, Linux AppImage/.deb/.rpm/.tar.gz, browser extension, checksums
-- [DDM for Android](https://dannex.kavangi.co.ke/android.html): the phone app (Android 6 and later): downloads, torrents and Dannex Player on the phone, and the computer's DDM from anywhere
+- [DDM for Android](https://dannex.kavangi.co.ke/android.html): the phone app (Android 6 and later): downloads, torrents and Dannex Player on the phone, and the computer's DDM from anywhere; its own browser, videos and queues from 2.5
 - [Free IDM alternative](https://dannex.kavangi.co.ke/idm-alternative.html): Dannex Download Manager as a free, open-source alternative to Internet Download Manager, compared side by side with IDM and with nine other free download managers (Free Download Manager, AB Download Manager, Motrix, Neat Download Manager, Prism, JDownloader 2, Xtreme Download Manager, Gopeed, DOWNitUP)
 - [What it does](https://dannex.kavangi.co.ke/features/): a page for each feature, with its window, where it is in the app and what it can't do yet
 - [Themes](https://dannex.kavangi.co.ke/themes.html): every built-in theme, light and dark, and how to make your own
