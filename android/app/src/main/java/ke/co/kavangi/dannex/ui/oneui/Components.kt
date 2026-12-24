@@ -148,6 +148,7 @@ fun OneRow(
     trailing: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     titleMaxLines: Int = 2,
+    summaryMaxLines: Int = Int.MAX_VALUE,
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -196,6 +197,7 @@ fun OneRow(
                     summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (summaryAccent && enabled) c.accent else c.textSecondary,
+                    maxLines = summaryMaxLines, overflow = TextOverflow.Ellipsis,
                 )
             }
         }

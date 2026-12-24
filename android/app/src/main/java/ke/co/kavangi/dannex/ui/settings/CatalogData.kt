@@ -133,8 +133,15 @@ internal val DATA_ITEMS = listOf(
             e.ask(Ask.Confirm(title, text, e.string(R.string.action_reset), destructive = true) {
                 e.launch {
                     val before = e.g.settings.current()
+                    val browser = e.g.browserSettings.current()
                     e.g.settings.replace(before.reset())
-                    e.say(done, undo) { e.launch { e.g.settings.replace(before) } }
+                    e.g.browserSettings.update { it.reset() }
+                    e.say(done, undo) {
+                        e.launch {
+                            e.g.settings.replace(before)
+                            e.g.browserSettings.update { browser }
+                        }
+                    }
                 }
             })
         })

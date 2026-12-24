@@ -93,6 +93,8 @@ sealed interface Opening {
             MainActivity.ACTION_SEND_FILES -> Send(intent.getStringExtra(MainActivity.EXTRA_COMPUTER))
             MainActivity.ACTION_ADD -> Add
             MainActivity.ACTION_BROWSE -> intent.getStringExtra(MainActivity.EXTRA_LINK)?.let(::Page) ?: Tab(Tabs.BROWSER)
+            // A web link of another app, while Dannex opens those (Settings → Browser).
+            Intent.ACTION_VIEW -> intent.dataString?.takeIf { ke.co.kavangi.dannex.browser.Address.isWeb(it) }?.let(::Page)
             else -> null
         }
     }
@@ -311,7 +313,14 @@ private fun MainTabs(
                         openSettings = { nav.open(Routes.SETTINGS) },
                         openPair = { nav.open(Routes.pair()) },
                     )
-                    Tabs.BROWSER -> ke.co.kavangi.dannex.ui.browser.BrowserScreen(openUrl = openUrl, onOpened = onUrlOpened)
+                    Tabs.BROWSER -> ke.co.kavangi.dannex.ui.browser.BrowserScreen(
+                        openUrl = openUrl, onOpened = onUrlOpened,
+                        to = ke.co.kavangi.dannex.ui.browser.BrowserWays(
+                            downloads = { onTab(Tabs.PHONE) },
+                            settings = { nav.open(Routes.settings(ke.co.kavangi.dannex.ui.settings.Cat.BROWSER)) },
+                            torrent = { nav.open(Routes.torrent(it)) },
+                        ),
+                    )
                     Tabs.SEARCH -> SearchWithResult(width, nav)
                     Tabs.COMPUTERS -> ComputersScreen(
                         openComputer = { nav.open(Routes.computer(it)) }, openPair = { nav.open(Routes.pair()) },

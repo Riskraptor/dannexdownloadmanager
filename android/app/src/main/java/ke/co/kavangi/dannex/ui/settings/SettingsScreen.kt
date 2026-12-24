@@ -67,6 +67,7 @@ private fun catSummary(cat: Cat, e: Env): String = when (cat) {
     Cat.SAVING -> savingSummary(e)
     Cat.DOWNLOADS -> downloadsSummary(e)
     Cat.NETWORK -> networkSummary(e)
+    Cat.BROWSER -> browserSummary(e)
     Cat.SHARING -> sharingSummary(e)
     Cat.COMPUTERS -> computersSummary(e)
     Cat.TORRENTS -> torrentsSummary(e)
