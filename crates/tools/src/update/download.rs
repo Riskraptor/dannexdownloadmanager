@@ -53,6 +53,7 @@ pub fn worth_retrying(e: &Error) -> bool {
                 || h.is_timeout()
                 || h.is_request()
                 || h.is_body()
+                || h.is_decode()
                 || h.status()
                     .is_some_and(|s| s.is_server_error() || s.as_u16() == 429)
         }
