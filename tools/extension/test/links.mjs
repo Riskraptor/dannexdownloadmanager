@@ -2,17 +2,17 @@
 // the browser for another DDM (links.html).
 import assert from "node:assert/strict";
 import { fakeApi, load, natives, ok, remoteAsked, serve, settle } from "./harness.mjs";
-import { ownAsk } from "./helpers.mjs";
+import { button, ownAsk } from "./helpers.mjs";
 import { runPage } from "./status-page.mjs";
 
 const PAGE = "https://big.test/list";
 // "Download all links" on a page that has `links` (and `texts`).
-async function downloadAll({ links, texts = links.map(() => ""), private: incognito = false, remote = null, reply }) {
+async function downloadAll({ links, texts = links.map(() => ""), private: incognito = false, remote = null, reply, firefox = false }) {
   const tabs = { 9: { id: 9, url: PAGE, title: "List", incognito } };
-  const { api, calls, listeners, store } = fakeApi({ firefox: false, tabs, ...(reply ? { reply } : {}) });
+  const { api, calls, listeners, store } = fakeApi({ firefox, tabs, ...(reply ? { reply } : {}) });
   const inPage = api.scripting.executeScript;
   api.scripting.executeScript = async (q) => (q.func && q.func.name === "pageLinks" ? [{ result: { links, texts } }] : inPage(q));
-  load(api, false);
+  load(api, firefox);
   await settle();
   store.remote = remote;
   await listeners.menu({ menuItemId: "mdm-all", pageUrl: PAGE, frameId: 0 }, tabs[9]);
@@ -44,7 +44,8 @@ async function downloadAll({ links, texts = links.map(() => ""), private: incogn
 }
 
 // Another DDM chosen: the page's links are ticked in the browser and added there, into its main
-// queue, which is started; nothing goes to this computer's DDM.
+// queue, which is started; nothing goes to this computer's DDM. A private window's only where the
+// browser opens the page in a private window (Firefox): Chromium would show them in a normal one.
 {
   const remote = { url: "https://nas.test:8463/", token: "k" };
   serve({
@@ -53,7 +54,10 @@ async function downloadAll({ links, texts = links.map(() => ""), private: incogn
     "https://nas.test:8463/api/queue": { body: "{}" },
   });
   const links = ["https://big.test/a.zip", "https://big.test/about", "https://big.test/b.iso?x=1"];
-  const { calls, listeners, sent } = await downloadAll({ links, texts: ["A", "About", ""], private: true, remote });
+  const chromium = await downloadAll({ links, private: true, remote });
+  assert.equal(chromium.sent.length + chromium.calls.filter((c) => c[0] === "openTab").length, 0, "nothing listed, nowhere");
+  assert.equal(button(chromium.calls).title, "toolbar_private_links");
+  const { calls, listeners, sent } = await downloadAll({ links, texts: ["A", "About", ""], private: true, remote, firefox: true });
   assert.equal(sent.length, 0, "not this computer's");
   const opened = calls.filter((c) => c[0] === "openTab").map((c) => c[1]);
   assert.equal(opened.length, 1);

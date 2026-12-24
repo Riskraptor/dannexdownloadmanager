@@ -131,7 +131,17 @@ const gather = async (made, tab = { id: 1, url: "https://a.test/", incognito: fa
   ]);
   const woken = made.calls.filter((c) => c[0] === "reload" || c[0] === "discard");
   assert.deepEqual(woken, [["reload", 1], ["discard", 1]]);
-  ok("open tabs: a file's tab, and a sleeping one put back to sleep");
+  // A sleeping tab whose address names a file DDM takes: that file's link, never loaded again (it
+  // would be a download of its own), in Firefox neither (no tab of ours for it).
+  for (const firefox of [false, true]) {
+    const sleeper = browser([{ id: 5, url: "https://a.test/report.pdf?v=2", title: "Report", discarded: true, page: page() }], { tabSites: "" }, { firefox });
+    sleeper.api.tabs.update = async (...a) => sleeper.calls.push(["go", ...a]);
+    await start(sleeper);
+    await gather(sleeper);
+    assert.deepEqual(tabsSent(sleeper.calls).map((m) => [m.tab.id, m.links]), [[5, ["https://a.test/report.pdf?v=2"]]]);
+    assert.ok(!sleeper.calls.some((c) => ["reload", "discard", "new-tab", "go"].includes(c[0])), firefox ? "Firefox" : "Chromium");
+  }
+  ok("open tabs: a file's tab, and a sleeping one put back to sleep; a sleeping file sleeps on");
 }
 
 // Firefox leaves a sleeping tab an extension reloads at an empty page: there it sleeps on, never

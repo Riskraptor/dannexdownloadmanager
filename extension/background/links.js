@@ -52,6 +52,12 @@ async function sendLinks(parts) {
 const PICKS_KEPT = 5;
 const picks = new Map();
 async function pickLinks(message) {
+  // A private window's links are listed only in a private window. Chromium shows no page of an
+  // extension's there (they open in a normal window): none listed, and the button says why.
+  if (message.private && !FIREFOX) {
+    toolbarSaid("–", BADGE_GREY, "toolbar_private_links");
+    return { ok: false, why: "said" };
+  }
   const r = await storedRules();
   const listed = typePatterns((r && r.types) || DEFAULT_TYPES);
   const texts = message.texts || [];

@@ -175,9 +175,11 @@ pub(super) fn show(g: &mut Grabber, ui: &mut Ui, list: Rect) {
     }
 }
 
-/// A browser with DDM's extension is open, its line to DDM too: its tabs can be asked for.
+/// A browser with DDM's extension is open, its line to DDM too, and the extension is one that
+/// reads the open tabs (an older one, the browser not updated yet, takes no notice): its tabs can
+/// be asked for.
 fn browsers_hear() -> bool {
-    mdm_ipc::session::Hub::global().lines() > 0
+    mdm_ipc::session::tab_readers() > 0
 }
 
 /// The list with nothing in it: why, and what can be done about it.

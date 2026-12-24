@@ -37,24 +37,24 @@ async function handOff(d) {
 const DRIVE_PRINT = /^https?:\/\/doc-[a-z0-9-]+[.-]apps-viewer\.googleusercontent\.com(:[0-9]+)?\/viewer\/secure\/pdf\//i;
 
 // Files only the page they come from can fetch, or that it fetches for itself: the browser's,
-// whatever Options say.
+// whatever Options say. Written as the browser's network rules take them too: opened.js never
+// makes one of them a download either, which the browser would then save as the extension left it.
 const PAGE_ONLY = [
   // Colab's runtime proxy uses an ephemeral token tied to the browser's partitioned session.
   // Only the actual proxy transfer URL is left to the browser: a normal file linked from a Colab
   // notebook must still be capturable by DDM (#603).
-  (u, host) =>
-    (host === "prod.r.colab.dev" || host.endsWith(".prod.r.colab.dev") || /(?:^|[-.])colab\.googleusercontent\.com$/.test(host)) &&
-    u.searchParams.has("colab-runtime-proxy-token"),
+  /^https?:\/\/([^/?#]*\.)?prod\.r\.colab\.dev(:[0-9]+)?\/[^#]*[?&]colab-runtime-proxy-token(=|&|#|$)/i,
+  /^https?:\/\/([^/?#]*[.-])?colab\.googleusercontent\.com(:[0-9]+)?\/[^#]*[?&]colab-runtime-proxy-token(=|&|#|$)/i,
   // Telegram Web's own script puts a file together in the page and gives it an address of the
   // page's, which Telegram's server only answers with the page again.
-  (u, host) => host === "web.telegram.org",
-  (u) => DRIVE_PRINT.test(u.href),
+  /^https?:\/\/web\.telegram\.org(:[0-9]+)?\//i,
+  DRIVE_PRINT,
 ];
 function pageOnly(...urls) {
   return urls.some((value) => {
     try {
-      const u = new URL(value);
-      return PAGE_ONLY.some((is) => is(u, u.hostname.toLowerCase()));
+      const { href } = new URL(value);
+      return PAGE_ONLY.some((re) => re.test(href));
     } catch {
       return false;
     }

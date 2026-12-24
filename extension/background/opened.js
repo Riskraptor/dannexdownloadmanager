@@ -117,9 +117,10 @@ async function syncOpenedRuleNow() {
   };
   const esc = (h) => h.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*");
   // Options' excluded addresses keep opening too: the extension leaves them to the browser, which
-  // would otherwise save the file the rule made an attachment instead of showing it.
+  // would otherwise save the file the rule made an attachment instead of showing it; so do the
+  // files only their page can use (capture.js PAGE_ONLY).
   const filters = [
-    DRIVE_PRINT.source,
+    ...PAGE_ONLY.map((re) => re.source),
     ...hosts.wild.map((h) => `^[a-z]+://([^/]*\\.)?${esc(h)}(:[0-9]+)?/`),
     ...((rules && rules.excludedAddresses) || []).map(addressRegex).filter(Boolean),
   ];

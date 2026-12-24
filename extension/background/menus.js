@@ -255,6 +255,8 @@ function pageLinks(selectedOnly) {
 const CONNECTION = ["not-installed", "forbidden", "not-running", "host-failed"];
 const SECTIONS = [...CONNECTION, "too-large", "update-app", "options"];
 function explain(why) {
+  // Said on the toolbar button already.
+  if (why === "said") return;
   if (!why || CONNECTION.includes(why)) {
     openStatusPage().catch(() => {});
     return;

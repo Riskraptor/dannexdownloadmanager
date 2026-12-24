@@ -867,6 +867,10 @@
     "message": "No link was found in the open tabs.",
     "description": "the extension's toolbar button's tooltip for a few seconds after Download links from all open tabs, when no open page has a link"
   },
+  "toolbar_private_links": {
+    "message": "A private window's links can't be listed for the other DDM in this browser: its page would open in a normal window.",
+    "description": "the extension's toolbar button's tooltip for a few seconds after Download all links (or selected links, all images, all videos, links from all open tabs) in a private window while downloads go to Dannex Download Manager on another computer: the page where they are ticked can't open in a private window in this browser (Chrome, Edge...), so nothing was listed"
+  },
   "toolbar_no_links": {
     "message": "This page has no links to download.",
     "description": "the extension's toolbar button's tooltip for a few seconds after Download all links from this page (its right-click menu) when the current tab has no links"

@@ -623,7 +623,7 @@
 #. window title in extracting archives (a download's log, the Archive password window)
 #. window title: 7-Zip (a program's name) must be installed
 	7-Zip needed	7-Zip needed
-#. tab in the main window
+#. tab in the main window; item in the Categories tree in the Download video window
 	720p	720p
 #. text in the Options window
 #. Options → Archives: {path} is where 7-Zip's program is
@@ -11239,6 +11239,9 @@ extension	A list of videos: choose them in Dannex Download Manager	A list of vid
 #. the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it): the app is newer than this extension; keep the name Dannex Download Manager as it is
 #. {version} = a version number (keep the braces as they are)
 extension	A newer version of this extension came with Dannex Download Manager {version}.	A newer version of this extension came with Dannex Download Manager {version}.
+#. text in the browser extension
+#. the extension's toolbar button's tooltip for a few seconds after Download all links (or selected links, all images, all videos, links from all open tabs) in a private window while downloads go to Dannex Download Manager on another computer: the page where they are ticked can't open in a private window in this browser (Chrome, Edge...), so nothing was listed
+extension	A private window's links can't be listed for the other DDM in this browser: its page would open in a normal window.	A private window's links can't be listed for the other DDM in this browser: its page would open in a normal window.
 #. text in the browser extension
 #. the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it): after the app is newer than this extension, in Firefox; keep the name Dannex Download Manager as it is
 extension	Add the new one from Dannex Download Manager's folder, as you added this one.	Add the new one from Dannex Download Manager's folder, as you added this one.
