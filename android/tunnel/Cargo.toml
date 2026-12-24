@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 publish = false
-description = "DDM for Android: reach a paired computer's DDM from anywhere, over iroh (QUIC, hole punching, relays)."
+description = "DDM for Android's native library: reaching a paired computer's DDM from anywhere over iroh (QUIC, hole punching, relays), and the browser's shield."
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -15,6 +15,9 @@ iroh = { version = "1.5", default-features = false, features = ["portmapper", "t
 tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros", "sync", "time"] }
 jni = { version = "0.21", default-features = false }
 anyhow = "1"
+# The browser's shield: block lists in EasyList's syntax (Brave's engine, MPL-2.0). Without its
+# default "single-thread", so one engine answers on all of the web view's threads.
+adblock = { version = "=0.13.9", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros", "sync", "time", "test-util", "signal"] }
