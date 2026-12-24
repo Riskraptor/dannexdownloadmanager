@@ -1,6 +1,8 @@
 package ke.co.kavangi.dannex.downloads
 
 import ke.co.kavangi.dannex.core.Backoff
+import ke.co.kavangi.dannex.core.Referers
+import ke.co.kavangi.dannex.core.SiteCookies
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.naming.Naming
 import ke.co.kavangi.dannex.naming.Types
@@ -217,8 +219,10 @@ class Transfer(
             .header("Accept-Encoding", "identity")
             .header("Range", if (to >= 0) "bytes=$from-$to" else "bytes=$from-")
             .apply {
-                item.referer?.let { header("Referer", it) }
-                item.cookies?.takeIf { it.isNotBlank() }?.let { header("Cookie", it) }
+                // Asked for where it was sent on to last time: what that other address may know.
+                val there = item.finalUrl ?: item.url
+                Referers.onward(item.referer, item.url, there)?.let { header("Referer", it) }
+                item.cookies?.takeIf { it.isNotBlank() && SiteCookies.goWith(item.url, there) }?.let { header("Cookie", it) }
                 validator?.let { header("If-Range", it) }
                 headers.forEach { (k, v) -> header(k, v) }
             }.build()

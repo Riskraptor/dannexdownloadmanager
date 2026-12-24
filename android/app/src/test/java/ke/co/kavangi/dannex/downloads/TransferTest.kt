@@ -100,6 +100,25 @@ class TransferTest {
     }
 
     @Test
+    fun a_file_that_moved_to_another_site_is_asked_for_there_without_the_first_ones_cookies() = runBlocking {
+        val dir = tmp.newFolder()
+        // One server under two names: two sites.
+        val page = "http://localhost:${server.port}/page?me=7"
+        val first = DownloadEntity(
+            url = "http://localhost:${server.port}/get", finalUrl = "http://127.0.0.1:${server.port}/files/sintel-trailer.bin", fileName = "download", dir = dir.path,
+            cookies = "s=1", referer = page,
+        )
+        withTimeout(60_000) { transfer().run(first) }
+        assertTrue(requests.isNotEmpty())
+        assertTrue(requests.all { it.headers["Cookie"] == null })
+        assertEquals(setOf("http://localhost:${server.port}/"), requests.map { it.headers["Referer"] }.toSet())
+        requests.clear()
+        withTimeout(60_000) { transfer().run(first.copy(url = "http://localhost:${server.port}/files/sintel-trailer.bin", finalUrl = null, dir = tmp.newFolder().path)) }
+        assertEquals(setOf("s=1"), requests.map { it.headers["Cookie"] }.toSet())
+        assertEquals(setOf(page), requests.map { it.headers["Referer"] }.toSet())
+    }
+
+    @Test
     fun a_stopped_download_resumes_where_it_was() = runBlocking {
         val dir = tmp.newFolder()
         slow = true

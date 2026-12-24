@@ -5,6 +5,7 @@ import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.NetState
 import ke.co.kavangi.dannex.core.NetworkMoves
 import ke.co.kavangi.dannex.core.Schedule
+import ke.co.kavangi.dannex.core.SiteCookies
 import ke.co.kavangi.dannex.data.ComputerEntity
 import ke.co.kavangi.dannex.data.DownloadDao
 import ke.co.kavangi.dannex.data.DownloadEntity
@@ -104,6 +105,8 @@ class Downloads(
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        // What was given with a link (the browser's cookies, a share's) stays with its site.
+        .addNetworkInterceptor(SiteCookies)
         .retryOnConnectionFailure(true)
         .socketFactory(moves.sockets)
         .build()
@@ -426,7 +429,7 @@ class Downloads(
         }
         val given = name?.let { Naming.sanitize(it) }?.takeIf { it.isNotBlank() }
         var name = given ?: Naming.fileName(null, address)
-        if (given == null && (name == "download" || !name.contains('.')) && !title.isNullOrBlank()) name = Titles.niceTitle(title, referer ?: address)
+        if (given == null && (name == "download" || !name.contains('.')) && !title.isNullOrBlank()) name = Titles.niceTitle(title, referer ?: page ?: address)
         val folder = if (folderUri != null) storage.folderAt(folderUri) else storage.folder(settings.value, name)
         var replace = false
         if (storage.taken(folder, name)) {
