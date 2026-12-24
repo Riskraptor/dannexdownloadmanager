@@ -3,6 +3,9 @@
 
 use super::*;
 
+/// The rows the list of qualities shows at least (fewer than its eight with Sound under it).
+const SHOWN: usize = 6;
+
 impl VideoDialog {
     /// Opened from the menu: a video page's address on the clipboard is taken (read off the
     /// window's thread, put in the box on the frame it comes).
@@ -260,7 +263,7 @@ impl VideoDialog {
         d.set_video_with(p.video, p.merge);
         if let Some(i) = d.place_of(&p.choice) {
             d.chosen = i;
-            d.rows.show_row(i, 8);
+            d.rows.show_row(i, SHOWN);
             d.name_from_choice();
         }
         // yt-dlp's look-up, for its download's first run; a stream DDM read has none.
@@ -419,8 +422,7 @@ impl VideoDialog {
         });
         if let Some(i) = found {
             self.chosen = i;
-            // The list shows 8 rows.
-            self.rows.show_row(i, 8);
+            self.rows.show_row(i, SHOWN);
             self.name_from_choice();
         }
     }
@@ -584,7 +586,7 @@ impl VideoDialog {
                 self.show_more();
             }
             self.chosen = chosen.and_then(|c| self.place_of(&c)).unwrap_or(0);
-            self.rows.show_row(self.chosen, 8);
+            self.rows.show_row(self.chosen, SHOWN);
             self.name_from_choice();
             let now = self
                 .video
@@ -682,9 +684,9 @@ impl VideoDialog {
             self.more_shown = true;
             self.chosen = choices.len();
             choices.extend(more);
-            // The list shows 8 rows: that more came is seen.
+            // That more came is seen.
             self.rows
-                .show_row((self.chosen + 3).min(choices.len() - 1), 8);
+                .show_row((self.chosen + 3).min(choices.len() - 1), SHOWN);
             self.name_from_choice();
         }
     }
