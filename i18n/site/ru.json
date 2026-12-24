@@ -10622,10 +10622,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "Страница «Фильмы» в главном окне DDM со строкой фильмов для бесплатного просмотра"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Во время сборки этой страницы не удалось загрузить список с GitHub. Сейчас все участники находятся на GitHub, в <g1>запросах на слияние</g1> и <g2>задачах</g2> проекта."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Сообщение о проблемах"
@@ -12777,6 +12773,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>Узнавать размер каждого файла</g1>: когда обход закончен, DDM запрашивает у сервера размер каждого файла. Снимите отметку для более быстрого списка. <g2>Весь сайт для просмотра без подключения</g2> оставляет её выключенной: загрузки всё равно сообщают каждый размер."
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "Окна рисуются с помощью OpenGL (glow из eframe) или собственного графического API системы через wgpu из eframe, но только один бэкенд за раз: Direct3D 12 в Windows (по умолчанию там), Vulkan в Linux, Metal в macOS (эти варианты доступны там; OpenGL остаётся их вариантом по умолчанию, пока реальные видеокарты их не проверят, #206). Вид → Рисовать с помощью выбирает один из них, начиная со следующего запуска. Один и тот же код работает на любой системе (<x1/>): если выбранный вариант не может запуститься, пробуется другой, поэтому окна всегда открываются. Запуск каждого варианта отслеживается и оставляет метку до тех пор, пока не будет нарисован его первый кадр: если запуск завершился раньше (сбой внутри драйвера), если первый кадр не появился в течение 10 секунд (тогда DDM запускается снова), если видеокарта потерялась дважды за 10 минут или если монитор сбоев обнаружил зависание или сбой внутри драйвера, этот вариант запоминается вместе с причиной, которую показывает меню (<x2/>). Следующие запуски его пропускают, а программный рендерер остаётся последним доступным. Попытка повторяется через неделю или месяц, и интервал увеличивается при каждом новом сбое, либо когда драйверы видеокарты изменились (через час, если первый кадр запоздал из-за загруженности компьютера). Библиотеки eframe, egui_glow, winit и gpu-allocator собраны из копий в <x3/>, каждая со списком изменений DDM (<x4/>): кадр, который OpenGL не может нарисовать, пропускается и рисуется заново вместо завершения DDM, а программный рендерер читает свои данные из обычной памяти."
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16049,10 +16049,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "Сколько подключений он использует? — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "Окна отрисовываются через OpenGL (glow в eframe) или через графический API системы через wgpu в eframe, причём только один бэкенд: Direct3D 12 в Windows (по умолчанию там), Vulkan в Linux, Metal в macOS (варианты там; OpenGL остаётся их умолчанием, пока реальные видеокарты его не протестируют, #206). Вид → Рисовать с помощью выбирает один из них, начиная со следующего запуска. Один путь кода работает на каждой системе (<x1/>): если выбранный не может запуститься, пробуется другой, чтобы окна всегда открывались. Запуск каждого варианта отслеживается и оставляет метку до отрисовки первого кадра: запуск, завершившийся раньше (сбой внутри драйвера); запуск, первый кадр которого не появился за 10 секунд (тогда DDM запускается заново); потеря видеокарты дважды за 10 минут; либо зависание или сбой, которые монитор сбоев обнаружил внутри драйвера, запоминаются для этого варианта вместе с причиной, которую показывает меню (<x2/>). Следующие запуски его пропускают, а программный рендерер остаётся последним из оставшихся; он пробуется снова через неделю или месяц, каждый раз дольше, если снова падает, либо когда изменились графические драйверы. eframe, egui_glow и winit собраны из копий в <x3/>, каждая со списком изменений DDM (<x4/>): кадр, который OpenGL не может отрисовать, пропускается и рисуется заново вместо завершения DDM."
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23545,6 +23541,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "Страница с недействительным сертификатом не открывается, и кнопки, чтобы всё равно продолжить, нет."
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> комментариев"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

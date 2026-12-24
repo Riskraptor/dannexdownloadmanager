@@ -8,42 +8,57 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ## Next version
 
-### Being built
-
-- 🔄 Movies: a page of films free to watch, played at once, and the picture and story of any other
-  (from TMDB); Continue watching, with films that clear themselves away; Watch later
-- 🔄 Add torrent: a film's or a series' picture, year, rating and story beside its files, and its
-  episodes' names
-- 🔄 Watch now opens only the player, and plays a torrent already in the list; Save keeps what is
-  watched
-- 🔄 Torrents: a name chosen while adding, several with one answer, a file before the others, each
-  torrent's own sharing and trackers, a watched folder, files left unticked by their names,
-  encryption, a newer engine; Delete with its files for finished torrents and galleries
-- 🔄 Search: saved searches that tell of new torrents; a torrent's hash alone taken as its magnet
-- 🔄 The Dannex Player: changing the sound or the subtitles while streaming no longer stops it,
-  every wait shown with its reason, the next episode, pictures along the bar, subtitle looks, a
-  small window on top, a sleep timer, a page of its keys
-- 🔄 Play while downloading: a video or a song from the web plays before it is whole, the part
-  being watched brought first
-- 🔄 One download over several networks at once (cable, Wi-Fi, a phone):
-  [#12](https://github.com/Riskraptor/dannexdownloadmanager/issues/12)
-- 🔄 Whole playlists and channels with the subtitles chosen, translated ones too
-- 🔄 The links of all the browser's open tabs in one list to tick, of every site or those you name
-- 🔄 Setting up the browsers' extension shown step by step, and checking for updates with a bar
-  that moves
-- 🔄 DDM's window never held up by a drive, a phone or a list of thousands; the chosen network
-  adapter kept to by everything DDM sends
-- 🔄 Dannex for Android: its own browser, videos looked up on the phone itself, queues, and
-  downloads that go on when the phone's battery saver or a change of network would stop them
-
 ### Looking into it
 
-- 🔍 A WeTransfer page's address pasted into DDM saves the page, not the file: the page needs a
-  browser (clicking Download there hands the file to DDM)
 - 🔍 Firefox containers: refreshing an expired download address asks the default container's
   sign-in, not the download's own
 - 🔍 The video button on Firefox for Android (it stays hidden there; a page's video could go to
   Dannex for Android too)
+
+## Dannex 2.5.0
+
+### Done
+
+- ✅ Movies: a page of films free to watch, played at once, and the picture and story of any other
+  (from TMDB); Continue watching, with films that clear themselves away; Watch later
+- ✅ Add torrent: a film's or a series' picture, year, rating and story beside its files, and its
+  episodes' names
+- ✅ Watch now opens only the player, and plays a torrent already in the list; Save keeps what is
+  watched
+- ✅ Torrents: a name chosen while adding, several with one answer, a file before the others, each
+  torrent's own sharing and trackers, a watched folder, files left unticked by their names,
+  encryption, a newer engine; Delete with its files for finished torrents and galleries
+- ✅ Search: saved searches that tell of new torrents; a torrent's hash alone taken as its magnet
+- ✅ The Dannex Player: changing the sound or the subtitles while streaming no longer stops it,
+  every wait shown with its reason, the next episode, pictures along the bar, subtitle looks, a
+  small window on top, a sleep timer, a page of its keys
+- ✅ Play while downloading: a video or a song from the web plays before it is whole, the part
+  being watched brought first
+- ✅ One download over several networks at once (cable, Wi-Fi, a phone):
+  [#12](https://github.com/Riskraptor/dannexdownloadmanager/issues/12)
+- ✅ Whole playlists and channels with the subtitles chosen, translated ones too
+- ✅ The links of all the browser's open tabs in one list to tick, of every site or those you name
+- ✅ Setting up the browsers' extension shown step by step, and checking for updates with a bar
+  that moves
+- ✅ DDM's window never held up by a drive, a phone or a list of thousands; the chosen network
+  adapter kept to by everything DDM sends
+- ✅ Dannex for Android: its own browser, videos looked up on the phone itself, queues, and
+  downloads that go on when the phone's battery saver or a change of network would stop them
+- ✅ Videos: more kinds of picture and sound to choose from, chapters, covers, subtitles alone, and
+  live recordings that survive a stop, a crash or a lost connection
+- ✅ "Why doesn't it connect?" finds what keeps a download from its server and offers the button that
+  mends it; a server that is down is waited for; sites with settings of their own
+- ✅ A link that ran out is looked for again on its page by itself; WeTransfer links, short ones too,
+  download the file behind their page
+- ✅ Deleted files go to the Recycle Bin; a stopped download can be moved, or go on at another
+  computer; missing files taken off the list; free space shown and counted for downloads together
+- ✅ Archives: their passwords remembered, single files out of a ZIP, finished ones tested and a
+  ZIP's damaged part downloaded again
+- ✅ A copy of the list kept each day, and brought back when the list can't be read
+- ✅ DDM draws another way and goes on when the graphics driver stops
+- ✅ The list: a details pane, new columns, downloads dragged onto queues and out of the window; a
+  small window with the running downloads; DDM's windows wait while you watch, play or present
+- ✅ Settings saved to a file and taken back, with the passwords locked or left out
 
 ## Dannex 2.4.5
 

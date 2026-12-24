@@ -10626,10 +10626,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "DDM'nin ana penceresindeki Filmler sayfası, ücretsiz izlenebilen filmlerin bulunduğu bir satırla birlikte"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Bu sayfa oluşturulurken katkıda bulunanlar listesi GitHub'dan okunamadı. Herkes artık GitHub'da; projenin <g1>çekme istekleri</g1> ve <g2>sorunlarında</g2> yer alıyor."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Sorun Bildirme"
@@ -12781,6 +12777,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>Her dosyanın boyutunu sorgula</g1>: tarama bittikten sonra DDM her dosyanın boyutunu sunucuya sorar. Daha hızlı bir liste için işareti kaldırın. <g2>Çevrimdışı okuma için tüm site</g2> bunu kapalı bırakır; zaten indirmeler her boyutu bildirir."
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "Pencereler OpenGL (eframe'in glow'u) ile ya da eframe'in wgpu'su üzerinden sistemin kendi grafik API'siyle çizilir. Bu iki yöntemden yalnızca biri kullanılır: Windows'ta Direct3D 12 (oradaki varsayılan), Linux'ta Vulkan, macOS'ta Metal (orada seçilebilir; gerçek ekran kartlarında denenene kadar OpenGL varsayılan olarak kalır, #206). Görünüm → Şununla çiz seçeneğiyle biri seçilir ve bir sonraki başlangıçtan itibaren geçerli olur. Her sistemde aynı kod yolu çalışır (<x1/>): seçilen yöntem başlatılamazsa diğeri denenir, böylece pencereler her zaman açılır. Her yöntemin başlatılması izlenir ve ilk kare çizilene kadar bir işaret bırakılır. Bu işaretten önce biten bir başlatma (sürücü içinde bir çökme), ilk karesi 10 saniye içinde gelmeyen bir başlatma (bu durumda DDM yeniden başlatılır), 10 dakika içinde iki kez kaybedilen bir grafik kartı ya da çökme izleyicisinin sürücü içinde bulduğu bir donma ya da çökme, nedeniyle birlikte o yöntem için kaydedilir ve menüde gösterilir (<x2/>). Sonraki başlatmalarda bu yöntem atlanır; yazılım işleyicisi ise en son kalan seçenektir. Yöntem yeniden başarısız olursa her seferinde daha uzun süre sonra, bir hafta ya da bir ay sonra yeniden denenir; grafik sürücüleri değiştiyse ya da ilk kare geç geldiyse (bilgisayar meşgulken, bir saat sonra) hemen denenir. eframe, egui_glow, winit ve gpu-allocator, <x3/> içindeki kopyalardan derlenir ve her birinin DDM'nin yaptığı değişikliklerin listesi vardır (<x4/>). OpenGL'in çizemediği bir kare atlanır ve yeniden çizilir; DDM kapanmaz. Yazılım işleyicisi verilerini normal bellekten okur."
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16053,10 +16053,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "Kaç bağlantı kullanır? — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "Pencereler OpenGL (eframe'in glow'u) ile veya eframe'in wgpu'su üzerinden sistemin kendi grafik API'siyle çizilir; yalnızca tek bir arka uç kullanılır: Windows'ta varsayılan olarak Direct3D 12, Linux'ta Vulkan, macOS'ta Metal (orada seçenek olarak; gerçek grafik kartları denenene kadar OpenGL varsayılan kalır, #206). Görünüm → Şununla çiz biçimi seçer; bir sonraki başlatmadan itibaren geçerlidir. Her sistemde aynı kod yolu çalışır (<x1/>): seçilen başlatılamazsa diğeri denenir, böylece pencereler her zaman açılır. Her grafik başlatması izlenir ve ilk karesi çizilene kadar bir işaret bırakır: bundan önce biten bir başlatma (sürücü içinde bir çökme), ilk karesi 10 saniye içinde gelmeyen bir başlatma (DDM bunun üzerine yeniden başlar), on dakika içinde iki kez kaybedilen bir grafik kartı ya da çökme izleyicisinin sürücü içinde bulduğu bir donma veya çökme, nedeniyle birlikte o yol için hatırlanır; bu nedeni menü gösterir (<x2/>). Sonraki başlatmalar bunu atlar, yazılım işleyicisi son kalan seçenek olur; bir hafta veya bir ay sonra yeniden denenir, her yeniden başarısızlıkta daha uzun süre beklenir, ya da grafik sürücüleri değiştiyse. eframe, egui_glow ve winit, <x3/> içindeki kopyalardan derlenir; her birinin DDM'nin değişikliklerinin listesi vardır (<x4/>): OpenGL'in çizemediği bir kare atlanır ve DDM'yi sonlandırmak yerine yeniden çizilir."
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23549,6 +23545,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "Sertifikası geçerli olmayan bir sayfa açılmaz ve yine de devam etmek için bir düğme yoktur."
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> yorum"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

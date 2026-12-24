@@ -2550,6 +2550,10 @@
    "source": "<g1>Tab</g1> / <g2>Shift+Tab</g2>, or <g3>F6</g3>",
    "text": "<g1>Tab</g1> / <g2>Shift+Tab</g2>، أو <g3>F6</g3>"
   },
+  "1b3c4c42c2fcd743": {
+   "source": "A film opened with <g1>Watch now</g1> and not saved isn't in the Library: it is under <g2>Continue watching</g2> on the <g3>Movies</g3> page until you save it.",
+   "text": "الفيلم الذي تفتحه بـ<g1>المشاهدة الآن</g1> ولا تحفظه لا يظهر في <g2>المكتبة</g2>، بل يبقى ضمن <g3>متابعة المشاهدة</g3> في صفحة الأفلام حتى تحفظه."
+  },
   "1b3efe7b98d2c2da": {
    "source": "Jump to the item that starts with it, in a list or a drop-down",
    "text": "الانتقال إلى العنصر الذي يبدأ به، في قائمة أو قائمة منسدلة"
@@ -10618,10 +10622,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "صفحة الأفلام في النافذة الرئيسية لـ DDM، مع صف من الأفلام المجانية للمشاهدة"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "تعذر قراءة قائمة المساهمين من GitHub عند إنشاء هذه الصفحة. ويمكنك الاطلاع على الجميع على GitHub في <g1>طلبات السحب</g1> و<g2>المشكلات</g2> الخاصة بالمشروع."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "الإبلاغ عن المشاكل"
@@ -12773,6 +12773,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>معرفة حجم كل ملف</g1>: بمجرد الانتهاء من الاستكشاف، يطلب DDM من الخادم حجم كل ملف. ألغ تحديده للحصول على قائمة أسرع. <g2>الموقع بالكامل للقراءة دون اتصال</g2> يتركه متوقفا: تظهر أحجام التنزيلات على أي حال."
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "ترسم النوافذ باستخدام OpenGL (glow من eframe) أو بواجهة الرسوميات الخاصة بالنظام عبر wgpu من eframe، مع واجهة واحدة فقط في كل مرة: Direct3D 12 على Windows (وهي الافتراضية هناك)، وVulkan على Linux، وMetal على macOS (خيارات هناك؛ يبقى OpenGL افتراضيا لديهم إلى أن تجربها بطاقات الرسوميات الحقيقية، #206). يختار «عرض» ← «رسم باستخدام» واحدة منها، وتطبق من التشغيل التالي. يعمل مسار برمجي واحد على كل الأنظمة (<x1/>): إذا تعذر بدء الواجهة المختارة، تجرب الأخرى، فتفتح النوافذ دائما. تراقب بداية كل طريقة، وتترك علامة إلى أن يرسم إطارها الأول: بداية تنتهي قبل ذلك (انهيار داخل برنامج التشغيل)، أو بداية لا يأتي إطارها الأول خلال 10 ثوان (فيعيد DDM التشغيل حينها)، أو فقدان بطاقة الرسوميات مرتين خلال 10 دقائق، أو تجمد أو انهيار يجده مراقب الانهيار داخل برنامج التشغيل. تحفظ هذه الطريقة مع سببها، ويعرضه القائمة (<x2/>). تتجاوز التشغيلات التالية الطريقة المتعطلة، ويبقى عارض الرسوم البرمجي الخيار الأخير المتاح. تجرب الطريقة من جديد بعد أسبوع أو شهر، وتطول المدة في كل مرة تفشل فيها مجددا، أو عند تغيير برامج تشغيل الرسوميات (بعد ساعة، إذا تأخر الإطار الأول لأن الكمبيوتر كان مشغولا). بنيت eframe وegui_glow وwinit وgpu-allocator من نسخ موجودة في <x3/>، ولكل منها قائمة بتغييرات DDM (<x4/>): يستبعد إطار لا يستطيع OpenGL رسمه ويعاد رسمه بدلا من إنهاء DDM، ويقرأ عارض الرسوم البرمجي بياناته من الذاكرة العادية."
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16045,10 +16049,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "كم عدد الاتصالات التي يستخدمها؟ — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "ترسم النوافذ بـ OpenGL (glow من eframe) أو بواجهة الرسوميات الخاصة بالنظام عبر wgpu من eframe، مع خلفية واحدة فقط لكل منهما: Direct3D 12 على Windows (الافتراضي هناك)، وVulkan على Linux، وMetal على macOS (خيارات هناك؛ يبقى OpenGL افتراضيا لهم حتى تجربها بطاقات الرسوميات الحقيقية، #206). يختار View ← رسم باستخدام واحدا منها، ويطبق من البدء التالي. مسار واحد يعمل على كل نظام (<x1/>): إذا تعذر بدء الخيار المختار، يجرب الآخر، فتفتح النوافذ دائما. تراقب كل محاولة بدء، وتترك علامة حتى يرسم أول إطار لها: بدء ينتهي قبله (تعطل داخل المشغل)، أو بدء لا يصل فيه أول إطار خلال 10 ثوان (فيعيد DDM البدء)، أو فقدان بطاقة الرسوميات مرتين خلال 10 دقائق، أو تجمد أو تعطل يجده مراقب الأعطال داخل المشغل، يحفظ لتلك الطريقة مع سببه، ويعرضه القائمة (<x2/>). تتجاوزها البدايات التالية، ويبقى المصير البرمجي الخيار الأخير؛ وتجرب من جديد بعد أسبوع أو شهر، وتطول المدة في كل مرة يفشل فيها مجددا، أو عند تغير مشغلات الرسوميات. تبنى eframe وegui_glow وwinit من نسخ في <x3/>، لكل منها قائمة بتغييرات DDM (<x4/>): يستبعد الإطار الذي تعجز OpenGL عن رسمه ويعاد رسمه بدلا من إنهاء DDM."
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23541,6 +23541,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "لا تفتح الصفحة التي لا تكون شهادتها سليمة، ولا يوجد زر للمتابعة على كل حال."
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> تعليق"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

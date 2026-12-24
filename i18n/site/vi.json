@@ -10626,10 +10626,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "Trang Phim trong cửa sổ chính của DDM, với một hàng phim miễn phí xem"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Khi trang này được tạo, không thể đọc danh sách từ GitHub. Hiện nay, mọi người đều có mặt trên GitHub, trong <g1>yêu cầu kéo</g1> và <g2>vấn đề</g2> của dự án."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Báo cáo sự cố"
@@ -12781,6 +12777,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>Tra cứu kích thước của từng tệp</g1>: khi việc khám phá xong, DDM hỏi máy chủ kích thước của từng tệp. Bỏ chọn để có danh sách nhanh hơn. <g2>Toàn bộ trang web để đọc ngoại tuyến</g2> để nó tắt: các bản tải xuống vẫn cho biết từng kích thước."
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "Các cửa sổ được vẽ bằng OpenGL (glow của eframe) hoặc bằng API đồ họa riêng của hệ thống thông qua wgpu của eframe, mỗi lần chỉ dùng một backend: Direct3D 12 trên Windows (mặc định ở đó), Vulkan trên Linux, Metal trên macOS (các lựa chọn ở đó; OpenGL vẫn là mặc định của các hệ điều hành này cho đến khi các card đồ họa thực tế thử nghiệm chúng, #206). Xem → Vẽ bằng để chọn một backend, có hiệu lực từ lần khởi động tiếp theo. Một đường xử lý duy nhất chạy trên mọi hệ thống (<x1/>): khi backend đã chọn không thể khởi động, backend còn lại sẽ được thử, nhờ vậy các cửa sổ luôn mở được. Mỗi lần khởi động của từng cách đều được theo dõi và để lại một dấu hiệu cho đến khi khung hình đầu tiên được vẽ: lần khởi động kết thúc trước đó (sự cố trong driver), lần khởi động mà khung hình đầu tiên không xuất hiện trong vòng 10 giây (khi đó DDM khởi động lại), card đồ họa bị mất hai lần trong 10 phút, hoặc treo máy hay sự cố mà trình giám sát sự cố phát hiện trong driver. Cách đó sẽ được ghi nhớ cùng lý do, và menu sẽ hiển thị lý do này (<x2/>). Các lần khởi động sau sẽ bỏ qua cách đó, với bộ kết xuất phần mềm là lựa chọn cuối cùng còn lại; cách đó được thử lại sau một tuần hoặc một tháng, mỗi lần thất bại lại lâu hơn, hoặc khi driver đồ họa đã thay đổi (sau một giờ, nếu khung hình đầu tiên bị trễ vì máy đang bận). eframe, egui_glow, winit và gpu-allocator được xây dựng từ các bản sao trong <x3/>, mỗi bản có danh sách các thay đổi của DDM (<x4/>): khung hình mà OpenGL không vẽ được sẽ bị bỏ qua và vẽ lại thay vì làm DDM dừng, còn bộ kết xuất phần mềm đọc dữ liệu từ bộ nhớ thông thường."
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16053,10 +16053,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "DDM dùng bao nhiêu kết nối? — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "Các cửa sổ được vẽ bằng OpenGL (glow của eframe) hoặc bằng API đồ họa của hệ thống qua wgpu của eframe, và chỉ dùng một backend đó: Direct3D 12 trên Windows (mặc định ở đó), Vulkan trên Linux, Metal trên macOS (các lựa chọn ở đó; OpenGL vẫn là mặc định của chúng cho đến khi card đồ họa thật thử nghiệm, #206). View → Draw with chọn một cái, từ lần khởi động kế tiếp. Một đường mã xử lý trên mọi hệ thống (<x1/>): khi lựa chọn không khởi động được, cái còn lại sẽ được thử, nên các cửa sổ luôn mở được. Mỗi lần khởi động theo cách nào cũng được theo dõi, và để lại một dấu hiệu cho đến khi khung hình đầu tiên được vẽ: lần khởi động kết thúc trước đó (sự cố bên trong driver), lần không có khung hình đầu tiên trong vòng 10 giây (DDM khi đó khởi động lại), card đồ họa bị mất hai lần trong 10 phút, hoặc treo máy hay sự cố mà trình giám sát sự cố tìm thấy bên trong driver, sẽ được ghi nhớ cho cách đó cùng lý do, và menu sẽ hiển thị lý do (<x2/>). Các lần khởi động sau sẽ bỏ qua cách đó, với bộ vẽ phần mềm là lựa chọn cuối cùng còn lại; cách đó được thử lại sau một tuần hoặc một tháng, thời gian càng dài nếu lỗi lặp lại, hoặc khi driver đồ họa đã thay đổi. eframe, egui_glow và winit được xây dựng từ các bản sao trong <x3/>, mỗi bản có danh sách thay đổi của DDM (<x4/>): khung hình mà OpenGL không vẽ được sẽ bị bỏ qua và vẽ lại thay vì làm DDM dừng."
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23541,6 +23537,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "Trang có chứng chỉ không hợp lệ sẽ không mở, và không có nút nào để tiếp tục vào trang đó."
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> bình luận"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

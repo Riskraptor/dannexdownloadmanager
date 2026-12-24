@@ -10630,10 +10630,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "DDM 기본 창의 영화 페이지로, 무료로 볼 수 있는 영화 줄이 보입니다."
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "이 페이지를 만들 때 GitHub에서 목록을 불러올 수 없었습니다. 그 대신 모든 기여자는 GitHub에서 프로젝트의 <g1>풀 리퀘스트</g1>와 <g2>이슈</g2>를 통해 활동하고 있습니다."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "문제 보고"
@@ -12785,6 +12781,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>각 파일의 크기 확인</g1>: 탐색이 끝나면 DDM이 서버에 각 파일의 크기를 묻습니다. 목록을 더 빨리 보려면 선택을 해제하세요. <g2>오프라인 읽기용 전체 사이트</g2>는 이것을 끈 채로 두며, 다운로드에 어차피 각 크기가 표시됩니다."
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "창은 OpenGL(eframe의 glow)이나 eframe의 wgpu를 통해 시스템 고유의 그래픽 API로 그려지며, 한 번에 하나의 백엔드만 사용합니다. Windows에서는 기본값인 Direct3D 12를, Linux에서는 Vulkan을, macOS에서는 Metal을 선택할 수 있습니다(macOS의 기본값은 실제 그래픽 카드에서 시험되기 전까지 OpenGL로 유지됩니다, #206). 보기 > 다음으로 그리기에서 하나를 고르면 다음 실행부터 적용됩니다. 모든 시스템에서 같은 코드 경로가 사용됩니다(<x1/>). 선택한 방식을 시작할 수 없으면 다른 방식을 시도하므로 창은 항상 열립니다. 각 방식의 시작은 모두 감시되며, 첫 프레임이 그려질 때까지 표시가 남습니다. 첫 프레임이 나오기 전에 시작이 끝나거나(드라이버 안에서 충돌), 10초 안에 첫 프레임이 나오지 않거나(이때 DDM은 다시 시작합니다), 10분 안에 그래픽 카드가 두 번 손실되거나, 충돌 모니터가 드라이버 안에서 멈춤이나 충돌을 발견하면, 그 방식은 이유와 함께 기억되며 메뉴에 표시됩니다(<x2/>). 다음 실행에서는 이 방식을 건너뛰고, 마지막으로 남은 소프트웨어 렌더러를 사용합니다. 방식은 일주일 또는 한 달 뒤에 다시 시도되며, 다시 실패할 때마다 간격이 길어집니다. 그래픽 드라이버가 바뀌었을 때도 다시 시도합니다(컴퓨터가 바빠서 첫 프레임이 늦었던 경우에는 한 시간 뒤에 다시 시도합니다). eframe, egui_glow, winit, gpu-allocator는 <x3/>에 있는 복사본으로 빌드되며, 각각 DDM이 변경한 내용의 목록이 있습니다(<x4/>). OpenGL이 그릴 수 없는 프레임은 DDM을 종료하는 대신 제외되고 다시 그려지며, 소프트웨어 렌더러는 일반 메모리에서 데이터를 읽습니다."
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16053,10 +16053,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "DDM은 몇 개의 연결을 사용하나요? — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "창은 OpenGL(eframe의 glow)로 그리거나, eframe의 wgpu를 통해 시스템 고유의 그래픽 API로 그리며, 백엔드는 하나만 사용합니다. Windows에서는 Direct3D 12(기본값), Linux에서는 Vulkan, macOS에서는 Metal을 사용하며, 이는 선택 가능한 옵션입니다. OpenGL은 실제 그래픽 카드에서 충분히 검증될 때까지(#206) 이들 시스템의 기본값으로 남습니다. 보기 → 다음으로 그리기에서 하나를 고르면 다음 시작부터 적용됩니다. 모든 시스템에서 같은 코드 경로를 사용합니다(<x1/>). 선택한 방식이 시작되지 못하면 다른 방식을 시도하므로 창은 항상 열립니다. 각 시작 과정은 감시되며, 첫 프레임이 그려질 때까지 표시를 남깁니다. 첫 프레임 전에 끝나는 시작(드라이버 안의 충돌), 10초 안에 첫 프레임이 나오지 않는 시작(이때 DDM이 다시 시작됨), 10분 안에 두 번 잃은 그래픽 카드, 또는 충돌 모니터가 드라이버 안에서 찾아낸 멈춤이나 충돌은 이유와 함께 그 방식에 대해 기록되며, 이 이유는 메뉴에 표시됩니다(<x2/>). 다음 시작들은 이 방식을 건너뛰며, 마지막으로 남은 것은 소프트웨어 렌더러입니다. 그 방식은 일주일 또는 한 달 뒤에 다시 시도되며, 다시 실패할 때마다 간격이 길어지고, 그래픽 드라이버가 바뀌면 즉시 다시 시도됩니다. eframe, egui_glow, winit은 <x3/>에 있는 사본으로 빌드되며, 각각 DDM의 변경 사항 목록(<x4/>)을 갖습니다. OpenGL이 그릴 수 없는 프레임은 건너뛰고 다시 그리며, DDM을 종료시키지 않습니다."
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23545,6 +23541,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "인증서가 올바르지 않은 페이지는 열리지 않으며, 그래도 계속 진행할 수 있는 버튼도 없습니다."
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "댓글 <x1/>"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

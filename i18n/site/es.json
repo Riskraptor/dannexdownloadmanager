@@ -10626,10 +10626,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "La página Películas en la ventana principal de DDM, con una fila de películas libres para ver"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "No se pudo leer la lista desde GitHub cuando se generó esta página. Mientras tanto, todos están en GitHub, en las <g1>solicitudes de cambios</g1> y las <g2>incidencias</g2> del proyecto."
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Informar de problemas"
@@ -12781,6 +12777,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>Consultar el tamaño de cada archivo</g1>: cuando termina la exploración, DDM pregunta al servidor el tamaño de cada archivo. Desmárcala para una lista más rápida. <g2>Sitio completo para leer sin conexión</g2> la deja desactivada: las descargas indican cada tamaño de todos modos."
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "Las ventanas se dibujan con OpenGL (glow de eframe) o con la propia API gráfica del sistema a través de wgpu de eframe, usando solo un backend en cada caso: Direct3D 12 en Windows (la opción predeterminada allí), Vulkan en Linux y Metal en macOS (opciones disponibles allí; OpenGL sigue siendo su predeterminado hasta que las tarjetas gráficas reales las hayan probado, #206). Ver → Dibujar con elige una de ellas, a partir del siguiente inicio. Una única ruta de código lo hace en todos los sistemas (<x1/>): si la opción elegida no puede iniciarse, se prueba la otra, de modo que las ventanas siempre se abren. El inicio de cada modo se vigila y deja una marca hasta que se dibuja su primer fotograma: un inicio que termina antes (un fallo dentro del controlador), uno cuyo primer fotograma no llega en 10 segundos (entonces DDM vuelve a iniciarse), una tarjeta gráfica perdida dos veces en 10 minutos, o un bloqueo o fallo que el monitor de fallos detecte dentro del controlador, se recuerda para ese modo con su motivo, que muestra el menú (<x2/>). Los siguientes inicios lo omiten, quedando el renderizador por software como último recurso; se vuelve a probar tras una semana o un mes, cada vez más tiempo si vuelve a fallar, o cuando cambian los controladores gráficos (tras una hora, si el primer fotograma llegó tarde porque el equipo estaba ocupado). eframe, egui_glow, winit y gpu-allocator se compilan a partir de copias incluidas en <x3/>, cada una con una lista de los cambios de DDM (<x4/>): un fotograma que OpenGL no puede dibujar se omite y se vuelve a dibujar en lugar de cerrar DDM, y el renderizador por software lee sus datos de la memoria normal."
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16053,10 +16053,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "¿Cuántas conexiones utiliza? — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "Las ventanas se dibujan con OpenGL (glow de eframe) o con la API gráfica propia del sistema mediante wgpu de eframe, usando solo ese backend: Direct3D 12 en Windows (la opción predeterminada allí), Vulkan en Linux, Metal en macOS (opciones disponibles allí; OpenGL sigue siendo su predeterminado hasta que las tarjetas gráficas reales lo hayan probado, #206). Ver → Dibujar con elige una, desde el siguiente inicio. Un mismo camino de código lo hace en todos los sistemas (<x1/>): si la opción elegida no puede iniciarse, se prueba la otra, así las ventanas siempre se abren. El inicio de cada opción se vigila y deja una marca hasta que se dibuja su primer fotograma: si un inicio termina antes (un fallo dentro del controlador), si el primer fotograma no llega en 10 segundos (entonces DDM se reinicia), si la tarjeta gráfica se pierde dos veces en 10 minutos, o si un bloqueo o fallo que detecta el monitor de fallos se produce dentro del controlador, esa opción queda registrada con su motivo, que muestra el menú (<x2/>). Los siguientes inicios la omiten, siendo el renderizador por software la última que queda; se vuelve a probar tras una semana o un mes, cada vez más tiempo si vuelve a fallar, o cuando cambian los controladores gráficos. eframe, egui_glow y winit se compilan a partir de copias en <x3/>, cada una con una lista de los cambios de DDM (<x4/>): un fotograma que OpenGL no puede dibujar se omite y se vuelve a dibujar en lugar de cerrar DDM."
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23545,6 +23541,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "Una página cuyo certificado no es válido no se abre, y no hay ningún botón para continuar de todos modos."
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> comentarios"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

@@ -10626,10 +10626,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "DDM のメイン ウィンドウの映画ページ。無料で視聴できる作品の行が表示されています"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "このページを作成した時点では、GitHub からリストを読み込めませんでした。現在は、プロジェクトの<g1>プルリクエスト</g1>と<g2>イシュー</g2>で、すべての貢献者が GitHub 上で活動しています。"
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "問題の報告"
@@ -12781,6 +12777,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>各ファイルのサイズを確認する</g1>: 探索が終わると、DDM が各ファイルのサイズをサーバーに問い合わせます。リストを速く表示したい場合はオフにします。<g2>オフライン閲覧用のサイト全体</g2> ではオフのままです。ダウンロードにはいずれにしても各サイズが表示されます。"
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "ウィンドウは、OpenGL（eframe の glow）か、eframe の wgpu を通じて OS 標準のグラフィック API で描画します。どちらも一度に使うのは 1 つのバックエンドだけです。Windows では Direct3D 12（既定）、Linux では Vulkan、macOS では Metal を選べます（macOS の既定は OpenGL のままです。実際のグラフィックス カードで十分に試されるまで、#206）。［表示］→［描画方法］で方式を選ぶと、次回の起動から反映されます。どの環境でも同じ処理経路を使います（<x1/>）。選んだ方式で起動できない場合は、もう一方の方式を試すので、ウィンドウは必ず開きます。各方式の起動は監視され、最初のフレームが描画されるまで記録が残ります。最初のフレームの前に起動が終了した場合（ドライバー内でのクラッシュ）、10 秒以内に最初のフレームが出ない場合（DDM は再起動します）、10 分以内に 2 回グラフィックス カードが失われた場合、またはクラッシュ監視がドライバー内でのフreezeやクラッシュを検出した場合、その方式は理由とともに記録されます。理由はメニューに表示されます（<x2/>）。次回以降の起動ではその方式を飛ばし、最後に残ったソフトウェア描画を使います。その方式は 1 週間または 1 か月後、失敗するたびに間隔を長くして再び試されます。グラフィックス ドライバーが変わった場合も再試行されます（最初のフレームが遅れたのがコンピューターの負荷によるものだった場合は、1 時間後に再試行されます）。eframe、egui_glow、winit、gpu-allocator は <x3/> 内のコピーから構築されており、それぞれに DDM の変更点の一覧があります（<x4/>）。OpenGL で描画できないフレームは、DDM を終了させる代わりに除外して描き直します。ソフトウェア描画は、データを通常のメモリから読み込みます。"
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16053,10 +16053,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "接続数はいくつですか？ — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "ウィンドウは OpenGL(eframe の glow)で描画するか、eframe の wgpu を通じてシステム標準のグラフィックス API で描画します。どちらもバックエンドは 1 つだけです。Windows では Direct3D 12(既定)、Linux では Vulkan、macOS では Metal(いずれも選択可能。実際のグラフィックス カードで試されるまで、そこでの既定は OpenGL のまま。#206)。表示 → 描画方法 で選ぶと、次回の起動から反映されます。どの環境でも同じコード経路を使い(<x1/>)、選んだ方式を開始できない場合は、もう一方を試すので、ウィンドウは必ず開きます。各方式の起動は監視され、最初のフレームが描画されるまで印が残ります。その前に起動が終了した場合(ドライバー内のクラッシュ)、最初のフレームが 10 秒以内に来ない場合(DDM は再起動する)、グラフィックス カードが 10 分間に 2 回失われた場合、またはクラッシュ監視がドライバー内で見つけたフリーズやクラッシュは、その理由とともに方式ごとに記録され、メニューに表示されます(<x2/>)。以降の起動ではその方式を飛ばし、最後に残るのはソフトウェア描画です。1 週間または 1 か月後に再試行され、失敗するたびに間隔は長くなります。グラフィックス ドライバーが変更された場合も再試行されます。eframe、egui_glow、winit はコピーからビルドされ、DDM による変更点の一覧が付きます(<x3/>、<x4/>)。OpenGL が描画できないフレームは、DDM を終了させる代わりに除外して描画し直します。"
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23545,6 +23541,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "証明書が正しくないページは開きません。そのまま開く方法もありません。"
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> 件のコメント"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",

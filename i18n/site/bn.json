@@ -10626,10 +10626,6 @@
    "source": "The Movies page in DDM's main window, with a row of films that are free to watch",
    "text": "DDM-এর মূল উইন্ডোতে চলচ্চিত্র পাতা, বিনামূল্যে দেখা যায় এমন চলচ্চিত্রের একটি সারিসহ"
   },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "এই পৃষ্ঠাটি তৈরি করার সময় GitHub থেকে তালিকাটি পড়া যায়নি। এখন সবাই GitHub-এ আছেন, প্রকল্পের <g1>পুল রিকোয়েস্ট</g1> এবং <g2>ইস্যু</g2>-তে।"
-  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "সমস্যা রিপোর্ট করা"
@@ -12781,6 +12777,10 @@
   "87c345548c074b2f": {
    "source": "<g1>Look up each file's size</g1>: once exploring is done, DDM asks the server each file's size. Untick it for a faster list. <g2>Whole site for offline reading</g2> leaves it off: the downloads say each size anyway.",
    "text": "<g1>প্রতিটি ফাইলের আকার জেনে নিন</g1>: ঘুরে দেখা শেষ হলে DDM সার্ভারের কাছে প্রতিটি ফাইলের আকার জানতে চায়। তালিকা দ্রুত পেতে এতে টিক তুলে দিন। <g2>অফলাইনে পড়ার জন্য পুরো সাইট</g2> এটি বন্ধ রাখে: ডাউনলোডগুলো তো নিজেরাই প্রতিটি আকার জানায়।"
+  },
+  "87c37be13ad31c09": {
+   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed (after an hour, when the first frame was late because the computer was busy). eframe, egui_glow, winit and gpu-allocator are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM, and the software renderer reads its data from ordinary memory.",
+   "text": "উইন্ডোগুলো OpenGL (eframe-এর glow) দিয়ে, অথবা eframe-এর wgpu-এর মাধ্যমে সিস্টেমের নিজস্ব গ্রাফিক্স API দিয়ে আঁকা হয়; সেখানে একবারে একটি ব্যাকএন্ডই ব্যবহার হয়: Windows-এ Direct3D 12 (সেখানে এটিই ডিফল্ট), Linux-এ Vulkan, macOS-এ Metal (সেখানে বিকল্প হিসেবে আছে; বাস্তব গ্রাফিক্স কার্ডে পরীক্ষা না হওয়া পর্যন্ত সেখানে OpenGL-ই ডিফল্ট থাকে, #206)। পরবর্তী শুরু থেকে একটি বেছে নিতে View → দিয়ে আঁকুন ব্যবহার করুন। সব সিস্টেমে একই কোড পথ কাজ করে (<x1/>): নির্বাচিত পদ্ধতি চালু করা না গেলে অন্যটি চেষ্টা করা হয়, তাই উইন্ডোগুলো সব সময় খুলে যায়। প্রতিটি পদ্ধতির শুরু পর্যবেক্ষণ করা হয় এবং প্রথম ফ্রেম আঁকা না হওয়া পর্যন্ত একটি চিহ্ন রেখে দেওয়া হয়: তার আগে শেষ হয়ে যাওয়া শুরু (ড্রাইভারের ভেতরে ক্র্যাশ), 10 সেকেন্डের মধ্যে প্রথম ফ্রেম না এলে যেটিতে DDM আবার শুরু হয়, 10 মিনিটের মধ্যে দু’বার হারিয়ে যাওয়া গ্রাফিক্স কার্ড, অথবা ক্র্যাশ মনিটরের খুঁজে পাওয়া ড্রাইভারের ভেতরের হিমে যাওয়া বা ক্র্যাশ ঘটলে, সেই পদ্ধতির জন্য কারণসহ মনে রাখা হয় এবং মেনুতে তা দেখানো হয় (<x2/>)। পরবর্তী শুরুগুলোতে সেটি বাদ দেওয়া হয়, আর সবশেষে সফটওয়্যার রেন্ডারার বাকি থাকে; এক সপ্তাহ বা এক মাস পরে আবার চেষ্টা করা হয়, প্রতিবার ব্যর্থ হলে সময় আরও বাড়ে, অথবা গ্রাফিক্স ড্রাইভার বদলালে আবার চেষ্টা হয় (এক ঘণ্টা পরে, যখন কম্পিউটার ব্যস্ত থাকায় প্রথম ফ্রেম দেরিতে এসেছিল)। eframe, egui_glow, winit এবং gpu-allocator-এর কপি থেকে তৈরি করা হয়েছে <x3/>-এ, প্রতিটির সঙ্গে DDM-এর পরিবর্তনের তালিকা রয়েছে (<x4/>): OpenGL যে ফ্রেম আঁকতে পারে না তা বাদ দিয়ে আবার আঁকা হয়, DDM বন্ধ না করে; আর সফটওয়্যার রেন্ডারার তার ডেটা সাধারণ মেমোরি থেকে পড়ে।"
   },
   "87c535942f853476": {
    "source": "DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.",
@@ -16053,10 +16053,6 @@
   "aa3b8f1587535b97": {
    "source": "How many connections does it use? — Dannex Download Manager",
    "text": "এটি কতটি সংযোগ ব্যবহার করে? — Dannex Download Manager"
-  },
-  "aa4594886e3d4ccc": {
-   "source": "The windows are drawn with OpenGL (eframe's glow) or with the system's own graphics API through eframe's wgpu, with that one backend only: Direct3D 12 on Windows (the default there), Vulkan on Linux, Metal on macOS (choices there; OpenGL stays their default until real graphics cards have tried them, #206). View → Draw with picks one, from the next start. One code path does it on every system (<x1/>): when the chosen one can't start, the other one is tried, so the windows always open. Every way's start is watched, and leaves a marker until its first frame is drawn: a start that ends before it (a crash inside the driver), one whose first frame doesn't come within 10 seconds (DDM then starts again), a graphics card lost twice in 10 minutes, or a freeze or crash the crash monitor finds inside the driver is remembered for that way with its reason, which the menu shows (<x2/>). The next starts pass it over, the software renderer being the last left; it is tried again after a week or a month, longer each time it fails again, or when the graphics drivers changed. eframe, egui_glow and winit are built from copies in <x3/>, each with a list of DDM's changes (<x4/>): a frame OpenGL can't draw is left out and drawn again instead of ending DDM.",
-   "text": "উইন্ডোগুলো OpenGL (eframe-এর glow) দিয়ে, অথবা eframe-এর wgpu মাধ্যমে সিস্টেমের নিজস্ব গ্রাফিক্স API দিয়ে আঁকা হয়; শুধু একটি ব্যাকএন্ড দিয়ে: Windows-এ Direct3D 12 (সেখানে ডিফল্ট), Linux-এ Vulkan, macOS-এ Metal (সেখানে বিকল্প; আসল গ্রাফিক্স কার্ডে এগুলো চেষ্টা না হওয়া পর্যন্ত OpenGL তাদের ডিফল্ট থাকে, #206)। View → Draw with একটি বেছে নেয়, পরের শুরু থেকে কার্যকর। সব সিস্টেমে একটিমাত্র কোড পথ এটি করে (<x1/>): নির্বাচিতটি শুরু করা না গেলে অন্যটি চেষ্টা করা হয়, তাই উইন্ডো সবসময় খোলে। প্রতিটি পদ্ধতির শুরু পর্যবেক্ষণ করা হয় এবং প্রথম ফ্রেম আঁকা পর্যন্ত একটি চিহ্ন রাখে: তার আগে শেষ হওয়া শুরু (ড্রাইভারের ভেতরে ক্র্যাশ), 10 সেকেন্ডের মধ্যে প্রথম ফ্রেম না এলে (তখন DDM আবার শুরু হয়), 10 মিনিটে দুবার গ্রাফিক্স কার্ড হারিয়ে যাওয়া, অথবা ক্র্যাশ মনিটর ড্রাইভারের ভেতরে যে ফ্রিজ বা ক্র্যাশ খুঁজে পায়, সেই পদ্ধতির জন্য তার কারণসহ মনে রাখা হয়, যা মেনুতে দেখানো হয় (<x2/>)। পরের শুরুগুলো তা এড়িয়ে যায়, সফটওয়্যার রেন্ডারার সর্বশেষ বাকি থাকে; এক সপ্তাহ বা এক মাস পরে আবার চেষ্টা করা হয়, প্রতিবার ব্যর্থ হলে আরও দীর্ঘ সময় পরে, অথবা গ্রাফিক্স ড্রাইভার বদলালে। eframe, egui_glow ও winit <x3/>-এর কপি থেকে তৈরি, প্রতিটির সঙ্গে DDM-এর পরিবর্তনের তালিকা (<x4/>): OpenGL যে ফ্রেম আঁকতে পারে না তা বাদ দেওয়া হয় এবং আবার আঁকা হয়, DDM বন্ধ না করে।"
   },
   "aa5c4f6a4b5bd593": {
    "source": "Can it download from Netflix or other paid streaming services? — Dannex Download Manager",
@@ -23549,6 +23545,10 @@
   "f80f1f41964d8b76": {
    "source": "A page whose certificate is not good doesn't open, and there is no button to go on anyway.",
    "text": "যে পেজের সার্টিফিকেট ভালো নয়, তা খোলে না, এবং তবুও এগিয়ে যাওয়ার কোনো বোতাম থাকে না।"
+  },
+  "f821c9c149c3e050": {
+   "source": "<x1/> comments",
+   "text": "<x1/> মন্তব্য"
   },
   "f82dc8051d1faab0": {
    "source": "names besides its addresses the page may be opened by",
