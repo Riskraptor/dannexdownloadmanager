@@ -6,15 +6,25 @@ use super::*;
 use crate::films::{Ask, Card, FilmSettings, Pressed, WIDTH, What as About};
 use crate::movies::{Entry, Later, What as Saved};
 
-/// The column's room: the card, and the window's margin after it.
-const COLUMN: f32 = WIDTH + 16.0;
+/// The window's margins beside the card: after the files, and at its right end.
+const MARGINS: f32 = 16.0;
+/// The narrowest card, on a screen too narrow for the files and a whole one beside them (1024
+/// wide, or a large interface size).
+const NARROWEST: f32 = 200.0;
+
+/// The card's width in a window that may be `room` wide.
+fn card_in(room: f32) -> f32 {
+    (room - W - MARGINS).clamp(NARROWEST, WIDTH)
+}
 
 impl TorrentDialog {
     /// The window's client width: its files', and the card's beside them once there is (or is
     /// about to be) a torrent.
-    pub(super) fn width(&self) -> f32 {
+    pub(super) fn width(&self, ctx: &egui::Context) -> f32 {
         if self.meta.is_some() || self.lookup.is_some() {
-            W + COLUMN
+            let whole = [W + WIDTH + MARGINS, self.height()];
+            let [room, _] = crate::dialogs::shown_size(ctx, whole);
+            W + card_in(room) + MARGINS
         } else {
             W
         }
@@ -42,7 +52,10 @@ impl TorrentDialog {
     ) {
         let rc = Rect::from_min_max(
             pos2(o.x + W + 2.0, o.y + 11.0),
-            pos2(o.x + W + 2.0 + WIDTH, o.y + self.height() - 12.0),
+            pos2(
+                o.x + self.width(ui.ctx()) - MARGINS + 2.0,
+                o.y + self.height() - 12.0,
+            ),
         );
         self.series = self.card.as_ref().and_then(|c| c.series(films.ask));
         let Some(card) = &mut self.card else {
@@ -111,5 +124,20 @@ impl TorrentDialog {
             hash: meta.info_hash.clone(),
             link,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// On a screen 1024 wide the whole window is shown: the card is narrower, not cut off.
+    #[test]
+    fn the_card_gives_way_to_a_narrow_screen() {
+        assert_eq!(card_in(4000.0), WIDTH);
+        let shown = 1008.0;
+        assert_eq!(W + card_in(shown) + MARGINS, shown);
+        // Narrower still: the rest scrolls.
+        assert_eq!(card_in(800.0), NARROWEST);
     }
 }

@@ -477,7 +477,7 @@ impl TorrentDialog {
             ctx,
             "add-torrent",
             "Add torrent",
-            [self.width(), self.height()],
+            [self.width(ctx), self.height()],
             false,
             winui::BG(),
             |ui, o| {

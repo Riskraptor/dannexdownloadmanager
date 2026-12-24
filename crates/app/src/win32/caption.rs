@@ -257,7 +257,7 @@ pub(super) unsafe extern "system" fn caption_less_proc(
     data: usize,
 ) -> LRESULT {
     use windows_sys::Win32::Foundation::POINT;
-    use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
+    use windows_sys::Win32::Graphics::Gdi::{InvalidateRect, ScreenToClient};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, TrackMouseEvent,
     };
@@ -265,8 +265,8 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         DefWindowProcW, HTMAXBUTTON, IsIconic, IsZoomed, PostMessageW, SC_CLOSE, SC_MAXIMIZE,
         SC_MINIMIZE, SC_RESTORE, STYLESTRUCT, SendMessageW, WM_GETMINMAXINFO, WM_NCACTIVATE,
         WM_NCDESTROY, WM_NCLBUTTONDBLCLK, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCMOUSELEAVE,
-        WM_NCMOUSEMOVE, WM_NCRBUTTONUP, WM_STYLECHANGING, WM_SYSCOMMAND, WM_WINDOWPOSCHANGED,
-        WS_CAPTION,
+        WM_NCMOUSEMOVE, WM_NCPAINT, WM_NCRBUTTONUP, WM_STYLECHANGING, WM_SYSCOMMAND,
+        WM_WINDOWPOSCHANGED, WS_CAPTION,
     };
     const HT_MAX: LRESULT = HTMAXBUTTON as LRESULT;
     let kind = Drawn::of(data);
@@ -320,6 +320,17 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         }
         // Activation changes repaint the non-client area: with lParam -1 the system skips that.
         WM_NCACTIVATE => return unsafe { DefSubclassProc(hwnd, msg, wparam, -1) },
+        // The system's frame has a strip across the top, where our client is: where no graphics
+        // card draws (the picture is copied into the same surface), it stayed over the title bar
+        // until the window's next change. The window draws itself again after it.
+        WM_NCPAINT if sizable => {
+            // SAFETY: our own window, on its thread; all of its client, nothing erased.
+            unsafe {
+                let res = DefSubclassProc(hwnd, msg, wparam, lparam);
+                InvalidateRect(hwnd, std::ptr::null(), 0);
+                return res;
+            }
+        }
         WM_SYSCOMMAND if (wparam & 0xFFF0) == SC_HIDE_TO_TRAY => {
             HIDE_ASKED.with(|s| {
                 if let Ok(mut s) = s.try_borrow_mut() {
