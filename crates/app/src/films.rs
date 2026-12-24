@@ -60,7 +60,7 @@ impl FilmSettings {
     fn token(&self) -> &str {
         let own = self.key.trim();
         if own.is_empty() {
-            option_env!("DDM_TMDB_TOKEN").unwrap_or_default()
+            option_env!("DDM_TMDB_TOKEN").unwrap_or_default().trim()
         } else {
             own
         }

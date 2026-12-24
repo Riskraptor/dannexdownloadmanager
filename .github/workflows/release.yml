@@ -123,6 +123,9 @@ jobs:
         shell: pwsh
         env:
           MDM_SIGN_COMMAND: ${{ steps.cert.outputs.command }}
+          # Built into the app: the key Movies and Add torrent ask TMDB with. Without the secret
+          # they show the free films, and take a key of the person's own.
+          DDM_TMDB_TOKEN: ${{ secrets.DDM_TMDB_TOKEN }}
         run: ./tools/installer/build.ps1
 
       # Crash reports: the release's symbols (dump_syms reads each program's .pdb beside it; no
@@ -264,6 +267,7 @@ jobs:
       - name: AppImage, tar.gz, .deb, .rpm
         env:
           GH_TOKEN: ${{ github.token }} # downloads the build's helpers signed in (fetch_release.py)
+          DDM_TMDB_TOKEN: ${{ secrets.DDM_TMDB_TOKEN }} # as in the Windows build
         run: bash tools/installer/build-linux.sh
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -297,6 +301,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }} # downloads the build's helpers signed in (fetch_release.py)
           MDM_MACOS_ARCH: ${{ matrix.arch }}
+          DDM_TMDB_TOKEN: ${{ secrets.DDM_TMDB_TOKEN }} # as in the Windows build
         run: bash tools/installer/build-macos.sh
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
