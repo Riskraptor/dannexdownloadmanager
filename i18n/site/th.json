@@ -3134,6 +3134,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>สำหรับเบราว์เซอร์ Chromium ติดตั้งด้วยตนเอง <x2/></g1><g3>แตกไฟล์ แล้วโหลดส่วนขยายที่ยังไม่แพ็กในหน้าส่วนขยายของเบราว์เซอร์ โดยเปิดโหมดนักพัฒนา</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "ขอขอบคุณทุกคนที่ส่ง pull request เปิด issue หรือแสดงความคิดเห็นบน GitHub ตั้งแต่เวอร์ชัน <x1/>"
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>ย้ายจาก IDM</g1><g2>รายการ IDM ของคุณจะถูกย้ายมาในไฟล์เดียว แต่ละรายการดาวน์โหลดพร้อมที่อยู่, ตัวอ้างอิง และคุกกี้</g2>"
@@ -5397,6 +5401,10 @@
   "39ed8195dcf3abd3": {
    "source": "After the last download",
    "text": "หลังดาวน์โหลดรายการสุดท้าย"
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>ปัญหา</g1><g2><x3/> ผู้คน</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -8490,6 +8498,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "วัดความเร็วจริง: Dannex Download Manager เทียบกับ IDM และเวอร์ชันก่อนหน้าของตัวเอง"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "ขอขอบคุณ"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "ทอร์เรนต์ที่พบ"
@@ -10105,6 +10117,10 @@
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
    "text": "เมื่อไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์วิดีโอได้"
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> คนที่ส่งโค้ด รายงานปัญหา หรือร่วมพูดคุยบน GitHub <g2>ดูทุกคน</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -14853,6 +14869,10 @@
   "9e18dba709154be4": {
    "source": "Send downloads from your browser",
    "text": "ส่งการดาวน์โหลดจากเบราว์เซอร์ของคุณ"
+  },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> ความคิดเห็น"
   },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
@@ -20297,6 +20317,10 @@
   "d65ed38f0495f1b0": {
    "source": "(a file's name)",
    "text": "(ชื่อไฟล์)"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "ปัญหา <x1/>"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",

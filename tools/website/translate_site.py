@@ -157,12 +157,21 @@ Rules:
 
 # ---- The English site's segments -------------------------------------------------------------------
 
+# Whether the English site was built without what GitHub gives it (the contributors): their texts
+# are then on no page though they are still used, so no catalog drops a row.
+PARTIAL = False
+
+
 def build_english() -> None:
+    global PARTIAL
     env = dict(os.environ, MDM_SITE_NO_STATS="1")
     # Only English: the catalogs being translated mustn't decide what the English pages are.
     env["MDM_SITE_ENGLISH_ONLY"] = "1"
-    subprocess.run([sys.executable, str(HERE / "build.py")], check=True, env=env,
-                   stdout=subprocess.DEVNULL)
+    built = subprocess.run([sys.executable, str(HERE / "build.py")], env=env, encoding="utf-8",
+                           errors="replace", stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    sys.stderr.write(built.stderr)
+    built.check_returncode()
+    PARTIAL = "couldn't be read from GitHub" in built.stderr
 
 
 HEADINGS = {"page heading", "section heading", "heading"}
@@ -380,7 +389,7 @@ def run_language(code: str, rows: dict[str, dict], key: str, spend: tr.Spend, wo
         for f in as_completed([pool.submit(job, b) for b in todo]):
             f.result()
     # Rows no page uses any more (a sentence that changed) are dropped once the run is through.
-    if not spend.over():
+    if not spend.over() and not PARTIAL:
         cat.save(keep=set().union(*(cat.keys_of(r["seg"]) for r in rows.values())))
     LOG.mkdir(parents=True, exist_ok=True)
     (LOG / f"{code}.failures.json").write_text(json.dumps(failures, ensure_ascii=False, indent=1), "utf-8")

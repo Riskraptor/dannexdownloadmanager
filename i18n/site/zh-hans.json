@@ -3134,6 +3134,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>适用于 Chromium 内核浏览器，手动安装 <x2/></g1><g3>解压后，在浏览器的扩展页面打开开发者模式，选择“加载已解压的扩展程序”。</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "感谢自版本 <x1/> 以来所有提交拉取请求、创建议题或在 GitHub 上发表评论的人。"
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>从 IDM 迁移</g1><g2>您的 IDM 列表可导入为一个文件，每个下载任务都包含其地址、引用页和 Cookie。</g2>"
@@ -4149,6 +4153,10 @@
   "2bb5ce85b72c4e23": {
    "source": "For developers",
    "text": "开发者信息"
+  },
+  "2bb70ed407938656": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. A torrent can also have its own choice, in its progress window, whatever is set here for the rest. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "被其中任一项限制而停止的种子，会在事件日志中注明，并且 DDM 启动时不会再次分享。提高或关闭限制即可恢复分享。种子也可以在其进度窗口中设置自己的选项，不受此处其他设置影响。- <g1>将所有 torrent 的上传限制为</g1>：默认关闭。限制所有种子在下载和分享时向其他节点发送数据的总量。种子自身在进度窗口中设置的上传限制会在此基础上同时生效。- <g2>用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g2>：浏览器中的磁力链接，以及您打开的 <x3/> 文件，都会在 <g4>添加种子</g4> 中打开。默认关闭；若 DDM 已在打开这两类文件（Windows 安装程序的选择），则此项已勾选。取消勾选后，这些文件将交还给其他程序。其下方，DDM 会显示当前由哪个程序打开各类文件，例如 <g5>当前：.torrent 文件由 µTorrent 打开，磁力链接由 Dannex Download Manager 打开</g5>。另请参阅 <g6>哪个程序打开种子</g6>。- <g7>接收浏览器中的 .torrent 文件和复制的磁力链接</g7>：默认开启。浏览器会将其 <x8/> 下载交给 DDM，复制的磁力链接会打开 <g9>添加种子</g9>（需开启剪贴板提示）。此设置同时见于 <g11>选项 → 文件类型</g11> 中的 <x10/>，因此在任一处修改都会同步更改。- <g12>同时向种子缓存网站查询磁力链接的文件列表</g12>：默认关闭。种子缓存网站会根据指纹（信息哈希）保存许多种子的 <x13/> 文件。开启后，查询磁力链接时会与节点同时向这些网站发出请求，谁先返回文件列表就采用谁的结果。缓存中有的种子，文件通常约一秒内显示，而不必等待节点查询，后者可能需要数秒甚至数分钟。<g14>添加种子</g14> 会显示 <g15>缓存网站：正在查询…</g15>，若没有任何网站有此种子，则显示 <g16>未找到</g16>，节点查询照常进行。DDM 只会采用与链接指向的种子完全一致（指纹相同）的缓存文件，并保留链接自带的 Tracker、Web 种子、节点和文件选择，且仅通过 HTTPS 发出请求。这些网站会看到信息哈希和您的 IP 地址，详见 <g17>种子与您的安全</g17>。此设置立即生效，种子运行时也同样适用。"
   },
   "2bc2c975a1233407": {
    "source": "Downloads stay with the browser although DDM is installed",
@@ -5393,6 +5401,10 @@
   "39ed8195dcf3abd3": {
    "source": "After the last download",
    "text": "完成最后一个下载后"
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>问题</g1><g2><x3/>人员</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -8482,6 +8494,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "速度实测：Dannex Download Manager 对比 IDM 和它自己的过去"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "致谢"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "发现的种子"
@@ -10097,6 +10113,10 @@
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
    "text": "无法连接到视频服务器时"
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> 位用户提交了代码、报告了问题或在 GitHub 上参与了讨论。<g2>查看所有人</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -14849,6 +14869,10 @@
   "9e18dba709154be4": {
    "source": "Send downloads from your browser",
    "text": "从浏览器发送下载"
+  },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> 评论"
   },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
@@ -20293,6 +20317,10 @@
   "d65ed38f0495f1b0": {
    "source": "(a file's name)",
    "text": "（文件名）"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/>个问题"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",

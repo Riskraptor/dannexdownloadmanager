@@ -3134,6 +3134,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Chromium 브라우저에 직접 설치 <x2/></g1><g3>압축을 푼 뒤 개발자 모드를 켜고 브라우저의 확장 프로그램 페이지에서 압축 해제된 확장 프로그램을 로드합니다.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "버전 <x1/> 이후 GitHub에 풀 리퀘스트를 보내거나, 이슈를 열거나, 댓글을 남겨 주신 모든 분께 감사드립니다."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>IDM에서 이동</g1><g2>IDM 목록이 하나의 파일로 가져와지며, 각 다운로드에는 주소, 리퍼러 및 쿠키가 포함됩니다.</g2>"
@@ -5401,6 +5405,10 @@
   "39ed8195dcf3abd3": {
    "source": "After the last download",
    "text": "마지막 다운로드 후"
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>이슈</g1><g2><x3/> 사용자</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -8494,6 +8502,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "속도 실측: Dannex Download Manager와 IDM, 그리고 자신의 과거 비교"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "감사의 말"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "찾은 토렌트"
@@ -10109,6 +10121,10 @@
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
    "text": "비디오 서버에 연결할 수 없을 때"
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> GitHub에서 코드를 보내 주시거나, 문제를 알려 주시거나, 대화에 참여해 주신 분들께 감사드립니다. <g2>모든 분 보기</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -14861,6 +14877,10 @@
   "9e18dba709154be4": {
    "source": "Send downloads from your browser",
    "text": "브라우저에서 다운로드 보내기"
+  },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> 댓글"
   },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
@@ -20301,6 +20321,10 @@
   "d65ed38f0495f1b0": {
    "source": "(a file's name)",
    "text": "(파일 이름)"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> 이슈"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",

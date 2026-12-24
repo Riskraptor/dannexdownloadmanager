@@ -3134,6 +3134,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Voor Chromium-browsers, handmatig <x2/></g1><g3>Uitpakken, en dan op de extensiepagina van de browser Load unpacked kiezen met de ontwikkelaarsmodus aan.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Iedereen die sinds versie <x1/> een pull request heeft ingediend, een issue heeft geopend of een reactie op GitHub heeft geplaatst."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>Overstappen van IDM</g1><g2>Uw IDM-lijst wordt overgezet in één bestand, elke download met zijn adres, referrer en cookies.</g2>"
@@ -4149,6 +4153,10 @@
   "2bb5ce85b72c4e23": {
    "source": "For developers",
    "text": "Voor ontwikkelaars"
+  },
+  "2bb70ed407938656": {
+   "source": "A torrent stopped by one of these says so in its event log, and isn't shared again when DDM starts. Raise or turn off the limit to share it again. A torrent can also have its own choice, in its progress window, whatever is set here for the rest. - <g1>Limit uploading for all torrents to</g1> — off by default. Caps what all your torrents together send to other peers, while they download and while they share. A torrent's own upload limit, in its progress window, applies on top of it. - <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> — your browser's magnet links and the <x3/> files you open then open in <g4>Add torrent</g4>. Off by default, and ticked when DDM opens either already (the Windows setup's choice), so unticking it gives them back. Under it, DDM says which program opens each now, for example <g5>Now: .torrent files open with µTorrent, magnet links with Dannex Download Manager</g5>. See <g6>Which program opens torrents</g6>. - <g7>Take .torrent files from the browser, and copied magnet links</g7> — on by default: the browser hands its <x8/> downloads to DDM, and a copied magnet link opens <g9>Add torrent</g9> (with the clipboard offer on). It is <x10/> in <g11>Options → File types</g11>, so either place changes both. - <g12>Also ask torrent cache websites for a magnet's file list</g12> — off by default. Torrent cache websites keep the <x13/> files of many torrents, found by their fingerprint (the info hash). With this on, looking up a magnet link also asks them, alongside the peers, and whichever brings the file list first wins: a cached torrent's files show in about a second instead of after the peers' seconds or minutes. <g14>Add torrent</g14> says <g15>Cache websites: asking...</g15>, then <g16>not there</g16> when none has it, and the peers go on as before. DDM takes a cached file only when it is exactly the torrent the link names (the same fingerprint), keeps the link's own trackers, web seeds, peers and file choice, and asks over HTTPS only. Those sites see the info hash and your IP address: see <g17>Torrents and your security</g17>. It applies at once, also while torrents run.",
+   "text": "Een torrent die door een van deze instellingen wordt gestopt, wordt dat in het gebeurtenislogboek vermeld. Bij het starten van DDM wordt die torrent niet opnieuw gedeeld. Verhoog de limiet of schakel deze uit om de torrent weer te delen. Een torrent kan ook een eigen keuze hebben in het voortgangsvenster, los van wat hier voor de rest is ingesteld. - <g1>Uploaden voor alle torrents beperken tot</g1>: standaard uit. Beperkt wat al uw torrents samen naar andere peers versturen, zowel tijdens het downloaden als tijdens het delen. De eigen uploadlimiet van een torrent, in het voortgangsvenster, geldt daarbovenop. - <g2>Magnetlinks en .torrent-bestanden openen met Dannex Download Manager</g2>: uw magnetlinks in de browser en de <x3/>-bestanden die u opent, worden dan geopend in <g4>Torrent toevoegen</g4>. Standaard uit, maar aangevinkt wanneer DDM ze al opent (de keuze van de Windows-installatie). Door het uit te vinken, krijgen andere programma's ze weer terug. Daaronder toont DDM welk programma ze nu opent, bijvoorbeeld <g5>Nu: .torrent-bestanden worden geopend met µTorrent, magnetlinks met Dannex Download Manager</g5>. Zie <g6>Welk programma opent torrents</g6>. - <g7>.torrent-bestanden uit de browser en gekopieerde magnetlinks overnemen</g7>: standaard aan. De browser geeft zijn <x8/>-downloads door aan DDM, en een gekopieerde magnetlink opent <g9>Torrent toevoegen</g9> (met het aanbod uit het klembord ingeschakeld). Dit staat ook onder <x10/> bij <g11>Opties → Bestandstypen</g11>, dus wijzigen op een van beide plekken wijzigt beide. - <g12>Ook torrentcachewebsites om de bestandslijst van een magnetlink vragen</g12>: standaard uit. Torrentcachewebsites bewaren de <x13/>-bestanden van veel torrents, herkenbaar aan hun vingerafdruk (de info-hash). Als dit aan staat, vragen ze bij het opzoeken van een magnetlink ook mee, naast de peers. Wie het eerst de bestandslijst levert, wint: de bestanden van een torrent uit de cache verschijnen dan in ongeveer een seconde, in plaats van na seconden of minuten van de peers. <g14>Torrent toevoegen</g14> toont <g15>Cachewebsites: bezig met opvragen...</g15>, en daarna <g16>niet gevonden</g16> als geen van de sites de torrent heeft. De peers gaan dan gewoon door zoals voorheen. DDM neemt een bestand uit de cache alleen over als het precies de torrent is die de link aanduidt (dezelfde vingerafdruk). Ook houdt DDM de eigen trackers, webseeds, peers en bestandskeuze van de link aan, en vraagt alleen via HTTPS. Die sites zien de info-hash en uw IP-adres: zie <g17>Torrents en uw beveiliging</g17>. De wijziging geldt meteen, ook terwijl torrents draaien."
   },
   "2bc2c975a1233407": {
    "source": "Downloads stay with the browser although DDM is installed",
@@ -5393,6 +5401,10 @@
   "39ed8195dcf3abd3": {
    "source": "After the last download",
    "text": "Na de laatste download"
+  },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Problemen</g1><g2><x3/> mensen</g2>"
   },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
@@ -8486,6 +8498,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Snelheid, met de klok gemeten: Dannex Download Manager tegenover IDM en zijn eigen verleden"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Met dank aan"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "Gevonden torrents"
@@ -10101,6 +10117,10 @@
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
    "text": "Als een videoserver niet bereikbaar is"
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> mensen die code hebben ingestuurd, een probleem hebben gemeld of hebben meegepraat op GitHub. <g2>Bekijk iedereen</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -14849,6 +14869,10 @@
   "9e18dba709154be4": {
    "source": "Send downloads from your browser",
    "text": "Downloads vanuit uw browser verzenden"
+  },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> commentaar"
   },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
@@ -20297,6 +20321,10 @@
   "d65ed38f0495f1b0": {
    "source": "(a file's name)",
    "text": "(de naam van een bestand)"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> probleem"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",

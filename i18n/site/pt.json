@@ -3134,6 +3134,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Para navegadores Chromium, manualmente <x2/></g1><g3>Extraia e use Carregar sem compactação na página de extensões do navegador, com o modo de programador ativado.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Todos os que enviaram um pull request, abriram um issue ou comentaram no GitHub desde a versão <x1/>."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>A mudar do IDM</g1><g2>A sua lista do IDM é importada num único ficheiro, cada transferência com o seu endereço, referenciador e cookies.</g2>"
@@ -5398,6 +5402,10 @@
    "source": "After the last download",
    "text": "Após a última transferência"
   },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Problemas</g1><g2><x3/> pessoas</g2>"
+  },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
    "text": "O que acontece depois"
@@ -6425,6 +6433,10 @@
   "44b0ae2ba3129deb": {
    "source": "<g1>Every action measured:</g1> each window, a new download's row, the browser's questions, the Library with 5,000 files, torrent search and the start were timed from the click to what they show, and the slow ones made faster.",
    "text": "<g1>Cada ação medida:</g1> cada janela, a linha de uma nova transferência, as perguntas do navegador, a Biblioteca com 5000 ficheiros, a pesquisa de torrents e o arranque foram cronometrados desde o clique até àquilo que mostram, e os mais lentos foram tornados mais rápidos."
+  },
+  "44bd64becd9df8be": {
+   "source": "In a Wayland session the windows go through XWayland (below). Not there yet on Linux: screen readers (Orca) don't read DDM's windows; browsers installed as a Flatpak can't reach DDM (Firefox from Flathub can from Firefox 157 on, with a few steps, but nobody has tried it with DDM yet); and <g1>View → Draw with → Vulkan</g1> is a choice, OpenGL stays the default.",
+   "text": "Numa sessão Wayland, as janelas passam pelo XWayland (abaixo). Ainda não funciona no Linux: os leitores de ecrã (Orca) não leem as janelas do DDM; os navegadores instalados como Flatpak não conseguem chegar ao DDM (o Firefox da Flathub consegue a partir do Firefox 157, com alguns passos, mas ainda ninguém o experimentou com o DDM); e <g1>Ver → Desenhar com → Vulkan</g1> é uma escolha, o OpenGL continua a ser a predefinição."
   },
   "44be10554ef4d67f": {
    "source": "Preliminary results from {date}. A full re-run is under way; these numbers will be replaced when it finishes.",
@@ -8486,6 +8498,10 @@
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Velocidade medida: o Dannex Download Manager contra o IDM e contra o seu próprio passado"
   },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Agradecimentos"
+  },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
    "text": "Torrents encontrados"
@@ -10101,6 +10117,10 @@
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
    "text": "Quando um servidor de vídeo não pode ser alcançado"
+  },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> pessoas que enviaram código, reportaram um problema ou participaram numa conversa no GitHub. <g2>Ver todas</g2>"
   },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
@@ -14849,6 +14869,10 @@
   "9e18dba709154be4": {
    "source": "Send downloads from your browser",
    "text": "Enviar transferências do seu navegador"
+  },
+  "9e23173a22cf615a": {
+   "source": "<x1/> comment",
+   "text": "<x1/> comentário"
   },
   "9e23a915fdb4dd6c": {
    "source": "<g1>Memory</g1> (on the Processes tab) is what DDM holds for itself alone, its <g2>private working set</g2>. With the window open and nothing downloading, that is about 70 MB.",
@@ -20297,6 +20321,10 @@
   "d65ed38f0495f1b0": {
    "source": "(a file's name)",
    "text": "(o nome de um ficheiro)"
+  },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> problema"
   },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
