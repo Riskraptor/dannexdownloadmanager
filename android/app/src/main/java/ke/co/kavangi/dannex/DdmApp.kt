@@ -309,6 +309,11 @@ class DdmApp : Application() {
     lateinit var graph: Graph
         private set
 
+    private val words = ke.co.kavangi.dannex.core.AppLanguage.Words()
+
+    /** The notifications' and the widget's texts, in the language and with the digits of the screens. */
+    override fun getResources(): android.content.res.Resources = words.of(baseContext, super.getResources())
+
     override fun onCreate() {
         super.onCreate()
         graph = Graph(this)

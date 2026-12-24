@@ -24,6 +24,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import ke.co.kavangi.dannex.core.AppLanguage
 import ke.co.kavangi.dannex.data.ThemeChoice
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import ke.co.kavangi.dannex.ui.theme.DdmTheme
@@ -93,7 +94,7 @@ fun ComposeContentTestRule.shoot(
 private fun Dressed(look: Look, content: @Composable () -> Unit) {
     val base = LocalContext.current
     val config = Configuration(LocalConfiguration.current).apply {
-        setLocale(Locale.forLanguageTag(look.language))
+        setLocale(AppLanguage.latin(Locale.forLanguageTag(look.language)))
         fontScale = look.fontScale
         uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
             if (look.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
