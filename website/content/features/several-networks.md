@@ -36,6 +36,12 @@ the file. Untick one to take it off this download; its parts go to the others.
 When a connection drops, the others take over its parts. DDM tries the lost one again every few
 seconds and uses it as soon as it answers.
 
+## From the command line too
+
+`get --networks` downloads over the connections you name, such as
+`--networks "Wi-Fi,Ethernet"`, or, alone, over those ticked in Options. See
+[the command line](/features/command-line.html).
+
 ## When it doesn't help
 
 - **Wi-Fi and a cable to the same router share one line**, so together they are no faster. DDM

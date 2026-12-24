@@ -24,6 +24,22 @@ web address in it is added.
 
 A link that is already in your download list goes under **Already in the list**, unticked.
 
+## Every open tab, one list
+
+<!--@coming 2.5.0-->
+
+![Link grabber with the links of the browser's open tabs, grouped under each tab's title, with their sizes and the text the page shows for each](images/help/grabber-tabs.webp)
+*Three tabs' links in one list, each tab's under its title.*
+
+Right-click a page or DDM's button in the browser and choose **Download links from all open tabs**.
+Link grabber lists every tab's links with their names and sizes: tick them all, a tab at a time,
+or one by one, and they go to one folder. **Choose sites...** names the sites whose tabs are read,
+and **Close these tabs afterwards** closes the tabs you took files from.
+
+A whole folder is listed to tick as well: an FTP server's, an "Index of" page, a Google Drive
+folder, GitHub releases and Hugging Face. Search takes a size, so `>100 KB` leaves a page's icons
+out.
+
 ## Sorted into packages
 
 The volumes of one split archive (`movie.part1.rar`, `movie.part2.rar` and so on) form one

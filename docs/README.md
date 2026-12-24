@@ -14,7 +14,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 ## Downloading
 
 - **[Adding downloads](adding-downloads.md)** — Add URL, the clipboard, the drop target, batch downloads and lists of links, and Start Download versus Download Later.
-- **[Link grabber and archives](link-grabber.md)** — many links at once, in one list with their real names and sizes; zip, 7z and rar archives extracted when they are downloaded.
+- **[Link grabber and archives](link-grabber.md)** — many links at once, from a page, a folder or all the browser's open tabs, in one list with their real names and sizes; zip, 7z and rar archives extracted when they are downloaded.
 - **[Site grabber](site-grabber.md)** — explore a web site a few links deep and download its pictures, documents or media, or the whole site to read offline.
 - **[Browser integration](browser-integration.md)** — the extension for Chrome, Edge, Brave, Opera, Vivaldi and Helium (from the Chrome Web Store) and Firefox (it comes with DDM), which downloads it takes, and what happens when DDM isn't running.
 - **[Run DDM on a server](server.md)** — DDM without a window on a home server or NAS (Docker, Unraid), downloading into its folders; send it downloads from your phone or browser.
@@ -33,7 +33,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 
 ## Speed and connections
 
-- **[Connections and speed](connections-and-speed.md)** — the progress window, how DDM splits a file over several connections, resuming, and the Speed Limiter.
+- **[Connections and speed](connections-and-speed.md)** — the progress window, how DDM splits a file over several connections, resuming, the Speed Limiter, and one download over several internet connections at once (Wi-Fi, a cable, a phone).
 - **[LAN Boost](lan-boost.md)** — your computers at home give each other the files they have or are downloading, at the local network's speed.
 
 ## Video and torrents
@@ -42,7 +42,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Sites checked](sites-checked.md)** — the public music and video sites DDM is tested on, what each one serves, and what DDM catches there.
 - **[Image galleries](galleries.md)** — download a gallery's pictures (Wikimedia Commons, Flickr, DeviantArt and many more).
 - **[Posts](posts.md)** — one link to a Facebook, Instagram, X, TikTok, Reddit or Pinterest post saves every photo and video in it, from the computer or shared from your phone.
-- **[Library](library.md)** — your finished videos and music in one view, sorted by what they really are (movies, series, music, videos, podcasts), with a filter, a search and Continue watching: one click plays from where you left off.
+- **[Library](library.md)** — your finished videos and music in one view, sorted by what they really are (movies, series, music, videos, podcasts), with a filter, a search and Continue watching: one click plays from where you left off; and the Dannex Player, which plays a download while it comes in.
 - **[Movies](movies.md)** — films free to watch, played at once; the story and picture of any film; Continue watching and Watch later.
 - **[Convert and send](convert-and-send.md)** — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.
 - **[Torrents](torrents.md)** — magnet links and .torrent files, choosing files, and sharing.

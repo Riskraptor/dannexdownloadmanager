@@ -68,7 +68,7 @@ Films to look through, a phone app that needs no computer, and downloads over ev
 
 <table>
   <tr>
-    <td width="50%" valign="top">🎬 <b>Movies</b><br>A page of films to look through. Those free to share play at once; every other one has its picture, story, cast and episodes. What you watched goes on where you stopped. (<a href="docs/movies.md">how</a>)</td>
+    <td width="50%" valign="top">🎬 <b>Movies</b><br>A page of films to look through. Those in the public domain or openly licensed play at once; every other one has its picture, story, cast and episodes, from TMDB. What you watched goes on where you stopped. (<a href="docs/movies.md">how</a>)</td>
     <td width="50%" valign="top">📱 <b>A phone app that does it all</b><br>DDM for Android has a browser of its own with ads blocked and private tabs, finds the videos on a page, saves whole playlists, and runs queues on a timetable. (<a href="https://dannex.kavangi.co.ke/android.html">Get it</a>)</td>
   </tr>
   <tr>
@@ -77,7 +77,7 @@ Films to look through, a phone app that needs no computer, and downloads over ev
   </tr>
   <tr>
     <td valign="top">📃 <b>Whole playlists and channels</b><br>Untick what you don't want, choose one quality and the subtitles, and each playlist lands in its own folder, in order. New videos can come by themselves.</td>
-    <td valign="top">🧲 <b>Torrents that tell what they are</b><br>The picture, year and story of a film beside its files, episodes by season, the main film already chosen, and saved searches that tell you of new ones.</td>
+    <td valign="top">🧲 <b>Torrents that tell what they are</b><br>The picture, year and story of a film beside its files, episodes by season, the main film already chosen, and saved searches that tell you of new ones. Watch one now, or put it on Watch later.</td>
   </tr>
   <tr>
     <td valign="top">♻️ <b>Deleted files go to the Recycle Bin</b><br>And a stopped download can be moved to another drive, a copy of your list is kept each day, and each drive's free space is shown before you fill it.</td>
@@ -86,6 +86,10 @@ Films to look through, a phone app that needs no computer, and downloads over ev
   <tr>
     <td valign="top">🎛️ <b>A better Dannex Player</b><br>Pictures along the bar, the next episode, a sleep timer, louder speech, a small window on top, and it says what it is waiting for.</td>
     <td valign="top">🛟 <b>It keeps running</b><br>When the graphics driver stops, DDM draws another way and your downloads go on. After a power cut they go on by themselves.</td>
+  </tr>
+  <tr>
+    <td valign="top">🗂️ <b>Every open tab, one list</b><br>The links of all your browser's tabs in Link grabber, grouped by tab, to tick and save to one folder; whole FTP, Google Drive and GitHub folders too. (<a href="docs/link-grabber.md#links-from-all-open-tabs">how</a>)</td>
+    <td valign="top"></td>
   </tr>
 </table>
 
@@ -292,7 +296,8 @@ right-to-left window.
   size, the sound alone, MP3 and subtitles; whole playlists and channels, each in its own folder.
 - **The Dannex Player** plays any download while it downloads, torrents too; **Watch now** plays
   without keeping the file. **Library** keeps your place in every film and series.
-- **Movies:** films free to watch, played at once, and the picture and story of any other.
+- **Movies:** films in the public domain or openly licensed, played at once, and the picture and
+  story of any other, from TMDB ([how](docs/movies.md)).
 - **Subscriptions** bring new episodes of channels, playlists and podcasts by themselves.
 - **Find subtitles** for any video, and download whole **image galleries**.
 
@@ -306,7 +311,8 @@ right-to-left window.
 
 - **Catches downloads** from Firefox, Chrome, Edge, Brave, Opera, Vivaldi and Helium, and gives
   them back to the browser when DDM isn't running.
-- **Link grabber** for a page's thousands of links, archives extracted when they're in.
+- **Link grabber** for a page's thousands of links, or those of all your open tabs at once, archives
+  extracted when they're in.
 - **Your phone:** [DDM for Android](https://dannex.kavangi.co.ke/android.html) has a browser, videos,
   playlists, torrents and queues of its own, and reaches your computer from anywhere: add
   downloads, send files both ways, watch ([how](docs/phone-app.md)).
@@ -346,6 +352,10 @@ Step by step: [your first download](docs/guide-first-download.md) ·
 ## Screenshots
 
 <table>
+  <tr>
+    <td width="50%"><img src="website/assets/screens/movies-light.webp" alt="The Movies page in DDM's main window: a row of films free to watch, each with its year and length"><br><sub><b>Movies</b> (from 2.5): open and public-domain films that play at once.</sub></td>
+    <td width="50%"><img src="docs/images/help/grabber-tabs.webp" alt="Link grabber with the links of the browser's open tabs, grouped under each tab's title"><br><sub><b>Every open tab</b> (from 2.5): their links in one list, grouped by tab.</sub></td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/images/player.webp" alt="The Dannex Player playing a video with its subtitles, its control bar along the bottom"><br><sub><b>Dannex Player</b>: plays a download (a torrent too) while it downloads, with subtitles in every language it has.</sub></td>
     <td width="50%"><img src="docs/images/link-grabber.webp" alt="The Link grabber: a page's links in one list with real names, sizes and a split archive grouped"><br><sub><b>Link grabber</b>: a page's files in one list, each under its real name and size.</sub></td>

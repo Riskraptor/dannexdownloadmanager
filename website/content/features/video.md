@@ -58,11 +58,14 @@ Point at a video played from a playlist and the button over it is in two halves:
 several. Each goes into a folder of its own, its files numbered in the playlist's order.
 
 Choose the subtitle languages once and every video gets the ones it has, the uploader's or the
-site's automatic ones, translated ones too. At the end DDM names what is missing, such as
-*Subtitles missing for 2 of 6 videos: Croatian*.
+site's automatic ones, beside the file or inside it. At the end DDM names what is missing, such
+as *Subtitles missing for 2 of 6 videos: Croatian*.
 
 Videos you have already are skipped, and **Keep it up to date** downloads new ones as they are
 published. [The tutorial](guide-whole-playlist.md) shows it step by step.
+
+A channel's Shorts and live streams are offered beside its videos, and a live recording is never
+lost: what came before a stop, a crash or a lost connection is joined with the rest.
 
 ## Playlists, subtitles and MP3
 

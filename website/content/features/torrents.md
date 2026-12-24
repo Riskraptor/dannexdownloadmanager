@@ -51,11 +51,25 @@ and no setting changes it. To hide it, use a VPN for the whole computer.
 
 **Add torrent** shows a film's or a series' picture, year, rating and story beside its files, with
 the main film already chosen and the episodes by season, each with its name. DDM asks before it
-looks a title up, and never does for a private torrent.
+looks a title up, and never does for a private torrent. The picture and the story come from
+[The Movie Database (TMDB)](https://www.themoviedb.org/), which is sent only the title and the
+year. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 Give the torrent a name of its own there, or add several with one answer: the folder and the
 choices of the first go for all of them. A drive that is too full is said before the download
 starts, not halfway.
+
+## Watch it now, or later
+
+<!--@coming 2.5.0-->
+
+**Watch now** in **Add torrent** opens only the [Dannex Player](/features/player.html), not the
+download's window as well, and DDM brings what you are about to see first. A torrent already in
+your list plays that one. Press **Save** in the player, the progress window or the list to keep
+what you watch as an ordinary download; otherwise it clears itself away, as on the
+[Movies](/features/movies.html) page.
+
+**Watch later** puts a torrent on a list to come back to. Nothing downloads until you ask.
 
 ## A better neighbour in a queue
 
@@ -68,6 +82,8 @@ starts, not halfway.
   stop once enough others share it.
 - **Saved searches** tell you when a new torrent appears for your words. Nothing downloads by
   itself.
+- **A torrent's hash alone**, pasted in **Add torrent**, **Add URL** or Search, is taken as its
+  magnet link.
 
 ## More control
 

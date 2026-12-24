@@ -37,7 +37,7 @@ Windows 10 and 11, 64-bit, is the main platform. Builds for Linux (AppImage, .de
 
 ### Is there a phone app? {#android}
 
-Yes: DDM for Android, free, for phones and tablets with Android 6 or later. It downloads on the phone (several connections, resume, Wi-Fi only if you like, a schedule), plays torrents while they download in Dannex Player, and, once paired with the DDM on your computer by scanning a QR code, adds downloads to the computer, plays its files and sends files both ways, at home or away. It isn't on Google Play yet: get it from [DDM for Android](/android.html).
+Yes: DDM for Android, free, for phones and tablets with Android 6 or later. It downloads on the phone (several connections, resume, Wi-Fi only if you like, a schedule), plays torrents while they download in Dannex Player, and, once paired with the DDM on your computer by scanning a QR code, adds downloads to the computer, plays its files and sends files both ways, at home or away. From version 2.5 it also has a browser of its own that lists the videos, songs and files a page holds, saves videos and whole playlists without the computer, and runs queues that start while the app is closed. It isn't on Google Play yet: get it from [DDM for Android](/android.html).
 
 ### Does it run on Windows 7 or 8? {#windows-7}
 
@@ -95,6 +95,10 @@ Eight per download by default, and up to 32 if you choose in **Options → Conne
 
 Yes. DDM writes its progress as it goes, so after a lost connection, a crash or a restart it carries on where it stopped. Before resuming it checks that the file on the server hasn't changed. When a download address has expired, **Refresh download address** lets you give it a fresh one and keep the data. See [Resume a broken download](/help/guide-resume-broken-download.html).
 
+### Can one download use two internet connections at once? {#several-networks}
+
+From version 2.5, yes. A computer with Wi-Fi and a cable, or a phone sharing its data, can download one file over all of them together, each bringing its own parts. It is off until you turn it on in **Options → Connection → Internet connections...**, and a connection whose data costs money can have its own speed limit and allowance. Two connections to the same router share one line, so they are no faster together. See [Several connections at once](/features/several-networks.html).
+
 ### Can I limit the download speed? {#speed-limit}
 
 Yes: for one download from its progress window, or for everything with **Downloads → Speed Limiter**. See [Keep some speed for everything else](/help/guide-keep-speed-for-everything-else.html).
@@ -120,6 +124,14 @@ Point at the video in your browser and click the **Download video** button that 
 ### Can it download a video's subtitles? {#subtitles}
 
 Yes, in as many languages as you like. When a video has subtitles, the **Subtitles** list in the video window offers them: tick the uploader's languages and the site's automatic captions together (never the site's machine translations). They're saved beside the video as `.srt` files, or put inside it with **Put them into the video**. See [Subtitles](/help/video.html#subtitles).
+
+### Can I watch a video before it has finished downloading? {#play-while-downloading}
+
+Yes. A torrent plays in the Dannex Player while it downloads, and from version 2.5 a video or a song from the web does too: click **Play while downloading** in its progress window. DDM fetches the part you watch first, wherever you go in it. See [Dannex Player](/features/player.html).
+
+### Where do the films on the Movies page come from? {#movies}
+
+The **Movies** page, new in version 2.5, plays only films in the public domain and films published under an open licence, streamed from the Internet Archive while they download. Every other film or series can be searched and read about, with its picture and story from The Movie Database (TMDB), but DDM offers no way to watch it unless it is already in your Library. This product uses the TMDB API but is not endorsed or certified by TMDB. See [Movies](/features/movies.html).
 
 ### Can it download from Netflix or other paid streaming services? {#drm}
 
