@@ -99,7 +99,10 @@ fn first_frame_in_time(n: u32, attempt: Attempt) {
     // The API's time only: DDM's own work meanwhile isn't counted (#280).
     let mut within = FIRST_FRAME_WITHIN;
     let mut since = cpu_times();
-    // Was the computer busy to the last?
+    // Was the computer busy at some point of the wait? Its last seconds alone don't tell: one
+    // short of memory after its busiest reads its disk, its processors idle, and is as slow
+    // (2026-12-24: 85 % busy for 20 s, then not, and no frame in 30 s).
+    let mut was_busy = false;
     let why = loop {
         if !watched(n) {
             return;
@@ -123,11 +126,12 @@ fn first_frame_in_time(n: u32, attempt: Attempt) {
             );
             // Ended now (a person who tires of waiting), it wasn't the way's fault either.
             say_busy(n, attempt.api());
+            was_busy = true;
             within = (within + FIRST_FRAME_WITHIN).min(FIRST_FRAME_MOST);
             since = now;
             continue;
         }
-        break if busy_now {
+        break if was_busy || busy_now {
             Why::Busy
         } else {
             Why::NoFirstFrame
