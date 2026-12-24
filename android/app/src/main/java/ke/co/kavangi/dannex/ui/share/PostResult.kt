@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.HideImage
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Lock
@@ -43,7 +44,8 @@ import ke.co.kavangi.dannex.ui.theme.Ddm
 /**
  * A post sent to a computer, in the share sheet: its DDM looking for each photo and video in it
  * (the sheet may be closed, a notification then says the end), what it found (the sheet closes by
- * itself), or why there is nothing to save, with Try again and Open post.
+ * itself), or why there is nothing to save, with Try again and Open post. A torrent once the
+ * computer has read it, the same way.
  */
 @Composable
 fun PostResult(f: PostLooks.Followed, onRetry: () -> Unit, onOpen: (() -> Unit)?) {
@@ -66,6 +68,7 @@ fun PostResult(f: PostLooks.Followed, onRetry: () -> Unit, onOpen: (() -> Unit)?
         found -> Icons.Rounded.CheckCircle to c.good
         f.answer.reason == PostReason.SIGN_IN -> Icons.Rounded.Lock to c.warn
         f.answer.reason == PostReason.REMOVED -> Icons.Rounded.LinkOff to c.warn
+        f.answer.reason == PostReason.EXISTS -> Icons.Rounded.Folder to c.warn
         PostTexts.nothing(f.answer) -> Icons.Rounded.HideImage to c.warn
         else -> Icons.Rounded.ErrorOutline to c.bad
     }
@@ -92,7 +95,7 @@ fun PostResult(f: PostLooks.Followed, onRetry: () -> Unit, onOpen: (() -> Unit)?
             Text(why, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(start = 44.dp))
         }
     }
-    if (!found) {
+    if (PostTexts.again(f)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

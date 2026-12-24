@@ -187,9 +187,11 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
             result = r
             when (r) {
                 // A post the computer looks up now: the sheet stays to say what it finds (PostResult).
-                is Sent.OnComputer -> if (r.look == null) {
+                // A torrent it reads first, a magnet link for minutes: the sheet doesn't wait for it
+                // (a notification says the end), unless it is known by now.
+                is Sent.OnComputer -> if (r.look == null || r.torrent) {
                     delay(1_500)
-                    onClose()
+                    if (r.look?.let { g.postLooks.followed.value[it]?.ended } != true) onClose()
                 }
                 is Sent.Waiting, is Sent.Skipped -> {
                     delay(1_500)
@@ -304,10 +306,10 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
                     )
                     r == Sent.NeedsQuality -> QualityList(always, { always = it }) { q -> result = null; send(q) }
-                    lookedUp != null -> PostResult(
+                    lookedUp != null && (lookedUp.ended || !lookedUp.torrent) -> PostResult(
                         lookedUp,
                         onRetry = { result = null; go(used) },
-                        onOpen = lookedUp.link.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { l ->
+                        onOpen = PostTexts.page(lookedUp)?.let { l ->
                             {
                                 runCatching {
                                     context.startActivity(

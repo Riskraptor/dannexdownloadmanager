@@ -376,16 +376,17 @@ class Notices(internal val context: Context, private val settings: () -> Setting
     }
 
     /**
-     * What a computer found in a post shared to it, once known and no screen shows it: found, it
-     * opens that computer's list; nothing to save or not read, why, with Try again (sent to the
-     * same computer at once) and Open post. One notification per post: a try again replaces it.
+     * What a computer found in a post shared to it (or what came of a torrent), once known and no
+     * screen shows it: found, it opens that computer's list; nothing to save or not read, why, with
+     * Try again (sent to the same computer at once; not for a .torrent file, which isn't kept) and
+     * Open post. One notification per post: a try again replaces it.
      */
     fun postLooked(f: ke.co.kavangi.dannex.remote.PostLooks.Followed) {
         if (!allowed()) return
         val res = context.resources
         val texts = ke.co.kavangi.dannex.share.PostTexts
         val found = texts.found(f.answer)
-        val id = postId(f.link)
+        val id = postId(f.key)
         val why = texts.reason(res, f)
         val b = NotificationCompat.Builder(context, channel(if (found) DONE else PROBLEMS))
             .setSmallIcon(R.drawable.ic_stat_ddm)
@@ -398,16 +399,17 @@ class Notices(internal val context: Context, private val settings: () -> Setting
         if (why != null) {
             b.setStyle(NotificationCompat.BigTextStyle().bigText(why))
                 .setSubText(texts.name(f))
-                .addAction(0, context.getString(R.string.action_try_again), ActionsReceiver.postRetry(context, f.computer, f.share, id + 1))
-            if (f.link.startsWith("https://") || f.link.startsWith("http://")) {
-                b.addAction(0, context.getString(R.string.action_open_post), openLink(f.link, id + 2))
+            if (texts.again(f) && f.link.isNotEmpty()) {
+                b.addAction(0, context.getString(R.string.action_try_again), ActionsReceiver.postRetry(context, f.computer, f.share, id + 1, f.torrent))
             }
+            texts.page(f)?.let { b.addAction(0, context.getString(R.string.action_open_post), openLink(it, id + 2)) }
         }
         nm.notify(id, b.build())
     }
 
-    /** A post sent again from its notification: the computer looks at it (replaced by [postLooked]). */
-    fun postLooking(computer: String, name: String, link: String) {
+    /** A post or a [torrent] sent again from its notification: the computer looks at it (replaced
+     *  by [postLooked]). */
+    fun postLooking(computer: String, name: String, link: String, torrent: Boolean = false) {
         if (!allowed()) return
         val id = postId(link)
         nm.notify(
@@ -415,8 +417,8 @@ class Notices(internal val context: Context, private val settings: () -> Setting
             NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
-                .setContentTitle(context.getString(R.string.post_looking, name))
-                .setContentText(link)
+                .setContentTitle(context.getString(if (torrent) R.string.torrent_looking else R.string.post_looking, name))
+                .setContentText(ke.co.kavangi.dannex.naming.Links.magnetName(link).takeIf { torrent } ?: link)
                 .setSilent(true)
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
@@ -429,8 +431,9 @@ class Notices(internal val context: Context, private val settings: () -> Setting
         )
     }
 
-    /** A post's notification gone (nothing more will be said of it). */
-    fun cancelPost(link: String) = nm.cancel(postId(link))
+    /** A post's notification gone (nothing more will be said of it): [key] its link, or
+     *  [ke.co.kavangi.dannex.remote.PostLooks.Followed.key]. */
+    fun cancelPost(key: String) = nm.cancel(postId(key))
 
     /** A post sent again from its notification didn't go: why, in its place. */
     fun postNotSent(link: String, title: String, text: String) {

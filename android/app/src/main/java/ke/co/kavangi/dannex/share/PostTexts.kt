@@ -2,12 +2,14 @@ package ke.co.kavangi.dannex.share
 
 import android.content.res.Resources
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.remote.PostLook
 import ke.co.kavangi.dannex.remote.PostLooks
 import ke.co.kavangi.dannex.remote.PostState
 import ke.co.kavangi.dannex.remote.PostReason
 
-/** What a post's look-up on a computer came to, in words: the share sheet's and the notification's. */
+/** What a post's look-up on a computer came to, or a torrent it was sent, in words: the share
+ *  sheet's and the notification's. */
 object PostTexts {
 
     /** Its photos and videos were added there (a state this app doesn't know, with items, too). */
@@ -32,6 +34,17 @@ object PostTexts {
     /** The headline: downloading (or queued) there, nothing to save, or it couldn't be read. */
     fun headline(res: Resources, f: PostLooks.Followed): String {
         val a = f.answer
+        if (f.torrent) {
+            return res.getString(
+                when {
+                    found(a) && a.started -> R.string.torrent_on_computer
+                    found(a) -> R.string.torrent_on_computer_queued
+                    a.reason == PostReason.EXISTS -> R.string.torrent_there
+                    else -> R.string.torrent_failed
+                },
+                f.name,
+            )
+        }
         return when {
             found(a) && a.started -> res.getString(R.string.post_found, what(res, a), f.name)
             found(a) -> res.getString(R.string.post_found_queued, what(res, a), f.name)
@@ -43,6 +56,14 @@ object PostTexts {
     /** Why nothing was saved, in plain words with what to do; null once found. */
     fun reason(res: Resources, f: PostLooks.Followed): String? {
         if (found(f.answer)) return null
+        if (f.torrent) {
+            return when (f.answer.reason) {
+                PostReason.EXISTS -> res.getString(R.string.torrent_why_exists)
+                PostReason.TIMEOUT -> res.getString(R.string.torrent_why_timeout)
+                PostReason.STOPPED -> res.getString(R.string.post_why_stopped, f.name)
+                else -> res.getString(R.string.torrent_why_error)
+            }
+        }
         return when (f.answer.reason) {
             PostReason.SIGN_IN -> res.getString(R.string.post_why_sign_in, f.name)
             PostReason.REMOVED -> res.getString(R.string.post_why_removed)
@@ -55,8 +76,16 @@ object PostTexts {
         }
     }
 
-    /** What the post is called: its name on the computer, else the title it was shared with,
-     *  else its address. */
+    /** What the post or the torrent is called: its name on the computer, else the title it was
+     *  shared with, a magnet link's own name, else its address. */
     fun name(f: PostLooks.Followed): String =
-        f.answer.title?.takeIf { it.isNotBlank() } ?: f.share.title.takeIf { it.isNotBlank() } ?: f.link
+        f.answer.title?.takeIf { it.isNotBlank() } ?: f.share.title.takeIf { it.isNotBlank() }
+            ?: f.link.takeIf { f.torrent }?.let(Links::magnetName) ?: f.link
+
+    /** Sending it again may help: not when its files are there already. */
+    fun again(f: PostLooks.Followed): Boolean = !found(f.answer) && f.answer.reason != PostReason.EXISTS
+
+    /** The page to open it in: a post's, never a torrent's. */
+    fun page(f: PostLooks.Followed): String? =
+        f.link.takeIf { !f.torrent && (it.startsWith("https://") || it.startsWith("http://")) }
 }

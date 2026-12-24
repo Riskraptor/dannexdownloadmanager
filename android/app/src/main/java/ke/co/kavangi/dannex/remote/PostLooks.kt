@@ -17,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap
  * (and told at once by `event: post` while its events are heard, [heard]). The share sheet shows
  * each as it goes; one that ends while no screen shows it is said in a notification ([onEnded]).
  * An older DDM gives no `look`: nothing to follow, the post was sent and that is all it says.
+ * A torrent is followed the same way (DDM 2.5 and later, [AddAnswer.torrent]): the computer reads
+ * it before it adds it, a magnet link for minutes, and says when it is in the list or why not.
  */
 class PostLooks(
     private val scope: CoroutineScope,
@@ -40,19 +42,23 @@ class PostLooks(
         val giveUpMs: Long = 10 * 60_000,
     )
 
-    /** One post followed: the computer it went to, what was sent, how its look-up stands. */
+    /** One post (or [torrent]) followed: the computer it went to, what was sent, how it stands. */
     data class Followed(
         val computer: String,
         val name: String,
         val look: String,
         val share: ShareBody,
         val answer: PostLook = PostLook(look = look),
+        val torrent: Boolean = false,
     ) {
         /** It ended: anything but looking, and not found with more to come ([PostLook.more]). */
         val ended: Boolean get() = answer.state != PostState.LOOKING && !answer.more
 
-        /** The post's address, as it was sent. */
+        /** The post's address, or the magnet link, as it was sent; empty for a .torrent file. */
         val link: String get() = share.url.ifEmpty { share.text }
+
+        /** What its notification goes by: the same for the same link sent again. */
+        val key: String get() = link.ifEmpty { look }
     }
 
     private val _followed = MutableStateFlow<Map<String, Followed>>(emptyMap())
@@ -69,10 +75,18 @@ class PostLooks(
         scope.launch { told.collect { (computer, answer) -> heard(computer, answer) } }
     }
 
-    /** Follow look-up [look] of a post sent to computer [computer] (called [name]). */
-    fun follow(computer: String, name: String, look: String, share: ShareBody) {
+    /** Follow what the computer [computer] (called [name]) answered [share] with: the post it looks
+     *  up, or the torrent it reads; an answer with neither has nothing more to say. */
+    fun follow(computer: String, name: String, answer: AddAnswer, share: ShareBody) {
+        val look = answer.look
+        if (look != null) follow(computer, name, look, share)
+        else answer.torrent?.let { follow(computer, name, it, share, torrent = true) }
+    }
+
+    /** Follow look-up [look] of a post or a [torrent] sent to computer [computer] (called [name]). */
+    fun follow(computer: String, name: String, look: String, share: ShareBody, torrent: Boolean = false) {
         if (look.isEmpty()) return
-        _followed.update { m -> trimmed(m + (look to (m[look] ?: Followed(computer, name, look, share)))) }
+        _followed.update { m -> trimmed(m + (look to (m[look] ?: Followed(computer, name, look, share, torrent = torrent)))) }
         if (jobs[look]?.isActive == true) return
         jobs[look] = scope.launch {
             val start = now()

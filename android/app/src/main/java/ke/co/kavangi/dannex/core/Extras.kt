@@ -66,7 +66,8 @@ class ActionsReceiver : BroadcastReceiver() {
                     ?.let { runCatching { RemoteJson.decodeFromString(ShareBody.serializer(), it) }.getOrNull() } ?: return
                 // Sent at once, the process kept for it a few seconds (then it goes on as it can).
                 val pending = goAsync()
-                val job = g.scope.launch { sendPostAgain(g, computer, share) }
+                val torrent = intent.getBooleanExtra(EXTRA_TORRENT, false)
+                val job = g.scope.launch { sendPostAgain(g, computer, share, torrent) }
                 g.scope.launch { withTimeoutOrNull(8_000) { job.join() }; pending.finish() }
             }
         }
@@ -84,32 +85,33 @@ class ActionsReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Post [share] to computer [computer] again: its notification says it looks, then what it
-     *  found (PostLooks), or why it didn't go (it waits on the phone when the computer is away). */
-    private suspend fun sendPostAgain(g: ke.co.kavangi.dannex.Graph, computer: String, share: ShareBody) {
+    /** Post [share] (or a [torrent]'s link) to computer [computer] again: its notification says it
+     *  looks, then what it found (PostLooks), or why it didn't go (it waits on the phone when the
+     *  computer is away). */
+    private suspend fun sendPostAgain(g: ke.co.kavangi.dannex.Graph, computer: String, share: ShareBody, torrent: Boolean) {
         val link = share.url.ifEmpty { share.text } // As PostLooks.Followed.link: one notification.
         // A process started for this button: its paired computers are read first.
         val c = withTimeoutOrNull(3_000) { g.computers.list.first { l -> l.any { it.caSha256 == computer } } }
             ?.firstOrNull { it.caSha256 == computer }
         val res = g.context.resources
+        val notSent = res.getString(if (torrent) R.string.torrent_not_sent else R.string.post_not_sent)
         if (c == null) {
-            g.notices.postNotSent(link, res.getString(R.string.post_not_sent), res.getString(R.string.fail_not_paired))
+            g.notices.postNotSent(link, notSent, res.getString(R.string.fail_not_paired))
             return
         }
-        g.notices.postLooking(computer, c.name, link)
+        g.notices.postLooking(computer, c.name, link, torrent)
         when (val r = g.computers.share(computer, share)) {
             is RemoteResult.Ok -> {
-                val look = r.value.look
-                if (look != null) g.postLooks.follow(computer, c.name, look, share)
+                if (r.value.look != null || r.value.torrent != null) g.postLooks.follow(computer, c.name, r.value, share)
                 else g.notices.cancelPost(link) // A computer that no longer looks posts up alone.
             }
             is RemoteResult.Err -> when (r.failure) {
                 // Kept on the phone (Computers.share): it goes when the computer answers.
                 Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY, Failure.REMOTE_OFF ->
-                    g.notices.postNotSent(link, res.getString(R.string.post_waits, c.name), res.getString(R.string.sent_waiting, c.name))
+                    g.notices.postNotSent(link, res.getString(if (torrent) R.string.torrent_waits else R.string.post_waits, c.name), res.getString(R.string.sent_waiting, c.name))
                 Failure.NOT_PAIRED ->
-                    g.notices.postNotSent(link, res.getString(R.string.post_not_sent), res.getString(R.string.fail_not_paired))
-                else -> g.notices.postNotSent(link, res.getString(R.string.post_not_sent), res.getString(R.string.fail_could_not))
+                    g.notices.postNotSent(link, notSent, res.getString(R.string.fail_not_paired))
+                else -> g.notices.postNotSent(link, notSent, res.getString(R.string.fail_could_not))
             }
         }
     }
@@ -127,6 +129,7 @@ class ActionsReceiver : BroadcastReceiver() {
         const val EXTRA_ID = "id"
         const val EXTRA_COMPUTER = "computer"
         const val EXTRA_SHARE = "share"
+        const val EXTRA_TORRENT = "torrent"
 
         fun intent(context: Context, action: String, id: Long = 0, request: Int = 0): PendingIntent = PendingIntent.getBroadcast(
             context,
@@ -135,13 +138,14 @@ class ActionsReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        /** A post's Try again: [share] sent to computer [computer] once more, what was shared in
-         *  the intent itself (it outlives the app's process). */
-        fun postRetry(context: Context, computer: String, share: ShareBody, request: Int): PendingIntent = PendingIntent.getBroadcast(
+        /** A post's Try again (or a [torrent]'s): [share] sent to computer [computer] once more, what
+         *  was shared in the intent itself (it outlives the app's process). */
+        fun postRetry(context: Context, computer: String, share: ShareBody, request: Int, torrent: Boolean = false): PendingIntent = PendingIntent.getBroadcast(
             context,
             request,
             Intent(context, ActionsReceiver::class.java).setAction(POST_RETRY)
                 .putExtra(EXTRA_COMPUTER, computer)
+                .putExtra(EXTRA_TORRENT, torrent)
                 .putExtra(EXTRA_SHARE, RemoteJson.encodeToString(ShareBody.serializer(), share)),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

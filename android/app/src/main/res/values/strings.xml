@@ -1253,6 +1253,26 @@
     <string name="post_not_sent">The post wasn\'t sent again</string>
     <!-- A notification's title: Try again on a post while the computer can't be reached; it goes when it can. %1$s the computer. -->
     <string name="post_waits">The post waits for %1$s</string>
+    <!-- A torrent sent from the phone is in a computer's list and downloading; %1$s the computer. The torrent's name stands under it. -->
+    <string name="torrent_on_computer">Downloading on %1$s</string>
+    <!-- The same, waiting in the computer's queue instead of started now. -->
+    <string name="torrent_on_computer_queued">Waiting in %1$s\'s queue</string>
+    <!-- A torrent sent from the phone wasn't added: its files are on the computer already; %1$s the computer. -->
+    <string name="torrent_there">Its files are already on %1$s</string>
+    <!-- Under it: why it wasn't added, and what to do. "Add torrent" is the window of DDM on the computer. -->
+    <string name="torrent_why_exists">DDM writes over none of them. To download it again, use Add torrent on the computer and choose another folder.</string>
+    <!-- A torrent sent from the phone couldn't be added on a computer; %1$s the computer. -->
+    <string name="torrent_failed">%1$s couldn\'t add this torrent</string>
+    <!-- Why: nobody who shares the torrent answered. -->
+    <string name="torrent_why_timeout">Nobody who shares it answered in time. Try again later: someone has to be sharing it.</string>
+    <!-- Why: the torrent couldn't be read. -->
+    <string name="torrent_why_error">DDM couldn\'t read it. The link or the file may be damaged.</string>
+    <!-- A notification after Try again on a torrent: the computer, %1$s, is reading it. -->
+    <string name="torrent_looking">%1$s is reading this torrent…</string>
+    <!-- A notification's title: Try again on a torrent, and it couldn't be sent (why under it). -->
+    <string name="torrent_not_sent">The torrent wasn\'t sent again</string>
+    <!-- A notification's title: Try again on a torrent while the computer can't be reached; it goes when it can. %1$s the computer. -->
+    <string name="torrent_waits">The torrent waits for %1$s</string>
     <!-- How many photos a post holds. -->
     <plurals name="post_photos">
         <item quantity="one">%d photo</item>

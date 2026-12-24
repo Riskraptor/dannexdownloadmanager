@@ -190,4 +190,20 @@ class PostLooksTest {
         p.looks.follow("pc", "Office PC", "", share)
         assertTrue(p.looks.followed.value.isEmpty())
     }
+
+    @Test
+    fun a_torrent_the_computer_reads_is_followed_too() = runTest {
+        val p = Phone(this, pace, ::looking)
+        val magnet = ShareBody(url = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10")
+        p.looks.follow("pc", "Office PC", AddAnswer(pending = true, torrent = "T1"), magnet)
+        p.looks.follow("pc", "Office PC", AddAnswer(post = true, look = "L1"), share)
+        // An older DDM reads it without a word more, and a plain file has nothing to follow.
+        p.looks.follow("pc", "Office PC", AddAnswer(pending = true), magnet)
+        p.looks.follow("pc", "Office PC", AddAnswer(id = 7), share)
+        runCurrent()
+        assertEquals(mapOf("T1" to true, "L1" to false), p.looks.followed.value.mapValues { it.value.torrent })
+        p.told.emit("pc" to PostLook(look = "T1", state = PostState.NOTHING, reason = PostReason.EXISTS))
+        runCurrent()
+        assertEquals(listOf("T1" to PostReason.EXISTS), p.ended.map { it.look to it.answer.reason })
+    }
 }
