@@ -226,7 +226,13 @@ export async function firefox(bin, profile, dl, page, ready) {
         const item = shown().find((m) => m.label === ${JSON.stringify(label)});
         if (!item) { const all = shown().map((m) => m.label).join(" | "); menu.hidePopup(); return "not there: " + all; }
         const at = gContextMenu ? { onVideo: gContextMenu.onVideo, mediaURL: gContextMenu.mediaURL, linkURL: gContextMenu.linkURL } : null;
-        menu.activateItem(item);
+        // Several items of one extension are in a menu of its own, which a person opens first.
+        const own = item.closest("menupopup");
+        if (own !== menu) {
+          own.parentNode.openMenu(true);
+          for (let i = 0; i < 50 && own.state !== "open"; i++) await new Promise((r) => setTimeout(r, 100));
+        }
+        own.activateItem(item);
         return "chosen " + JSON.stringify(at);
       })()`;
       const r = await bidi.send("script.evaluate", { expression: pick, target: { context: windows[0].context }, awaitPromise: true, "moz:scope": "chrome" });

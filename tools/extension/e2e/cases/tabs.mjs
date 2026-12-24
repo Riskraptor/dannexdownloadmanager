@@ -29,6 +29,9 @@ async function sleeping(s, url, put = false) {
   return s.inExtension(`(async () => Boolean((${tab} || {}).discarded))()`);
 }
 
+// Firefox's tabs open, and those in its list of tabs closed lately.
+const tally = async (s) => (s.inBrowser ? String(await s.inBrowser("[gBrowser.tabs.length, SessionStore.getClosedTabCount(window)]")) : "");
+
 export const TAB_CASES = {
   async tabs(t) {
     const s = t.session;
@@ -45,6 +48,7 @@ export const TAB_CASES = {
       });
       await optionsReach(t, null, (st) => st.rules.tabSites === "");
       if (!(await sleeping(s, page(link("asleep")), true))) throw new Error("the browser didn't put the tab to sleep");
+      const before = await tally(s);
       await choose(s);
       for (const n of ["here", "second", "asleep"]) {
         await until(`DDM asking about the link of the tab "${n}"`, 30000, () => asked(n)).catch(async (e) => {
@@ -55,6 +59,9 @@ export const TAB_CASES = {
       done.push("three tabs' links in Link grabber, one of a sleeping tab");
       await until("the tab asleep again", 10000, () => sleeping(s, page(link("asleep"))));
       done.push("which sleeps again");
+      await until("no tab left over, open or closed lately", 10000, async () => (await tally(s)) === before).catch(async (e) => {
+        throw new Error(`${e.message}: ${before}, then ${await tally(s)}, ${await s.inBrowser("SessionStore.getClosedTabDataForWindow(window).map((t) => JSON.stringify([t.state.entries.map((e) => e.url), t.state.index]))")}`);
+      });
       // Other sites chosen in Options: no tab of the lab's is read.
       await s.navigate(page(link("left")));
       await optionsReach(t, { tab_sites: "files.example" }, (st) => st.rules.tabSites === "files.example");

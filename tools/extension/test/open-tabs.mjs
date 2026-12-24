@@ -134,6 +134,59 @@ const gather = async (made, tab = { id: 1, url: "https://a.test/", incognito: fa
   ok("open tabs: a file's tab, and a sleeping one put back to sleep");
 }
 
+// Firefox leaves a sleeping tab an extension reloads at an empty page: there it sleeps on, never
+// touched, and its page is read in one silent tab beside it, which goes without a trace.
+{
+  const open = [
+    { id: 1, windowId: 7, url: "https://a.test/one", title: "One", discarded: true, page: page("https://a.test/1.zip") },
+    { id: 2, windowId: 7, url: "https://a.test/two", title: "Two", discarded: true, page: page("https://a.test/2.zip") },
+    { id: 3, windowId: 7, url: "https://a.test/three", title: "Three", discarded: true, page: page("https://a.test/3.zip") },
+    { id: 4, windowId: 7, url: "https://a.test/work", title: "Work", discarded: true, cookieStoreId: "firefox-container-2", page: page("https://a.test/4.zip") },
+  ];
+  const made = browser(open, { tabSites: "" }, { firefox: true });
+  const { api, calls, listeners } = made;
+  let next = 50;
+  const ours = [];
+  api.tabs.create = async (t) => {
+    const tab = { ...t, id: next++, incognito: false };
+    ours.push(tab);
+    open.push(tab);
+    calls.push(["new-tab", { ...t }]);
+    return tab;
+  };
+  api.tabs.update = async (id, change) => {
+    calls.push(["go", id, { ...change }]);
+    const tab = open.find((t) => t.id === id);
+    const from = open.find((t) => t.url === change.url && t.id !== id);
+    Object.assign(tab, { url: change.url, page: from && from.page });
+    setTimeout(() => {
+      // The empty page a new tab begins with is ready first: its address isn't an extension's to see.
+      listeners.tabUpdated(id, { status: "complete" }, { id, status: "complete" });
+      if (change.url !== "about:blank") listeners.tabUpdated(id, { status: "complete" }, { ...tab });
+    }, 0);
+  };
+  await start(made);
+  await gather(made);
+  for (let i = 0; i < 20; i++) await settle();
+  assert.deepEqual(tabsSent(calls).map((m) => [m.tab.id, m.links]), [
+    [1, ["https://a.test/1.zip"]],
+    [2, ["https://a.test/2.zip"]],
+    [3, ["https://a.test/3.zip"]],
+    [4, ["https://a.test/4.zip"]],
+  ]);
+  assert.ok(!calls.some((c) => c[0] === "reload" || c[0] === "discard"), "the sleeping tabs are left alone");
+  const went = calls.filter((c) => c[0] === "go");
+  assert.ok(went.every((c) => c[1] >= 50 && c[2].loadReplace), "only our own tab goes anywhere");
+  assert.ok(went.filter((c) => c[2].url !== "about:blank").every((c) => c[2].muted), "and says nothing");
+  assert.ok(ours.length <= 3, "a tab of ours is used again");
+  assert.ok(ours.every((t) => !t.active && t.windowId === 7), "behind the person's, in their window");
+  assert.equal(ours.filter((t) => t.cookieStoreId === "firefox-container-2").length, 1, "a container's page in its container");
+  const last = (id) => went.filter((c) => c[1] === id).pop()[2].url;
+  assert.ok(ours.every((t) => last(t.id) === "about:blank"), "empty before it is closed: not in the tabs closed lately");
+  assert.deepEqual(calls.filter((c) => c[0] === "close").flatMap((c) => c[1]).sort(), ours.map((t) => t.id).sort());
+  ok("open tabs: in Firefox a sleeping tab sleeps on, its page read beside it");
+}
+
 // DDM asks: read them (nothing open: it is told so), stop, close. Closed: only tabs read here,
 // still at their address, not pinned; the last ones after a new tab.
 {

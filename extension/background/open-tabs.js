@@ -9,13 +9,14 @@
 // Pages read at once, and how long one may take to answer (a page still loading, a stuck one).
 const TABS_AT_ONCE = 4;
 const TAB_READ_MS = 8000;
-// Tabs the browser put to sleep hold no page: loaded again to be read, few at once, then put back.
+// Tabs the browser put to sleep hold no page: loaded again to be read, few at once.
 const SLEEPERS_AT_ONCE = 2;
 const TAB_WAKE_MS = 30000;
+const TAB_EMPTIED_MS = 3000;
 // The readings whose tabs DDM may still ask to close.
 const GATHERINGS_KEPT = 4;
 
-let gathering = null; // {batch, stopped} while the tabs are being read
+let gathering = null; // {batch, stopped, beside: our own tabs, in Firefox} while the tabs are being read
 const gathered = new Map(); // batch → {tab's id: its address when it was read}
 const gatheredBack = ext.storage.session
   ? Promise.resolve(ext.storage.session.get({ gathered: [] }))
@@ -84,25 +85,36 @@ async function readTab(tab) {
   }
 }
 
+// `go` sends tab `id` to a page (or empties it): once that is there, or the tab closed, or too
+// slow (`ms`). An empty page's address is none of ours to see, which tells it from a site's: a new
+// tab's own is ready before the page it was sent to.
+async function pageThere(id, go, { empty = false, ms = TAB_WAKE_MS } = {}) {
+  let over;
+  const there = new Promise((done) => (over = done));
+  const hear = (its, change, tab) => its === id && change.status === "complete" && !webTab(tab) === empty && over();
+  const gone = (its) => its === id && over();
+  const timer = setTimeout(over, ms);
+  ext.tabs.onUpdated.addListener(hear);
+  ext.tabs.onRemoved.addListener(gone);
+  try {
+    await go();
+    await there;
+  } finally {
+    clearTimeout(timer);
+    ext.tabs.onUpdated.removeListener(hear);
+    ext.tabs.onRemoved.removeListener(gone);
+  }
+}
+
 // A sleeping tab loaded, read and put back to sleep; with what it held, its number, which a
 // browser may change as it puts a tab to sleep.
-async function readSleeper(tab) {
-  const loaded = new Promise((done) => {
-    const over = () => {
-      clearTimeout(timer);
-      ext.tabs.onUpdated.removeListener(hear);
-      done();
-    };
-    const hear = (id, change) => id === tab.id && change.status === "complete" && over();
-    const timer = setTimeout(over, TAB_WAKE_MS);
-    ext.tabs.onUpdated.addListener(hear);
-  });
+async function readSleeper(tab, mine) {
+  if (FIREFOX) return readBeside(tab, mine);
   try {
-    await ext.tabs.reload(tab.id);
+    await pageThere(tab.id, () => ext.tabs.reload(tab.id));
   } catch {
-    return { links: [], texts: [], id: tab.id }; // closed meanwhile
+    return { links: [], texts: [] }; // closed meanwhile
   }
-  await loaded;
   const found = await readTab(tab);
   let id = tab.id;
   try {
@@ -112,6 +124,43 @@ async function readSleeper(tab) {
     // Left awake.
   }
   return { ...found, id };
+}
+
+// Firefox: a sleeping tab an extension reloads gets its page back, then loses it to an empty one
+// for good. It sleeps on, untouched, and its page is read in a silent tab of ours behind the
+// person's: in their window, in the same container, used again for the next one.
+async function readBeside(tab, mine) {
+  const store = String(tab.cookieStoreId || "");
+  let ours = mine.beside.find((b) => !b.busy && b.store === store);
+  if (!ours) {
+    const container = store.startsWith("firefox-container-") ? { cookieStoreId: store } : {};
+    const made = await ext.tabs.create({ url: "about:blank", active: false, windowId: tab.windowId, ...container });
+    ours = { id: made.id, store };
+    mine.beside.push(ours);
+  }
+  ours.busy = true;
+  try {
+    // Stopped while it opened: nobody would close it any more.
+    if (mine.stopped) {
+      await closeBeside(ours.id);
+      return { links: [], texts: [] };
+    }
+    await pageThere(ours.id, () => ext.tabs.update(ours.id, { url: tab.url, loadReplace: true, muted: true }));
+    return await readTab({ ...tab, id: ours.id });
+  } finally {
+    ours.busy = false;
+  }
+}
+
+// A tab of ours closed, emptied first: an empty one isn't among the tabs closed lately, where the
+// person looks for their own.
+async function closeBeside(id) {
+  try {
+    await pageThere(id, () => ext.tabs.update(id, { url: "about:blank", loadReplace: true }), { empty: true, ms: TAB_EMPTIED_MS });
+    await ext.tabs.remove([id]);
+  } catch {
+    // The person closed it.
+  }
 }
 
 // `read(item)` for each of `items`, `most` at once: their promises, in the items' order.
@@ -141,7 +190,7 @@ function pooled(items, most, read) {
 // private windows' tabs; `asked`: DDM asked, not the menu (what fails is then said there).
 async function gatherTabs(incognito, asked = false) {
   if (gathering) return;
-  const mine = { batch: crypto.randomUUID(), stopped: false };
+  const mine = { batch: crypto.randomUUID(), stopped: false, beside: [] };
   gathering = mine;
   try {
     const r = await storedRules();
@@ -156,7 +205,7 @@ async function gatherTabs(incognito, asked = false) {
     const none = { links: [], texts: [] };
     const reads = [
       ...pooled(awake, TABS_AT_ONCE, (tab) => (mine.stopped ? none : readTab(tab))),
-      ...pooled(asleep, SLEEPERS_AT_ONCE, (tab) => (mine.stopped ? none : readSleeper(tab))),
+      ...pooled(asleep, SLEEPERS_AT_ONCE, (tab) => (mine.stopped ? none : readSleeper(tab, mine))),
     ];
     const tabs = [...awake, ...asleep];
     // Another DDM has its links ticked in this browser, on one page (links.js).
@@ -195,6 +244,7 @@ async function gatherTabs(incognito, asked = false) {
   } finally {
     mine.stopped = true;
     gathering = null;
+    for (const b of mine.beside) closeBeside(b.id);
     if (flash && flash.title === t("toolbar_reading_tabs")) flashBadge("", BADGE_GREY, 1);
   }
 }
