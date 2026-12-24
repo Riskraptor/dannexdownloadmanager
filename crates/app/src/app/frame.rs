@@ -199,11 +199,7 @@ impl App {
         let close = finished_windows(
             finished,
             |id| self.progress.iter().any(|p| p.id == id && !p.hidden),
-            |id| {
-                self.items
-                    .iter()
-                    .any(|i| i.id == id && i.status == Status::Complete)
-            },
+            |id| model::row(&self.items, id).is_some_and(|i| i.status == Status::Complete),
             &mut self.finishing,
             now,
         );

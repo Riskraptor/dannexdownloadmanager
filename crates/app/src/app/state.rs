@@ -340,7 +340,7 @@ pub struct App {
     pub(super) numbering: Vec<std::sync::mpsc::Receiver<Vec<Numbered>>>,
     /// Finished downloads' files looked for beside the window ("File missing", `poll_missing`):
     /// the look under way (one at a time), and when the next one is due.
-    pub(super) missing_look: Option<std::sync::mpsc::Receiver<Vec<(u64, PathBuf, bool)>>>,
+    pub(super) missing_look: Option<std::sync::mpsc::Receiver<MissingLook>>,
     pub(super) missing_due: Instant,
     /// File missing (#5): what to do with a finished download whose file Open or Open folder
     /// didn't find (`crate::missing`).

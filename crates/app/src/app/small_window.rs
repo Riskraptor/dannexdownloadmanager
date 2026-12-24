@@ -153,9 +153,7 @@ impl App {
         let kept = &self.tray_kept;
         !kept.paused_queues.is_empty()
             || kept.paused.iter().any(|id| {
-                self.items
-                    .iter()
-                    .any(|i| i.id == *id && i.live.is_none() && i.can_start())
+                model::row(&self.items, *id).is_some_and(|i| i.live.is_none() && i.can_start())
             })
     }
 

@@ -596,10 +596,7 @@ impl App {
     /// The Torrent files window of download `id`: its files are read beside the window, which
     /// opens once they are.
     pub(super) fn open_torrent_files(&mut self, id: u64) {
-        let Some(asked) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
+        let Some(asked) = model::row(&self.items, id)
             .and_then(|i| crate::torrentfiles::Asked::of(i, &self.torrent_host))
         else {
             return;
@@ -690,12 +687,7 @@ impl App {
 
     pub(super) fn torrent_act(&mut self, id: u64, act: crate::torrents::Act) {
         let known = self.session_hashes();
-        let Some(spec) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| i.torrent.clone())
-        else {
+        let Some(spec) = model::row(&self.items, id).and_then(|i| i.torrent.clone()) else {
             return;
         };
         // The Files tab's choice goes through while a Recheck or Add trackers runs (the host

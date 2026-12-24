@@ -240,13 +240,9 @@ impl App {
             self.stop(id);
             self.after_stop.push((id, Some((dest, now))));
         } else if now {
-            let (live, complete) = self
-                .items
-                .iter()
-                .find(|i| i.id == id)
-                .map_or((false, false), |i| {
-                    (i.live.is_some(), i.status == Status::Complete)
-                });
+            let (live, complete) = model::row(&self.items, id).map_or((false, false), |i| {
+                (i.live.is_some(), i.status == Status::Complete)
+            });
             // Finished behind the dialog: its box comes with its end (`released_finished`).
             if complete {
                 self.dirty = true;
@@ -289,11 +285,7 @@ impl App {
                     // disk took the window with it (#423).
                     let complete = item.status == Status::Complete;
                     let files = files_of(&old, complete);
-                    let prune = self
-                        .items
-                        .iter()
-                        .find(|i| i.id == id)
-                        .and_then(|i| self.prune_for(i));
+                    let prune = model::row(&self.items, id).and_then(|i| self.prune_for(i));
                     self.remove_beside(Removing::of(&files, None), move || {
                         remove_files(&files);
                         if let Some(prune) = &prune {
@@ -478,7 +470,7 @@ impl App {
     pub(super) fn start_look(&mut self, id: u64) -> Option<StartLook> {
         let mut clearing: Vec<_> = self.clearing.remove(&id).into_iter().collect();
         self.removing.retain(Removing::under_way);
-        let me = self.items.iter().find(|i| i.id == id)?;
+        let me = model::row(&self.items, id)?;
         let dir = me.dest.parent();
         clearing.extend(waits_for(&self.removing, dir, &Writes::of(me)));
         let others = || {
@@ -558,7 +550,7 @@ impl App {
             return;
         }
         if !self.site_rests.is_empty()
-            && let Some(item) = self.items.iter().find(|i| i.id == id)
+            && let Some(item) = model::row(&self.items, id)
         {
             let site = crate::stats::site_of(item);
             self.site_rests.goes(&site, id, Instant::now());
@@ -747,7 +739,7 @@ impl App {
     }
 
     pub(super) fn open_item(&mut self, id: u64) {
-        let Some(i) = self.items.iter().find(|i| i.id == id) else {
+        let Some(i) = model::row(&self.items, id) else {
             return;
         };
         if i.status == Status::Complete && i.live.is_none() {
@@ -766,7 +758,7 @@ impl App {
 
     /// The download already there: its "Download complete" box when finished, else resumed.
     pub(super) fn open_or_resume(&mut self, id: u64) {
-        let Some(i) = self.items.iter().find(|i| i.id == id) else {
+        let Some(i) = model::row(&self.items, id) else {
             return;
         };
         self.selection.set(id);
@@ -786,9 +778,7 @@ impl App {
     /// Can this download be fetched again from the start? A file download that isn't running
     /// (torrents re-check their data instead; a video's file is yt-dlp's to replace).
     pub(super) fn can_redownload(&self, id: u64) -> bool {
-        self.items
-            .iter()
-            .find(|i| i.id == id)
+        model::row(&self.items, id)
             .is_some_and(|i| i.live.is_none() && i.torrent.is_none() && i.video.is_none())
     }
 

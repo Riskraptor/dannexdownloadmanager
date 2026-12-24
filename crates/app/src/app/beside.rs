@@ -214,7 +214,7 @@ impl App {
                 Beside::Missing(ids) => self.ask_about_missing(ids),
                 Beside::TorrentFiles(read) => {
                     // Of a download still in the list.
-                    if let Some(w) = read.filter(|w| self.items.iter().any(|i| i.id == w.id)) {
+                    if let Some(w) = read.filter(|w| model::row(&self.items, w.id).is_some()) {
                         self.torrent_files = Some(*w);
                     }
                 }

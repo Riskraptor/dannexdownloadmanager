@@ -343,11 +343,8 @@ impl App {
 
     /// Torrent → Trackers…: the window with what download `id`'s .torrent has.
     pub(super) fn open_trackers(&mut self, id: u64) {
-        let Some((spec, name)) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| Some((i.torrent.as_ref()?, &i.file_name)))
+        let Some((spec, name)) =
+            model::row(&self.items, id).and_then(|i| Some((i.torrent.as_ref()?, &i.file_name)))
         else {
             return;
         };
@@ -362,10 +359,7 @@ impl App {
 
     /// Torrent → Save .torrent file…: a copy of the one kept for it, where the person says.
     pub(super) fn save_torrent_file(&mut self, id: u64, ctx: &egui::Context) {
-        let Some((hash, name)) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
+        let Some((hash, name)) = model::row(&self.items, id)
             .and_then(|i| Some((i.torrent.as_ref()?.hash.clone(), &i.file_name)))
         else {
             return;

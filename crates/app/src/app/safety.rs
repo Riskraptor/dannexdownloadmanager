@@ -69,10 +69,7 @@ impl App {
             .keys()
             .copied()
             .filter(|id| {
-                !self
-                    .items
-                    .iter()
-                    .any(|i| i.id == *id && i.status == Status::Complete)
+                !model::row(&self.items, *id).is_some_and(|i| i.status == Status::Complete)
             })
             .collect();
         for id in stale {
@@ -80,10 +77,8 @@ impl App {
         }
         // The files that warn follow their download (moved, renamed, removed, trusted).
         for (id, paths) in safety::gate_flagged() {
-            let now = self
-                .items
-                .iter()
-                .find(|i| i.id == id && i.status == Status::Complete)
+            let now = model::row(&self.items, id)
+                .filter(|i| i.status == Status::Complete)
                 .map(safety::warnings)
                 .unwrap_or_default();
             if now.iter().map(|(p, _)| p).ne(paths.iter()) {
@@ -135,7 +130,7 @@ impl App {
         if self.safety.running.contains_key(&id) {
             return;
         }
-        let Some(i) = self.items.iter().find(|i| i.id == id) else {
+        let Some(i) = model::row(&self.items, id) else {
             return;
         };
         if i.status != Status::Complete || i.missing {
@@ -277,10 +272,7 @@ impl App {
         if self.safety.warning.is_none()
             && let Some(held) = self.safety.waiting.pop_front()
         {
-            let from = self
-                .items
-                .iter()
-                .find(|i| i.id == held.id)
+            let from = model::row(&self.items, held.id)
                 .filter(|i| i.torrent.is_none())
                 .and_then(|i| {
                     i.url

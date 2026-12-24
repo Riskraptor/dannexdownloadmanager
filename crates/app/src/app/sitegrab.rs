@@ -228,7 +228,7 @@ impl App {
     pub(super) fn batch_quiet(&self, id: u64) -> bool {
         self.grabs.store.owner(id).is_some()
             || self.queue_started.contains(&id)
-            || self.items.iter().any(|i| i.id == id && i.package.is_some())
+            || crate::model::row(&self.items, id).is_some_and(|i| i.package.is_some())
     }
 
     /// "Grabber projects" and each project, after the queues (once there is a project).
@@ -787,11 +787,8 @@ impl App {
         else {
             return;
         };
-        let Some((file, url)) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .map(|i| (i.dest.clone(), i.url.clone()))
+        let Some((file, url)) =
+            crate::model::row(&self.items, id).map(|i| (i.dest.clone(), i.url.clone()))
         else {
             return;
         };

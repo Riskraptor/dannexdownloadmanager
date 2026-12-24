@@ -278,8 +278,10 @@ pub(super) fn take_progress(items: &mut [Item], found: Vec<store::Found>) {
 /// `back` at the end of `items`, under numbers of their own; one added again meanwhile isn't
 /// there twice.
 pub(super) fn add_back(items: &mut Vec<Item>, next_id: &mut u64, back: Vec<Item>) {
+    let place = |i: &Item| (i.url.to_string(), i.dest.clone());
+    let mut there: std::collections::HashSet<_> = items.iter().map(place).collect();
     for mut i in back {
-        if items.iter().any(|o| o.url == i.url && o.dest == i.dest) {
+        if !there.insert(place(&i)) {
             continue;
         }
         i.id = *next_id;

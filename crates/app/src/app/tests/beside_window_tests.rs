@@ -1,7 +1,7 @@
 //! #743, the paths the first part left: what the window's thread asked the disk, asked beside it.
 
 use super::*;
-use crate::app::disk::{gone_of, still_missing};
+use crate::app::disk::{gone_of, missing_news, missing_rest, still_missing};
 use crate::app::watch::clipboard_catches;
 use mdm_engine::{Begin, Destination};
 use std::path::Path;
@@ -486,6 +486,27 @@ fn only_downloads_whose_file_is_gone_are_taken_off() {
     again.missing = true;
     let items = [missing, found, again];
     assert_eq!(still_missing(&items, vec![2, 4, 5, 6]), [2]);
+}
+
+/// The look at the finished files says only which rows are wrong now, either way; a look that took
+/// long (a long list, a slow drive) isn't taken again at once.
+#[test]
+fn the_look_for_missing_files_says_only_what_changed_and_rests() {
+    let dir = tempfile::tempdir().unwrap();
+    let (there, gone) = (dir.path().join("a.zip"), dir.path().join("b.zip"));
+    std::fs::write(&there, b"a").unwrap();
+    let look = vec![
+        (1, there.clone(), false),
+        (2, gone.clone(), true),
+        (3, gone.clone(), false),
+        (4, there.clone(), true),
+    ];
+    assert_eq!(missing_news(look), [(3, gone, true), (4, there, false)]);
+
+    let s = Duration::from_secs;
+    assert_eq!(missing_rest(Duration::from_millis(5)), s(12));
+    assert_eq!(missing_rest(Duration::from_millis(1500)), s(75));
+    assert_eq!(missing_rest(s(60)), s(600));
 }
 
 /// Videos clicked while Download video is open wait in their order, a page once: clicked again it

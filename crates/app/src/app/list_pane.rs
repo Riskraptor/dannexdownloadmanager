@@ -74,7 +74,7 @@ impl App {
     fn pane_shows(&self) -> (Option<listpane::Shown>, Option<u64>) {
         let ids = self.selection.ids();
         if let [id] = ids {
-            let Some(it) = self.items.iter().find(|i| i.id == *id) else {
+            let Some(it) = model::row(&self.items, *id) else {
                 return (None, None);
             };
             // Its state as the list words it.

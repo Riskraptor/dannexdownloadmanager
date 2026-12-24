@@ -124,7 +124,7 @@ impl App {
         let mut ended = self.desk.going.difference(&going).peekable();
         let by_hand = ended.peek().is_some()
             && ended.all(|id| {
-                self.stopped_by_hand.contains(id) || !self.items.iter().any(|i| i.id == *id)
+                self.stopped_by_hand.contains(id) || !model::row(&self.items, *id).is_some()
             });
         let coming = files || self.items.iter().any(|i| i.listed() && i.rate() > 0.0);
         let running = files || self.items.iter().any(|i| i.listed() && i.live.is_some());

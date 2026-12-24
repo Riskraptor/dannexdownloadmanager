@@ -275,7 +275,7 @@ impl App {
     /// service forgets its link (TorBox's list of web downloads, #391). A paused one keeps it,
     /// to go on with.
     pub(super) fn release_link(&self, id: u64) {
-        let Some(i) = self.items.iter().find(|i| i.id == id) else {
+        let Some(i) = model::row(&self.items, id) else {
             return;
         };
         if !self.settings.debrid_on
@@ -308,7 +308,7 @@ impl App {
         if self.item(id).is_some_and(|i| i.live.is_none()) {
             self.release_link(id);
             self.take_made();
-            let row = self.items.iter().find(|i| i.id == id);
+            let row = model::row(&self.items, id);
             if let Some((i, spec)) = row.and_then(|i| Some((i, i.torrent.as_ref()?))) {
                 let delete = fate.is_some().then(|| {
                     let (name, prune) = (i.file_name.clone(), self.prune_for(i));
@@ -505,7 +505,7 @@ impl App {
     pub(super) fn ask_delete(&mut self, ids: Vec<u64>, files: bool) {
         let gone: Vec<&Item> = ids
             .iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == *id && i.live.is_none()))
+            .filter_map(|id| model::row(&self.items, *id).filter(|i| i.live.is_none()))
             .collect();
         let Some(first) = gone.first() else { return };
         // "Also the files" starts off every time; only Shift+Delete ticks it, this once (user,
@@ -787,7 +787,7 @@ pub(super) fn with_parts(item: &Item, own: &[PathBuf]) -> Vec<PathBuf> {
 /// named after its name or stem and a dot (its part files, running or paused) in that folder,
 /// letter case aside.
 pub(super) fn replacement(items: &[Item], id: u64, yt_dlp: bool) -> Option<Removal> {
-    let item = items.iter().find(|i| i.id == id)?;
+    let item = model::row(items, id)?;
     if item.live.is_some() {
         return None;
     }

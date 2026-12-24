@@ -13,7 +13,7 @@ impl App {
     /// Download `id` just finished: what its own choice or its category's rule says happens to
     /// its file.
     pub(super) fn after_finished(&mut self, id: u64) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         let then = self.settings.after.then_for(id, &item.category.key());
@@ -33,7 +33,7 @@ impl App {
 
     /// Start `convert` and then `send` for download `id`'s file.
     fn after_work(&mut self, id: u64, convert: Option<Target>, send: Option<Dest>) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         if convert.is_none() && send.is_none() {
@@ -178,7 +178,7 @@ impl App {
 
     /// Download `id` sent to `dest` now (finished), or once it finishes (chosen again: not).
     fn after_send_or_plan(&mut self, id: u64, dest: Dest) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         if item.status == Status::Complete {
@@ -195,7 +195,7 @@ impl App {
         match act {
             Act::Convert(t) => {
                 for id in ids {
-                    let Some(item) = self.items.iter().find(|i| i.id == id) else {
+                    let Some(item) = model::row(&self.items, id) else {
                         continue;
                     };
                     if !crate::after::media_name(&item.file_name) {

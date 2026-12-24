@@ -102,7 +102,7 @@ impl App {
     /// Move/Rename: a Save As box at the file's place; a finished file is moved there, one
     /// that hasn't started gets the new name and folder.
     pub(super) fn move_rename(&mut self, id: u64) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         if !can_move(item) {
@@ -132,7 +132,7 @@ impl App {
     pub(super) fn move_many(&mut self, ids: Vec<u64>) {
         let can = ids
             .iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == *id))
+            .filter_map(|id| model::row(&self.items, *id))
             .find(|i| can_move(i));
         let Some(first) = can else {
             self.notice = Some(cant_move_notice());
@@ -162,7 +162,7 @@ impl App {
         let mut stay = false;
         let mut moving = Vec::new();
         for id in ids {
-            let Some(item) = self.items.iter().find(|i| i.id == id) else {
+            let Some(item) = model::row(&self.items, id) else {
                 continue;
             };
             if !can_move(item) {

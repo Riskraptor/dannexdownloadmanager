@@ -150,7 +150,7 @@ impl Extracts {
     /// Download `id` just finished: queue its archive, when its last volume is there, to be
     /// extracted, else to be tested.
     pub fn finished(&mut self, id: u64, items: &[Item], settings: &Settings) {
-        let Some(item) = items.iter().find(|i| i.id == id) else {
+        let Some(item) = crate::model::row(items, id) else {
             return;
         };
         let wanted = match &item.package {
@@ -300,7 +300,7 @@ impl Extracts {
         {
             if job.extract
                 && job.mend.is_none()
-                && let Some(i) = items.iter_mut().find(|i| i.id == job.ids[0])
+                && let Some(i) = crate::model::row_mut(items, job.ids[0])
             {
                 i.note(crate::i18n::t("Extracting the archive..."));
             }
@@ -334,7 +334,7 @@ impl Extracts {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         let note = |items: &mut [Item], text: String| {
-            if let Some(i) = items.iter_mut().find(|i| i.id == job.ids[0]) {
+            if let Some(i) = crate::model::row_mut(items, job.ids[0]) {
                 i.note(text);
             }
         };

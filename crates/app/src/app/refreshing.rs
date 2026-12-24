@@ -111,7 +111,7 @@ impl App {
     /// found the failure stands, Refresh download address offered on it.
     pub(super) fn refresh_by_itself(&mut self, id: u64) {
         let again = self.settings.retry_failed != Some(0) && !self.stopped_by_hand.contains(&id);
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         let somewhere = page_of(item).is_some() || item.context.from_browser.is_some();
@@ -129,7 +129,7 @@ impl App {
 
     /// [`Self::refresh_address`], or the look DDM takes `by_itself`.
     fn refresh_begins(&mut self, id: u64, by_itself: bool) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         if item.live.is_some() || item.status == Status::Complete || !item.listed() {
@@ -308,7 +308,7 @@ impl App {
                     })
                 })
             })
-            .and_then(|id| self.items.iter().find(|i| i.id == id))
+            .and_then(|id| model::row(&self.items, id))
             .map(|i| {
                 // Its referrer and User-Agent; its cookies and login only on its own site.
                 let mut c = i.context.clone();
@@ -444,7 +444,7 @@ impl App {
             return;
         }
         if let Some((url, found)) = looked.link {
-            let item = self.items.iter().find(|i| i.id == id);
+            let item = model::row(&self.items, id);
             let again = item.is_some_and(|i| i.url == url);
             tracing::info!(
                 "refresh: {:?}: {} ({} bytes)",
@@ -548,10 +548,7 @@ impl App {
                 self.take_address(id, url, context, false, from);
             }
             Verdict::Differs { id, theirs, ours } if !self.headless => {
-                let file = self
-                    .items
-                    .iter()
-                    .find(|i| i.id == id)
+                let file = model::row(&self.items, id)
                     .map(|i| i.file_name.clone())
                     .unwrap_or_default();
                 self.refreshing.asks.push_back(SizeAsk {
@@ -562,11 +559,7 @@ impl App {
             }
             _ => {
                 if let (Some(id), Err(e)) = (cand.only, &got) {
-                    let file = self
-                        .items
-                        .iter()
-                        .find(|i| i.id == id)
-                        .map(|i| i.file_name.clone());
+                    let file = model::row(&self.items, id).map(|i| i.file_name.clone());
                     self.notice = Some((
                         crate::i18n::mark("Refresh download address"),
                         crate::i18n::fmt(
@@ -611,7 +604,7 @@ impl App {
         again: bool,
         from: &'static str,
     ) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         if item.live.is_some() {

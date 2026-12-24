@@ -398,7 +398,7 @@ impl App {
                 let id = tab
                     .parse()
                     .ok()
-                    .filter(|id| self.items.iter().any(|i| i.id == *id));
+                    .filter(|id| model::row(&self.items, *id).is_some());
                 self.run(Cmd::Properties, id.or(first), ctx);
             }
             "delete" if first.is_some() => self.run(Cmd::Remove, first, ctx),
@@ -516,7 +516,7 @@ impl App {
             "context"
                 if tab
                     .parse::<u64>()
-                    .is_ok_and(|id| self.items.iter().any(|i| i.id == id)) =>
+                    .is_ok_and(|id| model::row(&self.items, id).is_some()) =>
             {
                 let id = tab.parse::<u64>().unwrap_or_default();
                 self.open_menu = None;
@@ -642,7 +642,7 @@ impl App {
             return;
         }
         let route = self.debrid_route();
-        if let Some(item) = self.items.iter().find(|i| i.id == id) {
+        if let Some(item) = model::row(&self.items, id) {
             self.properties
                 .push(crate::properties::Properties::new(item, route));
         }
@@ -791,13 +791,13 @@ impl App {
         }
         // A torrent watched without saving (Watch now) is no download to announce: it goes when
         // its player closes, unless kept.
-        if self.items.iter().any(|i| i.id == id && i.only_watched()) {
+        if model::row(&self.items, id).is_some_and(|i| i.only_watched()) {
             return;
         }
         // Notify when downloads complete: those whose Download complete window doesn't open.
         if self.settings.notify_complete
             && !this_file
-            && let Some(i) = self.items.iter().find(|i| i.id == id)
+            && let Some(i) = model::row(&self.items, id)
         {
             self.tray_kept.notifier.done(&i.file_name, Instant::now());
         }

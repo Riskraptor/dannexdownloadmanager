@@ -13,7 +13,7 @@ impl App {
         while self.duplicate.is_none()
             && let Some((dup, pending, d)) = self.duplicates_waiting.pop_front()
         {
-            if self.items.iter().any(|i| i.id == dup) {
+            if model::row(&self.items, dup).is_some() {
                 self.duplicate = Some((dup, pending, d));
             } else {
                 self.duplicate_again(pending, ctx);

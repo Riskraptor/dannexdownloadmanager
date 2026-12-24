@@ -16,7 +16,7 @@ pub(super) fn file_answer(items: &[Item], id: Option<u64>) -> String {
             code: Some(code.into()),
         })
     };
-    let Some(i) = id.and_then(|id| items.iter().find(|i| i.id == id && i.listed())) else {
+    let Some(i) = id.and_then(|id| model::row(items, id).filter(|i| i.listed())) else {
         return fail("no-such-download", "no such download");
     };
     let file = i.file_name.clone();

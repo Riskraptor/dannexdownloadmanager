@@ -73,7 +73,7 @@ impl App {
 
     /// Download `id` finished: its window opens at the next pass, or when nothing holds it.
     pub(super) fn tell_finished(&mut self, id: u64) {
-        let Some(told) = self.items.iter().find(|i| i.id == id).map(told) else {
+        let Some(told) = model::row(&self.items, id).map(told) else {
             return;
         };
         let busy = self.windows_wait().then(|| self.desk.hold.busy()).flatten();
@@ -88,7 +88,7 @@ impl App {
             return;
         }
         let busy = self.desk.hold.busy();
-        if let Some(i) = self.items.iter().find(|i| i.id == id) {
+        if let Some(i) = model::row(&self.items, id) {
             let why = i.error.clone().unwrap_or_else(|| i.status_text());
             let failed = Some(why);
             self.desk.finished.push(Told { failed, ..told(i) }, busy);
@@ -131,10 +131,7 @@ impl App {
         }
         for id in due {
             // Deleted or downloaded again meanwhile: nothing to tell.
-            let still = self
-                .items
-                .iter()
-                .find(|i| i.id == id && i.status == Status::Complete);
+            let still = model::row(&self.items, id).filter(|i| i.status == Status::Complete);
             if let Some(t) = still.map(told) {
                 self.desk.finished.push(t, None);
             }
@@ -164,10 +161,7 @@ impl App {
         // One that failed while windows waited and runs again, or came after all.
         let items = &self.items;
         self.desk.finished.keep(|t| {
-            t.failed.is_none()
-                || items
-                    .iter()
-                    .any(|i| i.id == t.id && i.status == Status::Error)
+            t.failed.is_none() || model::row(items, t.id).is_some_and(|i| i.status == Status::Error)
         });
         let during = self.desk.finished.during();
         match self.desk.finished.next(!self.complete.is_empty()) {

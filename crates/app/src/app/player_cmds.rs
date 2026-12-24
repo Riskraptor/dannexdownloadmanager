@@ -16,7 +16,7 @@ impl App {
 
     /// [`Self::play`] from torrent file `picked`.
     pub(super) fn play_picked(&mut self, id: u64, picked: Option<usize>) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         let (status, live, label) = (item.status, item.live.is_some(), item.file_name.clone());
@@ -66,13 +66,10 @@ impl App {
     /// Stream torrent `id` into the player; false while the session doesn't have its files yet
     /// (it is waited for, `player_tick`).
     fn play_stream(&mut self, id: u64, picked: Option<usize>) -> bool {
-        if self.items.iter().any(|i| i.id == id && i.remote.is_some()) {
+        if model::row(&self.items, id).is_some_and(|i| i.remote.is_some()) {
             return self.play_remote(id, picked);
         }
-        let Some((spec, label)) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
+        let Some((spec, label)) = model::row(&self.items, id)
             .and_then(|i| i.torrent.clone().map(|s| (s, i.file_name.clone())))
         else {
             return self.play_web(id);

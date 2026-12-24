@@ -162,7 +162,7 @@ impl Small {
         let rows: Vec<Row> = shown
             .iter()
             .take(MOST)
-            .filter_map(|(id, s)| items.iter().find(|i| i.id == *id).map(|i| Row::of(i, *s)))
+            .filter_map(|(id, s)| crate::model::row(items, *id).map(|i| Row::of(i, *s)))
             .collect();
         let more = shown.len() - rows.len();
         let speed: f64 = items.iter().filter(|i| i.listed()).map(Item::rate).sum();

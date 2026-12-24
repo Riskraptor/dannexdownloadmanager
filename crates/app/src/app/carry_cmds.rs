@@ -77,7 +77,7 @@ fn said(e: NotCarried) -> String {
 impl App {
     /// Export unfinished download...: where its file goes is asked for.
     pub(super) fn export_unfinished(&mut self, id: u64) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         if !can_be_packed(item) || self.waits_for_files(id) {

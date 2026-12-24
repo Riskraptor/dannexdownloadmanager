@@ -65,7 +65,7 @@ impl App {
         let items = &self.items;
         let tip = |i: usize| {
             ids.get(i)
-                .and_then(|id| items.iter().find(|it| it.id == *id))
+                .and_then(|id| model::row(items, *id))
                 .map_or(String::new(), |it| it.log_lines(12))
         };
         let lazy;
@@ -149,14 +149,14 @@ impl App {
     }
 
     pub(super) fn item(&mut self, id: u64) -> Option<&mut Item> {
-        self.items.iter_mut().find(|i| i.id == id)
+        model::row_mut(&mut self.items, id)
     }
 
     /// The one download single-download commands act on (Properties, Open…).
     pub(super) fn selected_item(&self) -> Option<&Item> {
         self.selection
             .one()
-            .and_then(|id| self.items.iter().find(|i| i.id == id))
+            .and_then(|id| model::row(&self.items, id))
     }
 
     /// The downloads a command acts on: those selected, in list order; a right-clicked one

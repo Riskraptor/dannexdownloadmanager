@@ -116,11 +116,7 @@ impl App {
     /// Whether finished download `dup`'s file is gone (#342), looked for beside the window
     /// (#743): `pending` waits for the answer (`poll_duplicates`).
     pub(super) fn look_duplicate(&mut self, dup: u64, pending: Pending) {
-        let dest = self
-            .items
-            .iter()
-            .find(|i| i.id == dup)
-            .map(|i| i.dest.clone());
+        let dest = model::row(&self.items, dup).map(|i| i.dest.clone());
         let (tx, gone) = std::sync::mpsc::channel();
         if let Some(at) = dest.clone() {
             let ctx = self.ui_ctx.clone();
@@ -143,10 +139,7 @@ impl App {
     /// "Duplicate download link" about `dup`, for `pending`. One question at a time; the others
     /// wait their turn (a second link while the first was asked was dropped).
     pub(super) fn ask_duplicate(&mut self, dup: u64, pending: Pending) {
-        let (url, name) = self
-            .items
-            .iter()
-            .find(|i| i.id == dup)
+        let (url, name) = model::row(&self.items, dup)
             .map(|i| (i.url.to_string(), i.file_name.clone()))
             .unwrap_or_default();
         let ask = (dup, pending, dialogs::Duplicate::new(url, name));
@@ -222,7 +215,7 @@ impl App {
         choice: usize,
         ctx: &egui::Context,
     ) {
-        let there = self.items.iter().any(|i| i.id == dup);
+        let there = model::row(&self.items, dup).is_some();
         match answered(dup, there, choice, pending) {
             Answer::Existing(dup) => self.open_or_resume(dup),
             Answer::Again(pending) => self.duplicate_again(pending, ctx),
@@ -367,9 +360,8 @@ pub(super) fn looked(
     dest: &std::path::Path,
     gone: Option<bool>,
 ) -> Option<DupStep> {
-    let unchanged = items
-        .iter()
-        .any(|i| i.id == dup && i.status == Status::Complete && i.dest == dest && i.live.is_none());
+    let unchanged = model::row(items, dup)
+        .is_some_and(|i| i.status == Status::Complete && i.dest == dest && i.live.is_none());
     gone.filter(|_| unchanged)
         .map(|gone| duplicate_step(action, Some((dup, gone))))
 }

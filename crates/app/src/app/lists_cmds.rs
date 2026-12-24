@@ -430,7 +430,7 @@ impl App {
 
     /// A download of a list has ended well: remembered, its missing subtitles counted.
     pub(super) fn list_finished(&mut self, id: u64) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         let Some(v) = &item.video else { return };

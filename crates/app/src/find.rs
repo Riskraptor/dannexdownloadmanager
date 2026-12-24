@@ -73,7 +73,7 @@ impl Query {
             .map_or(0, |p| p + 1);
         (0..ids.len())
             .map(|k| ids[(start + k) % ids.len()])
-            .find(|id| items.iter().any(|i| i.id == *id && self.matches(i)))
+            .find(|id| crate::model::row(items, *id).is_some_and(|i| self.matches(i)))
     }
 }
 

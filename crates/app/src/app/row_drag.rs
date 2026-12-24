@@ -112,7 +112,7 @@ impl App {
     /// How many of `ids` would go there.
     fn takes(&self, onto: Onto, ids: &[u64]) -> usize {
         ids.iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == *id))
+            .filter_map(|id| model::row(&self.items, *id))
             .filter(|i| match onto {
                 Onto::Queue(q) => self.queues.get(q).is_some_and(|q| queue_takes(q, i)),
                 Onto::Category(c) => category_takes(c, i),
@@ -210,7 +210,7 @@ impl App {
         let names: Vec<&str> = drag
             .ids
             .iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == *id))
+            .filter_map(|id| model::row(&self.items, *id))
             .map(|i| i.file_name.as_str())
             .collect();
         let tip = match drag.over {
@@ -255,7 +255,7 @@ impl App {
     fn drag_out(&mut self, ids: &[u64]) {
         let files: Vec<PathBuf> = ids
             .iter()
-            .filter_map(|id| self.items.iter().find(|i| i.id == *id))
+            .filter_map(|id| model::row(&self.items, *id))
             .filter(|i| i.status == Status::Complete && !i.missing)
             .map(|i| i.dest.clone())
             .collect();
@@ -333,7 +333,7 @@ impl App {
             .iter()
             .copied()
             .filter(|id| {
-                let item = self.items.iter().find(|i| i.id == *id);
+                let item = model::row(&self.items, *id);
                 item.is_some_and(|i| queue_takes(queue, i))
             })
             .collect();
@@ -352,7 +352,7 @@ impl App {
     fn move_to_category(&mut self, ids: &[u64], c: Category) {
         let mut files = Vec::new();
         for id in ids {
-            let Some(item) = self.items.iter_mut().find(|i| i.id == *id) else {
+            let Some(item) = model::row_mut(&mut self.items, *id) else {
                 continue;
             };
             if !category_takes(c, item) {

@@ -189,7 +189,7 @@ impl App {
             let starts = queue::to_start(&self.queues[q], |id| member_in(&members, id), now);
             for id in starts {
                 // After a site's rest one download goes first (the one just started, maybe).
-                if let Some(i) = self.items.iter().find(|i| i.id == id)
+                if let Some(i) = model::row(&self.items, id)
                     && self.site_holds(i, now)
                 {
                     continue;

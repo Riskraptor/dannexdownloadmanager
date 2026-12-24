@@ -401,8 +401,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The Metro, Luna, Aero and Aqua themes' title bars** are closer to the systems they follow, and
   their buttons are sharp at every display scaling.
 - **An empty RSS or Subscriptions window says what to do** in the list itself.
-- **A list of tens of thousands of downloads** no longer holds the window for a moment every ten
-  seconds.
+- **A list of tens of thousands of downloads** no longer holds the window for moments while
+  nothing happens (three seconds at a time with 50,000), and its files are looked for less often.
 - Fixed: in a low window, Search's details lost a torrent's files; they scroll now.
 - **Screen readers name every box by its own label,** also where a window draws the label after it
   (Download video's From and Subtitles).

@@ -17,7 +17,7 @@ impl App {
                         && q < self.queues.len()
                     {
                         for &id in &ids {
-                            let Some(item) = self.items.iter().find(|i| i.id == id) else {
+                            let Some(item) = model::row(&self.items, id) else {
                                 continue;
                             };
                             // Finished while it was asked about: nothing left to wait for.
@@ -160,7 +160,7 @@ impl App {
         let items = &self.items;
         let icons = &mut self.icons;
         self.properties.retain_mut(|pr| {
-            let Some(item) = items.iter().find(|i| i.id == pr.id) else {
+            let Some(item) = model::row(items, pr.id) else {
                 return false;
             };
             match pr.show(ctx, icons, item) {

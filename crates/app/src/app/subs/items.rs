@@ -251,7 +251,7 @@ impl App {
             let mut lost = false;
             for e in &mut sub.entries {
                 let Some(id) = e.download else { continue };
-                let item = self.items.iter().find(|i| i.id == id);
+                let item = model::row(&self.items, id);
                 match (e.state, item) {
                     (State::Queued, Some(i)) => {
                         if !e.confirmed && now - e.queued_at.unwrap_or(now) >= CONFIRMED_AFTER {
@@ -317,9 +317,7 @@ impl App {
                     continue;
                 }
                 let Some(e) = sub.entry(&key) else { continue };
-                let row = e
-                    .download
-                    .and_then(|id| self.items.iter().find(|i| i.id == id));
+                let row = e.download.and_then(|id| model::row(&self.items, id));
                 // Running again (Redownload): not deleted under it.
                 if row.is_some_and(|i| i.live.is_some()) {
                     continue;
@@ -377,7 +375,7 @@ impl App {
             }
             self.subs.dirty = true;
             if let Some(id) = t.download
-                && self.items.iter().any(|i| i.id == id && i.live.is_none())
+                && model::row(&self.items, id).is_some_and(|i| i.live.is_none())
             {
                 self.remove_downloads(&[id], false);
             }

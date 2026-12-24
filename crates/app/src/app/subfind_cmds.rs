@@ -24,7 +24,7 @@ impl App {
 
     /// What download `id`'s video is: a file, or a torrent's (the session's, when it has it).
     fn subtitles_ask(&self, id: u64, playing: Option<player::From>) -> Option<crate::subfind::Ask> {
-        let item = self.items.iter().find(|i| i.id == id)?;
+        let item = model::row(&self.items, id)?;
         let video = match &item.torrent {
             Some(spec) => crate::subfind::Video::Torrent {
                 hash: spec.hash.clone(),

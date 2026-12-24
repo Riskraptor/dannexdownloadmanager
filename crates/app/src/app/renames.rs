@@ -105,11 +105,7 @@ impl App {
             item.rename_on_complete = confirmed;
             self.dirty = true;
         }
-        let Some(desired) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| i.rename_on_complete.clone())
+        let Some(desired) = model::row(&self.items, id).and_then(|i| i.rename_on_complete.clone())
         else {
             return false;
         };
@@ -123,7 +119,7 @@ impl App {
         if self.renaming.iter().any(|(r, _, _)| *r == id) {
             return true;
         }
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return false;
         };
         let from = item.dest.clone();
@@ -249,12 +245,7 @@ impl App {
         hold: Option<mdm_engine::naming::Reservation>,
         is_dir: bool,
     ) -> bool {
-        let Some(spec) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| i.torrent.clone())
-        else {
+        let Some(spec) = model::row(&self.items, id).and_then(|i| i.torrent.clone()) else {
             return false;
         };
         let (tx, rx) = std::sync::mpsc::channel();
@@ -349,10 +340,7 @@ impl App {
         if !self.deferred_torrent_queue.is_empty() {
             let queued = std::mem::take(&mut self.deferred_torrent_queue);
             for id in queued {
-                let busy = self
-                    .items
-                    .iter()
-                    .find(|i| i.id == id)
+                let busy = model::row(&self.items, id)
                     .and_then(|i| i.torrent.as_ref())
                     .is_some_and(|spec| self.torrent_host.busy(&spec.hash));
                 if busy {

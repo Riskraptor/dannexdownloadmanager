@@ -7,6 +7,10 @@ use super::*;
 /// place it was given, and the place free there (the same, else numbered).
 pub(super) type Numbered = (u64, PathBuf, PathBuf);
 
+/// An answer of the look at the finished downloads' files (`App::poll_missing`): the rows that
+/// are wrong now (id, file, whether it is gone), and how long the look took.
+pub(super) type MissingLook = (Vec<(u64, PathBuf, bool)>, Duration);
+
 impl App {
     /// Download `id`'s name was given without waiting for its folder to be looked at (Download
     /// File Info, #743): it starts under it, or the next free numbered name if it is taken by
@@ -118,14 +122,16 @@ impl App {
     }
 
     /// Finished downloads whose file is gone show "File missing" (with Download Again): looked
-    /// for beside the window every few seconds (#743), one look at a time. An answer counts only
-    /// while the row's file is still the one looked for (moved or renamed meanwhile: the next
-    /// look's).
+    /// for beside the window every few seconds (#743), one look at a time. The answer is only what
+    /// the rows don't say yet, and counts only while the row's file is still the one looked for
+    /// (moved or renamed meanwhile: the next look's). A long list's look rests longer after it
+    /// (`missing_rest`).
     pub(super) fn poll_missing(&mut self) {
         if let Some(rx) = &self.missing_look {
             match rx.try_recv() {
-                Ok(found) => {
+                Ok((found, took)) => {
                     self.missing_look = None;
+                    self.missing_due = Instant::now() + missing_rest(took);
                     for (id, dest, gone) in found {
                         if let Some(item) = self.item(id)
                             && item.dest == dest
@@ -142,23 +148,21 @@ impl App {
         if Instant::now() < self.missing_due {
             return;
         }
-        self.missing_due = Instant::now() + Duration::from_secs(12);
-        let look = self.finished_files();
+        self.missing_due = Instant::now() + MISSING_EVERY;
+        let look: Vec<(u64, PathBuf, bool)> = self
+            .finished_files()
+            .map(|i| (i.id, i.dest.clone(), i.missing))
+            .collect();
         if look.is_empty() {
             return;
         }
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ui_ctx.clone();
         crate::launch::blocking(&self.rt, move || {
-            let found: Vec<_> = look
-                .into_iter()
-                .map(|(id, dest)| {
-                    let gone = model::finished_file_gone(Status::Complete, &dest);
-                    (id, dest, gone)
-                })
-                .collect();
+            let start = Instant::now();
+            let found = missing_news(look);
             let changed = !found.is_empty();
-            let _ = tx.send(found);
+            let _ = tx.send((found, start.elapsed()));
             if changed {
                 ctx.request_repaint();
             }
@@ -166,25 +170,24 @@ impl App {
         self.missing_look = Some(rx);
     }
 
-    /// The downloads whose one finished file can be looked for, and where it was saved.
-    fn finished_files(&self) -> Vec<(u64, PathBuf)> {
-        self.items
-            .iter()
-            .filter(|i| {
-                i.status == Status::Complete
-                    && i.live.is_none()
-                    && !i.fills_folder()
-                    && i.torrent.is_none()
-                    && i.remote.is_none()
-            })
-            .map(|i| (i.id, i.dest.clone()))
-            .collect()
+    /// The downloads whose one finished file can be looked for.
+    fn finished_files(&self) -> impl Iterator<Item = &Item> {
+        self.items.iter().filter(|i| {
+            i.status == Status::Complete
+                && i.live.is_none()
+                && !i.fills_folder()
+                && i.torrent.is_none()
+                && i.remote.is_none()
+        })
     }
 
     /// Downloads → Delete All Missing...: the files are looked for now (what the rows say is some
     /// seconds old), then it is asked.
     pub(super) fn look_for_missing(&mut self) {
-        let look = self.finished_files();
+        let look = self
+            .finished_files()
+            .map(|i| (i.id, i.dest.clone()))
+            .collect();
         self.ask_beside(move || Beside::Missing(gone_of(look)));
     }
 
@@ -400,12 +403,30 @@ impl App {
     }
 }
 
+/// How often the finished downloads' files are looked for.
+const MISSING_EVERY: Duration = Duration::from_secs(12);
+
+/// The rest after a look at the finished files that took `took`: fifty times as long (tens of
+/// thousands of files, a slow drive), so the looks stay a small part of the computer's work.
+pub(super) fn missing_rest(took: Duration) -> Duration {
+    (took * 50).clamp(MISSING_EVERY, Duration::from_secs(10 * 60))
+}
+
+/// Those of `look` (id, file, whether the row says it is gone) whose row is wrong now, with what
+/// is so.
+pub(super) fn missing_news(look: Vec<(u64, PathBuf, bool)>) -> Vec<(u64, PathBuf, bool)> {
+    look.into_iter()
+        .filter_map(|(id, dest, said)| {
+            let gone = model::finished_file_gone(Status::Complete, &dest);
+            (gone != said).then_some((id, dest, gone))
+        })
+        .collect()
+}
+
 /// Those of `ids` whose rows still say their finished file is gone.
 pub(super) fn still_missing(items: &[Item], mut ids: Vec<u64>) -> Vec<u64> {
     ids.retain(|id| {
-        items
-            .iter()
-            .any(|i| i.id == *id && i.missing && i.status == Status::Complete)
+        model::row(items, *id).is_some_and(|i| i.missing && i.status == Status::Complete)
     });
     ids
 }

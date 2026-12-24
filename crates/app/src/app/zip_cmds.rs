@@ -90,10 +90,7 @@ impl App {
     /// damaged parts (as its download was), and what became of the archives tested.
     pub(super) fn archives_tested(&mut self) {
         if let Some(id) = self.extracts.wanting() {
-            let source = self
-                .items
-                .iter()
-                .find(|i| i.id == id)
+            let source = model::row(&self.items, id)
                 .filter(|i| self.settings.browser_proxy_refused(&i.context).is_none())
                 .map(|i| {
                     let RequestParts { headers, mut opts } =

@@ -646,3 +646,24 @@ mod gallery_tests {
         assert_eq!(mark.gallery_files, [folder.join("a.jpg")]);
     }
 }
+
+/// A row is found by its number wherever it stands: in the order downloads are added, and in a
+/// list whose rows are in another one.
+#[test]
+fn a_row_is_found_by_its_number() {
+    let item = |id| {
+        let url = "http://files.test/a.zip".parse().unwrap();
+        Item::new(id, url, PathBuf::from("a.zip"), Category::General)
+    };
+    for ids in [vec![1, 2, 5, 9, 12], vec![9, 1, 12, 2, 5], vec![7], vec![]] {
+        let mut items: Vec<Item> = ids.iter().map(|&id| item(id)).collect();
+        for (at, &id) in ids.iter().enumerate() {
+            assert_eq!(row_at(&items, id), Some(at), "{id} in {ids:?}");
+            assert_eq!(row(&items, id).map(|i| i.id), Some(id));
+            assert_eq!(row_mut(&mut items, id).map(|i| i.id), Some(id));
+        }
+        for gone in [0, 3, 13] {
+            assert_eq!(row_at(&items, gone), None, "{gone} in {ids:?}");
+        }
+    }
+}

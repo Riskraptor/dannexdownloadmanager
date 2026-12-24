@@ -103,10 +103,10 @@ impl App {
             .adapter_paused
             .iter()
             .copied()
-            .filter(|id| self.items.iter().any(|i| i.id == *id && i.live.is_none()))
+            .filter(|id| model::row(&self.items, *id).is_some_and(|i| i.live.is_none()))
             .collect();
         self.adapter_paused
-            .retain(|id| self.items.iter().any(|i| i.id == *id) && !ready.contains(id));
+            .retain(|id| model::row(&self.items, *id).is_some() && !ready.contains(id));
         for id in ready {
             self.start(id, false);
         }
@@ -128,7 +128,7 @@ impl App {
         };
         let in_queue = queue.is_some();
         let by_hand = self.stopped_by_hand.contains(&id);
-        let Some(item) = self.items.iter_mut().find(|i| i.id == id) else {
+        let Some(item) = model::row_mut(&mut self.items, id) else {
             return;
         };
         item.retry = None;
@@ -197,7 +197,7 @@ impl App {
             return;
         }
         for id in self.auto_resume.due(now) {
-            let Some(at) = self.items.iter().position(|i| i.id == id) else {
+            let Some(at) = model::row_at(&self.items, id) else {
                 self.auto_resume.forget(id);
                 continue;
             };
@@ -237,7 +237,7 @@ impl App {
             return;
         }
         for (site, id) in self.site_rests.first_ones() {
-            let sends = self.items.iter().find(|i| i.id == id).is_some_and(|i| {
+            let sends = model::row(&self.items, id).is_some_and(|i| {
                 i.status == Status::Complete || (i.live.is_some() && i.rate() > 0.0)
             });
             if sends {

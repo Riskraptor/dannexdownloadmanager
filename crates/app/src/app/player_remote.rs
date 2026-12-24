@@ -27,7 +27,7 @@ impl App {
     /// its order, starting where it was left (or at its first episode, its main file). False while
     /// the service doesn't have its files yet (it is waited for, `player_tick`).
     pub(super) fn play_remote(&mut self, id: u64, picked: Option<usize>) -> bool {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return true;
         };
         let (label, url, status) = (item.file_name.clone(), item.url.clone(), item.status);

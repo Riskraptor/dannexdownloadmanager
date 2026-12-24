@@ -107,7 +107,7 @@ impl App {
             }
             NetCmd::PauseSite => {
                 let one = target.or(ids.first().copied());
-                let one = one.and_then(|id| self.items.iter().find(|i| i.id == id));
+                let one = one.and_then(|id| model::row(&self.items, id));
                 for id in one.map_or(Vec::new(), |i| self.to_pause_with(i)) {
                     self.stop_by_hand(id);
                     // One whose turn hadn't come stays where it is too.
@@ -147,7 +147,7 @@ impl App {
     /// Open "Why is it slow?" for download `id`, its quick sample started when one can be; "Why
     /// doesn't it connect?" for one that doesn't, its look started.
     pub(super) fn open_why(&mut self, id: u64) {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         let name = item.file_name.clone();
@@ -181,7 +181,7 @@ impl App {
     /// The quick sample for a file download whose server sends parts, from a part no
     /// connection has reached.
     fn start_why_sample(&mut self, id: u64) -> Option<net::SampleRunning> {
-        let item = self.items.iter().find(|i| i.id == id)?;
+        let item = model::row(&self.items, id)?;
         if !matches!(item.live.as_ref()?.dl, model::Job::File(_)) || item.resumable == Some(false) {
             return None;
         }
@@ -218,7 +218,7 @@ impl App {
     /// What "Why is it slow?" knows of download `id` now: the facts, its bytes so far, and its
     /// connections' disk wait with how many receive.
     pub(super) fn why_facts(&self, id: u64) -> Option<WhyNow> {
-        let item = self.items.iter().find(|i| i.id == id)?;
+        let item = model::row(&self.items, id)?;
         let job = item.live.as_ref().map(|l| &l.dl);
         let snap = item.snap.as_ref();
         let conns: Vec<net::Conn> = snap.map_or(Vec::new(), |s| {
@@ -401,10 +401,7 @@ impl App {
                 self.dirty = true;
             }
             net::Fix::Connections(n) => {
-                let Some(host) = self
-                    .items
-                    .iter()
-                    .find(|i| i.id == id)
+                let Some(host) = model::row(&self.items, id)
                     .and_then(|i| i.url.host_str().map(str::to_ascii_lowercase))
                 else {
                     return;

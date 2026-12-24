@@ -331,10 +331,7 @@ impl App {
             return;
         };
         // A stream DDM reads itself: no yt-dlp to wait for.
-        let direct = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
+        let direct = model::row(&self.items, id)
             .is_some_and(|i| i.video.as_ref().is_some_and(|v| v.direct.is_some()));
         // No yt-dlp yet, and DDM is getting it by itself (autohelpers.rs): the video waits,
         // "Waiting" in the list, and starts once it is there (`poll_tools_wait`).
@@ -363,7 +360,7 @@ impl App {
         // speed limit, else the Speed Limiter's for one file. `rate` is yt-dlp's when it
         // downloads the video itself.
         let one_file = self.helper_limits(id).0;
-        let engine = self.items.iter().find(|i| i.id == id).map(|i| {
+        let engine = model::row(&self.items, id).map(|i| {
             let mut opts = self.request_parts(&i.url, None, &i.context, true).opts;
             opts.speed_limit = one_file;
             mdm_tools::streams::Engine {
@@ -459,7 +456,7 @@ impl App {
             return;
         }
         for (id, show) in std::mem::take(&mut self.tools_wait) {
-            if self.stopped_by_hand.contains(&id) || !self.items.iter().any(|i| i.id == id) {
+            if self.stopped_by_hand.contains(&id) || !model::row(&self.items, id).is_some() {
                 continue;
             }
             self.start(id, show);
@@ -560,10 +557,7 @@ impl App {
     ) {
         self.gallery_looks.remove(&id);
         if self.stopped_by_hand.contains(&id)
-            || !self
-                .items
-                .iter()
-                .any(|i| i.id == id && i.gallery.is_some() && i.live.is_none())
+            || !model::row(&self.items, id).is_some_and(|i| i.gallery.is_some() && i.live.is_none())
         {
             return;
         }
@@ -585,7 +579,7 @@ impl App {
         // the Speed Limiter's for one file, for all its files together. `rate` is gallery-dl's
         // for the files it downloads itself.
         let one_file = self.helper_limits(id).0;
-        let engine = self.items.iter().find(|i| i.id == id).map(|i| {
+        let engine = model::row(&self.items, id).map(|i| {
             let mut opts = self.request_parts(&i.url, None, &i.context, true).opts;
             opts.speed_limit = one_file;
             mdm_tools::streams::Engine {

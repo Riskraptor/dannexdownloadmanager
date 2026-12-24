@@ -480,13 +480,13 @@ impl Recorder {
             self.dirty = true;
         }
         for id in finished {
-            if let Some(i) = items.iter().find(|i| i.id == *id) {
+            if let Some(i) = crate::model::row(items, *id) {
                 self.stats.add_file(today, &site_of(i), &kind_of(i));
                 self.dirty = true;
             }
         }
         for id in failed {
-            if let Some(i) = items.iter().find(|i| i.id == *id) {
+            if let Some(i) = crate::model::row(items, *id) {
                 self.stats.add_failure(today, &site_of(i), &kind_of(i));
                 self.dirty = true;
             }

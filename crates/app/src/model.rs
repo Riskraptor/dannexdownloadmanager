@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use url::Url;
 
 mod category;
+mod find;
 mod format;
 mod item;
 mod job;
@@ -19,6 +20,7 @@ mod saved;
 mod tests;
 
 pub use self::category::*;
+pub use self::find::*;
 pub use self::format::*;
 pub use self::item::*;
 pub use self::job::*;

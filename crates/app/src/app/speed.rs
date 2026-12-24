@@ -26,7 +26,7 @@ impl App {
             .helper_own
             .get(&id)
             .copied()
-            .unwrap_or_else(|| self.items.iter().find(|i| i.id == id)?.own_limit);
+            .unwrap_or_else(|| model::row(&self.items, id)?.own_limit);
         let s = &self.settings;
         (
             own.or(s.speed_limit()),
@@ -93,7 +93,7 @@ impl App {
     /// (`limit_restart_tick`).
     pub(super) fn restart_helpers(&mut self, ids: Vec<u64>) {
         for id in ids {
-            if let Some(i) = self.items.iter_mut().find(|i| i.id == id)
+            if let Some(i) = model::row_mut(&mut self.items, id)
                 && let Some(l) = &i.live
             {
                 l.dl.cancel();
@@ -119,13 +119,13 @@ impl App {
             .limit_restarts
             .iter()
             .copied()
-            .filter(|id| self.items.iter().any(|i| i.id == *id && i.live.is_none()))
+            .filter(|id| model::row(&self.items, *id).is_some_and(|i| i.live.is_none()))
             .collect();
         for &id in &ready {
             self.start(id, false);
         }
         self.limit_restarts
-            .retain(|id| self.items.iter().any(|i| i.id == *id) && !ready.contains(id));
+            .retain(|id| model::row(&self.items, *id).is_some() && !ready.contains(id));
     }
 
     /// The global cap's rate now: on, and (if asked) only while the user is active (input in

@@ -287,7 +287,7 @@ impl App {
         let many = self.targets(target);
         let target = target.or(self.selection.one());
         let dest = target
-            .and_then(|id| self.items.iter().find(|i| i.id == id))
+            .and_then(|id| model::row(&self.items, id))
             .map(|i| i.dest.clone());
         match cmd {
             Cmd::AddUrl => self.add_url = Some(AddUrl::from_clipboard(&self.settings.url_history)),
@@ -577,7 +577,7 @@ impl App {
             Cmd::Extract => {
                 // Every chosen archive (a split one once, from whichever volume).
                 for id in self.targets(target) {
-                    if let Some(i) = self.items.iter().find(|i| i.id == id) {
+                    if let Some(i) = model::row(&self.items, id) {
                         self.extracts.offer(i, &self.items, &self.settings, true);
                     }
                 }
@@ -589,7 +589,7 @@ impl App {
             Cmd::VerifyChecksum => {
                 if let Some(id) = target
                     && !self.checksums.iter().any(|c| c.id == id)
-                    && let Some(i) = self.items.iter().find(|i| i.id == id)
+                    && let Some(i) = model::row(&self.items, id)
                 {
                     let file = (i.status == Status::Complete).then(|| i.dest.clone());
                     self.checksums.push(crate::checksum::ChecksumDialog::new(
@@ -619,7 +619,7 @@ impl App {
             Cmd::OpenFolder => {
                 // A finished download known to be gone: asked at once (#5).
                 let missing = target
-                    .and_then(|id| self.items.iter().find(|i| i.id == id))
+                    .and_then(|id| model::row(&self.items, id))
                     .filter(|i| i.missing && i.status == Status::Complete)
                     .map(|i| (i.id, i.file_name.clone(), i.dest.clone()));
                 if let Some((id, name, path)) = missing {
@@ -766,7 +766,7 @@ impl App {
             }
             Cmd::TorrentCopyMagnet => {
                 // With its trackers, from the .torrent kept for it; else the list's address.
-                let found = target.and_then(|id| self.items.iter().find(|i| i.id == id));
+                let found = target.and_then(|id| model::row(&self.items, id));
                 if let Some((spec, url)) = found.and_then(|i| i.torrent.as_ref().zip(Some(&i.url)))
                 {
                     let link =
@@ -894,7 +894,7 @@ impl App {
             Cmd::Redownload => {
                 if let Some(id) = target
                     && self.can_redownload(id)
-                    && let Some(item) = self.items.iter().find(|i| i.id == id)
+                    && let Some(item) = model::row(&self.items, id)
                 {
                     let text = crate::i18n::fmt(
                         crate::i18n::t(

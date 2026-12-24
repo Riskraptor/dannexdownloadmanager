@@ -100,7 +100,7 @@ impl App {
 
     /// What the gate knows of download `i`.
     fn gate_item(&mut self, id: u64) -> Option<net::GateItem> {
-        let (remaining, running) = self.items.iter().find(|i| i.id == id).map(|i| {
+        let (remaining, running) = model::row(&self.items, id).map(|i| {
             (
                 i.size.map(|s| s.saturating_sub(i.downloaded)),
                 i.live.is_some(),
@@ -137,7 +137,7 @@ impl App {
     /// (`show`): Download anyway or Wait.
     pub(super) fn network_holds(&mut self, id: u64, show: bool) -> bool {
         // Not one started early behind Download File Info: its answer decides.
-        if !self.items.iter().any(|i| i.id == id && i.listed()) {
+        if !model::row(&self.items, id).is_some_and(|i| i.listed()) {
             return false;
         }
         let Some(reason) = self.reason_now(id) else {
@@ -213,11 +213,7 @@ impl App {
         }
         let held: Vec<(u64, Reason)> = self.net.holds.iter().map(|(a, b)| (*a, *b)).collect();
         for (id, was) in held {
-            let gone = self
-                .items
-                .iter()
-                .find(|i| i.id == id)
-                .is_none_or(|i| i.status == Status::Complete);
+            let gone = model::row(&self.items, id).is_none_or(|i| i.status == Status::Complete);
             // Stopped by hand meanwhile: it stays stopped, waiting for nothing.
             if gone || self.stopped_by_hand.contains(&id) {
                 self.net.holds.remove(&id);
@@ -303,12 +299,12 @@ impl App {
         }
         let reason = self.net.holds.get(&id).copied()?;
         let Reason::WouldPass(cap) = reason else {
-            let item = self.items.iter().find(|i| i.id == id)?;
+            let item = model::row(&self.items, id)?;
             let left = item.size.map(|s| s.saturating_sub(item.downloaded));
             return Some(net::CapAsk::waiting(id, &item.file_name, left, reason));
         };
         let room = self.plan_room();
-        let item = self.items.iter().find(|i| i.id == id)?;
+        let item = model::row(&self.items, id)?;
         let left = item.size?.saturating_sub(item.downloaded);
         let (used, limit) = match cap {
             net::Cap::Month => (room.month_used, room.month_limit?),

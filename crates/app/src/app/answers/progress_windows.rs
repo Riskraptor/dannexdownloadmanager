@@ -47,10 +47,7 @@ impl App {
         };
         for p in &mut self.progress {
             let all = self.settings.sharing();
-            p.keep_sharing = self
-                .items
-                .iter()
-                .find(|i| i.id == p.id)
+            p.keep_sharing = model::row(&self.items, p.id)
                 .and_then(|i| i.torrent.as_ref())
                 .map_or(all.keep, |t| t.sharing(all).keep);
             if p.host.is_none() {
@@ -69,11 +66,11 @@ impl App {
             }
             p.hidden = false;
             p.speed = self.speeds.of(p.id).cloned();
-            let shown = self.items.iter().find(|i| i.id == p.id);
+            let shown = model::row(&self.items, p.id);
             p.nets = shown.and_then(|i| self.nets.shown(i));
             p.connections =
                 shown.and_then(|i| crate::app::networks::connections_shown(&self.settings, i));
-            if let Some(item) = self.items.iter().find(|i| i.id == p.id) {
+            if let Some(item) = model::row(&self.items, p.id) {
                 if item.status == Status::Complete {
                     p.rename_disabled_reason = None;
                     p.rename_guard_stamp = Some(rename_stamp);

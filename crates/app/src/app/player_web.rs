@@ -10,7 +10,7 @@ impl App {
     /// Download `id` in the Dannex Player, from where it was left. False while its server hasn't
     /// answered yet (it is waited for, `player_tick`).
     pub(super) fn play_web(&mut self, id: u64) -> bool {
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return true;
         };
         let (label, status) = (item.file_name.clone(), item.status);
@@ -85,7 +85,7 @@ impl App {
                 let Some(file) = file.upgrade() else {
                     return false;
                 };
-                file.set(web_now(self.items.iter().find(|i| i.id == *id)));
+                file.set(web_now(model::row(&self.items, *id)));
                 true
             })
             .collect();

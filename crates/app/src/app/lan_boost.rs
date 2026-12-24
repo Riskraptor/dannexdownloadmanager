@@ -69,7 +69,7 @@ impl App {
         else {
             return;
         };
-        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+        let Some(item) = model::row(&self.items, id) else {
             return;
         };
         let last = PathBuf::from(&self.settings.phone_files_last);

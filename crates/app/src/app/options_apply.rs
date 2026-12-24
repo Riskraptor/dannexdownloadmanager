@@ -98,7 +98,7 @@ impl App {
     pub(super) fn virus_check(&mut self, id: u64) {
         // Its mark, content and hash too (app/safety.rs), whatever the antivirus settings.
         self.safety_finished(id);
-        let Some(i) = self.items.iter().find(|i| i.id == id) else {
+        let Some(i) = model::row(&self.items, id) else {
             return;
         };
         let applies = |p: &std::path::Path| {
