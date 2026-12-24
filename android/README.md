@@ -117,7 +117,7 @@ lint covers it):
 ### Phones that stop apps
 
 Makers' battery savers stop apps beyond what Android does. `core/LastStop.kt` notices it (a mark
-kept while transfers run, and Android's account of the app's last end), the Phone tab says so once,
+kept while transfers run, and Android's account of the app's last end), the Downloads tab says so once,
 and `core/Makers.kt` has the steps for the phone in hand with the settings screens they are on. The
 makers document none of these screens but Samsung, so each is tried only when the phone has it, and
 DDM's page in the phone's settings stands in for it. `adb shell am force-stop` during a download,

@@ -24,7 +24,7 @@ be resumed (nearly all do).
 ## Keep downloads running
 
 Many phones close apps in the background to save the battery. When that happened to DDM in the
-middle of a download, its **Phone** tab says so in a card: **The phone stopped DDM while a
+middle of a download, its **Downloads** tab says so in a card: **The phone stopped DDM while a
 download was running**. **Show me how** opens the steps for your phone, each with a button that
 opens the right screen. They are always in **Settings → Network and battery → Keep downloads
 running** too.
