@@ -58,6 +58,12 @@ async function inTab(id, func, args, more = {}) {
   return res && res.result;
 }
 
+// Whether `url` names a file of a type DDM takes (its address's ending, as File types list them).
+async function namesTakenFile(url) {
+  const r = await storedRules();
+  return typePatterns((r && r.types) || DEFAULT_TYPES).some((p) => p.test(extensionOf(pathOf(url))));
+}
+
 // The page in `tab` read for its links: `{links, texts}`. A tab that shows a file (a PDF, a
 // picture, a film) is that file's link itself; so is one the extension may not read whose address
 // names a file DDM takes.
@@ -79,9 +85,7 @@ async function readTab(tab) {
     } catch {
       // As a page that can't be read.
     }
-    const r = await storedRules();
-    const takes = typePatterns((r && r.types) || DEFAULT_TYPES).some((p) => p.test(extensionOf(pathOf(tab.url))));
-    return takes ? itself : { links: [], texts: [] };
+    return (await namesTakenFile(tab.url)) ? itself : { links: [], texts: [] };
   }
 }
 
@@ -107,8 +111,11 @@ async function pageThere(id, go, { empty = false, ms = TAB_WAKE_MS } = {}) {
 }
 
 // A sleeping tab loaded, read and put back to sleep; with what it held, its number, which a
-// browser may change as it puts a tab to sleep.
+// browser may change as it puts a tab to sleep. One whose address names a file DDM takes (a PDF
+// left open) is that file's link, and sleeps on: loaded again, it would be a download of its own
+// (opened.js), which DDM would take as if it were clicked.
 async function readSleeper(tab, mine) {
+  if (await namesTakenFile(tab.url)) return { links: [tab.url], texts: [""] };
   if (FIREFOX) return readBeside(tab, mine);
   try {
     await pageThere(tab.id, () => ext.tabs.reload(tab.id));
