@@ -34,12 +34,14 @@ do (accounts, store forms, payments). Secrets are named here, never written here
    updates**) and installs it after checking the signature and each file's checksum.
 6. The phone app: build it on the release machine, signed with the Android key
    ([android/README.md](android/README.md#the-signing-key-the-owners-made-once-kept-off-the-repository)),
-   and add its universal APK to the release under the one name the app's updates and the
-   website look for:
+   and add its APKs to the release: the universal one under the name the website looks for, and
+   one for each kind of processor, which the app's updates take first (a third of the size):
    ```
    cd android && ./gradlew assembleRelease
-   cp app/build/outputs/apk/release/app-universal-release.apk dannex-android.apk
-   gh release upload vX.Y.Z dannex-android.apk
+   cd app/build/outputs/apk/release
+   cp app-universal-release.apk dannex-android.apk
+   for abi in arm64-v8a armeabi-v7a x86_64 x86; do cp app-$abi-release.apk dannex-android-$abi.apk; done
+   gh release upload vX.Y.Z dannex-android*.apk
    ```
 
 Check a release by hand: download `SHA256SUMS.txt` and `SHA256SUMS.txt.sig`, then
@@ -272,10 +274,12 @@ uninstall. The list and settings stay in the user's profile.
 - [ ] CI green on `main`
 - [ ] `Cargo.toml` version and `CHANGELOG.md` heading
 - [ ] new texts translated (`python tools/i18n/translate.py --all`, or `--export`/`--import`)
+- [ ] first, when the extension changed (a store's review can take days; the new extension works
+      with the DDM before): Chrome Web Store / Edge / Opera: new zip uploaded, and Firefox add-ons:
+      new version (`tools/extension/pack.ps1`; automatic at the release with their secrets)
 - [ ] tag pushed; Release workflow green; the release has `SHA256SUMS.txt.sig`
-- [ ] `dannex-android.apk` (signed with the Android key) uploaded to the release
-- [ ] Chrome Web Store / Edge / Opera: new zip uploaded (automatic for Chrome with its secrets)
-- [ ] Firefox add-ons: new version (automatic with its secrets)
+- [ ] `dannex-android.apk` and the four `dannex-android-<processor>.apk` (signed with the Android
+      key) uploaded to the release
 - [ ] winget / Scoop / Chocolatey, once they carry DDM: the new version's files handed in ([6](#6-package-managers-winget-scoop-chocolatey))
 
 ## Store listing texts

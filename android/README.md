@@ -53,7 +53,9 @@ this address always gives the newest:
 
     https://github.com/Riskraptor/dannexdownloadmanager/releases/latest/download/dannex-android.apk
 
-The app looks there once a day (Settings → About, "Look for updates") and offers the new one.
+The app looks there once a day (Settings → About, "Look for updates") and offers the new one: the
+APK for the phone's own processor (`dannex-android-arm64-v8a.apk` and so on) when the release has it,
+else the universal one.
 
 Sizes of 2.5's release build: the universal APK about 86 MB; one per processor about 32 MB
 (armeabi-v7a) to 34.5 MB (arm64-v8a). Most of it is native: libtorrent (13 to 16 MB a processor)

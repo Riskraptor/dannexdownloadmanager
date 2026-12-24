@@ -259,6 +259,7 @@ impl App {
                 Ok(()) => self.save_failed = None,
                 Err(e) => {
                     if self.save_failed.as_ref() != Some(&e) {
+                        tracing::warn!("the download list could not be saved: {e}");
                         self.notice = Some((
                             crate::i18n::mark("Dannex Download Manager"),
                             crate::i18n::fmt(

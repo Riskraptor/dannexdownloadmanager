@@ -567,3 +567,18 @@ fn browser_headers_keep_only_the_sites_own() {
     let none = serde_json::to_string(&Command::default()).unwrap();
     assert!(!none.contains("headers"), "{none}");
 }
+
+#[test]
+fn a_folder_that_cannot_be_written_in_is_no_running_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    // Free, and held by a copy: the file opens all the same.
+    let held = lock_file(dir.path()).unwrap();
+    held.try_lock().unwrap();
+    assert!(lock_file(dir.path()).is_ok());
+    // A file where the folder should be, and a folder where the file should be.
+    let file = dir.path().join("instance.lock");
+    assert!(lock_file(&file).is_err());
+    let other = tempfile::tempdir().unwrap();
+    std::fs::create_dir(other.path().join("instance.lock")).unwrap();
+    assert!(lock_file(other.path()).is_err());
+}

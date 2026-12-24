@@ -596,18 +596,29 @@ fn portable_dir_now() -> Option<PathBuf> {
 }
 
 /// Become the one running instance: an OS lock on `instance.lock` in the data folder, held for
-/// as long as the returned file lives. `None` when another instance holds it (or is starting).
+/// as long as the returned file lives. `None` when another instance holds it (or is starting), or
+/// the folder can't be used ([`data_problem`]).
 pub fn instance_lock() -> Option<std::fs::File> {
-    let dir = data_dir()?;
-    private_dir(&dir).ok()?;
-    let file = std::fs::OpenOptions::new()
+    let file = lock_file(&data_dir()?).ok()?;
+    file.try_lock().ok()?;
+    Some(file)
+}
+
+/// The data folder made, and the file in it that the running instance locks opened for writing.
+fn lock_file(dir: &std::path::Path) -> std::io::Result<std::fs::File> {
+    private_dir(dir)?;
+    std::fs::OpenOptions::new()
         .create(true)
         .truncate(false)
         .write(true)
         .open(dir.join("instance.lock"))
-        .ok()?;
-    file.try_lock().ok()?;
-    Some(file)
+}
+
+/// The data folder and why no instance can use it, when none can: read-only, another person's,
+/// its drive gone. `None` when it can be written in, whoever holds the lock.
+pub fn data_problem() -> Option<(PathBuf, std::io::Error)> {
+    let dir = data_dir()?;
+    lock_file(&dir).err().map(|e| (dir, e))
 }
 
 pub fn endpoint_path() -> Option<PathBuf> {

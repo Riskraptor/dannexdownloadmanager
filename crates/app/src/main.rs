@@ -6,6 +6,7 @@ mod assoc;
 mod autohelpers;
 mod autoresume;
 mod batch;
+mod cantstart;
 mod categories;
 mod checksum;
 mod chrome;
@@ -524,6 +525,11 @@ fn app() -> eframe::Result {
         mdm_ipc::instance_lock()
     };
     let Some(_instance) = lock else {
+        // No copy has it when its folder can't be written in: said, not waited for.
+        if let Some((folder, e)) = mdm_ipc::data_problem() {
+            cantstart::say(&folder, &e);
+            return Ok(());
+        }
         // The same hand-over: a copy that has it already takes it once.
         let _ = handed.send_waiting(std::time::Duration::from_secs(10), || true);
         return Ok(());

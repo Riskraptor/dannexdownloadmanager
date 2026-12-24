@@ -215,6 +215,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A list to import can be in Windows' Unicode format** (UTF-16).
 - Fixed: after a power cut, a download could begin again as "(1)".
 - Fixed: a switched-off network drive held DDM's start up for many seconds.
+- Fixed: DDM didn't start, and didn't say why, when it couldn't write in its own folder. It says so
+  now, and which folder.
 
 ### DDM keeps running
 
