@@ -118,7 +118,6 @@
     <string name="add_where">İndirme konumu</string>
     <string name="adding">Ekleniyor…</string>
     <string name="target_phone">Bu telefon</string>
-    <string name="target_phone_summary">Download/Dannex içine kaydedilir</string>
     <string name="share_title">DDM ile indir</string>
     <string name="share_remember">Her zaman buraya gönder</string>
     <string name="share_video_on_computer">Bir videonun sayfası: Bilgisayardaki DDM indirir</string>

@@ -118,7 +118,6 @@
     <string name="add_where">यहाँ डाउनलोड गर्नुहोस्</string>
     <string name="adding">थपिँदै…</string>
     <string name="target_phone">यो फोन</string>
-    <string name="target_phone_summary">Download/Dannex मा सुरक्षित गरिन्छ</string>
     <string name="share_title">DDM बाट डाउनलोड गर्नुहोस्</string>
     <string name="share_remember">सधैं यहाँ पठाउनुहोस्</string>
     <string name="share_video_on_computer">भिडियो पृष्ठ: कम्प्युटरको DDM ले डाउनलोड गर्छ</string>

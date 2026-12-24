@@ -118,7 +118,6 @@
     <string name="add_where">Sækja í</string>
     <string name="adding">Bæti við…</string>
     <string name="target_phone">Þessi sími</string>
-    <string name="target_phone_summary">Vistað í Download/Dannex</string>
     <string name="share_title">Sækja með DDM</string>
     <string name="share_remember">Senda alltaf hingað</string>
     <string name="share_video_on_computer">Síða með myndbandi: DDM á tölvu sækir það</string>

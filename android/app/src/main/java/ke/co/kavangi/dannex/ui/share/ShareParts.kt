@@ -30,6 +30,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.data.Duplicates
 import ke.co.kavangi.dannex.data.ShareTarget
@@ -52,9 +55,28 @@ import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.failureText
 import ke.co.kavangi.dannex.ui.computers.ComputerAvatar
 import ke.co.kavangi.dannex.ui.computers.reachText
+import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.qualityText
+import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.oneui.spark
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The folder of this phone a file named [name] will be saved in, for [TargetList]: the one picked
+ * for it alone ([picked]), else as Settings has it.
+ */
+@Composable
+fun phoneFolder(name: String?, picked: String? = null, torrent: Boolean = false): String {
+    val g = rememberGraph()
+    val settings by g.settings.flow.collectAsStateWithLifecycle()
+    // Whether a picked folder is still there is asked of the phone's storage: not on the screen's thread.
+    val usual by produceState(stringResource(R.string.setting_folder_default), settings, name, torrent) {
+        value = withContext(Dispatchers.IO) { g.downloads.storage.folderName(settings, name, torrent) }
+    }
+    return picked ?: usual
+}
 
 /**
  * Where to send it: this phone, or one of the paired computers, each with its picture and where
@@ -67,6 +89,7 @@ fun TargetList(
     onSelect: (String) -> Unit,
     phoneEnabled: Boolean = true,
     phoneNote: String? = null,
+    phoneFolder: String = stringResource(R.string.setting_folder_default),
     showPhone: Boolean = true,
 ) {
     val c = Ddm.colors
@@ -81,7 +104,7 @@ fun TargetList(
                 }
             },
             title = stringResource(R.string.target_phone),
-            summary = phoneNote ?: stringResource(R.string.target_phone_summary),
+            summary = phoneNote ?: stringResource(R.string.saved_in_folder, ltr(phoneFolder)),
             summaryTint = null,
             selected = selected == ShareTarget.PHONE,
             enabled = phoneEnabled,

@@ -122,6 +122,24 @@ class Storage(
         return Folder(within(base, sub), null, dest)
     }
 
+    /**
+     * The folder [folder] chooses for a file named [name], as the person knows it ("Movies/Dannex",
+     * a picked folder's own name): to say where it will be before anything is saved. Nothing is
+     * made in it. A [torrent] has its own.
+     */
+    fun folderName(s: Settings, name: String? = null, torrent: Boolean = false): String {
+        val kind = name?.takeIf { !torrent }?.let(::kindOf)
+        val picked = when {
+            torrent && s.torrentUri.isNotEmpty() -> s.torrentUri to s.torrentLabel
+            kind != null && s.kindFolders[kind] != null -> s.kindFolders.getValue(kind)
+            else -> s.folderUri to s.folderLabel
+        }
+        val (uri, label) = picked
+        if (uri.isNotEmpty() && reachable(uri)) return label.ifEmpty { treePath(uri)?.name ?: uri }
+        val top = if (s.sortByKind && uri.isEmpty() && kind != null) publicKindDir(kind)?.parentFile?.name else null
+        return "${top ?: Environment.DIRECTORY_DOWNLOADS}/$FOLDER"
+    }
+
     /** The folder at [uri] (a document tree; empty: Download/Dannex), [sub] inside it. */
     fun folderAt(uri: String, sub: String? = null): Folder {
         if (uri.isEmpty() || !reachable(uri)) return Folder(within(defaultDir(), sub), null)

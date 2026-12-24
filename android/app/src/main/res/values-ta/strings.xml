@@ -118,7 +118,6 @@
     <string name="add_where">பதிவிறக்கம் செய்யும் இடம்</string>
     <string name="adding">சேர்க்கிறது…</string>
     <string name="target_phone">இந்த ஃபோன்</string>
-    <string name="target_phone_summary">Download/Dannex இல் சேமிக்கப்படும்</string>
     <string name="share_title">DDM மூலம் பதிவிறக்கவும்</string>
     <string name="share_remember">எப்போதும் இங்கு அனுப்பு</string>
     <string name="share_video_on_computer">வீடியோ பக்கம்: கணினியில் உள்ள DDM பதிவிறக்கும்</string>

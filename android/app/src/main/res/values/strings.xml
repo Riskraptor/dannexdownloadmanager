@@ -255,7 +255,6 @@
     <!-- A destination: this phone. -->
     <string name="target_phone">This phone</string>
     <!-- Under "This phone": where its downloads go. -->
-    <string name="target_phone_summary">Saved in Download/Dannex</string>
 
     <!-- The share sheet's title (over the app that shared). -->
     <string name="share_title">Download with DDM</string>

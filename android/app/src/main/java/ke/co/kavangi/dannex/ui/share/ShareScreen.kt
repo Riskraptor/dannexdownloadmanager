@@ -351,6 +351,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                     videoPage -> stringResource(R.string.share_video_on_computer)
                                     else -> null
                                 },
+                                phoneFolder = phoneFolder(items.firstOrNull()?.kindName, folder?.second, items.any { it.torrent }),
                                 showPhone = !files,
                             )
                             if (asksFolder) {

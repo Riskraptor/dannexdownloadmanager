@@ -118,7 +118,6 @@
     <string name="add_where">Sťahovať na</string>
     <string name="adding">Pridáva sa…</string>
     <string name="target_phone">Tento telefón</string>
-    <string name="target_phone_summary">Uložené v Download/Dannex</string>
     <string name="share_title">Stiahnuť cez DDM</string>
     <string name="share_remember">Vždy odosielať sem</string>
     <string name="share_video_on_computer">Stránka videa: DDM na počítači ho stiahne</string>

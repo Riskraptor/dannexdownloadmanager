@@ -118,7 +118,6 @@
     <string name="add_where">Descargar en</string>
     <string name="adding">Agregando…</string>
     <string name="target_phone">Este teléfono</string>
-    <string name="target_phone_summary">Se guarda en Download/Dannex</string>
     <string name="share_title">Descargar con DDM</string>
     <string name="share_remember">Enviar siempre aquí</string>
     <string name="share_video_on_computer">La página de un video: DDM en una computadora lo descarga</string>

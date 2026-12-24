@@ -68,6 +68,8 @@ import ke.co.kavangi.dannex.ui.share.NameTakenChoice
 import ke.co.kavangi.dannex.ui.share.QualityList
 import ke.co.kavangi.dannex.ui.share.SentCard
 import ke.co.kavangi.dannex.ui.share.TargetList
+import ke.co.kavangi.dannex.ui.share.linkItem
+import ke.co.kavangi.dannex.ui.share.phoneFolder
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import ke.co.kavangi.dannex.ui.video.VideoSheet
@@ -265,6 +267,7 @@ fun AddSheet(
                 onSelect = { target = it },
                 phoneEnabled = !videoPage || looks,
                 phoneNote = if (looks) stringResource(R.string.video_phone_note) else if (videoPage) stringResource(R.string.share_video_on_computer) else null,
+                phoneFolder = phoneFolder(linkItem(address, null, null).kindName, folder?.second, torrent != null || Links.isMagnet(address)),
             )
             if (videoPage && !looks && computers.isEmpty()) {
                 Text(
