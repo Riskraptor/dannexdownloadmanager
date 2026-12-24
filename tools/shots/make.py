@@ -551,6 +551,9 @@ def main() -> int:
     ap.add_argument("--at", default="", help='docs-shots -At "x,y": on the screen at x,y (a runner\'s software OpenGL)')
     ap.add_argument("--url-host", default="", help="docs-shots -UrlHost: the lab server's name in the addresses")
     ap.add_argument("--port", type=int, default=0, help="docs-shots -Port: the lab server's port")
+    ap.add_argument("--no-fetch", action="store_true",
+                    help="docs-shots -NoFetch: a stand-in for the video helpers, so that the first windows of a short "
+                    "run (--only) don't show them being got")
     ap.add_argument("--lab-dns", default="", help='docs-shots -LabDns "127.0.0.1:53535": --url-host '
                     "answered by tools/lab/lab-dns.py, the machine's hosts file left as it is")
     ap.add_argument("--scale", type=float, default=1.0,
@@ -575,7 +578,8 @@ def main() -> int:
         shots = [s for s in shots if s["id"] in want]
     if a.step in ("all", "shoot"):
         extra = (["-At", a.at] if a.at else []) + (["-UrlHost", a.url_host] if a.url_host else []) \
-            + (["-Port", str(a.port)] if a.port else []) + (["-LabDns", a.lab_dns] if a.lab_dns else [])
+            + (["-Port", str(a.port)] if a.port else []) + (["-LabDns", a.lab_dns] if a.lab_dns else []) \
+            + (["-NoFetch"] if a.no_fetch else [])
         shoot(shots, a.bin, a.work, extra)
     if a.step in ("all", "build"):
         build(shots)
