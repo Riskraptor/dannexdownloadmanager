@@ -42,13 +42,15 @@ running** too.
 The names differ a little between versions. On most of these phones you can also open the recent
 apps, press and hold DDM's card and tap the padlock: a swipe then doesn't stop it.
 
-### "Downloads are slowed down"
+### "Downloads may pause now and then"
 
 Newer Androids let an app download in the background freely only for a while: without the **Allow**
-above, Android 12 and later may give DDM short turns once it had to start again by itself, and
-Android 15 and later do so after six hours of downloading in one day. The download still goes on,
-in those turns, and a quiet notification says so. Open DDM once: it goes on at full speed, and the
-six hours start again.
+above, Android 12 and later may not let DDM keep its downloads' notification once it had to start
+again by itself, and Android 15 and later end it after six hours of downloading in one day. DDM then
+goes on as an ordinary background task, just as fast, but Android may pause it for a while: when its
+time for background work is used up, when the network changes, or while the phone sleeps. It goes
+on by itself from where it was, and a quiet notification says so. Open DDM once: it goes on without
+pauses, and the six hours start again.
 
 ## Wi-Fi and mobile data
 

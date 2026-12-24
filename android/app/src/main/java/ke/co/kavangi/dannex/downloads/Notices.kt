@@ -135,8 +135,8 @@ class Notices(internal val context: Context, private val settings: () -> Setting
 
     /**
      * Transfers run without their service (Android doesn't let it start behind other apps, or its
-     * day's time is used up): some minutes at a time, so it is said, once and quietly, with the
-     * way out. Gone when the app is opened ([cancelBehind]).
+     * day's time is used up): as fast, but Android may pause them now and then, so it is said, once
+     * and quietly, with the way out. Gone when the app is opened ([cancelBehind]).
      */
     fun behind() {
         if (!allowed()) return
