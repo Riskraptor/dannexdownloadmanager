@@ -35,6 +35,7 @@ mod drag_out;
 mod ed2k_assoc;
 mod firewall;
 mod frame;
+mod frame_paint;
 mod hotkey;
 mod icons;
 mod installed;

@@ -257,7 +257,7 @@ pub(super) unsafe extern "system" fn caption_less_proc(
     data: usize,
 ) -> LRESULT {
     use windows_sys::Win32::Foundation::POINT;
-    use windows_sys::Win32::Graphics::Gdi::{InvalidateRect, ScreenToClient};
+    use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, TrackMouseEvent,
     };
@@ -320,16 +320,9 @@ pub(super) unsafe extern "system" fn caption_less_proc(
         }
         // Activation changes repaint the non-client area: with lParam -1 the system skips that.
         WM_NCACTIVATE => return unsafe { DefSubclassProc(hwnd, msg, wparam, -1) },
-        // The system's frame has a strip across the top, where our client is: where no graphics
-        // card draws (the picture is copied into the same surface), it stayed over the title bar
-        // until the window's next change. The window draws itself again after it.
+        // SAFETY: our own window, in its subclass procedure, with the message's own arguments.
         WM_NCPAINT if sizable => {
-            // SAFETY: our own window, on its thread; all of its client, nothing erased.
-            unsafe {
-                let res = DefSubclassProc(hwnd, msg, wparam, lparam);
-                InvalidateRect(hwnd, std::ptr::null(), 0);
-                return res;
-            }
+            return unsafe { super::frame_paint::outside_client(hwnd, wparam, lparam) };
         }
         WM_SYSCOMMAND if (wparam & 0xFFF0) == SC_HIDE_TO_TRAY => {
             HIDE_ASKED.with(|s| {
