@@ -414,7 +414,9 @@ async fn many_files_with_any_names_pause_restart_finish_and_go() {
         .await
         .unwrap();
     let deadline = std::time::Instant::now() + Duration::from_secs(30);
-    while leecher.stats(&h).unwrap().done < 100_000 {
+    // While its files are checked, `done` is what was checked, all of it at the end.
+    while !matches!(leecher.stats(&h).unwrap(), s if s.phase == Phase::Downloading && s.done >= 100_000)
+    {
         assert!(std::time::Instant::now() < deadline, "no transfer");
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
