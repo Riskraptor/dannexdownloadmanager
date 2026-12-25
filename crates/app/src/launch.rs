@@ -467,9 +467,22 @@ mod tests {
 #[cfg(test)]
 mod asked_tests {
     use super::*;
+    use std::sync::Barrier;
     use std::sync::atomic::{AtomicU32, Ordering};
 
     const NO_WAIT: Duration = Duration::ZERO;
+
+    /// An answer (the next number of `n`) that comes only once the test waits at the barrier: a
+    /// quick one can be there before the look that asked for it returns.
+    fn held(n: &Arc<AtomicU32>) -> (Arc<Barrier>, impl FnOnce(&()) -> u32 + Send + 'static) {
+        let (gate, n) = (Arc::new(Barrier::new(2)), n.clone());
+        let theirs = gate.clone();
+        let ask = move |_: &()| {
+            theirs.wait();
+            n.fetch_add(1, Ordering::SeqCst) + 1
+        };
+        (gate, ask)
+    }
 
     #[test]
     fn a_call_that_hangs_never_holds_the_window_and_is_asked_once() {
@@ -527,7 +540,9 @@ mod asked_tests {
         assert_eq!(n.load(Ordering::SeqCst), 1);
         std::thread::sleep(Duration::from_millis(250));
         // Stale: the last answer at once, a new one asked meanwhile.
-        assert_eq!(asked.get(&(), every, NO_WAIT, None, ask(&n)), Some(1));
+        let (gate, new) = held(&n);
+        assert_eq!(asked.get(&(), every, NO_WAIT, None, new), Some(1));
+        gate.wait();
         let start = Instant::now();
         while asked.get(&(), every, NO_WAIT, None, ask(&n)) != Some(2) {
             assert!(
@@ -576,7 +591,9 @@ mod asked_tests {
         assert_eq!(asked.get(&(), long, wait, None, quick.clone()), Some(1));
         asked.again();
         // Fresh by its age, but asked before the change: asked again, the last one standing.
-        assert_eq!(asked.get(&(), long, NO_WAIT, None, quick.clone()), Some(1));
+        let (gate, new) = held(&n);
+        assert_eq!(asked.get(&(), long, NO_WAIT, None, new), Some(1));
+        gate.wait();
         let start = Instant::now();
         while asked.get(&(), long, NO_WAIT, None, quick.clone()) != Some(2) {
             assert!(
@@ -587,18 +604,13 @@ mod asked_tests {
         }
         assert_eq!(n.load(Ordering::SeqCst), 2, "then kept");
         // A change while a look is on its way: that look's answer is asked again after it.
-        let slow = {
-            let n = n.clone();
-            move |_: &()| {
-                std::thread::sleep(Duration::from_millis(200));
-                n.fetch_add(1, Ordering::SeqCst) + 1
-            }
-        };
         asked.again();
-        assert_eq!(asked.get(&(), long, NO_WAIT, None, slow.clone()), Some(2));
+        let (gate, new) = held(&n);
+        assert_eq!(asked.get(&(), long, NO_WAIT, None, new), Some(2));
         asked.again();
+        gate.wait();
         let start = Instant::now();
-        while asked.get(&(), long, NO_WAIT, None, slow.clone()) != Some(4) {
+        while asked.get(&(), long, NO_WAIT, None, quick.clone()) != Some(4) {
             assert!(
                 start.elapsed() < Duration::from_secs(3),
                 "never asked again"
