@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "der Hintergrund einen Schritt in Richtung Vordergrund"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "Ansicht → Design öffnen: Design auswählen..., Klassisch, System, Hoher Kontrast, Metro, Adwaita, Breeze, Luna, Aero und Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "Ist DDM überhaupt nicht erreichbar (es wurde deinstalliert, oder das Hilfsprogramm ist nicht registriert), bleibt der Download beim Browser, sodass nichts verloren geht, und die Symbolleistenschaltfläche wird grau mit einem roten <g1>!</g1>: Ein Klick darauf öffnet die Statusseite der Erweiterung, die sagt, was zu tun ist. Siehe <g2>Browser und DDM sind nicht verbunden</g2> oder führen Sie <g3>Optionen → Allgemein → Browserintegration testen...</g3> aus."
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "Viele Links herunterladen"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "Ansicht → Design öffnen: Klassisch, System, Hoher Kontrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua und Emerald, und Themenordner öffnen"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

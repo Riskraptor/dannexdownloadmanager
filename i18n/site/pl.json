@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "tło o jeden krok bliżej pierwszego planu"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "Widok → Motyw otwiera: Wybierz motyw..., Klasyczny, Natywny, Wysoki kontrast, Metro, Adwaita, Breeze, Luna, Aero i Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "Jeśli z DDM w ogóle nie można się połączyć (został odinstalowany lub program pomocniczy nie jest zarejestrowany), pobieranie zostaje w przeglądarce, więc nic nie ginie, a przycisk na pasku narzędzi robi się szary z czerwonym <g1>!</g1>: kliknięcie otwiera stronę stanu rozszerzenia, która mówi, co zrobić. Zobacz <g2>Przeglądarka i DDM nie są połączone</g2> lub uruchom <g3>Opcje → Ogólne → Test integracji z przeglądarką...</g3>."
@@ -18653,10 +18657,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "Pobieranie wielu linków"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "Widok → Motyw otwiera: Klasyczny, Natywny, Wysoki kontrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua i Emerald, oraz Otwórz folder motywów"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "พื้นหลังที่เข้มขึ้นหนึ่งระดับ"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "มุมมอง → ชุดรูปแบบ เปิดรายการ: เลือกชุดรูปแบบ, คลาสสิก, ตามระบบ, ความคมชัดสูง, เมโทร, Adwaita, Breeze, Luna, Aero และ Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "หากติดต่อ DDM ไม่ได้เลย (ถูกถอนการติดตั้ง หรือตัวช่วยไม่ได้ลงทะเบียน) การดาวน์โหลดจะอยู่กับเบราว์เซอร์ จึงไม่มีอะไรสูญหาย และปุ่มบนแถบเครื่องมือจะเป็นสีเทาพร้อม <g1>!</g1> สีแดง: การคลิกจะเปิดหน้าสถานะของส่วนขยาย ซึ่งบอกว่าต้องทำอะไร ดู <g2>เบราว์เซอร์และ DDM ไม่ได้เชื่อมต่อกัน</g2> หรือเรียก <g3>ตัวเลือก → ทั่วไป → ทดสอบการรวมเบราว์เซอร์...</g3>"
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "ดาวน์โหลดหลายลิงก์"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "มุมมอง → ชุดรูปแบบ เปิด: คลาสสิก, ตามระบบ, ความคมชัดสูง, เมโทร, Adwaita, Breeze, Luna, Aero, Aqua และ Emerald และ เปิดโฟลเดอร์ชุดรูปแบบ"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

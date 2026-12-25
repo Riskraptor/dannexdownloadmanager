@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "背景向前景靠近一步"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "视图 → 主题 打开：选择主题…、经典、原生、高对比度、现代、Adwaita、Breeze、Luna、Aero 和 Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "如果完全无法连接 DDM（它已被卸载，或辅助程序未注册），下载会留在浏览器中，因此不会丢失任何内容，并且工具栏按钮会变为带红色<g1>!</g1>的灰色：单击它会打开扩展的状态页，其中说明该怎么做。请参阅<g2>浏览器与 DDM 未连接</g2>，或运行<g3>选项 → 常规 → 测试浏览器集成...</g3>。"
@@ -18653,10 +18657,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "批量下载链接"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "视图 → 主题 打开：经典、原生、高对比度、现代、Adwaita、Breeze、Luna、Aero、Aqua 和翡翠，以及打开主题文件夹"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

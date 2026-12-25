@@ -54,7 +54,7 @@ id = "view-dark-mode"
 page = "getting-started.md"
 under = "Dark mode"
 take = "@menu:menu:3"
-crop = [145, 28, 230, 300]
+crop = [145, 28, 230, 344]
 marks = [{ at = "Follow the system's dark mode", side = "right" }, { at = "Always dark", side = "right" }]
 alt = "The View menu open, with Follow the system's dark mode and Always dark"
 caption = "1 Follow the system's dark mode; 2 Always dark keeps DDM dark."
@@ -64,10 +64,10 @@ id = "view-theme"
 page = "getting-started.md"
 under = "Themes"
 take = "@menu:menu:3:theme"
-# Down to the main window's bottom edge: the submenu's last rows hang below it, where the
+# Down to the last row above the main window's bottom edge: the rest hang below it, where the
 # composed picture has nothing but black beside them.
-crop = [145, 28, 421, 472]
-alt = "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder"
+crop = [145, 28, 421, 459]
+alt = "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua"
 caption = "View → Theme switches at once, keeping the layout."
 
 [[shot]]
@@ -296,8 +296,8 @@ page = "video.md"
 under = "Subtitles"
 take = "video-subs"
 # The Subtitles list has no accessible name of its own: its rectangle.
-crop = [0, 268, 0, 100]
-ring = [[71, 340, 199, 21]]
+crop = [0, 299, 0, 100]
+ring = [[71, 371, 199, 21]]
 alt = "The Subtitles list of the video window, with Put them into the video"
 caption = "Tick the subtitles you want; tick Put them into the video to keep them inside the file."
 
@@ -419,7 +419,7 @@ id = "list-categories"
 page = "download-list.md"
 under = "Categories"
 take = "@main"
-crop = [0, 118, 151, 190]
+crop = [0, 118, 151, 229]
 alt = "The Categories pane: All Downloads with a category per file type, Unfinished, Finished and Queues"
 caption = "All Downloads, Unfinished, Finished and Queues, each by category."
 
@@ -464,7 +464,7 @@ page = "troubleshooting.md"
 under = "The window freezes or draws wrongly"
 take = "@menu:menu:3:draw"
 # Down to Font: a computer without Direct3D (GitHub's runner) adds why under the choices.
-crop = [145, 28, 493, 290]
+crop = [145, 28, 493, 334]
 alt = "View → Draw with open: OpenGL and Direct3D"
 caption = "View → Draw with: the other way of drawing."
 

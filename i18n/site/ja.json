@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "背景から前景へ一段階"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "表示 → テーマ を開きます: テーマの選択…、クラシック、ネイティブ、ハイ コントラスト、メトロ、Adwaita、Breeze、Luna、Aero、Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "DDM にまったく接続できない場合 (アンインストールされた、またはヘルパーが登録されていない場合) は、ダウンロードはブラウザーに残るため何も失われず、ツールバー ボタンはグレーで赤い <g1>!</g1> になります。クリックすると、対処方法を説明する拡張機能のステータス ページが開きます。<g2>ブラウザーと DDM が接続されていません</g2> をご覧いただくか、<g3>オプション → 一般 → ブラウザー統合のテスト...</g3> を実行してください。"
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "多数のリンクのダウンロード"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "表示 → テーマを開く: クラシック、ネイティブ、ハイ コントラスト、メトロ、Adwaita、Breeze、Luna、Aero、Aqua、Emerald、およびテーマ フォルダーを開く"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

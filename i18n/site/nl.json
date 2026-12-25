@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "de achtergrond een stap richting de voorgrond"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "Weergave → Thema openen: Een thema kiezen..., Klassiek, Systeemeigen, Hoog contrast, Metro, Adwaita, Breeze, Luna, Aero en Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "Als DDM helemaal niet bereikt kan worden (het is verwijderd, of het hulpprogramma is niet geregistreerd), blijft de download bij de browser, zodat er niets verloren gaat, en de werkbalkknop wordt grijs met een rode <g1>!</g1>: een klik erop opent de statuspagina van de extensie, die zegt wat u moet doen. Zie <g2>De browser en DDM zijn niet verbonden</g2>, of voer <g3>Opties → Algemeen → Browserintegratie testen...</g3> uit."
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "Veel links tegelijk downloaden"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "Beeld → Thema openen: Klassiek, Systeemeigen, Hoog contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua en Emerald, en Map met thema's openen"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

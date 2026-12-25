@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "পটভূমি অগ্রভাগের দিকে এক ধাপ"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "দেখুন → থিম খুলুন: একটি থিম বেছে নিন..., ক্লাসিক, সিস্টেমের নিজস্ব, উচ্চ বৈসাদৃশ্য, Metro, Adwaita, Breeze, Luna, Aero এবং Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "DDM-এর কাছে মোটেই পৌঁছানো না গেলে (সেটি আনইনস্টল হয়েছে, বা হেল্পার নিবন্ধিত নয়), ডাউনলোড ব্রাউজারের কাছেই থাকে, তাই কিছুই হারায় না, এবং টুলবার বোতাম লাল <g1>!</g1>-সহ ধূসর হয়: এতে ক্লিক করলে এক্সটেনশনের স্ট্যাটাস পৃষ্ঠা খোলে, যা বলে কী করতে হবে। দেখুন <g2>ব্রাউজার ও DDM সংযুক্ত নয়</g2>, অথবা চালান <g3>সেটিংস → সাধারণ → ব্রাউজার ইন্টিগ্রেশন পরীক্ষা করুন...</g3>।"
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "অনেক লিঙ্ক একসঙ্গে ডাউনলোড"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "দেখুন → থিম খুলুন: ক্লাসিক, সিস্টেমের নিজস্ব, উচ্চ বৈসাদৃশ্য, মেট্রো, Adwaita, Breeze, Luna, Aero, Aqua এবং এমারাল্ড, এবং থিম ফোল্ডার খুলুন"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

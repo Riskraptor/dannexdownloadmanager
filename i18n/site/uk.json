@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "фон на крок ближче до переднього плану"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "Перегляд → Тема. Відкрийте Вибрати тему..., Класичний, Власна, Висока контрастність, Метро, Adwaita, Breeze, Luna, Aero та Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "Якщо DDM взагалі недоступний (його видалили або допоміжну програму не зареєстровано), завантаження залишається в браузері, тож нічого не втрачається, а кнопка на панелі інструментів стає сірою з червоним <g1>!</g1>: клацання по ній відкриває сторінку стану розширення, де сказано, що робити. Див. <g2>Браузер і DDM не пов’язані</g2> або запустіть <g3>Параметри → Загальні → Перевірка інтеграції з браузером...</g3>."
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "Завантаження багатьох посилань"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "Вигляд → Тема відкрити: Класичний, Власна, Висока контрастність, Метро, Adwaita, Breeze, Luna, Aero, Aqua та Emerald, і Відкрити папку тем"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

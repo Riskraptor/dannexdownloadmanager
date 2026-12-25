@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "पृष्ठभूमि अग्रभूमि की ओर एक कदम"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "View → Theme खोलें: थीम चुनें..., क्लासिक, नेटिव, उच्च कंट्रास्ट, मेट्रो, Adwaita, Breeze, Luna, Aero और Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "अगर DDM तक बिल्कुल नहीं पहुँचा जा सकता (वह अनइंस्टॉल हो गया, या हेल्पर पंजीकृत नहीं है), तो डाउनलोड ब्राउज़र के पास रहता है, इसलिए कुछ नहीं खोता, और टूलबार बटन लाल <g1>!</g1> के साथ धूसर हो जाता है: उस पर क्लिक एक्सटेंशन का स्टेटस पेज खोलता है, जो बताता है कि क्या करना है। <g2>ब्राउज़र और DDM कनेक्ट नहीं हैं</g2> देखें, या <g3>विकल्प → सामान्य → ब्राउज़र एकीकरण का परीक्षण करें...</g3> चलाएँ।"
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "कई लिंक डाउनलोड करना"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "देखें → थीम खोलें: क्लासिक, नेटिव, उच्च कंट्रास्ट, मेट्रो, Adwaita, Breeze, Luna, Aero, Aqua और एमरल्ड, और थीम फ़ोल्डर खोलें"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",

@@ -3714,6 +3714,10 @@
    "source": "the background a step toward the foreground",
    "text": "배경에서 전경으로 한 단계 이동한 색"
   },
+  "2709e90280218e40": {
+   "source": "View → Theme open: Choose a theme..., Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero and Aqua",
+   "text": "보기 → 테마 열기: 테마 선택..., 클래식, 기본, 고대비, 메트로, Adwaita, Breeze, Luna, Aero, Aqua"
+  },
   "270e1cc792791539": {
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "DDM에 전혀 연결할 수 없으면(제거되었거나 도우미가 등록되지 않은 경우) 다운로드는 브라우저에 남으므로 아무것도 손실되지 않으며, 도구 모음 단추는 빨간 <g1>!</g1>이 있는 회색이 됩니다. 클릭하면 해야 할 일을 알려 주는 확장 프로그램의 상태 페이지가 열립니다. <g2>브라우저와 DDM이 연결되어 있지 않음</g2>을 참조하거나 <g3>옵션 → 일반 → 브라우저 통합 테스트...</g3>를 실행하세요."
@@ -18657,10 +18661,6 @@
   "c58109b46430d332": {
    "source": "Downloading many links",
    "text": "여러 링크 다운로드"
-  },
-  "c58f1ece184bd11b": {
-   "source": "View → Theme open: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua and Emerald, and Open themes folder",
-   "text": "보기 → 테마 열기: 클래식, 기본, 고대비, 메트로, Adwaita, Breeze, Luna, Aero, Aqua 및 에메랄드, 그리고 테마 폴더 열기"
   },
   "c590a3f86662f27f": {
    "source": "Browsers, set up step by step",
