@@ -259,10 +259,11 @@ try {
   }
   # Let the small ones finish; close the dialogs they open (Download complete, progress), never
   # the main window, nor the big file's progress window: closed, its download would stop, and the
-  # progress shots would show it paused (/show progress brings that window to the front).
+  # progress shots would show it paused (/show progress brings that window to the front). Nor any
+  # other one still coming in ("99% name"): stopped in its last moment, it stayed at 100.00%.
   for ($i = 0; $i -lt 25; $i++) {
     Start-Sleep 1
-    [DS]::Of([uint32]$app.Id) | Where-Object { $_.Value -notlike "Dannex Download Manager*" -and $_.Value -notlike "*$running*" } |
+    [DS]::Of([uint32]$app.Id) | Where-Object { $_.Value -notlike "Dannex Download Manager*" -and $_.Value -notmatch '\d\s?[%\u066A]' -and $_.Value -notlike "*$running*" } |
       ForEach-Object { [DS]::PostMessage($_.Key, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
   }
   Start-Sleep 2
