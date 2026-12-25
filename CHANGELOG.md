@@ -358,6 +358,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - Fixed on macOS: DDM stayed light after the system turned dark; Chinese could be drawn very bold.
 - Fixed on Linux and macOS: **Start with the system** was ticked though the program it started was
   gone.
+- Fixed: on a computer without a graphics card a pale line could lie over the title bar of the
+  Metro, Breeze and other themes with a title bar of their own.
 - Fixed: in some languages a word here and there stood in another language's letters.
 - Fixed: in Arabic and other right-to-left languages the turning mark of a look-up stood at the far
   side of its window, away from its words, and a date's time was read before the date.

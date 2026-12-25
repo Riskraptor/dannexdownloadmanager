@@ -18726,6 +18726,10 @@
    "source": "Works",
    "text": "Działa"
   },
+  "c63f3652ba2dd452": {
+   "source": "Under the browser's name are the extension's version and where it came from: the Chrome Web Store, Firefox's add-ons, or the folder it was loaded from, and in how many of the browser's profiles it is. A copy you remove from a browser leaves the list. DDM reads this from the browsers' own lists of extensions on your computer, only for its own extension, and sends it nowhere. A portable browser is listed once its extension has reached DDM, while its program is there.",
+   "text": "Pod nazwą przeglądarki widać wersję rozszerzenia oraz jego źródło: Chrome Web Store, dodatki Firefoxa albo folder, z którego zostało wczytane, a także liczbę profili przeglądarki, w których jest zainstalowane. Kopia usunięta z przeglądarki znika z listy. DDM odczytuje te dane z list rozszerzeń zapisanych przez przeglądarki na Twoim komputerze, tylko dla własnego rozszerzenia, i nigdzie ich nie wysyła. Przenośna przeglądarka pojawia się na liście, gdy jej rozszerzenie dotrze do DDM, a jej program znajduje się na komputerze."
+  },
   "c646ba36cb04a745": {
    "source": "3.39e-06",
    "text": "3.39e-06"
@@ -21906,6 +21910,10 @@
    "source": "<g1>Move it</g1>: drag it anywhere along the video's edge; it snaps to the nearest edge and stays there on that site.",
    "text": "<g1>Przenieś go</g1>: przeciągnij go w dowolne miejsce wzdłuż krawędzi filmu; przylgnie do najbliższej krawędzi i pozostanie tam na tej stronie."
   },
+  "e5d085cfe512f88c": {
+   "source": "DDM also takes the file types the browser would show or play itself (a PDF, an MP3, also inside a page), when they're listed in <g1>Options → File types</g1> and <g2>Also take files the browser would open</g2> is ticked in <g3>Options → General → Keys...</g3>. This needs a Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi) version 128 or later, or Firefox. Sites in DDM's excluded sites keep opening them in the browser. Hold <g4>Alt</g4> while clicking a link to leave it to the browser: Firefox then opens it, while Chromium browsers download it themselves (Alt+click is their own \"download link\").",
+   "text": "DDM przejmuje także typy plików, które przeglądarka sama wyświetliłaby lub odtworzyła (PDF, MP3, również na stronie), jeśli są wymienione w <g1>Opcje → Typy plików</g1>, a w <g3>Opcje → Ogólne → Klawisze...</g3> zaznaczono <g2>Pobieraj także pliki, które przeglądarka otworzyłaby sama</g2>. Wymaga to przeglądarki opartej na Chromium (Chrome, Edge, Brave, Opera, Vivaldi) w wersji 128 lub nowszej albo Firefox. Strony z listy wykluczeń DDM nadal otwierają te pliki w przeglądarce. Przytrzymaj <g4>Alt</g4> podczas klikania linku, aby pozostawić jego obsługę przeglądarce: Firefox wtedy go otworzy, a przeglądarki oparte na Chromium pobiorą go same (Alt+kliknięcie to ich własne „pobierz link”)."
+  },
   "e5d2ad6f3941e92b": {
    "source": "<g1>On disk</g1>: the file is already in the folder it would go to. Tick it anyway and DDM saves it under a numbered name, <x2/>.",
    "text": "<g1>Na dysku</g1>: plik już jest w folderze, do którego trafiłby. Mimo to go zaznacz, a DDM zapisze go pod ponumerowaną nazwą, <x2/>."
@@ -24161,6 +24169,10 @@
   "febcbb7596642252": {
    "source": "(windows that open by themselves wait while the person can't use them), <x1/> (what finished meanwhile, told of together, and \"Later\"), <x2/> (what comes once every download is done), <x3/> (why the computer stays awake), <x4/> (a window brought back, until it settles); pure, the app's side in <x5/> and",
    "text": "(okna otwierające się same czekają, gdy użytkownik nie może z nimi pracować), <x1/> (co zakończyło się w międzyczasie, zgłaszane zbiorczo, oraz „Później”), <x2/> (co pojawia się po zakończeniu wszystkich pobrań), <x3/> (dlaczego komputer nie przechodzi w stan uśpienia), <x4/> (przywracane okno, aż się ustabilizuje); czysta część, strona aplikacji w <x5/> oraz"
+  },
+  "fec3a1f6d2126508": {
+   "source": "- <g1>Chromium as a Snap</g1> (Ubuntu's Chromium) starts DDM's helper inside its sandbox, where it can't reach DDM, so DDM doesn't list it in <g2>Add Dannex Download Manager to your browser</g2>. Use Firefox, or Google Chrome from its own <x3/>. - <g4>Firefox as a Flatpak</g4> can reach DDM from Firefox 157 on, through a service of the system's that starts DDM's helper outside the sandbox. DDM puts its browser files where that service looks; the rest is yours to allow, as it opens the sandbox for every extension's helper: 1. Install the package <x5/> from your distribution, where it has it. 2. Let Firefox talk to it: <x6/> 3. In Firefox, open <x7/>, set <x8/> to <x9/> and restart Firefox. Then add the extension from <g10>its page</g10>. - <g11>Other Flatpak browsers</g11> (such as Zen's <x12/>, or Chrome's) can't start DDM's helper, so DDM doesn't list them either. Install the browser from your distribution's packages (or the browser maker's own <x13/>, <x14/>, tarball or AppImage) to use browser integration.",
+   "text": "- <g1>Chromium jako Snap</g1> (Chromium z Ubuntu) uruchamia pomocnika DDM wewnątrz swojej piaskownicy, skąd nie może on połączyć się z DDM, dlatego DDM nie wyświetla jej na liście w <g2>Dodaj Dannex Download Manager do przeglądarki</g2>. Użyj Firefoxa lub Google Chrome z jego własnej <x3/>. - <g4>Firefox jako Flatpak</g4> może połączyć się z DDM od wersji Firefox 157, dzięki usłudze systemowej, która uruchamia pomocnika DDM poza piaskownicą. DDM umieszcza swoje pliki przeglądarki tam, gdzie ta usługa ich szuka; resztę musisz ustawić samodzielnie, ponieważ otwiera ona piaskownicę dla pomocnika każdego rozszerzenia: 1. Zainstaluj pakiet <x5/> z dystrybucji, jeśli ją oferuje. 2. Pozwól Firefoxowi się z nim połączyć: <x6/> 3. W Firefoxie otwórz <x7/>, ustaw <x8/> na <x9/> i uruchom Firefoksa ponownie. Następnie dodaj rozszerzenie ze <g10>strony</g10>. - <g11>Inne przeglądarki Flatpak</g11> (na przykład Zen <x12/> lub Chrome) nie mogą uruchomić pomocnika DDM, dlatego DDM ich również nie wyświetla. Aby korzystać z integracji z przeglądarką, zainstaluj ją z pakietów swojej dystrybucji lub z własnej <x13/>, <x14/>, archiwum tar albo AppImage producenta przeglądarki."
   },
   "fed022d54c593f21": {
    "source": "Windows' and dialogs' background",
