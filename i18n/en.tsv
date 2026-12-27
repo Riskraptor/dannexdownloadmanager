@@ -1061,8 +1061,7 @@
 #. text in the Options window
 #. Options → General → Keys...: keys held together; translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 	Alt+Shift	Alt+Shift
-#. text in a film's or series' page (its picture, story, actors); text in the list of settings in Import DDM settings (what each one is called)
-#. Movies settings: every torrent's film is looked up by itself
+#. text in the list of settings in Import DDM settings (what each one is called)
 	Always	Always
 #. text in the list of settings in Import DDM settings (what each one is called)
 	Always dark	Always dark
@@ -1076,9 +1075,6 @@
 #. Download File Info: checkbox; the folder in Save As becomes this category's folder from now on; {category} = the category's name (Video, Music...)
 #. {category} = a category name such as "Music" (keep the braces as they are)
 	Always save {category} files to this folder	Always save {category} files to this folder
-#. text in a film's or series' page (its picture, story, actors)
-#. button: show films' pictures and stories from now on, without asking
-	Always show	Always show
 #. text in the remote control (its page in a phone's browser, its messages)
 #. remote control page (on a phone): checkbox: the quality chosen is used for every video from now on, without asking
 	Always use this for videos	Always use this for videos
@@ -1232,8 +1228,7 @@
 #. checkbox in the Options window; text in the list of settings in Import DDM settings (what each one is called)
 #. Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
 	Ask before a file over 4 GB or one that nearly fills the drive	Ask before a file over 4 GB or one that nearly fills the drive
-#. text in a film's or series' page (its picture, story, actors); text in the Options window; text in the list of settings in Import DDM settings (what each one is called)
-#. Movies settings: a film's picture and story are looked up when the person presses Show, every time
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
 	Ask each time	Ask each time
 #. text in the remote control (its page in a phone's browser, its messages)
@@ -2307,7 +2302,7 @@
 #. a date's order: day first (30/10/2026)
 	Day, month, year	Day, month, year
 #. text in a film's or series' page (its picture, story, actors)
-#. tooltip of "Show its picture and story": exactly what is sent; {name} = The Movie Database
+#. tooltip of "From The Movie Database", beside a torrent: exactly what is sent; {name} = The Movie Database
 #. {name} = a file name (keep the braces as they are)
 	DDM asks {name} for this title and year. Nothing else about the torrent is sent.	DDM asks {name} for this title and year. Nothing else about the torrent is sent.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
@@ -2614,9 +2609,8 @@
 #. text in a download's Server line (the country it is in)
 #. a country's name (where a download's server is)
 	Dominican Republic	Dominican Republic
-#. button in the Browser integration windows (the browser extension); text in a film's or series' page (its picture, story, actors)
+#. button in the Browser integration windows (the browser extension)
 #. button in the browser extension's window: stop offering it at each start
-#. link: never offer to show films' pictures and stories (Torrent settings can bring it back)
 	Don't ask again	Don't ask again
 #. text in a dialog box
 #. button: DDM does not close by itself when the downloads are done
@@ -4625,8 +4619,9 @@
 	Look links up when they arrive (name, size, online)	Look links up when they arrive (name, size, online)
 #. text in the Add torrent window; button in the Download video window
 	Look up	Look up
-#. text in the list of settings in Import DDM settings (what each one is called)
-#. a setting's name: when a film's picture and story are looked up
+#. text in a film's or series' page (its picture, story, actors); text in the list of settings in Import DDM settings (what each one is called)
+#. Movies settings: a box to tick: the picture and story of a film, for torrents and the Movies page
+#. a setting's name: whether a film's picture and story are looked up
 	Look up a film's picture and story	Look up a film's picture and story
 #. checkbox in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: check box: ask the server each file's size once exploring is done
@@ -5047,8 +5042,7 @@
 #. progress window's Networks tab: name of the list of internet connections, for screen readers
 #. tab title: the internet connections (Wi-Fi, a cable, a phone) a download goes over
 	Networks	Networks
-#. text in a film's or series' page (its picture, story, actors); text in the Options window; text in the list of settings in Import DDM settings (what each one is called)
-#. Movies settings: nothing is looked up
+#. text in the Options window; text in the list of settings in Import DDM settings (what each one is called)
 #. Options → Downloads → "When a download fails, try again": choice: it stays failed
 	Never	Never
 #. text in the Options window; text in the list of settings in Import DDM settings (what each one is called)
@@ -6127,10 +6121,6 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All images template collects
 	Pictures (JPG, PNG, GIF, WebP and more) on the pages up to two links from the start page.	Pictures (JPG, PNG, GIF, WebP and more) on the pages up to two links from the start page.
-#. text in a film's or series' page (its picture, story, actors)
-#. Movies settings: over the choices Ask each time / Always / Never; {name} = The Movie Database
-#. {name} = a file name (keep the braces as they are)
-	Pictures and stories from {name} in Add torrent:	Pictures and stories from {name} in Add torrent:
 #. text in a download's progress window
 #. tab title: the parts the torrent is made of
 	Pieces	Pieces
@@ -7048,8 +7038,7 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: a YouTube channel's Shorts (keep YouTube's word)
 	Shorts	Shorts
-#. text in a film's or series' page (its picture, story, actors); text in the download list
-#. button: show this film's picture and story
+#. text in the download list
 	Show	Show
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -7083,13 +7072,6 @@
 #. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 	Show in folder	Show in folder
-#. text in a film's or series' page (its picture, story, actors)
-#. Search: link in a film's details pane: shows its picture and story, once asked for
-	Show its picture and story	Show its picture and story
-#. text in a film's or series' page (its picture, story, actors)
-#. beside a torrent's files, over the buttons Show, Always show and Never: {name} = The Movie Database. Says exactly what is sent
-#. {name} = a file name (keep the braces as they are)
-	Show its picture and story? DDM asks {name} for this title and year. Nothing else about the torrent is sent.	Show its picture and story? DDM asks {name} for this title and year. Nothing else about the torrent is sent.
 #. text in the Browser integration windows (the browser extension)
 #. button in the browser extension's window: open the tutorial that adds the extension
 	Show me how	Show me how

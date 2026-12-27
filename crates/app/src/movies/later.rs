@@ -48,6 +48,10 @@ pub struct Entry {
     /// When it was saved (Unix seconds).
     #[serde(default)]
     pub added: i64,
+    /// A torrent that is private, or isn't: nobody outside is asked about one. None: it isn't
+    /// known, its link says (`films::open_link`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub private: Option<bool>,
 }
 
 #[derive(Default)]
@@ -213,6 +217,7 @@ mod tests {
             title: format!("Film {id}"),
             year: Some(1920),
             added: 5,
+            private: None,
         }
     }
 
@@ -225,6 +230,7 @@ mod tests {
             title: "T".into(),
             year: None,
             added: 1,
+            private: None,
         }
     }
 

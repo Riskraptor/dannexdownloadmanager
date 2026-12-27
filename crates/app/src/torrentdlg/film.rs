@@ -3,7 +3,7 @@
 //! file is the list's chosen row at first.
 
 use super::*;
-use crate::films::{Ask, Card, FilmSettings, Pressed, WIDTH, What as About};
+use crate::films::{Ask, Card, WIDTH, What as About};
 use crate::movies::{Entry, Later, What as Saved};
 
 /// The window's margins beside the card: after the files, and at its right end.
@@ -43,13 +43,7 @@ impl TorrentDialog {
     }
 
     /// Draws the column (before the files: a right-to-left window mirrors both).
-    pub(super) fn film(
-        &mut self,
-        ui: &mut Ui,
-        o: Pos2,
-        films: &mut FilmSettings,
-        later: &mut Later,
-    ) {
+    pub(super) fn film(&mut self, ui: &mut Ui, o: Pos2, films: Ask, later: &mut Later) {
         let rc = Rect::from_min_max(
             pos2(o.x + W + 2.0, o.y + 11.0),
             pos2(
@@ -57,8 +51,8 @@ impl TorrentDialog {
                 o.y + self.height() - 12.0,
             ),
         );
-        self.series = self.card.as_ref().and_then(|c| c.series(films.ask));
-        let Some(card) = &mut self.card else {
+        self.series = self.card.as_ref().and_then(|c| c.series(films));
+        let Some(card) = &self.card else {
             if self.lookup.is_some()
                 && let Some(a) =
                     crate::loading::shown(ui, egui::Id::unique("torrent-film-coming"), true)
@@ -75,11 +69,8 @@ impl TorrentDialog {
             }
             return;
         };
-        match card.draw(ui, rc, films.ask) {
-            Some(Pressed::Always) => films.ask = Ask::Always,
-            Some(Pressed::Never) => films.ask = Ask::Never,
-            Some(Pressed::Open(page)) => crate::launch::open(page),
-            None => {}
+        if let Some(page) = card.draw(ui, rc, films) {
+            crate::launch::open(page);
         }
         let about = card.about();
         let title = about.title.clone();
@@ -97,6 +88,7 @@ impl TorrentDialog {
             let x = rc.right() - winui::text_width(&p, crate::i18n::t(label));
             if winui::link(ui, &p, x, rc.bottom() - 21.0, label, "torrent-later") {
                 later.toggle(Entry {
+                    private: self.meta.as_ref().map(|m| m.private),
                     what,
                     title,
                     year,

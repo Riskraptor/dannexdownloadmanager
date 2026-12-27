@@ -381,9 +381,9 @@ pub const NAMES: &[Named] = &[
     // i18n: a setting's name: the search services the person added
     n(SEARCH, "search_indexers", mark("Your indexers"), Secret),
     // Movies settings.
-    // i18n: a setting's name: when a film's picture and story are looked up
+    // i18n: a setting's name: whether a film's picture and story are looked up
     n(MOVIES, "films_ask", mark("Look up a film's picture and story"), Choice(&[
-        ("each", mark("Ask each time")), ("always", mark("Always")), ("never", mark("Never")),
+        ("always", mark("Always")), ("never", mark("Never")),
     ])),
     n(MOVIES, "films_key", mark("API key:"), Secret),
     n(MOVIES, "watch_after", mark("A film I watch without saving it:"), Choice(&[
@@ -407,6 +407,7 @@ pub const STAYS: &[(&str, &str)] = &[
     ("small_window", "a window that is open now"),
     ("list_pane", "a window's layout on this screen"),
     ("list_pane_width", "a window's layout on this screen"),
+    ("list_pane_films", "a window's layout on this screen"),
     ("branches", "a window's layout on this screen"),
     ("view", "where the person was last"),
     ("drop_target", "a window open now"),

@@ -34,7 +34,8 @@ your Library shows **Play**.
 A film you opened with **Watch now** and didn't finish waits here, with a thin bar for how far you
 got. Click it to go on from the same second; nothing is fetched again. Right-click it for
 **Continue watching**, **Save** (it becomes an ordinary download in your torrents folder) and
-**Delete it now**.
+**Delete it now**. A torrent whose name says which film or series it is shows that one's picture
+and title; its story shows under the pointer.
 
 What is kept clears itself away:
 
@@ -55,11 +56,16 @@ the Movies page. Nothing is downloaded until you ask for it.
 
 ## What is sent, and when
 
-DDM asks TMDB nothing until you open the Movies page. Beside a torrent's files it asks you first:
-**Show** for this one, **Always show**, or **Don't ask again**.
+DDM asks TMDB when you open the Movies page, and when you look at a torrent that is a film or a
+series: in **Add torrent**, in Torrent search, or selected in the download list. Untick **Look up a
+film's picture and story** in **Settings...** on the Movies page to stop that.
+
+A torrent's name can be read in more than one way (two titles, a year that belongs to the title), so
+DDM may ask for a few titles until one is surely the film. When none is, it shows no picture rather
+than a wrong one.
 
 TMDB is sent the title, the year and your language. It is never sent file names, a torrent's hash,
-or anything about you, and nothing is asked for a private torrent. Like the rest of DDM's traffic it
+or anything about you, and nothing is asked for a private torrent or one whose name says it is adult. Like the rest of DDM's traffic it
 goes through your proxy and the network adapter you chose. Answers and pictures are kept on your
 computer for a while so they needn't be asked for again; **Forget what was looked up** in
 **Settings...** deletes them.

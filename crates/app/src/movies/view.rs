@@ -83,6 +83,7 @@ impl ViewState {
                 title: title.to_owned(),
                 year: None,
                 added: 0,
+                private: None,
             }))
         };
         match tab.split_once(':') {

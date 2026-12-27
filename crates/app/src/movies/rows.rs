@@ -8,7 +8,7 @@ use mdm_torrent::FileEntry;
 
 use super::later::{Entry, Later, What};
 use crate::app::player::watch::{self, Watched};
-use crate::films::{About, Answer, shelf};
+use crate::films::{self, About, Answer, Ask, Card, shelf};
 
 /// A page of Movies.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -140,7 +140,41 @@ impl One {
             title: self.title().to_owned(),
             year: self.year(),
             added: now,
+            private: None,
         })
+    }
+
+    /// What its names say, for one known only by them: a torrent to go on with, or one of Watch
+    /// later. None for a film with a number, a private torrent, or while its names are read.
+    fn card(&self, ctx: &egui::Context) -> Option<Arc<Card>> {
+        match self {
+            One::Going(g) if g.of.film.is_none() => films::of_torrent(ctx, &g.of.hash),
+            One::Saved(e) => {
+                let What::Torrent { link, .. } = &e.what else {
+                    return None;
+                };
+                if e.private.unwrap_or(!films::open_link(link)) {
+                    return None;
+                }
+                let name = match e.year {
+                    Some(y) => format!("{} ({y})", e.title),
+                    None => e.title.clone(),
+                };
+                Some(films::of_name(&name))
+            }
+            _ => None,
+        }
+    }
+
+    /// The film a torrent is, looked up by its names; `Waiting` while it is.
+    pub fn looked_up(&self, ctx: &egui::Context) -> Answer<Film> {
+        match self.card(ctx) {
+            None => Answer::Unasked,
+            Some(c) if c.coming(Ask::Always) => Answer::Waiting,
+            Some(c) => c
+                .film(Ask::Always)
+                .map_or(Answer::Unasked, |f| Answer::Ready(Arc::new(f))),
+        }
     }
 }
 

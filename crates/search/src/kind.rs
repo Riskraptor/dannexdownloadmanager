@@ -127,8 +127,13 @@ const ADULT_WORDS: &[&str] = &[
 
 /// Whether `t`'s names are plainly adult.
 pub fn adult(t: &Torrent) -> bool {
-    let names =
-        std::iter::once(t.name.as_str()).chain(t.files.iter().take(50).map(|f| f.path.as_str()));
+    adult_names(
+        std::iter::once(t.name.as_str()).chain(t.files.iter().take(50).map(|f| f.path.as_str())),
+    )
+}
+
+/// Whether any of `names` is plainly adult.
+pub fn adult_names<'a>(names: impl IntoIterator<Item = &'a str>) -> bool {
     names.into_iter().any(|n| {
         n.split(|c: char| !c.is_alphanumeric())
             .any(|w| ADULT_WORDS.iter().any(|a| w.eq_ignore_ascii_case(a)))

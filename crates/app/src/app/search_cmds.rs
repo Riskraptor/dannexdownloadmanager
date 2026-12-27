@@ -203,6 +203,7 @@ impl App {
                     title,
                     year: None,
                     added: crate::library::unix_now(),
+                    private: None,
                 });
             }
             SearchCmd::Copy(link) => crate::copy_text(ctx, link),

@@ -157,11 +157,14 @@ impl Service {
     }
 
     /// All of a film's page in one answer (its story in English too, for a language that has
-    /// none).
+    /// none; the titles it has elsewhere).
     pub fn details(&self, kind: Kind, id: u64) -> Option<Ask> {
         self.ask(
             &format!("{}/{id}", kind.path()),
-            &[("append_to_response", "credits,videos,translations")],
+            &[(
+                "append_to_response",
+                "credits,videos,translations,alternative_titles",
+            )],
         )
     }
 

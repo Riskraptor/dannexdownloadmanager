@@ -192,13 +192,7 @@ impl App {
                 .extend(more.into_iter().map(|f| (f, None)));
             t.others(self.torrent_waiting.len());
             let films = self.settings.films.ask;
-            let shown = t.show(
-                ctx,
-                &self.rt,
-                &mut self.settings.films,
-                &mut self.movies.later,
-            );
-            self.dirty |= films != self.settings.films.ask;
+            let shown = t.show(ctx, &self.rt, films, &mut self.movies.later);
             let here = t.take_here();
             let trackers = t.take_trackers();
             let same = t.is_same_for_the_others();

@@ -1,4 +1,4 @@
-//! Movies settings: what becomes of a film watched without saving, when a torrent's film is
+//! Movies settings: what becomes of a film watched without saving, whether a torrent's film is
 //! looked up, the person's own key for The Movie Database, what was looked up forgotten, and the
 //! notice TMDB asks for.
 
@@ -18,7 +18,7 @@ const KEYS: &str = "https://www.themoviedb.org/settings/api";
 const W: f32 = 460.0;
 /// What becomes of a film watched without saving, over the rest.
 const WATCHED: f32 = 128.0;
-const H: f32 = 296.0 + WATCHED;
+const H: f32 = 224.0 + WATCHED;
 
 pub struct FilmOptions {
     after: After,
@@ -69,35 +69,16 @@ impl FilmOptions {
                 self.watched(ui, o);
                 let o = o + vec2(0.0, WATCHED);
                 let name = [("name", TMDB)];
-                let ask = crate::i18n::fmt(
-                    // i18n: Movies settings: over the choices Ask each time / Always / Never; {name} = The Movie Database
-                    crate::i18n::t("Pictures and stories from {name} in Add torrent:"),
-                    &name,
-                );
-                winui::text_fit(&p, o.x + 14.0, o.y + 28.0, &ask, winui::TEXT(), right);
-                let choices = [
-                    // i18n: Movies settings: a film's picture and story are looked up when the person presses Show, every time
-                    (Ask::Each, crate::i18n::mark("Ask each time")),
-                    // i18n: Movies settings: every torrent's film is looked up by itself
-                    (Ask::Always, crate::i18n::mark("Always")),
-                    // i18n: Movies settings: nothing is looked up
-                    (Ask::Never, crate::i18n::mark("Never")),
-                ];
-                let rows: Vec<egui::Response> = choices
-                    .iter()
-                    .enumerate()
-                    .map(|(k, (a, label))| {
-                        let at = pos2(o.x + 18.0, o.y + 40.0 + 22.0 * k as f32);
-                        winui::radio_light(ui, at, self.ask == *a, label, true)
-                    })
-                    .collect();
-                let picked = rows
-                    .iter()
-                    .position(egui::Response::clicked)
-                    .or_else(|| winui::radio_keys(ui, &rows));
-                if let Some(k) = picked {
-                    self.ask = choices[k].0;
+                let mut on = self.ask == Ask::Always;
+                // i18n: Movies settings: a box to tick: the picture and story of a film, for torrents and the Movies page
+                let label = crate::i18n::mark("Look up a film's picture and story");
+                if winui::checkbox_light(ui, pos2(o.x + 18.0, o.y + 18.0), &mut on, label, true)
+                    .clicked()
+                {
+                    self.ask = if on { Ask::Always } else { Ask::Never };
                 }
+                // What follows, under it.
+                let o = o - vec2(0.0, 72.0);
                 winui::etched_h(&p, o.x + 14.0, o.y + 114.0, W - 28.0);
                 let own = crate::i18n::fmt(
                     // i18n: Movies settings: over the box for the person's own key; {name} = The Movie Database; "API Read Access Token" is the name on its website, kept in English
@@ -153,7 +134,7 @@ impl FilmOptions {
                     winui::MUTED(),
                     right,
                 );
-                let row = H - WATCHED - 32.0;
+                let row = H + 72.0 - WATCHED - 32.0;
                 let ok = winui::button(
                     ui,
                     r(o, W - 172.0, row, 77.0, 21.0),

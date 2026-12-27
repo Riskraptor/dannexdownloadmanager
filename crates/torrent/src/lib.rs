@@ -53,7 +53,8 @@ pub use config::{Bind, Config};
 pub use error::TorrentError;
 pub use lookup::{CacheAsk, Lookup, LookupStatus};
 pub use meta::{
-    FileEntry, MAX_TORRENT_FILE, Meta, Source, files_from_bytes, is_private, magnet_link, read_file,
+    Contents, FileEntry, MAX_TORRENT_FILE, Meta, Source, contents_from_bytes, files_from_bytes,
+    is_private, magnet_link, read_file,
 };
 pub use parking::discard_parts;
 pub use remove::delete_files;

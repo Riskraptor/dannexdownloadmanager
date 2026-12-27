@@ -81,6 +81,10 @@ glance: its picture (a video's or a photo's own, a song's cover), its name and s
 folder, address and dates, and buttons for its file and folder, or **Stop** and **Resume**. With
 several downloads selected it adds them up. Drag its edge to make it wider or narrower.
 
+A torrent that is a film or a series also shows that one's picture and story, and opens the pane by
+itself when you select it. Close the pane and it stays closed; **View → Details pane** brings it
+back. The picture and story come from The Movie Database ([what is sent](movies.md#what-is-sent-and-when)).
+
 ## Categories
 
 The pane on the left has four branches:

@@ -34,7 +34,7 @@ const HELD: usize = 400;
 /// What the window has of an answer.
 #[derive(Clone, Debug)]
 pub enum Answer<T> {
-    /// Not asked: there's no key, or the person hasn't said so.
+    /// Not asked: there's no key, or it was only to be read if it is kept.
     Unasked,
     Waiting,
     Ready(Arc<T>),
@@ -187,6 +187,11 @@ pub fn ready() -> bool {
     running(|r| r.service.is_some()).unwrap_or(false)
 }
 
+/// The window is drawn again in `after`.
+pub fn look_again(after: Duration) {
+    running(|r| r.ctx.request_repaint_after(after));
+}
+
 /// Everything looked up is forgotten, on the disk too (beside the window).
 pub fn forget_all() {
     running(|r| {
@@ -205,7 +210,7 @@ pub fn forget_all() {
     });
 }
 
-/// Films and series named `words`. `ask`: the person said so (else only what is kept).
+/// Films and series named `words`. `ask`: TMDB may be asked (else only what is kept).
 pub fn found(words: &str, kind: Option<Kind>, year: Option<u16>, ask: bool) -> Answer<Vec<Film>> {
     get(
         ask,

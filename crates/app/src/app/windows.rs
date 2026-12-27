@@ -163,9 +163,10 @@ impl App {
                 }
             }
             // pane: the details pane beside the list, the first download chosen (pane:all: all of
-            // them). new-columns: the list's newest columns shown.
+            // them; pane:film: chosen only, for a film to open it). new-columns: the list's
+            // newest columns shown.
             "pane" if crate::offscreen() => {
-                self.settings.desk.list_pane = true;
+                self.settings.desk.list_pane = tab != "film";
                 if tab == "all" {
                     self.run(Cmd::SelectAll, None, ctx);
                 } else if let Some(id) = first {

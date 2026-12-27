@@ -461,7 +461,7 @@ impl TorrentDialog {
         &mut self,
         ctx: &egui::Context,
         rt: &tokio::runtime::Handle,
-        films: &mut crate::films::FilmSettings,
+        films: crate::films::Ask,
         later: &mut crate::movies::Later,
     ) -> Outcome<TorrentAdd> {
         if let Some(clip) = self.clip.take()

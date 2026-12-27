@@ -50,8 +50,9 @@ and no setting changes it. To hide it, use a VPN for the whole computer.
 <!--@coming 2.5.0-->
 
 **Add torrent** shows a film's or a series' picture, year, rating and story beside its files, with
-the main film already chosen and the episodes by season, each with its name. DDM asks before it
-looks a title up, and never does for a private torrent. The picture and the story come from
+the main film already chosen and the episodes by season, each with its name. The download
+list and torrent search show the picture and the story too. DDM never looks up a private torrent,
+and Movies settings turn it off. The picture and the story come from
 [The Movie Database (TMDB)](https://www.themoviedb.org/), which is sent only the title and the
 year. This product uses the TMDB API but is not endorsed or certified by TMDB.
 

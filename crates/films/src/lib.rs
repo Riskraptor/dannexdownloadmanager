@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 
 pub use free::{Free, Genre, free, free_film, named};
 pub use kept::{FRESH, Kept};
-pub use pick::{Wanted, best, key};
+pub use pick::{Wanted, best, key, known_as, may_be, released};
 pub use read::{details, found, season};
 pub use service::{Ask, Service, Shelf, Size};
 
@@ -56,6 +56,8 @@ pub struct Film {
     pub title: String,
     pub original: String,
     pub year: Option<u16>,
+    /// Where a series is from: "US", "GB".
+    pub countries: Vec<String>,
     pub story: String,
     /// TMDB's path of its poster, and of a wide picture from it ([`Service::picture`]).
     pub poster: Option<String>,
@@ -125,4 +127,6 @@ pub struct Details {
     pub trailer: Option<String>,
     pub imdb: Option<String>,
     pub seasons: Vec<Season>,
+    /// The titles it has elsewhere, in other languages and in Latin letters.
+    pub also: Vec<String>,
 }

@@ -107,7 +107,9 @@ pub fn clean(s: &str) -> String {
     };
     let mut out = s.split_whitespace().collect::<Vec<_>>().join(" ");
     out = out.replace("()", "");
-    out.trim_matches(|c: char| c.is_whitespace() || " -._,:;+".contains(c))
+    // A bracket whose other half was cut off goes too: "The Film (".
+    out.trim_start_matches(|c: char| c.is_whitespace() || " -._,:;+)]}".contains(c))
+        .trim_end_matches(|c: char| c.is_whitespace() || " -._,:;+([{".contains(c))
         .to_owned()
 }
 
@@ -141,7 +143,7 @@ fn stem(path: &Path) -> String {
 }
 
 /// Leading tags off: "[Group] Show - 07" → "Show - 07".
-fn untagged_start(s: &str) -> &str {
+pub fn untagged_start(s: &str) -> &str {
     let mut s = s.trim_start();
     while s.starts_with('[') || s.starts_with('{') {
         let close = if s.starts_with('[') { ']' } else { '}' };
@@ -204,6 +206,12 @@ pub fn episode_title(path: &Path) -> Option<String> {
     let (title, _) = before(rest, &[&QUALITY, &TAG]);
     let title = clean(title);
     (!title.is_empty() && !title.chars().all(|c| c.is_ascii_digit())).then_some(title)
+}
+
+/// The name says that it is a series', an episode or a whole season ("Show.S01.1080p").
+pub fn series_like(name: &str) -> bool {
+    let name = name.replace('_', " ");
+    EPISODE_MARK.is_match(&name) || SEASON_MARK.is_match(&name)
 }
 
 /// A film's title and year: a release's name cut at its year or quality
@@ -358,6 +366,10 @@ mod tests {
         let m = |p: &str| movie_title(Path::new(p));
         assert_eq!(
             m("The.Film.2019.1080p.BluRay.x264.mkv"),
+            ("The Film".into(), Some(2019))
+        );
+        assert_eq!(
+            m("The Film (2019) [1080p].mkv"),
             ("The Film".into(), Some(2019))
         );
         assert_eq!(m("2012.2009.720p.mkv"), ("2012".into(), Some(2009)));

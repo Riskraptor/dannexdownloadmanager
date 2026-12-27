@@ -114,6 +114,9 @@ pub struct DeskSettings {
     /// View → Details pane: what is known of the chosen download beside the list, and how wide.
     pub list_pane: bool,
     pub list_pane_width: u32,
+    /// It opens by itself while the chosen torrent is a film, to show its picture and story;
+    /// closed there, it stays closed.
+    pub list_pane_films: bool,
     /// Downloads → Statistics → Count my downloads.
     #[serde(rename = "statistics_on")]
     pub statistics: bool,
@@ -137,6 +140,7 @@ impl Default for DeskSettings {
             stay_awake: true,
             list_pane: false,
             list_pane_width: crate::listpane::WIDTH,
+            list_pane_films: true,
             statistics: true,
             small_window: false,
             small_on_top: true,

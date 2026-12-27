@@ -1,11 +1,13 @@
 //! The details pane beside the download list (View → Details pane, off until chosen): the chosen
 //! download's picture, name and state at a glance, what there is to know of it, and its file and
-//! folder (or Stop and Resume) in reach, without opening its window.
+//! folder (or Stop and Resume) in reach, without opening its window. A torrent that is a film
+//! has its picture and story too, and opens the pane by itself.
 
 use std::path::{Path, PathBuf};
 
 use egui::{Rect, Stroke, Ui, pos2, vec2};
 
+use crate::films;
 use crate::i18n;
 use crate::model::{self, Item, Status};
 use crate::winui::{self, ButtonKind};
@@ -182,12 +184,40 @@ fn label(ask: Ask) -> &'static str {
     }
 }
 
+/// How far the pane is scrolled, for the download it shows, and how tall all of it was last
+/// frame: a film's picture and story leave a low window no room for the rest.
+#[derive(Clone, Default)]
+struct Scroll {
+    of: String,
+    at: f32,
+    total: f32,
+}
+
+/// The least and the most lines of a film's story.
+const STORY: (usize, usize) = (4, 14);
+
+/// The lines a film's story has where `room` is left for it and for what comes after it (`s`).
+fn story_lines(s: &Shown, room: f32) -> usize {
+    let texts = s.texts.len() as f32 * (LINE * 2.0 + 5.0);
+    let page = if s.page.is_some() {
+        LINE * 2.0 + 5.0
+    } else {
+        0.0
+    };
+    let after = LINE * s.lines.len() as f32 + 6.0 + texts + page + LINE;
+    // The film's picture, and the gaps around the story.
+    let left = room - after - 126.0 - 24.0;
+    ((left / 15.0).floor().max(0.0) as usize).clamp(STORY.0, STORY.1)
+}
+
 /// The pane in `rc` (English): its caption and × as the Categories pane's, then `s` (None: no
-/// download is chosen). `picture` draws a file's picture in a rect on screen.
+/// download is chosen), with the film it is (`film`, looked up as `ask` says). `picture` draws a
+/// file's picture in a rect on screen.
 pub fn show(
     ui: &mut Ui,
     rc: Rect,
     s: Option<&Shown>,
+    film: Option<(&films::Card, films::Ask)>,
     picture: &mut dyn FnMut(&mut Ui, &Path, Rect),
 ) -> Option<Ask> {
     let c = crate::theme::colors();
@@ -195,9 +225,15 @@ pub fn show(
     let frame = winui::rect(rc);
     p.rect_filled(frame, 0.0, c.list);
     let mut asked = caption(ui, &p, rc);
-    let p = p.with_clip_rect(frame.shrink(1.0));
-    let (left, right) = (rc.left() + PAD, rc.right() - PAD);
-    let mut y = rc.top() + 19.0 + PAD;
+    let body = Rect::from_min_max(
+        pos2(rc.left() + 1.0, rc.top() + 19.0),
+        rc.max - vec2(1.0, 1.0),
+    );
+    let p = p.with_clip_rect(winui::rect(body));
+    // Beside the scroll bar, there or not: the text never wraps anew as it comes.
+    let bar = crate::scrollbar::THICK;
+    let (left, right) = (rc.left() + PAD, rc.right() - PAD.max(bar + 4.0));
+    let mut y = body.top() + PAD;
     let Some(s) = s else {
         // i18n: the details pane beside the download list while no download is chosen
         let hint = i18n::t("Choose a download to see its details here.");
@@ -207,6 +243,20 @@ pub fn show(
         }
         return asked;
     };
+
+    let id = egui::Id::unique("pane-scroll");
+    let mut scroll: Scroll = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    if scroll.of != s.name {
+        scroll = Scroll {
+            of: s.name.clone(),
+            ..Scroll::default()
+        };
+    }
+    let max = (scroll.total - body.height()).max(0.0);
+    scroll.at = scroll.at.clamp(0.0, max);
+    y -= scroll.at;
+    let clip = ui.clip_rect();
+    ui.set_clip_rect(clip.intersect(winui::rect(body)));
 
     // Its picture over the whole width, or its type's icon beside the name.
     let mut name_x = left;
@@ -273,6 +323,18 @@ pub fn show(
         y += 23.0 + 12.0;
     }
 
+    if let Some((card, ask)) = film {
+        let at = Rect::from_min_max(pos2(left, y), pos2(right, rc.bottom()));
+        let lines = story_lines(s, rc.bottom() - y - scroll.at);
+        let (high, page) = films::over(card, ui, at, ask, lines);
+        if high > 0.0 {
+            y += high + 8.0;
+        }
+        if let Some(page) = page {
+            crate::launch::open(page);
+        }
+    }
+
     // What there is to know: the labels in a column, their values beside it.
     let widest = s
         .lines
@@ -319,6 +381,30 @@ pub fn show(
     if s.one && winui::link(ui, &p, left, y + 14.0, "Properties", "pane-properties") {
         asked = Some(Ask::Properties);
     }
+    if s.one {
+        y += LINE;
+    }
+
+    scroll.total = y + 8.0 + scroll.at - body.top();
+    if max > 0.0 {
+        if ui.rect_contains_pointer(winui::rect(body)) {
+            scroll.at -= ui.input(|i| i.smooth_scroll_delta.y);
+        }
+        let track = Rect::from_min_max(pos2(body.right() - bar, body.top()), body.max);
+        crate::scrollbar::bar(
+            ui,
+            egui::Id::unique("pane-scroll-bar"),
+            winui::rect(track),
+            true,
+            scroll.total,
+            body.height(),
+            40.0,
+            &mut scroll.at,
+        );
+        scroll.at = scroll.at.clamp(0.0, max);
+    }
+    ui.set_clip_rect(clip);
+    ui.data_mut(|d| d.insert_temp(id, scroll));
     asked
 }
 
@@ -384,9 +470,15 @@ fn few_lines(
     room: f32,
     most: usize,
 ) -> Vec<String> {
-    // The wrapping measures in the plain font: a bold one takes a little more.
-    let bold = *font != winui::tahoma();
-    let mut lines = winui::wrap_lines(p, s, if bold { room * 0.88 } else { room });
+    // The wrapping measures in the plain font: a bold one takes more, how much more is up to its
+    // letters.
+    let mut within = room;
+    let mut lines = winui::wrap_lines(p, s, within);
+    let wide = |l: &String| winui::text_width_font(p, font.clone(), l) > room;
+    while within > room * 0.5 && lines.iter().any(wide) {
+        within -= room * 0.04;
+        lines = winui::wrap_lines(p, s, within);
+    }
     if lines.len() > most {
         let rest = lines.split_off(most - 1).concat();
         lines.push(winui::ellipsize(p, font, &rest, room));
@@ -424,6 +516,96 @@ mod tests {
         );
         assert_eq!(site("https://example.org/"), "example.org");
         assert_eq!(site("https://me:secret@example.org/x"), "example.org/x");
+    }
+
+    #[test]
+    fn a_films_story_takes_the_room_there_is() {
+        let s = one(&sample(), "Complete".into(), String::new());
+        assert_eq!(story_lines(&s, 200.0), STORY.0);
+        assert_eq!(story_lines(&s, 2000.0), STORY.1);
+        let some = story_lines(&s, 330.0);
+        assert!(some > STORY.0 && some < STORY.1, "{some}");
+    }
+
+    /// A torrent's name is often one long word: in bold it still ends before the scroll bar.
+    #[test]
+    fn a_long_bold_name_keeps_to_its_room() {
+        let ctx = egui::Context::default();
+        let mut defs = egui::FontDefinitions::default();
+        winui::install_fonts(&mut defs, None);
+        ctx.set_fonts(defs);
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(400.0, 300.0))),
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            let (p, bold) = (ui.painter().clone(), winui::tahoma_bold());
+            for name in [
+                "Sintel.2010.1080p.BluRay.x264",
+                "WWW.MMMM.WWWW.MMMM.WWWW.MMMM",
+                "Big Buck Bunny 2008",
+            ] {
+                for room in [120.0, 180.0, 212.0, 253.0] {
+                    for line in few_lines(&p, &bold, name, room, 3) {
+                        let w = winui::text_width_font(&p, bold.clone(), &line);
+                        assert!(w > 0.0 && w <= room, "{line}: {w} in {room}");
+                    }
+                }
+            }
+        });
+        out.textures_delta.clear();
+    }
+
+    /// A low window: what a film's story pushed under the pane's edge is a turn of the wheel away,
+    /// and another download starts at its top.
+    #[test]
+    fn a_low_pane_scrolls_to_its_end() {
+        let ctx = egui::Context::default();
+        let mut defs = egui::FontDefinitions::default();
+        winui::install_fonts(&mut defs, None);
+        ctx.set_fonts(defs);
+        let draw = |s: &Shown, high: f32, wheel: f32| -> Scroll {
+            let mut events = vec![egui::Event::PointerMoved(pos2(100.0, 60.0))];
+            if wheel > 0.0 {
+                events.push(egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: vec2(0.0, -wheel),
+                    modifiers: egui::Modifiers::NONE,
+                    source: egui::MouseWheelSource::Trackpad,
+                    phase: egui::TouchPhase::Move,
+                });
+            }
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(270.0, 700.0))),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                let rc = Rect::from_min_size(pos2(0.0, 0.0), vec2(270.0, high));
+                show(ui, rc, Some(s), None, &mut |_, _, _| ());
+            });
+            out.textures_delta.clear();
+            ctx.data(|d| d.get_temp(egui::Id::unique("pane-scroll")))
+                .unwrap_or_default()
+        };
+        let mut it = sample();
+        (it.status, it.size) = (Status::Complete, Some(5_000_000));
+        it.description = "A few words about it".into();
+        let s = one(&it, "Complete".into(), String::new());
+        for _ in 0..3 {
+            assert_eq!(draw(&s, 600.0, 40.0).at, 0.0, "all of it shows");
+        }
+        for _ in 0..40 {
+            draw(&s, 140.0, 40.0);
+        }
+        let low = draw(&s, 140.0, 0.0);
+        assert!(low.total > 140.0, "{}", low.total);
+        assert_eq!(low.at, low.total - 120.0);
+        let other = Shown {
+            name: "other.zip".into(),
+            ..s
+        };
+        assert_eq!(draw(&other, 140.0, 0.0).at, 0.0);
     }
 
     /// What each state offers, and what shows of it.

@@ -1,7 +1,7 @@
 //! A film in a row: its poster, its title, and a line (its year, its length or its kind).
 
 use egui::{Color32, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
-use mdm_films::{Kind, Size};
+use mdm_films::{Film, Kind, Size};
 
 use super::rows::One;
 use super::words;
@@ -28,9 +28,14 @@ pub fn height(w: f32) -> f32 {
 }
 
 /// A film's poster. `asks`: TMDB may be asked for it; else, and when it has none, a free film's
-/// is the Internet Archive's picture.
-pub fn poster(one: &One, asks: bool, size: Size) -> Picture {
+/// is the Internet Archive's picture. `found`: what a torrent's names led to.
+fn poster(one: &One, found: &Answer<Film>, asks: bool, size: Size) -> Picture {
     let path = match (one, one.film()) {
+        (_, None) => match found {
+            Answer::Waiting => return Picture::Waiting,
+            Answer::Ready(f) => f.poster.clone(),
+            _ => None,
+        },
         (One::Found(all, i), _) => all.get(*i).and_then(|f| f.poster.clone()),
         (_, Some((kind, id))) if asks => match films::details(kind, id, true) {
             Answer::Waiting => return Picture::Waiting,
@@ -48,12 +53,28 @@ pub fn poster(one: &One, asks: bool, size: Size) -> Picture {
 
 /// Draws `one`'s poster in `rc` (English): its picture, or a card with its title on it.
 pub fn picture(ui: &Ui, p: &egui::Painter, rc: Rect, one: &One, asks: bool, size: Size) {
+    pictured(ui, p, rc, one, &Answer::Unasked, asks, size);
+}
+
+fn pictured(
+    ui: &Ui,
+    p: &egui::Painter,
+    rc: Rect,
+    one: &One,
+    found: &Answer<Film>,
+    asks: bool,
+    size: Size,
+) {
     let on = crate::theme::colors().list;
-    let picture = poster(one, asks, size);
+    let picture = poster(one, found, asks, size);
     let waiting = picture == Picture::Waiting;
     let id = egui::Id::unique(("movie-poster", one.film(), one.title(), size as u8));
     if !draw::poster(ui, p, rc, id, picture, waiting, on) {
-        card(p, rc, one.title(), one.year());
+        let (title, year) = match found.ready() {
+            Some(f) => (f.title.as_str(), f.year),
+            None => (one.title(), one.year()),
+        };
+        card(p, rc, title, year);
     }
 }
 
@@ -99,10 +120,22 @@ pub fn tile(
         ui.scope_id().with(("movie-tile", n)),
         Sense::click(),
     );
-    let line = line(one);
-    let said = format!("{}, {line}", one.title());
+    let found = if asks {
+        one.looked_up(ui.ctx())
+    } else {
+        Answer::Unasked
+    };
+    let film = found.ready();
+    let name = film.map_or(one.title(), |f| f.title.as_str());
+    let line = line(one, film.map(|f| &**f));
+    let said = format!("{name}, {line}");
     winui::expose(&resp, egui::Role::Button, &said, true, None);
-    picture(ui, p, pic, one, asks, Size::Poster);
+    pictured(ui, p, pic, one, &found, asks, Size::Poster);
+    // A torrent has no page of its own to read its film's story on.
+    let resp = match film.filter(|f| !f.story.is_empty()) {
+        Some(f) => resp.on_hover_text(&f.story),
+        None => resp,
+    };
     let edge = if resp.hovered() || resp.has_focus() {
         Stroke::new(2.0, winui::accent())
     } else {
@@ -118,10 +151,10 @@ pub fn tile(
         crate::library::tile::progress_bar(p, pic, f32::from(g.of.how.percent) / 100.0);
     }
     let font = winui::tahoma();
-    let title = winui::ellipsize(p, &font, one.title(), rc.width());
-    if title != one.title() {
+    let title = winui::ellipsize(p, &font, name, rc.width());
+    if title != name {
         let at = Rect::from_min_size(pos2(rc.left(), pic.bottom() + 6.0), vec2(rc.width(), 16.0));
-        winui::full_on_hover(ui, winui::rect(at), ("movie-title", n), one.title());
+        winui::full_on_hover(ui, winui::rect(at), ("movie-title", n), name);
     }
     let title = crate::i18n::isolate(&title);
     winui::text_font(
@@ -151,7 +184,7 @@ pub struct Told {
 }
 
 /// "1922 · 1 h 34 min", "2010 · Series"; one to go on with: "43% · 1.20 GB".
-fn line(one: &One) -> String {
+fn line(one: &One, film: Option<&Film>) -> String {
     let mut out = Vec::new();
     if let One::Going(g) = one {
         if g.of.how.percent > 0 {
@@ -160,7 +193,8 @@ fn line(one: &One) -> String {
         out.push(crate::model::size(g.of.size));
         return out.join("  \u{00b7}  ");
     }
-    out.extend(one.year().map(|y| y.to_string()));
+    let year = film.and_then(|f| f.year).or(one.year());
+    out.extend(year.map(|y| y.to_string()));
     match (one.free(), one.film()) {
         (Some(f), _) if f.minutes > 0 => out.push(draw::minutes(f.minutes)),
         (_, Some((Kind::Series, _))) => {

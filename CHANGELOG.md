@@ -3,6 +3,28 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Torrents
+
+- **A film's picture and story show by themselves,** without a button to press: in Add torrent, in
+  torrent search, and now in the download list too, where selecting a torrent that is a film or a
+  series opens the details pane with them. Close the pane there and it stays closed; **View →
+  Details pane** brings it back. The pane now scrolls where the window is too low for all of it.
+- **Films are found under many more names:** a site's name before the title, "Extended Cut" and the
+  like after it, two titles with "AKA" or in two alphabets, a title with a year of its own, "Part II"
+  and "2", a title in another language, whole seasons. A film that isn't surely the right one is
+  still not shown.
+- **What is sent changed:** DDM asked before it looked a title up; it now does so by itself for the
+  torrent you look at. The Movie Database is sent the title, the year and your language, nothing
+  else, and nothing for a private torrent. Untick **Look up a film's picture and story** in
+  **Movies → Settings...** to stop it. If you had chosen **Don't ask again**, it stays off.
+
+### Movies
+
+- **Continue watching and Watch later show the picture of a torrent's film,** with its title, and its
+  story under the pointer.
+
 ## [2.5.0] - 2026-12-27
 
 ### Movies

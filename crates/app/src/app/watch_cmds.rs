@@ -423,11 +423,14 @@ impl App {
                     .or_else(|| self.item(id).map(|i| i.url.to_string()));
                 if let Some(link) = link {
                     tracing::info!("player: an unfinished film makes room; it is in Watch later");
+                    let private =
+                        crate::torrents::read_torrent(&hash).map(|b| mdm_torrent::is_private(&b));
                     self.movies.later.add(crate::movies::Entry {
                         what: later_of(w, link),
                         title: w.title.clone(),
                         year: None,
                         added: now,
+                        private,
                     });
                 }
             }

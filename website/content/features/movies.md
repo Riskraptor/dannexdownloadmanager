@@ -57,7 +57,8 @@ already have. It doesn't look for copies of any other film.
 
 ## Pictures and stories from TMDB
 
-TMDB is asked nothing until you open the page, and then only a title, a year and your language.
+TMDB is asked when you open the page and when you look at a torrent that is a film or a series, and
+is sent only a title, a year and your language. A box in **Settings...** turns it off.
 It is never sent file names, a torrent's hash or anything about you. Answers and pictures are kept
 on your computer for a while; **Forget what was looked up** in **Settings...** deletes them.
 

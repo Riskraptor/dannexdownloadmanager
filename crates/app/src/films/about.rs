@@ -4,10 +4,10 @@
 
 use std::path::Path;
 
-use mdm_films::{Kind as FilmKind, Wanted};
 use mdm_torrent::FileEntry;
 use mdm_torrent::media::{self, Kind};
 
+use super::names;
 use crate::library::naming;
 use crate::search::release::{self, Release};
 
@@ -40,6 +40,9 @@ pub struct About {
     /// first song.
     pub main: Option<usize>,
 }
+
+/// The part of a torrent's videos its largest one is, for the rest to be what comes with it.
+const MAIN: f64 = 0.6;
 
 impl About {
     /// `name` is the torrent's, `files` all it holds.
@@ -78,28 +81,40 @@ impl About {
             }
         }
         // The name as a file's path: a title's dots aren't an extension.
-        let named = format!("{name}.x");
+        let named = format!("{}.x", names::without_ending(name));
         let named = Path::new(&named);
         let (mut title, mut year) = naming::movie_title(named);
+        let size = |i: usize| files[i].size as f64;
+        let all: f64 = videos.iter().map(|i| size(*i)).sum();
+        let one = videos.len() <= 3 || largest.is_some_and(|i| size(i) >= all * MAIN);
+        let film_like = |n: &Path| {
+            naming::film_like(n)
+                || n.file_stem()
+                    .is_some_and(|s| names::tagged(&s.to_string_lossy()))
+        };
         let what = if videos.is_empty() {
             if contents.audio > 0 {
                 What::Music
             } else {
                 What::Other
             }
-        } else if episodes * 2 >= videos.len() && episodes > 0 {
+        } else if episodes * 2 >= videos.len() && episodes > 0 || naming::series_like(name) {
             What::Series
-        } else if videos.len() <= 3
-            && (naming::film_like(named)
-                || largest.is_some_and(|i| naming::film_like(&files[i].path)))
-        {
+        } else if one && (film_like(named) || largest.is_some_and(|i| film_like(&files[i].path))) {
             What::Film
         } else {
             What::Video
         };
         match what {
             What::Series => {
-                let show = naming::show_name(named).or_else(|| {
+                // A whole season's name reads as its folder's does.
+                let season = || {
+                    let folder = name.replace(['/', '\\'], " ");
+                    naming::series_like(name)
+                        .then(|| naming::show_name(&Path::new(&folder).join("x")))
+                        .flatten()
+                };
+                let show = naming::show_name(named).or_else(season).or_else(|| {
                     videos
                         .first()
                         .and_then(|i| naming::show_name(&files[*i].path))
@@ -122,6 +137,13 @@ impl About {
                     if y.is_some() {
                         (title, year) = (t, y);
                     }
+                }
+            }
+            What::Film => {
+                if let Some(r) = names::readings(name).into_iter().next()
+                    && r.year.is_some()
+                {
+                    (title, year) = (r.title, r.year.map(u32::from));
                 }
             }
             What::Music | What::Other => {
@@ -157,18 +179,14 @@ impl About {
         }
     }
 
-    /// What to look up, for a film or a series; None for the rest.
-    pub fn wanted(&self) -> Option<Wanted> {
-        let kind = match self.what {
-            What::Film => FilmKind::Film,
-            What::Series => FilmKind::Series,
-            _ => return None,
-        };
-        Some(Wanted {
-            title: self.title.clone(),
-            year: self.year,
-            kind: Some(kind),
-        })
+    /// A video known by its name alone: its files aren't known, or not yet.
+    pub fn named(name: &str) -> (About, Vec<FileEntry>) {
+        let files = vec![FileEntry {
+            path: format!("{}.mkv", name.replace(['/', '\\'], " ")).into(),
+            size: 1 << 30,
+            padding: false,
+        }];
+        (About::of(name, &files), files)
     }
 }
 
@@ -200,8 +218,6 @@ mod tests {
         assert_eq!(a.main, Some(0));
         assert_eq!(a.release.quality, Some("1080p"));
         assert_eq!(a.subtitles, ["en", "fr"]);
-        let w = a.wanted().unwrap();
-        assert_eq!((w.title.as_str(), w.year), ("Sintel", Some(2010)));
     }
 
     #[test]
@@ -225,7 +241,43 @@ mod tests {
         assert_eq!((a.title.as_str(), a.year), ("Show Name", None));
         assert_eq!((a.seasons.as_slice(), a.episodes), (&[1, 2][..], 3));
         assert_eq!(a.main, Some(2));
-        assert_eq!(a.wanted().unwrap().kind, Some(FilmKind::Series));
+    }
+
+    #[test]
+    fn a_film_with_all_that_came_on_its_disc() {
+        let mut list = vec![("Night.Garden.2012.1080p.mkv".to_owned(), 9_000)];
+        list.extend((1..9).map(|n| (format!("Disc/Interview {n}.mkv"), 300)));
+        let list: Vec<(&str, u64)> = list.iter().map(|(p, s)| (p.as_str(), *s)).collect();
+        let a = About::of("Night.Garden.2012.1080p", &files(&list));
+        assert_eq!((a.what, a.main), (What::Film, Some(0)));
+        // Several films of one size are none of them.
+        let a = About::of(
+            "Best films 1080p",
+            &files(&[("a.mkv", 9), ("b.mkv", 9), ("c.mkv", 9), ("d.mkv", 9)]),
+        );
+        assert_eq!(a.what, What::Video);
+    }
+
+    #[test]
+    fn a_name_alone_says_what_it_is() {
+        let of = |n: &str| {
+            let (a, _) = About::named(n);
+            (a.what, a.title, a.year)
+        };
+        assert_eq!(
+            of("Sintel.2010.1080p"),
+            (What::Film, "Sintel".into(), Some(2010))
+        );
+        assert_eq!(
+            of("Show.Name.S01.1080p.WEB"),
+            (What::Series, "Show Name".into(), None)
+        );
+        assert_eq!(
+            of("Show.Name.S01E02"),
+            (What::Series, "Show Name".into(), None)
+        );
+        assert_eq!(of("Blade.Runner.2049.2017.1080p").1, "Blade Runner 2049");
+        assert_eq!(of("Sintel"), (What::Video, "Sintel".into(), None));
     }
 
     #[test]
@@ -236,13 +288,11 @@ mod tests {
         );
         assert_eq!(a.what, What::Music);
         assert_eq!(a.title, "Artist - Album (2019) [FLAC]");
-        assert!(a.wanted().is_none());
         let a = About::of(
             "debian-13.0.0-amd64-netinst.iso",
             &files(&[("debian.iso", 5)]),
         );
         assert_eq!(a.what, What::Other);
-        assert!(a.wanted().is_none());
         assert!(a.main.is_none());
     }
 }

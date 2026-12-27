@@ -156,9 +156,8 @@ Select a result to see its details beside the list:
 Right-click a result for the same, **Check seeds now**, and **Watch later**, which puts it in the
 list of that name on the [Movies](movies.md) page.
 
-A film's or a series' details can show its picture and story: click **Show its picture and story**.
-DDM then asks The Movie Database for that title and year, and nothing else about the torrent is
-sent ([Movies](movies.md)).
+A film's or a series' details show its picture and story. DDM asks The Movie Database for that title
+and year, and nothing else about the torrent is sent ([Movies](movies.md) says how to turn it off).
 
 ### Saved searches
 

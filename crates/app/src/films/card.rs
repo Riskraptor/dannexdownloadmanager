@@ -1,13 +1,15 @@
 //! A film beside its torrent's files: its picture, its title and year, what its name says of the
-//! copy, its story. Before the person has said that it may be looked up, the picture's place has
-//! the question, in plain words: what is sent, and to whom.
+//! copy, its story. They come by themselves, unless films' pictures are off in Movies settings.
 
 use egui::{Rect, Ui, pos2, vec2};
-use mdm_films::{Details, Film, Size, best};
+use std::time::{Duration, Instant};
+
+use mdm_films::{Details, Film, Size};
 
 use super::draw::{self, TMDB, lines, minutes};
-use super::{About, Answer, Ask, Picture, What, service};
-use crate::winui::{self, ButtonKind};
+use super::find::{self, Clue, Found, Tmdb};
+use super::{About, Ask, Picture, What, service};
+use crate::winui;
 
 /// The card's width (English px).
 pub const WIDTH: f32 = 236.0;
@@ -20,32 +22,23 @@ pub fn poster_in(rc: Rect) -> Rect {
     Rect::from_min_size(pos2(left, rc.top()), POSTER)
 }
 
-/// What was pressed in it, for the window to do.
-#[derive(Clone, Debug, PartialEq)]
-pub enum Pressed {
-    /// Look films up without asking from now on, or never.
-    Always,
-    Never,
-    /// A web page: the trailer, the film's page.
-    Open(String),
-}
+/// Nothing is asked until a card has been looked at for this long: going down a list with the
+/// arrow keys asks about where it ends, not about everything on the way.
+const REST: Duration = Duration::from_millis(250);
 
 /// One torrent's card.
-#[derive(Default)]
 pub struct Card {
     about: About,
-    /// A private torrent: nobody outside is asked about it, whatever the settings say.
-    private: bool,
-    /// The person pressed Show for this torrent.
-    show: bool,
+    /// What to ask about it, the likeliest first; nothing for a private torrent, whatever the
+    /// settings say.
+    clues: Vec<Clue>,
+    made: Instant,
 }
 
 /// What there is to say of the film.
 pub(super) enum Look {
     /// Not a film or a series, or films can't be looked up.
     Plain,
-    /// May it be looked up?
-    Question,
     Coming,
     Here(Box<Film>, Option<std::sync::Arc<Details>>),
     Unknown,
@@ -73,20 +66,26 @@ impl Series {
 
 impl Card {
     pub fn of(name: &str, files: &[mdm_torrent::FileEntry], private: bool) -> Card {
+        Card::new(name, files, About::of(name, files), private)
+    }
+
+    /// Of a video whose files aren't known: from its name.
+    pub fn named(name: &str) -> Card {
+        let (about, files) = About::named(name);
+        Card::new(name, &files, about, false)
+    }
+
+    fn new(name: &str, files: &[mdm_torrent::FileEntry], about: About, private: bool) -> Card {
+        let clues = if private {
+            Vec::new()
+        } else {
+            find::clues(name, files, &about)
+        };
         Card {
-            about: About::of(name, files),
-            private,
-            show: false,
+            about,
+            clues,
+            made: Instant::now(),
         }
-    }
-
-    /// The person asked for its film: looked up from now on.
-    pub fn show(&mut self) {
-        self.show = true;
-    }
-
-    pub fn shown(&self) -> bool {
-        self.show
     }
 
     pub fn about(&self) -> &About {
@@ -107,46 +106,38 @@ impl Card {
         (f.kind == mdm_films::Kind::Series).then_some(Series { id: f.id })
     }
 
-    /// What to ask outside, if anything.
-    fn wanted(&self) -> Option<mdm_films::Wanted> {
-        self.about.wanted().filter(|_| !self.private)
+    /// Its film is being looked up.
+    pub fn coming(&self, ask: Ask) -> bool {
+        matches!(self.look(ask), Look::Coming)
     }
 
     pub(super) fn look(&self, ask: Ask) -> Look {
-        let Some(w) = self.wanted() else {
-            return Look::Plain;
-        };
-        if !service::ready() {
+        if ask == Ask::Never || self.clues.is_empty() || !service::ready() {
             return Look::Plain;
         }
-        let may = self.show || ask == Ask::Always;
-        if !may && ask == Ask::Never {
-            return Look::Plain;
+        if let Some(left) = REST.checked_sub(self.made.elapsed()) {
+            service::look_again(left);
+            return Look::Coming;
         }
-        let mut answer = service::found(&w.title, w.kind, w.year, may);
-        // Some give a film another year than its release does: asked again without it.
-        if w.year.is_some()
-            && let Answer::Ready(list) = &answer
-            && best(list, &w).is_none()
-        {
-            answer = service::found(&w.title, w.kind, None, may);
-        }
-        match answer {
-            Answer::Unasked => Look::Question,
-            Answer::Waiting => Look::Coming,
-            Answer::Failed => Look::Failed,
-            Answer::Ready(list) => match best(&list, &w) {
-                None => Look::Unknown,
-                Some(f) => {
-                    let details = service::details(f.kind, f.id, may);
-                    Look::Here(Box::new(f.clone()), details.ready().cloned())
-                }
-            },
+        match find::film(&self.clues, &Tmdb) {
+            Found::Nothing => Look::Plain,
+            Found::Waiting => Look::Coming,
+            Found::Failed => {
+                service::look_again(Duration::from_secs(5));
+                Look::Failed
+            }
+            // Its name didn't say that it is a film: nothing to tell the person.
+            Found::Unknown if self.about.what == What::Video => Look::Plain,
+            Found::Unknown => Look::Unknown,
+            Found::Here(f) => {
+                let details = service::details(f.kind, f.id, true);
+                Look::Here(f, details.ready().cloned())
+            }
         }
     }
 
-    /// Draws it in `rc` (English).
-    pub fn draw(&mut self, ui: &mut Ui, rc: Rect, ask: Ask) -> Option<Pressed> {
+    /// Draws it in `rc` (English). A web page to open, when one was pressed.
+    pub fn draw(&self, ui: &mut Ui, rc: Rect, ask: Ask) -> Option<String> {
         let p = ui.painter().clone();
         let look = self.look(ask);
         let mut pressed = None;
@@ -190,7 +181,6 @@ impl Card {
         let story = Rect::from_min_max(pos2(left, y), pos2(right, rc.bottom()));
         match &look {
             Look::Plain => {}
-            Look::Question => pressed = self.question(ui, &p, story),
             Look::Coming => {
                 if let Some(a) =
                     crate::loading::shown(ui, ui.scope_id().with("film-story-coming"), true)
@@ -220,8 +210,6 @@ impl Card {
                     &[("name", TMDB)],
                 );
                 winui::paragraph(&p, left, y, &s, winui::MUTED(), right, LINE);
-                ui.ctx()
-                    .request_repaint_after(std::time::Duration::from_secs(5));
             }
             Look::Here(f, d) => pressed = self.story(ui, &p, story, f, d.as_deref()),
         }
@@ -319,72 +307,6 @@ impl Card {
         out
     }
 
-    /// Before anything is asked: what would be sent, and to whom.
-    fn question(&mut self, ui: &mut Ui, p: &egui::Painter, rc: Rect) -> Option<Pressed> {
-        let s = crate::i18n::fmt(
-            // i18n: beside a torrent's files, over the buttons Show, Always show and Never: {name} = The Movie Database. Says exactly what is sent
-            crate::i18n::t(
-                "Show its picture and story? DDM asks {name} for this title and year. Nothing else about the torrent is sent.",
-            ),
-            &[("name", TMDB)],
-        );
-        let n = winui::paragraph(p, rc.left(), rc.top(), &s, winui::TEXT(), rc.right(), LINE);
-        let y = rc.top() + LINE * n as f32 - 4.0;
-        // i18n: button: show this film's picture and story
-        let show = crate::i18n::mark("Show");
-        // i18n: button: show films' pictures and stories from now on, without asking
-        let always = crate::i18n::mark("Always show");
-        let (w1, w2) = (
-            winui::button_width(p, show, 68.0),
-            winui::button_width(p, always, 68.0),
-        );
-        let first = Rect::from_min_size(pos2(rc.left(), y), vec2(w1, 23.0));
-        // Beside the first, or under it in a longer language.
-        let second = if first.right() + 6.0 + w2 <= rc.right() {
-            pos2(first.right() + 6.0, y)
-        } else {
-            pos2(rc.left(), y + 29.0)
-        };
-        if winui::button(
-            ui,
-            winui::rect(first),
-            show,
-            ButtonKind::Normal,
-            false,
-            None,
-        )
-        .clicked()
-        {
-            self.show = true;
-            ui.ctx().request_repaint();
-        }
-        let second = Rect::from_min_size(second, vec2(w2, 23.0));
-        if winui::button(
-            ui,
-            winui::rect(second),
-            always,
-            ButtonKind::Normal,
-            false,
-            None,
-        )
-        .clicked()
-        {
-            self.show = true;
-            return Some(Pressed::Always);
-        }
-        // i18n: link: never offer to show films' pictures and stories (Torrent settings can bring it back)
-        let never = crate::i18n::mark("Don't ask again");
-        winui::link(
-            ui,
-            p,
-            rc.left(),
-            second.bottom() + 18.0,
-            never,
-            "film-never",
-        )
-        .then_some(Pressed::Never)
-    }
-
     fn story(
         &self,
         ui: &mut Ui,
@@ -392,7 +314,7 @@ impl Card {
         rc: Rect,
         f: &Film,
         d: Option<&Details>,
-    ) -> Option<Pressed> {
+    ) -> Option<String> {
         let mut pressed = None;
         let mut y = rc.top();
         if f.marks >= 10 {
@@ -421,21 +343,38 @@ impl Card {
             // i18n: link beside a torrent's files: opens the film's trailer in the browser
             let label = crate::i18n::mark("Trailer");
             if winui::link(ui, p, rc.left(), foot - LINE - 2.0, label, "film-trailer") {
-                pressed = Some(Pressed::Open(format!(
-                    "https://www.youtube.com/watch?v={t}"
-                )));
+                pressed = Some(format!("https://www.youtube.com/watch?v={t}"));
             }
         }
-        let from = crate::i18n::fmt(
-            // i18n: under a film's story: where it and the picture come from ({name} = The Movie Database)
-            crate::i18n::t("From {name}"),
-            &[("name", TMDB)],
-        );
-        if winui::link(ui, p, rc.left(), foot, &from, "film-page") {
-            pressed = Some(Pressed::Open(f.page()));
+        if from_tmdb(ui, p, pos2(rc.left(), foot), "film-page") {
+            pressed = Some(f.page());
         }
         pressed
     }
+}
+
+/// "From The Movie Database" at `at`, under a story; what was asked of it shows under the
+/// pointer. True: pressed.
+pub(super) fn from_tmdb(ui: &Ui, p: &egui::Painter, at: egui::Pos2, id: &str) -> bool {
+    let from = crate::i18n::fmt(
+        // i18n: under a film's story: where it and the picture come from ({name} = The Movie Database)
+        crate::i18n::t("From {name}"),
+        &[("name", TMDB)],
+    );
+    let sent = crate::i18n::fmt(
+        // i18n: tooltip of "From The Movie Database", beside a torrent: exactly what is sent; {name} = The Movie Database
+        crate::i18n::t(
+            "DDM asks {name} for this title and year. Nothing else about the torrent is sent.",
+        ),
+        &[("name", TMDB)],
+    );
+    let room = Rect::from_min_max(
+        pos2(at.x, at.y - 13.0),
+        pos2(at.x + winui::text_width(p, &from), at.y + 5.0),
+    );
+    let pressed = winui::link(ui, p, at.x, at.y, &from, id);
+    winui::full_on_hover(ui, winui::rect(room), (id, "sent"), &sent);
+    pressed
 }
 
 #[cfg(test)]
@@ -450,8 +389,8 @@ mod tests {
             padding: false,
         }];
         let card = |private| Card::of("Sintel.2010.1080p", &files, private);
-        assert!(card(false).wanted().is_some());
-        assert!(card(true).wanted().is_none());
+        assert!(!card(false).clues.is_empty());
+        assert!(card(true).clues.is_empty());
         assert!(matches!(card(true).look(Ask::Always), Look::Plain));
     }
 }

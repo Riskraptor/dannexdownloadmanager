@@ -52,6 +52,9 @@ fn film(v: &Value, kind: Kind) -> Option<Film> {
         title,
         original,
         year: year(&text(v, date)),
+        countries: list(&v["origin_country"])
+            .filter_map(|c| c.as_str().map(str::to_owned))
+            .collect(),
         story: text(v, "overview"),
         poster: some(v, "poster_path"),
         wide: some(v, "backdrop_path"),
@@ -105,6 +108,23 @@ fn english_story(translations: &Value) -> Option<String> {
         .find_map(|t| some(&t["data"], "overview"))
 }
 
+/// Its titles elsewhere, each once: those listed as such (a film's under `titles`, a series'
+/// under `results`) and its translations'.
+fn other_titles(v: &Value) -> Vec<String> {
+    let listed = &v["alternative_titles"];
+    let mut out: Vec<String> = list(&listed["titles"])
+        .chain(list(&listed["results"]))
+        .filter_map(|t| some(t, "title"))
+        .chain(
+            list(&v["translations"]["translations"])
+                .filter_map(|t| some(&t["data"], "title").or_else(|| some(&t["data"], "name"))),
+        )
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
 /// A film's page ([`crate::Service::details`]).
 pub fn details(json: &[u8], kind: Kind) -> Result<Details, String> {
     let v = parse(json)?;
@@ -146,6 +166,7 @@ pub fn details(json: &[u8], kind: Kind) -> Result<Details, String> {
             .collect(),
         trailer: trailer(&v["videos"]),
         imdb: some(&v, "imdb_id"),
+        also: other_titles(&v),
         seasons: list(&v["seasons"])
             .filter_map(|s| {
                 Some(Season {
@@ -244,11 +265,14 @@ mod tests {
                 {"site": "YouTube", "type": "Trailer", "key": "official000", "official": true}
             ]},
             "translations": {"translations": [
-                {"iso_639_1": "fr", "data": {"overview": "Une fille"}},
+                {"iso_639_1": "fr", "data": {"overview": "Une fille", "title": "La Fille"}},
                 {"iso_639_1": "en", "data": {"overview": "A girl looks for her dragon."}}
-            ]}
+            ]},
+            "alternative_titles": {"titles": [
+                {"iso_3166_1": "NL", "title": "Durian"}, {"title": "La Fille"}, {"title": ""}]}
         });
         let d = details(&bytes(&v), Kind::Film).unwrap();
+        assert_eq!(d.also, ["Durian", "La Fille"]);
         assert_eq!(d.film.story, "A girl looks for her dragon.");
         assert_eq!((d.minutes, d.tagline.as_str()), (Some(15), ""));
         assert_eq!(d.genres, ["Animation", "Fantasy"]);
@@ -260,11 +284,16 @@ mod tests {
     #[test]
     fn a_series_its_seasons_and_episodes() {
         let v = json!({"id": 9, "name": "Show", "first_air_date": "2019-01-02",
+            "origin_country": ["GB"], "alternative_titles": {"results": [{"title": "The Show"}]},
             "created_by": [{"name": "A"}], "episode_run_time": [],
             "seasons": [{"season_number": 0, "name": "Specials", "episode_count": 2},
                         {"season_number": 1, "name": "Season 1", "episode_count": 10}]});
         let d = details(&bytes(&v), Kind::Series).unwrap();
         assert_eq!((d.film.year, d.minutes), (Some(2019), None));
+        assert_eq!(
+            (&d.film.countries[..], &d.also[..]),
+            (&["GB".into()][..], &["The Show".into()][..])
+        );
         assert_eq!(d.seasons[1].episodes, 10);
         let s = json!({"episodes": [
             {"episode_number": 1, "name": "One", "air_date": "2019-01-02", "runtime": 50,

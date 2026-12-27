@@ -1,5 +1,7 @@
 //! Which film a file's name means: a wrong picture is worse than none, so only a film of the
-//! same title (and, when the name says one, of that year) is taken.
+//! same title (and, when the name says one, of that year) is taken. Titles are the same however
+//! they are written: accents, "&" and "and", "Part II" and "2", "Spider-Man" and "Spiderman";
+//! and a film is known by each of its titles ([`known_as`]), not only the one it is shown under.
 
 use crate::{Film, Kind};
 
@@ -10,6 +12,8 @@ pub struct Wanted {
     pub year: Option<u16>,
     /// A name with an episode is a series' one.
     pub kind: Option<Kind>,
+    /// The country a series' name ends with ("The Office US"), as TMDB writes it: "US", "GB".
+    pub country: Option<&'static str>,
 }
 
 /// A title's letters and digits: "Amélie: Le fabuleux..." and "Amelie le fabuleux" are the same.
@@ -81,39 +85,94 @@ fn bare(key: &str) -> &str {
         .unwrap_or(key)
 }
 
-/// How well `f` fits `w`; None: not it.
-fn fit(f: &Film, w: &Wanted, want: &str) -> Option<u32> {
-    if w.kind.is_some_and(|k| k != f.kind) {
-        return None;
+/// What is left of a title's [`key`] once the ways of writing it are: no spaces, no articles or
+/// "and", numbers as digits ("part ii", "part two" and "2" are the same).
+fn loose(key: &str) -> String {
+    let mut out = String::with_capacity(key.len());
+    let mut after_part = false;
+    // "A" is an article before a title alone: "M*A*S*H".
+    for w in key.strip_prefix("a ").unwrap_or(key).split(' ') {
+        let counts = matches!(w, "part" | "episode" | "chapter" | "vol" | "volume");
+        out.push_str(match w {
+            "the" | "an" | "and" | "part" => "",
+            "volume" => "vol",
+            "one" => "1",
+            "two" | "ii" => "2",
+            "three" | "iii" => "3",
+            "four" | "iv" => "4",
+            "five" => "5",
+            "six" | "vi" => "6",
+            "seven" | "vii" => "7",
+            "eight" | "viii" => "8",
+            "nine" | "ix" => "9",
+            "ten" => "10",
+            // A letter alone is a number only where one is counted: "Malcolm X", "Part X".
+            "i" if after_part => "1",
+            "v" if after_part => "5",
+            "x" if after_part => "10",
+            w => w,
+        });
+        after_part = counts;
     }
-    let same_year = match (w.year, f.year) {
-        (Some(a), Some(b)) if a == b => Some(true),
+    out
+}
+
+/// Whether the years allow it. None: they don't; else whether they are the same one, when both
+/// are known.
+fn years(f: &Film, w: &Wanted) -> Option<Option<bool>> {
+    match (w.year, f.year) {
+        (Some(a), Some(b)) if a == b => Some(Some(true)),
         // A film's year is its first festival's or its cinemas'. A series' files may have the
         // year of any of its seasons.
-        (Some(a), Some(b)) if a.abs_diff(b) == 1 => Some(false),
-        (Some(a), Some(b)) if f.kind == Kind::Series && a > b => Some(false),
-        (Some(_), Some(_)) => return None,
-        _ => None,
-    };
-    let titles = [key(&f.title), key(&f.original)];
-    let names = titles.iter().filter(|t| !t.is_empty());
-    let title = names
-        .filter_map(|t| {
-            if t == want {
-                Some(100)
-            } else if bare(t) == bare(want) {
-                Some(95)
-            // "Film" for "Film: Its Second Title", and the other way round: only with the year.
-            } else if same_year.is_some()
-                && want.len() >= 4
-                && t.len() >= 4
-                && (t.starts_with(&format!("{want} ")) || want.starts_with(&format!("{t} ")))
-            {
-                Some(60)
-            } else {
-                None
-            }
-        })
+        (Some(a), Some(b)) if a.abs_diff(b) == 1 => Some(Some(false)),
+        (Some(a), Some(b)) if f.kind == Kind::Series && a > b => Some(Some(false)),
+        (Some(_), Some(_)) => None,
+        _ => Some(None),
+    }
+}
+
+/// Whether it is what is wanted, its title aside: its kind, and the country a name says.
+fn sort(f: &Film, w: &Wanted) -> bool {
+    w.kind.is_none_or(|k| k == f.kind)
+        && w.country
+            .is_none_or(|c| f.countries.is_empty() || f.countries.iter().any(|x| x == c))
+}
+
+/// How well title `t` (a [`key`]) is `want`, 100 at most; None: another title. `year`: the years
+/// say it is that film too, so a second title may be left out ("Film" for "Film: Its Second
+/// Title", and the other way round).
+fn title_fit(t: &str, want: &str, year: bool) -> Option<u32> {
+    if t.is_empty() {
+        return None;
+    }
+    if t == want {
+        return Some(100);
+    }
+    if bare(t) == bare(want) {
+        return Some(95);
+    }
+    let (a, b) = (loose(t), loose(want));
+    if a == b && (year && !a.is_empty() || a.chars().count() >= 4) {
+        return Some(90);
+    }
+    let second = want.len() >= 4 && t.len() >= 4 && (begins(t, want) || begins(want, t));
+    (year && second).then_some(60)
+}
+
+/// `long` is `short` and more words.
+fn begins(long: &str, short: &str) -> bool {
+    long.strip_prefix(short).is_some_and(|r| r.starts_with(' '))
+}
+
+/// How well `f` fits `w`; None: not it.
+fn fit(f: &Film, w: &Wanted, want: &str) -> Option<u32> {
+    if !sort(f, w) {
+        return None;
+    }
+    let same_year = years(f, w)?;
+    let title = [&f.title, &f.original]
+        .into_iter()
+        .filter_map(|t| title_fit(&key(t), want, same_year.is_some()))
         .max()?;
     Some(
         title
@@ -143,6 +202,36 @@ pub fn best<'a>(found: &'a [Film], w: &Wanted) -> Option<&'a Film> {
         .map(|(_, f)| f)
 }
 
+/// Of the films TMDB gave for `w`'s title *and year*, the only one of that very title whose own
+/// year is a little off: it knows of a release in the year asked (a festival years before the
+/// cinemas, a restored copy), and says the first one's.
+pub fn released<'a>(found: &'a [Film], w: &Wanted) -> Option<&'a Film> {
+    let (want, asked) = (key(&w.title), w.year?);
+    let mut of = found.iter().filter(|f| {
+        sort(f, w)
+            && f.year.is_some_and(|y| y.abs_diff(asked) <= 3)
+            && [&f.title, &f.original]
+                .into_iter()
+                .any(|t| title_fit(&key(t), &want, false).is_some())
+    });
+    of.next().filter(|_| of.next().is_none())
+}
+
+/// Whether `f` may be `w` under another title, so that its other ones are worth a look: TMDB
+/// finds a film by any of them, but answers with one. Only where a year says so too.
+pub fn may_be(f: &Film, w: &Wanted) -> bool {
+    sort(f, w) && matches!(years(f, w), Some(Some(_)))
+}
+
+/// Whether `w`'s title is one of `titles`, those a film has elsewhere.
+pub fn known_as(titles: &[String], w: &Wanted) -> bool {
+    let want = key(&w.title);
+    !want.is_empty()
+        && titles
+            .iter()
+            .any(|t| title_fit(&key(t), &want, true).is_some_and(|n| n >= 90))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,7 +251,7 @@ mod tests {
         Wanted {
             title: title.into(),
             year,
-            kind: None,
+            ..Default::default()
         }
     }
 
@@ -234,7 +323,89 @@ mod tests {
             title: "Das Boot".into(),
             year: Some(2022),
             kind: Some(Kind::Series),
+            country: None,
         };
         assert_eq!(best(&all, &w).map(|f| f.id), Some(1));
+    }
+
+    #[test]
+    fn one_title_written_in_many_ways() {
+        let same = |title: &str, name: &str, year| {
+            best(&[film(1, title, 2004, 9)], &want(name, year)).is_some()
+        };
+        for (title, name) in [
+            ("Spider-Man", "Spiderman"),
+            ("Open Film: Part II", "Open Film 2"),
+            ("Open Film Part Two", "open film part 2"),
+            ("Open Film Vol. 2", "Open Film Volume 2"),
+            ("Rock & Roll", "Rock and Roll"),
+            ("Open Film III", "Open Film 3"),
+            ("WALL\u{b7}E", "WALL-E"),
+            ("M*A*S*H", "MASH"),
+            ("Open Film: Part I", "Open Film Part 1"),
+        ] {
+            assert!(same(title, name, Some(2004)), "{title} / {name}");
+            assert!(same(title, name, None), "{title} / {name}, no year");
+        }
+        // Another one of a row of films is another film.
+        for (title, name) in [
+            ("Open Film 2", "Open Film 3"),
+            ("Open Film", "Open Film 2"),
+            ("Open Films", "Open Film"),
+        ] {
+            assert!(!same(title, name, None), "{title} / {name}");
+        }
+        // Next to nothing left of a title says nothing without its year.
+        assert!(!same("The 2", "Two", None));
+    }
+
+    #[test]
+    fn a_film_found_by_its_other_titles() {
+        let f = film(1, "Seven Samurai", 1954, 3000);
+        let w = want("Shichinin no Samurai", Some(1954));
+        assert_eq!(best(std::slice::from_ref(&f), &w), None);
+        assert!(may_be(&f, &w));
+        let titles = [
+            "Los siete samur\u{e1}is".into(),
+            "Shichinin no samurai".into(),
+        ];
+        assert!(known_as(&titles, &w));
+        assert!(!known_as(&titles, &want("Samurai", Some(1954))));
+        // Without a year, or with another, its titles aren't asked for.
+        assert!(!may_be(&f, &want("Shichinin no Samurai", None)));
+        assert!(!may_be(&f, &want("Shichinin no Samurai", Some(1990))));
+    }
+
+    #[test]
+    fn a_release_years_after_the_first() {
+        let w = want("Night Garden", Some(2010));
+        let a = film(1, "Night Garden", 2008, 9);
+        assert_eq!(best(std::slice::from_ref(&a), &w), None);
+        assert_eq!(
+            released(std::slice::from_ref(&a), &w).map(|f| f.id),
+            Some(1)
+        );
+        // Two of them: which one isn't known. Another title, too far off: not it.
+        assert_eq!(released(&[a, film(2, "Night Garden", 2012, 9)], &w), None);
+        assert_eq!(released(&[film(3, "Night Garden", 1990, 9)], &w), None);
+        assert_eq!(released(&[film(4, "Night Garden Two", 2008, 9)], &w), None);
+    }
+
+    #[test]
+    fn a_country_in_a_series_name_tells_two_apart() {
+        let show = |id, country: &str, marks| Film {
+            kind: Kind::Series,
+            countries: vec![country.into()],
+            ..film(id, "The Office", 2003, marks)
+        };
+        let all = [show(1, "US", 9000), show(2, "GB", 900)];
+        let w = |country| Wanted {
+            country,
+            kind: Some(Kind::Series),
+            ..want("The Office", None)
+        };
+        assert_eq!(best(&all, &w(Some("GB"))).map(|f| f.id), Some(2));
+        assert_eq!(best(&all, &w(Some("US"))).map(|f| f.id), Some(1));
+        assert_eq!(best(&all, &w(None)).map(|f| f.id), Some(1));
     }
 }

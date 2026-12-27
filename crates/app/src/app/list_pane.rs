@@ -13,8 +13,11 @@ impl App {
         outer: egui::Rect,
         chosen: &mut Option<(Cmd, Option<u64>)>,
     ) -> egui::Rect {
+        let ask = self.settings.films.ask;
+        let film = self.pane_film(ui.ctx());
         let desk = &self.settings.desk;
-        let asked = desk.list_pane.then_some(desk.list_pane_width);
+        let opens = || desk.list_pane_films && film.as_ref().is_some_and(|c| c.film(ask).is_some());
+        let asked = (desk.list_pane || opens()).then_some(desk.list_pane_width);
         let Some(wide) = asked.and_then(|w| listpane::width_in(w, outer.width())) else {
             return outer;
         };
@@ -43,7 +46,8 @@ impl App {
         let (shown, one) = self.pane_shows();
         let area = egui::Rect::from_min_max(pos2(left, outer.top()), outer.max);
         let library = &mut self.library;
-        let asked = listpane::show(ui, area, shown.as_ref(), &mut |ui, path, at| {
+        let film = film.as_deref().map(|c| (c, ask));
+        let asked = listpane::show(ui, area, shown.as_ref(), film, &mut |ui, path, at| {
             library.paint_picture(ui, path, at);
         });
         // One download by its id; several as the list has them chosen.
@@ -58,16 +62,31 @@ impl App {
                     crate::handback::open_page(page, None, "The details pane");
                 }
             }
-            Some(Ask::Close) => self.toggle_list_pane(),
+            Some(Ask::Close) => self.set_list_pane(false),
             None => {}
         }
         egui::Rect::from_min_max(outer.min, pos2(left - listpane::GAP, outer.bottom()))
     }
 
-    /// View → Details pane, and the pane's ×.
+    /// View → Details pane.
     pub(super) fn toggle_list_pane(&mut self) {
-        self.settings.desk.list_pane ^= true;
+        self.set_list_pane(!self.settings.desk.list_pane);
+    }
+
+    /// Closed (the pane's × too), a film doesn't open it any more, until it is shown again.
+    fn set_list_pane(&mut self, on: bool) {
+        self.settings.desk.list_pane = on;
+        self.settings.desk.list_pane_films = on;
         self.dirty = true;
+    }
+
+    /// What the names of the only torrent chosen say.
+    fn pane_film(&self, ctx: &egui::Context) -> Option<std::sync::Arc<crate::films::Card>> {
+        let [id] = self.selection.ids() else {
+            return None;
+        };
+        let torrent = model::row(&self.items, *id)?.torrent.as_ref()?;
+        crate::films::of_torrent(ctx, &torrent.hash)
     }
 
     /// What the pane shows of the downloads chosen, and the only one's id.

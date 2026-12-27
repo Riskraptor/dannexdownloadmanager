@@ -80,6 +80,28 @@ pub fn files_from_bytes(torrent: &[u8]) -> Result<Vec<FileEntry>, TorrentError> 
         .collect())
 }
 
+/// What a saved .torrent says it is, without starting a session.
+#[derive(Clone, Debug)]
+pub struct Contents {
+    pub name: String,
+    pub files: Vec<FileEntry>,
+    /// Private (BEP 27).
+    pub private: bool,
+}
+
+/// A saved .torrent's name, files and privacy.
+pub fn contents_from_bytes(torrent: &[u8]) -> Result<Contents, TorrentError> {
+    let files = files_from_bytes(torrent)?;
+    let meta = librqbit::torrent_from_bytes(torrent).map_err(|_| TorrentError::NotATorrent)?;
+    let private = meta.info.data.private;
+    let info = meta.info.data.validate().map_err(engine)?;
+    Ok(Contents {
+        name: info.name().map(|n| n.into_owned()).unwrap_or_default(),
+        files,
+        private,
+    })
+}
+
 /// The torrent's file names checked for this system (`names`); padding files are never written.
 pub(crate) fn safe_names<'a, B: AsRef<[u8]> + 'a>(
     files: impl Iterator<Item = librqbit::FileDetails<'a, B>>,

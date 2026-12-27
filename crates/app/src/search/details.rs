@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use egui::{FontId, Rect, Ui, pos2, vec2};
 use mdm_search::{Details, File, Hit, Id, Kind};
 
-use crate::films::{Card, Pressed};
+use crate::films::Card;
 use crate::winui::{self, ButtonKind};
 
 use super::service::Files;
@@ -53,15 +53,14 @@ pub struct PaneState {
 }
 
 impl PaneState {
-    /// The film of `hit`, read again when its files come (or more of them), still shown when it
-    /// was.
-    fn film(&mut self, hit: &Hit, files: &[File]) -> &mut Card {
-        let same = self.film.as_ref().is_some_and(|(id, _, _)| *id == hit.hash);
-        let whole = self
+    /// The film of `hit`, read again when its files come (or more of them); from its name alone
+    /// until then, and for a source's result, whose files never do.
+    fn film(&mut self, hit: &Hit, files: &[File]) -> &Card {
+        let known = self
             .film
             .as_ref()
-            .is_some_and(|(_, n, _)| *n == files.len());
-        if !(same && whole) {
+            .is_some_and(|(id, n, _)| *id == hit.hash && *n == files.len());
+        if !known {
             let listed: Vec<_> = files
                 .iter()
                 .map(|f| mdm_torrent::FileEntry {
@@ -70,13 +69,20 @@ impl PaneState {
                     padding: false,
                 })
                 .collect();
-            let mut card = Card::of(&hit.name, &listed, false);
-            if same && self.film.as_ref().is_some_and(|(_, _, c)| c.shown()) {
-                card.show();
-            }
+            let private = hit
+                .link
+                .as_deref()
+                .is_some_and(|l| !crate::films::open_link(l));
+            let card = if private {
+                Card::of(&hit.name, &listed, true)
+            } else if listed.is_empty() {
+                Card::named(&hit.name)
+            } else {
+                Card::of(&hit.name, &listed, false)
+            };
             self.film = Some((hit.hash, files.len(), card));
         }
-        &mut self.film.as_mut().expect("just read").2
+        &self.film.as_ref().expect("just read").2
     }
 }
 
@@ -100,7 +106,7 @@ pub struct Shown<'a> {
     pub files: Option<&'a Files>,
     pub checking: bool,
     pub now: i64,
-    /// When films are looked up (Movies' settings).
+    /// Whether films are looked up (Movies' settings).
     pub films: crate::films::Ask,
 }
 
@@ -329,17 +335,15 @@ fn contents(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Drawn {
         y += 6.0;
     }
 
-    // A film's picture and story, once the person asks for them.
+    // A film's picture and story.
     if hit.kind == Kind::Video && !hit.adult {
         let at = Rect::from_min_max(pos2(left, y + 8.0), pos2(right, rc.bottom()));
         let card = st.film(hit, &files_known);
-        let (high, pressed) = crate::films::beside(card, ui, at, s.films);
+        let (high, page) = crate::films::beside(card, ui, at, s.films);
         if high > 0.0 {
             y += high + 10.0;
         }
-        if let Some(Pressed::Open(page)) = pressed {
-            asked.page = Some(page);
-        }
+        asked.page = page;
     }
 
     // The swarm: seeds in colour, how fresh, Check now.
